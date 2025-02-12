@@ -1,7 +1,7 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post,requestNSE } from '@/config/request'
+import { get, post, requestNSE } from '@/config/request'
 
 //  获取表格列表
 export function getPageList(param) {
@@ -15,7 +15,7 @@ export function create(param) {
   return post({
     url: 'customDecision/save',
     param,
-    showMsg:"notification"
+    showMsg: 'notification',
   })
 }
 
@@ -24,7 +24,7 @@ export function edit(param) {
   return post({
     url: 'customDecision/update',
     param,
-    showMsg:"notification"
+    showMsg: 'notification',
   })
 }
 
@@ -44,12 +44,12 @@ export function getSceneSelectList(param) {
   })
 }
 
-
 // 查看
 export function view(param) {
   return post({
     url: `customDecision/detail`,
     param,
+    showMsg: true,
   })
 }
 // 删除
@@ -57,6 +57,7 @@ export function deleteDecision(param) {
   return post({
     url: 'customDecision/delete',
     param,
+    showMsg: true,
   })
 }
 // 申请上下线
@@ -64,5 +65,6 @@ export function enableDecision(param) {
   return post({
     url: 'customDecision/enable',
     param,
+    showMsg: true,
   })
 }

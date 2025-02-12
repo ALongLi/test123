@@ -29,8 +29,10 @@ export const common = {
     'COMMON_PUSH_ACTION',
     'DECISION_CUT_FLOW',
     'POST_ROUTE',
+    'BACKSTOP_RULE',
     'FEATURE_MAKEUP',
     'TRIP_FULL_LINK',
+     'BIZ_SCENE_CONTRACT'
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -48,6 +50,7 @@ export const common = {
     DATA_VIEW: 'feature-manage/data-view/detailsView',
     FUNCTION: 'feature-manage/func/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
+    BACKSTOP_RULE: 'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
     FEATURE: 'feature-manage/feature/detailsView',
     CUSTOM_DECISION: 'strategy-manage/custom-decision/detailsView',
@@ -75,6 +78,7 @@ export const common = {
     COMMON_PUSH_ACTION: 'strategy-manage/push-config/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
+    BIZ_SCENE_CONTRACT:'business-contract/scene/detailsView'
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -121,8 +125,9 @@ export const common = {
 
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
+    BACKSTOP_RULE: 'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
-    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView'
+    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=
@@ -166,5 +171,6 @@ export const common = {
     newConditionsOfPut: 'PUT的前置条件',
     newConditions: 'GET的前置条件',
     fieldMapping: '字段复制映射表',
+    useContextClass: '是否使用上下文',
   },
 }

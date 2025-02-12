@@ -105,7 +105,8 @@ const WideOutput: React.FC<{
                             <Form.Item
                               {...field}
                               name={[field.name, 'columnValue']}
-                              rules={[{ required: true, message: '此项为必填项' }]}>
+                              
+                              >
                               <LeftInput
                                 attrFeature={attrFeature}
                                 onChange={(val: any) => handSelectVal(val, index)}
@@ -117,7 +118,8 @@ const WideOutput: React.FC<{
                             <Form.Item
                               {...field}
                               name={[field.name, 'columnValue']}
-                              rules={[{ required: true, message: '此项为必填项' }]}>
+                             
+                              >
                               <Input
                                 placeholder="请输入常量值"
                                 onChange={(val: any) => handInputVal(val, index)}
@@ -129,17 +131,7 @@ const WideOutput: React.FC<{
                       }}
                     </ProFormDependency>
                   </Col>
-                  {/* <Col span={11}>
-                    <Form.Item
-                      {...field}
-                      name={[field.name, 'columnValue']}
-                      rules={[{ required: false, message: '此项为必填项' }]}>
-                      <LeftInput
-                        attrFeature={attrFeature}
-                        onChange={(val: any) => handSelectVal(val, index)}
-                      />
-                    </Form.Item>
-                  </Col> */}
+                
                 </Row>
               ))}
             </>

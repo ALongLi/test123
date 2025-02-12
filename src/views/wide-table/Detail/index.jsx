@@ -1,6 +1,12 @@
 import { Button, Card, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
-import ProForm, {ModalForm, ProFormSelect, ProFormText, ProFormTextArea,ProFormDigit } from '@ant-design/pro-form'
+import ProForm, {
+  ModalForm,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
+  ProFormDigit,
+} from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import { save } from '@/services/wide-table'
@@ -32,11 +38,10 @@ const placeholderText = `参数名1:参数描述1
 参数名2:参数描述2
 参数名3:参数描述3
 一行代表一个参数，换行代表第二个参数
-`;
-
+`
 
 export default function Detail(props) {
-  const { details, goto, type,roles } = props
+  const { details, goto, type, roles } = props
 
   const publishStatus = details?.publishStatus && details?.onlineStatus && type !== 'copy'
   const [form] = Form.useForm()
@@ -47,7 +52,7 @@ export default function Detail(props) {
   const [editableForm] = Form.useForm()
   const [paramsForm] = Form.useForm()
 
-// 入参配置
+  // 入参配置
   const [dataSource, setDataSource] = useState(() => details?.inputParams || [])
   //出参配置
   const [outDataSource, setOutDataSource] = useState(() => details?.outputParams || [])
@@ -60,13 +65,13 @@ export default function Detail(props) {
   const [batchVisible, setBatchVisible] = useState(false)
 
   const validTypeEnum = {
-    'NEVER': '永久有效',
-    'CUSTOMIZE': '自定义有效期',
+    NEVER: '永久有效',
+    CUSTOMIZE: '自定义有效期',
   }
-  
+
   const validFieldEnum = {
-    'SYSTEM': '默认',
-    'CUSTOMIZE': '自定义',
+    SYSTEM: '默认',
+    CUSTOMIZE: '自定义',
   }
 
   // 入参colums
@@ -101,15 +106,14 @@ export default function Detail(props) {
       fieldProps: () => ({
         options: dataTypeOpt,
       }),
-      
     },
     {
       title: '操作',
       valueType: 'option',
       width: 200,
-      hideInTable:publishStatus,
+      hideInTable: publishStatus,
       render: (text, record, _, action) =>
-        publishStatus || !(isCanOption(roles, ['B00000262']))
+        publishStatus || !isCanOption(roles, ['B00000262'])
           ? []
           : [
               <a
@@ -133,7 +137,6 @@ export default function Detail(props) {
             ],
     },
   ]
-
 
   // 出参colums
   const outColumns = [
@@ -166,7 +169,6 @@ export default function Detail(props) {
       },
       fieldProps: () => ({
         options: dataTypeOpt,
-       
       }),
       //valueEnum: dataTypeOpt,
     },
@@ -174,48 +176,44 @@ export default function Detail(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
-      hideInTable:publishStatus,
+      hideInTable: publishStatus,
       render: (text, record, _, action) => {
         let arr = []
-        if (!publishStatus && isCanOption(roles, ['B00000262'])){
+        if (!publishStatus && isCanOption(roles, ['B00000262'])) {
           arr.push(
             <a
-                key="editable"
-                onClick={() => {
-                
-                  if(record?.fieldName === checkCustomField){
-                    form.setFieldsValue({
-                      customField: '',
-                    })
-                  }
-                  action?.startEditable?.(record.id)
-                }}>
-                编辑
-              </a>,
-               <a
-               key="delete"
-               onClick={() => {
-               
-               const filterData = outDataSource.filter((item) => item.id !== record.id)
-               setOutDataSource(filterData)
-               form.setFieldsValue({
-                 outputParams: filterData,
-               })
-               if(record?.fieldName === checkCustomField){
+              key="editable"
+              onClick={() => {
+                if (record?.fieldName === checkCustomField) {
+                  form.setFieldsValue({
+                    customField: '',
+                  })
+                }
+                action?.startEditable?.(record.id)
+              }}>
+              编辑
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                const filterData = outDataSource.filter((item) => item.id !== record.id)
+                setOutDataSource(filterData)
                 form.setFieldsValue({
-                  customField: '',
+                  outputParams: filterData,
                 })
-              }
-             }}>
-           删除
-         </a>,
-              
+                if (record?.fieldName === checkCustomField) {
+                  form.setFieldsValue({
+                    customField: '',
+                  })
+                }
+              }}>
+              删除
+            </a>
           )
         }
-        
+
         return arr
-      }
-       
+      },
     },
   ]
 
@@ -234,45 +232,45 @@ export default function Detail(props) {
   }
   function hasDuplicateFieldNames(inputParams, outputParams) {
     // 创建一个Set来存储已经遇到的fieldName
-    const fieldNameSet = new Set();
- 
+    const fieldNameSet = new Set()
+
     // 遍历inputParams，将它们的fieldName添加到Set中
     for (const param of inputParams) {
-        if (fieldNameSet.has(param.fieldName)) {
-            // 如果fieldName在Set中已经存在，则返回false
-            return false;
-        } else {
-            fieldNameSet.add(param.fieldName);
-        }
+      if (fieldNameSet.has(param.fieldName)) {
+        // 如果fieldName在Set中已经存在，则返回false
+        return false
+      } else {
+        fieldNameSet.add(param.fieldName)
+      }
     }
- 
+
     // 遍历outputParams，检查是否有重复的fieldName
     for (const param of outputParams) {
-        if (fieldNameSet.has(param.fieldName)) {
-            // 如果outputParams中的fieldName在inputParams中已经存在，则返回false
-            return false;
-        } else {
-            // 理论上也可以在这里处理inputParams中没有但outputParams中有的fieldName的情况，
-            // 但根据题目要求，我们只需要检查重复情况
-        }
+      if (fieldNameSet.has(param.fieldName)) {
+        // 如果outputParams中的fieldName在inputParams中已经存在，则返回false
+        return false
+      } else {
+        // 理论上也可以在这里处理inputParams中没有但outputParams中有的fieldName的情况，
+        // 但根据题目要求，我们只需要检查重复情况
+      }
     }
- 
+
     // 如果没有发现重复，返回true
-    return true;
-}
+    return true
+  }
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
-  
     const params = {
+      ...details,
       version: details?.version ? details.version : undefined,
       ...values,
     }
     if (type == 'copy' || type == 'add') delete params.version
-    const   { inputParams, outputParams } = params || {}
-    if(!hasDuplicateFieldNames(inputParams, outputParams)){
+    const { inputParams, outputParams } = params || {}
+    if (!hasDuplicateFieldNames(inputParams, outputParams)) {
       return message.error('入参和出参不能有重复字段')
     }
     const { code } = await save({
@@ -291,21 +289,21 @@ export default function Detail(props) {
     setBatchVisible(visible)
   }
   function parseInputParams(input) {
-    const lines = input?.split('\n');
-    const result = [];
- 
-    lines?.forEach((line,index) => {
-        const [fieldName, desc] = line?.split(':');
-        result.push({
-             'id':Date.now().toString()+index,
-            "fieldName": fieldName?.trim(), // 使用 trim() 去除可能存在的空白字符
-            "desc": desc?.trim(),           // 同样去除描述中的空白字符
-            "dataType": "STRING"
-        });
-    });
- 
-    return result;
-}
+    const lines = input?.split('\n')
+    const result = []
+
+    lines?.forEach((line, index) => {
+      const [fieldName, desc] = line?.split(':')
+      result.push({
+        id: Date.now().toString() + index,
+        fieldName: fieldName?.trim(), // 使用 trim() 去除可能存在的空白字符
+        desc: desc?.trim(), // 同样去除描述中的空白字符
+        dataType: 'STRING',
+      })
+    })
+
+    return result
+  }
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -357,28 +355,22 @@ export default function Detail(props) {
             </Col>
           </Row>
         </Card>
-        <Card 
-           title={
+        <Card
+          title={
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <div>配置信息</div>
-                {!publishStatus && (isCanOption(roles, ['B00000262'])) ? (
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      setBatchVisible(true)
-                    }}
-                    style={{ background:'#1890ff', color: '#fff' }}
-                    
-                  >
-                    批量添加出入参
-                  </Button>
-                ) : null}
-                
-                
-                
+              <div>配置信息</div>
+              {!publishStatus && isCanOption(roles, ['B00000262']) ? (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setBatchVisible(true)
+                  }}
+                  style={{ background: '#1890ff', color: '#fff' }}>
+                  批量添加出入参
+                </Button>
+              ) : null}
             </div>
-          }
-        >
+          }>
           <Row>
             <Col span={24}>
               <FormItem
@@ -387,8 +379,7 @@ export default function Detail(props) {
                 wrapperCol={{
                   span: 21,
                 }}
-                labelCol={{ span: 3 }}
-                >
+                labelCol={{ span: 3 }}>
                 <EditableProTable
                   rowKey="id"
                   controlled={true}
@@ -396,12 +387,12 @@ export default function Detail(props) {
                   value={dataSource}
                   onChange={setDataSource}
                   recordCreatorProps={
-                    publishStatus || !(isCanOption(roles, ['B00000261']))
+                    publishStatus || !isCanOption(roles, ['B00000261'])
                       ? false
                       : {
                           position: 'bottom',
                           newRecordType: 'dataSource',
-                          record: () => ({ id: Date.now().toString(),dataType: 'STRING' }),
+                          record: () => ({ id: Date.now().toString(), dataType: 'STRING' }),
                           // creatorButtonText: '添加测试case',
                         }
                   }
@@ -415,7 +406,7 @@ export default function Detail(props) {
                     onCancel: handleCancel,
                     onValuesChange: (record, recordList) => {
                       setDataSource(recordList)
-                      
+
                       form.setFieldsValue({
                         inputParams: recordList,
                       })
@@ -428,10 +419,11 @@ export default function Detail(props) {
                     },
                     // 使用 initialValues 来设置默认值
                     initialValues: (record) => {
-                      if (!record.id) { // 假设新添加的行没有 id
-                        return { dataType: 'STRING' }; // 设置默认值为 'STRING'
+                      if (!record.id) {
+                        // 假设新添加的行没有 id
+                        return { dataType: 'STRING' } // 设置默认值为 'STRING'
                       }
-                      return {};
+                      return {}
                     },
                   }}
                   pagination={{
@@ -443,32 +435,34 @@ export default function Detail(props) {
 
             <Col span={24}>
               <FormItem
-              
-                label={ <span>
-                  出参配置<br />
-                  (最多配置100行)
-                </span>}
+                label={
+                  <span>
+                    出参配置
+                    <br />
+                    (最多配置100行)
+                  </span>
+                }
                 name="outputParams"
                 wrapperCol={{
                   span: 21,
                 }}
-                labelCol={{ span: 3 }}
-                
-                >
+                labelCol={{ span: 3 }}>
                 <EditableProTable
                   rowKey="id"
                   controlled={true}
                   columns={outColumns}
                   value={outDataSource}
                   onChange={setOutDataSource}
-                  recordCreatorProps={ outDataSource?.length > 99
-                    ? false
-                    : {
-                    position: 'bottom',
-                    newRecordType: 'dataSource',
-                    record: () => ({ id: Date.now().toString(),dataType: 'STRING' }),
-                    // creatorButtonText: '添加测试case',
-                  }}
+                  recordCreatorProps={
+                    outDataSource?.length > 99
+                      ? false
+                      : {
+                          position: 'bottom',
+                          newRecordType: 'dataSource',
+                          record: () => ({ id: Date.now().toString(), dataType: 'STRING' }),
+                          // creatorButtonText: '添加测试case',
+                        }
+                  }
                   editable={{
                     type: 'multiple',
                     outEditableKeys,
@@ -478,11 +472,13 @@ export default function Detail(props) {
                     onCancel: handleOutCancel,
                     onValuesChange: (record, recordList) => {
                       setOutDataSource(recordList)
-                      const isFieldPresent = recordList?.some(record => record?.fieldName === checkCustomField);
+                      const isFieldPresent = recordList?.some(
+                        (record) => record?.fieldName === checkCustomField
+                      )
                       form.setFieldsValue({
                         outputParams: recordList,
                       })
-                      if(!isFieldPresent){
+                      if (!isFieldPresent) {
                         form.setFieldsValue({
                           customField: '',
                         })
@@ -501,13 +497,12 @@ export default function Detail(props) {
                 />
               </FormItem>
             </Col>
-
           </Row>
         </Card>
         <Card title="有效期设置">
-            <Row>
-              <Col span={24}>
-                <>
+          <Row>
+            <Col span={24}>
+              <>
                 <ProFormSelect
                   name="evictionPolicy"
                   label="有效期类型"
@@ -515,75 +510,67 @@ export default function Detail(props) {
                   //disabled
                   valueEnum={validTypeEnum}
                   fieldProps={{
-                   
                     onChange: (value) => {
-                     
-                      setIsShowValidDay(value=='CUSTOMIZE')
-                    }
-                    
+                      setIsShowValidDay(value == 'CUSTOMIZE')
+                    },
                   }}
-
                   rules={[{ required: true, message: '这是必填项' }]}
                 />
-                
-                </>
-              </Col>
-              {isShowValidDay && (
-                 <>
+              </>
+            </Col>
+            {isShowValidDay && (
+              <>
+                <Col span={24}>
+                  <ProFormDigit
+                    name="validPeriods"
+                    label="有效期（天数）"
+                    placeholder="请输入天数"
+                    min={0} // 设置最小值
+                    max={10000} // 设置最大值
+                    rules={[{ required: true, message: '这是必填项' }]}
+                  />
+                </Col>
+                <Col span={24}>
+                  <ProFormSelect
+                    name="validField"
+                    label="有效期计算字段"
+                    placeholder="请选择"
+                    //disabled
+                    valueEnum={validFieldEnum}
+                    fieldProps={{
+                      // mode: 'multiple',
+                      // options: scenes.list,
+                      // fieldNames: { label: 'value', value: 'key' },
+                      onChange: (value) => {
+                        setIsShowCode(value == 'CUSTOMIZE')
+                      },
+                    }}
+                    rules={[{ required: true, message: '这是必填项' }]}
+                  />
+                </Col>
+                {isShowCode && (
                   <Col span={24}>
-                        <ProFormDigit
-                          name="validPeriods"
-                          label="有效期（天数）"
-                          placeholder="请输入天数"
-                          min={0} // 设置最小值
-                          max={10000} // 设置最大值
-                          rules={[{ required: true, message: '这是必填项' }]}
-                        />
-                    </Col>
-                    <Col span={24}>
                     <ProFormSelect
-                      name="validField"
-                      label="有效期计算字段"
+                      name="customField"
+                      label="表定义字段"
                       placeholder="请选择"
                       //disabled
-                      valueEnum={validFieldEnum}
+                      // valueEnum={validTypeEnum}
                       fieldProps={{
-                      // mode: 'multiple',
-                        // options: scenes.list,
-                        // fieldNames: { label: 'value', value: 'key' },
+                        //  mode: 'multiple',
+                        options: outDataSource,
+                        fieldNames: { label: 'fieldName', value: 'fieldName' },
                         onChange: (value) => {
-                          setIsShowCode(value=='CUSTOMIZE')
-                        }
+                          setCheckCustomField(value)
+                        },
                       }}
                       rules={[{ required: true, message: '这是必填项' }]}
                     />
                   </Col>
-                  {isShowCode && (
-                    <Col span={24}>
-                      <ProFormSelect
-                        name="customField"
-                        label="表定义字段"
-                        placeholder="请选择"
-                        //disabled
-                        // valueEnum={validTypeEnum}
-                        fieldProps={{
-                        //  mode: 'multiple',
-                          options: outDataSource,
-                          fieldNames: { label: 'fieldName', value: 'fieldName' },
-                          onChange: (value) => {
-                            setCheckCustomField(value)
-                          }
-                        }}
-                        rules={[{ required: true, message: '这是必填项' }]}
-                      />
-                    </Col>
-                  )}
-                  
-                </>
-              ) }
-              
-            
-              
+                )}
+              </>
+            )}
+
             {type == 'edit' && (
               <Col span={24}>
                 <ProFormTextArea
@@ -596,7 +583,7 @@ export default function Detail(props) {
                 />
               </Col>
             )}
-            </Row>
+          </Row>
         </Card>
         <ModalForm
           title={'批量添加出入参'}
@@ -604,60 +591,40 @@ export default function Detail(props) {
           width="500px"
           visible={batchVisible}
           onFinish={async (val) => {
-           
-            const inputList = parseInputParams(val?.inputParamsList);
-            const outputList = parseInputParams(val?.outputParamsList);
-           
+            const inputList = parseInputParams(val?.inputParamsList)
+            const outputList = parseInputParams(val?.outputParamsList)
+
             let outTotalList = outDataSource?.concat(outputList)
-        
-            if(outTotalList && outTotalList.length > 100){
+
+            if (outTotalList && outTotalList.length > 100) {
               message.error('出参配置最多支持100行')
               return false
             }
-            setDataSource([
-              ...dataSource,
-              ...inputList
-            ])
-            setOutDataSource(
-              [
-                ...outDataSource,
-                ...outputList
-              ]
-            )
-              
+            setDataSource([...dataSource, ...inputList])
+            setOutDataSource([...outDataSource, ...outputList])
+
             form.setFieldsValue({
-              inputParams: [
-                ...dataSource,
-                ...inputList
-              ],
-              outputParams: [
-                ...outDataSource,
-              ...outputList
-              ],
+              inputParams: [...dataSource, ...inputList],
+              outputParams: [...outDataSource, ...outputList],
             })
-           setBatchVisible(false)
-            
+            setBatchVisible(false)
           }}
           onVisibleChange={handleChange}
-          
           layout="horizontal"
           labelAlign="left">
           <ProFormTextArea
             width="xl"
             label="入参"
-            placeholder={placeholderText} 
+            placeholder={placeholderText}
             name="inputParamsList"
             fieldProps={{ rows: 5 }}
-
-            
           />
           <ProFormTextArea
             width="xl"
             label="出参"
-            placeholder={placeholderText} 
+            placeholder={placeholderText}
             name="outputParamsList"
             fieldProps={{ rows: 5 }}
-            
           />
         </ModalForm>
 
