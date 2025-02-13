@@ -56,6 +56,7 @@ const Details = (props) => {
   const [formPushVar] = Form.useForm()
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
+  const [formHandlerTip] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formWideTable] = Form.useForm() // 实时宽表
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
@@ -64,6 +65,7 @@ const Details = (props) => {
     editableKeysQmq: [],
     editableKeysEmail: [],
     editableKeysCounter: [],
+    editableKeysHandlerTip: [],
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
@@ -77,6 +79,7 @@ const Details = (props) => {
       dataSourceWorkOrder,
       dataSourceWIDETABLE = [],
       dataSourceAutoMatic = [],
+      dataSourceHandlerTip = [],
     } = dataSource
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
@@ -106,6 +109,10 @@ const Details = (props) => {
     }
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
+    }
+
+    if (dataSourceHandlerTip.length > 0) {
+      arr.push('PROCESS_TIPS')
     }
     return arr
   })
@@ -150,6 +157,7 @@ const Details = (props) => {
           dataSourceMerchant,
           dataSourceWorkOrder,
           dataSourceAutoMatic = [],
+          dataSourceHandlerTip = [],
         } = dataSource
         // 推送实时宽表
         if (dataSourceWIDETABLE.length > 0) {
@@ -180,6 +188,9 @@ const Details = (props) => {
         }
         if (dataSourceMerchant.length > 0) {
           arr.push('MERCHANT_DISPOSAL')
+        }
+        if (dataSourceHandlerTip.length > 0) {
+          arr.push('PROCESS_TIPS')
         }
         setActionsType(arr)
       }
@@ -249,6 +260,10 @@ const Details = (props) => {
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
     }
+    // 处理提示
+    if (actionsType.includes('PROCESS_TIPS')) {
+      await formHandlerTip.validateFields()
+    }
 
     await handleSubmit(values)
   }
@@ -269,9 +284,7 @@ const Details = (props) => {
     }
     return res
   }
-  const [state, setState] = useSetState({
-    details: [],
-  })
+
   // useEffect(() => {
   //   console.log('details--', details)
   //   const { conditionExpression } = details || {}
@@ -378,6 +391,7 @@ const Details = (props) => {
                     formMerchat={formMerchat}
                     formWideTable={formWideTable}
                     formWorkOrder={formWorkOrder}
+                    formHandlerTip={formHandlerTip}
                   />
                 </FormItem>
               )}

@@ -75,7 +75,7 @@ export default function Detail(props) {
       valueEnum: {
         SINGLE: '单值',
         REGION: '区间',
-        REGEX:'正则'
+        REGEX: '正则',
       },
     },
     {
@@ -198,6 +198,7 @@ export default function Detail(props) {
     const arr2 = [...dataSource, ...outDataSource].map((item) => item.name)
     const set = new Set(arr2)
     const params = {
+      ...details,
       version: details.version,
       ...values,
       params: dataSource,

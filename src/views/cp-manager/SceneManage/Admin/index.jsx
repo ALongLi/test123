@@ -189,6 +189,18 @@ const Details = (props) => {
               </Col>
             </AuthWrapper>
 
+            <Col span={8}>
+              <ProFormSwitch
+                name="isAutoComplete"
+                layout="vertical"
+                label="异步自动补齐"
+                disabled={isView}
+                fieldProps={{
+                  checkedChildren: '启用',
+                  unCheckedChildren: '停用',
+                }}
+              />
+            </Col>
             {/* {platform == platformEnum.NSE && <Col span={8}></Col>} */}
             <AuthWrapper auth="B00000162">
               <Col span={8}>

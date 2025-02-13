@@ -34,13 +34,14 @@ export const actions = [
   { key: 'PUSH_VARIABLE', value: 'PUSH_VARIABLE', label: '推送实时变量' },
   { key: 'CREATE_WORKSHEET', value: 'CREATE_WORKSHEET', label: '创建工单' },
   { key: 'OFFLINE_AUTO_WORKSHEET', value: 'OFFLINE_AUTO_WORKSHEET', label: '自动定性且录黑服务' },
+  { key: 'PROCESS_TIPS', value: 'PROCESS_TIPS', label: '处理提示' },
 ]
 // 好像没有被引用
 export const actionsMap = {
   PUSH_ENGINE_LIST: '推送引擎名单库',
   SEND_QMQ: '发送QMQ消息',
   SEND_EMAIL: '发送邮件',
-  SEND_TRIPPAL:'发送TP通知'
+  SEND_TRIPPAL: '发送TP通知',
 }
 
 // 决策操作下拉框的决策类型
@@ -53,7 +54,7 @@ export enum ACTIONS_TYPE {
   PUSH_VARIABLE = 'PUSH_VARIABLE',
   WIDE_TABLE = 'WIDE_TABLE', // 推送实时宽表
   MERCHANT_DISPOSAL = 'MERCHANT_DISPOSAL',
-  OFFLINE_AUTO_WORKSHEET = 'OFFLINE_AUTO_WORKSHEET' // 自动定性且录黑
+  OFFLINE_AUTO_WORKSHEET = 'OFFLINE_AUTO_WORKSHEET', // 自动定性且录黑
 }
 export enum NODE_NAME_TYPE {
   // 开始
