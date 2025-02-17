@@ -130,7 +130,7 @@ function Index(props) {
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
     debugger
-    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true })
+    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true,isEdit:type=='view'?false:true })
     if (childNode.body?.length == 0) {
       return
     }
@@ -393,7 +393,7 @@ function Index(props) {
       return rowData
     },
     reset: async () => {
-      const fieldList = await queryFieldList({ epNo, isDraft: true })
+      const fieldList = await queryFieldList({ epNo, isDraft: true,isEdit:type=='view'?false:true  })
       const param = fieldList.body?.filter((item) => {
         return item.validateType == validateType
       })
@@ -414,6 +414,7 @@ function Index(props) {
     if (required) {
       param.required = required == 'Y' ? true : false
     }
+    param['isEdit']=type=='view'?false:true 
     const res = await queryFieldList(param)
 
     const newdata = recursion(res.body)

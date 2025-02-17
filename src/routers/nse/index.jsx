@@ -134,6 +134,12 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/cp-manager/scene-admin/details')),
               },
               {
+                path: 'cp-manager/attribute',
+                label: '属性字典',
+                role: ['M00000014'],
+                element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
+              },
+              {
                 path: 'cp-manager/contract-business',
                 label: '业务契约配置',
                 role: ['M00000009'],
@@ -258,32 +264,6 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
             ],
-          },
-          {
-            path: 'cp-manager/data-merge',
-            label: '数据合并',
-            role: ['M00000013'],
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
-          },
-          {
-            path: 'cp-manager/data-merge/detailsView',
-            label: '数据合并-查看',
-            role: ['B00000025'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
-          },
-          {
-            path: 'cp-manager/data-merge/details',
-            label: '数据合并-详情',
-            role: ['nse_merge_data:edit', 'B00000026'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
-          },
-          {
-            path: 'cp-manager/attribute',
-            label: '属性字典',
-            role: ['M00000014'],
-            element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
           },
           {
             path: 'cp-manager/attribute/completion',
