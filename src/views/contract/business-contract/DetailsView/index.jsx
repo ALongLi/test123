@@ -58,7 +58,6 @@ const DetailsView = (props) => {
           validateType="REQUEST"
           query={query}
           fieldsData={param.input}
-          type="view"
         />
       </Card>
       <Card title="契约出参">
@@ -67,7 +66,6 @@ const DetailsView = (props) => {
           validateType="RESPONSE"
           query={query}
           fieldsData={param.output}
-          type="view"
         />
       </Card>
       <History goto={goto} query={query} />

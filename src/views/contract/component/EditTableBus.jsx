@@ -9,11 +9,10 @@ import './EditTableBus.ctc.css'
 
 function Index(props) {
   const {
-    query: { epNo },
+    query: { epNo,type},
     fieldsData,
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
-    type,
   } = props
   const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
   let ids = []
@@ -129,7 +128,6 @@ function Index(props) {
   }
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
-    debugger
     const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true,isEdit:type=='view'?false:true })
     if (childNode.body?.length == 0) {
       return
