@@ -15,8 +15,8 @@ class Index extends Component {
     details: null,
   }
   async componentDidMount() {
-    let details = { isDefaultScenes: false }
     const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
+    let details = { isDefaultScenes: false, ruleNo, ruleVersion }
     if (ruleNo) {
       let res = await basicInfoDetail({
         sceneCode: ruleNo,
@@ -40,13 +40,21 @@ class Index extends Component {
       goto,
       eventPointRead,
       eventPointWrite,
-      query: { type = '' },
+      query: { type = '', ruleNo, ruleVersion },
     } = this.props
     return (
       <div className="main-con">
-        {details && <View goto={goto} details={details} type={type} roles={roles}
-          eventPointRead={eventPointRead}
-          eventPointWrite={eventPointWrite}></View>}
+        {details && (
+          <View
+            goto={goto}
+            details={details}
+            type={type}
+            roles={roles}
+            ruleNo={ruleNo}
+            ruleVersion={ruleVersion}
+            eventPointRead={eventPointRead}
+            eventPointWrite={eventPointWrite}></View>
+        )}
       </div>
     )
   }

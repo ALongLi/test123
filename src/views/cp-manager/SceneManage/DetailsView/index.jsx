@@ -13,9 +13,12 @@ import { convertStrToExpression } from '@/utils/expression'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
 import { Card, Checkbox, Col, Form, Input, InputNumber, Row, Select } from 'antd'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { connect, useSelector } from 'react-redux'
 import './index.scss'
+import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import { debounce } from 'lodash-es'
+import GraphView from '@/components/Graph2'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -49,9 +52,28 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointWrite, type = 'view', roles } = props
+  const { details, eventPointWrite, type = 'view', roles, ruleNo, ruleVersion } = props
+  const myGraphRef = useRef()
+
   const webSite = useSelector(({ common }) => common.webSite)
   const [teamRiskDomainSelect, setTeamRiskDomainSelect] = useState([])
+
+  // 模糊查询属性字典--start
+  const [optionsList, setOptionsList] = useState([])
+  const handleSearch = async (val) => {
+    if (val) {
+      let res = await fuzzyQueryAttribute({
+        queryText: val,
+        // type: 'BASIC',
+        queryCategory: false,
+      })
+      if (res.code === '0') {
+        setOptionsList(res.body)
+      } else {
+        setOptionsList([])
+      }
+    }
+  }
   useAsyncEffect(async () => {
     const { body } = await getAllDomains()
     setTeamRiskDomainSelect(body)
@@ -65,6 +87,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           riskDomain: details?.riskDomain || [],
+          cacheKeys: details?.cacheKeys || [],
           identifyCondition: convertStrToExpression(details?.identifyCondition),
         }}>
         <Card title="基本信息">
@@ -180,6 +203,55 @@ const Details = (props) => {
               </FormItem>
             </Col>
           </Row>
+        </Card>
+
+        <Card title="场景缓存">
+          <FormItem
+            label="缓存key:"
+            name="cacheKeys"
+            {...formItemLayout2}
+            // rules={[{ required: true, message: '请选择' }]}
+          >
+            <Select
+              showSearch
+              onSearch={(val) => {
+                debounce(handleSearch(val), 300)
+              }}
+              // onSelect={handleSelect}
+              disabled={type === 'view'}
+              notFoundContent={null}
+              filterOption={false}
+              placeholder="请输入选择"
+              allowClear
+              mode="multiple">
+              {optionsList.map((item) => (
+                <Option
+                  key={item.code}
+                  className={
+                    item.nodeType === 'CATEGORY' ? 'item_class' : ''
+                  }>{`${item.code} | ${item?.name}`}</Option>
+              ))}
+            </Select>
+          </FormItem>
+          <FormItem
+            label="缓存条件:"
+            name="cacheConditionExpression"
+            {...formItemLayout2}
+            // rules={[{ required: true, message: '请选择' }]}
+          >
+            <GraphView
+              ref={myGraphRef}
+              graphRef={myGraphRef}
+              id="graph-strategy"
+              configNo={ruleNo}
+              mode="view"
+              configVersion={ruleVersion}
+              configType="sceneCache"
+              graphData={details?.cacheConditionExpression || ''}
+              highlightID={[]}
+              isRuleFlag
+            />
+          </FormItem>
         </Card>
         <Card title="场景识别">
           <FormItem name="identifyCondition" {...formItemLayout}>
