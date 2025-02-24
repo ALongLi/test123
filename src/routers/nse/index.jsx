@@ -31,7 +31,6 @@ const nseRouteList = [
       }
       const res = await getTenantAndDomain()
 
-
       return res || null
     },
     children: [
@@ -149,7 +148,7 @@ const nseRouteList = [
               {
                 path: 'cp-manager/contract-business/details',
                 label: '业务契约配置-详情',
-                role: ['risk_contract:edit','B00000016'],
+                role: ['risk_contract:edit', 'B00000016'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-business/details')),
               },
@@ -219,42 +218,42 @@ const nseRouteList = [
             path: '',
             label: '业务契约',
             key: 'business-contract',
-            role:['M00000090','M00000091'],
+            role: ['M00000090', 'M00000091'],
             children: [
               {
                 path: 'business-contract/contract-list',
                 label: '契约管理',
-                role:['M00000090'],
+                role: ['M00000090'],
                 element: lazyLoad(() => import('@/pages/contract/business-contract')),
               },
               {
                 path: 'business-contract/detailsView',
                 label: '契约详情',
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/business-contract/detailsView')),
               },
               {
                 path: 'business-contract/details',
                 label: '契约编辑',
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/business-contract/details')),
               },
               {
                 path: 'business-contract/scene',
                 label: '业务契约管理',
-                role:['M00000091'],
+                role: ['M00000091'],
                 element: lazyLoad(() => import('@/pages/contract/contract-scene')),
               },
               {
                 path: 'business-contract/scene/detailsView',
                 label: '业务契约详情',
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/detailsView')),
               },
               {
                 path: 'business-contract/scene/details',
                 label: '业务契约编辑',
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
             ],
@@ -1305,11 +1304,27 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
+            path: 'basicconfig/scene/cache',
+            label: '场景缓存',
+            role: ['administrator', 'M00000102'],
+            element: lazyLoad(() => import('@/pages/basicconfig/scene-cache/list')),
+          },
+          {
+            path: 'basicconfig/scene/cache/detail',
+            label: '场景缓存详情',
+            role: ['administrator', 'B00000294'],
+            hidden: true,
+
+            element: lazyLoad(() => import('@/pages/basicconfig/scene-cache/details')),
+          },
+
+          {
             path: 'distributionPolicy/list',
             label: '数据分发策略',
             role: ['administrator', 'M00000003'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
+
           {
             path: '/distributionPolicy/details',
             label: '数据分发策略详情',

@@ -205,19 +205,17 @@ const Details = (props) => {
           </Row>
         </Card>
 
-        <Card title="场景缓存">
+        {/* <Card title="场景缓存">
           <FormItem
             label="缓存key:"
             name="cacheKeys"
             {...formItemLayout2}
-            // rules={[{ required: true, message: '请选择' }]}
           >
             <Select
               showSearch
               onSearch={(val) => {
                 debounce(handleSearch(val), 300)
               }}
-              // onSelect={handleSelect}
               disabled={type === 'view'}
               notFoundContent={null}
               filterOption={false}
@@ -237,7 +235,6 @@ const Details = (props) => {
             label="缓存条件:"
             name="cacheConditionExpression"
             {...formItemLayout2}
-            // rules={[{ required: true, message: '请选择' }]}
           >
             <GraphView
               ref={myGraphRef}
@@ -252,7 +249,7 @@ const Details = (props) => {
               isRuleFlag
             />
           </FormItem>
-        </Card>
+        </Card> */}
         <Card title="场景识别">
           <FormItem name="identifyCondition" {...formItemLayout}>
             <Expression title="" name="identifyCondition" type={'view'} />
