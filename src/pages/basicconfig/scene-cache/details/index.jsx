@@ -21,8 +21,8 @@ import { save, getDetail } from '@/services/sceneCache'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { fuzzyQueryAttribute, querySceneContractPageList } from '@/services/cp-manager'
-import { debounce } from 'lodash-es'
 import GraphView from '@/components/Graph2'
+import { debounce } from '@/utils'
 
 const FormItem = Form.Item
 const { TextArea } = Input
@@ -60,7 +60,7 @@ const Index = () => {
 
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
-  const handleSearch = async (val) => {
+  const handleSearch = debounce(async (val) => {
     if (val) {
       let res = await fuzzyQueryAttribute({
         queryText: val,
@@ -73,9 +73,9 @@ const Index = () => {
         setOptionsList([])
       }
     }
-  }
+  }, 600)
 
-  const handleSceneSearch = async (val) => {
+  const handleSceneSearch = debounce(async (val) => {
     if (val) {
       let res = await querySceneContractPageList({
         epNos: [],
@@ -85,7 +85,7 @@ const Index = () => {
       })
       setSceneCodeList(res.data)
     }
-  }
+  }, 600)
 
   const onFinish = async () => {
     let values = await form.validateFields()
@@ -162,9 +162,7 @@ const Index = () => {
                   {/* <Input placeholder="请输入场景英文名" /> */}
                   <Select
                     showSearch
-                    onSearch={(val) => {
-                      debounce(handleSceneSearch(val), 300)
-                    }}
+                    onSearch={handleSceneSearch}
                     // onSelect={handleSelect}
                     disabled={query?.sceneCode}
                     notFoundContent={null}
@@ -186,9 +184,7 @@ const Index = () => {
                 >
                   <Select
                     showSearch
-                    onSearch={(val) => {
-                      debounce(handleSearch(val), 300)
-                    }}
+                    onSearch={handleSearch}
                     // onSelect={handleSelect}
                     notFoundContent={null}
                     filterOption={false}
