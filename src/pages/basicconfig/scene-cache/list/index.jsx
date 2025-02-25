@@ -259,7 +259,7 @@ const TableList = () => {
         // toolBarRender={false}
         tableAlertRender={false}
         toolBarRender={(action, { selectedRowKeys }) => [
-          <AuthWrapper auth={['B00000294']} key="del">
+          <AuthWrapper auth={['B00000294']} key="enable">
             <Button
               key="del"
               // type="primary"
@@ -271,7 +271,7 @@ const TableList = () => {
               批量启用
             </Button>
           </AuthWrapper>,
-          <AuthWrapper auth={['B00000294']} key="del">
+          <AuthWrapper auth={['B00000294']} key="disable">
             <Button
               key="del"
               // type="primary"
