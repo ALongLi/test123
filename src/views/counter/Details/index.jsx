@@ -85,6 +85,31 @@ export const splitStrategyList = [
     value: 'BOTH_CROSS_JOIN',
   },
 ]
+
+
+export const splitMainList = [
+  {
+    label: '拆',
+    value: 'splitMain',
+  },
+  {
+    label: '不拆',
+    value: 'notSplitMain',
+  },
+ 
+]
+
+export const splitGuestList = [
+  {
+    label: '拆',
+    value: 'splitGuest',
+  },
+  {
+    label: '不拆',
+    value: 'notSplitGuest',
+  },
+ 
+]
 const Details = (props) => {
   const {
     details,
@@ -285,6 +310,7 @@ const Details = (props) => {
             <Col span={24}>
               <Form.Item label="主客体多值拆分推送方式">
                 <Space>
+                  <span>主体：</span>
                   <FormItem
                     noStyle
                     name="splitStrategy"
@@ -295,7 +321,20 @@ const Details = (props) => {
                       allowClear
                       disabled={type === 'edit' && details?.onlineData}
                       onChange={handleSplitStrategyChange}
-                      options={splitStrategyList}></Select>
+                      options={splitMainList}></Select>
+                  </FormItem>
+                  <span>客体：</span>
+                  <FormItem
+                    noStyle
+                    name="splitStrategy2"
+                    rules={[{ required: false, message: '请选择推送方式' }]}>
+                    <Select
+                      placeholder="请选择"
+                      style={{ width: '200px' }}
+                      allowClear
+                      disabled={type === 'edit' && details?.onlineData}
+                      onChange={handleSplitStrategyChange}
+                      options={splitGuestList}></Select>
                   </FormItem>
                   <Tooltip title="主客体多值拆分推送方式细节描述">
                     <a href="http://conf.ctripcorp.com/x/ZfIgSg" target="_blank" rel="noreferrer">
