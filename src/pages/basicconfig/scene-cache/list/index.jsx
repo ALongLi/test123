@@ -10,12 +10,12 @@ import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Space, Table, Tag } from 'antd'
 import { useRef, useState } from 'react'
 // import useUrlState from '@ahooksjs/use-url-state'
-import { deleteById, handleEnable } from '@/services/distributionPolicy'
+import { deleteById } from '@/services/distributionPolicy'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 
 import AuthWrapper from '@/components/AuthWrapper/index'
-import { getPageList } from '@/services/sceneCache'
+import { getPageList, handleEnable, deleteBySceneCode } from '@/services/sceneCache'
 import { getNewEnumMap, isTeant } from '@/utils'
 // const open_status = []
 // const close_status = []
@@ -121,9 +121,7 @@ const TableList = () => {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let res = await deleteById({
-          id: record?.id,
-        })
+        let res = await deleteBySceneCode(record?.sceneCode)
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
           reload()
@@ -172,7 +170,7 @@ const TableList = () => {
           onChange: setSelectedRowKeys,
           defaultSelectedRowKeys: [],
         }}
-        tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => {
+        tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected, ...rest }) => {
           const open_num = selectedRows?.reduce((pre, item) => (item?.enabled ? pre + 1 : pre), 0)
           const close_num = selectedRows?.reduce((pre, item) => (!item?.enabled ? pre + 1 : pre), 0)
           return (
@@ -258,7 +256,34 @@ const TableList = () => {
         }}
         // scroll={{ x: 1500 }}
         manualRequest={false}
-        toolBarRender={false}
+        // toolBarRender={false}
+        tableAlertRender={false}
+        toolBarRender={(action, { selectedRowKeys }) => [
+          <AuthWrapper auth={['B00000294']} key="del">
+            <Button
+              key="del"
+              // type="primary"
+              // danger
+              disabled={selectedRowKeys.length === 0}
+              onClick={async () => {
+                await handleBatchCheck(true)
+              }}>
+              批量启用
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper auth={['B00000294']} key="del">
+            <Button
+              key="del"
+              // type="primary"
+              // danger
+              disabled={selectedRowKeys.length === 0}
+              onClick={async () => {
+                await handleBatchCheck(false)
+              }}>
+              批量禁用
+            </Button>
+          </AuthWrapper>,
+        ]}
       />
     </>
   )
