@@ -6,7 +6,7 @@
  * @Description: 场景管理
  */
 import { Expression } from '@/components/index'
-import { fuzzyQueryAttribute, saveBasicInfo } from '@/services/cp-manager'
+import { saveBasicInfo } from '@/services/cp-manager'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import {
   Button,
@@ -17,20 +17,17 @@ import {
   Input,
   InputNumber,
   message,
-  Modal,
   Row,
   Select,
   Space,
 } from 'antd'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { connect, useSelector } from 'react-redux'
 
 import AuthWrapper from '@/components/AuthWrapper/index'
 import { getAllDomains } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import './index.scss'
-import GraphView from '@/components/Graph2'
-import { debounce } from 'lodash-es'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -65,28 +62,11 @@ const { TextArea } = Input
 
 const Details = (props) => {
   const { details, eventPointWrite, type, goto, ruleNo, ruleVersion } = props
-  const myGraphRef = useRef()
 
   const [teamRiskDomainSelect, setTeamRiskDomainSelect] = useState([])
   const webSite = useSelector(({ common }) => common.webSite)
   const [form] = Form.useForm()
 
-  // 模糊查询属性字典--start
-  const [optionsList, setOptionsList] = useState([])
-  const handleSearch = async (val) => {
-    if (val) {
-      let res = await fuzzyQueryAttribute({
-        queryText: val,
-        // type: 'BASIC',
-        queryCategory: false,
-      })
-      if (res.code === '0') {
-        setOptionsList(res.body)
-      } else {
-        setOptionsList([])
-      }
-    }
-  }
   /**
    * 保存
    * @param {*} values
@@ -95,28 +75,17 @@ const Details = (props) => {
     await handleSubmit(values)
   }
   const handleSubmit = async (values) => {
-    const graphData = await myGraphRef.current.getGraphData()
-
-    if (graphData?.code === '0') {
-      let res = await saveBasicInfo({
-        ...values,
-        identifyCondition: convertExpressionToStr(values?.identifyCondition),
-        id: details?.id,
-        cacheConditionExpression: graphData?.graphJSON,
-      })
-      // Loading.hide()
-      if (res.code === '0') {
-        message.success('保存成功')
-        goto('/cp-manager/scene-manage')
-      }
-      return res
-    } else {
-      Modal.warning({
-        title: '配置信息错误',
-        content: <div className={'notices'}>{graphData?.message.join('\n\r')}</div>,
-      })
-    }
     // Loading.show({ content: '正在处理', isShowCancel: true, needMask: true })
+    let res = await saveBasicInfo({
+      ...values,
+      identifyCondition: convertExpressionToStr(values?.identifyCondition),
+      id: details?.id,
+    })
+    // Loading.hide()
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/cp-manager/scene-manage')
+    }
   }
 
   useAsyncEffect(async () => {
@@ -255,49 +224,7 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        {/* <Card title="场景缓存">
-          <FormItem
-            label="缓存key:"
-            name="cacheKeys"
-            {...formItemLayout2}
-          >
-            <Select
-              showSearch
-              onSearch={(val) => {
-                debounce(handleSearch(val), 300)
-              }}
-              notFoundContent={null}
-              filterOption={false}
-              placeholder="请输入选择"
-              allowClear
-              mode="multiple">
-              {optionsList.map((item) => (
-                <Option
-                  key={item.code}
-                  className={
-                    item.nodeType === 'CATEGORY' ? 'item_class' : ''
-                  }>{`${item.code} | ${item?.name}`}</Option>
-              ))}
-            </Select>
-          </FormItem>
-          <FormItem
-            label="缓存条件:"
-            name="cacheConditionExpression"
-            {...formItemLayout2}
-          >
-            <GraphView
-              ref={myGraphRef}
-              graphRef={myGraphRef}
-              id="graph-strategy"
-              configNo={ruleNo}
-              configVersion={ruleVersion}
-              configType="sceneCache"
-              graphData={details?.cacheConditionExpression || ''}
-              highlightID={[]}
-              isRuleFlag
-            />
-          </FormItem>
-        </Card> */}
+
         <Card title="场景识别">
           <FormItem name="identifyCondition" {...formItemLayout}>
             <Expression title="" name="identifyCondition" type={type} />
