@@ -213,7 +213,7 @@ const Index = () => {
                     graphRef={myGraphRef}
                     id="graph-strategy"
                     configNo={query?.sceneCode}
-                    configVersion={'' + query?.id}
+                    configVersion={null}
                     configType="sceneCache"
                     graphData={details?.cacheConditionExpression || ''}
                     highlightID={[]}

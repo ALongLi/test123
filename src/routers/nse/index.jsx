@@ -1306,13 +1306,13 @@ const nseRouteList = [
           {
             path: 'basicconfig/scene/cache',
             label: '场景缓存',
-            role: ['administrator', 'M00000102'],
+            role: ['M00000102'],
             element: lazyLoad(() => import('@/pages/basicconfig/scene-cache/list')),
           },
           {
             path: 'basicconfig/scene/cache/detail',
             label: '场景缓存详情',
-            role: ['administrator', 'B00000294'],
+            role: ['B00000294'],
             hidden: true,
 
             element: lazyLoad(() => import('@/pages/basicconfig/scene-cache/details')),
