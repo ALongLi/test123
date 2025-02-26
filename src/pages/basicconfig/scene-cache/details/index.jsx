@@ -246,7 +246,7 @@ const Index = () => {
               </Button>
               <Button
                 onClick={() => {
-                  goto('/distributionPolicy/list')
+                  goto('/basicconfig/scene/cache')
                 }}>
                 返回列表页
               </Button>
