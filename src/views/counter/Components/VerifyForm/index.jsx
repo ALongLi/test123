@@ -3,7 +3,9 @@ import { Form, Button, Select, DatePicker, message, Space, Input, Tag } from 'an
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import ModalTable from '../../Modal/VerityTable'
-import { mark, valid, getVerifyActionKeyOptions, getValidList } from '@/services/counter'
+import { mark, valid, getVerifyActionKeyOptions, getValidList,
+  getDimensionsList
+} from '@/services/counter'
 import { useSelector } from 'react-redux'
 import moment from 'moment'
 import { useSetState } from 'ahooks'
@@ -42,16 +44,24 @@ const Index = (props) => {
   })
   const [list, setList] = useState({ columns: [], dataSource: [] })
   const [isModalVisible, setIsModalVisible] = useState(false)
+  const  [dimensionsList, setDimensionsList] = useState([])
   useEffect(() => {
     ;(async () => {
       if (!details?.flowName) return
       let res = await getVerifyActionKeyOptions({
         flowName: details?.flowName,
       })
+      let dimensionsRes = await getDimensionsList({
+        flowName: details?.flowName,
+      })
+
       if (res.code === '0') {
         setTable({
           actionKeyOptions: res.body,
         })
+      }
+      if(dimensionsRes.code === '0'){
+        setDimensionsList(dimensionsRes.body)
       }
     })()
     
@@ -60,6 +70,13 @@ const Index = (props) => {
     queryValidList()
     
   }, [])
+  const  principalOptions = dimensionsList?.map((item,index) => {
+    return {
+      dataIndex: item,
+      title: item,
+      ellipsis: true,
+    }
+  })
   const columns = [
     {
       dataIndex: 'actionKey',
@@ -82,11 +99,12 @@ const Index = (props) => {
       title: '操作人',
       ellipsis: true,
     },
-    {
-      dataIndex: 'principal',
-      title: '统计主体',
-      ellipsis: true,
-    },
+    // {
+    //   dataIndex: 'principal',
+    //   title: '统计主体22',
+    //   ellipsis: true,
+    // },
+    ...principalOptions,
     {
       dataIndex: 'timeEnd',
       title: '统计截止时间',
@@ -256,12 +274,24 @@ const Index = (props) => {
             ))}
           </Select>
         </Form.Item>
-        <Form.Item
+        {/* <Form.Item
           label="统计主体"
           name="principal"
           rules={[{ required: false, message: '请输入' }]}>
           <Input placeholder="多个用逗号隔开,为空查询最近200条" />
-        </Form.Item>
+        </Form.Item> */}
+        {dimensionsList?.map((item,index) => {
+          return (
+            <Form.Item
+              key={index}
+              label={item}
+              name={item}
+              rules={[{ required: false, message: '请输入' }]}>
+              <Input placeholder="多个用逗号隔开,为空查询最近200条"/>
+            </Form.Item>
+          )
+
+        })}
         <Form.Item
           label="统计截止时间"
           name="endTime"
