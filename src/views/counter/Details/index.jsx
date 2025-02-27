@@ -12,6 +12,14 @@ import {
   notification,
   Tooltip,
 } from 'antd'
+import {
+  PlusOutlined,
+  ExclamationCircleOutlined,
+  DeleteTwoTone,
+  PlusCircleTwoTone,
+  InfoCircleOutlined,
+  MinusCircleOutlined
+} from '@ant-design/icons'
 import { saveCounter, updateCounter } from '@/services/counter'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { checkQualified } from '@/utils/common'
@@ -22,6 +30,7 @@ import { useSelector } from 'react-redux'
 import './index.scss'
 // import { useSetState } from 'ahooks'
 const FormItem = Form.Item
+const FormList = Form.List
 const layout = {
   labelCol: {
     xs: { span: 8 },
@@ -30,6 +39,14 @@ const layout = {
   wrapperCol: {
     xs: { span: 16 },
     sm: { span: 10 },
+  },
+}
+const customLayout = {
+  labelCol: {
+    span: 5,
+  },
+  wrapperCol: {
+    span: 18,
   },
 }
 const { Option } = Select
@@ -131,11 +148,14 @@ const Details = (props) => {
   const [proTableForm] = Form.useForm()
   //统计项相关props ---end
   const [splitStrategyVal, setSplitStrategyVal] = useState(details?.splitStrategy || 'NONE')
-  /**
+
+ 
+ /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
+    console.log('values提交', values)
     let res = {}
     if (editableKeys?.length > 0) {
       message.warning('有未保存的统计项,请保存后重试!!!')
@@ -199,6 +219,7 @@ const Details = (props) => {
       }
     }
   }
+
   // 模糊查询属性字典 --end
   return (
     <div className="counter-details">
@@ -212,6 +233,8 @@ const Details = (props) => {
           flowName: type === 'copy' ? `${details.flowName}_copy` : details?.flowName,
           splitStrategy: splitStrategyVal,
           platform: Array.isArray(details?.platform) ? details?.platform : [],
+          splitStrategyMain: (splitStrategyVal === 'PRINCIPAL' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitMain' : 'notSplitMain',
+          splitStrategyGuest: (splitStrategyVal === 'ACTION_FIELD' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitGuest' : 'notSplitGuest',
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -234,17 +257,6 @@ const Details = (props) => {
                 <Input placeholder="请输入流量中文名" />
               </FormItem>
             </Col>
-            {/* <Col span={24}>
-              <FormItem
-                shouldUpdate={(prevValues, currentValues) =>
-                  prevValues.dataType !== currentValues.dataType
-                }
-                noStyle>
-                {({ getFieldValue }) => {
-                  const dataTypeVal = getFieldValue('dataType')
-                }}
-              </FormItem>
-            </Col> */}
             <Col span={24}>
               <FormItem label="备注信息" name="remark">
                 <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
@@ -313,7 +325,7 @@ const Details = (props) => {
                   <span>主体：</span>
                   <FormItem
                     noStyle
-                    name="splitStrategy"
+                    name="splitStrategyMain"
                     rules={[{ required: false, message: '请选择推送方式' }]}>
                     <Select
                       placeholder="请选择"
@@ -326,7 +338,7 @@ const Details = (props) => {
                   <span>客体：</span>
                   <FormItem
                     noStyle
-                    name="splitStrategy2"
+                    name="splitStrategyGuest"
                     rules={[{ required: false, message: '请选择推送方式' }]}>
                     <Select
                       placeholder="请选择"
@@ -361,7 +373,84 @@ const Details = (props) => {
               />
             </Col>
             <Col span={24} className="mt20">
-              <FormItem
+                <FormList
+                  name="principals"
+                  initialValue={[{ code: null }]}
+               
+                >
+                  {(fields, { add, remove }) => (
+                    <>
+                      {fields.map(({ key, name, fieldKey, ...restField }) => (
+                        <div 
+                          key={key} 
+                          style={{ 
+                            display: 'flex',
+                            alignItems: 'flex-start', // 顶部对齐防止换行错位
+                            gap: 10, // 控制元素间距
+                            marginBottom: 8 // 下方留白
+                          }}
+                        >
+                          <FormItem
+                             {...customLayout}
+                            {...restField}
+                            name={[name, 'code']}
+                            label={`主体${key + 1}：统计主体`}
+                            fieldKey={[fieldKey, 'code']}
+                            style={{ 
+                              width: '50%',
+                              marginBottom: 0 // 去除表单项默认间距
+                            }}
+                            rules={[{ required: true, message: '请选择统计主体' }]}
+                          >
+                            <Select
+                              placeholder="请选择"
+                              allowClear
+                              showSearch
+                              style={{ width: '100%' }}
+                              onSearch={handleSearch}
+                              disabled={type === 'edit' && details?.onlineData}
+                            >
+                               {optionsList.map((item) => (
+                                <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                              ))}
+                            </Select>
+                          </FormItem>
+                          
+                          {/* 按钮容器 */}
+                          <div style={{ 
+                            display: 'flex',
+                            alignItems: 'center',
+                            height: 32, // 与Select高度对齐
+                            marginTop: 4 // 微调垂直对齐
+                          }}>
+                            <Button
+                              type="text"
+                              onClick={() => add()}
+                              icon={<PlusCircleTwoTone />}
+                              style={{ 
+                                padding: '0 4px',
+                                height: 32 
+                              }}
+                            />
+                            <Button
+                              type="text"
+                              onClick={() => remove(name)}
+                              danger
+                              icon={<MinusCircleOutlined />}
+                              style={{ 
+                                padding: '0 4px',
+                                height: 32 
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </FormList>
+              </Col>
+            
+              {/* <FormItem
                 label="统计主体"
                 name="principal"
                 rules={[{ required: true, message: '请选择' }]}>
@@ -376,8 +465,7 @@ const Details = (props) => {
                     <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
                   ))}
                 </Select>
-              </FormItem>
-            </Col>
+              </FormItem> */}
             <Col span={24}>
               <EditTable
                 type={type}
