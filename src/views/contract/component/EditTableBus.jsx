@@ -283,7 +283,7 @@ function Index(props) {
   const delRow = async (ids) => {
     let delPostIdList = []
     ids.forEach((id) => {
-      if (id.indexOf('add_0') > -1) {
+      if (id.indexOf('add') > -1) {
       } else {
         //需要提交给服务端删除的
         delPostIdList.push(id)
