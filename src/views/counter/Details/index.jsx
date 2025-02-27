@@ -158,6 +158,11 @@ const Details = (props) => {
    */
   const submit = async (values) => {
     console.log('values提交', values)
+    console.log('splitStrategyVal', splitStrategyVal)
+    const  principalList = values?.principals && values?.principals?.length > 0  ? values?.principals.map(item=>item.code) : []; // 主体列表
+    console.log('principalList',principalList)
+    delete values.splitStrategyGuest
+    delete values.splitStrategyMain
     let res = {}
     if (editableKeys?.length > 0) {
       message.warning('有未保存的统计项,请保存后重试!!!')
@@ -174,6 +179,8 @@ const Details = (props) => {
         // 编辑保存
         res = await updateCounter({
           ...values,
+          principals:principalList,
+          splitStrategy: splitStrategyVal,
           dataFlowRule: graphData?.graphJSON,
           actionList,
         })
@@ -181,6 +188,8 @@ const Details = (props) => {
         // 新增与复制保存
         res = await saveCounter({
           ...values,
+          principals:principalList,
+          splitStrategy: splitStrategyVal,
           dataFlowRule: graphData?.graphJSON,
           actionList,
         })
@@ -286,15 +295,15 @@ const handleSplitStrategyChangeGuest = (val) => {
       const  codeList = principalList.map(item=>item.code)
       console.log('codeList',codeList)
       const sortListRes = await dimensionsSort({
-          principals: codeList,
-        
-        })
-        const  {body:sortList, code} = sortListRes || {}
-        console.log('sortList',sortList)
-        if(sortList && sortList.length >0 ){
-          const newPrincipalList = sortList.map(principal => ({ code: principal }))
-          form.setFieldsValue({principals:newPrincipalList})
-        }
+        principals: codeList,
+      
+      })
+      const  {body:sortList, code} = sortListRes || {}
+      console.log('sortList',sortList)
+      if(sortList && sortList.length >0 ){
+        const newPrincipalList = sortList.map(principal => ({ code: principal }))
+        form.setFieldsValue({principals:newPrincipalList})
+      }
 
   }
   
