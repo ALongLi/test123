@@ -1,20 +1,21 @@
-import React, { useState, useEffect,useRef,useMemo  } from 'react'
-import { Button,Timeline,Tree } from 'antd'
-import { LeftCircleOutlined,RightCircleOutlined } from '@ant-design/icons'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
+import { Button, Timeline, Tree } from 'antd'
+import { LeftCircleOutlined, LeftOutlined, DownOutlined, RightCircleOutlined } from '@ant-design/icons'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks';
 import { isCanOption } from '@/utils/member'
+
 export default function logDetail(props) {
-  const {  dataSource,roles,logDetail = [] } = props || {}
-  const [loading , setLoading] = useState(true) // 页面loading
-  const [leftTreeData,setLeftTreeData] = useState([]) //左侧树 数据
+  const { dataSource, roles, logDetail = [] } = props || {}
+  const [loading, setLoading] = useState(true) // 页面loading
+  const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
   const [selectedKeys, setSelectedKeys] = useState([]); // 初始选择的菜单项，默认选中第一个
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
-  const [isCollapsed, setIsCollapsed] = useState(false);  
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const calculateDelayTime = (createdAt, committedAt) => {
-      return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
+    return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
   };
   const { TreeNode } = Tree;
   const calculateAnChorStr = (logPrefix) => {
@@ -24,95 +25,106 @@ export default function logDetail(props) {
   };
   const generateTreeData = (traceLogTmLnNodes) => {
     const treeDataList = traceLogTmLnNodes?.map((item, index) => {
-        const Str = item.data.logPrefix;
-        const anChorStr = calculateAnChorStr(Str);
-        const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
-        return {
-            title: renderTreeNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
-            key: item.dataIndex + item.data.logPrefix,
-            contentId: item.dataIndex + item.data.logPrefix,
-            children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync') : null,
-        };
+      const Str = item.data.logPrefix;
+      const anChorStr = calculateAnChorStr(Str);
+      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+      return {
+        title: renderTreeNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
+        key: item.dataIndex + item.data.logPrefix,
+        contentId: item.dataIndex + item.data.logPrefix,
+        children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync') : null,
+      };
     });
     return treeDataList;
   };
+
   const LogDetailItem = React.memo(({ item }) => {
+    const [isExpanded, setIsExpanded] = useState(true)
+   
     const renderedItems = useMemo(() => {
-        const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
-        const anChorStr = calculateAnChorStr(item.data.logPrefix);
-        return (
-            <div
-                key={item.dataIndex + item.data.logPrefix}
-                id={item.dataIndex + item.data.logPrefix}
-                className='timeLineCon'
-                
-            >
-                <div className='timeTop' >
-                    {/* <span className='titleIcon'  onClick={(e) => {
-                    logDetailClick(item.dataIndex + item.data.logPrefix,e)
-                  }}><img  src='/static/clickIcon.svg' alt='' /></span> */}
-                    <span className='logPre'>{item.data.logPrefix}</span>
-                    <span className='logPre'>{'[' + item.data.ip + ']'}</span>
-                    <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
-                    <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-                </div>
-                {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-                {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
+      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+      const anChorStr = calculateAnChorStr(item.data.logPrefix);
+      return (
+        <div
+          key={item.dataIndex + item.data.logPrefix}
+          id={item.dataIndex + item.data.logPrefix}
+          className='timeLineCon'
+        >
+          <div
+            className='timeTop'
+            onClick={() => {
+              setIsExpanded(prev => !prev)
+            }}>
+            <span className='logPre'>{item.data.logPrefix}</span>
+            <span className='logPre'>{'[' + item.data.ip + ']'}</span>
+            <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
+            <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+            <span>{isExpanded?<DownOutlined className='collapseIcon'/>:<LeftOutlined className='collapseIcon' />}</span>
+          </div>
+          {isExpanded&&<div className='logDetail'>
+            <div className='detailContent'>
+            {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+            {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
             </div>
-        );
-    }, [item]);
+          </div>}
+        </div>
+      );
+    }, [item,isExpanded]);
+
+
     return (<div>{renderedItems}</div>)
   });
+
   const LogDetailList = ({ nodes, domain }) => {
     return nodes.map((item, index) => <LogDetailItem item={item} key={index} />);
   };
-  const getClassName = (key) => {  
+  const getClassName = (key) => {
     return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名  
-  };  
+  };
   //  加载一级树节点
   const renderTreeNode = (title) => {
-      return <div className='titleCon' >
-          <div 
-              className="boldText"
-            >{title?.logPrefix}</div>
-          <div className='titleTimes' style={{background:getTimeBack(title?.logTime),color:getTimeColor(title?.logTime)}}>{title?.logTime}</div>
-        </div>;
+    return <div className='titleCon' >
+      <div
+        className="boldText"
+      >{title?.logPrefix}</div>
+      <div className='titleTimes' style={{ background: getTimeBack(title?.logTime), color: getTimeColor(title?.logTime) }}>{title?.logTime}</div>
+    </div>;
   };
   // 加载子级树节点
   const renderChildNode = (title) => {
     return <div className='titleCon'>
-         <div
-            className="titleText"
-          >{title?.logPrefix}</div>
-         <div className='titleTimes' style={{background:getTimeBack(title?.logTime),color:getTimeColor(title?.logTime)}}>{title?.logTime}</div>
-      </div>;
+      <div
+        className="titleText"
+      >{title?.logPrefix}</div>
+      <div className='titleTimes' style={{ background: getTimeBack(title?.logTime), color: getTimeColor(title?.logTime) }}>{title?.logTime}</div>
+    </div>;
   };
   // 导航树子节点设置
-  const renderChildTree= (nodes , domain , execEngine) => {
+  const renderChildTree = (nodes, domain, execEngine) => {
     const treeChildNode = nodes.map((item, index) => {
       var Str = item.data.logPrefix
       var pos1 = Str.lastIndexOf('[')
       var pos2 = Str.lastIndexOf(']')
       var delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt)
-      let childrenData=[]
-      if(pos1 > 1 && Str[pos1-1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
+      let childrenData = []
+      if (pos1 > 1 && Str[pos1 - 1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
         pos1 = pos1 - 1
       }
-      var anChorStr = Str.substring(pos1+1,pos2)
+      var anChorStr = Str.substring(pos1 + 1, pos2)
       if (Str.match('风险域')) {
         domain = anChorStr
       }
-      if(Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')){
-        childrenData=[]
-      }else{
-        childrenData=item.nodes?renderChildTree(item.nodes, anChorStr, 'sync') :null
+      if (Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')) {
+        childrenData = []
+      } else {
+        childrenData = item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync') : null
       }
       return {
-        title: renderChildNode({logPrefix:item.data.logPrefix,logTime:delayTime+"ms",dataIndex:item.dataIndex+ item.data.logPrefix}),
-        key: item.dataIndex+ item.data.logPrefix,
-        contentId: item.dataIndex+ item.data.logPrefix,
-        children:childrenData,
-  
+        title: renderChildNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
+        key: item.dataIndex + item.data.logPrefix,
+        contentId: item.dataIndex + item.data.logPrefix,
+        children: childrenData,
+
       }
     })
     return treeChildNode
@@ -120,52 +132,52 @@ export default function logDetail(props) {
   // 耗时的背景色设置
   const getTimeBack = (itemVal) => {
     const item = parseFloat(itemVal)
-    if(item < 100) {
+    if (item < 100) {
       return '#369090'
     }
     else if (item > 300) {
       return '#FA5C14'
     }
-    else  {
+    else {
       return '#f6ff00'
     }
   }
-   // 耗时的字体颜色设置
-   const getTimeColor = (itemVal) => {
+  // 耗时的字体颜色设置
+  const getTimeColor = (itemVal) => {
     const item = parseFloat(itemVal)
-    if(item < 100) {
-       return '#fff'
+    if (item < 100) {
+      return '#fff'
     }
     else if (item > 300) {
       return '#fff'
     }
-    else  {
+    else {
       return '#000'
     }
   }
   // DEBUG 数据展示
-  const renderTraceLoggerDataList = (items , logPrefix) => {
-    const dom = items.map((item,index) => {
-      return <div key={index+logPrefix} style={{wordBreak:'break-all'}}>{item}</div>
+  const renderTraceLoggerDataList = (items, logPrefix) => {
+    const dom = items.map((item, index) => {
+      return <div key={index + logPrefix} style={{ wordBreak: 'break-all' }}>{item}</div>
     })
 
     // const isshow=isCanOption(roles, ['risk_event_feature:view'])
-    const isshow= true
-    return <div className='traceLoggerBorder'  style={{display: isshow?'block':null}}>{dom}</div>
+    const isshow = true
+    return <div className='traceLoggerBorder' style={{ display: isshow ? 'block' : null }}>{dom}</div>
   }
   // 树节点点击锚点
   const onSelect = (selectedKeys, info) => {
     // setSelectedKeys(selectedKeys); // 更新选中的菜单项
- 
+
     const selectedKey = selectedKeys[0];
-   
+
     if (selectedKey) {
       // 使用 scrollIntoView 方法滚动到目标元素
       document.getElementById(selectedKey)?.scrollIntoView({ behavior: 'smooth' });
     }
   };
   const expandToNode = (treeData, targetKey) => {
-  
+
     const keys = [];
     const findExpandedKeys = (data, key) => {
       for (const node of data) {
@@ -183,49 +195,50 @@ export default function logDetail(props) {
     findExpandedKeys(treeData, targetKey);
   };
   // 日志详情页 属性点击时  反向查找树节点的
-  const logDetailClick = (id,event) => {
-   
+  const logDetailClick = (id, event) => {
+
     setSelectedKeys([id])
-    expandToNode(leftTreeData,id);
+    expandToNode(leftTreeData, id);
 
   };
 
 
 
-  const treeData = useMemo(() => {  
-    const generatedTreeData =  generateTreeData(logDetail);  
+  const treeData = useMemo(() => {
+    const generatedTreeData = generateTreeData(logDetail);
+    console.log('产生树数据----', generatedTreeData)
     // 遍历生成的树形数据，确保所有一级节点都有 children 属性  
-    function ensureChildren(nodes) {  
-      return nodes.map(node => {  
+    function ensureChildren(nodes) {
+      return nodes.map(node => {
         // 对于没有 children 的节点，为其分配一个空数组  
-        if (!node.children) {  
-          node.children = [];  
-        }  
+        if (!node.children) {
+          node.children = [];
+        }
         // 如果节点有子节点，递归地确保这些子节点也有 children 属性  
-        if (node.children) {  
-          node.children = ensureChildren(node.children);  
-        }  
-        return node;  
-      });  
-    }  
-      
+        if (node.children) {
+          node.children = ensureChildren(node.children);
+        }
+        return node;
+      });
+    }
+
     // 对顶级节点调用 ensureChildren 函数  
-    return ensureChildren(generatedTreeData);  
+    return ensureChildren(generatedTreeData);
   }, []); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算 （可能有白屏问题。待优化）
 
   useEffect(() => {
-   
+
     const targetElement = targetElementRef.current;
     const marginElement = marginElementRef.current;
-    if (!targetElement || !marginElement) {  
+    if (!targetElement || !marginElement) {
       return; // 如果引用无效，则不执行任何操作  
-    }  
+    }
     if (targetElement && marginElement) {
       const resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
           if (entry.target === targetElement) {
             const targetWidth = entry.contentRect.width;
-            marginElement.style.marginLeft = `${targetWidth+20}px`;
+            marginElement.style.marginLeft = `${targetWidth + 20}px`;
           }
         }
       });
@@ -238,17 +251,17 @@ export default function logDetail(props) {
       };
     }
   }, [targetElementRef, marginElementRef]);
-  const leftSiderStyle = {  
-    width: isCollapsed ? '30px' : 'auto', 
+  const leftSiderStyle = {
+    width: isCollapsed ? '30px' : 'auto',
     transition: 'width 0.3s ease', // 添加过渡效果  
-  };   
-  const rightConStyle = {  
+  };
+  const rightConStyle = {
     marginLeft: isCollapsed ? '30px' : 'auto', // 与 leftSider 的宽度相匹配  
     transition: 'margin-left 0.3s ease', // 添加过渡效果  
-  };  
+  };
   const handleCollapse = () => {
-    setIsCollapsed(!isCollapsed);  
-  }; 
+    setIsCollapsed(!isCollapsed);
+  };
   // 渲染树的子节点
   const renderTreeNodes = (data) =>
     data.map((item) => {
@@ -260,48 +273,48 @@ export default function logDetail(props) {
         );
       }
       return <TreeNode {...item} />;
-  });
+    });
   return (
-      <div className="runlog-detail" >
-        <div className='detailCon'>
-            <div className='leftSider' style={leftSiderStyle}    ref={targetElementRef}>
-              <div className='leftTreeCon'>
-                  <div className='headCon'>
-                     {!isCollapsed &&  (<div>快捷导航</div>) }
-                     <div onClick={handleCollapse}>{isCollapsed ? (<RightCircleOutlined title='展开'/>) : (<LeftCircleOutlined title='收起'/>)}</div>
-                  </div>
+    <div className="runlog-detail" >
+      <div className='detailCon'>
+        <div className='leftSider' style={leftSiderStyle} ref={targetElementRef}>
+          <div className='leftTreeCon'>
+            <div className='headCon'>
+              {!isCollapsed && (<div>快捷导航</div>)}
+              <div onClick={handleCollapse}>{isCollapsed ? (<RightCircleOutlined title='展开' />) : (<LeftCircleOutlined title='收起' />)}</div>
+            </div>
 
-                {!isCollapsed && (
-                  <div className='treeBox'>
-                      <Tree 
-                        defaultExpandedKeys={treeData.map(item => item.key)} 
-                        onSelect={onSelect}
-                        >
-                          {renderTreeNodes(treeData)}
-                        </Tree>
-                  </div>
-                )}
-              </div>    
-            </div>
-            {/* 右侧内容区 */}
-            <div className='rightCon' tyle={rightConStyle}  ref={marginElementRef}>
-              <div className='headCon'>
-                  跟踪日志
+            {!isCollapsed && (
+              <div className='treeBox'>
+                <Tree
+                  defaultExpandedKeys={treeData.map(item => item.key)}
+                  onSelect={onSelect}
+                >
+                  {renderTreeNodes(treeData)}
+                </Tree>
               </div>
-              <div
-                className="site-layout-background"
-                style={{
-                  padding: 0,
-                  margin: 0,
-                  minHeight: 280,
-                }}
-              >
-                 <div>
-                  {logDetail?.map((item, index) => <LogDetailItem item={item} key={index} />)}
-                  </div>
-              </div>
+            )}
+          </div>
+        </div>
+        {/* 右侧内容区 */}
+        <div className='rightCon' style={rightConStyle} ref={marginElementRef}>
+          <div className='headCon'>
+            跟踪日志
+          </div>
+          <div
+            className="site-layout-background"
+            style={{
+              padding: 0,
+              margin: 0,
+              minHeight: 280,
+            }}
+          >
+            <div>
+              {logDetail?.map((item, index) => <LogDetailItem item={item} key={index} />)}
             </div>
+          </div>
         </div>
       </div>
+    </div>
   )
 }
