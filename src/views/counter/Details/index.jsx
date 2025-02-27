@@ -405,18 +405,7 @@ const handleSplitStrategyChangeGuest = (val) => {
                       options={splitGuestList}></Select>
                   </FormItem>
 
-                  <FormItem
-                    noStyle
-                    name="splitStrategy"
-                    rules={[{ required: false, message: '请选择推送方式' }]}>
-                    <Select
-                      placeholder="请选择"
-                      style={{ width: '200px' }}
-                     // allowClear
-                      disabled={type === 'edit' && details?.onlineData}
-                      onChange={handleSplitStrategyChange}
-                      options={splitStrategyList}></Select>
-                  </FormItem>
+               
                   <Tooltip title="主客体多值拆分推送方式细节描述">
                     <a href="http://conf.ctripcorp.com/x/ZfIgSg" target="_blank" rel="noreferrer">
                       帮助文档
