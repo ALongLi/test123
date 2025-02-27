@@ -20,7 +20,7 @@ import {
   InfoCircleOutlined,
   MinusCircleOutlined
 } from '@ant-design/icons'
-import { saveCounter, updateCounter } from '@/services/counter'
+import { saveCounter, updateCounter,dimensionsSort } from '@/services/counter'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
@@ -171,12 +171,14 @@ const Details = (props) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (graphData?.code === '0') {
       if (type === 'edit') {
+        // 编辑保存
         res = await updateCounter({
           ...values,
           dataFlowRule: graphData?.graphJSON,
           actionList,
         })
       } else if (type === 'add' || type === 'copy') {
+        // 新增与复制保存
         res = await saveCounter({
           ...values,
           dataFlowRule: graphData?.graphJSON,
@@ -225,10 +227,10 @@ const Details = (props) => {
   }else{  // 客体不拆
     if(val==='splitMain'){ // 拆
       setSplitStrategyVal('PRINCIPAL') // 拆-不拆
-      console.log('splitStrategyVal555',splitStrategyVal)
+      
     }else {
       setSplitStrategyVal('NONE') // 不拆 - 不拆
-      console.log('splitStrategyVal666',splitStrategyVal)
+      
   }
  
  }
@@ -242,19 +244,19 @@ const handleSplitStrategyChangeGuest = (val) => {
   if(mainSplit==='splitMain'){ // 主体拆
     if(val==='splitGuest'){ // 拆
       setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆
-      console.log('splitStrategyVal777',splitStrategyVal)
+     
     }else {
       setSplitStrategyVal('PRINCIPAL') // 拆 - 不拆
-      console.log('splitStrategyVal888',splitStrategyVal)
+      
     }
    
   }else{ // 主体不拆
     if(val==='splitGuest'){ // 拆
       setSplitStrategyVal('ACTION_FIELD') // 不拆-拆
-      console.log('splitStrategyVal999',splitStrategyVal)
+     
     }else {
       setSplitStrategyVal('NONE') // 不拆 - 不拆
-      console.log('splitStrategyVal000',splitStrategyVal)
+      
   }
  }
  
@@ -275,7 +277,27 @@ const handleSplitStrategyChangeGuest = (val) => {
       }
     }
   }
+  
+  // 校验统计主体顺序并重新排序
 
+   const sortPrincipal = async() => {
+      console.log('values统计主体',form.getFieldValue('principals'))
+      const  principalList = form.getFieldValue('principals');
+      const  codeList = principalList.map(item=>item.code)
+      console.log('codeList',codeList)
+      const sortListRes = await dimensionsSort({
+          principals: codeList,
+        
+        })
+        const  {body:sortList, code} = sortListRes || {}
+        console.log('sortList',sortList)
+        if(sortList && sortList.length >0 ){
+          const newPrincipalList = sortList.map(principal => ({ code: principal }))
+          form.setFieldsValue({principals:newPrincipalList})
+        }
+
+  }
+  
   // 模糊查询属性字典 --end
   return (
     <div className="counter-details">
@@ -291,6 +313,7 @@ const handleSplitStrategyChangeGuest = (val) => {
           platform: Array.isArray(details?.platform) ? details?.platform : [],
           splitStrategyMain: (splitStrategyVal === 'PRINCIPAL' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitMain' : 'notSplitMain',
           splitStrategyGuest: (splitStrategyVal === 'ACTION_FIELD' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitGuest' : 'notSplitGuest',
+          principals: details?.principals && details?.principals.length > 0 ? details?.principals?.map(principal => ({ code: principal })): [{ code: null }],
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -433,7 +456,7 @@ const handleSplitStrategyChangeGuest = (val) => {
             <Col span={24} className="mt20">
                 <FormList
                   name="principals"
-                  initialValue={[{ code: null }]}
+                  initialValue={details?.principals && details?.principals.length > 0 ? details?.principals?.map(principal => ({ code: principal })): [{ code: null }]}
                
                 >
                   {(fields, { add, remove }) => (
@@ -507,7 +530,22 @@ const handleSplitStrategyChangeGuest = (val) => {
                   )}
                 </FormList>
               </Col>
-            
+              <Col span={24}>
+             <Space>
+                  <Button
+                    type='primary'
+                    style={{  marginLeft: '200px',marginTop:'10px'}} 
+                    onClick={sortPrincipal}
+
+                  
+                  >主体格式化排序</Button>
+                  <div style={{color:'#666',lineHeight:'20px',marginTop:'20px'}}>
+
+                      提示：主体排序顺序对应多主体流量查询视图入参传参顺序
+                    </div>          
+                </Space>
+               
+              </Col>
               {/* <FormItem
                 label="统计主体"
                 name="principal"
