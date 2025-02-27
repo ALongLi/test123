@@ -176,7 +176,6 @@ const Index = () => {
                 </FormItem>
               </Col>
               <Col span={24}>
-                {' '}
                 <FormItem
                   label="缓存key:"
                   name="cacheKeys"
