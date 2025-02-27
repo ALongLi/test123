@@ -307,10 +307,12 @@ class Calculate extends React.Component<IProp, IState> {
     delNode(id)
   }
   handleSearch = async (v: string) => {
-    const { extend } = this.props
+    const { extend, configType } = this.props
     if (v.length >= 3) {
       const attrResult = await getAttrFeature({
         masterDecisionFlowNo: extend.masterFlowNo,
+        onlyQueryAttribute: configType == 'sceneCache' ? true : false,
+
         queryText: v,
       })
       this.setState({
@@ -410,6 +412,9 @@ class Calculate extends React.Component<IProp, IState> {
     let placeholder = '请选择左值(特征、属性、指标)'
     if (configType === 'fastRule') {
       placeholder = '请选择左值(特征、属性)'
+    }
+    if (configType === 'sceneCache') {
+      placeholder = '请选择左值(属性)'
     }
     if (window.tenantAndDomain?.rsk_tenant_id != 'finance') {
       placeholder = '请选择左值(特征、属性)'
