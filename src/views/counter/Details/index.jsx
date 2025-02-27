@@ -137,6 +137,7 @@ const Details = (props) => {
     ruleNo,
     ruleVersion,
   } = props
+  console.log('details', details)
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
@@ -149,7 +150,8 @@ const Details = (props) => {
   //统计项相关props ---end
   const [splitStrategyVal, setSplitStrategyVal] = useState(details?.splitStrategy || 'NONE')
 
- 
+ // 主体拆分选择
+
  /**
    * 保存
    * @param {Object} values
@@ -201,9 +203,63 @@ const Details = (props) => {
     }
   }
 
-  const handleSplitStrategyChange = (val) => {
-    setSplitStrategyVal(val)
+  // const handleSplitStrategyChange = (val) => {
+   
+  //   setSplitStrategyVal(val)
+  //   console.log('splitStrategyVal',splitStrategyVal)
+  // }
+  // 主体拆分下拉选择
+ const handleSplitStrategyChangeMain = (val) => {
+  const guestSplit= form.getFieldValue('splitStrategyGuest')
+  console.log('guestSplit',guestSplit,val)
+  if(guestSplit==='splitGuest'){ // 客体拆
+    if(val==='splitMain'){ // 拆
+      setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆
+      
+     
+    }else {
+      setSplitStrategyVal('ACTION_FIELD') // 不拆 - 拆
+     
+    }
+   
+  }else{  // 客体不拆
+    if(val==='splitMain'){ // 拆
+      setSplitStrategyVal('PRINCIPAL') // 拆-不拆
+      console.log('splitStrategyVal555',splitStrategyVal)
+    }else {
+      setSplitStrategyVal('NONE') // 不拆 - 不拆
+      console.log('splitStrategyVal666',splitStrategyVal)
   }
+ 
+ }
+
+}
+
+// 客体拆分下拉选择
+const handleSplitStrategyChangeGuest = (val) => {
+  const mainSplit= form.getFieldValue('splitStrategyMain')
+  console.log('mainSplit',mainSplit)
+  if(mainSplit==='splitMain'){ // 主体拆
+    if(val==='splitGuest'){ // 拆
+      setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆
+      console.log('splitStrategyVal777',splitStrategyVal)
+    }else {
+      setSplitStrategyVal('PRINCIPAL') // 拆 - 不拆
+      console.log('splitStrategyVal888',splitStrategyVal)
+    }
+   
+  }else{ // 主体不拆
+    if(val==='splitGuest'){ // 拆
+      setSplitStrategyVal('ACTION_FIELD') // 不拆-拆
+      console.log('splitStrategyVal999',splitStrategyVal)
+    }else {
+      setSplitStrategyVal('NONE') // 不拆 - 不拆
+      console.log('splitStrategyVal000',splitStrategyVal)
+  }
+ }
+ 
+}
+
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
   const handleSearch = async (val) => {
@@ -330,9 +386,9 @@ const Details = (props) => {
                     <Select
                       placeholder="请选择"
                       style={{ width: '200px' }}
-                      allowClear
+                     // allowClear
                       disabled={type === 'edit' && details?.onlineData}
-                      onChange={handleSplitStrategyChange}
+                      onChange={handleSplitStrategyChangeMain}
                       options={splitMainList}></Select>
                   </FormItem>
                   <span>客体：</span>
@@ -343,10 +399,23 @@ const Details = (props) => {
                     <Select
                       placeholder="请选择"
                       style={{ width: '200px' }}
-                      allowClear
+                      //allowClear
+                      disabled={type === 'edit' && details?.onlineData}
+                      onChange={handleSplitStrategyChangeGuest}
+                      options={splitGuestList}></Select>
+                  </FormItem>
+
+                  <FormItem
+                    noStyle
+                    name="splitStrategy"
+                    rules={[{ required: false, message: '请选择推送方式' }]}>
+                    <Select
+                      placeholder="请选择"
+                      style={{ width: '200px' }}
+                     // allowClear
                       disabled={type === 'edit' && details?.onlineData}
                       onChange={handleSplitStrategyChange}
-                      options={splitGuestList}></Select>
+                      options={splitStrategyList}></Select>
                   </FormItem>
                   <Tooltip title="主客体多值拆分推送方式细节描述">
                     <a href="http://conf.ctripcorp.com/x/ZfIgSg" target="_blank" rel="noreferrer">
