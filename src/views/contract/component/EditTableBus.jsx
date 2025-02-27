@@ -318,24 +318,24 @@ function Index(props) {
       }
     }
     //页面上还要再更新下
-    delLocal(ids)
-  }
-  const delLocal = (delIdList) => {
-    const loopCheck = function (data) {
-      return data.filter((item) => {
-        if (item.children?.length > 0) {
-          return loopCheck(item.children)
-        } else {
-          return !delIdList.includes(item.id)
-        }
-      })
+    const filterTreeArray = (data, bList) => {
+      return data
+        .filter((item) => {
+          return !bList.includes(item.id)
+        })
+        .map((item) => {
+          if (item.children) {
+            const newchild=filterTreeArray(item.children, bList)
+            item.children =newchild.length>0?newchild:null
+          }
+          return item
+        })
     }
-    const newdata = loopCheck(dataSource)
+    const newdata = filterTreeArray(dataSource,ids)
     console.log(newdata)
     setDataSource(newdata)
     setSelectedRowKeys([])
   }
-
   // 向父组件暴露的方法
   useImperativeHandle(tableRef, () => ({
     checkForm: async () => {
