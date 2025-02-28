@@ -192,9 +192,15 @@ const Index = (props) => {
   }
   // 查询
   const onFinish = async (values) => {
+    console.log('values--',values)
+    const {actionKey,platform,endTime,...params} = values || {}
+  
     const hide = message.loading('正在查询')
+
     let res = await valid({
-      ...values,
+      actionKey:actionKey,
+      platform: platform,
+      params: params,
       endTime: values?.endTime ? moment(values?.endTime).format('YYYY-MM-DD HH:mm:ss') : '',
       flowName: details?.flowName,
       flowDesc: details?.flowDesc,
