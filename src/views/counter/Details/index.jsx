@@ -549,7 +549,30 @@ const handleSplitStrategyChangeGuest = (val) => {
                             height: 32, // 与Select高度对齐
                             marginTop: 4 // 微调垂直对齐
                           }}>
-                            <Button
+                            
+                            <PlusCircleTwoTone
+                               
+                                onClick={() => add()}
+                                style={{ 
+                                  padding: '0 4px',
+                                  height: 32 ,
+                                  marginRight: 5
+                                }}
+                                title='新增统计主体'
+                              />
+                            {key > 0 && (
+                              <DeleteTwoTone
+                                twoToneColor="#F90000"
+                                style={{ 
+                                  padding: '0 4px',
+
+                                  height: 32 
+                                }}
+                                title='删除统计主体'
+                                onClick={() => remove(name)}
+                              />
+                            )}
+                              {/* <Button
                               type="text"
                               onClick={() => add()}
                               icon={<PlusCircleTwoTone />}
@@ -557,17 +580,17 @@ const handleSplitStrategyChangeGuest = (val) => {
                                 padding: '0 4px',
                                 height: 32 
                               }}
-                            />
-                            <Button
+                            /> */}
+                            {/* <Button
                               type="text"
                               onClick={() => remove(name)}
                               danger
-                              icon={<MinusCircleOutlined />}
+                              icon={<DeleteTwoTone />}
                               style={{ 
                                 padding: '0 4px',
                                 height: 32 
                               }}
-                            />
+                            /> */}
                           </div>
                         </div>
                       ))}
