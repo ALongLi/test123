@@ -221,8 +221,17 @@ const Index = (props) => {
       ruleVersion,
     })
     if (res.code === '0') {
+      const result = res?.body?.map(item => {
+       
+        const principalObj = JSON.parse(item.principal);
+       
+        return Object.keys(principalObj).reduce((acc, key) => {
+            acc[key] = principalObj[key];
+            return acc;
+        }, { ...item }); 
+      });
       setTable({
-        data: res?.body || [],
+        data: result || [],
         loading: false,
       })
     } else {
