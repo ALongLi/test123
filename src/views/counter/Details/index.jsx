@@ -334,11 +334,14 @@ const handleSplitStrategyChangeGuest = (val) => {
         principals: codeList,
       
       })
-      const  {body:sortList, code} = sortListRes || {}
+      const  {body:sortList, code,message:mes} = sortListRes || {}
       console.log('sortList',sortList)
-      if(sortList && sortList.length >0 ){
+      if(code && code == '0' &&  sortList && sortList.length >0 ){
         const newPrincipalList = sortList.map(principal => ({ code: principal }))
         form.setFieldsValue({principals:newPrincipalList})
+        message.success('主体排序成功')
+      }else{
+        message.error(mes || '请重试')
       }
 
   }
@@ -507,6 +510,7 @@ const handleSplitStrategyChangeGuest = (val) => {
                   {(fields, { add, remove }) => (
                     <>
                       {fields.map(({ key, name, fieldKey, ...restField }) => (
+
                         <div 
                           key={key} 
                           style={{ 
@@ -520,7 +524,7 @@ const handleSplitStrategyChangeGuest = (val) => {
                              {...customLayout}
                             {...restField}
                             name={[name, 'code']}
-                            label={`主体${key + 1}：统计主体`}
+                            label={`主体${name+1}：统计主体`}
                             fieldKey={[fieldKey, 'code']}
                             style={{ 
                               width: '50%',
@@ -549,17 +553,17 @@ const handleSplitStrategyChangeGuest = (val) => {
                             height: 32, // 与Select高度对齐
                             marginTop: 4 // 微调垂直对齐
                           }}>
-                            
-                            <PlusCircleTwoTone
+                               <PlusCircleTwoTone
                                
-                                onClick={() => add()}
-                                style={{ 
-                                  padding: '0 4px',
-                                  height: 32 ,
-                                  marginRight: 5
-                                }}
-                                title='新增统计主体'
-                              />
+                               onClick={() => add()}
+                               style={{ 
+                                 padding: '0 4px',
+                                 height: 32 ,
+                                 marginRight: 5
+                               }}
+                               title='新增统计主体'
+                             />
+                           
                             {key > 0 && (
                               <DeleteTwoTone
                                 twoToneColor="#F90000"
