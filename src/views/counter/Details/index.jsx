@@ -328,7 +328,14 @@ const handleSplitStrategyChangeGuest = (val) => {
    const sortPrincipal = async() => {
       console.log('values统计主体',form.getFieldValue('principals'))
       const  principalList = form.getFieldValue('principals');
-      const  codeList = principalList.map(item=>item.code)
+      if(!principalList ||principalList?.length<1 
+         || principalList.includes(undefined)
+         || principalList.includes(null)
+         ){
+        message.error('请先填写完成统计主体')
+        return false
+      }
+      const  codeList = principalList?.map(item=>item?.code)
       console.log('codeList',codeList)
       const sortListRes = await dimensionsSort({
         principals: codeList,
