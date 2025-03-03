@@ -11,6 +11,7 @@ import {
   message,
   notification,
   Tooltip,
+  Modal,
 } from 'antd'
 import {
   PlusOutlined,
@@ -197,10 +198,45 @@ const Details = (props) => {
       if (res.code === '0') {
         message.success('保存成功')
         goto('/counter')
-      } else {
+      } else if(res.code === '1003'){
+         Modal.confirm({
+          title: '确认保存？',
+          icon: <ExclamationCircleOutlined />,
+          content: res?.message || '与当前已有配置相似，确认是否需要强制添加？',
+          okText: '确定',
+          cancelText: '取消',
+          onOk() {
+            if (type === 'edit'){
+              updateCounter({
+                ...values,
+                principals:principalList,
+                splitStrategy: splitStrategyVal,
+                dataFlowRule: graphData?.graphJSON,
+                actionList,
+                skipCheckSimilarity: true,
+              })
+              goto('/counter')
+            }else if (type === 'add' || type === 'copy'){
+              saveCounter({
+                ...values,
+                principals:principalList,
+                splitStrategy: splitStrategyVal,
+                dataFlowRule: graphData?.graphJSON,
+                actionList,
+                skipCheckSimilarity: true,
+              })
+              goto('/counter')
+            }
+          },
+          onCancel() {
+            console.log('Cancel');
+          },
+        });
+      }
+      else {
         notification['error']({
           message: '保存失败!!!',
-          description: res.message,
+          description: res?.message,
           duration: 5,
           key: 'error',
         })
