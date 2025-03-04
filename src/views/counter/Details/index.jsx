@@ -322,6 +322,7 @@ const handleSplitStrategyChangeGuest = (val) => {
       }
     }
   }
+
   
   // 校验统计主体顺序并重新排序
 
@@ -331,12 +332,17 @@ const handleSplitStrategyChangeGuest = (val) => {
       if(!principalList ||principalList?.length<1 
          || principalList.includes(undefined)
          || principalList.includes(null)
+        
          ){
         message.error('请先填写完成统计主体')
         return false
       }
       const  codeList = principalList?.map(item=>item?.code)
       console.log('codeList',codeList)
+      if(!codeList || codeList?.length < 1 || codeList.includes(undefined) || codeList.includes(null)){
+        message.error('请先填写完成统计主体')
+        return false
+      }
       const sortListRes = await dimensionsSort({
         principals: codeList,
       
