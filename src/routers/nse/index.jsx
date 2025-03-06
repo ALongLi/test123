@@ -256,6 +256,24 @@ const nseRouteList = [
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
+              {
+                path: 'business-contract/validator-configuration',
+                label: '校验器配置',
+                role: ['M00000091'],
+                element: lazyLoad(() => import('@/pages/contract/validator-configuration')),
+              },
+              {
+                path: 'business-contract/validator-configuration/detailsView',
+                label: '校验器配置查看',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/contract/validator-configuration/detailsView')),
+              },
+              {
+                path: 'business-contract/validator-configuration/details',
+                label: '校验器配置详情',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/contract/validator-configuration/details')),
+              },
             ],
           },
           {
