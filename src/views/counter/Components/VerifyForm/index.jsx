@@ -99,11 +99,7 @@ const Index = (props) => {
       title: '操作人',
       ellipsis: true,
     },
-    // {
-    //   dataIndex: 'principal',
-    //   title: '统计主体22',
-    //   ellipsis: true,
-    // },
+ 
     ...principalOptions,
     {
       dataIndex: 'timeEnd',

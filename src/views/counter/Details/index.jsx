@@ -248,14 +248,8 @@ const Details = (props) => {
       })
     }
   }
-
-  // const handleSplitStrategyChange = (val) => {
-   
-  //   setSplitStrategyVal(val)
-  //   console.log('splitStrategyVal',splitStrategyVal)
-  // }
   // 主体拆分下拉选择
- const handleSplitStrategyChangeMain = (val) => {
+const handleSplitStrategyChangeMain = (val) => {
   const guestSplit= form.getFieldValue('splitStrategyGuest')
  
   if(guestSplit==='splitGuest'){ // 客体拆
@@ -517,7 +511,6 @@ const handleSplitStrategyChangeGuest = (val) => {
                 <FormList
                   name="principals"
                   initialValue={details?.principals && details?.principals.length > 0 ? details?.principals?.map(principal => ({ code: principal })): [{ code: null }]}
-               
                 >
                   {(fields, { add, remove }) => (
                     <>
@@ -565,8 +558,7 @@ const handleSplitStrategyChangeGuest = (val) => {
                             height: 32, // 与Select高度对齐
                             marginTop: 4 // 微调垂直对齐
                           }}>
-                               <PlusCircleTwoTone
-                               
+                             <PlusCircleTwoTone
                                onClick={() => add()}
                                style={{ 
                                  padding: '0 4px',
@@ -588,25 +580,6 @@ const handleSplitStrategyChangeGuest = (val) => {
                                 onClick={() => remove(name)}
                               />
                             )}
-                              {/* <Button
-                              type="text"
-                              onClick={() => add()}
-                              icon={<PlusCircleTwoTone />}
-                              style={{ 
-                                padding: '0 4px',
-                                height: 32 
-                              }}
-                            /> */}
-                            {/* <Button
-                              type="text"
-                              onClick={() => remove(name)}
-                              danger
-                              icon={<DeleteTwoTone />}
-                              style={{ 
-                                padding: '0 4px',
-                                height: 32 
-                              }}
-                            /> */}
                           </div>
                         </div>
                       ))}

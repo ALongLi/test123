@@ -112,7 +112,6 @@ const Index = (props) => {
     },
   ]
   const detailsView = async (record) => {
-    console.log('record1111--', record)
     const platform = form.getFieldValue('platform')
     let res = await getInvokeDetail({
       flowName: details?.flowName,
@@ -127,9 +126,7 @@ const Index = (props) => {
     }
   }
   const onFinish = async (values) => {
-    console.log('values--', values)
     const {platform,actionKey,windowTime,accuracy,...params} = values || {}
-    console.log('params--', params)
     setTable({
       loading: true,
     })
@@ -252,12 +249,7 @@ const Index = (props) => {
             ))}
           </Select>
         </Form.Item>
-        {/* <Form.Item
-          label={details?.principal}
-          name="principal"
-          rules={[{ required: 'true', message: '此项为必填项' }]}>
-          <Input placeholder="请输入" />
-        </Form.Item> */}
+      
        {dimensionsList?.map((item,index) => {
           return (
             <Form.Item
