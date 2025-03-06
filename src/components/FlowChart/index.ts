@@ -103,34 +103,34 @@ export default class FlowChart {
     this.nodeManager = this.nodeManager
       ? this.nodeManager
       : new NodeManager({
-          flowRef: this,
-        })
+        flowRef: this,
+      })
     this.edgeManager = this.edgeManager
       ? this.edgeManager
       : new EdgeManager({
-          flowRef: this,
-        })
+        flowRef: this,
+      })
     this.eventManager = this.eventManager
       ? this.eventManager
       : new EventManager({
-          flowRef: this,
-          type: this.options?.type,
-        })
+        flowRef: this,
+        type: this.options?.type,
+      })
     this.layout = this.layout
       ? this.layout
       : new Layout({
-          flowRef: this,
-        })
+        flowRef: this,
+      })
     this.verifyManager = this.verifyManager
       ? this.verifyManager
       : new Verify({
-          flowRef: this,
-        })
+        flowRef: this,
+      })
     this.dataManager = this.dataManager
       ? this.dataManager
       : new DataManager({
-          flowRef: this,
-        })
+        flowRef: this,
+      })
   }
   /**
    * 校验初始化参数是否合法
@@ -299,7 +299,7 @@ export default class FlowChart {
   }
   convertTOX = () => {
     const { edges, nodes } = this.getGraphData() || {}
-    const isFull = this.graphContainerRef.className.indexOf('fullScreenCustom') > -1
+    const isFull = this.toolBarContainRef.parentElement.className.indexOf('fullScreenCustom') > -1
     const direction = Direction.X
     //step1:把全局变量设为横轴方向
     this.direction = direction
@@ -378,12 +378,13 @@ export default class FlowChart {
     //this._graphRef.centerContent()
     if (isFull) {
       //前面的步骤清空容器，再重新渲染，会把全屏样式也一并去掉，还要加回来
-      this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
+      // this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
+      this.toolBarContainRef.parentElement.className = `${this.graphContainerRef.className} fullScreenCustom`
     }
   }
   convertTOY = () => {
     const { edges, nodes } = this.getGraphData() || {}
-    const isFull = this.graphContainerRef.className.indexOf('fullScreenCustom') > -1
+    const isFull = this.toolBarContainRef.parentElement.className.indexOf('fullScreenCustom') > -1
     const direction = Direction.Y
     //step1:把全局变量设为横轴方向
     this.direction = direction
@@ -452,7 +453,8 @@ export default class FlowChart {
     })
     if (isFull) {
       //前面的步骤清空容器，再重新渲染，会把全屏样式也一并去掉，还要加回来
-      this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
+      // this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
+      this.toolBarContainRef.parentElement.className = `${this.graphContainerRef.className} fullScreenCustom`
     }
   }
 }

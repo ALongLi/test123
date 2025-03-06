@@ -1,18 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal, Tag,Tooltip } from 'antd'
+import { Button, Modal, Tag, Tooltip } from 'antd'
 import { queryLogConfigList } from '@/services/circuit-break'
 import { ruleTypeEnum } from "@/config/circiutbreak"
 import { useSelector } from 'react-redux'
 
 function TableList(props) {
-  const { eventPoint, authDomains ,eventPointRead} = props
+  const { eventPoint, authDomains, eventPointRead } = props
   const newAuthDomains = {}
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
   authDomains?.map(item => {
-    newAuthDomains[item?.key]=item?.key + '-' + item?.value
+    newAuthDomains[item?.key] = item?.key + '-' + item?.value
   })
   const actionRef = useRef()
   const formRef = useRef()
@@ -59,16 +59,16 @@ function TableList(props) {
       hideInSearch: true,
       width: 150,
       ellipsis: true,
-      render:(_, { scenes }) => {
+      render: (_, { scenes }) => {
         const len = scenes?.length
-       return   (len && len > 0) ?(
-        scenes?.map((item,i) => {
-          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
-        })
-       ) : (
+        return (len && len > 0) ? (
+          scenes?.map((item, i) => {
+            return <Tooltip title={item} key={i}>{item}<br /></Tooltip>
+          })
+        ) : (
           <span>{'全部'}</span>
-       )
-       
+        )
+
       },
     },
     {
@@ -78,17 +78,17 @@ function TableList(props) {
       valueEnum: newAuthDomains,
       ellipsis: true,
       render: (_, { riskDomains }) => {
-        return   (riskDomains && riskDomains?.length > 0) ?(
-          
-          riskDomains?.map((item,i) => {
+        return (riskDomains && riskDomains?.length > 0) ? (
+
+          riskDomains?.map((item, i) => {
             // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
-            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br /></Tooltip>
           })
-       ) : (
+        ) : (
           <span>{'全部'}</span>
-       )
+        )
       },
-      
+
     },
     {
       title: '熔断日期',
@@ -109,6 +109,14 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
+      title: '熔断配置编号',
+      dataIndex: 'configNo',
+      hideInSearch: true,
+      render: (_, { nseRuleCircuitBreakConfig }) => {
+        return <>{nseRuleCircuitBreakConfig.configNo ? nseRuleCircuitBreakConfig?.configNo : '-'}</>
+      }
+    },
+    {
       title: '规则编号',
       dataIndex: 'ruleNo',
       hideInSearch: true,
@@ -116,7 +124,7 @@ function TableList(props) {
     {
       title: '规则类型',
       dataIndex: 'ruleType',
-      hideInSearch: true, 
+      hideInSearch: true,
       valueEnum: ruleTypeEnum,
       render: (_, { ruleType }) => (
         <Tag color={ruleTypeEnum?.[ruleType]?.color}>{ruleTypeEnum?.[ruleType]?.text}</Tag>
@@ -132,13 +140,13 @@ function TableList(props) {
       title: '当前命中',   //分子
       dataIndex: 'molecule',
       hideInSearch: true,
-      width:100,
+      width: 100,
     },
     {
       title: '熔断阈值',
       dataIndex: 'perThreshold',
       hideInSearch: true,
-      width:100,
+      width: 100,
     },
     {
       title: '处理人',
@@ -167,8 +175,8 @@ function TableList(props) {
           const { data, total } = await queryLogConfigList(params)
           data?.map(item => {
             item.nseRuleCircuitBreakConfig.thresholdType == 'absolute' ?
-              item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold  :
-              item.perThreshold = item.nseRuleCircuitBreakConfig.threshold 
+              item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold :
+              item.perThreshold = item.nseRuleCircuitBreakConfig.threshold
           })
           return {
             data,

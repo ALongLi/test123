@@ -32,7 +32,8 @@ interface IToolItem {
 }
 
 interface IProps {
-  toolList: IToolItem[]
+  toolList: IToolItem[],
+  flowRef: FlowChart
 }
 class ToolBar extends PureComponent<IProps> {
   state = {
@@ -60,8 +61,9 @@ class ToolBar extends PureComponent<IProps> {
     )
   }
   render() {
-    const { toolList } = this.props
-    const { isFullscreen } = this.state || {}
+    const { toolList, flowRef } = this.props
+    let { isFullscreen } = this.state || {}
+    isFullscreen = flowRef.toolBarContainRef.parentElement.className.indexOf('fullScreenCustom') > -1
     return (
       <div className={`flowChart_toolBar ${isFullscreen}`}>
         {toolList?.map((item) => this.renderToolItem(item))}
@@ -116,5 +118,5 @@ export default (graphContainerRef: HTMLElement, flowRef: FlowChart) => {
       onTap: handleTap,
     },
   ]
-  ReactDOM.createRoot(graphContainerRef).render(<ToolBar toolList={toolList} />)
+  ReactDOM.createRoot(graphContainerRef).render(<ToolBar toolList={toolList} flowRef={flowRef} />)
 }

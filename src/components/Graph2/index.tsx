@@ -49,6 +49,7 @@ const GraphView = memo((props) => {
     configNo = '',
     configVersion = '',
     configType = '',
+    onlyQueryAttribute = false,
   } = props
   const actionRef = useRef()
   const testGraphDataRef = useRef()
@@ -281,7 +282,10 @@ const GraphView = memo((props) => {
       if (attrFeature && Object.keys(attrFeature).length > 0) {
         attrResult = attrFeature
       } else {
-        attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
+        attrResult = await getAttrFeature({
+          masterDecisionFlowNo: masterFlowNo,
+          onlyQueryAttribute: configType == 'sceneCache' ? true : false,
+        })
       }
       if (graph) {
         graph.dispose()

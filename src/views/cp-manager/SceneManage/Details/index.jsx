@@ -61,11 +61,12 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointWrite, type, goto } = props
+  const { details, eventPointWrite, type, goto, ruleNo, ruleVersion } = props
 
   const [teamRiskDomainSelect, setTeamRiskDomainSelect] = useState([])
   const webSite = useSelector(({ common }) => common.webSite)
   const [form] = Form.useForm()
+
   /**
    * 保存
    * @param {*} values
@@ -99,6 +100,7 @@ const Details = (props) => {
         onFinish={submit}
         initialValues={{
           ...details,
+          cacheKeys: details?.cacheKeys || [],
           riskDomain: details?.riskDomain || [],
           identifyCondition: convertStrToExpression(details?.identifyCondition),
         }}>
@@ -222,6 +224,7 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
+
         <Card title="场景识别">
           <FormItem name="identifyCondition" {...formItemLayout}>
             <Expression title="" name="identifyCondition" type={type} />
