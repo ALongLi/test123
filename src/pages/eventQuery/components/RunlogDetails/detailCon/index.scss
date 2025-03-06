@@ -97,14 +97,20 @@
         height: 400px;
       }
     }
+    .rightCon {
+      min-height: 450px;
+    }
   }
   @media screen and (min-width: 1600px) {
     .leftTreeCon {
-      min-height: 550px;
+      min-height: 560px;
       height: auto;
       .treeBox {
         height: 500px;
       }
+    }
+    .rightCon{
+      min-height: 562px;
     }
   }
   .rightCon {

@@ -49,7 +49,8 @@ export default function logDetail(props) {
 
   const LogDetailItem = React.memo(({ item }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
-    let isExpanded = allLayerToOneLayerMap?.[currentKey]?.expanded
+    let isExpanded = currentKey in allLayerToOneLayerMap ? //为啥加这个判断--因为左侧的导航栏中对：推送流量统计、补齐特征、补齐属性特殊处理，这三种不设置不设置children
+      allLayerToOneLayerMap[currentKey].expanded : true
 
     const renderedItems = useMemo(() => {
       const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
@@ -65,7 +66,7 @@ export default function logDetail(props) {
             className='timeTop'
             onClick={() => {
               let newOneLayerMap = { ...allLayerToOneLayerMap }
-              newOneLayerMap[currentKey].expanded = !isExpanded
+              newOneLayerMap[currentKey] = { expanded: !isExpanded }
               setAllLayerToOneLayerMap(newOneLayerMap)
               setExpandedKeys(!isExpanded ? [...expandedKeys, currentKey] : expandedKeys.filter(item => item !== currentKey))
             }}>
@@ -123,7 +124,9 @@ export default function logDetail(props) {
       let currentKey = item.dataIndex + item.data.logPrefix
       // 记录每层元素的状态
       newOneLayerMap[currentKey] = {
-        expanded: item.nodes && item.nodes.length != 0 ? false : true, //初始-非最外层都默认关闭,只有自己一层，没孩子的默认打开
+        expanded: item.nodes && item.nodes.length != 0 ?
+          (Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')) ? true : false //符合这三项，左侧导航栏是不设置children的，那么右侧默认为展开
+          : true, //初始-非最外层都默认关闭,只有自己一层，没孩子的默认打开
       }
       let childrenData = []
       if (pos1 > 1 && Str[pos1 - 1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
