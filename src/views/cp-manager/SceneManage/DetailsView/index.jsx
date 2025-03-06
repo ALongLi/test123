@@ -13,9 +13,12 @@ import { convertStrToExpression } from '@/utils/expression'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
 import { Card, Checkbox, Col, Form, Input, InputNumber, Row, Select } from 'antd'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { connect, useSelector } from 'react-redux'
 import './index.scss'
+import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import { debounce } from 'lodash-es'
+import GraphView from '@/components/Graph2'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -49,9 +52,11 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointWrite, type = 'view', roles } = props
+  const { details, eventPointWrite, type = 'view', roles, ruleNo, ruleVersion } = props
+
   const webSite = useSelector(({ common }) => common.webSite)
   const [teamRiskDomainSelect, setTeamRiskDomainSelect] = useState([])
+
   useAsyncEffect(async () => {
     const { body } = await getAllDomains()
     setTeamRiskDomainSelect(body)
@@ -65,6 +70,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           riskDomain: details?.riskDomain || [],
+          cacheKeys: details?.cacheKeys || [],
           identifyCondition: convertStrToExpression(details?.identifyCondition),
         }}>
         <Card title="基本信息">
@@ -181,6 +187,7 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
+
         <Card title="场景识别">
           <FormItem name="identifyCondition" {...formItemLayout}>
             <Expression title="" name="identifyCondition" type={'view'} />
