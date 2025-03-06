@@ -82,10 +82,6 @@ function TableList(props) {
         return record?.principal?.split(',')?.map((v,index) => {
           return v && <Tag key={v} color='blue' style={{ marginLeft: '2px' ,marginBottom:'5px'}}>{v}</Tag>
         })
-        // return record?.principal?.split(',')?.map((v,index) => {
-        //   return v && <span key={v}  style={{ marginRight: '10px' ,marginBottom:'5px'}}>{v}{'、'}</span>
-        // })
-        
       },
       //  ellipsis: true,
     },

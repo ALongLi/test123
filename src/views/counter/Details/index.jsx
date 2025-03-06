@@ -568,7 +568,7 @@ const handleSplitStrategyChangeGuest = (val) => {
                                title='新增统计主体'
                              />
                            
-                            {key > 0 && (
+                            {fields?.length > 1 && (
                               <DeleteTwoTone
                                 twoToneColor="#F90000"
                                 style={{ 
