@@ -11,6 +11,8 @@ export default function logDetail(props) {
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
   const [selectedKeys, setSelectedKeys] = useState([]); // 初始选择的菜单项，默认选中第一个
+  const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
+  const [expandedKeys, setExpandedKeys] = useState([])
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -24,52 +26,64 @@ export default function logDetail(props) {
     return logPrefix.substring(pos1 + 1, pos2);
   };
   const generateTreeData = (traceLogTmLnNodes) => {
+    let newOneLayerMap = {}
     const treeDataList = traceLogTmLnNodes?.map((item, index) => {
       const Str = item.data.logPrefix;
       const anChorStr = calculateAnChorStr(Str);
       const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+      const currentKey = item.dataIndex + item.data.logPrefix
+      // 第一层，无父元素
+      newOneLayerMap[currentKey] = {
+        expanded: true, //初始最外层默认展开
+      }
       return {
         title: renderTreeNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
-        key: item.dataIndex + item.data.logPrefix,
+        key: currentKey,
         contentId: item.dataIndex + item.data.logPrefix,
-        children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync') : null,
+        children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap) : null,
       };
     });
-    return treeDataList;
+    setAllLayerToOneLayerMap(newOneLayerMap)
+    return treeDataList
   };
 
   const LogDetailItem = React.memo(({ item }) => {
-    const [isExpanded, setIsExpanded] = useState(true)
-   
+    const currentKey = item.dataIndex + item.data.logPrefix
+    let isExpanded = allLayerToOneLayerMap?.[currentKey]?.expanded
+
     const renderedItems = useMemo(() => {
       const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
       const anChorStr = calculateAnChorStr(item.data.logPrefix);
+
       return (
         <div
-          key={item.dataIndex + item.data.logPrefix}
-          id={item.dataIndex + item.data.logPrefix}
+          key={currentKey}
+          id={currentKey}
           className='timeLineCon'
         >
           <div
             className='timeTop'
             onClick={() => {
-              setIsExpanded(prev => !prev)
+              let newOneLayerMap = { ...allLayerToOneLayerMap }
+              newOneLayerMap[currentKey].expanded = !isExpanded
+              setAllLayerToOneLayerMap(newOneLayerMap)
+              setExpandedKeys(!isExpanded ? [...expandedKeys, currentKey] : expandedKeys.filter(item => item !== currentKey))
             }}>
             <span className='logPre'>{item.data.logPrefix}</span>
             <span className='logPre'>{'[' + item.data.ip + ']'}</span>
             <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
             <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-            <span>{isExpanded?<DownOutlined className='collapseIcon'/>:<LeftOutlined className='collapseIcon' />}</span>
+            <span>{isExpanded ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</span>
           </div>
-          {isExpanded&&<div className='logDetail'>
+          {isExpanded && <div className='logDetail'>
             <div className='detailContent'>
-            {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-            {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
+              {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+              {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
             </div>
           </div>}
         </div>
       );
-    }, [item,isExpanded]);
+    }, [item, isExpanded]);
 
 
     return (<div>{renderedItems}</div>)
@@ -100,12 +114,17 @@ export default function logDetail(props) {
     </div>;
   };
   // 导航树子节点设置
-  const renderChildTree = (nodes, domain, execEngine) => {
+  const renderChildTree = (nodes, domain, execEngine, newOneLayerMap) => {
     const treeChildNode = nodes.map((item, index) => {
       var Str = item.data.logPrefix
       var pos1 = Str.lastIndexOf('[')
       var pos2 = Str.lastIndexOf(']')
       var delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt)
+      let currentKey = item.dataIndex + item.data.logPrefix
+      // 记录每层元素的状态
+      newOneLayerMap[currentKey] = {
+        expanded: item.nodes && item.nodes.length != 0 ? false : true, //初始-非最外层都默认关闭,只有自己一层，没孩子的默认打开
+      }
       let childrenData = []
       if (pos1 > 1 && Str[pos1 - 1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
         pos1 = pos1 - 1
@@ -117,12 +136,12 @@ export default function logDetail(props) {
       if (Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')) {
         childrenData = []
       } else {
-        childrenData = item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync') : null
+        childrenData = item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap, currentKey) : null
       }
       return {
         title: renderChildNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
         key: item.dataIndex + item.data.logPrefix,
-        contentId: item.dataIndex + item.data.logPrefix,
+        contentId: currentKey,
         children: childrenData,
 
       }
@@ -205,8 +224,8 @@ export default function logDetail(props) {
 
 
   const treeData = useMemo(() => {
-    const generatedTreeData = generateTreeData(logDetail);
-    console.log('产生树数据----', generatedTreeData)
+    const generatedTreeData = generateTreeData(logDetail)
+    setExpandedKeys(generatedTreeData?.map(item => item.key)) //初始只有第一层是展开的，
     // 遍历生成的树形数据，确保所有一级节点都有 children 属性  
     function ensureChildren(nodes) {
       return nodes.map(node => {
@@ -287,8 +306,16 @@ export default function logDetail(props) {
             {!isCollapsed && (
               <div className='treeBox'>
                 <Tree
-                  defaultExpandedKeys={treeData.map(item => item.key)}
+                  defaultExpandedKeys={treeData.map(item => item.key)} //逻辑:初始只有最外层是展开
                   onSelect={onSelect}
+                  expandedKeys={expandedKeys}
+                  onExpand={(expandedKeys, { expanded, node }) => {
+                    setExpandedKeys(expandedKeys)
+                    let newOneLayerMap = { ...allLayerToOneLayerMap }
+                    newOneLayerMap[node.key].expanded = expanded
+                    setAllLayerToOneLayerMap(newOneLayerMap)
+
+                  }}
                 >
                   {renderTreeNodes(treeData)}
                 </Tree>
