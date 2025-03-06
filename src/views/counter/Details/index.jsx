@@ -158,10 +158,9 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log('values提交', values)
-    console.log('splitStrategyVal', splitStrategyVal)
+   
     const  principalList = values?.principals && values?.principals?.length > 0  ? values?.principals.map(item=>item.code) : []; // 主体列表
-    console.log('principalList',principalList)
+  
     delete values.splitStrategyGuest
     delete values.splitStrategyMain
     let res = {}
@@ -258,7 +257,7 @@ const Details = (props) => {
   // 主体拆分下拉选择
  const handleSplitStrategyChangeMain = (val) => {
   const guestSplit= form.getFieldValue('splitStrategyGuest')
-  console.log('guestSplit',guestSplit,val)
+ 
   if(guestSplit==='splitGuest'){ // 客体拆
     if(val==='splitMain'){ // 拆
       setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆
@@ -285,7 +284,7 @@ const Details = (props) => {
 // 客体拆分下拉选择
 const handleSplitStrategyChangeGuest = (val) => {
   const mainSplit= form.getFieldValue('splitStrategyMain')
-  console.log('mainSplit',mainSplit)
+ 
   if(mainSplit==='splitMain'){ // 主体拆
     if(val==='splitGuest'){ // 拆
       setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆
@@ -327,7 +326,7 @@ const handleSplitStrategyChangeGuest = (val) => {
   // 校验统计主体顺序并重新排序
 
    const sortPrincipal = async() => {
-      console.log('values统计主体',form.getFieldValue('principals'))
+     
       const  principalList = form.getFieldValue('principals');
       if(!principalList ||principalList?.length<1 
          || principalList.includes(undefined)
@@ -338,7 +337,7 @@ const handleSplitStrategyChangeGuest = (val) => {
         return false
       }
       const  codeList = principalList?.map(item=>item?.code)
-      console.log('codeList',codeList)
+      
       if(!codeList || codeList?.length < 1 || codeList.includes(undefined) || codeList.includes(null)){
         message.error('请先填写完成统计主体')
         return false
@@ -348,7 +347,7 @@ const handleSplitStrategyChangeGuest = (val) => {
       
       })
       const  {body:sortList, code,message:mes} = sortListRes || {}
-      console.log('sortList',sortList)
+     
       if(code && code == '0' &&  sortList && sortList.length >0 ){
         const newPrincipalList = sortList.map(principal => ({ code: principal }))
         form.setFieldsValue({principals:newPrincipalList})
@@ -627,7 +626,11 @@ const handleSplitStrategyChangeGuest = (val) => {
                   <div style={{color:'#666',lineHeight:'20px',marginTop:'20px'}}>
 
                       提示：主体排序顺序对应多主体流量查询视图入参传参顺序
-                    </div>          
+                    </div> 
+                    <div style={{color:'red',lineHeight:'20px',marginTop:'20px'}}>
+
+                      多个统计主体时此排序按钮必须点击
+                    </div>             
                 </Space>
                
               </Col>
