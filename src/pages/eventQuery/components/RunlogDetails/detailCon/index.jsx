@@ -180,7 +180,7 @@ export default function logDetail(props) {
   // DEBUG 数据展示
   const renderTraceLoggerDataList = (items, logPrefix) => {
     const dom = items.map((item, index) => {
-      return <div key={index + logPrefix} style={{ wordBreak: 'break-all' }}>{item}</div>
+      return <div key={index + logPrefix} style={{ wordBreak: 'break-all',padding:'0px 4px' }}>{item}</div>
     })
 
     // const isshow=isCanOption(roles, ['risk_event_feature:view'])
