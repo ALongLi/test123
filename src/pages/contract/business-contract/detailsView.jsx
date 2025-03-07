@@ -22,7 +22,7 @@ class Index extends Component {
         epNo,
         isDraft: true,
       })
-      const fieldList=await queryFieldList({ epNo,isDraft:true})
+      const fieldList=await queryFieldList({ epNo,isDraft:true,isEdit:false})
 
       if (res.code === '0' && fieldList.code=='0') {
         details={

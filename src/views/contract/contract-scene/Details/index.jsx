@@ -454,7 +454,7 @@ const Details = (props) => {
                   { required: true, message: '请输入契约编码' },
                   { validator: checkQualified },
                 ]}>
-                <Input />
+                <Input    disabled={type == 'edit'} />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -472,6 +472,7 @@ const Details = (props) => {
                   allowClear
                   treeDefaultExpandAll
                   treeData={faScene}
+                  disabled={type == 'edit'}
                 />
               </FormItem>
             </Col>
