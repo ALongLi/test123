@@ -5,17 +5,18 @@ import ProForm, {
   ProFormText,
 } from '@ant-design/pro-form'
 import { getCookie } from '@ctrip/nfes-util'
-import { Popconfirm, Space, Tooltip, TreeSelect, message } from 'antd'
+import { Popconfirm, Space, Tooltip, TreeSelect, message, Button } from 'antd'
 import { memo, useRef, useState } from 'react'
 
 import { generateid } from '@/components/AndOr/utility'
 import { findItem } from '@/components/AndOrBus/components/Cascade'
 import { getAttrFeature } from '@/services/graph'
 import { getAuthDomainKey } from '@/utils'
-import { CopyOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import { CopyOutlined, DeleteOutlined, PlusCircleOutlined, FileTextOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { TreeNode } from 'antd/lib/tree-select'
 import { cloneDeep } from 'lodash-es'
+import './AndOrConfig.scss'
 
 const customLayout = {
   labelCol: {
@@ -66,10 +67,10 @@ function renderNode(param) {
   const arr = param?.replace(/\)/g, '')?.split('(')
   const node = Array.isArray(arr)
     ? arr?.map((item, i) => (
-        <span key={i} style={COLOR_ARR[i]}>
-          {i > 0 ? `(${item})` : item}
-        </span>
-      ))
+      <span key={i} style={COLOR_ARR[i]}>
+        {i > 0 ? `(${item})` : item}
+      </span>
+    ))
     : param
   return (
     <p key={param} style={{ margin: '0', wordBreak: 'break-all', wordWrap: 'break-word' }}>
@@ -173,9 +174,8 @@ export function renderTreeNode(attrFeature) {
         selectable={false}
         value={item.code}
         title={
-          <b style={{ color: '#003DD8' }}>{`${item.title}${
-            item.shared == true ? '(共享)' : ''
-          }`}</b>
+          <b style={{ color: '#003DD8' }}>{`${item.title}${item.shared == true ? '(共享)' : ''
+            }`}</b>
         }>
         {item.name === 'prop' ? renderAttr(item) : renderFeature(item)}
       </TreeNode>
@@ -288,6 +288,28 @@ function AndOrConfig({
     // changeNodeData(id, { 'leftValue': v, "leftType": ruleType, 'operator': null, 'rightValue': "" });
     // this.setState({ operatorList: this.filterOperator(dataType), showRight: true });
   }
+
+  const handleCopyInfo = (leftValue) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(leftValue) //https下才能用
+        .then(() => {
+          message.success('复制成功')
+        })
+        .catch((error) => {
+          message.error('复制失败', error)
+        })
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = leftValue
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
+    }
+  }
+
   return (
     <>
       <div className="test-container">
@@ -421,37 +443,50 @@ function AndOrConfig({
                         })
                       },
                     }}
-                    // itemRender={({ listDom, action }) => {
-                    //   return <div className="cus-container">{listDom}</div>
-                    // }}
+                  // itemRender={({ listDom, action }) => {
+                  //   return <div className="cus-container">{listDom}</div>
+                  // }}
                   >
                     {(f, index, action, count) => {
                       console.log(f, index, action, count)
                       return (
                         <div>
                           <div className="df">
-                            <ProForm.Item
-                              name="leftValue"
-                              rules={[{ required: true, message: '不能为空' }]}>
-                              <TreeSelect
-                                style={{ width: '300px' }}
-                                placeholder="请选择左值(特征、属性、指标)"
-                                // onBlur={this.handleSelectLeftBlur}
-                                // onFocus={this.handleSelectLeftFocus}
-                                // onChange={handleSelectLeft}
-                                onChange={(val) => handleSelectLeft(val, index, action)}
-                                onSearch={debounce(handleSearch, 1000)}
-                                // value={leftValue}
-                                showSearch
-                                dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
-                                allowClear
-                                disabled={mode != 'edit'}
-                                // treeNodeFilterProp="title"
-                                filterTreeNode={filterTreeNode}
-                                treeDefaultExpandAll>
-                                {renderTreeNode(treeData)}
-                              </TreeSelect>
-                            </ProForm.Item>
+                            <div className="calculate__con_leftselect">
+                              <ProForm.Item
+                                name="leftValue"
+                                rules={[{ required: true, message: '不能为空' }]}>
+                                <TreeSelect
+                                  style={{ width: '300px', backgroundColor: 'pink', position: 'relative' }}
+                                  placeholder="请选择左值(特征、属性、指标)"
+                                  // onBlur={this.handleSelectLeftBlur}
+                                  // onFocus={this.handleSelectLeftFocus}
+                                  // onChange={handleSelectLeft}
+                                  onChange={(val) => handleSelectLeft(val, index, action)}
+                                  onSearch={debounce(handleSearch, 1000)}
+                                  // value={leftValue}
+                                  showSearch
+                                  dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+                                  allowClear
+                                  disabled={mode != 'edit'}
+                                  // treeNodeFilterProp="title"
+                                  filterTreeNode={filterTreeNode}
+                                  treeDefaultExpandAll>
+                                  {renderTreeNode(treeData)}
+                                </TreeSelect>
+                              </ProForm.Item>
+                              <ProFormDependency key="leftValue" name={['leftValue']}>
+                                {({ leftValue }) => {
+                                  return <Tooltip placement="top" title="复制信息">
+                                    <Button
+                                      icon={<FileTextOutlined className="calculate__con_leftselect-btn-icon" />}
+                                      className='calculate__con_leftselect-btn'
+                                      onClick={() => { handleCopyInfo(leftValue) }}></Button>
+                                  </Tooltip>
+                                }}
+                              </ProFormDependency>
+
+                            </div>
 
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
