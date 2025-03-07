@@ -477,12 +477,12 @@ function AndOrConfig({
                               </ProForm.Item>
                               <ProFormDependency key="leftValue" name={['leftValue']}>
                                 {({ leftValue }) => {
-                                  return <Tooltip placement="top" title="复制信息">
+                                  return leftValue?<Tooltip placement="top" title="复制信息">
                                     <Button
                                       icon={<FileTextOutlined className="calculate__con_leftselect-btn-icon" />}
                                       className='calculate__con_leftselect-btn'
                                       onClick={() => { handleCopyInfo(leftValue) }}></Button>
-                                  </Tooltip>
+                                  </Tooltip>:<></>
                                 }}
                               </ProFormDependency>
 
