@@ -143,9 +143,7 @@ export default function logDetail(props) {
       // 记录每层元素的状态
       newOneLayerMap[currentKey] = {
         parentKey,
-        expanded: item.nodes && item.nodes.length != 0 ?
-          (Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')) ? true : false //符合这三项，左侧导航栏是不设置children的，那么右侧默认为展开
-          : true, //初始-非最外层都默认关闭,只有自己一层，没孩子的默认打开
+        expanded: true,
       }
       let childrenData = []
       if (pos1 > 1 && Str[pos1 - 1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
