@@ -10,7 +10,7 @@
 
 const href = window.location.href  
 const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-let fatEnv = fatMatch?.[1] || 'fat13360'
+let fatEnv = fatMatch?.[1] || 'fat4058'
 export const getConfigInfosec = (env) => {
     let site = {
       dev: `http://configs.infosec.fat78.qa.nt.ctripcorp.com`,
