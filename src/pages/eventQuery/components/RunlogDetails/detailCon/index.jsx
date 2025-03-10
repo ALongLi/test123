@@ -34,13 +34,14 @@ export default function logDetail(props) {
       const currentKey = item.dataIndex + item.data.logPrefix
       // 第一层，无父元素
       newOneLayerMap[currentKey] = {
+        parentKey: null,
         expanded: true, //初始最外层默认展开
       }
       return {
         title: renderTreeNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
         key: currentKey,
         contentId: item.dataIndex + item.data.logPrefix,
-        children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap) : null,
+        children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap, currentKey) : null,
       };
     });
     setAllLayerToOneLayerMap(newOneLayerMap)
@@ -66,9 +67,26 @@ export default function logDetail(props) {
             className='timeTop'
             onClick={() => {
               let newOneLayerMap = { ...allLayerToOneLayerMap }
-              newOneLayerMap[currentKey] = { expanded: !isExpanded }
+              newOneLayerMap[currentKey] = { ...newOneLayerMap[currentKey], expanded: !isExpanded }
               setAllLayerToOneLayerMap(newOneLayerMap)
-              setExpandedKeys(!isExpanded ? [...expandedKeys, currentKey] : expandedKeys.filter(item => item !== currentKey))
+              // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
+              const parentKey = newOneLayerMap[currentKey].parentKey
+              const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
+                newExpandedKeys = [...newExpandedKeys, targetKey]
+                let parentKey = newOneLayerMap[targetKey]?.parentKey || null
+                if (parentKey) {
+                  newExpandedKeys=upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
+                }
+                return newExpandedKeys
+
+              }
+
+              if (parentKey) {
+                const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
+                setExpandedKeys(newExpandedKeys)
+              }
+              // 设置tree选中高亮项
+              setSelectedKeys([currentKey])
             }}>
             <span className='logPre'>{item.data.logPrefix}</span>
             <span className='logPre'>{'[' + item.data.ip + ']'}</span>
@@ -115,7 +133,7 @@ export default function logDetail(props) {
     </div>;
   };
   // 导航树子节点设置
-  const renderChildTree = (nodes, domain, execEngine, newOneLayerMap) => {
+  const renderChildTree = (nodes, domain, execEngine, newOneLayerMap, parentKey) => {
     const treeChildNode = nodes.map((item, index) => {
       var Str = item.data.logPrefix
       var pos1 = Str.lastIndexOf('[')
@@ -124,6 +142,7 @@ export default function logDetail(props) {
       let currentKey = item.dataIndex + item.data.logPrefix
       // 记录每层元素的状态
       newOneLayerMap[currentKey] = {
+        parentKey,
         expanded: item.nodes && item.nodes.length != 0 ?
           (Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')) ? true : false //符合这三项，左侧导航栏是不设置children的，那么右侧默认为展开
           : true, //初始-非最外层都默认关闭,只有自己一层，没孩子的默认打开
@@ -180,7 +199,7 @@ export default function logDetail(props) {
   // DEBUG 数据展示
   const renderTraceLoggerDataList = (items, logPrefix) => {
     const dom = items.map((item, index) => {
-      return <div key={index + logPrefix} style={{ wordBreak: 'break-all',padding:'0px 4px' }}>{item}</div>
+      return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px' }}>{item}</div>
     })
 
     // const isshow=isCanOption(roles, ['risk_event_feature:view'])
@@ -188,16 +207,38 @@ export default function logDetail(props) {
     return <div className='traceLoggerBorder' style={{ display: isshow ? 'block' : null }}>{dom}</div>
   }
   // 树节点点击锚点
-  const onSelect = (selectedKeys, info) => {
-    // setSelectedKeys(selectedKeys); // 更新选中的菜单项
+  const onSelect = (selectedKeys, { node }) => {
+    const selectedKey = node.key
+    setSelectedKeys([selectedKey])
+    //向上递归展开父节点
+    const upDealExpand = (targetKey, newOneLayerMap) => {
+      newOneLayerMap[targetKey] = {
+        ...newOneLayerMap[targetKey],
+        expanded: true
+      }
+      let parentKey = newOneLayerMap[targetKey]?.parentKey || null
+      if (parentKey) {
+        upDealExpand(parentKey, newOneLayerMap)
+      }
+    }
 
-    const selectedKey = selectedKeys[0];
+    if (document.getElementById(selectedKey) == null) {
+      console.log(allLayerToOneLayerMap)
+      let newOneLayerMap = { ...allLayerToOneLayerMap }
+      upDealExpand(selectedKey, newOneLayerMap)
+      setAllLayerToOneLayerMap(newOneLayerMap)
 
-    if (selectedKey) {
-      // 使用 scrollIntoView 方法滚动到目标元素
+      requestAnimationFrame(() => {// 使用 requestAnimationFrame 确保 DOM 更新完成
+        const element = document.getElementById(selectedKey);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      })
+    } else {
       document.getElementById(selectedKey)?.scrollIntoView({ behavior: 'smooth' });
     }
-  };
+  }
+
   const expandToNode = (treeData, targetKey) => {
 
     const keys = [];
@@ -273,6 +314,7 @@ export default function logDetail(props) {
       };
     }
   }, [targetElementRef, marginElementRef]);
+
   const leftSiderStyle = {
     width: isCollapsed ? '30px' : 'auto',
     transition: 'width 0.3s ease', // 添加过渡效果  
@@ -309,15 +351,12 @@ export default function logDetail(props) {
             {!isCollapsed && (
               <div className='treeBox'>
                 <Tree
-                  defaultExpandedKeys={treeData.map(item => item.key)} //逻辑:初始只有最外层是展开
+                  // defaultExpandedKeys={treeData.map(item => item.key)} //逻辑:初始只有最外层是展开
                   onSelect={onSelect}
                   expandedKeys={expandedKeys}
-                  onExpand={(expandedKeys, { expanded, node }) => {
+                  selectedKeys={selectedKeys}
+                  onExpand={(expandedKeys) => {
                     setExpandedKeys(expandedKeys)
-                    let newOneLayerMap = { ...allLayerToOneLayerMap }
-                    newOneLayerMap[node.key].expanded = expanded
-                    setAllLayerToOneLayerMap(newOneLayerMap)
-
                   }}
                 >
                   {renderTreeNodes(treeData)}
