@@ -85,7 +85,7 @@ function TableList(props) {
           arr.push(
             <LinkButton
               key="view"
-              href={`/contract/validator-configuration/detailsView?configNo=${record.configNo}`}
+              href={`/business-contract/validator-configuration/detailsView?configNo=${record.configNo}`}
               goto={goto}>
               查看
             </LinkButton>
@@ -97,7 +97,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/contract/validator-configuration/details?type=copy&configNo=${record.configNo}`}>
+                href={`/business-contract/validator-configuration/details?type=copy&configNo=${record.configNo}`}>
                 复制
               </LinkButton>
             ]
@@ -205,7 +205,7 @@ function TableList(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'BIZ_SCENE_CONTRACT',
+        ruleCartType: 'VALIDATOR',
         ruleNo: item,
       }
     })

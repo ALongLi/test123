@@ -1,0 +1,338 @@
+import React, { useState, useEffect } from 'react'
+import { Form, Card, Row, Col, Input, Space, Button, message, Modal, Select } from 'antd'
+import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons'
+import ProForm from '@ant-design/pro-form'
+const { TextArea } = Input
+import { useSetState } from 'ahooks'
+import { CodeEditor } from '@/components/CodeEditor'
+import { ModalTest } from '@/components/ScriptTest/index'
+import { save, getTypeCheckBox } from '@/services/business-contract/validator-configuration'
+import { checkQualified } from '@/utils/common'
+import { compile, parse } from '@/services/script'
+import styles from './index.module.scss'
+import './index.ctc.css'
+
+const FormItem = Form.Item
+const layout = {
+  labelCol: {
+    xs: { span: 8 },
+    sm: { span: 2 },
+  },
+  wrapperCol: {
+    xs: { span: 16 },
+    sm: { span: 10 },
+  },
+}
+const formItemLayout = {
+  labelCol: {
+    xs: { span: 3 },
+    sm: { span: 1 },
+  },
+  wrapperCol: {
+    xs: { span: 21 },
+    sm: { span: 24 },
+  },
+}
+
+const Details = (props) => {
+  const { query, goto, details } = props
+  let { type, ruleNo = '', ruleVersion = '' } = query
+  const [form] = Form.useForm()
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const [scriptInfo, setScriptInfo] = useSetState({
+    sceneType: 'VALIDATOR',
+    scriptBody: '',
+    scriptNo: '',
+    scriptType: 'JAVA',
+    valueType: null,
+    ruleNo: ruleNo,
+    ruleVersion: ruleVersion,
+  })
+  const [inputParams, setInputParams] = useState([])
+
+  const [typeEnum, setTypeEnum] = useState([])
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await getTypeCheckBox()
+        if (res.code === '0') {
+          setTypeEnum(res.body)
+        }
+      } catch (error) {
+        console.log("🚀 ~ fetchData ~ error:", error)
+      }
+    }
+    fetchData()
+  }, [])
+
+  const submit = async (values) => {
+    const submitValues = type === 'edit'
+      ? { ...values, id: details.id }
+      : { ...values }
+    const result = await save(submitValues)
+    let resMsg = ''
+    if (result.code == '0') {
+      resMsg = result.message || '保存成功'
+    } else {
+      resMsg = result.message || '保存失败'
+    }
+    Modal.info({
+      title: '保存结果',
+      content: <div>{resMsg}</div>,
+      onOk() {
+        if (result.code == '0') {
+          goto('/business-contract/validator-configuration')
+        }
+      },
+    })
+  }
+
+  /**
+   * 编译
+   * @param {String} value  编辑器输入得内容
+   */
+  const onCompile = async (value, sceneType) => {
+    const valueType = await form.getFieldValue('dataType')
+    setScriptInfo({
+      valueType: valueType || null,
+    })
+    let res = await parse({
+      ...scriptInfo,
+      sceneType,
+      scriptBody: value,
+      valueType: valueType || null,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        sceneType,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+      })
+      if (res2.code === '0') {
+        message.success('编译成功!')
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+  /**
+   * 测试
+   *@param {String} value  编辑器输入得内容
+   */
+  const onTest = async (value, sceneType) => {
+    const valueType = await form.getFieldValue('dataType')
+    setScriptInfo({
+      valueType: valueType || null,
+    })
+    let res = await parse({
+      ...scriptInfo,
+      sceneType,
+      scriptBody: value,
+      valueType: valueType || null,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        sceneType,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+      })
+      if (res2.code === '0') {
+        // message.success('编译成功!')
+        setInputParams(res?.body?.paramDtoList)
+        setScriptInfo({
+          scriptBody: value,
+          sceneType,
+        })
+        setIsModalVisible(true)
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+  return (
+    <div className={styles.fmDetails}>
+      <ProForm
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
+        form={form}
+        {...layout}
+        initialValues={{
+          ...details,
+        }}
+        onFinish={submit}>
+        <Card title="基础信息">
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="配置编码:"
+                name="configNo"
+                rules={[
+                  { required: true, message: '请输入配置编码' },
+                  { validator: checkQualified },
+                ]}>
+                <Input />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="配置描述:"
+                name="desc"
+                rules={[{ required: true, message: '请输入配置描述' }]}>
+                <Input />
+              </FormItem>
+            </Col>
+          </Row>
+        </Card>
+        <Card title="校验器配置">
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="适用类型:"
+                name="type"
+                rules={[
+                  { required: true, message: '请选择适用类型' },
+                ]}>
+                <Select options={typeEnum} />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="错误描述模板:"
+                name="errorMessageTemplate"
+                rules={[{ required: true, message: '请输入错误描述模板' }]}>
+                <Input />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="校验参数:"
+                name="params"
+              >
+                <Form.List name="params" >
+                  {(fields, { add, remove }) => (
+                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                      {fields.map(({ key, name, ...restField }) => (
+                        <Space key={key} align="baseline" size='large'>
+                          <Form.Item
+                            {...restField}
+                            name={[name, 'desc']}
+                            label="描述"
+                          >
+                            <Input />
+                          </Form.Item>
+                          <Form.Item
+                            {...restField}
+                            label="样例"
+                            name={[name, 'example']}
+                          >
+                            <Input />
+                          </Form.Item>
+                          {fields.length > 0 && (
+                            <MinusCircleOutlined onClick={() => remove(name)} />
+                          )}
+                        </Space>
+                      ))}
+                      <Button
+                        type="dashed"
+                        onClick={() => add()}
+                        disabled={fields.length >= 2}
+                        icon={<PlusOutlined />}
+                      >
+                        添加参数
+                      </Button>
+                    </div>
+                  )}
+                </Form.List>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label=""
+                name="scriptContent"
+                {...formItemLayout}
+                rules={[{ required: false }]}>
+                <CodeEditor
+                  side={false}
+                  onCompile={(value) => {
+                    onCompile(value, 'VALIDATOR')
+                  }}
+                  onTest={(value) => {
+                    onTest(value, 'VALIDATOR')
+                  }}
+                  // showHead={false}
+                  historyType="VALIDATOR"
+                  originalScript={details?.requestScriptBody}
+                  ruleNo={details?.configNo}
+                />
+              </FormItem>
+            </Col>
+          </Row>
+        </Card>
+        {type === 'edit' && (
+          <>
+            <Card>
+              <Row gutter={16}>
+                <Col span={24}>
+                  <FormItem
+                    label="变更描述:"
+                    name="comment"
+                    rules={[{ required: true, message: '请输入变更描述' }]}>
+                    <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                  </FormItem>
+                </Col>
+              </Row>
+            </Card>
+          </>
+        )}
+
+        <div className={styles.fmDetails_footer}>
+          <div className={styles.fmDetails_footer_left}></div>
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => {
+                goto('/business-contract/scene')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </ProForm>
+      <ModalTest
+        visible={isModalVisible}
+        setVisible={setIsModalVisible}
+        scriptInfo={scriptInfo}
+        inputParams={inputParams}></ModalTest>
+    </div>
+  )
+}
+
+export default Details
