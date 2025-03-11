@@ -181,11 +181,20 @@
       margin-bottom: 4px;
       margin-left: -6px;
       position: relative;
+      display: flex;
       .collapseIcon{
         position: absolute;
         right: -14px;
         top: 0px;
         font-size: 10px;
+      }
+      .contentCollapse{
+        color: rgb(31, 158, 158);
+        line-height: 30px;
+      }
+      .contentCollapse:hover{
+       cursor: pointer;
+       color: rgb(61, 186, 186);
       }
       span{
         text-align: center;

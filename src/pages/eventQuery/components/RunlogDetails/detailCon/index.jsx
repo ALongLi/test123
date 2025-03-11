@@ -15,7 +15,7 @@ export default function logDetail(props) {
   const [expandedKeys, setExpandedKeys] = useState([])
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(true);
   const calculateDelayTime = (createdAt, committedAt) => {
     return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
   };
@@ -48,14 +48,47 @@ export default function logDetail(props) {
     return treeDataList
   };
 
+  /**
+   * 检测字符串大小
+   */
+  const checkSize = (inputText) => {
+    const bytes = getStringSizeInBytes(inputText);
+    const maxBytes = 30*1024; // 30kb = 30 * 1024B 
+    return bytes < maxBytes
+  };
+
+  const getStringSizeInBytes = (str) => {
+    // 使用 TextEncoder API 直接获取 UTF-8 字节长度（现代浏览器支持）
+    if (window.TextEncoder) {
+      return new TextEncoder().encode(str).length;
+    }
+    
+    // 兼容旧浏览器的计算方式
+    let bytes = 0;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if (code <= 0x7f) {
+        bytes += 1;
+      } else if (code <= 0x7ff) {
+        bytes += 2;
+      } else if (code <= 0xffff) {
+        bytes += 3;
+      } else {
+        bytes += 4;
+      }
+    }
+    return bytes;
+  }
+
   const LogDetailItem = React.memo(({ item }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
     let isExpanded = currentKey in allLayerToOneLayerMap ? //为啥加这个判断--因为左侧的导航栏中对：推送流量统计、补齐特征、补齐属性特殊处理，这三种不设置不设置children
       allLayerToOneLayerMap[currentKey].expanded : true
 
-    const renderedItems = useMemo(() => {
+    const renderedItems = () => {
       const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
       const anChorStr = calculateAnChorStr(item.data.logPrefix);
+      const [isContentExpand, setIsContentExpand] = useState(checkSize(item.data.traceLoggerData.join(',')))
 
       return (
         <div
@@ -70,42 +103,52 @@ export default function logDetail(props) {
               newOneLayerMap[currentKey] = { ...newOneLayerMap[currentKey], expanded: !isExpanded }
               setAllLayerToOneLayerMap(newOneLayerMap)
               // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
-              const parentKey = newOneLayerMap[currentKey].parentKey
-              const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
-                newExpandedKeys = [...newExpandedKeys, targetKey]
-                let parentKey = newOneLayerMap[targetKey]?.parentKey || null
-                if (parentKey) {
-                  newExpandedKeys=upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
+              if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮
+                const parentKey = newOneLayerMap[currentKey].parentKey
+                const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
+                  newExpandedKeys = [...newExpandedKeys, targetKey]
+                  let parentKey = newOneLayerMap[targetKey]?.parentKey || null
+                  if (parentKey) {
+                    newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
+                  }
+                  return newExpandedKeys
+
                 }
-                return newExpandedKeys
+
+                if (parentKey) {
+                  const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
+                  setExpandedKeys(newExpandedKeys)
+                }
+                // 设置tree选中高亮项
+                setSelectedKeys([currentKey])
 
               }
-
-              if (parentKey) {
-                const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-                setExpandedKeys(newExpandedKeys)
-              }
-              // 设置tree选中高亮项
-              setSelectedKeys([currentKey])
             }}>
             <span className='logPre'>{item.data.logPrefix}</span>
             <span className='logPre'>{'[' + item.data.ip + ']'}</span>
             <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
             <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+            <div
+              className='contentCollapse'
+              onClick={(e) => {
+                setIsContentExpand(!isContentExpand)
+                e.stopPropagation();
+              }}>{isContentExpand ? '[收缩]' : '[展开]'}</div>
+
             <span>{isExpanded ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</span>
           </div>
           {isExpanded && <div className='logDetail'>
             <div className='detailContent'>
-              {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+              {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix, isContentExpand)}
               {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
             </div>
           </div>}
         </div>
       );
-    }, [item, isExpanded]);
+    }
 
 
-    return (<div>{renderedItems}</div>)
+    return (<div>{renderedItems()}</div>)
   });
 
   const LogDetailList = ({ nodes, domain }) => {
@@ -195,13 +238,12 @@ export default function logDetail(props) {
     }
   }
   // DEBUG 数据展示
-  const renderTraceLoggerDataList = (items, logPrefix) => {
+  const renderTraceLoggerDataList = (items, logPrefix, isshow) => {
     const dom = items.map((item, index) => {
       return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px' }}>{item}</div>
     })
 
     // const isshow=isCanOption(roles, ['risk_event_feature:view'])
-    const isshow = true
     return <div className='traceLoggerBorder' style={{ display: isshow ? 'block' : null }}>{dom}</div>
   }
   // 树节点点击锚点
