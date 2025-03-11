@@ -6,7 +6,7 @@ import { useAsyncEffect, useSetState } from 'ahooks';
 import { isCanOption } from '@/utils/member'
 
 export default function logDetail(props) {
-  const { dataSource, roles, logDetail = [] } = props || {}
+  const { dataSource, roles, logDetail = [],collapseLimit } = props || {}
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
@@ -53,7 +53,7 @@ export default function logDetail(props) {
    */
   const checkSize = (inputText) => {
     const bytes = getStringSizeInBytes(inputText);
-    const maxBytes = 30*1024; // 30kb = 30 * 1024B 
+    const maxBytes = collapseLimit*1024*1024; // 0.03MB=0.03*1024*1024
     return bytes < maxBytes
   };
 

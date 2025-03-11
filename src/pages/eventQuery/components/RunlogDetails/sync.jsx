@@ -4,7 +4,7 @@ import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
 import  LogDetail from './detailCon/index'
 import { Spin } from 'antd';
-export default function Index({  dataSource,roles }) {
+export default function Index({  dataSource,roles,collapseLimit }) {
   const [logDetailDom , setLogDetailDom] = useState() // 日志dom结构
   const [leftTreeData,setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
@@ -42,6 +42,7 @@ export default function Index({  dataSource,roles }) {
             dataSource={dataSource}  
             roles={roles}  
             logDetail={logDetailDom}  
+            collapseLimit={collapseLimit}
           />  
         )}  
     </div>  
