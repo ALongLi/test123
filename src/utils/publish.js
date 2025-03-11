@@ -66,7 +66,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
   let linkUrl = ''
   if (ruleCartType == 'VARIABLE') {
     linkUrl = `${urlConfig[ruleCartType]}/${epNos[0]}/${ruleNo}/${ruleVersion}`
-  }else if (ruleCartType === 'D_FLOW') {
+  } else if (ruleCartType === 'D_FLOW') {
     linkUrl = `${urlConfig[ruleCartType]}/${record.ruleNo}`
   } else if (ruleCartType === 'VAR_SUPPLY_RULE') {
     if (record.type === 'METER') {
@@ -108,7 +108,8 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'BACKSTOP_RULE',
       'FEATURE_MAKEUP',
       'TRIP_FULL_LINK',
-      'BIZ_SCENE_CONTRACT'
+      'BIZ_SCENE_CONTRACT',
+      'VALIDATOR'
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
