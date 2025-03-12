@@ -191,6 +191,10 @@
       .contentCollapse{
         color: rgb(31, 158, 158);
         line-height: 30px;
+        .collapse-btn{
+          padding-left: 10px;
+          padding-right: 10px;
+        }
       }
       .contentCollapse:hover{
        cursor: pointer !important;
