@@ -86,9 +86,8 @@ export default function logDetail(props) {
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
     const isUpLimit = checkSize(item.data.traceLoggerData.join(','))
     const isHasChild= item.nodes && item.nodes.length != 0
+    const directChild = item
 
-    // let isExpanded = currentKey in allLayerToOneLayerMap ? //为啥加这个判断--因为左侧的导航栏中对：推送流量统计、补齐特征、补齐属性特殊处理，这三种不设置不设置children
-    //   allLayerToOneLayerMap[currentKey].expanded : true
     const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
     const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
@@ -112,7 +111,6 @@ export default function logDetail(props) {
       <div
         className='timeTop'
         onClick={() => {
-          console.log('6666666',item.nodes)
           if(isHasChild){ //才会有展开 收缩的箭头图标
             setIsContentExpand(!isChildContentExpand)
             setIsChildContentExpand(!isChildContentExpand)
@@ -261,7 +259,7 @@ export default function logDetail(props) {
   // 树节点点击锚点
   const onSelect = (selectedKeys, { node }) => {
     setSelectedKeys([node.key])
-    document.getElementById(selectedKey)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(node.key)?.scrollIntoView({ behavior: 'smooth' });
   }
 
   // 日志详情页 属性点击时  反向查找树节点的
