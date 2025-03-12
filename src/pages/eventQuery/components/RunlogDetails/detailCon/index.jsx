@@ -6,7 +6,7 @@ import { useAsyncEffect, useSetState } from 'ahooks';
 import { isCanOption } from '@/utils/member'
 
 export default function logDetail(props) {
-  const { dataSource, roles, logDetail = [],collapseLimit } = props || {}
+  const { dataSource, roles, logDetail = [], collapseLimit } = props || {}
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
@@ -53,7 +53,7 @@ export default function logDetail(props) {
    */
   const checkSize = (inputText) => {
     const bytes = getStringSizeInBytes(inputText);
-    const maxBytes = collapseLimit*1024*1024; // 0.03MB=0.03*1024*1024
+    const maxBytes = collapseLimit * 1024 * 1024; // 0.03MB=0.03*1024*1024
     return bytes < maxBytes
   };
 
@@ -62,7 +62,7 @@ export default function logDetail(props) {
     if (window.TextEncoder) {
       return new TextEncoder().encode(str).length;
     }
-    
+
     // 兼容旧浏览器的计算方式
     let bytes = 0;
     for (let i = 0; i < str.length; i++) {
@@ -80,79 +80,85 @@ export default function logDetail(props) {
     return bytes;
   }
 
-  const LogDetailItem = React.memo(({ item }) => {
+  const LogDetailItem = React.memo(({ item,parentExpandState=true }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
-    let isExpanded = currentKey in allLayerToOneLayerMap ? //为啥加这个判断--因为左侧的导航栏中对：推送流量统计、补齐特征、补齐属性特殊处理，这三种不设置不设置children
-      allLayerToOneLayerMap[currentKey].expanded : true
+    const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+    const anChorStr = calculateAnChorStr(item.data.logPrefix);
+    const isUpLimit= checkSize(item.data.traceLoggerData.join(','))
 
-    const renderedItems = () => {
-      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
-      const anChorStr = calculateAnChorStr(item.data.logPrefix);
-      const [isContentExpand, setIsContentExpand] = useState(checkSize(item.data.traceLoggerData.join(',')))
+    // let isExpanded = currentKey in allLayerToOneLayerMap ? //为啥加这个判断--因为左侧的导航栏中对：推送流量统计、补齐特征、补齐属性特殊处理，这三种不设置不设置children
+    //   allLayerToOneLayerMap[currentKey].expanded : true
+    const [isChildContentExpand,setIsChildContentExpand] = useState(true) //控制子节点的内容
+    const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
-      return (
-        <div
-          key={currentKey}
-          id={currentKey}
-          className='timeLineCon'
-        >
-          <div
-            className='timeTop'
-            onClick={() => {
-              let newOneLayerMap = { ...allLayerToOneLayerMap }
-              newOneLayerMap[currentKey] = { ...newOneLayerMap[currentKey], expanded: !isExpanded }
-              setAllLayerToOneLayerMap(newOneLayerMap)
-              // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
-              if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮
-                const parentKey = newOneLayerMap[currentKey].parentKey
-                const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
-                  newExpandedKeys = [...newExpandedKeys, targetKey]
-                  let parentKey = newOneLayerMap[targetKey]?.parentKey || null
-                  if (parentKey) {
-                    newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
-                  }
-                  return newExpandedKeys
+    useEffect(()=>{
+      if(!parentExpandState){ //收缩子层
+        setIsContentExpand(false)
+        setIsChildContentExpand(false)
+      }else{//打开子层
+        setIsContentExpand(isUpLimit) //大日志优先级高
+        setIsChildContentExpand(true) //让本层下的子层也展开
+      }
 
-                }
+    },[parentExpandState])
 
-                if (parentKey) {
-                  const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-                  setExpandedKeys(newExpandedKeys)
-                }
-                // 设置tree选中高亮项
-                setSelectedKeys([currentKey])
 
+    return (<div
+      key={currentKey}
+      id={currentKey}
+      className='timeLineCon'
+    >
+      <div
+        className='timeTop'
+        onClick={() => {
+          // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
+          setIsContentExpand(!isChildContentExpand)
+          setIsChildContentExpand(!isChildContentExpand)
+          if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
+            let newOneLayerMap = {...allLayerToOneLayerMap}
+            const parentKey = newOneLayerMap[currentKey].parentKey
+            const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
+              newExpandedKeys = [...newExpandedKeys, targetKey]
+              let parentKey = newOneLayerMap[targetKey]?.parentKey || null
+              if (parentKey) {
+                newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
               }
-            }}>
-            <span className='logPre'>{item.data.logPrefix}</span>
-            <span className='logPre'>{'[' + item.data.ip + ']'}</span>
-            <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
-            <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-            <div
-              className='contentCollapse'
-              onClick={(e) => {
-                setIsContentExpand(!isContentExpand)
-                e.stopPropagation();
-              }}>{isContentExpand ? '[收缩]' : '[展开]'}</div>
+              return newExpandedKeys
 
-            <span>{isExpanded ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</span>
-          </div>
-          {isExpanded && <div className='logDetail'>
-            <div className='detailContent'>
-              {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix, isContentExpand)}
-              {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
-            </div>
-          </div>}
+            }
+
+            if (parentKey) {
+              const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
+              setExpandedKeys(newExpandedKeys)
+            }
+            // 设置tree选中高亮项
+            setSelectedKeys([currentKey])
+
+          }
+        }}>
+        <span className='logPre'>{item.data.logPrefix}</span>
+        <span className='logPre'>{'[' + item.data.ip + ']'}</span>
+        <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
+        <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+        <div
+          className='contentCollapse'
+          onClick={(e) => {
+            setIsContentExpand(!isContentExpand)
+            e.stopPropagation();
+          }}>{isContentExpand ? '[收缩]' : '[展开]'}</div>
+        {item.nodes &&item.nodes.length!=0 &&<span>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</span>}
+      </div>
+       <div className='logDetail'>
+        <div className='detailContent'>
+          {item.data.traceLoggerData && isContentExpand&&renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+          {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} parentExpandState={isChildContentExpand}/>}
         </div>
-      );
-    }
-
-
-    return (<div>{renderedItems()}</div>)
+      </div>
+    </div>)
   });
 
-  const LogDetailList = ({ nodes, domain }) => {
-    return nodes.map((item, index) => <LogDetailItem item={item} key={index} />);
+  const LogDetailList = ({ nodes, domain,parentExpandState }) => {
+    return nodes.map((item, index) => <LogDetailItem item={item} key={index} parentExpandState={parentExpandState}/>);
   };
   const getClassName = (key) => {
     return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名  
@@ -238,65 +244,19 @@ export default function logDetail(props) {
     }
   }
   // DEBUG 数据展示
-  const renderTraceLoggerDataList = (items, logPrefix, isshow) => {
+  const renderTraceLoggerDataList = (items, logPrefix) => {
     const dom = items.map((item, index) => {
       return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px' }}>{item}</div>
     })
 
-    // const isshow=isCanOption(roles, ['risk_event_feature:view'])
-    return <div className='traceLoggerBorder' style={{ display: isshow ? 'block' : null }}>{dom}</div>
+    return <div className='traceLoggerBorder' style={{display:'block'}}>{dom}</div>
   }
   // 树节点点击锚点
   const onSelect = (selectedKeys, { node }) => {
-    const selectedKey = node.key
-    setSelectedKeys([selectedKey])
-    //向上递归展开父节点
-    const upDealExpand = (targetKey, newOneLayerMap) => {
-      newOneLayerMap[targetKey] = {
-        ...newOneLayerMap[targetKey],
-        expanded: true
-      }
-      let parentKey = newOneLayerMap[targetKey]?.parentKey || null
-      if (parentKey) {
-        upDealExpand(parentKey, newOneLayerMap)
-      }
-    }
-
-    if (document.getElementById(selectedKey) == null) {
-      console.log(allLayerToOneLayerMap)
-      let newOneLayerMap = { ...allLayerToOneLayerMap }
-      upDealExpand(selectedKey, newOneLayerMap)
-      setAllLayerToOneLayerMap(newOneLayerMap)
-
-      requestAnimationFrame(() => {// 使用 requestAnimationFrame 确保 DOM 更新完成
-        const element = document.getElementById(selectedKey);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      })
-    } else {
-      document.getElementById(selectedKey)?.scrollIntoView({ behavior: 'smooth' });
-    }
+    setSelectedKeys([node.key])
+    document.getElementById(selectedKey)?.scrollIntoView({ behavior: 'smooth' });
   }
 
-  const expandToNode = (treeData, targetKey) => {
-
-    const keys = [];
-    const findExpandedKeys = (data, key) => {
-      for (const node of data) {
-        keys.push(node.key);
-        if (node.key === key) {
-          setExpandKey(keys);
-          return;
-        }
-        if (node.children) {
-          findExpandedKeys(node.children, key);
-        }
-      }
-    };
-
-    findExpandedKeys(treeData, targetKey);
-  };
   // 日志详情页 属性点击时  反向查找树节点的
   const logDetailClick = (id, event) => {
 
