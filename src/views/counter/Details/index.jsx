@@ -128,6 +128,22 @@ export const splitGuestList = [
   },
  
 ]
+export const splitGuestList2 = [
+  {
+    label: '拆(一一对应)',
+    value: 'splitGuestOneToOne',
+  },
+  {
+    label: '拆(不区分顺序)',
+    value: 'splitGuestNoOrder',
+  },
+  {
+    label: '不拆',
+    value: 'notSplitGuest',
+  },
+  
+ 
+]
 const Details = (props) => {
   const {
     details,
