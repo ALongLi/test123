@@ -296,12 +296,22 @@ const Index = (props) => {
       },
       ellipsis: true,
       render(_, { inputs, action }) {
-        return inputs?.map(({ columnName, columnValue }) => {
+        return inputs?.map(({ columnName, columnValue,splitKey },index) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
                 <span>参数名：{columnName}</span>
                 <span>值：{columnValue}</span>
+                {index === 0 && (
+                  <>
+                      <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
+                )}
+              
               </Tag>
               <br />
             </>
