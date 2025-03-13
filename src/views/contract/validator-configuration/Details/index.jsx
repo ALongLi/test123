@@ -5,7 +5,7 @@ import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { useSetState } from 'ahooks'
 import { CodeEditor } from '@/components/CodeEditor'
-import { ModalTest } from '@/components/ScriptTest/index'
+import ModalTest from '@/components/ScriptTest/ValidatorTest'
 import { save, getTypeCheckBox } from '@/services/business-contract/validator-configuration'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
@@ -36,6 +36,7 @@ const formItemLayout = {
 
 const Details = (props) => {
   const { query, goto, details } = props
+
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [form] = Form.useForm()
   const [isModalVisible, setIsModalVisible] = useState(false)
@@ -44,13 +45,12 @@ const Details = (props) => {
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
-    valueType: null,
     ruleNo: ruleNo,
     ruleVersion: ruleVersion,
   })
   const [inputParams, setInputParams] = useState([])
-
   const [typeEnum, setTypeEnum] = useState([])
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -92,15 +92,10 @@ const Details = (props) => {
    * @param {String} value  编辑器输入得内容
    */
   const onCompile = async (value, sceneType) => {
-    const valueType = await form.getFieldValue('dataType')
-    setScriptInfo({
-      valueType: valueType || null,
-    })
     let res = await parse({
       ...scriptInfo,
       sceneType,
       scriptBody: value,
-      valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
@@ -108,7 +103,6 @@ const Details = (props) => {
         sceneType,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
-        valueType: valueType || null,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -132,15 +126,10 @@ const Details = (props) => {
    *@param {String} value  编辑器输入得内容
    */
   const onTest = async (value, sceneType) => {
-    const valueType = await form.getFieldValue('dataType')
-    setScriptInfo({
-      valueType: valueType || null,
-    })
     let res = await parse({
       ...scriptInfo,
       sceneType,
       scriptBody: value,
-      valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
@@ -148,11 +137,24 @@ const Details = (props) => {
         sceneType,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
-        valueType: valueType || null,
       })
       if (res2.code === '0') {
         // message.success('编译成功!')
-        setInputParams(res?.body?.paramDtoList)
+        setInputParams([
+          {
+            "paramName": "java.lang.Object",
+            "dataType": "OBJECT"
+          },
+          {
+            "paramName": "[Ljava.lang.String;",
+            "dataType": "STRING"
+          },
+          {
+            "paramName": "errorMessageTemplate",
+            "dataType": "STRING",
+            "value": form.getFieldValue('errorMessageTemplate')
+          }])
+        console.log("🚀 ~ onTest ~ form.getFieldValue('errorMessageTemplate'):", form.getFieldValue('errorMessageTemplate'))
         setScriptInfo({
           scriptBody: value,
           sceneType,
@@ -242,6 +244,7 @@ const Details = (props) => {
                             {...restField}
                             name={[name, 'desc']}
                             label="描述"
+                            rules={[{ required: true, message: '请输入描述' }]}
                           >
                             <Input />
                           </Form.Item>
@@ -249,6 +252,7 @@ const Details = (props) => {
                             {...restField}
                             label="样例"
                             name={[name, 'example']}
+                            rules={[{ required: true, message: '请输入样例' }]}
                           >
                             <Input />
                           </Form.Item>
@@ -330,9 +334,13 @@ const Details = (props) => {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParams}></ModalTest>
+        inputParams={inputParams}
+        params={form.getFieldValue('params')}
+      >
+      </ModalTest>
     </div>
   )
+
 }
 
 export default Details

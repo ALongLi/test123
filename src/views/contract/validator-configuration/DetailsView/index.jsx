@@ -1,21 +1,17 @@
-import React, { useState } from 'react'
-import { useSelector } from 'react-redux'
-import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal, Tabs } from 'antd'
+import React, { useState, useEffect } from 'react'
+import { Form, Card, Row, Col, Input, Space, Button, message, Modal, Select } from 'antd'
 import ProForm from '@ant-design/pro-form'
-const { TextArea } = Input
 import { useSetState } from 'ahooks'
 import { CodeEditor } from '@/components/CodeEditor'
-import { ModalTest } from '@/components/ScriptTest/index'
-import { Expression } from '@/components/index'
-import { EditTableScene } from '../../component'
-import { querystring } from '@ctrip/nfes-util'
+import ModalTest from '@/components/ScriptTest/ValidatorTest'
+import { getTypeCheckBox } from '@/services/business-contract/validator-configuration'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
-import { convertStrToExpression } from '@/utils/expression'
+import { querystring } from '@ctrip/nfes-util'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { generateUUID } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
+import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -35,72 +31,49 @@ const formItemLayout = {
   },
   wrapperCol: {
     xs: { span: 21 },
-    sm: { span: 23 },
+    sm: { span: 24 },
   },
 }
 
 const Details = (props) => {
-  const { query, goto, roles } = props
-  let { type } = query
+  const { query, goto, details, roles } = props
 
-  const loopDataSource = (data) => {
-    return data.map((item) => {
-      const id = item.id || generateUUID()
-      if (item.children?.length > 0) {
-        const newChildren = loopDataSource(item.children)
-        return {
-          ...item,
-          id,
-          required: item.required ? 'Y' : 'N',
-          children: newChildren,
-        }
-      } else {
-        return {
-          ...item,
-          id,
-          required: item.required ? 'Y' : 'N',
-          disabled: true,
-        }
-      }
-    })
-  }
-  const [details, setDetail] = useState(() => {
-    return {
-      ...props.details,
-      condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
-      requestFields: loopDataSource(props.details.requestFields || []),
-      resultFields: loopDataSource(props.details.resultFields || []),
-    }
-  })
+  let { type, ruleNo = '', ruleVersion = '' } = query
   const [form] = Form.useForm()
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [scriptInfo, setScriptInfo] = useSetState({
-    sceneType: 'CONTRACT',
+    sceneType: 'VALIDATOR',
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
-    valueType: null,
-    ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
-    ruleVersion: querystring('version', location.href),
+    ruleNo: type == 'edit' ? ruleNo : '',
+    ruleVersion: ruleVersion,
   })
   const [inputParams, setInputParams] = useState([])
+  const [typeEnum, setTypeEnum] = useState([])
 
-
-
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await getTypeCheckBox()
+        if (res.code === '0') {
+          setTypeEnum(res.body)
+        }
+      } catch (error) {
+        console.log("🚀 ~ fetchData ~ error:", error)
+      }
+    }
+    fetchData()
+  }, [])
   /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
   const onCompile = async (value, sceneType) => {
-    const valueType = await form.getFieldValue('dataType')
-    setScriptInfo({
-      valueType: valueType || null,
-    })
     let res = await parse({
       ...scriptInfo,
       sceneType,
       scriptBody: value,
-      valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
@@ -108,7 +81,6 @@ const Details = (props) => {
         sceneType,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
-        valueType: valueType || null,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -132,15 +104,10 @@ const Details = (props) => {
    *@param {String} value  编辑器输入得内容
    */
   const onTest = async (value, sceneType) => {
-    const valueType = await form.getFieldValue('dataType')
-    setScriptInfo({
-      valueType: valueType || null,
-    })
     let res = await parse({
       ...scriptInfo,
       sceneType,
       scriptBody: value,
-      valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
@@ -148,14 +115,27 @@ const Details = (props) => {
         sceneType,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
-        valueType: valueType || null,
       })
       if (res2.code === '0') {
         // message.success('编译成功!')
-        setInputParams(res?.body?.paramDtoList)
+        setInputParams([
+          {
+            "paramName": "java.lang.Object",
+            "dataType": "OBJECT"
+          },
+          {
+            "paramName": "[Ljava.lang.String;",
+            "dataType": "STRING"
+          },
+          {
+            "paramName": "errorMessageTemplate",
+            "dataType": "STRING",
+            "value": form.getFieldValue('errorMessageTemplate')
+          }])
+        console.log("🚀 ~ onTest ~ form.getFieldValue('errorMessageTemplate'):", form.getFieldValue('errorMessageTemplate'))
         setScriptInfo({
           scriptBody: value,
-          sceneType
+          sceneType,
         })
         setIsModalVisible(true)
       } else {
@@ -173,7 +153,6 @@ const Details = (props) => {
       })
     }
   }
-
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -189,126 +168,113 @@ const Details = (props) => {
           <Row gutter={16}>
             <Col span={24}>
               <FormItem
-                label="接入点:"
-                name="epNo"
-                rules={[{ required: true, message: '请选择接入点' }]}>
-                <Select
-                  placeholder="请选择接入点"
-                  showSearch
-                  style={{ width: '100%' }}
-                  allowClear
-                  disabled={true}
-                >
-                </Select>
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem
-                label="契约编码:"
+                label="配置编码:"
                 name="configNo"
                 rules={[
-                  { required: true, message: '请输入契约编码' },
+                  { required: true, message: '请输入配置编码' },
                   { validator: checkQualified },
                 ]}>
-                <Input disabled={true} />
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem label="父级契约编码:" name="parentConfigNo">
-                <Select
-                  placeholder="父级契约编码"
-                  showSearch
-                  style={{ width: '100%' }}
-                  allowClear
-                  disabled={true}
-                ></Select>
+                <Input disabled />
               </FormItem>
             </Col>
             <Col span={24}>
               <FormItem
-                label="业务契约描述:"
+                label="配置描述:"
                 name="desc"
-                rules={[{ required: true, message: '请输入业务契约描述' }]}>
-                <TextArea placeholder="请输入业务契约描述" rows={4} maxLength={256} disabled={true} />
+                rules={[{ required: true, message: '请输入配置描述' }]}>
+                <Input disabled />
               </FormItem>
             </Col>
           </Row>
         </Card>
-        <Card title="条件配置">
-          <FormItem name="condition" {...formItemLayout}>
-            <Expression title="" name="scene" type={"view"} />
-          </FormItem>
+        <Card title="校验器配置">
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="适用类型:"
+                name="type"
+                rules={[
+                  { required: true, message: '请选择适用类型' },
+                ]}>
+                <Select options={typeEnum} disabled />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="错误描述模板:"
+                name="errorMessageTemplate"
+                rules={[{ required: true, message: '请输入错误描述模板' }]}>
+                <Input disabled />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="校验参数:"
+                name="params"
+              >
+                <Form.List name="params" >
+                  {(fields, { add, remove }) => (
+                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                      {fields.map(({ key, name, ...restField }) => (
+                        <Space key={key} align="baseline" size='large'>
+                          <Form.Item
+                            {...restField}
+                            name={[name, 'desc']}
+                            label="描述"
+                            rules={[{ required: true, message: '请输入描述' }]}
+                          >
+                            <Input disabled />
+                          </Form.Item>
+                          <Form.Item
+                            {...restField}
+                            label="样例"
+                            name={[name, 'example']}
+                            rules={[{ required: true, message: '请输入样例' }]}
+                          >
+                            <Input disabled />
+                          </Form.Item>
+                          {/* {fields.length > 0 && (
+                            <MinusCircleOutlined onClick={() => remove(name)} />
+                          )} */}
+                        </Space>
+                      ))}
+                      {/* <Button
+                        type="dashed"
+                        onClick={() => add()}
+                        disabled={fields.length >= 2}
+                        icon={<PlusOutlined />}
+                      >
+                        添加参数
+                      </Button> */}
+                    </div>
+                  )}
+                </Form.List>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label=""
+                name="scriptContent"
+                {...formItemLayout}
+                rules={[{ required: false }]}>
+                <CodeEditor
+                  side={false}
+                  onCompile={(value) => {
+                    onCompile(value, 'VALIDATOR')
+                  }}
+                  onTest={(value) => {
+                    onTest(value, 'VALIDATOR')
+                  }}
+                  // showHead={false}
+                  historyType="VALIDATOR"
+                  originalScript={details?.requestScriptBody}
+                  ruleNo={details?.configNo}
+                />
+              </FormItem>
+            </Col>
+          </Row>
         </Card>
-        <Card title="字段配置">
-          <Tabs
-            defaultActiveKey="1"
-            type="card"
-            items={[
-              {
-                label: '入参配置',
-                key: '1',
-                children: (
-                  <div>
-                    <FormItem label="" name="requestFields" {...formItemLayout}>
-                      <EditTableScene
-                        validateType="REQUEST"
-                        query={query}
-                        epNo={details.epNo}
-                        type={"view"}
-                      />
-                    </FormItem>
-                    <FormItem
-                      label=""
-                      name="requestScriptBody"
-                      {...formItemLayout}
-                      rules={[{ required: false }]}>
-                      <CodeEditor
-                        side={false}
-                        onCompile={(value) => { onCompile(value, 'REQUEST_CONTRACT') }}
-                        onTest={(value) => { onTest(value, 'REQUEST_CONTRACT') }}
-                        // showHead={false}
-                        historyType="BIZ_SCENE_CONTRACT"
-                        originalScript={details?.requestScriptBody}
-                        ruleNo={details?.configNo}
-                      />
-                    </FormItem>
-                  </div>
-                ),
-              },
-              {
-                label: '出参配置',
-                key: '2',
-                children: (
-                  <div>
-                    <FormItem label="" name="resultFields" {...formItemLayout}>
-                      <EditTableScene
-                        validateType="RESPONSE"
-                        query={query}
-                        epNo={details.epNo}
-                        type={"view"}
-                      />
-                    </FormItem>
-                    <FormItem
-                      label=""
-                      name="resultScriptBody"
-                      {...formItemLayout}
-                      rules={[{ required: false }]}>
-                      <CodeEditor
-                        side={false}
-                        onCompile={(value) => { onCompile(value, 'RESULT_CONTRACT') }}
-                        onTest={(value) => { onTest(value, 'RESULT_CONTRACT') }}
-                        // showHead={false}
-                        historyType="BIZ_SCENE_CONTRACT"
-                        originalScript={details?.resultScriptBody}
-                        ruleNo={details?.configNo}
-                      />
-                    </FormItem>
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </Card>
+
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
@@ -323,7 +289,7 @@ const Details = (props) => {
         </div>
       </ProForm>
       <CommonHistoryList
-        historyType="BIZ_SCENE_CONTRACT"
+        historyType="VALIDATOR"
         ruleNo={details?.configNo}
         editAuth={isCanOption(roles, ['B00000274'])}
       />
@@ -331,9 +297,13 @@ const Details = (props) => {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParams}></ModalTest>
+        inputParams={inputParams}
+        params={form.getFieldValue('params')}
+      >
+      </ModalTest>
     </div>
   )
+
 }
 
 export default Details

@@ -11,7 +11,7 @@ class Index extends Component {
     const query = this.props?.query || {}
     const { ruleNo, ruleVersion = '', type } = query
     let details = {}
-    if (type == 'edit') {
+    if (type == 'copy' || type == 'edit') {
       let res = await getDetail({
         configNo: ruleNo,
         version: ruleVersion

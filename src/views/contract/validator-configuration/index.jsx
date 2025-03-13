@@ -85,7 +85,7 @@ function TableList(props) {
           arr.push(
             <LinkButton
               key="view"
-              href={`/business-contract/validator-configuration/detailsView?configNo=${record.configNo}`}
+              href={`/business-contract/validator-configuration/detailsView?ruleNo=${record.configNo}`}
               goto={goto}>
               查看
             </LinkButton>
@@ -97,7 +97,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/business-contract/validator-configuration/details?type=copy&configNo=${record.configNo}`}>
+                href={`/business-contract/validator-configuration/details?type=copy&ruleNo=${record.configNo}`}>
                 复制
               </LinkButton>
             ]

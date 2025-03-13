@@ -1,0 +1,549 @@
+// 校验器测试弹窗，大体同ScriptTest
+import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
+import { EditableProTable } from '@ant-design/pro-table'
+import { Button, Col, Modal, message, Radio, Popover, Table } from 'antd'
+import { CodeEditor } from '@/components/CodeEditor'
+import { platformEnum, platform } from '@/utils'
+import { useSelector } from 'react-redux'
+import { cloneDeep } from './ScriptTest'
+import ParamList from './ValidatorParamList'
+import { Input } from 'antd'
+const { TextArea } = Input
+import { testWithLog, testHis } from '@/services/script'
+import './ScriptTest.scss'
+
+export default function ModalTest(props) {
+  const { inputParams, scriptInfo = {}, width = '80%', titleExtra = {}, params } = props
+  const { visible, setVisible } = props
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
+  const defaultData = [
+    {
+      id: Date.now().toString(),
+      expectResult: ``,
+      result: '',
+      isExpect: false,
+      testPlatform: 'CN',
+      paramDtoList: [],
+    },
+  ]
+  defaultData[0].paramDtoList = cloneDeep(inputParams)
+  const data = cloneDeep(defaultData)
+  const actionRef = useRef()
+  const [editableKeys, setEditableRowKeys] = useState(() => data.map((item) => item.id))
+  const [dataSource, setDataSource] = useState(data)
+  const [, forceUpdate] = useReducer((x) => x + 1, 0)
+
+  const [resBodyVisible, setResBodyVisible] = useState(false)
+  const [resBody, setResBody] = useState({})
+  const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
+
+  useImperativeHandle(props.onRef, () => {
+    // 需要将暴露的接口返回出去
+    return {
+      handleTest: handleTest,
+      setDataSource: setDataSource,
+    }
+  })
+  useEffect(() => {
+    if (dataSource[0].paramDtoList.length === 0) {
+      const id = Date.now().toString()
+      setDataSource([
+        {
+          id: Date.now().toString(),
+          expectResult: ``,
+          result: '',
+          isExpect: false,
+          testPlatform: 'CN',
+          paramDtoList: cloneDeep(inputParams),
+        },
+      ])
+      setEditableRowKeys([id])
+    }
+    forceUpdate()
+  }, [JSON.stringify(inputParams)])
+
+  const baseColumn = [
+    {
+      title: '序号',
+      dataIndex: 'index',
+      width: '100px',
+      editable: false,
+
+      render: (_, row, index) => index + 1,
+    },
+  ]
+  if (platformEnum.NSE === platform) {
+    baseColumn.push({
+      title: '请求来源',
+      dataIndex: 'testPlatform',
+      width: '150px',
+      renderFormItem: (item) => {
+        return <Radio.Group defaultValue={item.testPlatform} options={webSite.list} />
+      },
+    })
+  }
+
+  const paramColumn = [
+    {
+      title: '入参',
+      dataIndex: 'paramDtoList',
+      width: '600px',
+      renderFormItem: () => {
+        return <ParamList inputParams={cloneDeep(inputParams)} params={params} />
+      }
+    },
+    {
+      title: '预期结果',
+      dataIndex: 'expectedResult',
+      valueType: 'code',
+      width: '200px',
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'result',
+      // 不允许编辑
+      editable: false,
+      width: 150,
+      render: (_, row) => {
+        return <TextArea style={{ marginTop: '-5px' }} rows={5} value={row.result} />
+      },
+    },
+    {
+      title: '符合预期',
+      dataIndex: 'isExpect',
+      editable: false,
+      width: '100px',
+      render: (_, row) => {
+        if (!row.expectedResult && row?.result) {
+          return <>符合</>
+        }
+        if (!row?.result) return _
+        // 比对预期结果于结果的值
+        return (
+          <>
+            {row?.result && row.expectedResult && row.expectedResult == row?.result
+              ? '符合'
+              : '不符合'}
+          </>
+        )
+      },
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'scriptBody',
+      ellipsis: true,
+      renderFormItem: (item, { defaultRender, recordKey, type }) => {
+        if (type === 'form') {
+          return (
+            item?.entry?.traceLog && (
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => {
+                  setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
+                  setResBodyVisible(true)
+                }}>
+                点击查看
+              </Button>
+            )
+          )
+        }
+        return defaultRender(item)
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: '120px',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+      ],
+    },
+  ]
+  const columns = [...baseColumn, ...paramColumn]
+
+  const testHisColumns = [
+    {
+      title: '序号',
+      dataIndex: 'id',
+      width: '100px',
+    },
+    {
+      title: '请求来源',
+      dataIndex: 'testPlatform',
+      width: '100px',
+    },
+    {
+      title: '入参',
+      dataIndex: 'inputParams',
+      width: '100px',
+      // renderFormItem: () => {
+      //   return <ParamList inputParams={cloneDeep(inputParams)} />
+      // },
+      render: (inputParams) => {
+        const content = (
+          <div>
+            {inputParams.map((item, index) => (
+              <p key={`team_${index}`}>
+                {item.paramName} : {item.value}
+              </p>
+            ))}
+          </div>
+        )
+        return (
+          <Popover content={content} title="入参">
+            <p>
+              {inputParams[0].paramName} : {inputParams[0].value}
+            </p>
+            <p>
+              {inputParams[1].paramName} : {inputParams[1].value}
+            </p>
+            <a>悬浮查看更多</a>
+          </Popover>
+        )
+      }
+    },
+    {
+      title: '预期结果',
+      dataIndex: 'expectedResult',
+      valueType: 'code',
+      width: '80px',
+      // ellipsis: true,
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'outputResult',
+      width: 150,
+      render: (val) => {
+        return <TextArea rows={4} value={val} />
+      },
+    },
+
+    {
+      title: '上下文参数（报文）',
+      dataIndex: 'contextParams',
+      width: '150px',
+      ellipsis: true,
+    },
+    {
+      title: '符合预期',
+      dataIndex: 'meetExpectation',
+      width: '80px',
+      ellipsis: true,
+      render: (_, { meetExpectation }) => {
+        if (meetExpectation) {
+          return <span>符合</span>
+        }
+        return <span>不符合</span>
+      },
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'traceLog',
+      // valueType: 'jsonCode',
+      // valueType: 'textarea',
+      width: '80px',
+      render: (traceLog, record) => {
+        return (
+          traceLog && (
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => {
+                setResBody(JSON.stringify(traceLog, null, 2))
+                setResBodyVisible(true)
+              }}>
+              点击查看
+            </Button>
+          )
+        )
+      },
+    },
+    {
+      title: '版本',
+      dataIndex: 'configVersion',
+      width: '50px',
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'createAt',
+      width: '100px',
+    },
+    {
+      title: '操作人',
+      dataIndex: 'createUserName',
+      width: '100px',
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: '50px',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            handleRetry(record)
+          }}>
+          重试
+        </a>,
+      ],
+    },
+  ]
+
+  const handleCopy = (row) => {
+    let id = Date.now().toString()
+    const cloneRow = cloneDeep(row)
+
+    const data = [
+      ...dataSource,
+      {
+        ...cloneRow,
+        id,
+      },
+    ]
+    setDataSource(data)
+    setEditableRowKeys([...editableKeys, id])
+    // onChange(data)
+  }
+
+  const handleTest = async () => {
+    forceUpdate()
+    const { ruleNo, ruleVersion } = scriptInfo
+    const paramGroupList = dataSource.map((item) => ({
+      paramDtoList: item.paramDtoList,
+      expectedResult: item.expectedResult,
+      testPlatform: item.testPlatform,
+    }))
+    const params = {
+      configNo: ruleNo,
+      configVersion: ruleVersion,
+      paramGroupList,
+      valueType: "BOOLEAN",
+      ...scriptInfo,
+    }
+
+    // TODO 在这里发请求然后比对结果,给dataSource 赋值执行结果
+    // Loading.show({ content: '正在测试', isShowCancel: false, needMask: false })
+
+    let { body, code, message } = await testWithLog(params)
+    // Loading.hide()
+    if (code !== '0') {
+      Modal.error({
+        width: '50%',
+        title: '测试失败',
+        content: <pre className="code">{message}</pre>,
+        zIndex: 1100,
+      })
+
+      return false
+    }
+
+    if (!body) {
+      body = new Array(paramGroupList.length).fill(1).map(() => '')
+    }
+
+    let testDataSource = dataSource.map((item, index) => ({
+      ...item,
+      result: body[index]?.resultVal,
+      traceLog: body[index]?.traceLog,
+    }))
+    setDataSource(testDataSource)
+  }
+  const handleOk = () => {
+    setVisible(false)
+  }
+
+  const handleCancel = () => {
+    // scriptRef.current.setDataSource(defaultData)
+    const data = cloneDeep(defaultData)
+    let id = Date.now().toString()
+    setDataSource([
+      {
+        ...data[0],
+        id,
+      },
+    ])
+
+    setEditableRowKeys([id])
+
+    setVisible(false)
+  }
+
+  const handleResCancel = () => {
+    setResBodyVisible(false)
+  }
+  const getTestHistory = async () => {
+    if (!scriptInfo.ruleNo) {
+      message.error('无规则编号，请检查')
+      return
+    }
+    const result = await testHis({ configNo: scriptInfo.ruleNo, sceneType: scriptInfo.sceneType })
+    if (result.code == '0') {
+      setTestHisBody({ visible: true, data: result.body })
+      // setVisible(false)
+    }
+  }
+  const cancelTestHis = () => {
+    const newdata = cloneDeep(testHisBody)
+    newdata.visible = false
+    setTestHisBody(newdata)
+  }
+  const handleRetry = (record) => {
+    //先复制一个空的
+    const newdata = cloneDeep(defaultData)
+    //补充所需要的参数
+    newdata[0].paramDtoList = cloneDeep(inputParams)
+    //将上次测试时的数据回填输入框中
+    newdata[0].expectedResult = record.expectedResult
+    newdata[0].testPlatform = record.testPlatform
+    newdata[0].paramDtoList?.forEach((item) => {
+      const hisData = record.inputParams?.filter((testItem) => {
+        return testItem.paramName == item.paramName
+      })
+      if (hisData && hisData[0]) {
+        item.value = hisData[0].value
+      }
+    })
+
+    let id = Date.now().toString()
+    setDataSource([
+      {
+        ...newdata[0],
+        id,
+      },
+    ])
+
+    setEditableRowKeys([id])
+
+    setVisible(true)
+    setTestHisBody(false)
+  }
+  return (
+    <>
+      <Modal
+        width={width}
+        title={
+          //提供了一个参数,isTestHide=true时，不显示测试历史
+          titleExtra.isTestHide == true ? (
+            <div>测试脚本</div>
+          ) : scriptInfo.ruleNo ? (
+            //传了ruleNo才把测试历史显示出来
+            <div className="modalTest_header_title">
+              <div>测试脚本</div>
+              <a onClick={getTestHistory}>测试历史</a>
+            </div>
+          ) : (
+            <div>测试脚本</div>
+          )
+        }
+        open={visible}
+        onOk={handleOk}
+        onCancel={handleCancel}
+        zIndex={1002}
+        footer={[
+          <Button key="back" onClick={handleCancel}>
+            取消
+          </Button>,
+          <Button key="submit" type="primary" onClick={handleTest}>
+            测试
+          </Button>,
+        ]}>
+        <div style={{ height: '70vh', overflowY: 'auto' }}>
+          <EditableProTable
+            columns={columns}
+            rowKey="id"
+            actionRef={actionRef}
+            value={dataSource}
+            onChange={setDataSource}
+            recordCreatorProps={{
+              newRecordType: 'dataSource',
+              record: () => ({
+                ...defaultData[0],
+                id: Date.now().toString(),
+                paramDtoList: cloneDeep(inputParams),
+              }),
+              creatorButtonText: '添加测试case',
+            }}
+            rowClassName={() => {
+              return 'scrictTest_Row'
+            }}
+            toolBarRender={false}
+            scroll={{
+              x: 1500,
+            }}
+            editable={{
+              type: 'multiple',
+              editableKeys,
+              actionRender: (row, config, defaultDoms) => {
+                return [
+                  <>
+                    <a onClick={() => handleCopy(row)}>复制</a>
+                  </>,
+                  defaultDoms.delete,
+                ]
+              },
+              onValuesChange: (record, recordList) => {
+                setDataSource(recordList)
+              },
+              onChange: setEditableRowKeys,
+            }}
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        width={width}
+        title="响应详情"
+        open={resBodyVisible}
+        // onOk={handleOk}
+        onCancel={handleResCancel}
+        zIndex={1100}
+        footer={[
+          <Button key="back" onClick={handleResCancel}>
+            取消
+          </Button>,
+        ]}>
+        <div style={{ height: '430px', overflowY: 'auto' }}>
+          <CodeEditor
+            side={false}
+            value={resBody}
+            showFooter={false}
+            showHead={false}
+            language="json"
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        title="测试历史"
+        width={'80%'}
+        style={{ maxWidth: '80%' }}
+        open={testHisBody.visible}
+        onCancel={cancelTestHis}
+        zIndex={1010}
+        footer={[
+          <Button key="back" onClick={cancelTestHis}>
+            关闭
+          </Button>,
+        ]}>
+        <Table
+          headerTitle=""
+          rowKey="indicatorRuleNo"
+          columns={testHisColumns}
+          manualRequest={false}
+          toolBarRender={false}
+          bordered
+          dataSource={testHisBody.data}
+          search={false}></Table>
+      </Modal>
+    </>
+  )
+}
