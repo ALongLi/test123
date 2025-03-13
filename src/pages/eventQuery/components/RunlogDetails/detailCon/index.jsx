@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
-import { Button, Timeline, Tooltip, Tree } from 'antd'
+import { Button, Timeline, Tooltip, Tree, Switch } from 'antd'
 import { LeftCircleOutlined, LeftOutlined, DownOutlined, RightCircleOutlined } from '@ant-design/icons'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks';
@@ -7,6 +7,8 @@ import { isCanOption } from '@/utils/member'
 
 export default function logDetail(props) {
   const { dataSource, roles, logDetail = [], collapseLimit } = props || {}
+  let outerLayerExpand = {}
+  logDetail?.map(firstLayer => outerLayerExpand[firstLayer.dataIndex + firstLayer.data.logPrefix] = true)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
@@ -16,6 +18,7 @@ export default function logDetail(props) {
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(true);
+  const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的展开收缩，后面每层都依赖上一层
   const calculateDelayTime = (createdAt, committedAt) => {
     return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
   };
@@ -80,26 +83,21 @@ export default function logDetail(props) {
     return bytes;
   }
 
-  const LogDetailItem = React.memo(({ item, parentExpandState = true }) => {
+  const LogDetailItem = React.memo(({ item, parentExpandState=true }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
     const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
     const isUpLimit = checkSize(item.data.traceLoggerData.join(','))
-    const isHasChild= item.nodes && item.nodes.length != 0
+    const isHasChild = item.nodes && item.nodes.length != 0
     const directChild = item
 
     const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
     const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
-    useEffect(() => {
-      if (!parentExpandState) { //收缩子层
-        setIsContentExpand(false)
-        setIsChildContentExpand(false)
-      } else {//打开子层
-        setIsContentExpand(isUpLimit) //大日志优先级高
-        setIsChildContentExpand(true) //让本层下的子层也展开
-      }
 
+    useEffect(() => { //监听globalContentCollapse
+      setIsContentExpand(parentExpandState)
+      setIsChildContentExpand(parentExpandState)
     }, [parentExpandState])
 
 
@@ -108,51 +106,61 @@ export default function logDetail(props) {
       id={currentKey}
       className='timeLineCon'
     >
-      <div
-        className='timeTop'
-        onClick={() => {
-          if(isHasChild){ //才会有展开 收缩的箭头图标
-            setIsContentExpand(!isChildContentExpand)
-            setIsChildContentExpand(!isChildContentExpand)
-          }
-           // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
-          if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
-            let newOneLayerMap = { ...allLayerToOneLayerMap }
-            const parentKey = newOneLayerMap[currentKey].parentKey
-            const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
-              newExpandedKeys = [...newExpandedKeys, targetKey]
-              let parentKey = newOneLayerMap[targetKey]?.parentKey || null
-              if (parentKey) {
-                newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
-              }
-              return newExpandedKeys
+      <div className='timeTop' onClick={() => {
+        // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
+        if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
+          let newOneLayerMap = { ...allLayerToOneLayerMap }
+          const parentKey = newOneLayerMap[currentKey].parentKey
 
-            }
-
+          const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
+            newExpandedKeys = [...newExpandedKeys, targetKey]
+            let parentKey = newOneLayerMap[targetKey]?.parentKey || null
             if (parentKey) {
-              const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-              setExpandedKeys(newExpandedKeys)
+              newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
             }
-            // 设置tree选中高亮项
-            setSelectedKeys([currentKey])
+            return newExpandedKeys
 
           }
-        }}>
+
+          if (parentKey) {
+            const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
+            setExpandedKeys(newExpandedKeys)
+          }
+          // 设置tree选中高亮项
+          setSelectedKeys([currentKey])
+
+        }
+      }}>
         <span className='logPre'>{item.data.logPrefix}</span>
         <span className='logPre'>{'[' + item.data.ip + ']'}</span>
         <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
         <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+
+        <div className='btn-container'>
+          {isHasChild && <div
+            className='contentCollapse'
+            onClick={(e) => {
+              if (isHasChild) { //才会有展开 收缩的箭头图标
+                setIsChildContentExpand(!isChildContentExpand)
+                setIsContentExpand(!isChildContentExpand)
+                e.stopPropagation()
+              }
+            }}
+          >{isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
+          </div>}
           <div
             className='contentCollapse'
             onClick={(e) => {
               setIsContentExpand(!isContentExpand)
-              e.stopPropagation();
-            }}>{isContentExpand ? <div className='collapse-btn'>[收缩]</div> :
-            !isUpLimit?<Tooltip title='日志内容较大,默认收缩,点击展开'>[展开]</Tooltip>:<div className='collapse-btn'>[展开]</div>
-             }</div>
+              e.stopPropagation()
+            }}>{isContentExpand ? <div className='collapse-btn'>[收缩内容]</div> :
+              !isUpLimit ? <Tooltip title='日志内容较大,默认收缩,点击展开'>[展开内容]</Tooltip> : <div className='collapse-btn'>[展开内容]</div>
+            }</div>
+        </div>
 
-        {isHasChild && <span>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</span>}
+        {isHasChild && <div>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</div>}
       </div>
+
       <div className='logDetail'>
         <div className='detailContent'>
           {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
@@ -374,6 +382,17 @@ export default function logDetail(props) {
         <div className='rightCon' style={rightConStyle} ref={marginElementRef}>
           <div className='headCon'>
             跟踪日志
+            <div className='switchContainer'>
+              <Switch
+                checkedChildren="展开"
+                unCheckedChildren="收缩"
+                defaultChecked
+                onChange={(checked) => {
+                  let newFirstLayerExpand = { ...firstLayerExpand }
+                  Object.keys(newFirstLayerExpand).map(key => newFirstLayerExpand[key] = checked)
+                  setFirstLayerExpand(newFirstLayerExpand)
+                }} />
+            </div>
           </div>
           <div
             className="site-layout-background"
@@ -384,7 +403,7 @@ export default function logDetail(props) {
             }}
           >
             <div>
-              {logDetail?.map((item, index) => <LogDetailItem item={item} key={index} />)}
+              {logDetail?.map((item, index) => <LogDetailItem item={item} key={index} parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]} />)}
             </div>
           </div>
         </div>
