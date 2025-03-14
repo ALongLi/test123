@@ -18,6 +18,7 @@ export default function logDetail(props) {
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(true);
+  const [isGlobalSwitch, setIsGlobalSwitch] = useState(false)
   const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的展开收缩，后面每层都依赖上一层
   const calculateDelayTime = (createdAt, committedAt) => {
     return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
@@ -83,7 +84,7 @@ export default function logDetail(props) {
     return bytes;
   }
 
-  const LogDetailItem = React.memo(({ item, parentExpandState=true }) => {
+  const LogDetailItem = React.memo(({ item, parentExpandState = true }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
     const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
@@ -96,7 +97,9 @@ export default function logDetail(props) {
 
 
     useEffect(() => { //监听globalContentCollapse
-      setIsContentExpand(parentExpandState)
+      //只有在点击全部打开的开关时，大日志才展开，其余情况都默认折叠
+      // setIsContentExpand(parentExpandState)
+      setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState==true ? isUpLimit : parentExpandState))
       setIsChildContentExpand(parentExpandState)
     }, [parentExpandState])
 
@@ -141,6 +144,14 @@ export default function logDetail(props) {
             className='contentCollapse'
             onClick={(e) => {
               if (isHasChild) { //才会有展开 收缩的箭头图标
+                setIsGlobalSwitch(false) //表明不是全局操作了
+                if (Object.keys(firstLayerExpand).includes(currentKey)) {
+                  setFirstLayerExpand({
+                    ...firstLayerExpand,
+                    [currentKey]: !isChildContentExpand
+                  })
+                }
+
                 setIsChildContentExpand(!isChildContentExpand)
                 setIsContentExpand(!isChildContentExpand)
                 e.stopPropagation()
@@ -388,6 +399,7 @@ export default function logDetail(props) {
                 unCheckedChildren="收缩"
                 defaultChecked
                 onChange={(checked) => {
+                  setIsGlobalSwitch(true) //表明是全局操作，大日志展开
                   let newFirstLayerExpand = { ...firstLayerExpand }
                   Object.keys(newFirstLayerExpand).map(key => newFirstLayerExpand[key] = checked)
                   setFirstLayerExpand(newFirstLayerExpand)
