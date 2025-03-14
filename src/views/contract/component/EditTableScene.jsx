@@ -1,12 +1,14 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, TreeSelect } from 'antd'
+import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, TreeSelect, Input } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { getDetail, validateEnum } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
 import { contractType, getField, treeMockData } from './config'
+import { queryList, getDetail as getValidatorDetail } from '@/services/business-contract/validator-configuration'
 import { cloneDeep } from 'lodash-es'
 import { generateUUID } from '@/utils'
+import ParamsInput from './ParamsInput'
 
 function Index(props) {
   const {
@@ -20,19 +22,24 @@ function Index(props) {
     form,
   } = props
   const [dataSource, setDataSource] = useState(value)
+  console.log("🚀 ~ Index ~ dataSource:", dataSource)
 
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
+  const [paramsEnum, setParamsEnum] = useState({})
+  console.log("🚀 ~ Index ~ paramsEnum:", paramsEnum)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedConfigNo, setSelectedConfigNo] = useState('')
+  const [validatorConfigs, setValidatorConfigs] = useState({})
+  console.log("🚀 ~ Index ~ validatorConfigs:", validatorConfigs)
   const [treeData, setTreeData] = useState([])
   const [treeVal, setTreeVal] = useState('')
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
-
+  const isCustomUpdate = useRef(false);
   const onAdd = async (action, record) => {
-    debugger
     const isAdd = Number(record?.level) < 3
     if (isAdd) {
       setExpandedRowKeys([...expandedRowKeys, record?.id])
@@ -59,18 +66,18 @@ function Index(props) {
             children:
               item?.children?.length > 0
                 ? [
-                    ...item.children,
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ]
+                  ...item.children,
+                  {
+                    id: addId,
+                    level: level + 1,
+                  },
+                ]
                 : [
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ],
+                  {
+                    id: addId,
+                    level: level + 1,
+                  },
+                ],
           }
         } else {
           if (item.children) {
@@ -152,25 +159,25 @@ function Index(props) {
   }
   const treeChange = (value, label, extra, options) => {
     let tmpPathArr = value.split('.')
-    console.log(extra,options)
+    console.log(extra, options)
     const isExistParent = (data) => {
       if (options.record.level == 0) {
         //是一级目录，返回false，直接新增
         return false
       }
-      let isExistParent=false
+      let isExistParent = false
       for (let i = 0; i < data.length; i++) {
         const item = data[i]
-        let parentPath=tmpPathArr.slice(0,tmpPathArr.length - 1)
-        parentPath=parentPath.join('.')
+        let parentPath = tmpPathArr.slice(0, tmpPathArr.length - 1)
+        parentPath = parentPath.join('.')
         if (item.path == parentPath) {
           //父级已经在dataSource中了
-          isExistParent=true
+          isExistParent = true
         }
         if (data[i].children?.length > 0) {
           isExistParent(data[i].children)
         }
-       
+
       }
       return isExistParent
     }
@@ -363,14 +370,19 @@ function Index(props) {
       dataIndex: 'remark',
     },
     {
-      title: '校验条件',
+      title: '校验器',
       dataIndex: 'validate',
       valueEnum: enumVal.map,
     },
-    {
-      title: '校验内容',
-      dataIndex: 'content',
-    },
+      {
+        title: '校验参数',
+        dataIndex: 'params',
+        renderFormItem: (_, { record }) => {
+          const params = paramsEnum[record.validate] || []
+          console.log("🚀 ~ Index ~ params111:", params)
+          return <ParamsInput params={params} />
+        },
+      },
     {
       title: '操作',
       valueType: 'option',
@@ -405,19 +417,23 @@ function Index(props) {
 
   useEffect(() => {
     const initData = async () => {
-      const enumValidate = await validateEnum()
+      const enumValidate = await queryList({ pageNo: 1, pageSize: 1000 })
+      console.log("🚀 ~ initData ~ enumValidate:", enumValidate)
       if (enumValidate.code == '0') {
-        let map = {}
-        enumValidate.body.forEach((item) => {
-          map[item.value] = item.label
+        let configMap = {}
+        let paramsMap = {}
+        enumValidate.body.data.forEach((item) => {
+          configMap[item.configNo] = item.configNo
+          paramsMap[item.configNo] = item.params || []
         })
-        setEnumVal({ map, list: enumValidate.body })
+        setEnumVal({ map: configMap, list: enumValidate.body })
+        setParamsEnum(paramsMap)
       }
     }
     initData()
   }, [])
 
-  // 向父组件暴露的方法
+  // 向父组件暴露的方法　
   useImperativeHandle(tableRef, () => ({
     reset: async () => {
       let details = await getDetail({
@@ -493,6 +509,10 @@ function Index(props) {
           onChange: setEditableRowKeys,
           // 实时保存
           onValuesChange: (record, recordList) => {
+            if (isCustomUpdate.current) {
+              isCustomUpdate.current = false; // 重置标记
+              return; // 跳过后续处理
+            }
             console.log(recordList)
             // if(!record?.desc) {
             //   return
