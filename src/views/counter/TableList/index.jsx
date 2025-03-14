@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Tag } from 'antd'
+import { Button, message, Modal, Space,Tag } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
 import { queryCounterList, deleteCounter, applyEnable } from '@/services/counter'
 import CommonShoping from '@/components/CommonShoping'
@@ -77,6 +77,12 @@ function TableList(props) {
     {
       title: '统计主体',
       dataIndex: 'principal',
+      width: 300,
+      render: (_, record) => {
+        return record?.principal?.split(',')?.map((v,index) => {
+          return v && <Tag key={v} color='blue' style={{ marginLeft: '2px' ,marginBottom:'5px'}}>{v}</Tag>
+        })
+      },
       //  ellipsis: true,
     },
     {

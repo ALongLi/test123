@@ -204,7 +204,7 @@ export default function Detail(props) {
       params: dataSource,
       fields: outDataSource,
     }
-    if (type == 'copy') delete params.version
+    if (type == 'copy') delete params.id
     if (set.size !== arr2.length) {
       message.error('参数名称不能重复')
       return

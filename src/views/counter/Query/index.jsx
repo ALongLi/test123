@@ -14,7 +14,7 @@ import {
 } from 'antd'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
-import { queryDataFlow, getActionKeyOptions, getInvokeDetail } from '@/services/counter'
+import { queryDataFlow, getActionKeyOptions, getInvokeDetail,getDimensionsList } from '@/services/counter'
 import ModalTable from '../Modal/DetailsTable'
 import { connect } from 'react-redux'
 import { useSetState } from 'ahooks'
@@ -53,10 +53,14 @@ const Index = (props) => {
   })
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [list, setList] = useState([])
+  const  [dimensionsList, setDimensionsList] = useState([])
   useEffect(() => {
     ;(async () => {
       if (details?.flowName) {
         let res = await getActionKeyOptions({
+          flowName: details?.flowName,
+        })
+        let dimensionsRes = await getDimensionsList({
           flowName: details?.flowName,
         })
         if (res.code === '0') {
@@ -64,9 +68,19 @@ const Index = (props) => {
             actionKeyOptions: res.body,
           })
         }
+        if(dimensionsRes?.code === '0'){
+          setDimensionsList(dimensionsRes.body)
+        }
       }
     })()
   }, [details?.flowName])
+  const  principalOptions = dimensionsList?.map((item,index) => {
+    return {
+      dataIndex: item,
+      title: item,
+      ellipsis: true,
+    }
+  })
   const columns = [
     {
       dataIndex: 'dataKey',
@@ -112,14 +126,18 @@ const Index = (props) => {
     }
   }
   const onFinish = async (values) => {
+    const {platform,actionKey,windowTime,accuracy,...params} = values || {}
     setTable({
       loading: true,
     })
     const hide = message.loading('正在查询')
     let res = await queryDataFlow({
-      ...values,
+      platform:platform,
+      actionKey:actionKey,
+      params:params,
+      windowTime:windowTime,
+      accuracy:accuracy,
       flowName: details?.flowName,
-      // flowDesc: details?.flowDesc,
     })
     hide()
     if (res.code === '0') {
@@ -187,11 +205,12 @@ const Index = (props) => {
             dataIndex: 'flowDesc',
             ellipsis: true,
           },
-          {
-            title: '统计主体',
-            dataIndex: 'principal',
-            ellipsis: true,
-          },
+          ...principalOptions,
+          // {
+          //   title: '统计主体',
+          //   dataIndex: 'principal',
+          //   ellipsis: true,
+          // },
           {
             title: '备注信息',
             dataIndex: 'remark',
@@ -230,27 +249,21 @@ const Index = (props) => {
             ))}
           </Select>
         </Form.Item>
-        <Form.Item
-          label={details?.principal}
-          name="principal"
-          rules={[{ required: 'true', message: '此项为必填项' }]}>
-          <Input placeholder="请输入" />
-        </Form.Item>
+      
+       {dimensionsList?.map((item,index) => {
+          return (
+            <Form.Item
+              key={index}
+              label={item}
+              name={item}
+              rules={[{ required: false, message: '请输入' }]}>
+              <Input placeholder="请输入"/>
+            </Form.Item>
+          )
+
+        })}
         <Form.Item label="统计窗口" style={{ marginBottom: 0 }}>
-          {/* <Input.Group compact>
-            <Form.Item
-              name={['windows', 'timeWindow']}
-              noStyle
-              rules={[{ required: true, message: '请输入' }]}>
-              <InputNumber min={0} style={{ width: '50%' }} />
-            </Form.Item>
-            <Form.Item
-              name={['windows', 'timeUtil']}
-              noStyle
-              rules={[{ required: true, message: '请选择' }]}>
-              <Select placeholder="请选择" options={counterTimeEnum2}></Select>
-            </Form.Item>
-          </Input.Group> */}
+        
           <Form.Item
             name="windowTime"
             rules={[{ required: true, message: '请输入' }]}

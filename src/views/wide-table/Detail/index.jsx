@@ -268,7 +268,7 @@ export default function Detail(props) {
       version: details?.version ? details.version : undefined,
       ...values,
     }
-    if (type == 'copy' || type == 'add') delete params.version
+    if (type == 'copy' || type == 'add') delete params.id
     const { inputParams, outputParams } = params || {}
     if (!hasDuplicateFieldNames(inputParams, outputParams)) {
       return message.error('入参和出参不能有重复字段')
