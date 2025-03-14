@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-28 10:29:49
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-03-13 19:49:20
+ * @LastEditTime: 2025-03-14 10:11:36
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideInput.tsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -96,7 +96,7 @@ const checkBoxChange = (val:object, index: number) =>{
                           {...field}
                           name={[field.name, 'splitKey']}>
                         <Checkbox 
-                          // defaultChecked={columnsData[index].splitKey}
+                          defaultChecked={columnsData?.[index].splitKey}
                           style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
                           onChange={(val) => checkBoxChange(val, index)}></Checkbox>
                         </Form.Item>

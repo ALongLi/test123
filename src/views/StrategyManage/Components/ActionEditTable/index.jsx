@@ -279,7 +279,7 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
-
+        console.log('table入参--', table, record)
         return (
           <WideInput
             attrFeature={state.attrFeature}
