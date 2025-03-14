@@ -2,13 +2,14 @@
  * @Author: binbinyu
  * @Date: 2024-11-28 10:29:49
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-03-14 10:11:36
+ * @LastEditTime: 2025-03-14 10:44:46
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideInput.tsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
  */
 import React, { useRef, useState, useEffect } from 'react'
 import { Col, Row, Select,Form,Checkbox } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import LeftInput from '@/components/LeftInput'
 import './VarInput.ctc.css'
 
@@ -50,12 +51,12 @@ const checkBoxChange = (val:object, index: number) =>{
     const { inputs = [] } = tableObj
     return (
       <Form.List name={[recordKey, 'inputs']}>
-        {(fields, { add, remove }, { errors }) => {
+        {(fields, { add, remove }) => {
           return (
             <>
               {fields?.map((field, index) => (
                 <Row key={field.key}>
-                  <Col span={10} className="mr5">
+                  <Col span={8} className="mr5">
                     <Form.Item
                       {...field}
                       name={[field.name, 'columnName']}
@@ -102,8 +103,18 @@ const checkBoxChange = (val:object, index: number) =>{
                         </Form.Item>
                       </Col>
                       <Col  >
-                        <div style={{marginLeft:'2px',marginTop:"5px",verticalAlign:'middle'}}>拆</div>
+                       
+                        <div 
+                          style={{marginLeft:'2px',marginTop:"5px",verticalAlign:'middle',cursor:'pointer'}}
+                          title='勾选后将按照list格式拆分为多条'
+                          
+                          >
+                            <span style={{marginRight:'2px'}}>拆</span>
+                            <QuestionCircleOutlined />
+                        </div>
+                        
                       </Col>
+                     
                       </>
                   )} 
                  
