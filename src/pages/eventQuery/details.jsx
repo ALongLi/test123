@@ -107,7 +107,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
     // qconfig请求日志折叠的上限 
     const { code:limitCode, data:limitData } = await getQConfig('logLimit')
-    setLogContentCollapseLimit(Number(limitData['up-limit']))
+    setLogContentCollapseLimit(Number(limitData['up-limit'])||0.03)
 
   }, [])
 
