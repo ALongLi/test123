@@ -84,7 +84,7 @@ export default function logDetail(props) {
     return bytes;
   }
 
-  const LogDetailItem = React.memo(({ item, parentExpandState = true }) => {
+  const LogDetailItem = React.memo(({ item, parentExpandState }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
     const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
@@ -95,94 +95,179 @@ export default function logDetail(props) {
     const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
     const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
+    let renderedItems
 
-    useEffect(() => { //监听globalContentCollapse
-      //只有在点击全部打开的开关时，大日志才展开，其余情况都默认折叠
+    renderedItems=useMemo(() => {
       // setIsContentExpand(parentExpandState)
-      setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState==true ? isUpLimit : parentExpandState))
+      setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState == true ? isUpLimit : parentExpandState))
       setIsChildContentExpand(parentExpandState)
-    }, [parentExpandState])
 
+      return (<div
+        key={currentKey}
+        id={currentKey}
+        className='timeLineCon'
+      >
+        <div className='timeTop' onClick={() => {
+          // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
+          if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
+            let newOneLayerMap = { ...allLayerToOneLayerMap }
+            const parentKey = newOneLayerMap[currentKey].parentKey
 
-    return (<div
-      key={currentKey}
-      id={currentKey}
-      className='timeLineCon'
-    >
-      <div className='timeTop' onClick={() => {
-        // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
-        if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
-          let newOneLayerMap = { ...allLayerToOneLayerMap }
-          const parentKey = newOneLayerMap[currentKey].parentKey
-
-          const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
-            newExpandedKeys = [...newExpandedKeys, targetKey]
-            let parentKey = newOneLayerMap[targetKey]?.parentKey || null
-            if (parentKey) {
-              newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
-            }
-            return newExpandedKeys
-
-          }
-
-          if (parentKey) {
-            const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-            setExpandedKeys(newExpandedKeys)
-          }
-          // 设置tree选中高亮项
-          setSelectedKeys([currentKey])
-
-        }
-      }}>
-        <span className='logPre'>{item.data.logPrefix}</span>
-        <span className='logPre'>{'[' + item.data.ip + ']'}</span>
-        <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
-        <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-
-        <div className='btn-container'>
-          {isHasChild && <div
-            className='contentCollapse'
-            onClick={(e) => {
-              if (isHasChild) { //才会有展开 收缩的箭头图标
-                setIsGlobalSwitch(false) //表明不是全局操作了
-                if (Object.keys(firstLayerExpand).includes(currentKey)) {
-                  setFirstLayerExpand({
-                    ...firstLayerExpand,
-                    [currentKey]: !isChildContentExpand
-                  })
-                }
-
-                setIsChildContentExpand(!isChildContentExpand)
-                setIsContentExpand(!isChildContentExpand)
-                e.stopPropagation()
+            const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
+              newExpandedKeys = [...newExpandedKeys, targetKey]
+              let parentKey = newOneLayerMap[targetKey]?.parentKey || null
+              if (parentKey) {
+                newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
               }
-            }}
-          >{isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
-          </div>}
-          <div
-            className='contentCollapse'
-            onClick={(e) => {
-              setIsContentExpand(!isContentExpand)
-              e.stopPropagation()
-            }}>{isContentExpand ? <div className='collapse-btn'>[收缩内容]</div> :
-              !isUpLimit ? <Tooltip title='日志内容较大,默认收缩,点击展开'>[展开内容]</Tooltip> : <div className='collapse-btn'>[展开内容]</div>
-            }</div>
+              return newExpandedKeys
+
+            }
+
+            if (parentKey) {
+              const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
+              setExpandedKeys(newExpandedKeys)
+            }
+            // 设置tree选中高亮项
+            setSelectedKeys([currentKey])
+
+          }
+        }}>
+          <span className='logPre'>{item.data.logPrefix}</span>
+          <span className='logPre'>{'[' + item.data.ip + ']'}</span>
+          <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
+          <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+
+          <div className='btn-container'>
+            {isHasChild && <div
+              className='contentCollapse'
+              onClick={(e) => {
+                if (isHasChild) { //才会有展开 收缩的箭头图标
+                  // setIsGlobalSwitch(false) //表明不是全局操作了
+                  if (Object.keys(firstLayerExpand).includes(currentKey)) {
+                    setFirstLayerExpand({
+                      ...firstLayerExpand,
+                      [currentKey]: !isChildContentExpand
+                    })
+                  }
+
+                  setIsChildContentExpand(!isChildContentExpand)
+                  setIsContentExpand(!isChildContentExpand)
+                  e.stopPropagation()
+                }
+              }}
+            >{isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
+            </div>}
+            <div
+              className='contentCollapse'
+              onClick={(e) => {
+                setIsContentExpand(!isContentExpand)
+                e.stopPropagation()
+              }}>{isContentExpand ? <div className='collapse-btn'>[收缩内容]</div> :
+                !isUpLimit ? <Tooltip title='日志内容较大,默认收缩,点击展开'>[展开内容]</Tooltip> : <div className='collapse-btn'>[展开内容]</div>
+              }</div>
+          </div>
+
+          {isHasChild && <div>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</div>}
         </div>
 
-        {isHasChild && <div>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</div>}
-      </div>
-
-      <div className='logDetail'>
-        <div className='detailContent'>
-          {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-          {isHasChild && <LogDetailList nodes={item.nodes} domain={anChorStr} parentExpandState={isChildContentExpand} />}
+        <div className='logDetail'>
+          <div className='detailContent'>
+            {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+            {isHasChild && <LogDetailList nodes={item.nodes} domain={anChorStr} parentExpandState={isChildContentExpand} />}
+          </div>
         </div>
-      </div>
-    </div>)
-  });
+      </div>)
+    },[parentExpandState])
+
+    renderedItems = useMemo(() => {
+
+      return (<div
+        key={currentKey}
+        id={currentKey}
+        className='timeLineCon'
+      >
+        <div className='timeTop' onClick={() => {
+          // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
+          if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
+            let newOneLayerMap = { ...allLayerToOneLayerMap }
+            const parentKey = newOneLayerMap[currentKey].parentKey
+
+            const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
+              newExpandedKeys = [...newExpandedKeys, targetKey]
+              let parentKey = newOneLayerMap[targetKey]?.parentKey || null
+              if (parentKey) {
+                newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
+              }
+              return newExpandedKeys
+
+            }
+
+            if (parentKey) {
+              const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
+              setExpandedKeys(newExpandedKeys)
+            }
+            // 设置tree选中高亮项
+            setSelectedKeys([currentKey])
+
+          }
+        }}>
+          <span className='logPre'>{item.data.logPrefix}</span>
+          <span className='logPre'>{'[' + item.data.ip + ']'}</span>
+          <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
+          <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+
+          <div className='btn-container'>
+            {isHasChild && <div
+              className='contentCollapse'
+              onClick={(e) => {
+                if (isHasChild) { //才会有展开 收缩的箭头图标
+                  // setIsGlobalSwitch(false) //表明不是全局操作了
+                  if (Object.keys(firstLayerExpand).includes(currentKey)) {
+                    setFirstLayerExpand({
+                      ...firstLayerExpand,
+                      [currentKey]: !isChildContentExpand
+                    })
+                  }
+
+                  setIsChildContentExpand(!isChildContentExpand)
+                  setIsContentExpand(!isChildContentExpand)
+                  e.stopPropagation()
+                }
+              }}
+            >{isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
+            </div>}
+            <div
+              className='contentCollapse'
+              onClick={(e) => {
+                setIsContentExpand(!isContentExpand)
+                e.stopPropagation()
+              }}>{isContentExpand ? <div className='collapse-btn'>[收缩内容]</div> :
+                !isUpLimit ? <Tooltip title='日志内容较大,默认收缩,点击展开'>[展开内容]</Tooltip> : <div className='collapse-btn'>[展开内容]</div>
+              }</div>
+          </div>
+
+          {isHasChild && <div>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</div>}
+        </div>
+
+        <div className='logDetail'>
+          <div className='detailContent'>
+            {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+            {isHasChild && <LogDetailList nodes={item.nodes} domain={anChorStr} parentExpandState={isChildContentExpand} />}
+          </div>
+        </div>
+      </div>)
+
+    }, [isChildContentExpand,isContentExpand])
+
+    return <div>{renderedItems}</div>
+  }, (prevProps, nextProps) => {
+    // 核心比较逻辑：仅当 parentExpandState 变化时触发
+    return prevProps.parentExpandState === nextProps.parentExpandState;
+  }
+  );
 
   const LogDetailList = ({ nodes, domain, parentExpandState }) => {
-    return nodes.map((item, index) => <LogDetailItem item={item} key={index} parentExpandState={parentExpandState} />);
+    return nodes.map((item, index) => <LogDetailItem item={item} key={item.dataIndex + item.data.logPrefix} parentExpandState={parentExpandState} />);
   };
   const getClassName = (key) => {
     return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名  
@@ -352,7 +437,7 @@ export default function logDetail(props) {
   };
   // 渲染树的子节点
   const renderTreeNodes = (data) =>
-    data.map((item) => {
+    data?.map((item) => {
       if (item.children) {
         return (
           <TreeNode title={item.title} key={item.key}>
@@ -362,6 +447,22 @@ export default function logDetail(props) {
       }
       return <TreeNode {...item} />;
     });
+
+  const DetailLog = React.memo(({ firstLayerExpand }) => {
+    return (<>
+      {logDetail?.map((item, index) => {
+        const renderFirstItem = useMemo(() => {
+          // console.log('firstLayerExpand发生变化重新渲染', firstLayerExpand[item.dataIndex + item.data.logPrefix])
+          return <>
+            <LogDetailItem item={item} key={index} parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]} />
+          </>
+        }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
+
+        return <div>{renderFirstItem}</div>
+      })}
+    </>)
+  });
+
   return (
     <div className="runlog-detail" >
       <div className='detailCon'>
@@ -380,6 +481,7 @@ export default function logDetail(props) {
                   expandedKeys={expandedKeys}
                   selectedKeys={selectedKeys}
                   onExpand={(expandedKeys) => {
+                    setIsGlobalSwitch(false)
                     setExpandedKeys(expandedKeys)
                   }}
                 >
@@ -415,7 +517,7 @@ export default function logDetail(props) {
             }}
           >
             <div>
-              {logDetail?.map((item, index) => <LogDetailItem item={item} key={index} parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]} />)}
+              <DetailLog firstLayerExpand={firstLayerExpand} />
             </div>
           </div>
         </div>
