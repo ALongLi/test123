@@ -83,7 +83,6 @@ export default function logDetail(props) {
   }
 
   const LogDetailItem = React.memo(({ isGlobalSwitch, setIsGlobalSwitch, item, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
-    console.log('LogDetailItem', onNodeClick, getExpandedKeys)
     const currentKey = item.dataIndex + item.data.logPrefix
     const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
@@ -94,115 +93,15 @@ export default function logDetail(props) {
     const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
     const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
-    let renderedItems
+    useEffect(() => {
+      // debugger
+      setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState ? isUpLimit : parentExpandState));
+      setIsChildContentExpand(parentExpandState);
+    }, [parentExpandState]); // 只监听 parentExpandState
 
-    renderedItems = useMemo(() => {
+    
+    let renderedItems = useMemo(() => {
       debugger
-      setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState == true ? isUpLimit : parentExpandState))
-      setIsChildContentExpand(parentExpandState)
-
-      // if(isSameWithParent){
-      //   setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState == true ? isUpLimit : parentExpandState))
-      //   setIsChildContentExpand(parentExpandState)
-      // }else{
-      //   debugger
-      //   setIsContentExpand(isChildContentExpand)
-      //   setIsChildContentExpand(isChildContentExpand)
-      // }
-      // setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState == true ? isUpLimit : (isSameWithParent?parentExpandState:isContentExpand)))
-      // // setIsContentExpand(isSameWithParent? parentExpandState:isContentExpand)
-      // setIsChildContentExpand(isSameWithParent?parentExpandState:isChildContentExpand)
-      return (<div
-        key={currentKey}
-        id={currentKey}
-        className='timeLineCon'
-      >
-        <div className='timeTop' onClick={() => {
-          // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
-          if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
-            isGlobalSwitch?setIsGlobalSwitch(false):null //不是全局切换
-            let newOneLayerMap = { ...allLayerToOneLayerMap }
-            const parentKey = newOneLayerMap[currentKey].parentKey
-
-            const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
-              newExpandedKeys = [...newExpandedKeys, targetKey]
-              let parentKey = newOneLayerMap[targetKey]?.parentKey || null
-              if (parentKey) {
-                newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
-              }
-              return newExpandedKeys
-
-            }
-
-            const expandedKeys = getExpandedKeys()
-            if (parentKey) {
-              const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-              handleRightNodeClick(currentKey, newExpandedKeys)
-            }else{
-              handleRightNodeClick(currentKey,expandedKeys)
-            }
-
-          }
-        }}>
-          <span className='logPre'>{item.data.logPrefix}</span>
-          <span className='logPre'>{'[' + item.data.ip + ']'}</span>
-          <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
-          <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-
-          <div className='btn-container'>
-            {isHasChild && <div
-              className='contentCollapse'
-              onClick={(e) => {
-                if (isHasChild) { //才会有展开 收缩的箭头图标
-                  isGlobalSwitch ? setIsGlobalSwitch(false) : null
-                  if (Object.keys(firstLayerExpand).includes(currentKey)) {
-                    setFirstLayerExpand({
-                      ...firstLayerExpand,
-                      [currentKey]: !isChildContentExpand
-                    })
-                  }
-
-                  setIsChildContentExpand(!isChildContentExpand)
-                  setIsContentExpand(!isChildContentExpand)
-                  e.stopPropagation()
-                }
-              }}
-            >{isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
-            </div>}
-            <div
-              className='contentCollapse'
-              onClick={(e) => {
-                setIsContentExpand(!isContentExpand)
-                e.stopPropagation()
-              }}>{isContentExpand ? <div className='collapse-btn'>[收缩内容]</div> :
-                !isUpLimit ? <Tooltip title='日志内容较大,默认收缩,点击展开'>[展开内容]</Tooltip> : <div className='collapse-btn'>[展开内容]</div>
-              }</div>
-          </div>
-
-          {isHasChild && <div>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</div>}
-        </div>
-
-        <div className='logDetail'>
-          <div className='detailContent'>
-            {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-            {isHasChild && <LogDetailList
-              nodes={item.nodes}
-              domain={anChorStr}
-              parentExpandState={isChildContentExpand}
-              onNodeClick={onNodeClick}
-              getExpandedKeys={getExpandedKeys}
-              firstLayerExpand={firstLayerExpand}
-              setFirstLayerExpand={setFirstLayerExpand}
-              isGlobalSwitch={isGlobalSwitch}
-              setIsGlobalSwitch={setIsGlobalSwitch} />
-            }
-          </div>
-        </div>
-      </div>)
-
-    }, [parentExpandState])
-
-    renderedItems = useMemo(() => {
       return (<div
         key={currentKey}
         id={currentKey}
@@ -291,7 +190,7 @@ export default function logDetail(props) {
         </div>
       </div>)
 
-    }, [isChildContentExpand, isContentExpand])
+    }, [parentExpandState,isChildContentExpand, isContentExpand])
 
     return <div>{renderedItems}</div>
   }, (prevProps, nextProps) => {
@@ -575,7 +474,7 @@ export default function logDetail(props) {
   //点击右侧日志，更新左侧tree状态
   const handleRightNodeClick = useCallback((key, parentKeys) => {
     debugger
-    console.log('leftTreeRef.current', leftTreeRef.current)
+    // console.log('leftTreeRef.current', leftTreeRef.current)
     leftTreeRef.current?.updateTreeState(key, parentKeys);
   }, []);
   const getExpandedKeys = () => {
