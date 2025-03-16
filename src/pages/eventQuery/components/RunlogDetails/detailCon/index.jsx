@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react'
+import React, { useState, useEffect, useRef, useMemo, forwardRef, useCallback, useImperativeHandle } from 'react'
 import { Button, Timeline, Tooltip, Tree, Switch } from 'antd'
 import { LeftCircleOutlined, LeftOutlined, DownOutlined, RightCircleOutlined } from '@ant-design/icons'
 import './index.scss'
@@ -7,19 +7,17 @@ import { isCanOption } from '@/utils/member'
 
 export default function logDetail(props) {
   const { dataSource, roles, logDetail = [], collapseLimit } = props || {}
-  let outerLayerExpand = {}
-  logDetail?.map(firstLayer => outerLayerExpand[firstLayer.dataIndex + firstLayer.data.logPrefix] = true)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
-  const [expandKey, setExpandKey] = useState([]);
-  const [selectedKeys, setSelectedKeys] = useState([]); // 初始选择的菜单项，默认选中第一个
+  // const [expandKey, setExpandKey] = useState([]);
+  // const [selectedKeys, setSelectedKeys] = useState([]); // 初始选择的菜单项，默认选中第一个
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
-  const [expandedKeys, setExpandedKeys] = useState([])
+  // const [expandedKeys, setExpandedKeys] = useState([])
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(true);
-  const [isGlobalSwitch, setIsGlobalSwitch] = useState(false)
-  const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的展开收缩，后面每层都依赖上一层
+
+
   const calculateDelayTime = (createdAt, committedAt) => {
     return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
   };
@@ -84,7 +82,8 @@ export default function logDetail(props) {
     return bytes;
   }
 
-  const LogDetailItem = React.memo(({ item, parentExpandState }) => {
+  const LogDetailItem = React.memo(({ isGlobalSwitch, setIsGlobalSwitch, item, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
+    console.log('LogDetailItem', onNodeClick, getExpandedKeys)
     const currentKey = item.dataIndex + item.data.logPrefix
     const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
@@ -97,11 +96,22 @@ export default function logDetail(props) {
 
     let renderedItems
 
-    renderedItems=useMemo(() => {
-      // setIsContentExpand(parentExpandState)
+    renderedItems = useMemo(() => {
+      debugger
       setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState == true ? isUpLimit : parentExpandState))
       setIsChildContentExpand(parentExpandState)
 
+      // if(isSameWithParent){
+      //   setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState == true ? isUpLimit : parentExpandState))
+      //   setIsChildContentExpand(parentExpandState)
+      // }else{
+      //   debugger
+      //   setIsContentExpand(isChildContentExpand)
+      //   setIsChildContentExpand(isChildContentExpand)
+      // }
+      // setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState == true ? isUpLimit : (isSameWithParent?parentExpandState:isContentExpand)))
+      // // setIsContentExpand(isSameWithParent? parentExpandState:isContentExpand)
+      // setIsChildContentExpand(isSameWithParent?parentExpandState:isChildContentExpand)
       return (<div
         key={currentKey}
         id={currentKey}
@@ -110,6 +120,7 @@ export default function logDetail(props) {
         <div className='timeTop' onClick={() => {
           // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
           if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
+            isGlobalSwitch?setIsGlobalSwitch(false):null //不是全局切换
             let newOneLayerMap = { ...allLayerToOneLayerMap }
             const parentKey = newOneLayerMap[currentKey].parentKey
 
@@ -123,12 +134,13 @@ export default function logDetail(props) {
 
             }
 
+            const expandedKeys = getExpandedKeys()
             if (parentKey) {
               const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-              setExpandedKeys(newExpandedKeys)
+              handleRightNodeClick(currentKey, newExpandedKeys)
+            }else{
+              handleRightNodeClick(currentKey,expandedKeys)
             }
-            // 设置tree选中高亮项
-            setSelectedKeys([currentKey])
 
           }
         }}>
@@ -142,7 +154,7 @@ export default function logDetail(props) {
               className='contentCollapse'
               onClick={(e) => {
                 if (isHasChild) { //才会有展开 收缩的箭头图标
-                  // setIsGlobalSwitch(false) //表明不是全局操作了
+                  isGlobalSwitch ? setIsGlobalSwitch(false) : null
                   if (Object.keys(firstLayerExpand).includes(currentKey)) {
                     setFirstLayerExpand({
                       ...firstLayerExpand,
@@ -173,14 +185,24 @@ export default function logDetail(props) {
         <div className='logDetail'>
           <div className='detailContent'>
             {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-            {isHasChild && <LogDetailList nodes={item.nodes} domain={anChorStr} parentExpandState={isChildContentExpand} />}
+            {isHasChild && <LogDetailList
+              nodes={item.nodes}
+              domain={anChorStr}
+              parentExpandState={isChildContentExpand}
+              onNodeClick={onNodeClick}
+              getExpandedKeys={getExpandedKeys}
+              firstLayerExpand={firstLayerExpand}
+              setFirstLayerExpand={setFirstLayerExpand}
+              isGlobalSwitch={isGlobalSwitch}
+              setIsGlobalSwitch={setIsGlobalSwitch} />
+            }
           </div>
         </div>
       </div>)
-    },[parentExpandState])
+
+    }, [parentExpandState])
 
     renderedItems = useMemo(() => {
-
       return (<div
         key={currentKey}
         id={currentKey}
@@ -189,8 +211,10 @@ export default function logDetail(props) {
         <div className='timeTop' onClick={() => {
           // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
           if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
+            isGlobalSwitch?setIsGlobalSwitch(false):null
             let newOneLayerMap = { ...allLayerToOneLayerMap }
             const parentKey = newOneLayerMap[currentKey].parentKey
+
 
             const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
               newExpandedKeys = [...newExpandedKeys, targetKey]
@@ -202,12 +226,13 @@ export default function logDetail(props) {
 
             }
 
+            const expandedKeys = getExpandedKeys()
             if (parentKey) {
               const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-              setExpandedKeys(newExpandedKeys)
+              handleRightNodeClick(currentKey, newExpandedKeys)
+            }else{
+              handleRightNodeClick(currentKey,expandedKeys)
             }
-            // 设置tree选中高亮项
-            setSelectedKeys([currentKey])
 
           }
         }}>
@@ -221,14 +246,13 @@ export default function logDetail(props) {
               className='contentCollapse'
               onClick={(e) => {
                 if (isHasChild) { //才会有展开 收缩的箭头图标
-                  // setIsGlobalSwitch(false) //表明不是全局操作了
+                  isGlobalSwitch?setIsGlobalSwitch(false):null
                   if (Object.keys(firstLayerExpand).includes(currentKey)) {
                     setFirstLayerExpand({
                       ...firstLayerExpand,
                       [currentKey]: !isChildContentExpand
                     })
                   }
-
                   setIsChildContentExpand(!isChildContentExpand)
                   setIsContentExpand(!isChildContentExpand)
                   e.stopPropagation()
@@ -252,12 +276,22 @@ export default function logDetail(props) {
         <div className='logDetail'>
           <div className='detailContent'>
             {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-            {isHasChild && <LogDetailList nodes={item.nodes} domain={anChorStr} parentExpandState={isChildContentExpand} />}
+            {isHasChild && <LogDetailList
+              nodes={item.nodes}
+              domain={anChorStr}
+              parentExpandState={isChildContentExpand}
+              onNodeClick={onNodeClick}
+              getExpandedKeys={getExpandedKeys}
+              firstLayerExpand={firstLayerExpand}
+              setFirstLayerExpand={setFirstLayerExpand}
+              isGlobalSwitch={isGlobalSwitch}
+              setIsGlobalSwitch={setIsGlobalSwitch}
+            />}
           </div>
         </div>
       </div>)
 
-    }, [isChildContentExpand,isContentExpand])
+    }, [isChildContentExpand, isContentExpand])
 
     return <div>{renderedItems}</div>
   }, (prevProps, nextProps) => {
@@ -266,8 +300,18 @@ export default function logDetail(props) {
   }
   );
 
-  const LogDetailList = ({ nodes, domain, parentExpandState }) => {
-    return nodes.map((item, index) => <LogDetailItem item={item} key={item.dataIndex + item.data.logPrefix} parentExpandState={parentExpandState} />);
+  const LogDetailList = ({ isGlobalSwitch, setIsGlobalSwitch, nodes, domain, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
+    return nodes.map((item, index) => <LogDetailItem
+      item={item}
+      key={item.dataIndex + item.data.logPrefix}
+      parentExpandState={parentExpandState}
+      onNodeClick={onNodeClick}
+      getExpandedKeys={getExpandedKeys}
+      firstLayerExpand={firstLayerExpand}
+      setFirstLayerExpand={setFirstLayerExpand}
+      isGlobalSwitch={isGlobalSwitch}
+      setIsGlobalSwitch={setIsGlobalSwitch}
+    />);
   };
   const getClassName = (key) => {
     return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名  
@@ -360,11 +404,6 @@ export default function logDetail(props) {
 
     return <div className='traceLoggerBorder' style={{ display: 'block' }}>{dom}</div>
   }
-  // 树节点点击锚点
-  const onSelect = (selectedKeys, { node }) => {
-    setSelectedKeys([node.key])
-    document.getElementById(node.key)?.scrollIntoView({ behavior: 'smooth' });
-  }
 
   // 日志详情页 属性点击时  反向查找树节点的
   const logDetailClick = (id, event) => {
@@ -378,7 +417,6 @@ export default function logDetail(props) {
 
   const treeData = useMemo(() => {
     const generatedTreeData = generateTreeData(logDetail)
-    setExpandedKeys(generatedTreeData?.map(item => item.key)) //初始只有第一层是展开的，
     // 遍历生成的树形数据，确保所有一级节点都有 children 属性  
     function ensureChildren(nodes) {
       return nodes.map(node => {
@@ -448,20 +486,104 @@ export default function logDetail(props) {
       return <TreeNode {...item} />;
     });
 
-  const DetailLog = React.memo(({ firstLayerExpand }) => {
-    return (<>
-      {logDetail?.map((item, index) => {
-        const renderFirstItem = useMemo(() => {
-          // console.log('firstLayerExpand发生变化重新渲染', firstLayerExpand[item.dataIndex + item.data.logPrefix])
-          return <>
-            <LogDetailItem item={item} key={index} parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]} />
-          </>
-        }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
+  const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
+    let outerLayerExpand = {}
+    logDetail?.map(firstLayer => outerLayerExpand[firstLayer.dataIndex + firstLayer.data.logPrefix] = true)
+    const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的收缩，后面每一层都依赖上一层
+    const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
-        return <div>{renderFirstItem}</div>
-      })}
+
+    return (<>
+      <div className='headCon'>
+        跟踪日志
+        <div className='switchContainer'>
+          <Switch
+            checkedChildren="展开"
+            unCheckedChildren="收缩"
+            defaultChecked
+            onChange={(checked) => {
+              let newFirstLayerExpand = { ...firstLayerExpand }
+              Object.keys(newFirstLayerExpand).map(key => newFirstLayerExpand[key] = checked)
+              setIsGlobalSwitch(true)
+              setFirstLayerExpand(newFirstLayerExpand)
+            }} />
+        </div>
+      </div>
+      <div
+        className="site-layout-background"
+        style={{
+          padding: 0,
+          margin: 0,
+          minHeight: 280,
+        }}
+      >
+        <div>
+          {logDetail?.map((item, index) => {
+            const renderFirstItem = useMemo(() => { //第一层
+              return <>
+                <LogDetailItem
+                  item={item}
+                  key={index}
+                  parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
+                  onNodeClick={onNodeClick}
+                  getExpandedKeys={getExpandedKeys}
+                  firstLayerExpand={firstLayerExpand}
+                  setFirstLayerExpand={setFirstLayerExpand}
+                  isGlobalSwitch={isGlobalSwitch}
+                  setIsGlobalSwitch={setIsGlobalSwitch}
+                />
+              </>
+            }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
+
+            return <div>{renderFirstItem}</div>
+          })}
+        </div>
+      </div>
     </>)
   });
+
+  //将左侧树的状态单独隔离开
+  const leftTreeRef = useRef()
+  const LeftTree = forwardRef((props, ref) => { // 允许组件使用 ref 将 DOM 节点暴露给父组件。
+    const [selectedKeys, setSelectedKeys] = useState([]);
+    const [expandedKeys, setExpandedKeys] = useState(props.treeData?.map(item => item.key))//初始只有第一层是展开的，
+
+    // 暴露更新状态的方法
+    useImperativeHandle(ref, () => ({
+      updateTreeState: (selectedKey, parentKeys = []) => {
+        debugger
+        setSelectedKeys([selectedKey]) //设置高亮
+        setExpandedKeys(prev => [...new Set([...prev, ...parentKeys])]) //设置展开
+      },
+      getExpandedKeys: () => expandedKeys
+    }));
+
+    return (
+      <Tree
+        selectedKeys={selectedKeys}
+        expandedKeys={expandedKeys}
+        onSelect={(selectedKeys, { node }) => {
+          setSelectedKeys([node.key])
+          document.getElementById(node.key)?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onExpand={setExpandedKeys}
+      >
+        {renderTreeNodes(props.treeData)}
+      </Tree>
+    );
+  });
+  //点击右侧日志，更新左侧tree状态
+  const handleRightNodeClick = useCallback((key, parentKeys) => {
+    debugger
+    console.log('leftTreeRef.current', leftTreeRef.current)
+    leftTreeRef.current?.updateTreeState(key, parentKeys);
+  }, []);
+  const getExpandedKeys = () => {
+    if (leftTreeRef.current) {
+      return leftTreeRef.current.getExpandedKeys()
+    }
+  };
+
 
   return (
     <div className="runlog-detail" >
@@ -475,51 +597,14 @@ export default function logDetail(props) {
 
             {!isCollapsed && (
               <div className='treeBox'>
-                <Tree
-                  // defaultExpandedKeys={treeData.map(item => item.key)} //逻辑:初始只有最外层是展开
-                  onSelect={onSelect}
-                  expandedKeys={expandedKeys}
-                  selectedKeys={selectedKeys}
-                  onExpand={(expandedKeys) => {
-                    setIsGlobalSwitch(false)
-                    setExpandedKeys(expandedKeys)
-                  }}
-                >
-                  {renderTreeNodes(treeData)}
-                </Tree>
+                <LeftTree ref={leftTreeRef} treeData={treeData} />
               </div>
             )}
           </div>
         </div>
         {/* 右侧内容区 */}
         <div className='rightCon' style={rightConStyle} ref={marginElementRef}>
-          <div className='headCon'>
-            跟踪日志
-            <div className='switchContainer'>
-              <Switch
-                checkedChildren="展开"
-                unCheckedChildren="收缩"
-                defaultChecked
-                onChange={(checked) => {
-                  setIsGlobalSwitch(true) //表明是全局操作，大日志展开
-                  let newFirstLayerExpand = { ...firstLayerExpand }
-                  Object.keys(newFirstLayerExpand).map(key => newFirstLayerExpand[key] = checked)
-                  setFirstLayerExpand(newFirstLayerExpand)
-                }} />
-            </div>
-          </div>
-          <div
-            className="site-layout-background"
-            style={{
-              padding: 0,
-              margin: 0,
-              minHeight: 280,
-            }}
-          >
-            <div>
-              <DetailLog firstLayerExpand={firstLayerExpand} />
-            </div>
-          </div>
+          <DetailLog logDetail={logDetail} onNodeClick={handleRightNodeClick} getExpandedKeys={getExpandedKeys} />
         </div>
       </div>
     </div>
