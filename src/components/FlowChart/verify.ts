@@ -171,7 +171,7 @@ export default class Verify {
    * */
   verifyParent(nodeId: string, options?: ICommonOption) {
     const { nodesRule } = this.graphTypeConfig?.rule || {}
-    const { isNew, addNodeType } = options || {}
+    const { isNew,newType, addNodeType } = options || {}
     const curNode = this.graphRef.getCellById(nodeId)
     const [curNodeType] = this.flowRef.dataManager.getAllNodeType([curNode]) || []
     // 父节点规则
@@ -179,7 +179,16 @@ export default class Verify {
     // 父节点类型规则
     const parentNodeTypesRule = parentNodeRule?.map((item) => item.type)
     const parentNodes = this.flowRef.nodeManager.getParentNode(nodeId)
-    const parentNodesLength = isNew ? parentNodes?.length + 1 : parentNodes?.length
+    let parentNodesLength =0
+    if(isNew){
+      if(newType=='connection'){
+        parentNodesLength=parentNodes?.length
+      }else{
+        parentNodesLength=parentNodes?.length+1
+      }
+    } else{
+      parentNodesLength=parentNodes?.length
+    }
     if (parentNodesLength > connectInMax) {
       return [
         {
@@ -201,7 +210,16 @@ export default class Verify {
       const needVerifyNodes = this.filterNodes(parentNodes, needVerifyNodeType)
       // 不能当父亲， 没必要往下计算了
       if (canBeParent) {
-        const length = isNew ? needVerifyNodes?.length + 1 : needVerifyNodes?.length
+        let length =0
+        if(isNew){
+          if(newType=='connection'){
+            length= needVerifyNodes?.length
+          }else{
+            length=needVerifyNodes?.length+1
+          }
+        }else{
+          length=needVerifyNodes?.length
+        }
         const [min, max] =
           parentNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
         isInLimit = length >= min && length <= max
@@ -597,6 +615,7 @@ export default class Verify {
       })
       const verifyParent = this.verifyParent(targetCell?.id, {
         isNew: true,
+        newType:"connection",
         addNodeType: sourceNodeType,
       })
       const verifySibling = this.verifySiblingByParentId(sourceCell?.id, {
