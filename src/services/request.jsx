@@ -43,7 +43,7 @@ const devAppBaseUrl = () => {
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   } else if (platform == platformEnum.NSE) {
     return 'http://nse.fat13720.qa.nt.ctripcorp.com'
-     //return 'http://nse.risk.ctripcorp.com'
+    //return 'http://nse.risk.ctripcorp.com'
   } else if (platform == platformEnum.TENANT) {
     return 'http://tenant.fat13523.qa.nt.ctripcorp.com'
   }
@@ -53,11 +53,9 @@ const devAppBaseUrl = () => {
 // 此函数代码不要动
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
-  if(querystring('env')=='prod'){ //后门
-    return 'http://nse.risk.ctripcorp.com'
-  }
-  if(env == 'dev') return devAppBaseUrl()
-  return ''
+  if (env != 'dev') return ''
+  // 上面的不要动,下面是本地开发使用
+  return devAppBaseUrl()
 }
 // 设置拦截器
 service.interceptors.request.use(
