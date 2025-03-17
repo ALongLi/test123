@@ -6,12 +6,11 @@ import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
 import  LogDetail from './detailCon/index'
 import { Spin } from 'antd'; // 
-export default function Index({  dataSource,roles ,collapseLimit}) {
+export default function Index({  requestReceive,roles ,collapseLimit}) {
   const [logDetailDom , setLogDetailDom] = useState() // 日志dom结构
   const [leftTreeData,setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
   const [loading, setLoading] = useState(true); // 页面loading状态  
-  const { requestReceive  } = dataSource.riskFact || {} ;// 当前事件的接收时间
   const searchParams = new URL(location.href).searchParams
   const eventId = searchParams.get('eventId') || ''
   useEffect(() => {
@@ -42,7 +41,6 @@ export default function Index({  dataSource,roles ,collapseLimit}) {
           </Spin>  
         ) : (  
           <LogDetail  
-            dataSource={dataSource}  
             roles={roles}  
             logDetail={logDetailDom} 
             collapseLimit={collapseLimit} 

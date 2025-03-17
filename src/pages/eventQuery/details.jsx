@@ -794,14 +794,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       label: '同步日志详情',
       key: '7',
       children: (
-        <>{tabKey == 7 && <SynclogDetails dataSource={details} roles={roles} collapseLimit={logContentCollapseLimit}></SynclogDetails>}</>
+        <>{tabKey == 7 && <SynclogDetails requestReceive={details?.riskFact?.requestReceive}  roles={roles} collapseLimit={logContentCollapseLimit}></SynclogDetails>}</>
       ),
     },
     {
       label: '异步日志详情',
       key: '8',
       children: (
-        <>{tabKey == 8 && <AsynclogDetails dataSource={details} roles={roles} collapseLimit={logContentCollapseLimit}></AsynclogDetails>}</>
+        <>{tabKey == 8 && <AsynclogDetails requestReceive={details?.riskFact?.requestReceive}  roles={roles} collapseLimit={logContentCollapseLimit}></AsynclogDetails>}</>
       ),
     },
   ]

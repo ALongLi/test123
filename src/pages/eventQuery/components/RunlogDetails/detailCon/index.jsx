@@ -6,7 +6,7 @@ import { useAsyncEffect, useSetState } from 'ahooks';
 import { isCanOption } from '@/utils/member'
 
 export default function logDetail(props) {
-  const { dataSource, roles, logDetail = [], collapseLimit } = props || {}
+  const { roles, logDetail = [], collapseLimit } = props || {}
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   // const [expandKey, setExpandKey] = useState([]);
@@ -94,14 +94,12 @@ export default function logDetail(props) {
     const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
     useEffect(() => {
-      // debugger
       setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState ? isUpLimit : parentExpandState));
       setIsChildContentExpand(parentExpandState);
     }, [parentExpandState]); // 只监听 parentExpandState
 
-    
+
     let renderedItems = useMemo(() => {
-      debugger
       return (<div
         key={currentKey}
         id={currentKey}
@@ -110,7 +108,7 @@ export default function logDetail(props) {
         <div className='timeTop' onClick={() => {
           // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
           if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
-            isGlobalSwitch?setIsGlobalSwitch(false):null
+            isGlobalSwitch ? setIsGlobalSwitch(false) : null
             let newOneLayerMap = { ...allLayerToOneLayerMap }
             const parentKey = newOneLayerMap[currentKey].parentKey
 
@@ -129,8 +127,8 @@ export default function logDetail(props) {
             if (parentKey) {
               const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
               handleRightNodeClick(currentKey, newExpandedKeys)
-            }else{
-              handleRightNodeClick(currentKey,expandedKeys)
+            } else {
+              handleRightNodeClick(currentKey, expandedKeys)
             }
 
           }
@@ -145,12 +143,12 @@ export default function logDetail(props) {
               className='contentCollapse'
               onClick={(e) => {
                 if (isHasChild) { //才会有展开 收缩的箭头图标
-                  isGlobalSwitch?setIsGlobalSwitch(false):null
+                  isGlobalSwitch ? setIsGlobalSwitch(false) : null
                   if (Object.keys(firstLayerExpand).includes(currentKey)) {
-                    setFirstLayerExpand({
-                      ...firstLayerExpand,
+                    setFirstLayerExpand(prevState => ({
+                      ...prevState,
                       [currentKey]: !isChildContentExpand
-                    })
+                    }))
                   }
                   setIsChildContentExpand(!isChildContentExpand)
                   setIsContentExpand(!isChildContentExpand)
@@ -190,7 +188,7 @@ export default function logDetail(props) {
         </div>
       </div>)
 
-    }, [parentExpandState,isChildContentExpand, isContentExpand])
+    }, [parentExpandState, isChildContentExpand, isContentExpand])
 
     return <div>{renderedItems}</div>
   }, (prevProps, nextProps) => {
@@ -391,7 +389,6 @@ export default function logDetail(props) {
     const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的收缩，后面每一层都依赖上一层
     const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
-
     return (<>
       <div className='headCon'>
         跟踪日志
@@ -450,7 +447,6 @@ export default function logDetail(props) {
     // 暴露更新状态的方法
     useImperativeHandle(ref, () => ({
       updateTreeState: (selectedKey, parentKeys = []) => {
-        debugger
         setSelectedKeys([selectedKey]) //设置高亮
         setExpandedKeys(prev => [...new Set([...prev, ...parentKeys])]) //设置展开
       },
@@ -473,7 +469,7 @@ export default function logDetail(props) {
   });
   //点击右侧日志，更新左侧tree状态
   const handleRightNodeClick = useCallback((key, parentKeys) => {
-    debugger
+    // debugger
     // console.log('leftTreeRef.current', leftTreeRef.current)
     leftTreeRef.current?.updateTreeState(key, parentKeys);
   }, []);
