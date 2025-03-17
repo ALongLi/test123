@@ -180,7 +180,7 @@ const Details = (props) => {
   //统计项相关props ---end
   const [splitStrategyVal, setSplitStrategyVal] = useState(details?.splitStrategy || 'NONE')
 
-  const [splitGuestList,setSplitGuestList] = useState(splitGuestList1)
+  const [splitGuestList,setSplitGuestList] = useState((details?.splitStrategy === 'BOTH_WITH_INDEX' || details?.splitStrategy === 'BOTH_CROSS_JOIN') ?  splitGuestList2 : splitGuestList1)
  // 主体拆分选择
 
  /**
@@ -410,7 +410,7 @@ const handleSplitStrategyChangeGuest = (val) => {
           splitStrategy: splitStrategyVal,
           platform: Array.isArray(details?.platform) ? details?.platform : [],
           splitStrategyMain: (splitStrategyVal === 'PRINCIPAL' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitMain' : 'notSplitMain',
-          splitStrategyGuest: (splitStrategyVal === 'ACTION_FIELD' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitGuest' : 'notSplitGuest',
+          splitStrategyGuest: (splitStrategyVal === 'ACTION_FIELD' ) ? 'splitGuest' : splitStrategyVal === 'BOTH_WITH_INDEX' ? 'splitGuestOneToOne': splitStrategyVal === 'BOTH_CROSS_JOIN'? 'splitGuestNoOrder' :'notSplitGuest',
           principals: details?.principals && details?.principals.length > 0 ? details?.principals?.map(principal => ({ code: principal })): [{ code: null }],
         }}>
         <Card title="基础信息">
