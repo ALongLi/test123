@@ -10,7 +10,6 @@ import {
   Input,
   Space,
   Button,
-  message,
   TreeSelect,
   Modal,
   Tabs,
@@ -18,20 +17,17 @@ import {
 } from 'antd'
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
-import { useSetState } from 'ahooks'
-import { CodeEditor } from '@/components/CodeEditor'
-import { ModalTest } from '@/components/ScriptTest/index'
 import { Expression } from '@/components/index'
-import { EditTableScene } from '../../component'
+import { EditTableScene, TestModal } from '../../component'
 import {
   save,
   allScene,
   exportSceneField,
 } from '@/services/business-contract/bizScene'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
+import { test } from '@/services/business-contract/bizScene'
 import { generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
-import { compile, parse } from '@/services/script'
 import { getNSEFetchUrl } from '@/config'
 import styles from './index.module.scss'
 import './index.ctc.css'
@@ -57,6 +53,50 @@ const formItemLayout = {
     sm: { span: 23 },
   },
 }
+export const processInputValidators = (processedFields) => {
+  if (!processedFields) return []
+  return processedFields.map(field => {
+    const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
+    const { validatorConfigs, ...restField } = field
+    const result = { ...restField }
+    if (validatorConfigs && Object.keys(validatorConfigs).length > 0) {
+      const [validateType] = Object.keys(validatorConfigs)
+      const paramsArray = validatorConfigs[validateType] || []
+      result.validate = validateType
+      result.params = paramsArray
+    }
+    if (hasChildren) {
+      result.children = processInputValidators(field.children)
+    }
+    return result
+  })
+}
+
+export const processOutputValidators = (fields) => {
+  if (!fields) return []
+  return fields.map(field => {
+    const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
+    const { validate, params, ...restField } = field
+    const validatorConfigs = {}
+    if (validate) {
+      validatorConfigs[validate] = Array.isArray(params)
+        ? params
+        : params !== undefined
+          ? [params]
+          : []
+    }
+    const result = {
+      ...restField,
+      validatorConfigs: Object.keys(validatorConfigs).length ? validatorConfigs : {}
+    }
+    if (hasChildren) {
+      result.children = processOutputValidators(field.children)
+    }
+    return result
+  })
+}
+
+
 
 const Details = (props) => {
   const { query, goto } = props
@@ -83,49 +123,9 @@ const Details = (props) => {
       }
     })
   }
-  const processOutputValidators = (fields) => {
-    if (!fields) return []
-    return fields.map(field => {
-      const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
-      const { validate, params, ...restField } = field
-      const validatorConfigs = {}
-      if (validate) {
-        validatorConfigs[validate] = Array.isArray(params)
-          ? params
-          : params !== undefined
-            ? [params]
-            : []
-      }
-      const result = {
-        ...restField,
-        validatorConfigs: Object.keys(validatorConfigs).length ? validatorConfigs : {}
-      }
-      if (hasChildren) {
-        result.children = processOutputValidators(field.children)
-      }
-      return result
-    })
-  }
-  const processInputValidators = (processedFields) => {
-    if (!processedFields) return []
-    return processedFields.map(field => {
-      const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
-      const { validatorConfigs, ...restField } = field
-      const result = { ...restField }
-      if (validatorConfigs && Object.keys(validatorConfigs).length > 0) {
-        const [validateType] = Object.keys(validatorConfigs)
-        const paramsArray = validatorConfigs[validateType] || []
-        result.validate = validateType
-        result.params = paramsArray
-      }
-      if (hasChildren) {
-        result.children = processInputValidators(field.children)
-      }
-      return result
-    })
-  }
-  const [details, setDetail] = useState(() => {
 
+
+  const [details, setDetail] = useState(() => {
     const requestFields = processInputValidators(props.details.requestFields || [])
     const resultFields = processInputValidators(props.details.resultFields || [])
     return {
@@ -135,27 +135,17 @@ const Details = (props) => {
       resultFields: loopDataSource(resultFields || []),
     }
   })
-  console.log("🚀 ~ const[details,setDetail]=useState ~ details:", details)
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
   const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
-  const [fieldsData, setFieldsData] = useState([])
   const [fileList, setFileList] = useState([])
   const [faScene, setFaScene] = useState([])
   const inputTableRef = useRef()
   const outputTableRef = useRef()
-  const [isModalVisible, setIsModalVisible] = useState(false)
-  const [scriptInfo, setScriptInfo] = useSetState({
-    sceneType: 'CONTRACT',
-    scriptBody: '',
-    scriptNo: '',
-    scriptType: 'JAVA',
-    valueType: null,
-    ruleNo: ruleNo,
-    ruleVersion: ruleVersion,
-  })
-  const [inputParams, setInputParams] = useState([])
-
+  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+  const handleOpenTestModal = () => {
+    setIsTestModalOpen(true)
+  }
   useEffect(() => {
     if (!details.epNo) {
       return
@@ -194,9 +184,7 @@ const Details = (props) => {
       desc: values.desc,
       condition: convertExpressionToStr(values.condition),
       requestFields: loopConvertField(requestFields || []),
-      requestScriptBody: values.requestScriptBody,
       resultFields: loopConvertField(resultFields || []),
-      resultScriptBody: values.resultScriptBody || '',
       comment: values.comment,
     }
     if (type == 'edit') {
@@ -239,93 +227,6 @@ const Details = (props) => {
     }
     const newdata = loopData(data)
     return newdata
-  }
-
-  /**
-   * 编译
-   * @param {String} value  编辑器输入得内容
-   */
-  const onCompile = async (value, sceneType) => {
-    const valueType = await form.getFieldValue('dataType')
-    setScriptInfo({
-      valueType: valueType || null,
-    })
-    let res = await parse({
-      ...scriptInfo,
-      sceneType,
-      scriptBody: value,
-      valueType: valueType || null,
-    })
-    if (res.code === '0') {
-      let res2 = await compile({
-        ...scriptInfo,
-        sceneType,
-        scriptBody: value,
-        paramDtoList: res.body.paramDtoList,
-        valueType: valueType || null,
-      })
-      if (res2.code === '0') {
-        message.success('编译成功!')
-      } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
-        })
-      }
-    } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
-      })
-    }
-  }
-  /**
-   * 测试
-   *@param {String} value  编辑器输入得内容
-   */
-  const onTest = async (value, sceneType) => {
-    const valueType = await form.getFieldValue('dataType')
-    setScriptInfo({
-      valueType: valueType || null,
-    })
-    let res = await parse({
-      ...scriptInfo,
-      sceneType,
-      scriptBody: value,
-      valueType: valueType || null,
-    })
-    if (res.code === '0') {
-      let res2 = await compile({
-        ...scriptInfo,
-        sceneType,
-        scriptBody: value,
-        paramDtoList: res.body.paramDtoList,
-        valueType: valueType || null,
-      })
-      if (res2.code === '0') {
-        // message.success('编译成功!')
-        setInputParams(res?.body?.paramDtoList)
-        setScriptInfo({
-          scriptBody: value,
-          sceneType,
-        })
-        setIsModalVisible(true)
-      } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
-        })
-      }
-    } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
-      })
-    }
   }
 
   const loopDataForimport = (data) => {
@@ -547,7 +448,12 @@ const Details = (props) => {
             </Button>
           </Upload>
         </Card>
-        <Card title="字段配置">
+        <Card title={
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span>字段配置</span>
+            <Button type='primary' onClick={handleOpenTestModal}>测试</Button>
+          </div>
+        }>
           <Tabs
             defaultActiveKey="1"
             type="card"
@@ -567,25 +473,6 @@ const Details = (props) => {
                         form={form}
                       />
                     </FormItem>
-                    <FormItem
-                      label=""
-                      name="requestScriptBody"
-                      {...formItemLayout}
-                      rules={[{ required: false }]}>
-                      <CodeEditor
-                        side={false}
-                        onCompile={(value) => {
-                          onCompile(value, 'REQUEST_CONTRACT')
-                        }}
-                        onTest={(value) => {
-                          onTest(value, 'REQUEST_CONTRACT')
-                        }}
-                        // showHead={false}
-                        historyType="BIZ_SCENE_CONTRACT"
-                        originalScript={details?.requestScriptBody}
-                        ruleNo={details?.configNo}
-                      />
-                    </FormItem>
                   </div>
                 ),
               },
@@ -600,27 +487,7 @@ const Details = (props) => {
                         tableRef={outputTableRef}
                         validateType="RESPONSE"
                         query={query}
-                        fieldsData={fieldsData}
                         epNo={currentEpNo}
-                      />
-                    </FormItem>
-                    <FormItem
-                      label=""
-                      name="resultScriptBody"
-                      {...formItemLayout}
-                      rules={[{ required: false }]}>
-                      <CodeEditor
-                        side={false}
-                        onCompile={(value) => {
-                          onCompile(value, 'RESULT_CONTRACT')
-                        }}
-                        onTest={(value) => {
-                          onTest(value, 'RESULT_CONTRACT')
-                        }}
-                        // showHead={false}
-                        historyType="BIZ_SCENE_CONTRACT"
-                        originalScript={details?.resultScriptBody}
-                        ruleNo={details?.configNo}
                       />
                     </FormItem>
                   </div>
@@ -629,31 +496,6 @@ const Details = (props) => {
             ]}
           />
         </Card>
-        {/* <Card title="字段配置">
-          <EditTableScene
-            tableRef={inputTableRef}
-            validateType="REQUEST"
-            query={query}
-            fieldsData={fieldsData}
-          />
-        </Card> */}
-        {/* <Card title="脚本信息">
-          <FormItem
-            label=""
-            name="scriptBody"
-            {...formItemLayout}
-            rules={[{ required: true, message: '请输入脚本信息' }]}>
-            <CodeEditor
-              side={false}
-              onCompile={onCompile}
-              onTest={onTest}
-              // showHead={false}
-              historyType="BIZ_CONTRACT_SCENE"
-              originalScript={details?.valueScript}
-              ruleNo={details?.configKey}
-            />
-          </FormItem>
-        </Card> */}
         {type === 'edit' && (
           <>
             <Card>
@@ -687,11 +529,11 @@ const Details = (props) => {
           </Space>
         </div>
       </ProForm>
-      <ModalTest
-        visible={isModalVisible}
-        setVisible={setIsModalVisible}
-        scriptInfo={scriptInfo}
-        inputParams={inputParams}></ModalTest>
+      <TestModal
+        isTestModalOpen={isTestModalOpen}
+        setIsTestModalOpen={setIsTestModalOpen}
+        details={props.details}
+      />
     </div>
   )
 }

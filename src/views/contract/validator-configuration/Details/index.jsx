@@ -39,6 +39,7 @@ const Details = (props) => {
 
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [form] = Form.useForm()
+  console.log("🚀 ~ Details ~ ruleNo:", ruleNo)
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'VALIDATOR',
@@ -48,6 +49,7 @@ const Details = (props) => {
     ruleNo: ruleNo,
     ruleVersion: ruleVersion,
   })
+  console.log("🚀 ~ Details ~ scriptInfo:", scriptInfo)
   const [inputParams, setInputParams] = useState([])
   const [typeEnum, setTypeEnum] = useState([])
 
