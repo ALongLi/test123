@@ -1,39 +1,31 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, TreeSelect, Input } from 'antd'
+import { Form, Button, message, TreeSelect } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import { getDetail, validateEnum } from '@/services/business-contract/bizScene'
+import { getDetail } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
-import { contractType, getField, treeMockData } from './config'
-import { queryList, getDetail as getValidatorDetail } from '@/services/business-contract/validator-configuration'
-import { cloneDeep } from 'lodash-es'
+import { contractType } from './config'
+import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
 import ParamsInput from './ParamsInput'
 
 function Index(props) {
   const {
-    query,
     type,
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
     value,
     onChange,
     epNo,
-    form,
   } = props
   const [dataSource, setDataSource] = useState(value)
   console.log("🚀 ~ Index ~ dataSource:", dataSource)
 
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
-  console.log("🚀 ~ Index ~ paramsEnum:", paramsEnum)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [selectedConfigNo, setSelectedConfigNo] = useState('')
-  const [validatorConfigs, setValidatorConfigs] = useState({})
-  console.log("🚀 ~ Index ~ validatorConfigs:", validatorConfigs)
   const [treeData, setTreeData] = useState([])
-  const [treeVal, setTreeVal] = useState('')
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
@@ -120,7 +112,6 @@ function Index(props) {
   }
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
-    debugger
     const childNode = await getDetail({
       epNo,
       rootConfigNo: record.path,
@@ -256,8 +247,7 @@ function Index(props) {
       }, 100)
     }
     const isExist = isExistParent(dataSource)
-    if (isExist) {
-    } else {
+    if (!isExist) {
       addStep()
     }
   }
@@ -374,15 +364,27 @@ function Index(props) {
       dataIndex: 'validate',
       valueEnum: enumVal.map,
     },
-      {
-        title: '校验参数',
-        dataIndex: 'params',
-        renderFormItem: (_, { record }) => {
-          const params = paramsEnum[record.validate] || []
-          console.log("🚀 ~ Index ~ params111:", params)
-          return <ParamsInput params={params} />
-        },
+    {
+      title: '校验参数',
+      dataIndex: 'params',
+      renderFormItem: (_, { record }) => {
+        const params = paramsEnum[record.validate] || []
+        return <ParamsInput params={params} initValue={record?.params || []} />
       },
+      render: (_, record) => {
+        const formattedParams = () => {
+          const values = Array.isArray(record?.params)
+            ? record.params
+            : (record?.params !== undefined ? [record.params] : [])
+          return values.join(', ')
+        }
+        return (
+          <span className="params-display">
+            {formattedParams() || '-'}
+          </span>
+        )
+      },
+    },
     {
       title: '操作',
       valueType: 'option',
@@ -418,7 +420,6 @@ function Index(props) {
   useEffect(() => {
     const initData = async () => {
       const enumValidate = await queryList({ pageNo: 1, pageSize: 1000 })
-      console.log("🚀 ~ initData ~ enumValidate:", enumValidate)
       if (enumValidate.code == '0') {
         let configMap = {}
         let paramsMap = {}
@@ -509,11 +510,12 @@ function Index(props) {
           onChange: setEditableRowKeys,
           // 实时保存
           onValuesChange: (record, recordList) => {
+
             if (isCustomUpdate.current) {
               isCustomUpdate.current = false; // 重置标记
               return; // 跳过后续处理
             }
-            console.log(recordList)
+            console.log("🚀 ~ Index ~ recordList:", recordList)
             // if(!record?.desc) {
             //   return
             // }
@@ -546,6 +548,7 @@ function Index(props) {
               })
             }
             const newRecordList = mergeData(recordList)
+            console.log("🚀 ~ Index ~ recordList:", recordList)
             setDataSource(newRecordList)
             onChange(newRecordList)
           },

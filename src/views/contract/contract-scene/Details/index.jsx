@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { UploadOutlined } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import {
@@ -11,30 +11,24 @@ import {
   Space,
   Button,
   message,
-  notification,
   TreeSelect,
   Modal,
   Tabs,
   Upload,
 } from 'antd'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
-import { connect } from 'react-redux'
 import { useSetState } from 'ahooks'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { Expression } from '@/components/index'
-import { EditTableScene, History } from '../../component'
+import { EditTableScene } from '../../component'
 import {
   save,
-  queryList,
-  validateEnum,
   allScene,
   exportSceneField,
 } from '@/services/business-contract/bizScene'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import { querystring } from '@ctrip/nfes-util'
 import { generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
@@ -89,14 +83,59 @@ const Details = (props) => {
       }
     })
   }
+  const processOutputValidators = (fields) => {
+    if (!fields) return []
+    return fields.map(field => {
+      const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
+      const { validate, params, ...restField } = field
+      const validatorConfigs = {}
+      if (validate) {
+        validatorConfigs[validate] = Array.isArray(params)
+          ? params
+          : params !== undefined
+            ? [params]
+            : []
+      }
+      const result = {
+        ...restField,
+        validatorConfigs: Object.keys(validatorConfigs).length ? validatorConfigs : {}
+      }
+      if (hasChildren) {
+        result.children = processOutputValidators(field.children)
+      }
+      return result
+    })
+  }
+  const processInputValidators = (processedFields) => {
+    if (!processedFields) return []
+    return processedFields.map(field => {
+      const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
+      const { validatorConfigs, ...restField } = field
+      const result = { ...restField }
+      if (validatorConfigs && Object.keys(validatorConfigs).length > 0) {
+        const [validateType] = Object.keys(validatorConfigs)
+        const paramsArray = validatorConfigs[validateType] || []
+        result.validate = validateType
+        result.params = paramsArray
+      }
+      if (hasChildren) {
+        result.children = processInputValidators(field.children)
+      }
+      return result
+    })
+  }
   const [details, setDetail] = useState(() => {
+
+    const requestFields = processInputValidators(props.details.requestFields || [])
+    const resultFields = processInputValidators(props.details.resultFields || [])
     return {
       ...props.details,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
-      requestFields: loopDataSource(props.details.requestFields || []),
-      resultFields: loopDataSource(props.details.resultFields || []),
+      requestFields: loopDataSource(requestFields || []),
+      resultFields: loopDataSource(resultFields || []),
     }
   })
+  console.log("🚀 ~ const[details,setDetail]=useState ~ details:", details)
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
   const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
@@ -144,6 +183,9 @@ const Details = (props) => {
     }
   }
   const submit = async (values) => {
+    const requestFields = processOutputValidators(values?.requestFields || []);
+    const resultFields = processOutputValidators(values?.resultFields || []);
+    console.log("🚀 ~ submit ~ values:", values)
     await inputTableRef?.current?.checkForm()
     let param = {
       epNo: values.epNo,
@@ -151,9 +193,9 @@ const Details = (props) => {
       configNo: values.configNo,
       desc: values.desc,
       condition: convertExpressionToStr(values.condition),
-      requestFields: loopConvertField(values.requestFields || []),
+      requestFields: loopConvertField(requestFields || []),
       requestScriptBody: values.requestScriptBody,
-      resultFields: loopConvertField(values.resultFields || []),
+      resultFields: loopConvertField(resultFields || []),
       resultScriptBody: values.resultScriptBody || '',
       comment: values.comment,
     }
@@ -337,36 +379,36 @@ const Details = (props) => {
     },
     maxCount: 1,
     onChange(info) {
-     // const file = info.file
+      // const file = info.file
       //if (file) {
-        // const reader = new FileReader()
-        // // 读取文件完成后的回调函数
-        // let res = {}
-        // reader.onload = function (e) {
-        //   const content = e.target.result
-        //   const res = JSON.parse(content)
-        //   if (!res.requestFields && !res.resultFields) {
-        //     //文件格式不正确，缺少入参和出参
-        //     message.error('文件格式不正确，缺少入参和出参')
-        //     return
-        //   }
+      // const reader = new FileReader()
+      // // 读取文件完成后的回调函数
+      // let res = {}
+      // reader.onload = function (e) {
+      //   const content = e.target.result
+      //   const res = JSON.parse(content)
+      //   if (!res.requestFields && !res.resultFields) {
+      //     //文件格式不正确，缺少入参和出参
+      //     message.error('文件格式不正确，缺少入参和出参')
+      //     return
+      //   }
 
-        //   const { newdata, ids, expandIds } = loopDataForimport(res.requestFields || [])
-        //   const {
-        //     newdata: outData,
-        //     ids: outIds,
-        //     expandIds: outExpandIds,
-        //   } = loopDataForimport(res.resultFields || [])
-        //   form.setFieldValue('requestFields', newdata)
-        //   form.setFieldValue('resultFields', outData)
-        //   inputTableRef.current.update(newdata, ids, expandIds)
-        //   outputTableRef.current.update(outData, outIds, outExpandIds)
+      //   const { newdata, ids, expandIds } = loopDataForimport(res.requestFields || [])
+      //   const {
+      //     newdata: outData,
+      //     ids: outIds,
+      //     expandIds: outExpandIds,
+      //   } = loopDataForimport(res.resultFields || [])
+      //   form.setFieldValue('requestFields', newdata)
+      //   form.setFieldValue('resultFields', outData)
+      //   inputTableRef.current.update(newdata, ids, expandIds)
+      //   outputTableRef.current.update(outData, outIds, outExpandIds)
 
-        // }
-        // // 读取文件为文本
-        // reader.readAsText(file)
+      // }
+      // // 读取文件为文本
+      // reader.readAsText(file)
       //} 
-      
+
       if (info.file.status === 'done') {
         const res = info.file.response
 

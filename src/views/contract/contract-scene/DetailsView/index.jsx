@@ -1,5 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { useSelector } from 'react-redux'
+import React, { useState } from 'react'
 import {
   Form,
   Card,
@@ -10,15 +9,11 @@ import {
   Space,
   Button,
   message,
-  notification,
-  TreeSelect,
   Modal,
   Tabs,
 } from 'antd'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
-import { connect } from 'react-redux'
 import { useSetState } from 'ahooks'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
@@ -27,7 +22,7 @@ import { EditTableScene } from '../../component'
 import { querystring } from '@ctrip/nfes-util'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
+import { convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { generateUUID } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -56,8 +51,8 @@ const formItemLayout = {
 }
 
 const Details = (props) => {
-  const { query, goto,roles } = props
-  let { type} = query
+  const { query, goto, roles } = props
+  let { type } = query
 
   const loopDataSource = (data) => {
     return data.map((item) => {
@@ -80,16 +75,35 @@ const Details = (props) => {
       }
     })
   }
+  const processInputValidators = (processedFields) => {
+    if (!processedFields) return []
+    return processedFields.map(field => {
+      const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
+      const { validatorConfigs, ...restField } = field
+      const result = { ...restField }
+      if (validatorConfigs && Object.keys(validatorConfigs).length > 0) {
+        const [validateType] = Object.keys(validatorConfigs)
+        const paramsArray = validatorConfigs[validateType] || []
+        result.validate = validateType
+        result.params = paramsArray
+      }
+      if (hasChildren) {
+        result.children = processInputValidators(field.children)
+      }
+      return result
+    })
+  }
   const [details, setDetail] = useState(() => {
+    const requestFields = processInputValidators(props.details.requestFields || [])
+    const resultFields = processInputValidators(props.details.resultFields || [])
     return {
       ...props.details,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
-      requestFields:loopDataSource(props.details.requestFields || []),
-      resultFields:loopDataSource(props.details.resultFields || []),
+      requestFields: loopDataSource(requestFields || []),
+      resultFields: loopDataSource(resultFields || []),
     }
   })
   const [form] = Form.useForm()
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'CONTRACT',
@@ -108,7 +122,7 @@ const Details = (props) => {
    * 编译
    * @param {String} value  编辑器输入得内容
    */
-  const onCompile = async (value,sceneType) => {
+  const onCompile = async (value, sceneType) => {
     const valueType = await form.getFieldValue('dataType')
     setScriptInfo({
       valueType: valueType || null,
@@ -148,7 +162,7 @@ const Details = (props) => {
    * 测试
    *@param {String} value  编辑器输入得内容
    */
-  const onTest = async (value,sceneType) => {
+  const onTest = async (value, sceneType) => {
     const valueType = await form.getFieldValue('dataType')
     setScriptInfo({
       valueType: valueType || null,
@@ -216,7 +230,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={true}
-                  >
+                >
                 </Select>
               </FormItem>
             </Col>
@@ -228,7 +242,7 @@ const Details = (props) => {
                   { required: true, message: '请输入契约编码' },
                   { validator: checkQualified },
                 ]}>
-                <Input     disabled={true} />
+                <Input disabled={true} />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -239,7 +253,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={true}
-                  ></Select>
+                ></Select>
               </FormItem>
             </Col>
             <Col span={24}>
@@ -247,7 +261,7 @@ const Details = (props) => {
                 label="业务契约描述:"
                 name="desc"
                 rules={[{ required: true, message: '请输入业务契约描述' }]}>
-                <TextArea placeholder="请输入业务契约描述" rows={4} maxLength={256}     disabled={true} />
+                <TextArea placeholder="请输入业务契约描述" rows={4} maxLength={256} disabled={true} />
               </FormItem>
             </Col>
           </Row>
@@ -282,8 +296,8 @@ const Details = (props) => {
                       rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
-                        onCompile={(value)=>{onCompile(value,'REQUEST_CONTRACT')}}
-                        onTest={(value)=>{onTest(value,'REQUEST_CONTRACT')}}
+                        onCompile={(value) => { onCompile(value, 'REQUEST_CONTRACT') }}
+                        onTest={(value) => { onTest(value, 'REQUEST_CONTRACT') }}
                         // showHead={false}
                         historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.requestScriptBody}
@@ -313,8 +327,8 @@ const Details = (props) => {
                       rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
-                        onCompile={(value)=>{onCompile(value,'RESULT_CONTRACT')}}
-                        onTest={(value)=>{onTest(value,'RESULT_CONTRACT')}}
+                        onCompile={(value) => { onCompile(value, 'RESULT_CONTRACT') }}
+                        onTest={(value) => { onTest(value, 'RESULT_CONTRACT') }}
                         // showHead={false}
                         historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.resultScriptBody}
@@ -341,10 +355,10 @@ const Details = (props) => {
         </div>
       </ProForm>
       <CommonHistoryList
-          historyType="BIZ_SCENE_CONTRACT"
-          ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['B00000274'])}
-        />
+        historyType="BIZ_SCENE_CONTRACT"
+        ruleNo={details?.configNo}
+        editAuth={isCanOption(roles, ['B00000274'])}
+      />
       <ModalTest
         visible={isModalVisible}
         setVisible={setIsModalVisible}
