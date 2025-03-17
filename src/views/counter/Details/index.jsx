@@ -180,7 +180,7 @@ const Details = (props) => {
   //统计项相关props ---end
   const [splitStrategyVal, setSplitStrategyVal] = useState(details?.splitStrategy || 'NONE')
 
-  const [splitGuestList,setSplitGuestList] = useState((details?.splitStrategy === 'BOTH_WITH_INDEX' || details?.splitStrategy === 'BOTH_CROSS_JOIN') ?  splitGuestList2 : splitGuestList1)
+  const [splitGuestList,setSplitGuestList] = useState((details?.splitStrategy === 'BOTH_WITH_INDEX' || details?.splitStrategy === 'BOTH_CROSS_JOIN' || details?.splitStrategy === 'PRINCIPAL') ?  splitGuestList2 : splitGuestList1)
  // 主体拆分选择
 
  /**
