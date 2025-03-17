@@ -50,6 +50,16 @@ const customLayout = {
     span: 18,
   },
 }
+const customLayout2 = {
+  labelCol: {
+    xs: { span: 3 },
+    sm: { span: 3 },
+  },
+  wrapperCol: {
+    xs: { span: 20 },
+    sm: { span: 20 },
+  },
+}
 const { Option } = Select
 const { TextArea } = Input
 // 获取actionlist
@@ -107,28 +117,34 @@ export const splitStrategyList = [
 
 export const splitMainList = [
   {
-    label: '拆',
-    value: 'splitMain',
-  },
-  {
     label: '不拆',
     value: 'notSplitMain',
   },
+  {
+    label: '拆',
+    value: 'splitMain',
+  },
+ 
  
 ]
 
 export const splitGuestList1 = [
   {
+    label: '不拆',
+    value: 'notSplitGuest',
+  },
+  {
     label: '拆',
     value: 'splitGuest',
   },
+ 
+ 
+]
+export const splitGuestList2 = [
   {
     label: '不拆',
     value: 'notSplitGuest',
   },
- 
-]
-export const splitGuestList2 = [
   {
     label: '拆(一 一对应)',
     value: 'splitGuestOneToOne',
@@ -137,10 +153,7 @@ export const splitGuestList2 = [
     label: '拆(不区分顺序)',
     value: 'splitGuestNoOrder',
   },
-  {
-    label: '不拆',
-    value: 'notSplitGuest',
-  },
+ 
   
  
 ]
@@ -251,8 +264,8 @@ const Details = (props) => {
         Modal.confirm({
           title: '保存失败',
           icon: <ExclamationCircleOutlined />,
-          content: res?.message || 'Counter多主体配置中多主体需要先排序！',
-          okText: '主体格式化排序',
+          content: res?.message || '多主体counter流量配置时，需对统计主体进行排序！ ',
+          okText: '点此排序',
           cancelText: '取消',
           onOk() {   
               sortPrincipal()
@@ -484,8 +497,8 @@ const handleSplitStrategyChangeGuest = (val) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <Form.Item label="主客体多值拆分推送方式"
-               
+              <Form.Item label="主客体拆分方式"
+                {...customLayout2}
               >
                 <Space>
                   <span>主体：</span>
