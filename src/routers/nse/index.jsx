@@ -463,6 +463,12 @@ const nseRouteList = [
             role: ['M00000021'],
           },
           {
+            path: 'blood-line/graph',
+            label: '血缘图谱',
+            element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
+            role: ['M00000020'],//记得改
+          },
+          {
             path: 'feature-classify',
             label: '特征分类管理',
             element: lazyLoad(() => import('@/pages/feature-manage/feature-classify')),
