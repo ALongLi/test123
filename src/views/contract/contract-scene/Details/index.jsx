@@ -53,6 +53,7 @@ const formItemLayout = {
     sm: { span: 23 },
   },
 }
+
 export const processInputValidators = (processedFields) => {
   if (!processedFields) return []
   return processedFields.map(field => {
@@ -96,35 +97,32 @@ export const processOutputValidators = (fields) => {
   })
 }
 
+const loopDataSource = (data) => {
+  return data.map((item) => {
+    const id = item.id || generateUUID()
+    if (item.children?.length > 0) {
+      const newChildren = loopDataSource(item.children)
+      return {
+        ...item,
+        id,
+        required: item.required ? 'Y' : 'N',
+        children: newChildren,
+      }
+    } else {
+      return {
+        ...item,
+        id,
+        required: item.required ? 'Y' : 'N',
+        disabled: true,
+      }
+    }
+  })
+}
 
 
 const Details = (props) => {
   const { query, goto } = props
   let { type, ruleNo = '', ruleVersion = '' } = query
-
-  const loopDataSource = (data) => {
-    return data.map((item) => {
-      const id = item.id || generateUUID()
-      if (item.children?.length > 0) {
-        const newChildren = loopDataSource(item.children)
-        return {
-          ...item,
-          id,
-          required: item.required ? 'Y' : 'N',
-          children: newChildren,
-        }
-      } else {
-        return {
-          ...item,
-          id,
-          required: item.required ? 'Y' : 'N',
-          disabled: true,
-        }
-      }
-    })
-  }
-
-
   const [details, setDetail] = useState(() => {
     const requestFields = processInputValidators(props.details.requestFields || [])
     const resultFields = processInputValidators(props.details.resultFields || [])
@@ -143,9 +141,8 @@ const Details = (props) => {
   const inputTableRef = useRef()
   const outputTableRef = useRef()
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
-  const handleOpenTestModal = () => {
-    setIsTestModalOpen(true)
-  }
+  const [testDetails, setTestDetails] = useState(null);
+
   useEffect(() => {
     if (!details.epNo) {
       return
@@ -157,6 +154,7 @@ const Details = (props) => {
       excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
     })
   }, [])
+
 
   const getAllScene = async (param) => {
     const result = await allScene({
@@ -172,6 +170,7 @@ const Details = (props) => {
       setFaScene(result.body)
     }
   }
+
   const submit = async (values) => {
     const requestFields = processOutputValidators(values?.requestFields || []);
     const resultFields = processOutputValidators(values?.resultFields || []);
@@ -207,6 +206,25 @@ const Details = (props) => {
       },
     })
   }
+
+  const handleOpenTestModal = () => {
+    // 获取当前表单值
+    const formValues = form.getFieldsValue();
+    // 处理字段（与submit函数相同的处理逻辑）
+    const requestFields = processOutputValidators(formValues?.requestFields || []);
+    const resultFields = processOutputValidators(formValues?.resultFields || []);
+    // 构建测试参数
+    const testDetails = {
+      ...formValues,
+      condition: convertExpressionToStr(formValues.condition || {}),
+      requestFields: loopConvertField(requestFields),
+      resultFields: loopConvertField(resultFields)
+    };
+    // 直接传递处理后的数据给TestModal
+    setIsTestModalOpen(true);
+    setTestDetails(testDetails); // 新增状态用于存储测试数据
+  }
+
   const loopConvertField = (data) => {
     const loopData = (data, parentItem) => {
       return data.map((row) => {
@@ -532,7 +550,7 @@ const Details = (props) => {
       <TestModal
         isTestModalOpen={isTestModalOpen}
         setIsTestModalOpen={setIsTestModalOpen}
-        details={props.details}
+        details={testDetails || props.details}
       />
     </div>
   )
