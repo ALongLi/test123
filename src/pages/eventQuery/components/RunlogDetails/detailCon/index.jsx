@@ -419,7 +419,7 @@ export default function logDetail(props) {
               return <>
                 <LogDetailItem
                   item={item}
-                  key={index}
+                  key={item.dataIndex + item.data.logPrefix}
                   parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
                   onNodeClick={onNodeClick}
                   getExpandedKeys={getExpandedKeys}
