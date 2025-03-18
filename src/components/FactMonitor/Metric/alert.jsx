@@ -19,8 +19,8 @@ export const  AlertCon= (props) => {
         {
           alertConfigs: [{
             alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-            emails: [],
-            mobiles: [],
+            accounts: [],
+            level:'',
             tpGroups: [],
             frequency: 'FIVE_MINUTE',
             timeRange: [],
@@ -102,8 +102,8 @@ export const  AlertCon= (props) => {
     if (type == 'add') {
       tempdata[rowIndex].alertConfigs.push({
         alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-        emails: [],
-        mobiles: [],
+        accounts:[],
+        level:'',
         tpGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
@@ -159,7 +159,7 @@ export const  AlertCon= (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, emails, frequency, mobiles, timeRange, tpGroups,attrExpType } = item
+      const { alertConditions, accounts,level, frequency, timeRange, tpGroups,attrExpType } = item
       const alarmView = (
         <>
             <div className="df mb20 aic">
@@ -264,24 +264,9 @@ export const  AlertCon= (props) => {
              
             </div>
           </div>
+         
           <div className="df mb20 aic">
-            <div className="w80">邮件通知：</div>
-            <div className="w100b">
-              <Select
-                showSearch
-                filterOption={userSearch}
-                mode="multiple"
-                style={{ width: '100%' }}
-                options={enumData.allUser}
-                defaultValue={emails || []}
-                disabled={type=== "view"}
-                onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'emails', value)
-                }></Select>
-            </div>
-          </div>
-          <div className="df mb20 aic">
-            <div className="w80">短信通知：</div>
+            <div className="w80 tac">通知：</div>
             <div className="w100b">
               <Select
                 showSearch
@@ -289,10 +274,10 @@ export const  AlertCon= (props) => {
                 filterOption={userSearch}
                 style={{ width: '100%' }}
                 options={enumData.allUser}
-                defaultValue={mobiles || []}
+                defaultValue={accounts || []}
                 disabled={type=== "view"}
                 onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'mobiles', value)
+                  alarmOpt('change', rowIndex, alertIndex, 'accounts', value)
                 }></Select>
             </div>
           </div>
@@ -307,6 +292,18 @@ export const  AlertCon= (props) => {
                 disabled={type=== "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'tpGroups', value)
+                }></Select>
+            </div>
+          </div>
+          <div className="df mb20 aic">
+            <div className="w80 tac">告警等级：</div>
+            <div className="w100b">
+              <Select
+                style={{ width: '100%' }}
+                options={enumData?.alertLevel}
+                defaultValue={level + "" || []}
+                onChange={(value) =>
+                  alarmOpt('change', rowIndex, alertIndex, 'level', value)
                 }></Select>
             </div>
           </div>

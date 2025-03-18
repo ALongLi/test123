@@ -118,8 +118,8 @@ export const Metric = (props) => {
     if (type == 'add') {
       tempdata[rowIndex].alertConfigs.push({
         alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-        emails: [],
-        mobiles: [],
+        accounts:[],
+        level:'',
         tpGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
