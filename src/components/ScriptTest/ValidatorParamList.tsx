@@ -69,7 +69,7 @@ const ParamList: React.FC<{
         <Space style={{ width: '100%' }}>
           {Array.isArray(params) && params.length > 0 ? (
             params.map((param, index) => (
-              <div key={index} style={{ display: "flex", flexDirection: 'column', width: "250px" }}>
+              <div key={index} style={{ display: "flex", flexDirection: 'column', width: "292px" }}>
                 <span
                   style={{
                     width: '100%',
@@ -85,10 +85,10 @@ const ParamList: React.FC<{
                 <TextArea
                   key={index}
                   style={{ width: '100%', marginBottom: 8 }}
-                  value={
+                  defaultValue={
                     Array.isArray(inputValue[1]?.value)
-                      ? inputValue[1].value[index] || ''
-                      : ''
+                      ? inputValue[1].value[index] || []
+                      : []
                   }
                   onChange={(e) => handleParamChange(e, index)}
                   onBlur={handleInputConfirm}
@@ -97,8 +97,6 @@ const ParamList: React.FC<{
                 />
               </div>
             ))
-
-
           ) : (
             <div>无</div>
           )}

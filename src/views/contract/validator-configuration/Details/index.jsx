@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Form, Card, Row, Col, Input, Space, Button, message, Modal, Select } from 'antd'
+import { Form, Card, Row, Col, Input, Space, Button, message, Modal, Select, Alert } from 'antd'
 import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons'
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
@@ -230,6 +230,22 @@ const Details = (props) => {
                 name="errorMessageTemplate"
                 rules={[{ required: true, message: '请输入错误描述模板' }]}>
                 <Input />
+                <Alert
+                  message={
+                    <span>
+                      <span style={{ color: 'red' }}>&#123;value&#125;</span>
+                      表示校验值，
+                      <span style={{ color: 'red' }}>&#123;0&#125;</span>
+                      或
+                      <span style={{ color: 'red' }}>&#123;1&#125;</span>
+                      表示第一个或第二个参数
+                    </span>
+                  }
+                  type="info"
+                  closable
+                  showIcon
+                  style={{ width: '100%' }}
+                />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -276,6 +292,23 @@ const Details = (props) => {
                 </Form.List>
               </FormItem>
             </Col>
+            <Alert
+              message={
+                <span>
+                  在脚本可使用
+                  <span style={{ color: 'red' }}>$value</span>
+                  表示校验值，
+                  <span style={{ color: 'red' }}>$params[0]</span>
+                  表示第一个参数，
+                  <span style={{ color: 'red' }}>$params[1]</span>
+                  表示第二个参数
+                </span>
+              }
+              type="info"
+              closable
+              showIcon
+              style={{ width: '100%', margin: '0 8px' }}
+            />
             <Col span={24}>
               <FormItem
                 label=""
