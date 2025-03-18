@@ -6,6 +6,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import GraphView from '@/components/Graph2'
 import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
+import NewAndOr from '@/components/NewAndOr'
 import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
 import { platformEnum, platform } from '@/utils'
@@ -137,6 +138,7 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
+        <NewAndOr/>
         <GraphView
           ref={myGraphRef}
           graphRef={myGraphRef}
