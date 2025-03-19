@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, message, TreeSelect } from 'antd'
+import { Form, Button, message, TreeSelect, Select, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { getDetail } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
@@ -362,12 +362,56 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      valueEnum: enumVal.map,
+      render: (text) => {
+        const findItem = enumVal.list.data?.find(item => item.configNo === text);
+        return (
+          <Tooltip
+            title={`${findItem?.desc || ''}`}
+            overlayStyle={{ maxWidth: 600 }}
+          >
+            <span>
+              {text}
+            </span>
+          </Tooltip>
+        );
+      },
+      renderFormItem: () => (
+        <Select
+          placeholder="请选择校验器"
+          options={
+            enumVal.list.data?.map(item => {
+              return ({
+                label: (
+                  <Tooltip
+                    title={item.desc}
+                    overlayStyle={{ maxWidth: 600 }}
+                    placement="left"         >
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{item.configNo}</span>
+                      <span
+                        style={{
+                          color: '#999',
+                          marginLeft: 8,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
+                      >{item.desc}</span>
+                    </div>
+                  </Tooltip>
+                ),
+                value: item.configNo
+              })
+            })}
+        />
+      ),
+
     },
     {
       title: '校验参数',
       dataIndex: 'params',
       renderFormItem: (_, { record }) => {
+
         const params = paramsEnum[record.validate] || []
         return <ParamsInput params={params} initValue={record?.params || []} />
       },
