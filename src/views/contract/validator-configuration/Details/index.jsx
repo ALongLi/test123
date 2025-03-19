@@ -227,9 +227,16 @@ const Details = (props) => {
             <Col span={24}>
               <FormItem
                 label="错误描述模板:"
-                name="errorMessageTemplate"
-                rules={[{ required: true, message: '请输入错误描述模板' }]}>
-                <Input />
+              >
+                <FormItem
+                  name="errorMessageTemplate"
+                  rules={[
+                    { required: true, message: '请输入错误描述模板' },
+                  ]}
+                  style={{ marginBottom: "2px" }}
+                >
+                  <Input />
+                </FormItem>
                 <Alert
                   message={
                     <span>
@@ -301,7 +308,9 @@ const Details = (props) => {
                   <span style={{ color: 'red' }}>$params[0]</span>
                   表示第一个参数，
                   <span style={{ color: 'red' }}>$params[1]</span>
-                  表示第二个参数
+                  表示第二个参数，
+                  <span style={{ color: 'red' }}>$validatorResult</span>
+                  表示结果是否通过(true/false)
                 </span>
               }
               type="info"

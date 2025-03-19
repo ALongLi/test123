@@ -20,11 +20,13 @@ const ParamList: React.FC<{
 }> = ({ onChange, inputParams, params }) => {
   const [inputValue, setInputValue] = useState<ParamListProps[]>(() => {
     return inputParams.map((param): ParamListProps => {
+      const isParamItem = param.paramName === "[Ljava.lang.String;"
       return {
         ...param,
-        value: param?.value || ''
+        value: isParamItem ? [] : ''
       }
     })
+
   })
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>, index: number) => {

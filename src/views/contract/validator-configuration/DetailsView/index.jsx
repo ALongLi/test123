@@ -276,7 +276,9 @@ const Details = (props) => {
                   <span style={{ color: 'red' }}>$params[0]</span>
                   表示第一个参数，
                   <span style={{ color: 'red' }}>$params[1]</span>
-                  表示第二个参数
+                  表示第二个参数，
+                  <span style={{ color: 'red' }}>$validatorResult</span>
+                  表示结果是否通过(true/false)
                 </span>
               }
               type="info"
