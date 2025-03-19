@@ -221,7 +221,7 @@ const Details = (props) => {
                 rules={[
                   { required: true, message: '请选择适用类型' },
                 ]}>
-                <Select options={typeEnum} />
+                <Select options={typeEnum} mode="multiple" />
               </FormItem>
             </Col>
             <Col span={24}>

@@ -9,6 +9,7 @@ import { queryList, batchDel, enable, getTypeCheckBox } from '@/services/busines
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import CommonStatus from '@/components/CommonStatus'
 import Apply from '@/components/Apply'
+import { type } from 'os'
 
 function TableList(props) {
   const { goto, roles, query } = props
@@ -33,6 +34,7 @@ function TableList(props) {
       dataIndex: 'type',
       valueType: 'select',
       fieldProps: {
+        mode: "multiple",
         options: typeEnum,
         showSearch: true
       }
