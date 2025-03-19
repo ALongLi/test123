@@ -20,21 +20,22 @@ function Index(props) {
   } = props
   const [dataSource, setDataSource] = useState(value)
   console.log("🚀 ~ Index ~ dataSource:", dataSource)
-
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
   const [editableKeys, setEditableRowKeys] = useState([])
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  console.log("🚀 ~ Index ~ editableKeys:", editableKeys)
   const [treeData, setTreeData] = useState([])
+  console.log("🚀 ~ Index ~ treeData:", treeData)
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
+  console.log("🚀 ~ Index ~ expandedRowKeys:", expandedRowKeys)
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
-  const isCustomUpdate = useRef(false);
+
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 3
     if (isAdd) {
-      setExpandedRowKeys([...expandedRowKeys, record?.id])
+      setExpandedRowKeys(prev => [...new Set([...prev, record.id])]) //去重
       await handleAdd(action, record)
     } else {
       message.warning('默认支持最多4层嵌套')
@@ -43,7 +44,17 @@ function Index(props) {
   const handleAdd = async (action, record) => {
     const [list, addId] = loopDataSourceAdd(dataSource, record)
     setDataSource(list)
+    // 新建行进入编辑状态
     setEditableRowKeys([...editableKeys, addId])
+  }
+  const recursiveDelete = (data, key) => {
+    return data.reduce((acc, item) => {
+      if (item.id === key) return acc
+      if (item.children) {
+        item.children = recursiveDelete(item.children, key)
+      }
+      return [...acc, item]
+    }, [])
   }
   const loopDataSourceAdd = (data, record) => {
     // const addId = (Math.random() * 1000000).toFixed(0).toString()
@@ -110,44 +121,7 @@ function Index(props) {
     }
     return map
   }
-  //根据父节点编辑查下一层级子节点
-  const expandRootConfig = async (action, record) => {
-    const childNode = await getDetail({
-      epNo,
-      rootConfigNo: record.path,
-      validateType,
-      isDraft: true,
-    })
-    if (childNode.body?.fields?.length == 0) {
-      return
-    }
-    const mergeData = (data) => {
-      return data.map((item) => {
-        if (item.id === record.id) {
-          return {
-            ...item,
-            isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
-            children:
-              item?.children?.length > 0
-                ? [...item.children, ...childNode.body.fields]
-                : [...childNode.body.fields],
-          }
-        } else {
-          if (item.children) {
-            const newChildren = mergeData(item.children)
-            return {
-              ...item,
-              children: newChildren,
-            }
-          }
-          return item
-        }
-      })
-    }
-    const newDataSource = mergeData(dataSource)
-    setDataSource(newDataSource)
-    setExpandedRowKeys([...expandedRowKeys, record?.id])
-  }
+
   const treeChange = (value, label, extra, options) => {
     let tmpPathArr = value.split('.')
     console.log(extra, options)
@@ -240,11 +214,32 @@ function Index(props) {
       })
       tabledata = tabledata.concat(dsFilt)
       setTimeout(() => {
-        setDataSource(tabledata)
-        setExpandedRowKeys(newExpandKey)
-        onChange(tabledata)
-        // setEditableRowKeys([...newExpandKey])
-      }, 100)
+        // 获取所有新节点的ID用于展开
+        const allNewIds = [];
+        const traverse = (nodes) => {
+          nodes.forEach(node => {
+            allNewIds.push(node.id);
+            if (node.children) traverse(node.children);
+          });
+        };
+        traverse(tabledata);
+
+        // 保留原有展开状态中仍然存在的ID，并合并新ID
+        const preservedExpanded = expandedRowKeys.filter(k =>
+          dsFilt.some(item => item.id === k)
+        );
+        const newExpandedKeys = [...new Set([...preservedExpanded, ...newExpandKey])];
+
+        // 过滤掉已删除的编辑状态
+        const preservedEditable = editableKeys.filter(k =>
+          tabledata.some(item => item.id === k)
+        );
+
+        setDataSource(tabledata);
+        setExpandedRowKeys(newExpandedKeys);
+        setEditableRowKeys(preservedEditable);
+        onChange(tabledata);
+      }, 100);
     }
     const isExist = isExistParent(dataSource)
     if (!isExist) {
@@ -261,13 +256,14 @@ function Index(props) {
       //   }
       // },
       renderFormItem: (_, options) => {
+        console.log("🚀 ~ Index ~ options:", options)
         return (
           <TreeSelect
             showSearch
             style={{
               width: '100%',
             }}
-            value={'xxx'}
+            value={options.record.name || ''}
             dropdownStyle={{
               maxHeight: 400,
               overflow: 'auto',
@@ -330,6 +326,7 @@ function Index(props) {
       title: '类型',
       dataIndex: 'type',
       valueEnum: contractType,
+      value: 'map',
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -478,7 +475,7 @@ function Index(props) {
     initData()
   }, [])
 
-  // 向父组件暴露的方法　
+  // 向父组件暴露的方法
   useImperativeHandle(tableRef, () => ({
     reset: async () => {
       let details = await getDetail({
@@ -490,7 +487,6 @@ function Index(props) {
         return item.validateType == validateType
       })
       setDataSource(param)
-      setSelectedRowKeys([])
     },
     checkForm: async () => {
       await tableForm?.validateFields()
@@ -499,7 +495,6 @@ function Index(props) {
       setDataSource(data)
       setExpandedRowKeys(expandIds)
       setEditableRowKeys(ids)
-      setSelectedRowKeys([])
     },
   }))
 
@@ -552,14 +547,16 @@ function Index(props) {
           editableKeys,
           form: tableForm,
           onChange: setEditableRowKeys,
+          onDelete: async (key, row) => {
+            const newData = recursiveDelete(dataSource, key)
+            setExpandedRowKeys(expandedRowKeys.filter(k => k !== key))
+            setEditableRowKeys(editableKeys.filter(k => k !== key))
+            setDataSource(newData)
+            onChange(newData)
+          },
+          deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
           onValuesChange: (record, recordList) => {
-
-            if (isCustomUpdate.current) {
-              isCustomUpdate.current = false; // 重置标记
-              return; // 跳过后续处理
-            }
-            console.log("🚀 ~ Index ~ recordList:", recordList)
             // if(!record?.desc) {
             //   return
             // }
@@ -591,8 +588,10 @@ function Index(props) {
                 }
               })
             }
-            const newRecordList = mergeData(recordList)
-            console.log("🚀 ~ Index ~ recordList:", recordList)
+            const validRecords = recordList.filter(r =>
+              dataSource.some(d => d.id === r.id)
+            )
+            const newRecordList = mergeData(validRecords)
             setDataSource(newRecordList)
             onChange(newRecordList)
           },
