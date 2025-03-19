@@ -219,10 +219,10 @@ const Index = (props) => {
     if (res.code === '0') {
       const result = res?.body?.map(item => {
        
-        const principalObj = JSON.parse(item.principal);
+        const principalObj = item?.principal ? JSON.parse(item.principal) : {};
        
-        return Object.keys(principalObj).reduce((acc, key) => {
-            acc[key] = principalObj[key];
+        return Object.keys(principalObj)?.reduce((acc, key) => {
+            acc[key] = principalObj?.[key] || '';
             return acc;
         }, { ...item }); 
       });
