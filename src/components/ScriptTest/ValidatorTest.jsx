@@ -26,6 +26,10 @@ export default function ModalTest(props) {
       isExpect: false,
       testPlatform: 'CN',
       paramDtoList: [],
+      contextParams: `{
+        "eventPoint": "testEp",
+        "scene": "testScene"
+}`,
     },
   ]
   defaultData[0].paramDtoList = cloneDeep(inputParams)
@@ -57,6 +61,10 @@ export default function ModalTest(props) {
           isExpect: false,
           testPlatform: 'CN',
           paramDtoList: cloneDeep(inputParams),
+          contextParams: `{
+        "eventPoint": "testEp",
+        "scene": "testScene"
+}`,
         },
       ])
       setEditableRowKeys([id])
@@ -93,6 +101,16 @@ export default function ModalTest(props) {
       renderFormItem: () => {
         return <ParamList inputParams={cloneDeep(inputParams)} params={params} />
       }
+    },
+    {
+      title: '上下文参数（报文）',
+      dataIndex: 'contextParams',
+      initialValue: `{
+        "eventPoint": "testEp",
+        "scene": "testScene"
+}`,
+      valueType: 'code',
+      width: '250px',
     },
     {
       title: '预期结果',
@@ -321,6 +339,7 @@ export default function ModalTest(props) {
       paramDtoList: item.paramDtoList,
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
+      contextParams: item.contextParams,
     }))
     const params = {
       configNo: ruleNo,
@@ -402,6 +421,7 @@ export default function ModalTest(props) {
     //补充所需要的参数
     newdata[0].paramDtoList = cloneDeep(inputParams)
     //将上次测试时的数据回填输入框中
+    newdata[0].contextParams = record.contextParams
     newdata[0].expectedResult = record.expectedResult
     newdata[0].testPlatform = record.testPlatform
     newdata[0].paramDtoList?.forEach((item) => {
