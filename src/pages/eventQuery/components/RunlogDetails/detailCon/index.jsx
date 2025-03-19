@@ -296,7 +296,7 @@ export default function logDetail(props) {
   // DEBUG 数据展示
   const renderTraceLoggerDataList = (items, logPrefix) => {
     const dom = items.map((item, index) => {
-      return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px' }}>{item}</div>
+      return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px',wordWrap:'break-word' }}>{item}</div>
     })
 
     return <div className='traceLoggerBorder' style={{ display: 'block' }}>{dom}</div>
