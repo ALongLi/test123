@@ -292,7 +292,6 @@ flowRef：流组件的实例
 nodeDetail:接口返回的数据
  */
 export async function updateBusiData(flowRef, nodeDetail) {
-  debugger
   const ruleNo = querystring('ruleNo', location.href)
   const ruleVersion = querystring('ruleVersion', location.href) || ''
   const flowData = flowRef.getGraphData()
