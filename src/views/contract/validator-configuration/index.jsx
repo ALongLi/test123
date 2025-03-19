@@ -35,6 +35,7 @@ function TableList(props) {
       valueType: 'select',
       fieldProps: {
         options: typeEnum,
+        mode: "multiple",
         showSearch: true
       }
     },
