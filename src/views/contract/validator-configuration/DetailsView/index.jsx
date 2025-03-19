@@ -201,10 +201,16 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="错误描述模板:"
-                name="errorMessageTemplate"
-                rules={[{ required: true, message: '请输入错误描述模板' }]}>
-                <Input disabled />
+                label="错误描述模板:">
+                <FormItem
+                  name="errorMessageTemplate"
+                  rules={[
+                    { required: true, message: '请输入错误描述模板' },
+                  ]}
+                  style={{ marginBottom: "2px" }}
+                >
+                  <Input />
+                </FormItem>
                 <Alert
                   message={
                     <span>
