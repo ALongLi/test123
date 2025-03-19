@@ -209,7 +209,7 @@ const Details = (props) => {
                   ]}
                   style={{ marginBottom: "2px" }}
                 >
-                  <Input />
+                  <Input disabled />
                 </FormItem>
                 <Alert
                   message={
