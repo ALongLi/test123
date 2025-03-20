@@ -99,18 +99,12 @@ export const paramsToActions = (actions) => {
         }
         // 推送实时宽表
         case 'WIDE_TABLE': {
-          console.log('subjectJson---111', subjectJson)
-         // 找到 splitKey 值对应的 inputs 数组中的对象，并赋值 splitKey: true
          subjectJson?.inputs.forEach(input => {
             if (input.columnName === subjectJson.splitKey) {
                 input.splitKey = true;
             }
           });
-
-          // 移除 sub 对象中的 splitKey 属性，因为它已经不再需要
           delete subjectJson.splitKey;
-          
-         
           subjectJson?.outputs?.forEach((item) => {
             if (item.columnValueType === 'RAW') {
               item.outputType = 'constant'
@@ -270,14 +264,7 @@ export const actionsToParams = (
     })
   }
 
-  // actionsType.includes('PUSH_COUNTER_LIST') &&
-  //   dataSourceCounter?.forEach((item) => {
-  //     const subjectJson = { no: item?.no, prop: item?.prop, time: item?.time }
-  //     actions.push({
-  //       action: item.action,
-  //       subjectJson: JSON.stringify(subjectJson),
-  //     })
-  //   })
+ 
   //提交接口时传入参extDataMap 推送引擎名单库
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(
@@ -321,14 +308,11 @@ export const actionsToParams = (
   actionsType.includes('WIDE_TABLE') &&
     dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action }) => {
       const subjectJson = { tableName, inputs, outputs }
-      console.log('subjectJson2222---', subjectJson)
-     
       let splitKeyValue = null;
-
       subjectJson?.inputs?.forEach(input => {
           if (input.splitKey === true) {
               splitKeyValue = input?.columnName;
-              delete input.splitKey; // 移除 splitKey 属性
+              delete input.splitKey; 
           }
       });
       
