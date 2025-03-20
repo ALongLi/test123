@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { Graph, Grid, ToolBar } from '@antv/g6'
 import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import { customizedToolBar } from './components/ToolBar'
+import { customizedToolTip } from './components/ToolTip'
 import { registerCustomNode } from './components/RegisterNode'
 import './index.scss'
 
@@ -106,8 +107,15 @@ const mockData = {
 }
 export default function Index({ nodeTypeSelect }) {
   const [bloodData, setBloodData] = useState({})
+  const [selectedNode, setSelectedNode] = useState()
+  const selectedNodeRef = useRef(selectedNode)
   const [graph, setGraph] = useState()
 
+
+  // 同步 ref 与 state
+  useEffect(() => {
+    selectedNodeRef.current = selectedNode;
+  }, [selectedNode]);
 
   useEffect(() => {
 
@@ -121,9 +129,11 @@ export default function Index({ nodeTypeSelect }) {
     const newToolbar = customizedToolBar(container)
     //自定义节点
     registerCustomNode()
+    //自定义toolTip
+    const newToolTip = customizedToolTip()
     const newGraph = new Graph({
       container: 'container',
-      plugins: [newToolbar],
+      plugins: [newToolbar,newToolTip],
       width: container.scrollWidth,
       height: container.scrollHeight || 600,
       defaultNode: {
@@ -148,10 +158,10 @@ export default function Index({ nodeTypeSelect }) {
         controlPoints: true, // 允许布局生成控制点
       },
       modes: {
-        default: [ 'drag-node','drag-canvas', 'scroll-canvas',]
+        default: ['drag-node', 'drag-canvas', 'scroll-canvas',]
       },
     })
-    
+
     newToolbar.graph = newGraph // 绑定 graph 实例
     newGraph.data(mockData)
     newGraph.render()
@@ -161,17 +171,35 @@ export default function Index({ nodeTypeSelect }) {
 
 
     newGraph.on('node:click', async function (evt) {
-      console.log(evt)
       const item = evt.item
-      console.log('111',item)
-      const model = item.getModel()
-      //鼠标移上去文字放大，节点放大
-      // model.labelCfg['style'] = {
-      //   ...model.labelCfg['style'],
-      //   fontSize: 16,
-      // }
-      // model.size = 40
-      // item.update(model)
+      // 入边、出边
+      const relatedEgdes = [...item.getInEdges(), ...item.getOutEdges()]
+
+      const itemData = item.getModel()
+      const prevNode = selectedNodeRef.current
+      if (prevNode?.getModel()?.id !== itemData.id) { //下一次点击的节点和上一个不一致
+        // step1.节点高亮
+        if (prevNode) {//取消前一个高亮
+          newGraph.setItemState(prevNode, 'selected', false)
+          const relatedEgdes = [...prevNode.getInEdges(), ...prevNode.getOutEdges()]
+          relatedEgdes.forEach(edge => {
+            newGraph.setItemState(edge, 'active', false);
+          })
+        }
+        newGraph.setItemState(item, 'selected', true)
+        setSelectedNode(item)
+        // step2.节点相关的边高亮
+        relatedEgdes.forEach(edge => {
+          newGraph.setItemState(edge, 'active', true);
+        })
+
+      } else { //选中的是同一个节点,高亮取反
+        const isSelected = item.hasState('selected')
+        newGraph.setItemState(item, 'selected', !isSelected)
+        relatedEgdes.forEach(edge => {
+          newGraph.setItemState(edge, 'active', !isSelected);
+        })
+      }
     })
 
   }, [])

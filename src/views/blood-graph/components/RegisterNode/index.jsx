@@ -11,7 +11,7 @@ const NODE_TYPE_COLORS = {
 const nodeConfig = {
   width: 150,
   minHeight: 40,
-  colorBarWidth: 4,
+  colorBarWidth: 6,
   fontSize: 14,
   lineHeight: 14,      // 行高（字体大小 + 4px）
   padding: 8
@@ -64,7 +64,8 @@ export const registerCustomNode = () => {
           width: nodeConfig.colorBarWidth,
           height: dynamicHeight,
           fill: NODE_TYPE_COLORS[nodeType] || '#d9d9d9', // 根据类型取色
-          radius: [2, 0, 0, 2], // 左侧圆角
+          radius: [4, 0, 0, 4], // 左侧圆角
+          zIndex: 1
         },
         name: 'rect_bar'
       }
@@ -74,14 +75,27 @@ export const registerCustomNode = () => {
         attrs: {
           x: nodeConfig.colorBarWidth,
           y: 0,
-          width: nodeConfig.width - nodeConfig.colorBarWidth,
+          width: nodeConfig.width,
           height: dynamicHeight,
           fill: '#fff',
           stroke: '#d9d9d9',
-          radius: [0, 4, 4, 0], // 右侧圆角
+          lineWidth: 1,
+          radius: [0, 2, 2, 0],
         },
         name: 'rect_main'
       });
+      shapeGroup.addShape('line', { //为啥加这条线，左边颜色条是个rect，右侧节点内容是个rect,border会重叠，加个白色的线覆盖掉它
+        attrs: {
+          x1: nodeConfig.colorBarWidth, // 左侧X坐标
+          y1: 1,
+          x2: nodeConfig.colorBarWidth,
+          y2: dynamicHeight - 1,
+          stroke: '#fff', // 与主矩形填充色一致
+          lineWidth: 1,
+          zIndex: 2
+        },
+        zIndex: 2
+      })
       //节点内容 --多行
       lines.forEach((line, index) => {
         shapeGroup.addShape('text', {
@@ -100,8 +114,27 @@ export const registerCustomNode = () => {
         });
       })
 
-      // 踩坑！！返回的必须是主矩形，否则返回shapeGroup 节点的相关事件都不可用，如点击事件、拖拽事件等！！因为层级关系的原因
+      // 踩坑！！返回的必须是keyShape，否则返回一个shapeGroup =>节点的相关事件都不可用，如点击事件、拖拽事件等！！因为层级关系的原因
+      // 原因: G6 的事件系统无法正确识别 Group 作为事件触发目标,Group 没有物理边界
+      // G6 依赖 keyShape 来检测用户的交互事件（如点击、拖拽）,只有 keyShape 或其子元素触发的事件才会被 G6 识别
+      // 如果必须返回 Group，需显式指定 keyShape 并代理事件shapeGroup.set('keyShape', mainRect);
       return mainRect
+    },
+    setState(name, value, item) { //外部调用 graph.setItemState(item, state, value) 时，作出对元素状态的响应
+      const group = item.getContainer()
+      const mainRect = group.find(e => e.get('name') === 'rect_main')
+      const colorBar = group.find(e => e.get('name') === 'rect_bar')
+      if (name === 'selected') { // 关键：监听内置状态
+        if (value) {
+          mainRect.attr({ stroke: '#1890ff', lineWidth: 1 })
+          colorBar?.attr({ stroke: '#1890ff', lineWidth: 1 })
+        } else { //取消高亮
+          const model = item.getModel()
+          const nodeType = model?.id.split('|')[0]
+          mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 });
+          colorBar?.attr({ fill: NODE_TYPE_COLORS[nodeType] || '#d9d9d9' });
+        }
+      }
     },
 
     getSize(cfg) {
