@@ -1,10 +1,3 @@
-/*
- * @Author: ziqian.wang
- * @Date: 2022-2-24
- * @LastEditTime: 2022-2-24
- * @LastEditors: ziqian.wang
- * @Description: 血缘关系列表
- */
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 

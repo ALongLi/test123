@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Graph, Grid, } from '@antv/g6'
-import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
+import { Graph, Grid, ToolBar } from '@antv/g6'
+import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
+import { customizedToolBar } from './components/ToolBar'
+import { registerCustomNode } from './components/RegisterNode'
 import './index.scss'
 
 const mockData = {
@@ -56,47 +58,47 @@ const mockData = {
   ],
   edges: [
     {
-      "id": 'edge_1',
+      "id": 'lily1',
       "source": "feature|ada_test_003",
       "target": "fastRule|ada_test"
     },
     {
-      "id": 'edge_2',
+      "id": 'lily2',
       "source": "attribute|user_id",
       "target": "standardAttribute|std_attr_cp0001001_user_id"
     },
     {
-      "id": 'edge_3',
+      "id": 'lily3',
       "source": "attribute|order_type",
       "target": "feature|ada_test_003"
     },
     {
-      "id": 'edge_4',
+      "id": 'lily4',
       "source": "attribute|user_id",
       "target": "feature|ada_test_003"
     },
     {
-      "id": 'edge_5',
+      "id": 'lily5',
       "source": "standardAttribute|std_attr_cp0001001_user_id",
       "target": "feature|ada_test_003"
     },
     {
-      "id": 'edge_6',
+      "id": 'lily6',
       "source": "feature|xueyuan_02",
       "target": "feature|ada_test_003"
     },
     {
-      "id": 'edge_7',
+      "id": 'lily7',
       "source": "standardAttribute|std_attr_cp0001001_order_type",
       "target": "feature|ada_test_003"
     },
     {
-      "id": 'edge_8',
+      "id": 'lily8',
       "source": "attribute|risk_message",
       "target": "feature|xueyuan_02"
     },
     {
-      "id": 'edge_9',
+      "id": 'lily9',
       "source": "attribute|order_type",
       "target": "standardAttribute|std_attr_cp0001001_order_type"
     }
@@ -104,58 +106,81 @@ const mockData = {
 }
 export default function Index({ nodeTypeSelect }) {
   const [bloodData, setBloodData] = useState({})
-  let graph = null
-  // const container = document.getElementById('container')
+  const [graph, setGraph] = useState()
+
+
   useEffect(() => {
-    if (!graph) {
-      const container = document.getElementById('container')
-      const grid = new Grid()
-      const graph = new Graph({
-        container: 'container',
-        autoFit: 'center',
-        width: 800,
-        height: 500,
-        node: {
-          type: 'rect',
-          style: {
-            size: [60, 30],
-            radius: 8,
-            labelText: (d) => d.id,
-            labelBackground: true,
-            ports: [{ placement: 'top' }, { placement: 'bottom' }],
+
+    const container = document.getElementById('container')
+    const grid = new Grid({
+      //4.x版本的只支持img  太丑了这个格子，先下掉，后面再去生成一个好看的格子
+      // img: `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAJklEQVQYV2NkYGD4z4AARgYGBgYGBlTADGZgQZUgVgQjAACgEAD7Cw7jUQAAAABJRU5ErkJggg==`, 
+      follow: true,  // 网格是否跟随视图移动
+    })
+    //自定义toolbar
+    const newToolbar = customizedToolBar(container)
+    //自定义节点
+    registerCustomNode()
+    const newGraph = new Graph({
+      container: 'container',
+      plugins: [newToolbar],
+      width: container.scrollWidth,
+      height: container.scrollHeight || 600,
+      defaultNode: {
+        type: 'custom-node',
+        anchorPoints: [[0.5, 0], [0.5, 1]],
+      },
+      defaultEdge: {
+        type: 'cubic-vertical',
+        style: {
+          endArrow: true,
+          obstacle: {
+            margin: 8 // 与节点保持10px间距
           }
         },
-        edge: {
-          type: 'cubic-vertical',
-          style: {
-            endArrow: true,
-            obstacle: {
-              margin: 8 // 与节点保持10px间距
-            }
-          },
-        },
-        layout: {
-          type: 'dagre',
-          ranksep: 60,
-          // align: 'DR', // 'UL', 'DL', 'UR', 'DR'
-          nodesep: 45,
-          preventOverlap: true, //防重叠
-          controlPoints: true, // 允许布局生成控制点
-        },
-        modes: {
-          default: ['drag-canvas', 'zoom-canvas']
-        },
-        plugins: [grid],
+      },
+      layout: {
+        type: 'dagre',
+        ranksep: 30,
+        // align: 'DR', // 'UL', 'DL', 'UR', 'DR'
+        nodesep: 40,
+        preventOverlap: true, //防重叠
+        controlPoints: true, // 允许布局生成控制点
+      },
+      modes: {
+        default: [ 'drag-node','drag-canvas', 'scroll-canvas',]
+      },
+    })
+    
+    newToolbar.graph = newGraph // 绑定 graph 实例
+    newGraph.data(mockData)
+    newGraph.render()
+    // newGraph.changeSize(container.offsetWidth, container.offsetHeight)
+    newGraph.fitCenter()
+    setGraph(newGraph)
 
 
-      })
+    newGraph.on('node:click', async function (evt) {
+      console.log(evt)
+      const item = evt.item
+      console.log('111',item)
+      const model = item.getModel()
+      //鼠标移上去文字放大，节点放大
+      // model.labelCfg['style'] = {
+      //   ...model.labelCfg['style'],
+      //   fontSize: 16,
+      // }
+      // model.size = 40
+      // item.update(model)
+    })
 
-      graph.data(mockData)
-      graph.render()
-    }
   }, [])
 
-  return <>
-    <div id="container" className="container" style={{ width: '100%' }}></div>
-  </>
+  return <div className='blood-graph-container'>
+    <Card title='血缘详情'>
+      <div style={{ backgroundColor: '#fff' }}>
+        <div id="container" className="container"></div>
+      </div>
+    </Card>
+  </div>
 }
