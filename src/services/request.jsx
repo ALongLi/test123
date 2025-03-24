@@ -11,6 +11,7 @@ import { getEnvMap } from '@/utils/env'
 import { getCookie } from '@ctrip/nfes-util'
 import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
+import { querystring } from '@ctrip/nfes-util'
 import ReactDOM from 'react-dom/client'
 import { querystring } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
@@ -42,8 +43,8 @@ const devAppBaseUrl = () => {
   if (platform == platformEnum.JD) {
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   } else if (platform == platformEnum.NSE) {
-    return 'http://nse.fat78.qa.nt.ctripcorp.com'
-    // return 'http://nse.risk.ctripcorp.com'
+    return 'http://nse.fat13720.qa.nt.ctripcorp.com'
+    //return 'http://nse.risk.ctripcorp.com'
   } else if (platform == platformEnum.TENANT) {
     return 'http://tenant.fat13523.qa.nt.ctripcorp.com'
   }
@@ -66,7 +67,6 @@ const getSLAppUrl = () => {
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    console.log('requestNSE', config)
     const {
       method,
       url,
