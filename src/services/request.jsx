@@ -11,6 +11,7 @@ import { getEnvMap } from '@/utils/env'
 import { getCookie } from '@ctrip/nfes-util'
 import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
+import { querystring } from '@ctrip/nfes-util'
 import ReactDOM from 'react-dom/client'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
