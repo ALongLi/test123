@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useRef } from 'react'
 import { Graph, Grid, ToolBar } from '@antv/g6'
-import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
+import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox  } from 'antd'
 import { customizedToolBar } from './components/ToolBar'
 import { customizedToolTip } from './components/ToolTip'
 import { registerCustomNode } from './components/RegisterNode'
@@ -105,11 +105,13 @@ const mockData = {
     }
   ]
 }
+const FormItem = Form.Item
 export default function Index({ nodeTypeSelect }) {
   const [bloodData, setBloodData] = useState({})
   const [selectedNode, setSelectedNode] = useState()
   const selectedNodeRef = useRef(selectedNode)
   const [graph, setGraph] = useState()
+  const [currentNodeTypes, setCurrentNodeTypes] = useState([]) //当前流图的节点种类
 
 
   // 同步 ref 与 state
@@ -117,12 +119,9 @@ export default function Index({ nodeTypeSelect }) {
     selectedNodeRef.current = selectedNode;
   }, [selectedNode])
 
-  // 跳转到对应页面
-
-
   useEffect(() => {
     // 先请求节点枚举信息
-    
+
 
     const container = document.getElementById('container')
     const grid = new Grid({
@@ -211,7 +210,58 @@ export default function Index({ nodeTypeSelect }) {
   }, [])
 
   return <div className='blood-graph-container'>
-    <Card title='血缘详情'>
+    <Form className='blood-graph-search'>
+      <Row gutter={24}>
+        <Col span={6}>
+          <FormItem name="nodeType" label='节点类别'>
+            <Select />
+          </FormItem>
+        </Col>
+        <Col span={6}>
+          <FormItem name="nodeName" label='节点名称'>
+            <Input />
+          </FormItem>
+        </Col>
+      </Row>
+
+      <Row gutter={24}>
+        <Col span={6}>
+          <FormItem label='过滤条件' name='eventPoint'>
+            <Select placeholder='接入点' />
+          </FormItem>
+        </Col>
+        <Col span={4}>
+          <FormItem name='filterTypes'>
+            {/* 可多选 */}
+            <Select placeholder='路径终点类型'/>  
+          </FormItem>
+        </Col>
+        <Col span={4}>
+          <FormItem name='filterKeys'>
+            {/* 可多选 */}
+            <Select placeholder='路径终点的节点key'/>  
+          </FormItem>
+        </Col>
+        <Col span={4}>
+          <FormItem name='depth'>
+            {/* 可多选 */}
+            <Select placeholder='查询深度'/>  
+          </FormItem>
+        </Col>
+        <Col span={4}>
+          <FormItem name='depth'>
+
+          </FormItem>
+        </Col>
+      </Row>
+    </Form>
+
+
+    <Card title='血缘详情' >
+      <div className='nodetype_show_container'>
+
+      </div>
+
       <div style={{ backgroundColor: '#fff' }}>
         <div id="container" className="container"></div>
       </div>

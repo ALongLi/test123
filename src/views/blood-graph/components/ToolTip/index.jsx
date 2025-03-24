@@ -2,8 +2,7 @@ import { Tooltip } from '@antv/g6'
 import { getDetailLink } from '@/utils/common'
 
 export function customizedToolTip() {
-  console.log('所有血缘类型', getDetailLink)
-
+  
   const customizedToolTip = new Tooltip({
     itemTypes: ['node'],
     className: 'blood_graph_tips_container',
