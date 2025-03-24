@@ -1,6 +1,5 @@
 import { Tooltip } from '@antv/g6'
 import { getDetailLink } from '@/utils/common'
-import './index.scss'
 
 export function customizedToolTip() {
   console.log('所有血缘类型', getDetailLink)
