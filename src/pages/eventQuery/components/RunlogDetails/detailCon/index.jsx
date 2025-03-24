@@ -299,14 +299,6 @@ export default function logDetail(props) {
     return <div className='traceLoggerBorder' style={{ display: 'block' }}>{dom}</div>
   }
 
-  // 日志详情页 属性点击时  反向查找树节点的
-  const logDetailClick = (id, event) => {
-
-    setSelectedKeys([id])
-    expandToNode(leftTreeData, id);
-
-  };
-
 
 
   const treeData = useMemo(() => {
