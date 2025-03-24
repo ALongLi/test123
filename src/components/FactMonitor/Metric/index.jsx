@@ -68,9 +68,9 @@ export const Metric = (props) => {
       tempdata.splice(index, 1)
       setMetricData(tempdata)
     } else if (type == 'copy') {
-      const copydata=deepClone(tempdata[index])
-      copydata.code=`M${countIndex}`
-      tempdata.splice(index + 1,0,copydata)
+      const copydata = deepClone(tempdata[index])
+      copydata.code = `M${countIndex}`
+      tempdata.splice(index + 1, 0, copydata)
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
     }
@@ -118,8 +118,8 @@ export const Metric = (props) => {
     if (type == 'add') {
       tempdata[rowIndex].alertConfigs.push({
         alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-        emails: [],
-        mobiles: [],
+        accounts:[],
+        level:'',
         tpGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
@@ -174,7 +174,7 @@ export const Metric = (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, emails, frequency, mobiles, timeRange, tpGroups } = item
+      const { alertConditions, accounts, level, frequency, timeRange, tpGroups } = item
       const alarmView = (
         <>
           <div className="df mb20 aic">
@@ -246,7 +246,7 @@ export const Metric = (props) => {
             </div>
           </div>
           <div className="df mb20 aic">
-            <div className="w80">邮件通知：</div>
+            <div className="w80 tac">通知：</div>
             <div className="w100b">
               <Select
                 showSearch
@@ -254,24 +254,9 @@ export const Metric = (props) => {
                 mode="multiple"
                 style={{ width: '100%' }}
                 options={enumData.allUser}
-                defaultValue={emails || []}
+                defaultValue={accounts || []}
                 onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'emails', value)
-                }></Select>
-            </div>
-          </div>
-          <div className="df mb20 aic">
-            <div className="w80">短信通知：</div>
-            <div className="w100b">
-              <Select
-                showSearch
-                mode="multiple"
-                filterOption={userSearch}
-                style={{ width: '100%' }}
-                options={enumData.allUser}
-                defaultValue={mobiles || []}
-                onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'mobiles', value)
+                  alarmOpt('change', rowIndex, alertIndex, 'accounts', value)
                 }></Select>
             </div>
           </div>
@@ -288,6 +273,19 @@ export const Metric = (props) => {
                 }></Select>
             </div>
           </div>
+          <div className="df mb20 aic">
+            <div className="w80 tac">告警等级：</div>
+            <div className="w100b">
+              <Select
+                style={{ width: '100%' }}
+                options={enumData?.alertLevel}
+                defaultValue={level + "" || []}
+                onChange={(value) =>
+                  alarmOpt('change', rowIndex, alertIndex, 'level', value)
+                }></Select>
+            </div>
+          </div>
+
           <div className="df mb20 aic">
             <div className="w80 tac">通知频率：</div>
             <div className="w100b">

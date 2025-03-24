@@ -57,6 +57,7 @@ const getSLAppUrl = () => {
   // 上面的不要动,下面是本地开发使用
   return devAppBaseUrl()
 }
+
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {

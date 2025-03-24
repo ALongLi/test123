@@ -1,0 +1,26 @@
+
+.test-container{
+
+  .calculate__con_leftselect{
+    &-btn {
+      position: absolute;
+      top: -15px;
+      left: 275px;
+      z-index: 9999;
+      font-size: 8px;
+      height: 25px;
+      width: 25px;
+      display: none;
+      &-icon {
+        color: #1890ff;
+        font-size: 12px;
+      }
+    }
+  }
+
+  .calculate__con_leftselect:hover {
+    .calculate__con_leftselect-btn {
+      display: block;
+    }
+  }
+}
