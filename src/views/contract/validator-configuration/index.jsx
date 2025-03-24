@@ -97,7 +97,6 @@ function TableList(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        console.log("🚀 ~ TableList ~ record:", record)
         let arr = []
         if (isCanOption(roles, ['nse_model:view', 'B00000096'])) {
           arr.push(

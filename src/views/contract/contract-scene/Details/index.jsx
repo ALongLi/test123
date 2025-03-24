@@ -174,7 +174,6 @@ const Details = (props) => {
   const submit = async (values) => {
     const requestFields = processOutputValidators(values?.requestFields || []);
     const resultFields = processOutputValidators(values?.resultFields || []);
-    console.log("🚀 ~ submit ~ values:", values)
     await inputTableRef?.current?.checkForm()
     let param = {
       epNo: values.epNo,

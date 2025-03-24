@@ -9,7 +9,6 @@ const ParmasInput = ({ params, value = [], onChange }) => {
     return padArray(initial, paramsLength);
   });
 
-  console.log("🚀 ~ const[inputValues,setInputValues]=useState ~ inputValues:", inputValues)
   // 处理参数变化
   useEffect(() => {
     setInputValues(prev => {

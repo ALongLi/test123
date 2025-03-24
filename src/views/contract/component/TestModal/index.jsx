@@ -17,11 +17,8 @@ const TestModal = ({ isTestModalOpen, setIsTestModalOpen, details }) => {
   const [jsonError, setJsonError] = useState('');
   const [testValue, setTestValue] = useState('');
   const [resBody, setResBody] = useState({})
-  console.log("🚀 ~ TestModal ~ resBody:", resBody)
   const [resBodyVisible, setResBodyVisible] = useState(false)
   const [traceLog, setTraceLog] = useState('')
-  console.log("🚀 ~ TestModal ~ traceLog:", traceLog)
-  console.log("🚀 ~ Details ~ testValue:", testValue)
   const handleModalTest = async () => {
     if (!isValidJSON(testValue)) {
       setJsonError('无效的JSON格式');

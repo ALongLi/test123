@@ -22,8 +22,8 @@ function Index(props) {
   console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
-  console.log("🚀 ~ Index ~ paramsEnum:", paramsEnum)
   const [editableKeys, setEditableRowKeys] = useState([])
+  console.log("🚀 ~ Index ~ editableKeys:", editableKeys)
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   console.log("🚀 ~ Index ~ expandedRowKeys:", expandedRowKeys)
@@ -250,7 +250,6 @@ function Index(props) {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
       renderFormItem: (_, options) => {
-        console.log("🚀 ~ Index ~ options:", options)
         return (
           <TreeSelect
             showSearch
