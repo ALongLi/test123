@@ -342,10 +342,12 @@ const Details = (props) => {
             ids: outIds,
             expandIds: outExpandIds,
           } = loopDataForimport(res.body?.resultFields || [])
-          form.setFieldValue('requestFields', newdata)
-          form.setFieldValue('resultFields', outData)
-          inputTableRef.current.update(newdata, ids, expandIds)
-          outputTableRef.current.update(outData, outIds, outExpandIds)
+          const requestFields = processInputValidators(newdata || [])
+          const resultFields = processInputValidators(outData || [])
+          form.setFieldValue('requestFields', requestFields)
+          form.setFieldValue('resultFields', resultFields)
+          inputTableRef.current.update(requestFields, ids, expandIds)
+          outputTableRef.current.update(requestFields, outIds, outExpandIds)
         } else {
           Modal.warning({
             title: '导入失败',

@@ -22,10 +22,9 @@ function Index(props) {
   console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
+  console.log("🚀 ~ Index ~ paramsEnum:", paramsEnum)
   const [editableKeys, setEditableRowKeys] = useState([])
-  console.log("🚀 ~ Index ~ editableKeys:", editableKeys)
   const [treeData, setTreeData] = useState([])
-  console.log("🚀 ~ Index ~ treeData:", treeData)
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   console.log("🚀 ~ Index ~ expandedRowKeys:", expandedRowKeys)
   const actionRef = useRef()
@@ -250,11 +249,6 @@ function Index(props) {
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
-      // formItemProps: () => {
-      //   return {
-      //     rules: [{ required: true, message: '此项为必填项' }],
-      //   }
-      // },
       renderFormItem: (_, options) => {
         console.log("🚀 ~ Index ~ options:", options)
         return (
@@ -359,6 +353,7 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
+      width: "500px",
       render: (text) => {
         const findItem = enumVal.list.data?.find(item => item.configNo === text);
         return (
@@ -408,7 +403,6 @@ function Index(props) {
       title: '校验参数',
       dataIndex: 'params',
       renderFormItem: (_, { record }) => {
-
         const params = paramsEnum[record.validate] || []
         return <ParamsInput params={params} initValue={record?.params || []} />
       },
@@ -566,13 +560,14 @@ function Index(props) {
               if (!record?.name) {
                 return data
               }
-              const mapItem = map[record.name]
+              const mapItem = map[record.name] || {}
               return data.map((item) => {
                 if (item.id.indexOf('add') > -1) {
                   return {
+                    ...item,
                     ...mapItem,
-                    content: '',
-                    validate: '',
+                    content: item.content || '',
+                    validate: item.validate || '',
                     disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
                     children: item.children,
                   }
