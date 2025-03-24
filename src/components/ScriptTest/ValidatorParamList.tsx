@@ -23,12 +23,11 @@ const ParamList: React.FC<{
       const isParamItem = param.paramName === "[Ljava.lang.String;"
       return {
         ...param,
-        value: isParamItem ? [] : ''
+        value: isParamItem ? [] : (param?.value || '')
       }
     })
 
   })
-
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>, index: number) => {
     const newValues = inputValue.map((item, i) =>
       i === index ? { ...item, value: e.target.value } : item
@@ -120,5 +119,6 @@ const ParamList: React.FC<{
     </Row>
   )
 }
+
 
 export default ParamList
