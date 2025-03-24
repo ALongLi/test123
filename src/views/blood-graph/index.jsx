@@ -4,6 +4,7 @@ import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import { customizedToolBar } from './components/ToolBar'
 import { customizedToolTip } from './components/ToolTip'
 import { registerCustomNode } from './components/RegisterNode'
+import { getEnumMap } from '@/utils'
 import './index.scss'
 
 const mockData = {
@@ -106,6 +107,8 @@ const mockData = {
   ]
 }
 export default function Index({ nodeTypeSelect }) {
+  let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
+  debugger
   const [bloodData, setBloodData] = useState({})
   const [selectedNode, setSelectedNode] = useState()
   const selectedNodeRef = useRef(selectedNode)
@@ -118,6 +121,8 @@ export default function Index({ nodeTypeSelect }) {
   }, [selectedNode]);
 
   useEffect(() => {
+    // 先请求节点枚举信息
+    
 
     const container = document.getElementById('container')
     const grid = new Grid({
@@ -130,10 +135,10 @@ export default function Index({ nodeTypeSelect }) {
     //自定义节点
     registerCustomNode()
     //自定义toolTip
-    const newToolTip = customizedToolTip()
+    const newToolTip = customizedToolTip(typeEnum)
     const newGraph = new Graph({
       container: 'container',
-      plugins: [newToolbar,newToolTip],
+      plugins: [newToolbar, newToolTip],
       width: container.scrollWidth,
       height: container.scrollHeight || 600,
       defaultNode: {
@@ -201,6 +206,7 @@ export default function Index({ nodeTypeSelect }) {
         })
       }
     })
+
 
   }, [])
 

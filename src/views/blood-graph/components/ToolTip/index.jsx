@@ -1,10 +1,12 @@
 import { Tooltip } from '@antv/g6'
 
-export function customizedToolTip() {
+export function customizedToolTip(typeEnum) {
+  debugger
+  console.log('所有血缘类型', typeEnum)
 
   const customizedToolTip = new Tooltip({
     itemTypes: ['node'],
-    className:'blood_graph_tips_container',
+    className: 'blood_graph_tips_container',
     fixToNode: [0, 0], // 关键：锚点定位到节点右侧中间 (基于BBox)
     offsetX: 100,         // 向右偏移 10px
     offsetY: -120,        // 向上偏移 10px
@@ -14,9 +16,9 @@ export function customizedToolTip() {
       const { id } = node
       outDiv.innerHTML = `
       <div>
-        <div>${id}</div>
-        <div>依赖:</div>
-        <div>被依赖:</div>
+        <div>当前节点：<a href=''>${id}</a></div>
+        <div>依赖节点:</div>
+        <div>被依赖节点:</div>
       </div>
       `
       return outDiv
