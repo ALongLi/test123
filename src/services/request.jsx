@@ -11,9 +11,7 @@ import { getEnvMap } from '@/utils/env'
 import { getCookie } from '@ctrip/nfes-util'
 import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
-import { querystring } from '@ctrip/nfes-util'
 import ReactDOM from 'react-dom/client'
-import { querystring } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
@@ -54,16 +52,11 @@ const devAppBaseUrl = () => {
 // 此函数代码不要动
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
-  if(env == 'dev') return devAppBaseUrl()
-  if(querystring('env')=='prod'){ //后门
-    return 'http://nse.risk.ctripcorp.com'
-  }
-  return ''
-
-  // if (env != 'dev') return '' //先注释了，发布再改回了
-  // // 上面的不要动,下面是本地开发使用
-  // return devAppBaseUrl()
+  if (env != 'dev') return ''
+  // 上面的不要动,下面是本地开发使用
+  return devAppBaseUrl()
 }
+
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
