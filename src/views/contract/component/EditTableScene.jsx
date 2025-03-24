@@ -562,7 +562,7 @@ function Index(props) {
               }
               const mapItem = map[record.name] || {}
               return data.map((item) => {
-                if (item.id.indexOf('add') > -1) {
+                if (item.id.indexOf('add') > -1 && item.id === record.id) { // 精确匹配当前编辑行
                   return {
                     ...item,
                     ...mapItem,
