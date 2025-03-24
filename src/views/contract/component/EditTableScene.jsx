@@ -353,7 +353,7 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      width: "500px",
+      width: '25%',
       render: (text) => {
         const findItem = enumVal.list.data?.find(item => item.configNo === text);
         return (
@@ -370,6 +370,7 @@ function Index(props) {
       renderFormItem: () => (
         <Select
           placeholder="请选择校验器"
+          allowClear
           options={
             enumVal.list.data?.map(item => {
               return ({

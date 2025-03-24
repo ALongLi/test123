@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import CommonShoping from '@/components/CommonShoping'
-import { Button, message, Modal, } from 'antd'
+import { Button, message, Modal, Tag } from 'antd'
 import LinkButton from '@/components/LinkButton'
 import { batchAddRelease } from '@/services/cp-manager'
 import { queryList, batchDel, enable, getTypeCheckBox } from '@/services/business-contract/validator-configuration'
@@ -33,11 +33,26 @@ function TableList(props) {
       title: '适用类型',
       dataIndex: 'type',
       valueType: 'select',
+      width: '300px',
       fieldProps: {
         options: typeEnum,
         mode: "multiple",
-        showSearch: true
-      }
+        showSearch: true,
+      },
+      render: (_, record) => (
+        <div style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 4,
+          maxWidth: '300px'
+        }}>
+          {record.type?.map((item, index) => (
+            <Tag key={index}>
+              {item}
+            </Tag>
+          ))}
+        </div>
+      )
     },
     {
       title: '状态',
