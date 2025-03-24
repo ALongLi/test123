@@ -1,18 +1,15 @@
 import React, { useState, useEffect, useRef, useMemo, forwardRef, useCallback, useImperativeHandle } from 'react'
-import { Button, Timeline, Tooltip, Tree, Switch } from 'antd'
+import { Tooltip, Tree, Switch } from 'antd'
 import { LeftCircleOutlined, LeftOutlined, DownOutlined, RightCircleOutlined } from '@ant-design/icons'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks';
 import { isCanOption } from '@/utils/member'
 
 export default function logDetail(props) {
-  const { roles, logDetail = [], collapseLimit } = props || {}
+  const { logDetail = [], collapseLimit } = props || {}
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
-  // const [expandKey, setExpandKey] = useState([]);
-  // const [selectedKeys, setSelectedKeys] = useState([]); // 初始选择的菜单项，默认选中第一个
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
-  // const [expandedKeys, setExpandedKeys] = useState([])
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -61,7 +58,7 @@ export default function logDetail(props) {
 
   const getStringSizeInBytes = (str) => {
     // 使用 TextEncoder API 直接获取 UTF-8 字节长度（现代浏览器支持）
-    if (window.TextEncoder) {
+    if (window?.TextEncoder) {
       return new TextEncoder().encode(str).length;
     }
 
@@ -469,8 +466,6 @@ export default function logDetail(props) {
   });
   //点击右侧日志，更新左侧tree状态
   const handleRightNodeClick = useCallback((key, parentKeys) => {
-    // debugger
-    // console.log('leftTreeRef.current', leftTreeRef.current)
     leftTreeRef.current?.updateTreeState(key, parentKeys);
   }, []);
   const getExpandedKeys = () => {
