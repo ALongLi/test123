@@ -29,6 +29,7 @@ function Index(props) {
   console.log("🚀 ~ Index ~ expandedRowKeys:", expandedRowKeys)
   const actionRef = useRef()
   const formRef = useRef()
+  const deletingRef = useRef(false)
   const [tableForm] = Form.useForm()
 
   const onAdd = async (action, record) => {
@@ -46,54 +47,72 @@ function Index(props) {
     // 新建行进入编辑状态
     setEditableRowKeys([...editableKeys, addId])
   }
-  const recursiveDelete = (data, key) => {
-    return data.reduce((acc, item) => {
-      if (item.id === key) return acc
-      if (item.children) {
-        item.children = recursiveDelete(item.children, key)
-      }
-      return [...acc, item]
-    }, [])
+  const recursiveDelete = (data, key, deletedKeys = new Set()) => {
+    const result = data
+      .map(item => {
+        if (item.id === key) {
+          deletedKeys.add(key);
+          collectChildKeys(item, deletedKeys);
+          return null;
+        }
+
+        const newItem = JSON.parse(JSON.stringify(item));
+        if (newItem.children) {
+          newItem.children = recursiveDelete(newItem.children, key, deletedKeys)[0];
+          if (newItem.children.length === 0) {
+            delete newItem.children;
+          }
+        }
+        return newItem;
+      })
+      .filter(Boolean);
+
+    return [result, deletedKeys];
+  };
+
+  function collectChildKeys(node, keys) {
+    if (node.children) {
+      node.children.forEach(child => {
+        keys.add(child.id);
+        collectChildKeys(child, keys);
+      });
+    }
   }
   const loopDataSourceAdd = (data, record) => {
-    // const addId = (Math.random() * 1000000).toFixed(0).toString()
     const addId = `add_0${Date.now()}`
     const id = record?.id
     const level = record?.level
-    const loopDataSource = (data, id, level) => {
-      return data.map((item) => {
-        if (item.id === id) {
+
+    const loopDataSource = (nodes) => {
+      return nodes.map(item => {
+        // 创建新对象避免引用污染
+        const newItem = { ...item }
+
+        if (newItem.id === id) {
           return {
-            ...item,
-            children:
-              item?.children?.length > 0
-                ? [
-                  ...item.children,
-                  {
-                    id: addId,
-                    level: level + 1,
-                  },
-                ]
-                : [
-                  {
-                    id: addId,
-                    level: level + 1,
-                  },
-                ],
+            ...newItem,
+            children: [
+              ...(newItem.children || []),
+              {
+                id: addId,
+                level: level + 1,
+              }
+            ]
           }
-        } else {
-          if (item.children) {
-            const newChildren = loopDataSource(item.children, id, level)
-            return {
-              ...item,
-              children: newChildren.length > 0 ? newChildren : undefined,
-            }
-          }
-          return item
         }
+        if (newItem.children) {
+          newItem.children = loopDataSource(newItem.children)
+
+          if (newItem.children.length === 0) {
+            delete newItem.children
+          }
+        }
+
+        return newItem
       })
     }
-    return [loopDataSource(data, id, level), addId]
+
+    return [loopDataSource(data), addId]
   }
   /* 
     将多层嵌套的数组转换成平铺的map结像
@@ -124,27 +143,14 @@ function Index(props) {
   const treeChange = (value, label, extra, options) => {
     let tmpPathArr = value.split('.')
     console.log(extra, options)
-    const isExistParent = (data) => {
+    const isExistParent = () => {
       if (options.record.level == 0) {
         //是一级目录，返回false，直接新增
         return false
       }
-      let isExistParent = false
-      for (let i = 0; i < data.length; i++) {
-        const item = data[i]
-        let parentPath = tmpPathArr.slice(0, tmpPathArr.length - 1)
-        parentPath = parentPath.join('.')
-        if (item.path == parentPath) {
-          //父级已经在dataSource中了
-          isExistParent = true
-        }
-        if (data[i].children?.length > 0) {
-          isExistParent(data[i].children)
-        }
-
-      }
-      return isExistParent
+      return true
     }
+
 
     const addStep = () => {
       let newPath = []
@@ -541,19 +547,27 @@ function Index(props) {
           editableKeys,
           form: tableForm,
           onChange: setEditableRowKeys,
-          onDelete: async (key, row) => {
-            const newData = recursiveDelete(dataSource, key)
-            setExpandedRowKeys(expandedRowKeys.filter(k => k !== key))
-            setEditableRowKeys(editableKeys.filter(k => k !== key))
-            setDataSource(newData)
-            onChange(newData)
+          onDelete: async (key) => {
+            deletingRef.current = true;
+            const [newData, deletedKeys] = recursiveDelete(dataSource, key);
+            setExpandedRowKeys(prev =>
+              prev.filter(k => !deletedKeys.has(k))
+            );
+            setEditableRowKeys(prev =>
+              prev.filter(k => !deletedKeys.has(k))
+            );
+            setDataSource(newData);
+            onChange(newData);
+            setTimeout(() => {
+              deletingRef.current = false;
+            }, 100);
           },
           deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
           onValuesChange: (record, recordList) => {
-            // if(!record?.desc) {
-            //   return
-            // }
+            if (deletingRef.current) {
+              return
+            }
             const map = loopConvertDataToMap(treeData)
 
             const mergeData = (data) => {
@@ -562,14 +576,16 @@ function Index(props) {
               }
               const mapItem = map[record.name] || {}
               return data.map((item) => {
-                if (item.id.indexOf('add') > -1 && item.id === record.id) { // 精确匹配当前编辑行
+                if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) { // 匹配当前编辑行
                   return {
                     ...item,
                     ...mapItem,
-                    content: item.content || '',
-                    validate: item.validate || '',
+                    id: generateUUID(),
+                    content: '',
+                    validate: '',
+                    level: item.level,
                     disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
-                    children: item.children,
+                    ...(item.children !== undefined && { children: item.children })
                   }
                 } else {
                   if (item.children) {
@@ -587,7 +603,20 @@ function Index(props) {
               dataSource.some(d => d.id === r.id)
             )
             const newRecordList = mergeData(validRecords)
+            const allValidIds = new Set();
+            const traverse = (nodes) => {
+              nodes.forEach(item => {
+                allValidIds.add(item.id)
+                if (item.children) traverse(item.children)
+              })
+            };
+            traverse(newRecordList)
+            // 过滤状态
+            const validEditableKeys = editableKeys.filter(k => allValidIds.has(k));
+            const validExpandedKeys = expandedRowKeys.filter(k => allValidIds.has(k));
             setDataSource(newRecordList)
+            setEditableRowKeys(validEditableKeys)
+            setExpandedRowKeys(validExpandedKeys)
             onChange(newRecordList)
           },
           actionRender: (row, config, defaultDom) => {
