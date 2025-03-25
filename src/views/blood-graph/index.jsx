@@ -30,7 +30,6 @@ export default function Index({ nodeTypeSelect }) {
 
 
   const initGraph = () => {
-    // if (!containerRef.current) return
     // 销毁旧实例
     if (graphInstance.current) {
       graphInstance.current.destroy()

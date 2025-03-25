@@ -1,6 +1,6 @@
 .blood-graph-container {
 
-  .blood-graph-search{
+  .blood-graph-search {
     background-color: #fff;
     padding: 24px;
     margin-bottom: 20px;
@@ -33,6 +33,28 @@
     word-break: break-all;
     z-index: 2;
     position: absolute;
+    max-height: 200px;
+    overflow-y: auto; //样式不好看，自定义
+  }
+
+  .blood_graph_tips_container::-webkit-scrollbar {
+    width: 4px;
+    /* 垂直滚动条宽度 */
+  }
+
+  .blood_graph_tips_container::-webkit-scrollbar-track {
+    /* 滚动条轨道 */
+    background: #f1f1f1;
+    border-radius: 2px;
+  }
+
+  .blood_graph_tips_container::-webkit-scrollbar-thumb {
+    /* 滚动条滑块 */
+    background: #c1c1c1d4;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    /* 创建边距效果 */
+    background-clip: content-box;
   }
 
 }
