@@ -51,3 +51,13 @@ export async function queryAssociateFlow(param) {
     showMsg: true,
   })
 }
+
+//查询血缘图谱
+export async function queryBloodGraph(param) {
+  return request({
+    url: `bloodline/queryGraph`,
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

@@ -18,14 +18,14 @@ export function customizedToolTip() {
       let sourceNodes = e.item.getNeighbors('source')
       sourceNodes = sourceNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<a href="${getDetailLink(innerType, innerNo)}" style="word-break: break-all">${item.getModel().id}</a>`
+        return `<a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${item.getModel().id}</a>`
       }).join('、') || '无'
 
 
       let targetNodes = e.item.getNeighbors('target')
       targetNodes = targetNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<a href="${getDetailLink(innerType, innerNo)}" style="word-break: break-all">${item.getModel().id}</a>`
+        return `<a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${item.getModel().id}</a>`
       }).join('、') || '无'
 
 
@@ -33,7 +33,7 @@ export function customizedToolTip() {
       <div style="max-width:400px">
         <div style="display:flex">
           <div style="flex-shrink: 0;width:90px;text-align:right;"> 当前节点： </div>
-          <a key="view" href='${getDetailLink(type, ruleNo)}'>
+          <a key="view" href='${getDetailLink(type, ruleNo)}' target="_blank">
             ${id}
           </a>
         </div>
