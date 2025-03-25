@@ -59,6 +59,16 @@ const Details = (props) => {
       title: '契约编码',
       dataIndex: 'configNo',
       key: 'configNo',
+      render: (_, record) => (
+        <a
+          href={`/business-contract/scene/detailsView?ruleNo=${record.configNo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          id="btnFeatureDetail"
+        >
+          {record.configNo}
+        </a>
+      )
     },
     {
       title: '接入点',
