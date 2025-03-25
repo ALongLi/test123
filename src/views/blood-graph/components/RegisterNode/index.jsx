@@ -8,7 +8,7 @@ const nodeConfig = {
   minHeight: 40,
   colorBarWidth: 6,
   fontSize: 14,
-  lineHeight: 14,      // 行高（字体大小 + 4px）
+  lineHeight: 16,      // 行高（字体大小 + 4px）
   padding: 8
 }
 
@@ -43,6 +43,7 @@ export const registerCustomNode = () => {
   G6.registerNode('custom-node', { //自定义
     draw(cfg, group) { //cfg 节点的配置项 
       const { id, root } = cfg
+      debugger
       const [nodeType, text] = id.split('|')
 
       //动态计算节点的高度
@@ -72,7 +73,7 @@ export const registerCustomNode = () => {
           y: 0,
           width: nodeConfig.width,
           height: dynamicHeight,
-          fill: '#fff',
+          fill: root ? '#bae0ff' : '#fff',
           stroke: '#d9d9d9',
           lineWidth: 1,
           radius: [0, 2, 2, 0],
@@ -100,7 +101,7 @@ export const registerCustomNode = () => {
             y: nodeConfig.padding + index * nodeConfig.lineHeight,
             textAlign: 'center',
             textBaseline: 'top',
-            fill: 'rgba(0,0,0,0.85)',
+            fill: root ? '#fff' : 'rgba(0,0,0,0.85)',
             fontSize: nodeConfig.fontSize
           },
           capture: false,
@@ -128,6 +129,7 @@ export const registerCustomNode = () => {
           const nodeType = model?.id.split('|')[0]
           mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 });
           colorBar?.attr({ fill: NODE_TYPE_COLORS[nodeType] || '#d9d9d9' });
+          colorBar?.attr({ stroke: '#fff', lineWidth: 1 });
         }
       }
     },
