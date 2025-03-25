@@ -389,7 +389,7 @@ const Details = (props) => {
       <CommonHistoryList
         historyType="VALIDATOR"
         ruleNo={details?.configNo}
-        editAuth={isCanOption(roles, ['B00000274'])}
+        editAuth={isCanOption(roles, ['B00000299'])}
       />
       <ModalTest
         visible={isModalVisible}

@@ -4,7 +4,7 @@ import DetailsView from '@/views/contract/validator-configuration/DetailsView'
 import { getDetail } from '@/services/business-contract/validator-configuration'
 @MyHocPage
 class Index extends Component {
-  static menuRule = ['B00000273'] //菜单权限所用字段
+  static menuRule = ['B00000298'] //菜单权限所用字段
   state = {}
   async componentDidMount() {
     const query = this.props?.query || {}

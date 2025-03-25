@@ -98,7 +98,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_model:view', 'B00000096'])) {
+        if (isCanOption(roles, ['nse_model:view', 'B00000298'])) {
           arr.push(
             <LinkButton
               key="view"
@@ -108,7 +108,7 @@ function TableList(props) {
             </LinkButton>
           )
         }
-        if (isCanOption(roles, ['nse_model:edit', 'B00000097'])) {
+        if (isCanOption(roles, ['nse_model:edit', 'B00000299'])) {
           arr.push(
             ...[
               <LinkButton
@@ -285,7 +285,7 @@ function TableList(props) {
               key="create"
               type="primary"
               id="btnFeatureAdd"
-              disabled={!isCanOption(roles, ['B00000274'])}
+              disabled={!isCanOption(roles, ['B00000299'])}
               onClick={() => {
                 goto(`/business-contract/validator-configuration/details?type=add`)
               }}>
@@ -306,12 +306,12 @@ function TableList(props) {
           let arr = []
           arr.push(
             ...[
-              <AuthWrapper key="handle" auth={['B00000275']}>
+              <AuthWrapper key="handle" auth={['B00000300']}>
                 <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </AuthWrapper>,
-              <AuthWrapper key="handle" auth={['B00000274']}>
+              <AuthWrapper key="handle" auth={['B00000299']}>
                 <Button
                   key="show"
                   id="btnBatchOnline"

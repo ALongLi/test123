@@ -259,7 +259,7 @@ const nseRouteList = [
               {
                 path: 'business-contract/validator-configuration',
                 label: '校验器配置',
-                role: ['M00000091'],
+                role: ['M00000105'],
                 element: lazyLoad(() => import('@/pages/contract/validator-configuration')),
               },
               {
