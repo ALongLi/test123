@@ -7,6 +7,8 @@ import ModalTest from '@/components/ScriptTest/ValidatorTest'
 import { getTypeCheckBox } from '@/services/business-contract/validator-configuration'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
+import ProTable from '@ant-design/pro-table'
+import { requestNSE as request } from '@/config/request'
 import { querystring } from '@ctrip/nfes-util'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
@@ -51,6 +53,30 @@ const Details = (props) => {
   })
   const [inputParams, setInputParams] = useState([])
   const [typeEnum, setTypeEnum] = useState([])
+
+  const relatedColumns = [
+    {
+      title: '契约编码',
+      dataIndex: 'configNo',
+      key: 'configNo',
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      key: 'epNo',
+    },
+    {
+      title: '契约描述',
+      dataIndex: 'contractDesc',
+      key: 'contractDesc',
+    },
+    {
+      title: '绑定字段',
+      dataIndex: 'fieldConfigNo',
+      key: 'fieldConfigNo',
+      renderText: (val) => val.join(', '),
+    },
+  ];
 
   useEffect(() => {
     const fetchData = async () => {
@@ -329,6 +355,37 @@ const Details = (props) => {
           </Space>
         </div>
       </ProForm>
+      <Card title="关联契约信息">
+        <ProTable
+          columns={relatedColumns}
+          request={async () => {
+            if (ruleNo) {
+              const data = await request({
+                url: `validator/queryRelatedBizSceneContract?configNo=${ruleNo}`,
+                method: 'GET',
+                showMsg: true,
+              })
+              return {
+                data: data?.body || [],
+                success: true,
+                total: data?.body.length,
+              }
+            }
+            return {
+              data: [],
+              success: true,
+              total: 0,
+            }
+          }}
+          rowKey="configNo"
+          pagination={{
+            showSizeChanger: true,
+            showQuickJumper: true,
+          }}
+          search={false}
+          dateFormatter="string"
+        />
+      </Card>
       <CommonHistoryList
         historyType="VALIDATOR"
         ruleNo={details?.configNo}
