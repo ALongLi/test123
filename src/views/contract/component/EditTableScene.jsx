@@ -255,6 +255,7 @@ function Index(props) {
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
+      width: '20%',
       renderFormItem: (_, options) => {
         return (
           <TreeSelect
@@ -358,7 +359,7 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      width: '25%',
+      width: '20%',
       render: (text) => {
         const findItem = enumVal.list.data?.find(item => item.configNo === text);
         return (
@@ -408,6 +409,7 @@ function Index(props) {
     {
       title: '校验参数',
       dataIndex: 'params',
+      width: '15%',
       renderFormItem: (_, { record }) => {
         const params = paramsEnum[record.validate] || []
         return <ParamsInput params={params} initValue={record?.params || []} />

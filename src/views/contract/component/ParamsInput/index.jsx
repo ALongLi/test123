@@ -37,7 +37,7 @@ const ParmasInput = ({ params, value = [], onChange }) => {
         return (
           <Input
             key={index}
-            style={{ width: `${100 / paramsLength}%`, minWidth: '100px' }}
+            style={{ width: `${90 / paramsLength}%`, minWidth: '50px', marginRight: "10px" }}
             value={inputValues[index] ?? null} // 处理undefined显示问题
             onChange={(e) => handleChange(e.target.value, index)} // 提取输入值
             placeholder={params[index]?.desc || ''}
