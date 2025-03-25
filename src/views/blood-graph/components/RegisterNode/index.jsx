@@ -1,12 +1,7 @@
 
 import G6 from '@antv/g6'
+import { NODE_TYPE_COLORS } from '@/utils/common'
 
-const NODE_TYPE_COLORS = {
-  attribute: '#531dab', //属性
-  standardAttribute: '#3118ff',//标准属性
-  feature: '1890ff',//特征
-  fastRule: '#389e0d' //快速规则
-}
 
 const nodeConfig = {
   width: 150,

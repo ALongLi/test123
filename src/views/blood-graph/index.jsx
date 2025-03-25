@@ -5,6 +5,7 @@ import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkb
 import { customizedToolBar } from './components/ToolBar'
 import { customizedToolTip } from './components/ToolTip'
 import { registerCustomNode } from './components/RegisterNode'
+import FlowDescView from './components/FlowDescView'
 import { getEnumMap, getEnumList, getNewEnumMap } from '@/utils'
 import { queryBloodGraph } from '@/services/blood-line'
 import { useSelector } from 'react-redux'
@@ -25,7 +26,7 @@ export default function Index({ nodeTypeSelect }) {
   })
   const [selectedNode, setSelectedNode] = useState()
   const selectedNodeRef = useRef(selectedNode)
-  const [relatedTypes, setRelatedTypes] = useState() //当前流图的节点种类
+  const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
 
 
   const initGraph = () => {
@@ -78,7 +79,7 @@ export default function Index({ nodeTypeSelect }) {
         default: ['drag-node', 'drag-canvas', 'scroll-canvas',]
       },
     })
-    newToolbar.graph =  graphInstance.current //为工具栏绑定graph
+    newToolbar.graph = graphInstance.current //为工具栏绑定graph
 
     // 绑定事件
     graphInstance.current.on('node:click', async function (evt) {
@@ -226,7 +227,7 @@ export default function Index({ nodeTypeSelect }) {
       </FormItem>
 
       <Row>
-        <Col span={24} style={{ textAlign: 'center',marginTop:'-24px' }}>
+        <Col span={24} style={{ textAlign: 'center', marginTop: '-24px' }}>
           <Button type="primary" htmlType="submit">
             搜索
           </Button>
@@ -236,11 +237,7 @@ export default function Index({ nodeTypeSelect }) {
 
 
 
-    <Card title='血缘详情' >
-      <div className='nodetype_show_container'>
-
-      </div>
-
+    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView relatedTypes={relatedTypes} /> : null}>
       <div style={{ backgroundColor: '#fff' }}>
         <div id="container" className="container"></div>
       </div>
