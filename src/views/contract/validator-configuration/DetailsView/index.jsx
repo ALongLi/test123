@@ -355,37 +355,37 @@ const Details = (props) => {
           </Space>
         </div>
       </ProForm>
-      <Card title="关联契约信息">
-        <ProTable
-          columns={relatedColumns}
-          request={async () => {
-            if (ruleNo) {
-              const data = await request({
-                url: `validator/queryRelatedBizSceneContract?configNo=${ruleNo}`,
-                method: 'GET',
-                showMsg: true,
-              })
-              return {
-                data: data?.body || [],
-                success: true,
-                total: data?.body.length,
-              }
-            }
+
+      <ProTable
+        headerTitle={'关联契约信息'}
+        columns={relatedColumns}
+        request={async () => {
+          if (ruleNo) {
+            const data = await request({
+              url: `validator/queryRelatedBizSceneContract?configNo=${ruleNo}`,
+              method: 'GET',
+              showMsg: true,
+            })
             return {
-              data: [],
+              data: data?.body || [],
               success: true,
-              total: 0,
+              total: data?.body.length,
             }
-          }}
-          rowKey="configNo"
-          pagination={{
-            showSizeChanger: true,
-            showQuickJumper: true,
-          }}
-          search={false}
-          dateFormatter="string"
-        />
-      </Card>
+          }
+          return {
+            data: [],
+            success: true,
+            total: 0,
+          }
+        }}
+        rowKey="configNo"
+        pagination={{
+          showSizeChanger: true,
+          showQuickJumper: true,
+        }}
+        search={false}
+        dateFormatter="string"
+      />
       <CommonHistoryList
         historyType="VALIDATOR"
         ruleNo={details?.configNo}
