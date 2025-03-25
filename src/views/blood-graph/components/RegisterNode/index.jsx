@@ -43,7 +43,6 @@ export const registerCustomNode = () => {
   G6.registerNode('custom-node', { //自定义
     draw(cfg, group) { //cfg 节点的配置项 
       const { id, root } = cfg
-      debugger
       const [nodeType, text] = id.split('|')
 
       //动态计算节点的高度

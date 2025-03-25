@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useRef } from 'react'
-import { Graph, Grid, ToolBar } from '@antv/g6'
+import { Graph, Grid, ToolBar, } from '@antv/g6'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox, InputNumber } from 'antd'
 import { customizedToolBar } from './components/ToolBar'
@@ -60,6 +60,12 @@ export default function Index({ nodeTypeSelect }) {
       defaultEdge: {
         type: 'cubic-vertical',
         style: {
+          // endArrow: {
+          //   path: 'M 0,0 L 10,5 L 10,-5 Z', // 箭头形状控制
+          //   fill: '#DCDCDC',     // 填充色
+          //   // stroke: '#1890ff',   // 边框色
+          //   lineWidth: 1,        // 边框粗细
+          // },
           endArrow: true,
           obstacle: {
             margin: 8 // 与节点保持10px间距
@@ -111,6 +117,15 @@ export default function Index({ nodeTypeSelect }) {
           graphInstance.current.setItemState(edge, 'active', !isSelected);
         })
       }
+    })
+
+    graphInstance.current.on('edge:mouseenter', async function (evt) {
+      const item = evt.item
+      graphInstance.current.setItemState(item, 'active', true)
+    })
+    graphInstance.current.on('edge:mouseleave', async function (evt) {
+      const item = evt.item
+      graphInstance.current.setItemState(item, 'active', false)
     })
   }
 
@@ -237,8 +252,8 @@ export default function Index({ nodeTypeSelect }) {
 
 
     <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView relatedTypes={relatedTypes} /> : null}>
-      <div style={{ backgroundColor: '#fff' }}>
-        <div id="container" className="container"></div>
+      <div>
+        <div id="container" className="container" style={{ backgroundColor: '#fff' }}></div>
       </div>
     </Card>
   </div>
