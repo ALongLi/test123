@@ -578,7 +578,8 @@ function Index(props) {
               }
               const mapItem = map[record.name] || {}
               return data.map((item) => {
-                if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) { // 匹配当前编辑行
+                if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) {
+                  // 只处理add开头的id 并匹配到当前编辑行
                   return {
                     ...item,
                     ...mapItem,
