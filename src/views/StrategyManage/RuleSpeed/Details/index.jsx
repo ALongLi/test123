@@ -36,11 +36,12 @@ import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum } from '@/utils'
+import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
 import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
 import { isCanOption } from '@/utils/member'
 import { cloneDeep, debounce } from 'lodash-es'
+import NewAndOr from '@/components/NewAndOr'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -97,7 +98,6 @@ const Details = (props) => {
 
   const [actionsList, setActionsList] = useState([])
 
-  console.log('roles---', roles)
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -341,17 +341,13 @@ const Details = (props) => {
       const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
       const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
       if (offlineKeyRules && offlineKeyRules?.length > 0) {
-        // 循环遍历 offlineKeyRules 数组
-        offlineKeyRules?.forEach((rule) => {
-          // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-
-          conditionsArr?.forEach((conditionGroup) => {
-            conditionGroup?.conditions?.forEach((condition) => {
-              if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-                // 匹配成功，给条件对象添加 flagStatus 属性
-                condition.flagStatus = 'light'
-              }
-            })
+        let offlineKeyRuleMap = convertOfflineKeyToMap(offlineKeyRules)
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+            if (offlineKeyRuleMap[`${condition?.leftValue}-${condition?.leftType}`]) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = 'light'
+            }
           })
         })
       }
@@ -489,6 +485,7 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="配置信息" name="conditionExpression">
+          <NewAndOr data={state.details?.conditionExpression || ''} />
           <GraphView
             ref={myGraphRef}
             graphRef={myGraphRef}

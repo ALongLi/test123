@@ -1,0 +1,11 @@
+.calculate__con_leftselect{
+    display: inline-block;
+    .calculate__con_leftselect-div{
+        display: none;
+    }
+}
+.calculate__con_leftselect:hover {
+    .calculate__con_leftselect-div {
+      display: block;
+    }
+  }

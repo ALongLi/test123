@@ -138,7 +138,7 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <NewAndOr/>
+        {/* <NewAndOr/> */}
         <GraphView
           ref={myGraphRef}
           graphRef={myGraphRef}
