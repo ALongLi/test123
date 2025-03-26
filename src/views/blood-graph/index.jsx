@@ -3,7 +3,7 @@ import { Graph, Grid, ToolBar, } from '@antv/g6'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox, InputNumber } from 'antd'
 import { customizedToolBar } from './components/ToolBar'
-import { customizedToolTip } from './components/ToolTip'
+import { customizedToolTip } from './components/ToolTip/nodeToolTip'
 import { registerCustomNode } from './components/RegisterNode'
 import FlowDescView from './components/FlowDescView'
 import { getEnumMap, getEnumList, getNewEnumMap } from '@/utils'
@@ -71,6 +71,7 @@ export default function Index({ nodeTypeSelect }) {
             margin: 8 // 与节点保持10px间距
           }
         },
+
       },
       layout: {
         type: 'dagre',
@@ -90,30 +91,30 @@ export default function Index({ nodeTypeSelect }) {
     graphInstance.current.on('node:click', async function (evt) {
       const item = evt.item
       // 入边、出边
-      const relatedEgdes = [...item.getInEdges(), ...item.getOutEdges()]
-
+      const relatedEdges = [...item.getInEdges(), ...item.getOutEdges()]
       const itemData = item.getModel()
-      const prevNode = selectedNodeRef.current
-      if (prevNode?.getModel()?.id !== itemData.id) { //下一次点击的节点和上一个不一致
+      //下一次点击的节点和上一个不一致
+      const prevNode = selectedNodeRef.current.selectedNode
+      if (prevNode?.getModel()?.id !== itemData.id) {
         // step1.节点高亮
         if (prevNode) {//取消前一个高亮
           graphInstance.current.setItemState(prevNode, 'selected', false)
-          const relatedEgdes = [...prevNode.getInEdges(), ...prevNode.getOutEdges()]
-          relatedEgdes.forEach(edge => {
+          let preNodeRelatedEdges = selectedNodeRef.current.relatedEdges
+          preNodeRelatedEdges.forEach(edge => {
             graphInstance.current.setItemState(edge, 'active', false);
           })
         }
         graphInstance.current.setItemState(item, 'selected', true)
         setSelectedNode(item)
         // step2.节点相关的边高亮
-        relatedEgdes.forEach(edge => {
+        relatedEdges.forEach(edge => {
           graphInstance.current.setItemState(edge, 'active', true);
         })
 
       } else { //选中的是同一个节点,高亮取反
         const isSelected = item.hasState('selected')
         graphInstance.current.setItemState(item, 'selected', !isSelected)
-        relatedEgdes.forEach(edge => {
+        relatedEdges.forEach(edge => {
           graphInstance.current.setItemState(edge, 'active', !isSelected);
         })
       }
@@ -125,7 +126,21 @@ export default function Index({ nodeTypeSelect }) {
     })
     graphInstance.current.on('edge:mouseleave', async function (evt) {
       const item = evt.item
-      graphInstance.current.setItemState(item, 'active', false)
+      const currentEdgeId = item.getModel().id
+      // 如果是之前点击节点从而高亮的边，此时不应该置灰
+      const preSelectedNodeItem = selectedNodeRef.current.selectedNode
+      const preRelatedEdges = selectedNodeRef.current.relatedEdges
+      let isIncludeCurrentEdge = false //是否包含当前进入的这条边
+      preRelatedEdges.map(item => {
+        if (item.getModel().id == currentEdgeId) {
+          isIncludeCurrentEdge = true
+        }
+      })
+
+      if (!(preSelectedNodeItem && preSelectedNodeItem.hasState('selected') && isIncludeCurrentEdge)) {
+        graphInstance.current.setItemState(item, 'active', false)
+      }
+
     })
   }
 
@@ -144,7 +159,10 @@ export default function Index({ nodeTypeSelect }) {
 
   // 同步 ref 与 state
   useEffect(() => {
-    selectedNodeRef.current = selectedNode;
+    selectedNodeRef.current = {
+      selectedNode: selectedNode,
+      relatedEdges: selectedNode ? [...selectedNode?.getInEdges(), ...selectedNode?.getOutEdges()] : []
+    }
   }, [selectedNode])
 
 
@@ -179,6 +197,10 @@ export default function Index({ nodeTypeSelect }) {
       name="blood_graph_search"
       className="blood-graph-search"
       onFinish={onSubmit}
+      labelCol={{
+        flex: '80px',
+      }}
+
     >
       <Row gutter={24}>
         <Col span={6}>
@@ -231,8 +253,21 @@ export default function Index({ nodeTypeSelect }) {
               <InputNumber min={1} placeholder='查询深度' style={{ width: '100%' }} />
             </FormItem>
           </Col>
-          <Col span={4}>
-            <FormItem name='dependencies'>
+          <Col span={5}>
+            <FormItem
+              name='dependencies'
+              rules={[
+                {
+                  validator: (_, value) => {
+                    // 自定义校验规则
+                    if (!value || value.length === 0) {
+                      return Promise.reject(new Error('至少需要查询依赖和被依赖关系的一种'))
+                    }
+                    return Promise.resolve();
+                  },
+                },
+              ]}
+            >
               <Checkbox.Group options={[{ label: '被依赖', value: 'queryChild' }, { label: '依赖', value: 'queryParent' }]} />
             </FormItem>
           </Col>
