@@ -64,7 +64,7 @@ export function customizedToolBar(flowContainer) {
               case 'adaptive':
                 // currentGraph.fitView()
                 // 左右居中，上方具体top 20px就行了
-                
+              
                 break;
               case 'fullScreen':
                 console.log('切换全屏')

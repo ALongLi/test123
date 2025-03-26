@@ -7,8 +7,8 @@ export function customizedToolTip() {
     itemTypes: ['node'],
     className: 'blood_graph_tips_container',
     fixToNode: [0, 0], // 关键：锚点定位到节点右侧中间 (基于BBox)
-    offsetX: 100,         // 向右偏移 10px
-    offsetY: -120,        // 向上偏移 10px
+    offsetX: 100,         // 向右偏移 s
+    offsetY: -120,        // 向上偏移 
     getContent: (e) => {
       const outDiv = document.createElement('div')
       const node = e.item.getModel()

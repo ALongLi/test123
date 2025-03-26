@@ -3,6 +3,7 @@ import { Graph, Grid, ToolBar, } from '@antv/g6'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox, InputNumber } from 'antd'
 import { customizedToolBar } from './components/ToolBar'
+import { customizedEdgeToolTip } from './components/ToolTip/edgeToolTip'
 import { customizedToolTip } from './components/ToolTip/nodeToolTip'
 import { registerCustomNode } from './components/RegisterNode'
 import FlowDescView from './components/FlowDescView'
@@ -48,9 +49,10 @@ export default function Index({ nodeTypeSelect }) {
     registerCustomNode()
     //自定义toolTip
     const newToolTip = customizedToolTip()
+    const newEdgeToolTip = customizedEdgeToolTip()
     graphInstance.current = new Graph({
       container: 'container',
-      plugins: [newToolbar, newToolTip],
+      plugins: [newToolbar, newToolTip, newEdgeToolTip],
       width: container.scrollWidth,
       height: container.scrollHeight || 600,
       defaultNode: {
@@ -70,6 +72,9 @@ export default function Index({ nodeTypeSelect }) {
           obstacle: {
             margin: 8 // 与节点保持10px间距
           }
+        },
+        labelCfg: {
+          positions: 'left',
         },
 
       },
@@ -182,8 +187,6 @@ export default function Index({ nodeTypeSelect }) {
           id: item.key
         }
       })
-      console.log('数据是', { nodes, edges })
-      console.log('相关节点是', usedTypes)
       setGraphData({ nodes, edges })
       setRelatedTypes(usedTypes)
     } else {
@@ -222,7 +225,7 @@ export default function Index({ nodeTypeSelect }) {
             rules={[
               {
                 required: true,
-                message: '请选择类别！',
+                message: '请输入节点名称！',
               }]}>
             <Input />
           </FormItem>
