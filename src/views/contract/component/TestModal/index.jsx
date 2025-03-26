@@ -39,7 +39,7 @@ const TestModal = ({ isTestModalOpen, setIsTestModalOpen, details }) => {
       })
       return false
     }
-    setTraceLog(body[0])
+    setTraceLog(body)
   }
   const handleResCancel = () => {
     setResBodyVisible(false)
