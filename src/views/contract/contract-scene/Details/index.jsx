@@ -346,7 +346,7 @@ const Details = (props) => {
           form.setFieldValue('requestFields', requestFields)
           form.setFieldValue('resultFields', resultFields)
           inputTableRef.current.update(requestFields, ids, expandIds)
-          outputTableRef.current.update(requestFields, outIds, outExpandIds)
+          outputTableRef.current.update(resultFields, outIds, outExpandIds)
         } else {
           Modal.warning({
             title: '导入失败',
