@@ -215,6 +215,7 @@ const Details = (props) => {
     // 构建测试参数
     const testDetails = {
       ...formValues,
+      path: props.details?.path,
       condition: convertExpressionToStr(formValues.condition || {}),
       requestFields: loopConvertField(requestFields),
       resultFields: loopConvertField(resultFields)
