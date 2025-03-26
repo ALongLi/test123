@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useRef } from 'react'
 import { Graph, Grid, ToolBar, } from '@antv/g6'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
-import { Card, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox, InputNumber } from 'antd'
+import { Card, message, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox, InputNumber } from 'antd'
 import { customizedToolBar } from './components/ToolBar'
 import { customizedEdgeToolTip } from './components/ToolTip/edgeToolTip'
 import { customizedToolTip } from './components/ToolTip/nodeToolTip'
@@ -143,7 +143,22 @@ export default function Index({ nodeTypeSelect }) {
       }
 
     })
+  }
 
+  useEffect(() => {
+    if (!graphInstance.current) {
+      initGraph()
+    }
+    if (graphData.nodes.length > 0) {
+      graphInstance.current.data(graphData)
+      graphInstance.current.render()
+      // graphInstance.current.fitView()
+
+    }
+
+  }, [graphData])
+
+  useEffect(() => {
     //监听全屏事件-改变画布大小
     document.addEventListener('fullscreenchange', handleResize)
     function handleResize() {
@@ -161,20 +176,10 @@ export default function Index({ nodeTypeSelect }) {
         graphInstance.current.changeSize(root.offsetWidth, root.offsetHeight)
       }
     }
-  }
-
-  useEffect(() => {
-    if (!graphInstance.current) {
-      initGraph()
+    return () => {
+      document.removeEventListener('fullscreenchange', handleResize)
     }
-    if (graphData.nodes.length > 0) {
-      graphInstance.current.data(graphData)
-      graphInstance.current.render()
-      // graphInstance.current.fitView()
-
-    }
-
-  }, [graphData])
+  }, [])
 
   // 同步 ref 与 state
   useEffect(() => {
@@ -186,12 +191,15 @@ export default function Index({ nodeTypeSelect }) {
 
 
   const onSubmit = async (values) => {
-    const { dependencies } = values
+    const { dependencies, filterKeys } = values
     if (dependencies) {
       dependencies.map(item => values[item] = true)
     }
     delete values?.dependencies
-    const { code, body, message: msg } = await queryBloodGraph(values)
+    const { code, body, message: msg } = await queryBloodGraph({
+      ...values,
+      filterKeys: filterKeys ? filterKeys.split(',') : []
+    })
     if (code == '0') {
       const { allNodes, edges, relatedTypes: usedTypes } = body
       const nodes = allNodes.map(item => {
@@ -261,7 +269,7 @@ export default function Index({ nodeTypeSelect }) {
           <Col span={4}>
             <FormItem name='filterKeys'>
               {/* 可多选 */}
-              <Input placeholder='路径终点的节点key' />
+              <Input placeholder='路径终点的节点key,以逗号分割' />
             </FormItem>
           </Col>
           <Col span={4}>
