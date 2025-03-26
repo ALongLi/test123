@@ -178,6 +178,7 @@ function Index(props) {
       let tabledata = []
       let root = [] //根节点
       let newExpandKey = []
+
       for (let i = 0; i < newPath.length; i++) {
         const mapItem = map[newPath[i]]
         const id = generateUUID()
@@ -227,23 +228,21 @@ function Index(props) {
             if (node.children) traverse(node.children);
           });
         };
-        traverse(tabledata);
-
+        traverse(tabledata)
         // 保留原有展开状态中仍然存在的ID，并合并新ID
         const preservedExpanded = expandedRowKeys.filter(k =>
           dsFilt.some(item => item.id === k)
         );
-        const newExpandedKeys = [...new Set([...preservedExpanded, ...newExpandKey])];
-
+        const newExpandedKeys = [...new Set([...preservedExpanded, ...newExpandKey])]
         // 过滤掉已删除的编辑状态
         const preservedEditable = editableKeys.filter(k =>
           tabledata.some(item => item.id === k)
         );
-
-        setDataSource(tabledata);
-        setExpandedRowKeys(newExpandedKeys);
-        setEditableRowKeys(preservedEditable);
-        onChange(tabledata);
+        const newEditableKeys = [...preservedEditable, ...newExpandKey]
+        setDataSource(tabledata)
+        setExpandedRowKeys(newExpandedKeys)
+        setEditableRowKeys(newEditableKeys)
+        onChange(tabledata)
       }, 100);
     }
     const isExist = isExistParent(dataSource)
@@ -571,7 +570,7 @@ function Index(props) {
               return
             }
             const map = loopConvertDataToMap(treeData)
-
+            const newEditableKeys = new Set(editableKeys)
             const mergeData = (data) => {
               if (!record?.name) {
                 return data
@@ -580,10 +579,12 @@ function Index(props) {
               return data.map((item) => {
                 if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) {
                   // 只处理add开头的id 并匹配到当前编辑行
+                  const newId = generateUUID()
+                  newEditableKeys.add(newId)
                   return {
                     ...item,
                     ...mapItem,
-                    id: generateUUID(),
+                    id: newId,
                     content: '',
                     validate: '',
                     level: item.level,
@@ -615,8 +616,8 @@ function Index(props) {
             };
             traverse(newRecordList)
             // 过滤状态
-            const validEditableKeys = editableKeys.filter(k => allValidIds.has(k));
-            const validExpandedKeys = expandedRowKeys.filter(k => allValidIds.has(k));
+            const validEditableKeys = [...newEditableKeys].filter(k => allValidIds.has(k))
+            const validExpandedKeys = expandedRowKeys.filter(k => allValidIds.has(k))
             setDataSource(newRecordList)
             setEditableRowKeys(validEditableKeys)
             setExpandedRowKeys(validExpandedKeys)
