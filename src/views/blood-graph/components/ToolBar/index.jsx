@@ -64,25 +64,32 @@ export function customizedToolBar(flowContainer) {
               case 'adaptive':
                 // currentGraph.fitView()
                 // 左右居中，上方具体top 20px就行了
-              
+
                 break;
               case 'fullScreen':
-                console.log('切换全屏')
                 const fullEl = document.querySelector('#container')
-                if (document.fullscreenElement) {
+                // console.log('切换全屏', fullEl, fullEl.className)
+                if (document.fullscreenElement) { //缩回原始大小
+                  // console.log('原始大小--',fullEl.offsetWidth, fullEl.offsetHeight)
+                  fullEl.className = fullEl.className.replace('fullScreenCustom', '')
                   document.exitFullscreen()
-                } else {
+                  // currentGraph.changeSize(fullEl.offsetWidth, fullEl.offsetHeight)
+                  // 改变画布
+                } else { //全屏
+                  // console.log('全屏--',fullEl.offsetWidth, fullEl.offsetHeight)
+                  fullEl.className = `${fullEl.className} fullScreenCustom`
                   fullEl.requestFullscreen()
+                  // currentGraph.changeSize(fullEl.offsetWidth, fullEl.offsetHeight)
                 }
 
                 break
             }
           }
-        });
+        })
 
         btn.appendChild(iconContainer)
         wrapper.appendChild(btn)
-      });
+      })
 
       return wrapper
     }

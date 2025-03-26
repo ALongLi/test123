@@ -22,11 +22,17 @@
     pointer-events: auto;
   }
 
+  .fullScreenCustom {
+    width: 100vw !important;
+    height: 100vh !important;
+  }
+
   .blood_graph_tips_container {
     //自定义的toolTip
     // background-color: rgba(123, 115, 115, 0.848);
     box-shadow: 0 2px 4px 0 rgb(181, 178, 178);
     background-color: #fff;
+    color: #545454;
     border-radius: 8px;
     padding: 15px 20px;
     font-size: 14px;

@@ -73,10 +73,6 @@ export default function Index({ nodeTypeSelect }) {
             margin: 8 // 与节点保持10px间距
           }
         },
-        labelCfg: {
-          positions: 'left',
-        },
-
       },
       layout: {
         type: 'dagre',
@@ -147,6 +143,24 @@ export default function Index({ nodeTypeSelect }) {
       }
 
     })
+
+    //监听全屏事件-改变画布大小
+    document.addEventListener('fullscreenchange', handleResize)
+    function handleResize() {
+      const root = document.querySelector('#container')
+      if (document.fullscreenElement) {
+        // console.log(root.offsetHeight)
+        // console.log(root.clientHeight)
+        // console.log(root.scrollHeight)
+        // console.log(root.getBoundingClientRect().height)
+        // console.log(window.innerHeight)
+        // 虽然我已经强行把container的高度设置为100vh，但是通过方法以上获取的高度还是:窗口的文档显示区的高度,不是整个屏幕的高度
+        // console.log(window.outerHeight)
+        graphInstance.current.changeSize(window.outerWidth, window.outerHeight)
+      } else {
+        graphInstance.current.changeSize(root.offsetWidth, root.offsetHeight)
+      }
+    }
   }
 
   useEffect(() => {
@@ -172,7 +186,6 @@ export default function Index({ nodeTypeSelect }) {
 
 
   const onSubmit = async (values) => {
-    // const values = await form.validateFields()
     const { dependencies } = values
     if (dependencies) {
       dependencies.map(item => values[item] = true)
