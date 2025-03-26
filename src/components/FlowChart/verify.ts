@@ -255,7 +255,18 @@ export default class Verify {
     // 子节点类型规则
     const childNodeTypesRule = childNodeRule?.map((item) => item.type)
     const childNodes = this.flowRef.nodeManager.getChildNode(nodeId)
-    const childNodesLength = isNew ? childNodes?.length + 1 : childNodes?.length
+    let childNodesLength = 0
+    if(isNew){
+      if(newType=='connection'){
+        //通过连线新增
+        childNodesLength=childNodes?.length
+      }else{
+        //菜单上的添加子节点新增
+        childNodesLength=childNodes?.length+1
+      }
+    }else{
+      childNodesLength=childNodes?.length
+    }
     if (childNodesLength > connectOutMax) {
       return [
         {
