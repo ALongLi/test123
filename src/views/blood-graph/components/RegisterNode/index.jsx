@@ -131,6 +131,19 @@ export const registerCustomNode = () => {
           colorBar?.attr({ stroke: '#fff', lineWidth: 1 });
         }
       }
+
+      if (name === 'hover') {
+        if (value) {
+          mainRect.attr({ stroke: '#1890ff', lineWidth: 1 })
+          colorBar?.attr({ stroke: '#1890ff', lineWidth: 1 })
+        } else { //取消高亮
+          const model = item.getModel()
+          const nodeType = model?.id.split('|')[0]
+          mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 });
+          colorBar?.attr({ fill: NODE_TYPE_COLORS[nodeType] || '#d9d9d9' });
+          colorBar?.attr({ stroke: '#fff', lineWidth: 1 });
+        }
+      }
     },
 
     getSize(cfg) {
