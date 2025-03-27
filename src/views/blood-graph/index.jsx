@@ -121,6 +121,19 @@ export default function Index({ nodeTypeSelect }) {
       }
     })
 
+    graphInstance.current.on('node:mouseenter', async function (evt) {
+      const item = evt.item
+      graphInstance.current.setItemState(item, 'selected', true)
+    })
+
+    graphInstance.current.on('node:mouseleave', async function (evt) {
+      const item = evt.item
+      const prevNode = selectedNodeRef.current.selectedNode
+      if (prevNode?.getModel()?.id !== item.getModel().id) {
+        graphInstance.current.setItemState(item, 'selected', false)
+      }
+    })
+
     graphInstance.current.on('edge:mouseenter', async function (evt) {
       const item = evt.item
       graphInstance.current.setItemState(item, 'active', true)
