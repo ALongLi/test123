@@ -1,41 +1,41 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, TreeSelect } from 'antd'
+import { Form, Button, message, TreeSelect, Select, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import { getDetail, validateEnum } from '@/services/business-contract/bizScene'
+import { getDetail } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
-import { contractType, getField, treeMockData } from './config'
-import { cloneDeep } from 'lodash-es'
+import { contractType } from './config'
+import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
+import ParamsInput from './ParamsInput'
 
 function Index(props) {
   const {
-    query,
     type,
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
     value,
     onChange,
     epNo,
-    form,
   } = props
   const [dataSource, setDataSource] = useState(value)
-
+  console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
+  const [paramsEnum, setParamsEnum] = useState({})
   const [editableKeys, setEditableRowKeys] = useState([])
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  console.log("🚀 ~ Index ~ editableKeys:", editableKeys)
   const [treeData, setTreeData] = useState([])
-  const [treeVal, setTreeVal] = useState('')
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
+  console.log("🚀 ~ Index ~ expandedRowKeys:", expandedRowKeys)
   const actionRef = useRef()
   const formRef = useRef()
+  const deletingRef = useRef(false)
   const [tableForm] = Form.useForm()
 
   const onAdd = async (action, record) => {
-    debugger
     const isAdd = Number(record?.level) < 3
     if (isAdd) {
-      setExpandedRowKeys([...expandedRowKeys, record?.id])
+      setExpandedRowKeys(prev => [...new Set([...prev, record.id])]) //去重
       await handleAdd(action, record)
     } else {
       message.warning('默认支持最多4层嵌套')
@@ -44,47 +44,75 @@ function Index(props) {
   const handleAdd = async (action, record) => {
     const [list, addId] = loopDataSourceAdd(dataSource, record)
     setDataSource(list)
+    // 新建行进入编辑状态
     setEditableRowKeys([...editableKeys, addId])
   }
+  const recursiveDelete = (data, key, deletedKeys = new Set()) => {
+    const result = data
+      .map(item => {
+        if (item.id === key) {
+          deletedKeys.add(key);
+          collectChildKeys(item, deletedKeys);
+          return null;
+        }
+
+        const newItem = JSON.parse(JSON.stringify(item));
+        if (newItem.children) {
+          newItem.children = recursiveDelete(newItem.children, key, deletedKeys)[0];
+          if (newItem.children.length === 0) {
+            delete newItem.children;
+          }
+        }
+        return newItem;
+      })
+      .filter(Boolean);
+
+    return [result, deletedKeys];
+  };
+
+  function collectChildKeys(node, keys) {
+    if (node.children) {
+      node.children.forEach(child => {
+        keys.add(child.id);
+        collectChildKeys(child, keys);
+      });
+    }
+  }
   const loopDataSourceAdd = (data, record) => {
-    // const addId = (Math.random() * 1000000).toFixed(0).toString()
     const addId = `add_0${Date.now()}`
     const id = record?.id
     const level = record?.level
-    const loopDataSource = (data, id, level) => {
-      return data.map((item) => {
-        if (item.id === id) {
+
+    const loopDataSource = (nodes) => {
+      return nodes.map(item => {
+        // 创建新对象避免引用污染
+        const newItem = { ...item }
+
+        if (newItem.id === id) {
           return {
-            ...item,
-            children:
-              item?.children?.length > 0
-                ? [
-                    ...item.children,
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ]
-                : [
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ],
+            ...newItem,
+            children: [
+              ...(newItem.children || []),
+              {
+                id: addId,
+                level: level + 1,
+              }
+            ]
           }
-        } else {
-          if (item.children) {
-            const newChildren = loopDataSource(item.children, id, level)
-            return {
-              ...item,
-              children: newChildren.length > 0 ? newChildren : undefined,
-            }
-          }
-          return item
         }
+        if (newItem.children) {
+          newItem.children = loopDataSource(newItem.children)
+
+          if (newItem.children.length === 0) {
+            delete newItem.children
+          }
+        }
+
+        return newItem
       })
     }
-    return [loopDataSource(data, id, level), addId]
+
+    return [loopDataSource(data), addId]
   }
   /* 
     将多层嵌套的数组转换成平铺的map结像
@@ -111,69 +139,18 @@ function Index(props) {
     }
     return map
   }
-  //根据父节点编辑查下一层级子节点
-  const expandRootConfig = async (action, record) => {
-    debugger
-    const childNode = await getDetail({
-      epNo,
-      rootConfigNo: record.path,
-      validateType,
-      isDraft: true,
-    })
-    if (childNode.body?.fields?.length == 0) {
-      return
-    }
-    const mergeData = (data) => {
-      return data.map((item) => {
-        if (item.id === record.id) {
-          return {
-            ...item,
-            isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
-            children:
-              item?.children?.length > 0
-                ? [...item.children, ...childNode.body.fields]
-                : [...childNode.body.fields],
-          }
-        } else {
-          if (item.children) {
-            const newChildren = mergeData(item.children)
-            return {
-              ...item,
-              children: newChildren,
-            }
-          }
-          return item
-        }
-      })
-    }
-    const newDataSource = mergeData(dataSource)
-    setDataSource(newDataSource)
-    setExpandedRowKeys([...expandedRowKeys, record?.id])
-  }
+
   const treeChange = (value, label, extra, options) => {
     let tmpPathArr = value.split('.')
-    console.log(extra,options)
-    const isExistParent = (data) => {
+    console.log(extra, options)
+    const isExistParent = () => {
       if (options.record.level == 0) {
         //是一级目录，返回false，直接新增
         return false
       }
-      let isExistParent=false
-      for (let i = 0; i < data.length; i++) {
-        const item = data[i]
-        let parentPath=tmpPathArr.slice(0,tmpPathArr.length - 1)
-        parentPath=parentPath.join('.')
-        if (item.path == parentPath) {
-          //父级已经在dataSource中了
-          isExistParent=true
-        }
-        if (data[i].children?.length > 0) {
-          isExistParent(data[i].children)
-        }
-       
-      }
-      return isExistParent
+      return true
     }
+
 
     const addStep = () => {
       let newPath = []
@@ -201,6 +178,7 @@ function Index(props) {
       let tabledata = []
       let root = [] //根节点
       let newExpandKey = []
+
       for (let i = 0; i < newPath.length; i++) {
         const mapItem = map[newPath[i]]
         const id = generateUUID()
@@ -242,15 +220,33 @@ function Index(props) {
       })
       tabledata = tabledata.concat(dsFilt)
       setTimeout(() => {
+        // 获取所有新节点的ID用于展开
+        const allNewIds = [];
+        const traverse = (nodes) => {
+          nodes.forEach(node => {
+            allNewIds.push(node.id);
+            if (node.children) traverse(node.children);
+          });
+        };
+        traverse(tabledata)
+        // 保留原有展开状态中仍然存在的ID，并合并新ID
+        const preservedExpanded = expandedRowKeys.filter(k =>
+          dsFilt.some(item => item.id === k)
+        );
+        const newExpandedKeys = [...new Set([...preservedExpanded, ...newExpandKey])]
+        // 过滤掉已删除的编辑状态
+        const preservedEditable = editableKeys.filter(k =>
+          tabledata.some(item => item.id === k)
+        );
+        const newEditableKeys = [...preservedEditable, ...newExpandKey]
         setDataSource(tabledata)
-        setExpandedRowKeys(newExpandKey)
+        setExpandedRowKeys(newExpandedKeys)
+        setEditableRowKeys(newEditableKeys)
         onChange(tabledata)
-        // setEditableRowKeys([...newExpandKey])
-      }, 100)
+      }, 100);
     }
     const isExist = isExistParent(dataSource)
-    if (isExist) {
-    } else {
+    if (!isExist) {
       addStep()
     }
   }
@@ -258,11 +254,7 @@ function Index(props) {
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
-      // formItemProps: () => {
-      //   return {
-      //     rules: [{ required: true, message: '此项为必填项' }],
-      //   }
-      // },
+      width: '20%',
       renderFormItem: (_, options) => {
         return (
           <TreeSelect
@@ -270,7 +262,7 @@ function Index(props) {
             style={{
               width: '100%',
             }}
-            value={'xxx'}
+            value={options.record.name || ''}
             dropdownStyle={{
               maxHeight: 400,
               overflow: 'auto',
@@ -333,6 +325,7 @@ function Index(props) {
       title: '类型',
       dataIndex: 'type',
       valueEnum: contractType,
+      value: 'map',
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -363,13 +356,76 @@ function Index(props) {
       dataIndex: 'remark',
     },
     {
-      title: '校验条件',
+      title: '校验器',
       dataIndex: 'validate',
-      valueEnum: enumVal.map,
+      width: '20%',
+      render: (text) => {
+        const findItem = enumVal.list.data?.find(item => item.configNo === text);
+        return (
+          <Tooltip
+            title={`${findItem?.desc || ''}`}
+            overlayStyle={{ maxWidth: 600 }}
+          >
+            <span>
+              {text}
+            </span>
+          </Tooltip>
+        );
+      },
+      renderFormItem: () => (
+        <Select
+          placeholder="请选择校验器"
+          allowClear
+          options={
+            enumVal.list.data?.map(item => {
+              return ({
+                label: (
+                  <Tooltip
+                    title={item.desc}
+                    overlayStyle={{ maxWidth: 600 }}
+                    placement="left"         >
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{item.configNo}</span>
+                      <span
+                        style={{
+                          color: '#999',
+                          marginLeft: 8,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
+                      >{item.desc}</span>
+                    </div>
+                  </Tooltip>
+                ),
+                value: item.configNo
+              })
+            })}
+        />
+      ),
+
     },
     {
-      title: '校验内容',
-      dataIndex: 'content',
+      title: '校验参数',
+      dataIndex: 'params',
+      width: '15%',
+      renderFormItem: (_, { record }) => {
+        const params = paramsEnum[record.validate] || []
+        return <ParamsInput params={params} initValue={record?.params || []} />
+      },
+      render: (_, record) => {
+        const formattedParams = () => {
+          const values = Array.isArray(record?.params)
+            ? record.params
+            : (record?.params !== undefined ? [record.params] : [])
+          return values.join(', ')
+        }
+        return (
+          <span className="params-display">
+            {formattedParams() || '-'}
+          </span>
+        )
+      },
     },
     {
       title: '操作',
@@ -405,13 +461,16 @@ function Index(props) {
 
   useEffect(() => {
     const initData = async () => {
-      const enumValidate = await validateEnum()
+      const enumValidate = await queryList({ pageNo: 1, pageSize: 1000 })
       if (enumValidate.code == '0') {
-        let map = {}
-        enumValidate.body.forEach((item) => {
-          map[item.value] = item.label
+        let configMap = {}
+        let paramsMap = {}
+        enumValidate.body.data.forEach((item) => {
+          configMap[item.configNo] = item.configNo
+          paramsMap[item.configNo] = item.params || []
         })
-        setEnumVal({ map, list: enumValidate.body })
+        setEnumVal({ map: configMap, list: enumValidate.body })
+        setParamsEnum(paramsMap)
       }
     }
     initData()
@@ -429,7 +488,6 @@ function Index(props) {
         return item.validateType == validateType
       })
       setDataSource(param)
-      setSelectedRowKeys([])
     },
     checkForm: async () => {
       await tableForm?.validateFields()
@@ -438,7 +496,6 @@ function Index(props) {
       setDataSource(data)
       setExpandedRowKeys(expandIds)
       setEditableRowKeys(ids)
-      setSelectedRowKeys([])
     },
   }))
 
@@ -491,27 +548,48 @@ function Index(props) {
           editableKeys,
           form: tableForm,
           onChange: setEditableRowKeys,
+          onDelete: async (key) => {
+            deletingRef.current = true;
+            const [newData, deletedKeys] = recursiveDelete(dataSource, key);
+            setExpandedRowKeys(prev =>
+              prev.filter(k => !deletedKeys.has(k))
+            );
+            setEditableRowKeys(prev =>
+              prev.filter(k => !deletedKeys.has(k))
+            );
+            setDataSource(newData);
+            onChange(newData);
+            setTimeout(() => {
+              deletingRef.current = false;
+            }, 100);
+          },
+          deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
           onValuesChange: (record, recordList) => {
-            console.log(recordList)
-            // if(!record?.desc) {
-            //   return
-            // }
+            if (deletingRef.current) {
+              return
+            }
             const map = loopConvertDataToMap(treeData)
-
+            const newEditableKeys = new Set(editableKeys)
             const mergeData = (data) => {
               if (!record?.name) {
                 return data
               }
-              const mapItem = map[record.name]
+              const mapItem = map[record.name] || {}
               return data.map((item) => {
-                if (item.id.indexOf('add') > -1) {
+                if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) {
+                  // 只处理add开头的id 并匹配到当前编辑行
+                  const newId = generateUUID()
+                  newEditableKeys.add(newId)
                   return {
+                    ...item,
                     ...mapItem,
+                    id: newId,
                     content: '',
                     validate: '',
+                    level: item.level,
                     disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
-                    children: item.children,
+                    ...(item.children !== undefined && { children: item.children })
                   }
                 } else {
                   if (item.children) {
@@ -525,8 +603,24 @@ function Index(props) {
                 }
               })
             }
-            const newRecordList = mergeData(recordList)
+            const validRecords = recordList.filter(r =>
+              dataSource.some(d => d.id === r.id)
+            )
+            const newRecordList = mergeData(validRecords)
+            const allValidIds = new Set();
+            const traverse = (nodes) => {
+              nodes.forEach(item => {
+                allValidIds.add(item.id)
+                if (item.children) traverse(item.children)
+              })
+            };
+            traverse(newRecordList)
+            // 过滤状态
+            const validEditableKeys = [...newEditableKeys].filter(k => allValidIds.has(k))
+            const validExpandedKeys = expandedRowKeys.filter(k => allValidIds.has(k))
             setDataSource(newRecordList)
+            setEditableRowKeys(validEditableKeys)
+            setExpandedRowKeys(validExpandedKeys)
             onChange(newRecordList)
           },
           actionRender: (row, config, defaultDom) => {

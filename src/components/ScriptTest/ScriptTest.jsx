@@ -59,6 +59,8 @@ import './ScriptTest.scss'
 }
 export default function ModalTest(props) {
   const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
+  console.log("🚀 ~ ModalTest ~ scriptInfo:", scriptInfo)
+  console.log("🚀 ~ ModalTest ~ inputParams:", inputParams)
   const { visible, setVisible } = props
   const [testType, setTestType] = useState(2)
   const { webSite } = useSelector(({ common }) => {
@@ -163,13 +165,13 @@ export default function ModalTest(props) {
           <>
             {Array.isArray(_)
               ? (_ || []).map((item) => (
-                  <>
-                    <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
-                      <span style={{ width: '100%' }}>{item.paramName}:</span>
-                      <span style={{ width: '100%' }}>{item.value}</span>
-                    </Col>
-                  </>
-                ))
+                <>
+                  <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
+                    <span style={{ width: '100%' }}>{item.paramName}:</span>
+                    <span style={{ width: '100%' }}>{item.value}</span>
+                  </Col>
+                </>
+              ))
               : _}
           </>
         )
@@ -461,9 +463,9 @@ export default function ModalTest(props) {
         testType === 1
           ? item.paramDtoList
           : item.paramDtoList?.map((item) => ({
-              ...item,
-              value: '',
-            })),
+            ...item,
+            value: '',
+          })),
       contextParams: item.contextParams,
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,

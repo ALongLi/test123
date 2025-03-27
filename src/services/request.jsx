@@ -43,7 +43,7 @@ const devAppBaseUrl = () => {
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   } else if (platform == platformEnum.NSE) {
     return 'http://nse.fat13720.qa.nt.ctripcorp.com'
-    //return 'http://nse.risk.ctripcorp.com'
+    // return 'http://nse.risk.ctripcorp.com'
   } else if (platform == platformEnum.TENANT) {
     return 'http://tenant.fat13523.qa.nt.ctripcorp.com'
   }
