@@ -63,7 +63,8 @@ export function customizedToolBar(flowContainer) {
                 break;
               case 'adaptive':
                 // currentGraph.fitView()
-                // 左右居中，上方具体top 20px就行了
+                // 计算距离、平移 =>效果:左右居中，上方具体top 20px就行了
+                centerGraph(currentGraph)
 
                 break;
               case 'fullScreen':
@@ -97,4 +98,36 @@ export function customizedToolBar(flowContainer) {
 
   return customizedToolBar
 
+}
+
+export const centerGraph = (graph) => {
+  const nodes = graph.getNodes()
+  console.log('nodes', nodes)
+  if (nodes.length === 0) return
+  // 获取容器尺寸
+  const containerWidth = graph.getWidth()
+  const containerHeight = graph.getHeight()
+  console.log('containerWidth', containerWidth)
+  // 计算节点坐标范围
+  let minX = Infinity, maxX = -Infinity
+  nodes.forEach(node => {
+    const { x } = node.getModel()
+    minX = Math.min(minX, x)
+    maxX = Math.max(maxX, x)
+  })
+
+  // 计算图形中心点
+  const graphWidth = maxX - minX + 150 //这个150是节点的宽度，以上获取的x都是节点的中心，我要获取的是图的最左边和最右边只差
+  console.log('22', graphWidth)
+  console.log('目标位置',(containerWidth - graphWidth) / 2)
+  debugger
+  if (graphWidth > containerWidth) {
+    graph.fitView()//图的宽度超出了容器，就自定义缩放吧
+    const originXTranslate = graph.get('group').getMatrix()?.[4]
+    graph.moveTo(originXTranslate, 30)
+  } else {
+    // 计算目标位置
+    const targetCenterX = (containerWidth - graphWidth) / 2
+    graph.moveTo(targetCenterX, 30);
+  }
 }

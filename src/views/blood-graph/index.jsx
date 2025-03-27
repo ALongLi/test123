@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useRef } from 'react'
 import { Graph, Grid, ToolBar, } from '@antv/g6'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { Card, message, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox, InputNumber } from 'antd'
-import { customizedToolBar } from './components/ToolBar'
+import { customizedToolBar, centerGraph } from './components/ToolBar'
 import { customizedEdgeToolTip } from './components/ToolTip/edgeToolTip'
 import { customizedToolTip } from './components/ToolTip/nodeToolTip'
 import { registerCustomNode } from './components/RegisterNode'
@@ -152,8 +152,11 @@ export default function Index({ nodeTypeSelect }) {
     if (graphData.nodes.length > 0) {
       graphInstance.current.data(graphData)
       graphInstance.current.render()
-      // graphInstance.current.fitView()
 
+      // 需要延迟执行确保渲染完成
+      setTimeout(() => {
+        centerGraph(graphInstance.current)
+      }, 0)
     }
 
   }, [graphData])
