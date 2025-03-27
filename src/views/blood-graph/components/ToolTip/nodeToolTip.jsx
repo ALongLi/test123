@@ -1,7 +1,7 @@
 import { Tooltip } from '@antv/g6'
 import { ruleTypeEnum, getDetailLink } from '@/utils/common'
 
-export function customizedToolTip() {
+export function customizedToolTip(typeEnumRef) {
 
   const customizedToolTip = new Tooltip({
     itemTypes: ['node'],
@@ -18,14 +18,14 @@ export function customizedToolTip() {
       let sourceNodes = e.item.getNeighbors('source')
       sourceNodes = sourceNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<div><a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${ruleTypeEnum[innerType]?.text}(${innerNo})</a></div>`
+        return `<div><a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current[innerType]?.text}(${innerNo})</a></div>`
       }).join('') || '无'
 
 
       let targetNodes = e.item.getNeighbors('target')
       targetNodes = targetNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<div><a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${ruleTypeEnum[innerType]?.text}(${innerNo})</a></div>`
+        return `<div><a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current[innerType]?.text}(${innerNo})</a></div>`
       }).join('') || '无'
 
 

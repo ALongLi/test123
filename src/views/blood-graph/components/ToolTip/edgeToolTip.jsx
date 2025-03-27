@@ -1,7 +1,7 @@
 import { Tooltip } from '@antv/g6'
 import { ruleTypeEnum, getDetailLink } from '@/utils/common'
 
-export function customizedEdgeToolTip() {
+export function customizedEdgeToolTip(typeEnumRef) {
 
   const edgeToolTip = new Tooltip({
     itemTypes: ['edge'], //作用的类型=>边的提示
@@ -14,8 +14,8 @@ export function customizedEdgeToolTip() {
       const [targetType, targetNo] = target.split('|')
       return `
         <div>
-          <div>source节点：<a href="${getDetailLink(sourceType, sourceNo)}" target="_blank" style="word-break: break-all">${ruleTypeEnum[sourceType]?.text}(${sourceNo})</a></div>
-          <div>target节点：<a href="${getDetailLink(targetType, targetNo)}" target="_blank" style="word-break: break-all">${ruleTypeEnum[targetType]?.text}(${targetNo})</a></div>
+          <div>source节点：<a href="${getDetailLink(sourceType, sourceNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current?.[sourceType]?.text}(${sourceNo})</a></div>
+          <div>target节点：<a href="${getDetailLink(targetType, targetNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current?.[targetType]?.text}(${targetNo})</a></div>
         </div>
       `;
     }

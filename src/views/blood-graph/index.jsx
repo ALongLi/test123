@@ -14,11 +14,12 @@ import './index.scss'
 
 const FormItem = Form.Item
 export default function Index({ nodeTypeSelect }) {
+  let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
+  console.log('typeEnum', typeEnum)
   let eventPointRiskEnum = useSelector(({ common }) => {
     return common?.eventPointRisk?.riskList
   })
   eventPointRiskEnum = getNewEnumMap(eventPointRiskEnum)
-
   const [form] = Form.useForm()
   const graphInstance = useRef(null) //保存流图实例
   const [graphData, setGraphData] = useState({
@@ -28,6 +29,8 @@ export default function Index({ nodeTypeSelect }) {
   const [selectedNode, setSelectedNode] = useState()
   const selectedNodeRef = useRef(selectedNode)
   const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
+  const typeEnumRef = useRef()
+  typeEnumRef.current = getEnumMap(nodeTypeSelect, 'desc')
 
 
   const initGraph = () => {
@@ -48,8 +51,8 @@ export default function Index({ nodeTypeSelect }) {
     //自定义节点
     registerCustomNode()
     //自定义toolTip
-    const newToolTip = customizedToolTip()
-    const newEdgeToolTip = customizedEdgeToolTip()
+    const newToolTip = customizedToolTip(typeEnumRef)
+    const newEdgeToolTip = customizedEdgeToolTip(typeEnumRef)
     graphInstance.current = new Graph({
       container: 'container',
       plugins: [newToolbar, newToolTip, newEdgeToolTip],
@@ -327,7 +330,7 @@ export default function Index({ nodeTypeSelect }) {
 
 
 
-    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView relatedTypes={relatedTypes} /> : null}>
+    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView relatedTypes={relatedTypes} typeEnumRef={typeEnumRef}/> : null}>
       <div>
         <div id="container" className="container" style={{ backgroundColor: '#fff' }}></div>
       </div>

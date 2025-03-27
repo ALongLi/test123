@@ -58,6 +58,6 @@ export async function queryBloodGraph(param) {
     url: `bloodline/queryGraph`,
     method: 'POST',
     param,
-    showMsg: true,
+    showMsg: false,
   })
 }

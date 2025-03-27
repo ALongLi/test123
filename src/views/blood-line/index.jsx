@@ -17,7 +17,7 @@ export default function Index(props) {
   const [inVos, setInVos] = useState([])
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
-  console.log({ nodeTypeSelect })
+  console.log('typeEnum',typeEnum)
   const [currentInVos, setCurrentInVos] = useState(inVos) // 依赖 表格数据
   const [currentOutVos, setCurrentOutVos] = useState(inVos) // 被依赖 表格数据
   const [searchParams, setSearchParams] = useState(query)
