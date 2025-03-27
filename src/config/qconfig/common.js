@@ -129,7 +129,8 @@ export const common = {
     BACKSTOP_RULE: 'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
-    VALIDATOR: 'business-contract/validator-configuration/detailsView'
+    VALIDATOR: 'business-contract/validator-configuration/detailsView',
+    BIZ_SCENE_CONTRACT: "business-contract/scene/detailsView"
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=

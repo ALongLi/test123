@@ -157,3 +157,22 @@ export async function getInvokeDetail(param) {
   })
 }
 
+// 流量管理counter-保存
+export async function dimensionsSort(param) {
+  return request({
+    url: '/counter/check/dimensionsSort',
+    method: 'POST',
+    param,
+  })
+}
+
+// 流量管理counter- 获取流量验证统计多主体
+
+export async function getDimensionsList(param) {
+  return request({
+    url: `counter/get/verify/dimensions`,
+    method: 'GET',
+    showMsg: true,
+    param,
+  })
+}

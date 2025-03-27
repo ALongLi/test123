@@ -11,6 +11,7 @@ import { getEnvMap } from '@/utils/env'
 import { getCookie } from '@ctrip/nfes-util'
 import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
+import { querystring } from '@ctrip/nfes-util'
 import ReactDOM from 'react-dom/client'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
@@ -56,10 +57,10 @@ const getSLAppUrl = () => {
   // 上面的不要动,下面是本地开发使用
   return devAppBaseUrl()
 }
+
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    console.log('requestNSE', config)
     const {
       method,
       url,

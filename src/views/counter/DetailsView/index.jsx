@@ -284,8 +284,13 @@ const DetailsView = (props) => {
             },
             {
               title: '统计主体',
-              dataIndex: 'principal',
+              dataIndex: 'principals',
               ellipsis: true,
+              render: (_, item) => {
+                return item?.principals?.map((v,index) => {
+                  return v && <Tag key={v} color='blue'>{v}</Tag>
+                })
+              }
             },
           ]}></ProDescriptions>
         <Card

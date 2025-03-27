@@ -60,8 +60,8 @@ function Index(props) {
       title: '操作',
       render: (_, record,rowIndex) => {
         
-        if(rowIndex==0 && record.status=='ONLINE'){
-          //最新一条是生产启用，则不显示版本差异和回退按钮
+        if(rowIndex==0 && ['OFFLINE','ONLINE'].includes(record.status)){
+          //最新一条是生产版本，则不显示版本差异和回退按钮
           return <></>
         }
         return (

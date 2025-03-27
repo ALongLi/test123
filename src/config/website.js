@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2023-10-17 15:39:47
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2025-02-26 20:03:49
+ * @FilePath: \cloudweb\src\config\website.js
+ * @Description: 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 
 const href = window.location.href  
 const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)

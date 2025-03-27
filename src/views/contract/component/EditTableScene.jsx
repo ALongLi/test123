@@ -439,7 +439,7 @@ function Index(props) {
           arr = [
             <a
               key="addChildrenItem"
-              disabled={record?.level > 3 || !/List|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
+              disabled={record?.level > 3 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
               onClick={() => {
                 onAdd(action, record)
               }}>
@@ -627,7 +627,7 @@ function Index(props) {
             let arr = [
               <a
                 key="addChildrenItem"
-                disabled={row?.level > 3 || !/List|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
+                disabled={row?.level > 3 || !/List<Map>|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
                 onClick={() => {
                   onAdd(actionRef, row)
                 }}>

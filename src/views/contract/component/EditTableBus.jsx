@@ -9,11 +9,10 @@ import './EditTableBus.ctc.css'
 
 function Index(props) {
   const {
-    query: { epNo },
+    query: { epNo,type},
     fieldsData,
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
-    type,
   } = props
   const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
   let ids = []
@@ -129,8 +128,7 @@ function Index(props) {
   }
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
-    debugger
-    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true })
+    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true,isEdit:type=='view'?false:true })
     if (childNode.body?.length == 0) {
       return
     }
@@ -225,7 +223,7 @@ function Index(props) {
           arr = [
             <a
               key="addChildrenItem"
-              disabled={record?.level > 3 || !/List|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
+              disabled={record?.level > 3 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
               onClick={() => {
                 onAdd(action, record)
               }}>
@@ -285,7 +283,7 @@ function Index(props) {
   const delRow = async (ids) => {
     let delPostIdList = []
     ids.forEach((id) => {
-      if (id.indexOf('add_0') > -1) {
+      if (id.indexOf('add') > -1) {
       } else {
         //需要提交给服务端删除的
         delPostIdList.push(id)
@@ -320,24 +318,24 @@ function Index(props) {
       }
     }
     //页面上还要再更新下
-    delLocal(ids)
-  }
-  const delLocal = (delIdList) => {
-    const loopCheck = function (data) {
-      return data.filter((item) => {
-        if (item.children?.length > 0) {
-          return loopCheck(item.children)
-        } else {
-          return !delIdList.includes(item.id)
-        }
-      })
+    const filterTreeArray = (data, bList) => {
+      return data
+        .filter((item) => {
+          return !bList.includes(item.id)
+        })
+        .map((item) => {
+          if (item.children) {
+            const newchild=filterTreeArray(item.children, bList)
+            item.children =newchild.length>0?newchild:null
+          }
+          return item
+        })
     }
-    const newdata = loopCheck(dataSource)
+    const newdata = filterTreeArray(dataSource,ids)
     console.log(newdata)
     setDataSource(newdata)
     setSelectedRowKeys([])
   }
-
   // 向父组件暴露的方法
   useImperativeHandle(tableRef, () => ({
     checkForm: async () => {
@@ -393,7 +391,7 @@ function Index(props) {
       return rowData
     },
     reset: async () => {
-      const fieldList = await queryFieldList({ epNo, isDraft: true })
+      const fieldList = await queryFieldList({ epNo, isDraft: true,isEdit:type=='view'?false:true  })
       const param = fieldList.body?.filter((item) => {
         return item.validateType == validateType
       })
@@ -414,6 +412,7 @@ function Index(props) {
     if (required) {
       param.required = required == 'Y' ? true : false
     }
+    param['isEdit']=type=='view'?false:true 
     const res = await queryFieldList(param)
 
     const newdata = recursion(res.body)
@@ -563,7 +562,7 @@ function Index(props) {
             let arr = [
               <a
                 key="addChildrenItem"
-                disabled={row?.level > 3 || !/List|Map/.test(row?.type)}
+                disabled={row?.level > 3 || !/List<Map>|Map/.test(row?.type)}
                 onClick={() => {
                   onAdd(actionRef, row)
                 }}>

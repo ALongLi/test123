@@ -98,7 +98,7 @@ function TableList(props) {
           arr = [
             <a
               key="view"
-              href={`/business-contract/detailsView?epNo=${record.epNo}`}
+              href={`/business-contract/detailsView?epNo=${record.epNo}&type=view`}
               target="_blank"
               rel="noreferrer"
               id="btnFeatureDetail">
