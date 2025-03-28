@@ -50,6 +50,16 @@ const customLayout = {
     span: 18,
   },
 }
+const customLayout2 = {
+  labelCol: {
+    xs: { span: 3 },
+    sm: { span: 3 },
+  },
+  wrapperCol: {
+    xs: { span: 20 },
+    sm: { span: 20 },
+  },
+}
 const { Option } = Select
 const { TextArea } = Input
 // 获取actionlist
@@ -107,25 +117,44 @@ export const splitStrategyList = [
 
 export const splitMainList = [
   {
-    label: '拆',
-    value: 'splitMain',
-  },
-  {
     label: '不拆',
     value: 'notSplitMain',
   },
+  {
+    label: '拆',
+    value: 'splitMain',
+  },
+ 
  
 ]
 
-export const splitGuestList = [
-  {
-    label: '拆',
-    value: 'splitGuest',
-  },
+export const splitGuestList1 = [
   {
     label: '不拆',
     value: 'notSplitGuest',
   },
+  {
+    label: '拆',
+    value: 'splitGuest',
+  },
+ 
+ 
+]
+export const splitGuestList2 = [
+  {
+    label: '不拆',
+    value: 'notSplitGuest',
+  },
+  {
+    label: '拆(一 一对应)',
+    value: 'splitGuestOneToOne',
+  },
+  {
+    label: '拆(不区分顺序)',
+    value: 'splitGuestNoOrder',
+  },
+ 
+  
  
 ]
 const Details = (props) => {
@@ -151,6 +180,7 @@ const Details = (props) => {
   //统计项相关props ---end
   const [splitStrategyVal, setSplitStrategyVal] = useState(details?.splitStrategy || 'NONE')
 
+  const [splitGuestList,setSplitGuestList] = useState((details?.splitStrategy === 'BOTH_WITH_INDEX' || details?.splitStrategy === 'BOTH_CROSS_JOIN' || details?.splitStrategy === 'PRINCIPAL') ?  splitGuestList2 : splitGuestList1)
  // 主体拆分选择
 
  /**
@@ -158,7 +188,6 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-   
     const  principalList = values?.principals && values?.principals?.length > 0  ? values?.principals.map(item=>item.code) : []; // 主体列表
   
     delete values.splitStrategyGuest
@@ -231,6 +260,20 @@ const Details = (props) => {
             console.log('Cancel');
           },
         });
+      }else if(res.code === '1001' && res.message?.indexOf('排序') > -1){
+        Modal.confirm({
+          title: '保存失败',
+          icon: <ExclamationCircleOutlined />,
+          content: res?.message || '多主体counter流量配置时，需对统计主体进行排序！ ',
+          okText: '点此排序',
+          cancelText: '取消',
+          onOk() {   
+              sortPrincipal()
+          },
+          onCancel() {
+            console.log('Cancel');
+          },
+        });
       }
       else {
         notification['error']({
@@ -251,28 +294,28 @@ const Details = (props) => {
   // 主体拆分下拉选择
 const handleSplitStrategyChangeMain = (val) => {
   const guestSplit= form.getFieldValue('splitStrategyGuest')
- 
-  if(guestSplit==='splitGuest'){ // 客体拆
-    if(val==='splitMain'){ // 拆
-      setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆
-      
-     
-    }else {
-      setSplitStrategyVal('ACTION_FIELD') // 不拆 - 拆
-     
+  // 主体设置拆分后  客体的下拉框要
+  if(val==='splitMain'){ // 主体拆
+    setSplitGuestList(splitGuestList2)
+    form.setFieldValue('splitStrategyGuest','')
+    if(guestSplit==='splitGuestOneToOne'){ // 客体拆 一一对应
+      setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆一一对应
+    }else if(guestSplit==='splitGuestNoOrder'){ // 客体拆 不区分顺序
+      setSplitStrategyVal('BOTH_CROSS_JOIN') // 拆-拆不区分顺序
+    }else{
+      setSplitStrategyVal('PRINCIPAL') // 拆-不拆
+    }
+
+  }else{ // 主体不拆
+    setSplitGuestList(splitGuestList1)
+    form.setFieldValue('splitStrategyGuest','')
+    if(guestSplit==='splitGuest'){ // 客体拆
+      setSplitStrategyVal('ACTION_FIELD') // 不拆-拆
+    }else{
+      setSplitStrategyVal('NONE') // 不拆-不拆
     }
    
-  }else{  // 客体不拆
-    if(val==='splitMain'){ // 拆
-      setSplitStrategyVal('PRINCIPAL') // 拆-不拆
-      
-    }else {
-      setSplitStrategyVal('NONE') // 不拆 - 不拆
-      
   }
- 
- }
-
 }
 
 // 客体拆分下拉选择
@@ -280,13 +323,15 @@ const handleSplitStrategyChangeGuest = (val) => {
   const mainSplit= form.getFieldValue('splitStrategyMain')
  
   if(mainSplit==='splitMain'){ // 主体拆
-    if(val==='splitGuest'){ // 拆
-      setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆
-     
-    }else {
-      setSplitStrategyVal('PRINCIPAL') // 拆 - 不拆
-      
-    }
+      if(val==='splitGuestOneToOne'){ // 客体拆 一一对应
+        setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆一一对应
+      }else  if(val==='splitGuestNoOrder'){ // 客体拆 不区分顺序
+        setSplitStrategyVal('BOTH_CROSS_JOIN') // 拆-拆不区分顺序
+
+      }else{
+        setSplitStrategyVal('PRINCIPAL') // 拆-不拆
+      }
+   
    
   }else{ // 主体不拆
     if(val==='splitGuest'){ // 拆
@@ -297,7 +342,6 @@ const handleSplitStrategyChangeGuest = (val) => {
       
   }
  }
- 
 }
 
   // 模糊查询属性字典--start
@@ -366,7 +410,7 @@ const handleSplitStrategyChangeGuest = (val) => {
           splitStrategy: splitStrategyVal,
           platform: Array.isArray(details?.platform) ? details?.platform : [],
           splitStrategyMain: (splitStrategyVal === 'PRINCIPAL' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitMain' : 'notSplitMain',
-          splitStrategyGuest: (splitStrategyVal === 'ACTION_FIELD' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitGuest' : 'notSplitGuest',
+          splitStrategyGuest: (splitStrategyVal === 'ACTION_FIELD' ) ? 'splitGuest' : splitStrategyVal === 'BOTH_WITH_INDEX' ? 'splitGuestOneToOne': splitStrategyVal === 'BOTH_CROSS_JOIN'? 'splitGuestNoOrder' :'notSplitGuest',
           principals: details?.principals && details?.principals.length > 0 ? details?.principals?.map(principal => ({ code: principal })): [{ code: null }],
         }}>
         <Card title="基础信息">
@@ -453,13 +497,15 @@ const handleSplitStrategyChangeGuest = (val) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <Form.Item label="主客体多值拆分推送方式">
+              <Form.Item label="主客体拆分方式"
+                {...customLayout2}
+              >
                 <Space>
                   <span>主体：</span>
                   <FormItem
                     noStyle
                     name="splitStrategyMain"
-                    rules={[{ required: false, message: '请选择推送方式' }]}>
+                    rules={[{ required: true, message: '请选择推送方式' }]}>
                     <Select
                       placeholder="请选择"
                       style={{ width: '200px' }}
@@ -472,7 +518,7 @@ const handleSplitStrategyChangeGuest = (val) => {
                   <FormItem
                     noStyle
                     name="splitStrategyGuest"
-                    rules={[{ required: false, message: '请选择推送方式' }]}>
+                    rules={[{ required: true, message: '请选择推送方式' }]}>
                     <Select
                       placeholder="请选择"
                       style={{ width: '200px' }}

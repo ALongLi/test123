@@ -60,7 +60,16 @@ export async function exportSceneField(configNo) {
   return post({
     url: `bizSceneContract/exportJson?configNo=${configNo}`,
     showMsg: 'notification',
-    responseType:'blob',
+    responseType: 'blob',
+  })
+}
+
+export async function test(param) {
+  return post({
+    url: `bizSceneContract/test`,
+    param,
+    showMsg: 'notification',
+    loading: true,
   })
 }
 

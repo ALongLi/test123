@@ -19,6 +19,8 @@ import { NODE_TYPE } from './config/nodes'
 import toolBar from './Component/ToolBar'
 import { connectingConfig } from './config/edge'
 import { RECTANGLE_NODE, RECTANGLE_NODE_2 } from './Component/RectangleNode'
+import { debounce } from 'lodash-es';
+
 import './index.scss'
 
 export type ICommonCallBack = (nodeId: string, data: INodeData, event: Event) => void
@@ -169,10 +171,11 @@ export default class FlowChart {
       // 连线规则
       connecting: {
         ...connecting,
-        validateConnection: (data) => {
-          return this.verifyManager.validateConnection(data)
-        },
+        validateEdge:(data)=> {
+           return this.verifyManager.validateConnection(data)
+        }
       },
+      
       highlighting: {
         ...highlightingConfig,
       },

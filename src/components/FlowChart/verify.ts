@@ -26,6 +26,8 @@ interface IVerifyParam {
 interface ICommonOption {
   /** 是否要新增节点 */
   isNew?: boolean
+  /*新增类型，有菜单上的添加子节点按钮触发、和连线触发*/
+  newType?:string
   /** 要新增节点的类型 */
   addNodeType?: NODE_TYPE
 }
@@ -169,7 +171,7 @@ export default class Verify {
    * */
   verifyParent(nodeId: string, options?: ICommonOption) {
     const { nodesRule } = this.graphTypeConfig?.rule || {}
-    const { isNew, addNodeType } = options || {}
+    const { isNew,newType, addNodeType } = options || {}
     const curNode = this.graphRef.getCellById(nodeId)
     const [curNodeType] = this.flowRef.dataManager.getAllNodeType([curNode]) || []
     // 父节点规则
@@ -177,7 +179,16 @@ export default class Verify {
     // 父节点类型规则
     const parentNodeTypesRule = parentNodeRule?.map((item) => item.type)
     const parentNodes = this.flowRef.nodeManager.getParentNode(nodeId)
-    const parentNodesLength = isNew ? parentNodes?.length + 1 : parentNodes?.length
+    let parentNodesLength =0
+    if(isNew){
+      if(newType=='connection'){
+        parentNodesLength=parentNodes?.length
+      }else{
+        parentNodesLength=parentNodes?.length+1
+      }
+    } else{
+      parentNodesLength=parentNodes?.length
+    }
     if (parentNodesLength > connectInMax) {
       return [
         {
@@ -199,7 +210,16 @@ export default class Verify {
       const needVerifyNodes = this.filterNodes(parentNodes, needVerifyNodeType)
       // 不能当父亲， 没必要往下计算了
       if (canBeParent) {
-        const length = isNew ? needVerifyNodes?.length + 1 : needVerifyNodes?.length
+        let length =0
+        if(isNew){
+          if(newType=='connection'){
+            length= needVerifyNodes?.length
+          }else{
+            length=needVerifyNodes?.length+1
+          }
+        }else{
+          length=needVerifyNodes?.length
+        }
         const [min, max] =
           parentNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
         isInLimit = length >= min && length <= max
@@ -227,7 +247,7 @@ export default class Verify {
    * */
   verifyChild(nodeId: string, options?: ICommonOption) {
     const { nodesRule } = this.graphTypeConfig?.rule || {}
-    const { isNew, addNodeType } = options || {}
+    const { isNew,newType, addNodeType } = options || {}
     const curNode = this.graphRef.getCellById(nodeId)
     const [curNodeType] = this.flowRef.dataManager.getAllNodeType([curNode]) || []
     // 子节点规则
@@ -235,7 +255,18 @@ export default class Verify {
     // 子节点类型规则
     const childNodeTypesRule = childNodeRule?.map((item) => item.type)
     const childNodes = this.flowRef.nodeManager.getChildNode(nodeId)
-    const childNodesLength = isNew ? childNodes?.length + 1 : childNodes?.length
+    let childNodesLength = 0
+    if(isNew){
+      if(newType=='connection'){
+        //通过连线新增
+        childNodesLength=childNodes?.length
+      }else{
+        //菜单上的添加子节点新增
+        childNodesLength=childNodes?.length+1
+      }
+    }else{
+      childNodesLength=childNodes?.length
+    }
     if (childNodesLength > connectOutMax) {
       return [
         {
@@ -257,9 +288,20 @@ export default class Verify {
       const needVerifyNodes = this.filterNodes(childNodes, needVerifyNodeType)
       // 不能当儿子， 没必要往下计算了
       if (canBeChild) {
-        const length = isNew ? needVerifyNodes?.length + 1 : needVerifyNodes?.length
-        const [min, max] =
-          childNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
+        let length
+        if(isNew){
+          if(newType=='connection'){
+            //新建时是通过连线触发的
+            length=needVerifyNodes?.length
+          }
+          if(newType=='menu'){
+            //是通是menu菜单上的添加子节点触发的
+            length=needVerifyNodes?.length+1
+          }
+        }else{
+          length=needVerifyNodes?.length
+        }
+        const [min, max] =childNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
         isInLimit = length >= min && length <= max
       }
       const status = canBeChild && isInLimit
@@ -302,7 +344,7 @@ export default class Verify {
     const allSiblingNodes = this.flowRef.nodeManager.getChildNode(parentNodeId)
     // 获取当前所有的节点类型
     const allSiblingNodeType = this.flowRef.dataManager.getAllNodeType(allSiblingNodes)
-    const { isNew, addNodeType } = options || {}
+    const { isNew,newType, addNodeType } = options || {}
     // 需要对比校验的节点类型
     // 新增节点场景的话 只需要校验的新增节点类型即可
     // 否则校验所有节点类型之间的兄弟关系
@@ -333,7 +375,19 @@ export default class Verify {
           // 减去自身的数量【1个】 剩下的是他的兄弟数量
           const siblingLength = Math.max(sameTypeNodes?.length - 1, 0)
           // 如果是新增场景 还需要加一
-          const length = isNew ? siblingLength + 1 : siblingLength
+          let length
+          if(isNew){
+            if(newType=='connection'){
+              //新建时是通过连线触发的
+              length=siblingLength
+            }
+            if(newType=='menu'){
+              //新建是通过menu菜单上的添加子节点触发的
+              length=siblingLength+1
+            }
+          }else{
+            length=siblingLength
+          }
           const isInLimit = min <= length && length <= max
           const status = isInLimit
           if (!status) {
@@ -512,10 +566,14 @@ export default class Verify {
    * @returns
    */
   validateConnection = (param: Options.ValidateConnectionArgs) => {
-    const { sourceCell, sourceMagnet, targetView, targetMagnet, targetCell } = param
+    const {edge, type, previous}=param
+    const sourceCell=edge.getSourceCell()
+    const targetCell=edge.getTargetCell()
+    const sourcePortId=edge.getSourcePortId()
+    const targetPortId=edge.getTargetPortId()
     function checkDirection() {
-      const isOutPort = sourceMagnet.getAttribute('port-group') === PORT_TYPE.OUT
-      const isInPort = targetMagnet.getAttribute('port-group') === PORT_TYPE.IN
+      const isOutPort =sourcePortId === PORT_TYPE.OUT
+      const isInPort = targetPortId=== PORT_TYPE.IN
       return isOutPort && isInPort
     }
     const checkIsWithoutLoop = () => {
@@ -525,6 +583,7 @@ export default class Verify {
       })
       return !hasTargeNode
     }
+    console.log('sourceCell,targetCell',sourceCell,targetCell)
     const checkRule = () => {
       const sourceNodeType = sourceCell?.getData<INodeData>()?.nodeData?.type
       const targetNodeType = targetCell?.getData<INodeData>()?.nodeData?.type
@@ -562,14 +621,17 @@ export default class Verify {
       }
       const verifyChild = this.verifyChild(sourceCell?.id, {
         isNew: true,
+        newType:"connection",
         addNodeType: targetNodeType,
       })
       const verifyParent = this.verifyParent(targetCell?.id, {
         isNew: true,
+        newType:"connection",
         addNodeType: sourceNodeType,
       })
       const verifySibling = this.verifySiblingByParentId(sourceCell?.id, {
         isNew: true,
+        newType:"connection",
         addNodeType: targetNodeType,
       })
       const verifyNodeNumberOnOnePathResult = verifyNodeNumberOnOnePath()
@@ -584,7 +646,7 @@ export default class Verify {
         verifyNodeNumberOnOnePathResult?.length
       return !isError
     }
-    return targetMagnet && checkDirection() && checkIsWithoutLoop() && checkRule()
+    return targetPortId && checkDirection() && checkIsWithoutLoop() && checkRule()
   }
   // !===================== 新增节点时校验 =====================
   /**
@@ -621,10 +683,12 @@ export default class Verify {
       const verifyParentResult = verifyParent()
       const verifyChildResult = this.verifyChild(curNodeId, {
         isNew: true,
+        newType:"menu",
         addNodeType: item?.type,
       })
       const verifySiblingResult = this.verifySiblingByParentId(curNodeId, {
         isNew: true,
+        newType:"menu",
         addNodeType: item?.type,
       })
       const verifyNodeNumberOnOnePathResult = this.verifyNodeNumberOnOnePath(curNodeId, {

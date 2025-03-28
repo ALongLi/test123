@@ -1,6 +1,7 @@
 import { withNavigation } from '@/components/BasePage'
 import React, { useState } from 'react'
 import { view } from '@/services/event-query'
+import { getQConfig } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { Card, Table, Tabs, Button, Tag, Switch, Typography, message } from 'antd'
 const { Paragraph } = Typography
@@ -50,6 +51,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     sync: { isEmpty: false, isDefault: false, onlyDefault: false },
     async: { isEmpty: false, isDefault: false, onlyDefault: false },
   })
+  const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
+
   useAsyncEffect(async () => {
     const { eventId } = query || {}
     let details = {}
@@ -101,6 +104,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       //如果跳过来是其它选项卡，手动触发下切换事件
       callback(actionKey)
     }
+
+    // qconfig请求日志折叠的上限 
+    const { code:limitCode, data:limitData } = await getQConfig('logLimit')
+    setLogContentCollapseLimit(Number(limitData['up-limit'])||0.03)
+
   }, [])
 
   const genRequestInfo = () => {
@@ -699,7 +707,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-    rsk_tenant_id=='finance'&& {
+    rsk_tenant_id == 'finance' && {
       label: '指标列表',
       key: '4',
       children: (
@@ -786,14 +794,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       label: '同步日志详情',
       key: '7',
       children: (
-        <>{tabKey == 7 && <SynclogDetails dataSource={details} roles={roles}></SynclogDetails>}</>
+        <>{tabKey == 7 && <SynclogDetails requestReceive={details?.riskFact?.requestReceive}  roles={roles} collapseLimit={logContentCollapseLimit}></SynclogDetails>}</>
       ),
     },
     {
       label: '异步日志详情',
       key: '8',
       children: (
-        <>{tabKey == 8 && <AsynclogDetails dataSource={details} roles={roles}></AsynclogDetails>}</>
+        <>{tabKey == 8 && <AsynclogDetails requestReceive={details?.riskFact?.requestReceive}  roles={roles} collapseLimit={logContentCollapseLimit}></AsynclogDetails>}</>
       ),
     },
   ]
