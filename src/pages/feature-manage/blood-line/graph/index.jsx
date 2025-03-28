@@ -1,8 +1,9 @@
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
-
 import BloodGraph from '@/views/blood-graph'
 import { getNodeTypeSelectList } from '@/services/blood-line'
+import { getQConfig } from '@/services/common'
+
 @MyHocPage
 class Index extends BasePage {
   //   static menuRule = [] //菜单权限所用字段
@@ -12,15 +13,17 @@ class Index extends BasePage {
   async componentDidMount(ctx) {
     const nodeTypeData = await getNodeTypeSelectList(ctx)
     let nodeTypeSelect = nodeTypeData.code === '0' ? nodeTypeData.body : []
-    this.setState({ ...this.state, nodeTypeSelect })
+    //节点的类型、颜色、跳链等
+    const { code, data } = await getQConfig('bloodConfigData', 'properties')
+    this.setState({ ...this.state, nodeTypeSelect, bloodConfigData: JSON.parse(data?.allNodeType) || {} })
   }
 
   render() {
-    const { nodeTypeSelect = [] } = this.state
+    const { nodeTypeSelect = [], bloodConfigData } = this.state
 
     return (
       <div className="main-con">
-        <BloodGraph nodeTypeSelect={nodeTypeSelect} />
+        <BloodGraph nodeTypeSelect={nodeTypeSelect} bloodConfigData={bloodConfigData} />
       </div>
     )
   }

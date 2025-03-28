@@ -13,9 +13,8 @@ import { useSelector } from 'react-redux'
 import './index.scss'
 
 const FormItem = Form.Item
-export default function Index({ nodeTypeSelect }) {
-  let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
-  console.log('typeEnum', typeEnum)
+export default function Index({ nodeTypeSelect, bloodConfigData }) {
+
   let eventPointRiskEnum = useSelector(({ common }) => {
     return common?.eventPointRisk?.riskList
   })
@@ -26,11 +25,14 @@ export default function Index({ nodeTypeSelect }) {
     nodes: [],
     edges: []
   })
+  const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
   const [selectedNode, setSelectedNode] = useState()
   const selectedNodeRef = useRef(selectedNode)
-  const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
   const typeEnumRef = useRef()
-  typeEnumRef.current = getEnumMap(nodeTypeSelect, 'desc')
+  typeEnumRef.current = {
+    nodeTypeSelect: getEnumMap(nodeTypeSelect, 'desc'), //从接口取得所有类型
+    bloodConfigData //从qconfig类型取的颜色、跳链
+  }
 
 
   const initGraph = () => {
@@ -49,7 +51,7 @@ export default function Index({ nodeTypeSelect }) {
     //自定义toolbar
     const newToolbar = customizedToolBar(container)
     //自定义节点
-    registerCustomNode()
+    registerCustomNode(typeEnumRef)
     //自定义toolTip
     const newToolTip = customizedToolTip(typeEnumRef)
     const newEdgeToolTip = customizedEdgeToolTip(typeEnumRef)
@@ -330,7 +332,7 @@ export default function Index({ nodeTypeSelect }) {
 
 
 
-    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView relatedTypes={relatedTypes} typeEnumRef={typeEnumRef}/> : null}>
+    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
       <div>
         <div id="container" className="container" style={{ backgroundColor: '#fff' }}></div>
       </div>

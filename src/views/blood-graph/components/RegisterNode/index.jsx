@@ -1,6 +1,5 @@
 
 import G6 from '@antv/g6'
-import { NODE_TYPE_COLORS } from '@/utils/common'
 
 
 const nodeConfig = {
@@ -39,7 +38,7 @@ function wrapText(text, maxWidth, fontSize) {
 
 
 
-export const registerCustomNode = () => {
+export const registerCustomNode = (typeEnumRef) => {
   G6.registerNode('custom-node', { //自定义
     draw(cfg, group) { //cfg 节点的配置项 
       const { id, root } = cfg
@@ -58,7 +57,7 @@ export const registerCustomNode = () => {
           y: 0,
           width: nodeConfig.colorBarWidth,
           height: dynamicHeight,
-          fill: NODE_TYPE_COLORS[nodeType] || '#d9d9d9', // 根据类型取色
+          fill: typeEnumRef?.current?.bloodConfigData[nodeType].color || '#d9d9d9', // 根据类型取色
           radius: [4, 0, 0, 4], // 左侧圆角
           zIndex: 1
         },

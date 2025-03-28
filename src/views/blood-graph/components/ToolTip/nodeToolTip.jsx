@@ -1,5 +1,16 @@
 import { Tooltip } from '@antv/g6'
-import { ruleTypeEnum, getDetailLink } from '@/utils/common'
+
+export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
+  let link = ruleTypeEnum[ruleType]?.link
+  let noDetailArr = ['attribute']
+  if (noDetailArr.includes(ruleType)) { //没有详情页，直接跳转列表页
+    return link
+  }
+  if (ruleType === 'scene') {
+    return `${link}/details?sceneCode=${ruleNo}&type=view`
+  }
+  return `${link}/detailsView?ruleNo=${ruleNo}`
+}
 
 export function customizedToolTip(typeEnumRef) {
 
@@ -18,14 +29,14 @@ export function customizedToolTip(typeEnumRef) {
       let sourceNodes = e.item.getNeighbors('source')
       sourceNodes = sourceNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<div><a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current[innerType]?.text}(${innerNo})</a></div>`
+        return `<div><a href="${getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>`
       }).join('') || '无'
 
 
       let targetNodes = e.item.getNeighbors('target')
       targetNodes = targetNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<div><a href="${getDetailLink(innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current[innerType]?.text}(${innerNo})</a></div>`
+        return `<div><a href="${getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>`
       }).join('') || '无'
 
 
@@ -33,8 +44,8 @@ export function customizedToolTip(typeEnumRef) {
       <div style="max-width:400px">
         <div style="display:flex">
           <div style="flex-shrink: 0;width:90px;text-align:right;"> 当前节点： </div>
-          <a key="view" href='${getDetailLink(type, ruleNo)}' target="_blank">
-            ${ruleTypeEnum?.[type].text}(${ruleNo})
+          <a key="view" href='${getDetailLink(typeEnumRef.current.bloodConfigData, type, ruleNo)}' target="_blank">
+            ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${ruleNo})
           </a>
         </div>
         <div style="display:flex">

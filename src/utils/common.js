@@ -320,40 +320,7 @@ export const ruleTypeEnum = {
   pushAction: { text: 'Action推送规则', link: '/strategy-manage/push-action' },
   commonPushAction: { text: '统一Action推送配置', link: '/strategy-manage/push-config' },
 }
-export const NODE_TYPE_COLORS = { //血缘图谱用
-  attribute: '#531dab', //属性
-  scene: '#4A708B', //场景
-  feature: '#FFA500',//特征
-  model: '#108ee9', //模型
-  view: '#87d068', //视图
-  function: '#9AFF9A',//函数
-  fastRule: '#389e0d', //快速规则
-  deepRule: '#1890ff',//深度规则
-  ruleSet: '#009ACD',//规则集
-  decisionFlow: '#faad14',//决策流
-  expression: '#EE9A49', //表达式
-  custom_decision: '#8B658B',//自定义决策结果
-  template: '#48D1CC',//模板
-  counter_flow_data: '#87CEFA',//counter流量配置
-  masterDecisionFlow: '#ffb6ea',//主决策流
-  flowSelector: '#935be7',//决策流选择器
-  identificationTree: '#7B68EE',//识别树
-  decisionIndicator: '#EE9A00',
-  decisionTree: '#3118ff', //决策树
-  action: '#DDA0DD', //决策动作
-  decision_table: '#FFFF00',//决策表
-  wide_table: '#00FF7F',//实时宽表
-  risk_contract: '#006400',//业务契约
-  nseMergeData: '#1890ff', //数据合并
-  standardAttribute: '#3118ff',//标准属性
-  contractAttributes: '#DB7093', //契约属性概览
-  complexAttribute: '#CD96CD',//拼接属性
-  systemAttribute: '#00008B',//系统属性
-  counter: '#90EE90',//counter流量统计
-  completionRule: '#828282',
-  pushAction: '#5F9EA0',
-  commonPushAction: '#8B0000',
-}
+
 
 export function deepClone(data) {
   const map = new WeakMap()
