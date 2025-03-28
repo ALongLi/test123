@@ -19,7 +19,7 @@ import {
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Checkbox, Form, Popover, Space, Tag, Tooltip } from 'antd'
+import { Checkbox, Form, Popover,Radio, Space, Tag, Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
 import AutoMatic from './AutoMatic'
 import BlackList from './BlackList'
@@ -214,6 +214,48 @@ const Index = (props) => {
   ]
   // 推送实时宽表
   const columnsWidetable = [
+    {
+       title: '数据更新方式',
+        dataIndex: 'operationType',
+        width:150,
+      
+        renderFormItem: (_, { record, recordKey, ...rest }) => {
+          // let table = {}
+          // if (record?.tableName) {
+          //   table = state.wideTableList.filter((item) => {
+          //     return item.value == record.tableName
+          //   })[0]
+          // }
+          // console.log('table入参--', table, record)
+          return (
+            <Radio.Group 
+              options={[
+                { label: '新增', value: 'add' },
+                { label: '删除', value: 'delete' }
+              ]}
+              // onChange={onChange}
+              // value={value || defaultValue}
+              // optionType="button"
+              // buttonStyle="solid"
+            />
+          )
+        },
+        render: (_, record) => (
+          // 查看状态下的展示
+          <Radio.Group 
+            options={[
+              { label: '新增', value: 'add' },
+              { label: '删除', value: 'delete' }
+            ]}
+            value={record?.operationType}
+            disabled
+            optionType="button"
+            buttonStyle="solid"
+          />
+        )
+
+    },
+
     {
       title: '变量表名',
       dataIndex: 'tableName',
