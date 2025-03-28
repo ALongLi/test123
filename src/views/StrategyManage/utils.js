@@ -99,6 +99,12 @@ export const paramsToActions = (actions) => {
         }
         // 推送实时宽表
         case 'WIDE_TABLE': {
+         subjectJson?.inputs.forEach(input => {
+            if (input.columnName === subjectJson.splitKey) {
+                input.splitKey = true;
+            }
+          });
+          delete subjectJson.splitKey;
           subjectJson?.outputs?.forEach((item) => {
             if (item.columnValueType === 'RAW') {
               item.outputType = 'constant'
@@ -106,7 +112,7 @@ export const paramsToActions = (actions) => {
               item.outputType = 'variable'
             }
           })
-
+          
           newActions.dataSourceWIDETABLE.push({
             action: item.action,
             id: `00${i}`,
@@ -258,14 +264,7 @@ export const actionsToParams = (
     })
   }
 
-  // actionsType.includes('PUSH_COUNTER_LIST') &&
-  //   dataSourceCounter?.forEach((item) => {
-  //     const subjectJson = { no: item?.no, prop: item?.prop, time: item?.time }
-  //     actions.push({
-  //       action: item.action,
-  //       subjectJson: JSON.stringify(subjectJson),
-  //     })
-  //   })
+ 
   //提交接口时传入参extDataMap 推送引擎名单库
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(
@@ -309,7 +308,15 @@ export const actionsToParams = (
   actionsType.includes('WIDE_TABLE') &&
     dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action }) => {
       const subjectJson = { tableName, inputs, outputs }
-      console.log('subjectJson---', subjectJson)
+      let splitKeyValue = null;
+      subjectJson?.inputs?.forEach(input => {
+          if (input.splitKey === true) {
+              splitKeyValue = input?.columnName;
+              delete input.splitKey; 
+          }
+      });
+      
+      subjectJson.splitKey = splitKeyValue;
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

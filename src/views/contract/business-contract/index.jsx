@@ -24,15 +24,28 @@ function TableList(props) {
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       width: 200,
       valueEnum: eventPointWrite.selectMap,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
           allowClear: true,
+          mode: 'multiple',
+          // 多选传数组 限制只能选一个
+          onSelect: (value, option) => {
+            formRef.current.setFieldValue('epNos', [value])
+          },
         }
       },
+      hideInTable: true,
+    },
+    {
+      title: 'CP名称',
+      dataIndex: 'epNo',
+      width: 200,
+      valueEnum: eventPointWrite.selectMap,
+      hideInSearch: true,
     },
     {
       title: '状态',
@@ -92,14 +105,14 @@ function TableList(props) {
               查看
             </a>,
             <AuthWrapper auth={['B00000271']} key="edit">
-            <a
-              key="view"
-              href={`/business-contract/details?epNo=${record.epNo}&type=edit`}
-              target="_blank"
-              rel="noreferrer"
-              id="btnFeatureDetail">
-              编辑
-            </a>
+              <a
+                key="view"
+                href={`/business-contract/details?epNo=${record.epNo}&type=edit`}
+                target="_blank"
+                rel="noreferrer"
+                id="btnFeatureDetail">
+                编辑
+              </a>
             </AuthWrapper>,
           ]
         }
@@ -114,7 +127,7 @@ function TableList(props) {
    */
   const handleBatchONOFF = (type) => {
     confirm({
-      title:type == 'online' ? '确认上线吗?' : '确认下线吗？',
+      title: type == 'online' ? '确认上线吗?' : '确认下线吗？',
       icon: <ExclamationCircleOutlined />,
       onOk: async () => {
         let res = {}

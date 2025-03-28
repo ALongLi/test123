@@ -34,12 +34,28 @@ function TableList(props) {
     },
     {
       title: 'CP名称',
+      dataIndex: 'epNos',
+      width: 200,
+      valueEnum: eventPointWrite.selectMap,
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: true,
+          mode: 'multiple',
+          // 多选传数组 限制只能选一个
+          onSelect: (value, option) => {
+            formRef.current.setFieldValue('epNos', [value])
+          },
+        }
+      },
+      hideInTable: true,
+    },
+    {
+      title: 'CP名称',
       dataIndex: 'epNo',
       width: 200,
       valueEnum: eventPointWrite.selectMap,
-      fieldProps: {
-        showSearch: true,
-      },
+      hideInSearch: true,
     },
     {
       title: '业务契约描述',
