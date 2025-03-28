@@ -92,7 +92,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       },
     })
     newToolbar.graph = graphInstance.current //为工具栏绑定graph
-    newEdgeToolTip.graph =  graphInstance.current
+    newEdgeToolTip.graph = graphInstance.current
 
     // 绑定事件
     graphInstance.current.on('node:click', async function (evt) {
@@ -212,6 +212,30 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       relatedEdges: selectedNode ? [...selectedNode?.getInEdges(), ...selectedNode?.getOutEdges()] : []
     }
   }, [selectedNode])
+
+
+  //点击右上角图标，高亮同种类型的所有节点
+  const highlightTypeNode = (targetType) => {
+    console.log('111', targetType)
+    // 遍历找出同种类型的节点
+    // const filteredNodeIdArr = graphInstance.current.findAll('node', (node) => {
+    //   const type = node.getModel().id.split('|')[0]
+    //   if (type == targetType) {
+    //     graphInstance.current.setItemState(node, 'selected', true)
+    //     return node
+    //   }
+    // })
+    // console.log('filteredNodeIdArr', filteredNodeIdArr)
+    graphData.nodes.map(item => {
+      const type = item.id.split('|')[0]
+      if (type == targetType) {
+        graphInstance.current.setItemState(graphInstance.current.findById(item.id), 'highlight', true)
+      } else {
+        graphInstance.current.setItemState(graphInstance.current.findById(item.id), 'highlight', false)
+      }
+    })
+
+  }
 
 
   const onSubmit = async (values) => {
@@ -334,7 +358,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
 
 
-    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
+    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
       <div>
         <div id="container" className="container" style={{ backgroundColor: '#fff' }}></div>
       </div>

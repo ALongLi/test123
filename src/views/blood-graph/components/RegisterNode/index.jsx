@@ -139,8 +139,17 @@ export const registerCustomNode = (typeEnumRef) => {
           const model = item.getModel()
           const nodeType = model?.id.split('|')[0]
           mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 });
-          colorBar?.attr({ fill: typeEnumRef?.current?.bloodConfigData[nodeType].color  || '#d9d9d9' });
+          colorBar?.attr({ fill: typeEnumRef?.current?.bloodConfigData[nodeType].color || '#d9d9d9' });
           colorBar?.attr({ stroke: '#fff', lineWidth: 1 });
+        }
+      }
+
+      if (name === 'highlight') { // 关键：监听内置状态
+        const isRoot = item.getModel().root
+        if (value) {
+          !isRoot ? mainRect.attr({ fill: '#ccffcc' }) : mainRect.attr({ fill: '#bae0ff' })
+        } else { //取消高亮
+          !isRoot ? mainRect.attr({ fill: '#fff' }) : mainRect.attr({ fill: '#bae0ff' })
         }
       }
     },
