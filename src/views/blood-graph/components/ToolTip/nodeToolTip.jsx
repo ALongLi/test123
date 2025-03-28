@@ -2,6 +2,8 @@ import { Tooltip } from '@antv/g6'
 
 export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
   let link = ruleTypeEnum[ruleType]?.link
+  if (link.length == 0) return '' //部分节点没有跳链
+
   let noDetailArr = ['attribute']
   if (noDetailArr.includes(ruleType)) { //没有详情页，直接跳转列表页
     return link
@@ -25,29 +27,43 @@ export function customizedToolTip(typeEnumRef) {
       const node = e.item.getModel()
       const { id } = node
       const [type, ruleNo] = id.split('|')
+      const linkToUrl = getDetailLink(typeEnumRef.current.bloodConfigData, type, ruleNo)
+      const currentNodeInfoHtml = linkToUrl.length != 0 ?
+        `<div style="display:flex">
+          <div style="flex-shrink: 0;width:90px;text-align:right;"> 当前节点： </div>
+          <a key="view" href='${getDetailLink(typeEnumRef.current.bloodConfigData, type, ruleNo)}' target="_blank">
+            ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${ruleNo})
+          </a>
+        </div>`:
+        `<div style="display:flex">
+        <div style="flex-shrink: 0;width:90px;text-align:right;"> 当前节点： </div>
+          ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${ruleNo})
+      </div>`
+
       // 找到节点的依赖节点(父)、子节点(子)
       let sourceNodes = e.item.getNeighbors('source')
       sourceNodes = sourceNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<div><a href="${getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>`
+        const linkUrl = getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)
+        return linkUrl.length != 0 ?
+          `<div><a href="${linkUrl}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>` :
+          `<div>${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</div>`
       }).join('') || '无'
 
 
       let targetNodes = e.item.getNeighbors('target')
       targetNodes = targetNodes?.map(item => {
         const [innerType, innerNo] = item.getModel().id.split('|')
-        return `<div><a href="${getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>`
+        const linkUrl = getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)
+        return linkUrl.length != 0 ?
+          `<div><a href="${linkUrl}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>` :
+          `<div>${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</div>`
       }).join('') || '无'
 
 
       outDiv.innerHTML = `
       <div style="max-width:400px">
-        <div style="display:flex">
-          <div style="flex-shrink: 0;width:90px;text-align:right;"> 当前节点： </div>
-          <a key="view" href='${getDetailLink(typeEnumRef.current.bloodConfigData, type, ruleNo)}' target="_blank">
-            ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${ruleNo})
-          </a>
-        </div>
+        ${currentNodeInfoHtml}
         <div style="display:flex">
           <div style="flex-shrink: 0;width:90px;text-align:right;white-space: nowrap"> 依赖节点： </div>
           <div>

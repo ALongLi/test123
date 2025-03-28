@@ -12,12 +12,26 @@ export function customizedEdgeToolTip(typeEnumRef) {
       const { source, target } = model
       const [sourceType, sourceNo] = source.split('|')
       const [targetType, targetNo] = target.split('|')
+
+      const sourceLink = getDetailLink(typeEnumRef.current.bloodConfigData, sourceType, sourceNo)
+      const targetLink = getDetailLink(typeEnumRef.current.bloodConfigData, targetType, targetNo)
+
+      const sourceText = `${typeEnumRef.current?.nodeTypeSelect?.[sourceType]?.text}(${sourceNo})`
+      const targetText = `${typeEnumRef.current?.nodeTypeSelect?.[targetType]?.text}(${targetNo})`
+
+      const sourceHtml = sourceLink
+        ? `<a href="${sourceLink}" target="_blank" style="word-break: break-all">${sourceText}</a>`
+        : `<span style="word-break: break-all">${sourceText}</span>`
+
+      const targetHtml = targetLink
+        ? `<a href="${targetLink}" target="_blank" style="word-break: break-all">${targetText}</a>`
+        : `<span style="word-break: break-all">${targetText}</span>`
       return `
         <div>
-          <div>source节点：<a href="${getDetailLink(typeEnumRef.current.bloodConfigData,sourceType, sourceNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current?.nodeTypeSelect?.[sourceType]?.text}(${sourceNo})</a></div>
-          <div>target节点：<a href="${getDetailLink(typeEnumRef.current.bloodConfigData,targetType, targetNo)}" target="_blank" style="word-break: break-all">${typeEnumRef.current?.nodeTypeSelect?.[targetType]?.text}(${targetNo})</a></div>
+          <div>source节点：${sourceHtml}</div>
+          <div>target节点：${targetHtml}</div>
         </div>
-      `;
+      `
     }
 
   })
