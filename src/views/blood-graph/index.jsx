@@ -92,6 +92,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       },
     })
     newToolbar.graph = graphInstance.current //为工具栏绑定graph
+    newEdgeToolTip.graph =  graphInstance.current
 
     // 绑定事件
     graphInstance.current.on('node:click', async function (evt) {
@@ -99,6 +100,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       // 入边、出边
       const relatedEdges = [...item.getInEdges(), ...item.getOutEdges()]
       const itemData = item.getModel()
+      console.log('click', itemData)
       //下一次点击的节点和上一个不一致
       const prevNode = selectedNodeRef.current.selectedNode
       if (prevNode?.getModel()?.id !== itemData.id) {

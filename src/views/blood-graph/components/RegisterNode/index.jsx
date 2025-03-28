@@ -41,12 +41,12 @@ function wrapText(text, maxWidth, fontSize) {
 export const registerCustomNode = (typeEnumRef) => {
   G6.registerNode('custom-node', { //自定义
     draw(cfg, group) { //cfg 节点的配置项 
-      const { id, root } = cfg
-      const [nodeType, text] = id.split('|')
+      const { id, root, nodeName } = cfg
+      const nodeType = id.split('|')[0]
 
       //动态计算节点的高度
       const maxTextWidth = nodeConfig.width - nodeConfig.colorBarWidth - nodeConfig.padding * 2
-      const lines = wrapText(text, maxTextWidth, nodeConfig.fontSize)
+      const lines = wrapText(nodeName, maxTextWidth, nodeConfig.fontSize)
       const dynamicHeight = lines.length * nodeConfig.lineHeight + nodeConfig.padding * 2
 
       const shapeGroup = group.addGroup()
@@ -126,7 +126,7 @@ export const registerCustomNode = (typeEnumRef) => {
           const model = item.getModel()
           const nodeType = model?.id.split('|')[0]
           mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 });
-          colorBar?.attr({ fill: NODE_TYPE_COLORS[nodeType] || '#d9d9d9' });
+          colorBar?.attr({ fill: typeEnumRef?.current?.bloodConfigData[nodeType].color || '#d9d9d9' });
           colorBar?.attr({ stroke: '#fff', lineWidth: 1 });
         }
       }
@@ -139,7 +139,7 @@ export const registerCustomNode = (typeEnumRef) => {
           const model = item.getModel()
           const nodeType = model?.id.split('|')[0]
           mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 });
-          colorBar?.attr({ fill: NODE_TYPE_COLORS[nodeType] || '#d9d9d9' });
+          colorBar?.attr({ fill: typeEnumRef?.current?.bloodConfigData[nodeType].color  || '#d9d9d9' });
           colorBar?.attr({ stroke: '#fff', lineWidth: 1 });
         }
       }

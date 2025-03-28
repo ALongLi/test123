@@ -25,25 +25,27 @@ export function customizedToolTip(typeEnumRef) {
     getContent: (e) => {
       const outDiv = document.createElement('div')
       const node = e.item.getModel()
-      const { id } = node
-      const [type, ruleNo] = id.split('|')
-      const linkToUrl = getDetailLink(typeEnumRef.current.bloodConfigData, type, ruleNo)
+      const { id, nodeName } = node
+      const type = id.split('|')[0]
+      const linkToUrl = getDetailLink(typeEnumRef.current.bloodConfigData, type, nodeName)
       const currentNodeInfoHtml = linkToUrl.length != 0 ?
         `<div style="display:flex">
           <div style="flex-shrink: 0;width:90px;text-align:right;"> 当前节点： </div>
-          <a key="view" href='${getDetailLink(typeEnumRef.current.bloodConfigData, type, ruleNo)}' target="_blank">
-            ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${ruleNo})
+          <a key="view" href='${getDetailLink(typeEnumRef.current.bloodConfigData, type, nodeName)}' target="_blank">
+            ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${nodeName})
           </a>
         </div>`:
         `<div style="display:flex">
         <div style="flex-shrink: 0;width:90px;text-align:right;"> 当前节点： </div>
-          ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${ruleNo})
+          ${typeEnumRef.current?.nodeTypeSelect?.[type].text}(${nodeName})
       </div>`
 
       // 找到节点的依赖节点(父)、子节点(子)
       let sourceNodes = e.item.getNeighbors('source')
       sourceNodes = sourceNodes?.map(item => {
-        const [innerType, innerNo] = item.getModel().id.split('|')
+        const node = item.getModel()
+        const { id, nodeName: innerNo } = node
+        const innerType = id.split('|')[0]
         const linkUrl = getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)
         return linkUrl.length != 0 ?
           `<div><a href="${linkUrl}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>` :
@@ -53,7 +55,9 @@ export function customizedToolTip(typeEnumRef) {
 
       let targetNodes = e.item.getNeighbors('target')
       targetNodes = targetNodes?.map(item => {
-        const [innerType, innerNo] = item.getModel().id.split('|')
+        const node = item.getModel()
+        const { id, nodeName: innerNo } = node
+        const innerType = item.getModel().id.split('|')[0]
         const linkUrl = getDetailLink(typeEnumRef.current.bloodConfigData, innerType, innerNo)
         return linkUrl.length != 0 ?
           `<div><a href="${linkUrl}" target="_blank" style="word-break: break-all">${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</a></div>` :

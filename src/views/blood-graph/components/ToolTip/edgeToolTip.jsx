@@ -10,14 +10,13 @@ export function customizedEdgeToolTip(typeEnumRef) {
     getContent: e => {
       const model = e.item.getModel()
       const { source, target } = model
+      const sourceText = edgeToolTip.graph.findById(source).getModel().nodeName
+      const targetText = edgeToolTip.graph.findById(target).getModel().nodeName
       const [sourceType, sourceNo] = source.split('|')
       const [targetType, targetNo] = target.split('|')
 
       const sourceLink = getDetailLink(typeEnumRef.current.bloodConfigData, sourceType, sourceNo)
       const targetLink = getDetailLink(typeEnumRef.current.bloodConfigData, targetType, targetNo)
-
-      const sourceText = `${typeEnumRef.current?.nodeTypeSelect?.[sourceType]?.text}(${sourceNo})`
-      const targetText = `${typeEnumRef.current?.nodeTypeSelect?.[targetType]?.text}(${targetNo})`
 
       const sourceHtml = sourceLink
         ? `<a href="${sourceLink}" target="_blank" style="word-break: break-all">${sourceText}</a>`
