@@ -135,7 +135,6 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
       // 节点的tooltip显示
       const model = item.getModel()
-      debugger
       //将渲染坐标转换为 Canvas 画布坐标
       const canvasPoint = graphInstance.current.getCanvasByPoint(model.x + 135, model.y)
 
@@ -230,11 +229,12 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
     if (graphData.nodes.length > 0) {
       graphInstance.current.data(graphData)
       graphInstance.current.render()
+      setSelectedNode(null)
 
-      // 需要延迟执行确保渲染完成
+      // 需要延迟执行确保渲染完成,后进行位置置中
       setTimeout(() => {
         centerGraph(graphInstance.current)
-      }, 0)
+      }, 10)
     }
 
   }, [graphData])
