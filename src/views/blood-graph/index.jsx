@@ -139,6 +139,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       //将渲染坐标转换为 Canvas 画布坐标
       const canvasPoint = graphInstance.current.getCanvasByPoint(model.x + 135, model.y)
 
+      clearTimeout(hideTimer.current) //清除所有的定时器
       if (tooltipContainerRef.current) {
         tooltipContainerRef.current.style.display = `block`
         tooltipContainerRef.current.style.left = `${canvasPoint.x}px`
