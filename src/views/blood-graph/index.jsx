@@ -7,6 +7,7 @@ import { customizedEdgeToolTip } from './components/ToolTip/edgeToolTip'
 import { customizedToolTip } from './components/ToolTip/nodeToolTip'
 import { registerCustomNode } from './components/RegisterNode'
 import FlowDescView from './components/FlowDescView'
+import { getToolTipDetail } from './components/ToolTip/nodeToolTip'
 import { getEnumMap, getEnumList, getNewEnumMap } from '@/utils'
 import { queryBloodGraph } from '@/services/blood-line'
 import { useSelector } from 'react-redux'
@@ -34,6 +35,11 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
     nodeTypeSelect: getEnumMap(nodeTypeSelect, 'desc'), //从接口取得所有类型
     bloodConfigData //从qconfig类型取的颜色、跳链
   }
+  const tooltipContainerRef = useRef(null) //节点的tooltip
+  const isHoverTooltip = useRef(null)
+  const hideTimer = useRef(null);
+
+
 
 
   const initGraph = () => {
@@ -54,11 +60,10 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
     //自定义节点
     registerCustomNode(typeEnumRef)
     //自定义toolTip
-    const newToolTip = customizedToolTip(typeEnumRef)
     const newEdgeToolTip = customizedEdgeToolTip(typeEnumRef)
     graphInstance.current = new Graph({
       container: 'container',
-      plugins: [newToolbar, newToolTip, newEdgeToolTip],
+      plugins: [newToolbar, newEdgeToolTip],
       width: container.scrollWidth,
       height: container.scrollHeight || 600,
       defaultNode: {
@@ -68,12 +73,6 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       defaultEdge: {
         type: 'cubic-vertical',
         style: {
-          // endArrow: {
-          //   path: 'M 0,0 L 10,5 L 10,-5 Z', // 箭头形状控制
-          //   fill: '#DCDCDC',     // 填充色
-          //   // stroke: '#1890ff',   // 边框色
-          //   lineWidth: 1,        // 边框粗细
-          // },
           endArrow: true,
           obstacle: {
             margin: 8 // 与节点保持10px间距
@@ -94,6 +93,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
     })
     newToolbar.graph = graphInstance.current //为工具栏绑定graph
     newEdgeToolTip.graph = graphInstance.current
+
 
     // 绑定事件
     graphInstance.current.on('node:click', async function (evt) {
@@ -132,6 +132,45 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
     graphInstance.current.on('node:mouseenter', async function (evt) {
       const item = evt.item
       graphInstance.current.setItemState(item, 'hover', true)
+
+      // 节点的tooltip显示
+      const model = item.getModel()
+      debugger
+      //将渲染坐标转换为 Canvas 画布坐标
+      const canvasPoint = graphInstance.current.getCanvasByPoint(model.x+135, model.y)
+
+      if (tooltipContainerRef.current) {
+        tooltipContainerRef.current.style.display = `block`
+        tooltipContainerRef.current.style.left = `${canvasPoint.x}px`
+        tooltipContainerRef.current.style.top = `${canvasPoint.y}px`
+        tooltipContainerRef.current.innerHTML = getToolTipDetail(typeEnumRef, item)
+      } else {
+        //为空，初始化一个div
+        const tooltipContainer = document.createElement('div')
+
+        tooltipContainer.addEventListener('mouseenter', (e) => {
+          console.log('进入', e.target)
+          isHoverTooltip.current = true
+        })
+        tooltipContainer.addEventListener('mouseleave', (e) => {
+          console.log('离开', e.target)
+          isHoverTooltip.current = false
+          hideTimer.current = setTimeout(() => {
+            if (!isHoverTooltip.current) {
+              tooltipContainer.style.display = 'none'
+            }
+          }, 100);
+        })
+        tooltipContainer.className = 'blood_graph_tips_container'
+        tooltipContainer.innerHTML = getToolTipDetail(typeEnumRef, item)
+        tooltipContainer.style.position = 'absolute'
+        tooltipContainer.style.left = `${canvasPoint.x+20}px`
+        tooltipContainer.style.top = `${canvasPoint.y}px`
+        container.appendChild(tooltipContainer)
+        tooltipContainerRef.current = tooltipContainer
+
+      }
+
     })
 
     graphInstance.current.on('node:mouseleave', async function (evt) {
@@ -141,6 +180,16 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       if (!isSelected) {
         graphInstance.current.setItemState(item, 'hover', false)
       }
+
+
+      // 延迟隐藏 Tooltip
+      hideTimer.current = setTimeout(() => {
+        if (!isHoverTooltip.current && tooltipContainerRef.current) {
+          setTimeout(() => {
+            tooltipContainerRef.current.style.display = 'none';
+          }, 100);
+        }
+      }, 100);
     })
 
     graphInstance.current.on('edge:mouseenter', async function (evt) {
@@ -203,6 +252,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
     }
     return () => {
       document.removeEventListener('fullscreenchange', handleResize)
+      clearTimeout(hideTimer.current) //清除定时器
     }
   }, [])
 
@@ -217,7 +267,6 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
   //点击右上角图标，高亮同种类型的所有节点
   const highlightTypeNode = (targetType) => {
-    // console.log('111', targetType)
     // 判断是否是同一个类型二次点击
     const isSameType = selectedNodeType === targetType
 
@@ -356,7 +405,9 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
     <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
       <div>
-        <div id="container" className="container" style={{ backgroundColor: '#fff' }}></div>
+        <div id="container" className="container" style={{ backgroundColor: '#fff' }}>
+
+        </div>
       </div>
     </Card>
   </div>
