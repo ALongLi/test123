@@ -147,7 +147,7 @@ export const registerCustomNode = (typeEnumRef) => {
       if (name === 'highlight') { // 关键：监听内置状态
         const isRoot = item.getModel().root
         if (value) {
-          !isRoot ? mainRect.attr({ fill: '#ccffcc' }) : mainRect.attr({ fill: '#bae0ff' })
+          !isRoot ? mainRect.attr({ fill: '#FFE4E1' }) : mainRect.attr({ fill: '#bae0ff' })
         } else { //取消高亮
           !isRoot ? mainRect.attr({ fill: '#fff' }) : mainRect.attr({ fill: '#bae0ff' })
         }

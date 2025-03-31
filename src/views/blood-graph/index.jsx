@@ -27,6 +27,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
   })
   const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
   const [selectedNode, setSelectedNode] = useState()
+  const [selectedNodeType, setSelectedNodeType] = useState(null) //高亮的节点类型
   const selectedNodeRef = useRef(selectedNode)
   const typeEnumRef = useRef()
   typeEnumRef.current = {
@@ -216,23 +217,18 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
   //点击右上角图标，高亮同种类型的所有节点
   const highlightTypeNode = (targetType) => {
-    console.log('111', targetType)
-    // 遍历找出同种类型的节点
-    // const filteredNodeIdArr = graphInstance.current.findAll('node', (node) => {
-    //   const type = node.getModel().id.split('|')[0]
-    //   if (type == targetType) {
-    //     graphInstance.current.setItemState(node, 'selected', true)
-    //     return node
-    //   }
-    // })
-    // console.log('filteredNodeIdArr', filteredNodeIdArr)
+    // console.log('111', targetType)
+    // 判断是否是同一个类型二次点击
+    const isSameType = selectedNodeType === targetType
+
+    // 更新选中状态
+    setSelectedNodeType(isSameType ? null : targetType) //重复点击节点类型，高亮状态消失
+
     graphData.nodes.map(item => {
       const type = item.id.split('|')[0]
-      if (type == targetType) {
-        graphInstance.current.setItemState(graphInstance.current.findById(item.id), 'highlight', true)
-      } else {
-        graphInstance.current.setItemState(graphInstance.current.findById(item.id), 'highlight', false)
-      }
+      const node = graphInstance.current.findById(item.id)
+      const shouldHighlight = !isSameType && type === targetType
+      graphInstance.current.setItemState(node, 'highlight', shouldHighlight)
     })
 
   }
@@ -358,7 +354,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
 
 
-    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
+    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
       <div>
         <div id="container" className="container" style={{ backgroundColor: '#fff' }}></div>
       </div>
