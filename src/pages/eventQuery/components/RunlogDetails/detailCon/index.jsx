@@ -6,7 +6,8 @@ import { useAsyncEffect, useSetState } from 'ahooks';
 import { isCanOption } from '@/utils/member'
 
 export default function logDetail(props) {
-  const { logDetail = [], collapseLimit } = props || {}
+  const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
+  debugger
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
@@ -293,7 +294,7 @@ export default function logDetail(props) {
   // DEBUG 数据展示
   const renderTraceLoggerDataList = (items, logPrefix) => {
     const dom = items.map((item, index) => {
-      return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px',wordWrap:'break-word' }}>{item}</div>
+      return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px', wordWrap: 'break-word' }}>{item}</div>
     })
 
     return <div className='traceLoggerBorder' style={{ display: 'block' }}>{dom}</div>

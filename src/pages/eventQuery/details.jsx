@@ -106,8 +106,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
 
     // qconfig请求日志折叠的上限 
-    const { code:limitCode, data:limitData } = await getQConfig('logLimit')
-    setLogContentCollapseLimit(Number(limitData['up-limit'])||0.03)
+    const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+    setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
 
   }, [])
 
@@ -794,14 +794,22 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       label: '同步日志详情',
       key: '7',
       children: (
-        <>{tabKey == 7 && <SynclogDetails requestReceive={details?.riskFact?.requestReceive}  roles={roles} collapseLimit={logContentCollapseLimit}></SynclogDetails>}</>
+        <>{tabKey == 7 && <SynclogDetails
+          attributeAndFeature={{ ...details?.riskFact?.attributes, ...details?.riskFact?.features }}
+          requestReceive={details?.riskFact?.requestReceive}
+          roles={roles}
+          collapseLimit={logContentCollapseLimit} />}</>
       ),
     },
     {
       label: '异步日志详情',
       key: '8',
       children: (
-        <>{tabKey == 8 && <AsynclogDetails requestReceive={details?.riskFact?.requestReceive}  roles={roles} collapseLimit={logContentCollapseLimit}></AsynclogDetails>}</>
+        <>{tabKey == 8 && <AsynclogDetails
+          attributeAndFeature={{ ...details?.riskFact?.attributes, ...details?.riskFact?.features }}
+          requestReceive={details?.riskFact?.requestReceive}
+          roles={roles}
+          collapseLimit={logContentCollapseLimit} />}</>
       ),
     },
   ]
