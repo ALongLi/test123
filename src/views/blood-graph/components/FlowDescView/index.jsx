@@ -4,9 +4,9 @@ const FlowDescView = ({ graphInstance, relatedTypes, typeEnumRef, highlightTypeN
 
 
   return (
-    <div className='df aic'>
+    <div className='df aic'  >
       <div>节点类型：</div>
-      <div className='df aic' style={{ maxWidth: '70vw', flexWrap: 'wrap',justifyContent:'flex-end' }}>
+      <div className='df aic' style={{  flexWrap: 'wrap',maxWidth:'70vw'}}>
         {relatedTypes.map(item => {
           return <div
             key={item}
