@@ -37,7 +37,6 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
   }
   const tooltipContainerRef = useRef(null) //节点的tooltip
   const isHoverTooltip = useRef(null)
-  const hideTimer = useRef(null);
 
 
 
@@ -135,9 +134,8 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
       // 节点的tooltip显示
       const model = item.getModel()
-      debugger
       //将渲染坐标转换为 Canvas 画布坐标
-      const canvasPoint = graphInstance.current.getCanvasByPoint(model.x+135, model.y)
+      const canvasPoint = graphInstance.current.getCanvasByPoint(model.x + 135, model.y)
 
       if (tooltipContainerRef.current) {
         tooltipContainerRef.current.style.display = `block`
@@ -155,16 +153,17 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
         tooltipContainer.addEventListener('mouseleave', (e) => {
           console.log('离开', e.target)
           isHoverTooltip.current = false
-          hideTimer.current = setTimeout(() => {
-            if (!isHoverTooltip.current) {
-              tooltipContainer.style.display = 'none'
-            }
-          }, 100);
+          tooltipContainer.style.display = 'none'
+          // hideTimer.current = setTimeout(() => {
+          //   if (!isHoverTooltip.current) {
+          //     tooltipContainer.style.display = 'none'
+          //   }
+          // }, 100);
         })
         tooltipContainer.className = 'blood_graph_tips_container'
         tooltipContainer.innerHTML = getToolTipDetail(typeEnumRef, item)
         tooltipContainer.style.position = 'absolute'
-        tooltipContainer.style.left = `${canvasPoint.x+20}px`
+        tooltipContainer.style.left = `${canvasPoint.x + 20}px`
         tooltipContainer.style.top = `${canvasPoint.y}px`
         container.appendChild(tooltipContainer)
         tooltipContainerRef.current = tooltipContainer
@@ -181,15 +180,23 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
         graphInstance.current.setItemState(item, 'hover', false)
       }
 
+      if (!isHoverTooltip.current && tooltipContainerRef.current) {
+        tooltipContainerRef.current.style.display = 'none'
+        // setTimeout(() => {
+        //   tooltipContainerRef.current.style.display = 'none';
+        // }, 100);
+      }
 
       // 延迟隐藏 Tooltip
-      hideTimer.current = setTimeout(() => {
-        if (!isHoverTooltip.current && tooltipContainerRef.current) {
-          setTimeout(() => {
-            tooltipContainerRef.current.style.display = 'none';
-          }, 100);
-        }
-      }, 100);
+      // hideTimer.current = setTimeout(() => {
+      //   debugger
+      //   if (!isHoverTooltip.current && tooltipContainerRef.current) {
+      //     tooltipContainerRef.current.style.display = 'none'
+      //     // setTimeout(() => {
+      //     //   tooltipContainerRef.current.style.display = 'none';
+      //     // }, 100);
+      //   }
+      // }, 100);
     })
 
     graphInstance.current.on('edge:mouseenter', async function (evt) {
@@ -252,7 +259,6 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
     }
     return () => {
       document.removeEventListener('fullscreenchange', handleResize)
-      clearTimeout(hideTimer.current) //清除定时器
     }
   }, [])
 
