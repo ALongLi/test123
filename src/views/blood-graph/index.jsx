@@ -29,7 +29,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
   const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
   const [selectedNode, setSelectedNode] = useState()
   const [selectedNodeType, setSelectedNodeType] = useState(null) //高亮的节点类型
-  const selectedNodeRef = useRef(selectedNode)
+  const selectedNodeRef = useRef()
   const typeEnumRef = useRef()
   typeEnumRef.current = {
     nodeTypeSelect: getEnumMap(nodeTypeSelect, 'desc'), //从接口取得所有类型
@@ -301,13 +301,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
       filterKeys: filterKeys ? filterKeys.split(',') : []
     })
     if (code == '0') {
-      const { allNodes, edges, relatedTypes: usedTypes } = body
-      const nodes = allNodes.map(item => {
-        return {
-          ...item,
-          id: item.key
-        }
-      })
+      const { allNodes: nodes, edges, relatedTypes: usedTypes } = body
       setGraphData({ nodes, edges })
       setRelatedTypes(usedTypes)
     } else {

@@ -57,7 +57,7 @@ export const registerCustomNode = (typeEnumRef) => {
           y: 0,
           width: nodeConfig.colorBarWidth,
           height: dynamicHeight,
-          fill: typeEnumRef?.current?.bloodConfigData[nodeType].color || '#d9d9d9', // 根据类型取色
+          fill: typeEnumRef?.current?.bloodConfigData?.[nodeType]?.color || '#d9d9d9', // 根据类型取色
           radius: [4, 0, 0, 4], // 左侧圆角
           zIndex: 1
         },
