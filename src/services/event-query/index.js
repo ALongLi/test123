@@ -44,6 +44,15 @@ export function queryTraceLog(param) {
   })
 }
 
+// 获取日志某个节点的子节点getDependChildren
+export function getDependChildren(param) {
+  return post({
+    url: `traceLog/dependProperty`,
+    param,
+    showMsg: true,
+  })
+}
+
 // 通过CP点获取详情
 
 export function getDetailByEpNo(epNo) {

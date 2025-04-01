@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useRef, useMemo, forwardRef, useCallback, useImperativeHandle } from 'react'
-import { Tooltip, Tree, Switch } from 'antd'
+import { Tooltip, Tree, Switch, message } from 'antd'
 import { LeftCircleOutlined, LeftOutlined, DownOutlined, RightCircleOutlined } from '@ant-design/icons'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks';
+import { queryTraceLog, getDependChildren } from '@/services/event-query'
 import { isCanOption } from '@/utils/member'
+import { debounce } from 'lodash-es'
+
 
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
-  debugger
+  console.log('值数据', attributeAndFeature)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
@@ -80,24 +83,136 @@ export default function logDetail(props) {
     return bytes;
   }
 
-  const LogDetailItem = React.memo(({ isGlobalSwitch, setIsGlobalSwitch, item, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
+
+
+  const LogDetailItem = React.memo(({ tooltipContainerRef, isGlobalSwitch, setIsGlobalSwitch, item, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
     const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
     const isUpLimit = checkSize(item.data.traceLoggerData.join(','))
     const isHasChild = item.nodes && item.nodes.length != 0
-    const directChild = item
 
     const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
     const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
     useEffect(() => {
+      // console.log('currentKey',currentKey)
+      // debugger
       setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState ? isUpLimit : parentExpandState));
       setIsChildContentExpand(parentExpandState);
     }, [parentExpandState]); // 只监听 parentExpandState
 
+    // const handleMouseEnter = (event) => {
+    //   console.log('eeee', event)
+    //   if (tooltipContainerRef.current) {
+    //     tooltipContainerRef.current.style.display = `block`
+    //     tooltipContainerRef.current.innerHTML = `<div>123</div`
+    //     tooltipContainerRef.current.style.left = `${event.clientX + 20}px`
+    //     tooltipContainerRef.current.style.top = `${event.clientY}px`
+    //   } else {
+    //     //为空，初始化一个div
+    //     const tooltipContainer = document.createElement('div')
+    //     tooltipContainer.className = 'children_result_tips_container'
+    //     tooltipContainer.innerHTML = `<div>123<div>`
+    //     tooltipContainer.style.position = 'absolute'
+    //     tooltipContainer.style.left = `${event.clientX + 20}px`
+    //     tooltipContainer.style.top = `${event.clientY}px`
+    //     tooltipContainerRef.current = tooltipContainer
+    //     const root = document.querySelector('#root')
+    //     root.appendChild(tooltipContainer)
+    //     tooltipContainerRef.current = tooltipContainer //绑定ref
+    //   }
+    // }
+
+    const handleMouseEnter = debounce(async (event, nodeInfo) => {
+      console.log(event)
+      // 请求子节点信息
+      console.log('nodeInfo', nodeInfo)
+      let innerHtml
+      const { eventPoint, logPrefix, traceLoggerData } = nodeInfo
+      // 只有特征和属性，才需要展示toolTip子节点
+      const isShowTip = /特征|属性/.test(logPrefix)
+      if (isShowTip) {
+        const versionPattern = /version\s*:\s*(.*)/i
+        const version = traceLoggerData[0].match(versionPattern)[1].trim() //提取version
+        const nodePattern = /^([^\[]+)\[([^\]]+)\]$/
+        const match = logPrefix.match(nodePattern)
+        console.log(match[1].trim(), match[2].trim())
+        if (version) {
+          const { code, body, message: msg } = await getDependChildren({
+            eventPoint,
+            version,
+            nodeType: match[1].trim() == '特征' ? 'feature' : 'attribute',
+            nodeName: match[2].trim()
+          })
+          if (code == '0') {
+            const { attributes, features } = body
+            const innerAttributesHtmlArr = attributes.length != 0 ? attributes?.map(item => {
+              console.log('属性 ', item)
+              return `<div>
+              属性[${item}]: ${attributeAndFeature?.[item]?.value}
+              </div>`
+            }) : []
+
+            const innerFeaturesHtmlArr = features.length != 0 ? features?.map(item => {
+              console.log('特征 ', item)
+              return `<div>
+              特征[${item}]: ${attributeAndFeature?.[item]?.value}
+              </div>`
+            }) : []
+
+            const innerHtml = [...innerAttributesHtmlArr, ...innerFeaturesHtmlArr].join('') || '无子节点返回值'
+          } else {
+            message.info(msg || '当前节点的子节点获取失败')
+            innerHtml = `<div>当前节点的子节点获取失败<div>`
+          }
+
+        }
+      } else {
+        innerHtml = `<div>非特征/属性节点，不支持查看子节点结果<div>`
+      }
+
+      if (tooltipContainerRef.current) {
+        tooltipContainerRef.current.style.display = `block`
+        tooltipContainerRef.current.innerHTML = `<div>${innerHtml}</div`
+        tooltipContainerRef.current.style.left = `${event.clientX + 20}px`
+        tooltipContainerRef.current.style.top = `${event.clientY}px`
+      } else {
+        //为空，初始化一个div
+        const tooltipContainer = document.createElement('div')
+        tooltipContainer.className = 'children_result_tips_container'
+        tooltipContainer.innerHTML = `<div>${innerHtml}<div>`
+        tooltipContainer.style = {
+          backgroundColor: '#fff',
+          zIndex: 999
+        }
+        tooltipContainer.style.backgroundColor = '#fff'
+        tooltipContainer.style.padding = '8px'
+        tooltipContainer.style.maxHeight = '300px'
+        tooltipContainer.style.overflowY = 'auto'
+        tooltipContainer.style.position = 'absolute'
+        tooltipContainer.style.border = '0.5px solid #ccc'
+        tooltipContainer.style.boxShadow = '0 8px 12px 0 rgb(149 147 147)'
+        tooltipContainer.style.left = `${event.clientX + 20}px`
+        tooltipContainer.style.top = `${event.clientY - 20}px`
+        tooltipContainerRef.current = tooltipContainer
+        const root = document.querySelector('#root')
+        root.appendChild(tooltipContainer)
+        tooltipContainerRef.current = tooltipContainer //绑定ref
+      }
+
+
+    }, 500)
+
+    const handleMouseLeave = (event) => {
+      if (tooltipContainerRef.current) {
+        tooltipContainerRef.current.style.display = 'none'
+      }
+    }
+
 
     let renderedItems = useMemo(() => {
+
       return (<div
         key={currentKey}
         id={currentKey}
@@ -131,7 +246,15 @@ export default function logDetail(props) {
 
           }
         }}>
-          <span className='logPre'>{item.data.logPrefix}</span>
+          <div
+            onMouseEnter={(e) => handleMouseEnter(e, {
+              eventPoint: item.data.epNo,
+              logPrefix: item.data.logPrefix,
+              traceLoggerData: item.data.traceLoggerData
+            })}
+            onMouseLeave={handleMouseLeave}>
+            <span className='logPre'>{item.data.logPrefix}</span>
+          </div>
           <span className='logPre'>{'[' + item.data.ip + ']'}</span>
           <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
           <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
@@ -171,7 +294,8 @@ export default function logDetail(props) {
         <div className='logDetail'>
           <div className='detailContent'>
             {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-            {isHasChild && <LogDetailList
+            {isHasChild && isChildContentExpand && <LogDetailList
+              tooltipContainerRef={tooltipContainerRef}
               nodes={item.nodes}
               domain={anChorStr}
               parentExpandState={isChildContentExpand}
@@ -193,10 +317,13 @@ export default function logDetail(props) {
     // 核心比较逻辑：仅当 parentExpandState 变化时触发
     return prevProps.parentExpandState === nextProps.parentExpandState;
   }
-  );
+  )
 
-  const LogDetailList = ({ isGlobalSwitch, setIsGlobalSwitch, nodes, domain, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
+
+
+  const LogDetailList = ({ tooltipContainerRef, isGlobalSwitch, setIsGlobalSwitch, nodes, domain, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
     return nodes.map((item, index) => <LogDetailItem
+      tooltipContainerRef={tooltipContainerRef}
       item={item}
       key={item.dataIndex + item.data.logPrefix}
       parentExpandState={parentExpandState}
@@ -379,6 +506,18 @@ export default function logDetail(props) {
     const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的收缩，后面每一层都依赖上一层
     const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
+    const tooltipContainerRef = useRef(null) // 保存悬浮的数据
+    // const [showToolTip, setShowToolTip] = useState(false)
+
+    useEffect(() => {
+      return () => {
+        // document.removeEventListener('fullscreenchange', handleResize)
+        // clearTimeout(hideTimer.current) //清除定时器
+        tooltipContainerRef.current = null
+      }
+
+    }, [])
+
     return (<>
       <div className='headCon'>
         跟踪日志
@@ -417,6 +556,7 @@ export default function logDetail(props) {
                   setFirstLayerExpand={setFirstLayerExpand}
                   isGlobalSwitch={isGlobalSwitch}
                   setIsGlobalSwitch={setIsGlobalSwitch}
+                  tooltipContainerRef={tooltipContainerRef}
                 />
               </>
             }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
