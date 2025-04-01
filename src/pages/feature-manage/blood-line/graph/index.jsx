@@ -1,7 +1,7 @@
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 import BloodGraph from '@/views/blood-graph'
-import { getNodeTypeSelectList } from '@/services/blood-line'
+import { getNodeTypeSelectList,getGraphNodeTypeSelectList } from '@/services/blood-line'
 import { getQConfig } from '@/services/common'
 
 @MyHocPage
@@ -11,7 +11,7 @@ class Index extends BasePage {
     super(props)
   }
   async componentDidMount(ctx) {
-    const nodeTypeData = await getNodeTypeSelectList(ctx)
+    const nodeTypeData = await getGraphNodeTypeSelectList(ctx)
     let nodeTypeSelect = nodeTypeData.code === '0' ? nodeTypeData.body : []
     //节点的类型、颜色、跳链等
     const { code, data } = await getQConfig('bloodConfigData', 'properties')

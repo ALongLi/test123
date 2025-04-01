@@ -13,6 +13,16 @@ export async function getNodeTypeSelectList(ctx) {
     ctx
   )
 }
+// 血缘图谱
+export async function getGraphNodeTypeSelectList(ctx) {
+  return request(
+    {
+      url: 'common/getGraphNodeTypeSelectList ',
+      method: 'GET',
+    },
+    ctx
+  )
+}
 
 // 数据血缘节点-枚举值
 export function getDataBloodLineType() {
