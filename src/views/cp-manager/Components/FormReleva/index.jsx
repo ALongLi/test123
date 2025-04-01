@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space } from 'antd'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { formatAndOrLeft, handleCopyInfo } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
 import {
@@ -43,7 +43,7 @@ function Index(props) {
   const {
     title,
     inputDataSource: { fields = [], scenes = [], relatedActions = [] },
-    myGraphRef,
+    andOrRef,
     details: { mergeDataNo = '', conditionExpression = '' },
     goto,
     type,
@@ -54,7 +54,6 @@ function Index(props) {
   } = props
   const isView = type === 'view'
   const formRef = useRef()
-
   // 批量添加缓存字段
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [leftSource, setLeftSource] = useState({})
@@ -288,18 +287,18 @@ function Index(props) {
         </Col>
         <Col span={24}>
           <Card title="前置条件" style={{ marginBottom: 20 }} type="inner">
-            <GraphView
-              ref={myGraphRef}
-              graphRef={myGraphRef}
-              id="graph-strategy-event"
-              configNo={ruleNo}
-              configVersion={ruleVersion}
-              configType="mergeData"
-              graphData={conditionExpression}
-              attrFeature={leftSource}
-              highlightID={[]}
-              className={'graphBorder'}
-            />
+            {leftSource.list?.length > 0 && (
+              <NewAndOr
+                andOrRef={andOrRef}
+                data={conditionExpression}
+                configNo={ruleNo}
+                configVersion={ruleVersion}
+                configType="mergeData"
+                highlightID={[]}
+                attrFeature={leftSource}
+                mode={type}
+              />
+            )}
           </Card>
         </Col>
       </Row>

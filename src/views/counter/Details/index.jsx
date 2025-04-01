@@ -19,12 +19,12 @@ import {
   DeleteTwoTone,
   PlusCircleTwoTone,
   InfoCircleOutlined,
-  MinusCircleOutlined
+  MinusCircleOutlined,
 } from '@ant-design/icons'
-import { saveCounter, updateCounter,dimensionsSort } from '@/services/counter'
+import { saveCounter, updateCounter, dimensionsSort } from '@/services/counter'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { checkQualified } from '@/utils/common'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import EditTable from '../Components/EditTable'
 import { useSelector } from 'react-redux'
 // import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -114,7 +114,6 @@ export const splitStrategyList = [
   },
 ]
 
-
 export const splitMainList = [
   {
     label: '不拆',
@@ -124,8 +123,6 @@ export const splitMainList = [
     label: '拆',
     value: 'splitMain',
   },
- 
- 
 ]
 
 export const splitGuestList1 = [
@@ -137,8 +134,6 @@ export const splitGuestList1 = [
     label: '拆',
     value: 'splitGuest',
   },
- 
- 
 ]
 export const splitGuestList2 = [
   {
@@ -153,9 +148,6 @@ export const splitGuestList2 = [
     label: '拆(不区分顺序)',
     value: 'splitGuestNoOrder',
   },
- 
-  
- 
 ]
 const Details = (props) => {
   const {
@@ -172,7 +164,7 @@ const Details = (props) => {
     return { webSite: common.webSite }
   })
   const [form] = Form.useForm()
-  const myGraphRef = useRef()
+  const andOrRef = useRef()
   //统计项相关props
   const [dataSource, setDataSource] = useState(() => details?.actionList || [])
   const [editableKeys, setEditableRowKeys] = useState([])
@@ -180,16 +172,25 @@ const Details = (props) => {
   //统计项相关props ---end
   const [splitStrategyVal, setSplitStrategyVal] = useState(details?.splitStrategy || 'NONE')
 
-  const [splitGuestList,setSplitGuestList] = useState((details?.splitStrategy === 'BOTH_WITH_INDEX' || details?.splitStrategy === 'BOTH_CROSS_JOIN' || details?.splitStrategy === 'PRINCIPAL') ?  splitGuestList2 : splitGuestList1)
- // 主体拆分选择
+  const [splitGuestList, setSplitGuestList] = useState(
+    details?.splitStrategy === 'BOTH_WITH_INDEX' ||
+      details?.splitStrategy === 'BOTH_CROSS_JOIN' ||
+      details?.splitStrategy === 'PRINCIPAL'
+      ? splitGuestList2
+      : splitGuestList1
+  )
+  // 主体拆分选择
 
- /**
+  /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
-    const  principalList = values?.principals && values?.principals?.length > 0  ? values?.principals.map(item=>item.code) : []; // 主体列表
-  
+    const principalList =
+      values?.principals && values?.principals?.length > 0
+        ? values?.principals.map((item) => item.code)
+        : [] // 主体列表
+
     delete values.splitStrategyGuest
     delete values.splitStrategyMain
     let res = {}
@@ -203,53 +204,54 @@ const Details = (props) => {
       return false
     }
     const graphData = await myGraphRef.current.getGraphData()
-    if (graphData?.code === '0') {
+    const andOrData = await andOrRef.current.getData()
+    if (andOrData?.code === '0') {
       if (type === 'edit') {
         // 编辑保存
         res = await updateCounter({
           ...values,
-          principals:principalList,
+          principals: principalList,
           splitStrategy: splitStrategyVal,
-          dataFlowRule: graphData?.graphJSON,
+          dataFlowRule: andOrData?.graphJSON,
           actionList,
         })
       } else if (type === 'add' || type === 'copy') {
         // 新增与复制保存
         res = await saveCounter({
           ...values,
-          principals:principalList,
+          principals: principalList,
           splitStrategy: splitStrategyVal,
-          dataFlowRule: graphData?.graphJSON,
+          dataFlowRule: andOrData?.graphJSON,
           actionList,
         })
       }
       if (res.code === '0') {
         message.success('保存成功')
         goto('/counter')
-      } else if(res.code === '1003'){
-         Modal.confirm({
+      } else if (res.code === '1003') {
+        Modal.confirm({
           title: '确认保存？',
           icon: <ExclamationCircleOutlined />,
           content: res?.message || '与当前已有配置相似，确认是否需要强制添加？',
           okText: '确定',
           cancelText: '取消',
           onOk() {
-            if (type === 'edit'){
+            if (type === 'edit') {
               updateCounter({
                 ...values,
-                principals:principalList,
+                principals: principalList,
                 splitStrategy: splitStrategyVal,
-                dataFlowRule: graphData?.graphJSON,
+                dataFlowRule: andOrData?.graphJSON,
                 actionList,
                 skipCheckSimilarity: true,
               })
               goto('/counter')
-            }else if (type === 'add' || type === 'copy'){
+            } else if (type === 'add' || type === 'copy') {
               saveCounter({
                 ...values,
-                principals:principalList,
+                principals: principalList,
                 splitStrategy: splitStrategyVal,
-                dataFlowRule: graphData?.graphJSON,
+                dataFlowRule: andOrData?.graphJSON,
                 actionList,
                 skipCheckSimilarity: true,
               })
@@ -257,25 +259,24 @@ const Details = (props) => {
             }
           },
           onCancel() {
-            console.log('Cancel');
+            console.log('Cancel')
           },
-        });
-      }else if(res.code === '1001' && res.message?.indexOf('排序') > -1){
+        })
+      } else if (res.code === '1001' && res.message?.indexOf('排序') > -1) {
         Modal.confirm({
           title: '保存失败',
           icon: <ExclamationCircleOutlined />,
           content: res?.message || '多主体counter流量配置时，需对统计主体进行排序！ ',
           okText: '点此排序',
           cancelText: '取消',
-          onOk() {   
-              sortPrincipal()
+          onOk() {
+            sortPrincipal()
           },
           onCancel() {
-            console.log('Cancel');
+            console.log('Cancel')
           },
-        });
-      }
-      else {
+        })
+      } else {
         notification['error']({
           message: '保存失败!!!',
           description: res?.message,
@@ -287,62 +288,65 @@ const Details = (props) => {
       notification['error']({
         message: '流量规则信息错误',
         duration: 30,
-        description: <div className="notices">{graphData?.message.join('\n\r')}</div>,
+        description: <div className="notices">{andOrData?.message.join('\n\r')}</div>,
       })
     }
   }
   // 主体拆分下拉选择
-const handleSplitStrategyChangeMain = (val) => {
-  const guestSplit= form.getFieldValue('splitStrategyGuest')
-  // 主体设置拆分后  客体的下拉框要
-  if(val==='splitMain'){ // 主体拆
-    setSplitGuestList(splitGuestList2)
-    form.setFieldValue('splitStrategyGuest','')
-    if(guestSplit==='splitGuestOneToOne'){ // 客体拆 一一对应
-      setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆一一对应
-    }else if(guestSplit==='splitGuestNoOrder'){ // 客体拆 不区分顺序
-      setSplitStrategyVal('BOTH_CROSS_JOIN') // 拆-拆不区分顺序
-    }else{
-      setSplitStrategyVal('PRINCIPAL') // 拆-不拆
-    }
-
-  }else{ // 主体不拆
-    setSplitGuestList(splitGuestList1)
-    form.setFieldValue('splitStrategyGuest','')
-    if(guestSplit==='splitGuest'){ // 客体拆
-      setSplitStrategyVal('ACTION_FIELD') // 不拆-拆
-    }else{
-      setSplitStrategyVal('NONE') // 不拆-不拆
-    }
-   
-  }
-}
-
-// 客体拆分下拉选择
-const handleSplitStrategyChangeGuest = (val) => {
-  const mainSplit= form.getFieldValue('splitStrategyMain')
- 
-  if(mainSplit==='splitMain'){ // 主体拆
-      if(val==='splitGuestOneToOne'){ // 客体拆 一一对应
+  const handleSplitStrategyChangeMain = (val) => {
+    const guestSplit = form.getFieldValue('splitStrategyGuest')
+    // 主体设置拆分后  客体的下拉框要
+    if (val === 'splitMain') {
+      // 主体拆
+      setSplitGuestList(splitGuestList2)
+      form.setFieldValue('splitStrategyGuest', '')
+      if (guestSplit === 'splitGuestOneToOne') {
+        // 客体拆 一一对应
         setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆一一对应
-      }else  if(val==='splitGuestNoOrder'){ // 客体拆 不区分顺序
+      } else if (guestSplit === 'splitGuestNoOrder') {
+        // 客体拆 不区分顺序
         setSplitStrategyVal('BOTH_CROSS_JOIN') // 拆-拆不区分顺序
-
-      }else{
+      } else {
         setSplitStrategyVal('PRINCIPAL') // 拆-不拆
       }
-   
-   
-  }else{ // 主体不拆
-    if(val==='splitGuest'){ // 拆
-      setSplitStrategyVal('ACTION_FIELD') // 不拆-拆
-     
-    }else {
-      setSplitStrategyVal('NONE') // 不拆 - 不拆
-      
+    } else {
+      // 主体不拆
+      setSplitGuestList(splitGuestList1)
+      form.setFieldValue('splitStrategyGuest', '')
+      if (guestSplit === 'splitGuest') {
+        // 客体拆
+        setSplitStrategyVal('ACTION_FIELD') // 不拆-拆
+      } else {
+        setSplitStrategyVal('NONE') // 不拆-不拆
+      }
+    }
   }
- }
-}
+
+  // 客体拆分下拉选择
+  const handleSplitStrategyChangeGuest = (val) => {
+    const mainSplit = form.getFieldValue('splitStrategyMain')
+
+    if (mainSplit === 'splitMain') {
+      // 主体拆
+      if (val === 'splitGuestOneToOne') {
+        // 客体拆 一一对应
+        setSplitStrategyVal('BOTH_WITH_INDEX') // 拆-拆一一对应
+      } else if (val === 'splitGuestNoOrder') {
+        // 客体拆 不区分顺序
+        setSplitStrategyVal('BOTH_CROSS_JOIN') // 拆-拆不区分顺序
+      } else {
+        setSplitStrategyVal('PRINCIPAL') // 拆-不拆
+      }
+    } else {
+      // 主体不拆
+      if (val === 'splitGuest') {
+        // 拆
+        setSplitStrategyVal('ACTION_FIELD') // 不拆-拆
+      } else {
+        setSplitStrategyVal('NONE') // 不拆 - 不拆
+      }
+    }
+  }
 
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
@@ -360,42 +364,44 @@ const handleSplitStrategyChangeGuest = (val) => {
     }
   }
 
-  
   // 校验统计主体顺序并重新排序
 
-   const sortPrincipal = async() => {
-     
-      const  principalList = form.getFieldValue('principals');
-      if(!principalList ||principalList?.length<1 
-         || principalList.includes(undefined)
-         || principalList.includes(null)
-        
-         ){
-        message.error('请先填写完成统计主体')
-        return false
-      }
-      const  codeList = principalList?.map(item=>item?.code)
-      
-      if(!codeList || codeList?.length < 1 || codeList.includes(undefined) || codeList.includes(null)){
-        message.error('请先填写完成统计主体')
-        return false
-      }
-      const sortListRes = await dimensionsSort({
-        principals: codeList,
-      
-      })
-      const  {body:sortList, code,message:mes} = sortListRes || {}
-     
-      if(code && code == '0' &&  sortList && sortList.length >0 ){
-        const newPrincipalList = sortList.map(principal => ({ code: principal }))
-        form.setFieldsValue({principals:newPrincipalList})
-        message.success('主体排序成功')
-      }else{
-        message.error(mes || '请重试')
-      }
+  const sortPrincipal = async () => {
+    const principalList = form.getFieldValue('principals')
+    if (
+      !principalList ||
+      principalList?.length < 1 ||
+      principalList.includes(undefined) ||
+      principalList.includes(null)
+    ) {
+      message.error('请先填写完成统计主体')
+      return false
+    }
+    const codeList = principalList?.map((item) => item?.code)
 
+    if (
+      !codeList ||
+      codeList?.length < 1 ||
+      codeList.includes(undefined) ||
+      codeList.includes(null)
+    ) {
+      message.error('请先填写完成统计主体')
+      return false
+    }
+    const sortListRes = await dimensionsSort({
+      principals: codeList,
+    })
+    const { body: sortList, code, message: mes } = sortListRes || {}
+
+    if (code && code == '0' && sortList && sortList.length > 0) {
+      const newPrincipalList = sortList.map((principal) => ({ code: principal }))
+      form.setFieldsValue({ principals: newPrincipalList })
+      message.success('主体排序成功')
+    } else {
+      message.error(mes || '请重试')
+    }
   }
-  
+
   // 模糊查询属性字典 --end
   return (
     <div className="counter-details">
@@ -409,9 +415,24 @@ const handleSplitStrategyChangeGuest = (val) => {
           flowName: type === 'copy' ? `${details.flowName}_copy` : details?.flowName,
           splitStrategy: splitStrategyVal,
           platform: Array.isArray(details?.platform) ? details?.platform : [],
-          splitStrategyMain: (splitStrategyVal === 'PRINCIPAL' || splitStrategyVal === 'BOTH_WITH_INDEX' || splitStrategyVal === 'BOTH_CROSS_JOIN') ? 'splitMain' : 'notSplitMain',
-          splitStrategyGuest: (splitStrategyVal === 'ACTION_FIELD' ) ? 'splitGuest' : splitStrategyVal === 'BOTH_WITH_INDEX' ? 'splitGuestOneToOne': splitStrategyVal === 'BOTH_CROSS_JOIN'? 'splitGuestNoOrder' :'notSplitGuest',
-          principals: details?.principals && details?.principals.length > 0 ? details?.principals?.map(principal => ({ code: principal })): [{ code: null }],
+          splitStrategyMain:
+            splitStrategyVal === 'PRINCIPAL' ||
+            splitStrategyVal === 'BOTH_WITH_INDEX' ||
+            splitStrategyVal === 'BOTH_CROSS_JOIN'
+              ? 'splitMain'
+              : 'notSplitMain',
+          splitStrategyGuest:
+            splitStrategyVal === 'ACTION_FIELD'
+              ? 'splitGuest'
+              : splitStrategyVal === 'BOTH_WITH_INDEX'
+              ? 'splitGuestOneToOne'
+              : splitStrategyVal === 'BOTH_CROSS_JOIN'
+              ? 'splitGuestNoOrder'
+              : 'notSplitGuest',
+          principals:
+            details?.principals && details?.principals.length > 0
+              ? details?.principals?.map((principal) => ({ code: principal }))
+              : [{ code: null }],
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -497,9 +518,7 @@ const handleSplitStrategyChangeGuest = (val) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <Form.Item label="主客体拆分方式"
-                {...customLayout2}
-              >
+              <Form.Item label="主客体拆分方式" {...customLayout2}>
                 <Space>
                   <span>主体：</span>
                   <FormItem
@@ -509,7 +528,7 @@ const handleSplitStrategyChangeGuest = (val) => {
                     <Select
                       placeholder="请选择"
                       style={{ width: '200px' }}
-                     // allowClear
+                      // allowClear
                       disabled={type === 'edit' && details?.onlineData}
                       onChange={handleSplitStrategyChangeMain}
                       options={splitMainList}></Select>
@@ -528,7 +547,6 @@ const handleSplitStrategyChangeGuest = (val) => {
                       options={splitGuestList}></Select>
                   </FormItem>
 
-               
                   <Tooltip title="主客体多值拆分推送方式细节描述">
                     <a href="http://conf.ctripcorp.com/x/ZfIgSg" target="_blank" rel="noreferrer">
                       帮助文档
@@ -541,119 +559,112 @@ const handleSplitStrategyChangeGuest = (val) => {
               <FormItem label="流量规则"></FormItem>
             </Col>
             <Col span={24}>
-              <GraphView
-                ref={myGraphRef}
-                graphRef={myGraphRef}
-                id="graph-strategy"
+              <NewAndOr
+                andOrRef={andOrRef}
+                data={details?.dataFlowRule || ''}
                 configNo={ruleNo}
                 configVersion={ruleVersion}
                 configType="counter"
-                graphData={details?.dataFlowRule || ''}
                 highlightID={[]}
-                type={'counter'}
               />
             </Col>
             <Col span={24} className="mt20">
-                <FormList
-                  name="principals"
-                  initialValue={details?.principals && details?.principals.length > 0 ? details?.principals?.map(principal => ({ code: principal })): [{ code: null }]}
-                >
-                  {(fields, { add, remove }) => (
-                    <>
-                      {fields.map(({ key, name, fieldKey, ...restField }) => (
-
-                        <div 
-                          key={key} 
-                          style={{ 
-                            display: 'flex',
-                            alignItems: 'flex-start', // 顶部对齐防止换行错位
-                            gap: 10, // 控制元素间距
-                            marginBottom: 8 // 下方留白
+              <FormList
+                name="principals"
+                initialValue={
+                  details?.principals && details?.principals.length > 0
+                    ? details?.principals?.map((principal) => ({ code: principal }))
+                    : [{ code: null }]
+                }>
+                {(fields, { add, remove }) => (
+                  <>
+                    {fields.map(({ key, name, fieldKey, ...restField }) => (
+                      <div
+                        key={key}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start', // 顶部对齐防止换行错位
+                          gap: 10, // 控制元素间距
+                          marginBottom: 8, // 下方留白
+                        }}>
+                        <FormItem
+                          {...customLayout}
+                          {...restField}
+                          name={[name, 'code']}
+                          label={`主体${name + 1}：统计主体`}
+                          fieldKey={[fieldKey, 'code']}
+                          style={{
+                            width: '50%',
+                            marginBottom: 0, // 去除表单项默认间距
                           }}
-                        >
-                          <FormItem
-                             {...customLayout}
-                            {...restField}
-                            name={[name, 'code']}
-                            label={`主体${name+1}：统计主体`}
-                            fieldKey={[fieldKey, 'code']}
-                            style={{ 
-                              width: '50%',
-                              marginBottom: 0 // 去除表单项默认间距
-                            }}
-                            rules={[{ required: true, message: '请选择统计主体' }]}
-                          >
-                            <Select
-                              placeholder="请选择"
-                              allowClear
-                              showSearch
-                              style={{ width: '100%' }}
-                              onSearch={handleSearch}
-                              disabled={type === 'edit' && details?.onlineData}
-                            >
-                               {optionsList.map((item) => (
-                                <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
-                              ))}
-                            </Select>
-                          </FormItem>
-                          
-                          {/* 按钮容器 */}
-                          <div style={{ 
+                          rules={[{ required: true, message: '请选择统计主体' }]}>
+                          <Select
+                            placeholder="请选择"
+                            allowClear
+                            showSearch
+                            style={{ width: '100%' }}
+                            onSearch={handleSearch}
+                            disabled={type === 'edit' && details?.onlineData}>
+                            {optionsList.map((item) => (
+                              <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                            ))}
+                          </Select>
+                        </FormItem>
+
+                        {/* 按钮容器 */}
+                        <div
+                          style={{
                             display: 'flex',
                             alignItems: 'center',
                             height: 32, // 与Select高度对齐
-                            marginTop: 4 // 微调垂直对齐
+                            marginTop: 4, // 微调垂直对齐
                           }}>
-                             <PlusCircleTwoTone
-                               onClick={() => add()}
-                               style={{ 
-                                 padding: '0 4px',
-                                 height: 32 ,
-                                 marginRight: 5
-                               }}
-                               title='新增统计主体'
-                             />
-                           
-                            {fields?.length > 1 && (
-                              <DeleteTwoTone
-                                twoToneColor="#F90000"
-                                style={{ 
-                                  padding: '0 4px',
+                          <PlusCircleTwoTone
+                            onClick={() => add()}
+                            style={{
+                              padding: '0 4px',
+                              height: 32,
+                              marginRight: 5,
+                            }}
+                            title="新增统计主体"
+                          />
 
-                                  height: 32 
-                                }}
-                                title='删除统计主体'
-                                onClick={() => remove(name)}
-                              />
-                            )}
-                          </div>
+                          {fields?.length > 1 && (
+                            <DeleteTwoTone
+                              twoToneColor="#F90000"
+                              style={{
+                                padding: '0 4px',
+
+                                height: 32,
+                              }}
+                              title="删除统计主体"
+                              onClick={() => remove(name)}
+                            />
+                          )}
                         </div>
-                      ))}
-                    </>
-                  )}
-                </FormList>
-              </Col>
-              <Col span={24}>
-             <Space>
-                  <Button
-                    type='primary'
-                    style={{  marginLeft: '200px',marginTop:'10px'}} 
-                    onClick={sortPrincipal}
-
-                  
-                  >主体格式化排序</Button>
-                  <div style={{color:'#666',lineHeight:'20px',marginTop:'20px'}}>
-
-                      提示：主体排序顺序对应多主体流量查询视图入参传参顺序
-                    </div> 
-                    <div style={{color:'red',lineHeight:'20px',marginTop:'20px'}}>
-
-                      多个统计主体时此排序按钮必须点击
-                    </div>             
-                </Space>
-               
-              </Col>
-              {/* <FormItem
+                      </div>
+                    ))}
+                  </>
+                )}
+              </FormList>
+            </Col>
+            <Col span={24}>
+              <Space>
+                <Button
+                  type="primary"
+                  style={{ marginLeft: '200px', marginTop: '10px' }}
+                  onClick={sortPrincipal}>
+                  主体格式化排序
+                </Button>
+                <div style={{ color: '#666', lineHeight: '20px', marginTop: '20px' }}>
+                  提示：主体排序顺序对应多主体流量查询视图入参传参顺序
+                </div>
+                <div style={{ color: 'red', lineHeight: '20px', marginTop: '20px' }}>
+                  多个统计主体时此排序按钮必须点击
+                </div>
+              </Space>
+            </Col>
+            {/* <FormItem
                 label="统计主体"
                 name="principal"
                 rules={[{ required: true, message: '请选择' }]}>

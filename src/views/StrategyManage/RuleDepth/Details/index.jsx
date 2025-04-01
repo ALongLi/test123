@@ -20,7 +20,7 @@ import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { saveDeepRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { paramsToActions, actionsToParams } from '../../utils'
 import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
@@ -29,7 +29,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum } from '@/utils'
+import { platform, platformEnum,convertOfflineKeyToMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { cloneDeep, debounce } from 'lodash-es'
 import { getFuzzyActions } from '@/services/common'
@@ -80,7 +80,7 @@ const Details = (props) => {
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
-  const myGraphRef = useRef()
+  const andOrRef = useRef()
   // action决策配置
   const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
@@ -154,15 +154,13 @@ const Details = (props) => {
     const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
     if (offlineKeyRules && offlineKeyRules?.length > 0) {
       // 循环遍历 offlineKeyRules 数组
-      offlineKeyRules?.forEach((rule) => {
-        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-        conditionsArr?.forEach((conditionGroup) => {
-          conditionGroup?.conditions?.forEach((condition) => {
-            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-              // 匹配成功，给条件对象添加 flagStatus 属性
-              condition.flagStatus = 'light'
-            }
-          })
+      let offlineKeyRuleMap = convertOfflineKeyToMap(offlineKeyRules)
+      conditionsArr?.forEach((conditionGroup) => {
+        conditionGroup?.conditions?.forEach((condition) => {
+          if (offlineKeyRuleMap[`${condition?.leftValue}-${condition?.leftType}`]) {
+            // 匹配成功，给条件对象添加 flagStatus 属性
+            condition.flagStatus = 'light'
+          }
         })
       })
     }
@@ -256,14 +254,14 @@ const Details = (props) => {
   }
   // 深度规则保存
   const onOk = async (values) => {
-    const graphData = await myGraphRef.current.getGraphData()
-    if (graphData?.code === '0') {
+    const andOrData=await andOrRef.current.getData()
+    if (andOrData?.code === '0') {
       let res = await saveDeepRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
-        conditionExpression: graphData?.graphJSON,
-        offlineKeyRules: graphData?.offlineKeyRules,
+        conditionExpression: andOrData?.graphJSON,
+        offlineKeyRules: andOrData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {
@@ -273,7 +271,7 @@ const Details = (props) => {
     } else {
       notification['error']({
         message: '配置信息错误',
-        description: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
+        description: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
     }
   }
@@ -346,18 +344,15 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="配置信息" name="conditionExpression">
-          <GraphView
-            graphRef={myGraphRef}
-            ref={myGraphRef}
-            id="graph-strategy"
-            configNo={ruleNo}
-            configVersion={ruleVersion}
-            configType="deepRule"
-            graphData={conditionExpression || ''}
-            highlightID={[]}
-            isRuleFlag
-          />
-          {/* </FormItem> */}
+        <NewAndOr
+          andOrRef={andOrRef}
+          data={conditionExpression || ''}
+          configNo={ruleNo}
+          configVersion={ruleVersion}
+          configType="deepRule"
+          highlightID={[]}
+          isRuleFlag
+        />
         </Card>
         <Card title="决策信息">
           <FormItem

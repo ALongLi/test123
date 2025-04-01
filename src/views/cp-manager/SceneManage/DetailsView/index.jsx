@@ -18,7 +18,6 @@ import { connect, useSelector } from 'react-redux'
 import './index.scss'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { debounce } from 'lodash-es'
-import GraphView from '@/components/Graph2'
 const FormItem = Form.Item
 const layout = {
   labelCol: {

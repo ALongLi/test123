@@ -2,7 +2,13 @@ import React, { useState, useEffect, useImperativeHandle, memo, useRef } from 'r
 import { Input, Select, message, Button, Modal } from 'antd'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import { PlusCircleOutlined, CopyOutlined, DeleteOutlined, SafetyOutlined } from '@ant-design/icons'
+import {
+  PlusCircleOutlined,
+  CopyOutlined,
+  DeleteOutlined,
+  SafetyOutlined,
+  PlusOutlined,
+} from '@ant-design/icons'
 
 import { EnglishPrefix } from './config'
 import { generateid, deepClone } from '@/utils/common'
@@ -18,7 +24,7 @@ import './index.ctc.css'
 import './index.scss'
 
 export default function Index(props) {
-  const { data, attrFeature = {}, masterFlowNo, mode, configType } = props
+  const { andOrRef, data, attrFeature={}, masterFlowNo, mode = 'edit',isRuleFlag=false, configType } = props
   const datalength = String(data.length)
   const [treeSelectData, setTreeData] = useState({})
   const [operatorData, setOperator] = useState({})
@@ -45,7 +51,7 @@ export default function Index(props) {
     }
     if (data) {
       const tmpCondit = JSON.parse(data)
-      if (tmpData.conditions?.length > 0) {
+      if (tmpCondit.conditions?.length > 0) {
         tmpData = tmpCondit
       }
     }
@@ -54,6 +60,7 @@ export default function Index(props) {
 
   useEffect(() => {
     const init = async () => {
+      //这里用全量数据
       const operResult = await getOperatorsV2()
       let attrResult = { map: {}, list: [] }
       if (attrFeature && Object.keys(attrFeature).length > 0) {
@@ -69,6 +76,12 @@ export default function Index(props) {
     }
     init()
   }, [])
+  useEffect(()=>{
+    if (attrFeature.list?.length > 0) {
+      //左值业务逻辑取值，如果传了attrFeature则用传入的，否则调接口拿
+      setTreeData(attrFeature)
+    }
+  },[attrFeature.list?.length])
   useEffect(() => {
     if (data) {
       const tmpCondit = JSON.parse(data)
@@ -77,6 +90,14 @@ export default function Index(props) {
       }
     }
   }, [data.length])
+  useImperativeHandle(andOrRef, () => ({
+    //公开的函数
+    getData: async () => {
+      //返回的值
+      const result = await getData()
+      return result
+    },
+  }))
   //添加一行
   const addCondit = (groupIndex, index, type) => {
     const newdata = deepClone(conditData)
@@ -111,14 +132,14 @@ export default function Index(props) {
     const newdata = deepClone(conditData)
     if (type == 'leftValue') {
       //改了左值，业务处理
-      const leftValue = value ? value.split('-')[1] : ''
+      const leftValue = value  ? value.split('-')[1] : ''
       const newrow = {
         ...newdata.conditions[groupIndex]?.conditions[index],
         leftValue: leftValue,
         leftType: leftValue ? treeSelectData.map[value]['ruleType'] : '',
         operator: '',
         rightValue: '',
-        flagStatus:""
+        flagStatus: '',
       }
       newdata.conditions[groupIndex].conditions[index] = newrow
     }
@@ -138,9 +159,9 @@ export default function Index(props) {
     setCondition(newdata)
   }
   //添加组
-  const addGroup = (groupIndex) => {
+  const addGroup = (groupIndex, type) => {
     const newdata = deepClone(conditData)
-    newdata.conditions.splice(groupIndex + 1, 0, {
+    let newGroup = {
       logical: 'OR',
       type: 'CASCADE',
       id: generateid(),
@@ -154,7 +175,16 @@ export default function Index(props) {
         },
       ],
       alias: '',
-    })
+    }
+    if (type == 'copy') {
+      //copy出来的，需要把id改成新的
+      newGroup = deepClone(newdata.conditions[groupIndex])
+      newGroup.conditions?.forEach((item) => {
+        item.id = generateid()
+      })
+      newGroup['id'] = generateid()
+    }
+    newdata.conditions.splice(groupIndex + 1, 0, newGroup)
     setCondition(newdata)
   }
   //删除组
@@ -177,6 +207,7 @@ export default function Index(props) {
         <ConditionItem
           treeSelectData={treeSelectData}
           operatorData={operatorData}
+          mode={mode}
           key={conditItem.id}
           groupIndex={index}
           index={conditIndex}
@@ -184,6 +215,7 @@ export default function Index(props) {
           add={addCondit}
           del={delCondit}
           edit={editCondit}
+          isRuleFlag={isRuleFlag}
         />
       )
     })
@@ -233,61 +265,75 @@ export default function Index(props) {
   return (
     <>
       <div className="andor_root">
-        <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
-          <span className="w20 dib bgcd9e9f1 h40 pa t40b l-10 c0980f5 tac lh40 fwb">且</span>
-        </div>
-        <div className="w95b">
-          {conditData.conditions.map((item, index) => {
-            return (
-              <div className="expressItem" key={item.id}>
-                <div className="df jcsb">
-                  <Input
-                    className="w200 mb20"
-                    defaultValue={item.alias}
-                    onChange={(e) => {
-                      const newdata = deepClone(conditData)
-                      newdata.conditions[index]['alias'] = e.target.value
-                      setCondition(newdata)
-                    }}
-                  />
-                  <div>
-                    <a onClick={() => addGroup(index)}>
-                      <CopyOutlined className="fs20 mr5 ml5" />
-                    </a>
-                    <a onClick={() => delGroup(index)}>
-                      <DeleteOutlined className="fs20 cff0000" />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="df">
-                  {/* 这里是左侧且标识 */}
-                  <div className="mih80 w1 bgcefa907 ml20 mr20 pr">
-                    <span className="w20 dib bgcfceac7 h40 pa t30b l-10 cefa907 tac lh40 fwb">
-                      或
-                    </span>
-                  </div>
-                  {/* 这里是每行的条件 */}
-                  <div>{renderConditItem(item, index)}</div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-      <div>
-        {mode !== 'view' && (
-          <div className="mt20 tac">
-            <Button type="primary" className="mr10" onClick={allCheck}>
-              条件校验
-            </Button>
-
-            {configType && (
-              <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
-                测试
-              </Button>
-            )}
+        <div className="df">
+          <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
+            <span className="w20 dib bgcd9e9f1 h40 pa t40b l-10 c0980f5 tac lh40 fwb">且</span>
           </div>
+          <div className="w95b">
+            {conditData.conditions.map((item, index) => {
+              return (
+                <div className="expressItem" key={item.id}>
+                  <div className="df jcsb">
+                    <Input
+                      className="w200 mb20"
+                      defaultValue={item.alias}
+                      onChange={(e) => {
+                        const newdata = deepClone(conditData)
+                        newdata.conditions[index]['alias'] = e.target.value
+                        setCondition(newdata)
+                      }}
+                    />
+                    {mode != 'view' && (
+                      <div>
+                        <a onClick={() => addGroup(index, 'copy')} disabled={mode == 'view'}>
+                          <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
+                        </a>
+                        <a onClick={() => delGroup(index)} disabled={mode == 'view'}>
+                          <DeleteOutlined className="fs20 cff0000" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="df">
+                    {/* 这里是左侧且标识 */}
+                    <div className="mih80 w1 bgcefa907 ml20 mr20 pr">
+                      <span className="w20 dib bgcfceac7 h40 pa t30b l-10 cefa907 tac lh40 fwb">
+                        或
+                      </span>
+                    </div>
+                    {/* 这里是每行的条件 */}
+                    <div className='w100b'>{renderConditItem(item, index)}</div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+        {mode != 'view' && (
+          <div className="pl60 mt20">
+            <Button
+              icon={<PlusOutlined className="c015fac" />}
+              className="c0b8cf6 fwb"
+              onClick={() => {
+                const index = conditData.conditions.length - 1
+                //在数组末尾添加一条
+                addGroup(index)
+              }}>
+              添加且条件
+            </Button>
+          </div>
+        )}
+      </div>
+      <div className="mt20 tac">
+        <Button type="primary" className="mr10" onClick={allCheck}>
+          条件校验
+        </Button>
+
+        {configType && (
+          <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+            测试
+          </Button>
         )}
       </div>
     </>

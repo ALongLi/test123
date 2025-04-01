@@ -9,8 +9,7 @@ import { MyHocPage } from '@/components/BasePage'
 import { DownDetails } from '@/services/common'
 import { Button, Card, Col, Form, message, Modal, Row, Select, Space } from 'antd'
 import { useRef, useState } from 'react'
-
-import GraphView from '@/components/Graph2/index'
+import NewAndOr from '@/components/NewAndOr'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
 import { getCompletionRuleDetail, saveCompletionRule } from '@/services/rule-completion'
 import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
@@ -34,7 +33,7 @@ function Index(props) {
     goto,
     query: { epNo, type, ruleNo, ruleVersion },
   } = props
-  const myGraphRef = useRef()
+  const andOrRef = useRef()
 
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [form] = Form.useForm()
@@ -93,17 +92,21 @@ function Index(props) {
    */
   const onSubmit = async () => {
     let vals = await form.validateFields()
-
-    const graphData = await myGraphRef.current.getGraphData()
-
-    if (graphData?.code !== '0') return
+    const andOrData=await andOrRef.current.getData()
+    if (andOrData?.code !== '0') {
+      Modal.error({
+        title: '配置信息错误',
+        content: <div>{andOrData?.message.join('\n\r')}</div>,
+      })
+      return
+    }
 
     const data = await featureAsyncRef.current.getData()
     let res = await saveCompletionRule({
       ...details,
       ...vals,
       epNos: [vals.epNo],
-      conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
+      conditionExpression: andOrData?.graphJSON, // 配置信息条件配置提交
 
       rules: data,
     })
@@ -236,17 +239,14 @@ function Index(props) {
         </Card>
 
         <Card title="配置信息" name="conditionExpression">
-          <GraphView
-            ref={myGraphRef}
-            graphRef={myGraphRef}
-            id="graph-strategy"
-            configNo={ruleNo}
-            configVersion={ruleVersion}
-            configType="fastRule"
-            graphData={details?.conditionExpression || ''}
-            highlightID={[]}
-            isRuleFlag
-          />
+        <NewAndOr
+          andOrRef={andOrRef}
+          data={details?.conditionExpression || ''}
+          configNo={ruleNo}
+          configVersion={ruleVersion}
+          configType="COMPLETION_RULE"
+          highlightID={[]}
+        />
         </Card>
         <EditTableContractFeature
           title="补齐特征与属性"

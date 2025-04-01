@@ -27,7 +27,6 @@ import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { saveFastRule, getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { checkQualified } from '@/utils/common'
-import GraphView from '@/components/Graph2'
 import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
 import { actions } from '@/views/config/dataType'
@@ -99,7 +98,7 @@ const Details = (props) => {
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
-  const myGraphRef = useRef()
+  const andOrRef=useRef()
   // action决策配置
   const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
@@ -305,18 +304,18 @@ const Details = (props) => {
   }
   // 快速规则保存 提交接口
   const handleSubmit = async (values) => {
-    const graphData = await myGraphRef.current.getGraphData()
+    const andOrData=await andOrRef.current.getData()
     if (Array.isArray(values?.epNos)) {
       values.epNos = values?.epNos?.join()
     }
-    if (graphData?.code === '0') {
+    if (andOrData?.code === '0') {
       let res = await saveFastRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
         // epNos: values?.epNos?.join(),
         decisionCodes: values?.decisionCodes?.join(),
-        conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
-        offlineKeyRules: graphData?.offlineKeyRules,
+        conditionExpression: andOrData?.graphJSON, // 配置信息条件配置提交
+        offlineKeyRules: andOrData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
         riskLevelConfigId: riskLevelConfigId,
       })
@@ -328,7 +327,7 @@ const Details = (props) => {
     } else {
       warning({
         title: '配置信息错误',
-        content: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
+        content: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
     }
   }
@@ -485,19 +484,15 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="配置信息" name="conditionExpression">
-          <NewAndOr data={state.details?.conditionExpression || ''} />
-          <GraphView
-            ref={myGraphRef}
-            graphRef={myGraphRef}
-            id="graph-strategy"
+          <NewAndOr
+            andOrRef={andOrRef}
+            data={state.details?.conditionExpression || ''}
             configNo={ruleNo}
             configVersion={ruleVersion}
             configType="fastRule"
-            graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
             isRuleFlag
           />
-          {/* </FormItem> */}
         </Card>
         <Card title="决策信息">
           {decisionTable && decisionTable?.length > 0 ? (
