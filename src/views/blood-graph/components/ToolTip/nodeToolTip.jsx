@@ -2,7 +2,7 @@ import { Tooltip } from '@antv/g6'
 
 export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
   let link = ruleTypeEnum[ruleType]?.link
-  if (link.length == 0) return '' //部分节点没有跳链
+  if (link?.length == 0) return '' //部分节点没有跳链
 
   let noDetailArr = ['attribute']
   if (noDetailArr.includes(ruleType)) { //没有详情页，直接跳转列表页
@@ -14,9 +14,9 @@ export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
   return `${link}/detailsView?ruleNo=${ruleNo}`
 }
 
-export const getToolTipDetail = (typeEnumRef,modelItem) => {
-  const { id, nodeName } = modelItem.getModel()
-  const [type, ruleNo] = id.split('|')
+export const getToolTipDetail = (typeEnumRef, modelItem) => {
+  const { id, nodeName, nodeType: type, epNos } = modelItem.getModel()
+  const ruleNo = id.split('|')[1]
   const linkToUrl = getDetailLink(typeEnumRef?.current?.bloodConfigData, type, ruleNo)
   const currentNodeInfoHtml = linkToUrl.length != 0 ?
     `<div style="display:flex">
@@ -54,8 +54,12 @@ export const getToolTipDetail = (typeEnumRef,modelItem) => {
       `<div>${typeEnumRef.current.nodeTypeSelect[innerType]?.text}(${innerNo})</div>`
   }).join('') || '无'
 
+  const epNosHtml = epNos.map(item => {
+    return `<div>${item}</div>`
+  }).join('') || '无'
 
-  const innerHTML = `
+
+const innerHTML = `
   <div style="max-width:400px">
     ${currentNodeInfoHtml}
     <div style="display:flex">
@@ -70,10 +74,16 @@ export const getToolTipDetail = (typeEnumRef,modelItem) => {
         ${targetNodes}
       </div>
     </div>
+    <div style="display:flex">
+      <div style="flex-shrink: 0;width:90px;text-align:right;white-space: nowrap"> epNos： </div>
+      <div>
+        ${epNosHtml}
+      </div>
+    </div>
   </div>
   `
 
-  return innerHTML
+return innerHTML
 }
 
 

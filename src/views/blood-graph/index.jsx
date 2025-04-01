@@ -188,7 +188,6 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
 
       // 延迟隐藏 Tooltip
       hideTimer.current = setTimeout(() => {
-        debugger
         if (!isHoverTooltip.current && tooltipContainerRef.current) {
           tooltipContainerRef.current.style.display = 'none'
           // setTimeout(() => {
@@ -330,7 +329,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
                 required: true,
                 message: '请选择类别！',
               }]}>
-            <Select options={nodeTypeSelect} />
+            <ProFormSelect options={nodeTypeSelect} showSearch/>
           </FormItem>
         </Col>
         <Col span={6}>
