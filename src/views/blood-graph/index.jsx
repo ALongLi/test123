@@ -369,7 +369,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
                       placeholder='路径终点类型'
                       mode='multiple'
                       showSearch
-                      options={nodeTypeSelect}
+                      options={graphNodeTypeEnum}
                     />
                   </Col>
                 )}
@@ -380,7 +380,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
                         name='filterNodeType'
                         placeholder='节点类型'
                         showSearch
-                        options={nodeTypeSelect}
+                        options={graphNodeTypeEnum}
                       />
                     </Col>
                     <Col span={4}>
