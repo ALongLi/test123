@@ -16,7 +16,8 @@ export default function logDetail(props) {
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
-  const [isCollapsed, setIsCollapsed] = useState(true);
+  const [isCollapsed, setIsCollapsed] = useState(true)
+  const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
 
 
   const calculateDelayTime = (createdAt, committedAt) => {
@@ -102,28 +103,6 @@ export default function logDetail(props) {
       setIsChildContentExpand(parentExpandState);
     }, [parentExpandState]); // 只监听 parentExpandState
 
-    // const handleMouseEnter = (event) => {
-    //   console.log('eeee', event)
-    //   if (tooltipContainerRef.current) {
-    //     tooltipContainerRef.current.style.display = `block`
-    //     tooltipContainerRef.current.innerHTML = `<div>123</div`
-    //     tooltipContainerRef.current.style.left = `${event.clientX + 20}px`
-    //     tooltipContainerRef.current.style.top = `${event.clientY}px`
-    //   } else {
-    //     //为空，初始化一个div
-    //     const tooltipContainer = document.createElement('div')
-    //     tooltipContainer.className = 'children_result_tips_container'
-    //     tooltipContainer.innerHTML = `<div>123<div>`
-    //     tooltipContainer.style.position = 'absolute'
-    //     tooltipContainer.style.left = `${event.clientX + 20}px`
-    //     tooltipContainer.style.top = `${event.clientY}px`
-    //     tooltipContainerRef.current = tooltipContainer
-    //     const root = document.querySelector('#root')
-    //     root.appendChild(tooltipContainer)
-    //     tooltipContainerRef.current = tooltipContainer //绑定ref
-    //   }
-    // }
-
     const handleMouseEnter = debounce(async (event, nodeInfo) => {
       console.log(event)
       // 请求子节点信息
@@ -148,20 +127,18 @@ export default function logDetail(props) {
           if (code == '0') {
             const { attributes, features } = body
             const innerAttributesHtmlArr = attributes.length != 0 ? attributes?.map(item => {
-              console.log('属性 ', item)
               return `<div>
               属性[${item}]: ${attributeAndFeature?.[item]?.value}
               </div>`
             }) : []
 
             const innerFeaturesHtmlArr = features.length != 0 ? features?.map(item => {
-              console.log('特征 ', item)
               return `<div>
-              特征[${item}]: ${attributeAndFeature?.[item]?.value}
+              特征[${item}]: ${attributeAndFeature?.[item]?.value || '无返回值'}
               </div>`
             }) : []
 
-            const innerHtml = [...innerAttributesHtmlArr, ...innerFeaturesHtmlArr].join('') || '无子节点返回值'
+            innerHtml = [...innerAttributesHtmlArr, ...innerFeaturesHtmlArr].join('') || '无子节点返回值'
           } else {
             message.info(msg || '当前节点的子节点获取失败')
             innerHtml = `<div>当前节点的子节点获取失败<div>`
@@ -181,8 +158,11 @@ export default function logDetail(props) {
         //为空，初始化一个div
         const tooltipContainer = document.createElement('div')
         tooltipContainer.addEventListener('mouseenter', (e) => {
-          console.log('进入', e.target)
-          isHoverTooltip.current = true
+          isHoverTooltipRef.current = true
+        })
+        tooltipContainer.addEventListener('mouseleave', (e) => {
+          isHoverTooltipRef.current = false
+          tooltipContainer.style.display = 'none'
         })
 
         tooltipContainer.className = 'children_result_tips_container'
@@ -193,9 +173,10 @@ export default function logDetail(props) {
         tooltipContainer.style.overflowY = 'auto'
         tooltipContainer.style.position = 'absolute'
         tooltipContainer.style.border = '0.5px solid #ccc'
+        tooltipContainer.style.borderRadius = '6px'
         tooltipContainer.style.boxShadow = '0 8px 12px 0 rgb(149 147 147)'
-        tooltipContainer.style.left = `${event.clientX + 20}px`
-        tooltipContainer.style.top = `${event.clientY - 20}px`
+        tooltipContainer.style.left = `${event.clientX}px`
+        tooltipContainer.style.top = `${event.clientY}px`
         tooltipContainerRef.current = tooltipContainer
         const root = document.querySelector('#root')
         root.appendChild(tooltipContainer)
@@ -206,9 +187,11 @@ export default function logDetail(props) {
     }, 500)
 
     const handleMouseLeave = (event) => {
-      if (tooltipContainerRef.current) {
-        tooltipContainerRef.current.style.display = 'none'
-      }
+      setTimeout(() => {
+        if (tooltipContainerRef.current && !isHoverTooltipRef?.current) { //同时鼠标未进入tooltip区域
+          tooltipContainerRef.current.style.display = 'none'
+        }
+      }, 100)
     }
 
 
@@ -508,7 +491,6 @@ export default function logDetail(props) {
     const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
     const tooltipContainerRef = useRef(null) // 保存悬浮的数据
-    const isHoverTooltip = useRef() //绑定是否悬浮在
     // const [showToolTip, setShowToolTip] = useState(false)
 
     useEffect(() => {
@@ -516,6 +498,8 @@ export default function logDetail(props) {
         // document.removeEventListener('fullscreenchange', handleResize)
         // clearTimeout(hideTimer.current) //清除定时器
         tooltipContainerRef.current = null
+        debugger
+        // isHoverTooltipRef.current = null
       }
 
     }, [])
