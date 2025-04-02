@@ -14,7 +14,7 @@ import { useSelector } from 'react-redux'
 import './index.scss'
 
 const FormItem = Form.Item
-export default function Index({ nodeTypeSelect, bloodConfigData }) {
+export default function Index({ graphNodeTypeEnum,nodeTypeSelect, bloodConfigData }) {
 
   let eventPointRiskEnum = useSelector(({ common }) => {
     return common?.eventPointRisk?.riskList
@@ -329,7 +329,7 @@ export default function Index({ nodeTypeSelect, bloodConfigData }) {
                 required: true,
                 message: '请选择类别！',
               }]}>
-            <ProFormSelect options={nodeTypeSelect} showSearch/>
+            <ProFormSelect options={graphNodeTypeEnum} showSearch/>
           </FormItem>
         </Col>
         <Col span={6}>
