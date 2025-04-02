@@ -9,7 +9,7 @@ import {
   SafetyOutlined,
   PlusOutlined,
 } from '@ant-design/icons'
-
+import { ReactSortable } from 'react-sortablejs'
 import { EnglishPrefix } from './config'
 import { generateid, deepClone } from '@/utils/common'
 import {
@@ -24,7 +24,15 @@ import './index.ctc.css'
 import './index.scss'
 
 export default function Index(props) {
-  const { andOrRef, data, attrFeature={}, masterFlowNo, mode = 'edit',isRuleFlag=false, configType } = props
+  const {
+    andOrRef,
+    data,
+    attrFeature = {},
+    masterFlowNo,
+    mode = 'edit',
+    isRuleFlag = false,
+    configType,
+  } = props
   const datalength = String(data.length)
   const [treeSelectData, setTreeData] = useState({})
   const [operatorData, setOperator] = useState({})
@@ -76,12 +84,12 @@ export default function Index(props) {
     }
     init()
   }, [])
-  useEffect(()=>{
+  useEffect(() => {
     if (attrFeature.list?.length > 0) {
       //左值业务逻辑取值，如果传了attrFeature则用传入的，否则调接口拿
       setTreeData(attrFeature)
     }
-  },[attrFeature.list?.length])
+  }, [attrFeature.list?.length])
   useEffect(() => {
     if (data) {
       const tmpCondit = JSON.parse(data)
@@ -132,7 +140,7 @@ export default function Index(props) {
     const newdata = deepClone(conditData)
     if (type == 'leftValue') {
       //改了左值，业务处理
-      const leftValue = value  ? value.split('-')[1] : ''
+      const leftValue = value ? value.split('-')[1] : ''
       const newrow = {
         ...newdata.conditions[groupIndex]?.conditions[index],
         leftValue: leftValue,
@@ -219,7 +227,18 @@ export default function Index(props) {
         />
       )
     })
-    return itemTemp
+    return (
+      <ReactSortable
+        disabled={mode == 'view' ? true : false}
+        list={item.conditions}
+        setList={(newList) => {
+          let newdata = deepClone(conditData)
+          newdata.conditions[index].conditions = newList
+          setCondition(newdata)
+        }}>
+        {itemTemp}
+      </ReactSortable>
+    )
   }
   const allCheck = async () => {
     const { code, message } = await getData()
@@ -265,49 +284,67 @@ export default function Index(props) {
   return (
     <>
       <div className="andor_root">
+        <div className="pl20 mb10">
+          {mode != 'view' && (
+            <>
+              <div className="cff0000">操作小提示：</div>
+              <div className="cff0000">1.点击条件组空白处可拖动组</div>
+              <div className="cff0000">2.点击行元素，可拖动行内顺序</div>
+            </>
+          )}
+        </div>
         <div className="df">
           <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
             <span className="w20 dib bgcd9e9f1 h40 pa t40b l-10 c0980f5 tac lh40 fwb">且</span>
           </div>
           <div className="w95b">
-            {conditData.conditions.map((item, index) => {
-              return (
-                <div className="expressItem" key={item.id}>
-                  <div className="df jcsb">
-                    <Input
-                      className="w200 mb20"
-                      defaultValue={item.alias}
-                      onChange={(e) => {
-                        const newdata = deepClone(conditData)
-                        newdata.conditions[index]['alias'] = e.target.value
-                        setCondition(newdata)
-                      }}
-                    />
-                    {mode != 'view' && (
-                      <div>
-                        <a onClick={() => addGroup(index, 'copy')} disabled={mode == 'view'}>
-                          <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
-                        </a>
-                        <a onClick={() => delGroup(index)} disabled={mode == 'view'}>
-                          <DeleteOutlined className="fs20 cff0000" />
-                        </a>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="df">
-                    {/* 这里是左侧且标识 */}
-                    <div className="mih80 w1 bgcefa907 ml20 mr20 pr">
-                      <span className="w20 dib bgcfceac7 h40 pa t30b l-10 cefa907 tac lh40 fwb">
-                        或
-                      </span>
+            <ReactSortable
+              disabled={mode == 'view' ? true : false}
+              list={conditData.conditions}
+              setList={(newList) => {
+                const newdata = deepClone(conditData)
+                newdata.conditions = newList
+                setCondition(newdata)
+              }}>
+              {conditData.conditions.map((item, index) => {
+                return (
+                  <div className="expressItem" key={item.id}>
+                    <div className="df jcsb">
+                      <Input
+                        className="w200 mb20"
+                        defaultValue={item.alias}
+                        onChange={(e) => {
+                          const newdata = deepClone(conditData)
+                          newdata.conditions[index]['alias'] = e.target.value
+                          setCondition(newdata)
+                        }}
+                      />
+                      {mode != 'view' && (
+                        <div>
+                          <a onClick={() => addGroup(index, 'copy')} disabled={mode == 'view'}>
+                            <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
+                          </a>
+                          <a onClick={() => delGroup(index)} disabled={mode == 'view'}>
+                            <DeleteOutlined className="fs20 cff0000" />
+                          </a>
+                        </div>
+                      )}
                     </div>
-                    {/* 这里是每行的条件 */}
-                    <div className='w100b'>{renderConditItem(item, index)}</div>
+
+                    <div className="df">
+                      {/* 这里是左侧且标识 */}
+                      <div className="mih80 w1 bgcefa907 ml20 mr20 pr">
+                        <span className="w20 dib bgcfceac7 h40 pa t30b l-10 cefa907 tac lh40 fwb">
+                          或
+                        </span>
+                      </div>
+                      {/* 这里是每行的条件 */}
+                      <div className="w100b">{renderConditItem(item, index)}</div>
+                    </div>
                   </div>
-                </div>
-              )
-            })}
+                )
+              })}
+            </ReactSortable>
           </div>
         </div>
         {mode != 'view' && (

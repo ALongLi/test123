@@ -19,6 +19,7 @@ import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
 import { EditTableScene, TestModal } from '../../component'
+import MyEditor from '@/components/MyEditor'
 import {
   save,
   allScene,
@@ -180,6 +181,7 @@ const Details = (props) => {
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
       configNo: values.configNo,
       desc: values.desc,
+      richTextDesc:values.richTextDesc,
       condition: convertExpressionToStr(values.condition),
       requestFields: loopConvertField(requestFields || []),
       resultFields: loopConvertField(resultFields || []),
@@ -516,6 +518,16 @@ const Details = (props) => {
               },
             ]}
           />
+        </Card>
+        <Card title="契约备注">
+          <FormItem
+            wrapperCol={{
+              span: 24,
+            }}
+            label=""
+            name="richTextDesc">
+            <MyEditor />
+          </FormItem>
         </Card>
         {type === 'edit' && (
           <>

@@ -187,6 +187,7 @@ function Index(props) {
         Y: '是',
         N: '否',
       },
+      width:"100px",
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -214,7 +215,7 @@ function Index(props) {
     {
       title: '操作',
       valueType: 'option',
-      width: 180,
+      width: 250,
       align: 'center',
       fixed: 'right',
       render: (text, record, _, action) => {
