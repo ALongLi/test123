@@ -38,6 +38,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
   const tooltipContainerRef = useRef(null) //节点的tooltip
   const isHoverTooltip = useRef(null)
   const hideTimer = useRef(null)
+  const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null })
 
   const initGraph = () => {
     // 销毁旧实例
@@ -48,7 +49,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     // 创建新实例
     const container = document.getElementById('container')
     const grid = new Grid({
-      //4.x版本的只支持img  太丑了这个格子，先下掉，后面再去生成一个好看的格子
+      //4.x版本的只支持img  太丑了这个格子，先下掉，有需要的话后面再去生成一个好看的格子
       // img: `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAJklEQVQYV2NkYGD4z4AARgYGBgYGBlTADGZgQZUgVgQjAACgEAD7Cw7jUQAAAABJRU5ErkJggg==`, 
       follow: true,  // 网格是否跟随视图移动
     })
@@ -88,8 +89,8 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
         default: ['drag-node', 'drag-canvas', 'scroll-canvas',]
       },
     })
-    newToolbar.graph = graphInstance.current //为工具栏绑定graph
-    newEdgeToolTip.graph = graphInstance.current
+    newToolbar.graph = graphInstance.current //为自定义工具栏绑定graph
+    newEdgeToolTip.graph = graphInstance.current //为自定义tooltip栏绑定graph
 
 
     // 绑定事件
@@ -144,21 +145,18 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       } else {
         //为空，初始化一个div
         const tooltipContainer = document.createElement('div')
-
-        tooltipContainer.addEventListener('mouseenter', (e) => {
-          console.log('进入', e.target)
-          isHoverTooltip.current = true
-        })
-        tooltipContainer.addEventListener('mouseleave', (e) => {
-          console.log('离开', e.target)
+        const handleTooltipEnter = () => isHoverTooltip.current = true
+        const handleTooltipLeave = () => {
           isHoverTooltip.current = false
           tooltipContainer.style.display = 'none'
-          // hideTimer.current = setTimeout(() => {
-          //   if (!isHoverTooltip.current) {
-          //     tooltipContainer.style.display = 'none'
-          //   }
-          // }, 100);
-        })
+        }
+        tooltipContainer.addEventListener('mouseenter', handleTooltipEnter)
+        tooltipContainer.addEventListener('mouseleave', handleTooltipLeave)
+        // 存储监听事件引用，便于销毁时清除
+        tooltipListenersRef.current = {
+          mouseenter: handleTooltipEnter,
+          mouseleave: handleTooltipLeave
+        }
         tooltipContainer.className = 'blood_graph_tips_container'
         tooltipContainer.innerHTML = getToolTipDetail(typeEnumRef, item)
         tooltipContainer.style.position = 'absolute'
@@ -255,7 +253,23 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     }
     return () => {
       document.removeEventListener('fullscreenchange', handleResize)
-      clearTimeout(hideTimer.current) //清除定时器
+      //清除定时器
+      if (hideTimer.current) {
+        clearTimeout(hideTimer.current)
+        hideTimer.current = null
+      }
+      // 清除tooltip 进入/出的事件监听
+      if (tooltipContainerRef.current) {
+        const { mouseenter, mouseleave } = tooltipListenersRef.current
+        tooltipContainerRef.current.removeEventListener('mouseenter', mouseenter)
+        tooltipContainerRef.current.removeEventListener('mouseleave', mouseleave)
+      }
+      // 移除 DOM 元素
+      if (tooltipContainerRef.current) {
+        tooltipContainerRef.current.remove()
+        tooltipContainerRef.current = null
+      }
+
     }
   }, [])
 
@@ -382,10 +396,11 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
                         placeholder='节点类型'
                         showSearch
                         options={graphNodeTypeEnum}
+                        rules={[{ required: true, message: '请选择！' }]}
                       />
                     </Col>
                     <Col span={4}>
-                      <FormItem name='filterNodeName'>
+                      <FormItem name='filterNodeName' rules={[{ required: true, message: '请输入！' }]}>
                         <Input placeholder='请输入节点名称' />
                       </FormItem>
                     </Col>
