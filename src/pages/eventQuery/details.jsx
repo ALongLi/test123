@@ -42,9 +42,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   })
   //属性列表切换
   const [switchVal, setSwitchVal] = useState({
-    isDefault: false,
-    isEmpty: false,
-    onlyDefault: false,
+    onlyDefault: false, //只看默认值
+    isEmpty: true,//不看控制
+    isDefault: true, //不看默认值
   })
 
   // 特征列表切换
@@ -97,9 +97,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
 
     setDetails(details)
-    setPropertyList(propertyList)
+    // 初始的属性列表--默认不看空值、且不看默认值
+    const filteredPropertyList = propertyList.filter(item => item.value != '' && item.value != 'null' && item.isDefaultValue == false)
+    setPropertyList(filteredPropertyList)
     setFeatureList(feature)
-    const celldata = cellMergeOpt(propertyList, feature, 'all')
+    const celldata = cellMergeOpt(filteredPropertyList, feature, 'all')
     setMergeCell({ ...celldata })
     if (actionKey != '1') {
       //如果跳过来是其它选项卡，手动触发下切换事件
@@ -476,7 +478,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               onChange={(checked) => isDefaultChange(checked, 'onlyDefault')}
             />
             <span className="ml20 mr5">不看空值</span>
-            <Switch onChange={isEmptyChange} />
+            <Switch checked={switchVal['isEmpty']} onChange={isEmptyChange} />
             <span className="ml20 mr5">不看默认值</span>
             <Switch
               checked={switchVal['isDefault']}
@@ -531,7 +533,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 render: (text) => text?.toString(),
               },
               {
-                title: '是否为默认值',
+                title: '默认值',
                 dataIndex: 'isDefaultValue',
                 width: 200,
                 fixed: 'right',
