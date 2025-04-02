@@ -301,6 +301,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       const { allNodes: nodes, edges, relatedTypes: usedTypes } = body
       setGraphData({ nodes, edges })
       setRelatedTypes(usedTypes)
+      setSelectedNodeType(null)
     } else {
       message.info(msg || '查询失败')
     }
