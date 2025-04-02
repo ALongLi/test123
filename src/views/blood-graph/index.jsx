@@ -14,7 +14,7 @@ import { useSelector } from 'react-redux'
 import './index.scss'
 
 const FormItem = Form.Item
-export default function Index({ graphNodeTypeEnum,nodeTypeSelect, bloodConfigData }) {
+export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigData }) {
 
   let eventPointRiskEnum = useSelector(({ common }) => {
     return common?.eventPointRisk?.riskList
@@ -37,10 +37,7 @@ export default function Index({ graphNodeTypeEnum,nodeTypeSelect, bloodConfigDat
   }
   const tooltipContainerRef = useRef(null) //节点的tooltip
   const isHoverTooltip = useRef(null)
-  const hideTimer = useRef(null);
-
-
-
+  const hideTimer = useRef(null)
 
   const initGraph = () => {
     // 销毁旧实例
@@ -295,6 +292,7 @@ export default function Index({ graphNodeTypeEnum,nodeTypeSelect, bloodConfigDat
       dependencies.map(item => values[item] = true)
     }
     delete values?.dependencies
+    delete values?.filterMode
     const { code, body, message: msg } = await queryBloodGraph({
       ...values,
       filterKeys: filterKeys ? filterKeys.split(',') : []
@@ -321,16 +319,11 @@ export default function Index({ graphNodeTypeEnum,nodeTypeSelect, bloodConfigDat
     >
       <Row gutter={24}>
         <Col span={6}>
-          <FormItem
-            name="nodeType"
-            label='节点类别'
-            rules={[
-              {
-                required: true,
-                message: '请选择类别！',
-              }]}>
-            <ProFormSelect options={graphNodeTypeEnum} showSearch/>
-          </FormItem>
+          <ProFormSelect name="nodeType" label='节点类别' options={graphNodeTypeEnum} showSearch rules={[
+            {
+              required: true,
+              message: '请选择类别！',
+            }]} />
         </Col>
         <Col span={6}>
           <FormItem
@@ -349,48 +342,88 @@ export default function Index({ graphNodeTypeEnum,nodeTypeSelect, bloodConfigDat
       <FormItem label='过滤条件'>
         <Row gutter={24}>
           <Col span={4}>
-            <FormItem name='eventPoint'>
-              <ProFormSelect placeholder='接入点' showSearch valueEnum={eventPointRiskEnum} />
-            </FormItem>
+            <ProFormSelect name='eventPoint' placeholder='接入点' showSearch valueEnum={eventPointRiskEnum} />
           </Col>
+
           <Col span={4}>
-            <FormItem name='filterTypes'>
-              {/* 可多选 */}
-              <Select placeholder='路径终点类型' mode='multiple' showSearch options={nodeTypeSelect} />
+            <FormItem name='filterMode'>
+              <Select
+                placeholder='过滤方式'
+                allowClear
+                options={[
+                  { value: 'typeFilter', label: '按节点类型过滤' },
+                  { value: 'nameFilter', label: '按节点名称过滤' }
+                ]}
+              />
             </FormItem>
           </Col>
-          <Col span={4}>
-            <FormItem name='filterKeys'>
-              {/* 可多选 */}
-              <Input placeholder='路径终点的节点key,以逗号分割' />
-            </FormItem>
-          </Col>
+
+          <Form.Item noStyle shouldUpdate>
+            {({ getFieldValue }) => {
+              const filterMode = getFieldValue('filterMode')
+              return <>
+                {filterMode === 'typeFilter' && (
+                  <Col span={4}>
+                    <ProFormSelect
+                      name='filterTypes'
+                      placeholder='路径终点类型'
+                      mode='multiple'
+                      showSearch
+                      options={nodeTypeSelect}
+                    />
+                  </Col>
+                )}
+                {filterMode === 'nameFilter' && (
+                  <>
+                    <Col span={4}>
+                      <ProFormSelect
+                        name='filterNodeType'
+                        placeholder='节点类型'
+                        showSearch
+                        options={nodeTypeSelect}
+                      />
+                    </Col>
+                    <Col span={4}>
+                      <FormItem name='filterNodeName'>
+                        <Input placeholder='请输入节点名称' />
+                      </FormItem>
+                    </Col>
+                  </>
+
+                )}
+              </>
+            }}
+          </Form.Item>
           <Col span={4}>
             <FormItem name='depth'>
               <InputNumber min={1} placeholder='查询深度' style={{ width: '100%' }} />
             </FormItem>
           </Col>
-          <Col span={5}>
-            <FormItem
-              name='dependencies'
-              rules={[
-                {
-                  validator: (_, value) => {
-                    // 自定义校验规则
-                    if (!value || value.length === 0) {
-                      return Promise.reject(new Error('至少需要查询依赖和被依赖关系的一种'))
-                    }
-                    return Promise.resolve();
-                  },
-                },
-              ]}
-            >
-              <Checkbox.Group options={[{ label: '被依赖', value: 'queryChild' }, { label: '依赖', value: 'queryParent' }]} />
-            </FormItem>
-          </Col>
-
         </Row>
       </FormItem>
+
+      <Row>
+        <Col span={6}>
+          <FormItem
+            style={{ marginTop: '-24px' }}
+            label='依赖关系'
+            name='dependencies'
+            rules={[
+              {
+                validator: (_, value) => {
+                  // 自定义校验规则
+                  if (!value || value.length === 0) {
+                    return Promise.reject(new Error('至少需要查询依赖和被依赖关系的一种'))
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <Checkbox.Group options={[{ label: '被依赖', value: 'queryChild' }, { label: '依赖', value: 'queryParent' }]} />
+          </FormItem>
+        </Col>
+      </Row>
 
       <Row>
         <Col span={24} style={{ textAlign: 'center', marginTop: '-24px' }}>
