@@ -75,7 +75,7 @@ const innerHTML = `
       </div>
     </div>
     <div style="display:flex">
-      <div style="flex-shrink: 0;width:90px;text-align:right;white-space: nowrap"> epNos： </div>
+      <div style="flex-shrink: 0;width:90px;text-align:right;white-space: nowrap"> 关联CP点： </div>
       <div>
         ${epNosHtml}
       </div>

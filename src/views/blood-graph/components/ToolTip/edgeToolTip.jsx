@@ -29,7 +29,7 @@ export function customizedEdgeToolTip(typeEnumRef) {
         <div>
           <div>source节点：${sourceHtml}</div>
           <div>target节点：${targetHtml}</div>
-          <div>epNos：${epNos.join('、')}</div>
+          <div>关联CP点：${epNos.join('、')}</div>
         </div>
       `
     }
