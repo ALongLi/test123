@@ -19,6 +19,7 @@ import './index.scss'
 import './details.ctc.css'
 import { CodeEditor } from '@/components/CodeEditor'
 import { handleCopyInfo } from '@/utils/expression'
+import { getDetailLink } from '@/utils/common'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
   console.log('tenantDomain--', tenantDomain)
@@ -41,8 +42,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   })
   //属性列表切换
   const [switchVal, setSwitchVal] = useState({
-    isEmpty: false,
     isDefault: false,
+    isEmpty: false,
     onlyDefault: false,
   })
 
@@ -513,6 +514,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 dataIndex: 'name',
                 copyable: true,
                 width: '20%',
+                render: (_, record) => {
+                  return <a href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record.name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{record.name}</a>
+                }
               },
               {
                 title: '属性描述',
@@ -529,6 +533,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               {
                 title: '是否为默认值',
                 dataIndex: 'isDefaultValue',
+                width: 200,
+                fixed: 'right',
                 render: (text) => text.toString(),
               },
             ]}
