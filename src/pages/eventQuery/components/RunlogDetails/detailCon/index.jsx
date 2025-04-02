@@ -180,12 +180,13 @@ export default function logDetail(props) {
       } else {
         //为空，初始化一个div
         const tooltipContainer = document.createElement('div')
+        tooltipContainer.addEventListener('mouseenter', (e) => {
+          console.log('进入', e.target)
+          isHoverTooltip.current = true
+        })
+
         tooltipContainer.className = 'children_result_tips_container'
         tooltipContainer.innerHTML = `<div>${innerHtml}<div>`
-        tooltipContainer.style = {
-          backgroundColor: '#fff',
-          zIndex: 999
-        }
         tooltipContainer.style.backgroundColor = '#fff'
         tooltipContainer.style.padding = '8px'
         tooltipContainer.style.maxHeight = '300px'
@@ -507,6 +508,7 @@ export default function logDetail(props) {
     const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
     const tooltipContainerRef = useRef(null) // 保存悬浮的数据
+    const isHoverTooltip = useRef() //绑定是否悬浮在
     // const [showToolTip, setShowToolTip] = useState(false)
 
     useEffect(() => {
