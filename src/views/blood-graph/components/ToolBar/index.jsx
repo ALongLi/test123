@@ -68,7 +68,7 @@ export function customizedToolBar(flowContainer) {
 
                 break;
               case 'fullScreen':
-                const fullEl = document.querySelector('#container')
+                const fullEl = document.querySelector('#blood_container')
                 // console.log('切换全屏', fullEl, fullEl.className)
                 if (document.fullscreenElement) { //缩回原始大小
                   // console.log('原始大小--',fullEl.offsetWidth, fullEl.offsetHeight)

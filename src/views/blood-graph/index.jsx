@@ -47,7 +47,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     }
 
     // 创建新实例
-    const container = document.getElementById('container')
+    const container = document.getElementById('blood_container')
     const grid = new Grid({
       //4.x版本的只支持img  太丑了这个格子，先下掉，有需要的话后面再去生成一个好看的格子
       // img: `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAJklEQVQYV2NkYGD4z4AARgYGBgYGBlTADGZgQZUgVgQjAACgEAD7Cw7jUQAAAABJRU5ErkJggg==`, 
@@ -60,7 +60,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     //自定义toolTip
     const newEdgeToolTip = customizedEdgeToolTip(typeEnumRef)
     graphInstance.current = new Graph({
-      container: 'container',
+      container: 'blood_container',
       plugins: [newToolbar, newEdgeToolTip],
       width: container.scrollWidth,
       height: container.scrollHeight || 600,
@@ -237,7 +237,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     //监听全屏事件-改变画布大小
     document.addEventListener('fullscreenchange', handleResize)
     function handleResize() {
-      const root = document.querySelector('#container')
+      const root = document.querySelector('#blood_container')
       if (document.fullscreenElement) {
         // console.log(root.offsetHeight)
         // console.log(root.clientHeight)
@@ -454,7 +454,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
     <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
       <div>
-        <div id="container" className="container" style={{ backgroundColor: '#fff' }}>
+        <div id="blood_container" className="blood_container" style={{ backgroundColor: '#fff' }}>
 
         </div>
       </div>
