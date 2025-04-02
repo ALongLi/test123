@@ -17,7 +17,33 @@ export default function logDetail(props) {
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(true)
+  const tooltipContainerRef = useRef(null) // 保存悬浮的数据
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
+  const timeoutRef = useRef(null) //绑定定时器，方便清除
+  const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null })//绑定监听的事件，方便清除
+
+  useEffect(() => {
+    return () => {
+      // 清除定时器
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+        timeoutRef.current = null
+      }
+      //移除tooltipContainer的事件监听
+      if (tooltipContainerRef.current) {
+        const { mouseenter, mouseleave } = tooltipListenersRef.current
+        tooltipContainerRef.current.removeEventListener('mouseenter', mouseenter)
+        tooltipContainerRef.current.removeEventListener('mouseleave', mouseleave)
+      }
+      // 移除 tooltip这个DOM 元素
+      if (tooltipContainerRef.current) {
+        tooltipContainerRef.current.remove()
+        tooltipContainerRef.current = null
+      }
+      isHoverTooltipRef.current = null
+    }
+
+  }, [])
 
 
   const calculateDelayTime = (createdAt, committedAt) => {
@@ -86,7 +112,7 @@ export default function logDetail(props) {
 
 
 
-  const LogDetailItem = React.memo(({ tooltipContainerRef, isGlobalSwitch, setIsGlobalSwitch, item, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
+  const LogDetailItem = React.memo(({ isGlobalSwitch, setIsGlobalSwitch, item, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
     const currentKey = item.dataIndex + item.data.logPrefix
     const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
     const anChorStr = calculateAnChorStr(item.data.logPrefix);
@@ -157,13 +183,20 @@ export default function logDetail(props) {
       } else {
         //为空，初始化一个div
         const tooltipContainer = document.createElement('div')
-        tooltipContainer.addEventListener('mouseenter', (e) => {
-          isHoverTooltipRef.current = true
-        })
-        tooltipContainer.addEventListener('mouseleave', (e) => {
+        // 监听进入/出tooltip
+        const handleTooltipEnter = () => isHoverTooltipRef.current = true
+        const handleTooltipLeave = () => {
           isHoverTooltipRef.current = false
           tooltipContainer.style.display = 'none'
-        })
+        }
+        tooltipContainer.addEventListener('mouseenter', handleTooltipEnter)
+        tooltipContainer.addEventListener('mouseleave', handleTooltipLeave)
+        // 存储监听的引用，方便在卸载时清除
+        tooltipListenersRef.current = {
+          mouseenter: handleTooltipEnter,
+          mouseleave: handleTooltipLeave
+        }
+
 
         tooltipContainer.className = 'children_result_tips_container'
         tooltipContainer.innerHTML = `<div>${innerHtml}<div>`
@@ -187,7 +220,7 @@ export default function logDetail(props) {
     }, 500)
 
     const handleMouseLeave = (event) => {
-      setTimeout(() => {
+      timeoutRef.current = setTimeout(() => {
         if (tooltipContainerRef.current && !isHoverTooltipRef?.current) { //同时鼠标未进入tooltip区域
           tooltipContainerRef.current.style.display = 'none'
         }
@@ -279,7 +312,6 @@ export default function logDetail(props) {
           <div className='detailContent'>
             {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {isHasChild && isChildContentExpand && <LogDetailList
-              tooltipContainerRef={tooltipContainerRef}
               nodes={item.nodes}
               domain={anChorStr}
               parentExpandState={isChildContentExpand}
@@ -305,9 +337,8 @@ export default function logDetail(props) {
 
 
 
-  const LogDetailList = ({ tooltipContainerRef, isGlobalSwitch, setIsGlobalSwitch, nodes, domain, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
+  const LogDetailList = ({ isGlobalSwitch, setIsGlobalSwitch, nodes, domain, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
     return nodes.map((item, index) => <LogDetailItem
-      tooltipContainerRef={tooltipContainerRef}
       item={item}
       key={item.dataIndex + item.data.logPrefix}
       parentExpandState={parentExpandState}
@@ -490,20 +521,6 @@ export default function logDetail(props) {
     const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的收缩，后面每一层都依赖上一层
     const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
-    const tooltipContainerRef = useRef(null) // 保存悬浮的数据
-    // const [showToolTip, setShowToolTip] = useState(false)
-
-    useEffect(() => {
-      return () => {
-        // document.removeEventListener('fullscreenchange', handleResize)
-        // clearTimeout(hideTimer.current) //清除定时器
-        tooltipContainerRef.current = null
-        debugger
-        // isHoverTooltipRef.current = null
-      }
-
-    }, [])
-
     return (<>
       <div className='headCon'>
         跟踪日志
@@ -542,7 +559,6 @@ export default function logDetail(props) {
                   setFirstLayerExpand={setFirstLayerExpand}
                   isGlobalSwitch={isGlobalSwitch}
                   setIsGlobalSwitch={setIsGlobalSwitch}
-                  tooltipContainerRef={tooltipContainerRef}
                 />
               </>
             }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
