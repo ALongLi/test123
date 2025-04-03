@@ -53,6 +53,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     async: { isEmpty: true, isDefault: true, onlyDefault: false },
   })
   const [featureTypeShow, setFeatureTypeShow] = useState('sync') //默认展示正式
+  const [featureMatchText, setFeatureMatchText] = useState('') //特征名称匹配文本
 
   //日志大文件上限
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
@@ -288,6 +289,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     const celldata = cellMergeOpt(data, null, 'property')
     setMergeCell({ ...celldata })
   }
+
+  // 特征列表筛选条件：文本模糊匹配+不看空值、不看默认值、只看默认值
+  const getMatchFeatureList = (matchText)  
 
   // 特征列表筛选不看空值
   const featureEmptyChange = (checked, type) => {
@@ -584,7 +588,26 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             extra={
               <div className="df jcfe aic">
                 <span className="mr5">特征名称</span>
-                <Input style={{ width: '200px' }} placeholder='请输入' onChange={handleFeatureSearch}/>
+                <Input
+                  style={{ width: '200px' }}
+                  placeholder='请输入'
+                  onChange={(e) => {
+                    console.log('ee', e.target.value)
+                    const value = e.target.value.trim()
+                    setFeatureMatchText(value)
+                    handleFilter
+                    // console.log('featureList.sync', featureList.sync)
+                    // const newSyncData = featureList.sync.filter(item => item.name.indexOf(value) > -1)
+                    // console.log('符合搜索条件的数据', newSyncData)
+                    // const fetData = {
+                    //   ...featureList,
+                    //   sync: newSyncData,
+                    // }
+                    // setFeatureList(fetData)
+                    // const celldata = cellMergeOpt(null, fetData, 'feature')
+                    // setMergeCell({ ...celldata })
+
+                  }} />
                 <span className="ml20 mr5">只看默认值</span>
                 <Switch
                   checked={switchFeatureVal['sync']['onlyDefault']}
