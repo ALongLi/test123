@@ -88,12 +88,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       modes: {
         default: ['drag-node', 'drag-canvas', 'scroll-canvas',]
       },
-      // 启用全局动画
-      animate: true,
-      animateCfg: {
-        duration: 50,  // 动画时长
-        easing: 'easeLinear' // 缓动函数
-      }
     })
     newToolbar.graph = graphInstance.current //为自定义工具栏绑定graph
     newEdgeToolTip.graph = graphInstance.current //为自定义tooltip栏绑定graph
