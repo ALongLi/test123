@@ -8,9 +8,6 @@ export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
   if (noDetailArr.includes(ruleType)) { //没有详情页，直接跳转列表页
     return link
   }
-  if (ruleType === 'scene') {
-    return `${link}/details?sceneCode=${ruleNo}&type=view`
-  }
   return `${link}/detailsView?ruleNo=${ruleNo}`
 }
 
