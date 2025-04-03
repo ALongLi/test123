@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { getQConfig } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs, Button, Tag, Switch, Typography, message } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch, Typography, message, Radio, Input } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -49,9 +49,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   // 特征列表切换
   const [switchFeatureVal, setSwitchFeatureVal] = useState({
-    sync: { isEmpty: false, isDefault: false, onlyDefault: false },
-    async: { isEmpty: false, isDefault: false, onlyDefault: false },
+    sync: { isEmpty: true, isDefault: true, onlyDefault: false },
+    async: { isEmpty: true, isDefault: true, onlyDefault: false },
   })
+  const [featureTypeShow, setFeatureTypeShow] = useState('sync') //默认展示正式
+
+  //日志大文件上限
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
 
   useAsyncEffect(async () => {
@@ -91,17 +94,25 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       setEvenType('(正式)')
     }
     const { propertyList, featureMap } = details
-    const feature = {
-      sync: featureMap?.[0] || [],
-      async: featureMap?.[1] || [],
-    }
+    // const feature = {
+    //   sync: featureMap?.[0] || [],
+    //   async: featureMap?.[1] || [],
+    // }
 
     setDetails(details)
     // 初始的属性列表--默认不看空值、且不看默认值
-    const filteredPropertyList = propertyList.filter(item => item.value != '' && item.value != 'null' && item.isDefaultValue == false)
+    const filteredPropertyList = propertyList.filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
     setPropertyList(filteredPropertyList)
-    setFeatureList(feature)
-    const celldata = cellMergeOpt(filteredPropertyList, feature, 'all')
+    //初始特征列表--默认不看空值、且不看默认值
+    const newFeatureSync = (featureMap?.[0] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
+    const newFeatureAsync = (featureMap?.[1] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
+    const filteredFeatureList = {
+      sync: newFeatureSync,
+      async: newFeatureAsync
+    }
+    setFeatureList(filteredFeatureList)
+
+    const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
     setMergeCell({ ...celldata })
     if (actionKey != '1') {
       //如果跳过来是其它选项卡，手动触发下切换事件
@@ -369,7 +380,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     const switchFeature = switchFeatureVal[type]
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
     if (ftList.length === 0) {
-      console.log(11111, checked)
       let switchData = deepClone(switchFeatureVal)
       if (checked) {
         switchData[type]['onlyDefault'] = checked
@@ -517,7 +527,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 copyable: true,
                 width: '20%',
                 render: (_, record) => {
-                  return <a href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record.name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{record.name}</a>
+                  return <a href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record.attributeKey}`} target="_blank" style={{ wordBreak: 'break-word' }}>{record.name}</a>
                 }
               },
               {
@@ -552,21 +562,36 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       key: '3',
       children: (
         <>
-          <Card
+          <div className="df jcfe">
+            <Radio.Group
+              block
+              size="small"
+              optionType="button"
+              buttonStyle="solid"
+              options={[{ label: '正式', value: 'sync' }, { label: '观察', value: 'async' }]}
+              defaultValue="sync"
+              onChange={(e) => {
+                setFeatureTypeShow(e.target.value)
+              }}
+            />
+          </div>
+          {featureTypeShow == 'sync' && <Card
             title="正式："
             bordered={false}
             style={{
               marginTop: '20px',
             }}
             extra={
-              <div className="df jcfe">
-                <span className="mr5">只看默认值</span>
+              <div className="df jcfe aic">
+                <span className="mr5">特征名称</span>
+                <Input style={{ width: '200px' }} placeholder='请输入' onChange={handleFeatureSearch}/>
+                <span className="ml20 mr5">只看默认值</span>
                 <Switch
                   checked={switchFeatureVal['sync']['onlyDefault']}
                   onChange={(checked) => featureOnlyDefault(checked, 'sync')}
                 />
                 <span className="ml20 mr5">不看空值</span>
-                <Switch onChange={(checked) => featureEmptyChange(checked, 'sync')} />
+                <Switch checked={switchFeatureVal['sync']['isEmpty']} onChange={(checked) => featureEmptyChange(checked, 'sync')} />
                 <span className="ml20 mr5">不看默认值</span>
                 <Switch
                   checked={switchFeatureVal['sync']['isDefault']}
@@ -589,6 +614,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   dataIndex: 'name',
                   copyable: true,
                   width: '20%',
+                  render: (_, { name }) => {
+                    return <a href={`/feature-manage/feature/detailsView?ruleNo=${name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
+                  }
                 },
                 {
                   title: '特征描述',
@@ -630,15 +658,16 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 },
 
                 {
-                  title: '是否为默认值',
+                  title: '默认值',
                   dataIndex: 'isDefaultValue',
+                  fixed: 'right',
                   render: (text) => text.toString(),
                 },
               ]}
             />
-          </Card>
+          </Card>}
 
-          <Card
+          {featureTypeShow == 'async' && <Card
             title="异步："
             bordered={false}
             style={{
@@ -652,7 +681,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   onChange={(checked) => featureOnlyDefault(checked, 'async')}
                 />
                 <span className="ml20 mr5">不看空值</span>
-                <Switch onChange={(checked) => featureEmptyChange(checked, 'async')} />
+                <Switch checked={switchFeatureVal['async']['isEmpty']} onChange={(checked) => featureEmptyChange(checked, 'async')} />
                 <span className="ml20 mr5">不看默认值</span>
                 <Switch
                   checked={switchFeatureVal['async']['isDefault']}
@@ -691,6 +720,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   title: '特征名称',
                   dataIndex: 'name',
                   width: '20%',
+                  render: (_, { name }) => {
+                    return <a href={`/feature-manage/feature/detailsView?ruleNo=${name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
+                  }
                 },
                 {
                   title: '特征描述',
@@ -705,13 +737,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   render: (text) => text?.toString(),
                 },
                 {
-                  title: '是否为默认值',
+                  title: '默认值',
                   dataIndex: 'isDefaultValue',
+                  fixed: 'right',
                   render: (text) => text.toString(),
                 },
               ]}
             />
-          </Card>
+          </Card>}
         </>
       ),
     },
