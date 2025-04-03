@@ -3,11 +3,15 @@ import {
   ZoomInOutlined,
   ZoomOutOutlined,
   CompressOutlined,
-  FullscreenOutlined
+  FullscreenOutlined,
+  BorderVerticleOutlined,
+  BorderBottomOutlined,
+  BorderTopOutlined,
+  ColumnHeightOutlined
 } from '@ant-design/icons'
 import ReactDOM from 'react-dom'
 
-export function customizedToolBar(flowContainer) {
+export function customizedToolBar(flowContainer, onSubmit) {
   const toolContainer = document.createElement('div')
   toolContainer.id = 'toolbarContainer'
   flowContainer.insertBefore(toolContainer, flowContainer.firstChild)
@@ -18,6 +22,9 @@ export function customizedToolBar(flowContainer) {
     { icon: <ZoomOutOutlined />, action: 'zoomOut', title: '缩小' },
     { icon: <CompressOutlined />, action: 'adaptive', title: '自适应' },
     { icon: <FullscreenOutlined />, action: 'fullScreen', title: '切换全屏' },
+    { icon: <ColumnHeightOutlined />, action: 'showAllDependencies', title: '展示全部依赖关系' },
+    { icon: <BorderBottomOutlined />, action: 'showParent', title: '仅展示依赖关系' },
+    { icon: <BorderTopOutlined />, action: 'showChild', title: '仅展示被依赖关系' },
   ];
 
   const customizedToolBar = new ToolBar({
@@ -51,7 +58,6 @@ export function customizedToolBar(flowContainer) {
 
         // 绑定点击事件
         btn.addEventListener('click', () => {
-          // console.log('00000', customizedToolBar.graph) // 直接通过实例获取)
           const currentGraph = customizedToolBar.graph
           if (currentGraph) {
             switch (action) {
@@ -65,7 +71,6 @@ export function customizedToolBar(flowContainer) {
                 // currentGraph.fitView()
                 // 计算距离、平移 =>效果:左右居中，上方具体top 20px就行了
                 centerGraph(currentGraph)
-
                 break;
               case 'fullScreen':
                 const fullEl = document.querySelector('#blood_container')
@@ -77,12 +82,18 @@ export function customizedToolBar(flowContainer) {
                   // currentGraph.changeSize(fullEl.offsetWidth, fullEl.offsetHeight)
                   // 改变画布
                 } else { //全屏
-                  // console.log('全屏--',fullEl.offsetWidth, fullEl.offsetHeight)
                   fullEl.className = `${fullEl.className} fullScreenCustom`
                   fullEl.requestFullscreen()
-                  // currentGraph.changeSize(fullEl.offsetWidth, fullEl.offsetHeight)
                 }
-
+                break
+              case 'showAllDependencies':
+                onSubmit({ queryParent: true, queryChild: true })
+                break
+              case 'showParent': //仅展示依赖关系 --重新请求
+                onSubmit({ queryParent: true })
+                break
+              case 'showChild': //仅展示依赖关系 --重新请求
+                onSubmit({ queryChild: true })
                 break
             }
           }
@@ -119,7 +130,7 @@ export const centerGraph = (graph) => {
   // 计算图形中心点
   const graphWidth = maxX - minX + 150 //这个150是节点的宽度，以上获取的x都是节点的中心，我要获取的是图的最左边和最右边只差
   console.log('22', graphWidth)
-  console.log('目标位置',(containerWidth - graphWidth) / 2)
+  console.log('目标位置', (containerWidth - graphWidth) / 2)
   debugger
   if (graphWidth > containerWidth) {
     graph.fitView()//图的宽度超出了容器，就自定义缩放吧
@@ -128,6 +139,6 @@ export const centerGraph = (graph) => {
   } else {
     // 计算目标位置
     const targetCenterX = (containerWidth - graphWidth) / 2
-    graph.moveTo(targetCenterX, 30);
+    graph.moveTo(targetCenterX, 30)
   }
 }

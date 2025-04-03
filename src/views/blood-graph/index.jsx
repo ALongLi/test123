@@ -54,7 +54,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       follow: true,  // 网格是否跟随视图移动
     })
     //自定义toolbar
-    const newToolbar = customizedToolBar(container)
+    const newToolbar = customizedToolBar(container, onSubmit)
     //自定义节点
     registerCustomNode(typeEnumRef)
     //自定义toolTip
@@ -88,6 +88,12 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       modes: {
         default: ['drag-node', 'drag-canvas', 'scroll-canvas',]
       },
+      // 启用全局动画
+      animate: true,
+      animateCfg: {
+        duration: 50,  // 动画时长
+        easing: 'easeLinear' // 缓动函数
+      }
     })
     newToolbar.graph = graphInstance.current //为自定义工具栏绑定graph
     newEdgeToolTip.graph = graphInstance.current //为自定义tooltip栏绑定graph
@@ -300,16 +306,12 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
   }
 
 
-  const onSubmit = async (values) => {
-    const { dependencies, filterKeys } = values
-    if (dependencies) {
-      dependencies.map(item => values[item] = true)
-    }
-    delete values?.dependencies
+  const onSubmit = async (dependencyRelation) => {
+    let values = await form.validateFields()
     delete values?.filterMode
     const { code, body, message: msg } = await queryBloodGraph({
       ...values,
-      filterKeys: filterKeys ? filterKeys.split(',') : []
+      ...dependencyRelation
     })
     if (code == '0') {
       const { allNodes: nodes, edges, relatedTypes: usedTypes } = body
@@ -326,7 +328,11 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     <Form
       name="blood_graph_search"
       className="blood-graph-search"
-      onFinish={onSubmit}
+      form={form}
+      onFinish={() => onSubmit({
+        queryChild: true,
+        queryParent: true
+      })}
       labelCol={{
         flex: '80px',
       }}
@@ -418,7 +424,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
         </Row>
       </FormItem>
 
-      <Row>
+      {/* <Row>
         <Col span={6}>
           <FormItem
             style={{ marginTop: '-24px' }}
@@ -439,7 +445,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
             <Checkbox.Group options={[{ label: '被依赖', value: 'queryChild' }, { label: '依赖', value: 'queryParent' }]} />
           </FormItem>
         </Col>
-      </Row>
+      </Row> */}
 
       <Row>
         <Col span={24} style={{ textAlign: 'center', marginTop: '-24px' }}>

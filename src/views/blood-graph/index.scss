@@ -19,6 +19,9 @@
     // background: #fff; // 确保背景色非透明
     border: 0.5px solid #e5e7eb;
     z-index: 1; //必填，否则网格显示不上来
+    transition: opacity 0.3s ease;
+    will-change: transform;
+    /* 优化重绘 */
   }
 
   .fullScreenCustom {
@@ -42,7 +45,7 @@
     max-height: 200px;
     // height: 300px;
     overflow-y: auto; //样式不好看，自定义
-    pointer-events:auto !important
+    pointer-events: auto !important
   }
 
   .blood_graph_tips_container::-webkit-scrollbar {
