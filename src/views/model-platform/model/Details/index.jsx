@@ -493,7 +493,7 @@ const Details = (props) => {
                               alignItems: 'baseline',
                               //width: '90%',
                             }}>
-                            <Col span={8}>
+                            <Col span={6}>
                               <ProFormText
                                 disabled={details?.inputs[index]?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
                                 name="key"
@@ -533,7 +533,7 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={5}>
+                            <Col span={6}>
                               <ProForm.Item
                                 width="md"
                                 name="valueSelect"
@@ -541,10 +541,19 @@ const Details = (props) => {
                                 className="engineClassName"
                                 allowClear
                                 {...paramLayout}
+                                labelCol={{
+                                  span: 6
+                                }}
+                                wrapperCol={{
+                                  span: 18
+                                }}
                                 addonAfter={
-                                  <CopyTwoTone
-                                    className="ml-8 pt5"
-                                    onClick={() => copyToPaste(index)}
+                                     <CopyTwoTone
+                                    className="ml-8 pt5 zi100"
+                                    onClick={() => {
+                                      copyToPaste(index)
+                                    }
+                                    }
                                   />
                                 }
                                 rules={[{ required: true, message: '引擎参数名称' }]}
@@ -552,7 +561,7 @@ const Details = (props) => {
                                   showSearch: true,
                                 }}>
                                 <Cascader
-                                  style={{ width: '230px' }}
+                                  style={{ width: '300px' }}
                                   onChange={(value) => {
                                     if (value && value.length > 0) {
                                       const selectItem =
@@ -571,7 +580,7 @@ const Details = (props) => {
                               </ProForm.Item>
                               {/* <CopySelect modelInputValueMap={modelInputValueMap} filter={filter}/> */}
                             </Col>
-                            <Col span={5}>
+                            <Col span={6}>
                               <ProFormText
                                 name="desc"
                                 width="md"
@@ -580,7 +589,7 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={5}>
+                            <Col span={4}>
                               <ProFormSelect
                                 options={filteredDataType}
                                 width="md"
