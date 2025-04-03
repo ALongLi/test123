@@ -22,7 +22,7 @@ import { handleCopyInfo } from '@/utils/expression'
 import { getDetailLink } from '@/utils/common'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
-  console.log('tenantDomain--', tenantDomain)
+  // console.log('tenantDomain--', tenantDomain)
   const { rsk_tenant_id } = tenantDomain
   function callback(key) {
     setTabKey(key)
@@ -290,138 +290,38 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     setMergeCell({ ...celldata })
   }
 
-  // 特征列表筛选条件：文本模糊匹配+不看空值、不看默认值、只看默认值
-  const getMatchFeatureList = (matchText)  
-
-  // 特征列表筛选不看空值
-  const featureEmptyChange = (checked, type) => {
-    const switchFeature = switchFeatureVal[type]
+  /**特征列表筛选条件：文本模糊匹配+不看空值、不看默认值、只看默认值
+   * 删去之前写的三个筛选函数，合为一个
+   * matchText 搜索框模糊匹配
+   * type  同步/异步
+   * switchVal  对应的三个开关的值 
+   */
+  const handleFeatureFilterSearch = (matchText = featureMatchText, type, switchValMap) => {
+    const { onlyDefault, isEmpty, isDefault } = switchValMap
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
-    const data =
-      ftList.filter((item) => {
-        const value = item.value + '' //转成字符串
-        if (checked) {
-          if (switchFeature['isDefault']) {
-            return value != '' && value != 'null' && item.isDefaultValue == false
-          } else if (switchFeature['onlyDefault']) {
-            return value != '' && value != 'null' && item.isDefaultValue == true
-          } else {
-            return value != '' && value != 'null'
-          }
-        } else if (checked == false) {
-          if (switchFeature['isDefault']) {
-            return item.isDefaultValue == false
-          } else if (switchFeature['onlyDefault']) {
-            return item.isDefaultValue == true
-          } else {
-            return true
-          }
+    let filteredList = ftList
+    //step1:特征名称文本匹配
+    if (matchText && matchText.length != 0) {
+      filteredList = filteredList.filter(item => item.name.indexOf(matchText) > -1)
+    }
+    // step2:onlyDefault/isDefault 看是否有哪一个的值为true,不可能同时为true
+    let defaultFilterCondition = onlyDefault ? 'onlyDefault' : isDefault ? 'isDefault' : ''
+    console.log('defaultFilterCondition', defaultFilterCondition)
+    if (defaultFilterCondition.length != 0) { //表明onlyDefault/isDefault 必定有一个有值
+      filteredList = filteredList.filter(item => {
+        if (isEmpty) { //step3:不看空值是否启用
+          return item.isDefaultValue == (defaultFilterCondition == 'onlyDefault' ? true : false) && (item.value + '') != '' && (item.value + '') != 'null'
+        } else {
+          return item.isDefaultValue == (defaultFilterCondition == 'onlyDefault' ? true : false)
         }
-      }) || []
+
+      })
+    } else { //判断不看空值有无启用
+      filteredList = isEmpty ? filteredList.filter(item => (item.value + '') != '' && (item.value + '') != 'null') : filteredList
+    }
     const fetData = {
       ...featureList,
-      [type]: data,
-    }
-    //
-    setFeatureList(fetData)
-    const celldata = cellMergeOpt(null, fetData, 'feature')
-    setMergeCell({ ...celldata })
-    let switchData = deepClone(switchFeatureVal)
-    switchData[type]['isEmpty'] = checked
-    setSwitchFeatureVal(switchData)
-  }
-  // 特征列表筛选不看默认值
-  const featureDefaultChange = (checked, type) => {
-    const switchFeature = switchFeatureVal[type]
-    const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
-    if (ftList.length === 0) {
-      let switchData = deepClone(switchFeatureVal)
-      if (checked) {
-        switchData[type]['isDefault'] = checked
-        switchData[type]['onlyDefault'] = false
-        setSwitchFeatureVal(switchData)
-      } else if (checked == false) {
-        let switchData = deepClone(switchFeatureVal)
-        switchData[type]['isDefault'] = checked
-        setSwitchFeatureVal(switchData)
-      }
-    }
-    const data = ftList.filter((item) => {
-      const value = item.value + '' //转成字符串
-      if (checked) {
-        let switchData = deepClone(switchFeatureVal)
-        switchData[type]['isDefault'] = checked
-        switchData[type]['onlyDefault'] = false
-        setSwitchFeatureVal(switchData)
-        //setSwitchVal({isDefault:checked,onlyDefault:false})
-        if (switchFeature['isEmpty']) {
-          return item.isDefaultValue == false && value != '' && value != 'null'
-        } else {
-          return item.isDefaultValue == false
-        }
-      } else if (checked == false) {
-        let switchData = deepClone(switchFeatureVal)
-        switchData[type]['isDefault'] = checked
-        setSwitchFeatureVal(switchData)
-        if (switchFeature['isEmpty']) {
-          return value != '' && value != 'null'
-        } else {
-          return true
-        }
-      }
-    })
-    const fetData = {
-      ...featureList,
-      [type]: data,
-    }
-    setFeatureList(fetData)
-    const celldata = cellMergeOpt(null, fetData, 'feature')
-    setMergeCell({ ...celldata })
-  }
-
-  //特征列表筛选只看默认值
-  const featureOnlyDefault = (checked, type) => {
-    const switchFeature = switchFeatureVal[type]
-    const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
-    if (ftList.length === 0) {
-      let switchData = deepClone(switchFeatureVal)
-      if (checked) {
-        switchData[type]['onlyDefault'] = checked
-        switchData[type]['isDefault'] = false
-        setSwitchFeatureVal(switchData)
-      } else if (checked == false) {
-        let switchData = deepClone(switchFeatureVal)
-        switchData[type]['onlyDefault'] = checked
-        setSwitchFeatureVal(switchData)
-      }
-    }
-    const data = ftList.filter((item) => {
-      const value = item.value + '' //转成字符串
-      if (checked) {
-        let switchData = deepClone(switchFeatureVal)
-        switchData[type]['onlyDefault'] = checked
-        switchData[type]['isDefault'] = false
-        setSwitchFeatureVal(switchData)
-        if (switchFeature['isEmpty']) {
-          return item.isDefaultValue == true && value != '' && value != 'null'
-        } else {
-          return item.isDefaultValue == true
-        }
-      } else if (checked == false) {
-        let switchData = deepClone(switchFeatureVal)
-        switchData[type]['onlyDefault'] = checked
-        setSwitchFeatureVal(switchData)
-        if (switchFeature['isEmpty']) {
-          return value != '' && value != 'null'
-        } else {
-          return true
-        }
-      }
-    })
-
-    const fetData = {
-      ...featureList,
-      [type]: data,
+      [type]: filteredList,
     }
     setFeatureList(fetData)
     const celldata = cellMergeOpt(null, fetData, 'feature')
@@ -592,33 +492,59 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   style={{ width: '200px' }}
                   placeholder='请输入'
                   onChange={(e) => {
-                    console.log('ee', e.target.value)
                     const value = e.target.value.trim()
                     setFeatureMatchText(value)
-                    handleFilter
-                    // console.log('featureList.sync', featureList.sync)
-                    // const newSyncData = featureList.sync.filter(item => item.name.indexOf(value) > -1)
-                    // console.log('符合搜索条件的数据', newSyncData)
-                    // const fetData = {
-                    //   ...featureList,
-                    //   sync: newSyncData,
-                    // }
-                    // setFeatureList(fetData)
-                    // const celldata = cellMergeOpt(null, fetData, 'feature')
-                    // setMergeCell({ ...celldata })
-
+                    handleFeatureFilterSearch(value, 'sync', switchFeatureVal['sync'])
                   }} />
                 <span className="ml20 mr5">只看默认值</span>
                 <Switch
                   checked={switchFeatureVal['sync']['onlyDefault']}
-                  onChange={(checked) => featureOnlyDefault(checked, 'sync')}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.sync
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      onlyDefault: checked,
+                      isDefault: checked ? false : newSyncSwitchVal.isDefault
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal)
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      sync: newSyncSwitchVal
+                    })
+                  }}
                 />
                 <span className="ml20 mr5">不看空值</span>
-                <Switch checked={switchFeatureVal['sync']['isEmpty']} onChange={(checked) => featureEmptyChange(checked, 'sync')} />
+                <Switch
+                  checked={switchFeatureVal['sync']['isEmpty']}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.sync
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      isEmpty: checked,
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal)
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      sync: newSyncSwitchVal
+                    })
+                  }}
+                />
                 <span className="ml20 mr5">不看默认值</span>
                 <Switch
                   checked={switchFeatureVal['sync']['isDefault']}
-                  onChange={(checked) => featureDefaultChange(checked, 'sync')}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.sync
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      isDefault: checked,
+                      onlyDefault: checked ? false : newSyncSwitchVal.onlyDefault //如果不看默认值启用，只看默认值必须关闭
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal)
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      sync: newSyncSwitchVal
+                    })
+                  }}
                 />
               </div>
             }>
@@ -697,18 +623,65 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               marginTop: '20px',
             }}
             extra={
-              <div className="df jcfe">
-                <span className="mr5">只看默认值</span>
+              <div className="df jcfe aic">
+                <span className="mr5">特征名称</span>
+                <Input
+                  style={{ width: '200px' }}
+                  placeholder='请输入'
+                  onChange={(e) => {
+                    const value = e.target.value.trim()
+                    setFeatureMatchText(value)
+                    handleFeatureFilterSearch(value, 'async', switchFeatureVal['async'])
+                  }} />
+                <span className="ml20 mr5">只看默认值</span>
                 <Switch
                   checked={switchFeatureVal['async']['onlyDefault']}
-                  onChange={(checked) => featureOnlyDefault(checked, 'async')}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.async
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      onlyDefault: checked,
+                      isDefault: checked ? false : newSyncSwitchVal.isDefault
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal)
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      async: newSyncSwitchVal
+                    })
+                  }}
                 />
                 <span className="ml20 mr5">不看空值</span>
-                <Switch checked={switchFeatureVal['async']['isEmpty']} onChange={(checked) => featureEmptyChange(checked, 'async')} />
+                <Switch
+                  checked={switchFeatureVal['async']['isEmpty']}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.async
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      isEmpty: checked,
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal)
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      async: newSyncSwitchVal
+                    })
+                  }}
+                />
                 <span className="ml20 mr5">不看默认值</span>
                 <Switch
                   checked={switchFeatureVal['async']['isDefault']}
-                  onChange={(checked) => featureDefaultChange(checked, 'async')}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.async
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      isDefault: checked,
+                      onlyDefault: checked ? false : newSyncSwitchVal.onlyDefault //如果不看默认值启用，只看默认值必须关闭
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal)
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      async: newSyncSwitchVal
+                    })
+                  }}
                 />
               </div>
             }>
