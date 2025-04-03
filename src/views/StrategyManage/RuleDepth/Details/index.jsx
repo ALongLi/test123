@@ -468,6 +468,13 @@ const Details = (props) => {
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
+            <Button
+              type="primary"
+              onClick={() => {
+                // TODO 调后端接口获取推荐标签
+              }}>
+              规则分类标签推荐
+            </Button>
             <LoadingButton
               type="primary"
               onClick={() => {
