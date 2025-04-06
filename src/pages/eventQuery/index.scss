@@ -17,3 +17,13 @@
   font-weight: 700;
   display: none;
 }
+.tableWrapperSticky{
+  .ant-picker-ranges{
+    max-width: 300px !important;
+    .ant-picker-ok{
+      position: absolute;
+      right: 15px;
+      bottom: 15px;
+    }
+  }
+}

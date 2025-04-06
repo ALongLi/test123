@@ -4,13 +4,15 @@ import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
-import { getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
+import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
+
 
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
+import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import {
   resultCode,
   cloudOrigin,
@@ -76,6 +78,9 @@ function Index({ roles, tenantDomain }) {
   })
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
+  const [scenarioEnum, setScenarioEnum] = useState([{ label: '1', value: '12312' }])//场景枚举
+  const [showSceneCol, setShowSceneCol] = useState(false)
+
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
@@ -147,9 +152,14 @@ function Index({ roles, tenantDomain }) {
               }))
               setDecisionResult(decisionList)
             }
-          }
 
-          // console.log(value)
+            //获取场景枚举
+            setShowSceneCol(true)
+            const { code: sceneCode, body: sceneBody, message: msg } = await getAllScenesInCp({ epNo: value })
+            sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody)) : null
+          } else {
+            setShowSceneCol(false)
+          }
         },
       },
       formItemProps: {
@@ -171,7 +181,7 @@ function Index({ roles, tenantDomain }) {
       hideInSearch: rsk_tenant_id != 'finance',
       valueType: 'select',
       hideInTable: true,
-      initialValue: urlState.riskDecision ||  localStorage.getItem('riskDecision') || 'CHN',
+      initialValue: urlState.riskDecision || localStorage.getItem('riskDecision') || 'CHN',
       fieldProps: {
         options: cloudOrigin,
         allowClear: false,
@@ -189,10 +199,21 @@ function Index({ roles, tenantDomain }) {
       hideInSearch: rsk_tenant_id != 'finance',
       initialValue: urlState?.sourceChannel,
       fieldProps: {
-        options:sourceChannelOrig ,
+        options: sourceChannelOrig,
         allowClear: true,
       },
     },
+    ...showSceneCol ? [
+      {
+        title: '场景',
+        dataIndex: 'scenario',
+        hideInTable: true,
+        valueType: 'select',
+        fieldProps: {
+          options: scenarioEnum,
+        },
+      },
+    ] : [],
     {
       title: '渠道',
       dataIndex: 'requestChannel',
@@ -358,10 +379,57 @@ function Index({ roles, tenantDomain }) {
         showTime: {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
         },
+        ranges: {
+          '24小时': [
+            moment().subtract(24, 'hours'),
+            moment()
+          ],
+          '7天': [
+            moment().subtract(7, 'days').startOf('day'),
+            moment().endOf('day')
+          ],
+          '30天': [
+            moment().subtract(30, 'days').startOf('day'),
+            moment().endOf('day')
+          ],
+          '90天': [
+            moment().subtract(90, 'days').startOf('day'),
+            moment().endOf('day')
+          ],
+          '180天': [
+            moment().subtract(180, 'days').startOf('day'),
+            moment().endOf('day')
+          ],
+
+          '今天': [
+            moment().startOf('day'),
+            moment().endOf('day')
+          ],
+          '昨天': [
+            moment().subtract(1, 'days').startOf('day'),
+            moment().subtract(1, 'days').endOf('day')
+          ],
+          '本月': [
+            moment().startOf('month'),
+            moment().endOf('month')
+          ],
+          '上月': [
+            moment().subtract(1, 'months').startOf('month'),
+            moment().subtract(1, 'months').endOf('month')
+          ],
+          '今年': [
+            moment().startOf('year'),
+            moment().endOf('year')
+          ],
+
+        },
+        
       },
       initialValue: [startTime, endTime],
     },
   ]
+
+
   if (platform == platformEnum.NSE) {
     staticColumns.push(
       ...[
@@ -508,7 +576,7 @@ function Index({ roles, tenantDomain }) {
     Boolean
   ) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (urlState?.eventPoint) {
         const res = await getDetailByEpNo(urlState?.eventPoint)
         if (res.code == '0') {
@@ -525,6 +593,10 @@ function Index({ roles, tenantDomain }) {
           message.error(msg)
           setCPQuery([])
         }
+        //如果url中有cp点值，那么获取场景枚举
+        setShowSceneCol(true)
+        const { code: sceneCode, body: sceneBody } = await getAllScenesInCp({ epNo: urlState?.eventPoint })
+        sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody)) : null
       }
     })()
   }, [])
