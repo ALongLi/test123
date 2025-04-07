@@ -19,7 +19,7 @@ export default function Index(props) {
       value: key,
     }))
     .filter((item) => item.label)
-
+  console.log('riskDomainList',riskDomainList)
   const [domainVal, setDomainVal] = useState(riskDomainList?.[0]?.value || '')
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [snapshotData, setSnapshotData] = useState(null)

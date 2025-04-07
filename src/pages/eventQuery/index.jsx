@@ -206,7 +206,7 @@ function Index({ roles, tenantDomain }) {
     ...showSceneCol ? [
       {
         title: '场景',
-        dataIndex: 'scenario',
+        dataIndex: 'scene',
         hideInTable: true,
         valueType: 'select',
         fieldProps: {
