@@ -5,8 +5,9 @@ const { Option } = Select
 const ParamList: React.FC<{
   value?: string
   onChange?: (value: string) => void
-  disabled?: boolean
-}> = ({ value, onChange, disabled }) => {
+  disabled?: boolean,
+  isDelete?: string
+}> = ({ value, onChange, disabled,isDelete }) => {
   console.log("values--ttl",value)
   let unit = '', realVal = '';
   const  list = ['MI', 'mi', 'HH', 'hh'];
@@ -63,7 +64,7 @@ const ParamList: React.FC<{
       <Select
         defaultValue="d"
         value={inputValue[1]}
-        disabled={disabled}
+        disabled={disabled || isDelete === 'isDelete'}
         className="edit_form_time"
         onChange={handSelect}>
         <Option value="mi">分</Option>
@@ -80,7 +81,7 @@ const ParamList: React.FC<{
       <Input
         onChange={handleInputChange}
         value={inputValue[0]}
-        disabled={inputValue[1] == '-1d' || disabled}
+        disabled={inputValue[1] == '-1d' || disabled || isDelete === 'isDelete'}
         addonAfter={selectAfter}
         onBlur={handleInputConfirm}
         defaultValue=""

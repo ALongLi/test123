@@ -269,7 +269,10 @@ const Details = (props) => {
   }
   // 推送Action保存
   const handleSubmit = async (values) => {
-    // const graphData = await myGraphRef.current.getGraphData()
+    // const graphData = await myGraphRef.current.getGraphData() //已注释
+    console.log('values保存--', dataSource,actionsType)
+    const  actions = actionsToParams(dataSource, actionsType)
+
     let res = await savePushConfig({
       ...values,
       id: type === 'edit' ? details?.id : undefined,
