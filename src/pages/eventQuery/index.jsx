@@ -202,15 +202,6 @@ function Index({ roles, tenantDomain }) {
       },
     },
     {
-      title: '场景',
-      dataIndex: 'scene',
-      hideInTable: true,
-      valueType: 'select',
-      fieldProps: {
-        options: scenarioEnum,
-      },
-    },
-    {
       title: '渠道',
       dataIndex: 'requestChannel',
       // width: 120,
@@ -221,6 +212,15 @@ function Index({ roles, tenantDomain }) {
       fieldProps: {
         options: requestChannelOrig,
         allowClear: true,
+      },
+    },
+    {
+      title: '场景',
+      dataIndex: 'scene',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        options: scenarioEnum,
       },
     },
     {

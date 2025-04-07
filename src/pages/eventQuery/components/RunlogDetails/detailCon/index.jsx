@@ -10,7 +10,7 @@ import { debounce } from 'lodash-es'
 
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
-  console.log('值数据', attributeAndFeature)
+  // console.log('值数据', attributeAndFeature)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
@@ -130,7 +130,6 @@ export default function logDetail(props) {
     }, [parentExpandState]); // 只监听 parentExpandState
 
     const handleMouseEnter = debounce(async (event, nodeInfo) => {
-      console.log(event)
       // 请求子节点信息
       console.log('nodeInfo', nodeInfo)
       let innerHtml
@@ -215,8 +214,6 @@ export default function logDetail(props) {
         root.appendChild(tooltipContainer)
         tooltipContainerRef.current = tooltipContainer //绑定ref
       }
-
-
     }, 500)
 
     const handleMouseLeave = (event) => {
@@ -229,7 +226,6 @@ export default function logDetail(props) {
 
 
     let renderedItems = useMemo(() => {
-
       return (<div
         key={currentKey}
         id={currentKey}
