@@ -475,8 +475,6 @@ function Index({ roles, tenantDomain }) {
                     setTimimePreRangeOpt(opt.key)
                     formRef?.current?.setFieldsValue({ dateRange: range })
                     setPickerOpen(false)
-                    // setSelectedKey(opt.key);
-                    // localStorage.setItem('lastDateRangeKey', opt.key);
                   }
                 }}
                 style={{
