@@ -32,6 +32,7 @@ import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
 import ProForm from '@ant-design/pro-form'
 import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
 import { getAttrFeature, getOperators } from '@/services/graph'
+import AuthWrapper from '@/components/AuthWrapper'
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -247,6 +248,9 @@ export default function Index(props) {
     {
       title: '深度规则名称',
       dataIndex: 'ruleNo',
+      render: (_, { ruleNo }) => {
+        return <a href={`/strategy-manage/rule-depth/detailsView?ruleNo=${ruleNo}`} target="_blank">{ruleNo}</a>
+      }
     },
     {
       title: '深度规则描述',
@@ -274,45 +278,47 @@ export default function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <LinkButton
-              key="edit"
-              onClick={async () => {
-                console.log(record)
-                const {
-                  executeResult: { version, conditionResult },
-                  ruleNo,
-                } = record
-                const result = await getRuleDetail({
-                  ruleNo: ruleNo,
-                  ruleVersion: version,
-                  skipDomain: true,
-                })
-                let highlightID = []
-                //筛选需高亮的节点ID
-                for (let item in conditionResult.conditionResults) {
-                  highlightID.push(item) //把对像转为数组，执行过的都高亮
-                }
-                //
-                const conditionObj = JSON.parse(result.body?.conditionExpression)
-                conditionObj.conditions.forEach((item) => {
-                  item.conditions.forEach((item2) => {
-                    const { id, leftValue, leftType } = item2
-                    if (highlightID.includes(id)) {
-                      //执行过的，看下runtime值
-                      item2.runtimeValue = propertiesMap?.[leftValue]
-                    }
+            <AuthWrapper auth={['nse_deep_rule:view', 'B00000047']}>
+              <LinkButton
+                key="edit"
+                onClick={async () => {
+                  console.log(record)
+                  const {
+                    executeResult: { version, conditionResult },
+                    ruleNo,
+                  } = record
+                  const result = await getRuleDetail({
+                    ruleNo: ruleNo,
+                    ruleVersion: version,
+                    skipDomain: true,
                   })
-                })
-                setGraphNodeObj({
-                  ...graphNodeObj,
-                  conditionExpression: JSON.stringify(conditionObj),
-                  highlightID,
-                  visible: true,
-                })
-                //
-              }}>
-              查看
-            </LinkButton>
+                  let highlightID = []
+                  //筛选需高亮的节点ID
+                  for (let item in conditionResult.conditionResults) {
+                    highlightID.push(item) //把对像转为数组，执行过的都高亮
+                  }
+                  //
+                  const conditionObj = JSON.parse(result.body?.conditionExpression)
+                  conditionObj.conditions.forEach((item) => {
+                    item.conditions.forEach((item2) => {
+                      const { id, leftValue, leftType } = item2
+                      if (highlightID.includes(id)) {
+                        //执行过的，看下runtime值
+                        item2.runtimeValue = propertiesMap?.[leftValue]
+                      }
+                    })
+                  })
+                  setGraphNodeObj({
+                    ...graphNodeObj,
+                    conditionExpression: JSON.stringify(conditionObj),
+                    highlightID,
+                    visible: true,
+                  })
+                  //
+                }}>
+                查看
+              </LinkButton>
+            </AuthWrapper>
           </>,
         ]
       },
@@ -351,22 +357,45 @@ export default function Index(props) {
     if (treeData.length == 0) return <></>
     const syncdata = treeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine))
     const aSyncdata = treeData.filter((item) => ['async'].includes(item.execEngine))
+    console.log('syncdata', syncdata)
+    console.log('asyncdata', aSyncdata)
+    console.log('dtKey.async', dtKey.async)
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
     return (
       <>
         <Tree
           style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
-          onSelect={(val) => onSelect(val, syncdata)}
           treeData={syncdata}
           defaultExpandAll={true}
           selectedKeys={[dtKey.sync]}
+          titleRender={(nodeData) => {
+            let isHitRL = false //是否存在命中
+            if (nodeData.typeCode == 'RL') {
+              const { ruleResults } = nodeData
+              isHitRL = ruleResults.some(item => item.riskResult != null)
+            }
+            return <div
+              style={isHitRL ? { backgroundColor: "#FFCC99" } : {}}
+              onClick={() => onSelect([nodeData.key], syncdata)}
+            >{nodeData.title}</div>
+          }}
         />
         <Tree
           style={{ display: execEngine == 'async' ? 'block' : 'none' }}
-          onSelect={(val) => onSelect(val, aSyncdata)}
           treeData={aSyncdata}
           defaultExpandAll={true}
           selectedKeys={[dtKey.async]}
+          titleRender={(nodeData) => {
+            let isHitRL = false //是否存在命中
+            if (nodeData.typeCode == 'RL') {
+              const { ruleResults } = nodeData
+              isHitRL = ruleResults.some(item => item.riskResult != null)
+            }
+            return <div
+              style={isHitRL ? { backgroundColor: "#FFCC99" } : {}}
+              onClick={() => onSelect([nodeData.key], aSyncdata)}
+            >{nodeData.title}</div>
+          }}
         />
       </>
     )
@@ -389,7 +418,7 @@ export default function Index(props) {
     }
   }
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (!node) return
       const curNode = node
       golobalNode = node

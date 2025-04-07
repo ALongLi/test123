@@ -78,8 +78,7 @@ function Index({ roles, tenantDomain }) {
   })
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
-  const [scenarioEnum, setScenarioEnum] = useState([{ label: '1', value: '12312' }])//场景枚举
-  const [showSceneCol, setShowSceneCol] = useState(false)
+  const [scenarioEnum, setScenarioEnum] = useState([])//场景枚举
 
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
@@ -154,7 +153,6 @@ function Index({ roles, tenantDomain }) {
             }
 
             //获取场景枚举
-            setShowSceneCol(true)
             const { code: sceneCode, body: sceneBody, message: msg } = await getAllScenesInCp({ epNo: value })
             sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody)) : null
           } else {
@@ -203,17 +201,15 @@ function Index({ roles, tenantDomain }) {
         allowClear: true,
       },
     },
-    ...showSceneCol ? [
-      {
-        title: '场景',
-        dataIndex: 'scene',
-        hideInTable: true,
-        valueType: 'select',
-        fieldProps: {
-          options: scenarioEnum,
-        },
+    {
+      title: '场景',
+      dataIndex: 'scene',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        options: scenarioEnum,
       },
-    ] : [],
+    },
     {
       title: '渠道',
       dataIndex: 'requestChannel',
@@ -423,7 +419,7 @@ function Index({ roles, tenantDomain }) {
           ],
 
         },
-        
+
       },
       initialValue: [startTime, endTime],
     },
@@ -594,7 +590,6 @@ function Index({ roles, tenantDomain }) {
           setCPQuery([])
         }
         //如果url中有cp点值，那么获取场景枚举
-        setShowSceneCol(true)
         const { code: sceneCode, body: sceneBody } = await getAllScenesInCp({ epNo: urlState?.eventPoint })
         sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody)) : null
       }
