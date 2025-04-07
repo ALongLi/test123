@@ -3,7 +3,7 @@
  *
  */
 import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
-import { Checkbox, Tag } from 'antd'
+import { Checkbox, Tag,Radio } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
@@ -103,6 +103,16 @@ const Index = (props) => {
   ]
   // 推送实时宽表
   const columnsWidetable = [
+    {
+      title: '数据更新方式',
+       dataIndex: 'isDelete',
+       width:150,
+       render: (_, record) => (
+        console.log('record回显', record),
+          <Tag>{record?.isDelete==='isDelete' ? '删除' :'新增'}</Tag>
+       )
+
+   },
     {
       title: '变量表名',
       dataIndex: 'tableName',
@@ -349,6 +359,16 @@ const Index = (props) => {
     },
   ]
   const columnsCounter = [
+    {
+      title: '数据更新方式',
+       dataIndex: 'isDelete',
+       width:150,
+       render: (_, record) => (
+        console.log('record回显', record),
+          <Tag>{record?.isDelete==='isDelete' ? '删除' :'新增'}</Tag>
+       )
+
+   },
     {
       title: '名单库编号',
       dataIndex: 'listNo',
