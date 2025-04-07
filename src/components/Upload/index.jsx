@@ -15,7 +15,7 @@ import './index.ctc.css'
 export const UploadFile = (props) => {
   let {
     defaultFileList = [],
-    maxCount = 1,
+    maxCount = 5,
     onUpload,
     onChange,
     onFileRemove,
