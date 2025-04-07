@@ -30,6 +30,90 @@ import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
 import { cloneDeep } from 'lodash-es'
 
+const quickOptions = [
+  {
+    key: '24h',
+    label: '24小时',
+    getRange: () => [
+      moment().subtract(24, 'hours'),
+      moment()
+    ]
+  },
+  {
+    key: '7d',
+    label: '7天',
+    getRange: () => [
+      moment().subtract(7, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: '30d',
+    label: '30天',
+    getRange: () => [
+      moment().subtract(30, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: '90d',
+    label: '90天',
+    getRange: () => [
+      moment().subtract(90, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: '180d',
+    label: '180天',
+    getRange: () => [
+      moment().subtract(180, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+
+  {
+    key: 'today',
+    label: '今天',
+    getRange: () => [
+      moment().subtract(0, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: 'yesterday',
+    label: '昨天',
+    getRange: () => [
+      moment().subtract(1, 'days').startOf('day'),
+      moment().subtract(1, 'days').endOf('day')
+    ]
+  },
+  {
+    key: 'currentMonth',
+    label: '本月',
+    getRange: () => [
+      moment().startOf('month'),
+      moment().endOf('month')
+    ]
+  },
+  {
+    key: 'lastMonth',
+    label: '上月',
+    getRange: () => [
+      moment().subtract(1, 'months').startOf('month'),
+      moment().subtract(1, 'months').endOf('month')
+    ]
+  },
+  {
+    key: 'currentYear',
+    label: '今年',
+    getRange: () => [
+      moment().startOf('year'),
+      moment().endOf('year')
+    ]
+  },
+]
+
 function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
   const formRef = useRef()
@@ -79,6 +163,8 @@ function Index({ roles, tenantDomain }) {
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
   const [scenarioEnum, setScenarioEnum] = useState([])//场景枚举
+  const [timePreRangeOpt, setTimimePreRangeOpt] = useState('today')
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
@@ -375,52 +461,42 @@ function Index({ roles, tenantDomain }) {
         showTime: {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
         },
-        ranges: {
-          '24小时': [
-            moment().subtract(24, 'hours'),
-            moment()
-          ],
-          '7天': [
-            moment().subtract(7, 'days').startOf('day'),
-            moment().endOf('day')
-          ],
-          '30天': [
-            moment().subtract(30, 'days').startOf('day'),
-            moment().endOf('day')
-          ],
-          '90天': [
-            moment().subtract(90, 'days').startOf('day'),
-            moment().endOf('day')
-          ],
-          '180天': [
-            moment().subtract(180, 'days').startOf('day'),
-            moment().endOf('day')
-          ],
-
-          '今天': [
-            moment().startOf('day'),
-            moment().endOf('day')
-          ],
-          '昨天': [
-            moment().subtract(1, 'days').startOf('day'),
-            moment().subtract(1, 'days').endOf('day')
-          ],
-          '本月': [
-            moment().startOf('month'),
-            moment().endOf('month')
-          ],
-          '上月': [
-            moment().subtract(1, 'months').startOf('month'),
-            moment().subtract(1, 'months').endOf('month')
-          ],
-          '今年': [
-            moment().startOf('year'),
-            moment().endOf('year')
-          ],
-
-        },
+        open: pickerOpen,
+        onOpenChange: (open) => setPickerOpen(open),
+        renderExtraFooter: () => (
+          <div style={{ padding: 8, display: 'flex', flexWrap: 'wrap', gap: 8,maxWidth:'350px' }}>
+            {quickOptions.map(opt => (
+              <Tag.CheckableTag
+                key={opt.key}
+                checked={timePreRangeOpt === opt.key}
+                onChange={(checked) => {
+                  if (checked) {
+                    const range = opt.getRange()
+                    setTimimePreRangeOpt(opt.key)
+                    formRef?.current?.setFieldsValue({ dateRange: range })
+                    setPickerOpen(false)
+                    // setSelectedKey(opt.key);
+                    // localStorage.setItem('lastDateRangeKey', opt.key);
+                  }
+                }}
+                style={{
+                  cursor: 'pointer',
+                  border: '1px solid #d9d9d9',
+                  padding: '4px 8px',
+                  borderRadius: 4
+                }}
+              >
+                {opt.label}
+              </Tag.CheckableTag>
+            ))}
+          </div>
+        ),
+        onCalendarChange: (dates) => {
+          setTimimePreRangeOpt(null) //预设范围高亮清空
+        }
 
       },
+
       initialValue: [startTime, endTime],
     },
   ]

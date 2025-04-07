@@ -1,6 +1,7 @@
-.event-detail .ant-table-tbody > tr > td {
+.event-detail .ant-table-tbody>tr>td {
   word-break: break-all !important;
 }
+
 .event-detail {
   background: #fff;
   box-sizing: border-box;
@@ -8,6 +9,7 @@
   padding: 24px;
   padding-top: 0px !important;
 }
+
 .main-con .main-title {
   font-size: 20px;
   color: #212121;
@@ -17,13 +19,13 @@
   font-weight: 700;
   display: none;
 }
-.tableWrapperSticky{
-  .ant-picker-ranges{
-    max-width: 300px !important;
-    .ant-picker-ok{
-      position: absolute;
-      right: 15px;
-      bottom: 15px;
-    }
+
+.tableWrapperSticky {
+
+  .ant-picker-ok {
+    position: absolute;
+    right: 15px;
+    bottom: 40px;
   }
+
 }
