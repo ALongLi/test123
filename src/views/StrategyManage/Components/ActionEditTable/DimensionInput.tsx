@@ -36,6 +36,7 @@ const DimensionInput: React.FC<{
   console.log('name---', value, formEngine.getFieldValue(name))
   console.log('isMutil', isMutil)
   const formValue = formEngine.getFieldValue(name)
+
   const [optionsList, setOptionsList] = useState(
     value
       ?.map(({ value }) => {
@@ -178,7 +179,7 @@ const DimensionInput: React.FC<{
                           name='splitKey'
                           >
                         <Checkbox 
-                          // defaultChecked={}
+                          defaultChecked={value?.[index].splitKey}
                           style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
                           onChange={(val) =>  handSelect(val?.target?.checked, index, 'splitKey')}>
                           

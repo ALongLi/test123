@@ -64,14 +64,24 @@ export const paramsToActions = (actions) => {
           }
           const dataMap = []
           const extDataMap = []
+          const  splitKeys = subjectJson?.splitKeys || []
           for (const key in subjectJson) {
             if (Object.hasOwnProperty.call(subjectJson, key)) {
               const element = subjectJson[key]
               if (key.startsWith('dataMap') && !key.endsWith('[script]')) {
-                dataMap.push({
-                  key: key,
-                  value: element,
-                })
+                if(splitKeys?.indexOf(key) !== -1){
+                  dataMap.push({
+                    key: key,
+                    value: element,
+                    splitKey: true,
+                  })
+                }else{
+                  dataMap.push({
+                    key: key,
+                    value: element,
+                  })
+                }
+               
               }
             }
           }
