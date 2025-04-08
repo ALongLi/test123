@@ -153,7 +153,7 @@ export default function logDetail(props) {
             const { attributes, features } = body
             const innerAttributesHtmlArr = attributes.length != 0 ? attributes?.map(item => {
               return `<div>
-              属性[${item}]: ${attributeAndFeature?.[item]?.value}
+              属性[${item}]: ${attributeAndFeature?.[item]?.value || '无返回值'}
               </div>`
             }) : []
 
