@@ -39,7 +39,7 @@ export const getOptimizeSite = (env) => {
     dev: `http://strategy-optimize.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
     fat: `http://strategy-optimize.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
     uat: `http://strategy-optimize.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
-    pro: 'http://nse.strategy-optimize.ctripcorp.com/',
+    pro: 'http://strategy-optimize.risk.ctripcorp.com/',
   }
   return `${site[env]}`
 }
