@@ -983,10 +983,12 @@ class List extends MyBasePage {
       userInfo: { account },
     } = this.props
     const {
-      currentTar: { createUserId },
+      currentTar: { createUserId ,releaseTarNo},
     } = this.state
+    console.log("releaseTarNo--",releaseTarNo)
     const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
+  
     let title = ''
     if (status == 'PENDING') {
       if (!releaseVerifyRemark) title = '旁路验证小结不能为空'
@@ -1006,6 +1008,43 @@ class List extends MyBasePage {
     } else {
       content = '确定要继续操作吗?'
     }
+    const  report = await this.fetchData({
+      url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+      method: 'GET',
+      // urlType: urlTypeEnum.OLD,
+    })
+    let diffRateByPassAndOnline = 0; // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+    let divisionRateByPassAndOnline = 0; //规则2：旁路拒绝率/生产拒绝率​>2
+    let diffCountRate = 0; //规则3：差异量>10%
+    if (report?.code == '0' && report?.body) {
+        const { bypassRejectRate, onlineRejectRate, diffCount,totalCount } = report.body
+        diffRateByPassAndOnline = Math.abs(
+          parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
+        )
+
+        divisionRateByPassAndOnline = Math.abs(
+          parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
+        )
+        diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount)) 
+
+        console.log("diffRateByPassAndOnline",diffRateByPassAndOnline,divisionRateByPassAndOnline,diffCountRate)
+        if(diffRateByPassAndOnline > 0.1
+           || divisionRateByPassAndOnline > 2
+          ){
+         
+          WarningView({
+            title: '警告:禁止发布',
+            content: <div className="mt20">旁路拒绝率和生产拒绝率差异大于10%</div>,
+          })
+          return
+        }
+        if(diffCountRate > 0.1){
+          content = '旁路验证差异量大于10%,确定要继续操作吗？'
+        }
+        
+    }
+
+
     ConfirmView({
       title: '操作提示',
       content: isUserName ? (
