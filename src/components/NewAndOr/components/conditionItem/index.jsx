@@ -29,12 +29,22 @@ export default function Index(props) {
     del,
     edit,
     isRuleFlag,
+    highlightID
   } = props
-  const isLargeScreen=window.innerWidth>1440?true:false  //是否是大屏幕
+  const isLargeScreen = window.innerWidth > 1440 ? true : false //是否是大屏幕
+  //根据执行情况，给行设置个className
+  let className='conditionItem_default'  //默认
+  if(highlightID[value.id]!=undefined){
+    if(highlightID[value.id]==true){
+      className='conditionItem_green'  //执行通过用绿色
+    }else{
+      className='conditionItem_red'  //执行错误用红色
+    }
+  }
   const initTreeData = () => {
     const newtreeData = deepClone(treeSelectData)
-    if(newtreeData.list.length<=10){
-      //如果数据小于10，不做处理全显示 
+    if (newtreeData.list.length <= 10) {
+      //如果数据小于10，不做处理全显示
       return newtreeData.list
     }
     //大于10，只取公共下的10条，不然数据太多，页面卡爆
@@ -62,7 +72,7 @@ export default function Index(props) {
       })
       setOperFilter(operatorList)
     }
-  }, [value.leftValue,operatorData.list?.length])
+  }, [value.leftValue, operatorData.list?.length])
   const leftValueChange = debounce(async (val) => {
     if (!val) {
       //没搜索内容不处理
@@ -137,7 +147,7 @@ export default function Index(props) {
   }
 
   return (
-    <div className="conditionItem mb10">
+    <div className={className}>
       <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
@@ -185,17 +195,17 @@ export default function Index(props) {
       />
       {['empty', 'notEmpty'].includes(value.operator) ? (
         //为空、不为空，不展示右值
-        <span className="dib" style={{width:isLargeScreen?"30%":"20%"}}></span>
+        <span className="dib" style={{ width: isLargeScreen ? '30%' : '20%' }}></span>
       ) : (
         <Input
-          style={{width:isLargeScreen?"30%":"20%"}}
+          style={{ width: isLargeScreen ? '30%' : '20%' }}
           value={value.rightValue}
           onChange={(e) => {
             edit(e.target.value, 'rightValue', groupIndex, index)
           }}
         />
       )}
-      {mode != 'view' && (
+      {mode == 'edit' && (
         <>
           <a
             onClick={() => {
@@ -227,6 +237,13 @@ export default function Index(props) {
             src={value.flagStatus == 'light' ? '/static/greenFlag.svg' : '/static/grayFlag.svg'}
           />
         </a>
+      )}
+      {value.runtimeValue && (
+        <Input
+          className='ml10'
+          style={{ width: '100px' }}
+          value={value.runtimeValue}
+        />
       )}
     </div>
   )

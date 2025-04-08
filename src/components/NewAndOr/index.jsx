@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useImperativeHandle, memo, useRef } from 'react'
-import { Input, Select, message, Button, Modal } from 'antd'
+import { Input, Select, message, Button, Modal, Radio } from 'antd'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import {
@@ -11,7 +11,8 @@ import {
 } from '@ant-design/icons'
 import { ReactSortable } from 'react-sortablejs'
 import { EnglishPrefix } from './config'
-import { generateid, deepClone } from '@/utils/common'
+import { generateid } from '@/utils/common'
+import { cloneDeep, rest } from 'lodash-es'
 import {
   checkNotEmpty,
   checkExpressVal,
@@ -20,6 +21,7 @@ import {
   extractLightOfflineObjs,
 } from './util/check'
 import ConditionItem from './components/conditionItem'
+import TestModal from './components/TestModal'
 import './index.ctc.css'
 import './index.scss'
 
@@ -29,9 +31,12 @@ export default function Index(props) {
     data,
     attrFeature = {},
     masterFlowNo,
+    highlightID = [],
     mode = 'edit',
     isRuleFlag = false,
-    configType,
+    configNo = '',
+    configVersion = '',
+    configType = '',
   } = props
   const datalength = String(data.length)
   const [treeSelectData, setTreeData] = useState({})
@@ -65,6 +70,7 @@ export default function Index(props) {
     }
     return tmpData
   })
+  const [testModalData, setModalData] = useState({ isOpen: false, data: {} })
 
   useEffect(() => {
     const init = async () => {
@@ -108,7 +114,7 @@ export default function Index(props) {
   }))
   //添加一行
   const addCondit = (groupIndex, index, type) => {
-    const newdata = deepClone(conditData)
+    const newdata = cloneDeep(conditData)
     const newRow =
       type == 'copy'
         ? {
@@ -127,7 +133,7 @@ export default function Index(props) {
   }
   //删除一行
   const delCondit = (groupIndex, index) => {
-    const newdata = deepClone(conditData)
+    const newdata = cloneDeep(conditData)
     if (newdata.conditions[groupIndex]?.conditions.length <= 1) {
       message.error('条件至少保留一行，如想全部删除请删除整个组')
       return
@@ -137,7 +143,7 @@ export default function Index(props) {
   }
   //编辑行
   const editCondit = (value, type, groupIndex, index) => {
-    const newdata = deepClone(conditData)
+    const newdata = cloneDeep(conditData)
     if (type == 'leftValue') {
       //改了左值，业务处理
       const leftValue = value ? value.split('-')[1] : ''
@@ -168,7 +174,7 @@ export default function Index(props) {
   }
   //添加组
   const addGroup = (groupIndex, type) => {
-    const newdata = deepClone(conditData)
+    const newdata = cloneDeep(conditData)
     let newGroup = {
       logical: 'OR',
       type: 'CASCADE',
@@ -186,7 +192,7 @@ export default function Index(props) {
     }
     if (type == 'copy') {
       //copy出来的，需要把id改成新的
-      newGroup = deepClone(newdata.conditions[groupIndex])
+      newGroup = cloneDeep(newdata.conditions[groupIndex])
       newGroup.conditions?.forEach((item) => {
         item.id = generateid()
       })
@@ -197,7 +203,7 @@ export default function Index(props) {
   }
   //删除组
   const delGroup = (groupIndex) => {
-    const newdata = deepClone(conditData)
+    const newdata = cloneDeep(conditData)
     if (newdata.conditions.length <= 1) {
       message.error('条件组至少保留一个')
       return
@@ -224,6 +230,7 @@ export default function Index(props) {
           del={delCondit}
           edit={editCondit}
           isRuleFlag={isRuleFlag}
+          highlightID={highlightID}
         />
       )
     })
@@ -232,7 +239,7 @@ export default function Index(props) {
         disabled={mode == 'view' ? true : false}
         list={item.conditions}
         setList={(newList) => {
-          let newdata = deepClone(conditData)
+          let newdata = cloneDeep(conditData)
           newdata.conditions[index].conditions = newList
           setCondition(newdata)
         }}>
@@ -279,19 +286,47 @@ export default function Index(props) {
       return { code: '-1', message: result.message, graphJSON: '' }
     }
   }
-  const handleTest = () => {}
+  const handleTest = async () => {
+    const res = await getData()
+    if (res.code === '0') {
+      setModalData({
+        isOpen: true,
+        data: res,
+      })
+    } else {
+      Modal.error({
+        title: '校验结果',
+        // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+        content: <div className="wsbs">{res.code === '0' ? '校验通过' : res.message}</div>,
+      })
+    }
+  }
+  const closeCallback = () => {
+    setModalData({
+      isOpen: false,
+      data: {},
+    })
+  }
 
   return (
     <>
       <div className="andor_root">
         <div className="pl20 mb10">
-          {mode != 'view' && (
+          {mode == 'edit' && (
             <>
               <div className="cff0000">操作小提示：</div>
               <div className="cff0000">1.点击条件组空白处可拖动组</div>
               <div className="cff0000">2.点击行元素，可拖动行内顺序</div>
             </>
           )}
+          {
+            mode=='exec' && 
+            <>
+            <span className="c09aa00">绿色代表执行结果true,</span>
+            <span className="cff0000">红色代表执行结果false,</span>
+            <span className="">无颜色代表未执行到</span>
+          </>
+          }
         </div>
         <div className="df">
           <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
@@ -302,7 +337,7 @@ export default function Index(props) {
               disabled={mode == 'view' ? true : false}
               list={conditData.conditions}
               setList={(newList) => {
-                const newdata = deepClone(conditData)
+                const newdata = cloneDeep(conditData)
                 newdata.conditions = newList
                 setCondition(newdata)
               }}>
@@ -314,17 +349,17 @@ export default function Index(props) {
                         className="w200 mb20"
                         defaultValue={item.alias}
                         onChange={(e) => {
-                          const newdata = deepClone(conditData)
+                          const newdata = cloneDeep(conditData)
                           newdata.conditions[index]['alias'] = e.target.value
                           setCondition(newdata)
                         }}
                       />
-                      {mode != 'view' && (
+                      {mode == 'edit' && (
                         <div>
-                          <a onClick={() => addGroup(index, 'copy')} disabled={mode == 'view'}>
+                          <a onClick={() => addGroup(index, 'copy')}>
                             <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
                           </a>
-                          <a onClick={() => delGroup(index)} disabled={mode == 'view'}>
+                          <a onClick={() => delGroup(index)}>
                             <DeleteOutlined className="fs20 cff0000" />
                           </a>
                         </div>
@@ -347,7 +382,7 @@ export default function Index(props) {
             </ReactSortable>
           </div>
         </div>
-        {mode != 'view' && (
+        {mode == 'edit' && (
           <div className="pl60 mt20">
             <Button
               icon={<PlusOutlined className="c015fac" />}
@@ -362,17 +397,28 @@ export default function Index(props) {
           </div>
         )}
       </div>
-      <div className="mt20 tac">
-        <Button type="primary" className="mr10" onClick={allCheck}>
-          条件校验
-        </Button>
-
-        {configType && (
-          <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
-            测试
+      {['edit', 'view'].includes(mode) && (
+        <div className="mt20 tac">
+          <Button type="primary" className="mr10" onClick={allCheck}>
+            条件校验
           </Button>
-        )}
-      </div>
+
+          {configType && (
+            <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+              测试
+            </Button>
+          )}
+        </div>
+      )}
+
+      <TestModal
+        testModalData={testModalData}
+        configNo={configNo}
+        configType={configType}
+        configVersion={configVersion}
+        masterFlowNo={masterFlowNo}
+        closeCallback={closeCallback}
+      />
     </>
   )
 }
