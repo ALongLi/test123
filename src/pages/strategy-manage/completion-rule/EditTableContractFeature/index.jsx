@@ -1,8 +1,8 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2023-4-19
- * @LastEditors: zhenwangYang
+ * @LastEditTime: 2025-04-08 17:28:19
+ * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
 import { deepClone } from '@/utils'
@@ -134,11 +134,36 @@ const EditTable = (props) => {
   }, [featureInfos])
 
   const columns2 = [
+    
+    {
+      title: '特征/属性名称',
+      dataIndex: 'searchName',
+      hideInTable: true,
+    },
+    {
+      title: '类型',
+      dataIndex: 'searchType',
+      valueType: 'select',
+      valueEnum: {
+        'all': { text: '全部' },
+        'feature': { text: '特征' },
+        'attribute': { text: '属性' },
+      },
+      hideInTable: true,
+      fieldProps: () => ({
+        placeholder: '默认全部',
+       // initialValue: 'all',
+        // onChange: async (value) => {
+        //   setCheckPlatform(value)
+        // }
+      }),
+    },
     {
       title: '特征/属性',
       dataIndex: 'ruleNo',
       width: 150,
       valueType: 'select',
+      hideInSearch: true,
       render: (val, row) => {
         // const type = row.type != undefined ? `(${row.featureDataType})` : ''
         const type = row.type || ''
@@ -231,6 +256,7 @@ const EditTable = (props) => {
     {
       title: '类型',
       dataIndex: 'type',
+      hideInSearch: true,
       valueEnum: {
         feature: { text: '特征' },
         attribute: { text: '属性' },
@@ -492,8 +518,23 @@ const EditTable = (props) => {
             actionRef={actionRef}
             // editableFormRef={formRef}
             value={dataSource || []}
-            // onChange={(val) => {
-            // }}
+            request={async (params, sorter) => {
+              console.log('params', params)
+            }}
+            search={
+              {
+                defaultCollapsed: false,
+                labelWidth: 'auto',
+                optionRender: (searchConfig, formProps, dom) => {
+                  return dom
+                },
+              }
+            }
+            form={{
+              initialValues: {
+                searchType: 'all', //设置类型默认值
+              },
+            }}
             rowKey="id"
             headerTitle=""
             recordCreatorProps={false}
