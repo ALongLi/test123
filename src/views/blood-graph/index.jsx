@@ -11,6 +11,7 @@ import { getToolTipDetail } from './components/ToolTip/nodeToolTip'
 import { getEnumMap, getEnumList, getNewEnumMap } from '@/utils'
 import { queryBloodGraph } from '@/services/blood-line'
 import { useSelector } from 'react-redux'
+import { debounce } from 'lodash-es'
 import './index.scss'
 
 const FormItem = Form.Item
@@ -233,26 +234,46 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
   }, [graphData])
 
-  useEffect(() => {
-    //监听全屏事件-改变画布大小
-    document.addEventListener('fullscreenchange', handleResize)
-    function handleResize() {
-      const root = document.querySelector('#blood_container')
-      if (document.fullscreenElement) {
-        // console.log(root.offsetHeight)
-        // console.log(root.clientHeight)
-        // console.log(root.scrollHeight)
-        // console.log(root.getBoundingClientRect().height)
-        // console.log(window.innerHeight)
-        // 虽然我已经强行把container的高度设置为100vh，但是通过方法以上获取的高度还是:窗口的文档显示区的高度,不是整个屏幕的高度
-        // console.log(window.outerHeight)
-        graphInstance.current.changeSize(window.outerWidth, window.outerHeight)
-      } else {
-        graphInstance.current.changeSize(root.offsetWidth, root.offsetHeight)
-      }
+  //屏幕resize
+  const handleScreenResize = debounce(() => {
+    if (!graphInstance.current) return
+    const root = document.querySelector('#blood_container')
+    if (document.fullscreenElement == root) {
+      graphInstance.current.changeSize(window.outerWidth, window.outerHeight)
+    } else {
+      const newWidth = root.offsetWidth
+      const newHeight = 600
+      graphInstance.current.changeSize(newWidth, newHeight)
+      centerGraph(graphInstance.current)
     }
+
+  }, 300)
+
+  useEffect(() => {
+    //监听屏幕大小改变
+    window.addEventListener('resize', handleScreenResize)
+    //监听全屏事件-改变画布大小
+    document.addEventListener('fullscreenchange', handleScreenResize)
+
+    // function handleResize() {
+    //   console.log('全屏')
+    //   const root = document.querySelector('#blood_container')
+    //   if (document.fullscreenElement) {
+    //     // console.log(root.offsetHeight)
+    //     // console.log(root.clientHeight)
+    //     // console.log(root.scrollHeight)
+    //     // console.log(root.getBoundingClientRect().height)
+    //     // console.log(window.innerHeight)
+    //     // 虽然我已经强行把container的高度设置为100vh，但是通过方法以上获取的高度还是:窗口的文档显示区的高度,不是整个屏幕的高度
+    //     // console.log(window.outerHeight)
+    //     graphInstance.current.changeSize(window.outerWidth, window.outerHeight)
+    //   } else {
+    //     graphInstance.current.changeSize(root.offsetWidth, root.offsetHeight)
+    //   }
+    // }
     return () => {
-      document.removeEventListener('fullscreenchange', handleResize)
+      document.removeEventListener('fullscreenchange', handleScreenResize)
+      document.removeEventListener('resize', handleScreenResize)
       //清除定时器
       if (hideTimer.current) {
         clearTimeout(hideTimer.current)
@@ -455,7 +476,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
       <div>
         <div id="blood_container" className="blood_container" style={{ backgroundColor: '#fff' }}>
-
         </div>
       </div>
     </Card>

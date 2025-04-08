@@ -14,7 +14,7 @@
 
   .blood_container {
     width: 100%;
-    height: 600px; // 必须设置具体高度
+    min-height: 600px; // 必须设置具体高度
     position: relative;
     // background: #fff; // 确保背景色非透明
     border: 0.5px solid #e5e7eb;
