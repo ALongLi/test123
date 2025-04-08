@@ -273,19 +273,19 @@ const Details = (props) => {
     console.log('values保存--', dataSource,actionsType)
     const  actions = actionsToParams(dataSource, actionsType)
     console.log('values保存actions--', actions)
-    // let res = await savePushConfig({
-    //   ...values,
-    //   id: type === 'edit' ? details?.id : undefined,
-    //   epNos: typeof values.epNos == 'object' ? values?.epNos : [values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
-    //   actionCode: type === 'edit' ? values?.actionCode : undefined,
-    //   // conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
-    //   actions: actionsToParams(dataSource, actionsType),
-    // })
-    // if (res.code === '0') {
-    //   message.success('保存成功')
-    //   goto('/strategy-manage/push-config')
-    // }
-    // return res
+    let res = await savePushConfig({
+      ...values,
+      id: type === 'edit' ? details?.id : undefined,
+      epNos: typeof values.epNos == 'object' ? values?.epNos : [values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
+      actionCode: type === 'edit' ? values?.actionCode : undefined,
+      // conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
+      actions: actionsToParams(dataSource, actionsType),
+    })
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/strategy-manage/push-config')
+    }
+    return res
   }
 
   return (
