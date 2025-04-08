@@ -25,7 +25,7 @@ import {
   InfoView,
   UploadFile,
 } from '@/components/antdView'
-import { uploadFileWithUrl } from '@/utils/file'
+import { uploadFileWithUrl,batchUploadFile } from '@/utils/file'
 
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
@@ -495,8 +495,9 @@ class List extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     let fileId
+    console.log('reportFile----', reportFile)
     if (publishType == '0') {
-      fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
+      fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
       fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,

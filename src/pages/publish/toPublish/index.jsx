@@ -39,7 +39,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
-import { uploadFileWithUrl } from '@/utils/file'
+import { uploadFileWithUrl,batchUploadFile } from '@/utils/file'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
@@ -230,7 +230,7 @@ class Index extends MyBasePage {
     } = this.props
     let fileId
     if (publishType == '0') {
-      fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
+      fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
       fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,
