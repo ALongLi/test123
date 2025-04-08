@@ -466,6 +466,7 @@ export default function Index() {
                   <Option value="infosec">反欺诈平台</Option>
                   <Option value="nse">新版决策引擎(NSE)</Option>
                   <Option value="base">决策引擎管理平台</Option>
+                  <Option value="optimize">策略主动优化平台</Option>
                 </Select>
               </div>
             )}
