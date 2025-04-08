@@ -307,11 +307,23 @@ export default function Index(props) {
       data: {},
     })
   }
+  //生成条件式，右上角上的
+  const calculateCondition=()=>{
+    const opt=conditData.conditions.map((item,groupIndex)=>{
+        const child=item.conditions.map((childItem,index)=>{
+          return `${EnglishPrefix[groupIndex]}${
+            index + 1
+          }`
+        })
+        return `( ${child.join(' or ')} )`
+    })
+    return opt.join(' && ')
+  }
 
   return (
     <>
       <div className="andor_root">
-        <div className="pl20 mb10">
+        <div className="pl20 mb10 pr">
           {mode == 'edit' && (
             <>
               <div className="cff0000">操作小提示：</div>
@@ -327,6 +339,7 @@ export default function Index(props) {
             <span className="">无颜色代表未执行到</span>
           </>
           }
+          <div className='pa b0 r20 fs16 fwb w50b rar'>{calculateCondition()}</div>
         </div>
         <div className="df">
           <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
