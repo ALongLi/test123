@@ -525,16 +525,15 @@ const EditTable = (props) => {
               {
                 defaultCollapsed: false,
                 labelWidth: 'auto',
+                initialValues: {
+                  searchType: 'all', //设置类型默认值
+                },
                 optionRender: (searchConfig, formProps, dom) => {
                   return dom
                 },
               }
             }
-            form={{
-              initialValues: {
-                searchType: 'all', //设置类型默认值
-              },
-            }}
+            
             rowKey="id"
             headerTitle=""
             recordCreatorProps={false}
