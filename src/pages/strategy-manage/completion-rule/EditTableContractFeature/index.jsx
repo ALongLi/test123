@@ -1,7 +1,7 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2025-04-08 19:55:15
+ * @LastEditTime: 2025-04-08 19:57:44
  * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
@@ -553,11 +553,6 @@ const EditTable = (props) => {
                        console.log('过滤后--',filteredData);
                        setDataSource(filteredData);
                         
-                        // if(searchName || searchType){
-                        
-                        // }else{
-                        //   setDataSource(allDataSource);
-                        // }
                       
                       }}
                     >
