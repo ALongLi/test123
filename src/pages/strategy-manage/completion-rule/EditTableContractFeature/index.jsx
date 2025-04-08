@@ -1,7 +1,7 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2025-04-08 17:28:19
+ * @LastEditTime: 2025-04-08 19:07:40
  * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
@@ -52,22 +52,17 @@ const EditTable = (props) => {
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
+  const [form] = Form.useForm()
   const [editableKeys, setEditableRowKeys] = useState([])
 
   const [dataSource, setDataSource] = useState(() => {
-    // //处理返回的详情数据，用于表格的显示
-    // let newInfo = {}
-    // for (let prop in featureInfos) {
-    //   const { editAble, riskDomainDesc, features } = featureInfos[prop]
-    //   newInfo[prop] = {
-    //     editAble,
-    //     features: getFeatureAsync(features),
-    //     riskDomainDesc,
-    //   }
-    // }
+
     return getFeatureAsync(featureInfos)
   })
+  const [allDataSource, setAllDataSource] = useState(() => {
 
+    return getFeatureAsync(featureInfos)
+  })
   const uploadProps = {
     name: 'batchFile',
     action: {},
@@ -131,6 +126,7 @@ const EditTable = (props) => {
   useEffect(() => {
     const newData = getFeatureAsync(featureInfos)
     setDataSource(newData)
+    setAllDataSource(newData)
   }, [featureInfos])
 
   const columns2 = [
@@ -220,6 +216,7 @@ const EditTable = (props) => {
                   }
                 })
                 setDataSource(newData)
+                setAllDataSource(newData)
               }
             }, 1000)
             run(value)
@@ -238,12 +235,14 @@ const EditTable = (props) => {
               }
             })
             setDataSource(newData)
+            setAllDataSource(newData)
             from?.setFieldsValue({
               [rowKey || '']: {
                 type: type,
               },
             })
             setDataSource(newData)
+            setAllDataSource(newData)
           },
         }
       },
@@ -319,6 +318,7 @@ const EditTable = (props) => {
           data = feat
         })
         setDataSource(data)
+        setAllDataSource(data)
         setSelectedRowKeys([])
       },
     })
@@ -336,6 +336,7 @@ const EditTable = (props) => {
       })
       data.unshift(...record)
       setDataSource(data)
+      setAllDataSource(data)
     } else {
       //删除，选中的场景改为false
       const data = deepClone(dataSource)
@@ -356,6 +357,7 @@ const EditTable = (props) => {
       //   return item
       // })
       setDataSource(newData)
+      setAllDataSource(newData)
     }
   }
 
@@ -399,7 +401,17 @@ const EditTable = (props) => {
       code: '0',
     }
   }
-
+  function filterDataSource(dataSource, searchParams) {
+    return dataSource.filter(item => {
+      // 检查 type 是否匹配 searchType
+      const typeMatch = item.type === searchParams.searchType;
+      // 检查 ruleNo 是否匹配 searchName
+      const ruleNoMatch = item.ruleNo === searchParams.searchName;
+      
+      // 需要同时满足两个条件
+      return typeMatch || ruleNoMatch;
+    });
+  }
   return (
     <div className="editTableInput">
       <Card title={title}>
@@ -510,6 +522,7 @@ const EditTable = (props) => {
                   }
                 : false
             }
+            form = {form}
             // scroll={{
             //   x: 600 + Object.keys(scenesListEnum)?.length * 100,
             // }}
@@ -524,13 +537,35 @@ const EditTable = (props) => {
             search={
               {
                 defaultCollapsed: false,
-                labelWidth: 'auto',
+                labelWidth: '100',
                 initialValues: {
                   searchType: 'all', //设置类型默认值
                 },
-                optionRender: (searchConfig, formProps, dom) => {
-                  return dom
-                },
+                optionRender: ({ search, reset }, { form }) => [
+                  <Space>
+                    {/* 只保留查询按钮 */}
+                    <Button
+                      type="primary"
+                      onClick={() => {
+                        console.log('全部--',allDataSource);
+                        console.log('过滤前--',dataSource);
+                        const searchParams = form.getFieldsValue();
+                       const { searchType, searchName } = searchParams || {};
+                        // 使用示例
+                        if(searchName || searchType){
+                          const filteredData = filterDataSource(dataSource, searchParams);
+                          console.log('过滤后--',filteredData);
+                          setDataSource(filteredData);
+                        }else{
+                          setDataSource(allDataSource);
+                        }
+                      
+                      }}
+                    >
+                      查询
+                    </Button>
+                  </Space>
+                ],
               }
             }
             
