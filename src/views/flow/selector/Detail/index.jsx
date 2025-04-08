@@ -5,7 +5,6 @@ import { connect } from 'react-redux'
 
 const { warning } = Modal
 
-// import SceneLog from '../../Components/SceneLog'
 import { getAllScenesForCPS } from '@/services/common'
 import { edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
 import { checkQualified } from '@/utils/common'

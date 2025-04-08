@@ -23,7 +23,7 @@ const { warning } = Modal
 
 import { connect } from 'react-redux'
 
-// import SceneLog from '../../Components/SceneLog'
+
 import { identiRuleV2Save, identiSave, masterFlowIndicator } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 

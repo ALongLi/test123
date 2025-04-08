@@ -11,7 +11,7 @@ import { connect } from 'react-redux'
 
 const { warning, confirm } = Modal
 
-// import SceneLog from '../../Components/SceneLog'
+
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
