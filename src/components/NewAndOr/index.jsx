@@ -346,7 +346,7 @@ export default function Index(props) {
                   <div className="expressItem" key={item.id}>
                     <div className="df jcsb">
                       <Input
-                        className="w200 mb20"
+                        style={{width:"200px",marginBottom:"20px"}}
                         defaultValue={item.alias}
                         onChange={(e) => {
                           const newdata = cloneDeep(conditData)
