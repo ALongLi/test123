@@ -1,7 +1,7 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2025-04-08 19:07:40
+ * @LastEditTime: 2025-04-08 19:57:44
  * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
@@ -101,28 +101,6 @@ const EditTable = (props) => {
     // showUploadList: false,
     // data: params,
   }
-
-  // useEffect(() => {
-  //   ;(async () => {
-  //     const result = await getFeatureList({ pageNo: 1, pageSize: 5 })
-  //     let feature = { list: [], map: {} }
-  //     result.data?.forEach((item) => {
-  //       feature.map[item.fname] = item
-  //       feature.list.push({
-  //         label: `${item.fname}(${item.dataType})(${item.desc})`,
-  //         value: item.fname,
-  //         featureName: item.fname,
-  //         featureDataType: item.dataType,
-  //       })
-  //     })
-  //     setFeatureList(feature)
-
-  //     const riskdomain = await getAllRiskDomains()
-  //     if (riskdomain.code == '0') {
-  //       setAllDomain(riskdomain.body)
-  //     }
-  //   })()
-  // }, [])
   useEffect(() => {
     const newData = getFeatureAsync(featureInfos)
     setDataSource(newData)
@@ -401,15 +379,35 @@ const EditTable = (props) => {
       code: '0',
     }
   }
-  function filterDataSource(dataSource, searchParams) {
-    return dataSource.filter(item => {
-      // 检查 type 是否匹配 searchType
-      const typeMatch = item.type === searchParams.searchType;
-      // 检查 ruleNo 是否匹配 searchName
-      const ruleNoMatch = item.ruleNo === searchParams.searchName;
+  // function filterDataSource(dataSource, searchParams) {
+  //   return dataSource.filter(item => {
+  //     // 检查 type 是否匹配 searchType
+  //     const typeMatch = item.type === searchParams.searchType;
+  //     // 检查 ruleNo 是否匹配 searchName
+  //     const ruleNoMatch = item.ruleNo === searchParams.searchName;
       
-      // 需要同时满足两个条件
-      return typeMatch || ruleNoMatch;
+  //     // 需要同时满足两个条件
+  //     return typeMatch || ruleNoMatch;
+  //   });
+  // }
+  function filterDataSource(dataSource, searchParams) {
+    // 处理 searchType 为 'all' 的特殊情况
+    const effectiveSearchType = searchParams.searchType === 'all' ? '' : searchParams.searchType;
+   
+    return dataSource.filter(item => {
+      // 当两个条件都为空时（包括 searchType 为 all 的情况），不过滤任何数据
+      if (!searchParams.searchName?.trim() && !effectiveSearchType) {
+        return true;
+      }
+   
+      // 构建匹配条件（支持模糊匹配）
+      const matchesSearchName = !searchParams.searchName?.trim() || 
+                               item.ruleNo.includes(searchParams.searchName.trim());
+      
+      const matchesSearchType = !effectiveSearchType || item.type === effectiveSearchType;
+   
+      // 返回同时满足条件的项（当任一条件为空时，自动满足该条件）
+      return matchesSearchName && matchesSearchType;
     });
   }
   return (
@@ -551,14 +549,10 @@ const EditTable = (props) => {
                         console.log('过滤前--',dataSource);
                         const searchParams = form.getFieldsValue();
                        const { searchType, searchName } = searchParams || {};
-                        // 使用示例
-                        if(searchName || searchType){
-                          const filteredData = filterDataSource(dataSource, searchParams);
-                          console.log('过滤后--',filteredData);
-                          setDataSource(filteredData);
-                        }else{
-                          setDataSource(allDataSource);
-                        }
+                       const filteredData = filterDataSource(allDataSource, searchParams);
+                       console.log('过滤后--',filteredData);
+                       setDataSource(filteredData);
+                        
                       
                       }}
                     >
