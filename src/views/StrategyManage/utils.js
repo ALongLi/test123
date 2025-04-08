@@ -272,11 +272,12 @@ export const actionsToParams = (
       ({ listNo, listHitDetail, dataMap, ttl, 
         action, relationId, extDataMap,isDelete
       }) => {
+        console.log('dataMap', dataMap)
         const formatDataMap = dataMap.reduce((previous, current) => {
           previous[current.key] = current.value
           return previous
         }, {})
-
+        console.log('formatDataMap', formatDataMap)
         const formatExtData = {}
         for (const key in extDataMap) {
           if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {

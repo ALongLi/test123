@@ -272,38 +272,21 @@ const Details = (props) => {
     // const graphData = await myGraphRef.current.getGraphData() //已注释
     console.log('values保存--', dataSource,actionsType)
     const  actions = actionsToParams(dataSource, actionsType)
-
-    let res = await savePushConfig({
-      ...values,
-      id: type === 'edit' ? details?.id : undefined,
-      epNos: typeof values.epNos == 'object' ? values?.epNos : [values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
-      actionCode: type === 'edit' ? values?.actionCode : undefined,
-      // conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
-      actions: actionsToParams(dataSource, actionsType),
-    })
-    if (res.code === '0') {
-      message.success('保存成功')
-      goto('/strategy-manage/push-config')
-    }
-    return res
+    console.log('values保存actions--', actions)
+    // let res = await savePushConfig({
+    //   ...values,
+    //   id: type === 'edit' ? details?.id : undefined,
+    //   epNos: typeof values.epNos == 'object' ? values?.epNos : [values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
+    //   actionCode: type === 'edit' ? values?.actionCode : undefined,
+    //   // conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
+    //   actions: actionsToParams(dataSource, actionsType),
+    // })
+    // if (res.code === '0') {
+    //   message.success('保存成功')
+    //   goto('/strategy-manage/push-config')
+    // }
+    // return res
   }
-
-  // useEffect(() => {
-  //   console.log('details--', details)
-  //   const { conditionExpression } = details || {}
-  //   if (details) {
-  //     const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
-  //     const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
-  //     if (conditionExpressionObj) {
-  //       conditionExpressionObj.conditions = conditionsArr
-  //       details.conditionExpression = JSON.stringify(conditionExpressionObj)
-  //     }
-  //   }
-
-  //   setState({
-  //     details,
-  //   })
-  // }, [])
 
   return (
     <div>

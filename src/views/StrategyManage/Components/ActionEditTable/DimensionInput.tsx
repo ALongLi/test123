@@ -177,7 +177,7 @@ const DimensionInput: React.FC<{
                         <Checkbox 
                           // defaultChecked={}
                           style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
-                          onChange={(val) => checkBoxChange(val, index)}>
+                          onChange={(val) =>  handSelect(val, index, 'splitKey')}>
                           
                           </Checkbox>
                         </ProForm.Item>
