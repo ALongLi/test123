@@ -1004,7 +1004,7 @@ const Index = (props) => {
     {
       title: '数据更新方式',
        dataIndex: 'isDelete',
-       width:150,
+       width:100,
      
        renderFormItem: (_, { record, recordKey, ...rest }) => {
         
@@ -1042,7 +1042,7 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      width: 120,
+      width: 150,
       // valueEnum: state.bwList,
       valueType: 'select',
       // 配置表格列中编辑字段（field）的属性 于设置输入框的特定属性、事件处理程序等
@@ -1055,7 +1055,7 @@ const Index = (props) => {
             // const vals =  from.getFieldsValue()
             const { body = {}, code = 0 } = await getDimensionsByNo(value)
             const { multi = false, fields = [] } = body || {}
-            console.log('bodymulti--', multi)
+            console.log('bodymulti--', multi) // 单维名单库 or 多维名单库
             const fieldsList = []
 
             for (let i = 0; i < fields?.length; i++) {
@@ -1121,7 +1121,7 @@ const Index = (props) => {
     {
       title: '维度',
       dataIndex: 'dataMap',
-      width: 300,
+      width: 600,
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         console.log('111', value, rowKey)
@@ -1164,7 +1164,7 @@ const Index = (props) => {
     },
     {
       title: '录入描述',
-      width: 100,
+      width: 120,
       dataIndex: 'listHitDetail',
       fieldProps: (from, { rowKey,rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
@@ -1284,7 +1284,8 @@ const Index = (props) => {
     {
       title: '操作',
       valueType: 'option',
-      width: 80,
+      width: 100,
+      fixed: 'right',
       render: (text, record, _, action) => [
         <a
           key="editable"
@@ -1678,6 +1679,7 @@ const Index = (props) => {
             creatorButtonText: '新增推送引擎名单库',
             newRecordType: 'dataSource',
           }}
+          scroll={{ x: 1200 }} //表格外有一层formItem的宽度限制，只要这边开启x滚动,无论数值 超出formItem设置的宽度就会scroll
           columns={columnsEngine}
           editable={{
             type: 'multiple',
