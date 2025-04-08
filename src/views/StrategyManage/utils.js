@@ -272,12 +272,17 @@ export const actionsToParams = (
       ({ listNo, listHitDetail, dataMap, ttl, 
         action, relationId, extDataMap,isDelete
       }) => {
+        const  splitKeyList = []
         console.log('dataMap', dataMap)
         const formatDataMap = dataMap.reduce((previous, current) => {
           previous[current.key] = current.value
+          if (current.splitKey) {
+            splitKeyList.push(current.key)
+          }
           return previous
         }, {})
         console.log('formatDataMap', formatDataMap)
+        console.log('splitKeyList', splitKeyList)
         const formatExtData = {}
         for (const key in extDataMap) {
           if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
@@ -303,8 +308,10 @@ export const actionsToParams = (
           relationId,
           ...formatExtData,
           isDelete: isDeleteData,
+          splitKeys: splitKeyList,
 
         }
+        console.log('subjectJson', subjectJson)
         actions.push({
           action,
           subjectJson: JSON.stringify(subjectJson),

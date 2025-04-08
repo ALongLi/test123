@@ -72,6 +72,9 @@ const DimensionInput: React.FC<{
         [type]: val,
       })
     }
+    // if(type = 'splitKey'){
+    //   inputValue[index].splitKey = val
+    // }
     onChange?.(inputValue)
   }
   const checkBoxChange = (val:object, index: number) =>{
@@ -177,7 +180,7 @@ const DimensionInput: React.FC<{
                         <Checkbox 
                           // defaultChecked={}
                           style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
-                          onChange={(val) =>  handSelect(val, index, 'splitKey')}>
+                          onChange={(val) =>  handSelect(val?.target?.checked, index, 'splitKey')}>
                           
                           </Checkbox>
                         </ProForm.Item>
