@@ -18,7 +18,11 @@ import {
 
 import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveDeepRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
+import {
+  saveDeepRule,
+  getDeepRuleRelationData,
+  computeRuleLabel,
+} from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import { paramsToActions, actionsToParams } from '../../utils'
@@ -470,8 +474,32 @@ const Details = (props) => {
           <Space size={'large'}>
             <Button
               type="primary"
-              onClick={() => {
+              onClick={async () => {
                 // TODO 调后端接口获取推荐标签
+
+                const graphData = await myGraphRef.current.getGraphData()
+                if (graphData?.code === '0') {
+                  let res = await computeRuleLabel({
+                    ...JSON.parse(graphData?.graphJSON),
+                  })
+                  if (res.code === '0') {
+                    // 给下拉框赋值
+                    // message.success('保存成功')
+                    if (res.body.ruleNo) {
+                      form.setFieldsValue({
+                        categoryCode: res.body.ruleNo,
+                      })
+                    }
+                    // goto('/strategy-manage/rule-depth')
+                  }
+                } else {
+                  notification['error']({
+                    message: '配置信息错误',
+                    description: (
+                      <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>
+                    ),
+                  })
+                }
               }}>
               规则分类标签推荐
             </Button>

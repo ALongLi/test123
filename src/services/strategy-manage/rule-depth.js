@@ -53,6 +53,17 @@ export async function deleteFastRule(param) {
     param,
   })
 }
+
+// 深度规则-删除
+export async function computeRuleLabel(param) {
+  return request({
+    url: `deepRule/computeRuleLabel`,
+    method: 'POST',
+    showMsg: true,
+    param,
+  })
+}
+
 // 深度规则-申请上下线
 export async function applyEnable(param) {
   return request({
@@ -98,4 +109,3 @@ export async function batchCopy(param) {
     showMsg: true,
   })
 }
-
