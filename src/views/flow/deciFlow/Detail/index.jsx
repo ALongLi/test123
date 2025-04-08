@@ -16,7 +16,7 @@ import { connect } from 'react-redux'
 
 import { querystring } from '@ctrip/nfes-util'
 import { existRepeatingElement, checkQualified } from '@/utils/common'
-// import SceneLog from '../../Components/SceneLog'
+
 import {
   masterFlowSave,
   getSelectorList,
@@ -28,7 +28,6 @@ import {
 } from '@/services/flow'
 
 import FlowChart from '@/components/FlowChart'
-import GraphView from '@/components/Graph2'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'

@@ -3,9 +3,9 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import GraphView from '@/components/Graph2'
 import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
+import NewAndOr from '@/components/NewAndOr'
 import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
 import { platformEnum, platform } from '@/utils'
@@ -16,7 +16,6 @@ import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 // import { useSetState } from 'ahooks'
 const DetailsView = (props) => {
   const { goto, details, roles, ruleNo, ruleVersion } = props
-  const myGraphRef = useRef()
   const actionRef = useRef()
   const [state, setState] = useSetState({
     details: [],
@@ -137,14 +136,12 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <GraphView
-          ref={myGraphRef}
-          graphRef={myGraphRef}
-          id="graph-strategy"
+        <NewAndOr
+          data={state.details?.conditionExpression || ''}
+          mode="view"
           configNo={ruleNo}
           configVersion={ruleVersion}
           configType="fastRule"
-          graphData={state.details?.conditionExpression || ''}
           highlightID={[]}
           isRuleFlag
         />

@@ -27,6 +27,7 @@ import { generateUUID } from '@/utils'
 import { getNSEFetchUrl } from '@/config'
 // import EditTableBus from '../../component/EditTableBus'
 import { EditTableBus, History } from '../../component'
+import MyEditor from '@/components/MyEditor'
 import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 
@@ -287,15 +288,16 @@ const Details = (props) => {
             </Button>
           </Upload>
         </Card>
-
-        <Card title={'契约入参'}>
-          <EditTableBus
-            tableRef={inputTableRef}
-            validateType="REQUEST"
-            query={query}
-            fieldsData={param.input}
-          />
-        </Card>
+        <Col span={24}>
+          <Card title={'契约入参'}>
+            <EditTableBus
+              tableRef={inputTableRef}
+              validateType="REQUEST"
+              query={query}
+              fieldsData={param.input}
+            />
+          </Card>
+        </Col>
         <Card title={'契约出参'}>
           <EditTableBus
             tableRef={outputTableRef}
@@ -303,6 +305,16 @@ const Details = (props) => {
             query={query}
             fieldsData={param.output}
           />
+        </Card>
+        <Card title="契约备注">
+          <FormItem
+            wrapperCol={{
+              span: 24,
+            }}
+            label=""
+            name="richTextDesc">
+            <MyEditor />
+          </FormItem>
         </Card>
         {type === 'edit' && (
           <>

@@ -13,7 +13,6 @@ import Params from '@/components/ExServiceMeter/Params'
 import { ModalTest } from '@/components/ScriptTest/index'
 
 import { querystring } from '@ctrip/nfes-util'
-// import SceneLog from '../../Components/SceneLog'
 import { create, edit, view } from '@/services/func'
 import { compile } from '@/services/script'
 import styles from './index.module.scss'

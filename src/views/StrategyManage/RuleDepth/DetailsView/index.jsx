@@ -1,5 +1,5 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import ProDescriptions from '@ant-design/pro-descriptions'
@@ -94,16 +94,13 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <GraphView
-          ref={myGraphRef}
-          graphRef={myGraphRef}
-          id="graph-strategy"
+        <NewAndOr
+          data={conditionExpression || ''}
+          mode="view"
           configNo={ruleNo}
           configVersion={ruleVersion}
           configType="deepRule"
-          graphData={conditionExpression || ''}
           highlightID={[]}
-          isRuleFlag
         />
       </Card>
       <Card

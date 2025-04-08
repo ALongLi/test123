@@ -3,7 +3,7 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { getExecutionTypes } from '@/services/strategy-manage/push-action'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
 import { paramsToActions } from '../../utils'
@@ -92,12 +92,10 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <GraphView
-          ref={myGraphRef}
-          graphRef={myGraphRef}
-          id="graph-strategy"
-          graphData={details?.conditionExpression || ''}
+        <NewAndOr
+          data={details?.conditionExpression || ''}
           highlightID={[]}
+          mode='view'
         />
       </Card>
       {/* <Card

@@ -26,7 +26,7 @@ const { warning } = Modal
 import ProTable from '@ant-design/pro-table'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { ActionContent } from '@/components/TipsDesc/flow'
 import {
   getAllVariable,
@@ -1021,14 +1021,12 @@ function DetailsView(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-            <GraphView
-              graphRef={myGraphRef}
-              id="graph-strategy"
-              masterFlowNo={details.masterDecisionFlowNo}
-              graphData={currentNode.data.busiData.expressionJson}
-              highlightID={[]}
-              className={'mih500  w100b'}
-            />
+          <NewAndOr
+            data={currentNode.data.busiData.expressionJson}
+            masterFlowNo={details.masterDecisionFlowNo}
+            highlightID={[]}
+            mode='view'
+          />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>

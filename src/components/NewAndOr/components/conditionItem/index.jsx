@@ -1,0 +1,250 @@
+import React, { useState, useEffect } from 'react'
+import { Input, Select, TreeSelect, Tooltip, Button, message } from 'antd'
+import {
+  PlusCircleOutlined,
+  CopyOutlined,
+  DeleteOutlined,
+  FlagOutlined,
+  FlagTwoTone,
+  EyeTwoTone,
+  FileTwoTone,
+} from '@ant-design/icons'
+import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
+import { treePrefixEnum } from '@/config/common'
+import { deepClone } from '@/utils'
+import { EnglishPrefix, LeftType } from '../../config'
+import './index.ctc.css'
+import './index.scss'
+import { debounce, filter } from 'lodash-es'
+export default function Index(props) {
+  const {
+    masterFlowNo,
+    mode,
+    treeSelectData,
+    operatorData,
+    value,
+    groupIndex,
+    index,
+    add,
+    del,
+    edit,
+    isRuleFlag,
+    highlightID
+  } = props
+  const isLargeScreen = window.innerWidth > 1440 ? true : false //是否是大屏幕
+  //根据执行情况，给行设置个className
+  let className='conditionItem_default'  //默认
+  if(highlightID[value.id]!=undefined){
+    if(highlightID[value.id]==true){
+      className='conditionItem_green'  //执行通过用绿色
+    }else{
+      className='conditionItem_red'  //执行错误用红色
+    }
+  }
+  const initTreeData = () => {
+    const newtreeData = deepClone(treeSelectData)
+    if (newtreeData.list.length <= 10) {
+      //如果数据小于10，不做处理全显示
+      return newtreeData.list
+    }
+    //大于10，只取公共下的10条，不然数据太多，页面卡爆
+    const res = newtreeData.list.filter((item) => {
+      if (item.code == 'common') {
+        item.children = item.children.splice(0, 10)
+        return true
+      }
+      return false
+    })
+    //默认只取公共里在10条数据展示，全展示页面卡顿
+    return res
+  }
+  const [treeData, setTreeData] = useState(initTreeData())
+  const [operFilter, setOperFilter] = useState([])
+
+  useEffect(() => {
+    if (!value.leftValue) {
+      setOperFilter(operatorData.list)
+    } else {
+      const tmp = treeSelectData.map[`${treePrefixEnum[value.leftType]}-${value.leftValue}`] // treeSelectData.map格式是 类型-值，示例:attr-user_id
+      const operatorList = operatorData.list?.filter((v) => {
+        const { dataTypes } = v
+        return dataTypes.includes(tmp.dataType)
+      })
+      setOperFilter(operatorList)
+    }
+  }, [value.leftValue, operatorData.list?.length])
+  const leftValueChange = debounce(async (val) => {
+    if (!val) {
+      //没搜索内容不处理
+      return
+    }
+    const filtered = deepFilter(
+      treeSelectData.list,
+      (item) => item.value.indexOf(val) > -1,
+      'children'
+    )
+    setTreeData(filtered)
+  }, 500)
+  const deepFilter = (arr, filterFn, childrenKey = 'children') => {
+    return arr.reduce((acc, current) => {
+      // 深拷贝当前对象避免污染原数据
+      const item = { ...current }
+
+      // 递归处理子节点
+      if (item[childrenKey] && Array.isArray(item[childrenKey])) {
+        item[childrenKey] = deepFilter(item[childrenKey], filterFn, childrenKey)
+      }
+
+      // 判断是否保留当前节点
+      const keepSelf = filterFn(item)
+      const hasValidChildren = item[childrenKey]?.length > 0
+
+      if (keepSelf || hasValidChildren) {
+        // 如果自身符合条件或存在有效子节点，则保留
+        acc.push(item)
+      }
+
+      return acc
+    }, [])
+  }
+  const toDetailForType = (rowValue) => {
+    const { leftValue = '', leftType } = rowValue || {}
+    switch (leftType) {
+      case LeftType.FEATURE:
+        window.open(`/feature-manage/feature/detailsView?ruleNo=${leftValue}`)
+        break
+      case LeftType.ATTRIBUTE:
+        window.open(`/cp-manager/attribute?ruleNo=${leftValue}`)
+        break
+      case LeftType.DI:
+        window.open(`/flow/deciFlow/detailsView?ruleNo=${masterFlowNo}`)
+        break
+    }
+  }
+
+  const handleCopyInfo = (leftValue) => {
+    if (!leftValue) {
+      return
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(leftValue) //https下才能用
+        .then(() => {
+          message.success('复制成功')
+        })
+        .catch((error) => {
+          message.error('复制失败', error)
+        })
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = leftValue
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
+    }
+  }
+
+  return (
+    <div className={className}>
+      <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
+        index + 1
+      }`}</span>
+      <div className="calculate__con_leftselect pr">
+        <div className="calculate__con_leftselect-div pa l270 t-20 zi100 w100">
+          <Tooltip placement="top" title="查看">
+            <Button
+              icon={<EyeTwoTone className="fs14" />}
+              onClick={() => toDetailForType(value)}></Button>
+          </Tooltip>
+          {/* 复制输入框的信息 */}
+          <Tooltip placement="top" title="复制信息">
+            <Button
+              icon={<FileTwoTone className="fs14" />}
+              onClick={() => {
+                handleCopyInfo(value.leftValue)
+              }}></Button>
+          </Tooltip>
+        </div>
+        <TreeSelect
+          showSearch
+          style={{ width: '350px' }}
+          value={value.leftValue}
+          dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+          placeholder="Please select"
+          allowClear
+          treeDefaultExpandAll
+          // onChange={onChange}
+          treeData={treeData}
+          onSearch={leftValueChange}
+          onChange={(treeValue, label) => {
+            if (!treeData) {
+            }
+            edit(treeValue, 'leftValue', groupIndex, index)
+          }}
+        />
+      </div>
+      <Select
+        style={{ width: 150 }}
+        value={value.operator}
+        options={operFilter}
+        onChange={(operatorValue, label) => {
+          edit(operatorValue, 'operator', groupIndex, index)
+        }}
+      />
+      {['empty', 'notEmpty'].includes(value.operator) ? (
+        //为空、不为空，不展示右值
+        <span className="dib" style={{ width: isLargeScreen ? '30%' : '20%' }}></span>
+      ) : (
+        <Input
+          style={{ width: isLargeScreen ? '30%' : '20%' }}
+          value={value.rightValue}
+          onChange={(e) => {
+            edit(e.target.value, 'rightValue', groupIndex, index)
+          }}
+        />
+      )}
+      {mode == 'edit' && (
+        <>
+          <a
+            onClick={() => {
+              add(groupIndex, index, 'add')
+            }}>
+            <PlusCircleOutlined className="fs16 mr5 ml5" />
+          </a>
+          <a
+            onClick={() => {
+              add(groupIndex, index, 'copy')
+            }}>
+            <CopyOutlined className="fs16 mr5" />
+          </a>
+          <a
+            onClick={() => {
+              del(groupIndex, index)
+            }}>
+            <DeleteOutlined className="fs16 mr5 cff0000" />
+          </a>
+        </>
+      )}
+      {isRuleFlag && (
+        <a
+          onClick={() => {
+            edit('', 'flagStatus', groupIndex, index)
+          }}>
+          <img
+            className="w25 h25 dib"
+            src={value.flagStatus == 'light' ? '/static/greenFlag.svg' : '/static/grayFlag.svg'}
+          />
+        </a>
+      )}
+      {value.runtimeValue && (
+        <Input
+          className='ml10'
+          style={{ width: '100px' }}
+          value={value.runtimeValue}
+        />
+      )}
+    </div>
+  )
+}

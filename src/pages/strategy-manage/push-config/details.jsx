@@ -348,15 +348,6 @@ const Details = (props) => {
                 </Col>
               </Row>
             </Card>
-            {/* <Card title="配置信息" name="conditionExpression">
-          <GraphView
-            ref={myGraphRef}
-            graphRef={myGraphRef}
-            id="graph-strategy"
-            graphData={state.details?.conditionExpression || ''}
-            highlightID={[]}
-          />
-        </Card> */}
             <Card title="决策信息">
               {platform == platformEnum.NSE && (
                 <FormItem

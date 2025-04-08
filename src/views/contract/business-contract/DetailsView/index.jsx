@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Modal, message, Table } from 'antd'
-import { connect } from 'react-redux'
-import { useSelector } from 'react-redux'
+import { connect,useSelector } from 'react-redux'
+import MyEditor from '@/components/MyEditor'
 import { EditTableBus, History } from '../../component'
 
 import styles from './index.module.scss'
@@ -67,6 +67,9 @@ const DetailsView = (props) => {
           query={query}
           fieldsData={param.output}
         />
+      </Card>
+      <Card title="契约备注">
+          <MyEditor readOnly value={details.richTextDesc}/>
       </Card>
       <History goto={goto} query={query} />
       <div className={styles.fmDetails_footer}>

@@ -557,6 +557,23 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 {
                   title: '特征分类',
                   dataIndex: 'categoryName',
+                  render(_, row, index) {
+                    if (mergeCell.sync?.[row.categoryName].index == index) {
+                      return {
+                        props: {
+                          rowSpan: mergeCell.sync[row.categoryName].length,
+                        },
+                        children: <span>{row.categoryName}</span>,
+                      }
+                    } else {
+                      return {
+                        props: {
+                          rowSpan: 0,
+                        },
+                        children: <span>{row.categoryName}</span>,
+                      }
+                    }
+                  },
                 },
                 {
                   title: '特征名称',

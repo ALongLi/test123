@@ -279,7 +279,7 @@ const DetailsView = (props) => {
                               alignItems: 'baseline',
                               //width: '90%',
                             }}>
-                            <Col span={8}>
+                            <Col span={6}>
                               <ProFormText
                                 disabled={true}
                                 name="key"
@@ -288,14 +288,19 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={5}>
+                            <Col span={6}>
                               <div>
                                 <ProForm.Item
                                   width="md"
                                   name="valueSelect"
                                   label="引擎参数名"
                                   className="engineClassName"
-                                  {...paramLayout}
+                                  labelCol={{
+                                    span: 6
+                                  }}
+                                  wrapperCol={{
+                                    span: 18
+                                  }}
                                   addonAfter={
                                     <CopyTwoTone
                                       className="ml-8 pt5"
@@ -303,7 +308,7 @@ const DetailsView = (props) => {
                                     />
                                   }>
                                   <Cascader
-                                    style={{ width: '230px' }}
+                                    style={{ width: '300px' }}
                                     options={modelInputValueMap || []}
                                     allowClear={false}
                                     disabled={true}
@@ -312,7 +317,7 @@ const DetailsView = (props) => {
                                 </ProForm.Item>
                               </div>
                             </Col>
-                            <Col span={5}>
+                            <Col span={6}>
                               <ProFormText
                                 width="md"
                                 disabled={true}
@@ -321,7 +326,7 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={5}>
+                            <Col span={4}>
                               <ProFormSelect
                                 disabled={true}
                                 options={dataTypeSelect}

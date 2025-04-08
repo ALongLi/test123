@@ -275,19 +275,6 @@ const scRouteList = [
             ],
           },
           {
-            path: 'cp-manager/cp-info',
-            label: '场景管理(旧)',
-            role: ['scene_contract:view'],
-            element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
-          },
-          {
-            path: 'cp-manager/cp-info/details',
-            label: '场景管理-详情(旧)',
-            role: ['scene_contract:edit', 'scene_contract:view'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
-          },
-          {
             path: 'cp-manager/data-merge',
             label: '数据合并',
             role: ['nse_merge_data:view'],
