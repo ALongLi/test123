@@ -795,9 +795,9 @@ class Index extends MyBasePage {
                 <div className="mt10 fwb df">
                   <div className="fwb w120 fs15">上线申请报告：</div>
                   <UploadFile
-                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
-                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
                       '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
                     ]}
                     onUpload={this.onUpload.bind(this)}

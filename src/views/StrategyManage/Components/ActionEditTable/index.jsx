@@ -19,7 +19,7 @@ import {
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Checkbox, Form, Popover, Space, Tag, Tooltip } from 'antd'
+import { Checkbox, Form, Popover,Radio, Space, Tag, Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
 import AutoMatic from './AutoMatic'
 import BlackList from './BlackList'
@@ -215,11 +215,46 @@ const Index = (props) => {
   // 推送实时宽表
   const columnsWidetable = [
     {
+       title: '数据更新方式',
+        dataIndex: 'isDelete',
+        width:150,
+        renderFormItem: (_, { record, recordKey, ...rest }) => {
+         
+          return (
+            <Radio.Group 
+              options={[
+                { label: '新增', value: 'add' },
+                { label: '删除', value: 'isDelete' }
+              ]}
+              defaultValue={'add'}
+             
+        
+            />
+          )
+        },
+        render: (_, record) => (
+          console.log('record宽表--', record),
+          // 查看状态下的展示
+          <Radio.Group 
+            options={[
+              { label: '新增', value: 'add' },
+              { label: '删除', value: 'isDelete' }
+            ]}
+            defaultValue ={record?.isDelete || 'add'}
+            disabled
+         
+          />
+        )
+
+    },
+
+    {
       title: '变量表名',
       dataIndex: 'tableName',
       valueType: 'select',
       width: 200,
       fieldProps: (from, { rowKey, rowIndex }) => {
+       
         return {
           showSearch: true,
           allowClear: false,
@@ -261,9 +296,11 @@ const Index = (props) => {
           },
         }
       },
-      formItemProps: () => {
+      formItemProps: (from, { rowKey, rowIndex }) => {
+      
         return {
           rules: [{ required: true, message: '此项为必填项' }],
+          // rules: dataSourceWIDETABLE?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
         }
       },
       ellipsis: true,
@@ -330,12 +367,14 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
+        console.log('table出参--', table, record)
         return (
           <WideOutput
             attrFeature={state.attrFeature}
             recordKey={recordKey}
             tableObj={table || {}}
             columnsData={record?.outputs}
+            isDelete={record?.isDelete}
           />
         )
       },
@@ -963,6 +1002,39 @@ const Index = (props) => {
   // 推送引擎名单库
   const columnsEngine = [
     {
+      title: '数据更新方式',
+       dataIndex: 'isDelete',
+       width:150,
+     
+       renderFormItem: (_, { record, recordKey, ...rest }) => {
+        
+         return (
+           <Radio.Group 
+             options={[
+               { label: '新增', value: 'add' },
+               { label: '删除', value: 'isDelete' }
+             ]}
+             defaultValue={'add'}
+            
+       
+           />
+         )
+       },
+       render: (_, record) => (
+         // 查看状态下的展示
+         <Radio.Group 
+           options={[
+             { label: '新增', value: 'add' },
+             { label: '删除', value: 'isDelete' }
+           ]}
+           value={record?.isDelete || 'add'}
+           disabled
+        
+         />
+       )
+
+   },
+    {
       title: '名单库编号',
       // 配置表单项（FormItem）的属性 包含了表单项的验证规则和其他属性
       formItemProps: () => {
@@ -1094,18 +1166,19 @@ const Index = (props) => {
       title: '录入描述',
       width: 100,
       dataIndex: 'listHitDetail',
-      fieldProps: (from, { rowKey }) => {
+      fieldProps: (from, { rowKey,rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
             border: isEqualsBegin ? '3px solid #003dbb' : '',
           },
+          disabled:dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? true : false,
         }
       },
-      formItemProps: () => {
+      formItemProps: (from, { rowKey,rowIndex }) => {
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
         }
       },
       // ellipsis: true,
@@ -1115,12 +1188,12 @@ const Index = (props) => {
       title: '有效期',
       dataIndex: 'ttl',
       width: 140,
-      formItemProps: () => {
+      formItemProps: (from, { rowKey,rowIndex }) => {
         return {
           rules: [
             {
               validator: async (_, val, callback, msg = '此项为必填项') => {
-                if (val?.slice(0, -1)) {
+                if (val?.slice(0, -1) || dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ) {
                   return Promise.resolve()
                 } else {
                   return Promise.reject(new Error(msg))
@@ -1130,8 +1203,11 @@ const Index = (props) => {
           ],
         }
       },
-      renderFormItem: () => {
-        return <TimeInput columns />
+      renderFormItem: (_, record) => {
+        return <TimeInput 
+        columns 
+        isDelete={record?.isDelete}
+        />
       },
       render(_, record) {
         return <TimeInput disabled={true} value={record.ttl} />
@@ -1152,12 +1228,7 @@ const Index = (props) => {
           },
         }
       },
-      // formItemProps: () => {
-      //   return {
-      //     rules: [{ required: true, message: '此项为必填项' }],
-      //   }
-      // },
-      //  ellipsis: true,
+      
       valueType: 'textarea',
     },
     {
