@@ -1148,12 +1148,24 @@ const Index = (props) => {
           />
         )
       },
-      render(_, { dataMap }) {
-        return dataMap.map(({ key, value }) => {
+      render(_, record) {
+       
+        const isMutil = state[record?.listNo + '_multi']
+        return record?.dataMap.map(({ key, value,splitKey },index) => {
           return (
             <>
               <Tag>
                 {key?.replace('dataMap.', '')} : {value?.replace('$', '')}{' '}
+                {!isMutil && (
+                   <>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
+                )}
+               
               </Tag>{' '}
               <br />
             </>
