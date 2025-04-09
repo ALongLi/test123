@@ -1,7 +1,7 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2025-04-08 19:57:44
+ * @LastEditTime: 2025-04-09 11:32:45
  * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
@@ -113,6 +113,9 @@ const EditTable = (props) => {
       title: '特征/属性名称',
       dataIndex: 'searchName',
       hideInTable: true,
+      fieldProps: () => ({
+        allowClear: true,
+      })
     },
     {
       title: '类型',
@@ -126,7 +129,7 @@ const EditTable = (props) => {
       hideInTable: true,
       fieldProps: () => ({
         placeholder: '默认全部',
-       // initialValue: 'all',
+       initialValue: 'all',
         // onChange: async (value) => {
         //   setCheckPlatform(value)
         // }
@@ -529,9 +532,9 @@ const EditTable = (props) => {
             actionRef={actionRef}
             // editableFormRef={formRef}
             value={dataSource || []}
-            request={async (params, sorter) => {
-              console.log('params', params)
-            }}
+            // request={async (params, sorter) => {
+            //   console.log('params', params)
+            // }}
             search={
               {
                 defaultCollapsed: false,
@@ -562,7 +565,7 @@ const EditTable = (props) => {
                 ],
               }
             }
-            
+           
             rowKey="id"
             headerTitle=""
             recordCreatorProps={false}

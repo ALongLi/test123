@@ -1039,7 +1039,7 @@ class List extends MyBasePage {
           return
         }
         if(diffCountRate > 0.1){
-          content = '旁路验证差异量大于10%,确定要继续操作吗？'
+          content = '旁路验证差异量较大,请谨慎发布！！'
         }
         
     }
@@ -1543,6 +1543,7 @@ class List extends MyBasePage {
                 <div className="df mb10 aic mt20">
                   <span className="fwb fs15 w140 dib">验证报告：</span>
                   {this.renderReport()}
+                  {/* <span style={{ color: 'red',marginLeft:'50px' }}>旁路与生产差异量较大，请谨慎发布！！！</span> */}
                 </div>
               )}
               <div className="df mb10 aic">
