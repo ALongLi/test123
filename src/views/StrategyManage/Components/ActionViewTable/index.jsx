@@ -385,15 +385,15 @@ const Index = (props) => {
           return (
             <>
               <Tag>
-                {key.replace('dataMap.', '')} : {value.replace('$', '')}{' '}
-                <>
-                    <Checkbox
-                      checked={splitKey}
-                      style={{ marginLeft: '5px', marginRight: '5px' }}
-                    />
-                    <span>拆</span>
-                  </>
-              </Tag>{' '}
+                {key.replace('dataMap.', '')} : {value.replace('$', '')}
+              
+                <Checkbox
+                  checked={splitKey}
+                  style={{ marginLeft: '5px', marginRight: '5px' }}
+                />
+                <span>拆</span>
+                
+              </Tag>
               <br />
             </>
           )
