@@ -369,17 +369,24 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
   }
 
-  const searchNodeInGraph = (targetNodeName) => {
+  const searchNodeInGraph = (targetNodeName, targetNodeType = '') => {
+    let targetNodeLength = 0
     graphData.nodes.map(item => {
       const nodeName = item.id.split('|')[1]
       const node = graphInstance.current.findById(item.id)
-      if (nodeName.indexOf(targetNodeName) > -1) {
+      let isMatchType = targetNodeType.length != 0 ? targetNodeType == item.nodeType : true
+      if (nodeName.indexOf(targetNodeName) > -1 && isMatchType) {
         graphInstance.current.setItemState(node, 'searchHighlight', true)
+        targetNodeLength += 1
       } else {
         graphInstance.current.setItemState(node, 'searchHighlight', false)
-        setSelectedNodeType(null)
       }
     })
+
+    if (targetNodeLength == 0) {
+      message.info('不存在符合条件的节点')
+    }
+    setSelectedNodeType(null)
     setIsSearchModalShow(false)
   }
 
@@ -526,10 +533,19 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
           <FormItem name='nodeName' label='节点名称' rules={[{ required: true, message: '请输入！' }]}>
             <Input placeholder='请输入节点名称' />
           </FormItem>
+
+          <ProFormSelect
+            name='nodeType'
+            label='节点类型'
+            placeholder='节点类型'
+            showSearch
+            options={nodeTypeSelect}
+          />
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Button type="primary" onClick={async () => {
               let values = await nodeform.validateFields()
-              searchNodeInGraph(values.nodeName)
+              searchNodeInGraph(values.nodeName, values?.nodeType)
+              nodeform.resetFields()
             }}>
               确认
             </Button>
