@@ -11,11 +11,15 @@ import { getToolTipDetail } from './components/ToolTip/nodeToolTip'
 import { getEnumMap, getEnumList, getNewEnumMap } from '@/utils'
 import { queryBloodGraph } from '@/services/blood-line'
 import { useSelector } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import { debounce } from 'lodash-es'
 import './index.scss'
 
 const FormItem = Form.Item
 export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigData }) {
+  const [searchParams] = useSearchParams()
+  const nodeName = searchParams.get('nodeName')
+  const nodeType = searchParams.get('nodeType')
 
   let eventPointRiskEnum = useSelector(({ common }) => {
     return common?.eventPointRisk?.riskList
@@ -33,6 +37,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
   const selectedNodeRef = useRef()
   const typeEnumRef = useRef()
   typeEnumRef.current = {
+    graphNodeTypeEnum: getEnumMap(graphNodeTypeEnum, 'desc'), //搜索条件中支持的节点类型
     nodeTypeSelect: getEnumMap(nodeTypeSelect, 'desc'), //从接口取得所有类型
     bloodConfigData //从qconfig类型取的颜色、跳链
   }
@@ -100,7 +105,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       // 入边、出边
       const relatedEdges = [...item.getInEdges(), ...item.getOutEdges()]
       const itemData = item.getModel()
-      console.log('click', itemData)
       //下一次点击的节点和上一个不一致
       const prevNode = selectedNodeRef.current.selectedNode
       if (prevNode?.getModel()?.id !== itemData.id) {
@@ -127,6 +131,22 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
         })
       }
     })
+
+    //双击，跳转(以点击节点为目标节点查询，携带条件)
+    graphInstance.current.on('node:dblclick', async function (evt) {
+      const itemData = evt.item.getModel()
+      const { id, nodeName, nodeType } = itemData
+      // console.log('双击节点', itemData)
+      // console.log('查询表单里的节点类型', typeEnumRef.current.graphNodeTypeEnum)
+      if (Object.keys(typeEnumRef.current.graphNodeTypeEnum).includes(nodeType)) {
+        window.open(`/feature-manage/blood-line/graph?nodeName=${id.split('|')[1]}&nodeType=${nodeType}`)
+      } else {
+        message.info(`搜索表单不支持查询${typeEnumRef.current.nodeTypeSelect[nodeType].text}节点`)
+      }
+
+
+    })
+
 
     graphInstance.current.on('node:mouseenter', async function (evt) {
       const item = evt.item
@@ -294,6 +314,13 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     }
   }, [])
 
+  useEffect(() => {
+    //等下拉框枚举，节点qconfig等接口返回数据后，再请求，否则渲染的节点无颜色
+    if (nodeName && nodeType && nodeTypeSelect.length != 0 && Object.keys(bloodConfigData).length!=0) {
+      form.submit()
+    }
+  }, [nodeTypeSelect, bloodConfigData])
+
   // 同步 ref 与 state
   useEffect(() => {
     selectedNodeRef.current = {
@@ -351,7 +378,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       labelCol={{
         flex: '80px',
       }}
-
+      initialValues={{ nodeName, nodeType }}
     >
       <Row gutter={24}>
         <Col span={6}>
