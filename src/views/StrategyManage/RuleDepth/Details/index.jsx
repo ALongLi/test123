@@ -85,6 +85,7 @@ const Details = (props) => {
 
   const [form] = Form.useForm()
   const myGraphRef = useRef()
+  const recommendRef = useRef(false)
   // action决策配置
   const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
@@ -233,6 +234,9 @@ const Details = (props) => {
     }
     if (actionsType.includes('CREATE_WORKSHEET')) {
       await formWorkOrder.validateFields()
+    }
+    if (!recommendRef.current) {
+      message.warning('请先点击规则分类标签推荐')
     }
     await handleSubmit(values)
   }
@@ -490,6 +494,7 @@ const Details = (props) => {
                         categoryCode: res.body.ruleNo,
                       })
                     }
+                    recommendRef.current = true
                     // goto('/strategy-manage/rule-depth')
                   }
                 } else {
