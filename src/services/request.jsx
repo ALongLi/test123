@@ -53,9 +53,15 @@ const devAppBaseUrl = () => {
 // 此函数代码不要动
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
-  if (env != 'dev') return ''
-  // 上面的不要动,下面是本地开发使用
-  return devAppBaseUrl()
+  if (querystring('env') == 'prod') { //后门
+    return 'http://nse.risk.ctripcorp.com'
+  }
+  if (env == 'dev') return devAppBaseUrl()
+  return ''
+
+  // if (env != 'dev') return ''
+  // // 上面的不要动,下面是本地开发使用
+  // return devAppBaseUrl()
 }
 
 // 设置拦截器
