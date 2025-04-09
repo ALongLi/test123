@@ -7,11 +7,12 @@ import {
   BorderVerticleOutlined,
   BorderBottomOutlined,
   BorderTopOutlined,
-  ColumnHeightOutlined
+  ColumnHeightOutlined,
+  SearchOutlined
 } from '@ant-design/icons'
 import ReactDOM from 'react-dom'
 
-export function customizedToolBar(flowContainer, onSubmit) {
+export function customizedToolBar(flowContainer, onSubmit,setIsSearchModalShow) {
   const toolContainer = document.createElement('div')
   toolContainer.id = 'toolbarContainer'
   flowContainer.insertBefore(toolContainer, flowContainer.firstChild)
@@ -20,6 +21,7 @@ export function customizedToolBar(flowContainer, onSubmit) {
   const toolList = [
     { icon: <ZoomInOutlined />, action: 'zoomIn', title: '放大' },
     { icon: <ZoomOutOutlined />, action: 'zoomOut', title: '缩小' },
+    { icon: <SearchOutlined />, action: 'search', title: '搜索节点' },
     { icon: <CompressOutlined />, action: 'adaptive', title: '自适应' },
     { icon: <FullscreenOutlined />, action: 'fullScreen', title: '切换全屏' },
     { icon: <ColumnHeightOutlined />, action: 'showAllDependencies', title: '展示全部依赖关系' },
@@ -66,6 +68,9 @@ export function customizedToolBar(flowContainer, onSubmit) {
                 break;
               case 'zoomOut':
                 currentGraph.zoom(0.8)
+                break;
+              case 'search':
+                setIsSearchModalShow(true)
                 break;
               case 'adaptive':
                 // currentGraph.fitView()

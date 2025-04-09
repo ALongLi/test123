@@ -26,12 +26,14 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
   })
   eventPointRiskEnum = getNewEnumMap(eventPointRiskEnum)
   const [form] = Form.useForm()
+  const [nodeform] = Form.useForm()
   const graphInstance = useRef(null) //保存流图实例
   const [graphData, setGraphData] = useState({
     nodes: [],
     edges: []
   })
   const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
+  const [isSearchModalShow, setIsSearchModalShow] = useState(false)
   const [selectedNode, setSelectedNode] = useState()
   const [selectedNodeType, setSelectedNodeType] = useState(null) //高亮的节点类型
   const selectedNodeRef = useRef()
@@ -60,7 +62,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       follow: true,  // 网格是否跟随视图移动
     })
     //自定义toolbar
-    const newToolbar = customizedToolBar(container, onSubmit)
+    const newToolbar = customizedToolBar(container, onSubmit, setIsSearchModalShow)
     //自定义节点
     registerCustomNode(typeEnumRef)
     //自定义toolTip
@@ -316,7 +318,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
   useEffect(() => {
     //等下拉框枚举，节点qconfig等接口返回数据后，再请求，否则渲染的节点无颜色
-    if (nodeName && nodeType && nodeTypeSelect.length != 0 && Object.keys(bloodConfigData).length!=0) {
+    if (nodeName && nodeType && nodeTypeSelect.length != 0 && Object.keys(bloodConfigData).length != 0) {
       form.submit()
     }
   }, [nodeTypeSelect, bloodConfigData])
@@ -366,107 +368,112 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
   }
 
-  return (<div className='blood-graph-container'>
-    <Form
-      name="blood_graph_search"
-      className="blood-graph-search"
-      form={form}
-      onFinish={() => onSubmit({
-        queryChild: true,
-        queryParent: true
-      })}
-      labelCol={{
-        flex: '80px',
-      }}
-      initialValues={{ nodeName, nodeType }}
-    >
-      <Row gutter={24}>
-        <Col span={6}>
-          <ProFormSelect name="nodeType" label='节点类别' options={graphNodeTypeEnum} showSearch rules={[
-            {
-              required: true,
-              message: '请选择类别！',
-            }]} />
-        </Col>
-        <Col span={6}>
-          <FormItem
-            name="nodeName"
-            label='节点名称'
-            rules={[
+  const onFinish = (values) => {
+    console.log('Success:', values)
+  }
+
+  return (
+    <div className='blood-graph-container'>
+      <Form
+        name="blood_graph_search"
+        className="blood-graph-search"
+        form={form}
+        onFinish={() => onSubmit({
+          queryChild: true,
+          queryParent: true
+        })}
+        labelCol={{
+          flex: '80px',
+        }}
+        initialValues={{ nodeName, nodeType }}
+      >
+        <Row gutter={24}>
+          <Col span={6}>
+            <ProFormSelect name="nodeType" label='节点类别' options={graphNodeTypeEnum} showSearch rules={[
               {
                 required: true,
-                message: '请输入节点名称！',
-              }]}>
-            <Input />
-          </FormItem>
-        </Col>
-      </Row>
-
-      <FormItem label='过滤条件'>
-        <Row gutter={24}>
-          <Col span={4}>
-            <ProFormSelect name='eventPoint' placeholder='接入点' showSearch valueEnum={eventPointRiskEnum} />
+                message: '请选择类别！',
+              }]} />
           </Col>
-
-          <Col span={4}>
-            <FormItem name='filterMode'>
-              <Select
-                placeholder='过滤方式'
-                allowClear
-                options={[
-                  { value: 'typeFilter', label: '按节点类型过滤' },
-                  { value: 'nameFilter', label: '按节点名称过滤' }
-                ]}
-              />
-            </FormItem>
-          </Col>
-
-          <Form.Item noStyle shouldUpdate>
-            {({ getFieldValue }) => {
-              const filterMode = getFieldValue('filterMode')
-              return <>
-                {filterMode === 'typeFilter' && (
-                  <Col span={4}>
-                    <ProFormSelect
-                      name='filterTypes'
-                      placeholder='路径终点类型'
-                      mode='multiple'
-                      showSearch
-                      options={graphNodeTypeEnum}
-                    />
-                  </Col>
-                )}
-                {filterMode === 'nameFilter' && (
-                  <>
-                    <Col span={4}>
-                      <ProFormSelect
-                        name='filterNodeType'
-                        placeholder='节点类型'
-                        showSearch
-                        options={graphNodeTypeEnum}
-                        rules={[{ required: true, message: '请选择！' }]}
-                      />
-                    </Col>
-                    <Col span={4}>
-                      <FormItem name='filterNodeName' rules={[{ required: true, message: '请输入！' }]}>
-                        <Input placeholder='请输入节点名称' />
-                      </FormItem>
-                    </Col>
-                  </>
-
-                )}
-              </>
-            }}
-          </Form.Item>
-          <Col span={4}>
-            <FormItem name='depth'>
-              <InputNumber min={1} placeholder='查询深度' style={{ width: '100%' }} />
+          <Col span={6}>
+            <FormItem
+              name="nodeName"
+              label='节点名称'
+              rules={[
+                {
+                  required: true,
+                  message: '请输入节点名称！',
+                }]}>
+              <Input />
             </FormItem>
           </Col>
         </Row>
-      </FormItem>
 
-      {/* <Row>
+        <FormItem label='过滤条件'>
+          <Row gutter={24}>
+            <Col span={4}>
+              <ProFormSelect name='eventPoint' placeholder='接入点' showSearch valueEnum={eventPointRiskEnum} />
+            </Col>
+
+            <Col span={4}>
+              <FormItem name='filterMode'>
+                <Select
+                  placeholder='过滤方式'
+                  allowClear
+                  options={[
+                    { value: 'typeFilter', label: '按节点类型过滤' },
+                    { value: 'nameFilter', label: '按节点名称过滤' }
+                  ]}
+                />
+              </FormItem>
+            </Col>
+
+            <Form.Item noStyle shouldUpdate>
+              {({ getFieldValue }) => {
+                const filterMode = getFieldValue('filterMode')
+                return <>
+                  {filterMode === 'typeFilter' && (
+                    <Col span={4}>
+                      <ProFormSelect
+                        name='filterTypes'
+                        placeholder='路径终点类型'
+                        mode='multiple'
+                        showSearch
+                        options={graphNodeTypeEnum}
+                      />
+                    </Col>
+                  )}
+                  {filterMode === 'nameFilter' && (
+                    <>
+                      <Col span={4}>
+                        <ProFormSelect
+                          name='filterNodeType'
+                          placeholder='节点类型'
+                          showSearch
+                          options={graphNodeTypeEnum}
+                          rules={[{ required: true, message: '请选择！' }]}
+                        />
+                      </Col>
+                      <Col span={4}>
+                        <FormItem name='filterNodeName' rules={[{ required: true, message: '请输入！' }]}>
+                          <Input placeholder='请输入节点名称' />
+                        </FormItem>
+                      </Col>
+                    </>
+
+                  )}
+                </>
+              }}
+            </Form.Item>
+            <Col span={4}>
+              <FormItem name='depth'>
+                <InputNumber min={1} placeholder='查询深度' style={{ width: '100%' }} />
+              </FormItem>
+            </Col>
+          </Row>
+        </FormItem>
+
+        {/* <Row>
         <Col span={6}>
           <FormItem
             style={{ marginTop: '-24px' }}
@@ -489,23 +496,32 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
         </Col>
       </Row> */}
 
-      <Row>
-        <Col span={24} style={{ textAlign: 'center', marginTop: '-24px' }}>
-          <Button type="primary" htmlType="submit">
-            搜索
-          </Button>
-        </Col>
-      </Row>
-    </Form>
-
-
-
-    <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
-      <div>
-        <div id="blood_container" className="blood_container" style={{ backgroundColor: '#fff' }}>
+        <Row>
+          <Col span={24} style={{ textAlign: 'center', marginTop: '-24px' }}>
+            <Button type="primary" htmlType="submit">
+              搜索
+            </Button>
+          </Col>
+        </Row>
+      </Form>
+      <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
+        <div>
+          <div id="blood_container" className="blood_container" style={{ backgroundColor: '#fff' }}></div>
         </div>
-      </div>
-    </Card>
-  </div>
+      </Card>
+
+      <Modal title='搜索节点' open={isSearchModalShow} onCancel={() => { setIsSearchModalShow(false) }} footer={null}>
+        <Form form={nodeform} name="blood_node_search">
+          <FormItem label='节点名称' rules={[{ required: true, message: '请输入！' }]}>
+            <Input placeholder='请输入节点名称' />
+          </FormItem>
+          <Form.Item>
+            <Button type="primary" >
+              确认
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
   )
 }
