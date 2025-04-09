@@ -368,8 +368,18 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
   }
 
-  const onFinish = (values) => {
-    console.log('Success:', values)
+  const searchNodeInGraph = (targetNodeName) => {
+    console.log('targetNodeName', targetNodeName)
+    graphData.nodes.map(item => {
+      const nodeName = item.id.split('|')[1]
+      const node = graphInstance.current.findById(item.id)
+      if (nodeName.indexOf(targetNodeName) > -1) {
+        graphInstance.current.setItemState(node, 'searchHighlight', true)
+      }else{
+        graphInstance.current.setItemState(node, 'searchHighlight', false)
+      }
+    })
+    setIsSearchModalShow(false)
   }
 
   return (
@@ -512,14 +522,20 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
       <Modal title='搜索节点' open={isSearchModalShow} onCancel={() => { setIsSearchModalShow(false) }} footer={null}>
         <Form form={nodeform} name="blood_node_search">
-          <FormItem label='节点名称' rules={[{ required: true, message: '请输入！' }]}>
+          <FormItem name='nodeName' label='节点名称' rules={[{ required: true, message: '请输入！' }]}>
             <Input placeholder='请输入节点名称' />
           </FormItem>
-          <Form.Item>
-            <Button type="primary" >
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button type="primary" onClick={async () => {
+              let values = await nodeform.validateFields()
+              searchNodeInGraph(values.nodeName)
+            }}>
               确认
             </Button>
-          </Form.Item>
+            <Button style={{ marginLeft: '14px' }} onClick={() => { setIsSearchModalShow(false) }}>
+              取消
+            </Button>
+          </div>
         </Form>
       </Modal>
     </div>

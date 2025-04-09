@@ -150,6 +150,15 @@ export const registerCustomNode = (typeEnumRef) => {
           !isRoot ? mainRect.attr({ fill: '#fff' }) : mainRect.attr({ fill: '#bae0ff' })
         }
       }
+
+      if (name === 'searchHighlight') { //搜索高亮
+        const isRoot = item.getModel().root
+        if (value) {
+          !isRoot ? mainRect.attr({ fill: '#ffff00' }) : mainRect.attr({ fill: '#bae0ff' })
+        } else { //取消高亮
+          !isRoot ? mainRect.attr({ fill: '#fff' }) : mainRect.attr({ fill: '#bae0ff' })
+        }
+      }
     },
 
     getSize(cfg) {
