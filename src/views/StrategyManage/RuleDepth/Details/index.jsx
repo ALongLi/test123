@@ -439,7 +439,13 @@ const Details = (props) => {
                 />
               </FormItem> */}
 
-              <FormItem label="Action配置编号:" name="pushActionCodes">
+              <FormItem
+                label="Action配置编号:"
+                name="pushActionCodes"
+                labelCol={{
+                  xs: { span: 8 },
+                  sm: { span: 2 },
+                }}>
                 <Select
                   placeholder="请输入关键字搜索"
                   showSearch
