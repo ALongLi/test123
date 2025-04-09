@@ -249,9 +249,12 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       setSelectedNode(null)
 
       // 需要延迟执行确保渲染完成,后进行位置置中
-      setTimeout(() => {
-        centerGraph(graphInstance.current)
-      }, 10)
+      if (graphData.nodes.length < 500) { //节点过多时，无法全局总览展示，fitview失效
+        setTimeout(() => {
+          centerGraph(graphInstance.current)
+        }, 10)
+      }
+
     }
 
   }, [graphData])

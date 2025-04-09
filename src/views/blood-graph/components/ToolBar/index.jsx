@@ -11,8 +11,9 @@ import {
   SearchOutlined
 } from '@ant-design/icons'
 import ReactDOM from 'react-dom'
+import { message } from 'antd'
 
-export function customizedToolBar(flowContainer, onSubmit,setIsSearchModalShow) {
+export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow) {
   const toolContainer = document.createElement('div')
   toolContainer.id = 'toolbarContainer'
   flowContainer.insertBefore(toolContainer, flowContainer.firstChild)
@@ -120,10 +121,13 @@ export const centerGraph = (graph) => {
   const nodes = graph.getNodes()
   console.log('nodes', nodes)
   if (nodes.length === 0) return
+  if (nodes.length > 500) {
+    message.info(`图中节点总数:${nodes.length},节点过多,无法全局总览展示`)
+    return
+  }
   // 获取容器尺寸
   const containerWidth = graph.getWidth()
   const containerHeight = graph.getHeight()
-  console.log('containerWidth', containerWidth)
   // 计算节点坐标范围
   let minX = Infinity, maxX = -Infinity
   nodes.forEach(node => {
