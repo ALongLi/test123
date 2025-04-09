@@ -344,6 +344,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       const type = item.id.split('|')[0]
       const node = graphInstance.current.findById(item.id)
       const shouldHighlight = !isSameType && type === targetType
+      graphInstance.current.priorityState(node, 'highlight') //如果之前搜索导致高亮是黄色，现在这个浅色无法覆盖，设置优先级
       graphInstance.current.setItemState(node, 'highlight', shouldHighlight)
     })
 
@@ -369,14 +370,14 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
   }
 
   const searchNodeInGraph = (targetNodeName) => {
-    console.log('targetNodeName', targetNodeName)
     graphData.nodes.map(item => {
       const nodeName = item.id.split('|')[1]
       const node = graphInstance.current.findById(item.id)
       if (nodeName.indexOf(targetNodeName) > -1) {
         graphInstance.current.setItemState(node, 'searchHighlight', true)
-      }else{
+      } else {
         graphInstance.current.setItemState(node, 'searchHighlight', false)
+        setSelectedNodeType(null)
       }
     })
     setIsSearchModalShow(false)
