@@ -381,11 +381,18 @@ const Index = (props) => {
       ellipsis: true,
       render(_, { dataMap }) {
         console.log('record', dataMap)
-        return dataMap.map(({ key, value }) => {
+        return dataMap.map(({ key, value,splitKey }) => {
           return (
             <>
               <Tag>
                 {key.replace('dataMap.', '')} : {value.replace('$', '')}{' '}
+                <>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
               </Tag>{' '}
               <br />
             </>
