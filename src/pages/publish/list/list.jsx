@@ -40,6 +40,7 @@ import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
+import { async } from '@antv/x6/lib/registry/marker/async'
 
 //是否从发布管理进来的
 
@@ -98,11 +99,12 @@ class List extends MyBasePage {
   constructor(props) {
     super(props)
   }
-  initData() {
+  initData () {
     const releaseOrderNo = querystring('releaseOrderNo', location.href)
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
     //const tarNo = querystring('releaseOrderNo', location.href)
+    console .log('releaseOrderNo', releaseOrderNo)
     return {
       qconfigData: {
         list: qconfigList,
@@ -590,6 +592,7 @@ class List extends MyBasePage {
   }
 
   onRowClick = async (record, event) => {
+    console.log("onRowClick---", record)
     const { releaseTarNo, createUserId } = record
     const {
       userInfo: { account },
@@ -610,13 +613,36 @@ class List extends MyBasePage {
         url: url,
         method: 'GET',
       })
-
+     
+      const  reportContent = await this.fetchData({
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+        method: 'GET',
+       
+      })
+      let diffRateByPassAndOnline = 0; // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+      let divisionRateByPassAndOnline = 0; //规则2：旁路拒绝率/生产拒绝率​>2
+      let diffCountRate = 0; //规则3：差异量>10%
+      if (reportContent?.code == '0' && reportContent?.body) {
+          const { bypassRejectRate, onlineRejectRate, diffCount,totalCount } = reportContent?.body
+          diffRateByPassAndOnline = Math.abs(
+            parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
+          )
+          divisionRateByPassAndOnline = Math.abs(
+            parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
+          )
+          diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+          
+      }
       await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
       this.setState(
         {
           currentTar: releaseTar.body[0],
           modalViewType: 'edit',
           report: report.body,
+          reportContent: reportContent.body,
+          diffRateByPassAndOnline: diffRateByPassAndOnline,
+          divisionRateByPassAndOnline: divisionRateByPassAndOnline,
+          diffCountRate: diffCountRate,
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -864,21 +890,12 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
-    const { currentTar } = this.state
-    console.log('this.state', this.state)
+    const { currentTar,diffRateByPassAndOnline,divisionRateByPassAndOnline,diffCountRate } = this.state
+    console.log('this.state按钮区域展示', this.state)
     console.log('this.props', this.props)
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
-        // <AuthWrapper
-        //   auth={[
-        //     'release_order_bypass_verify:apply',
-        //     'B00000080',
-        //     'B00000085',
-        //     'FP30650',
-        //     'B00000089',
-        //     'B00000091',
-        //     'B00000093',
-        //   ]}>
+       
         <div className="mt20 tar">
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
@@ -888,21 +905,12 @@ class List extends MyBasePage {
             离线验证完成
           </Button>
         </div>
-        // </AuthWrapper>
+       
       )
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       return (
-        // <AuthWrapper
-        //   auth={[
-        //     'release_order_bypass_verify:apply',
-        //     'B00000080',
-        //     'B00000085',
-        //     'FP30650',
-        //     'B00000089',
-        //     'B00000091',
-        //     'B00000093',
-        //   ]}>
+       
         <div className="mt20 tar">
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
@@ -912,37 +920,31 @@ class List extends MyBasePage {
             开始旁路验证
           </Button>
         </div>
-        // </AuthWrapper>
+        
       )
     }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
-        // <AuthWrapper
-        //   auth={[
-        //     'release_order_bypass_verify:apply',
-        //     'B00000080',
-        //     'B00000085',
-        //     'FP30650',
-        //     'B00000089',
-        //     'B00000091',
-        //     'B00000093',
-        //   ]}>
+        
         <div className="mt20 tar">
+         
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
-            终止{this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
             {this.pageTitle}通过
           </Button>
         </div>
-        // </AuthWrapper>
+       
       )
     }
     if (currentTar.status == 'VERIFIED') {
       return (
-        // <AuthWrapper auth={['release_order_wait_online:add']}>
+       
         <div className="mt20 tar">
+            {diffCountRate > 0.1 && (
+                    <span className="ml10 cFF0000">旁路验证差异量较大，请谨慎发布！！！</span>
+                  )}
           <Button type="primary" onClick={() => this.onByPass('BYPASS_STOP')}>
             终止{this.pageTitle}
           </Button>
@@ -950,7 +952,7 @@ class List extends MyBasePage {
             申请{this.pageTitle}上线
           </Button>
         </div>
-        // </AuthWrapper>
+        
       )
     }
   }
@@ -977,6 +979,7 @@ class List extends MyBasePage {
     }
   }
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
+  // 发布按钮点击
   onByPass = async (status) => {
     // const that = this
     const {
@@ -1320,6 +1323,9 @@ class List extends MyBasePage {
       qconfigData = {},
       selectedBypDataSource,
       isNoopFlow,
+      diffRateByPassAndOnline, // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+      divisionRateByPassAndOnline,  //规则2：旁路拒绝率/生产拒绝率​>2
+      diffCountRate, //规则3：差异量>10%
     } = this.state
     const { publishRedux } = this.props
     console.log('this.props---', this.props, publishColummns)
@@ -1543,7 +1549,10 @@ class List extends MyBasePage {
                 <div className="df mb10 aic mt20">
                   <span className="fwb fs15 w140 dib">验证报告：</span>
                   {this.renderReport()}
-                  {/* <span style={{ color: 'red',marginLeft:'50px' }}>旁路与生产差异量较大，请谨慎发布！！！</span> */}
+                  {diffCountRate > 0.1 && (
+                    <span className="ml10 cFF0000">旁路验证差异量较大，请谨慎发布！！！</span>
+                  )}
+                  
                 </div>
               )}
               <div className="df mb10 aic">
@@ -1599,6 +1608,7 @@ class List extends MyBasePage {
               }
 
               {this.renderByPassResult()}
+              
               {this.renderRemark()}
               {this.renderBtn()}
             </ModalView>
