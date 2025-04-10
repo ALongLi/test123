@@ -1184,6 +1184,7 @@ const Index = (props) => {
         return {
           style: {
             border: isEqualsBegin ? '3px solid #003dbb' : '',
+            display: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? 'none' : 'block',
           },
           disabled:dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? true : false,
         }
@@ -1215,14 +1216,18 @@ const Index = (props) => {
           ],
         }
       },
-      renderFormItem: (_, record) => {
-        return <TimeInput 
-        columns 
-        isDelete={record?.isDelete}
-        />
+      renderFormItem: (_, {record}) => {
+        console.log('record有效期--', record)
+        return record?.isDelete === 'isDelete' ? ('') :(
+          <TimeInput 
+           columns 
+        
+        />)
       },
       render(_, record) {
-        return <TimeInput disabled={true} value={record.ttl} />
+        console.log('record有效期2--', record)
+        return record?.isDelete === 'isDelete' ? ('') :
+        (<TimeInput disabled={true} value={record.ttl} />)
       },
       valueType: 'digit',
       ellipsis: true,
@@ -1231,12 +1236,13 @@ const Index = (props) => {
       title: '关联名单id',
       width: 120,
       dataIndex: 'relationId',
-      fieldProps: (from, { rowKey }) => {
+      fieldProps: (from, { rowKey,rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
             border: isEqualsBegin ? '3px solid #003dbb' : '',
+             display: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? 'none' : 'block',
           },
         }
       },
@@ -1258,9 +1264,9 @@ const Index = (props) => {
       },
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         const { dataSourceEngine } = dataSource
-        const { extDataMap = [] } = record
+        const { extDataMap = [],isDelete } = record
         const enumData = state.dimensionList
-        return (
+        return  isDelete === 'isDelete' ? ('') :(
           <MutiInput
             formEngine={formEngine}
             newExtDataMap={extDataMap}
@@ -1270,7 +1276,7 @@ const Index = (props) => {
           />
         )
       },
-      render(_, { extDataMap }) {
+      render(_, { extDataMap,isDelete }) {
         const enumData = state.dimensionList
         const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label
@@ -1278,7 +1284,7 @@ const Index = (props) => {
         }, {})
         return extDataMap?.map(({ key, value }) => {
           const enumLabel = enumObject[key?.replace('extDataMap.', '')]
-          if (enumLabel) {
+          if (enumLabel && isDelete !== 'isDelete') {
             return (
               <>
                 <Tag>
