@@ -185,10 +185,10 @@ const Details = (props) => {
    * 取消每行数据表单需要点击保存 优化用户体验
    */
   const submit = async () => {
-    if (!recommendRef.current) {
-      message.warning('请先点击规则分类标签推荐')
-      return
-    }
+    // if (!recommendRef.current) {
+    //   message.warning('请先点击规则分类标签推荐')
+    //   return
+    // }
     const values = await form.validateFields()
     if (actionsType.includes('SEND_TRIPPAL')) {
       await formTP.validateFields()
@@ -505,6 +505,7 @@ const Details = (props) => {
                       })
                     }
                     recommendRef.current = true
+                    message.success('规则分类标签推荐成功')
                     // goto('/strategy-manage/rule-depth')
                   }
                 } else {
