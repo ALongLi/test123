@@ -505,7 +505,7 @@ const Details = (props) => {
                       })
                     }
                     recommendRef.current = true
-                    message.success('规则分类标签推荐成功')
+                    message.success('规则分类标签推荐成功：' + res.body.ruleNo)
                     // goto('/strategy-manage/rule-depth')
                   }
                 } else {
