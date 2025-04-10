@@ -288,3 +288,10 @@ a[disabled] {
   margin-right: 20px !important;
 }
 
+/*展开收缩的图标样式，给它加个边框*/
+.ant-table-row-expand-icon-expanded{
+  border: 1px solid black !important;
+}
+.ant-table-row-expand-icon-collapsed{
+  border: 1px solid black !important;
+}
