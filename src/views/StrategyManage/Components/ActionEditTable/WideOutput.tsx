@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-04-03 17:08:12
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-04-07 19:39:53
+ * @LastEditTime: 2025-04-10 20:53:33
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.tsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -61,7 +61,9 @@ const WideOutput: React.FC<{
     return (
       <Form.List name={[recordKey, 'outputs']}>
         {(fields, { add, remove }, { errors }) => {
-          return (
+          
+          return  isDelete != 'isDelete'? (
+           
             <>
               {fields?.map((field, index) => (
                 <Row key={field.key}>
@@ -148,7 +150,7 @@ const WideOutput: React.FC<{
                 </Row>
               ))}
             </>
-          )
+          ) :('')
         }}
       </Form.List>
     )
