@@ -134,14 +134,13 @@ export default function logDetail(props) {
       console.log('nodeInfo', nodeInfo)
       let innerHtml
       const { eventPoint, logPrefix, traceLoggerData } = nodeInfo
-      // 只有特征和属性，才需要展示toolTip子节点
+      // 只有特征和属性，才需要展示toolTip子节点，其余不展示
       const isShowTip = /特征|属性/.test(logPrefix)
       if (isShowTip) {
         const versionPattern = /version\s*:\s*(.*)/i
         const version = traceLoggerData[0].match(versionPattern)[1].trim() //提取version
         const nodePattern = /^([^\[]+)\[([^\]]+)\]$/
         const match = logPrefix.match(nodePattern)
-        console.log(match[1].trim(), match[2].trim())
         if (version) {
           const { code, body, message: msg } = await getDependChildren({
             eventPoint,
@@ -152,15 +151,17 @@ export default function logDetail(props) {
           if (code == '0') {
             const { attributes, features } = body
             const innerAttributesHtmlArr = attributes.length != 0 ? attributes?.map(item => {
-              return `<div>
-              属性[${item}]: ${attributeAndFeature?.[item]?.value || '无返回值'}
-              </div>`
+              let returnValue = attributeAndFeature?.[item]?.value
+              return returnValue ? `<div>
+              属性[${item}]: ${returnValue}
+              </div>`: ''
             }) : []
 
             const innerFeaturesHtmlArr = features.length != 0 ? features?.map(item => {
-              return `<div>
-              特征[${item}]: ${attributeAndFeature?.[item]?.value || '无返回值'}
-              </div>`
+              let returnValue = attributeAndFeature?.[item]?.value
+              return returnValue ? `<div>
+              特征[${item}]: ${attributeAndFeature?.[item]?.value}
+              </div>`: ''
             }) : []
 
             innerHtml = [...innerAttributesHtmlArr, ...innerFeaturesHtmlArr].join('') || '无子节点返回值'
@@ -170,49 +171,48 @@ export default function logDetail(props) {
           }
 
         }
-      } else {
-        innerHtml = `<div>非特征/属性节点，不支持查看子节点结果<div>`
-      }
 
-      if (tooltipContainerRef.current) {
-        tooltipContainerRef.current.style.display = `block`
-        tooltipContainerRef.current.innerHTML = `<div>${innerHtml}</div`
-        tooltipContainerRef.current.style.left = `${event.clientX + 20}px`
-        tooltipContainerRef.current.style.top = `${event.clientY}px`
-      } else {
-        //为空，初始化一个div
-        const tooltipContainer = document.createElement('div')
-        // 监听进入/出tooltip
-        const handleTooltipEnter = () => isHoverTooltipRef.current = true
-        const handleTooltipLeave = () => {
-          isHoverTooltipRef.current = false
-          tooltipContainer.style.display = 'none'
+
+        if (tooltipContainerRef.current) {
+          tooltipContainerRef.current.style.display = `block`
+          tooltipContainerRef.current.innerHTML = `<div>${innerHtml}</div`
+          tooltipContainerRef.current.style.left = `${event.clientX + 20}px`
+          tooltipContainerRef.current.style.top = `${event.clientY}px`
+        } else {
+          //为空，初始化一个div
+          const tooltipContainer = document.createElement('div')
+          // 监听进入/出tooltip
+          const handleTooltipEnter = () => isHoverTooltipRef.current = true
+          const handleTooltipLeave = () => {
+            isHoverTooltipRef.current = false
+            tooltipContainer.style.display = 'none'
+          }
+          tooltipContainer.addEventListener('mouseenter', handleTooltipEnter)
+          tooltipContainer.addEventListener('mouseleave', handleTooltipLeave)
+          // 存储监听的引用，方便在卸载时清除
+          tooltipListenersRef.current = {
+            mouseenter: handleTooltipEnter,
+            mouseleave: handleTooltipLeave
+          }
+
+
+          tooltipContainer.className = 'children_result_tips_container'
+          tooltipContainer.innerHTML = `<div>${innerHtml}<div>`
+          tooltipContainer.style.backgroundColor = '#fff'
+          tooltipContainer.style.padding = '8px'
+          tooltipContainer.style.maxHeight = '300px'
+          tooltipContainer.style.overflowY = 'auto'
+          tooltipContainer.style.position = 'absolute'
+          tooltipContainer.style.border = '0.5px solid #ccc'
+          tooltipContainer.style.borderRadius = '6px'
+          tooltipContainer.style.boxShadow = '0 8px 12px 0 rgb(149 147 147)'
+          tooltipContainer.style.left = `${event.clientX}px`
+          tooltipContainer.style.top = `${event.clientY}px`
+          tooltipContainerRef.current = tooltipContainer
+          const root = document.querySelector('#root')
+          root.appendChild(tooltipContainer)
+          tooltipContainerRef.current = tooltipContainer //绑定ref
         }
-        tooltipContainer.addEventListener('mouseenter', handleTooltipEnter)
-        tooltipContainer.addEventListener('mouseleave', handleTooltipLeave)
-        // 存储监听的引用，方便在卸载时清除
-        tooltipListenersRef.current = {
-          mouseenter: handleTooltipEnter,
-          mouseleave: handleTooltipLeave
-        }
-
-
-        tooltipContainer.className = 'children_result_tips_container'
-        tooltipContainer.innerHTML = `<div>${innerHtml}<div>`
-        tooltipContainer.style.backgroundColor = '#fff'
-        tooltipContainer.style.padding = '8px'
-        tooltipContainer.style.maxHeight = '300px'
-        tooltipContainer.style.overflowY = 'auto'
-        tooltipContainer.style.position = 'absolute'
-        tooltipContainer.style.border = '0.5px solid #ccc'
-        tooltipContainer.style.borderRadius = '6px'
-        tooltipContainer.style.boxShadow = '0 8px 12px 0 rgb(149 147 147)'
-        tooltipContainer.style.left = `${event.clientX}px`
-        tooltipContainer.style.top = `${event.clientY}px`
-        tooltipContainerRef.current = tooltipContainer
-        const root = document.querySelector('#root')
-        root.appendChild(tooltipContainer)
-        tooltipContainerRef.current = tooltipContainer //绑定ref
       }
     }, 500)
 

@@ -64,15 +64,6 @@ const quickOptions = [
     ]
   },
   {
-    key: '180d',
-    label: '180天',
-    getRange: () => [
-      moment().subtract(180, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
-  },
-
-  {
     key: 'today',
     label: '今天',
     getRange: () => [
@@ -103,15 +94,7 @@ const quickOptions = [
       moment().subtract(1, 'months').startOf('month'),
       moment().subtract(1, 'months').endOf('month')
     ]
-  },
-  {
-    key: 'currentYear',
-    label: '今年',
-    getRange: () => [
-      moment().startOf('year'),
-      moment().endOf('year')
-    ]
-  },
+  }
 ]
 
 function Index({ roles, tenantDomain }) {
@@ -240,7 +223,7 @@ function Index({ roles, tenantDomain }) {
 
             //获取场景枚举
             const { code: sceneCode, body: sceneBody, message: msg } = await getAllScenesInCp({ epNo: value })
-            sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody)) : null
+            sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
           } else {
             setShowSceneCol(false)
           }
@@ -306,6 +289,7 @@ function Index({ roles, tenantDomain }) {
       hideInTable: true,
       valueType: 'select',
       fieldProps: {
+        showSearch: true,
         options: scenarioEnum,
       },
     },
@@ -464,7 +448,7 @@ function Index({ roles, tenantDomain }) {
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
-          <div style={{ padding: 8, display: 'flex', flexWrap: 'wrap', gap: 8,maxWidth:'350px' }}>
+          <div style={{ padding: 8, display: 'flex', flexWrap: 'wrap', gap: 8, maxWidth: '250px' }}>
             {quickOptions.map(opt => (
               <Tag.CheckableTag
                 key={opt.key}
