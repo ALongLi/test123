@@ -57,14 +57,6 @@ const quickOptions = [
     ]
   },
   {
-    key: '180d',
-    label: '180天',
-    getRange: () => [
-      moment().subtract(180, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
-  },
-  {
     key: 'today',
     label: '今天',
     getRange: () => [
@@ -95,15 +87,7 @@ const quickOptions = [
       moment().subtract(1, 'months').startOf('month'),
       moment().subtract(1, 'months').endOf('month')
     ]
-  },
-  {
-    key: 'currentYear',
-    label: '今年',
-    getRange: () => [
-      moment().startOf('year'),
-      moment().endOf('year')
-    ]
-  },
+  }
 ]
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const [open, setOpen] = useState(false)
@@ -288,7 +272,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
-          <div style={{ padding: 8, display: 'flex', flexWrap: 'wrap', gap: 8, maxWidth: '350px' }}>
+          <div style={{ padding: 8, display: 'flex', flexWrap: 'wrap', gap: 10}}>
             {quickOptions.map(opt => (
               <Tag.CheckableTag
                 key={opt.key}

@@ -49,7 +49,7 @@ export function getDependChildren(param) {
   return post({
     url: `traceLog/dependProperty`,
     param,
-    showMsg: true,
+    showMsg: false,
   })
 }
 

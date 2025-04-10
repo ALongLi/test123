@@ -403,10 +403,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             dataSource={propertyList}
             rowKey="name"
             bordered
+            scroll={{ y: 700 }}
             columns={[
               {
                 title: '属性分类',
                 dataIndex: 'categoryName',
+                width: '15%',
                 render(_, row, index) {
                   if (mergeCell.property?.[row.categoryName].index == index) {
                     return {
@@ -430,8 +432,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 dataIndex: 'name',
                 copyable: true,
                 width: '20%',
-                render: (_, record) => {
-                  return <a href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record.attributeKey}`} target="_blank" style={{ wordBreak: 'break-word' }}>{record.name}</a>
+                render: (_, { attributeType, attributeKey, name }) => {
+                  return <a href={getDetailLink(attributeType, attributeKey)} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
                 }
               },
               {
@@ -449,8 +451,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               {
                 title: '默认值',
                 dataIndex: 'isDefaultValue',
-                width: 200,
-                fixed: 'right',
                 render: (text) => text.toString(),
               },
             ]}
@@ -553,6 +553,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               pagination={false}
               rowKey="name"
               bordered
+              scroll={{ y: 700 }}
               columns={[
                 {
                   title: '特征分类',
@@ -706,6 +707,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               dataSource={featureList.async}
               pagination={false}
               rowKey="name"
+              scroll={{ y: 700 }}
               bordered
               columns={[
                 {

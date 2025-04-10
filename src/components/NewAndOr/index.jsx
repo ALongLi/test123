@@ -38,7 +38,7 @@ export default function Index(props) {
     configVersion = '',
     configType = '',
   } = props
-  const datalength = String(data.length)
+  const datalength =data?String(data.length):0
   const [treeSelectData, setTreeData] = useState({})
   const [operatorData, setOperator] = useState({})
   const [conditData, setCondition] = useState(() => {
@@ -103,7 +103,7 @@ export default function Index(props) {
         setCondition(tmpCondit)
       }
     }
-  }, [data.length])
+  }, [datalength])
   useImperativeHandle(andOrRef, () => ({
     //公开的函数
     getData: async () => {
@@ -339,7 +339,7 @@ export default function Index(props) {
             <span className="">无颜色代表未执行到</span>
           </>
           }
-          <div className='pa b0 r20 fs16 fwb w50b rar'>{calculateCondition()}</div>
+          <div className='pa pt5 b0 r20 fs16 fwb w50b tar'>{calculateCondition()}</div>
         </div>
         <div className="df">
           <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
