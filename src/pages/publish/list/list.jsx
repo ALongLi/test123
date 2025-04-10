@@ -890,7 +890,8 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
-    const { currentTar,diffRateByPassAndOnline,divisionRateByPassAndOnline,diffCountRate } = this.state
+    const { currentTar,
+    } = this.state
     console.log('this.state按钮区域展示', this.state)
     console.log('this.props', this.props)
     if (currentTar.status == 'OFFLINE_VERIFYING') {
@@ -927,7 +928,6 @@ class List extends MyBasePage {
       return (
         
         <div className="mt20 tar">
-         
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
           </Button>
@@ -942,9 +942,7 @@ class List extends MyBasePage {
       return (
        
         <div className="mt20 tar">
-            {diffCountRate > 0.1 && (
-                    <span className="ml10 cFF0000">旁路验证差异量较大，请谨慎发布！！！</span>
-                  )}
+           
           <Button type="primary" onClick={() => this.onByPass('BYPASS_STOP')}>
             终止{this.pageTitle}
           </Button>
@@ -987,8 +985,13 @@ class List extends MyBasePage {
     } = this.props
     const {
       currentTar: { createUserId ,releaseTarNo},
+      report,// boolean值 是否有报告
+      reportContent, // 报告内容
+      diffRateByPassAndOnline, // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+      divisionRateByPassAndOnline, //规则2：旁路拒绝率/生产拒绝率​>2
+      diffCountRate, //规则3：差异量>10%
     } = this.state
-    console.log("releaseTarNo--",releaseTarNo)
+    console.log("this.state--",this.state)
     const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
   
@@ -1011,42 +1014,32 @@ class List extends MyBasePage {
     } else {
       content = '确定要继续操作吗?'
     }
-    const  report = await this.fetchData({
-      url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-      method: 'GET',
-      // urlType: urlTypeEnum.OLD,
-    })
-    let diffRateByPassAndOnline = 0; // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
-    let divisionRateByPassAndOnline = 0; //规则2：旁路拒绝率/生产拒绝率​>2
-    let diffCountRate = 0; //规则3：差异量>10%
-    if (report?.code == '0' && report?.body) {
-        const { bypassRejectRate, onlineRejectRate, diffCount,totalCount } = report.body
-        diffRateByPassAndOnline = Math.abs(
-          parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
-        )
-
-        divisionRateByPassAndOnline = Math.abs(
-          parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
-        )
-        diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount)) 
-
-        console.log("diffRateByPassAndOnline",diffRateByPassAndOnline,divisionRateByPassAndOnline,diffCountRate)
-        if(diffRateByPassAndOnline > 0.1
-           || divisionRateByPassAndOnline > 2
+    if(report && reportContent ){
+          if(diffRateByPassAndOnline > 0.1
+            || divisionRateByPassAndOnline > 2
           ){
-         
-          WarningView({
-            title: '警告:禁止发布',
-            content: <div className="mt20">旁路拒绝率和生产拒绝率差异大于10%</div>,
+          
+        
+          ConfirmView({
+            title: '操作提示',
+            content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+            okText:'终止旁路验证任务',
+            onOk: async () => await this.onRejectOk(),
           })
           return
         }
         if(diffCountRate > 0.1){
-          content = '旁路验证差异量较大,请谨慎发布！！'
+          content =  (
+            <>
+              <div className="info-waring cFF0000">旁路与生产差异量较大, 请谨慎发布！！</div>
+              {'确认后发布单将流转至待审核状态。'}
+            </>
+          
+          )
         }
-        
     }
-
+    
+   
 
     ConfirmView({
       title: '操作提示',
