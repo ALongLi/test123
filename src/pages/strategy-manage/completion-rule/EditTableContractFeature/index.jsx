@@ -1,7 +1,7 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2025-04-09 11:32:45
+ * @LastEditTime: 2025-04-11 14:39:33
  * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
@@ -129,10 +129,7 @@ const EditTable = (props) => {
       hideInTable: true,
       fieldProps: () => ({
         placeholder: '默认全部',
-       initialValue: 'all',
-        // onChange: async (value) => {
-        //   setCheckPlatform(value)
-        // }
+        defaultValue: 'all', // 设置默认值为 '全部'
       }),
     },
     {
@@ -328,15 +325,7 @@ const EditTable = (props) => {
             .length == 0
         )
       })
-      // const newData = data.map((item) => {
-      //   if (newImport.includes(item.featureCode)) {
-      //     return {
-      //       ...item,
-      //       ...checkScene,
-      //     }
-      //   }
-      //   return item
-      // })
+     
       setDataSource(newData)
       setAllDataSource(newData)
     }
@@ -358,9 +347,6 @@ const EditTable = (props) => {
         return result
       }
 
-      // for (let prop in dataSource) {
-      //   features[prop] = transformFeature(dataSource[prop].features)
-      // }
       return dataSource
     },
   }))
@@ -382,17 +368,7 @@ const EditTable = (props) => {
       code: '0',
     }
   }
-  // function filterDataSource(dataSource, searchParams) {
-  //   return dataSource.filter(item => {
-  //     // 检查 type 是否匹配 searchType
-  //     const typeMatch = item.type === searchParams.searchType;
-  //     // 检查 ruleNo 是否匹配 searchName
-  //     const ruleNoMatch = item.ruleNo === searchParams.searchName;
-      
-  //     // 需要同时满足两个条件
-  //     return typeMatch || ruleNoMatch;
-  //   });
-  // }
+ 
   function filterDataSource(dataSource, searchParams) {
     // 处理 searchType 为 'all' 的特殊情况
     const effectiveSearchType = searchParams.searchType === 'all' ? '' : searchParams.searchType;
@@ -426,8 +402,6 @@ const EditTable = (props) => {
                 title={'特征批量操作?'}
                 formRef={formRef}
                 width="700px"
-                // open={modalOpen}
-                // visible={modalOpen}
                 trigger={<Button type="primary">批量操作</Button>}
                 onFinish={async (val) => {
                   const excelData = await importExcel(val.upload[0].originFileObj)
@@ -463,19 +437,7 @@ const EditTable = (props) => {
                     </a>
                   </Button>
                 </ProForm.Item>
-                {/*
-                <ProFormUploadButton
-                  label="文件录入"
-                  name="upload"
-                  action="/"
-                  fieldProps={{
-                    accept: '.xls,.xlsx',
-                    multiple: false,
-                    ...uploadProps,
-                  }}
-                  rules={[{ required: true, message: '不能为空' }]}
-                /> */}
-
+              
                 <ProForm.Item
                   name="upload"
                   label="文件录入"
@@ -488,13 +450,7 @@ const EditTable = (props) => {
                     </Button>
                   </Upload>
                 </ProForm.Item>
-                {/* <Button
-                  className="ml10"
-                  type="primary"
-                  target="_blank"
-                  onClick={() => formRef.current.submit()}>
-                  cesh操作
-                </Button> */}
+               
               </ModalForm>
 
               {/* <Button
@@ -532,9 +488,6 @@ const EditTable = (props) => {
             actionRef={actionRef}
             // editableFormRef={formRef}
             value={dataSource || []}
-            // request={async (params, sorter) => {
-            //   console.log('params', params)
-            // }}
             search={
               {
                 defaultCollapsed: false,
@@ -543,25 +496,19 @@ const EditTable = (props) => {
                   searchType: 'all', //设置类型默认值
                 },
                 optionRender: ({ search, reset }, { form }) => [
-                  <Space>
-                    {/* 只保留查询按钮 */}
+                
                     <Button
                       type="primary"
+                      key='search'
                       onClick={() => {
-                        console.log('全部--',allDataSource);
-                        console.log('过滤前--',dataSource);
                         const searchParams = form.getFieldsValue();
-                       const { searchType, searchName } = searchParams || {};
                        const filteredData = filterDataSource(allDataSource, searchParams);
-                       console.log('过滤后--',filteredData);
                        setDataSource(filteredData);
-                        
-                      
                       }}
                     >
                       查询
                     </Button>
-                  </Space>
+                 
                 ],
               }
             }
@@ -593,15 +540,7 @@ const EditTable = (props) => {
           />
         }
       </Card>
-      {/* <Modal
-        title="特征批量导入"
-        open={isModalOpen}
-        onOk={handleOk}
-        onCancel={handleCancel}
-        width={600}
-        destroyOnClose>
-        <TextArea ref={inputRef} rows={4} />
-      </Modal> */}
+    
     </div>
   )
 }
