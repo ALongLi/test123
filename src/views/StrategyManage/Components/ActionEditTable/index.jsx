@@ -379,7 +379,10 @@ const Index = (props) => {
         )
       },
       ellipsis: true,
-      render(_, { outputs, action }) {
+      render(_, { outputs, action, isDelete }) {
+        if(isDelete === 'isDelete') {
+          return null
+        }
         return outputs?.map(({ columnName, columnValue }) => {
           return (
             <>
