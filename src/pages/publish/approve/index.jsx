@@ -303,7 +303,8 @@ class Index extends MyBasePage {
     }
 
     let result = {},
-      report = {}
+      report = {},
+      reportContent = {};
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
@@ -315,13 +316,24 @@ class Index extends MyBasePage {
         method: 'GET',
         // urlType: urlTypeEnum.OLD,
       })
+      reportContent = await this.fetchData({
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+        method: 'GET',
+        // urlType: urlTypeEnum.OLD,
+      })
       result.body = list.body
+
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/detail',
         param: { releaseTarNo, source: 'approve', status: [status] },
       })
       report = await this.fetchData({
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+        method: 'GET',
+        // urlType: urlTypeEnum.OLD,
+      })
+      reportContent = await this.fetchData({
         url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
         // urlType: urlTypeEnum.OLD,
@@ -333,6 +345,7 @@ class Index extends MyBasePage {
         currentTar: result.body[0],
         modalViewType: 'edit',
         report: report.body,
+        reportContent: reportContent.body,
       },
       () => {
         this.MyModalRef.current.show()
@@ -586,7 +599,7 @@ class Index extends MyBasePage {
     )
   }
   renderModalView = () => {
-    const { modalViewType, currentTar = {}, reptColumns } = this.state
+    const { modalViewType, currentTar = {}, reptColumns,report,reportContent } = this.state
     const { publishRedux } = this.props
     if (modalViewType != 'edit') {
       return
@@ -607,7 +620,12 @@ class Index extends MyBasePage {
         eventStatus = 'PASSED'
       }
     }
-
+    let  diffCountRate = 0
+    if(report && reportContent){
+      const { diffCount,totalCount } = reportContent
+     
+      diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+    }
     const childElem = (
       <ModalView
         title={'发布单详情'}
@@ -677,6 +695,10 @@ class Index extends MyBasePage {
         </div>
         {this.renderBtn()}
         {this.renderRemark()}
+        {diffCountRate > 0.1 && (
+          <div className="mb10 cFF0000 fwb mt10">旁路验证差异量较大，请谨慎发布！！！</div>
+        )}
+        
       </ModalView>
     )
     return childElem

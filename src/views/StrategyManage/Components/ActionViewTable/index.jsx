@@ -149,7 +149,10 @@ const Index = (props) => {
       title: '出参',
       dataIndex: 'outputs',
       ellipsis: true,
-      render(_, { outputs }) {
+      render(_, { outputs,isDelete }) {
+        if (isDelete === 'isDelete') {
+          return ''
+        }
         return outputs?.map(({ columnName, columnValue }) => {
           return (
             <>
@@ -405,7 +408,7 @@ const Index = (props) => {
       dataIndex: 'ttl',
       ellipsis: true,
       width: 100,
-      render(_, { ttl }) {
+      render(_, { ttl,isDelete }) {
         const unitMap = {
           mi: '分',
           hh: '时',
@@ -423,7 +426,9 @@ const Index = (props) => {
           unit = ttl?.slice(-1) || 'd'
           realVal = ttl?.slice(0, -1) || ''
         }
-
+        if (isDelete === 'isDelete') {
+          return ''
+        }
         if (ttl == '-1d') {
           return '永久'
         } else {
@@ -435,11 +440,25 @@ const Index = (props) => {
       title: '描述',
       width: 120,
       dataIndex: 'listHitDetail',
+      render(_, { listHitDetail,isDelete }) {
+        return isDelete === 'isDelete' ? ('') : (
+          <>
+           {listHitDetail}
+          </>
+        )
+      }
     },
     {
       title: '关联名单id',
       width: 120,
       dataIndex: 'relationId',
+      render(_, { relationId,isDelete }) {
+        return isDelete === 'isDelete' ? ('') : (
+          <>
+           {relationId}
+          </>
+        )
+      }
       
     },
     // 详情展示扩展维度
@@ -447,13 +466,13 @@ const Index = (props) => {
       title: '扩展维度',
       dataIndex: 'extDataMap',
       ellipsis: true,
-      render(_, { extDataMap }) {
+      render(_, { extDataMap,isDelete }) {
         const enumData = state.dimensionList
         const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label
           return result
         }, {})
-        return extDataMap?.map(({ key, value }) => {
+        return isDelete === 'isDelete' ? ('') :( extDataMap?.map(({ key, value }) => {
           const enumLabel = enumObject[key?.replace('extDataMap.', '')]
           if (enumLabel) {
             return (
@@ -465,7 +484,7 @@ const Index = (props) => {
               </>
             )
           }
-        })
+        }))
       },
     },
   ]
