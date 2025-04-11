@@ -20,7 +20,22 @@ export default function Index(props) {
       value: key,
     }))
     .filter((item) => item.label)
-  const [domainVal, setDomainVal] = useState(riskDomainList?.[0]?.value || '')
+
+  let initialDomian = riskDomainList?.[0]?.value || ''
+  if (riskDomainList.length > 1) { //有多个风险域，默认展示有决策结果的风险yu
+    let found = false
+    for (const domain of Object.keys(fastRule)) {
+      if (found) break
+      for (const item of fastRule[domain]) {
+        if (item.ruleResult?.riskResult && item.ruleResult?.riskResult.riskResult != null) {
+          initialDomian = domain
+          found = true
+          break
+        }
+      }
+    }
+  }
+  const [domainVal, setDomainVal] = useState(initialDomian)
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [snapshotData, setSnapshotData] = useState(null)
   const [fastRuleHit, setFastRuleHit] = useState('hit') //默认命中

@@ -15,11 +15,12 @@ import ReactJson from 'react-json-view'
 import { getDetailByEpNo } from '@/services/event-query'
 import { resultCode } from '@/components/flow/config'
 // const { TabPane } = Tabs
-import './index.scss'
-import './details.ctc.css'
 import { CodeEditor } from '@/components/CodeEditor'
 import { handleCopyInfo } from '@/utils/expression'
 import { getDetailLink } from '@/utils/common'
+import CollapseText from '../publish/report/components/CollapseText'
+import './index.scss'
+import './details.ctc.css'
 
 export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
@@ -368,6 +369,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
    * selectedKeys  树选中的节点
    */
   const handleTreeSelected = (type, selectedKeys) => {
+
     setFeatureTreeSelected({
       ...featureTreeSelected,
       [type]: selectedKeys
@@ -532,7 +534,10 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                 title: '属性描述',
                 dataIndex: 'desc',
                 valueType: 'select',
-                width: '15%',
+                width: '200',
+                render:(_,{desc})=>{
+                  return desc&&desc.length!=0?<CollapseText content={desc} maxLength={50}/>:<></>
+                }
               },
               {
                 title: '属性值',
@@ -693,7 +698,10 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                       title: '特征描述',
                       dataIndex: 'desc',
                       valueType: 'select',
-                      width: '15%',
+                      width: '200',
+                      render:(_,{desc})=>{
+                        return desc&&desc.length!=0?<CollapseText content={desc} maxLength={50}/>:<></>
+                      }
                     },
                     {
                       title: '特征值',
@@ -837,7 +845,10 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                       title: '特征描述',
                       dataIndex: 'desc',
                       valueType: 'select',
-                      width: '15%',
+                      width: '200',
+                      render:(_,{desc})=>{
+                        return desc&&desc.length!=0?<CollapseText content={desc} maxLength={50}/>:<></>
+                      }
                     },
                     {
                       title: '特征值',
