@@ -499,13 +499,18 @@ const Details = (props) => {
                   if (res.code === '0') {
                     // 给下拉框赋值
                     // message.success('保存成功')
-                    // if (res.body?.ruleNo) {
                     form.setFieldsValue({
                       categoryCode: res.body?.ruleNo,
                     })
-                    // }
+
+                    if (res.body?.ruleNo) {
+                      message.success(
+                        '规则分类标签推荐成功：' + res.body?.ruleName + '(' + res.body?.ruleNo + ')'
+                      )
+                    } else {
+                      message.warning('规则分类标签推荐为空')
+                    }
                     recommendRef.current = true
-                    message.success('规则分类标签推荐成功：' + (res.body?.ruleNo || ''))
                     // goto('/strategy-manage/rule-depth')
                   }
                 } else {
