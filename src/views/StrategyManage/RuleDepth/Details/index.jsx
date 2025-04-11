@@ -501,7 +501,7 @@ const Details = (props) => {
                     // message.success('保存成功')
                     // if (res.body?.ruleNo) {
                     form.setFieldsValue({
-                      categoryCode: res.body.ruleNo,
+                      categoryCode: res.body?.ruleNo,
                     })
                     // }
                     recommendRef.current = true
