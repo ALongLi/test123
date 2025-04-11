@@ -505,7 +505,8 @@ const Details = (props) => {
 
                     if (res.body?.ruleNo) {
                       message.success(
-                        '规则分类标签推荐成功：' + res.body?.ruleName + '(' + res.body?.ruleNo + ')'
+                        '规则分类标签推荐成功：' + res.body?.ruleName
+                        // + '(' + res.body?.ruleNo + ')'
                       )
                     } else {
                       message.warning('规则分类标签推荐为空')
