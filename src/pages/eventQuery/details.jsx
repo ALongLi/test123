@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { getQConfig } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs, Button, Tag, Switch, Typography, message, Radio, Input } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch, Typography, message, Radio, Input, Tree } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -21,8 +21,7 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { handleCopyInfo } from '@/utils/expression'
 import { getDetailLink } from '@/utils/common'
 
-export default withNavigation(({ query, roles, tenantDomain }) => {
-  // console.log('tenantDomain--', tenantDomain)
+export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
   function callback(key) {
     setTabKey(key)
@@ -54,6 +53,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   })
   const [featureTypeShow, setFeatureTypeShow] = useState('sync') //默认展示正式
   const [featureMatchText, setFeatureMatchText] = useState('') //特征名称匹配文本
+  const [featureTree, setFeatureTree] = useState({
+    sync: [],
+    async: []
+  })
+  const [featureTreeSelected, setFeatureTreeSelected] = useState({ //记录特征tree默认选中
+    sync: [],
+    async: []
+  })
 
   //日志大文件上限
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
@@ -107,14 +114,37 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     //初始特征列表--默认不看空值、且不看默认值
     const newFeatureSync = (featureMap?.[0] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
     const newFeatureAsync = (featureMap?.[1] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
-    const filteredFeatureList = {
+    let filteredFeatureList = {
       sync: newFeatureSync,
       async: newFeatureAsync
+    }
+    let initialSelectedKeys = { 'sync': [], 'async': [] } //初始选中的树子项
+    let allFeatureCategory = { 'sync': [], 'async': [] } //树的所有项
+    Object.keys(filteredFeatureList).map(type => {
+      for (const item of filteredFeatureList[type]) {
+        allFeatureCategory[type].push(item?.categoryName)
+        const dashIndex = item?.categoryName.indexOf('-')
+        const domainPart = dashIndex > -1 ? item?.categoryName.slice(dashIndex + 1) : item?.categoryName
+        if (domainPart == userInfo.currentDomain.title) {
+          initialSelectedKeys[type] = [item?.categoryName]
+        }
+      }
+    })
+    setFeatureTree({ //初始树
+      sync: buildTree(new Set(allFeatureCategory.sync)),
+      async: buildTree(new Set(allFeatureCategory.async)),
+    })
+    setFeatureTreeSelected(initialSelectedKeys) //初始树--默认选中当前风险域
+    //初始特征列表-如果存在当前风险域，数据过滤掉非当前风险域的
+    filteredFeatureList = {
+      sync: initialSelectedKeys['sync'].length != 0 ? filteredFeatureList.sync.filter(item => item.categoryName.indexOf(initialSelectedKeys['sync'][0]) > -1) : filteredFeatureList.sync,
+      async: initialSelectedKeys['async'].length != 0 ? filteredFeatureList.async.filter(item => item.categoryName.indexOf(initialSelectedKeys['async'][0]) > -1) : filteredFeatureList.async,
     }
     setFeatureList(filteredFeatureList)
 
     const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
     setMergeCell({ ...celldata })
+
     if (actionKey != '1') {
       //如果跳过来是其它选项卡，手动触发下切换事件
       callback(actionKey)
@@ -290,13 +320,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     setMergeCell({ ...celldata })
   }
 
-  /**特征列表筛选条件：文本模糊匹配+不看空值、不看默认值、只看默认值
+  /**特征列表筛选条件：文本模糊匹配+不看空值、不看默认值、只看默认值 + 左侧树选中的节点
    * 删去之前写的三个筛选函数，合为一个
    * matchText 搜索框模糊匹配
    * type  同步/异步
    * switchVal  对应的三个开关的值 
+   * selectedKeys:左侧树选中的节点
    */
-  const handleFeatureFilterSearch = (matchText = featureMatchText, type, switchValMap) => {
+  const handleFeatureFilterSearch = (matchText = featureMatchText, type, switchValMap, selectedKeys) => {
     const { onlyDefault, isEmpty, isDefault } = switchValMap
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
     let filteredList = ftList
@@ -306,7 +337,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
     // step2:onlyDefault/isDefault 看是否有哪一个的值为true,不可能同时为true
     let defaultFilterCondition = onlyDefault ? 'onlyDefault' : isDefault ? 'isDefault' : ''
-    console.log('defaultFilterCondition', defaultFilterCondition)
     if (defaultFilterCondition.length != 0) { //表明onlyDefault/isDefault 必定有一个有值
       filteredList = filteredList.filter(item => {
         if (isEmpty) { //step3:不看空值是否启用
@@ -319,6 +349,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     } else { //判断不看空值有无启用
       filteredList = isEmpty ? filteredList.filter(item => (item.value + '') != '' && (item.value + '') != 'null') : filteredList
     }
+    //step3:左侧树选中的key存在
+    if (selectedKeys.length != 0) {
+      filteredList = filteredList.filter(item => item.categoryName.indexOf(selectedKeys[0]) > -1)
+    }
     const fetData = {
       ...featureList,
       [type]: filteredList,
@@ -326,6 +360,20 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     setFeatureList(fetData)
     const celldata = cellMergeOpt(null, fetData, 'feature')
     setMergeCell({ ...celldata })
+  }
+
+  /**
+   * 处理树点选中事件
+   * type 同步/异步
+   * selectedKeys  树选中的节点
+   */
+  const handleTreeSelected = (type, selectedKeys) => {
+    setFeatureTreeSelected({
+      ...featureTreeSelected,
+      [type]: selectedKeys
+    })
+    // table内容更新
+    handleFeatureFilterSearch(featureMatchText, type, switchFeatureVal[type], selectedKeys)
   }
 
   // 修改reactjson组件中默认的复制的逻辑--改成不带引号
@@ -355,6 +403,50 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       message.success('复制成功')
     }
   }
+
+  //将特征的分类，转换成Tree组件能适用的父子结构
+  function buildTree(paths) {
+    const pathSet = new Set(paths)
+    const nodeMap = new Map() // key: path, value: node
+    const rootNodes = []
+
+    // 按路径长度排序，确保父节点先处理
+    const sortedPaths = [...paths].sort((a, b) => a.split('-').length - b.split('-').length)
+
+    sortedPaths.forEach(path => {
+      const parts = path.split('-') //根据-分割成数组
+      let parentNode = null
+
+      // 查找存在的父路径
+      for (let i = parts.length - 1; i > 0; i--) {
+        const parentPath = parts.slice(0, i).join('-')
+        if (pathSet.has(parentPath)) {
+          parentNode = nodeMap.get(parentPath)
+          break
+        }
+      }
+
+      const newNode = {
+        title: path,
+        key: path,
+        children: [],
+        isLeaf: true // 假设所有给定的路径都是叶子节点
+      }
+
+      nodeMap.set(path, newNode)
+
+      if (parentNode) {
+        parentNode.children.push(newNode)
+        parentNode.isLeaf = false // 父节点不再是叶子节点
+      } else {
+        // 没有找到父节点，作为根节点
+        rootNodes.push(newNode)
+      }
+    })
+
+    return rootNodes;
+  }
+
 
   const items = [
     {
@@ -451,7 +543,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               {
                 title: '默认值',
                 dataIndex: 'isDefaultValue',
-                render: (text) => text.toString(),
+                render: (text) => text.toString() == 'true' ? '是' : '否',
               },
             ]}
             pagination={false}
@@ -494,7 +586,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   onChange={(e) => {
                     const value = e.target.value.trim()
                     setFeatureMatchText(value)
-                    handleFeatureFilterSearch(value, 'sync', switchFeatureVal['sync'])
+                    handleFeatureFilterSearch(value, 'sync', switchFeatureVal['sync'], featureTreeSelected['sync'])
                   }} />
                 <span className="ml20 mr5">只看默认值</span>
                 <Switch
@@ -506,7 +598,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                       onlyDefault: checked,
                       isDefault: checked ? false : newSyncSwitchVal.isDefault
                     }
-                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal)
+                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal, featureTreeSelected['sync'])
                     setSwitchFeatureVal({
                       ...switchFeatureVal,
                       sync: newSyncSwitchVal
@@ -522,7 +614,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                       ...newSyncSwitchVal,
                       isEmpty: checked,
                     }
-                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal)
+                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal, featureTreeSelected['sync'])
                     setSwitchFeatureVal({
                       ...switchFeatureVal,
                       sync: newSyncSwitchVal
@@ -539,7 +631,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                       isDefault: checked,
                       onlyDefault: checked ? false : newSyncSwitchVal.onlyDefault //如果不看默认值启用，只看默认值必须关闭
                     }
-                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal)
+                    handleFeatureFilterSearch(featureMatchText, 'sync', newSyncSwitchVal, featureTreeSelected['sync'])
                     setSwitchFeatureVal({
                       ...switchFeatureVal,
                       sync: newSyncSwitchVal
@@ -548,90 +640,79 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 />
               </div>
             }>
-            <Table
-              dataSource={featureList.sync}
-              pagination={false}
-              rowKey="name"
-              bordered
-              scroll={{ y: 700 }}
-              columns={[
-                {
-                  title: '特征分类',
-                  dataIndex: 'categoryName',
-                  render(_, row, index) {
-                    if (mergeCell.sync?.[row.categoryName].index == index) {
-                      return {
-                        props: {
-                          rowSpan: mergeCell.sync[row.categoryName].length,
-                        },
-                        children: <span>{row.categoryName}</span>,
+            <div className='df'>
+              <div className='feature_tree_container'>
+                <Tree
+                  defaultExpandAll
+                  selectedKeys={featureTreeSelected['sync']}
+                  onSelect={(selectedKeys) => {
+                    handleTreeSelected('sync', selectedKeys)
+                  }}
+                  treeData={featureTree['sync']}
+                />
+              </div>
+              <div className='feature_list_container'>
+                <Table
+                  dataSource={featureList.sync}
+                  pagination={false}
+                  rowKey="name"
+                  bordered
+                  scroll={{ y: 700 }}
+                  columns={[
+                    {
+                      title: '特征分类',
+                      dataIndex: 'categoryName',
+                      render(_, row, index) {
+                        if (mergeCell.sync?.[row.categoryName].index == index) {
+                          return {
+                            props: {
+                              rowSpan: mergeCell.sync[row.categoryName].length,
+                            },
+                            children: <span>{row.categoryName}</span>,
+                          }
+                        } else {
+                          return {
+                            props: {
+                              rowSpan: 0,
+                            },
+                            children: <span>{row.categoryName}</span>,
+                          }
+                        }
+                      },
+                    },
+                    {
+                      title: '特征名称',
+                      dataIndex: 'name',
+                      copyable: true,
+                      width: '20%',
+                      render: (_, { name }) => {
+                        return <a href={`/feature-manage/feature/detailsView?ruleNo=${name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
                       }
-                    } else {
-                      return {
-                        props: {
-                          rowSpan: 0,
-                        },
-                        children: <span>{row.categoryName}</span>,
-                      }
-                    }
-                  },
-                },
-                {
-                  title: '特征名称',
-                  dataIndex: 'name',
-                  copyable: true,
-                  width: '20%',
-                  render: (_, { name }) => {
-                    return <a href={`/feature-manage/feature/detailsView?ruleNo=${name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
-                  }
-                },
-                {
-                  title: '特征描述',
-                  dataIndex: 'desc',
-                  valueType: 'select',
-                  width: '15%',
-                },
-                {
-                  title: '特征值',
-                  dataIndex: 'value',
-                  width: '35%',
-                  valueType: 'jsonCode',
+                    },
+                    {
+                      title: '特征描述',
+                      dataIndex: 'desc',
+                      valueType: 'select',
+                      width: '15%',
+                    },
+                    {
+                      title: '特征值',
+                      dataIndex: 'value',
+                      width: '35%',
+                      valueType: 'jsonCode',
+                      render: (text) => text.toString()
+                    },
 
-                  render: (text) => text?.toString(),
-                  // render: (text) => {
-                  //   try {
-                  //     const parseObject = JSON.parse(text)
-                  //     const code = JSON.stringify(parseObject, null, 2)
-                  //     if (typeof parseObject === 'object' && parseObject !== null) {
-                  //       return (
-                  //         <div style={{ height: '300px', overflowY: 'auto' }}>
-                  //           <CodeEditor
-                  //             side={false}
-                  //             value={code}
-                  //             showFooter={false}
-                  //             showHead={false}
-                  //             height="300"
-                  //             theme="vs-light"
-                  //             language="json"
-                  //           />
-                  //         </div>
-                  //       )
-                  //     }
-                  //     return text?.toString()
-                  //   } catch (error) {
-                  //     return text?.toString()
-                  //   }
-                  // },
-                },
-
-                {
-                  title: '默认值',
-                  dataIndex: 'isDefaultValue',
-                  fixed: 'right',
-                  render: (text) => text.toString(),
-                },
-              ]}
-            />
+                    {
+                      title: '默认值',
+                      dataIndex: 'isDefaultValue',
+                      fixed: 'right',
+                      render: (text) => text.toString() == 'true' ? '是' : '否',
+                    },
+                  ]}
+                />
+              </div>
+            </div>
           </Card>}
 
           {featureTypeShow == 'async' && <Card
@@ -649,7 +730,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   onChange={(e) => {
                     const value = e.target.value.trim()
                     setFeatureMatchText(value)
-                    handleFeatureFilterSearch(value, 'async', switchFeatureVal['async'])
+                    handleFeatureFilterSearch(value, 'async', switchFeatureVal['async'], featureTreeSelected['async'])
                   }} />
                 <span className="ml20 mr5">只看默认值</span>
                 <Switch
@@ -661,7 +742,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                       onlyDefault: checked,
                       isDefault: checked ? false : newSyncSwitchVal.isDefault
                     }
-                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal)
+                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal, featureTreeSelected['async'])
                     setSwitchFeatureVal({
                       ...switchFeatureVal,
                       async: newSyncSwitchVal
@@ -677,7 +758,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                       ...newSyncSwitchVal,
                       isEmpty: checked,
                     }
-                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal)
+                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal, featureTreeSelected['async'])
                     setSwitchFeatureVal({
                       ...switchFeatureVal,
                       async: newSyncSwitchVal
@@ -694,7 +775,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                       isDefault: checked,
                       onlyDefault: checked ? false : newSyncSwitchVal.onlyDefault //如果不看默认值启用，只看默认值必须关闭
                     }
-                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal)
+                    handleFeatureFilterSearch(featureMatchText, 'async', newSyncSwitchVal, featureTreeSelected['async'])
                     setSwitchFeatureVal({
                       ...switchFeatureVal,
                       async: newSyncSwitchVal
@@ -703,62 +784,77 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 />
               </div>
             }>
-            <Table
-              dataSource={featureList.async}
-              pagination={false}
-              rowKey="name"
-              scroll={{ y: 700 }}
-              bordered
-              columns={[
-                {
-                  title: '特征分类',
-                  dataIndex: 'categoryName',
-                  render(_, row, index) {
-                    if (mergeCell.async?.[row.categoryName].index == index) {
-                      return {
-                        props: {
-                          rowSpan: mergeCell.async[row.categoryName].length,
-                        },
-                        children: <span>{row.categoryName}</span>,
+
+            <div className='df'>
+              <div className='feature_tree_container'>
+                <Tree
+                  defaultExpandAll
+                  selectedKeys={featureTreeSelected['async']}
+                  onSelect={(selectedKeys) => {
+                    handleTreeSelected('async', selectedKeys)
+                  }}
+                  treeData={featureTree['async']}
+                />
+              </div>
+              <div className='feature_list_container'>
+                <Table
+                  dataSource={featureList.async}
+                  pagination={false}
+                  rowKey="name"
+                  scroll={{ y: 700 }}
+                  bordered
+                  columns={[
+                    {
+                      title: '特征分类',
+                      dataIndex: 'categoryName',
+                      render(_, row, index) {
+                        if (mergeCell.async?.[row.categoryName].index == index) {
+                          return {
+                            props: {
+                              rowSpan: mergeCell.async[row.categoryName].length,
+                            },
+                            children: <span>{row.categoryName}</span>,
+                          }
+                        } else {
+                          return {
+                            props: {
+                              rowSpan: 0,
+                            },
+                            children: <span>{row.categoryName}</span>,
+                          }
+                        }
+                      },
+                    },
+                    {
+                      title: '特征名称',
+                      dataIndex: 'name',
+                      width: '20%',
+                      render: (_, { name }) => {
+                        return <a href={`/feature-manage/feature/detailsView?ruleNo=${name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
                       }
-                    } else {
-                      return {
-                        props: {
-                          rowSpan: 0,
-                        },
-                        children: <span>{row.categoryName}</span>,
-                      }
-                    }
-                  },
-                },
-                {
-                  title: '特征名称',
-                  dataIndex: 'name',
-                  width: '20%',
-                  render: (_, { name }) => {
-                    return <a href={`/feature-manage/feature/detailsView?ruleNo=${name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
-                  }
-                },
-                {
-                  title: '特征描述',
-                  dataIndex: 'desc',
-                  valueType: 'select',
-                  width: '15%',
-                },
-                {
-                  title: '特征值',
-                  dataIndex: 'value',
-                  width: '40%',
-                  render: (text) => text?.toString(),
-                },
-                {
-                  title: '默认值',
-                  dataIndex: 'isDefaultValue',
-                  fixed: 'right',
-                  render: (text) => text.toString(),
-                },
-              ]}
-            />
+                    },
+                    {
+                      title: '特征描述',
+                      dataIndex: 'desc',
+                      valueType: 'select',
+                      width: '15%',
+                    },
+                    {
+                      title: '特征值',
+                      dataIndex: 'value',
+                      width: '40%',
+                      render: (text) => text?.toString(),
+                    },
+                    {
+                      title: '默认值',
+                      dataIndex: 'isDefaultValue',
+                      fixed: 'right',
+                      render: (text) => text.toString() == 'true' ? '是' : '否',
+                    },
+                  ]}
+                />
+              </div>
+            </div>
           </Card>}
         </>
       ),
