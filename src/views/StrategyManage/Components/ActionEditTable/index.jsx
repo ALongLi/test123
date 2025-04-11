@@ -1246,7 +1246,14 @@ const Index = (props) => {
           },
         }
       },
-      
+      render(_, { relationId, isDelete}) {
+        return isDelete === 'isDelete' ? ('') : (
+         
+            <div>{relationId?.replace('$', '')}</div>
+         
+        )
+        
+      },
       valueType: 'textarea',
     },
     {
