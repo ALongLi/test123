@@ -80,7 +80,15 @@ export default function Index(props) {
     }
     const filtered = deepFilter(
       treeSelectData.list,
-      (item) => item.value.indexOf(val) > -1,
+      (item) => {
+        try{
+          return item.value.indexOf(val) > -1
+        }
+        catch(e){
+          console.log(e,item)
+        }
+        
+      },
       'children'
     )
     setTreeData(filtered)
