@@ -185,10 +185,10 @@ const Details = (props) => {
    * 取消每行数据表单需要点击保存 优化用户体验
    */
   const submit = async () => {
-    // if (!recommendRef.current) {
-    //   message.warning('请先点击规则分类标签推荐')
-    //   return
-    // }
+    if (!recommendRef.current) {
+      message.warning('请先点击规则分类标签推荐')
+      return
+    }
     const values = await form.validateFields()
     if (actionsType.includes('SEND_TRIPPAL')) {
       await formTP.validateFields()
@@ -239,9 +239,9 @@ const Details = (props) => {
     if (actionsType.includes('CREATE_WORKSHEET')) {
       await formWorkOrder.validateFields()
     }
-    if (!recommendRef.current) {
-      message.warning('请先点击规则分类标签推荐')
-    }
+    // if (!recommendRef.current) {
+    //   message.warning('请先点击规则分类标签推荐')
+    // }
     await handleSubmit(values)
   }
   const handleSubmit = async (values) => {
