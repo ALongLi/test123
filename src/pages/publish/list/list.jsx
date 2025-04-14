@@ -1140,6 +1140,7 @@ class List extends MyBasePage {
       //离线验证完成状态，还要把旁路时间加进去
       params['time'] = byPassConfigMap[selectedBypPass]
     }
+    // 暂时注释
     if (publishType == '0') {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
@@ -1302,7 +1303,8 @@ class List extends MyBasePage {
     return '报告生成中'
   }
   onUpload = (file, fileList) => {
-    this.setState({ reportFile: file })
+    console.log('file文件上传', file, fileList)
+    this.setState({ reportFile: fileList })
   }
   renderModalView = () => {
     const {
