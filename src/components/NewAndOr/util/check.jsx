@@ -33,14 +33,14 @@ export const checkExpressVal = async (data,operatorData,masterFlowNo,configType)
       if (!leftValue && !operator && !rightValue) return
       //左值数据类型
       if (configType !== 'counter') {
-        if (!attrResult?.map[`${treePrefixEnum[leftType]}-${leftValue}`]) {
+        if (!attrResult?.map[`${leftValue}`]) {
           isCheck = false
           emptyLeftMsg.push(`左值:${leftValue}不存在`)
           return
         }
       }
 
-      const dataType = attrResult?.map[`${treePrefixEnum[leftType]}-${leftValue}`].dataType
+      const dataType = attrResult?.map[`${leftValue}`].dataType
       const rules = operatorData?.map[operator].rules[dataType]
       rules?.forEach((item) => {
         const reg = new RegExp(item)

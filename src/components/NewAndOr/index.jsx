@@ -65,7 +65,7 @@ export default function Index(props) {
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
-        tmpData = tmpCondit
+        tmpData =prefixData(tmpCondit)
       }
     }
     return tmpData
@@ -100,7 +100,8 @@ export default function Index(props) {
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
-        setCondition(tmpCondit)
+        const tmpData =prefixData(tmpCondit)
+        setCondition(tmpData)
       }
     }
   }, [datalength])
@@ -149,8 +150,8 @@ export default function Index(props) {
       const leftValue = value ? value.split('-')[1] : ''
       const newrow = {
         ...newdata.conditions[groupIndex]?.conditions[index],
-        leftValue: leftValue,
-        leftType: leftValue ? treeSelectData.map[value]['ruleType'] : '',
+        leftValue: value,
+        leftType: value ? treeSelectData.map[value]['ruleType'] : '',
         operator: '',
         rightValue: '',
         flagStatus: '',
