@@ -506,6 +506,8 @@ class List extends MyBasePage {
         urlType: urlTypeEnum.OLD,
       })
     }
+    console.log("批量上传fileId---",fileId)
+    console.log('批量上传reportFile----', reportFile)
     if (!fileId) {
       return false
     } else {
@@ -1141,23 +1143,23 @@ class List extends MyBasePage {
       //离线验证完成状态，还要把旁路时间加进去
       params['time'] = byPassConfigMap[selectedBypPass]
     }
-    // 暂时注释
-    if (publishType == '0') {
-      result = await this.fetchData({
-        url: 'configs/rule/release_order/apply',
-        param: params,
-        loading: true,
-        showMsg: false,
-      })
-    } else {
-      result = await this.fetchData({
-        url: 'configs/rule/release-tar/apply',
-        param: params,
-        loading: true,
-        showMsg: false,
-        urlType: urlTypeEnum.OLD,
-      })
-    }
+    // 暂时注释 提交接口
+    // if (publishType == '0') {
+    //   result = await this.fetchData({
+    //     url: 'configs/rule/release_order/apply',
+    //     param: params,
+    //     loading: true,
+    //     showMsg: false,
+    //   })
+    // } else {
+    //   result = await this.fetchData({
+    //     url: 'configs/rule/release-tar/apply',
+    //     param: params,
+    //     loading: true,
+    //     showMsg: false,
+    //     urlType: urlTypeEnum.OLD,
+    //   })
+    // }
 
     this.setState({
       loading: false,
@@ -1173,7 +1175,7 @@ class List extends MyBasePage {
     const uploadView = (
       <div className="mt10  df">
         <div className="fwb w140 fs15">
-          上线申请报告22<span className="cFF0000 ml4 mr4">*</span>：
+          上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
         <UploadBatch
           accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"

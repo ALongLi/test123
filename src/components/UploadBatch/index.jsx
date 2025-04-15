@@ -112,11 +112,11 @@ export const UploadBatch = (props) => {
     );
     setFileList(filteredList);
     // 
-    const newList1 = filteredList.map(file => {
+    const uploadList = filteredList.map(file => {
      
       return file?.originFileObj;
     });
-    onUpload && onUpload(info?.file, newList1)
+    onUpload && onUpload(info?.file, uploadList)
   };
   const handleSuccess = (response, file) => {
     message.success(`${file.name} 上传成功`);
