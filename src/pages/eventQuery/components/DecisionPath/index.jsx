@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react'
 import { Col, Table, Row, Tree, Card, Modal, Tag, Radio, Segmented, message } from 'antd'
 import { LeftCircleTwoTone, RightCircleTwoTone } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
-
 import ProDescriptions from '@ant-design/pro-descriptions'
 import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
@@ -33,6 +32,7 @@ import ProForm from '@ant-design/pro-form'
 import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
 import { getAttrFeature, getOperators } from '@/services/graph'
 import AuthWrapper from '@/components/AuthWrapper'
+import ChildFlowView from '@/views/flow/component/childFlow'
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -197,7 +197,7 @@ export default function Index(props) {
   const [deepRules, setDeepRules] = useState(null)
   const [DRObj, setDRObj] = useState(null)
   const [node, setNode] = useState(null)
-  const [treeData, setTreeData] = useState([])
+  const [treeData, setTreeData] = useState({ sync: [], async: [] })
   const [domainsTreeData, setDomainsTreeData] = useState([])
   const [noDomainAuth, setNoDomainAuth] = useState(false)
   const [execEngine, setExecEngine] = useState('sync') //切换正式sync、观察async标识, 默认正式
@@ -213,14 +213,15 @@ export default function Index(props) {
     data: {},
   })
   const [isExpand, setExpand] = useState(false) //展开收缩标识，true展开,false收缩
+  const [expandedKeys, setExpandedKeys] = useState({ 'sync': [], 'async': [] }) //存放两个tree组件展开的key
 
   // const treeData = generateTree(details, [])
-
-  const expandedKeys = [treeData?.[0]?.key, treeData?.[0]?.children?.[0]?.key]
 
   const [operResult, setOperResult] = useState([])
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
   const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
+  const [decisionIndexData, setDecisionIndexData] = useState({}) //旧的决策指标流图数据
+
   useAsyncEffect(async () => {
     const operResult = await getOperators()
     setOperResult(operResult)
@@ -351,21 +352,43 @@ export default function Index(props) {
       setNoDomainAuth(true)
     }
     const checkedTreeData = domainsTreeData.filter((item) => item.riskDomain == val)
-    setTreeData(checkedTreeData)
+    const treeDataByCate = {
+      sync: checkedTreeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine)),
+      async: checkedTreeData.filter((item) => ['async'].includes(item.execEngine))
+    }
+    setTreeData(treeDataByCate)
+
+    // console.log('正式--keys', getAllKeys(checkedTreeData.syncdata))
+    setExpandedKeys({
+      sync: getAllKeys(treeDataByCate.sync),
+      async: getAllKeys(treeDataByCate.async)
+    })
+
   }
+
+  // 递归获取所有节点 key
+  const getAllKeys = (data) => {
+    return data.reduce((keys, item) => {
+      keys.push(item.key)
+      if (item.children) {
+        keys.push(...getAllKeys(item.children))
+      }
+      return keys
+    }, [])
+  }
+
   const renderTree = () => {
-    if (treeData.length == 0) return <></>
-    const syncdata = treeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine))
-    const aSyncdata = treeData.filter((item) => ['async'].includes(item.execEngine))
-    console.log('syncdata', syncdata)
-    console.log('asyncdata', aSyncdata)
-    console.log('dtKey.async', dtKey.async)
+    if ([...treeData.sync, ...treeData.async].length == 0) return <></>
+    const syncdata = treeData.sync
+    const aSyncdata = treeData.async
+
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
     return (
       <>
         <Tree
           style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
           treeData={syncdata}
+          expandedKeys={expandedKeys?.sync || []}
           defaultExpandAll={true}
           selectedKeys={[dtKey.sync]}
           titleRender={(nodeData) => {
@@ -383,6 +406,7 @@ export default function Index(props) {
         <Tree
           style={{ display: execEngine == 'async' ? 'block' : 'none' }}
           treeData={aSyncdata}
+          expandedKeys={expandedKeys?.async || []}
           defaultExpandAll={true}
           selectedKeys={[dtKey.async]}
           titleRender={(nodeData) => {
@@ -431,18 +455,18 @@ export default function Index(props) {
         const { parentFlowId, id, nodeId } = node
         // cp0054014_shibie_2丨SF
         // ;('cp0054014_shibie_2')
-        const parentNode = findTreeNode(treeData, parentFlowId + '丨SF', 'key')
+        const parentNode = findTreeNode([...treeData.sync, treeData.async], parentFlowId + '丨SF', 'key')
         const {
           graphVersion: version,
           ruleNode,
           flowName,
         } = (await treeNodeHelp?.query(id, nodeId, parentFlowId, parentNode?.version)) || {}
-
         seGraphVersion(version)
         if (version == 1) {
           message.info('该节点还未转换暂不支持查看')
         } else {
-          const formatRuleNode = formatBackDomData(ruleNode || [])
+          const formatRuleNode = formatBackDomData(ruleNode || [], properties)
+          console.log('11formatRuleNode', formatRuleNode)
 
           ruleFormRef.current.setFieldsValue({
             ruleNode: formatRuleNode,
@@ -748,19 +772,25 @@ export default function Index(props) {
     if (domainList.includes(currentDomain?.code)) {
       setDomainVal(currentDomain?.code)
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === currentDomain?.code)
-      setTreeData(curTreeData)
     } else if (intersectionArr.length > 0) {
       // 有权限的域，单不在当前域，则默认选择第一个
       setDomainVal(intersectionArr[0])
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === intersectionArr[0])
-      setTreeData(curTreeData)
     } else {
       // 没有权限的风险域数据,直接选择第一个
       curTreeData = [domainsTreePath[0]]
-      setTreeData([domainsTreePath[0]])
-
       setNoDomainAuth(true)
     }
+
+    const treeDataByCate = {
+      sync: curTreeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine)),
+      async: curTreeData.filter((item) => ['async'].includes(item.execEngine))
+    }
+    setTreeData(treeDataByCate)
+    setExpandedKeys({
+      sync: getAllKeys(treeDataByCate.sync),
+      async: getAllKeys(treeDataByCate.async)
+    })
 
     setRiskDomainList(domainListObj)
     // setTreeData(treeData),
@@ -772,6 +802,8 @@ export default function Index(props) {
       syncdata,
       aSyncdata,
     }
+
+
     handleAttrFeature(syncdata[0]?.children?.[0]?.id)
     setDTkey({
       sync: syncdata[0]?.key,
@@ -795,8 +827,9 @@ export default function Index(props) {
             options={segmentedOpt}
             className="segmented_content"
             onChange={(value) => {
+              // console.log('正式/观察', value, dtKey[value])
               if (dtKey[value]) {
-                const curNode = findTreeNode(treeData, dtKey[value], 'key')
+                const curNode = findTreeNode([...treeData.sync, treeData.async], dtKey[value], 'key')
                 debugger
                 setNode(curNode)
                 setRiskObj(curNode?.riskResult)
@@ -827,6 +860,7 @@ export default function Index(props) {
           className="gutter-row"
           span={isExpand == false ? 6 : 0}>
           {renderTree()}
+          {/* <renderTree/> */}
         </Col>
         <Col className="gutter-row" span={isExpand == false ? 16 : 22}>
           {isExpand == false ? (
@@ -843,46 +877,46 @@ export default function Index(props) {
                 columns={
                   node?.typeCode == 'SELECT'
                     ? [
-                        {
-                          title: '类型',
-                          dataIndex: 'type',
-                        },
-                        {
-                          title: '执行方式',
-                          dataIndex: 'executeType',
-                          valueEnum: { SYNC: '正式', ASYNC: '观察' },
-                        },
-                        {
-                          title: '名称',
-                          dataIndex: 'name',
-                        },
-                        {
-                          title: '描述',
-                          dataIndex: 'desc',
-                        },
-                        {
-                          title: '备注',
-                          dataIndex: 'remark',
-                        },
-                      ]
+                      {
+                        title: '类型',
+                        dataIndex: 'type',
+                      },
+                      {
+                        title: '执行方式',
+                        dataIndex: 'executeType',
+                        valueEnum: { SYNC: '正式', ASYNC: '观察' },
+                      },
+                      {
+                        title: '名称',
+                        dataIndex: 'name',
+                      },
+                      {
+                        title: '描述',
+                        dataIndex: 'desc',
+                      },
+                      {
+                        title: '备注',
+                        dataIndex: 'remark',
+                      },
+                    ]
                     : [
-                        {
-                          title: '类型',
-                          dataIndex: 'type',
-                        },
-                        {
-                          title: '名称',
-                          dataIndex: 'name',
-                        },
-                        {
-                          title: '描述',
-                          dataIndex: 'desc',
-                        },
-                        {
-                          title: '备注',
-                          dataIndex: 'remark',
-                        },
-                      ]
+                      {
+                        title: '类型',
+                        dataIndex: 'type',
+                      },
+                      {
+                        title: '名称',
+                        dataIndex: 'name',
+                      },
+                      {
+                        title: '描述',
+                        dataIndex: 'desc',
+                      },
+                      {
+                        title: '备注',
+                        dataIndex: 'remark',
+                      },
+                    ]
                 }
               />
             </Card>
@@ -971,7 +1005,7 @@ export default function Index(props) {
                       hilightNodes={golobalNode.hilightNodes}
                       level={1}
                       masterDecisionFlowNo={details?.masterDecisionFlowNo}
-                      // assignList={currentNode.data.busiData?.assignList || []}
+                    // assignList={currentNode.data.busiData?.assignList || []}
                     />
                   )}
                 </ProForm>

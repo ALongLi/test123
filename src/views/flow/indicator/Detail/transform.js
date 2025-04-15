@@ -168,11 +168,11 @@ export const generateCloneId = (rootNode) => {
     })
   }
 }
-export function formatBackDomData(rootNode) {
+export function formatBackDomData(rootNode, properties = {}) {
   rootNode.forEach((ruleNode) => {
     const { name, desc, expressionJson, assignmentNode, type } = ruleNode
     // const submitGraphData = expressionJson && subtrfixGraphData(expressionJson)
-    ruleNode.expressionJson = getData(expressionJson)
+    ruleNode.expressionJson = getData(expressionJson, properties)
     ruleNode.collapsed = false
     if (type === 'ASSIGN') {
       // 赋值节点·

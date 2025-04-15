@@ -26,16 +26,16 @@ export const filterGraphData = (graphData) => {
   }
   return res
 }
-export const getData = (graphData) => {
+export const getData = (graphData, runtimeValueMap = {}) => {
   if (!graphData) return graphData
   let newGraphData = graphData ? JSON.parse(graphData) : {}
   if (newGraphData.conditions?.length > 0) {
-    return prefixGraphData(newGraphData)
+    return prefixGraphData(newGraphData, runtimeValueMap)
   }
   return {}
 }
 //返显时处理
-export const prefixGraphData = function (graphData) {
+export const prefixGraphData = function (graphData, runtimeValueMap = {}) {
   let newConditions = graphData?.conditions?.map((item) => {
     return {
       ...item,
@@ -44,9 +44,11 @@ export const prefixGraphData = function (graphData) {
           const { leftValue = '', leftType = '', operator = '', rightValue = '' } = childItem
           const newLeft =
             leftValue.indexOf('-') > -1 ? leftValue : `${treePrefixEnum[leftType]}-${leftValue}`
+          const runtimeValue = Object.keys(runtimeValueMap).length != 0 ? runtimeValueMap?.[leftValue] || '' : ''
           return {
             ...childItem,
             leftValue: newLeft, //返显时还要补全前缀
+            runtimeValue
           }
         })
         .filter(Boolean),

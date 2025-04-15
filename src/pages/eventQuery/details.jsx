@@ -654,6 +654,10 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                     handleTreeSelected('sync', selectedKeys)
                   }}
                   treeData={featureTree['sync']}
+                  // titleRender={(nodeData) => {
+                  //   console.log('nodeData',nodeData)
+                  //   return nodeData.children.length=0?<div></div>
+                  // }}
                 />
               </div>
               <div className='feature_list_container'>
