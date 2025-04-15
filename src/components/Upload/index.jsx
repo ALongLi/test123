@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Button, Upload } from 'antd'
 import { downloadFileWithBlobUrl, downloadFileWithUrl } from '@/utils/file'
 import { UploadOutlined } from '@ant-design/icons'
@@ -15,7 +15,7 @@ import './index.ctc.css'
 export const UploadFile = (props) => {
   let {
     defaultFileList = [],
-    maxCount = 5,
+    maxCount = 1,
     onUpload,
     onChange,
     onFileRemove,
@@ -29,22 +29,7 @@ export const UploadFile = (props) => {
     publishType = 0,
   } = props
 
-  // 新增状态以管理文件列表
-  const [fileList, setFileList] = useState(defaultFileList);
-
-  const beforeUploadFile = async (file, fileListFromAntd) => {
-    // 新增：判断文件数量是否超过限制
-    if (fileList.length >= maxCount) {
-      InfoView('上传文件数量超过限制！最多支持上传5个文件', 'error')
-      return false
-    }
-    // 新增：判断总文件大小是否超过限制
-    const totalSize = fileList.reduce((acc, curr) => acc + curr.size, 0)
-    if (totalSize + file.size > maxSize) {
-      InfoView('上传文件总大小超过限制！最大可上传10M。', 'error')
-      return false
-    }
-
+  const beforeUploadFile = async (file, fileList) => {
     if (!file) {
       return false
     }
@@ -59,14 +44,9 @@ export const UploadFile = (props) => {
     }
     file.blobUrl = window.URL.createObjectURL(file)
     file.status = 'done'
-    // 手动将文件添加至文件列表，并触发 onChange 回调
-    setFileList(prev => {
-      const newList = [...prev, file]
-      onChange && onChange({ file, fileList: newList })
-      return newList
-    })
-    console.log("fileList---",fileList)
-    onUpload && onUpload(file, fileListFromAntd)
+    if (onUpload) {
+      onUpload(file, fileList)
+    }
     return false
   }
 
@@ -80,11 +60,14 @@ export const UploadFile = (props) => {
 
   const onRemove = async (file) => {
     if (file && file.blobUrl) {
-      window.URL.revokeObjectURL(file.blobUrl) // 修复 typo
+      window.URL.revokeObjectURL(file.blobUr)
     }
-    setFileList(prev => prev.filter(item => item.uid !== file.uid))
-    onFileRemove && onFileRemove(file)
-    onUpload && onUpload({}, [])
+    if (onFileRemove) {
+      onFileRemove(file)
+    }
+    if (onUpload) {
+      onUpload({}, [])
+    }
   }
 
   const uploadProps = {
@@ -93,7 +76,7 @@ export const UploadFile = (props) => {
     onRemove: onRemove,
     withCredentials: true,
     maxCount,
-    fileList, // 改为使用 fileList 状态
+    defaultFileList,
     onChange: onChange,
     accept,
     showUploadList: {

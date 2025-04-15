@@ -5,16 +5,17 @@ import service, { requestNSE, requestNSEBlob } from '@/services/request'
 
 const env = getEnv()
 
-//单个文件上传
 export const uploadFileWithUrl = async (url, file, opts) => {
-  console.log("file---",file)
   if (!file || !url) {
     return
   }
   //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
   const params = new FormData()
+  console.log("file文件上传---",file)
   params.append('file', file)
   let res
+
+  console.log("params文件上传---",params)
   try {
     // res = await cModelIns.fetch(serviceUrl, {
     //   body: params,
@@ -33,7 +34,9 @@ export const uploadFileWithUrl = async (url, file, opts) => {
       data: params,
       url,
     }
+    console.log("defaultOptions文件上传---",defaultOptions)
     const options = Object.assign({}, defaultOptions, opts)
+    console.log("options文件上传---",options)
     res = await service(options)
   } catch (e) {
     return ''
@@ -48,48 +51,6 @@ export const uploadFileWithUrl = async (url, file, opts) => {
   }
 }
 
-// 批量文件上传
-export const batchUploadFile = async (url, file, opts) => {
-  console.log("file---",file)
-  if (!file || !url) {
-    return
-  }
-  //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
-  const params = new FormData()
-  params.append('files', file)
-  let res
-  try {
-    // res = await cModelIns.fetch(serviceUrl, {
-    //   body: params,
-    //   isForm: true,
-    //   method: 'POST',
-    //   headers: {
-    //     'rsk-sso-token': token,
-    //     'content-type': 'multipart/form-data',
-    //   },
-    // })
-    const defaultOptions = {
-      method: 'POST',
-      headers: {
-        'content-type': 'multipart/form-data',
-      },
-      data: params,
-      url,
-    }
-    const options = Object.assign({}, defaultOptions, opts)
-    res = await service(options)
-  } catch (e) {
-    return ''
-  } finally {
-    //Loading.hide()
-  }
-  if (res?.returncode == -100) {
-    location.href = res.redirectUrl
-  }
-  if (res.code === '0') {
-    return res.body
-  }
-}
 export const uploadNSEFileWithUrl = async (param) => {
   if (param?.param) {
     const formData = new FormData()
@@ -166,4 +127,41 @@ export const downloadFileWithBlobUrl = async (blobUrl, filename = 'file') => {
   document.body.appendChild(eleLink)
   eleLink.click()
   document.body.removeChild(eleLink)
+}
+
+
+
+// 批量文件上传
+export const batchUploadFile = async (url, file, opts) => {
+  console.log("file批量上传---",file)
+  if (!file || !url) {
+    return
+  }
+  //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
+  const params = new FormData()
+  params.append('files', file)
+  let res
+  try {
+   
+    const defaultOptions = {
+      method: 'POST',
+      headers: {
+        'content-type': 'multipart/form-data',
+      },
+      data: params,
+      url,
+    }
+    const options = Object.assign({}, defaultOptions, opts)
+    res = await service(options)
+  } catch (e) {
+    return ''
+  } finally {
+    //Loading.hide()
+  }
+  if (res?.returncode == -100) {
+    location.href = res.redirectUrl
+  }
+  if (res.code === '0') {
+    return res.body
+  }
 }
