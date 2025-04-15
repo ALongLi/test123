@@ -8,8 +8,11 @@ import {
   batchAddCachedFields,
   saveNseMergeDataRelatedAction,
 } from '@/services/cp-manager/data-merge'
+import { deepClone } from '@/utils'
+import importExcel from '@/utils/importExcel'
 import './index.scss'
 import ProForm, { ModalForm, ProFormSelect,ProFormText } from '@ant-design/pro-form'
+import { set } from 'lodash-es'
 const FormItem = Form.Item
 export const relatedActionList = [
   {
@@ -59,13 +62,16 @@ function Index(props) {
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [leftSource, setLeftSource] = useState({})
   const [relatedActionChecked, setRelatedActionChecked] = useState('')
+  // 当前选中的缓存字段列表
+  const [cachedFieldsList, setCachedFieldsList] = useState([])
   useEffect(() => {
     let relevaData = formatAndOrLeft(fields)
     setLeftSource(relevaData)
   }, [fields])
   useEffect(() => {
-    const { relatedAction } = props.details
+    const { relatedAction,cachedFields } = props.details
     setRelatedActionChecked(relatedAction)
+    setCachedFieldsList(cachedFields)
   }, [props.details])
   /**
    * 批量添加缓存字段
@@ -131,43 +137,129 @@ function Index(props) {
     }
     return e && e.fileList
   }
-   const uploadProps = {
-      name: 'batchFile',
-      action: {},
-      withCredentials: true,
-      accept: '.xls,.xlsx',
-      headers: {
-        ...window.cusReqHeads,
-      },
-  
-      // headers: {
-      //   'rsk-sso-token': getCookie(ssokey),
-      //   'user-work-domain': workDomain,
-      // },
-      beforeUpload: async (file) => {
-        let pattern = /^.*\.(?:xls|xlsx)$/i
-        let fileType = pattern.test(file.name)
-        const isLt20M = file.size / 1024 / 1024 < 20
-        if (!fileType) {
-          message.error(`${file.name} 不是excel文件`)
-          return false
-        }
-        if (!isLt20M) {
+  // 上传组件Props
+  const uploadProps = {
+    name: 'batchFile',
+    action: {},
+    withCredentials: true,
+    accept: '.xls,.xlsx',
+    headers: {
+      ...window.cusReqHeads,
+    },
+
+    // headers: {
+    //   'rsk-sso-token': getCookie(ssokey),
+    //   'user-work-domain': workDomain,
+    // },
+    beforeUpload: async (file) => {
+      let pattern = /^.*\.(?:xls|xlsx)$/i
+      let fileType = pattern.test(file.name)
+      const isLt20M = file.size / 1024 / 1024 < 20
+      if (!fileType) {
+        message.error(`${file.name} 不是excel文件`)
+        return false
+      }
+      if (!isLt20M) {
+        Modal.error({
+          title: '超过20M限制，不允许上传~',
+        })
+        return false
+      }
+      const excelData = await importExcel(file)
+      props.onChange(excelData)
+      return fileType && isLt20M ? true : Upload.LIST_IGNORE
+    },
+    maxCount: 1,
+    onChange(info) {
+      //
+    },
+    
+  }
+
+  // 批量操作 弹窗保存
+    const handleOk = (values) => {
+      const { type, excelData = [] } = values
+      console.log('fields---', fields)
+       console.log('values---', values)
+       const data = deepClone(cachedFieldsList)
+       console.log('data---', deepClone(cachedFieldsList))
+      const excelList =  [...new Set(excelData?.map(item => item['属性英文名']))];
+    
+      const fieldsKeys = new Set(fields.map(item => item.value));
+     
+      if (type == '1') {
+        // 2. 筛选 result 数组
+        const noFoundList = []; // 存储未找到的 key
+        const filteredResult = []; // 存储存在的 key
+        for (const value of excelList) {
+          if (fieldsKeys.has(value)) {
+              filteredResult.push(value);
+          } else {
+              noFoundList.push(value);
+          }
+      }
+        // 导入
+        const merged = [...new Set([...data, ...filteredResult])];
+
+        if(noFoundList && noFoundList?.length > 0){
           Modal.error({
-            title: '超过20M限制，不允许上传~',
+            title: '以下字段未找到，无法添加到缓存字段',
+            content: (
+              <div>
+                <p>{noFoundList.join(',')}</p>
+              </div>
+            ),
+            zIndex: 1002,
+            okText: '确定继续添加',
+            onOk: () => {
+              setCachedFieldsList(merged)
+              form.setFieldsValue({
+                cachedFields: merged,
+              })
+              message.success('缓存字段批量添加成功')
+            }
           })
-          return false
+        }else{
+          setCachedFieldsList(merged)
+          form.setFieldsValue({
+            cachedFields: merged,
+          })
+          message.success('缓存字段批量添加成功')
         }
-        const excelData = await importExcel(file)
-        props.onChange(excelData)
-        return fileType && isLt20M ? true : Upload.LIST_IGNORE
-      },
-      maxCount: 1,
-      onChange(info) {
-        //
-      },
-      // showUploadList: false,
-      // data: params,
+       
+      } else {
+        //删除，从输入框中删掉
+        const dataSet = new Set(data);
+        const newData = data.filter(item => !excelList.includes(item));
+        const noFoundList = excelList.filter(item => !dataSet.has(item));
+        console.log('noFoundList', noFoundList)
+        if(noFoundList && noFoundList?.length > 0){
+            Modal.error({
+              title: '以下字段在缓存字段中不存在，无法删除',
+              content: (
+                <div>
+                  <p>{noFoundList.join(',')}</p>
+                </div>
+              ),
+              zIndex: 1002,
+              okText: '确定继续删除',
+              onOk: () => {
+                setCachedFieldsList(newData)
+                form.setFieldsValue({
+                  cachedFields: newData,
+                })
+                message.success('缓存字段批量删除成功')
+              }
+            })
+        }else{
+          setCachedFieldsList(newData)
+          form.setFieldsValue({
+            cachedFields: newData,
+          })
+          message.success('缓存字段批量删除成功')
+        }
+
+      }
     }
   return (
     <Card title={title}>
@@ -293,9 +385,11 @@ function Index(props) {
               
                 trigger={<Button type="primary">批量操作</Button>}
                 onFinish={async (val) => {
-                  // const excelData = await importExcel(val.upload[0].originFileObj)
-                  // val.excelData = excelData
-                  // await handleOk(val)
+                  const excelData = await importExcel(val.upload[0].originFileObj)
+                 
+                  val.excelData = excelData
+                  console.log("excelDataval---",val)
+                  await handleOk(val)
                   return true
                 }}
                 modalProps={{
