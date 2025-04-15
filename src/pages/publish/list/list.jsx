@@ -1142,22 +1142,22 @@ class List extends MyBasePage {
       params['time'] = byPassConfigMap[selectedBypPass]
     }
     // 暂时注释
-    // if (publishType == '0') {
-    //   result = await this.fetchData({
-    //     url: 'configs/rule/release_order/apply',
-    //     param: params,
-    //     loading: true,
-    //     showMsg: false,
-    //   })
-    // } else {
-    //   result = await this.fetchData({
-    //     url: 'configs/rule/release-tar/apply',
-    //     param: params,
-    //     loading: true,
-    //     showMsg: false,
-    //     urlType: urlTypeEnum.OLD,
-    //   })
-    // }
+    if (publishType == '0') {
+      result = await this.fetchData({
+        url: 'configs/rule/release_order/apply',
+        param: params,
+        loading: true,
+        showMsg: false,
+      })
+    } else {
+      result = await this.fetchData({
+        url: 'configs/rule/release-tar/apply',
+        param: params,
+        loading: true,
+        showMsg: false,
+        urlType: urlTypeEnum.OLD,
+      })
+    }
 
     this.setState({
       loading: false,
@@ -1173,7 +1173,7 @@ class List extends MyBasePage {
     const uploadView = (
       <div className="mt10  df">
         <div className="fwb w140 fs15">
-          上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
+          上线申请报告22<span className="cFF0000 ml4 mr4">*</span>：
         </div>
         <UploadBatch
           accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
@@ -1304,8 +1304,8 @@ class List extends MyBasePage {
     return '报告生成中'
   }
   onUpload = (file, fileList) => {
-    console.log('file文件上传', file, fileList)
-    this.setState({ reportFile: file })
+    console.log('file文件上传onUpload', file, fileList)
+    this.setState({ reportFile: fileList })
   }
   renderModalView = () => {
     const {

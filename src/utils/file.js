@@ -51,6 +51,48 @@ export const uploadFileWithUrl = async (url, file, opts) => {
   }
 }
 
+
+// 批量文件上传
+export const batchUploadFile = async (url, fileList, opts) => {
+  console.log("file批量上传---",fileList)
+  if (!fileList || !url) {
+    return
+  }
+  //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
+  const params = new FormData()
+  fileList?.map(file => {
+    params.append('files', file)
+  })
+  // params.append('files', fileList)
+  let res
+  try {
+   
+    const defaultOptions = {
+      method: 'POST',
+      headers: {
+        'content-type': 'multipart/form-data',
+      },
+      data: params,
+      url,
+    }
+    const options = Object.assign({}, defaultOptions, opts)
+    res = await service(options)
+  } catch (e) {
+    return ''
+  } finally {
+    //Loading.hide()
+  }
+  if (res?.returncode == -100) {
+    location.href = res.redirectUrl
+  }
+  if (res.code === '0') {
+    return res.body
+  }
+}
+
+
+
+
 export const uploadNSEFileWithUrl = async (param) => {
   if (param?.param) {
     const formData = new FormData()
@@ -130,38 +172,3 @@ export const downloadFileWithBlobUrl = async (blobUrl, filename = 'file') => {
 }
 
 
-
-// 批量文件上传
-export const batchUploadFile = async (url, file, opts) => {
-  console.log("file批量上传---",file)
-  if (!file || !url) {
-    return
-  }
-  //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
-  const params = new FormData()
-  params.append('files', file)
-  let res
-  try {
-   
-    const defaultOptions = {
-      method: 'POST',
-      headers: {
-        'content-type': 'multipart/form-data',
-      },
-      data: params,
-      url,
-    }
-    const options = Object.assign({}, defaultOptions, opts)
-    res = await service(options)
-  } catch (e) {
-    return ''
-  } finally {
-    //Loading.hide()
-  }
-  if (res?.returncode == -100) {
-    location.href = res.redirectUrl
-  }
-  if (res.code === '0') {
-    return res.body
-  }
-}

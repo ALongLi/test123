@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, Upload } from 'antd'
+import { Button, Upload,message  } from 'antd'
 import { downloadFileWithBlobUrl, downloadFileWithUrl } from '@/utils/file'
 import { UploadOutlined } from '@ant-design/icons'
 import { InfoView } from '@/components/Confirm'
@@ -31,7 +31,7 @@ export const UploadBatch = (props) => {
 
   // 新增状态以管理文件列表
   const [fileList, setFileList] = useState(defaultFileList);
-
+  const [uploadedFiles, setUploadedFiles] = useState([]);
   const beforeUploadFile = async (file, fileListFromAntd) => {
     // 新增：判断文件数量是否超过限制
     if (fileList.length >= maxCount) {
@@ -65,8 +65,10 @@ export const UploadBatch = (props) => {
       onChange && onChange({ file, fileList: newList })
       return newList
     })
-    console.log("fileList---",fileList)
+    
     onUpload && onUpload(file, fileListFromAntd)
+    // 上传后文件
+    console.log("fileList---",fileList)
     return false
   }
 
@@ -101,9 +103,32 @@ export const UploadBatch = (props) => {
       showRemoveIcon,
     },
   }
-
+  const handleChange = (info) => {
+    console.log("上传info---",info)
+    const newFileList = [...info.fileList];
+    // 过滤掉已移除的文件
+    const filteredList = newFileList.filter(file => 
+      file.status !== 'removed'
+    );
+    setFileList(filteredList);
+    // 
+    const newList1 = filteredList.map(file => {
+     
+      return file?.originFileObj;
+    });
+    onUpload && onUpload(info?.file, newList1)
+  };
+  const handleSuccess = (response, file) => {
+    message.success(`${file.name} 上传成功`);
+    setUploadedFiles(prev => [...prev, { name: file.name, url: response.url }]);
+  };
   return (
-    <Upload {...uploadProps}>
+    <Upload
+     {...uploadProps}
+     multiple
+     onChange={handleChange}
+     onSuccess={handleSuccess}
+    >
       {showUploadButton && (
         <>
           <Button className="mb8" disabled={disabled} icon={<UploadOutlined />}>
