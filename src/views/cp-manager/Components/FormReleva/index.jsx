@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space } from 'antd'
+import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons'
+import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space,Upload } from 'antd'
 import GraphView from '@/components/Graph2'
 import { formatAndOrLeft, handleCopyInfo } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
@@ -8,8 +9,7 @@ import {
   saveNseMergeDataRelatedAction,
 } from '@/services/cp-manager/data-merge'
 import './index.scss'
-import { ModalForm, ProFormText } from '@ant-design/pro-form'
-
+import ProForm, { ModalForm, ProFormSelect,ProFormText } from '@ant-design/pro-form'
 const FormItem = Form.Item
 export const relatedActionList = [
   {
@@ -54,7 +54,7 @@ function Index(props) {
   } = props
   const isView = type === 'view'
   const formRef = useRef()
-
+  const catchForm= useRef()
   // 批量添加缓存字段
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [leftSource, setLeftSource] = useState({})
@@ -123,6 +123,52 @@ function Index(props) {
       message.warning('请选择关联行为')
     }
   }
+
+  const normFile = (e) => {
+    console.log('Upload event:', e)
+    if (Array.isArray(e)) {
+      return e
+    }
+    return e && e.fileList
+  }
+   const uploadProps = {
+      name: 'batchFile',
+      action: {},
+      withCredentials: true,
+      accept: '.xls,.xlsx',
+      headers: {
+        ...window.cusReqHeads,
+      },
+  
+      // headers: {
+      //   'rsk-sso-token': getCookie(ssokey),
+      //   'user-work-domain': workDomain,
+      // },
+      beforeUpload: async (file) => {
+        let pattern = /^.*\.(?:xls|xlsx)$/i
+        let fileType = pattern.test(file.name)
+        const isLt20M = file.size / 1024 / 1024 < 20
+        if (!fileType) {
+          message.error(`${file.name} 不是excel文件`)
+          return false
+        }
+        if (!isLt20M) {
+          Modal.error({
+            title: '超过20M限制，不允许上传~',
+          })
+          return false
+        }
+        const excelData = await importExcel(file)
+        props.onChange(excelData)
+        return fileType && isLt20M ? true : Upload.LIST_IGNORE
+      },
+      maxCount: 1,
+      onChange(info) {
+        //
+      },
+      // showUploadList: false,
+      // data: params,
+    }
   return (
     <Card title={title}>
       <Row gutter={24}>
@@ -238,8 +284,66 @@ function Index(props) {
                   ]}
                 />
               </ModalForm>
-              {/* <Button type="primary" onClick={copyRelatedAction}>
-              </Button> */}
+
+              {/* 新增缓存字段批量添加或者删除*/}
+            <ModalForm
+                title={'缓存字段批量操作?'}
+                formRef={catchForm}
+                width="800px"
+              
+                trigger={<Button type="primary">批量操作</Button>}
+                onFinish={async (val) => {
+                  // const excelData = await importExcel(val.upload[0].originFileObj)
+                  // val.excelData = excelData
+                  // await handleOk(val)
+                  return true
+                }}
+                modalProps={{
+                  onCancel: () => {
+                    catchForm.current.resetFields()
+                  },
+                }}
+                {...layout}
+                layout="horizontal"
+                labelAlign="left">
+                <ProFormSelect
+                  name="type"
+                  initialValue="1"
+                  valueEnum={{
+                    1: '导入',
+                    0: '删除',
+                  }}
+                  allowClear={false}
+                  label="操作类型"
+                  rules={[{ required: true, message: '不能为空' }]}
+                />
+                <ProForm.Item label="批量录入模板" name="template">
+                  <Button type="link">
+                    <a
+                      href="/static/缓存字段导入模板.xlsx"
+                      target="_blank"
+                      // eslint-disable-next-line react/no-unknown-property
+                      download={'缓存字段导入模板' + '.xlsx'}>
+                      下载
+                    </a>
+                  </Button>
+                </ProForm.Item>
+               
+                <ProForm.Item
+                  name="upload"
+                  label="文件录入"
+                  valuePropName="fileList"
+                  getValueFromEvent={normFile}
+                  extra="">
+                  <Upload {...uploadProps}>
+                    <Button icon={<UploadOutlined />} type="primary">
+                      选择文件
+                    </Button>
+                  </Upload>
+                </ProForm.Item>
+               
+              </ModalForm>
+             
             </Space>
           </FormItem>
         </Col>
