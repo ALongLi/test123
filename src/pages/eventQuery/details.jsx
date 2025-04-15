@@ -54,10 +54,6 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
   })
   const [featureTypeShow, setFeatureTypeShow] = useState('sync') //默认展示正式
   const [featureMatchText, setFeatureMatchText] = useState('') //特征名称匹配文本
-  const [featureTree, setFeatureTree] = useState({
-    sync: [],
-    async: []
-  })
   const [featureTreeSelected, setFeatureTreeSelected] = useState({ //记录特征tree选中
     sync: [],
     async: []
@@ -102,7 +98,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
       // 正式
       setEvenType('(正式)')
     }
-    const { propertyList, featureMap } = details
+    const { propertyList, featureMap, featureCategoryTreeMap } = details
     // const feature = {
     //   sync: featureMap?.[0] || [],
     //   async: featureMap?.[1] || [],
@@ -119,18 +115,15 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
       sync: newFeatureSync,
       async: newFeatureAsync
     }
-    let allFeatureCategory = { 'sync': [], 'async': [] } //树的所有项
-    Object.keys(filteredFeatureList).map(type => {
-      for (const item of filteredFeatureList[type]) {
-        allFeatureCategory[type].push(item?.categoryName)
-        const dashIndex = item?.categoryName.indexOf('-')
-        const domainPart = dashIndex > -1 ? item?.categoryName.slice(dashIndex + 1) : item?.categoryName
-      }
-    })
-    setFeatureTree({ //初始树
-      sync: buildTree(new Set(allFeatureCategory.sync)),
-      async: buildTree(new Set(allFeatureCategory.async)),
-    })
+    // let allFeatureCategory = { 'sync': [], 'async': [] } //树的所有项
+    // Object.keys(filteredFeatureList).map(type => {
+    //   for (const item of filteredFeatureList[type]) {
+    //     allFeatureCategory[type].push(item?.categoryName)
+    //     const dashIndex = item?.categoryName.indexOf('-')
+    //     const domainPart = dashIndex > -1 ? item?.categoryName.slice(dashIndex + 1) : item?.categoryName
+    //   }
+    // })
+
     //初始特征列表-如果存在当前风险域，数据过滤掉非当前风险域的
     setFeatureList(filteredFeatureList)
 
@@ -398,47 +391,6 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
   }
 
   //将特征的分类，转换成Tree组件能适用的父子结构
-  function buildTree(paths) {
-    const pathSet = new Set(paths)
-    const nodeMap = new Map() // key: path, value: node
-    const rootNodes = []
-
-    // 按路径长度排序，确保父节点先处理
-    const sortedPaths = [...paths].sort((a, b) => a.split('-').length - b.split('-').length)
-
-    sortedPaths.forEach(path => {
-      const parts = path.split('-') //根据-分割成数组
-      let parentNode = null
-
-      // 查找存在的父路径
-      for (let i = parts.length - 1; i > 0; i--) {
-        const parentPath = parts.slice(0, i).join('-')
-        if (pathSet.has(parentPath)) {
-          parentNode = nodeMap.get(parentPath)
-          break
-        }
-      }
-
-      const newNode = {
-        title: path,
-        key: path,
-        children: [],
-        isLeaf: true // 假设所有给定的路径都是叶子节点
-      }
-
-      nodeMap.set(path, newNode)
-
-      if (parentNode) {
-        parentNode.children.push(newNode)
-        parentNode.isLeaf = false // 父节点不再是叶子节点
-      } else {
-        // 没有找到父节点，作为根节点
-        rootNodes.push(newNode)
-      }
-    })
-
-    return rootNodes;
-  }
 
 
   const items = [
@@ -644,11 +596,11 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                   onSelect={(selectedKeys) => {
                     handleTreeSelected('sync', selectedKeys)
                   }}
-                  treeData={featureTree['sync']}
-                  // titleRender={(nodeData) => {
-                  //   console.log('nodeData',nodeData)
-                  //   return nodeData.children.length=0?<div></div>
-                  // }}
+                  treeData={details?.featureCategoryTreeMap?.['0']}
+                  fieldNames={{ title: 'path', key: 'path', children: 'children' }}
+                  titleRender={(nodeData) => {
+                    return nodeData.level==1?<div style={{fontWeight:'600'}}>{nodeData?.path}</div>:<div>{nodeData?.path}</div>
+                  }}
                 />
               </div>
               <div className='feature_list_container'>
@@ -796,7 +748,11 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                   onSelect={(selectedKeys) => {
                     handleTreeSelected('async', selectedKeys)
                   }}
-                  treeData={featureTree['async']}
+                  treeData={details?.featureCategoryTreeMap?.['1']}
+                  fieldNames={{ title: 'path', key: 'path', children: 'children' }}
+                  titleRender={(nodeData) => {
+                    return nodeData.level==1?<div style={{fontWeight:'600'}}>{nodeData?.path}</div>:<div>{nodeData?.path}</div>
+                  }}
                 />
               </div>
               <div className='feature_list_container'>
