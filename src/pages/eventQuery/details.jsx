@@ -58,7 +58,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     sync: [],
     async: []
   })
-  const [featureTreeSelected, setFeatureTreeSelected] = useState({ //记录特征tree默认选中
+  const [featureTreeSelected, setFeatureTreeSelected] = useState({ //记录特征tree选中
     sync: [],
     async: []
   })
@@ -119,28 +119,19 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
       sync: newFeatureSync,
       async: newFeatureAsync
     }
-    let initialSelectedKeys = { 'sync': [], 'async': [] } //初始选中的树子项
     let allFeatureCategory = { 'sync': [], 'async': [] } //树的所有项
     Object.keys(filteredFeatureList).map(type => {
       for (const item of filteredFeatureList[type]) {
         allFeatureCategory[type].push(item?.categoryName)
         const dashIndex = item?.categoryName.indexOf('-')
         const domainPart = dashIndex > -1 ? item?.categoryName.slice(dashIndex + 1) : item?.categoryName
-        if (domainPart == userInfo.currentDomain.title) {
-          initialSelectedKeys[type] = [item?.categoryName]
-        }
       }
     })
     setFeatureTree({ //初始树
       sync: buildTree(new Set(allFeatureCategory.sync)),
       async: buildTree(new Set(allFeatureCategory.async)),
     })
-    setFeatureTreeSelected(initialSelectedKeys) //初始树--默认选中当前风险域
     //初始特征列表-如果存在当前风险域，数据过滤掉非当前风险域的
-    filteredFeatureList = {
-      sync: initialSelectedKeys['sync'].length != 0 ? filteredFeatureList.sync.filter(item => item.categoryName.indexOf(initialSelectedKeys['sync'][0]) > -1) : filteredFeatureList.sync,
-      async: initialSelectedKeys['async'].length != 0 ? filteredFeatureList.async.filter(item => item.categoryName.indexOf(initialSelectedKeys['async'][0]) > -1) : filteredFeatureList.async,
-    }
     setFeatureList(filteredFeatureList)
 
     const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
