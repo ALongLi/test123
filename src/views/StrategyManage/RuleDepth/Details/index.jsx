@@ -496,6 +496,9 @@ const Details = (props) => {
                   let res = await computeRuleLabel({
                     ...JSON.parse(graphData?.graphJSON),
                   })
+                  // 无论成功失败都认为点过了
+                  recommendRef.current = true
+
                   if (res.code === '0') {
                     // 给下拉框赋值
                     // message.success('保存成功')
@@ -511,7 +514,6 @@ const Details = (props) => {
                     } else {
                       message.warning('规则分类标签推荐为空')
                     }
-                    recommendRef.current = true
                     // goto('/strategy-manage/rule-depth')
                   }
                 } else {
