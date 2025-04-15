@@ -152,6 +152,7 @@ export const formatAndOrLeft = (data = []) => {
     shared: false,
     title: '属性',
     type: 'root',
+    value:"prop",
     children,
   })
   return {

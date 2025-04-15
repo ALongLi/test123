@@ -120,6 +120,15 @@ export async function mark(param) {
     param,
   })
 }
+//流量管理counter-跳过校验
+export async function skip(param) {
+  return request({
+    url: `counter/valid/skip`,
+    method: 'POST',
+    showMsg: 'notification',
+    param,
+  })
+}
 //流量管理counter-查询线上流量
 export async function queryDataFlow(param) {
   return request({

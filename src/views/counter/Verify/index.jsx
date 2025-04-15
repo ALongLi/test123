@@ -3,7 +3,7 @@ import { Tabs, Space, Button } from 'antd'
 import Verify from '../Components/VerifyForm'
 const { TabPane } = Tabs
 const Index = (props) => {
-  const { details, goto, ruleVersion } = props
+  const { details, goto, ruleVersion,ruleNo } = props
   const [key, setKey] = useState('verify')
   const callback = (key) => {
     setKey(key)
@@ -16,7 +16,7 @@ const Index = (props) => {
       }}>
       <Tabs defaultActiveKey={key} onChange={callback}>
         <TabPane tab="离线验证" key="verify">
-          <Verify details={details} ruleVersion={ruleVersion} />
+          <Verify details={details} ruleNo={ruleNo} ruleVersion={ruleVersion} />
         </TabPane>
         {/* <TabPane tab="离线验证记录" key="verifyHis">
           <VerifyHis details={details} />

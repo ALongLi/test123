@@ -203,7 +203,6 @@ const Details = (props) => {
       message.warning('请填写统计项!!!')
       return false
     }
-    const graphData = await myGraphRef.current.getGraphData()
     const andOrData = await andOrRef.current.getData()
     if (andOrData?.code === '0') {
       if (type === 'edit') {

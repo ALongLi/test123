@@ -24,6 +24,7 @@ import {
   SelectBox,
   InfoView,
   UploadFile,
+  UploadBatch
 } from '@/components/antdView'
 import { uploadFileWithUrl,batchUploadFile } from '@/utils/file'
 
@@ -40,7 +41,6 @@ import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
-import { async } from '@antv/x6/lib/registry/marker/async'
 
 //是否从发布管理进来的
 
@@ -499,12 +499,15 @@ class List extends MyBasePage {
     let fileId
     console.log('reportFile----', reportFile)
     if (publishType == '0') {
+    //  fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
       fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
       fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,
       })
     }
+    console.log("批量上传fileId---",fileId)
+    console.log('批量上传reportFile----', reportFile)
     if (!fileId) {
       return false
     } else {
@@ -1140,22 +1143,23 @@ class List extends MyBasePage {
       //离线验证完成状态，还要把旁路时间加进去
       params['time'] = byPassConfigMap[selectedBypPass]
     }
-    if (publishType == '0') {
-      result = await this.fetchData({
-        url: 'configs/rule/release_order/apply',
-        param: params,
-        loading: true,
-        showMsg: false,
-      })
-    } else {
-      result = await this.fetchData({
-        url: 'configs/rule/release-tar/apply',
-        param: params,
-        loading: true,
-        showMsg: false,
-        urlType: urlTypeEnum.OLD,
-      })
-    }
+    // 暂时注释 提交接口
+    // if (publishType == '0') {
+    //   result = await this.fetchData({
+    //     url: 'configs/rule/release_order/apply',
+    //     param: params,
+    //     loading: true,
+    //     showMsg: false,
+    //   })
+    // } else {
+    //   result = await this.fetchData({
+    //     url: 'configs/rule/release-tar/apply',
+    //     param: params,
+    //     loading: true,
+    //     showMsg: false,
+    //     urlType: urlTypeEnum.OLD,
+    //   })
+    // }
 
     this.setState({
       loading: false,
@@ -1173,7 +1177,7 @@ class List extends MyBasePage {
         <div className="fwb w140 fs15">
           上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
-        <UploadFile
+        <UploadBatch
           accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
           msgList={[
             '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
@@ -1302,7 +1306,8 @@ class List extends MyBasePage {
     return '报告生成中'
   }
   onUpload = (file, fileList) => {
-    this.setState({ reportFile: file })
+    console.log('file文件上传onUpload', file, fileList)
+    this.setState({ reportFile: fileList })
   }
   renderModalView = () => {
     const {
@@ -1411,7 +1416,7 @@ class List extends MyBasePage {
                 </div>
                 <div className="mt10 fwb df">
                   <div className="fwb w120 fs15">上线申请报告：</div>
-                  <UploadFile
+                  <UploadBatch
                     accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
                       '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
