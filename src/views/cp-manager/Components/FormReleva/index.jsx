@@ -217,6 +217,7 @@ function Index(props) {
                 cachedFields: merged,
               })
               message.success('缓存字段批量添加成功')
+              catchForm.current.resetFields()
             }
           })
         }else{
@@ -225,6 +226,7 @@ function Index(props) {
             cachedFields: merged,
           })
           message.success('缓存字段批量添加成功')
+          catchForm.current.resetFields()
         }
        
       } else {
@@ -249,6 +251,7 @@ function Index(props) {
                   cachedFields: newData,
                 })
                 message.success('缓存字段批量删除成功')
+                catchForm.current.resetFields()
               }
             })
         }else{
@@ -257,6 +260,7 @@ function Index(props) {
             cachedFields: newData,
           })
           message.success('缓存字段批量删除成功')
+          catchForm.current.resetFields()
         }
 
       }
