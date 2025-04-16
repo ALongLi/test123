@@ -41,6 +41,14 @@ const layout = {
     span: 18,
   },
 }
+const layout2 = {
+  labelCol: {
+    flex: '100px',
+  },
+  wrapperCol: {
+    span: 18,
+  },
+}
 
 function Index(props) {
   const {
@@ -386,7 +394,7 @@ function Index(props) {
                 title={'缓存字段批量操作?'}
                 formRef={catchForm}
                 width="800px"
-              
+                
                 trigger={!isView ? <Button type="primary">批量操作</Button> : null}
                 onFinish={async (val) => {
                   const excelData = await importExcel(val.upload[0].originFileObj)
@@ -401,7 +409,7 @@ function Index(props) {
                     catchForm.current.resetFields()
                   },
                 }}
-                {...layout}
+                {...layout2}
                 layout="horizontal"
                 labelAlign="left">
                 <ProFormSelect
