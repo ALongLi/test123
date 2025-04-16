@@ -557,6 +557,7 @@ class Index extends MyBasePage {
   }
   renderRemark() {
     const { currentTar } = this.state
+    console.log("renderRemark详情回显--",currentTar)
     const {
       publishRedux: { publishType },
     } = this.props
@@ -570,30 +571,31 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
+        {currentTar?.reportFiles && currentTar?.reportFiles?.length> 0 && isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
             <div className="df mt10">
               <div className="fwb w100">上线申请报告：</div>
               <UploadFile
                 showUploadButton={false}
                 showRemoveIcon={false}
                 publishType={publishType}
-                defaultFileList={[
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
+                defaultFileList={ currentTar?.reportFiles?.map((item) => {
+                  return {
+                    key: item.fileId,
+                    uid: item.fileId,
+                    name: item.fileName,
                     status: 'done',
                     downloadUrl:
                       publishType == '0'
                         ? getFetchUrl(
-                          `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          `configs/rule/release_order/downloadReport/${item.fileId}`
                         )
                         : getFetchUrlOld(
                           this.env,
-                          `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                        ),
-                  },
-                ]}
+                          `configs/rule/release-tar/downloadReport/${item.fileId}`
+                        )
+                  }
+                })
+               }
               />
             </div>
           )}
