@@ -800,7 +800,7 @@ class Index extends MyBasePage {
             {isCanOption(this.props.roles, ['B00000078', 'FP31954']) && (
               <>
                 <div className="mt10 fwb df">
-                  <div className="fwb w120 fs15">上线申请报告44：</div>
+                  <div className="fwb w120 fs15">上线申请报告：</div>
                   <UploadBatch
                     accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
