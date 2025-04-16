@@ -826,6 +826,7 @@ class List extends MyBasePage {
       ...fileObj,
       
     }
+    console.log("发布入参", params)
     if (publishType == '0') {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
@@ -1347,16 +1348,7 @@ class List extends MyBasePage {
                     />
                   </div>
                 </div>
-                {/* <div className="df aic searchItem w30b mt-[20px]">
-                  <label className="w20b tar">所属团队 </label>
-                  <div className="w80b pl10 pr10">
-                    <SelectView
-                      value={team}
-                      option={newRuleGroup}
-                      onChange={(val) => this.onEnumChange(val, 'team')}
-                    />
-                  </div>
-                </div> */}
+              
                 {publishType == '0' ? (
                   <>
                     <div className="df aic searchItem w30b mt-[20px]">
@@ -1392,20 +1384,7 @@ class List extends MyBasePage {
                     </div>
                   </>
                 )}
-                {/* <div className="df aic searchItem w30b mt-[20px]">
-                  <label className="w20b tar">所属风险域 </label>
-                  <div className="w80b pl10 pr10">
-                    <Select
-                      style={{ width: '100%' }}
-                      value={riskDomain}
-                      allowClear
-                      showSearch
-                      options={domainList}
-                      fieldNames={{ label: 'domainName', value: 'domainId' }}
-                      onChange={(val) => this.onEnumChange(val, 'riskDomain')}
-                    />
-                  </div>
-                </div> */}
+              
               </>
             )}
 

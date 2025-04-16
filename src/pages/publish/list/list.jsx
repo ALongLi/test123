@@ -1134,7 +1134,7 @@ class List extends MyBasePage {
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    let fileObj = {}
+    let fileObj = { reportFiles }
     if (Object.keys(reportFile).length > 0) {
       let success = await this.addFileId(reportFile, fileObj)
       if (!success) {
