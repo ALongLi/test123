@@ -1144,22 +1144,22 @@ class List extends MyBasePage {
       params['time'] = byPassConfigMap[selectedBypPass]
     }
     // 暂时注释 提交接口
-    // if (publishType == '0') {
-    //   result = await this.fetchData({
-    //     url: 'configs/rule/release_order/apply',
-    //     param: params,
-    //     loading: true,
-    //     showMsg: false,
-    //   })
-    // } else {
-    //   result = await this.fetchData({
-    //     url: 'configs/rule/release-tar/apply',
-    //     param: params,
-    //     loading: true,
-    //     showMsg: false,
-    //     urlType: urlTypeEnum.OLD,
-    //   })
-    // }
+    if (publishType == '0') {
+      result = await this.fetchData({
+        url: 'configs/rule/release_order/apply',
+        param: params,
+        loading: true,
+        showMsg: false,
+      })
+    } else {
+      result = await this.fetchData({
+        url: 'configs/rule/release-tar/apply',
+        param: params,
+        loading: true,
+        showMsg: false,
+        urlType: urlTypeEnum.OLD,
+      })
+    }
 
     this.setState({
       loading: false,

@@ -602,7 +602,6 @@ function Detail(props) {
     console.log('verifyGraph', verifyGraph)
   }
   const onCloseForOK = async () => {
-    // 暂时注释
     setVisible(false)
     setDeciVisible(false)
   }
