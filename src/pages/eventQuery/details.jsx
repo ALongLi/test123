@@ -4,6 +4,7 @@ import { view } from '@/services/event-query'
 import { getQConfig } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { Card, Table, Tabs, Button, Tag, Switch, Typography, message, Radio, Input, Tree } from 'antd'
+import { RightOutlined, LeftOutlined } from '@ant-design/icons'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -57,6 +58,10 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
   const [featureTreeSelected, setFeatureTreeSelected] = useState({ //记录特征tree选中
     sync: [],
     async: []
+  })
+  const [featureTreeCollapsed, setFeatureTreeCollapsed] = useState({ //记录特征tree展开/收缩
+    sync: true,
+    async: true
   })
 
   //日志大文件上限
@@ -386,7 +391,14 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     }
   }
 
-  //将特征的分类，转换成Tree组件能适用的父子结构
+  //特征树--收缩/展开
+  const handleFeatureCollapse = (type) => {
+    const newCollapsed = {
+      ...featureTreeCollapsed,
+      [type]: !featureTreeCollapsed[type]
+    }
+    setFeatureTreeCollapsed(newCollapsed)
+  }
 
 
   const items = [
@@ -436,7 +448,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
             dataSource={propertyList}
             rowKey="name"
             bordered
-            scroll={{ y: window.innerHeight-350 }}
+            scroll={{ y: window.innerHeight - 350 }}
             columns={[
               {
                 title: '属性分类',
@@ -474,8 +486,8 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                 dataIndex: 'desc',
                 valueType: 'select',
                 width: '200',
-                render:(_,{desc})=>{
-                  return desc&&desc.length!=0?<CollapseText content={desc} maxLength={50}/>:<></>
+                render: (_, { desc }) => {
+                  return desc && desc.length != 0 ? <CollapseText content={desc} maxLength={50} /> : <></>
                 }
               },
               {
@@ -584,9 +596,9 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                 />
               </div>
             }>
-            <div className='df'>
+            <div className='df' style={{ width: '100%' }}>
               <div className='feature_tree_container'>
-                <Tree
+                {featureTreeCollapsed.sync && <Tree
                   defaultExpandAll
                   selectedKeys={featureTreeSelected['sync']}
                   onSelect={(selectedKeys) => {
@@ -595,17 +607,20 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                   treeData={details?.featureCategoryTreeMap?.['0']}
                   fieldNames={{ title: 'path', key: 'path', children: 'children' }}
                   titleRender={(nodeData) => {
-                    return nodeData.level==1?<div style={{fontWeight:'600'}}>{nodeData?.path}</div>:<div>{nodeData?.path}</div>
+                    return nodeData.level == 1 ? <div style={{ fontWeight: '600' }}>{nodeData?.path}</div> : <div>{nodeData?.path}</div>
                   }}
-                />
+                />}
+                <div onClick={() => handleFeatureCollapse('sync')}>
+                  {featureTreeCollapsed.sync ? <LeftOutlined title='收缩' className='collase_icon' /> : <RightOutlined title='展开' className='collase_icon' />}
+                </div>
               </div>
-              <div className='feature_list_container'>
+              <div className={featureTreeCollapsed.sync ? 'feature_list_container' : 'feature_list_container_allwidth'}>
                 <Table
                   dataSource={featureList.sync}
                   pagination={false}
                   rowKey="name"
                   bordered
-                  scroll={{ y: window.innerHeight-350 }}
+                  scroll={{ y: window.innerHeight - 350 }}
                   columns={[
                     {
                       title: '特征分类',
@@ -642,8 +657,8 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                       dataIndex: 'desc',
                       valueType: 'select',
                       width: '200',
-                      render:(_,{desc})=>{
-                        return desc&&desc.length!=0?<CollapseText content={desc} maxLength={50}/>:<></>
+                      render: (_, { desc }) => {
+                        return desc && desc.length != 0 ? <CollapseText content={desc} maxLength={50} /> : <></>
                       }
                     },
                     {
@@ -738,7 +753,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
 
             <div className='df'>
               <div className='feature_tree_container'>
-                <Tree
+                {featureTreeCollapsed.async && <Tree
                   defaultExpandAll
                   selectedKeys={featureTreeSelected['async']}
                   onSelect={(selectedKeys) => {
@@ -747,16 +762,18 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                   treeData={details?.featureCategoryTreeMap?.['1']}
                   fieldNames={{ title: 'path', key: 'path', children: 'children' }}
                   titleRender={(nodeData) => {
-                    return nodeData.level==1?<div style={{fontWeight:'600'}}>{nodeData?.path}</div>:<div>{nodeData?.path}</div>
-                  }}
-                />
+                    return nodeData.level == 1 ? <div style={{ fontWeight: '600' }}>{nodeData?.path}</div> : <div>{nodeData?.path}</div>
+                  }} />}
+                <div onClick={() => handleFeatureCollapse('async')}>
+                  {featureTreeCollapsed.async ? <LeftOutlined title='收缩' className='collase_icon' /> : <RightOutlined title='展开' className='collase_icon' />}
+                </div>
               </div>
-              <div className='feature_list_container'>
+              <div className={featureTreeCollapsed.async ? 'feature_list_container' : 'feature_list_container_allwidth'}>
                 <Table
                   dataSource={featureList.async}
                   pagination={false}
                   rowKey="name"
-                  scroll={{ y: window.innerHeight-350 }}
+                  scroll={{ y: window.innerHeight - 350 }}
                   bordered
                   columns={[
                     {
@@ -793,8 +810,8 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                       dataIndex: 'desc',
                       valueType: 'select',
                       width: '200',
-                      render:(_,{desc})=>{
-                        return desc&&desc.length!=0?<CollapseText content={desc} maxLength={50}/>:<></>
+                      render: (_, { desc }) => {
+                        return desc && desc.length != 0 ? <CollapseText content={desc} maxLength={50} /> : <></>
                       }
                     },
                     {
