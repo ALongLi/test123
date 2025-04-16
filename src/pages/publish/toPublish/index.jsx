@@ -20,9 +20,10 @@ import {
   InfoView,
   SelectView,
   SelectBox,
+  UploadBatch
 } from '@/components/antdView'
 
-import { UploadFile,UploadBatch } from '@/components/index'
+import { UploadFile } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   byPassConfig,
