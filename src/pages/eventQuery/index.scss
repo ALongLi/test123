@@ -36,6 +36,11 @@
   }
 }
 
+.main-con{
+  background-color: #fff;
+  min-height: calc(100vh - 105px); // 产品不想留下灰色区域，计算统一置白
+}
+
 .main-con .main-title {
   font-size: 20px;
   color: #212121;
