@@ -41,14 +41,17 @@ export const prefixGraphData = function (graphData, runtimeValueMap = {}) {
       ...item,
       conditions: item?.conditions
         ?.map((childItem) => {
-          const { leftValue = '', leftType = '', operator = '', rightValue = '' } = childItem
+          const { leftValue = '', leftType = '', operator = '', rightValue = '', runtimeValue = '' } = childItem
           const newLeft =
             leftValue.indexOf('-') > -1 ? leftValue : `${treePrefixEnum[leftType]}-${leftValue}`
-          const runtimeValue = Object.keys(runtimeValueMap).length != 0 ? runtimeValueMap?.[leftValue] || '' : ''
+          let newRuntimeValue = runtimeValue
+          if (Object.keys(runtimeValueMap).length != 0) {
+            newRuntimeValue = newRuntimeValue = runtimeValueMap?.[leftValue] || ''
+          }
           return {
             ...childItem,
             leftValue: newLeft, //返显时还要补全前缀
-            runtimeValue
+            runtimeValue: newRuntimeValue 
           }
         })
         .filter(Boolean),
