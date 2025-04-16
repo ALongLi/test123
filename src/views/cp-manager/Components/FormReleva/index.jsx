@@ -387,7 +387,7 @@ function Index(props) {
                 formRef={catchForm}
                 width="800px"
               
-                trigger={<Button type="primary">批量操作</Button>}
+                trigger={!isView ? <Button type="primary">批量操作</Button> : null}
                 onFinish={async (val) => {
                   const excelData = await importExcel(val.upload[0].originFileObj)
                  
