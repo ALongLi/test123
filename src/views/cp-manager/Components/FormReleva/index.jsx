@@ -190,10 +190,18 @@ function Index(props) {
       console.log('fields---', fields)
        console.log('values---', values)
        const data = deepClone(cachedFieldsList)
-       console.log('data---', deepClone(cachedFieldsList))
+       console.log('data---', data)
       const excelList =  [...new Set(excelData?.map(item => item['属性英文名']))];
     
       const fieldsKeys = new Set(fields.map(item => item.value));
+     console.log('excelList---',excelList)
+     console.log('fieldsKeys--',fieldsKeys)
+      if(!fieldsKeys || fieldsKeys?.size == 0){
+        
+        message.error('缓存字段列表为空，请先选择CP点后关联缓存字段列表')
+        catchForm.current.resetFields()
+        return 
+      }
      
       if (type == '1') {
         // 2. 筛选 result 数组
@@ -206,9 +214,17 @@ function Index(props) {
               noFoundList.push(value);
           }
       }
-        // 导入
-        const merged = [...new Set([...data, ...filteredResult])];
-
+      console.log('filteredResult---',filteredResult)
+      let  merged = []
+      if(data && data?.length > 0){
+        merged = [...new Set([...data, ...filteredResult])];
+      }else{
+        merged = filteredResult
+      }
+        
+      
+        console.log('merged---',merged)
+        console.log('noFoundList---',noFoundList)
         if(noFoundList && noFoundList?.length > 0){
           Modal.error({
             title: '以下字段未找到，无法添加到缓存字段',
@@ -238,11 +254,18 @@ function Index(props) {
         }
        
       } else {
+        if(!data || data.size == 0){
+          message.error('缓存字段为空，无法删除.')
+          catchForm.current.resetFields()
+          return 
+        }
         //删除，从输入框中删掉
         const dataSet = new Set(data);
+       
         const newData = data.filter(item => !excelList.includes(item));
         const noFoundList = excelList.filter(item => !dataSet.has(item));
         console.log('noFoundList', noFoundList)
+       
         if(noFoundList && noFoundList?.length > 0){
             Modal.error({
               title: '以下字段在缓存字段中不存在，无法删除',
@@ -472,7 +495,7 @@ function Index(props) {
                 showSearch
                 options={fields}></Select>
             </FormItem>
-            {type === 'edit' && (
+            {/* {type === 'edit' && (
               <Button
                 type="primary"
                 onClick={() => {
@@ -480,7 +503,7 @@ function Index(props) {
                 }}>
                 批量添加
               </Button>
-            )}
+            )} */}
           </FormItem>
         </Col>
         <Col span={24}>
