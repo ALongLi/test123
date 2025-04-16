@@ -215,6 +215,7 @@ class Index extends MyBasePage {
     const that = this
 
     let fileObj = { reportFiles }
+    console.log('fileObj', fileObj)
     let result = {}
     const params = {
       releaseTarNo,
@@ -223,6 +224,8 @@ class Index extends MyBasePage {
       event: puhlishEvent,
       ...fileObj
     }
+    console.log('params审核', params)
+    console.log("publishRedux---",publishRedux)
     if (publishRedux.publishType == '1') {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
@@ -574,7 +577,7 @@ class Index extends MyBasePage {
         {currentTar?.reportFiles && currentTar?.reportFiles?.length> 0 && isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
             <div className="df mt10">
               <div className="fwb w100">上线申请报告：</div>
-              <UploadFile
+              <UploadBatch
                 showUploadButton={false}
                 showRemoveIcon={false}
                 publishType={publishType}
@@ -636,16 +639,7 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        // isButtonShow={isCanOption(this.props.userInfo.roles, [
-        //   'release_order:apply',
-        //   'B00000079',
-        //   'B00000080',
-        //   'FP30662',
-        //   'B00000085',
-        //   'B00000089',
-        //   'B00000091',
-        //   'B00000093',
-        // ])}
+       
         isButtonShow
         okText={okText}
         cancelText={cancelText}
