@@ -19,6 +19,7 @@ import {
   prefixData,
   subtrfixGraphData,
   extractLightOfflineObjs,
+  filterGraphData
 } from './util/check'
 import ConditionItem from './components/conditionItem'
 import TestModal from './components/TestModal'
@@ -257,7 +258,8 @@ export default function Index(props) {
     })
   }
   const getData = async () => {
-    const { isNotEmpty, message } = checkNotEmpty(conditData, operatorData)
+    const newdata=filterGraphData(conditData)
+    const { isNotEmpty, message } = checkNotEmpty(newdata, operatorData)
     if (!isNotEmpty) {
       return {
         code: '-1',
@@ -265,7 +267,7 @@ export default function Index(props) {
         graphJSON: '',
       }
     }
-    const { isCheck, valErr } = await checkExpressVal(conditData, operatorData, masterFlowNo)
+    const { isCheck, valErr } = await checkExpressVal(newdata, operatorData, masterFlowNo)
     if (!isCheck) {
       return {
         code: '-1',
@@ -273,9 +275,9 @@ export default function Index(props) {
         graphJSON: '',
       }
     }
-    const result = await expressionCheck({ ...conditData })
-    const submitGraphData = subtrfixGraphData(conditData)
-    const offlineKeyRules = extractLightOfflineObjs(conditData)
+    const result = await expressionCheck({ ...newdata })
+    const submitGraphData = subtrfixGraphData(newdata)
+    const offlineKeyRules = extractLightOfflineObjs(newdata)
     if (result?.code == '0') {
       return {
         code: '0',
