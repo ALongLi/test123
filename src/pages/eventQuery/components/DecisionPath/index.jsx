@@ -697,12 +697,12 @@ export default function Index(props) {
             }
           }
         } else {
-          console.log(ruleNode)
-          const formatRuleNode = formatBackDomData(ruleNode || [], properties)
-          console.log('formatRuleNode',formatRuleNode)
-          ruleFormRef.current.setFieldsValue({
-            ruleNode: formatRuleNode||{},
-          })
+          const formatRuleNode = formatBackDomData(ruleNode)
+          setTimeout(()=>{
+            ruleFormRef?.current?.setFieldsValue({
+              ruleNode: formatRuleNode,
+            })
+          },100)
         }
         setDescObj({
           type: curNode.type,
