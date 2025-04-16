@@ -1739,6 +1739,7 @@ const Index = (props) => {
           //  editableFormRef={editorFormRefQmq}
           value={dataSourceWIDETABLE}
           onChange={(val) => {
+            console.log('宽表---',val)
             setDataSource({
               dataSourceWIDETABLE: val,
             })
