@@ -252,7 +252,7 @@ const Index = (props) => {
       title: '变量表名',
       dataIndex: 'tableName',
       valueType: 'select',
-      width: 200,
+      width: 300,
       fieldProps: (from, { rowKey, rowIndex }) => {
        
         return {
@@ -1388,7 +1388,7 @@ const Index = (props) => {
     // 获取所有宽表表名
     const { body: allWideList } = await getAllOnlineWideTables()
     const wideTableList = allWideList.map((item) => ({
-      label: item.tableName,
+      label: item.tableName + '(' + item.desc + ')',
       value: item.tableName,
       inputs: item.inputs,
       outputs: item.outputs,

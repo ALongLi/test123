@@ -7,6 +7,11 @@ export const checkNotEmpty = (data,operatorData) => {
   data.conditions?.forEach((item) => {
     item.conditions.forEach((childItem) => {
       const { leftValue = '', operator = '', rightValue = '' } = childItem
+      if(leftValue=='' && operator=='' && rightValue==''){
+        //都不填，也是允许的，
+        isNotEmpty=true
+        return
+      }
       if (!leftValue || !operator) isNotEmpty = false
       if (operator && operatorData.map[operator].paramsLength > 0 && !rightValue) {
         //如果表达式中需要右值(paramsLength>0)，但右值为空，则检查失败
@@ -16,6 +21,7 @@ export const checkNotEmpty = (data,operatorData) => {
   })
 
   if (!isNotEmpty) {
+    debugger
     errMsg.push('条件不可部分为空')
     return { isNotEmpty, message: errMsg }
   }
