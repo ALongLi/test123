@@ -22,7 +22,7 @@ import {
   SelectBox,
 } from '@/components/antdView'
 
-import { UploadFile } from '@/components/index'
+import { UploadFile,UploadBatch } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   byPassConfig,
@@ -229,6 +229,7 @@ class Index extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     let fileId
+    let reportList = []
     if (publishType == '0') {
       fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
@@ -239,8 +240,13 @@ class Index extends MyBasePage {
     if (!fileId) {
       return false
     } else {
-      addModel.reportFileId = fileId
-      addModel.reportFileName = reportFile.name
+      reportList = fileId?.map((fileId, index) => ({
+        fileId,
+          fileName: reportFile[index].name
+      }));
+      addModel.reportFiles = reportList
+      // addModel.reportFileId = fileId
+      // addModel.reportFileName = reportFile.name
     }
     return true
   }
@@ -793,8 +799,8 @@ class Index extends MyBasePage {
             {isCanOption(this.props.roles, ['B00000078', 'FP31954']) && (
               <>
                 <div className="mt10 fwb df">
-                  <div className="fwb w120 fs15">上线申请报告：</div>
-                  <UploadFile
+                  <div className="fwb w120 fs15">上线申请报告44：</div>
+                  <UploadBatch
                     accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
                       '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
