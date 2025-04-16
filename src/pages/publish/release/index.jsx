@@ -25,6 +25,7 @@ import {
   SelectBox,
   InfoView,
   UploadFile,
+  UploadBatch
 } from '@/components/antdView'
 import { uploadFileWithUrl } from '@/utils/file'
 import { checkBeforeReCreate, reCreateAndAddCart } from '@/services/feature-manage'
@@ -858,7 +859,7 @@ class List extends MyBasePage {
         <div className="fwb w140 fs15">
           上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
-        <UploadFile
+        <UploadBatch
           accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
           msgList={[
             '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
@@ -867,25 +868,27 @@ class List extends MyBasePage {
           onUpload={this.onUpload.bind(this)}
           publishType={publishType}
           defaultFileList={
-            currentTar.reportFileId
-              ? [
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(
-                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                          )
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                          ),
-                  },
-                ]
-              : []
+            currentTar.reportFiles && currentTar.reportFiles.length > 0
+              ? currentTar?.reportFiles?.map((item) => {
+                                return {
+                                  key: item.fileId,
+                                  uid: item.fileId,
+                                  name: item.fileName,
+                                  status: 'done',
+                                  downloadUrl:
+                                  publishType == '0'
+                                    ? getFetchUrl(
+                                        `configs/rule/release_order/downloadReport/${item.fileId}`
+                                      )
+                                    : getFetchUrlOld(
+                                        this.env,
+                                        `configs/rule/release-tar/downloadReport/${item.fileId}`
+                                      ),
+                                }
+                              }) 
+              : [
+               
+              ]
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
           showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
@@ -1013,7 +1016,7 @@ class List extends MyBasePage {
     return '报告生成中'
   }
   onUpload = (file, fileList) => {
-    this.setState({ reportFile: file })
+    this.setState({ reportFile: fileList })
   }
   renderModalView = () => {
     const {
@@ -1782,7 +1785,7 @@ class List extends MyBasePage {
               <>
                 <div className="mt10 fwb df">
                   <div className="fwb w120 fs15">上线申请报告：</div>
-                  <UploadFile
+                  <UploadBatch
                     accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
                       '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
