@@ -41,6 +41,7 @@ import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
+import { add } from '@/services/data-view'
 
 //是否从发布管理进来的
 
@@ -496,7 +497,8 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
-    let fileId
+    let fileId;
+    let reportList = []
     console.log('reportFile----', reportFile)
     if (publishType == '0') {
     //  fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
@@ -508,11 +510,18 @@ class List extends MyBasePage {
     }
     console.log("批量上传fileId---",fileId)
     console.log('批量上传reportFile----', reportFile)
+  
     if (!fileId) {
       return false
     } else {
-      addModel.reportFileId = fileId
-      addModel.reportFileName = reportFile.name
+       reportList = fileId?.map((fileId, index) => ({
+          fileId,
+          fileName: reportFile[index].name
+      }));
+      console.log("批量上传reportList---",reportList)
+      addModel.reportFiles = reportList
+      // addModel.reportFileId = fileId
+      // addModel.reportFileName = reportFile.name
     }
     return true
   }
@@ -1120,7 +1129,9 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar, reportFile, selectedBypPass } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '' } = currentTar
+    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '',reportFiles } = currentTar
+    console.log('currentTar', currentTar)
+    console.log('reportFile', reportFile)
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
@@ -1137,12 +1148,13 @@ class List extends MyBasePage {
       releaseVerifyRemark: remark,
       currentStatus: currentTar.status,
       event: puhlishEvent,
-      ...fileObj,
+      ...reportFiles
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       //离线验证完成状态，还要把旁路时间加进去
       params['time'] = byPassConfigMap[selectedBypPass]
     }
+    console.log('params提交入参', params)
     // 暂时注释 提交接口
     if (publishType == '0') {
       result = await this.fetchData({
