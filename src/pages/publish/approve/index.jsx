@@ -7,6 +7,7 @@ import {
   SelectView,
   UploadFile,
   WarningView,
+  UploadBatch
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
@@ -203,8 +204,9 @@ class Index extends MyBasePage {
         releaseTarNo,
         releaseVerifyRemark,
         canSecondAudit,
-        reportFileId = '',
-        reportFileName = '',
+      
+        reportFiles = []
+        
       },
     } = this.state
     const { publishRedux } = this.props
@@ -212,15 +214,18 @@ class Index extends MyBasePage {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
-    let fileObj = { reportFileId, reportFileName }
+    let fileObj = { reportFiles }
+    console.log('fileObj', fileObj)
     let result = {}
     const params = {
       releaseTarNo,
       releaseVerifyRemark: releaseVerifyRemark,
       currentStatus: this.state.currentTar.status,
       event: puhlishEvent,
-      ...fileObj,
+      ...fileObj
     }
+    console.log('params审核', params)
+    console.log("publishRedux---",publishRedux)
     if (publishRedux.publishType == '1') {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
@@ -477,6 +482,7 @@ class Index extends MyBasePage {
   }
   getPublishDetail = () => {
     const { currentTar, qconfigData } = this.state
+    console.log("回显getPublishDetail--",currentTar)
     const {
       publishRedux: {
         commEnum: { MapObj },
@@ -554,6 +560,7 @@ class Index extends MyBasePage {
   }
   renderRemark() {
     const { currentTar } = this.state
+    console.log("renderRemark详情回显--",currentTar)
     const {
       publishRedux: { publishType },
     } = this.props
@@ -567,34 +574,35 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {currentTar.reportFileId &&
-          isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
+        {currentTar?.reportFiles && currentTar?.reportFiles?.length> 0 && isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
             <div className="df mt10">
               <div className="fwb w100">上线申请报告：</div>
-              <UploadFile
+              <UploadBatch
                 showUploadButton={false}
                 showRemoveIcon={false}
                 publishType={publishType}
-                defaultFileList={[
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
+                defaultFileList={ currentTar?.reportFiles?.map((item) => {
+                  return {
+                    key: item.fileId,
+                    uid: item.fileId,
+                    name: item.fileName,
                     status: 'done',
                     downloadUrl:
                       publishType == '0'
                         ? getFetchUrl(
-                          `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          `configs/rule/release_order/downloadReport/${item.fileId}`
                         )
                         : getFetchUrlOld(
                           this.env,
-                          `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                        ),
-                  },
-                ]}
+                          `configs/rule/release-tar/downloadReport/${item.fileId}`
+                        )
+                  }
+                })
+               }
               />
             </div>
           )}
+          
       </>
     )
   }
@@ -631,16 +639,7 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        // isButtonShow={isCanOption(this.props.userInfo.roles, [
-        //   'release_order:apply',
-        //   'B00000079',
-        //   'B00000080',
-        //   'FP30662',
-        //   'B00000085',
-        //   'B00000089',
-        //   'B00000091',
-        //   'B00000093',
-        // ])}
+       
         isButtonShow
         okText={okText}
         cancelText={cancelText}

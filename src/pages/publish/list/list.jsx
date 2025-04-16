@@ -520,8 +520,6 @@ class List extends MyBasePage {
       }));
       console.log("批量上传reportList---",reportList)
       addModel.reportFiles = reportList
-      // addModel.reportFileId = fileId
-      // addModel.reportFileName = reportFile.name
     }
     return true
   }
@@ -1121,6 +1119,7 @@ class List extends MyBasePage {
       },
     })
   }
+  // 提交旁路验证
   updateApply = async (status) => {
     const {
       publishRedux: { publishType },
@@ -1129,13 +1128,13 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar, reportFile, selectedBypPass } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '',reportFiles } = currentTar
+    const { releaseTarNo, releaseVerifyRemark,reportFiles } = currentTar
     console.log('currentTar', currentTar)
     console.log('reportFile', reportFile)
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    let fileObj = { reportFileId, reportFileName }
+    let fileObj = { reportFiles }
     if (Object.keys(reportFile).length > 0) {
       let success = await this.addFileId(reportFile, fileObj)
       if (!success) {
@@ -1148,7 +1147,7 @@ class List extends MyBasePage {
       releaseVerifyRemark: remark,
       currentStatus: currentTar.status,
       event: puhlishEvent,
-      ...reportFiles
+      ...fileObj
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       //离线验证完成状态，还要把旁路时间加进去
@@ -1198,25 +1197,27 @@ class List extends MyBasePage {
           onUpload={this.onUpload.bind(this)}
           publishType={publishType}
           defaultFileList={
-            currentTar.reportFileId
-              ? [
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(
-                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                          )
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                          ),
-                  },
-                ]
-              : []
+            currentTar.reportFiles && currentTar.reportFiles.length > 0
+              ? currentTar?.reportFiles?.map((item) => {
+                    return {
+                      key: item.fileId,
+                      uid: item.fileId,
+                      name: item.fileName,
+                      status: 'done',
+                      downloadUrl:
+                        publishType == '0'
+                          ? getFetchUrl(
+                              `configs/rule/release_order/downloadReport/${item.fileId}`
+                            )
+                          : getFetchUrlOld(
+                              this.env,
+                              `configs/rule/release-tar/downloadReport/${item.fileId}`
+                            ),
+                    }
+                  }) 
+              : [
+               
+              ]
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
           showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
