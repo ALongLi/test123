@@ -99,10 +99,6 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
       setEvenType('(正式)')
     }
     const { propertyList, featureMap, featureCategoryTreeMap } = details
-    // const feature = {
-    //   sync: featureMap?.[0] || [],
-    //   async: featureMap?.[1] || [],
-    // }
 
     setDetails(details)
     // 初始的属性列表--默认不看空值、且不看默认值
@@ -440,7 +436,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
             dataSource={propertyList}
             rowKey="name"
             bordered
-            scroll={{ y: 700 }}
+            scroll={{ y: window.innerHeight-350 }}
             columns={[
               {
                 title: '属性分类',
@@ -609,7 +605,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                   pagination={false}
                   rowKey="name"
                   bordered
-                  scroll={{ y: 700 }}
+                  scroll={{ y: window.innerHeight-350 }}
                   columns={[
                     {
                       title: '特征分类',
@@ -760,7 +756,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                   dataSource={featureList.async}
                   pagination={false}
                   rowKey="name"
-                  scroll={{ y: 700 }}
+                  scroll={{ y: window.innerHeight-350 }}
                   bordered
                   columns={[
                     {
