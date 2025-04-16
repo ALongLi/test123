@@ -23,7 +23,6 @@ import {
   UploadBatch
 } from '@/components/antdView'
 
-import { UploadFile } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   byPassConfig,

@@ -7,6 +7,7 @@ import {
   SelectView,
   UploadFile,
   WarningView,
+  UploadBatch
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
@@ -203,8 +204,9 @@ class Index extends MyBasePage {
         releaseTarNo,
         releaseVerifyRemark,
         canSecondAudit,
-        reportFileId = '',
-        reportFileName = '',
+      
+        reportFiles = []
+        
       },
     } = this.state
     const { publishRedux } = this.props
@@ -212,14 +214,14 @@ class Index extends MyBasePage {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
-    let fileObj = { reportFileId, reportFileName }
+    let fileObj = { reportFiles }
     let result = {}
     const params = {
       releaseTarNo,
       releaseVerifyRemark: releaseVerifyRemark,
       currentStatus: this.state.currentTar.status,
       event: puhlishEvent,
-      ...fileObj,
+      ...fileObj
     }
     if (publishRedux.publishType == '1') {
       result = await this.fetchData({
@@ -477,6 +479,7 @@ class Index extends MyBasePage {
   }
   getPublishDetail = () => {
     const { currentTar, qconfigData } = this.state
+    console.log("回显getPublishDetail--",currentTar)
     const {
       publishRedux: {
         commEnum: { MapObj },
@@ -567,8 +570,7 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {currentTar.reportFileId &&
-          isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
+        {isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
             <div className="df mt10">
               <div className="fwb w100">上线申请报告：</div>
               <UploadFile
@@ -595,6 +597,7 @@ class Index extends MyBasePage {
               />
             </div>
           )}
+          
       </>
     )
   }

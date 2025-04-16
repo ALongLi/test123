@@ -812,17 +812,18 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '' } = currentTar
+    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '',reportFiles = [] } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    let fileObj = { reportFileId, reportFileName }
+    let fileObj = { reportFiles}
     const params = {
       releaseTarNo,
       releaseVerifyRemark: remark,
       currentStatus: currentTar.status,
       event: puhlishEvent,
       ...fileObj,
+      
     }
     if (publishType == '0') {
       result = await this.fetchData({
