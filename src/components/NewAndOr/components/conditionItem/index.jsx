@@ -65,7 +65,8 @@ export default function Index(props) {
     if (!value.leftValue) {
       setOperFilter(operatorData.list)
     } else {
-      const tmp = treeSelectData.map[`${treePrefixEnum[value.leftType]}-${value.leftValue}`] // treeSelectData.map格式是 类型-值，示例:attr-user_id
+      const tmpLeftValue= value.leftValue.indexOf('-')>-1? value.leftValue:`${treePrefixEnum[value.leftType]}-${value.leftValue}`
+      const tmp = treeSelectData.map[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
       const operatorList = operatorData.list?.filter((v) => {
         const { dataTypes } = v
         return dataTypes.includes(tmp.dataType)
@@ -82,7 +83,7 @@ export default function Index(props) {
       treeSelectData.list,
       (item) => {
         try{
-          return item.value.indexOf(val) > -1
+          return item.value.indexOf(val) > -1 || item.desc?.indexOf(val)>-1
         }
         catch(e){
           console.log(e,item)
@@ -93,6 +94,7 @@ export default function Index(props) {
     )
     setTreeData(filtered)
   }, 500)
+
   const deepFilter = (arr, filterFn, childrenKey = 'children') => {
     return arr.reduce((acc, current) => {
       // 深拷贝当前对象避免污染原数据
@@ -114,6 +116,22 @@ export default function Index(props) {
 
       return acc
     }, [])
+  }
+  const filterTreeNode=(inputValue, treeNode)=> {
+    return true
+    // console.log(inputValue, treeNode)
+    // if (
+    //   treeNode?.title?.props?.children?.indexOf(inputValue) > -1 ||
+    //   treeNode?.key?.indexOf(inputValue) > -1 ||
+    //   treeNode?.title?.key?.indexOf(inputValue) > -1
+    // ) {
+    //   return true
+    // }
+    // if (treeNode?.children?.length > 0) {
+    //   for (let i = 0; i < treeNode.children.length; i++) {
+    //     return treeNode.children[i]?.title?.key?.indexOf(inputValue) > -1
+    //   }
+    // }
   }
   const toDetailForType = (rowValue) => {
     const { leftValue = '', leftType } = rowValue || {}
@@ -153,6 +171,7 @@ export default function Index(props) {
       message.success('复制成功')
     }
   }
+  console.log(treeData)
 
   return (
     <div className={className}>
@@ -186,6 +205,12 @@ export default function Index(props) {
           // onChange={onChange}
           treeData={treeData}
           onSearch={leftValueChange}
+          /*
+           filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
+           如果搜索框输的是英文，filterTreeNode加不加无所谓，
+           但如果搜索的是中文，虽然treeData里有符合的数据，但因为value不匹配导致无法反显，所以加个这一句让其显示
+          */
+          filterTreeNode={()=>{return true}}  
           onChange={(treeValue, label) => {
             if (!treeData) {
             }
