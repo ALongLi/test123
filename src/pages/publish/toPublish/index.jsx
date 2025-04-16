@@ -708,7 +708,7 @@ class Index extends MyBasePage {
     this['releaseVerifyRemark'] = this['desc'] = ''
   }
   onUpload = (file, fileList) => {
-    this.setState({ reportFile: file })
+    this.setState({ reportFile: fileList })
   }
   onFileChange({ file, fileList }) {
     if (fileList && fileList[0]) {
