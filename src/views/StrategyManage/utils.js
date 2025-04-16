@@ -333,6 +333,7 @@ export const actionsToParams = (
     dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action,isDelete }) => {
       const subjectJson = { tableName, inputs, outputs, isDelete:isDelete === 'isDelete' ? true : false }
       let splitKeyValue = null;
+      console.log('inputs宽表提交', inputs)
       subjectJson?.inputs?.forEach(input => {
           if (input.splitKey === true) {
               splitKeyValue = input?.columnName;
