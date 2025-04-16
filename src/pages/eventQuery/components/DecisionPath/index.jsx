@@ -697,7 +697,7 @@ export default function Index(props) {
             }
           }
         } else {
-          const formatRuleNode = formatBackDomData(ruleNode)
+          const formatRuleNode = formatBackDomData(ruleNode,properties)
           setTimeout(()=>{
             ruleFormRef?.current?.setFieldsValue({
               ruleNode: formatRuleNode,
