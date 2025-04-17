@@ -989,6 +989,7 @@ class List extends MyBasePage {
         <div className="mt20 tar">
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
+          终止{this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
             {this.pageTitle}通过
