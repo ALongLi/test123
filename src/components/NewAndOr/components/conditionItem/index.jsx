@@ -29,16 +29,16 @@ export default function Index(props) {
     del,
     edit,
     isRuleFlag,
-    highlightID
+    highlightID,
   } = props
   const isLargeScreen = window.innerWidth > 1440 ? true : false //是否是大屏幕
   //根据执行情况，给行设置个className
-  let className='conditionItem_default'  //默认
-  if(highlightID[value.id]!=undefined){
-    if(highlightID[value.id]==true){
-      className='conditionItem_green'  //执行通过用绿色
-    }else{
-      className='conditionItem_red'  //执行错误用红色
+  let className = 'conditionItem_default' //默认
+  if (highlightID[value.id] != undefined) {
+    if (highlightID[value.id] == true) {
+      className = 'conditionItem_green' //执行通过用绿色
+    } else {
+      className = 'conditionItem_red' //执行错误用红色
     }
   }
   const initTreeData = () => {
@@ -65,7 +65,10 @@ export default function Index(props) {
     if (!value.leftValue) {
       setOperFilter(operatorData.list)
     } else {
-      const tmpLeftValue= value.leftValue.indexOf('-')>-1? value.leftValue:`${treePrefixEnum[value.leftType]}-${value.leftValue}`
+      const tmpLeftValue =
+        value.leftValue.indexOf('-') > -1
+          ? value.leftValue
+          : `${treePrefixEnum[value.leftType]}-${value.leftValue}`
       const tmp = treeSelectData.map[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
       const operatorList = operatorData.list?.filter((v) => {
         const { dataTypes } = v
@@ -82,13 +85,11 @@ export default function Index(props) {
     const filtered = deepFilter(
       treeSelectData.list,
       (item) => {
-        try{
-          return item.value.indexOf(val) > -1 || item.desc?.indexOf(val)>-1
+        try {
+          return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
+        } catch (e) {
+          console.log(e, item)
         }
-        catch(e){
-          console.log(e,item)
-        }
-        
       },
       'children'
     )
@@ -116,22 +117,6 @@ export default function Index(props) {
 
       return acc
     }, [])
-  }
-  const filterTreeNode=(inputValue, treeNode)=> {
-    return true
-    // console.log(inputValue, treeNode)
-    // if (
-    //   treeNode?.title?.props?.children?.indexOf(inputValue) > -1 ||
-    //   treeNode?.key?.indexOf(inputValue) > -1 ||
-    //   treeNode?.title?.key?.indexOf(inputValue) > -1
-    // ) {
-    //   return true
-    // }
-    // if (treeNode?.children?.length > 0) {
-    //   for (let i = 0; i < treeNode.children.length; i++) {
-    //     return treeNode.children[i]?.title?.key?.indexOf(inputValue) > -1
-    //   }
-    // }
   }
   const toDetailForType = (rowValue) => {
     const { leftValue = '', leftType } = rowValue || {}
@@ -193,35 +178,41 @@ export default function Index(props) {
                 handleCopyInfo(value.leftValue)
               }}></Button>
           </Tooltip>
+          <Tooltip></Tooltip>
         </div>
-        <TreeSelect
-          showSearch
-          style={{ width: '350px' }}
-          value={value.leftValue}
-          dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
-          placeholder="Please select"
-          allowClear
-          treeDefaultExpandAll
-          // onChange={onChange}
-          treeData={treeData}
-          onSearch={leftValueChange}
-          /*
+        <Tooltip placement="top" title={value.leftValue}>
+          <TreeSelect
+            showSearch
+            style={{ width: '350px' }}
+            value={value.leftValue}
+            dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+            placeholder="请选择左值(特征、属性、指标)"
+            allowClear
+            treeDefaultExpandAll
+            // onChange={onChange}
+            treeData={treeData}
+            onSearch={leftValueChange}
+            /*
            filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
            如果搜索框输的是英文，filterTreeNode加不加无所谓，
            但如果搜索的是中文，虽然treeData里有符合的数据，但因为value不匹配导致无法反显，所以加个这一句让其显示
           */
-          filterTreeNode={()=>{return true}}  
-          onChange={(treeValue, label) => {
-            if (!treeData) {
-            }
-            edit(treeValue, 'leftValue', groupIndex, index)
-          }}
-        />
+            filterTreeNode={() => {
+              return true
+            }}
+            onChange={(treeValue, label) => {
+              if (!treeData) {
+              }
+              edit(treeValue, 'leftValue', groupIndex, index)
+            }}
+          />
+        </Tooltip>
       </div>
       <Select
         style={{ width: 150 }}
         value={value.operator}
         options={operFilter}
+        placeholder="请选择表达式"
         onChange={(operatorValue, label) => {
           edit(operatorValue, 'operator', groupIndex, index)
         }}
@@ -230,15 +221,18 @@ export default function Index(props) {
         //为空、不为空，不展示右值
         <span className="dib" style={{ width: isLargeScreen ? '30%' : '20%' }}></span>
       ) : (
-        <Input
-          style={{ width: isLargeScreen ? '30%' : '20%' }}
-          value={value.rightValue}
-          onChange={(e) => {
-            edit(e.target.value, 'rightValue', groupIndex, index)
-          }}
-        />
+        <Tooltip placement="top" title={value.rightValue}>
+          <Input
+            style={{ width: isLargeScreen ? '30%' : '20%' }}
+            value={value.rightValue}
+            placeholder="请输入右值"
+            onChange={(e) => {
+              edit(e.target.value, 'rightValue', groupIndex, index)
+            }}
+          />
+        </Tooltip>
       )}
-      {mode == 'edit' && (
+      {['add', 'edit'].includes(mode) && (
         <>
           <a
             onClick={() => {
@@ -272,11 +266,9 @@ export default function Index(props) {
         </a>
       )}
       {value.runtimeValue && (
-        <Input
-          className='ml10'
-          style={{ width: '100px' }}
-          value={value.runtimeValue}
-        />
+        <Tooltip placement="top" title={value.runtimeValue}>
+          <Input className="ml10" style={{ width: '100px' }} value={value.runtimeValue} />
+        </Tooltip>
       )}
     </div>
   )

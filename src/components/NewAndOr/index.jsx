@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useImperativeHandle, memo, useRef } from 'react'
-import { Input, Select, message, Button, Modal, Radio } from 'antd'
+import { Input, Select, message, Button, Modal, Radio, Popover } from 'antd'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import {
@@ -19,10 +19,11 @@ import {
   prefixData,
   subtrfixGraphData,
   extractLightOfflineObjs,
-  filterGraphData
+  filterGraphData,
 } from './util/check'
 import ConditionItem from './components/conditionItem'
 import TestModal from './components/TestModal'
+import { setCookie, getCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.scss'
 
@@ -33,14 +34,16 @@ export default function Index(props) {
     attrFeature = {},
     masterFlowNo,
     highlightID = [],
-    mode = 'edit',
+    mode = 'edit', //edit编辑页面、add新增页面、view查看页、exec执行时(点了测试后)
     isRuleFlag = false,
     configNo = '',
     configVersion = '',
     configType = '',
   } = props
-  const datalength =data?String(data.length):0
+  const isShowTip = getCookie('rsk-nse-andor')
+  const datalength = data ? String(data.length) : 0
   const [treeSelectData, setTreeData] = useState({})
+  const [open, setOpen] = useState(true)
   const [operatorData, setOperator] = useState({})
   const [conditData, setCondition] = useState(() => {
     //有数据用传入的，没数据用一条空的
@@ -50,9 +53,9 @@ export default function Index(props) {
           conditions: [
             {
               id: generateid(),
-              leftValue: '',
+              leftValue: null,
               leftType: '',
-              operator: '',
+              operator: null,
               rightValue: '',
             },
           ],
@@ -66,7 +69,7 @@ export default function Index(props) {
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
-        tmpData =prefixData(tmpCondit)
+        tmpData = prefixData(tmpCondit)
       }
     }
     return tmpData
@@ -101,7 +104,7 @@ export default function Index(props) {
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
-        const tmpData =prefixData(tmpCondit)
+        const tmpData = prefixData(tmpCondit)
         setCondition(tmpData)
       }
     }
@@ -125,9 +128,9 @@ export default function Index(props) {
           }
         : {
             id: generateid(),
-            leftValue: '',
+            leftValue: null,
             leftType: '',
-            operator: '',
+            operator: null,
             rightValue: '',
           }
     newdata.conditions[groupIndex]?.conditions.splice(index + 1, 0, newRow)
@@ -153,7 +156,7 @@ export default function Index(props) {
         ...newdata.conditions[groupIndex]?.conditions[index],
         leftValue: value,
         leftType: value ? treeSelectData.map[value]['ruleType'] : '',
-        operator: '',
+        operator: null,
         rightValue: '',
         flagStatus: '',
       }
@@ -184,9 +187,9 @@ export default function Index(props) {
       conditions: [
         {
           id: generateid(),
-          leftValue: '',
+          leftValue: null,
           leftType: '',
-          operator: '',
+          operator: null,
           rightValue: '',
         },
       ],
@@ -258,7 +261,7 @@ export default function Index(props) {
     })
   }
   const getData = async () => {
-    const newdata=filterGraphData(conditData)
+    const newdata = filterGraphData(conditData)
     const { isNotEmpty, message } = checkNotEmpty(newdata, operatorData)
     if (!isNotEmpty) {
       return {
@@ -311,38 +314,65 @@ export default function Index(props) {
     })
   }
   //生成条件式，右上角上的
-  const calculateCondition=()=>{
-    const opt=conditData.conditions.map((item,groupIndex)=>{
-        const child=item.conditions.map((childItem,index)=>{
-          return `${EnglishPrefix[groupIndex]}${
-            index + 1
-          }`
-        })
-        return `( ${child.join(' or ')} )`
+  const calculateCondition = () => {
+    const opt = conditData.conditions.map((item, groupIndex) => {
+      const child = item.conditions.map((childItem, index) => {
+        return `${EnglishPrefix[groupIndex]}${index + 1}`
+      })
+      return `( ${child.join(' or ')} )`
     })
     return opt.join(' && ')
   }
 
   return (
     <>
-      <div className="andor_root">
+      <div className="andor_root pr">
+        {isShowTip != '1' && (
+          //这是一段tips，过一段时间会下线掉
+          <div id='andTips' className="pa t-120" style={{ left: '40%' }}>
+            <div className="bgc6767f7 l50b cffffff pt5 pl10 pr10 pb5">
+              <div className="tac">新版操作tips</div>
+              <hr className="mt5 mb5" />
+              <div>1、规则组允许拖动调整顺序</div>
+              <div>2、规则行允许组内拖动调整顺序</div>
+              <div className="tar cffffff mt10">
+                <a
+                  className="cffffff"
+                  onClick={() => {
+                    setCookie(
+                      'rsk-nse-andor',
+                      '1',
+                      new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365),
+                      '/',
+                      ''
+                    )
+                    const div=document.getElementById('andTips')
+                    div.style.display='none'
+                  }}>
+                  知道了
+                </a>
+              </div>
+            </div>
+            <div className="triangle"></div>
+          </div>
+        )}
+
         <div className="pl20 mb10 pr">
-          {mode == 'edit' && (
+          {/* {['add', 'edit'].includes(mode) && (
+              <>
+                <div className="cff0000">操作小提示：</div>
+                <div className="cff0000">1.点击条件组空白处可拖动组</div>
+                <div className="cff0000">2.点击行元素，可拖动行内顺序</div>
+              </>
+            )} */}
+          {mode == 'exec' && (
             <>
-              <div className="cff0000">操作小提示：</div>
-              <div className="cff0000">1.点击条件组空白处可拖动组</div>
-              <div className="cff0000">2.点击行元素，可拖动行内顺序</div>
+              <span className="c09aa00">绿色代表执行结果true,</span>
+              <span className="cff0000">红色代表执行结果false,</span>
+              <span className="">无颜色代表未执行到</span>
             </>
           )}
-          {
-            mode=='exec' && 
-            <>
-            <span className="c09aa00">绿色代表执行结果true,</span>
-            <span className="cff0000">红色代表执行结果false,</span>
-            <span className="">无颜色代表未执行到</span>
-          </>
-          }
-          <div className='pa pt5 b0 r20 fs16 fwb w50b tar'>{calculateCondition()}</div>
+          <div className="pa pt5 b0 r20 fs16 fwb w50b tar">{calculateCondition()}</div>
         </div>
         <div className="df">
           <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
@@ -362,15 +392,16 @@ export default function Index(props) {
                   <div className="expressItem" key={item.id}>
                     <div className="df jcsb">
                       <Input
-                        style={{width:"200px",marginBottom:"20px"}}
+                        style={{ width: '200px', marginBottom: '20px' }}
                         defaultValue={item.alias}
+                        placeholder="请输入描述"
                         onChange={(e) => {
                           const newdata = cloneDeep(conditData)
                           newdata.conditions[index]['alias'] = e.target.value
                           setCondition(newdata)
                         }}
                       />
-                      {mode == 'edit' && (
+                      {['add', 'edit'].includes(mode) && (
                         <div>
                           <a onClick={() => addGroup(index, 'copy')}>
                             <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
@@ -398,7 +429,7 @@ export default function Index(props) {
             </ReactSortable>
           </div>
         </div>
-        {mode == 'edit' && (
+        {['add', 'edit'].includes(mode) && (
           <div className="pl60 mt20">
             <Button
               icon={<PlusOutlined className="c015fac" />}
@@ -413,7 +444,7 @@ export default function Index(props) {
           </div>
         )}
       </div>
-      {['edit', 'view'].includes(mode) && (
+      {['edit', 'add', 'view'].includes(mode) && (
         <div className="mt20 tac">
           <Button type="primary" className="mr10" onClick={allCheck}>
             条件校验

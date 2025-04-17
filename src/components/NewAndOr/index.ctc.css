@@ -2,6 +2,7 @@
 .mt20{margin-top:20px}
 .tac{text-align:center}
 .mr10{margin-right:10px}
+.pr{position:relative}
 .pl60{padding-left:60px}
 .c0b8cf6{color:#0b8cf6}
 .fwb{font-weight:bold}
@@ -12,7 +13,6 @@
 .mih80{min-height:80px}
 .w1{width:1px}
 .bgcefa907{background-color:#efa907}
-.pr{position:relative}
 .w20{width:20px}
 .dib{display:inline-block}
 .bgcfceac7{background-color:#fceac7}
@@ -40,7 +40,13 @@
 .w50b{width:50%}
 .tar{text-align:right}
 .c09aa00{color:#09aa00}
+.t-120{top:-120px}
+.bgc6767f7{background-color:#6767f7}
+.cffffff{color:#ffffff}
+.mt10{margin-top:10px}
 .wsbs{white-space:break-spaces}
+.ctc-mt5-mb5{margin-top:5px;margin-bottom:5px}
+.ctc-pt5-pl10-pr10-pb5{padding-top:5px;padding-left:10px;padding-right:10px;padding-bottom:5px}
 .ctc-ml20-mr20-mr40{margin-left:20px;margin-right:20px;margin-right:40px}
 .ctc-mr5-ml5{margin-right:5px;margin-left:5px}
 .ctc-ml20-mr20{margin-left:20px;margin-right:20px}

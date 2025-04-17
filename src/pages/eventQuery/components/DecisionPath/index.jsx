@@ -386,7 +386,6 @@ export default function Index(props) {
       <>
         <Tree
           key={forceUpdateKey}
-          // style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
           treeData={execEngine == 'sync' ? syncdata : aSyncdata}
           defaultExpandAll={true}
           selectedKeys={execEngine == 'sync' ? [dtKey.sync] : [dtKey.async]}
@@ -434,9 +433,7 @@ export default function Index(props) {
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
       if (curNode?.typeCode == 'DI') {
         const { parentFlowId, id, nodeId } = node
-        // cp0054014_shibie_2丨SF
-        // ;('cp0054014_shibie_2')
-        const parentNode = findTreeNode([...treeData.sync, treeData.async], parentFlowId + '丨SF', 'key')
+        const parentNode = findTreeNode([...treeData.sync, ...treeData.async], 'test_1691_shibieziliu_yibu丨SF', 'key')
         const {
           graphVersion: version,
           ruleNode,
@@ -973,7 +970,7 @@ export default function Index(props) {
   }, [node?.key])
 
   useEffect(() => {
-    const [domainsTreePath, routerList] = generateTree(details, [])
+    const [domainsTreePath, routerList] = generateTree('', details, [])
     setGraphNodeObj({
       routerList,
     })
