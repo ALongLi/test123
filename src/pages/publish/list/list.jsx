@@ -654,9 +654,15 @@ class List extends MyBasePage {
           } = reportContent?.body
 
 
-         const  diffRateByPassAndOnline = Math.abs(
-            parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
-          )
+        //  const  diffRateByPassAndOnline = Math.abs(
+        //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
+        //   )
+        let  diffRateByPassAndOnline = (
+          parseFloat(bypassRejectRate.replace('%', '')) - 
+          parseFloat(onlineRejectRate.replace('%', ''))
+        ) / 100;
+        // 保留1位小数（数值类型）
+          diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
          const  divisionRateByPassAndOnline = Math.abs(
             parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
           )
@@ -671,7 +677,8 @@ class List extends MyBasePage {
           )
           const  tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
 
-
+           console.log("diffRateByPassAndOnline---",diffRateByPassAndOnline,tripDiffRateByPassAndOnline)
+           console.log("divisionRateByPassAndOnline---",this.state.releaseLimitData.diffRateByPassAndOnline)
           //满足规则1
           if(diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
             || tripDiffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
