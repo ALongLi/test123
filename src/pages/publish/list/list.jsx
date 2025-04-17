@@ -657,12 +657,12 @@ class List extends MyBasePage {
         //  const  diffRateByPassAndOnline = Math.abs(
         //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
         //   )
-        const    diffRateByPassAndOnline = Math.abs(
+        let   diffRateByPassAndOnline = Math.abs(
           parseFloat(bypassRejectRate.replace('%', '')) - 
           parseFloat(onlineRejectRate.replace('%', ''))
         ) / 100;
         // 保留1位小数（数值类型）
-          // diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
+          diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
          const  divisionRateByPassAndOnline = Math.abs(
             parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
           )
@@ -1073,7 +1073,7 @@ class List extends MyBasePage {
     } else {
       content = '确定要继续操作吗?'
     }
-    if(report && reportContent ){
+    if(report && reportContent && status !== 'BYPASS_STOP'){
           if(isDiffRateByPassAndOnline || isDivisionRateByPassAndOnline
           ){
           
@@ -1082,7 +1082,7 @@ class List extends MyBasePage {
             title: '操作提示',
             content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
             okText:'终止旁路验证任务',
-            onOk: async () => await this.onRejectOk(),
+            onOk: async () => await this.onByPassOk('BYPASS_STOP'),
           })
           return
         }
