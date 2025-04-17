@@ -395,6 +395,7 @@ export default function Index(props) {
           expandedKeys={expandedKeys?.sync || []}
           defaultExpandAll={true}
           selectedKeys={[dtKey.sync]}
+          onExpand={(values) => { setExpandedKeys({ ...expandedKeys, sync: values }) }}
           titleRender={(nodeData) => {
             let isHitRL = false //是否存在命中
             if (nodeData.typeCode == 'RL') {
@@ -411,6 +412,7 @@ export default function Index(props) {
           style={{ display: execEngine == 'async' ? 'block' : 'none' }}
           treeData={aSyncdata}
           expandedKeys={expandedKeys?.async || []}
+          onExpand={(values) => { setExpandedKeys({ ...expandedKeys, async: values }) }}
           defaultExpandAll={true}
           selectedKeys={[dtKey.async]}
           titleRender={(nodeData) => {
