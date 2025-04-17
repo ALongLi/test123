@@ -398,7 +398,7 @@ export default function Index(props) {
             }
             return <div
               style={isHitRL ? { backgroundColor: "#FFCC99" } : {}}
-              onClick={() => onSelect([nodeData.key], syncdata)}
+              onClick={() => onSelect([nodeData.key], execEngine == 'sync' ? syncdata : aSyncdata)}
             >{nodeData.title}</div>
           }}
         />
