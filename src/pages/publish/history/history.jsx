@@ -241,7 +241,6 @@ class History extends MyBasePage {
       // globalHistoryQuery,
       newRuleGroup,
     } = this.state
-    debugger
     const {
       eventPoint,
       eventPointRead,

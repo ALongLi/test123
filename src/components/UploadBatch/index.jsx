@@ -32,22 +32,38 @@ export const UploadBatch = (props) => {
   // 新增状态以管理文件列表
   const [fileList, setFileList] = useState(defaultFileList);
   const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [totalSize, setTotalSize] = useState(0);
+  const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+  // 计算总大小
+  const calculateTotalSize = (files) => {
+    return files.reduce((sum, file) => sum + (file.size || 0), 0);
+  };
+
+
   const beforeUploadFile = async (file, fileListFromAntd) => {
-    // 新增：判断文件数量是否超过限制
+    if (!file) {
+      return false
+    }
+    const newSize = totalSize + file.size;
+    if (newSize > MAX_SIZE) {
+      InfoView('上传文件总大小超过限制！最大可上传10M。', 'error')
+        file.response = '文件大小超过限制！'
+       file.status = 'error'
+      return false  // 阻止上传
+    }
+    // 判断文件数量是否超过限制
     if (fileList.length >= maxCount) {
       InfoView('上传文件数量超过限制！最多支持上传5个文件', 'error')
       return false
     }
-    // 新增：判断总文件大小是否超过限制
-    const totalSize = fileList.reduce((acc, curr) => acc + curr.size, 0)
-    if (totalSize + file.size > maxSize) {
-      InfoView('上传文件总大小超过限制！最大可上传10M。', 'error')
-      return false
-    }
+    // 判断总文件大小是否超过限制
+    // const totalSize = fileList.reduce((acc, curr) => acc + curr.size, 0)
+    // if (totalSize + file.size > maxSize) {
+    //   InfoView('上传文件总大小超过限制！最大可上传10M。', 'error')
+    //   return false
+    // }
 
-    if (!file) {
-      return false
-    }
+    
     if (maxSize && file.size > maxSize) {
       file.response = '文件大小超过限制！'
       file.status = 'error'
@@ -108,9 +124,10 @@ export const UploadBatch = (props) => {
     const newFileList = [...info.fileList];
     // 过滤掉已移除的文件
     const filteredList = newFileList.filter(file => 
-      file.status !== 'removed'
+      file.status !== 'removed' && file.status !== 'error' 
     );
     setFileList(filteredList);
+    setTotalSize(calculateTotalSize(filteredList));
     // 
     const uploadList = filteredList.map(file => {
      
