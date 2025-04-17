@@ -1186,7 +1186,6 @@ export default function Index(props) {
                       ? '0'
                       : '100%',
                   overflow: 'hidden',
-                  backgroundColor: 'pink',
                   position: 'relative',
                 }}>
                 <div
