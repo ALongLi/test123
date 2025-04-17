@@ -215,8 +215,7 @@ export default function Index(props) {
     data: {},
   })
   const [isExpand, setExpand] = useState(false) //展开收缩标识，true展开,false收缩
-  const [expandedKeys, setExpandedKeys] = useState({ 'sync': [], 'async': [] }) //存放两个tree组件展开的key
-
+  const [forceUpdateKey, setForceUpdateKey] = useState(0) //树切换正式/观察 + 切换风险域都默认展开，用key唯一标识
   // const treeData = generateTree(details, [])
 
   const [operResult, setOperResult] = useState([])
@@ -362,11 +361,7 @@ export default function Index(props) {
     }
     setTreeData(treeDataByCate)
 
-    // console.log('正式--keys', getAllKeys(checkedTreeData.syncdata))
-    setExpandedKeys({
-      sync: getAllKeys(treeDataByCate.sync),
-      async: getAllKeys(treeDataByCate.async)
-    })
+    setForceUpdateKey(prev => prev + 1)
 
   }
 
@@ -390,12 +385,11 @@ export default function Index(props) {
     return (
       <>
         <Tree
-          style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
-          treeData={syncdata}
-          expandedKeys={expandedKeys?.sync || []}
+          key={forceUpdateKey}
+          // style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
+          treeData={execEngine == 'sync' ? syncdata : aSyncdata}
           defaultExpandAll={true}
-          selectedKeys={[dtKey.sync]}
-          onExpand={(values) => { setExpandedKeys({ ...expandedKeys, sync: values }) }}
+          selectedKeys={execEngine == 'sync' ? [dtKey.sync] : [dtKey.async]}
           titleRender={(nodeData) => {
             let isHitRL = false //是否存在命中
             if (nodeData.typeCode == 'RL') {
@@ -404,26 +398,7 @@ export default function Index(props) {
             }
             return <div
               style={isHitRL ? { backgroundColor: "#FFCC99" } : {}}
-              onClick={() => onSelect([nodeData.key], syncdata)}
-            >{nodeData.title}</div>
-          }}
-        />
-        <Tree
-          style={{ display: execEngine == 'async' ? 'block' : 'none' }}
-          treeData={aSyncdata}
-          expandedKeys={expandedKeys?.async || []}
-          onExpand={(values) => { setExpandedKeys({ ...expandedKeys, async: values }) }}
-          defaultExpandAll={true}
-          selectedKeys={[dtKey.async]}
-          titleRender={(nodeData) => {
-            let isHitRL = false //是否存在命中
-            if (nodeData.typeCode == 'RL') {
-              const { ruleResults } = nodeData
-              isHitRL = ruleResults.some(item => item.riskResult != null)
-            }
-            return <div
-              style={isHitRL ? { backgroundColor: "#FFCC99" } : {}}
-              onClick={() => onSelect([nodeData.key], aSyncdata)}
+              onClick={() => onSelect([nodeData.key], execEngine == 'sync' ? syncdata : aSyncdata)}
             >{nodeData.title}</div>
           }}
         />
@@ -930,6 +905,11 @@ export default function Index(props) {
                       busiData: data.busiData,
                     })
                     break
+                  case NODE_TYPE.ASSIGN: //决策指标点击
+                    console.log('1111赋值节点', data)
+                    console.log(JSON.parse(data.busiData.expression))
+
+                    break
                 }
               },
 
@@ -1032,10 +1012,6 @@ export default function Index(props) {
       async: curTreeData.filter((item) => ['async'].includes(item.execEngine))
     }
     setTreeData(treeDataByCate)
-    setExpandedKeys({
-      sync: getAllKeys(treeDataByCate.sync),
-      async: getAllKeys(treeDataByCate.async)
-    })
 
     setRiskDomainList(domainListObj)
     // setTreeData(treeData),
@@ -1083,6 +1059,7 @@ export default function Index(props) {
               }
               setRuleHit('hit') //规则集选中状态恢复初始(命中)
               setExecEngine(value)
+              setForceUpdateKey(prev => prev + 1)
             }}
           />
         </Col>
