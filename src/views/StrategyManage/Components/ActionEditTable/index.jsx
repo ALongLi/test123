@@ -9,6 +9,7 @@ import {
   getExtDimensions,
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
+  getAllBwListNoDesc
 } from '@/services/common'
 import { getAttrFeature } from '@/services/graph'
 import {
@@ -65,7 +66,8 @@ const Index = (props) => {
   } = dataSource
   console.log('dataSourceEngine', dataSourceEngine)
   const [state, setState] = useSetState({
-    bwList: [],
+    bwList: [], // 所有名单库列表
+    bwDescList:[],// 名单库带描述 列表
     varList: [], // 实时变量表名
     wideTableList: [], //  实时宽表 表名list
     merchantList: [],
@@ -1045,15 +1047,15 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      width: 150,
-      // valueEnum: state.bwList,
+      width: 300,
+     
       valueType: 'select',
       // 配置表格列中编辑字段（field）的属性 于设置输入框的特定属性、事件处理程序等
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
           allowClear: false,
-          options: state.bwList,
+          options: state.bwDescList,
           onChange: async (value) => {
             // const vals =  from.getFieldsValue()
             const { body = {}, code = 0 } = await getDimensionsByNo(value)
@@ -1378,6 +1380,13 @@ const Index = (props) => {
       value,
     }))
 
+    // 所有名单库带描述
+    const { body:allBwDesc } = await getAllBwListNoDesc()
+    const bwDescList = allBwDesc.map((item) => ({
+      label: item.code + '(' + item.name + ')',
+      value: item.code,
+    }))
+
     //所有变量 获取所有实时变量列表
     const { body: allVar } = await getAllVariable()
     const varList = allVar.map((item) => ({
@@ -1411,6 +1420,7 @@ const Index = (props) => {
     const { body: blackTypeList } = await getOfflineBlackTypes()
     setState({
       bwList,
+      bwDescList,
       varList,
       wideTableList,
       merchantList,
