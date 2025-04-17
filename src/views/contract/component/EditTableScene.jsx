@@ -18,6 +18,7 @@ function Index(props) {
     onChange,
     epNo,
   } = props
+  console.log("🚀 ~ Index ~ epNo:", epNo)
   const [dataSource, setDataSource] = useState(value)
   console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
@@ -30,6 +31,7 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
+  const treeSelectRef = useRef()
   const [tableForm] = Form.useForm()
 
   const onAdd = async (action, record) => {
@@ -265,6 +267,43 @@ function Index(props) {
       addStep()
     }
   }
+  const treeSelectSearch = async (value, options) => {
+    const rootConfigNo = findRootConfigNo(dataSource, options.record?.id)
+    const namelist = await queryFieldList({
+      epNo,
+      name: value,
+      isOnline: true,
+      validateType,
+      rootConfigNo
+    })
+    const loopTree = (data) => {
+      return data.map((item) => {
+        if (item.children) {
+          const newChildren = loopTree(item.children)
+          return {
+            ...item,
+            label: item.name,
+            value: item.path,
+            required: item.required ? 'Y' : 'N',
+            children: newChildren.length > 0 ? newChildren : undefined,
+          }
+        } else {
+          return {
+            ...item,
+            label: item.name,
+            value: item.path,
+            required: item.required ? 'Y' : 'N',
+          }
+        }
+      })
+    }
+    if (namelist.code == '0') {
+      const data = loopTree(namelist.body)
+      console.log('data---', data)
+      setTreeData(data)
+    }
+  }
+
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
@@ -282,49 +321,13 @@ function Index(props) {
               maxHeight: 400,
               overflow: 'auto',
             }}
+            ref={treeSelectRef}
             placeholder="Please select"
             allowClear
             treeDefaultExpandAll
             disabled={options.record?.disabled ? true : false}
-            onSearch={async (value) => {
-              if (value == '') {
-                return
-              }
-              const rootConfigNo = findRootConfigNo(dataSource, options.record?.id)
-              const namelist = await queryFieldList({
-                epNo,
-                name: value,
-                isOnline: true,
-                validateType,
-                rootConfigNo
-              })
-              const loopTree = (data) => {
-                return data.map((item) => {
-                  if (item.children) {
-                    const newChildren = loopTree(item.children)
-                    return {
-                      ...item,
-                      label: item.name,
-                      value: item.path,
-                      required: item.required ? 'Y' : 'N',
-                      children: newChildren.length > 0 ? newChildren : undefined,
-                    }
-                  } else {
-                    return {
-                      ...item,
-                      label: item.name,
-                      value: item.path,
-                      required: item.required ? 'Y' : 'N',
-                    }
-                  }
-                })
-              }
-              if (namelist.code == '0') {
-                const data = loopTree(namelist.body)
-                console.log('data---', data)
-                setTreeData(data)
-              }
-            }}
+            onFocus={() => treeSelectSearch('', options)}
+            onSearch={(value) => treeSelectSearch(value, options)}
             onChange={(value, label, extra) => {
               treeChange(value, label, extra, options)
             }}
