@@ -26,6 +26,7 @@ import {
   UploadFile,
   UploadBatch
 } from '@/components/antdView'
+import { getQConfig } from '@/services/common'
 import { uploadFileWithUrl,batchUploadFile } from '@/utils/file'
 
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
@@ -96,6 +97,11 @@ class List extends MyBasePage {
     pageSize: 10,
     totalCount: 0,
     lastParam: {}, //保存上一次
+    releaseLimitData: {
+      diffRateByPassAndOnline:'0.1', // 规则1 
+      divisionRateByPassAndOnline:'2', // 规则2 
+      diffCountRate:'0.1', // 规则3
+    },
   }
   constructor(props) {
     super(props)
@@ -104,8 +110,7 @@ class List extends MyBasePage {
     const releaseOrderNo = querystring('releaseOrderNo', location.href)
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
-    //const tarNo = querystring('releaseOrderNo', location.href)
-    console .log('releaseOrderNo', releaseOrderNo)
+   
     return {
       qconfigData: {
         list: qconfigList,
@@ -134,11 +139,17 @@ class List extends MyBasePage {
       }
     }
   }
+  async getQConfigLimitData () {
+       const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+     return limitData
+  }
   componentDidMount = async () => {
     let { newRuleGroup } = this.state
     const { qconfigData, publishColummns, selectParam } = this.initData()
     await this.getCommEnum()
+    const  releaseLimitData = await this.getQConfigLimitData()
 
+    console.log('releaseLimitData-----', releaseLimitData)
     const { releaseTar, totalCount } = await this.getReleaseTarList(selectParam)
     const statusForSearch = getStatusByPage(
       this.isByPassList ? 'bypassList' : 'bypassTask',
@@ -160,6 +171,7 @@ class List extends MyBasePage {
       selectParam,
       statusForSearch,
       totalCount,
+      releaseLimitData
     })
   }
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
@@ -603,6 +615,7 @@ class List extends MyBasePage {
 
   onRowClick = async (record, event) => {
     console.log("onRowClick---", record)
+    console.log("onRowClickState---", this.state)
     const { releaseTarNo, createUserId } = record
     const {
       userInfo: { account },
@@ -629,30 +642,79 @@ class List extends MyBasePage {
         method: 'GET',
        
       })
-      let diffRateByPassAndOnline = 0; // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
-      let divisionRateByPassAndOnline = 0; //规则2：旁路拒绝率/生产拒绝率​>2
-      let diffCountRate = 0; //规则3：差异量>10%
+     
+
+      let isDiffRateByPassAndOnline = false; // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+      let isDivisionRateByPassAndOnline = false; //规则2：旁路拒绝率/生产拒绝率​>2
+      let isDiffCountRate = false; //规则3：差异量>10%
+     
       if (reportContent?.code == '0' && reportContent?.body) {
-          const { bypassRejectRate, onlineRejectRate, diffCount,totalCount } = reportContent?.body
-          diffRateByPassAndOnline = Math.abs(
-            parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
-          )
-          divisionRateByPassAndOnline = Math.abs(
+          const { bypassRejectRate, onlineRejectRate, diffCount,totalCount, 
+            tripBypassRejectRate,tripOnlineRejectRate,tripDiffCount,tripTotalCount
+          } = reportContent?.body
+
+
+        //  const  diffRateByPassAndOnline = Math.abs(
+        //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
+        //   )
+        const    diffRateByPassAndOnline = Math.abs(
+          parseFloat(bypassRejectRate.replace('%', '')) - 
+          parseFloat(onlineRejectRate.replace('%', ''))
+        ) / 100;
+        // 保留1位小数（数值类型）
+          // diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
+         const  divisionRateByPassAndOnline = Math.abs(
             parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
           )
-          diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+          const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+
+
+          const  tripDiffRateByPassAndOnline = Math.abs(
+            parseFloat(tripBypassRejectRate) - parseFloat(tripOnlineRejectRate)
+          )
+          const  tripDivisionRateByPassAndOnline = Math.abs(
+            parseFloat(tripBypassRejectRate)/parseFloat(tripOnlineRejectRate)
+          )
+          const  tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
+
+           console.log("diffRateByPassAndOnline---",diffRateByPassAndOnline,tripDiffRateByPassAndOnline)
+           console.log("divisionRateByPassAndOnline---",this.state.releaseLimitData.diffRateByPassAndOnline)
+          //满足规则1
+          if(diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
+
+            || tripDiffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
+          ){
+            isDiffRateByPassAndOnline = true
+          }
+
+          // 满足规则2
+          if(divisionRateByPassAndOnline > this.state.releaseLimitData?.divisionRateByPassAndOnline
+            || tripDivisionRateByPassAndOnline > this.state.releaseLimitData?.divisionRateByPassAndOnline
+          ){
+            isDivisionRateByPassAndOnline = true
+          }
+
+         // 满足规则3
+          if(diffCountRate > this.state.releaseLimitData?.diffCountRate
+            || tripDiffCountRate > this.state.releaseLimitData?.diffCountRate
+          ){
+            isDiffCountRate = true
+          }
           
       }
+      console.log('isDiffRateByPassAndOnline--',isDiffRateByPassAndOnline)
       await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
+   
       this.setState(
         {
           currentTar: releaseTar.body[0],
           modalViewType: 'edit',
           report: report.body,
           reportContent: reportContent.body,
-          diffRateByPassAndOnline: diffRateByPassAndOnline,
-          divisionRateByPassAndOnline: divisionRateByPassAndOnline,
-          diffCountRate: diffCountRate,
+          
+           isDiffRateByPassAndOnline:isDiffRateByPassAndOnline ,// 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+           isDivisionRateByPassAndOnline:isDivisionRateByPassAndOnline ,//规则2：旁路拒绝率/生产拒绝率​>2
+           isDiffCountRate:isDiffCountRate //规则3：差异量>10%
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -768,16 +830,7 @@ class List extends MyBasePage {
         }
       }
 
-      // diffList.push(
-      // <div className="mb20 diffBorder ofa mah500">
-      // <ReactDiffViewer
-      //     leftTitle={`(线上)`}
-      //     rightTitle={`(旁路)`}
-      //     oldValue={scriptBody.leftscriptBody}
-      //     newValue={scriptBody.rightscriptBody}
-      // />
-      // </div>
-      // )
+     
       if (scenesScriptDiff && scenesScriptDiff.length > 0) {
         //只有场景下有多个脚本框，庆安搞出来的玩意，V1.8
         const colums = [
@@ -821,11 +874,7 @@ class List extends MyBasePage {
     }
   }
   updateReleaseStatus = async (releaseTarNo) => {
-    // const param = {
-    //   releaseTarNos: [releaseTarNo],
-    //   status: 'CHECK_PASSED',
-    // }
-    //const result = await this.fetchData({ url: 'configs/rule/release-tar/apply', param })
+   
     const result = await this.updateApply('CHECK_PASSED')
     if (result.code == '0') {
       WarningView({
@@ -997,11 +1046,11 @@ class List extends MyBasePage {
       currentTar: { createUserId ,releaseTarNo},
       report,// boolean值 是否有报告
       reportContent, // 报告内容
-      diffRateByPassAndOnline, // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
-      divisionRateByPassAndOnline, //规则2：旁路拒绝率/生产拒绝率​>2
-      diffCountRate, //规则3：差异量>10%
+      isDiffRateByPassAndOnline,
+      isDivisionRateByPassAndOnline,
+      isDiffCountRate
     } = this.state
-    console.log("this.state--",this.state)
+    console.log("this.state点击时--",this.state)
     const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
   
@@ -1025,8 +1074,7 @@ class List extends MyBasePage {
       content = '确定要继续操作吗?'
     }
     if(report && reportContent ){
-          if(diffRateByPassAndOnline > 0.1
-            || divisionRateByPassAndOnline > 2
+          if(isDiffRateByPassAndOnline || isDivisionRateByPassAndOnline
           ){
           
         
@@ -1038,7 +1086,7 @@ class List extends MyBasePage {
           })
           return
         }
-        if(diffCountRate > 0.1){
+        if(isDiffCountRate){
           content =  (
             <>
               <div className="info-waring cFF0000">旁路与生产差异量较大, 请谨慎发布！！</div>
@@ -1334,10 +1382,11 @@ class List extends MyBasePage {
       qconfigData = {},
       selectedBypDataSource,
       isNoopFlow,
-      diffRateByPassAndOnline, // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
-      divisionRateByPassAndOnline,  //规则2：旁路拒绝率/生产拒绝率​>2
+    
       diffCountRate, //规则3：差异量>10%
+      isDiffCountRate
     } = this.state
+    console.log("this.state--弹窗打开",this.state)
     const { publishRedux } = this.props
     console.log('this.props---', this.props, publishColummns)
     let childElem = <></>
@@ -1560,7 +1609,7 @@ class List extends MyBasePage {
                 <div className="df mb10 aic mt20">
                   <span className="fwb fs15 w140 dib">验证报告：</span>
                   {this.renderReport()}
-                  {diffCountRate > 0.1 && (
+                  {isDiffCountRate && (
                     <span className="ml10 cFF0000">旁路验证差异量较大，请谨慎发布！！！</span>
                   )}
                   

@@ -26,6 +26,7 @@ import { connect } from 'react-redux'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+import { getQConfig } from '@/services/common'
 const { TextArea } = Input
 
 import './index.ctc.css'
@@ -72,6 +73,11 @@ class Index extends MyBasePage {
     pageSize: 10,
     totalCount: 0,
     lastParam: {}, //保存上一次
+    releaseLimitData: {
+      diffRateByPassAndOnline:'0.1', // 规则1 
+      divisionRateByPassAndOnline:'2', // 规则2 
+      diffCountRate:'0.1', // 规则3
+    },
   }
   constructor(props) {
     super(props)
@@ -94,6 +100,10 @@ class Index extends MyBasePage {
       await dispatch(setPublishEnum(publishRedux.publishType))
     }
   }
+    async getQConfigLimitData () {
+         const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+       return limitData
+    }
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
     const {
       eventPoint,
@@ -172,10 +182,10 @@ class Index extends MyBasePage {
     let { newRuleGroup } = this.state
     const { qconfigData, reptColumns } = this.initData()
     await this.getCommEnum()
+    const  releaseLimitData = await this.getQConfigLimitData()
 
-    // if (!publishRedux.commEnum) {
-    //   await dispatch(setPublishType())
-    // }
+    console.log('releaseLimitData-----', releaseLimitData)
+  
 
     const { releaseTar, totalCount } = await this.getReleaseTarList()
     try {
@@ -192,6 +202,7 @@ class Index extends MyBasePage {
       qconfigData,
       reptColumns,
       totalCount,
+      releaseLimitData
     })
   }
   onAudit = async (status, type) => {
@@ -607,7 +618,7 @@ class Index extends MyBasePage {
     )
   }
   renderModalView = () => {
-    const { modalViewType, currentTar = {}, reptColumns,report,reportContent } = this.state
+    const { modalViewType, currentTar = {}, reptColumns,report,reportContent,releaseLimitData } = this.state
     const { publishRedux } = this.props
     if (modalViewType != 'edit') {
       return
@@ -628,11 +639,16 @@ class Index extends MyBasePage {
         eventStatus = 'PASSED'
       }
     }
-    let  diffCountRate = 0
+    let  isDiffCountRate 
+    let  limitDiffRate = releaseLimitData.diffCountRate
     if(report && reportContent){
-      const { diffCount,totalCount } = reportContent
+      const { diffCount,totalCount,tripDiffCount,tripTotalCount } = reportContent
      
-      diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+      const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+      const  tripDiffCountRate =  Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
+      if(diffCountRate > limitDiffRate|| tripDiffCountRate > limitDiffRate ){
+        isDiffCountRate = true
+      }
     }
     const childElem = (
       <ModalView
@@ -694,7 +710,7 @@ class Index extends MyBasePage {
         </div>
         {this.renderBtn()}
         {this.renderRemark()}
-        {diffCountRate > 0.1 && (
+        {isDiffCountRate  && (
           <div className="mb10 cFF0000 fwb mt10">旁路验证差异量较大，请谨慎发布！！！</div>
         )}
         
