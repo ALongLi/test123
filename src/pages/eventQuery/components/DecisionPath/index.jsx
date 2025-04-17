@@ -1012,7 +1012,7 @@ export default function Index(props) {
     if (domainList.includes(currentDomain?.code) && finalRiskDomain.includes(currentDomain?.code)) {
       setDomainVal(currentDomain?.code)
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === currentDomain?.code)
-    } else if (domainList.includes(finalRiskDomain[0])) { //选择出风险域结果的第一个风险域
+    } else if (domainList.includes(finalRiskDomain?.[0])) { //选择出风险域结果的第一个风险域
       setDomainVal(finalRiskDomain[0])
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === finalRiskDomain[0])
     } else if (intersectionArr.length > 0) {
