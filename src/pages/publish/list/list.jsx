@@ -668,9 +668,10 @@ class List extends MyBasePage {
           const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
 
 
-          const  tripDiffRateByPassAndOnline = Math.abs(
-            parseFloat(tripBypassRejectRate) - parseFloat(tripOnlineRejectRate)
-          )
+          const  tripDiffRateByPassAndOnline =  Math.abs(
+            parseFloat(bypassRejectRate.replace('%', '')) - 
+            parseFloat(onlineRejectRate.replace('%', ''))
+          ) / 100;
           const  tripDivisionRateByPassAndOnline = Math.abs(
             parseFloat(tripBypassRejectRate)/parseFloat(tripOnlineRejectRate)
           )
