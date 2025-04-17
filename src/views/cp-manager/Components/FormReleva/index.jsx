@@ -60,6 +60,10 @@ function Index(props) {
   const [relatedActionChecked, setRelatedActionChecked] = useState('')
   useEffect(() => {
     let relevaData = formatAndOrLeft(fields)
+    if(relevaData.list?.length>0){
+      //把目录加粗下
+      relevaData.list[0]['title']=<b style={{ color: '#003DD8' }}>属性</b>
+    }
     setLeftSource(relevaData)
   }, [fields])
   useEffect(() => {

@@ -56,7 +56,7 @@ const formItemLayout = {
 }
 
 export const processInputValidators = (processedFields) => {
-  if (!processedFields) return []
+  if (!processedFields) return processedFields
   return processedFields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validatorConfigs, ...restField } = field
@@ -181,7 +181,7 @@ const Details = (props) => {
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
       configNo: values.configNo,
       desc: values.desc,
-      richTextDesc:values.richTextDesc,
+      richTextDesc: values.richTextDesc,
       condition: convertExpressionToStr(values.condition),
       requestFields: loopConvertField(requestFields || []),
       resultFields: loopConvertField(resultFields || []),
@@ -419,7 +419,7 @@ const Details = (props) => {
                   { required: true, message: '请输入契约编码' },
                   { validator: checkQualified },
                 ]}>
-                <Input    disabled={type == 'edit'} />
+                <Input disabled={type == 'edit'} />
               </FormItem>
             </Col>
             <Col span={24}>

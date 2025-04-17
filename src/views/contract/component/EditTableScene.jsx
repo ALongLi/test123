@@ -70,6 +70,21 @@ function Index(props) {
     return [result, deletedKeys];
   };
 
+  const findRootConfigNo = (data, targetId) => {
+    const traverse = (nodes, parent) => {
+      for (const node of nodes) {
+        if (node.id === targetId) return parent?.configNo
+        if (node.children) {
+          const found = traverse(node.children, node)
+          if (found) return found
+        }
+      }
+      return null
+    }
+    return traverse(data, null)
+  }
+
+
   function collectChildKeys(node, keys) {
     if (node.children) {
       node.children.forEach(child => {
@@ -275,11 +290,13 @@ function Index(props) {
               if (value == '') {
                 return
               }
+              const rootConfigNo = findRootConfigNo(dataSource, options.record?.id)
               const namelist = await queryFieldList({
                 epNo,
                 name: value,
                 isOnline: true,
                 validateType,
+                rootConfigNo
               })
               const loopTree = (data) => {
                 return data.map((item) => {
