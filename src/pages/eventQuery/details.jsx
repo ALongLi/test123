@@ -337,7 +337,11 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     }
     //step3:左侧树选中的key存在
     if (selectedKeys.length != 0) {
-      filteredList = filteredList.filter(item => item.categoryName.indexOf(selectedKeys[0]) > -1)
+      filteredList = filteredList.filter(item => {
+        const parts = item.categoryName.split(selectedKeys[0]) //防止点击叶子结点“业务风控-业务风险-测试”时，叶子节点“业务风控-业务风险-测试1”也被筛出来
+        const filterExtraCon = parts.slice(1).join('').length > 0 ? parts.slice(1).join('').includes('-') : true
+        return item.categoryName.indexOf(selectedKeys[0]) > -1 && filterExtraCon
+      })
     }
     const fetData = {
       ...featureList,

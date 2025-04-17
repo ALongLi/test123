@@ -167,8 +167,9 @@ const treeNodeType = {
 
 let propertiesMap, golobalNode
 export default function Index(props) {
-  const { details, properties, decisionFlowIndicators, decisionResult = [] } = props
+  const { details, properties, decisionFlowIndicators, decisionResult = [], finalRiskDomain } = props
   // const [details, setDetail] = useState(props.details)
+
   propertiesMap = properties
   const ruleFormRef = useRef()
   const treeDataRef = useRef()
@@ -338,7 +339,7 @@ export default function Index(props) {
       const curNode = findTreeNode(execTreeData, item[0], 'key')
       debugger
       setNode(curNode)
-      nodeRef.current=curNode
+      nodeRef.current = curNode
       setRiskObj(curNode?.riskResult)
       setDTkey({
         ...dtKey,
@@ -697,12 +698,12 @@ export default function Index(props) {
             }
           }
         } else {
-          console.log(ruleNode)
-          const formatRuleNode = formatBackDomData(ruleNode || [], properties)
-          console.log('formatRuleNode',formatRuleNode)
-          ruleFormRef.current.setFieldsValue({
-            ruleNode: formatRuleNode||{},
-          })
+          const formatRuleNode = formatBackDomData(ruleNode, properties)
+          setTimeout(() => {
+            ruleFormRef?.current?.setFieldsValue({
+              ruleNode: formatRuleNode,
+            })
+          }, 100)
         }
         setDescObj({
           type: curNode.type,
@@ -806,7 +807,7 @@ export default function Index(props) {
                             }
                           }
                           if (nodeRef?.current?.typeCode == 'DI') {  //决策指标的默认值直接从properties拿
-                            item2.runtimeValue = propertiesMap?.[leftValue]+''
+                            item2.runtimeValue = propertiesMap?.[leftValue] + ''
                           }
                         })
                       })
@@ -1007,9 +1008,13 @@ export default function Index(props) {
       }))
       .filter((item) => item.label)
     let curTreeData
-    if (domainList.includes(currentDomain?.code)) {
+    // 逻辑改掉了--改成初始选择出结果的那个风险域；如果出结果的风险域(可能多个风险域的决策分一样)包含当前风险域，则默认选择当前风险域
+    if (domainList.includes(currentDomain?.code) && finalRiskDomain.includes(currentDomain?.code)) {
       setDomainVal(currentDomain?.code)
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === currentDomain?.code)
+    } else if (domainList.includes(finalRiskDomain[0])) { //选择出风险域结果的第一个风险域
+      setDomainVal(finalRiskDomain[0])
+      curTreeData = domainsTreePath.filter((item) => item.riskDomain === finalRiskDomain[0])
     } else if (intersectionArr.length > 0) {
       // 有权限的域，单不在当前域，则默认选择第一个
       setDomainVal(intersectionArr[0])
@@ -1049,7 +1054,7 @@ export default function Index(props) {
     })
     //end
     setNode(syncdata[0])
-    nodeRef.current=syncdata[0]
+    nodeRef.current = syncdata[0]
     setRiskObj(syncdata[0]?.riskResult)
   }, [details])
 
@@ -1071,7 +1076,7 @@ export default function Index(props) {
                 const curNode = findTreeNode([...treeData.sync, treeData.async], dtKey[value], 'key')
                 debugger
                 setNode(curNode)
-                nodeRef.current=curNode
+                nodeRef.current = curNode
                 setRiskObj(curNode?.riskResult)
               }
               setRuleHit('hit') //规则集选中状态恢复初始(命中)
