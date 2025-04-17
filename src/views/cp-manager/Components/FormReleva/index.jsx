@@ -295,7 +295,6 @@ function Index(props) {
                 configVersion={ruleVersion}
                 configType="mergeData"
                 highlightID={[]}
-                attrFeature={leftSource}
                 mode={type}
               />
             )}

@@ -187,15 +187,15 @@ const Index = (props) => {
     }
   }
   const onSkip=async()=>{
-    const hide = message.loading('跳过验证')
     let res = await skip({
       flowName:ruleNo,
       ruleVersion
     })
-    hide()
     if (res.code === '0') {
       message.success('验证成功')
       await queryValidList()
+    }else{
+      message.error(res.message)
     }
   }
   // 查询
