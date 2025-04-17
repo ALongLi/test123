@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react'
-import { Col, Table, Row, Tree, Card, Modal, Tag, Radio, Segmented, message } from 'antd'
+import { Col, Table, Row, Tree, Card, Modal, Tag, Radio, Segmented, message, Select, Input } from 'antd'
 import { LeftCircleTwoTone, RightCircleTwoTone } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import ProDescriptions from '@ant-design/pro-descriptions'
@@ -433,7 +433,7 @@ export default function Index(props) {
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
       if (curNode?.typeCode == 'DI') {
         const { parentFlowId, id, nodeId } = node
-        const parentNode = findTreeNode([...treeData.sync, ...treeData.async], 'test_1691_shibieziliu_yibu丨SF', 'key')
+        const parentNode = findTreeNode([...treeData.sync, ...treeData.async], parentFlowId + '丨SF', 'key')
         const {
           graphVersion: version,
           ruleNode,
@@ -903,8 +903,91 @@ export default function Index(props) {
                     })
                     break
                   case NODE_TYPE.ASSIGN: //决策指标点击
-                    console.log('1111赋值节点', data)
                     console.log(JSON.parse(data.busiData.expression))
+                    let expression = JSON.parse(data.busiData.expression)
+                    Modal.info({
+                      width: 1000,
+                      icon: null,
+                      title: '赋值节点',
+                      content: (
+                        <div style={{marginTop:'24px'}}>
+                          <Col span={24}>
+                            {expression?.assignmentStatements?.map((item) => {
+                              return (
+                                <>
+                                  {/* <div key={item.id} className="mb10 df aic"> */}
+                                  <Row key={item.id} gutter={16} className="mb10">
+                                    <Col span={12}>
+                                      <span className="dib w70b">
+                                        <Input
+                                          labelInValue
+                                          className="w100b"
+                                          defaultValue={item.rightValue}
+                                          placeholder="请选择识别节点"
+                                          readOnly></Input>
+                                      </span>
+                                      <span className="ml16  " style={{ width: 'calc(30% - 16px)' }}>
+                                        <Select
+                                          defaultValue={item?.rightType || 'script'}
+                                          placeholder="请选择赋值格式"
+                                          className="w100b"
+                                          open={false}>
+                                          <Option value="script">脚本</Option>
+                                          <Option value="decision_table">决策表</Option>
+                                        </Select>
+                                      </span>
+                                    </Col>
+                                    <Col span={8}>
+                                      <span className="w100b">
+                                        <Input
+                                          placeholder="指标赋值"
+                                          style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                                          defaultValue={item.rightValue}
+                                          readOnly
+                                        />
+                                      </span>
+                                    </Col>
+                                  </Row>
+
+                                  {/* </div> */}
+
+                                  {item.rightType == 'decision_table' && item.rightValue.inputs && (
+                                    <Row gutter={16} className="mb10">
+                                      <Col span={12}>
+                                        <Card size="small" title="决策表入参">
+                                          <ProTable
+                                            pagination={false}
+                                            style={{ border: '1px solid #E5E5E5' }}
+                                            options={false}
+                                            search={false}
+                                            toolBarRender={false}
+                                            headerTitle=""
+                                            rowKey={'key'}
+                                            scroll={{ y: 500 }}
+                                            columns={decisionTablecols}
+                                            dataSource={item.rightValue.inputs}></ProTable>
+                                        </Card>
+                                      </Col>
+                                      <Col span={8}>
+                                        <Card size="small" title="决策表出参">
+                                          <Select
+                                            // labelInValue
+                                            className="w100b"
+                                            open={false}
+                                            value={item.rightValue?.output}
+                                            placeholder="请选择出参"
+                                            options={item.rightValue?.fields}></Select>
+                                        </Card>
+                                      </Col>
+                                    </Row>
+                                  )}
+                                </>
+                              )
+                            })}
+                          </Col>
+                        </div>
+                      ),
+                    })
 
                     break
                 }
