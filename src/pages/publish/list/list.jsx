@@ -657,12 +657,12 @@ class List extends MyBasePage {
         //  const  diffRateByPassAndOnline = Math.abs(
         //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
         //   )
-        let  diffRateByPassAndOnline = (
+        const    diffRateByPassAndOnline = Math.abs(
           parseFloat(bypassRejectRate.replace('%', '')) - 
           parseFloat(onlineRejectRate.replace('%', ''))
         ) / 100;
         // 保留1位小数（数值类型）
-          diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
+          // diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
          const  divisionRateByPassAndOnline = Math.abs(
             parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
           )
@@ -681,6 +681,7 @@ class List extends MyBasePage {
            console.log("divisionRateByPassAndOnline---",this.state.releaseLimitData.diffRateByPassAndOnline)
           //满足规则1
           if(diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
+
             || tripDiffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
           ){
             isDiffRateByPassAndOnline = true
@@ -699,9 +700,11 @@ class List extends MyBasePage {
           ){
             isDiffCountRate = true
           }
+          
       }
+      console.log('isDiffRateByPassAndOnline--',isDiffRateByPassAndOnline)
       await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
-    
+   
       this.setState(
         {
           currentTar: releaseTar.body[0],
