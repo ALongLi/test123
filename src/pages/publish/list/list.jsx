@@ -42,7 +42,6 @@ import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
-import { add } from '@/services/data-view'
 
 //是否从发布管理进来的
 
