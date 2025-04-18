@@ -440,7 +440,6 @@ export default function Index(props) {
       setRiskObj(curNode?.riskResult)
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
       if (curNode?.typeCode == 'DI') {
-        debugger
         const { parentFlowId, id, nodeId } = node
         const parentNode = findTreeNode([...treeData.sync, ...treeData.async], parentFlowId + '丨SF', 'key')
         const {
@@ -471,7 +470,7 @@ export default function Index(props) {
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             nodeRef.current = {
               ...nodeRef.current,
-              dIHighlightNodes: hilightIds || []
+              highlightNodes: hilightIds || [],
             }
           }
         } else {
@@ -544,6 +543,19 @@ export default function Index(props) {
             flowObj.layout.adaptive()
             const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
+            if (curNode.typeCode == 'SF') { //找到其识别子流
+              let { body } = await identiDetail({ //识别子流的主决策流
+                treeNo: curNode.id,//所属识别子流
+                ruleVersion: curNode?.version,
+                skipDomain: true,
+              })
+            }
+            nodeRef.current = {
+              ...nodeRef.current,
+              highlightNodes: hilightIds || [],
+              masterDecisionFlow: body?.masterDecisionFlowNo||''
+            }
+
           } else {
             const flow = new FlowChart({
               containerId: 'flow-strategy',
@@ -567,13 +579,14 @@ export default function Index(props) {
                       conditionObj.conditions.forEach((item) => {
                         item.conditions.forEach((item2) => {
                           const { id, leftValue, leftType } = item2
-                          if (highlightID.includes(id)) {
+                          if (nodeRef.current.highlightNodes.includes(nodeId)) {
                             // 高亮的id，运行了，找到运行时的值
                             if (leftType == 'DECISION_INDICATOR') {
                               // 指标节点
+                              const masterFlowId = nodeRef.current.masterDecisionFlow
                               const flowObj =
-                                decisionFlowIndicators.filter(
-                                  (item) => item.flowId == golobalNode.parent
+                                decisionFlowIndicators.filter( //tree上点击识别子流节点时，后端并没返回parent,因此自己去写接口请求
+                                  (item) => item.flowId == golobalNode.parent || item.flowId == nodeRef.current.masterDecisionFlow
                                 )?.[0] || {}
                               item2.runtimeValue = flowObj?.indicators?.filter(
                                 (item) => item.name == leftValue
@@ -706,7 +719,6 @@ export default function Index(props) {
                     console.log(JSON.parse(data.busiData.expression))
                     let expression = JSON.parse(data.busiData.expression)
                     // 找指标的运行值，需要从decisionFlowIndicators取，又需要当前节点的主决策流取区分 --'platcredit_1_async_cqtz_mainflow'
-                    console.log('nodeRef.current', nodeRef.current)
                     const masterFlowId = nodeRef.current.masterDecisionFlow
                     expression.assignmentStatements.forEach((item2) => {
                       const { id, leftValue, leftType } = item2
@@ -716,12 +728,11 @@ export default function Index(props) {
                         decisionFlowIndicators.filter(
                           (item) => item.flowId == masterFlowId
                         )?.[0] || {}
-                      console.log('flowObj', flowObj)
                       // 再找到指标运行值
                       const targetIndicator = flowObj?.indicators?.filter(
                         (item) => item.name == leftValue
                       )?.[0]
-                      if (nodeRef?.current?.dIHighlightNodes.includes(nodeId)) {
+                      if (nodeRef?.current?.highlightNodes.includes(nodeId)) {
                         item2.runtimeValue = targetIndicator?.value
                       }
                       item2.leftValue = leftValue + (targetIndicator.desc ? '(' + targetIndicator?.desc + ')' : '')
