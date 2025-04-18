@@ -676,9 +676,6 @@ class List extends MyBasePage {
             parseFloat(tripBypassRejectRate)/parseFloat(tripOnlineRejectRate)
           )
           const  tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
-
-           console.log("diffRateByPassAndOnline---",diffRateByPassAndOnline,tripDiffRateByPassAndOnline)
-           console.log("divisionRateByPassAndOnline---",this.state.releaseLimitData.diffRateByPassAndOnline)
           //满足规则1
           if(diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
 
