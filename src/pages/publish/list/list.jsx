@@ -42,7 +42,6 @@ import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
-import { add } from '@/services/data-view'
 
 //是否从发布管理进来的
 
@@ -669,9 +668,10 @@ class List extends MyBasePage {
           const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
 
 
-          const  tripDiffRateByPassAndOnline = Math.abs(
-            parseFloat(tripBypassRejectRate) - parseFloat(tripOnlineRejectRate)
-          )
+          const  tripDiffRateByPassAndOnline =  Math.abs(
+            parseFloat(tripBypassRejectRate.replace('%', '')) - 
+            parseFloat(tripOnlineRejectRate.replace('%', ''))
+          ) / 100;
           const  tripDivisionRateByPassAndOnline = Math.abs(
             parseFloat(tripBypassRejectRate)/parseFloat(tripOnlineRejectRate)
           )
@@ -989,6 +989,7 @@ class List extends MyBasePage {
         <div className="mt20 tar">
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
+          终止{this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
             {this.pageTitle}通过
