@@ -44,7 +44,7 @@ export default function Index(props) {
   const isShowTip = getCookie('rsk-nse-andor')
   const datalength = data ? String(data.length) : 0
   const [treeSelectData, setTreeData] = useState({})
-  const [isFullScreen,setFullSceeen]=useState(false)
+  const [isFullScreen, setFullSceeen] = useState(false)
   const [open, setOpen] = useState(true)
   const [operatorData, setOperator] = useState({})
   const [conditData, setCondition] = useState(() => {
@@ -327,48 +327,59 @@ export default function Index(props) {
     })
     return opt.join(' && ')
   }
+  const renderTips = () => {
+    if (mode == 'exec') {
+      //状态是exec(执行阶段)，不显示tips
+      return <></>
+    }
+    if (isShowTip == '1') {
+      //已经展示过的，不再展示
+      return <></>
+    }
+    return (
+      <div id="andTips" className="pa t-120" style={{ left: '40%' }}>
+        <div className="bgc6767f7 l50b cffffff pt5 pl10 pr10 pb5">
+          <div className="tac">新版操作tips</div>
+          <hr className="mt5 mb5" />
+          <div>1、规则组允许拖动调整顺序</div>
+          <div>2、规则行允许组内拖动调整顺序</div>
+          <div className="tar cffffff mt10">
+            <a
+              className="cffffff"
+              onClick={() => {
+                setCookie(
+                  'rsk-nse-andor',
+                  '1',
+                  new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365),
+                  '/',
+                  ''
+                )
+                const div = document.getElementsByClassName('andTips')
+                div.style.display = 'none'
+              }}>
+              知道了
+            </a>
+          </div>
+        </div>
+        <div className="triangle"></div>
+      </div>
+    )
+  }
 
   return (
     <>
-      <div className={isFullScreen?'fullscreen':""}>
+      <div className={isFullScreen ? 'fullscreen' : ''}>
         <div className="tools">
           <Tooltip placement="bottom" title={'切换全屏'}>
-            <FullscreenOutlined onClick={()=>{
-              setFullSceeen(!isFullScreen)
-            }} />
+            <FullscreenOutlined
+              onClick={() => {
+                setFullSceeen(!isFullScreen)
+              }}
+            />
           </Tooltip>
         </div>
         <div className="andor_root pr">
-          {isShowTip != '1' && (
-            //这是一段tips，过一段时间会下线掉
-            <div id="andTips" className="pa t-120" style={{ left: '40%' }}>
-              <div className="bgc6767f7 l50b cffffff pt5 pl10 pr10 pb5">
-                <div className="tac">新版操作tips</div>
-                <hr className="mt5 mb5" />
-                <div>1、规则组允许拖动调整顺序</div>
-                <div>2、规则行允许组内拖动调整顺序</div>
-                <div className="tar cffffff mt10">
-                  <a
-                    className="cffffff"
-                    onClick={() => {
-                      setCookie(
-                        'rsk-nse-andor',
-                        '1',
-                        new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365),
-                        '/',
-                        ''
-                      )
-                      const div = document.getElementById('andTips')
-                      div.style.display = 'none'
-                    }}>
-                    知道了
-                  </a>
-                </div>
-              </div>
-              <div className="triangle"></div>
-            </div>
-          )}
-
+          {renderTips()}
           <div className="pl20 mb10 pr">
             {/* {['add', 'edit'].includes(mode) && (
               <>
