@@ -30,6 +30,8 @@ export default function Index(props) {
     edit,
     isRuleFlag,
     highlightID,
+    configNo,
+    configType
   } = props
   const isLargeScreen = window.innerWidth > 1440 ? true : false //是否是大屏幕
   //根据执行情况，给行设置个className
@@ -186,7 +188,8 @@ export default function Index(props) {
             style={{ width: '350px' }}
             value={value.leftValue}
             dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
-            placeholder="请选择左值(特征、属性、指标)"
+            //数据合并显示文案略有差异
+            placeholder={configType=='mergeData'?"请选择左值(属性)": "请选择左值(特征、属性、指标)"}
             allowClear
             treeDefaultExpandAll
             // onChange={onChange}

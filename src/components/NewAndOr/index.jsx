@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useImperativeHandle, memo, useRef } from 'react'
-import { Input, Select, message, Button, Modal, Radio, Popover } from 'antd'
+import { Input, Select, message, Button, Modal, Radio, Popover, Tooltip } from 'antd'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import {
@@ -8,6 +8,7 @@ import {
   DeleteOutlined,
   SafetyOutlined,
   PlusOutlined,
+  FullscreenOutlined,
 } from '@ant-design/icons'
 import { ReactSortable } from 'react-sortablejs'
 import { EnglishPrefix } from './config'
@@ -43,6 +44,7 @@ export default function Index(props) {
   const isShowTip = getCookie('rsk-nse-andor')
   const datalength = data ? String(data.length) : 0
   const [treeSelectData, setTreeData] = useState({})
+  const [isFullScreen, setFullSceeen] = useState(false)
   const [open, setOpen] = useState(true)
   const [operatorData, setOperator] = useState({})
   const [conditData, setCondition] = useState(() => {
@@ -236,6 +238,8 @@ export default function Index(props) {
           edit={editCondit}
           isRuleFlag={isRuleFlag}
           highlightID={highlightID}
+          configNo={configNo}
+          configType={configType}
         />
       )
     })
@@ -323,140 +327,160 @@ export default function Index(props) {
     })
     return opt.join(' && ')
   }
+  const renderTips = () => {
+    if (mode == 'exec') {
+      //状态是exec(执行阶段)，不显示tips
+      return <></>
+    }
+    if (isShowTip == '1') {
+      //已经展示过的，不再展示
+      return <></>
+    }
+    return (
+      <div id="andTips" className="pa t-120" style={{ left: '40%' }}>
+        <div className="bgc6767f7 l50b cffffff pt5 pl10 pr10 pb5">
+          <div className="tac">新版操作tips</div>
+          <hr className="mt5 mb5" />
+          <div>1、规则组允许拖动调整顺序</div>
+          <div>2、规则行允许组内拖动调整顺序</div>
+          <div className="tar cffffff mt10">
+            <a
+              className="cffffff"
+              onClick={() => {
+                setCookie(
+                  'rsk-nse-andor',
+                  '1',
+                  new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365),
+                  '/',
+                  ''
+                )
+                const div = document.getElementById('andTips')
+                div.style.display = 'none'
+              }}>
+              知道了
+            </a>
+          </div>
+        </div>
+        <div className="triangle"></div>
+      </div>
+    )
+  }
 
   return (
     <>
-      <div className="andor_root pr">
-        {isShowTip != '1' && (
-          //这是一段tips，过一段时间会下线掉
-          <div id='andTips' className="pa t-120" style={{ left: '40%' }}>
-            <div className="bgc6767f7 l50b cffffff pt5 pl10 pr10 pb5">
-              <div className="tac">新版操作tips</div>
-              <hr className="mt5 mb5" />
-              <div>1、规则组允许拖动调整顺序</div>
-              <div>2、规则行允许组内拖动调整顺序</div>
-              <div className="tar cffffff mt10">
-                <a
-                  className="cffffff"
-                  onClick={() => {
-                    setCookie(
-                      'rsk-nse-andor',
-                      '1',
-                      new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365),
-                      '/',
-                      ''
-                    )
-                    const div=document.getElementById('andTips')
-                    div.style.display='none'
-                  }}>
-                  知道了
-                </a>
-              </div>
-            </div>
-            <div className="triangle"></div>
-          </div>
-        )}
-
-        <div className="pl20 mb10 pr">
-          {/* {['add', 'edit'].includes(mode) && (
+      <div className={isFullScreen ? 'fullscreen' : ''}>
+        <div className="tools">
+          <Tooltip placement="bottom" title={'切换全屏'}>
+            <FullscreenOutlined
+              onClick={() => {
+                setFullSceeen(!isFullScreen)
+              }}
+            />
+          </Tooltip>
+        </div>
+        <div className="andor_root pr">
+          {renderTips()}
+          <div className="pl20 mb10 pr">
+            {/* {['add', 'edit'].includes(mode) && (
               <>
                 <div className="cff0000">操作小提示：</div>
                 <div className="cff0000">1.点击条件组空白处可拖动组</div>
                 <div className="cff0000">2.点击行元素，可拖动行内顺序</div>
               </>
             )} */}
-          {mode == 'exec' && (
-            <>
-              <span className="c09aa00">绿色代表执行结果true,</span>
-              <span className="cff0000">红色代表执行结果false,</span>
-              <span className="">无颜色代表未执行到</span>
-            </>
-          )}
-          <div className="pa pt5 b0 r20 fs16 fwb w50b tar">{calculateCondition()}</div>
-        </div>
-        <div className="df">
-          <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
-            <span className="w20 dib bgcd9e9f1 h40 pa t40b l-10 c0980f5 tac lh40 fwb">且</span>
+            {mode == 'exec' && (
+              <>
+                <span className="c09aa00">绿色代表执行结果true,</span>
+                <span className="cff0000">红色代表执行结果false,</span>
+                <span className="">无颜色代表未执行到</span>
+              </>
+            )}
+            <div className="pa pt5 b0 r20 fs16 fwb w50b tar">{calculateCondition()}</div>
           </div>
-          <div className="w95b">
-            <ReactSortable
-              disabled={mode == 'view' ? true : false}
-              list={conditData.conditions}
-              setList={(newList) => {
-                const newdata = cloneDeep(conditData)
-                newdata.conditions = newList
-                setCondition(newdata)
-              }}>
-              {conditData.conditions.map((item, index) => {
-                return (
-                  <div className="expressItem" key={item.id}>
-                    <div className="df jcsb">
-                      <Input
-                        style={{ width: '200px', marginBottom: '20px' }}
-                        defaultValue={item.alias}
-                        placeholder="请输入描述"
-                        onChange={(e) => {
-                          const newdata = cloneDeep(conditData)
-                          newdata.conditions[index]['alias'] = e.target.value
-                          setCondition(newdata)
-                        }}
-                      />
-                      {['add', 'edit'].includes(mode) && (
-                        <div>
-                          <a onClick={() => addGroup(index, 'copy')}>
-                            <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
-                          </a>
-                          <a onClick={() => delGroup(index)}>
-                            <DeleteOutlined className="fs20 cff0000" />
-                          </a>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="df">
-                      {/* 这里是左侧且标识 */}
-                      <div className="mih80 w1 bgcefa907 ml20 mr20 pr">
-                        <span className="w20 dib bgcfceac7 h40 pa t30b l-10 cefa907 tac lh40 fwb">
-                          或
-                        </span>
+          <div className="df">
+            <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
+              <span className="w20 dib bgcd9e9f1 h40 pa t40b l-10 c0980f5 tac lh40 fwb">且</span>
+            </div>
+            <div className="w95b">
+              <ReactSortable
+                disabled={mode == 'view' ? true : false}
+                list={conditData.conditions}
+                setList={(newList) => {
+                  const newdata = cloneDeep(conditData)
+                  newdata.conditions = newList
+                  setCondition(newdata)
+                }}>
+                {conditData.conditions.map((item, index) => {
+                  return (
+                    <div className="expressItem" key={item.id}>
+                      <div className="df jcsb">
+                        <Input
+                          style={{ width: '200px', marginBottom: '20px' }}
+                          defaultValue={item.alias}
+                          placeholder="请输入描述"
+                          onChange={(e) => {
+                            const newdata = cloneDeep(conditData)
+                            newdata.conditions[index]['alias'] = e.target.value
+                            setCondition(newdata)
+                          }}
+                        />
+                        {['add', 'edit'].includes(mode) && (
+                          <div>
+                            <a onClick={() => addGroup(index, 'copy')}>
+                              <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
+                            </a>
+                            <a onClick={() => delGroup(index)}>
+                              <DeleteOutlined className="fs20 cff0000" />
+                            </a>
+                          </div>
+                        )}
                       </div>
-                      {/* 这里是每行的条件 */}
-                      <div className="w100b">{renderConditItem(item, index)}</div>
+
+                      <div className="df">
+                        {/* 这里是左侧且标识 */}
+                        <div className="mih80 w1 bgcefa907 ml20 mr20 pr">
+                          <span className="w20 dib bgcfceac7 h40 pa t30b l-10 cefa907 tac lh40 fwb">
+                            或
+                          </span>
+                        </div>
+                        {/* 这里是每行的条件 */}
+                        <div className="w100b">{renderConditItem(item, index)}</div>
+                      </div>
                     </div>
-                  </div>
-                )
-              })}
-            </ReactSortable>
+                  )
+                })}
+              </ReactSortable>
+            </div>
           </div>
+          {['add', 'edit'].includes(mode) && (
+            <div className="pl60 mt20">
+              <Button
+                icon={<PlusOutlined className="c015fac" />}
+                className="c0b8cf6 fwb"
+                onClick={() => {
+                  const index = conditData.conditions.length - 1
+                  //在数组末尾添加一条
+                  addGroup(index)
+                }}>
+                添加且条件
+              </Button>
+            </div>
+          )}
         </div>
-        {['add', 'edit'].includes(mode) && (
-          <div className="pl60 mt20">
-            <Button
-              icon={<PlusOutlined className="c015fac" />}
-              className="c0b8cf6 fwb"
-              onClick={() => {
-                const index = conditData.conditions.length - 1
-                //在数组末尾添加一条
-                addGroup(index)
-              }}>
-              添加且条件
+        {['edit', 'add', 'view'].includes(mode) && (
+          <div className="mt20 tac">
+            <Button type="primary" className="mr10" onClick={allCheck}>
+              条件校验
             </Button>
+
+            {configType && (
+              <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+                测试
+              </Button>
+            )}
           </div>
         )}
       </div>
-      {['edit', 'add', 'view'].includes(mode) && (
-        <div className="mt20 tac">
-          <Button type="primary" className="mr10" onClick={allCheck}>
-            条件校验
-          </Button>
-
-          {configType && (
-            <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
-              测试
-            </Button>
-          )}
-        </div>
-      )}
 
       <TestModal
         testModalData={testModalData}
