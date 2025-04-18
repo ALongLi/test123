@@ -611,7 +611,6 @@ class List extends MyBasePage {
     const end = new Date(endTime);
     const diff = end - start; // 时间差毫秒数
     const minutes =Math.round(diff / (1000 * 60) * 10) / 10; // 转换为分钟
-    console.log("minutes---", minutes)
     return minutes < 10; // 小于10分钟返回true，否则false
   }
   onRowClick = async (record, event) => {
@@ -623,8 +622,6 @@ class List extends MyBasePage {
       verifyEndTime
     } = record
     const bypassDiffTime = this.checkTimeDifference(verifyStartTime, verifyEndTime)
-    console.log("bypassDiffTime---", bypassDiffTime)
-    console.log('epNos===',epNos,epNos.length)
     const {
       userInfo: { account },
       publishRedux,
@@ -715,7 +712,6 @@ class List extends MyBasePage {
           isDiffTime = true
         }
       }
-      console.log('isDiffTime--',isDiffTime)
       await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
    
       this.setState(
@@ -759,7 +755,6 @@ class List extends MyBasePage {
     }
     // cancelAudit 取消审核
     if (className == 'cancelAudit') {
-      console.log('releaseTar---', releaseTar)
       this.setState(
         {
           currentTar: releaseTar.body[0],
@@ -964,8 +959,6 @@ class List extends MyBasePage {
     } = this.props
     const { currentTar,
     } = this.state
-    console.log('this.state按钮区域展示', this.state)
-    console.log('this.props', this.props)
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
        
@@ -1065,7 +1058,6 @@ class List extends MyBasePage {
       isDiffCountRate,
       isDiffTime
     } = this.state
-    console.log("this.state点击时--",this.state)
     const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
   
@@ -1226,7 +1218,6 @@ class List extends MyBasePage {
       //离线验证完成状态，还要把旁路时间加进去
       params['time'] = byPassConfigMap[selectedBypPass]
     }
-    console.log('params提交入参', params)
     // 暂时注释 提交接口
     if (publishType == '0') {
       result = await this.fetchData({
