@@ -17,7 +17,7 @@ import {
   flowNodeDetail,
   identiDetail,
   masterFlowDetail,
-  masterFlowIndicator
+  masterFlowIndicator,
 } from '@/services/flow'
 import { useState } from 'react'
 
@@ -339,7 +339,10 @@ export default function Index(props) {
       const curNode = findTreeNode(execTreeData, item[0], 'key')
       debugger
       setNode(curNode)
-      nodeRef.current = curNode
+      nodeRef.current = {
+        nodeData: curNode,
+        ...nodeRef.current
+      }
       setRiskObj(curNode?.riskResult)
       setDTkey({
         ...dtKey,
@@ -350,6 +353,10 @@ export default function Index(props) {
   const domainChange = (e) => {
     const val = e.target.value
     setDomainVal(val)
+    nodeRef.current = {
+      ...nodeRef.current,
+      currentSelectDomain: val
+    }
     if (authDomainKeys.includes(val)) {
       setNoDomainAuth(false)
     } else {
@@ -444,250 +451,23 @@ export default function Index(props) {
         seGraphVersion(version)
 
         if (version == 1) {
-          // message.info('该节点还未转换暂不支持查看')
-          // 找到当前节点的上游的主决策流 - 才能请求到赋值节点点击时的leftValue的枚举
-          // const result = await masterFlowIndicator({ flowNo: 'platcredit_1_async_cqtz_mainflow' })
-          // if (result.code == '0') {
-          //   let indicatorList = []
-          //   result.body.forEach((item) => {
-          //     indicatorList.push({
-          //       label: `${item.name}(${item.desc}) - ${item.dataType}`,
-          //       value: item.name,
-          //     })
-          //   })
-          //   setIndicator(indicatorList)
-          //   console.log('决策流指标', indicatorList)
-          //   console.log('新决策指标', attrResult)
-          //   debugger
-          // }
-
+          //找到当前节点的上游的主决策流
+          let { body } = await identiDetail({ //识别子流的主决策流
+            treeNo: parentFlowId,//所属识别子流
+            ruleVersion: parentNode?.version,
+            skipDomain: true,
+          })
+          nodeRef.current = {
+            ...nodeRef.current,
+            masterDecisionFlow: body?.masterDecisionFlowNo
+          }
+          //更新流图
           if (treeNodeHelp.flowType) {
-            if (flowObj) {
-              flowObj.updateGraphData((flowGraphJson && JSON.parse(flowGraphJson)) || {})
-              //更新完之后，再居中对齐全下
-              flowObj.layout.adaptive()
-              const hilightIds = findHilightIds(JSON.parse(flowGraphJson), curNode.hilightNodes)
-              flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
-            } else {
-              const flow = new FlowChart({
-                containerId: 'flow-strategy',
-                type: 'DECISION_METRICS',
-                mode: 'view',
-                // eslint-disable-next-line @typescript-eslint/no-empty-function
-                onNodeEdit: () => { },
-                onNodeClick: (nodeId, data) => {
-                  let routeNode = graphNodeObj.routerList.filter(
-                    (node) => data.busiData.name == node.nodeId
-                  )
-                  let highlightID = Object.keys(
-                    routeNode?.[0]?.conditionResult?.conditionResults || {}
-                  )
-                  console.log('highlightID', highlightID)
-                  switch (data.nodeData.type) {
-                    case NODE_TYPE.ROUTE:
-                    case NODE_TYPE.ROUTE_DEFAULT:
-                      if (data.busiData.expressionJson) {
-                        const conditionObj = JSON.parse(data.busiData.expressionJson)
-                        conditionObj.conditions.forEach((item) => {
-                          item.conditions.forEach((item2) => {
-                            const { id, leftValue, leftType } = item2
-                            if (highlightID.includes(id)) {
-                              // 高亮的id，运行了，找到运行时的值
-                              if (leftType == 'DECISION_INDICATOR') {
-                                // 指标节点
-                                const flowObj =
-                                  decisionFlowIndicators.filter(
-                                    (item) => item.flowId == golobalNode.parent
-                                  )?.[0] || {}
-                                item2.runtimeValue = flowObj?.indicators?.filter(
-                                  (item) => item.name == leftValue
-                                )?.[0]?.value
-                              } else {
-                                debugger
-                                item2.runtimeValue = propertiesMap?.[leftValue]
-                              }
-                            }
-                            if (node?.typeCode == 'DI') {  //决策指标的默认值直接从properties拿
-                              debugger
-                              item2.runtimeValue = propertiesMap?.[leftValue]
-                            }
-                          })
-                        })
-                        console.log('111conditionObj', conditionObj)
-
-                        setGraphNodeObj({
-                          visible: true,
-                          conditionExpression: JSON.stringify(conditionObj),
-                          highlightID: highlightID,
-                          busiData: data.busiData,
-                        })
-                      }
-                      break
-                    case NODE_TYPE.DECISION_FLOW:
-                      Modal.info({
-                        width: 1000,
-                        icon: null,
-                        title: data.nodeData.name,
-                        content: (
-                          <Table
-                            dataSource={[data.busiData]}
-                            pagination={false}
-                            columns={[
-                              {
-                                title: '决策流名称	',
-                                dataIndex: 'flowNo',
-                              },
-                              {
-                                title: '描述',
-                                dataIndex: 'desc',
-                              },
-                              {
-                                title: '操作',
-                                dataIndex: 'codes',
-                                render: (_, record) => {
-                                  return [
-                                    <>
-                                      <LinkButton
-                                        key="edit"
-                                        href={`/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`}
-                                        onClick={() => {
-                                          window.open(
-                                            `/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`
-                                          )
-                                        }}>
-                                        查看
-                                      </LinkButton>
-                                    </>,
-                                  ]
-                                },
-                              },
-                            ]}
-                          />
-                        ),
-                      })
-                      break
-                    case NODE_TYPE.RULE_SET:
-                      Modal.info({
-                        icon: null,
-                        title: data.busiData.desc,
-                        content: data.busiData.ruleSetNo,
-                      })
-                      break
-                    case NODE_TYPE.RECOGNITION_SET:
-                      setGraphNodeObj({
-                        recognitionVisible: true,
-                        busiData: data.busiData,
-                      })
-                      // window.open(
-                      //   `/flow/recognition/detailsView?ruleNo=${data?.busiData?.identificationTreeNos?.[0]}`
-                      // )
-                      break
-                    case NODE_TYPE.DECISION_TREE:
-                      Modal.info({
-                        width: 1000,
-                        icon: null,
-                        title: data.nodeData.name,
-                        content: (
-                          <Table
-                            dataSource={[data.busiData]}
-                            pagination={false}
-                            columns={[
-                              {
-                                title: '决策子流名称	',
-                                dataIndex: 'treeNo',
-                              },
-                              {
-                                title: '描述',
-                                dataIndex: 'desc',
-                              },
-                              {
-                                title: '操作',
-                                dataIndex: 'codes',
-                                render: (_, record) => {
-                                  return [
-                                    <>
-                                      <LinkButton
-                                        key="edit"
-                                        href={`/flow/deciTree/detailsView?ruleNo=${record.treeNo}`}
-                                        onClick={() => {
-                                          window.open(
-                                            `/flow/deciTree/detailsView?ruleNo=${record.treeNo}`
-                                          )
-                                        }}>
-                                        查看
-                                      </LinkButton>
-                                    </>,
-                                  ]
-                                },
-                              },
-                            ]}
-                          />
-                        ),
-                      })
-                      break
-                    case NODE_TYPE.DECISION:
-                      setGraphNodeObj({
-                        decisionVisible: true,
-                        busiData: data.busiData,
-                      })
-                      break
-                  }
-                },
-
-                graphData: flowGraphJson,
-                renderNodeContent: (nodeId, data) => {
-                  if (NODE_TYPE.ROUTE == data.nodeData.type) {
-                    return data.busiData.desc || '路由'
-                  } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
-                    return data.busiData.desc || 'default'
-                  } else if (NODE_TYPE.DECISION_FLOW == data.nodeData.type) {
-                    return data.busiData.desc || '主决策流'
-                  }
-                  if (NODE_TYPE.RECOGNITION_SET == data.nodeData.type) {
-                    if (data.busiData.desc) {
-                      let treeNoDescList = []
-                      data.busiData?.recogniList?.forEach((item) => {
-                        treeNoDescList.push(item.desc)
-                      })
-                      return (
-                        <div className="pt10 pb10 pl10 pr10">
-                          <div className="mt10 mb10">{data.busiData.desc}</div>
-                          <div className="wsbs cB9B9B9" style={{ wordBreak: 'break-all' }}>
-                            {treeNoDescList.join('\n\r')}
-                          </div>
-                        </div>
-                      )
-                    }
-                    return '识别集'
-                  } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
-                    return data.busiData.desc || '决策子流'
-                  }
-                  if (NODE_TYPE.ROUTE == data.nodeData.type) {
-                    return data.busiData.desc || '路由'
-                  } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
-                    return data.busiData.desc || 'default'
-                  } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
-                    return data.busiData.desc || '深度规则集'
-                  } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
-                    return data.busiData.desc || '决策指标'
-                  }
-                  if (NODE_TYPE.DECISION == data.nodeData.type) {
-                    return data.busiData.desc || '决策'
-                  } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
-                    return data.busiData.desc || '路由'
-                  } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
-                    return data.busiData.desc || 'default'
-                  } else if (NODE_TYPE.ASSIGN == data.nodeData.type) {
-                    return data.busiData.desc || '赋值'
-                  }
-                },
-              })
-              const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
-              setFlowObj(flow)
-              flow.highlight(hilightIds, {
-                borderColor: '#fe941b',
-              })
-            }
+            flowObj.updateGraphData((flowGraphJson && JSON.parse(flowGraphJson)) || {})
+            //更新完之后，再居中对齐全下
+            flowObj.layout.adaptive()
+            const hilightIds = findHilightIds(JSON.parse(flowGraphJson), curNode.hilightNodes)
+            flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
           }
         } else {
           const formatRuleNode = formatBackDomData(ruleNode, properties)
@@ -782,8 +562,7 @@ export default function Index(props) {
                       conditionObj.conditions.forEach((item) => {
                         item.conditions.forEach((item2) => {
                           const { id, leftValue, leftType } = item2
-                          if (highlightID.includes(id)) {
-                            console.log({ curNode, golobalNode, decisionFlowIndicators })
+                          if (highlightID.includes(id) || nodeRef?.current?.typeCode == 'DI') {
                             // 高亮的id，运行了，找到运行时的值
                             if (leftType == 'DECISION_INDICATOR') {
                               // 指标节点
@@ -798,9 +577,7 @@ export default function Index(props) {
                               item2.runtimeValue = propertiesMap?.[leftValue]
                             }
                           }
-                          if (nodeRef?.current?.typeCode == 'DI') {  //决策指标的默认值直接从properties拿
-                            item2.runtimeValue = propertiesMap?.[leftValue] + ''
-                          }
+
                         })
                       })
 
@@ -923,9 +700,29 @@ export default function Index(props) {
                   case NODE_TYPE.ASSIGN: //决策指标点击
                     console.log(JSON.parse(data.busiData.expression))
                     let expression = JSON.parse(data.busiData.expression)
-                    // 找leftValue的枚举，需要当前节点的主决策流 --'platcredit_1_async_cqtz_mainflow'
+                    // 找指标的运行值，需要从decisionFlowIndicators取，又需要当前节点的主决策流取区分 --'platcredit_1_async_cqtz_mainflow'
+                    console.log('nodeRef.current', nodeRef.current)
+                    const masterFlowId = nodeRef.current.masterDecisionFlow
+                    expression.assignmentStatements.forEach((item2) => {
+                      const { id, leftValue, leftType } = item2
+                      debugger
+                      // 找到对应主决策流
+                      const flowObj =
+                        decisionFlowIndicators.filter(
+                          (item) => item.flowId == masterFlowId
+                        )?.[0] || {}
+                      console.log('flowObj', flowObj)
+                      // 再找到指标运行值
+                      const targetIndicator = flowObj?.indicators?.filter(
+                        (item) => item.name == leftValue
+                      )?.[0]
+                      item2.runtimeValue = targetIndicator?.value
+                      item2.leftValue = leftValue + (targetIndicator.desc ? '(' + targetIndicator?.desc + ')' : '')
+                      // item2. = flowObj?.indicators?.filter(
+                      //   (item) => item.name == leftValue
+                      // )?.[0]?.value
 
-                    console.log('curnode', node)
+                    })
                     Modal.info({
                       width: 1000,
                       icon: null,
@@ -936,7 +733,6 @@ export default function Index(props) {
                             {expression?.assignmentStatements?.map((item) => {
                               return (
                                 <>
-                                  {/* <div key={item.id} className="mb10 df aic"> */}
                                   <Row key={item.id} gutter={16} className="mb10">
                                     <Col span={12}>
                                       <span className="dib w70b">
@@ -944,7 +740,7 @@ export default function Index(props) {
                                           labelInValue
                                           className="w100b"
                                           defaultValue={item.leftValue}
-                                          placeholder="请选择识别节点"
+                                          placeholder="识别节点"
                                           readOnly></Input>
                                       </span>
                                       <span className="ml16  " style={{ width: 'calc(30% - 16px)' }}>
@@ -968,40 +764,16 @@ export default function Index(props) {
                                         />
                                       </span>
                                     </Col>
+                                    <Col span={4}>
+                                      <span className="w100b">
+                                        <Input
+                                          placeholder="运行值"
+                                          defaultValue={item.runtimeValue}
+                                          readOnly
+                                        />
+                                      </span>
+                                    </Col>
                                   </Row>
-
-                                  {/* </div> */}
-
-                                  {item.rightType == 'decision_table' && item.rightValue.inputs && (
-                                    <Row gutter={16} className="mb10">
-                                      <Col span={12}>
-                                        <Card size="small" title="决策表入参">
-                                          <ProTable
-                                            pagination={false}
-                                            style={{ border: '1px solid #E5E5E5' }}
-                                            options={false}
-                                            search={false}
-                                            toolBarRender={false}
-                                            headerTitle=""
-                                            rowKey={'key'}
-                                            scroll={{ y: 500 }}
-                                            columns={decisionTablecols}
-                                            dataSource={item.rightValue.inputs}></ProTable>
-                                        </Card>
-                                      </Col>
-                                      <Col span={8}>
-                                        <Card size="small" title="决策表出参">
-                                          <Select
-                                            // labelInValue
-                                            className="w100b"
-                                            open={false}
-                                            value={item.rightValue?.output}
-                                            placeholder="请选择出参"
-                                            options={item.rightValue?.fields}></Select>
-                                        </Card>
-                                      </Col>
-                                    </Row>
-                                  )}
                                 </>
                               )
                             })}
@@ -1090,17 +862,20 @@ export default function Index(props) {
         value: key,
       }))
       .filter((item) => item.label)
-    let curTreeData
+    let curTreeData, initialDomain
     // 逻辑改掉了--改成初始选择出结果的那个风险域；如果出结果的风险域(可能多个风险域的决策分一样)包含当前风险域，则默认选择当前风险域
     if (domainList.includes(currentDomain?.code) && finalRiskDomain.includes(currentDomain?.code)) {
       setDomainVal(currentDomain?.code)
+      initialDomain = currentDomain?.code
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === currentDomain?.code)
     } else if (domainList.includes(finalRiskDomain?.[0])) { //选择出风险域结果的第一个风险域
       setDomainVal(finalRiskDomain[0])
+      initialDomain = finalRiskDomain[0]
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === finalRiskDomain[0])
     } else if (intersectionArr.length > 0) {
       // 有权限的域，单不在当前域，则默认选择第一个
       setDomainVal(intersectionArr[0])
+      initialDomain = intersectionArr[0]
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === intersectionArr[0])
     } else {
       // 没有权限的风险域数据,直接选择第一个
@@ -1133,7 +908,11 @@ export default function Index(props) {
     })
     //end
     setNode(syncdata[0])
-    nodeRef.current = syncdata[0]
+    nodeRef.current = {
+      nodeData: syncdata[0],
+      currentSelectDomain: initialDomain,//记录当前节点所在的风险域和正式/观察
+      execEngine: 'sync'
+    }
     setRiskObj(syncdata[0]?.riskResult)
   }, [details])
 
@@ -1153,9 +932,12 @@ export default function Index(props) {
               // console.log('正式/观察', value, dtKey[value])
               if (dtKey[value]) {
                 const curNode = findTreeNode([...treeData.sync, treeData.async], dtKey[value], 'key')
-                debugger
                 setNode(curNode)
-                nodeRef.current = curNode
+                nodeRef.current = {
+                  nodeData: curNode,
+                  execEngine: value,
+                  ...nodeRef.current
+                }
                 setRiskObj(curNode?.riskResult)
               }
               setRuleHit('hit') //规则集选中状态恢复初始(命中)
