@@ -354,7 +354,7 @@ export default function Index(props) {
                   '/',
                   ''
                 )
-                const div = document.getElementsByClassName('andTips')
+                const div = document.getElementById('andTips')
                 div.style.display = 'none'
               }}>
               知道了
