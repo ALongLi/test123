@@ -1633,7 +1633,7 @@ class List extends MyBasePage {
               <div className="mt20"></div>
               {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
                 <div className="df mb10 aic mt20">
-                  <span className="fwb fs15 w140 dib">验证报告222：</span>
+                  <span className="fwb fs15 w140 dib">验证报告：</span>
                   {this.renderReport()}
                   {isDiffCountRate && (
                     <span className="ml10 cFF0000">旁路验证差异量较大，请谨慎发布！！！</span>
