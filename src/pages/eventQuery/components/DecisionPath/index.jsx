@@ -440,6 +440,7 @@ export default function Index(props) {
       setRiskObj(curNode?.riskResult)
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
       if (curNode?.typeCode == 'DI') {
+        debugger
         const { parentFlowId, id, nodeId } = node
         const parentNode = findTreeNode([...treeData.sync, ...treeData.async], parentFlowId + '丨SF', 'key')
         const {
@@ -468,6 +469,10 @@ export default function Index(props) {
             flowObj.layout.adaptive()
             const hilightIds = findHilightIds(JSON.parse(flowGraphJson), curNode.hilightNodes)
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
+            nodeRef.current = {
+              ...nodeRef.current,
+              dIHighlightNodes: hilightIds || []
+            }
           }
         } else {
           const formatRuleNode = formatBackDomData(ruleNode, properties)
@@ -562,7 +567,7 @@ export default function Index(props) {
                       conditionObj.conditions.forEach((item) => {
                         item.conditions.forEach((item2) => {
                           const { id, leftValue, leftType } = item2
-                          if (highlightID.includes(id) || nodeRef?.current?.typeCode == 'DI') {
+                          if (highlightID.includes(id)) {
                             // 高亮的id，运行了，找到运行时的值
                             if (leftType == 'DECISION_INDICATOR') {
                               // 指标节点
@@ -716,12 +721,10 @@ export default function Index(props) {
                       const targetIndicator = flowObj?.indicators?.filter(
                         (item) => item.name == leftValue
                       )?.[0]
-                      item2.runtimeValue = targetIndicator?.value
+                      if (nodeRef?.current?.dIHighlightNodes.includes(nodeId)) {
+                        item2.runtimeValue = targetIndicator?.value
+                      }
                       item2.leftValue = leftValue + (targetIndicator.desc ? '(' + targetIndicator?.desc + ')' : '')
-                      // item2. = flowObj?.indicators?.filter(
-                      //   (item) => item.name == leftValue
-                      // )?.[0]?.value
-
                     })
                     Modal.info({
                       width: 1000,
