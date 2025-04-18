@@ -17,6 +17,7 @@ import {
   flowNodeDetail,
   identiDetail,
   masterFlowDetail,
+  masterFlowIndicator
 } from '@/services/flow'
 import { useState } from 'react'
 
@@ -221,7 +222,7 @@ export default function Index(props) {
   const [operResult, setOperResult] = useState([])
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
   const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
-  const [decisionIndexData, setDecisionIndexData] = useState({}) //旧的决策指标流图数据
+  const [indicator, setIndicator] = useState([]) //旧决策指标枚举
 
   useAsyncEffect(async () => {
     const operResult = await getOperators()
@@ -441,8 +442,25 @@ export default function Index(props) {
           flowGraphJson
         } = (await treeNodeHelp?.query(id, nodeId, parentFlowId, parentNode?.version)) || {}
         seGraphVersion(version)
+
         if (version == 1) {
           // message.info('该节点还未转换暂不支持查看')
+          // 找到当前节点的上游的主决策流 - 才能请求到赋值节点点击时的leftValue的枚举
+          // const result = await masterFlowIndicator({ flowNo: 'platcredit_1_async_cqtz_mainflow' })
+          // if (result.code == '0') {
+          //   let indicatorList = []
+          //   result.body.forEach((item) => {
+          //     indicatorList.push({
+          //       label: `${item.name}(${item.desc}) - ${item.dataType}`,
+          //       value: item.name,
+          //     })
+          //   })
+          //   setIndicator(indicatorList)
+          //   console.log('决策流指标', indicatorList)
+          //   console.log('新决策指标', attrResult)
+          //   debugger
+          // }
+
           if (treeNodeHelp.flowType) {
             if (flowObj) {
               flowObj.updateGraphData((flowGraphJson && JSON.parse(flowGraphJson)) || {})
@@ -905,12 +923,15 @@ export default function Index(props) {
                   case NODE_TYPE.ASSIGN: //决策指标点击
                     console.log(JSON.parse(data.busiData.expression))
                     let expression = JSON.parse(data.busiData.expression)
+                    // 找leftValue的枚举，需要当前节点的主决策流 --'platcredit_1_async_cqtz_mainflow'
+
+                    console.log('curnode', node)
                     Modal.info({
                       width: 1000,
                       icon: null,
                       title: '赋值节点',
                       content: (
-                        <div style={{marginTop:'24px'}}>
+                        <div style={{ marginTop: '24px' }}>
                           <Col span={24}>
                             {expression?.assignmentStatements?.map((item) => {
                               return (
@@ -922,7 +943,7 @@ export default function Index(props) {
                                         <Input
                                           labelInValue
                                           className="w100b"
-                                          defaultValue={item.rightValue}
+                                          defaultValue={item.leftValue}
                                           placeholder="请选择识别节点"
                                           readOnly></Input>
                                       </span>
