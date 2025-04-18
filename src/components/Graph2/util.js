@@ -44,9 +44,9 @@ export const prefixGraphData = function (graphData, runtimeValueMap = {}) {
           const { leftValue = '', leftType = '', operator = '', rightValue = '', runtimeValue = '' } = childItem
           const newLeft =
             leftValue.indexOf('-') > -1 ? leftValue : `${treePrefixEnum[leftType]}-${leftValue}`
-          let newRuntimeValue = runtimeValue
+          let newRuntimeValue = runtimeValue + ''
           if (Object.keys(runtimeValueMap).length != 0) {
-            newRuntimeValue = newRuntimeValue = runtimeValueMap?.[leftValue] || ''
+            newRuntimeValue = runtimeValueMap?.[leftValue]+'' || ''
           }
           return {
             ...childItem,
