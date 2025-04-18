@@ -2,7 +2,7 @@
     padding: 20px 20px;
 }
 .expressItem{
-    border:1px solid #a7a7a7;
+    border:1px solid #e5e7eb;
     padding: 10px;
     margin-bottom: 10px;
 }
@@ -14,4 +14,22 @@
     border-top: 10px solid #6767f7;
     margin-left: 40%;
     margin-top: 2px;
+}
+.fullscreen{
+    position: fixed;
+    background: white;
+    z-index: 100;
+    width: 100%;
+    top: 0px;
+    left: 0px;
+    height: 100%;
+    padding: 20px;
+    overflow: auto;
+}
+.tools{
+    border: 1px solid #ded8f8;
+    width: 50px;
+    padding-left: 3px;
+    padding-right: 3px;
+    text-align: center;
 }
