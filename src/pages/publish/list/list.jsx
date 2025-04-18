@@ -101,6 +101,11 @@ class List extends MyBasePage {
       divisionRateByPassAndOnline:'2', // 规则2 
       diffCountRate:'0.1', // 规则3
     },
+    isDiffRateByPassAndOnline:false ,// 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+    isDivisionRateByPassAndOnline:false ,//规则2：旁路拒绝率/生产拒绝率​>2
+    isDiffCountRate:false, //规则3：差异量>10%
+    isDiffTime:false ,// 旁路耗时过短
+
   }
   constructor(props) {
     super(props)
@@ -147,8 +152,6 @@ class List extends MyBasePage {
     const { qconfigData, publishColummns, selectParam } = this.initData()
     await this.getCommEnum()
     const  releaseLimitData = await this.getQConfigLimitData()
-
-    console.log('releaseLimitData-----', releaseLimitData)
     const { releaseTar, totalCount } = await this.getReleaseTarList(selectParam)
     const statusForSearch = getStatusByPage(
       this.isByPassList ? 'bypassList' : 'bypassTask',
@@ -370,13 +373,6 @@ class List extends MyBasePage {
   onDescChange = (e, type) => {
     const { modalViewType } = this.state
     this[type] = e.target.value.trim()
-    // if(modalViewType=="add"){
-    //     this[type]=e.target.value
-    // }else{
-    //     this.setState({
-    //         desc:e.target.value
-    //     })
-    // }
   }
   onByPassChange = (val) => {
     this.setState({
@@ -519,8 +515,6 @@ class List extends MyBasePage {
         urlType: urlTypeEnum.OLD,
       })
     }
-    console.log("批量上传fileId---",fileId)
-    console.log('批量上传reportFile----', reportFile)
   
     if (!fileId) {
       return false
@@ -611,11 +605,26 @@ class List extends MyBasePage {
       current: 1, //关闭后重新请求，页码更新
     })
   }
-
+  // 判断旁路耗时是否不足十分钟
+  checkTimeDifference (startTime, endTime) {
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+    const diff = end - start; // 时间差毫秒数
+    const minutes =Math.round(diff / (1000 * 60) * 10) / 10; // 转换为分钟
+    console.log("minutes---", minutes)
+    return minutes < 10; // 小于10分钟返回true，否则false
+  }
   onRowClick = async (record, event) => {
     console.log("onRowClick---", record)
     console.log("onRowClickState---", this.state)
-    const { releaseTarNo, createUserId } = record
+    const { releaseTarNo, createUserId ,
+      epNos,
+      verifyStartTime,
+      verifyEndTime
+    } = record
+    const bypassDiffTime = this.checkTimeDifference(verifyStartTime, verifyEndTime)
+    console.log("bypassDiffTime---", bypassDiffTime)
+    console.log('epNos===',epNos,epNos.length)
     const {
       userInfo: { account },
       publishRedux,
@@ -646,7 +655,8 @@ class List extends MyBasePage {
       let isDiffRateByPassAndOnline = false; // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
       let isDivisionRateByPassAndOnline = false; //规则2：旁路拒绝率/生产拒绝率​>2
       let isDiffCountRate = false; //规则3：差异量>10%
-     
+      let isDiffTime = false;
+      
       if (reportContent?.code == '0' && reportContent?.body) {
           const { bypassRejectRate, onlineRejectRate, diffCount,totalCount, 
             tripBypassRejectRate,tripOnlineRejectRate,tripDiffCount,tripTotalCount
@@ -694,12 +704,18 @@ class List extends MyBasePage {
          // 满足规则3
           if(diffCountRate > this.state.releaseLimitData?.diffCountRate
             || tripDiffCountRate > this.state.releaseLimitData?.diffCountRate
+
           ){
             isDiffCountRate = true
           }
           
+          
+      }else{
+        if((epNos && epNos?.length > 0 && bypassDiffTime)){
+          isDiffTime = true
+        }
       }
-      console.log('isDiffRateByPassAndOnline--',isDiffRateByPassAndOnline)
+      console.log('isDiffTime--',isDiffTime)
       await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
    
       this.setState(
@@ -708,10 +724,10 @@ class List extends MyBasePage {
           modalViewType: 'edit',
           report: report.body,
           reportContent: reportContent.body,
-          
-           isDiffRateByPassAndOnline:isDiffRateByPassAndOnline ,// 规则1：∣旁路拒绝率−生产拒绝率∣>10%
-           isDivisionRateByPassAndOnline:isDivisionRateByPassAndOnline ,//规则2：旁路拒绝率/生产拒绝率​>2
-           isDiffCountRate:isDiffCountRate //规则3：差异量>10%
+          isDiffRateByPassAndOnline:isDiffRateByPassAndOnline ,// 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+          isDivisionRateByPassAndOnline:isDivisionRateByPassAndOnline ,//规则2：旁路拒绝率/生产拒绝率​>2
+          isDiffCountRate:isDiffCountRate, //规则3：差异量>10%
+          isDiffTime:isDiffTime
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -1046,7 +1062,8 @@ class List extends MyBasePage {
       reportContent, // 报告内容
       isDiffRateByPassAndOnline,
       isDivisionRateByPassAndOnline,
-      isDiffCountRate
+      isDiffCountRate,
+      isDiffTime
     } = this.state
     console.log("this.state点击时--",this.state)
     const isUserName = account === createUserId
@@ -1093,6 +1110,16 @@ class List extends MyBasePage {
           
           )
         }
+    }
+
+    if(isDiffTime){
+      content =  (
+        <>
+          <div className="info-waring cFF0000">旁路时间过短，请确认无问题后再发布！！！</div>
+          {'确认后发布单将流转至待审核状态。'}
+        </>
+      
+      )
     }
     
    
@@ -1382,7 +1409,8 @@ class List extends MyBasePage {
       isNoopFlow,
     
       diffCountRate, //规则3：差异量>10%
-      isDiffCountRate
+      isDiffCountRate,
+      isDiffTime
     } = this.state
     console.log("this.state--弹窗打开",this.state)
     const { publishRedux } = this.props
@@ -1605,11 +1633,15 @@ class List extends MyBasePage {
               <div className="mt20"></div>
               {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
                 <div className="df mb10 aic mt20">
-                  <span className="fwb fs15 w140 dib">验证报告：</span>
+                  <span className="fwb fs15 w140 dib">验证报告222：</span>
                   {this.renderReport()}
                   {isDiffCountRate && (
                     <span className="ml10 cFF0000">旁路验证差异量较大，请谨慎发布！！！</span>
                   )}
+                   {isDiffTime && (
+                    <span className="ml10 cFF0000">旁路时间过短，请确认无问题后再发布！！！</span>
+                  )}
+                  
                   
                 </div>
               )}
