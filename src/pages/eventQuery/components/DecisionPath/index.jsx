@@ -740,6 +740,7 @@ export default function Index(props) {
                     Modal.info({
                       width: 1000,
                       icon: null,
+                      style:{marginTop:'180px'},
                       title: '赋值节点',
                       content: (
                         <div style={{ marginTop: '24px' }}>
