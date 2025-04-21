@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useCallback, useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
 import './index.scss'
 
 export default function Index(props) {
@@ -17,13 +18,15 @@ export default function Index(props) {
   const [inVos, setInVos] = useState([])
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
-  console.log('typeEnum',typeEnum)
   const [currentInVos, setCurrentInVos] = useState(inVos) // 依赖 表格数据
   const [currentOutVos, setCurrentOutVos] = useState(inVos) // 被依赖 表格数据
   const [searchParams, setSearchParams] = useState(query)
   const [modalVisible, setModalVisible] = useState(false)
   const { TreeNode } = Tree
   const [bloodData, setBloodData] = useState([])
+  let eventPointRiskEnum = useSelector(({ common }) => {
+    return common?.eventPointRisk?.riskList
+  })
   useEffect(() => {
     if (searchParams?.nodeType && searchParams?.ruleNo) {
       getBloodLine(searchParams).then((response) => {
@@ -117,24 +120,24 @@ export default function Index(props) {
       render: (_, record) => {
         let arr = record?.associateFlow
           ? [
-              <Link key="view" to={getDetailLink(record.type, record.name)}>
-                <a target="_blank">查看</a>
-              </Link>,
-              <Button
-                key="open"
-                type="text"
-                style={{ color: '#57ABFF' }}
-                onClick={() => {
-                  openBloodModal(record.type, record.name)
-                }}>
-                查看决策流血缘
-              </Button>,
-            ]
+            <Link key="view" to={getDetailLink(record.type, record.name)}>
+              <a target="_blank">查看</a>
+            </Link>,
+            <Button
+              key="open"
+              type="text"
+              style={{ color: '#57ABFF' }}
+              onClick={() => {
+                openBloodModal(record.type, record.name)
+              }}>
+              查看决策流血缘
+            </Button>,
+          ]
           : [
-              <Link key="view" to={getDetailLink(record.type, record.name)}>
-                <a target="_blank">查看</a>
-              </Link>,
-            ]
+            <Link key="view" to={getDetailLink(record.type, record.name)}>
+              <a target="_blank">查看</a>
+            </Link>,
+          ]
         return arr
       },
     },
@@ -182,6 +185,22 @@ export default function Index(props) {
                 },
               ]}>
               <Input />
+            </Form.Item>
+          </Col>
+          <Col span={8} key="CPNoCol">
+            <Form.Item
+              name="eventPoint"
+              label="接入点">
+              <Select
+                options={eventPointRiskEnum}
+                showSearch
+                filterOption={(input, option) =>
+                  (option?.desc ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                fieldNames={{
+                  label: 'desc',
+                  value: 'key',
+                }}></Select>
             </Form.Item>
           </Col>
         </Row>
