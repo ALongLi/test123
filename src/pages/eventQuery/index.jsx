@@ -448,7 +448,7 @@ function Index({ roles, tenantDomain }) {
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
-          <div style={{ padding: 8, display: 'flex', flexWrap: 'wrap', gap: 8, maxWidth: '250px' }}>
+          <div style={{ padding: '8px', display: 'flex', flexWrap: 'wrap', maxWidth: '250px' }}>
             {quickOptions.map(opt => (
               <Tag.CheckableTag
                 key={opt.key}
@@ -465,7 +465,9 @@ function Index({ roles, tenantDomain }) {
                   cursor: 'pointer',
                   border: '1px solid #d9d9d9',
                   padding: '4px 8px',
-                  borderRadius: 4
+                  borderRadius: 4,
+                  marginBottom:'6px',
+                  marginRight:'8px'
                 }}
               >
                 {opt.label}

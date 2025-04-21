@@ -772,7 +772,6 @@ export default function Index(props) {
                                       <span className="w100b">
                                         <Input
                                           placeholder="指标赋值"
-                                          style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                                           defaultValue={item.rightValue}
                                           readOnly
                                         />
