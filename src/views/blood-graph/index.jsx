@@ -243,19 +243,17 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     if (!graphInstance.current) {
       initGraph()
     }
-    if (graphData.nodes.length > 0) {
-      graphInstance.current.data(graphData)
-      graphInstance.current.render()
-      setSelectedNode(null)
 
-      // 需要延迟执行确保渲染完成,后进行位置置中
-      if (graphData.nodes.length < 500) { //节点过多时，无法全局总览展示，fitview失效
-        setTimeout(() => {
-          centerGraph(graphInstance.current)
-        }, 10)
-      }
+    graphInstance.current.data(graphData)
+    graphInstance.current.render()
+    setSelectedNode(null)
 
-    }
+    // 需要延迟执行确保渲染完成,后进行位置置中
+    setTimeout(() => {
+      centerGraph(graphInstance.current)
+    }, 10)
+
+
 
   }, [graphData])
 
@@ -363,8 +361,14 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     })
     if (code == '0') {
       const { allNodes: nodes, edges, relatedTypes: usedTypes } = body
-      setGraphData({ nodes, edges })
-      setRelatedTypes(usedTypes)
+      if (nodes.length > 80) {
+        message.info('节点数目过多，请增加筛选条件或切换至列表查询')
+        setGraphData({ nodes: [], edges: [] })
+        setRelatedTypes([])
+      } else {
+        setGraphData({ nodes: nodes, edges })
+        setRelatedTypes(usedTypes)
+      }
       setSelectedNodeType(null)
     } else {
       message.info(msg || '查询失败')
@@ -494,29 +498,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
           </Row>
         </FormItem>
 
-        {/* <Row>
-        <Col span={6}>
-          <FormItem
-            style={{ marginTop: '-24px' }}
-            label='依赖关系'
-            name='dependencies'
-            rules={[
-              {
-                validator: (_, value) => {
-                  // 自定义校验规则
-                  if (!value || value.length === 0) {
-                    return Promise.reject(new Error('至少需要查询依赖和被依赖关系的一种'))
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
-          >
-            <Checkbox.Group options={[{ label: '被依赖', value: 'queryChild' }, { label: '依赖', value: 'queryParent' }]} />
-          </FormItem>
-        </Col>
-      </Row> */}
-
         <Row>
           <Col span={24} style={{ textAlign: 'center', marginTop: '-24px' }}>
             <Button type="primary" htmlType="submit">
@@ -525,7 +506,8 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
           </Col>
         </Row>
       </Form>
-      <Card title='血缘详情' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
+      <Card title='血缘详情' className='blood_detail' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
+        <div className='node_num_container'>节点数目：{graphData?.nodes?.length}</div>
         <div>
           <div id="blood_container" className="blood_container" style={{ backgroundColor: '#fff' }}></div>
         </div>
