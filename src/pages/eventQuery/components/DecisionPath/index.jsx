@@ -285,7 +285,6 @@ export default function Index(props) {
               <LinkButton
                 key="edit"
                 onClick={async () => {
-                  console.log(record)
                   const {
                     executeResult: { version, conditionResult },
                     ruleNo,
@@ -337,7 +336,6 @@ export default function Index(props) {
       // const execTreeData = treeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine))
 
       const curNode = findTreeNode(execTreeData, item[0], 'key')
-      debugger
       setNode(curNode)
       nodeRef.current = {
         nodeData: curNode,
@@ -553,7 +551,7 @@ export default function Index(props) {
             nodeRef.current = {
               ...nodeRef.current,
               highlightNodes: hilightIds || [],
-              masterDecisionFlow: body?.masterDecisionFlowNo||''
+              masterDecisionFlow: body?.masterDecisionFlowNo || ''
             }
 
           } else {
@@ -564,7 +562,6 @@ export default function Index(props) {
               // eslint-disable-next-line @typescript-eslint/no-empty-function
               onNodeEdit: () => { },
               onNodeClick: (nodeId, data) => {
-                console.log(graphNodeObj)
                 let routeNode = graphNodeObj.routerList.filter(
                   (node) => data.busiData.name == node.nodeId
                 )
@@ -716,13 +713,11 @@ export default function Index(props) {
                     })
                     break
                   case NODE_TYPE.ASSIGN: //决策指标点击
-                    console.log(JSON.parse(data.busiData.expression))
                     let expression = JSON.parse(data.busiData.expression)
                     // 找指标的运行值，需要从decisionFlowIndicators取，又需要当前节点的主决策流取区分 --'platcredit_1_async_cqtz_mainflow'
                     const masterFlowId = nodeRef.current.masterDecisionFlow
                     expression.assignmentStatements.forEach((item2) => {
                       const { id, leftValue, leftType } = item2
-                      debugger
                       // 找到对应主决策流
                       const flowObj =
                         decisionFlowIndicators.filter(
@@ -740,7 +735,7 @@ export default function Index(props) {
                     Modal.info({
                       width: 1000,
                       icon: null,
-                      style:{marginTop:'180px'},
+                      style: { marginTop: '180px' },
                       title: '赋值节点',
                       content: (
                         <div style={{ marginTop: '24px' }}>
@@ -943,7 +938,6 @@ export default function Index(props) {
             options={segmentedOpt}
             className="segmented_content"
             onChange={(value) => {
-              // console.log('正式/观察', value, dtKey[value])
               if (dtKey[value]) {
                 const curNode = findTreeNode([...treeData.sync, treeData.async], dtKey[value], 'key')
                 setNode(curNode)
