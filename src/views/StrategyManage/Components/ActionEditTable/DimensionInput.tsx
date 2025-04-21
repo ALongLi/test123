@@ -1,7 +1,7 @@
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormList } from '@ant-design/pro-form'
 import { Col, Checkbox,Row, Select, Tooltip } from 'antd'
-import { DeleteOutlined } from '@ant-design/icons'
+import { DeleteOutlined,QuestionCircleOutlined } from '@ant-design/icons'
 import React, { useRef, useState, useEffect } from 'react'
 import './index.scss'
 import { deepClone } from '@/utils'
@@ -187,16 +187,16 @@ const DimensionInput: React.FC<{
                         </ProForm.Item>
                       </Col>
                       <Col  >
-                       
+                        <Tooltip title="勾选后将按照list格式拆分为多条">
                         <div 
                           style={{marginLeft:'2px',marginTop:"5px",verticalAlign:'middle',cursor:'pointer'}}
                         
                           
                           >
                             <span style={{marginRight:'2px'}}>拆</span>
-                          
+                            <QuestionCircleOutlined />
                         </div>
-                        
+                        </Tooltip>
                       </Col>
                      
                       </>
