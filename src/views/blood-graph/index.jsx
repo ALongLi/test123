@@ -32,7 +32,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     nodes: [],
     edges: []
   })
-  const [relatedTypes, setRelatedTypes] = useState([]) //当前流图的节点种类
+  const [relatedTypes, setRelatedTypes] = useState({}) //当前流图的节点种类
   const [isSearchModalShow, setIsSearchModalShow] = useState(false)
   const [selectedNode, setSelectedNode] = useState()
   const [selectedNodeType, setSelectedNodeType] = useState(null) //高亮的节点类型
@@ -351,6 +351,24 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
   }
 
+  //隐藏某种类型的节点
+  const hideTypeItem = (targetType) => {
+    setSelectedNodeType(null)
+    setRelatedTypes({
+      ...relatedTypes,
+      [targetType]: {
+        isShow: !relatedTypes[targetType]?.isShow
+      }
+    })
+    graphData.nodes.map(item => {
+      const type = item.id.split('|')[0]
+      const node = graphInstance.current.findById(item.id)
+      if (type === targetType) {
+        !relatedTypes[targetType]?.isShow ? graphInstance.current.showItem(item.id) : graphInstance.current.hideItem(item.id)
+      }
+    })
+  }
+
 
   const onSubmit = async (dependencyRelation) => {
     let values = await form.validateFields()
@@ -364,10 +382,16 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       if (nodes.length > 80) {
         message.info('节点数目过多，请增加筛选条件或切换至列表查询')
         setGraphData({ nodes: [], edges: [] })
-        setRelatedTypes([])
+        setRelatedTypes({})
       } else {
         setGraphData({ nodes: nodes, edges })
-        setRelatedTypes(usedTypes)
+        const newRelatedTypes = {}
+        usedTypes.map(item => {
+          newRelatedTypes[item] = {
+            isShow: true,
+          }
+        })
+        setRelatedTypes(newRelatedTypes)
       }
       setSelectedNodeType(null)
     } else {
@@ -506,7 +530,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
           </Col>
         </Row>
       </Form>
-      <Card title='血缘详情' className='blood_detail' extra={relatedTypes.length != 0 ? <FlowDescView selectedType={selectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} /> : null}>
+      <Card title='血缘详情' className='blood_detail' extra={Object.keys(relatedTypes).length != 0 ? <FlowDescView selectedType={selectedNodeType} setSelectedNodeType={setSelectedNodeType} graphInstance={graphInstance} highlightTypeNode={highlightTypeNode} relatedTypes={relatedTypes} typeEnumRef={typeEnumRef} hideTypeItem={hideTypeItem} /> : null}>
         <div className='node_num_container'>节点数目：{graphData?.nodes?.length}</div>
         <div>
           <div id="blood_container" className="blood_container" style={{ backgroundColor: '#fff' }}></div>
