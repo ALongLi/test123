@@ -272,7 +272,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
-          <div style={{ padding: 8, display: 'flex', flexWrap: 'wrap', gap: 10}}>
+          <div style={{ padding: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px'}}>
             {quickOptions.map(opt => (
               <Tag.CheckableTag
                 key={opt.key}
