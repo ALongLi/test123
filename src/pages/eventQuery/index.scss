@@ -24,9 +24,9 @@
     }
 
     .collase_icon {
-      position:absolute;
+      position: absolute;
       right: 30px;
-      top:14px
+      top: 14px
     }
   }
 
@@ -34,7 +34,8 @@
     flex: 1;
     max-width: calc(100% - 300px);
   }
-  .feature_list_container_allwidth{
+
+  .feature_list_container_allwidth {
     width: 100%;
   }
 
@@ -46,7 +47,7 @@
   }
 }
 
-.main-con{
+.main-con {
   background-color: #fff;
   min-height: calc(100vh - 105px); // 产品不想留下灰色区域，计算统一置白
 }
@@ -62,11 +63,14 @@
 }
 
 .tableWrapperSticky {
-
-  .ant-picker-ok {
-    position: absolute;
-    right: 15px;
-    bottom: 40px;
+  .ant-picker-footer {
+    position: relative;
+    .ant-picker-ok {
+      position: absolute;
+      right: 15px;
+      bottom: 40px;
+      float: none;
+    }
   }
 
 }
