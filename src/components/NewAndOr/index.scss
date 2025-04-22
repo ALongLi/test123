@@ -1,10 +1,11 @@
 .andor_root{
-    padding: 20px 20px;
+    padding:0px 20px 20px 20px;
 }
 .expressItem{
     border:1px solid #e5e7eb;
     padding: 10px;
     margin-bottom: 10px;
+    position: relative;
 }
 .triangle {
     width: 0;
@@ -32,4 +33,5 @@
     padding-left: 3px;
     padding-right: 3px;
     text-align: center;
+    height: 24px;
 }

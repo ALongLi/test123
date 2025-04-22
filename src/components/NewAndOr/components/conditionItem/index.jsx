@@ -227,7 +227,7 @@ export default function Index(props) {
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
-            style={{ width: isLargeScreen ? '30%' : '20%', border:styleBorderColor }}
+            style={{ width: isLargeScreen ? '30%' : '15%', border:styleBorderColor }}
             value={value.rightValue}
             placeholder="请输入右值"
             onChange={(e) => {

@@ -175,7 +175,7 @@ const Details = (props) => {
 
   const submit = async () => {
     const values=form.getFieldsValue()
-    if(!values.comment){
+    if(type=='edit' && !values.comment){
       message.error('变更描述不可为空')
     }
     await form.validateFields()

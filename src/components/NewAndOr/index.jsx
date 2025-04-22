@@ -369,25 +369,22 @@ export default function Index(props) {
   return (
     <>
       <div className={isFullScreen ? 'fullscreen' : ''}>
-        <div className="tools">
-          <Tooltip placement="bottom" title={'切换全屏'}>
-            <FullscreenOutlined
-              onClick={() => {
-                setFullSceeen(!isFullScreen)
-              }}
-            />
-          </Tooltip>
+        <div className='df jcsb'>
+          <div className="tools">
+            <Tooltip placement="bottom" title={'切换全屏'}>
+              <FullscreenOutlined
+                className='h24'
+                onClick={() => {
+                  setFullSceeen(!isFullScreen)
+                }}
+              />
+            </Tooltip>
+          </div>
+          <div className="fs16 fwb w90b tar">{calculateCondition()}</div>
         </div>
         <div className="andor_root pr">
           {renderTips()}
           <div className="pl20 mb10 pr">
-            {/* {['add', 'edit'].includes(mode) && (
-              <>
-                <div className="cff0000">操作小提示：</div>
-                <div className="cff0000">1.点击条件组空白处可拖动组</div>
-                <div className="cff0000">2.点击行元素，可拖动行内顺序</div>
-              </>
-            )} */}
             {mode == 'exec' && (
               <>
                 <span className="c09aa00">绿色代表执行结果true,</span>
@@ -395,10 +392,9 @@ export default function Index(props) {
                 <span className="">无颜色代表未执行到</span>
               </>
             )}
-            <div className="pa pt5 b0 r20 fs16 fwb w50b tar">{calculateCondition()}</div>
           </div>
           <div className="df">
-            <div className="mih150 w1 bgcded8f8 ml20 mr20 pr mr40">
+            <div className="mih150 w1 bgc1890ff ml20 mr20 pr mr40">
               <span className="w20 dib bgcd9e9f1 h40 pa t40b l-10 c0980f5 tac lh40 fwb">且</span>
             </div>
             <div className="w95b">
@@ -413,9 +409,9 @@ export default function Index(props) {
                 {conditData.conditions.map((item, index) => {
                   return (
                     <div className="expressItem" key={item.id}>
-                      <div className="df jcsb">
+                      <div className="df aic pa t5 r0">
                         <Input
-                          style={{ width: '200px', marginBottom: '20px' }}
+                          style={{ width: '120px'}}
                           defaultValue={item.alias}
                           placeholder="请输入描述"
                           onChange={(e) => {
@@ -438,8 +434,8 @@ export default function Index(props) {
 
                       <div className="df">
                         {/* 这里是左侧且标识 */}
-                        <div className="mih80 w1 bgcefa907 ml20 mr20 pr">
-                          <span className="w20 dib bgcfceac7 h40 pa t30b l-10 cefa907 tac lh40 fwb">
+                        <div className="mih60 w1 bgcefa907 ml20 mr20 pr">
+                          <span className="w20 dib bgcfceac7 h40 pa t17b l-10 cefa907 tac lh40 fwb">
                             或
                           </span>
                         </div>

@@ -73,7 +73,7 @@ const Details = (props) => {
       is_finite=true
     }else{
       //就一行，判断下这里面有没内容
-      is_finite= />(\w+)<\/p>/.test(newRickText) //判断是否有值
+      is_finite= />(.+)<\/p>/.test(newRickText) //判断是否有值
     }
 
     const requestFields = processInputValidators(props.details.requestFields || [])
