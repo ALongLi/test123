@@ -116,10 +116,11 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     //初始特征列表--默认不看空值、且不看默认值
     const newFeatureSync = (featureMap?.[0] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
     const newFeatureAsync = (featureMap?.[1] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
+    const newFeatureAll = (featureMap?.[2] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
     let filteredFeatureList = {
       sync: newFeatureSync,
       async: newFeatureAsync,
-      all: [...newFeatureSync, ...newFeatureAsync]
+      all: newFeatureAll
     }
     // let allFeatureCategory = { 'sync': [], 'async': [] } //树的所有项
     // Object.keys(filteredFeatureList).map(type => {
@@ -134,7 +135,6 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     setFeatureList(filteredFeatureList)
 
     const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
-    console.log('celldatal,', celldata)
     setMergeCell({ ...celldata })
 
     if (actionKey != '1') {
