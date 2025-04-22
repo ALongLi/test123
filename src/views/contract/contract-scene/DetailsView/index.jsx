@@ -66,10 +66,21 @@ const Details = (props) => {
   }
 
   const [details, setDetail] = useState(() => {
+    const newRickText = props.details.richTextDesc.replace('<br>', '') //把第一行的<br>替换掉，这个换行符是自动生成的
+    let is_finite =true
+    if(newRickText.indexOf('\n')>-1){
+      //有换行符是要显示的
+      is_finite=true
+    }else{
+      //就一行，判断下这里面有没内容
+      is_finite= />(\w+)<\/p>/.test(newRickText) //判断是否有值
+    }
+
     const requestFields = processInputValidators(props.details.requestFields || [])
     const resultFields = processInputValidators(props.details.resultFields || [])
     return {
       ...props.details,
+      is_finite,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields: loopDataSource(requestFields || []),
       resultFields: loopDataSource(resultFields || []),
@@ -196,9 +207,12 @@ const Details = (props) => {
             ]}
           />
         </Card>
-        <Card title="契约备注">
-          <MyEditor readOnly value={details.richTextDesc} />
-        </Card>
+        {details.is_finite && (
+          <Card title="契约备注">
+            <MyEditor readOnly value={details.richTextDesc} />
+          </Card>
+        )}
+
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>

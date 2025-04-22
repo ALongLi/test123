@@ -70,7 +70,13 @@ const Details = (props) => {
   const outputTableRef = useRef()
   const areaRef = useRef()
 
-  const submit = async (values) => {
+  const submit = async () => {
+    const values=form.getFieldsValue()
+    if(!values.comment){
+      message.error('变更描述不可为空')
+    }
+    await form.validateFields()
+
     const inputCheck = await inputTableRef?.current?.checkForm()
     const outputCheck = await outputTableRef?.current?.checkForm()
     const inputRow = inputTableRef.current.getTableData() || []
@@ -335,7 +341,7 @@ const Details = (props) => {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" onClick={submit}>
               保存
             </Button>
             <Button
