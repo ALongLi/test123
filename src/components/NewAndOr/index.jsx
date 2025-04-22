@@ -337,8 +337,8 @@ export default function Index(props) {
       return <></>
     }
     return (
-      <div id="andTips" className="pa t-120" style={{ left: '40%' }}>
-        <div className="bgc6767f7 l50b cffffff pt5 pl10 pr10 pb5">
+      <div id="andTips" className="pa t-120" style={{ left: '10%' }}>
+        <div className="bgc1890ff l50b cffffff pt5 pl10 pr10 pb5">
           <div className="tac">新版操作tips</div>
           <hr className="mt5 mb5" />
           <div>1、规则组允许拖动调整顺序</div>

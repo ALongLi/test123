@@ -14,6 +14,7 @@ import {
   Modal,
   Tabs,
   Upload,
+  message
 } from 'antd'
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
@@ -172,7 +173,12 @@ const Details = (props) => {
     }
   }
 
-  const submit = async (values) => {
+  const submit = async () => {
+    const values=form.getFieldsValue()
+    if(!values.comment){
+      message.error('变更描述不可为空')
+    }
+    await form.validateFields()
     const requestFields = processOutputValidators(values?.requestFields || []);
     const resultFields = processOutputValidators(values?.resultFields || []);
     await inputTableRef?.current?.checkForm()
@@ -549,7 +555,7 @@ const Details = (props) => {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" onClick={submit}>
               保存
             </Button>
             <Button

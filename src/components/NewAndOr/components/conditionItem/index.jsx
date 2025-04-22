@@ -35,12 +35,13 @@ export default function Index(props) {
   } = props
   const isLargeScreen = window.innerWidth > 1440 ? true : false //是否是大屏幕
   //根据执行情况，给行设置个className
-  let className = 'conditionItem_default' //默认
+  //let className = 'conditionItem_default' //默认
+  let styleBorderColor=""
   if (highlightID[value.id] != undefined) {
     if (highlightID[value.id] == true) {
-      className = 'conditionItem_green' //执行通过用绿色
+      styleBorderColor = '2px solid #09aa00' //执行通过用绿色
     } else {
-      className = 'conditionItem_red' //执行错误用红色
+      styleBorderColor = '2px solid #e8a689' //执行错误用红色
     }
   }
   const initTreeData = () => {
@@ -161,7 +162,7 @@ export default function Index(props) {
   console.log(treeData)
 
   return (
-    <div className={className}>
+    <div className={'conditionItem_default'}>
       <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
@@ -185,7 +186,7 @@ export default function Index(props) {
         <Tooltip placement="top" title={value.leftValue}>
           <TreeSelect
             showSearch
-            style={{ width: '350px' }}
+            style={{ width: '350px',border:styleBorderColor }}
             value={value.leftValue}
             dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
             //数据合并显示文案略有差异
@@ -212,7 +213,7 @@ export default function Index(props) {
         </Tooltip>
       </div>
       <Select
-        style={{ width: 150 }}
+        style={{ width: 150,border:styleBorderColor } }
         value={value.operator}
         options={operFilter}
         placeholder="请选择表达式"
@@ -226,7 +227,7 @@ export default function Index(props) {
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
-            style={{ width: isLargeScreen ? '30%' : '20%' }}
+            style={{ width: isLargeScreen ? '30%' : '20%', border:styleBorderColor }}
             value={value.rightValue}
             placeholder="请输入右值"
             onChange={(e) => {
