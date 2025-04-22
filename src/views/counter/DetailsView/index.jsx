@@ -225,7 +225,7 @@ const DetailsView = (props) => {
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
-            width: '100px',
+            width: '120px',
             justifyContent: 'flex-end',
           }}
           column={1}
