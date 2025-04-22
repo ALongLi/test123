@@ -37,10 +37,6 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
-  const [featureList, setFeatureList] = useState({
-    sync: [],
-    async: [],
-  })
   //属性列表切换
   const [switchVal, setSwitchVal] = useState({
     onlyDefault: false, //只看默认值
@@ -48,20 +44,28 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     isDefault: true, //不看默认值
   })
 
-  // 特征列表切换
+  // 特征列表相关
+  const [featureList, setFeatureList] = useState({
+    sync: [],
+    async: [],
+    all: []
+  })
   const [switchFeatureVal, setSwitchFeatureVal] = useState({
     sync: { isEmpty: true, isDefault: true, onlyDefault: false },
     async: { isEmpty: true, isDefault: true, onlyDefault: false },
+    all: { isEmpty: true, isDefault: true, onlyDefault: false },
   })
-  const [featureTypeShow, setFeatureTypeShow] = useState('sync') //默认展示正式
+  const [featureTypeShow, setFeatureTypeShow] = useState('all') //默认展示正式
   const [featureMatchText, setFeatureMatchText] = useState('') //特征名称匹配文本
   const [featureTreeSelected, setFeatureTreeSelected] = useState({ //记录特征tree选中
     sync: [],
-    async: []
+    async: [],
+    all: []
   })
   const [featureTreeCollapsed, setFeatureTreeCollapsed] = useState({ //记录特征tree展开/收缩
-    sync: true,
-    async: true
+    sync: false,
+    async: false,
+    all: false
   })
 
   //日志大文件上限
@@ -114,7 +118,8 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     const newFeatureAsync = (featureMap?.[1] || []).filter(item => (item.value + '') != '' && (item.value + '') != 'null' && item.isDefaultValue == false)
     let filteredFeatureList = {
       sync: newFeatureSync,
-      async: newFeatureAsync
+      async: newFeatureAsync,
+      all: [...newFeatureSync, ...newFeatureAsync]
     }
     // let allFeatureCategory = { 'sync': [], 'async': [] } //树的所有项
     // Object.keys(filteredFeatureList).map(type => {
@@ -129,6 +134,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     setFeatureList(filteredFeatureList)
 
     const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
+    console.log('celldatal,', celldata)
     setMergeCell({ ...celldata })
 
     if (actionKey != '1') {
@@ -175,7 +181,8 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
     }
     function featureOpt() {
       let sync = {},
-        async = {}
+        async = {},
+        all = {}
       featureArr.sync.forEach((item, index) => {
         if (!sync[item.categoryName]) {
           sync[item.categoryName] = {
@@ -196,16 +203,27 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
           }
         }
       })
-      return { sync, async }
+      featureArr.all.forEach((item, index) => {
+        if (!all[item.categoryName]) {
+          all[item.categoryName] = {
+            index,
+            length: featureArr.all.filter((fil) => {
+              return fil.categoryName == item.categoryName
+            }).length,
+          }
+        }
+      })
+      return { sync, async, all }
     }
     if (type == 'all') {
       const prop = propOpt()
-      const { sync, async } = featureOpt()
+      const { sync, async, all } = featureOpt()
       return {
         ...mergeCell,
         property: prop,
         sync,
         async,
+        all
       }
     } else if (type == 'property') {
       const prop = propOpt()
@@ -214,11 +232,12 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
         property: prop,
       }
     } else if (type == 'feature') {
-      const { sync, async } = featureOpt()
+      const { sync, async, all } = featureOpt()
       return {
         ...mergeCell,
         sync,
         async,
+        all
       }
     }
   }
@@ -315,7 +334,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
    */
   const handleFeatureFilterSearch = (matchText = featureMatchText, type, switchValMap, selectedKeys) => {
     const { onlyDefault, isEmpty, isDefault } = switchValMap
-    const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
+    const ftList = (type == 'sync' ? details.featureMap?.[0] : type == 'all' ? details.featureMap?.[2] : details.featureMap?.[1]) || []
     let filteredList = ftList
     //step1:特征名称文本匹配
     if (matchText && matchText.length != 0) {
@@ -524,13 +543,168 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
               size="small"
               optionType="button"
               buttonStyle="solid"
-              options={[{ label: '正式', value: 'sync' }, { label: '观察', value: 'async' }]}
-              defaultValue="sync"
+              options={[{ label: '全部', value: 'all' }, { label: '正式', value: 'sync' }, { label: '观察', value: 'async' }]}
+              defaultValue="all"
               onChange={(e) => {
                 setFeatureTypeShow(e.target.value)
+                setFeatureMatchText('')
+                handleFeatureFilterSearch('', e.target.value, switchFeatureVal[e.target.value], featureTreeSelected[e.target.value])
               }}
             />
           </div>
+
+          {featureTypeShow == 'all' && <Card
+            title="全部："
+            bordered={false}
+            style={{
+              marginTop: '20px',
+            }}
+            extra={
+              <div className="df jcfe aic">
+                <span className="mr5">特征名称</span>
+                <Input
+                  style={{ width: '200px' }}
+                  placeholder='请输入'
+                  onChange={(e) => {
+                    const value = e.target.value.trim()
+                    setFeatureMatchText(value)
+                    handleFeatureFilterSearch(value, 'all', switchFeatureVal['all'], featureTreeSelected['all'])
+                  }} />
+                <span className="ml20 mr5">只看默认值</span>
+                <Switch
+                  checked={switchFeatureVal['all']['onlyDefault']}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.all
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      onlyDefault: checked,
+                      isDefault: checked ? false : newSyncSwitchVal.isDefault
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'all', newSyncSwitchVal, featureTreeSelected['all'])
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      all: newSyncSwitchVal
+                    })
+                  }}
+                />
+                <span className="ml20 mr5">不看空值</span>
+                <Switch
+                  checked={switchFeatureVal['all']['isEmpty']}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.all
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      isEmpty: checked,
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'all', newSyncSwitchVal, featureTreeSelected['all'])
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      all: newSyncSwitchVal
+                    })
+                  }}
+                />
+                <span className="ml20 mr5">不看默认值</span>
+                <Switch
+                  checked={switchFeatureVal['all']['isDefault']}
+                  onChange={(checked) => {
+                    let newSyncSwitchVal = switchFeatureVal.all
+                    newSyncSwitchVal = {
+                      ...newSyncSwitchVal,
+                      isDefault: checked,
+                      onlyDefault: checked ? false : newSyncSwitchVal.onlyDefault //如果不看默认值启用，只看默认值必须关闭
+                    }
+                    handleFeatureFilterSearch(featureMatchText, 'all', newSyncSwitchVal, featureTreeSelected['all'])
+                    setSwitchFeatureVal({
+                      ...switchFeatureVal,
+                      all: newSyncSwitchVal
+                    })
+                  }}
+                />
+              </div>
+            }>
+
+            <div className='df'>
+              <div className='feature_tree_container'>
+                {featureTreeCollapsed.all && <Tree
+                  defaultExpandAll
+                  selectedKeys={featureTreeSelected['all']}
+                  onSelect={(selectedKeys) => {
+                    handleTreeSelected('all', selectedKeys)
+                  }}
+                  treeData={details?.featureCategoryTreeMap?.['2']}
+                  fieldNames={{ title: 'path', key: 'path', children: 'children' }}
+                  titleRender={(nodeData) => {
+                    return nodeData.level == 1 ? <div style={{ fontWeight: '600' }}>{nodeData?.path}</div> : <div>{nodeData?.path}</div>
+                  }} />}
+                <div onClick={() => handleFeatureCollapse('all')}>
+                  {featureTreeCollapsed.all ? <LeftOutlined title='收缩' className='collase_icon' /> : <RightOutlined title='展开' className='collase_icon' />}
+                </div>
+              </div>
+              <div className={featureTreeCollapsed.all ? 'feature_list_container' : 'feature_list_container_allwidth'}>
+                <Table
+                  dataSource={featureList.all}
+                  pagination={false}
+                  rowKey="name"
+                  scroll={{ y: window.innerHeight - 350 }}
+                  bordered
+                  columns={[
+                    {
+                      title: '特征分类',
+                      dataIndex: 'categoryName',
+                      render(_, row, index) {
+                        if (mergeCell.all?.[row.categoryName].index == index) {
+                          return {
+                            props: {
+                              rowSpan: mergeCell.all[row.categoryName].length,
+                            },
+                            children: <span>{row.categoryName}</span>,
+                          }
+                        } else {
+                          return {
+                            props: {
+                              rowSpan: 0,
+                            },
+                            children: <span>{row.categoryName}</span>,
+                          }
+                        }
+                      },
+                    },
+                    {
+                      title: '特征名称',
+                      dataIndex: 'name',
+                      width: '20%',
+                      render: (_, { name }) => {
+                        return <a href={`/feature-manage/feature/detailsView?ruleNo=${name}`} target="_blank" style={{ wordBreak: 'break-word' }}>{name}</a>
+                      }
+                    },
+                    {
+                      title: '特征描述',
+                      dataIndex: 'desc',
+                      valueType: 'select',
+                      width: '20%',
+                      render: (_, { desc }) => {
+                        return desc && desc.length != 0 ? <CollapseText content={desc} maxLength={50} /> : <></>
+                      }
+                    },
+                    {
+                      title: '特征值',
+                      dataIndex: 'value',
+                      width: '35%',
+                      render: (text) => text?.toString(),
+                    },
+                    {
+                      title: '默认值',
+                      dataIndex: 'isDefaultValue',
+                      width: 80,
+                      fixed: 'right',
+                      render: (text) => text.toString() == 'true' ? '是' : '否',
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+          </Card>}
+
           {featureTypeShow == 'sync' && <Card
             title="正式："
             bordered={false}
@@ -660,7 +834,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                       title: '特征描述',
                       dataIndex: 'desc',
                       valueType: 'select',
-                      width: '200',
+                      width: '20%',
                       render: (_, { desc }) => {
                         return desc && desc.length != 0 ? <CollapseText content={desc} maxLength={50} /> : <></>
                       }
@@ -676,6 +850,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                     {
                       title: '默认值',
                       dataIndex: 'isDefaultValue',
+                      width:80,
                       fixed: 'right',
                       render: (text) => text.toString() == 'true' ? '是' : '否',
                     },
@@ -813,7 +988,7 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                       title: '特征描述',
                       dataIndex: 'desc',
                       valueType: 'select',
-                      width: '200',
+                      width: '20%',
                       render: (_, { desc }) => {
                         return desc && desc.length != 0 ? <CollapseText content={desc} maxLength={50} /> : <></>
                       }
@@ -821,12 +996,13 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
                     {
                       title: '特征值',
                       dataIndex: 'value',
-                      width: '40%',
+                      width: '35%',
                       render: (text) => text?.toString(),
                     },
                     {
                       title: '默认值',
                       dataIndex: 'isDefaultValue',
+                      width: 80,
                       fixed: 'right',
                       render: (text) => text.toString() == 'true' ? '是' : '否',
                     },
@@ -835,6 +1011,8 @@ export default withNavigation(({ query, roles, userInfo, tenantDomain }) => {
               </div>
             </div>
           </Card>}
+
+         
         </>
       ),
     },
