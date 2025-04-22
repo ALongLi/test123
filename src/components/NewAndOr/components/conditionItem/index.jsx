@@ -33,7 +33,7 @@ export default function Index(props) {
     configNo,
     configType
   } = props
-  const isLargeScreen = window.innerWidth > 1440 ? true : false //是否是大屏幕
+  const isLargeScreen = window.innerWidth > 1600 ? true : false //是否是大屏幕
   //根据执行情况，给行设置个className
   //let className = 'conditionItem_default' //默认
   let styleBorderColor=""
@@ -186,7 +186,7 @@ export default function Index(props) {
         <Tooltip placement="top" title={value.leftValue}>
           <TreeSelect
             showSearch
-            style={{ width: '350px',border:styleBorderColor }}
+            style={{ width: isLargeScreen ? '350px' : '250px',border:styleBorderColor }}
             value={value.leftValue}
             dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
             //数据合并显示文案略有差异
@@ -223,11 +223,11 @@ export default function Index(props) {
       />
       {['empty', 'notEmpty'].includes(value.operator) ? (
         //为空、不为空，不展示右值
-        <span className="dib" style={{ width: isLargeScreen ? '30%' : '20%' }}></span>
+        <span className="dib" style={{ width: isLargeScreen ? '30%' : '15%' }}></span>
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
-            style={{ width: isLargeScreen ? '30%' : '15%', border:styleBorderColor }}
+            style={{ width: isLargeScreen ? '30%' : '20%', border:styleBorderColor }}
             value={value.rightValue}
             placeholder="请输入右值"
             onChange={(e) => {
