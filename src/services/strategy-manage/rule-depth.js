@@ -109,3 +109,12 @@ export async function batchCopy(param) {
     showMsg: true,
   })
 }
+// 深度规则-判断规则是否存在
+export async function checkRuleExists(param) {
+  return request({
+    url: `deepRule/ruleExists`,
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

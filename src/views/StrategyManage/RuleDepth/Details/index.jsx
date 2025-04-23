@@ -22,6 +22,7 @@ import {
   saveDeepRule,
   getDeepRuleRelationData,
   computeRuleLabel,
+  checkRuleExists
 } from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
 import NewAndOr from '@/components/NewAndOr'
@@ -33,7 +34,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum,convertOfflineKeyToMap } from '@/utils'
+import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
 import { cloneDeep, debounce } from 'lodash-es'
 import { getFuzzyActions } from '@/services/common'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
@@ -271,8 +272,9 @@ const Details = (props) => {
   }
   // 深度规则保存
   const onOk = async (values) => {
-    const andOrData=await andOrRef.current.getData()
-    if (andOrData?.code === '0') {
+    const andOrData = await andOrRef.current.getData()
+
+    const handleSave = async () => {
       let res = await saveDeepRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
@@ -285,11 +287,33 @@ const Details = (props) => {
         message.success('保存成功')
         goto('/strategy-manage/rule-depth')
       }
-    } else {
+    }
+    const showConfigError = () => {
       notification['error']({
         message: '配置信息错误',
         description: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
+    }
+    const { body } = await checkRuleExists({
+      conditionExpression: andOrData?.graphJSON,
+    })
+
+    // 如果规则已存在，提示用户
+    if (body) {
+      Modal.confirm({
+        title: '规则已存在',
+        content: body,
+        okText: '',
+        cancelText: '取消',
+        onOk: () => andOrData?.code === '0' ? handleSave() : showConfigError()
+      });
+      return;
+    }
+    // 正常保存流程
+    if (andOrData?.code === '0') {
+      await handleSave()
+    } else {
+      showConfigError()
     }
   }
 
@@ -361,15 +385,15 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="配置信息" name="conditionExpression">
-        <NewAndOr
-          andOrRef={andOrRef}
-          data={conditionExpression || ''}
-          configNo={ruleNo}
-          configVersion={ruleVersion}
-          configType="deepRule"
-          highlightID={[]}
-          isRuleFlag
-        />
+          <NewAndOr
+            andOrRef={andOrRef}
+            data={conditionExpression || ''}
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="deepRule"
+            highlightID={[]}
+            isRuleFlag
+          />
         </Card>
         <Card title="决策信息">
           <FormItem
