@@ -74,18 +74,14 @@ export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow)
                 setIsSearchModalShow(true)
                 break;
               case 'adaptive':
-                // currentGraph.fitView()
                 // 计算距离、平移 =>效果:左右居中，上方具体top 20px就行了
                 centerGraph(currentGraph)
                 break;
               case 'fullScreen':
                 const fullEl = document.querySelector('#blood_container')
-                // console.log('切换全屏', fullEl, fullEl.className)
                 if (document.fullscreenElement) { //缩回原始大小
-                  // console.log('原始大小--',fullEl.offsetWidth, fullEl.offsetHeight)
                   fullEl.className = fullEl.className.replace('fullScreenCustom', '')
                   document.exitFullscreen()
-                  // currentGraph.changeSize(fullEl.offsetWidth, fullEl.offsetHeight)
                   // 改变画布
                 } else { //全屏
                   fullEl.className = `${fullEl.className} fullScreenCustom`
@@ -119,12 +115,7 @@ export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow)
 
 export const centerGraph = (graph) => {
   const nodes = graph.getNodes()
-  console.log('nodes', nodes)
   if (nodes.length === 0) return
-  if (nodes.length > 500) {
-    message.info(`图中节点总数:${nodes.length},节点过多,无法全局总览展示`)
-    return
-  }
   // 获取容器尺寸
   const containerWidth = graph.getWidth()
   const containerHeight = graph.getHeight()
@@ -138,9 +129,6 @@ export const centerGraph = (graph) => {
 
   // 计算图形中心点
   const graphWidth = maxX - minX + 150 //这个150是节点的宽度，以上获取的x都是节点的中心，我要获取的是图的最左边和最右边只差
-  console.log('22', graphWidth)
-  console.log('目标位置', (containerWidth - graphWidth) / 2)
-  debugger
   if (graphWidth > containerWidth) {
     graph.fitView()//图的宽度超出了容器，就自定义缩放吧
     const originXTranslate = graph.get('group').getMatrix()?.[4]

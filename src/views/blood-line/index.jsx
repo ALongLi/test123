@@ -14,10 +14,11 @@ import { useSelector } from 'react-redux'
 import './index.scss'
 
 export default function Index(props) {
-  const { query = {}, nodeTypeSelect = [] } = props
+  const { query = {}, nodeTypeSelect = [], allNodeTypeEnum } = props
   const [inVos, setInVos] = useState([])
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
+  let allNodeEnum = getEnumMap(allNodeTypeEnum, 'desc')
   const [currentInVos, setCurrentInVos] = useState(inVos) // 依赖 表格数据
   const [currentOutVos, setCurrentOutVos] = useState(inVos) // 被依赖 表格数据
   const [searchParams, setSearchParams] = useState(query)
@@ -93,8 +94,8 @@ export default function Index(props) {
       title: '类别',
       dataIndex: 'type',
       valueType: 'select',
-      valueEnum: typeEnum,
-      width: 400,
+      valueEnum: allNodeEnum,
+      width: 300,
       fieldProps: {
         showSearch: true,
         mode: 'multiple',
@@ -104,7 +105,16 @@ export default function Index(props) {
       title: '名称',
       dataIndex: 'name',
       hideInSearch: true,
-      width: 600,
+      width: 400,
+    },
+    {
+      title: 'cp点',
+      dataIndex: 'epNos',
+      hideInSearch: true,
+      width: 300,
+      render: (_, { epNos }) => {
+        return <>{epNos.join(',')}</>
+      }
     },
     {
       title: '更新人',
@@ -118,26 +128,30 @@ export default function Index(props) {
       hideInSearch: true,
       width: 300,
       render: (_, record) => {
-        let arr = record?.associateFlow
-          ? [
-            <Link key="view" to={getDetailLink(record.type, record.name)}>
-              <a target="_blank">查看</a>
-            </Link>,
-            <Button
-              key="open"
-              type="text"
-              style={{ color: '#57ABFF' }}
-              onClick={() => {
-                openBloodModal(record.type, record.name)
-              }}>
-              查看决策流血缘
-            </Button>,
-          ]
-          : [
-            <Link key="view" to={getDetailLink(record.type, record.name)}>
-              <a target="_blank">查看</a>
-            </Link>,
-          ]
+        let arr = [
+          <Link key="view" to={getDetailLink(record.type, record.name)}>
+            <a target="_blank">查看</a>
+          </Link>,
+          <Button
+            key="nodeBlood"
+            type="text"
+            style={{ color: '#1890ff', padding: '0px' }}
+            onClick={() => {
+              const { type, name, eventPoint } = record.aliasName
+              window.open(`/feature-manage/blood-line/list?nodeType=${type}&ruleNo=${name}&eventPoint=${eventPoint}`)
+            }}
+          >查看节点血缘</Button>,
+
+          ...record?.associateFlow ? [<Button
+            key="open"
+            type="text"
+            style={{ color: '#1890ff', padding: '0px' }}
+            onClick={() => {
+              openBloodModal(record.type, record.name)
+            }}>
+            查看决策流血缘
+          </Button>] : []
+        ]
         return arr
       },
     },

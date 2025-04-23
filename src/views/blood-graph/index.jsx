@@ -200,17 +200,10 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
         graphInstance.current.setItemState(item, 'hover', false)
       }
 
-      // if (!isHoverTooltip.current && tooltipContainerRef.current) {
-      //   tooltipContainerRef.current.style.display = 'none'
-      // }
-
       // 延迟隐藏 Tooltip
       hideTimer.current = setTimeout(() => {
         if (!isHoverTooltip.current && tooltipContainerRef.current) {
           tooltipContainerRef.current.style.display = 'none'
-          // setTimeout(() => {
-          //   tooltipContainerRef.current.style.display = 'none';
-          // }, 100);
         }
       }, 100);
     })
@@ -287,7 +280,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     //     // console.log(root.scrollHeight)
     //     // console.log(root.getBoundingClientRect().height)
     //     // console.log(window.innerHeight)
-    //     // 虽然我已经强行把container的高度设置为100vh，但是通过方法以上获取的高度还是:窗口的文档显示区的高度,不是整个屏幕的高度
+    //     // 把container的高度设置为100vh，通过方法以上获取的高度还是:窗口的文档显示区的高度,不是整个屏幕的高度
     //     // console.log(window.outerHeight)
     //     graphInstance.current.changeSize(window.outerWidth, window.outerHeight)
     //   } else {
