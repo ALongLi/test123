@@ -305,9 +305,15 @@ const Details = (props) => {
         content: body,
         okText: '',
         cancelText: '取消',
-        onOk: () => andOrData?.code === '0' ? handleSave() : showConfigError()
-      });
-      return;
+        onOk: async () => {
+          if (andOrData?.code === '0') {
+            await handleSave();
+          } else {
+            showConfigError();
+          }
+        }
+      })
+      return
     }
     // 正常保存流程
     if (andOrData?.code === '0') {
