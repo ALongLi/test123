@@ -23,6 +23,7 @@
     "@ant-design/pro-descriptions": "^1.12.7",
     "@ant-design/pro-form": "~1.74.7",
     "@ant-design/pro-table": "^2.80.8",
+    "@antv/g2": "^5.3.0",
     "@antv/g6": "^4.8.24",
     "@antv/x6": "^1.35.1",
     "@antv/x6-react-components": "^1.1.20",
