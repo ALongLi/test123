@@ -365,6 +365,12 @@ export default function Index(props) {
       </div>
     )
   }
+  //计算或这个div块高度
+  const calculateOrHeight=(group)=>{
+    if(group.conditions?.length==1)return "17%"
+    if(group.conditions?.length==2)return "32%"
+    if(group.conditions?.length>2)return "45%"
+  }
 
   return (
     <>
@@ -431,14 +437,12 @@ export default function Index(props) {
                           </div>
                         )}
                       </div>
+                     {/* 这里是左侧且标识 */}
+                     <div className="pa w20  bgcfceac7 h30 pa t17b l-10 cefa907 tac lh30 fwb" style={{top:calculateOrHeight(conditData.conditions[index])}}>
+                          或
+                      </div>
 
-                      <div className="df">
-                        {/* 这里是左侧且标识 */}
-                        <div className="mih60 w1 bgcefa907 ml20 mr20 pr">
-                          <span className="w20 dib bgcfceac7 h40 pa t17b l-10 cefa907 tac lh40 fwb">
-                            或
-                          </span>
-                        </div>
+                      <div className="df ml25">
                         {/* 这里是每行的条件 */}
                         <div className="w100b">{renderConditItem(item, index)}</div>
                       </div>
