@@ -18,7 +18,11 @@ import {
 
 import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveDeepRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
+import {
+  saveDeepRule,
+  getDeepRuleRelationData,
+  computeRuleLabel,
+} from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
 import NewAndOr from '@/components/NewAndOr'
 import { paramsToActions, actionsToParams } from '../../utils'
@@ -33,6 +37,7 @@ import { platform, platformEnum,convertOfflineKeyToMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { cloneDeep, debounce } from 'lodash-es'
 import { getFuzzyActions } from '@/services/common'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
@@ -81,6 +86,8 @@ const Details = (props) => {
 
   const [form] = Form.useForm()
   const andOrRef = useRef()
+  const myGraphRef = useRef()
+  const recommendRef = useRef(false)
   // action决策配置
   const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
@@ -178,6 +185,14 @@ const Details = (props) => {
    * 取消每行数据表单需要点击保存 优化用户体验
    */
   const submit = async () => {
+    if (isCanOption(roles, 'B00000307')) {
+      // 有权限才校验
+      if (!recommendRef.current) {
+        message.warning('请先点击规则分类标签推荐')
+        return
+      }
+    }
+
     const values = await form.validateFields()
     if (actionsType.includes('SEND_TRIPPAL')) {
       await formTP.validateFields()
@@ -228,6 +243,9 @@ const Details = (props) => {
     if (actionsType.includes('CREATE_WORKSHEET')) {
       await formWorkOrder.validateFields()
     }
+    // if (!recommendRef.current) {
+    //   message.warning('请先点击规则分类标签推荐')
+    // }
     await handleSubmit(values)
   }
   const handleSubmit = async (values) => {
@@ -426,7 +444,13 @@ const Details = (props) => {
                 />
               </FormItem> */}
 
-              <FormItem label="Action配置编号:" name="pushActionCodes">
+              <FormItem
+                label="Action配置编号:"
+                name="pushActionCodes"
+                labelCol={{
+                  xs: { span: 8 },
+                  sm: { span: 2 },
+                }}>
                 <Select
                   placeholder="请输入关键字搜索"
                   showSearch
@@ -463,6 +487,50 @@ const Details = (props) => {
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
+            <AuthWrapper auth={['B00000307']}>
+              <Button
+                type="primary"
+                onClick={async () => {
+                  // TODO 调后端接口获取推荐标签
+
+                  const graphData = await andOrRef.current.getData()
+                  if (graphData?.code === '0') {
+                    let res = await computeRuleLabel({
+                      ...JSON.parse(graphData?.graphJSON),
+                    })
+                    // 无论成功失败都认为点过了
+                    recommendRef.current = true
+
+                    if (res.code === '0') {
+                      // 给下拉框赋值
+                      // message.success('保存成功')
+                      form.setFieldsValue({
+                        categoryCode: res.body?.ruleNo,
+                      })
+
+                      if (res.body?.ruleNo) {
+                        message.success(
+                          '规则分类标签推荐成功：' + res.body?.ruleName
+                          // + '(' + res.body?.ruleNo + ')'
+                        )
+                      } else {
+                        message.warning('规则分类标签推荐为空')
+                      }
+                      // goto('/strategy-manage/rule-depth')
+                    }
+                  } else {
+                    notification['error']({
+                      message: '配置信息错误',
+                      description: (
+                        <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>
+                      ),
+                    })
+                  }
+                }}>
+                规则分类标签推荐
+              </Button>
+            </AuthWrapper>
+
             <LoadingButton
               type="primary"
               onClick={() => {
