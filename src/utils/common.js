@@ -204,12 +204,12 @@ export const convertListToMap = (keyName, valueName, list = []) => {
 /**
  * enumMap 后端返回枚举值
  */
-export const getEnumList = (enumMap = []) => {
+export const getEnumList = (enumMap = [],labelName='value') => {
   let newEnumList = []
   enumMap.forEach((item) => {
     newEnumList.push({
       value: item.key,
-      label: item.value,
+      label: item[labelName]
     })
   })
   return newEnumList

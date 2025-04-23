@@ -4,11 +4,12 @@
  */
 // import { SelectView } from '@/components/index'
 import { getBloodLine, queryAssociateFlow } from '@/services/blood-line'
-import { getEnumMap } from '@/utils'
+import { getEnumMap, getEnumList } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
 import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import ProTable from '@ant-design/pro-table'
+import { ProFormSelect } from '@ant-design/pro-form'
 import { useCallback, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import CollapseText from '@/pages/publish/report/components/CollapseText'
@@ -29,6 +30,7 @@ export default function Index(props) {
   let eventPointRiskEnum = useSelector(({ common }) => {
     return common?.eventPointRisk?.riskList
   })
+  eventPointRiskEnum = getEnumList(eventPointRiskEnum,'desc')
   useEffect(() => {
     if (searchParams?.nodeType && searchParams?.ruleNo) {
       getBloodLine(searchParams).then((response) => {
@@ -203,22 +205,22 @@ export default function Index(props) {
               <Input />
             </Form.Item>
           </Col>
-          <Col span={8} key="CPNoCol">
-            <Form.Item
-              name="eventPoint"
-              label="接入点">
-              <Select
-                options={eventPointRiskEnum}
-                showSearch
-                filterOption={(input, option) =>
-                  (option?.desc ?? '').toLowerCase().includes(input.toLowerCase())
-                }
-                fieldNames={{
-                  label: 'desc',
-                  value: 'key',
-                }}></Select>
+          <Col span={8} key="CPNoCol" >
+            <Form.Item noStyle dependencies={['nodeType']}>
+              {({ getFieldValue }) => {
+                return getFieldValue('nodeType') === 'attribute' && (
+                  <ProFormSelect
+                    name='eventPoint'
+                    label="接入点"
+                    showSearch
+                    options={eventPointRiskEnum}
+                  />
+                )
+              }}
             </Form.Item>
           </Col>
+
+
         </Row>
         <Row>
           <Col span={24} style={{ textAlign: 'center', marginTop: '20px' }}>
