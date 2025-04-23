@@ -59,7 +59,10 @@ export default function Index(props) {
       return false
     })
     //默认只取公共里在10条数据展示，全展示页面卡顿
-    return res
+    return {
+      data:res,
+      treeExpandedKeys:['featureCategory-common']
+    }
   }
   const [treeData, setTreeData] = useState(initTreeData())
   const [operFilter, setOperFilter] = useState([])
@@ -96,7 +99,22 @@ export default function Index(props) {
       },
       'children'
     )
-    setTreeData(filtered)
+    let extKeys=[]
+    const filterExpandKeys=(data,arr=[])=>{
+      data.forEach((item)=>{
+        if(item.children?.length>0){
+          arr.push(item.key)
+          filterExpandKeys(item.children,arr)
+        }
+      })
+      return arr
+
+    }
+    const expandKeys=filterExpandKeys(filtered)
+
+    // treeData:res,
+    // treeExpandedKeys:['featureCategory-common']
+    setTreeData({data:filtered,treeExpandedKeys:expandKeys})
   }, 500)
 
   const deepFilter = (arr, filterFn, childrenKey = 'children') => {
@@ -192,9 +210,9 @@ export default function Index(props) {
             //数据合并显示文案略有差异
             placeholder={configType=='mergeData'?"请选择左值(属性)": "请选择左值(特征、属性、指标)"}
             allowClear
-            treeDefaultExpandAll
+            treeExpandedKeys={treeData.treeExpandedKeys}
             // onChange={onChange}
-            treeData={treeData}
+            treeData={treeData.data}
             onSearch={leftValueChange}
             /*
            filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
