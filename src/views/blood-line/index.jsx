@@ -11,6 +11,7 @@ import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useCallback, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import CollapseText from '@/pages/publish/report/components/CollapseText'
 import './index.scss'
 
 export default function Index(props) {
@@ -113,7 +114,8 @@ export default function Index(props) {
       hideInSearch: true,
       width: 300,
       render: (_, { epNos }) => {
-        return <>{epNos.join(',')}</>
+        const content = epNos?.join(',') || ''
+        return content.length != 0 ? <CollapseText content={content} maxLength={50} /> : <></>
       }
     },
     {
