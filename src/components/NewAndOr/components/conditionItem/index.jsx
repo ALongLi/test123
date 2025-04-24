@@ -149,7 +149,8 @@ export default function Index(props) {
     }, [])
   }
   const toDetailForType = (rowValue) => {
-    const { leftValue = '', leftType } = rowValue || {}
+    let { leftValue = '', leftType } = rowValue || {}
+    leftValue=leftValue.indexOf('-')>-1?leftValue.split('-')[1]:leftValue
     switch (leftType) {
       case LeftType.FEATURE:
         window.open(`/feature-manage/feature/detailsView?ruleNo=${leftValue}`)
@@ -167,6 +168,7 @@ export default function Index(props) {
     if (!leftValue) {
       return
     }
+    leftValue=leftValue.indexOf('-')>-1?leftValue.split('-')[1]:leftValue
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard
         .writeText(leftValue) //https下才能用
@@ -194,7 +196,7 @@ export default function Index(props) {
         index + 1
       }`}</span>
       <div className="calculate__con_leftselect pr">
-        <div className="calculate__con_leftselect-div pa l270 t-20 zi100 w100">
+        <div className="calculate__con_leftselect-div pa l200 t-20 zi100 w100">
           <Tooltip placement="top" title="查看">
             <Button
               icon={<EyeTwoTone className="fs14" />}
