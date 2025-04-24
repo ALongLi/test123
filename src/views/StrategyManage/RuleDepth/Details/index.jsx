@@ -294,16 +294,16 @@ const Details = (props) => {
         description: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
     }
-    const { body } = await checkRuleExists({
-      conditionExpression: andOrData?.graphJSON,
-    })
+    const { body } = await checkRuleExists(
+      JSON.parse(andOrData?.graphJSON),
+    )
 
     // 如果规则已存在，提示用户
     if (body) {
       Modal.confirm({
         title: '规则已存在',
         content: body,
-        okText: '',
+        okText: '继续创建',
         cancelText: '取消',
         onOk: async () => {
           if (andOrData?.code === '0') {
