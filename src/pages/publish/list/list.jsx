@@ -511,7 +511,7 @@ class List extends MyBasePage {
     //  fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
       fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
-      fileId = await batchUploadFile('configs/rule/release-tar/uploadReport', reportFile, {
+      fileId = await batchUploadFile('configs/rule/release-tar/batchUploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,
       })
     }
