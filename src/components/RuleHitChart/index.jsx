@@ -47,6 +47,7 @@ const RuleHitChart = ({ data }) => {
             })
             .scale('y', { nice: true })
             .axis('x', {
+                tickCount: data.xaxis?.length || 30, // 设置X轴刻度数量
                 label: {
                     autoRotate: true, // 自动计算最佳旋转角度
                     style: {
