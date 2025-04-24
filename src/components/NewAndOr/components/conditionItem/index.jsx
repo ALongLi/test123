@@ -31,12 +31,12 @@ export default function Index(props) {
     isRuleFlag,
     highlightID,
     configNo,
-    configType
+    configType,
   } = props
-  const isLargeScreen = window.innerWidth > 1600 ? true : false //是否是大屏幕
+
   //根据执行情况，给行设置个className
   //let className = 'conditionItem_default' //默认
-  let styleBorderColor=""
+  let styleBorderColor = ''
   if (highlightID[value.id] != undefined) {
     if (highlightID[value.id] == true) {
       styleBorderColor = '2px solid #09aa00' //执行通过用绿色
@@ -44,24 +44,34 @@ export default function Index(props) {
       styleBorderColor = '2px solid #e8a689' //执行错误用红色
     }
   }
-  const initTreeData = () => {
-    const newtreeData = deepClone(treeSelectData)
-    if (newtreeData.list.length <= 10) {
-      //如果数据小于10，不做处理全显示
-      return newtreeData.list
+  /*
+    判断是否大尺寸，标准尺寸诸如快速规则、深度规则，父容器整个屏幕
+    非大尺寸，有几种：小屏幕、笔记本|pad， 决策流只有1/3屏， 测试阶段的条件表达式一个弹框
+  */
+  const isBigSize=()=>{
+    const innerWidth=window.innerWidth > 1600 ? true : false //是否是大屏幕
+    if(innerWidth==false){
+      //小屏幕
+      return false
     }
-    //大于10，只取公共下的10条，不然数据太多，页面卡爆
-    const res = newtreeData.list.filter((item) => {
+    if(mode=='exec'){
+      //虽然是大屏幕， 但是测试阶段
+      return false
+    }
+  }
+  const isLargeScreen = isBigSize()//是否是大屏幕
+  const initTreeData = () => {
+    const res = treeSelectData.list?.filter((item) => {
       if (item.code == 'common') {
-        item.children = item.children.splice(0, 10)
+        item.children = item.children.splice(0, 3)
         return true
       }
       return false
     })
     //默认只取公共里在10条数据展示，全展示页面卡顿
     return {
-      data:res,
-      treeExpandedKeys:['featureCategory-common']
+      data: res,
+      treeExpandedKeys: ['featureCategory-common'],
     }
   }
   const [treeData, setTreeData] = useState(initTreeData())
@@ -75,7 +85,7 @@ export default function Index(props) {
         value.leftValue.indexOf('-') > -1
           ? value.leftValue
           : `${treePrefixEnum[value.leftType]}-${value.leftValue}`
-      const tmp = treeSelectData.map[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
+      const tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
       const operatorList = operatorData.list?.filter((v) => {
         const { dataTypes } = v
         return dataTypes.includes(tmp.dataType)
@@ -99,22 +109,21 @@ export default function Index(props) {
       },
       'children'
     )
-    let extKeys=[]
-    const filterExpandKeys=(data,arr=[])=>{
-      data.forEach((item)=>{
-        if(item.children?.length>0){
+    let extKeys = []
+    const filterExpandKeys = (data, arr = []) => {
+      data.forEach((item) => {
+        if (item.children?.length > 0) {
           arr.push(item.key)
-          filterExpandKeys(item.children,arr)
+          filterExpandKeys(item.children, arr)
         }
       })
       return arr
-
     }
-    const expandKeys=filterExpandKeys(filtered)
+    const expandKeys = filterExpandKeys(filtered)
 
     // treeData:res,
     // treeExpandedKeys:['featureCategory-common']
-    setTreeData({data:filtered,treeExpandedKeys:expandKeys})
+    setTreeData({ data: filtered, treeExpandedKeys: expandKeys })
   }, 500)
 
   const deepFilter = (arr, filterFn, childrenKey = 'children') => {
@@ -204,11 +213,13 @@ export default function Index(props) {
         <Tooltip placement="top" title={value.leftValue}>
           <TreeSelect
             showSearch
-            style={{ width: isLargeScreen ? '350px' : '250px',border:styleBorderColor }}
+            style={{ width: isLargeScreen ? '350px' : '250px', border: styleBorderColor }}
             value={value.leftValue}
             dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
             //数据合并显示文案略有差异
-            placeholder={configType=='mergeData'?"请选择左值(属性)": "请选择左值(特征、属性、指标)"}
+            placeholder={
+              configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
+            }
             allowClear
             treeExpandedKeys={treeData.treeExpandedKeys}
             // onChange={onChange}
@@ -231,7 +242,7 @@ export default function Index(props) {
         </Tooltip>
       </div>
       <Select
-        style={{ width: 150,border:styleBorderColor } }
+        style={{ width: 100, border: styleBorderColor }}
         value={value.operator}
         options={operFilter}
         placeholder="请选择表达式"
@@ -245,12 +256,13 @@ export default function Index(props) {
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
-            style={{ width: isLargeScreen ? '30%' : '20%', border:styleBorderColor }}
-            value={value.rightValue}
+            style={{ width: isLargeScreen ? '30%' : '20%', border: styleBorderColor }}
+            defaultValue={value.rightValue}
             placeholder="请输入右值"
-            onChange={(e) => {
-              edit(e.target.value, 'rightValue', groupIndex, index)
-            }}
+            onChange={debounce((e) => {
+              edit(e.target.value, 'rightValue', groupIndex, index), 500
+            },500)
+        }
           />
         </Tooltip>
       )}
@@ -287,7 +299,7 @@ export default function Index(props) {
           />
         </a>
       )}
-      {value.runtimeValue && (
+      {value.runtimeValue!=undefined && (
         <Tooltip placement="top" title={value.runtimeValue}>
           <Input className="ml10" style={{ width: '100px' }} value={value.runtimeValue} />
         </Tooltip>

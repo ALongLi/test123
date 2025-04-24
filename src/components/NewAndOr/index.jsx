@@ -219,10 +219,6 @@ export default function Index(props) {
     setCondition(newdata)
   }
   const renderConditItem = (item, index) => {
-    if (!treeSelectData.list) {
-      //左值还没准备好，不展示组件，展示了也没意义
-      return <></>
-    }
     const itemTemp = item.conditions.map((conditItem, conditIndex) => {
       return (
         <ConditionItem
