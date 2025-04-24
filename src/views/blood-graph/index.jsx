@@ -371,11 +371,19 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
       ...dependencyRelation
     })
     if (code == '0') {
-      const { allNodes: nodes, edges, relatedTypes: usedTypes } = body
-      if (nodes.length > 80) {
-        message.info('节点数目过多，请增加筛选条件或切换至列表查询')
+      const { allNodes: nodes, edges, relatedTypes: usedTypes, exceedingLimit } = body
+      if (exceedingLimit) {
         setGraphData({ nodes: [], edges: [] })
         setRelatedTypes({})
+        const { nodeType, nodeName, eventPoint } = values
+        Modal.info({
+          title: '说明信息',
+          footer: null,
+          content: <>
+            当前血缘图中节点数目过多，请增加筛选条件或切换至
+            <a target="_blank" href={`/feature-manage/blood-line/list?nodeType=${nodeType}&ruleNo=${nodeName}&eventPoint=${eventPoint}`}>列表查询</a>
+          </>
+        })
       } else {
         setGraphData({ nodes: nodes, edges })
         const newRelatedTypes = {}
