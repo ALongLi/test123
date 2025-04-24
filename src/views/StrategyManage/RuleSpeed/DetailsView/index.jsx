@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Tag } from 'antd'
+import RuleHitChart from '@/components/RuleHitChart'
+import { Button, Space, Card, Tag, Empty } from 'antd'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
@@ -54,7 +55,7 @@ const DetailsView = (props) => {
     }
   }, [])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
         const { code, body, message } = res || { code: '', body: {} }
@@ -189,15 +190,15 @@ const DetailsView = (props) => {
             //     },
             //   },
             platform == platformEnum.NSE &&
-              isCanOption(roles, ['B00000251']) && {
-                title: 'Action配置编号',
-                dataIndex: 'pushActionCodes',
-                render: (item) => {
-                  return item?.map((v) => {
-                    return <Tag key={v}>{v}</Tag>
-                  })
-                },
+            isCanOption(roles, ['B00000251']) && {
+              title: 'Action配置编号',
+              dataIndex: 'pushActionCodes',
+              render: (item) => {
+                return item?.map((v) => {
+                  return <Tag key={v}>{v}</Tag>
+                })
               },
+            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
@@ -205,7 +206,13 @@ const DetailsView = (props) => {
         ruleNo={details.ruleNo}
         editAuth={isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])}
       />
-
+      <Card title="规则命中历史" style={{ marginBottom: '20px' }}>
+        {details?.ruleHiGraph?.xaxis?.length ? (
+          <RuleHitChart data={details.ruleHiGraph} />
+        ) : (
+          <Empty />
+        )}
+      </Card>
       <div className="details_footer">
         <Space size={'large'}>
           <Button
