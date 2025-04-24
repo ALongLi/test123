@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { Chart } from '@antv/g2'
+import { rotate } from '@antv/x6/lib/util/dom/transform';
 
 
 const RuleHitChart = ({ data }) => {
@@ -65,9 +66,16 @@ const RuleHitChart = ({ data }) => {
             .title(data.title || '规则命中历史')
 
         // 绘制图形
-        chart.line().encode('shape', 'smooth')
-        chart.point().encode('shape', 'point')
-
+        chart.line()
+            .encode('shape', 'smooth')
+            .label({
+                text: 'value',
+                style: {
+                    dx: -5,
+                    dy: -20,
+                },
+            })
+        chart.point().style('fill', 'white').tooltip(false);
         chart.render();
         chartRef.current = chart;
 
