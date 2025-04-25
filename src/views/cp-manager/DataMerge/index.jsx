@@ -305,7 +305,7 @@ function TableList(props) {
               key="submit2"
               type="primary"
               onClick={() => {
-                goto('/cp-manager/data-merge/details')
+                goto('/cp-manager/data-merge/details?type=add')
               }}>
               新建
             </Button>,

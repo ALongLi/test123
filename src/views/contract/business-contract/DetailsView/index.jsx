@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Modal, message, Table } from 'antd'
-import { connect } from 'react-redux'
-import { useSelector } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
+import MyEditor from '@/components/MyEditor'
 import { EditTableBus, History } from '../../component'
 
 import styles from './index.module.scss'
@@ -10,7 +10,22 @@ import styles from './index.module.scss'
 const DetailsView = (props) => {
   const { goto, query } = props
   const type = query.type
-  const [details, setDetail] = useState(props.details)
+  const [details, setDetail] = useState(() => {
+    const newRickText = props.details.richTextDesc?.replace('<br>', '') || '' //把第一行的<br>替换掉，这个换行符是自动生成的
+    let is_finite =true
+    if(newRickText.indexOf('\n')>-1){
+      //有换行符是要显示的
+      is_finite=true
+    }else{
+      //就一行，判断下这里面有没内容
+      is_finite= />(.+)<\/p>/.test(newRickText) //判断是否有值
+    }
+  
+    return {
+      ...props.details,
+      is_finite,
+    }
+  })
   const [param, setParam] = useState(() => {
     let tmp = { input: [], output: [] }
     details.fields?.forEach((item) => {
@@ -68,6 +83,12 @@ const DetailsView = (props) => {
           fieldsData={param.output}
         />
       </Card>
+      {details.is_finite && (
+        <Card title="契约备注">
+          <MyEditor readOnly value={details.richTextDesc} />
+        </Card>
+      )}
+
       <History goto={goto} query={query} />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

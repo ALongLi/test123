@@ -25,7 +25,7 @@ const asyncColumns = [
  * @returns
  */
 export default function Ruledetail(props) {
-  const { dataSource, sync, tabKey,decisionResult } = props
+  const { dataSource, sync, tabKey, decisionResult } = props
   const syncColumns = [
     {
       title: '执行结果',
@@ -260,6 +260,7 @@ export default function Ruledetail(props) {
             decisionFlowIndicators={dataSource?.decisionFlowIndicators}
             oldLink={props.oldLink}
             decisionResult={decisionResult}
+            finalRiskDomain={dataSource?.finalRiskDomain}
           />
         )}
       </Card>

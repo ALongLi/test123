@@ -33,7 +33,7 @@ export const defaultOption = {
 const Details = (props) => {
   const { details, eventPointSelect, type, goto, roles, ruleNo, ruleVersion } = props
   const [form] = Form.useForm()
-  const myGraphRef = useRef()
+  const andOrRef = useRef()
   // 缓存-数据合并
   // 数据合并配置保存页面下拉
   const [inputDataSource, setInputDataSource] = useState(defaultOption)
@@ -118,7 +118,7 @@ const Details = (props) => {
           ruleNo={ruleNo}
           ruleVersion={ruleVersion}
           form={form}
-          myGraphRef={myGraphRef}></FormReleva>
+          andOrRef={andOrRef}></FormReleva>
       </Form>
       <div>
         <CommonHistoryList

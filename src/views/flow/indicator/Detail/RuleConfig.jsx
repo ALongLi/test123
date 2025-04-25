@@ -121,10 +121,11 @@ export default function RuleConfig(props) {
         //
       >
         {(f, index, action, count) => {
+          console.log(`第${index}行数据`, action.getCurrentRowData())
           const { name, collapsed, expressionJson, assignmentNode, ...rest } =
             action.getCurrentRowData()
           const logical = expressionJson?.logical
-          console.log(`第${index}行数据`, action.getCurrentRowData())
+          debugger
           return (
             <Card
               style={{

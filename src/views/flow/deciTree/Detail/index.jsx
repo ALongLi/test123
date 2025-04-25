@@ -56,7 +56,7 @@ import { getAttrFeature } from '@/services/graph'
 import { checkQualified } from '@/utils/common'
 import ProTable from '@ant-design/pro-table'
 import FlowChart from '@/components/FlowChart'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { ActionContent } from '@/components/TipsDesc/flow'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
@@ -113,7 +113,7 @@ function Detail(props) {
   const { epNos = [] } = details || {}
   console.log('details--', details)
   const [form] = Form.useForm()
-  const myGraphRef = useRef()
+  const andOrRef=useRef()
   const formRef = useRef()
   const drawFormRef = useRef()
   // const actionRef = useRef()
@@ -602,7 +602,6 @@ function Detail(props) {
     console.log('verifyGraph', verifyGraph)
   }
   const onCloseForOK = async () => {
-    // 暂时注释
     setVisible(false)
     setDeciVisible(false)
   }
@@ -613,7 +612,7 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     const nodeDataType = currentNode.data.nodeData.type
     if (NODE_TYPE.ROUTE == nodeDataType) {
-      const result = await myGraphRef.current.getGraphData()
+      const result=await andOrRef.current.getData()
       data = {
         desc: param.desc,
         expressionJson: result.graphJSON,
@@ -1830,10 +1829,9 @@ function Detail(props) {
     let result = {}
 
     const param = drawFormRef.current.getFieldValue()
-    debugger
     //保存前先检查下参数
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
-      result = await myGraphRef.current.getGraphData()
+      result=await andOrRef.current.getData()
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
@@ -1846,118 +1844,6 @@ function Detail(props) {
     else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理 决策操作处理
       // 改为了action配置编号, 所以不需要判断了
-      // let isNotEmpty = true
-      // let isDataKeyEmpty = true
-      // let errTitle = []
-      // const actions = busiData.actions // 决策操作的action入参
-      // console.log('actions决策操作---', actions)
-      // actions.forEach((item, index) => {
-      //   if (item.action == 'PUSH_ENGINE_LIST') {
-      //     item.subjectJson.dataMap = item.dataMap // 维度的入参处理
-      //     delete item.multi
-      //   }
-      //   // 除了关联id 和扩展维度 可以值为空  其他的必须值不为空
-      //   for (let key in item.subjectJson) {
-      //     if (!item.subjectJson[key] && key !== 'relationId' && !key.startsWith('extDataMap')) {
-      //       isNotEmpty = false
-      //     }
-      //   }
-      //   if (item.action == 'PUSH_VARIABLE') {
-      //     const dataKeyCol = item.subjectJson.columns.filter((item) => {
-      //       return item.columnName == 'data_key'
-      //     })
-      //     if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
-      //       isDataKeyEmpty = false
-      //       isNotEmpty = false
-      //     }
-      //     if (item.subjectJson.columns.length > 1) {
-      //       //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-      //       const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
-      //         return !!colItem.columnValue
-      //       })
-      //       if (tmpcolumn.length < 2) {
-      //         errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
-      //       }
-      //     }
-      //   }
-      //   // 自动定性且录黑 提交参数处理
-      //   if (item.action == 'OFFLINE_AUTO_WORKSHEET') {
-      //     const subjectJson = {
-      //       columns: item.subjectJson.columns.concat(
-      //         item.subjectJson.blackColumns.filter(
-      //           (column) => column.columnName != '' && column.columnValue
-      //         )
-      //       ),
-      //     }
-      //     const judgeType = item?.subjectJson?.judgeType
-      //     console.log('subjectJson自动录黑', subjectJson, judgeType)
-      //     // 往数组中添加对象
-      //     const addObject = (obj) => {
-      //       // 检查是否已存在相同对象
-      //       const existingIndex = subjectJson?.columns.findIndex((item) => {
-      //         // 对象的唯一属性相同
-      //         return item.columnValue === obj.columnValue
-      //       })
-      //       // 如果找不到相同对象，则将新对象添加到数组中
-      //       if (existingIndex === -1) {
-      //         subjectJson?.columns.push(obj)
-      //         console.log('对象已成功添加到数组中')
-      //       } else {
-      //         console.log('对象已存在，无需重复添加')
-      //       }
-      //     }
-      //     if (judgeType === 'judgeB') {
-      //       addObject({
-      //         columnName: 'judgeType',
-      //         columnValue: 'M',
-      //         columnValueType: 'RAW',
-      //       })
-      //     } else if (judgeType === 'judgeA') {
-      //       addObject({
-      //         columnName: 'judgeType',
-      //         columnValue: 'A',
-      //         columnValueType: 'RAW',
-      //       })
-      //     }
-      //     console.log('subjectJson决策子流提交', subjectJson)
-      //     subjectJson.columns = subjectJson.columns.filter(
-      //       (column) =>
-      //         column && column.columnName !== undefined && column.columnValue !== undefined
-      //     )
-      //     console.log('subjectJson修改后', subjectJson)
-      //     item.subjectJson = subjectJson
-      //   } // 自动录黑结束
-      //   if (item.action == 'MERCHANT_DISPOSAL') {
-      //     item.subjectJson.columns.forEach((item) => {
-      //       if (!item.columnValue) {
-      //         isNotEmpty = false
-      //       }
-      //     })
-      //   }
-      // })
-      // if (!isNotEmpty) {
-      //   warning({
-      //     title: `决策操作项参数错误`,
-      //     content: (
-      //       <>
-      //         <div>决策操作项不可为空</div>
-      //         {isDataKeyEmpty == false && <div>推送实时变量data_key不可为空</div>}
-      //         {errTitle.legnth > 0 && <div className="wsbs">{errTitle.join('\n\r')}</div>}
-      //         <div>请检查决策配置</div>
-      //       </>
-      //     ),
-      //   })
-      //   return
-      // }
-      // if (errTitle.length > 0) {
-      //   //推送实时变量时至少需要2列有值
-      //   Modal.warning({
-      //     title: '缺少列数据',
-      //     width: '500px',
-      //     content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
-      //   })
-      //   return
-      // }
     }
     // "{\"listNo\":\"huatest123\",\"dataMap.customer_account\":\"$risk_message\",\"ttl\":\"2d\",\"listHitDetail\":\"4\"}"
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
@@ -2194,14 +2080,12 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-            <GraphView
-              graphRef={myGraphRef}
-              masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
-              id="graph-strategy"
-              graphData={currentNode.data.busiData.expressionJson}
-              highlightID={[]}
-              className="mih500 graphBorder w100b"
-            />
+          <NewAndOr
+            data={currentNode.data.busiData.expressionJson}
+            masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
+            highlightID={[]}
+            andOrRef={andOrRef}
+          />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>
@@ -2370,30 +2254,6 @@ function Detail(props) {
           </Col>
           {platform == platformEnum.NSE && isCanOption(roles, ['B00000252']) && (
             <>
-              {/* <Col span={24}>
-                <Form.Item
-                  label="决策操作"
-                  // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
-                >
-                  <Space>
-                    <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
-                      <Select
-                        placeholder="请选择决策操作"
-                        options={actionsList}
-                        style={{ width: '100%' }}
-                      />
-                    </Form.Item>
-                    <Button type="primary" onClick={actionAdd}>
-                      新增决策
-                    </Button>
-                    <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
-                      <ExclamationCircleOutlined />
-                    </Popover>
-                  </Space>
-                </Form.Item>
-              </Col>
-              <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col> */}
-
               <Col span={24}>
                 <Form.Item label="Action配置编号:" name="pushActionCodes">
                   <Select

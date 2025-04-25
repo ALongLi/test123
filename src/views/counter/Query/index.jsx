@@ -188,7 +188,7 @@ const Index = (props) => {
       <ProDescriptions
         actionRef={actionRef}
         labelStyle={{
-          width: '100px',
+          width: '150px',
           justifyContent: 'flex-end',
         }}
         column={1}

@@ -267,7 +267,7 @@ body {
 a[disabled] {
   color: rgba(0, 0, 0, 0.25);
   cursor: not-allowed;
-  pointer-events: none;
+  pointer-events:none;
 }
 .modalTest_header_title {
   display: flex;
@@ -286,4 +286,12 @@ a[disabled] {
 
 .ant-tree-title-badge {
   margin-right: 20px !important;
+}
+
+/*展开收缩的图标样式，给它加个边框*/
+.ant-table-row-expand-icon-expanded{
+  border: 1px solid black !important;
+}
+.ant-table-row-expand-icon-collapsed{
+  border: 1px solid black !important;
 }

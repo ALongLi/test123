@@ -2,13 +2,13 @@
  * @Author: binbinyu
  * @Date: 2024-11-28 10:29:49
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-03-14 10:44:46
+ * @LastEditTime: 2025-04-21 17:27:16
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideInput.tsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
  */
 import React, { useRef, useState, useEffect } from 'react'
-import { Col, Row, Select,Form,Checkbox } from 'antd'
+import { Col, Row, Select,Form,Checkbox,Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import LeftInput from '@/components/LeftInput'
 import './VarInput.ctc.css'
@@ -44,6 +44,7 @@ const checkBoxChange = (val:object, index: number) =>{
     const { target } = val || {};
     const { checked } = target || {};
     value[index].splitKey = checked
+    console.log('选择的value',value)
     onChange(value)
  
 }
@@ -104,14 +105,14 @@ const checkBoxChange = (val:object, index: number) =>{
                       </Col>
                       <Col  >
                        
-                        <div 
-                          style={{marginLeft:'2px',marginTop:"5px",verticalAlign:'middle',cursor:'pointer'}}
-                          title='勾选后将按照list格式拆分为多条'
-                          
+                      <Tooltip title="勾选后将按照list格式拆分为多条">
+                          <div 
+                            style={{marginLeft:'2px',marginTop:"5px",verticalAlign:'middle',cursor:'pointer'}}
                           >
                             <span style={{marginRight:'2px'}}>拆</span>
                             <QuestionCircleOutlined />
-                        </div>
+                          </div>
+                        </Tooltip>
                         
                       </Col>
                      

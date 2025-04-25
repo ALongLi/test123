@@ -24,8 +24,10 @@ import {
   SelectBox,
   InfoView,
   UploadFile,
+  UploadBatch
 } from '@/components/antdView'
-import { uploadFileWithUrl } from '@/utils/file'
+import { getQConfig } from '@/services/common'
+import { uploadFileWithUrl,batchUploadFile } from '@/utils/file'
 
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
@@ -94,15 +96,25 @@ class List extends MyBasePage {
     pageSize: 10,
     totalCount: 0,
     lastParam: {}, //保存上一次
+    releaseLimitData: {
+      diffRateByPassAndOnline:'0.1', // 规则1 
+      divisionRateByPassAndOnline:'2', // 规则2 
+      diffCountRate:'0.1', // 规则3
+    },
+    isDiffRateByPassAndOnline:false ,// 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+    isDivisionRateByPassAndOnline:false ,//规则2：旁路拒绝率/生产拒绝率​>2
+    isDiffCountRate:false, //规则3：差异量>10%
+    isDiffTime:false ,// 旁路耗时过短
+
   }
   constructor(props) {
     super(props)
   }
-  initData() {
+  initData () {
     const releaseOrderNo = querystring('releaseOrderNo', location.href)
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
-    //const tarNo = querystring('releaseOrderNo', location.href)
+   
     return {
       qconfigData: {
         list: qconfigList,
@@ -131,11 +143,15 @@ class List extends MyBasePage {
       }
     }
   }
+  async getQConfigLimitData () {
+       const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+     return limitData
+  }
   componentDidMount = async () => {
     let { newRuleGroup } = this.state
     const { qconfigData, publishColummns, selectParam } = this.initData()
     await this.getCommEnum()
-
+    const  releaseLimitData = await this.getQConfigLimitData()
     const { releaseTar, totalCount } = await this.getReleaseTarList(selectParam)
     const statusForSearch = getStatusByPage(
       this.isByPassList ? 'bypassList' : 'bypassTask',
@@ -157,6 +173,7 @@ class List extends MyBasePage {
       selectParam,
       statusForSearch,
       totalCount,
+      releaseLimitData
     })
   }
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
@@ -356,13 +373,6 @@ class List extends MyBasePage {
   onDescChange = (e, type) => {
     const { modalViewType } = this.state
     this[type] = e.target.value.trim()
-    // if(modalViewType=="add"){
-    //     this[type]=e.target.value
-    // }else{
-    //     this.setState({
-    //         desc:e.target.value
-    //     })
-    // }
   }
   onByPassChange = (val) => {
     this.setState({
@@ -494,19 +504,27 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
-    let fileId
+    let fileId;
+    let reportList = []
+    console.log('reportFile----', reportFile)
     if (publishType == '0') {
-      fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
+    //  fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
+      fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
-      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
+      fileId = await batchUploadFile('configs/rule/release-tar/batchUploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,
       })
     }
+  
     if (!fileId) {
       return false
     } else {
-      addModel.reportFileId = fileId
-      addModel.reportFileName = reportFile.name
+       reportList = fileId?.map((fileId, index) => ({
+          fileId,
+          fileName: reportFile[index].name
+      }));
+      console.log("批量上传reportList---",reportList)
+      addModel.reportFiles = reportList
     }
     return true
   }
@@ -587,9 +605,23 @@ class List extends MyBasePage {
       current: 1, //关闭后重新请求，页码更新
     })
   }
-
+  // 判断旁路耗时是否不足十分钟
+  checkTimeDifference (startTime, endTime) {
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+    const diff = end - start; // 时间差毫秒数
+    const minutes =Math.round(diff / (1000 * 60) * 10) / 10; // 转换为分钟
+    return minutes < 10; // 小于10分钟返回true，否则false
+  }
   onRowClick = async (record, event) => {
-    const { releaseTarNo, createUserId } = record
+    console.log("onRowClick---", record)
+    console.log("onRowClickState---", this.state)
+    const { releaseTarNo, createUserId ,
+      epNos,
+      verifyStartTime,
+      verifyEndTime
+    } = record
+    const bypassDiffTime = this.checkTimeDifference(verifyStartTime, verifyEndTime)
     const {
       userInfo: { account },
       publishRedux,
@@ -609,13 +641,89 @@ class List extends MyBasePage {
         url: url,
         method: 'GET',
       })
+     
+      const  reportContent = await this.fetchData({
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+        method: 'GET',
+       
+      })
+     
 
+      let isDiffRateByPassAndOnline = false; // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+      let isDivisionRateByPassAndOnline = false; //规则2：旁路拒绝率/生产拒绝率​>2
+      let isDiffCountRate = false; //规则3：差异量>10%
+      let isDiffTime = false;
+      
+      if (reportContent?.code == '0' && reportContent?.body) {
+          const { bypassRejectRate, onlineRejectRate, diffCount,totalCount, 
+            tripBypassRejectRate,tripOnlineRejectRate,tripDiffCount,tripTotalCount
+          } = reportContent?.body
+
+
+        //  const  diffRateByPassAndOnline = Math.abs(
+        //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
+        //   )
+        let   diffRateByPassAndOnline = Math.abs(
+          parseFloat(bypassRejectRate.replace('%', '')) - 
+          parseFloat(onlineRejectRate.replace('%', ''))
+        ) / 100;
+        // 保留1位小数（数值类型）
+          diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
+         const  divisionRateByPassAndOnline = Math.abs(
+            parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
+          )
+          const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+
+
+          const  tripDiffRateByPassAndOnline =  Math.abs(
+            parseFloat(tripBypassRejectRate.replace('%', '')) - 
+            parseFloat(tripOnlineRejectRate.replace('%', ''))
+          ) / 100;
+          const  tripDivisionRateByPassAndOnline = Math.abs(
+            parseFloat(tripBypassRejectRate)/parseFloat(tripOnlineRejectRate)
+          )
+          const  tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
+          //满足规则1
+          if(diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
+
+            || tripDiffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
+          ){
+            isDiffRateByPassAndOnline = true
+          }
+
+          // 满足规则2
+          if(divisionRateByPassAndOnline > this.state.releaseLimitData?.divisionRateByPassAndOnline
+            || tripDivisionRateByPassAndOnline > this.state.releaseLimitData?.divisionRateByPassAndOnline
+          ){
+            isDivisionRateByPassAndOnline = true
+          }
+
+         // 满足规则3
+          if(diffCountRate > this.state.releaseLimitData?.diffCountRate
+            || tripDiffCountRate > this.state.releaseLimitData?.diffCountRate
+
+          ){
+            isDiffCountRate = true
+          }
+          
+          
+      }else{
+        if((epNos && epNos?.length > 0 && bypassDiffTime)){
+          isDiffTime = true
+        }
+      }
       await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
+   
       this.setState(
         {
           currentTar: releaseTar.body[0],
           modalViewType: 'edit',
           report: report.body,
+          reportContent: reportContent.body,
+          isDiffRateByPassAndOnline:isDiffRateByPassAndOnline ,// 规则1：∣旁路拒绝率−生产拒绝率∣>10%
+          isDivisionRateByPassAndOnline:isDivisionRateByPassAndOnline ,//规则2：旁路拒绝率/生产拒绝率​>2
+          isDiffCountRate:isDiffCountRate, //规则3：差异量>10%
+          isDiffTime:isDiffTime
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -647,7 +755,6 @@ class List extends MyBasePage {
     }
     // cancelAudit 取消审核
     if (className == 'cancelAudit') {
-      console.log('releaseTar---', releaseTar)
       this.setState(
         {
           currentTar: releaseTar.body[0],
@@ -731,16 +838,7 @@ class List extends MyBasePage {
         }
       }
 
-      // diffList.push(
-      // <div className="mb20 diffBorder ofa mah500">
-      // <ReactDiffViewer
-      //     leftTitle={`(线上)`}
-      //     rightTitle={`(旁路)`}
-      //     oldValue={scriptBody.leftscriptBody}
-      //     newValue={scriptBody.rightscriptBody}
-      // />
-      // </div>
-      // )
+     
       if (scenesScriptDiff && scenesScriptDiff.length > 0) {
         //只有场景下有多个脚本框，庆安搞出来的玩意，V1.8
         const colums = [
@@ -784,11 +882,7 @@ class List extends MyBasePage {
     }
   }
   updateReleaseStatus = async (releaseTarNo) => {
-    // const param = {
-    //   releaseTarNos: [releaseTarNo],
-    //   status: 'CHECK_PASSED',
-    // }
-    //const result = await this.fetchData({ url: 'configs/rule/release-tar/apply', param })
+   
     const result = await this.updateApply('CHECK_PASSED')
     if (result.code == '0') {
       WarningView({
@@ -863,21 +957,11 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
-    const { currentTar } = this.state
-    console.log('this.state', this.state)
-    console.log('this.props', this.props)
+    const { currentTar,
+    } = this.state
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
-        // <AuthWrapper
-        //   auth={[
-        //     'release_order_bypass_verify:apply',
-        //     'B00000080',
-        //     'B00000085',
-        //     'FP30650',
-        //     'B00000089',
-        //     'B00000091',
-        //     'B00000093',
-        //   ]}>
+       
         <div className="mt20 tar">
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
@@ -887,21 +971,12 @@ class List extends MyBasePage {
             离线验证完成
           </Button>
         </div>
-        // </AuthWrapper>
+       
       )
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       return (
-        // <AuthWrapper
-        //   auth={[
-        //     'release_order_bypass_verify:apply',
-        //     'B00000080',
-        //     'B00000085',
-        //     'FP30650',
-        //     'B00000089',
-        //     'B00000091',
-        //     'B00000093',
-        //   ]}>
+       
         <div className="mt20 tar">
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
@@ -911,37 +986,29 @@ class List extends MyBasePage {
             开始旁路验证
           </Button>
         </div>
-        // </AuthWrapper>
+        
       )
     }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
-        // <AuthWrapper
-        //   auth={[
-        //     'release_order_bypass_verify:apply',
-        //     'B00000080',
-        //     'B00000085',
-        //     'FP30650',
-        //     'B00000089',
-        //     'B00000091',
-        //     'B00000093',
-        //   ]}>
+        
         <div className="mt20 tar">
           {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
           <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
-            终止{this.pageTitle}
+          终止{this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
             {this.pageTitle}通过
           </Button>
         </div>
-        // </AuthWrapper>
+       
       )
     }
     if (currentTar.status == 'VERIFIED') {
       return (
-        // <AuthWrapper auth={['release_order_wait_online:add']}>
+       
         <div className="mt20 tar">
+           
           <Button type="primary" onClick={() => this.onByPass('BYPASS_STOP')}>
             终止{this.pageTitle}
           </Button>
@@ -949,7 +1016,7 @@ class List extends MyBasePage {
             申请{this.pageTitle}上线
           </Button>
         </div>
-        // </AuthWrapper>
+        
       )
     }
   }
@@ -976,16 +1043,24 @@ class List extends MyBasePage {
     }
   }
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
+  // 发布按钮点击
   onByPass = async (status) => {
     // const that = this
     const {
       userInfo: { account },
     } = this.props
     const {
-      currentTar: { createUserId },
+      currentTar: { createUserId ,releaseTarNo},
+      report,// boolean值 是否有报告
+      reportContent, // 报告内容
+      isDiffRateByPassAndOnline,
+      isDivisionRateByPassAndOnline,
+      isDiffCountRate,
+      isDiffTime
     } = this.state
     const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
+  
     let title = ''
     if (status == 'PENDING') {
       if (!releaseVerifyRemark) title = '旁路验证小结不能为空'
@@ -1005,6 +1080,42 @@ class List extends MyBasePage {
     } else {
       content = '确定要继续操作吗?'
     }
+    if(report && reportContent && status !== 'BYPASS_STOP'){
+          if(isDiffRateByPassAndOnline || isDivisionRateByPassAndOnline
+          ){
+          
+        
+          ConfirmView({
+            title: '操作提示',
+            content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+            okText:'终止旁路验证任务',
+            onOk: async () => await this.onByPassOk('BYPASS_STOP'),
+          })
+          return
+        }
+        if(isDiffCountRate){
+          content =  (
+            <>
+              <div className="info-waring cFF0000">旁路与生产差异量较大, 请谨慎发布！！</div>
+              {'确认后发布单将流转至待审核状态。'}
+            </>
+          
+          )
+        }
+    }
+
+    if(isDiffTime){
+      content =  (
+        <>
+          <div className="info-waring cFF0000">旁路时间过短，请确认无问题后再发布！！！</div>
+          {'确认后发布单将流转至待审核状态。'}
+        </>
+      
+      )
+    }
+    
+   
+
     ConfirmView({
       title: '操作提示',
       content: isUserName ? (
@@ -1073,6 +1184,7 @@ class List extends MyBasePage {
       },
     })
   }
+  // 提交旁路验证
   updateApply = async (status) => {
     const {
       publishRedux: { publishType },
@@ -1081,11 +1193,13 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar, reportFile, selectedBypPass } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '' } = currentTar
+    const { releaseTarNo, releaseVerifyRemark,reportFiles } = currentTar
+    console.log('currentTar', currentTar)
+    console.log('reportFile', reportFile)
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    let fileObj = { reportFileId, reportFileName }
+    let fileObj = { reportFiles }
     if (Object.keys(reportFile).length > 0) {
       let success = await this.addFileId(reportFile, fileObj)
       if (!success) {
@@ -1098,12 +1212,13 @@ class List extends MyBasePage {
       releaseVerifyRemark: remark,
       currentStatus: currentTar.status,
       event: puhlishEvent,
-      ...fileObj,
+      ...fileObj
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       //离线验证完成状态，还要把旁路时间加进去
       params['time'] = byPassConfigMap[selectedBypPass]
     }
+    // 暂时注释 提交接口
     if (publishType == '0') {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
@@ -1137,34 +1252,37 @@ class List extends MyBasePage {
         <div className="fwb w140 fs15">
           上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
-        <UploadFile
-          accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg"
+      
+        <UploadBatch
+          accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
           msgList={[
-            '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg（最大可上传10M）',
+            '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
             '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
           ]}
           onUpload={this.onUpload.bind(this)}
           publishType={publishType}
           defaultFileList={
-            currentTar.reportFileId
-              ? [
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(
-                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                          )
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                          ),
-                  },
-                ]
-              : []
+            currentTar.reportFiles && currentTar.reportFiles.length > 0
+              ? currentTar?.reportFiles?.map((item) => {
+                    return {
+                      key: item.fileId,
+                      uid: item.fileId,
+                      name: item.fileName,
+                      status: 'done',
+                      downloadUrl:
+                        publishType == '0'
+                          ? getFetchUrl(
+                              `configs/rule/release_order/downloadReport/${item.fileId}`
+                            )
+                          : getFetchUrlOld(
+                              this.env,
+                              `configs/rule/release-tar/downloadReport/${item.fileId}`
+                            ),
+                    }
+                  }) 
+              : [
+               
+              ]
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
           showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
@@ -1266,7 +1384,8 @@ class List extends MyBasePage {
     return '报告生成中'
   }
   onUpload = (file, fileList) => {
-    this.setState({ reportFile: file })
+    console.log('file文件上传onUpload', file, fileList)
+    this.setState({ reportFile: fileList })
   }
   renderModalView = () => {
     const {
@@ -1280,7 +1399,12 @@ class List extends MyBasePage {
       qconfigData = {},
       selectedBypDataSource,
       isNoopFlow,
+    
+      diffCountRate, //规则3：差异量>10%
+      isDiffCountRate,
+      isDiffTime
     } = this.state
+    console.log("this.state--弹窗打开",this.state)
     const { publishRedux } = this.props
     console.log('this.props---', this.props, publishColummns)
     let childElem = <></>
@@ -1372,10 +1496,10 @@ class List extends MyBasePage {
                 </div>
                 <div className="mt10 fwb df">
                   <div className="fwb w120 fs15">上线申请报告：</div>
-                  <UploadFile
-                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                  <UploadBatch
+                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
-                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
                       '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
                     ]}
                     onUpload={this.onUpload.bind(this)}
@@ -1503,6 +1627,14 @@ class List extends MyBasePage {
                 <div className="df mb10 aic mt20">
                   <span className="fwb fs15 w140 dib">验证报告：</span>
                   {this.renderReport()}
+                  {isDiffCountRate && (
+                    <span className="ml10 cFF0000">旁路验证差异量较大，请谨慎发布！！！</span>
+                  )}
+                   {isDiffTime && (
+                    <span className="ml10 cFF0000">旁路时间过短，请确认无问题后再发布！！！</span>
+                  )}
+                  
+                  
                 </div>
               )}
               <div className="df mb10 aic">
@@ -1558,6 +1690,7 @@ class List extends MyBasePage {
               }
 
               {this.renderByPassResult()}
+              
               {this.renderRemark()}
               {this.renderBtn()}
             </ModalView>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import NewAndOr from '@/components/NewAndOr'
 import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space,Upload } from 'antd'
 import GraphView from '@/components/Graph2'
@@ -54,7 +55,7 @@ function Index(props) {
   const {
     title,
     inputDataSource: { fields = [], scenes = [], relatedActions = [] },
-    myGraphRef,
+    andOrRef,
     details: { mergeDataNo = '', conditionExpression = '' },
     goto,
     type,
@@ -74,6 +75,10 @@ function Index(props) {
   const [cachedFieldsList, setCachedFieldsList] = useState([])
   useEffect(() => {
     let relevaData = formatAndOrLeft(fields)
+    if(relevaData.list?.length>0){
+      //把目录加粗下
+      relevaData.list[0]['title']=<b style={{ color: '#003DD8' }}>属性</b>
+    }
     setLeftSource(relevaData)
   }, [fields])
   useEffect(() => {
@@ -521,18 +526,18 @@ function Index(props) {
         </Col>
         <Col span={24}>
           <Card title="前置条件" style={{ marginBottom: 20 }} type="inner">
-            <GraphView
-              ref={myGraphRef}
-              graphRef={myGraphRef}
-              id="graph-strategy-event"
-              configNo={ruleNo}
-              configVersion={ruleVersion}
-              configType="mergeData"
-              graphData={conditionExpression}
-              attrFeature={leftSource}
-              highlightID={[]}
-              className={'graphBorder'}
-            />
+            {leftSource.list?.length > 0 && (
+              <NewAndOr
+                andOrRef={andOrRef}
+                data={conditionExpression}
+                configNo={ruleNo}
+                configVersion={ruleVersion}
+                configType="mergeData"
+                highlightID={[]}
+                attrFeature={leftSource}
+                mode={type}
+              />
+            )}
           </Card>
         </Col>
       </Row>

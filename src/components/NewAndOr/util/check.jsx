@@ -1,0 +1,171 @@
+import { treePrefixEnum } from '@/config/common'
+import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
+
+export const checkNotEmpty = (data,operatorData) => {
+  let isNotEmpty = true
+  const errMsg = []
+  data.conditions?.forEach((item) => {
+    item.conditions.forEach((childItem) => {
+      const { leftValue = '', operator = '', rightValue = '' } = childItem
+      if(leftValue=='' && operator=='' && rightValue==''){
+        //都不填，也是允许的，
+        isNotEmpty=true
+        return
+      }
+      if (!leftValue || !operator) isNotEmpty = false
+      if (operator && operatorData.map[operator].paramsLength > 0 && !rightValue) {
+        //如果表达式中需要右值(paramsLength>0)，但右值为空，则检查失败
+        isNotEmpty = false
+      }
+    })
+  })
+
+  if (!isNotEmpty) {
+    debugger
+    errMsg.push('条件不可部分为空')
+    return { isNotEmpty, message: errMsg }
+  }
+  return { isNotEmpty }
+}
+
+export const checkExpressVal = async (data,operatorData,masterFlowNo,configType) => {
+  let isCheck = true
+  const errMsg = []
+  const emptyLeftMsg = []
+  const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
+  data?.conditions?.forEach((item) => {
+    item?.conditions?.forEach((childItem) => {
+      const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
+      if (!leftValue && !operator && !rightValue) return
+      //左值数据类型
+      if (configType !== 'counter') {
+        if (!attrResult?.map[`${leftValue}`]) {
+          isCheck = false
+          emptyLeftMsg.push(`左值:${leftValue}不存在`)
+          return
+        }
+      }
+
+      const dataType = attrResult?.map[`${leftValue}`].dataType
+      const rules = operatorData?.map[operator].rules[dataType]
+      rules?.forEach((item) => {
+        const reg = new RegExp(item)
+        if (!reg.test(rightValue)) {
+          isCheck = false
+          errMsg.push(`左值:${leftValue}校验不合法`)
+        }
+      })
+    })
+  })
+  if (emptyLeftMsg.length > 0) {
+    emptyLeftMsg.push('因缓存有同步时间，请5分钟后再试')
+  }
+  return { isCheck, valErr: [...errMsg, ...emptyLeftMsg] }
+}
+
+//返显时处理
+export const prefixData = function (data) {
+  let newConditions = data?.conditions?.map((item) => {
+    return {
+      ...item,
+      conditions: item?.conditions
+        ?.map((childItem) => {
+          const { leftValue = '', leftType = '', operator = '', rightValue = '' } = childItem
+          const newLeft =
+            leftValue.indexOf('-') > -1 ? leftValue : `${treePrefixEnum[leftType]}-${leftValue}`
+          //  const flagStatus=
+          return {
+            ...childItem,
+            leftValue: newLeft, //返显时还要补全前缀
+          }
+        })
+        .filter(Boolean),
+    }
+  })
+  const res = {
+    ...data,
+    conditions: newConditions.filter((item) => item?.conditions?.length > 0) || [],
+  }
+  return res
+}
+//提交时处理 配置信息 条件表达式提交
+export const subtrfixGraphData = function (data) {
+  let newConditions = data?.conditions?.map((item) => {
+    return {
+      ...item,
+      conditions: item?.conditions
+        ?.map((childItem) => {
+          const { flagStatus, ...newItem } = childItem
+          const { leftValue = '', leftType = '', operator = '', rightValue = '' } = newItem
+          const newLeft = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue //提交给后端时只截取横线(-)后
+
+          return {
+            ...newItem,
+            leftValue: newLeft,
+          }
+        })
+        .filter(Boolean),
+    }
+  })
+  const res = {
+    ...data,
+    conditions: newConditions.filter((item) => item?.conditions?.length > 0) || [],
+  }
+  console.log('提交时的res----', res)
+  return res
+}
+
+// 提交条件信息时  处理高亮配置的信息
+
+export const extractLightOfflineObjs = function (data) {
+  const resultArray = []
+
+  // 遍历conditions数组
+  data.conditions.forEach((condition) => {
+    // 遍历每个condition中的子条件数组
+    condition.conditions.forEach((subCondition) => {
+      // 检查flagStatus是否等于'light'
+      if (subCondition?.flagStatus === 'light') {
+        // 提取offlineObj并放入结果数组
+        const newObj = {
+          ruleType: subCondition.leftType,
+          ruleNo:
+            subCondition.leftValue.indexOf('-') > -1
+              ? subCondition.leftValue.split('-')[1]
+              : subCondition.leftValue,
+        }
+        resultArray.push(newObj)
+      }
+    })
+  })
+  // 使用 Set 进行数组去重
+  const uniqueResultArray = Array.from(new Set(resultArray.map(JSON.stringify)), JSON.parse)
+  return uniqueResultArray
+}
+/**
+ * 流量的前置统计条件允许为空。组件校验左值、运算符、右值可同时为空，校验通过；左值、运算符、右值任一不为空则校验不通过
+ * @param {*} graphData
+ * @returns
+ */
+export const filterGraphData = (graphData) => {
+  let newConditions = graphData?.conditions?.map((item) => {
+    return {
+      ...item,
+      conditions: item?.conditions
+        ?.map((childItem) => {
+          const { leftValue = '', operator = '', rightValue = '' } = childItem
+          //流量统计条件优化 流量的前置统计条件允许为空
+          if (!leftValue && !operator && !rightValue) {
+            return null
+          }
+          return childItem
+        })
+        .filter(Boolean),
+    }
+  })
+  const res = {
+    ...graphData,
+    conditions: newConditions.filter((item) => item?.conditions?.length > 0) || [],
+  }
+  return res
+}

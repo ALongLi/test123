@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2025-04-03 17:08:12
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2025-04-10 20:53:33
+ * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.tsx
+ * @Description: 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 import React, { useRef, useState, useEffect } from 'react'
 import { Col, Row, Select, Form, Input } from 'antd'
 import LeftInput from '@/components/LeftInput'
@@ -20,7 +29,8 @@ const WideOutput: React.FC<{
   recordKey: string
   attrFeature: any
   columnsData: any
-}> = ({ value, onChange, tableObj, recordKey, attrFeature, columnsData }) => {
+  isDelete:string
+}> = ({ value, onChange, tableObj, recordKey, attrFeature, columnsData,isDelete }) => {
   const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
     value[index].columnValue = obj.value
     value[index].columnValueType = obj.ruleType
@@ -51,7 +61,9 @@ const WideOutput: React.FC<{
     return (
       <Form.List name={[recordKey, 'outputs']}>
         {(fields, { add, remove }, { errors }) => {
-          return (
+          
+          return  isDelete != 'isDelete'? (
+           
             <>
               {fields?.map((field, index) => (
                 <Row key={field.key}>
@@ -63,7 +75,7 @@ const WideOutput: React.FC<{
                       <Select
                         placeholder="请选择"
                         showSearch
-                        // disabled
+                        disabled={isDelete === 'isDelete'}
                         onChange={(val) => handSelectName(val, index)}>
                         {outputs?.map((colItem: { columnName: React.Key; desc: any }) => (
                           <Option key={colItem.columnName} value={colItem.columnName}>
@@ -77,7 +89,7 @@ const WideOutput: React.FC<{
                     <Form.Item
                       {...field}
                       name={[field.name, 'outputType']}
-                      rules={[{ required: true, message: '此项为必填项' }]}>
+                      rules={isDelete === 'isDelete'? [{ required: false}] : [{ required: true, message: '此项为必填项' }]}>
                       <Select
                         placeholder="请选择"
                         showSearch
@@ -92,7 +104,9 @@ const WideOutput: React.FC<{
                             value: 'constant',
                           },
                         ]}
-                        onChange={(val) => handSelectType(val, index)}></Select>
+                        onChange={(val) => handSelectType(val, index)}
+                        disabled={isDelete === 'isDelete'}
+                        ></Select>
                     </Form.Item>
                   </Col>
 
@@ -110,6 +124,7 @@ const WideOutput: React.FC<{
                               <LeftInput
                                 attrFeature={attrFeature}
                                 onChange={(val: any) => handSelectVal(val, index)}
+                                disabled={isDelete === 'isDelete'}
                               />
                             </Form.Item>
                           )
@@ -123,11 +138,11 @@ const WideOutput: React.FC<{
                               <Input
                                 placeholder="请输入常量值"
                                 onChange={(val: any) => handInputVal(val, index)}
+                                disabled={isDelete === 'isDelete'}
                               />
                             </Form.Item>
                           )
                         }
-                        debugger
                       }}
                     </ProFormDependency>
                   </Col>
@@ -135,7 +150,7 @@ const WideOutput: React.FC<{
                 </Row>
               ))}
             </>
-          )
+          ) :('')
         }}
       </Form.List>
     )

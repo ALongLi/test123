@@ -1,13 +1,57 @@
-.event-detail .ant-table-tbody > tr > td {
+.event-detail .ant-table-tbody>tr>td {
   word-break: break-all !important;
 }
+
 .event-detail {
   background: #fff;
   box-sizing: border-box;
   border-radius: 2px;
   padding: 24px;
   padding-top: 0px !important;
+
+  .feature_tree_container {
+    position: relative;
+
+    .ant-tree-list {
+      max-height: 350px;
+      margin-right: 8px;
+      width: 300px;
+      overflow: auto;
+      padding: 8px;
+      border: 0.5px solid #f0f0f0;
+      border-radius: 4px;
+      // background-color: rgb(231, 231, 231);
+    }
+
+    .collase_icon {
+      position: absolute;
+      right: 30px;
+      top: 14px
+    }
+  }
+
+  .feature_list_container {
+    flex: 1;
+    max-width: calc(100% - 300px);
+  }
+
+  .feature_list_container_allwidth {
+    width: 100%;
+  }
+
+  .ant-table-tbody {
+    .ant-table-cell {
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+    }
+  }
 }
+
+.main-con {
+  background-color: #fff;
+  min-height: calc(100vh - 105px); // 产品不想留下灰色区域，计算统一置白
+}
+
 .main-con .main-title {
   font-size: 20px;
   color: #212121;
@@ -16,4 +60,17 @@
   padding: 15px 0 10px 24px;
   font-weight: 700;
   display: none;
+}
+
+.tableWrapperSticky {
+  .ant-picker-footer {
+    position: relative;
+    .ant-picker-ok {
+      position: absolute;
+      right: 15px;
+      bottom: 40px;
+      float: none;
+    }
+  }
+
 }

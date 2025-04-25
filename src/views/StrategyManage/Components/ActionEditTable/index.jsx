@@ -9,6 +9,7 @@ import {
   getExtDimensions,
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
+  getAllBwListNoDesc
 } from '@/services/common'
 import { getAttrFeature } from '@/services/graph'
 import {
@@ -19,7 +20,7 @@ import {
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Checkbox, Form, Popover, Space, Tag, Tooltip } from 'antd'
+import { Checkbox, Form, Popover,Radio, Space, Tag, Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
 import AutoMatic from './AutoMatic'
 import BlackList from './BlackList'
@@ -65,7 +66,8 @@ const Index = (props) => {
   } = dataSource
   console.log('dataSourceEngine', dataSourceEngine)
   const [state, setState] = useSetState({
-    bwList: [],
+    bwList: [], // 所有名单库列表
+    bwDescList:[],// 名单库带描述 列表
     varList: [], // 实时变量表名
     wideTableList: [], //  实时宽表 表名list
     merchantList: [],
@@ -215,11 +217,46 @@ const Index = (props) => {
   // 推送实时宽表
   const columnsWidetable = [
     {
+       title: '数据更新方式',
+        dataIndex: 'isDelete',
+        width:150,
+        renderFormItem: (_, { record, recordKey, ...rest }) => {
+         
+          return (
+            <Radio.Group 
+              options={[
+                { label: '新增', value: 'add' },
+                { label: '删除', value: 'isDelete' }
+              ]}
+              defaultValue={'add'}
+             
+        
+            />
+          )
+        },
+        render: (_, record) => (
+          console.log('record宽表--', record),
+          // 查看状态下的展示
+          <Radio.Group 
+            options={[
+              { label: '新增', value: 'add' },
+              { label: '删除', value: 'isDelete' }
+            ]}
+            defaultValue ={record?.isDelete || 'add'}
+            disabled
+         
+          />
+        )
+
+    },
+
+    {
       title: '变量表名',
       dataIndex: 'tableName',
       valueType: 'select',
-      width: 200,
+      width: 300,
       fieldProps: (from, { rowKey, rowIndex }) => {
+       
         return {
           showSearch: true,
           allowClear: false,
@@ -261,9 +298,11 @@ const Index = (props) => {
           },
         }
       },
-      formItemProps: () => {
+      formItemProps: (from, { rowKey, rowIndex }) => {
+      
         return {
           rules: [{ required: true, message: '此项为必填项' }],
+          // rules: dataSourceWIDETABLE?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
         }
       },
       ellipsis: true,
@@ -330,17 +369,22 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
+        console.log('table出参--', table, record)
         return (
           <WideOutput
             attrFeature={state.attrFeature}
             recordKey={recordKey}
             tableObj={table || {}}
             columnsData={record?.outputs}
+            isDelete={record?.isDelete}
           />
         )
       },
       ellipsis: true,
-      render(_, { outputs, action }) {
+      render(_, { outputs, action, isDelete }) {
+        if(isDelete === 'isDelete') {
+          return null
+        }
         return outputs?.map(({ columnName, columnValue }) => {
           return (
             <>
@@ -963,6 +1007,39 @@ const Index = (props) => {
   // 推送引擎名单库
   const columnsEngine = [
     {
+      title: '数据更新方式',
+       dataIndex: 'isDelete',
+       width:100,
+     
+       renderFormItem: (_, { record, recordKey, ...rest }) => {
+        
+         return (
+           <Radio.Group 
+             options={[
+               { label: '新增', value: 'add' },
+               { label: '删除', value: 'isDelete' }
+             ]}
+             defaultValue={'add'}
+            
+       
+           />
+         )
+       },
+       render: (_, record) => (
+         // 查看状态下的展示
+         <Radio.Group 
+           options={[
+             { label: '新增', value: 'add' },
+             { label: '删除', value: 'isDelete' }
+           ]}
+           value={record?.isDelete || 'add'}
+           disabled
+        
+         />
+       )
+
+   },
+    {
       title: '名单库编号',
       // 配置表单项（FormItem）的属性 包含了表单项的验证规则和其他属性
       formItemProps: () => {
@@ -970,20 +1047,20 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      width: 120,
-      // valueEnum: state.bwList,
+      width: 300,
+     
       valueType: 'select',
       // 配置表格列中编辑字段（field）的属性 于设置输入框的特定属性、事件处理程序等
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
           allowClear: false,
-          options: state.bwList,
+          options: state.bwDescList,
           onChange: async (value) => {
             // const vals =  from.getFieldsValue()
             const { body = {}, code = 0 } = await getDimensionsByNo(value)
             const { multi = false, fields = [] } = body || {}
-            console.log('bodymulti--', multi)
+            console.log('bodymulti--', multi) // 单维名单库 or 多维名单库
             const fieldsList = []
 
             for (let i = 0; i < fields?.length; i++) {
@@ -1049,7 +1126,7 @@ const Index = (props) => {
     {
       title: '维度',
       dataIndex: 'dataMap',
-      width: 300,
+      width: 600,
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         console.log('111', value, rowKey)
@@ -1076,12 +1153,24 @@ const Index = (props) => {
           />
         )
       },
-      render(_, { dataMap }) {
-        return dataMap.map(({ key, value }) => {
+      render(_, record) {
+       
+        const isMutil = state[record?.listNo + '_multi']
+        return record?.dataMap.map(({ key, value,splitKey },index) => {
           return (
             <>
               <Tag>
                 {key?.replace('dataMap.', '')} : {value?.replace('$', '')}{' '}
+                {!isMutil && (
+                   <>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
+                )}
+               
               </Tag>{' '}
               <br />
             </>
@@ -1092,20 +1181,22 @@ const Index = (props) => {
     },
     {
       title: '录入描述',
-      width: 100,
+      width: 120,
       dataIndex: 'listHitDetail',
-      fieldProps: (from, { rowKey }) => {
+      fieldProps: (from, { rowKey,rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
             border: isEqualsBegin ? '3px solid #003dbb' : '',
+            display: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? 'none' : 'block',
           },
+          disabled:dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? true : false,
         }
       },
-      formItemProps: () => {
+      formItemProps: (from, { rowKey,rowIndex }) => {
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
         }
       },
       // ellipsis: true,
@@ -1115,12 +1206,12 @@ const Index = (props) => {
       title: '有效期',
       dataIndex: 'ttl',
       width: 140,
-      formItemProps: () => {
+      formItemProps: (from, { rowKey,rowIndex }) => {
         return {
           rules: [
             {
               validator: async (_, val, callback, msg = '此项为必填项') => {
-                if (val?.slice(0, -1)) {
+                if (val?.slice(0, -1) || dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ) {
                   return Promise.resolve()
                 } else {
                   return Promise.reject(new Error(msg))
@@ -1130,11 +1221,18 @@ const Index = (props) => {
           ],
         }
       },
-      renderFormItem: () => {
-        return <TimeInput columns />
+      renderFormItem: (_, {record}) => {
+        console.log('record有效期--', record)
+        return record?.isDelete === 'isDelete' ? ('') :(
+          <TimeInput 
+           columns 
+        
+        />)
       },
       render(_, record) {
-        return <TimeInput disabled={true} value={record.ttl} />
+        console.log('record有效期2--', record)
+        return record?.isDelete === 'isDelete' ? ('') :
+        (<TimeInput disabled={true} value={record.ttl} />)
       },
       valueType: 'digit',
       ellipsis: true,
@@ -1143,21 +1241,24 @@ const Index = (props) => {
       title: '关联名单id',
       width: 120,
       dataIndex: 'relationId',
-      fieldProps: (from, { rowKey }) => {
+      fieldProps: (from, { rowKey,rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
             border: isEqualsBegin ? '3px solid #003dbb' : '',
+             display: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? 'none' : 'block',
           },
         }
       },
-      // formItemProps: () => {
-      //   return {
-      //     rules: [{ required: true, message: '此项为必填项' }],
-      //   }
-      // },
-      //  ellipsis: true,
+      render(_, { relationId, isDelete}) {
+        return isDelete === 'isDelete' ? ('') : (
+         
+            <div>{relationId?.replace('$', '')}</div>
+         
+        )
+        
+      },
       valueType: 'textarea',
     },
     {
@@ -1175,9 +1276,9 @@ const Index = (props) => {
       },
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         const { dataSourceEngine } = dataSource
-        const { extDataMap = [] } = record
+        const { extDataMap = [],isDelete } = record
         const enumData = state.dimensionList
-        return (
+        return  isDelete === 'isDelete' ? ('') :(
           <MutiInput
             formEngine={formEngine}
             newExtDataMap={extDataMap}
@@ -1187,7 +1288,7 @@ const Index = (props) => {
           />
         )
       },
-      render(_, { extDataMap }) {
+      render(_, { extDataMap,isDelete }) {
         const enumData = state.dimensionList
         const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label
@@ -1195,7 +1296,7 @@ const Index = (props) => {
         }, {})
         return extDataMap?.map(({ key, value }) => {
           const enumLabel = enumObject[key?.replace('extDataMap.', '')]
-          if (enumLabel) {
+          if (enumLabel && isDelete !== 'isDelete') {
             return (
               <>
                 <Tag>
@@ -1213,7 +1314,8 @@ const Index = (props) => {
     {
       title: '操作',
       valueType: 'option',
-      width: 80,
+      width: 100,
+      fixed: 'right',
       render: (text, record, _, action) => [
         <a
           key="editable"
@@ -1278,6 +1380,13 @@ const Index = (props) => {
       value,
     }))
 
+    // 所有名单库带描述
+    const { body:allBwDesc } = await getAllBwListNoDesc()
+    const bwDescList = allBwDesc.map((item) => ({
+      label: item.code + '(' + item.name + ')',
+      value: item.code,
+    }))
+
     //所有变量 获取所有实时变量列表
     const { body: allVar } = await getAllVariable()
     const varList = allVar.map((item) => ({
@@ -1288,7 +1397,7 @@ const Index = (props) => {
     // 获取所有宽表表名
     const { body: allWideList } = await getAllOnlineWideTables()
     const wideTableList = allWideList.map((item) => ({
-      label: item.tableName,
+      label: item.tableName + '(' + item.desc + ')',
       value: item.tableName,
       inputs: item.inputs,
       outputs: item.outputs,
@@ -1311,6 +1420,7 @@ const Index = (props) => {
     const { body: blackTypeList } = await getOfflineBlackTypes()
     setState({
       bwList,
+      bwDescList,
       varList,
       wideTableList,
       merchantList,
@@ -1607,6 +1717,7 @@ const Index = (props) => {
             creatorButtonText: '新增推送引擎名单库',
             newRecordType: 'dataSource',
           }}
+          scroll={{ x: 1200 }} //表格外有一层formItem的宽度限制，只要这边开启x滚动,无论数值 超出formItem设置的宽度就会scroll
           columns={columnsEngine}
           editable={{
             type: 'multiple',
@@ -1638,6 +1749,7 @@ const Index = (props) => {
           //  editableFormRef={editorFormRefQmq}
           value={dataSourceWIDETABLE}
           onChange={(val) => {
+            console.log('宽表---',val)
             setDataSource({
               dataSourceWIDETABLE: val,
             })

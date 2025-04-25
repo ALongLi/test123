@@ -35,6 +35,7 @@ const Details = (props) => {
     props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
+  const andOrRef=useRef()
   // 缓存-数据合并
   // 数据合并配置保存页面下拉
   const [inputDataSource, setInputDataSource] = useState(defaultOption)
@@ -43,17 +44,17 @@ const Details = (props) => {
    * @param {*} values
    */
   const submit = async (values) => {
-    const res = await myGraphRef.current.getGraphData()
-    if (res.code === '-1') {
+   const andOrData=await andOrRef.current.getData()
+    if (andOrData.code === '-1') {
       notification['warning']({
         message: '条件表达式验证错误',
-        description: res?.message || '',
+        description: andOrData?.message || '',
       })
       return false
     }
     await handleSubmit({
       ...values,
-      conditionExpression: res.graphJSON,
+      conditionExpression: andOrData.graphJSON,
     })
   }
   const handleSubmit = async (values) => {
@@ -166,7 +167,7 @@ const Details = (props) => {
           ruleNo={ruleNo}
           getSaveSelectOptionFun={getSaveSelectOptionFun}
           ruleVersion={ruleVersion}
-          myGraphRef={myGraphRef}
+          andOrRef={andOrRef}
           type={type}
         />
         {type === 'edit' && (

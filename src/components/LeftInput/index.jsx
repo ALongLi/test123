@@ -204,7 +204,7 @@ function renderFeature(param) {
 }
 function renderAttr(param) {
   return param.children.map((item) => {
-    return <TreeNode key={item.code} value={item.code} title={renderNode(item.title)} />
+    return <TreeNode key={item.code} value={item.code} title={renderNode(item.title)}/>
   })
 }
 function renderNode(param) {
