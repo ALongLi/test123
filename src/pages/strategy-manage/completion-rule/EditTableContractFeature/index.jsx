@@ -9,7 +9,7 @@ import { deepClone } from '@/utils'
 import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Button, Card, Form, message, Modal, Space, Upload } from 'antd'
-import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, useMemo } from 'react'
 import { connect } from 'react-redux'
 
 // import { useSetState } from 'ahooks'
@@ -54,15 +54,94 @@ const EditTable = (props) => {
   const [tableForm] = Form.useForm()
   const [form] = Form.useForm()
   const [editableKeys, setEditableRowKeys] = useState([])
-
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+  })
   const [dataSource, setDataSource] = useState(() => {
-
     return getFeatureAsync(featureInfos)
   })
+
   const [allDataSource, setAllDataSource] = useState(() => {
-
     return getFeatureAsync(featureInfos)
   })
+
+  const sortedDataSource = useMemo(() => {
+    const [newRecords, existingRecords] = dataSource.reduce(
+      ([news, exists], item) => {
+        item.isNew ? news.push(item) : exists.push(item)
+        return [news, exists]
+      },
+      [[], []]
+    )
+    const sortedExisting = [...existingRecords].sort((a, b) => {
+      // 处理空分类情况
+      const aHasCategory = Boolean(a?.categoryName?.trim())
+      const bHasCategory = Boolean(b?.categoryName?.trim())
+
+      // 第一优先级：无分类的排在最前
+      if (!aHasCategory && bHasCategory) return -1
+      if (aHasCategory && !bHasCategory) return 1
+      if (!aHasCategory && !bHasCategory) {
+        // 当两者都无分类时进入第二优先级比较
+        const typeOrder = { feature: 1, attribute: 2 }
+        return (typeOrder[a?.type] || 3) - (typeOrder[b?.type] || 3)
+      }
+
+      // 第二优先级：有分类的按名称排序
+      const categoryCompare = a.categoryName.localeCompare(b.categoryName)
+      if (categoryCompare !== 0) return categoryCompare
+
+      // 第三优先级：类型排序（feature在前）
+      const typeOrder = { feature: 1, attribute: 2 }
+      return (typeOrder[a.type] || 3) - (typeOrder[b.type] || 3)
+    })
+    return [...newRecords, ...sortedExisting]
+  }, [dataSource]
+  )
+
+  // 分类列渲染逻辑优化
+  const categoryColumnRender = (value, record, recordIndex) => {
+    const pageStart = (pagination.current - 1) * pagination.pageSize;
+    const pageData = sortedDataSource.slice(pageStart, pageStart + pagination.pageSize);
+    const isEditing = editableKeys.includes(record.id);
+
+    if (isEditing) {
+      return { children: value, props: { rowSpan: 1 } };
+    }
+
+    let rowSpan = 1;
+    for (let i = recordIndex + 1; i < pageData.length; i++) {
+      if (pageData[i]?.categoryName === value &&
+        !editableKeys.includes(pageData[i].id)) {
+        rowSpan++;
+      } else {
+        break;
+      }
+    }
+
+    // 修改后的判断条件
+    const shouldShow =
+      recordIndex === 0 ||
+      pageData[recordIndex - 1]?.categoryName !== value ||
+      editableKeys.includes(pageData[recordIndex - 1]?.id);
+
+    return shouldShow ?
+      { children: value, props: { rowSpan } } :
+      { children: null, props: { rowSpan: 0 } };
+  };
+
+
+  const handlePaginationChange = (current, pageSize) => {
+    setPagination({
+      current,
+      pageSize,
+      total: sortedDataSource.length,
+    });
+  };
+
+
   const uploadProps = {
     name: 'batchFile',
     action: {},
@@ -108,7 +187,7 @@ const EditTable = (props) => {
   }, [featureInfos])
 
   const columns2 = [
-    
+
     {
       title: '特征/属性名称',
       dataIndex: 'searchName',
@@ -133,6 +212,14 @@ const EditTable = (props) => {
       }),
     },
     {
+      title: '分类',
+      dataIndex: 'categoryName',
+      width: 150,
+      hideInSearch: true,
+      render: categoryColumnRender,
+      fieldProps: { disabled: true }
+    },
+    {
       title: '特征/属性',
       dataIndex: 'ruleNo',
       width: 150,
@@ -149,7 +236,7 @@ const EditTable = (props) => {
 
         return <a href={linkUrl} target="_blank" rel="noreferrer">{`${row.ruleNo || ''}`}</a>
       },
-      fieldProps: (from, { rowKey, rowIndex, entry }) => {
+      fieldProps: (form, { rowKey, rowIndex, entry }) => {
         return {
           showSearch: true,
           allowClear: false,
@@ -164,25 +251,35 @@ const EditTable = (props) => {
                 text: value,
               })
               if (result.code == '0') {
-                const { attributes = [], features = [] } = result.body
-
-                // ;<Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${
-                //   Object.values(item)?.[0]
-                // }`}</Option>
+                const { attributes = [], features = [], attributeCategory = [], featureCategory = [] } = result.body
+                const attributeCategoryMap = new Map()
+                attributeCategory.forEach(cat => {
+                  const [key] = Object.keys(cat)
+                  attributeCategoryMap.set(key, cat[key])
+                })
+                const featureCategoryMap = new Map()
+                featureCategory.forEach(cat => {
+                  const [key] = Object.keys(cat)
+                  featureCategoryMap.set(key, cat[key])
+                })
                 const attributeOptions = attributes.map((item) => {
+                  const attributeKey = Object.keys(item)[0]
                   return {
                     label: `${Object.keys(item)?.[0]}-${Object.values(item)?.[0]}`,
                     value: Object.keys(item)?.[0],
                     type: 'attribute',
                     featureDataType: item.dataType,
+                    categoryName: attributeCategoryMap.get(attributeKey) || ''
                   }
                 })
                 const featureOptions = features.map((item) => {
+                  const featureKey = Object.keys(item)[0]
                   return {
                     label: `${Object.keys(item)?.[0]}-${Object.values(item)?.[0]}`,
                     value: Object.keys(item)?.[0],
                     type: 'feature',
                     featureDataType: item.dataType,
+                    categoryName: featureCategoryMap.get(featureKey) || ''
                   }
                 })
                 const options = [...attributeOptions, ...featureOptions]
@@ -202,21 +299,23 @@ const EditTable = (props) => {
           onChange: (value, option) => {
             const newData = deepClone(dataSource)
             let type = ''
+            let categoryName = ''
             newData.forEach((item) => {
               if (item.id === entry.id) {
                 item.ruleNo = option.value
+                item.categoryName = option.categoryName
                 item.type = option.type
                 type = option.type
+                categoryName = option.categoryName
                 // item.featureCode = option.value
                 // item.featureName = option.featureName
                 // item.featureDataType = option.featureDataType
               }
             })
-            setDataSource(newData)
-            setAllDataSource(newData)
-            from?.setFieldsValue({
+            form?.setFieldsValue({
               [rowKey || '']: {
                 type: type,
+                categoryName: categoryName
               },
             })
             setDataSource(newData)
@@ -278,6 +377,7 @@ const EditTable = (props) => {
     actionRef.current?.addEditRecord?.(
       {
         id,
+        isNew: true, // 标记为新增
       },
       { newRecordType: 'dataSource', position: 'top' }
     )
@@ -325,7 +425,7 @@ const EditTable = (props) => {
             .length == 0
         )
       })
-     
+
       setDataSource(newData)
       setAllDataSource(newData)
     }
@@ -368,23 +468,23 @@ const EditTable = (props) => {
       code: '0',
     }
   }
- 
+
   function filterDataSource(dataSource, searchParams) {
     // 处理 searchType 为 'all' 的特殊情况
     const effectiveSearchType = searchParams.searchType === 'all' ? '' : searchParams.searchType;
-   
+
     return dataSource.filter(item => {
       // 当两个条件都为空时（包括 searchType 为 all 的情况），不过滤任何数据
       if (!searchParams.searchName?.trim() && !effectiveSearchType) {
         return true;
       }
-   
+
       // 构建匹配条件（支持模糊匹配）
-      const matchesSearchName = !searchParams.searchName?.trim() || 
-                               item.ruleNo.includes(searchParams.searchName.trim());
-      
+      const matchesSearchName = !searchParams.searchName?.trim() ||
+        item.ruleNo.includes(searchParams.searchName.trim());
+
       const matchesSearchType = !effectiveSearchType || item.type === effectiveSearchType;
-   
+
       // 返回同时满足条件的项（当任一条件为空时，自动满足该条件）
       return matchesSearchName && matchesSearchType;
     });
@@ -437,7 +537,7 @@ const EditTable = (props) => {
                     </a>
                   </Button>
                 </ProForm.Item>
-              
+
                 <ProForm.Item
                   name="upload"
                   label="文件录入"
@@ -450,7 +550,7 @@ const EditTable = (props) => {
                     </Button>
                   </Upload>
                 </ProForm.Item>
-               
+
               </ModalForm>
 
               {/* <Button
@@ -472,14 +572,14 @@ const EditTable = (props) => {
             rowSelection={
               type != 'look'
                 ? {
-                    selectedRowKeys,
-                    onChange: (selectedRowKeys) => {
-                      setSelectedRowKeys(selectedRowKeys)
-                    },
-                  }
+                  selectedRowKeys,
+                  onChange: (selectedRowKeys) => {
+                    setSelectedRowKeys(selectedRowKeys)
+                  },
+                }
                 : false
             }
-            form = {form}
+            form={form}
             // scroll={{
             //   x: 600 + Object.keys(scenesListEnum)?.length * 100,
             // }}
@@ -487,7 +587,7 @@ const EditTable = (props) => {
             bordered
             actionRef={actionRef}
             // editableFormRef={formRef}
-            value={dataSource || []}
+            value={sortedDataSource || []}
             search={
               {
                 defaultCollapsed: false,
@@ -496,23 +596,23 @@ const EditTable = (props) => {
                   searchType: 'all', //设置类型默认值
                 },
                 optionRender: ({ search, reset }, { form }) => [
-                
-                    <Button
-                      type="primary"
-                      key='search'
-                      onClick={() => {
-                        const searchParams = form.getFieldsValue();
-                       const filteredData = filterDataSource(allDataSource, searchParams);
-                       setDataSource(filteredData);
-                      }}
-                    >
-                      查询
-                    </Button>
-                 
+
+                  <Button
+                    type="primary"
+                    key='search'
+                    onClick={() => {
+                      const searchParams = form.getFieldsValue();
+                      const filteredData = filterDataSource(allDataSource, searchParams);
+                      setDataSource(filteredData);
+                    }}
+                  >
+                    查询
+                  </Button>
+
                 ],
               }
             }
-           
+
             rowKey="id"
             headerTitle=""
             recordCreatorProps={false}
@@ -533,14 +633,18 @@ const EditTable = (props) => {
               },
             }}
             pagination={{
-              // pageSize: 40,
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: sortedDataSource.length,
+              onChange: handlePaginationChange,
+              onShowSizeChange: handlePaginationChange,
               showSizeChanger: true,
-              pageSizeOptions: ['20', '50', '100', '200', '500', '1000'],
+              pageSizeOptions: ['10', '50', '100', '200', '500', '1000'],
             }}
           />
         }
       </Card>
-    
+
     </div>
   )
 }
