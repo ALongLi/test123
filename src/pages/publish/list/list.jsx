@@ -511,7 +511,7 @@ class List extends MyBasePage {
     //  fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
       fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
-      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
+      fileId = await batchUploadFile('configs/rule/release-tar/batchUploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,
       })
     }
@@ -1252,6 +1252,7 @@ class List extends MyBasePage {
         <div className="fwb w140 fs15">
           上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
+      
         <UploadBatch
           accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
           msgList={[
