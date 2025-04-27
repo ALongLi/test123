@@ -1050,7 +1050,7 @@ class List extends MyBasePage {
       userInfo: { account },
     } = this.props
     const {
-      currentTar: { createUserId ,releaseTarNo},
+      currentTar: { createUserId ,releaseTarNo,},
       report,// boolean值 是否有报告
       reportContent, // 报告内容
       isDiffRateByPassAndOnline,
@@ -1060,7 +1060,7 @@ class List extends MyBasePage {
     } = this.state
     const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
-  
+  console.log('this.statecurrentTar',this.state?.currentTar,createUserId)
     let title = ''
     if (status == 'PENDING') {
       if (!releaseVerifyRemark) title = '旁路验证小结不能为空'
@@ -1080,17 +1080,28 @@ class List extends MyBasePage {
     } else {
       content = '确定要继续操作吗?'
     }
+    const verStatus = this.state?.currentTar?.status
     if(report && reportContent && status !== 'BYPASS_STOP'){
           if(isDiffRateByPassAndOnline || isDivisionRateByPassAndOnline
           ){
           
-        
-          ConfirmView({
-            title: '操作提示',
-            content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
-            okText:'终止旁路验证任务',
-            onOk: async () => await this.onByPassOk('BYPASS_STOP'),
-          })
+          if(verStatus == 'VERIFYING'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止旁路验证任务',
+              onOk: async () => await this.onByPassOk('VERIFY_FAIL'),
+            })
+          }else if(verStatus == 'VERIFIED'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止旁路验证任务',
+              onOk: async () => await this.onByPassOk('BYPASS_STOP'),
+            })
+          }
+          
+         
           return
         }
         if(isDiffCountRate){
