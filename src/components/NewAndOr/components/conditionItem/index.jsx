@@ -69,7 +69,7 @@ function Index(props) {
     })
     //默认只取公共里在10条数据展示，全展示页面卡顿
     let newCommData = []
-    if (common) {
+    if (common && common.length>0) {
       newCommData = deepClone(common)
       newCommData[0].children = newCommData[0]?.children?.splice(0, 3)
     }
@@ -227,10 +227,17 @@ function Index(props) {
               configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
             }
             allowClear
-            treeExpandedKeys={treeData.treeExpandedKeys}
+            treeDefaultExpandAll
+             treeExpandedKeys={treeData.treeExpandedKeys}
             // onChange={onChange}
             treeData={treeData.data}
             onSearch={leftValueChange}
+            onTreeExpand={(keys,st)=>{
+              setTreeData({
+                ...treeData,
+                treeExpandedKeys:keys
+              })
+            }}
             /*
            filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
            如果搜索框输的是英文，filterTreeNode加不加无所谓，
