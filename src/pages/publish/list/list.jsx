@@ -669,9 +669,9 @@ class List extends MyBasePage {
         ) / 100;
         // 保留1位小数（数值类型）
           diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
-         const  divisionRateByPassAndOnline = Math.abs(
+         const  divisionRateByPassAndOnline = (parseFloat(onlineRejectRate) && parseFloat(onlineRejectRate) !=0 )? Math.abs(
             parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
-          )
+          ) : 0
           const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
 
 
