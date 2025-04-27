@@ -9,7 +9,7 @@ import { deepClone } from '@/utils'
 import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Button, Card, Form, message, Modal, Space, Upload } from 'antd'
-import { useEffect, useImperativeHandle, useRef, useState, useMemo } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
 // import { useSetState } from 'ahooks'
@@ -26,6 +26,31 @@ const layout = {
   wrapperCol: {
     span: 18,
   },
+}
+const sortData = (data) => {
+  const sortedData = [...data].sort((a, b) => {
+    // 处理空分类情况
+    const aHasCategory = Boolean(a?.categoryName?.trim())
+    const bHasCategory = Boolean(b?.categoryName?.trim())
+
+    // 第一优先级：无分类的排在最前
+    if (!aHasCategory && bHasCategory) return -1
+    if (aHasCategory && !bHasCategory) return 1
+    if (!aHasCategory && !bHasCategory) {
+      // 当两者都无分类时进入第二优先级比较
+      const typeOrder = { feature: 1, attribute: 2 }
+      return (typeOrder[a?.type] || 3) - (typeOrder[b?.type] || 3)
+    }
+
+    // 第二优先级：有分类的按名称排序
+    const categoryCompare = a.categoryName.localeCompare(b.categoryName)
+    if (categoryCompare !== 0) return categoryCompare
+
+    // 第三优先级：类型排序（feature在前）
+    const typeOrder = { feature: 1, attribute: 2 }
+    return (typeOrder[a.type] || 3) - (typeOrder[b.type] || 3)
+  })
+  return [...sortedData]
 }
 
 const getFeatureAsync = (list) => {
@@ -47,6 +72,7 @@ const normFile = (e) => {
 }
 const EditTable = (props) => {
   const { title, featureInfos, type, tableRef } = props
+  console.log("🚀 ~ EditTable ~ type:", type)
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const actionRef = useRef()
@@ -60,51 +86,18 @@ const EditTable = (props) => {
     total: 0,
   })
   const [dataSource, setDataSource] = useState(() => {
-    return getFeatureAsync(featureInfos)
+    return sortData(getFeatureAsync(featureInfos))
   })
 
   const [allDataSource, setAllDataSource] = useState(() => {
-    return getFeatureAsync(featureInfos)
+    return sortData(getFeatureAsync(featureInfos))
   })
 
-  const sortedDataSource = useMemo(() => {
-    const [newRecords, existingRecords] = dataSource.reduce(
-      ([news, exists], item) => {
-        item.isNew ? news.push(item) : exists.push(item)
-        return [news, exists]
-      },
-      [[], []]
-    )
-    const sortedExisting = [...existingRecords].sort((a, b) => {
-      // 处理空分类情况
-      const aHasCategory = Boolean(a?.categoryName?.trim())
-      const bHasCategory = Boolean(b?.categoryName?.trim())
 
-      // 第一优先级：无分类的排在最前
-      if (!aHasCategory && bHasCategory) return -1
-      if (aHasCategory && !bHasCategory) return 1
-      if (!aHasCategory && !bHasCategory) {
-        // 当两者都无分类时进入第二优先级比较
-        const typeOrder = { feature: 1, attribute: 2 }
-        return (typeOrder[a?.type] || 3) - (typeOrder[b?.type] || 3)
-      }
-
-      // 第二优先级：有分类的按名称排序
-      const categoryCompare = a.categoryName.localeCompare(b.categoryName)
-      if (categoryCompare !== 0) return categoryCompare
-
-      // 第三优先级：类型排序（feature在前）
-      const typeOrder = { feature: 1, attribute: 2 }
-      return (typeOrder[a.type] || 3) - (typeOrder[b.type] || 3)
-    })
-    return [...newRecords, ...sortedExisting]
-  }, [dataSource]
-  )
-
-  // 分类列渲染逻辑优化
+  // 分类列渲染合并逻辑
   const categoryColumnRender = (value, record, recordIndex) => {
     const pageStart = (pagination.current - 1) * pagination.pageSize;
-    const pageData = sortedDataSource.slice(pageStart, pageStart + pagination.pageSize);
+    const pageData = dataSource.slice(pageStart, pageStart + pagination.pageSize);
     const isEditing = editableKeys.includes(record.id);
 
     if (isEditing) {
@@ -137,7 +130,7 @@ const EditTable = (props) => {
     setPagination({
       current,
       pageSize,
-      total: sortedDataSource.length,
+      total: dataSource.length,
     });
   };
 
@@ -182,8 +175,9 @@ const EditTable = (props) => {
   }
   useEffect(() => {
     const newData = getFeatureAsync(featureInfos)
-    setDataSource(newData)
-    setAllDataSource(newData)
+    const sortedData = sortData(newData)
+    setDataSource(sortedData)
+    setAllDataSource(sortedData)
   }, [featureInfos])
 
   const columns2 = [
@@ -377,10 +371,13 @@ const EditTable = (props) => {
     actionRef.current?.addEditRecord?.(
       {
         id,
-        isNew: true, // 标记为新增
       },
       { newRecordType: 'dataSource', position: 'top' }
     )
+    setPagination(prev => ({
+      ...prev,
+      current: 1, // 跳转到第一页
+    }));
   }
   const onDelete = () => {
     Modal.confirm({
@@ -587,7 +584,7 @@ const EditTable = (props) => {
             bordered
             actionRef={actionRef}
             // editableFormRef={formRef}
-            value={sortedDataSource || []}
+            value={dataSource || []}
             search={
               {
                 defaultCollapsed: false,
@@ -635,7 +632,7 @@ const EditTable = (props) => {
             pagination={{
               current: pagination.current,
               pageSize: pagination.pageSize,
-              total: sortedDataSource.length,
+              total: dataSource.length,
               onChange: handlePaginationChange,
               onShowSizeChange: handlePaginationChange,
               showSizeChanger: true,
