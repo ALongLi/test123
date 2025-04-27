@@ -36,12 +36,13 @@ export const checkExpressVal = async (data,operatorData,masterFlowNo,configType)
   data?.conditions?.forEach((item) => {
     item?.conditions?.forEach((childItem) => {
       const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
+      const checkLeft=leftValue.indexOf('-')>-1?leftValue.split('-')[1]:leftValue
       if (!leftValue && !operator && !rightValue) return
       //左值数据类型
       if (configType !== 'counter') {
         if (!attrResult?.map[`${leftValue}`]) {
           isCheck = false
-          emptyLeftMsg.push(`左值:${leftValue}不存在或新建不足5分钟`)
+          emptyLeftMsg.push(`左值:${checkLeft}不存在或新建不足5分钟,`)
           return
         }
       }
@@ -52,13 +53,13 @@ export const checkExpressVal = async (data,operatorData,masterFlowNo,configType)
         const reg = new RegExp(item)
         if (!reg.test(rightValue)) {
           isCheck = false
-          errMsg.push(`左值:${leftValue}校验不合法`)
+          errMsg.push(`左值:${checkLeft}校验不合法,`)
         }
       })
     })
   })
   if (emptyLeftMsg.length > 0) {
-    emptyLeftMsg.push('请稍后再试')
+    emptyLeftMsg.push('请稍后再试。')
   }
   return { isCheck, valErr: [...errMsg, ...emptyLeftMsg] }
 }

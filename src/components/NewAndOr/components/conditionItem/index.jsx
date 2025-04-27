@@ -23,6 +23,7 @@ function Index(props) {
     treeSelectData,
     operatorData,
     value,
+    group,
     groupIndex,
     index,
     add,
@@ -69,7 +70,7 @@ function Index(props) {
     })
     //默认只取公共里在10条数据展示，全展示页面卡顿
     let newCommData = []
-    if (common && common.length>0) {
+    if (common && common.length > 0) {
       newCommData = deepClone(common)
       newCommData[0].children = newCommData[0]?.children?.splice(0, 3)
     }
@@ -90,11 +91,11 @@ function Index(props) {
           ? value.leftValue
           : `${treePrefixEnum[value.leftType]}-${value.leftValue}`
       const tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
-      let operatorList=[]
-      if(!tmp){
+      let operatorList = []
+      if (!tmp) {
         //找不到左值
-        operatorList=[]
-      }else{
+        operatorList = []
+      } else {
         operatorList = operatorData.list?.filter((v) => {
           const { dataTypes } = v
           return dataTypes.includes(tmp.dataType)
@@ -109,7 +110,7 @@ function Index(props) {
       return
     }
     const filtered = deepFilter(
-      treeSelectData.list ||[],
+      treeSelectData.list || [],
       (item) => {
         try {
           return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
@@ -234,14 +235,14 @@ function Index(props) {
             }
             allowClear
             treeDefaultExpandAll
-             treeExpandedKeys={treeData.treeExpandedKeys}
+            treeExpandedKeys={treeData.treeExpandedKeys}
             // onChange={onChange}
             treeData={treeData.data}
             onSearch={leftValueChange}
-            onTreeExpand={(keys,st)=>{
+            onTreeExpand={(keys, st) => {
               setTreeData({
                 ...treeData,
-                treeExpandedKeys:keys
+                treeExpandedKeys: keys,
               })
             }}
             /*
@@ -299,12 +300,17 @@ function Index(props) {
             }}>
             <CopyOutlined className="fs16 mr5" />
           </a>
-          <a
-            onClick={() => {
-              del(groupIndex, index)
-            }}>
-            <DeleteOutlined className="fs16 mr5 cff0000" />
-          </a>
+          {
+            //
+            group.conditions?.length > 1 && (
+              <a
+                onClick={() => {
+                  del(groupIndex, index)
+                }}>
+                <DeleteOutlined className="fs16 mr5 cff0000" />
+              </a>
+            )
+          }
         </>
       )}
       {isRuleFlag && (
@@ -333,8 +339,9 @@ function isEqual(prevProps, nextProps) {
     prevProps.operatorData.list?.length == nextProps.operatorData.list?.length &&
     prevProps.highlightID === nextProps.highlightID &&
     prevProps.isRuleFlag === nextProps.isRuleFlag &&
-    prevProps.groupIndex===nextProps.groupIndex && 
-    prevProps.index===nextProps.index
+    prevProps.group.conditions===nextProps.group.conditions &&
+    prevProps.groupIndex === nextProps.groupIndex &&
+    prevProps.index === nextProps.index
   ) {
     return true
   } else {
