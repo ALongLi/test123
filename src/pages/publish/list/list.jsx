@@ -679,9 +679,9 @@ class List extends MyBasePage {
             parseFloat(tripBypassRejectRate.replace('%', '')) - 
             parseFloat(tripOnlineRejectRate.replace('%', ''))
           ) / 100;
-          const  tripDivisionRateByPassAndOnline = Math.abs(
+          const  tripDivisionRateByPassAndOnline =(parseFloat(tripOnlineRejectRate) && parseFloat(tripOnlineRejectRate) !=0 )?  Math.abs(
             parseFloat(tripBypassRejectRate)/parseFloat(tripOnlineRejectRate)
-          )
+          ): 0
           const  tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
           //满足规则1
           if(diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
