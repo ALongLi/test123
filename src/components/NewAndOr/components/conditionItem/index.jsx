@@ -90,10 +90,16 @@ function Index(props) {
           ? value.leftValue
           : `${treePrefixEnum[value.leftType]}-${value.leftValue}`
       const tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
-      const operatorList = operatorData.list?.filter((v) => {
-        const { dataTypes } = v
-        return dataTypes.includes(tmp.dataType)
-      })
+      let operatorList=[]
+      if(!tmp){
+        //找不到左值
+        operatorList=[]
+      }else{
+        operatorList = operatorData.list?.filter((v) => {
+          const { dataTypes } = v
+          return dataTypes.includes(tmp.dataType)
+        })
+      }
       setOperFilter(operatorList)
     }
   }, [value.leftValue, operatorData.list?.length])
@@ -103,7 +109,7 @@ function Index(props) {
       return
     }
     const filtered = deepFilter(
-      treeSelectData.list,
+      treeSelectData.list ||[],
       (item) => {
         try {
           return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
@@ -326,7 +332,9 @@ function isEqual(prevProps, nextProps) {
     JSON.stringify(prevProps.value) === JSON.stringify(nextProps.value) &&
     prevProps.operatorData.list?.length == nextProps.operatorData.list?.length &&
     prevProps.highlightID === nextProps.highlightID &&
-    prevProps.isRuleFlag === nextProps.isRuleFlag
+    prevProps.isRuleFlag === nextProps.isRuleFlag &&
+    prevProps.groupIndex===nextProps.groupIndex && 
+    prevProps.index===nextProps.index
   ) {
     return true
   } else {
