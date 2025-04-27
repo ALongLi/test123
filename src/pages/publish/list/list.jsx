@@ -1081,6 +1081,7 @@ class List extends MyBasePage {
       content = '确定要继续操作吗?'
     }
     const verStatus = this.state?.currentTar?.status
+    console.log("verStatus---",verStatus)
     if(report && reportContent && status !== 'BYPASS_STOP'){
           if(isDiffRateByPassAndOnline || isDivisionRateByPassAndOnline
           ){
@@ -1099,7 +1100,22 @@ class List extends MyBasePage {
               okText:'终止旁路验证任务',
               onOk: async () => await this.onByPassOk('BYPASS_STOP'),
             })
+          }else if(verStatus == 'OFFLINE_VERIFYING'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止离线验证',
+              onOk: async () => await this.onByPassOk('OFFLINE_FAIL'),
+            })
+          }else if(verStatus == 'OFFLINE_VERIFIED'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止发布',
+              onOk: async () => await this.onByPassOk('DISCARDED'),
+            })
           }
+}
           
          
           return
