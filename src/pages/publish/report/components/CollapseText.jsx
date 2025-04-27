@@ -7,7 +7,7 @@ export default function CollapseText({ content, maxLength = 200 }) {
     setIsExpanded(!isExpanded)
   }
   const renderLog = () => {
-    if (content.length < maxLength) {
+    if (content.length <= maxLength) {
       //小于200的直接显示
       return <span>{content}</span>
     }

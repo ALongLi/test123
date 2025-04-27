@@ -848,6 +848,18 @@ export default function Index(props) {
             flow.highlight(hilightIds, {
               borderColor: '#fe941b',
             })
+            if (curNode.typeCode == 'SF') { //找到其识别子流
+              let { body } = await identiDetail({ //识别子流的主决策流
+                treeNo: curNode.id,//所属识别子流
+                ruleVersion: curNode?.version,
+                skipDomain: true,
+              })
+            }
+            nodeRef.current = {
+              ...nodeRef.current,
+              highlightNodes: hilightIds || [],
+              masterDecisionFlow: body?.masterDecisionFlowNo || ''
+            }
           }
         }
       }
