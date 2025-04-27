@@ -82,7 +82,7 @@ const EditTable = (props) => {
   const [editableKeys, setEditableRowKeys] = useState([])
   const [pagination, setPagination] = useState({
     current: 1,
-    pageSize: 10,
+    pageSize: 20,
     total: 0,
   })
   const [dataSource, setDataSource] = useState(() => {
@@ -636,7 +636,7 @@ const EditTable = (props) => {
               onChange: handlePaginationChange,
               onShowSizeChange: handlePaginationChange,
               showSizeChanger: true,
-              pageSizeOptions: ['10', '50', '100', '200', '500', '1000'],
+              pageSizeOptions: ['20', '50', '100', '200', '500', '1000'],
             }}
           />
         }
