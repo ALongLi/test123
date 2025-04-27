@@ -492,7 +492,7 @@ export default function Index(props) {
           return false
         }
         const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version, curNode)) || {}
-        const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
+        const flowGraphJson = (body?.flowGraphJson && JSON.parse(body?.flowGraphJson)) || {}
         setDescObj({
           type: curNode.type,
           name: curNode.id,
@@ -848,6 +848,18 @@ export default function Index(props) {
             flow.highlight(hilightIds, {
               borderColor: '#fe941b',
             })
+            if (curNode.typeCode == 'SF') { //找到其识别子流
+              let { body } = await identiDetail({ //识别子流的主决策流
+                treeNo: curNode.id,//所属识别子流
+                ruleVersion: curNode?.version,
+                skipDomain: true,
+              })
+            }
+            nodeRef.current = {
+              ...nodeRef.current,
+              highlightNodes: hilightIds || [],
+              masterDecisionFlow: body?.masterDecisionFlowNo || ''
+            }
           }
         }
       }

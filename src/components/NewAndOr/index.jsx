@@ -226,6 +226,7 @@ export default function Index(props) {
           operatorData={operatorData}
           mode={mode}
           key={conditItem.id}
+          group={item}
           groupIndex={index}
           index={conditIndex}
           value={conditItem}
