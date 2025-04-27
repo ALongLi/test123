@@ -492,7 +492,7 @@ export default function Index(props) {
           return false
         }
         const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version, curNode)) || {}
-        const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
+        const flowGraphJson = (body?.flowGraphJson && JSON.parse(body?.flowGraphJson)) || {}
         setDescObj({
           type: curNode.type,
           name: curNode.id,
