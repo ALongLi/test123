@@ -41,7 +41,7 @@ export const checkExpressVal = async (data,operatorData,masterFlowNo,configType)
       if (configType !== 'counter') {
         if (!attrResult?.map[`${leftValue}`]) {
           isCheck = false
-          emptyLeftMsg.push(`左值:${leftValue}不存在`)
+          emptyLeftMsg.push(`左值:${leftValue}不存在或新建不足5分钟`)
           return
         }
       }
@@ -58,7 +58,7 @@ export const checkExpressVal = async (data,operatorData,masterFlowNo,configType)
     })
   })
   if (emptyLeftMsg.length > 0) {
-    emptyLeftMsg.push('因缓存有同步时间，请5分钟后再试')
+    emptyLeftMsg.push('请稍后再试')
   }
   return { isCheck, valErr: [...errMsg, ...emptyLeftMsg] }
 }
