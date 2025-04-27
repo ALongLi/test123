@@ -1115,9 +1115,6 @@ class List extends MyBasePage {
               onOk: async () => await this.onByPassOk('DISCARDED'),
             })
           }
-}
-          
-         
           return
         }
         if(isDiffCountRate){
