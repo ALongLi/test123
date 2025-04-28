@@ -1,7 +1,6 @@
-import { highlight } from '@antv/x6/lib/registry/filter/highlight'
 import './index.scss'
 import { Tooltip } from 'antd'
-const FlowDescView = ({ graphInstance, relatedTypes, typeEnumRef, highlightTypeNode, selectedType, setSelectedNodeType, hideTypeItem }) => {
+const FlowDescView = ({ relatedTypes, typeEnumRef, highlightTypeNode, selectedType, hideTypeItem }) => {
 
 
   return (
@@ -9,8 +8,7 @@ const FlowDescView = ({ graphInstance, relatedTypes, typeEnumRef, highlightTypeN
       <div>节点类型：</div>
       <div className='df aic' style={{ flexWrap: 'wrap', maxWidth: '70vw' }}>
         {Object.keys(relatedTypes).map(item => {
-          debugger
-          return <Tooltip title='单击高亮同类节点，双击启/禁用同类节点' color='blue'>
+          return <Tooltip title='单击高亮同类节点，双击启/禁用同类节点' color='blue' key={item}>
             <div
               key={item}
               className="base_contain"

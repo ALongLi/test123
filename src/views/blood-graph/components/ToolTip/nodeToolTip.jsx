@@ -1,4 +1,3 @@
-import { Tooltip } from '@antv/g6'
 
 export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
   let link = ruleTypeEnum[ruleType]?.link

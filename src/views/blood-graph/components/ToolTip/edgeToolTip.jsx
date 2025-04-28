@@ -9,7 +9,7 @@ export function customizedEdgeToolTip(typeEnumRef) {
     offsetY: -120,        // 向上偏移 
     getContent: e => {
       const model = e.item.getModel()
-      const { source, target, epNos, strongReference } = model
+      const { source, target, epNos } = model
       const sourceModel = edgeToolTip.graph.findById(source).getModel()
       const targetModel = edgeToolTip.graph.findById(target).getModel()
       const sourceType = sourceModel.sourceType
@@ -18,9 +18,6 @@ export function customizedEdgeToolTip(typeEnumRef) {
       const targetText = targetModel.nodeName
       const sourceNo = source.split('|')[1]
       const targetNo = target.split('|')[1]
-
-      const sourceLink = getDetailLink(typeEnumRef.current.bloodConfigData, sourceType, sourceNo)
-      const targetLink = getDetailLink(typeEnumRef.current.bloodConfigData, targetType, targetNo)
 
       const sourceHtml = `<span style="word-break: break-all">${sourceText}</span>`
       const targetHtml = `<span style="word-break: break-all">${targetText}</span>`

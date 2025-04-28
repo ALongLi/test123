@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState, useRef } from 'react'
 import { Graph, Grid, ToolBar, } from '@antv/g6'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
-import { Card, message, Button, Col, Form, Input, Row, Select, Modal, Tree, Space, Checkbox, InputNumber } from 'antd'
+import { Card, message, Button, Col, Form, Input, Row, Select, Modal, Tree, InputNumber } from 'antd'
 import { customizedToolBar, centerGraph } from './components/ToolBar'
 import { customizedEdgeToolTip } from './components/ToolTip/edgeToolTip'
-import { customizedToolTip } from './components/ToolTip/nodeToolTip'
 import { registerCustomNode } from './components/RegisterNode'
 import FlowDescView from './components/FlowDescView'
 import { getToolTipDetail } from './components/ToolTip/nodeToolTip'
-import { getEnumMap, getEnumList, getNewEnumMap } from '@/utils'
+import { getEnumMap, getNewEnumMap } from '@/utils'
 import { queryBloodGraph } from '@/services/blood-line'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
@@ -56,11 +55,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
     // 创建新实例
     const container = document.getElementById('blood_container')
-    const grid = new Grid({
-      //4.x版本的只支持img  太丑了这个格子，先下掉，有需要的话后面再去生成一个好看的格子
-      // img: `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAJklEQVQYV2NkYGD4z4AARgYGBgYGBlTADGZgQZUgVgQjAACgEAD7Cw7jUQAAAABJRU5ErkJggg==`, 
-      follow: true,  // 网格是否跟随视图移动
-    })
     //自定义toolbar
     const newToolbar = customizedToolBar(container, onSubmit, setIsSearchModalShow)
     //自定义节点
@@ -137,7 +131,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     //双击，跳转(以点击节点为目标节点查询，携带条件)
     graphInstance.current.on('node:dblclick', async function (evt) {
       const itemData = evt.item.getModel()
-      const { id, nodeName, nodeType } = itemData
+      const { id, nodeType } = itemData
       // console.log('双击节点', itemData)
       // console.log('查询表单里的节点类型', typeEnumRef.current.graphNodeTypeEnum)
       if (Object.keys(typeEnumRef.current.graphNodeTypeEnum).includes(nodeType)) {
@@ -194,7 +188,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
 
     graphInstance.current.on('node:mouseleave', async function (evt) {
       const item = evt.item
-      const prevNode = selectedNodeRef.current.selectedNode
       const isSelected = item.hasState('selected')
       if (!isSelected) {
         graphInstance.current.setItemState(item, 'hover', false)
@@ -271,22 +264,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     //监听全屏事件-改变画布大小
     document.addEventListener('fullscreenchange', handleScreenResize)
 
-    // function handleResize() {
-    //   console.log('全屏')
-    //   const root = document.querySelector('#blood_container')
-    //   if (document.fullscreenElement) {
-    //     // console.log(root.offsetHeight)
-    //     // console.log(root.clientHeight)
-    //     // console.log(root.scrollHeight)
-    //     // console.log(root.getBoundingClientRect().height)
-    //     // console.log(window.innerHeight)
-    //     // 把container的高度设置为100vh，通过方法以上获取的高度还是:窗口的文档显示区的高度,不是整个屏幕的高度
-    //     // console.log(window.outerHeight)
-    //     graphInstance.current.changeSize(window.outerWidth, window.outerHeight)
-    //   } else {
-    //     graphInstance.current.changeSize(root.offsetWidth, root.offsetHeight)
-    //   }
-    // }
     return () => {
       document.removeEventListener('fullscreenchange', handleScreenResize)
       document.removeEventListener('resize', handleScreenResize)
@@ -355,7 +332,7 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     })
     graphData.nodes.map(item => {
       const type = item.id.split('|')[0]
-      const node = graphInstance.current.findById(item.id)
+      // const node = graphInstance.current.findById(item.id)
       if (type === targetType) {
         !relatedTypes[targetType]?.isShow ? graphInstance.current.showItem(item.id) : graphInstance.current.hideItem(item.id)
       }
@@ -372,8 +349,8 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     })
     if (code == '0') {
       const { allNodes: nodes, edges, relatedTypes: usedTypes, exceedingLimit } = body
-      if (exceedingLimit) { 
-        
+      if (exceedingLimit) {
+
         setGraphData({ nodes: [], edges: [] })
         setRelatedTypes({})
         const { nodeType, nodeName, eventPoint } = values

@@ -484,7 +484,7 @@ const nseRouteList = [
             path: 'blood-line/graph',
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
-            role: ['M00000020'],//记得改
+            role: ['M00000020'],//保持和血缘关系一致
           },
           {
             path: 'feature-classify',

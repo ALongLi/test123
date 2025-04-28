@@ -4,14 +4,12 @@ import {
   ZoomOutOutlined,
   CompressOutlined,
   FullscreenOutlined,
-  BorderVerticleOutlined,
   BorderBottomOutlined,
   BorderTopOutlined,
   ColumnHeightOutlined,
   SearchOutlined
 } from '@ant-design/icons'
 import ReactDOM from 'react-dom'
-import { message } from 'antd'
 
 export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow) {
   const toolContainer = document.createElement('div')
@@ -118,7 +116,6 @@ export const centerGraph = (graph) => {
   if (nodes.length === 0) return
   // 获取容器尺寸
   const containerWidth = graph.getWidth()
-  const containerHeight = graph.getHeight()
   // 计算节点坐标范围
   let minX = Infinity, maxX = -Infinity
   nodes.forEach(node => {
