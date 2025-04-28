@@ -42,7 +42,7 @@ function Index(props) {
     if (!graph) {
       if (detail.children.length == 0) return
       const container = document.getElementById('container')
-      const width = container.width
+      const width = container.scrollWidth
       const height = container.scrollHeight || 800
       const plugins = createPlugins()
       const menu = new G6.Menu({
