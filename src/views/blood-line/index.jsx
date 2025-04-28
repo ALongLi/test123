@@ -30,7 +30,7 @@ export default function Index(props) {
   let eventPointRiskEnum = useSelector(({ common }) => {
     return common?.eventPointRisk?.riskList
   })
-  eventPointRiskEnum = getEnumList(eventPointRiskEnum,'desc')
+  eventPointRiskEnum = getEnumList(eventPointRiskEnum, 'desc')
   useEffect(() => {
     if (searchParams?.nodeType && searchParams?.ruleNo) {
       getBloodLine(searchParams).then((response) => {
@@ -117,7 +117,7 @@ export default function Index(props) {
       width: 300,
       render: (_, { epNos }) => {
         const content = epNos?.join(',') || ''
-        return content.length != 0 ? <CollapseText content={content} maxLength={50} /> : <></>
+        return content.length != 0 ? <CollapseText content={content} maxLength={50} style={{ maxWidth: '300px', whiteSpace:'normal',wordBreak: 'break-all' }} /> : <></>
       }
     },
     {
