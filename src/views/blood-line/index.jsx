@@ -7,7 +7,8 @@ import { getBloodLine, queryAssociateFlow } from '@/services/blood-line'
 import { getEnumMap, getEnumList } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
-import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
+import { Button, Col, Form, Input, Row, Select, Modal, Tree,Tooltip } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { ProFormSelect } from '@ant-design/pro-form'
 import { useCallback, useEffect, useState } from 'react'
@@ -111,13 +112,21 @@ export default function Index(props) {
       width: 400,
     },
     {
-      title: 'cp点',
+      // title: 'cp点',
+      title: (
+        <span>
+          cp点
+          <Tooltip title="节点基于以下接入点产生依赖">
+            <QuestionCircleOutlined style={{ marginLeft: 4 }} />
+          </Tooltip>
+        </span>
+      ),
       dataIndex: 'epNos',
       hideInSearch: true,
       width: 300,
       render: (_, { epNos }) => {
         const content = epNos?.join(',') || ''
-        return content.length != 0 ? <CollapseText content={content} maxLength={50} style={{ maxWidth: '300px', whiteSpace:'normal',wordBreak: 'break-all' }} /> : <></>
+        return content.length != 0 ? <CollapseText content={content} maxLength={50} style={{ maxWidth: '300px', whiteSpace: 'normal', wordBreak: 'break-all' }} /> : <></>
       }
     },
     {
