@@ -53,7 +53,7 @@ export default function Graph(props) {
       setGraphData(body?.filter((item) => !item.avg10Data))
     }
   }
-  // 暂时注释
+
   useEffect(() => {
     handleGraphData(bypass)
     //  这里为什么要加定时器 定时刷新接口呢

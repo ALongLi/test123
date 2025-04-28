@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react'
 
-export default function CollapseText({ content }) {
+export default function CollapseText({ content, maxLength = 200 }) {
   const [isExpanded, setIsExpanded] = useState(false)
 
-  const switchExpand=()=>{
+  const switchExpand = () => {
     setIsExpanded(!isExpanded)
   }
   const renderLog = () => {
-    if (content.length < 200) {
+    if (content.length <= maxLength) {
       //小于200的直接显示
       return <span>{content}</span>
     }
@@ -15,7 +15,7 @@ export default function CollapseText({ content }) {
       //大于200且当前是false，显示如下
       return (
         <>
-          <span>{`${content.substring(0, 200)}...`}</span>
+          <span>{`${content.substring(0, maxLength)}...`}</span>
           <a onClick={switchExpand}>展开</a>
         </>
       )

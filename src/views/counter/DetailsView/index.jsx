@@ -4,7 +4,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Space, Card, Tag, message, Select, Form } from 'antd'
 import { connect } from 'react-redux'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { getEnumMap } from '../Components/EditTable'
 import { backtracking, cancel, getDetail } from '@/services/counter'
 import { splitStrategyList } from '../Details'
@@ -60,7 +60,6 @@ const DetailsView = (props) => {
   const counterTimeEnumMap2 = getEnumMap(counterTimeEnum2)
   const counterTypeEnumMap = getEnumMap(counterTypeEnum)
   const actionRef = useRef()
-  const myGraphRef = useRef()
   // const [isBacktracking, { setTrue }] = useBoolean(false)
   const [dataSource, setDataSource] = useState(() => details?.actionList || [])
 
@@ -132,7 +131,10 @@ const DetailsView = (props) => {
             </a>
           )
         }
-        if (record?.isSupprotCancle && isCanOption(roles, ['counter_data_flow:edit','B00000163'])) {
+        if (
+          record?.isSupprotCancle &&
+          isCanOption(roles, ['counter_data_flow:edit', 'B00000163'])
+        ) {
           optionDom.push(
             <a
               key="editable"
@@ -223,7 +225,7 @@ const DetailsView = (props) => {
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
-            width: '100px',
+            width: '120px',
             justifyContent: 'flex-end',
           }}
           column={1}
@@ -287,10 +289,16 @@ const DetailsView = (props) => {
               dataIndex: 'principals',
               ellipsis: true,
               render: (_, item) => {
-                return item?.principals?.map((v,index) => {
-                  return v && <Tag key={v} color='blue'>{v}</Tag>
+                return item?.principals?.map((v, index) => {
+                  return (
+                    v && (
+                      <Tag key={v} color="blue">
+                        {v}
+                      </Tag>
+                    )
+                  )
                 })
-              }
+              },
             },
           ]}></ProDescriptions>
         <Card
@@ -299,16 +307,13 @@ const DetailsView = (props) => {
           style={{
             marginTop: '20px',
           }}>
-          <GraphView
-            ref={myGraphRef}
-            graphRef={myGraphRef}
-            id="graph-strategy"
+          <NewAndOr
+            data={details?.dataFlowRule || ''}
             configNo={ruleNo}
             configVersion={ruleVersion}
             configType="counter"
-            graphData={details?.dataFlowRule || ''}
             highlightID={[]}
-            type={'counter'}
+            mode='view'
           />
         </Card>
 
@@ -347,7 +352,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="COUNTER_FLOW_DATA"
         ruleNo={details.flowName}
-        editAuth={isCanOption(roles, ['counter_data_flow:edit','B00000163'])}
+        editAuth={isCanOption(roles, ['counter_data_flow:edit', 'B00000163'])}
       />
 
       <div className="details_footer">

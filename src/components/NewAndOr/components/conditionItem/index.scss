@@ -1,0 +1,24 @@
+.calculate__con_leftselect{
+    display: inline-block;
+    .calculate__con_leftselect-div{
+        display: none;
+    }
+}
+.calculate__con_leftselect:hover {
+    .calculate__con_leftselect-div {
+      display: block;
+    }
+  }
+.conditionItem_default{
+  margin-bottom: 5px;
+}
+.conditionItem_green{
+  border: 2px solid #09aa00;
+  padding: 3px;
+  margin-bottom: 5px;
+}
+.conditionItem_red{
+  border: 2px solid #e8a689;
+  padding: 3px;
+  margin-bottom: 5px;
+}

@@ -11,10 +11,10 @@ import { connect } from 'react-redux'
 
 const { warning, confirm } = Modal
 
-// import SceneLog from '../../Components/SceneLog'
+
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import {
   getEnableFlowList,
   getRuleSetDetail,
@@ -95,7 +95,7 @@ function Detail(props) {
   const formRef = useRef()
   const ruleFormRef = useRef()
   const drawFormRef = useRef()
-  const myGraphRef = useRef()
+  const andOrRef=useRef()
   const [flowChart, setFlow] = useState({})
   const [graphVersion, seGraphVersion] = useState(() => 3) //路由节点显示的状态标识,默认是3，都不显示
 
@@ -697,7 +697,7 @@ function Detail(props) {
     const nodeDataType = currentNode.data.nodeData.type
     let originalNodeData = {}
     if (NODE_TYPE.ROUTE == nodeDataType) {
-      const result = await myGraphRef.current.getGraphData()
+      const result=await andOrRef.current.getData()
       data = {
         desc: param.desc,
         expressionJson: result.graphJSON,
@@ -771,7 +771,7 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       //路由节点的处理
-      result = await myGraphRef.current.getGraphData()
+      result=await andOrRef.current.getData()
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
@@ -963,17 +963,15 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-            <GraphView
-              graphRef={myGraphRef}
-              id="graph-strategy"
-              configNo={ruleNo}
-              configVersion={ruleVersion}
-              configType="flowNode"
-              masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
-              graphData={currentNode.data.busiData.expressionJson}
-              highlightID={[]}
-              className="mih500 graphBorder w100b"
-            />
+          <NewAndOr
+            data={currentNode.data.busiData.expressionJson}
+            masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="flowNode"
+            highlightID={[]}
+            andOrRef={andOrRef}
+          />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>

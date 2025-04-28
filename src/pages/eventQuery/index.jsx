@@ -4,13 +4,15 @@ import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
-import { getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
+import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
+
 
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
+import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import {
   resultCode,
   cloudOrigin,
@@ -27,6 +29,73 @@ import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
 import { cloneDeep } from 'lodash-es'
+
+const quickOptions = [
+  {
+    key: '24h',
+    label: '24小时',
+    getRange: () => [
+      moment().subtract(24, 'hours'),
+      moment()
+    ]
+  },
+  {
+    key: '7d',
+    label: '7天',
+    getRange: () => [
+      moment().subtract(7, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: '30d',
+    label: '30天',
+    getRange: () => [
+      moment().subtract(30, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: '90d',
+    label: '90天',
+    getRange: () => [
+      moment().subtract(90, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: 'today',
+    label: '今天',
+    getRange: () => [
+      moment().subtract(0, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: 'yesterday',
+    label: '昨天',
+    getRange: () => [
+      moment().subtract(1, 'days').startOf('day'),
+      moment().subtract(1, 'days').endOf('day')
+    ]
+  },
+  {
+    key: 'currentMonth',
+    label: '本月',
+    getRange: () => [
+      moment().startOf('month'),
+      moment().endOf('month')
+    ]
+  },
+  {
+    key: 'lastMonth',
+    label: '上月',
+    getRange: () => [
+      moment().subtract(1, 'months').startOf('month'),
+      moment().subtract(1, 'months').endOf('month')
+    ]
+  }
+]
 
 function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
@@ -76,6 +145,10 @@ function Index({ roles, tenantDomain }) {
   })
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
+  const [scenarioEnum, setScenarioEnum] = useState([])//场景枚举
+  const [timePreRangeOpt, setTimimePreRangeOpt] = useState('today')
+  const [pickerOpen, setPickerOpen] = useState(false)
+
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
@@ -147,9 +220,13 @@ function Index({ roles, tenantDomain }) {
               }))
               setDecisionResult(decisionList)
             }
-          }
 
-          // console.log(value)
+            //获取场景枚举
+            const { code: sceneCode, body: sceneBody, message: msg } = await getAllScenesInCp({ epNo: value })
+            sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
+          } else {
+            setShowSceneCol(false)
+          }
         },
       },
       formItemProps: {
@@ -171,7 +248,7 @@ function Index({ roles, tenantDomain }) {
       hideInSearch: rsk_tenant_id != 'finance',
       valueType: 'select',
       hideInTable: true,
-      initialValue: urlState.riskDecision ||  localStorage.getItem('riskDecision') || 'CHN',
+      initialValue: urlState.riskDecision || localStorage.getItem('riskDecision') || 'CHN',
       fieldProps: {
         options: cloudOrigin,
         allowClear: false,
@@ -189,7 +266,7 @@ function Index({ roles, tenantDomain }) {
       hideInSearch: rsk_tenant_id != 'finance',
       initialValue: urlState?.sourceChannel,
       fieldProps: {
-        options:sourceChannelOrig ,
+        options: sourceChannelOrig,
         allowClear: true,
       },
     },
@@ -204,6 +281,16 @@ function Index({ roles, tenantDomain }) {
       fieldProps: {
         options: requestChannelOrig,
         allowClear: true,
+      },
+    },
+    {
+      title: '场景',
+      dataIndex: 'scene',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        options: scenarioEnum,
       },
     },
     {
@@ -358,10 +445,47 @@ function Index({ roles, tenantDomain }) {
         showTime: {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
         },
+        open: pickerOpen,
+        onOpenChange: (open) => setPickerOpen(open),
+        renderExtraFooter: () => (
+          <div style={{ padding: '8px', display: 'flex', flexWrap: 'wrap', maxWidth: '250px' }}>
+            {quickOptions.map(opt => (
+              <Tag.CheckableTag
+                key={opt.key}
+                checked={timePreRangeOpt === opt.key}
+                onChange={(checked) => {
+                  if (checked) {
+                    const range = opt.getRange()
+                    setTimimePreRangeOpt(opt.key)
+                    formRef?.current?.setFieldsValue({ dateRange: range })
+                    setPickerOpen(false)
+                  }
+                }}
+                style={{
+                  cursor: 'pointer',
+                  border: '1px solid #d9d9d9',
+                  padding: '4px 8px',
+                  borderRadius: 4,
+                  marginBottom:'6px',
+                  marginRight:'8px'
+                }}
+              >
+                {opt.label}
+              </Tag.CheckableTag>
+            ))}
+          </div>
+        ),
+        onCalendarChange: (dates) => {
+          setTimimePreRangeOpt(null) //预设范围高亮清空
+        }
+
       },
+
       initialValue: [startTime, endTime],
     },
   ]
+
+
   if (platform == platformEnum.NSE) {
     staticColumns.push(
       ...[
@@ -508,7 +632,7 @@ function Index({ roles, tenantDomain }) {
     Boolean
   ) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (urlState?.eventPoint) {
         const res = await getDetailByEpNo(urlState?.eventPoint)
         if (res.code == '0') {
@@ -525,6 +649,9 @@ function Index({ roles, tenantDomain }) {
           message.error(msg)
           setCPQuery([])
         }
+        //如果url中有cp点值，那么获取场景枚举
+        const { code: sceneCode, body: sceneBody } = await getAllScenesInCp({ epNo: urlState?.eventPoint })
+        sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody)) : null
       }
     })()
   }, [])

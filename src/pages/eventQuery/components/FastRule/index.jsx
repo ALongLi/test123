@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { Card, Radio, Row, Col, Table, Modal } from 'antd'
+import { Card, Radio, Row, Col, Table, Modal, Segmented } from 'antd'
 import GraphView from '@/components/Graph2'
 import { useSelector } from 'react-redux'
 import { resultCode } from '@/views/config/dataType'
+import AuthWrapper from '@/components/AuthWrapper'
 export default function Index(props) {
-  const { dataSource, sync, tabKey,decisionResult = [] } = props
+  const { dataSource, sync, tabKey, decisionResult = [] } = props
   const authDomains = useSelector(({ common }) => common?.userInfo?.authDomains)
 
   const authDomainMap = authDomains.reduce((pre, next) => {
@@ -20,9 +21,24 @@ export default function Index(props) {
     }))
     .filter((item) => item.label)
 
-  const [domainVal, setDomainVal] = useState(riskDomainList?.[0]?.value || '')
+  let initialDomian = riskDomainList?.[0]?.value || ''
+  if (riskDomainList.length > 1) { //有多个风险域，默认展示有决策结果的风险yu
+    let found = false
+    for (const domain of Object.keys(fastRule)) {
+      if (found) break
+      for (const item of fastRule[domain]) {
+        if (item.ruleResult?.riskResult && item.ruleResult?.riskResult.riskResult != null) {
+          initialDomian = domain
+          found = true
+          break
+        }
+      }
+    }
+  }
+  const [domainVal, setDomainVal] = useState(initialDomian)
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [snapshotData, setSnapshotData] = useState(null)
+  const [fastRuleHit, setFastRuleHit] = useState('hit') //默认命中
   const domainChange = (e) => {
     setDomainVal(e.target.value)
   }
@@ -46,6 +62,18 @@ export default function Index(props) {
   }
   const handleCancel = () => {
     setIsModalVisible(false)
+  }
+
+  const filtFastRuleDetail = () => {
+    //选中全部，直接返回数组
+    if (fastRuleHit == 'all') {
+      return fastRule[domainVal]
+    } else {
+      //选了命中，只返回有结果的
+      return fastRule[domainVal]?.filter((item) => {
+        return item.ruleResult?.riskResult != null
+      })
+    }
   }
   return (
     <>
@@ -71,8 +99,24 @@ export default function Index(props) {
               options={riskDomainList}
               onChange={domainChange}></Radio.Group>
           </Col>
+
+          <Col
+            span={24}
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              marginBottom: '15px',
+            }}>
+            <Segmented
+              value={fastRuleHit}
+              options={[{ label: '全部', value: 'all' }, { label: '命中', value: 'hit' }]}
+              className="segmented_content"
+              onChange={(value) => { setFastRuleHit(value) }}
+            />
+          </Col>
+
           <Table
-            dataSource={fastRule[domainVal]}
+            dataSource={filtFastRuleDetail()}
             pagination={false}
             rowKey={(record) => record?.rule?.ruleNo}
             columns={[
@@ -80,7 +124,7 @@ export default function Index(props) {
                 title: '规则编号',
                 dataIndex: 'paramName',
                 render: (text, record) => {
-                  return record?.rule?.ruleNo
+                  return <a href={`/strategy-manage/rule-speed/detailsView?ruleNo=${record?.rule?.ruleNo}`} target="_blank">{record?.rule?.ruleNo}</a>
                 },
               },
               {
@@ -115,10 +159,10 @@ export default function Index(props) {
                     <>
                       {Array.isArray(_)
                         ? _.map((item) => (
-                            <div color="blue" key={item}>
-                              {item}
-                            </div>
-                          ))
+                          <div color="blue" key={item}>
+                            {item}
+                          </div>
+                        ))
                         : _}
                     </>
                   )
@@ -129,12 +173,15 @@ export default function Index(props) {
                 dataIndex: 'dataType',
                 ellipsis: true,
                 render: (text, record) => (
-                  <a
-                    onClick={() => {
-                      handleSnapClick(record?.snapshot, record?.fastRuleConditionIds)
-                    }}>
-                    快照
-                  </a>
+                  // 快速规则查看权限 
+                  <AuthWrapper auth={['B00000183']}>
+                    <a
+                      onClick={() => {
+                        handleSnapClick(record?.snapshot, record?.fastRuleConditionIds)
+                      }}>
+                      快照
+                    </a>
+                  </AuthWrapper>
                 ),
               },
             ]}

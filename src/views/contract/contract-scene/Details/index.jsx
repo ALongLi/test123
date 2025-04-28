@@ -14,11 +14,13 @@ import {
   Modal,
   Tabs,
   Upload,
+  message
 } from 'antd'
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
 import { EditTableScene, TestModal } from '../../component'
+import MyEditor from '@/components/MyEditor'
 import {
   save,
   allScene,
@@ -55,7 +57,7 @@ const formItemLayout = {
 }
 
 export const processInputValidators = (processedFields) => {
-  if (!processedFields) return []
+  if (!processedFields) return processedFields
   return processedFields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validatorConfigs, ...restField } = field
@@ -171,7 +173,12 @@ const Details = (props) => {
     }
   }
 
-  const submit = async (values) => {
+  const submit = async () => {
+    const values=form.getFieldsValue()
+    if(type=='edit' && !values.comment){
+      message.error('变更描述不可为空')
+    }
+    await form.validateFields()
     const requestFields = processOutputValidators(values?.requestFields || []);
     const resultFields = processOutputValidators(values?.resultFields || []);
     await inputTableRef?.current?.checkForm()
@@ -180,6 +187,7 @@ const Details = (props) => {
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
       configNo: values.configNo,
       desc: values.desc,
+      richTextDesc: values.richTextDesc,
       condition: convertExpressionToStr(values.condition),
       requestFields: loopConvertField(requestFields || []),
       resultFields: loopConvertField(resultFields || []),
@@ -417,7 +425,7 @@ const Details = (props) => {
                   { required: true, message: '请输入契约编码' },
                   { validator: checkQualified },
                 ]}>
-                <Input    disabled={type == 'edit'} />
+                <Input disabled={type == 'edit'} />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -517,6 +525,16 @@ const Details = (props) => {
             ]}
           />
         </Card>
+        <Card title="契约备注">
+          <FormItem
+            wrapperCol={{
+              span: 24,
+            }}
+            label=""
+            name="richTextDesc">
+            <MyEditor />
+          </FormItem>
+        </Card>
         {type === 'edit' && (
           <>
             <Card>
@@ -537,7 +555,7 @@ const Details = (props) => {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" onClick={submit}>
               保存
             </Button>
             <Button

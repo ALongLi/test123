@@ -19,7 +19,7 @@ import { NODE_TYPE } from './config/nodes'
 import toolBar from './Component/ToolBar'
 import { connectingConfig } from './config/edge'
 import { RECTANGLE_NODE, RECTANGLE_NODE_2 } from './Component/RectangleNode'
-import { debounce } from 'lodash-es';
+
 
 import './index.scss'
 

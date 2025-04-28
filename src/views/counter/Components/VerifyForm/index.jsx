@@ -4,7 +4,7 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import ModalTable from '../../Modal/VerityTable'
 import { mark, valid, getVerifyActionKeyOptions, getValidList,
-  getDimensionsList
+  getDimensionsList,skip
 } from '@/services/counter'
 import { useSelector } from 'react-redux'
 import moment from 'moment'
@@ -31,7 +31,7 @@ function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
 const Index = (props) => {
-  const { details, ruleVersion } = props
+  const { details,ruleNo, ruleVersion } = props
   const actionRef = useRef()
   const [form] = Form.useForm()
   const [table, setTable] = useSetState({
@@ -186,6 +186,18 @@ const Index = (props) => {
       await queryValidList()
     }
   }
+  const onSkip=async()=>{
+    let res = await skip({
+      flowName:ruleNo,
+      ruleVersion
+    })
+    if (res.code === '0') {
+      message.success('验证成功')
+      await queryValidList()
+    }else{
+      message.error(res.message)
+    }
+  }
   // 查询
   const onFinish = async (values) => {
     console.log('values--',values)
@@ -320,6 +332,9 @@ const Index = (props) => {
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
               查询
+            </Button>
+            <Button type="primary" onClick={onSkip}>
+              跳过验证
             </Button>
             {/* <Button htmlType="button" onClick={onPass}>
               验证通过

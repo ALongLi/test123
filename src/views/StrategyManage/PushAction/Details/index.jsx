@@ -7,7 +7,7 @@ import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } fr
 import { getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
 import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
 import { checkQualified } from '@/utils/common'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
 import { actions } from '@/views/config/dataType'
@@ -53,63 +53,8 @@ const Details = (props) => {
   } = props
   const [scenes, setScenes] = useState({ list: [], map: {} })
   const [form] = Form.useForm()
-  const myGraphRef = useRef()
-  // action决策配置
-  // const [formTP] = Form.useForm()
-  // const [formQmq] = Form.useForm()
-  // const [formEmail] = Form.useForm()
-  // const [formEngine] = Form.useForm()
-  // const [formPushVar] = Form.useForm()
-  // const [formMerchat] = Form.useForm()
-  // const [formWorkOrder] = Form.useForm()
-  // const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
-  // const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
-  // const [editableKeys, setEditableRowKeys] = useSetState({
-  //   editableKeysTP: [],
-  //   editableKeysQmq: [],
-  //   editableKeysEmail: [],
-  //   editableKeysCounter: [],
-  // })
-  // const [actionsType, setActionsType] = useState(() => {
-  //   let arr = []
-  //   const {
-  //     dataSourceTP,
-  //     dataSourceQmq,
-  //     dataSourceEmail,
-  //     dataSourceEngine,
-  //     dataSourceVARIABLE = [],
-  //     dataSourceMerchant,
-  //     dataSourceWorkOrder,
-  //     dataSourceAutoMatic = [],
-  //   } = dataSource
-  //   if (dataSourceTP.length > 0) {
-  //     arr.push('SEND_TRIPPAL')
-  //   }
-  //   if (dataSourceQmq.length > 0) {
-  //     arr.push('SEND_QMQ')
-  //   }
-  //   if (dataSourceEmail.length > 0) {
-  //     arr.push('SEND_EMAIL')
-  //   }
-  //   // 推送引擎名单库
-  //   if (dataSourceEngine.length > 0) {
-  //     arr.push('PUSH_ENGINE_LIST')
-  //   }
-  //   if (dataSourceVARIABLE.length > 0) {
-  //     arr.push('PUSH_VARIABLE')
-  //   }
-  //   // 自动定性且录黑 回显
-  //   if (dataSourceAutoMatic.length > 0) {
-  //     arr.push('OFFLINE_AUTO_WORKSHEET')
-  //   }
-  //   if (dataSourceWorkOrder.length > 0) {
-  //     arr.push('CREATE_WORKSHEET')
-  //   }
-  //   if (dataSourceMerchant.length > 0) {
-  //     arr.push('MERCHANT_DISPOSAL')
-  //   }
-  //   return arr
-  // })
+  const andOrRef=useRef()
+
   const [syncExecuteEmun, setSyncExecuteEmun] = useState([])
   const [actionsList, setActionsList] = useState([])
   // 决策信息--决策操作下拉框选择
@@ -125,66 +70,19 @@ const Details = (props) => {
    */
   const submit = async () => {
     const values = await form.validateFields()
-    // if (actionsType.includes('SEND_TRIPPAL')) {
-    //   await formTP.validateFields()
-    // }
-    // if (actionsType.includes('SEND_QMQ')) {
-    //   await formQmq.validateFields()
-    // }
-    // if (actionsType.includes('SEND_EMAIL')) {
-    //   await formEmail.validateFields()
-    // }
-    // if (actionsType.includes('PUSH_ENGINE_LIST')) {
-    //   await formEngine.validateFields()
-    // }
-    // if (actionsType.includes('PUSH_VARIABLE')) {
-    //   await formPushVar.validateFields()
-    //   const errTitle = []
-    //   dataSource.dataSourceVARIABLE?.forEach((item) => {
-    //     const column = item.columns.filter((colItem) => {
-    //       return !!colItem.columnValue
-    //     })
-    //     if (item.columns.length > 1) {
-    //       //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-    //       if (column.length < 2) {
-    //         errTitle.push(`表名:${item.tableName}，至少2列需有值`)
-    //       }
-    //     }
-    //   })
-    //   if (errTitle.length > 0) {
-    //     //推送实时变量时至少需要2列有值
-    //     Modal.warning({
-    //       title: '缺少列数据',
-    //       width: '500px',
-    //       content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
-    //     })
-    //     return
-    //   }
-    // }
-    // if (actionsType.includes('MERCHANT_DISPOSAL')) {
-    //   await formMerchat.validateFields()
-    // }
-    // if (actionsType.includes('CREATE_WORKSHEET')) {
-    //   await formWorkOrder.validateFields()
-    // }
-    // // 自动定性且录黑服务
-    // if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
-    //   await formAutoMatic.validateFields()
-    // }
-
     await handleSubmit(values)
   }
   // 推送Action保存
   const handleSubmit = async (values) => {
-    const graphData = await myGraphRef.current.getGraphData()
-    if (graphData?.code === '0') {
+    const data=await andOrRef.current.getData()
+    if (data?.code === '0') {
       let res = await savePushAction({
         ...details,
         ...values,
         id: type === 'edit' ? details?.id : undefined,
         epNos: typeof values.epNos == 'object' ? values?.epNos : [values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
         actionNo: type === 'edit' ? values?.actionNo : undefined,
-        conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
+        conditionExpression: data?.graphJSON, // 配置信息条件配置提交
         // actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {
@@ -195,7 +93,7 @@ const Details = (props) => {
     } else {
       warning({
         title: '配置信息错误',
-        content: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
+        content: <div className={styles.notices}>{data?.message.join('\n\r')}</div>,
       })
     }
   }
@@ -366,12 +264,10 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="配置信息" name="conditionExpression">
-          <GraphView
-            ref={myGraphRef}
-            graphRef={myGraphRef}
-            id="graph-strategy"
-            graphData={state.details?.conditionExpression || ''}
+          <NewAndOr
+            data={state.details?.conditionExpression || ''}
             highlightID={[]}
+            andOrRef={andOrRef}
           />
           {/* </FormItem> */}
         </Card>

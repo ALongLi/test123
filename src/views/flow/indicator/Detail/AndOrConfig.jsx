@@ -192,10 +192,8 @@ function AndOrConfig({
   mode,
   ...props
 }) {
-  console.log('AndOrConfig initoperResult', initoperResult)
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const sourceAction = action
-  console.log('logical', logical)
   const [operResult, setOperResult] = useState(() => initoperResult)
   const [attrResult, setAttrResult] = useState({
     list: initAttrResult?.list,
@@ -448,7 +446,7 @@ function AndOrConfig({
                   // }}
                   >
                     {(f, index, action, count) => {
-                      console.log(f, index, action, count)
+                      // console.log(f, index, action, count)
                       return (
                         <div>
                           <div className="df">
@@ -527,6 +525,8 @@ function AndOrConfig({
                                 )
                               }}
                             </ProFormDependency>
+
+                            {mode=='view' && <ProFormText name='runtimeValue' disabled style={{ width: '200px' }} placeholder={'快照值'}/>}
 
                             {mode == 'edit' && (
                               <Space

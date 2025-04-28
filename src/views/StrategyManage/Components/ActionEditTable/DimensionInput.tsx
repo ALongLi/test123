@@ -1,7 +1,7 @@
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormList } from '@ant-design/pro-form'
-import { Col, Row, Select, Tooltip } from 'antd'
-import { DeleteOutlined } from '@ant-design/icons'
+import { Col, Checkbox,Row, Select, Tooltip } from 'antd'
+import { DeleteOutlined,QuestionCircleOutlined } from '@ant-design/icons'
 import React, { useRef, useState, useEffect } from 'react'
 import './index.scss'
 import { deepClone } from '@/utils'
@@ -33,9 +33,10 @@ const DimensionInput: React.FC<{
   dataSourceEngine,
   isMutil,
 }) => {
-  debugger
   console.log('name---', value, formEngine.getFieldValue(name))
+  console.log('isMutil', isMutil)
   const formValue = formEngine.getFieldValue(name)
+
   const [optionsList, setOptionsList] = useState(
     value
       ?.map(({ value }) => {
@@ -72,8 +73,18 @@ const DimensionInput: React.FC<{
         [type]: val,
       })
     }
+    // if(type = 'splitKey'){
+    //   inputValue[index].splitKey = val
+    // }
     onChange?.(inputValue)
   }
+  const checkBoxChange = (val:object, index: number) =>{
+    const { target } = val || {};
+    const { checked } = target || {};
+    inputValue[index].splitKey = checked
+    onChange?.(inputValue)
+ 
+}
   useEffect(() => {
     console.log('进入页面的value')
     setInputValue(value)
@@ -107,7 +118,7 @@ const DimensionInput: React.FC<{
           // console.log(f, index, action)
           return (
             <Row>
-              <Col span={11}>
+              <Col span={9}>
                 <ProForm.Item
                   name="key"
                   rules={[
@@ -140,8 +151,10 @@ const DimensionInput: React.FC<{
                   </Select>
                 </ProForm.Item>
               </Col>
-              <Col span={11} offset={1}>
-                <ProForm.Item name="value" rules={[{ required: true, message: '此项为必填项' }]}>
+              <Col span={10} offset={1}>
+                <ProForm.Item 
+                    name="value" 
+                    rules={[{ required: true, message: '此项为必填项' }]}>
                   <Select
                     placeholder="请选择"
                     showSearch
@@ -158,6 +171,36 @@ const DimensionInput: React.FC<{
                   </Select>
                 </ProForm.Item>
               </Col>
+              { !formValue?.multi && !isMutil && (
+                    <>
+                     <Col span={1}>
+                      <ProForm.Item
+                          
+                          name='splitKey'
+                          >
+                        <Checkbox 
+                          defaultChecked={value?.[index].splitKey}
+                          style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
+                          onChange={(val) =>  handSelect(val?.target?.checked, index, 'splitKey')}>
+                          
+                          </Checkbox>
+                        </ProForm.Item>
+                      </Col>
+                      <Col  >
+                        <Tooltip title="勾选后将按照list格式拆分为多条">
+                        <div 
+                          style={{marginLeft:'2px',marginTop:"5px",verticalAlign:'middle',cursor:'pointer'}}
+                        
+                          
+                          >
+                            <span style={{marginRight:'2px'}}>拆</span>
+                            <QuestionCircleOutlined />
+                        </div>
+                        </Tooltip>
+                      </Col>
+                     
+                      </>
+                  )} 
               {!formValue?.multi && !isMutil && (
                 <Col span={1}>
                   <Tooltip title="删除维度">

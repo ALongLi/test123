@@ -8,7 +8,7 @@ const { warning } = Modal
 
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
@@ -23,9 +23,9 @@ import styles from './index.module.scss'
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail } = props
   const actionRef = useRef()
-
+  const { ruleNo } = props.query
+  const ruleVersion = props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const drawFormRef = useRef()
-  const myGraphRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
@@ -252,14 +252,14 @@ function DetailsView(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-            <GraphView
-              graphRef={myGraphRef}
-              id="graph-strategy"
-              graphData={currentNode.data.busiData.expressionJson}
-              highlightID={[]}
-              mode="view"
-              className={'mih500 graphBorder w100b'}
-            />
+          <NewAndOr
+            data={currentNode.data.busiData.expressionJson}
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="flowNode"
+            highlightID={[]}
+            mode="view"
+          />
           </Col>
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>

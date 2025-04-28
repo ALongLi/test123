@@ -17,7 +17,6 @@ import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space, Spin
 import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
-import RecognFlowForMaster from '@/views/flow/component/recognForMaster'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import { updateBusiData } from '@/utils/flow'
 import './index.ctc.css'

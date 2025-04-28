@@ -1,10 +1,11 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
+import RuleHitChart from '@/components/RuleHitChart'
 import { platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { useSetState } from 'ahooks'
-import { Button, Card, Space, Tag } from 'antd'
+import { Button, Card, Space, Tag, Empty } from 'antd'
 import { useEffect, useRef } from 'react'
 import ActionViewTable from '../../Components/ActionViewTable'
 import { paramsToActions } from '../../utils'
@@ -94,16 +95,13 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <GraphView
-          ref={myGraphRef}
-          graphRef={myGraphRef}
-          id="graph-strategy"
+        <NewAndOr
+          data={conditionExpression || ''}
+          mode="view"
           configNo={ruleNo}
           configVersion={ruleVersion}
           configType="deepRule"
-          graphData={conditionExpression || ''}
           highlightID={[]}
-          isRuleFlag
         />
       </Card>
       <Card
@@ -155,15 +153,15 @@ const DetailsView = (props) => {
             //     },
             //   },
             platform == platformEnum.NSE &&
-              isCanOption(roles, ['B00000253']) && {
-                title: 'Action配置编号',
-                dataIndex: 'pushActionCodes',
-                render: (item) => {
-                  return item?.map((v) => {
-                    return <Tag key={v}>{v}</Tag>
-                  })
-                },
+            isCanOption(roles, ['B00000253']) && {
+              title: 'Action配置编号',
+              dataIndex: 'pushActionCodes',
+              render: (item) => {
+                return item?.map((v) => {
+                  return <Tag key={v}>{v}</Tag>
+                })
               },
+            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
@@ -171,6 +169,14 @@ const DetailsView = (props) => {
         ruleNo={details.ruleNo}
         editAuth={isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])}
       />
+      <Card title="规则命中历史" style={{ marginBottom: '20px' }}>
+        {details?.ruleHiGraph?.xaxis?.length ? (
+          <RuleHitChart data={details.ruleHiGraph} />
+        ) : (
+          <Empty />
+        )}
+      </Card>
+
       <div className="details_footer">
         <Space size={'large'}>
           <Button

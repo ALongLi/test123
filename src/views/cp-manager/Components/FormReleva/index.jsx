@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space } from 'antd'
+import NewAndOr from '@/components/NewAndOr'
+import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons'
+import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space,Upload } from 'antd'
 import GraphView from '@/components/Graph2'
 import { formatAndOrLeft, handleCopyInfo } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
@@ -7,9 +9,11 @@ import {
   batchAddCachedFields,
   saveNseMergeDataRelatedAction,
 } from '@/services/cp-manager/data-merge'
+import { deepClone } from '@/utils'
+import importExcel from '@/utils/importExcel'
 import './index.scss'
-import { ModalForm, ProFormText } from '@ant-design/pro-form'
-
+import ProForm, { ModalForm, ProFormSelect,ProFormText } from '@ant-design/pro-form'
+import { set } from 'lodash-es'
 const FormItem = Form.Item
 export const relatedActionList = [
   {
@@ -38,12 +42,20 @@ const layout = {
     span: 18,
   },
 }
+const layout2 = {
+  labelCol: {
+    flex: '100px',
+  },
+  wrapperCol: {
+    span: 18,
+  },
+}
 
 function Index(props) {
   const {
     title,
     inputDataSource: { fields = [], scenes = [], relatedActions = [] },
-    myGraphRef,
+    andOrRef,
     details: { mergeDataNo = '', conditionExpression = '' },
     goto,
     type,
@@ -54,18 +66,25 @@ function Index(props) {
   } = props
   const isView = type === 'view'
   const formRef = useRef()
-
+  const catchForm= useRef()
   // 批量添加缓存字段
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [leftSource, setLeftSource] = useState({})
   const [relatedActionChecked, setRelatedActionChecked] = useState('')
+  // 当前选中的缓存字段列表
+  const [cachedFieldsList, setCachedFieldsList] = useState([])
   useEffect(() => {
     let relevaData = formatAndOrLeft(fields)
+    if(relevaData.list?.length>0){
+      //把目录加粗下
+      relevaData.list[0]['title']=<b style={{ color: '#003DD8' }}>属性</b>
+    }
     setLeftSource(relevaData)
   }, [fields])
   useEffect(() => {
-    const { relatedAction } = props.details
+    const { relatedAction,cachedFields } = props.details
     setRelatedActionChecked(relatedAction)
+    setCachedFieldsList(cachedFields)
   }, [props.details])
   /**
    * 批量添加缓存字段
@@ -123,6 +142,165 @@ function Index(props) {
       message.warning('请选择关联行为')
     }
   }
+
+  const normFile = (e) => {
+    console.log('Upload event:', e)
+    if (Array.isArray(e)) {
+      return e
+    }
+    return e && e.fileList
+  }
+  // 上传组件Props
+  const uploadProps = {
+    name: 'batchFile',
+    action: {},
+    withCredentials: true,
+    accept: '.xls,.xlsx',
+    headers: {
+      ...window.cusReqHeads,
+    },
+
+    // headers: {
+    //   'rsk-sso-token': getCookie(ssokey),
+    //   'user-work-domain': workDomain,
+    // },
+    beforeUpload: async (file) => {
+      let pattern = /^.*\.(?:xls|xlsx)$/i
+      let fileType = pattern.test(file.name)
+      const isLt20M = file.size / 1024 / 1024 < 20
+      if (!fileType) {
+        message.error(`${file.name} 不是excel文件`)
+        return false
+      }
+      if (!isLt20M) {
+        Modal.error({
+          title: '超过20M限制，不允许上传~',
+        })
+        return false
+      }
+      const excelData = await importExcel(file)
+      props.onChange(excelData)
+      return fileType && isLt20M ? true : Upload.LIST_IGNORE
+    },
+    maxCount: 1,
+    onChange(info) {
+      //
+    },
+    
+  }
+
+  // 批量操作 弹窗保存
+    const handleOk = (values) => {
+      const { type, excelData = [] } = values
+      console.log('fields---', fields)
+       console.log('values---', values)
+       const data = deepClone(cachedFieldsList)
+       console.log('data---', data)
+      const excelList =  [...new Set(excelData?.map(item => item['属性英文名']))];
+    
+      const fieldsKeys = new Set(fields.map(item => item.value));
+     console.log('excelList---',excelList)
+     console.log('fieldsKeys--',fieldsKeys)
+      if(!fieldsKeys || fieldsKeys?.size == 0){
+        
+        message.error('缓存字段列表为空，请先选择CP点后关联缓存字段列表')
+        catchForm.current.resetFields()
+        return 
+      }
+     
+      if (type == '1') {
+        // 2. 筛选 result 数组
+        const noFoundList = []; // 存储未找到的 key
+        const filteredResult = []; // 存储存在的 key
+        for (const value of excelList) {
+          if (fieldsKeys.has(value)) {
+              filteredResult.push(value);
+          } else {
+              noFoundList.push(value);
+          }
+      }
+      console.log('filteredResult---',filteredResult)
+      let  merged = []
+      if(data && data?.length > 0){
+        merged = [...new Set([...data, ...filteredResult])];
+      }else{
+        merged = filteredResult
+      }
+        
+      
+        console.log('merged---',merged)
+        console.log('noFoundList---',noFoundList)
+        if(noFoundList && noFoundList?.length > 0){
+          Modal.error({
+            title: '以下字段未找到，无法添加到缓存字段',
+            content: (
+              <div>
+                <p>{noFoundList.join(',')}</p>
+              </div>
+            ),
+            zIndex: 1002,
+            okText: '确定继续添加',
+            onOk: () => {
+              setCachedFieldsList(merged)
+              form.setFieldsValue({
+                cachedFields: merged,
+              })
+              message.success('缓存字段批量添加成功')
+              catchForm.current.resetFields()
+            }
+          })
+        }else{
+          setCachedFieldsList(merged)
+          form.setFieldsValue({
+            cachedFields: merged,
+          })
+          message.success('缓存字段批量添加成功')
+          catchForm.current.resetFields()
+        }
+       
+      } else {
+        if(!data || data.size == 0){
+          message.error('缓存字段为空，无法删除.')
+          catchForm.current.resetFields()
+          return 
+        }
+        //删除，从输入框中删掉
+        const dataSet = new Set(data);
+       
+        const newData = data.filter(item => !excelList.includes(item));
+        const noFoundList = excelList.filter(item => !dataSet.has(item));
+        console.log('noFoundList', noFoundList)
+       
+        if(noFoundList && noFoundList?.length > 0){
+            Modal.error({
+              title: '以下字段在缓存字段中不存在，无法删除',
+              content: (
+                <div>
+                  <p>{noFoundList.join(',')}</p>
+                </div>
+              ),
+              zIndex: 1002,
+              okText: '确定继续删除',
+              onOk: () => {
+                setCachedFieldsList(newData)
+                form.setFieldsValue({
+                  cachedFields: newData,
+                })
+                message.success('缓存字段批量删除成功')
+                catchForm.current.resetFields()
+              }
+            })
+        }else{
+          setCachedFieldsList(newData)
+          form.setFieldsValue({
+            cachedFields: newData,
+          })
+          message.success('缓存字段批量删除成功')
+          catchForm.current.resetFields()
+        }
+
+      }
+    }
   return (
     <Card title={title}>
       <Row gutter={24}>
@@ -238,8 +416,68 @@ function Index(props) {
                   ]}
                 />
               </ModalForm>
-              {/* <Button type="primary" onClick={copyRelatedAction}>
-              </Button> */}
+
+              {/* 新增缓存字段批量添加或者删除*/}
+            <ModalForm
+                title={'缓存字段批量操作?'}
+                formRef={catchForm}
+                width="800px"
+                
+                trigger={!isView ? <Button type="primary">批量操作</Button> : null}
+                onFinish={async (val) => {
+                  const excelData = await importExcel(val.upload[0].originFileObj)
+                 
+                  val.excelData = excelData
+                  console.log("excelDataval---",val)
+                  await handleOk(val)
+                  return true
+                }}
+                modalProps={{
+                  onCancel: () => {
+                    catchForm.current.resetFields()
+                  },
+                }}
+                {...layout2}
+                layout="horizontal"
+                labelAlign="left">
+                <ProFormSelect
+                  name="type"
+                  initialValue="1"
+                  valueEnum={{
+                    1: '导入',
+                    0: '删除',
+                  }}
+                  allowClear={false}
+                  label="操作类型"
+                  rules={[{ required: true, message: '不能为空' }]}
+                />
+                <ProForm.Item label="批量录入模板" name="template">
+                  <Button type="link">
+                    <a
+                      href="/static/缓存字段导入模板.xlsx"
+                      target="_blank"
+                      // eslint-disable-next-line react/no-unknown-property
+                      download={'缓存字段导入模板' + '.xlsx'}>
+                      下载
+                    </a>
+                  </Button>
+                </ProForm.Item>
+               
+                <ProForm.Item
+                  name="upload"
+                  label="文件录入"
+                  valuePropName="fileList"
+                  getValueFromEvent={normFile}
+                  extra="">
+                  <Upload {...uploadProps}>
+                    <Button icon={<UploadOutlined />} type="primary">
+                      选择文件
+                    </Button>
+                  </Upload>
+                </ProForm.Item>
+               
+              </ModalForm>
+             
             </Space>
           </FormItem>
         </Col>
@@ -262,7 +500,7 @@ function Index(props) {
                 showSearch
                 options={fields}></Select>
             </FormItem>
-            {type === 'edit' && (
+            {/* {type === 'edit' && (
               <Button
                 type="primary"
                 onClick={() => {
@@ -270,7 +508,7 @@ function Index(props) {
                 }}>
                 批量添加
               </Button>
-            )}
+            )} */}
           </FormItem>
         </Col>
         <Col span={24}>
@@ -288,18 +526,18 @@ function Index(props) {
         </Col>
         <Col span={24}>
           <Card title="前置条件" style={{ marginBottom: 20 }} type="inner">
-            <GraphView
-              ref={myGraphRef}
-              graphRef={myGraphRef}
-              id="graph-strategy-event"
-              configNo={ruleNo}
-              configVersion={ruleVersion}
-              configType="mergeData"
-              graphData={conditionExpression}
-              attrFeature={leftSource}
-              highlightID={[]}
-              className={'graphBorder'}
-            />
+            {leftSource.list?.length > 0 && (
+              <NewAndOr
+                andOrRef={andOrRef}
+                data={conditionExpression}
+                configNo={ruleNo}
+                configVersion={ruleVersion}
+                configType="mergeData"
+                highlightID={[]}
+                attrFeature={leftSource}
+                mode={type}
+              />
+            )}
           </Card>
         </Col>
       </Row>

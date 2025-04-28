@@ -25,6 +25,7 @@ import {
   SelectBox,
   InfoView,
   UploadFile,
+  UploadBatch
 } from '@/components/antdView'
 import { uploadFileWithUrl } from '@/utils/file'
 import { checkBeforeReCreate, reCreateAndAddCart } from '@/services/feature-manage'
@@ -812,18 +813,20 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '' } = currentTar
+    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '',reportFiles = [] } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    let fileObj = { reportFileId, reportFileName }
+    let fileObj = { reportFiles}
     const params = {
       releaseTarNo,
       releaseVerifyRemark: remark,
       currentStatus: currentTar.status,
       event: puhlishEvent,
       ...fileObj,
+      
     }
+    console.log("发布入参", params)
     if (publishType == '0') {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
@@ -857,34 +860,36 @@ class List extends MyBasePage {
         <div className="fwb w140 fs15">
           上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
-        <UploadFile
-          accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg"
+        <UploadBatch
+          accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
           msgList={[
-            '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg（最大可上传10M）',
+            '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
             '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
           ]}
           onUpload={this.onUpload.bind(this)}
           publishType={publishType}
           defaultFileList={
-            currentTar.reportFileId
-              ? [
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(
-                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                          )
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                          ),
-                  },
-                ]
-              : []
+            currentTar.reportFiles && currentTar.reportFiles.length > 0
+              ? currentTar?.reportFiles?.map((item) => {
+                                return {
+                                  key: item.fileId,
+                                  uid: item.fileId,
+                                  name: item.fileName,
+                                  status: 'done',
+                                  downloadUrl:
+                                  publishType == '0'
+                                    ? getFetchUrl(
+                                        `configs/rule/release_order/downloadReport/${item.fileId}`
+                                      )
+                                    : getFetchUrlOld(
+                                        this.env,
+                                        `configs/rule/release-tar/downloadReport/${item.fileId}`
+                                      ),
+                                }
+                              }) 
+              : [
+               
+              ]
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
           showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
@@ -1012,7 +1017,7 @@ class List extends MyBasePage {
     return '报告生成中'
   }
   onUpload = (file, fileList) => {
-    this.setState({ reportFile: file })
+    this.setState({ reportFile: fileList })
   }
   renderModalView = () => {
     const {
@@ -1343,16 +1348,7 @@ class List extends MyBasePage {
                     />
                   </div>
                 </div>
-                {/* <div className="df aic searchItem w30b mt-[20px]">
-                  <label className="w20b tar">所属团队 </label>
-                  <div className="w80b pl10 pr10">
-                    <SelectView
-                      value={team}
-                      option={newRuleGroup}
-                      onChange={(val) => this.onEnumChange(val, 'team')}
-                    />
-                  </div>
-                </div> */}
+              
                 {publishType == '0' ? (
                   <>
                     <div className="df aic searchItem w30b mt-[20px]">
@@ -1388,20 +1384,7 @@ class List extends MyBasePage {
                     </div>
                   </>
                 )}
-                {/* <div className="df aic searchItem w30b mt-[20px]">
-                  <label className="w20b tar">所属风险域 </label>
-                  <div className="w80b pl10 pr10">
-                    <Select
-                      style={{ width: '100%' }}
-                      value={riskDomain}
-                      allowClear
-                      showSearch
-                      options={domainList}
-                      fieldNames={{ label: 'domainName', value: 'domainId' }}
-                      onChange={(val) => this.onEnumChange(val, 'riskDomain')}
-                    />
-                  </div>
-                </div> */}
+              
               </>
             )}
 
@@ -1781,10 +1764,10 @@ class List extends MyBasePage {
               <>
                 <div className="mt10 fwb df">
                   <div className="fwb w120 fs15">上线申请报告：</div>
-                  <UploadFile
-                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                  <UploadBatch
+                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
-                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
                       '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
                     ]}
                     onUpload={this.onUpload.bind(this)}
