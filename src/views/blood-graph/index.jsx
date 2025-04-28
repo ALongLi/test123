@@ -372,7 +372,8 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
     })
     if (code == '0') {
       const { allNodes: nodes, edges, relatedTypes: usedTypes, exceedingLimit } = body
-      if (exceedingLimit) {
+      if (exceedingLimit) { 
+        
         setGraphData({ nodes: [], edges: [] })
         setRelatedTypes({})
         const { nodeType, nodeName, eventPoint } = values
