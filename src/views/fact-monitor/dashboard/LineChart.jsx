@@ -274,7 +274,10 @@ export default function LineChart({
         const id = searchParams.get('id') || ''
         // params.seriesIndex 就是点击的点所在的线的索引
         var seriesIndex = params.seriesIndex
+        console.log("🚀 ~ seriesIndex:", seriesIndex)
         const selectedItem = graphData[seriesIndex]
+        console.log("🚀 ~ graphData:", graphData)
+        console.log("🚀 ~ selectedItem:", selectedItem)
         const { seriesName, dataType } = selectedItem
         if (dataType != 'basic') {
           message.error('此图表类型不支持抽样')
@@ -291,6 +294,7 @@ export default function LineChart({
           showModal()
         }
       })
+
     }
     chartInstance.dispatchAction({
       type: 'takeGlobalCursor',
