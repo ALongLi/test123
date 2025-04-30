@@ -1,7 +1,7 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2025-04-11 14:39:33
+ * @LastEditTime: 2025-04-30 10:15:35
  * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
@@ -113,6 +113,7 @@ const EditTable = (props) => {
       title: '特征/属性名称',
       dataIndex: 'searchName',
       hideInTable: true,
+      hideInSearch: type != 'look',
       fieldProps: () => ({
         allowClear: true,
       })
@@ -121,6 +122,7 @@ const EditTable = (props) => {
       title: '类型',
       dataIndex: 'searchType',
       valueType: 'select',
+      hideInSearch: type != 'look',
       valueEnum: {
         'all': { text: '全部' },
         'feature': { text: '特征' },
@@ -496,7 +498,7 @@ const EditTable = (props) => {
                   searchType: 'all', //设置类型默认值
                 },
                 optionRender: ({ search, reset }, { form }) => [
-                
+                  type === 'look' ?
                     <Button
                       type="primary"
                       key='search'
@@ -504,10 +506,11 @@ const EditTable = (props) => {
                         const searchParams = form.getFieldsValue();
                        const filteredData = filterDataSource(allDataSource, searchParams);
                        setDataSource(filteredData);
+                       
                       }}
                     >
                       查询
-                    </Button>
+                    </Button> : null,
                  
                 ],
               }
@@ -527,6 +530,7 @@ const EditTable = (props) => {
               onValuesChange: (record, recordList) => {
                 const data = deepClone(recordList)
                 setDataSource(data)
+                setAllDataSource(data)
               },
               actionRender: (row, config, defaultDom) => {
                 return [defaultDom.delete || defaultDom.cancel]
