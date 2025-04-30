@@ -498,7 +498,7 @@ const EditTable = (props) => {
                   searchType: 'all', //设置类型默认值
                 },
                 optionRender: ({ search, reset }, { form }) => [
-                
+                  type === 'look' ?
                     <Button
                       type="primary"
                       key='search'
@@ -510,7 +510,7 @@ const EditTable = (props) => {
                       }}
                     >
                       查询
-                    </Button>
+                    </Button> : null,
                  
                 ],
               }
