@@ -9,7 +9,7 @@ import './EditTableBus.ctc.css'
 
 function Index(props) {
   const {
-    query: { epNo,type},
+    query: { epNo, type },
     fieldsData,
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
@@ -71,18 +71,18 @@ function Index(props) {
             children:
               item?.children?.length > 0
                 ? [
-                    ...item.children,
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ]
+                  ...item.children,
+                  {
+                    id: addId,
+                    level: level + 1,
+                  },
+                ]
                 : [
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ],
+                  {
+                    id: addId,
+                    level: level + 1,
+                  },
+                ],
           }
         } else {
           if (item.children) {
@@ -128,7 +128,7 @@ function Index(props) {
   }
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
-    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true,isEdit:type=='view'?false:true })
+    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true, isEdit: type == 'view' ? false : true })
     if (childNode.body?.length == 0) {
       return
     }
@@ -187,7 +187,7 @@ function Index(props) {
         Y: '是',
         N: '否',
       },
-      width:"100px",
+      width: "100px",
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -211,6 +211,29 @@ function Index(props) {
           rules: [{ required: false, message: '此项为必填项' }],
         }
       },
+    },
+    {
+      title: '是否为json',
+      dataIndex: 'jsonFormatted',
+      valueType: 'select',
+      fieldProps: () => {
+        return {
+          allowClear: true,
+          options: [
+            {
+              label: '是',
+              value: true,
+            },
+            {
+              label: '否',
+              value: false,
+            },
+          ],
+          onChange: (value) => {
+            console.log("🚀 ~ Index ~ value:", value)
+          }
+        }
+      }
     },
     {
       title: '操作',
@@ -326,13 +349,13 @@ function Index(props) {
         })
         .map((item) => {
           if (item.children) {
-            const newchild=filterTreeArray(item.children, bList)
-            item.children =newchild.length>0?newchild:null
+            const newchild = filterTreeArray(item.children, bList)
+            item.children = newchild.length > 0 ? newchild : null
           }
           return item
         })
     }
-    const newdata = filterTreeArray(dataSource,ids)
+    const newdata = filterTreeArray(dataSource, ids)
     console.log(newdata)
     setDataSource(newdata)
     setSelectedRowKeys([])
@@ -392,7 +415,7 @@ function Index(props) {
       return rowData
     },
     reset: async () => {
-      const fieldList = await queryFieldList({ epNo, isDraft: true,isEdit:type=='view'?false:true  })
+      const fieldList = await queryFieldList({ epNo, isDraft: true, isEdit: type == 'view' ? false : true })
       const param = fieldList.body?.filter((item) => {
         return item.validateType == validateType
       })
@@ -413,7 +436,7 @@ function Index(props) {
     if (required) {
       param.required = required == 'Y' ? true : false
     }
-    param['isEdit']=type=='view'?false:true 
+    param['isEdit'] = type == 'view' ? false : true
     const res = await queryFieldList(param)
 
     const newdata = recursion(res.body)

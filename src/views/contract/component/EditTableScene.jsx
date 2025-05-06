@@ -18,16 +18,12 @@ function Index(props) {
     onChange,
     epNo,
   } = props
-  console.log("🚀 ~ Index ~ epNo:", epNo)
   const [dataSource, setDataSource] = useState(value)
-  console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
   const [editableKeys, setEditableRowKeys] = useState([])
-  console.log("🚀 ~ Index ~ editableKeys:", editableKeys)
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
-  console.log("🚀 ~ Index ~ expandedRowKeys:", expandedRowKeys)
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
@@ -374,6 +370,29 @@ function Index(props) {
     {
       title: '枚举备注',
       dataIndex: 'remark',
+    },
+    {
+      title: '是否为json',
+      dataIndex: 'jsonFormatted',
+      valueType: 'select',
+      fieldProps: () => {
+        return {
+          allowClear: true,
+          options: [
+            {
+              label: '是',
+              value: true,
+            },
+            {
+              label: '否',
+              value: false,
+            },
+          ],
+          onChange: (value) => {
+            console.log("🚀 ~ Index ~ value:", value)
+          }
+        }
+      }
     },
     {
       title: '校验器',
