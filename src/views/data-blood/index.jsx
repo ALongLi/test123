@@ -108,24 +108,24 @@ export default function Index(props) {
       render: (_, record) => {
         let arr = record?.associateFlow
           ? [
-              <Link key="view" to={getDetailLink(record.type, record.name)}>
-                <a target="_blank">查看</a>
-              </Link>,
-              <Button
-                key="open"
-                type="text"
-                style={{ color: '#57ABFF' }}
-                onClick={() => {
-                  openBloodModal(record.type, record.name)
-                }}>
-                查看决策流血缘
-              </Button>,
-            ]
+            <Link key="view" to={getDetailLink(record.type, record.name)}>
+              <a target="_blank">查看</a>
+            </Link>,
+            <Button
+              key="open"
+              type="text"
+              style={{ color: '#57ABFF' }}
+              onClick={() => {
+                openBloodModal(record.type, record.name)
+              }}>
+              查看决策流血缘
+            </Button>,
+          ]
           : [
-              <Link key="view" to={getDetailLink(record.type, record.name)}>
-                <a target="_blank">查看</a>
-              </Link>,
-            ]
+            <Link key="view" to={getDetailLink(record.type, record.name)}>
+              <a target="_blank">查看</a>
+            </Link>,
+          ]
         return arr
       },
     },

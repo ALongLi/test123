@@ -96,8 +96,8 @@ const Details = (props) => {
       sitemonConfig,
     }
     let alertFlag = false
-    items.forEach(({ alertConfigs }) => {
-      if(!alertConfigs.name){
+    items.forEach(({ alertConfigs,name }) => {
+      if(!name){
         alertFlag=true
       }
       alertConfigs.forEach(({ alertConditions }) => {

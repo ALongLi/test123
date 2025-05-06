@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, memo } from 'react'
 import { Input, Select, TreeSelect, Tooltip, Button, message } from 'antd'
 import {
   PlusCircleOutlined,
@@ -16,13 +16,14 @@ import { EnglishPrefix, LeftType } from '../../config'
 import './index.ctc.css'
 import './index.scss'
 import { debounce, filter } from 'lodash-es'
-export default function Index(props) {
+function Index(props) {
   const {
     masterFlowNo,
     mode,
     treeSelectData,
     operatorData,
     value,
+    group,
     groupIndex,
     index,
     add,
@@ -48,29 +49,33 @@ export default function Index(props) {
     判断是否大尺寸，标准尺寸诸如快速规则、深度规则，父容器整个屏幕
     非大尺寸，有几种：小屏幕、笔记本|pad， 决策流只有1/3屏， 测试阶段的条件表达式一个弹框
   */
-  const isBigSize=()=>{
-    const innerWidth=window.innerWidth > 1600 ? true : false //是否是大屏幕
-    if(innerWidth==false){
+  const isBigSize = () => {
+    const innerWidth = window.innerWidth > 1600 ? true : false //是否是大屏幕
+    if (innerWidth == false) {
       //小屏幕
       return false
     }
-    if(mode=='exec'){
+    if (mode == 'exec') {
       //虽然是大屏幕， 但是测试阶段
       return false
     }
   }
-  const isLargeScreen = isBigSize()//是否是大屏幕
+  const isLargeScreen = isBigSize() //是否是大屏幕
   const initTreeData = () => {
-    const res = treeSelectData.list?.filter((item) => {
+    const common = treeSelectData.list?.filter((item) => {
       if (item.code == 'common') {
-        item.children = item.children.splice(0, 3)
         return true
       }
       return false
     })
     //默认只取公共里在10条数据展示，全展示页面卡顿
+    let newCommData = []
+    if (common && common.length > 0) {
+      newCommData = deepClone(common)
+      newCommData[0].children = newCommData[0]?.children?.splice(0, 3)
+    }
     return {
-      data: res,
+      data: newCommData,
       treeExpandedKeys: ['featureCategory-common'],
     }
   }
@@ -86,10 +91,16 @@ export default function Index(props) {
           ? value.leftValue
           : `${treePrefixEnum[value.leftType]}-${value.leftValue}`
       const tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
-      const operatorList = operatorData.list?.filter((v) => {
-        const { dataTypes } = v
-        return dataTypes.includes(tmp.dataType)
-      })
+      let operatorList = []
+      if (!tmp) {
+        //找不到左值
+        operatorList = []
+      } else {
+        operatorList = operatorData.list?.filter((v) => {
+          const { dataTypes } = v
+          return dataTypes.includes(tmp.dataType)
+        })
+      }
       setOperFilter(operatorList)
     }
   }, [value.leftValue, operatorData.list?.length])
@@ -99,7 +110,7 @@ export default function Index(props) {
       return
     }
     const filtered = deepFilter(
-      treeSelectData.list,
+      treeSelectData.list || [],
       (item) => {
         try {
           return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
@@ -149,7 +160,8 @@ export default function Index(props) {
     }, [])
   }
   const toDetailForType = (rowValue) => {
-    const { leftValue = '', leftType } = rowValue || {}
+    let { leftValue = '', leftType } = rowValue || {}
+    leftValue = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
     switch (leftType) {
       case LeftType.FEATURE:
         window.open(`/feature-manage/feature/detailsView?ruleNo=${leftValue}`)
@@ -167,6 +179,7 @@ export default function Index(props) {
     if (!leftValue) {
       return
     }
+    leftValue = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard
         .writeText(leftValue) //https下才能用
@@ -194,7 +207,7 @@ export default function Index(props) {
         index + 1
       }`}</span>
       <div className="calculate__con_leftselect pr">
-        <div className="calculate__con_leftselect-div pa l270 t-20 zi100 w100">
+        <div className="calculate__con_leftselect-div pa l200 t-20 zi100 w100">
           <Tooltip placement="top" title="查看">
             <Button
               icon={<EyeTwoTone className="fs14" />}
@@ -221,10 +234,17 @@ export default function Index(props) {
               configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
             }
             allowClear
+            treeDefaultExpandAll
             treeExpandedKeys={treeData.treeExpandedKeys}
             // onChange={onChange}
             treeData={treeData.data}
             onSearch={leftValueChange}
+            onTreeExpand={(keys, st) => {
+              setTreeData({
+                ...treeData,
+                treeExpandedKeys: keys,
+              })
+            }}
             /*
            filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
            如果搜索框输的是英文，filterTreeNode加不加无所谓，
@@ -257,12 +277,12 @@ export default function Index(props) {
         <Tooltip placement="top" title={value.rightValue}>
           <Input
             style={{ width: isLargeScreen ? '30%' : '20%', border: styleBorderColor }}
-            defaultValue={value.rightValue}
+            // defaultValue={value.rightValue}
+            value={value.rightValue}
             placeholder="请输入右值"
-            onChange={debounce((e) => {
-              edit(e.target.value, 'rightValue', groupIndex, index), 500
-            },500)
-        }
+            onChange={(e) => {
+              edit(e.target.value, 'rightValue', groupIndex, index)
+            }}
           />
         </Tooltip>
       )}
@@ -280,12 +300,17 @@ export default function Index(props) {
             }}>
             <CopyOutlined className="fs16 mr5" />
           </a>
-          <a
-            onClick={() => {
-              del(groupIndex, index)
-            }}>
-            <DeleteOutlined className="fs16 mr5 cff0000" />
-          </a>
+          {
+            //
+            group.conditions?.length > 1 && (
+              <a
+                onClick={() => {
+                  del(groupIndex, index)
+                }}>
+                <DeleteOutlined className="fs16 mr5 cff0000" />
+              </a>
+            )
+          }
         </>
       )}
       {isRuleFlag && (
@@ -299,7 +324,7 @@ export default function Index(props) {
           />
         </a>
       )}
-      {value.runtimeValue!=undefined && (
+      {value.runtimeValue != undefined && (
         <Tooltip placement="top" title={value.runtimeValue}>
           <Input className="ml10" style={{ width: '100px' }} value={value.runtimeValue} />
         </Tooltip>
@@ -307,3 +332,24 @@ export default function Index(props) {
     </div>
   )
 }
+
+function isEqual(prevProps, nextProps) {
+  if (
+    JSON.stringify(prevProps.value) === JSON.stringify(nextProps.value) &&
+    prevProps.operatorData.list?.length == nextProps.operatorData.list?.length &&
+    prevProps.highlightID === nextProps.highlightID &&
+    prevProps.isRuleFlag === nextProps.isRuleFlag &&
+    prevProps.group.conditions===nextProps.group.conditions &&
+    prevProps.groupIndex === nextProps.groupIndex &&
+    prevProps.index === nextProps.index
+  ) {
+    return true
+  } else {
+    return false
+  }
+}
+
+const view = memo((props) => {
+  return <Index {...props} />
+}, isEqual)
+export default view

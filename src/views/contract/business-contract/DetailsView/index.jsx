@@ -11,7 +11,7 @@ const DetailsView = (props) => {
   const { goto, query } = props
   const type = query.type
   const [details, setDetail] = useState(() => {
-    const newRickText = props.details.richTextDesc.replace('<br>', '') //把第一行的<br>替换掉，这个换行符是自动生成的
+    const newRickText = props.details.richTextDesc?.replace('<br>', '') || '' //把第一行的<br>替换掉，这个换行符是自动生成的
     let is_finite =true
     if(newRickText.indexOf('\n')>-1){
       //有换行符是要显示的

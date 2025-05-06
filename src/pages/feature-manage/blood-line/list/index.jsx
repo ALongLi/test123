@@ -9,7 +9,7 @@ import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 
 import TableList from '@/views/blood-line'
-import { getNodeTypeSelectList } from '@/services/blood-line'
+import { getNodeTypeSelectList, getGraphNodeTypeSelectList } from '@/services/blood-line'
 @MyHocPage
 class Index extends BasePage {
   //   static menuRule = [] //菜单权限所用字段
@@ -17,17 +17,19 @@ class Index extends BasePage {
     super(props)
   }
   async componentDidMount(ctx) {
-    const nodeTypeData = await getNodeTypeSelectList(ctx)
-    let nodeTypeSelect = nodeTypeData.code === '0' ? nodeTypeData.body : []
-    this.setState({ ...this.state, nodeTypeSelect })
+    const nodeTypeData = await getNodeTypeSelectList(ctx) //列表里的所有节点类型
+    let allNodeTypeEnum = nodeTypeData.code === '0' ? nodeTypeData.body : []
+    const selectNodeTypeData = await getGraphNodeTypeSelectList(ctx) // 下拉框节点类型枚举(少于上民安的所有节点类型)
+    let nodeTypeSelect = selectNodeTypeData.code === '0' ? selectNodeTypeData.body : []
+    this.setState({ ...this.state, nodeTypeSelect, allNodeTypeEnum })
   }
 
   render() {
-    const { nodeTypeSelect = [] } = this.state
+    const { nodeTypeSelect = [], allNodeTypeEnum = [] } = this.state
 
     return (
       <div className="main-con">
-        {<TableList {...this.props} nodeTypeSelect={nodeTypeSelect}></TableList>}
+        {<TableList {...this.props} nodeTypeSelect={nodeTypeSelect} allNodeTypeEnum={allNodeTypeEnum}></TableList>}
       </div>
     )
   }

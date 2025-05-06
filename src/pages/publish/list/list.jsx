@@ -511,7 +511,7 @@ class List extends MyBasePage {
     //  fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
       fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
-      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
+      fileId = await batchUploadFile('configs/rule/release-tar/batchUploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,
       })
     }
@@ -669,9 +669,9 @@ class List extends MyBasePage {
         ) / 100;
         // 保留1位小数（数值类型）
           diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
-         const  divisionRateByPassAndOnline = Math.abs(
+         const  divisionRateByPassAndOnline = (parseFloat(onlineRejectRate) && parseFloat(onlineRejectRate) !=0 )? Math.abs(
             parseFloat(bypassRejectRate)/parseFloat(onlineRejectRate)
-          )
+          ) : 0
           const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
 
 
@@ -679,9 +679,9 @@ class List extends MyBasePage {
             parseFloat(tripBypassRejectRate.replace('%', '')) - 
             parseFloat(tripOnlineRejectRate.replace('%', ''))
           ) / 100;
-          const  tripDivisionRateByPassAndOnline = Math.abs(
+          const  tripDivisionRateByPassAndOnline =(parseFloat(tripOnlineRejectRate) && parseFloat(tripOnlineRejectRate) !=0 )?  Math.abs(
             parseFloat(tripBypassRejectRate)/parseFloat(tripOnlineRejectRate)
-          )
+          ): 0
           const  tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
           //满足规则1
           if(diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
@@ -1050,7 +1050,7 @@ class List extends MyBasePage {
       userInfo: { account },
     } = this.props
     const {
-      currentTar: { createUserId ,releaseTarNo},
+      currentTar: { createUserId ,releaseTarNo,},
       report,// boolean值 是否有报告
       reportContent, // 报告内容
       isDiffRateByPassAndOnline,
@@ -1060,7 +1060,7 @@ class List extends MyBasePage {
     } = this.state
     const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
-  
+  console.log('this.statecurrentTar',this.state?.currentTar,createUserId)
     let title = ''
     if (status == 'PENDING') {
       if (!releaseVerifyRemark) title = '旁路验证小结不能为空'
@@ -1080,17 +1080,41 @@ class List extends MyBasePage {
     } else {
       content = '确定要继续操作吗?'
     }
+    const verStatus = this.state?.currentTar?.status
+    console.log("verStatus---",verStatus)
     if(report && reportContent && status !== 'BYPASS_STOP'){
           if(isDiffRateByPassAndOnline || isDivisionRateByPassAndOnline
           ){
           
-        
-          ConfirmView({
-            title: '操作提示',
-            content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
-            okText:'终止旁路验证任务',
-            onOk: async () => await this.onByPassOk('BYPASS_STOP'),
-          })
+          if(verStatus == 'VERIFYING'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止旁路验证任务',
+              onOk: async () => await this.onByPassOk('VERIFY_FAIL'),
+            })
+          }else if(verStatus == 'VERIFIED'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止旁路验证任务',
+              onOk: async () => await this.onByPassOk('BYPASS_STOP'),
+            })
+          }else if(verStatus == 'OFFLINE_VERIFYING'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止离线验证',
+              onOk: async () => await this.onByPassOk('OFFLINE_FAIL'),
+            })
+          }else if(verStatus == 'OFFLINE_VERIFIED'){
+            ConfirmView({
+              title: '操作提示',
+              content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
+              okText:'终止发布',
+              onOk: async () => await this.onByPassOk('DISCARDED'),
+            })
+          }
           return
         }
         if(isDiffCountRate){
@@ -1252,6 +1276,7 @@ class List extends MyBasePage {
         <div className="fwb w140 fs15">
           上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
+      
         <UploadBatch
           accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
           msgList={[

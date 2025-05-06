@@ -1,0 +1,84 @@
+.blood-graph-container {
+
+  .blood-graph-search {
+    background-color: #fff;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .nodetype_show_container {
+    display: flex;
+    align-content: flex-end;
+  }
+
+  .blood_detail {
+    position: relative;
+
+    .node_num_container {
+      width: 100%;
+      // background-color: pink;
+      text-align: right;
+      margin-top: -12px;
+      margin-bottom: 8px;
+      color: #858686;
+    }
+  }
+
+
+  .blood_container {
+    width: 100%;
+    min-height: 600px; // 必须设置具体高度
+    position: relative;
+    // background: #fff; // 确保背景色非透明
+    border: 0.5px solid #e5e7eb;
+    z-index: 1; //必填，否则网格显示不上来
+    transition: opacity 0.3s ease;
+    will-change: transform;
+    /* 优化重绘 */
+  }
+
+  .fullScreenCustom {
+    width: 100vw !important;
+    height: 100vh !important;
+  }
+
+  .blood_graph_tips_container {
+    //自定义的toolTip
+    // background-color: rgba(123, 115, 115, 0.848);
+    position: relative;
+    box-shadow: 0 2px 4px 0 rgb(181, 178, 178);
+    background-color: #fff;
+    color: #545454;
+    border-radius: 8px;
+    padding: 15px 20px;
+    font-size: 14px;
+    word-break: break-all;
+    z-index: 2;
+    position: absolute;
+    max-height: 200px;
+    // height: 300px;
+    overflow-y: auto; //样式不好看，自定义
+    pointer-events: auto !important
+  }
+
+  .blood_graph_tips_container::-webkit-scrollbar {
+    width: 4px;
+    /* 垂直滚动条宽度 */
+  }
+
+  .blood_graph_tips_container::-webkit-scrollbar-track {
+    /* 滚动条轨道 */
+    background: #f1f1f1;
+    border-radius: 2px;
+  }
+
+  .blood_graph_tips_container::-webkit-scrollbar-thumb {
+    /* 滚动条滑块 */
+    background: #c1c1c1d4;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    /* 创建边距效果 */
+    background-clip: content-box;
+  }
+
+}
