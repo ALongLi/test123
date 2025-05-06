@@ -16,6 +16,7 @@ import { connect } from 'react-redux'
 import { fuzzyProperties } from '@/services/distributionPolicy/index'
 import importExcel from '@/utils/importExcel'
 import ProForm, { ModalForm, ProFormSelect } from '@ant-design/pro-form'
+import { getCategoryName } from '@/services/rule-completion'
 import { debounce } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
@@ -400,7 +401,21 @@ const EditTable = (props) => {
       },
     })
   }
-  const handleOk = (values) => {
+  const transformData = (list) => {
+    return list.reduce(
+      (result, item) => {
+        if (item.type === 'attribute') {
+          result.attributes.push(item.ruleNo);
+        } else if (item.type === 'feature') {
+          result.features.push(item.ruleNo);
+        }
+        return result;
+      },
+      { attributes: [], features: [] }
+    );
+  }
+
+  const handleOk = async (values) => {
     const { type, excelData = [] } = values
     // let importVal = inputRef.current.resizableTextArea.textArea.value.split('\n')
 
@@ -410,6 +425,17 @@ const EditTable = (props) => {
       const data = deepClone(dataSource)
       const record = excelData.map((item, index) => {
         return { id: item.decisionTable$Id, type: item['类型'], ruleNo: item['名称'] }
+      })
+      const transformedData = transformData(record)
+      const res = await getCategoryName(transformedData)
+      const featureCategoryMap = res.body.featureCategoryMap || {}
+      const attributeCategoryMap = res.body.attributeCategoryMap || {}
+      record.forEach(item => {
+        if (item.type === 'feature' && featureCategoryMap[item.ruleNo]) {
+          item.categoryName = featureCategoryMap[item.ruleNo]
+        } else if (item.type === 'attribute' && attributeCategoryMap[item.ruleNo]) {
+          item.categoryName = attributeCategoryMap[item.ruleNo]
+        }
       })
       data.unshift(...record)
       setDataSource(data)
