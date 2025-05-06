@@ -8,20 +8,20 @@
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/contract/contract-scene/Details'
-import {getDetail} from '@/services/business-contract/bizScene'
+import { getDetail } from '@/services/business-contract/bizScene'
 
 @MyHocPage
 class Index extends Component {
   static menuRule = ['B00000274'] //菜单权限所用字段
   state = {}
   async componentDidMount() {
-    const query= this.props?.query || {}
-    const {ruleNo,ruleVersion='',type}=query
+    const query = this.props?.query || {}
+    const { ruleNo, ruleVersion = '', type } = query
     let details = {}
-    if (type=='edit') {
+    if (type == 'edit' || type == 'copy') {
       let res = await getDetail({
-        configNo:ruleNo,
-        version:ruleVersion
+        configNo: ruleNo,
+        version: ruleVersion
       })
       if (res.code === '0') {
         details = res.body

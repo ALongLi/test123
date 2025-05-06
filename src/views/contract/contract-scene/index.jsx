@@ -114,6 +114,17 @@ function TableList(props) {
               id="btnFeatureDetail">
               查看
             </a>,
+            <AuthWrapper auth={['B00000274']} key="edit">
+              <a
+                key="copy"
+                href={`/business-contract/scene/details?ruleNo=${record.configNo}&type=copy`}
+                target="_blank"
+                rel="noreferrer"
+                id="btnFeatureDetail"
+              >
+                复制
+              </a>
+            </AuthWrapper>
           ]
           if (record.hasChild && !record.isExpand) {
             //有子节点，具没有展开过，显示展开按钮

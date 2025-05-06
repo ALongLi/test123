@@ -51,7 +51,7 @@ const Details = (props) => {
   const [fileList, setFileList] = useState([])
   const [param, setParam] = useState(() => {
     let tmp = { input: [], output: [] }
-    if (type == 'edit') {
+    if (type == 'edit' || type == 'copy') {
       details.fields?.forEach((item) => {
         if (item.validateType == 'REQUEST') {
           tmp.input.push(item)
@@ -241,6 +241,7 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
+          desc: type === 'copy' ? `${details.desc || ''}_copy` : details.desc
         }}
         onFinish={submit}>
         <Card title="基础信息">

@@ -383,6 +383,7 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
+          configNo: type === 'copy' ? `${details.configNo || ''}_copy` : details.configNo
         }}
         onFinish={submit}>
         <Card title="基础信息">
