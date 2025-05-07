@@ -1,10 +1,8 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, Input } from 'antd'
-import { PlusOutlined, PlusCircleTwoTone, MinusCircleTwoTone } from '@ant-design/icons'
-import { getDetail, queryFieldList, save } from '@/services/business-contract'
-import { contractType } from './config'
-import { cloneDeep } from 'lodash-es'
+import { Form, Button, Select, message, Modal, Input } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
+import { queryFieldList, save, getFieldTypeEnum } from '@/services/business-contract'
 import './EditTableBus.ctc.css'
 
 function Index(props) {
@@ -40,10 +38,21 @@ function Index(props) {
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState(ids)
+  const [fieldTypeEnum, setFieldTypeEnum] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
   const paramRef = useRef({})
+  useEffect(() => {
+    const fetchFieldTypeEnum = async () => {
+      const res = await getFieldTypeEnum()
+      if (res.code == '0') {
+        const { body } = res
+        setFieldTypeEnum(body)
+      }
+    }
+    fetchFieldTypeEnum()
+  }, [])
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 3
     if (isAdd) {
@@ -173,12 +182,19 @@ function Index(props) {
     {
       title: '类型',
       dataIndex: 'type',
-      valueEnum: contractType,
+      // valueEnum: contractType,
+      valueType: 'select',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      fieldProps: (form, { entity }) => ({
+        options: fieldTypeEnum.map(item => ({ label: item.value, value: item.value })),
+        onChange: () => {
+          formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
+        }
+      })
     },
     {
       title: '是否必填',
@@ -216,13 +232,18 @@ function Index(props) {
       title: '是否为json',
       dataIndex: 'jsonFormatted',
       valueType: 'select',
-      fieldProps: () => {
+      fieldProps: (form, { entity }) => {
+        // 通过entity获取当前行数据
+        const currentType = entity.type
+        const fieldType = fieldTypeEnum.find(item => item.value === currentType)
+        const isNType = fieldType?.key === 'N'
         return {
           allowClear: true,
           options: [
             {
               label: '是',
               value: true,
+              disabled: isNType, // 当类型key为N时禁用"是"选项
             },
             {
               label: '否',

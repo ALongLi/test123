@@ -8,6 +8,7 @@ import { contractType } from './config'
 import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
 import ParamsInput from './ParamsInput'
+import { getFieldTypeEnum } from '@/services/business-contract'
 
 function Index(props) {
   const {
@@ -24,11 +25,23 @@ function Index(props) {
   const [editableKeys, setEditableRowKeys] = useState([])
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
+  const [fieldTypeEnum, setFieldTypeEnum] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
   const treeSelectRef = useRef()
   const [tableForm] = Form.useForm()
+
+  useEffect(() => {
+    const fetchFieldTypeEnum = async () => {
+      const res = await getFieldTypeEnum()
+      if (res.code == '0') {
+        const { body } = res
+        setFieldTypeEnum(body)
+      }
+    }
+    fetchFieldTypeEnum()
+  }, [])
 
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 3
@@ -154,6 +167,7 @@ function Index(props) {
   }
 
   const treeChange = (value, label, extra, options) => {
+    debugger
     let tmpPathArr = value.split('.')
     console.log(extra, options)
     const isExistParent = () => {
@@ -208,6 +222,7 @@ function Index(props) {
           level: mapItem.level,
           id,
           disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
+          jsonFormatted: false,
         }
         newExpandKey.push(id)
         if (i == 0) {
@@ -340,15 +355,22 @@ function Index(props) {
     {
       title: '类型',
       dataIndex: 'type',
-      valueEnum: contractType,
-      value: 'map',
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      // valueEnum: contractType,
+      valueType: 'select',
+      formItemProps: () => {
         return {
-          showSearch: true,
-          allowClear: false,
-          disabled: true,
+          rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      fieldProps: (form, { entity }) => ({
+        showSearch: true,
+        allowClear: false,
+        disabled: true,
+        options: fieldTypeEnum.map(item => ({ label: item.value, value: item.value })),
+        onChange: () => {
+          formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
+        }
+      })
     },
     {
       title: '是否必填',
@@ -375,13 +397,18 @@ function Index(props) {
       title: '是否为json',
       dataIndex: 'jsonFormatted',
       valueType: 'select',
-      fieldProps: () => {
+      fieldProps: (form, { entity }) => {
+        // 通过entity获取当前行数据
+        const currentType = entity.type
+        const fieldType = fieldTypeEnum.find(item => item.value === currentType)
+        const isNType = fieldType?.key === 'N'
         return {
           allowClear: true,
           options: [
             {
               label: '是',
               value: true,
+              disabled: isNType, // 当类型key为N时禁用"是"选项
             },
             {
               label: '否',

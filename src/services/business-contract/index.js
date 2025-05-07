@@ -87,3 +87,10 @@ export async function jsonParse(param) {
   })
 }
 
+export async function getFieldTypeEnum(param) {
+  return get({
+    url: `bizContract/fieldTypeEnum`,
+    param,
+    showMsg: 'notification',
+  })
+}
