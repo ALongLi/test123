@@ -156,6 +156,7 @@ function TableList(props) {
       onOk: async () => {
         let res = await delAccess({
           code: id,
+          system:'nse'
         })
         if (res.code === '0') {
           message.success('删除成功')

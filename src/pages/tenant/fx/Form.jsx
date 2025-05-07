@@ -104,6 +104,7 @@ export default (props) => {
             const { code, body } = await saveAccess({
               ...detail,
               ...values,
+              system: 'nse',
             })
             if (code == 0) {
               // if (getEnv() == 'pro') {
