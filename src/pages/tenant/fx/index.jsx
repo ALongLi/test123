@@ -103,7 +103,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 140,
+      width: 180,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -141,6 +141,19 @@ function TableList(props) {
             {/* </Popconfirm> */}
           </AuthWrapper>
         )
+        if(env != 'pro'){
+          arr.push(
+          <a
+            onClick={() => {
+              record.modalType = 'edit'
+              setEditRowData(record)
+              setEditModalVisit(true)
+              // onEdit(record)
+            }}>
+            同步到子环境
+          </a>
+          )
+        }
         return arr
       },
     },
