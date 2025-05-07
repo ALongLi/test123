@@ -39,6 +39,10 @@ function TableList(props) {
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [isExpanded, setisExpanded] = useState(false)
 
+  // 同步到子环境弹窗
+  const [syncModalVisit, setSyncModalVisit] = useState(false)
+  const [syncRowData, setSyncRowData] = useState({})
+
   const actionRef = useRef()
   const formRef = useRef()
   const initColumns = [
@@ -146,8 +150,8 @@ function TableList(props) {
           <a
             onClick={() => {
               record.modalType = 'edit'
-              setEditRowData(record)
-              setEditModalVisit(true)
+              setSyncRowData(record)
+              setSyncModalVisit(true)
               // onEdit(record)
             }}>
             同步到子环境
