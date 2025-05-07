@@ -182,7 +182,10 @@ function TableList(props) {
         actionRef={actionRef}
         formRef={formRef}
         request={async (params) => {
-          const { body } = await getAccessTree(params)
+          const { body } = await getAccessTree({
+            ...params,
+            system:'nse'
+          })
 
           return {
             data: body || [],

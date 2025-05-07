@@ -33,7 +33,11 @@ export default (props) => {
 
   useAsyncEffect(async () => {
     if (visible) {
-      const { body } = await getAccessTree()
+      const { body } = await getAccessTree(
+        {
+           system:'nse'
+        }
+      )
       setTreeData(body || [])
       if (modalType == 'edit') {
         // const { body, code, message: msg } = await tenantDetail(tableRowData.code)

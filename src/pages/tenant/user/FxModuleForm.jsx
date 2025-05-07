@@ -39,7 +39,11 @@ export default function FxModuleForm(props) {
   }
 
   useAsyncEffect(async () => {
-    const { body } = await getAccessTree()
+    const { body } = await getAccessTree(
+      {
+        system:'nse',
+      }
+    )
 
     setTreeData(body)
   }, [])
