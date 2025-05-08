@@ -27,6 +27,7 @@ import { generateUUID } from '@/utils'
 import { getNSEFetchUrl } from '@/config'
 // import EditTableBus from '../../component/EditTableBus'
 import { EditTableBus, History } from '../../component'
+import MyEditor from '@/components/MyEditor'
 import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 
@@ -69,7 +70,13 @@ const Details = (props) => {
   const outputTableRef = useRef()
   const areaRef = useRef()
 
-  const submit = async (values) => {
+  const submit = async () => {
+    const values=form.getFieldsValue()
+    if(type=='edit' && !values.comment){
+      message.error('变更描述不可为空')
+    }
+    await form.validateFields()
+
     const inputCheck = await inputTableRef?.current?.checkForm()
     const outputCheck = await outputTableRef?.current?.checkForm()
     const inputRow = inputTableRef.current.getTableData() || []
@@ -287,15 +294,16 @@ const Details = (props) => {
             </Button>
           </Upload>
         </Card>
-
-        <Card title={'契约入参'}>
-          <EditTableBus
-            tableRef={inputTableRef}
-            validateType="REQUEST"
-            query={query}
-            fieldsData={param.input}
-          />
-        </Card>
+        <Col span={24}>
+          <Card title={'契约入参'}>
+            <EditTableBus
+              tableRef={inputTableRef}
+              validateType="REQUEST"
+              query={query}
+              fieldsData={param.input}
+            />
+          </Card>
+        </Col>
         <Card title={'契约出参'}>
           <EditTableBus
             tableRef={outputTableRef}
@@ -303,6 +311,16 @@ const Details = (props) => {
             query={query}
             fieldsData={param.output}
           />
+        </Card>
+        <Card title="契约备注">
+          <FormItem
+            wrapperCol={{
+              span: 24,
+            }}
+            label=""
+            name="richTextDesc">
+            <MyEditor />
+          </FormItem>
         </Card>
         {type === 'edit' && (
           <>
@@ -323,7 +341,7 @@ const Details = (props) => {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" onClick={submit}>
               保存
             </Button>
             <Button

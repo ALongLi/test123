@@ -23,6 +23,72 @@ import DecisionScore from './DecisionScore'
 import './index.scss'
 
 let bypassEnum = {}
+const quickOptions = [
+  {
+    key: '24h',
+    label: '24小时',
+    getRange: () => [
+      moment().subtract(24, 'hours'),
+      moment()
+    ]
+  },
+  {
+    key: '7d',
+    label: '7天',
+    getRange: () => [
+      moment().subtract(7, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: '30d',
+    label: '30天',
+    getRange: () => [
+      moment().subtract(30, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: '90d',
+    label: '90天',
+    getRange: () => [
+      moment().subtract(90, 'days').startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: 'today',
+    label: '今天',
+    getRange: () => [
+      moment().startOf('day'),
+      moment().endOf('day')
+    ]
+  },
+  {
+    key: 'yesterday',
+    label: '昨天',
+    getRange: () => [
+      moment().subtract(1, 'days').startOf('day'),
+      moment().subtract(1, 'days').endOf('day')
+    ]
+  },
+  {
+    key: 'currentMonth',
+    label: '本月',
+    getRange: () => [
+      moment().startOf('month'),
+      moment().endOf('month')
+    ]
+  },
+  {
+    key: 'lastMonth',
+    label: '上月',
+    getRange: () => [
+      moment().subtract(1, 'months').startOf('month'),
+      moment().subtract(1, 'months').endOf('month')
+    ]
+  }
+]
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const [open, setOpen] = useState(false)
   const [keys, setKeys] = useState([])
@@ -44,6 +110,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [currentCpOptions, setCurrentCpOptions] = useState([])
   // 聚合查询配置
   const [aggProcessesEnum, setAggProcessesEnum] = useState({})
+  //预设时间区间
+  const [timePreRangeOpt, setTimimePreRangeOpt] = useState('24h')
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
       show: false,
@@ -199,6 +268,39 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         ],
       },
       initialValue: [startTime, endTime],
+      fieldProps: {
+        open: pickerOpen,
+        onOpenChange: (open) => setPickerOpen(open),
+        renderExtraFooter: () => (
+          <div style={{ padding: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px'}}>
+            {quickOptions.map(opt => (
+              <Tag.CheckableTag
+                key={opt.key}
+                checked={timePreRangeOpt === opt.key}
+                onChange={(checked) => {
+                  if (checked) {
+                    const range = opt.getRange()
+                    setTimimePreRangeOpt(opt.key)
+                    formRef?.current?.setFieldsValue({ date: range })
+                    setPickerOpen(false)
+                  }
+                }}
+                style={{
+                  cursor: 'pointer',
+                  border: '1px solid #d9d9d9',
+                  padding: '4px 8px',
+                  borderRadius: 4
+                }}
+              >
+                {opt.label}
+              </Tag.CheckableTag>
+            ))}
+          </div>
+        ),
+        onCalendarChange: (dates) => {
+          setTimimePreRangeOpt(null) //预设范围高亮清空
+        }
+      },
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },

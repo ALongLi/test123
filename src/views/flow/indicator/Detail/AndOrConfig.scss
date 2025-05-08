@@ -2,6 +2,7 @@
 .test-container{
 
   .calculate__con_leftselect{
+    position: relative;
     &-btn {
       position: absolute;
       top: -15px;

@@ -7,6 +7,7 @@ import { groupBy } from 'lodash-es'
  * @param {*} actions
  * 参数转化成actions配置数据
  * 配置决策操作的action数据
+ * action详情回填数据
  */
 export const paramsToActions = (actions) => {
   let newActions = {
@@ -58,18 +59,29 @@ export const paramsToActions = (actions) => {
         case 'PUSH_ENGINE_LIST': {
           const formatJson = {
             ...subjectJson,
+            isDelete: subjectJson?.isDelete ? 'isDelete' : 'add',
             // dataMap:JSON.parse(subjectJson?.dataMap)
           }
           const dataMap = []
           const extDataMap = []
+          const  splitKeys = subjectJson?.splitKeys || []
           for (const key in subjectJson) {
             if (Object.hasOwnProperty.call(subjectJson, key)) {
               const element = subjectJson[key]
               if (key.startsWith('dataMap') && !key.endsWith('[script]')) {
-                dataMap.push({
-                  key: key,
-                  value: element,
-                })
+                if(splitKeys?.indexOf(key) !== -1){
+                  dataMap.push({
+                    key: key,
+                    value: element,
+                    splitKey: true,
+                  })
+                }else{
+                  dataMap.push({
+                    key: key,
+                    value: element,
+                  })
+                }
+               
               }
             }
           }
@@ -112,7 +124,7 @@ export const paramsToActions = (actions) => {
               item.outputType = 'variable'
             }
           })
-          
+          subjectJson.isDelete = subjectJson?.isDelete ? 'isDelete' : 'add'
           newActions.dataSourceWIDETABLE.push({
             action: item.action,
             id: `00${i}`,
@@ -181,6 +193,7 @@ export const paramsToActions = (actions) => {
  *
  * @param {*} actions
  * action配置数据转化成参数
+ * action提交参数变化
  */
 export const actionsToParams = (
   {
@@ -256,8 +269,6 @@ export const actionsToParams = (
       previous[id + '.styles'] = styles
       return previous
     }, {})
-
-    debugger
     actions.push({
       action: 'PROCESS_TIPS',
       subjectJson: JSON.stringify(subjectJsonMap),
@@ -268,12 +279,20 @@ export const actionsToParams = (
   //提交接口时传入参extDataMap 推送引擎名单库
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(
-      ({ listNo, listHitDetail, dataMap, ttl, action, relationId, extDataMap }) => {
+      ({ listNo, listHitDetail, dataMap, ttl, 
+        action, relationId, extDataMap,isDelete
+      }) => {
+        const  splitKeyList = []
+        console.log('dataMap', dataMap)
         const formatDataMap = dataMap.reduce((previous, current) => {
           previous[current.key] = current.value
+          if (current.splitKey) {
+            splitKeyList.push(current.key)
+          }
           return previous
         }, {})
-
+        console.log('formatDataMap', formatDataMap)
+        console.log('splitKeyList', splitKeyList)
         const formatExtData = {}
         for (const key in extDataMap) {
           if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
@@ -290,6 +309,7 @@ export const actionsToParams = (
             formatExtData[newKey] = extDataMap[key].value
           }
         }
+        const isDeleteData = isDelete === 'isDelete' ? true : false
         const subjectJson = {
           listNo,
           ...formatDataMap,
@@ -297,7 +317,11 @@ export const actionsToParams = (
           listHitDetail,
           relationId,
           ...formatExtData,
+          isDelete: isDeleteData,
+          splitKeys: splitKeyList,
+
         }
+        console.log('subjectJson', subjectJson)
         actions.push({
           action,
           subjectJson: JSON.stringify(subjectJson),
@@ -306,9 +330,10 @@ export const actionsToParams = (
     )
   // 推送实时宽表
   actionsType.includes('WIDE_TABLE') &&
-    dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action }) => {
-      const subjectJson = { tableName, inputs, outputs }
+    dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action,isDelete }) => {
+      const subjectJson = { tableName, inputs, outputs, isDelete:isDelete === 'isDelete' ? true : false }
       let splitKeyValue = null;
+      console.log('inputs宽表提交', inputs)
       subjectJson?.inputs?.forEach(input => {
           if (input.splitKey === true) {
               splitKeyValue = input?.columnName;
@@ -317,6 +342,7 @@ export const actionsToParams = (
       });
       
       subjectJson.splitKey = splitKeyValue;
+     console.log('subjectJson宽表', subjectJson)
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

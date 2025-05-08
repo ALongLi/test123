@@ -122,7 +122,13 @@ export function getAllBwListNos(param) {
     param,
   })
 }
-
+// 获取名单库所有描述
+export async function getAllBwListNoDesc( param) {
+  return get({
+    url: `common/getAllBwListNoDesc`,
+    param,
+  })
+}
 // 获取引擎名单库维度
 export function getDimensionsByNo(listNo) {
   return get({
@@ -227,13 +233,13 @@ export async function getAllScenesForCPS(param) {
   }
 }
 // 获取接入点
-export function getQConfig(property = 'domain') {
+export function getQConfig(property = 'domain', fileType = 'json') {
   return get({
     url: 'slef/qconfig',
     method: 'GET',
     params: {
       fileName: property,
-      fileType: 'json',
+      fileType,
     },
   })
 }

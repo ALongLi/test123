@@ -9,9 +9,6 @@ import ActionPop from '@/views/StrategyManage/Components/ActionPopover'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { Button, Card, Col, Form, Input, message, Modal, Row, Select, Space } from 'antd'
 import { useEffect, useState } from 'react'
-// import { paramsToActions, actionsToParams } from '../../utils'
-// import styles from './index.module.scss'
-// import './index.ctc.css'
 import { withNavigation } from '@/components/BasePage'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
@@ -269,14 +266,17 @@ const Details = (props) => {
   }
   // 推送Action保存
   const handleSubmit = async (values) => {
-    // const graphData = await myGraphRef.current.getGraphData()
+    // const graphData = await myGraphRef.current.getGraphData() //已注释
+    console.log('values保存--', dataSource,actionsType)
+    const  actions = actionsToParams(dataSource, actionsType)
+    console.log('values保存actions--', actions)
     let res = await savePushConfig({
       ...values,
       id: type === 'edit' ? details?.id : undefined,
       epNos: typeof values.epNos == 'object' ? values?.epNos : [values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
       actionCode: type === 'edit' ? values?.actionCode : undefined,
       // conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
-      actions: actionsToParams(dataSource, actionsType),
+      actions:actions
     })
     if (res.code === '0') {
       message.success('保存成功')
@@ -284,23 +284,6 @@ const Details = (props) => {
     }
     return res
   }
-
-  // useEffect(() => {
-  //   console.log('details--', details)
-  //   const { conditionExpression } = details || {}
-  //   if (details) {
-  //     const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
-  //     const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
-  //     if (conditionExpressionObj) {
-  //       conditionExpressionObj.conditions = conditionsArr
-  //       details.conditionExpression = JSON.stringify(conditionExpressionObj)
-  //     }
-  //   }
-
-  //   setState({
-  //     details,
-  //   })
-  // }, [])
 
   return (
     <div>
@@ -348,15 +331,6 @@ const Details = (props) => {
                 </Col>
               </Row>
             </Card>
-            {/* <Card title="配置信息" name="conditionExpression">
-          <GraphView
-            ref={myGraphRef}
-            graphRef={myGraphRef}
-            id="graph-strategy"
-            graphData={state.details?.conditionExpression || ''}
-            highlightID={[]}
-          />
-        </Card> */}
             <Card title="决策信息">
               {platform == platformEnum.NSE && (
                 <FormItem

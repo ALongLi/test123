@@ -1,20 +1,10 @@
 import React, { useState } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  Modal,
-  Tabs,
-} from 'antd'
+import { Form, Card, Row, Col, Select, Input, Space, Button, Modal, Tabs } from 'antd'
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
 import { EditTableScene, TestModal } from '../../component'
+import MyEditor from '@/components/MyEditor'
 import { checkQualified } from '@/utils/common'
 import { convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
@@ -22,7 +12,10 @@ import { generateUUID } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { test } from '@/services/business-contract/bizScene'
 import styles from './index.module.scss'
-import { processInputValidators, processOutputValidators } from '@/views/contract/contract-scene/Details'
+import {
+  processInputValidators,
+  processOutputValidators,
+} from '@/views/contract/contract-scene/Details'
 
 const FormItem = Form.Item
 const layout = {
@@ -73,21 +66,31 @@ const Details = (props) => {
   }
 
   const [details, setDetail] = useState(() => {
+    const newRickText = props.details.richTextDesc?.replace('<br>', '') || '' //把第一行的<br>替换掉，这个换行符是自动生成的
+    let is_finite =true
+    if(newRickText.indexOf('\n')>-1){
+      //有换行符是要显示的
+      is_finite=true
+    }else{
+      //就一行，判断下这里面有没内容
+      is_finite= />(.+)<\/p>/.test(newRickText) //判断是否有值
+    }
+
     const requestFields = processInputValidators(props.details.requestFields || [])
     const resultFields = processInputValidators(props.details.resultFields || [])
     return {
       ...props.details,
+      is_finite,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields: loopDataSource(requestFields || []),
       resultFields: loopDataSource(resultFields || []),
     }
   })
   const [form] = Form.useForm()
-  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+  const [isTestModalOpen, setIsTestModalOpen] = useState(false)
   const handleOpenTestModal = () => {
     setIsTestModalOpen(true)
   }
-
 
   return (
     <div className={styles.fmDetails}>
@@ -99,7 +102,6 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
-
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -113,9 +115,7 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={true}
-                >
-                </Select>
+                  disabled={true}></Select>
               </FormItem>
             </Col>
             <Col span={24}>
@@ -136,8 +136,7 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={true}
-                ></Select>
+                  disabled={true}></Select>
               </FormItem>
             </Col>
             <Col span={24}>
@@ -145,22 +144,30 @@ const Details = (props) => {
                 label="业务契约描述:"
                 name="desc"
                 rules={[{ required: true, message: '请输入业务契约描述' }]}>
-                <TextArea placeholder="请输入业务契约描述" rows={4} maxLength={256} disabled={true} />
+                <TextArea
+                  placeholder="请输入业务契约描述"
+                  rows={4}
+                  maxLength={256}
+                  disabled={true}
+                />
               </FormItem>
             </Col>
           </Row>
         </Card>
         <Card title="条件配置">
           <FormItem name="condition" {...formItemLayout}>
-            <Expression title="" name="scene" type={"view"} />
+            <Expression title="" name="scene" type={'view'} />
           </FormItem>
         </Card>
-        <Card title={
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>字段配置</span>
-            <Button type='primary' onClick={handleOpenTestModal}>测试</Button>
-          </div>
-        }>
+        <Card
+          title={
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>字段配置</span>
+              <Button type="primary" onClick={handleOpenTestModal}>
+                测试
+              </Button>
+            </div>
+          }>
           <Tabs
             defaultActiveKey="1"
             type="card"
@@ -175,7 +182,7 @@ const Details = (props) => {
                         validateType="REQUEST"
                         query={query}
                         epNo={details.epNo}
-                        type={"view"}
+                        type={'view'}
                       />
                     </FormItem>
                   </div>
@@ -191,7 +198,7 @@ const Details = (props) => {
                         validateType="RESPONSE"
                         query={query}
                         epNo={details.epNo}
-                        type={"view"}
+                        type={'view'}
                       />
                     </FormItem>
                   </div>
@@ -200,6 +207,12 @@ const Details = (props) => {
             ]}
           />
         </Card>
+        {details.is_finite && (
+          <Card title="契约备注">
+            <MyEditor readOnly value={details.richTextDesc} />
+          </Card>
+        )}
+
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
@@ -223,7 +236,6 @@ const Details = (props) => {
         setIsTestModalOpen={setIsTestModalOpen}
         details={props.details}
       />
-
     </div>
   )
 }

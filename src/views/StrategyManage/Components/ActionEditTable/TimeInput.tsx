@@ -5,7 +5,7 @@ const { Option } = Select
 const ParamList: React.FC<{
   value?: string
   onChange?: (value: string) => void
-  disabled?: boolean
+  disabled?: boolean,
 }> = ({ value, onChange, disabled }) => {
   console.log("values--ttl",value)
   let unit = '', realVal = '';

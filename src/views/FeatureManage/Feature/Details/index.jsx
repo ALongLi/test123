@@ -15,7 +15,7 @@ import {
 } from 'antd'
 import moment from 'moment'
 
-// import SceneLog from '../../Components/SceneLog'
+
 import { connect } from 'react-redux'
 import {
   saveFeature,

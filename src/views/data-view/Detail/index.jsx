@@ -27,7 +27,7 @@ const { warning } = Modal
 import { cloneDeep, ModalTest } from '@/components/ScriptTest/index'
 import { compile } from '@/services/script'
 import { querystring } from '@ctrip/nfes-util'
-// import SceneLog from '../../Components/SceneLog'
+
 import { add, edit, viewDvScopeType, viewDvType } from '@/services/data-view'
 import { uniqueArr } from '@/utils/common'
 import styles from './index.module.scss'

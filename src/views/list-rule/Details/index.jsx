@@ -13,7 +13,6 @@ import {
   TreeSelect,
   Modal,
 } from 'antd'
-// import SceneLog from '../../Components/SceneLog'
 import { add,edit } from '@/services/list-rule'
 import { checkQualified,deepClone } from '@/utils/common'
 import { compile, parse } from '@/services/script'

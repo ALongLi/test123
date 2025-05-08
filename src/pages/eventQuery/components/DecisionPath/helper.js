@@ -36,9 +36,10 @@ let typeEnum = {
  *
  * @param { Array | Object } data 数据源
  * @param { Array } result 输出结果
- */
+ * 2025-04-17 添加parentId 原因:可能存在不同节点下的子节点一样，那么子节点key一样会造成收缩/展开时混乱，因此给每个节点在原有key基础上加上"|父节点id'
+*/
 
-export const generateTree = (data, result = [], routeList = []) => {
+export const generateTree = (parentId, data, result = [], routeList = []) => {
   if (Array.isArray(data)) {
     data.forEach(
       ({
@@ -69,7 +70,7 @@ export const generateTree = (data, result = [], routeList = []) => {
           result.push(newItem)
 
           if (nodeResults) {
-            generateTree(nodeResults, newItem.children, routeList)
+            generateTree(flowId, nodeResults, newItem.children, routeList)
           }
         }
       }
@@ -101,7 +102,7 @@ export const generateTree = (data, result = [], routeList = []) => {
               }
               let newItem = {
                 title: `${typeEnum[typeCode]}(${flowId})`,
-                key: `${flowId}丨${typeCode}`,
+                key: `${flowId}丨${typeCode}丨${parentId}`,
                 id: flowId,
                 version,
                 parentFlowId,
@@ -114,13 +115,13 @@ export const generateTree = (data, result = [], routeList = []) => {
             })
           } else {
             if (element.nodeResults) {
-              generateTree(element.nodeResults, [], routeList)
+              generateTree(element.flowId || element.nodeId, element.nodeResults, [], routeList)
             }
             if (element.flowResults) {
-              generateTree(element.flowResults[0].nodeResults, [], routeList)
+              generateTree(element.flowId | element.nodeId, element.flowResults[0].nodeResults, [], routeList)
             }
             if (element.ruleSetResults) {
-              generateTree(element.ruleSetResults[0].ruleResults, [], routeList)
+              generateTree(element.flowId | element.nodeId, element.ruleSetResults[0].ruleResults, [], routeList)
             }
             if (key.startsWith('RO_')) {
               routeList.push(element)
@@ -160,7 +161,7 @@ export const generateTree = (data, result = [], routeList = []) => {
 
           let newItem = {
             title,
-            key: `${id}丨${typeCode}`,
+            key: `${id}丨${typeCode}丨${parentId}`,
             id,
             version,
             parentFlowId,
@@ -196,14 +197,14 @@ export const generateTree = (data, result = [], routeList = []) => {
 
           if (typeCode != 'DI') {
             if (element.nodeResults && typeCode != 'DT') {
-              generateTree(element.nodeResults, newItem.children, routeList)
+              generateTree(element.flowId || element.nodeId, element.nodeResults, newItem.children, routeList)
             }
             if (element.flowResults && typeCode != 'DT') {
               if (typeCode == 'IS') {
-                generateTree(element.flowResults, newItem.children, routeList, newItem)
+                generateTree(element.flowId || element.nodeId, element.flowResults, newItem.children, routeList, newItem)
               } else {
                 element.flowResults.forEach((flow) => {
-                  generateTree(flow.nodeResults, newItem.children, routeList, newItem)
+                  generateTree(element.flowId || element.nodeId, flow.nodeResults, newItem.children, routeList, newItem)
                 })
                 newItem.children.forEach((item) => {
                   item.parent = newItem.id
@@ -213,13 +214,13 @@ export const generateTree = (data, result = [], routeList = []) => {
 
             if (element.ruleSetResults && typeCode != 'DT') {
               // console.log(element.ruleSetResults[0].ruleResults)
-              generateTree(element.ruleSetResults[0].ruleResults, newItem.children, routeList)
+              generateTree(element.flowId, element.ruleSetResults[0].ruleResults, newItem.children, routeList)
             }
             if (typeCode == 'DT') {
               if (element.flowResults) {
                 element.flowResults.forEach((flow) => {
                   // generateTree(flow.nodeResults, newItem.children,routeList)
-                  generateTree(flow.nodeResults, [], routeList)
+                  generateTree(flow.nodeId || flow.flowId, flow.nodeResults, [], routeList)
                 })
               }
             }
@@ -232,6 +233,7 @@ export const generateTree = (data, result = [], routeList = []) => {
 
   return [result, routeList]
 }
+
 
 export function findHilightIds(graphData, busiNodes) {
   const { nodes, edges } = graphData

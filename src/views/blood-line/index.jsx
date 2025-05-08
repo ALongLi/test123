@@ -4,26 +4,34 @@
  */
 // import { SelectView } from '@/components/index'
 import { getBloodLine, queryAssociateFlow } from '@/services/blood-line'
-import { getEnumMap } from '@/utils'
+import { getEnumMap, getEnumList } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
-import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
+import { Button, Col, Form, Input, Row, Select, Modal, Tree,Tooltip } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
+import { ProFormSelect } from '@ant-design/pro-form'
 import { useCallback, useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import CollapseText from '@/pages/publish/report/components/CollapseText'
 import './index.scss'
 
 export default function Index(props) {
-  const { query = {}, nodeTypeSelect = [] } = props
+  const { query = {}, nodeTypeSelect = [], allNodeTypeEnum } = props
   const [inVos, setInVos] = useState([])
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
-  console.log({ nodeTypeSelect })
+  let allNodeEnum = getEnumMap(allNodeTypeEnum, 'desc')
   const [currentInVos, setCurrentInVos] = useState(inVos) // 依赖 表格数据
   const [currentOutVos, setCurrentOutVos] = useState(inVos) // 被依赖 表格数据
   const [searchParams, setSearchParams] = useState(query)
   const [modalVisible, setModalVisible] = useState(false)
   const { TreeNode } = Tree
   const [bloodData, setBloodData] = useState([])
+  let eventPointRiskEnum = useSelector(({ common }) => {
+    return common?.eventPointRisk?.riskList
+  })
+  eventPointRiskEnum = getEnumList(eventPointRiskEnum, 'desc')
   useEffect(() => {
     if (searchParams?.nodeType && searchParams?.ruleNo) {
       getBloodLine(searchParams).then((response) => {
@@ -90,8 +98,8 @@ export default function Index(props) {
       title: '类别',
       dataIndex: 'type',
       valueType: 'select',
-      valueEnum: typeEnum,
-      width: 400,
+      valueEnum: allNodeEnum,
+      width: 300,
       fieldProps: {
         showSearch: true,
         mode: 'multiple',
@@ -101,7 +109,25 @@ export default function Index(props) {
       title: '名称',
       dataIndex: 'name',
       hideInSearch: true,
-      width: 600,
+      width: 400,
+    },
+    {
+      // title: 'cp点',
+      title: (
+        <span>
+          cp点
+          <Tooltip title="节点基于以下接入点产生依赖">
+            <QuestionCircleOutlined style={{ marginLeft: 4 }} />
+          </Tooltip>
+        </span>
+      ),
+      dataIndex: 'epNos',
+      hideInSearch: true,
+      width: 300,
+      render: (_, { epNos }) => {
+        const content = epNos?.join(',') || ''
+        return content.length != 0 ? <CollapseText content={content} maxLength={50} style={{ maxWidth: '300px', whiteSpace: 'normal', wordBreak: 'break-all' }} /> : <></>
+      }
     },
     {
       title: '更新人',
@@ -115,26 +141,30 @@ export default function Index(props) {
       hideInSearch: true,
       width: 300,
       render: (_, record) => {
-        let arr = record?.associateFlow
-          ? [
-              <Link key="view" to={getDetailLink(record.type, record.name)}>
-                <a target="_blank">查看</a>
-              </Link>,
-              <Button
-                key="open"
-                type="text"
-                style={{ color: '#57ABFF' }}
-                onClick={() => {
-                  openBloodModal(record.type, record.name)
-                }}>
-                查看决策流血缘
-              </Button>,
-            ]
-          : [
-              <Link key="view" to={getDetailLink(record.type, record.name)}>
-                <a target="_blank">查看</a>
-              </Link>,
-            ]
+        let arr = [
+          <Link key="view" to={getDetailLink(record.type, record.name)}>
+            <a target="_blank">查看</a>
+          </Link>,
+          <Button
+            key="nodeBlood"
+            type="text"
+            style={{ color: '#1890ff', padding: '0px' }}
+            onClick={() => {
+              const { type, name, eventPoint } = record.aliasName
+              window.open(`/feature-manage/blood-line/list?nodeType=${type}&ruleNo=${name}&eventPoint=${eventPoint}`)
+            }}
+          >查看节点血缘</Button>,
+
+          ...record?.associateFlow ? [<Button
+            key="open"
+            type="text"
+            style={{ color: '#1890ff', padding: '0px' }}
+            onClick={() => {
+              openBloodModal(record.type, record.name)
+            }}>
+            查看决策流血缘
+          </Button>] : []
+        ]
         return arr
       },
     },
@@ -184,6 +214,22 @@ export default function Index(props) {
               <Input />
             </Form.Item>
           </Col>
+          <Col span={8} key="CPNoCol" >
+            <Form.Item noStyle dependencies={['nodeType']}>
+              {({ getFieldValue }) => {
+                return getFieldValue('nodeType') === 'attribute' && (
+                  <ProFormSelect
+                    name='eventPoint'
+                    label="接入点"
+                    showSearch
+                    options={eventPointRiskEnum}
+                  />
+                )
+              }}
+            </Form.Item>
+          </Col>
+
+
         </Row>
         <Row>
           <Col span={24} style={{ textAlign: 'center', marginTop: '20px' }}>

@@ -20,9 +20,9 @@ import {
   InfoView,
   SelectView,
   SelectBox,
+  UploadBatch
 } from '@/components/antdView'
 
-import { UploadFile } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   byPassConfig,
@@ -39,7 +39,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
-import { uploadFileWithUrl } from '@/utils/file'
+import { uploadFileWithUrl,batchUploadFile } from '@/utils/file'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
@@ -229,18 +229,24 @@ class Index extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     let fileId
+    let reportList = []
     if (publishType == '0') {
-      fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
+      fileId = await batchUploadFile('configs/rule/release_order/batchUploadReport', reportFile, {})
     } else {
-      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
+      fileId = await batchUploadFile('configs/rule/release-tar/batchUploadReport', reportFile, {
         urlType: urlTypeEnum.OLD,
       })
     }
     if (!fileId) {
       return false
     } else {
-      addModel.reportFileId = fileId
-      addModel.reportFileName = reportFile.name
+      reportList = fileId?.map((fileId, index) => ({
+        fileId,
+          fileName: reportFile[index].name
+      }));
+      addModel.reportFiles = reportList
+      // addModel.reportFileId = fileId
+      // addModel.reportFileName = reportFile.name
     }
     return true
   }
@@ -701,7 +707,7 @@ class Index extends MyBasePage {
     this['releaseVerifyRemark'] = this['desc'] = ''
   }
   onUpload = (file, fileList) => {
-    this.setState({ reportFile: file })
+    this.setState({ reportFile: fileList })
   }
   onFileChange({ file, fileList }) {
     if (fileList && fileList[0]) {
@@ -794,10 +800,10 @@ class Index extends MyBasePage {
               <>
                 <div className="mt10 fwb df">
                   <div className="fwb w120 fs15">上线申请报告：</div>
-                  <UploadFile
-                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                  <UploadBatch
+                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
-                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
                       '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
                     ]}
                     onUpload={this.onUpload.bind(this)}

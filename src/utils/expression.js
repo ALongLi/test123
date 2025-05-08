@@ -118,29 +118,25 @@ export const formatAndOrLeft = (data = []) => {
   let list = [],
     map = {}
   const children = data.map((item) => {
-    const { code, name } = item
-    const dataType=item?.dataType?.toLowerCase()
+    let { value, label,dataType } = item
+    dataType=item?.dataType?.toLowerCase()
     const elem = {
       children:[],
-      code,
       dataType,
       desc: null,
-      key: `attr-${code}`,
-      name,
       ruleType: 'ATTRIBUTE',
       shared: false,
-      title: `${code}(${name})(${dataType})`,
+      title: `${label}(${dataType})`,
+      value:`attr-${value}`,
       type: 'node',
     }
-    map[code]={
-      code,
+    map[`attr-${value}`]={
       dataType,
       desc: null,
-      key: `attr-${code}`,
-      name,
+      name:label,
       ruleType: 'ATTRIBUTE',
       shared: false,
-      title: `${code}(${name})(${dataType})`,
+      title: `${label}(${dataType})`,
       type: 'node',
     }
     return elem
@@ -156,6 +152,7 @@ export const formatAndOrLeft = (data = []) => {
     shared: false,
     title: '属性',
     type: 'root',
+    value:"prop",
     children,
   })
   return {

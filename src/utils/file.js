@@ -11,8 +11,11 @@ export const uploadFileWithUrl = async (url, file, opts) => {
   }
   //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
   const params = new FormData()
+  console.log("file文件上传---",file)
   params.append('file', file)
   let res
+
+  console.log("params文件上传---",params)
   try {
     // res = await cModelIns.fetch(serviceUrl, {
     //   body: params,
@@ -23,6 +26,47 @@ export const uploadFileWithUrl = async (url, file, opts) => {
     //     'content-type': 'multipart/form-data',
     //   },
     // })
+    const defaultOptions = {
+      method: 'POST',
+      headers: {
+        'content-type': 'multipart/form-data',
+      },
+      data: params,
+      url,
+    }
+    console.log("defaultOptions文件上传---",defaultOptions)
+    const options = Object.assign({}, defaultOptions, opts)
+    console.log("options文件上传---",options)
+    res = await service(options)
+  } catch (e) {
+    return ''
+  } finally {
+    //Loading.hide()
+  }
+  if (res?.returncode == -100) {
+    location.href = res.redirectUrl
+  }
+  if (res.code === '0') {
+    return res.body
+  }
+}
+
+
+// 批量文件上传
+export const batchUploadFile = async (url, fileList, opts) => {
+  console.log("file批量上传---",fileList)
+  if (!fileList || !url) {
+    return
+  }
+  //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
+  const params = new FormData()
+  fileList?.map(file => {
+    params.append('files', file)
+  })
+  // params.append('files', fileList)
+  let res
+  try {
+   
     const defaultOptions = {
       method: 'POST',
       headers: {
@@ -45,6 +89,9 @@ export const uploadFileWithUrl = async (url, file, opts) => {
     return res.body
   }
 }
+
+
+
 
 export const uploadNSEFileWithUrl = async (param) => {
   if (param?.param) {
@@ -123,3 +170,5 @@ export const downloadFileWithBlobUrl = async (blobUrl, filename = 'file') => {
   eleLink.click()
   document.body.removeChild(eleLink)
 }
+
+

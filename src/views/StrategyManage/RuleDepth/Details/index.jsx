@@ -22,9 +22,10 @@ import {
   saveDeepRule,
   getDeepRuleRelationData,
   computeRuleLabel,
+  checkRuleExists
 } from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { paramsToActions, actionsToParams } from '../../utils'
 import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
@@ -33,7 +34,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum } from '@/utils'
+import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
 import { cloneDeep, debounce } from 'lodash-es'
 import { getFuzzyActions } from '@/services/common'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
@@ -84,6 +85,7 @@ const Details = (props) => {
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
+  const andOrRef = useRef()
   const myGraphRef = useRef()
   const recommendRef = useRef(false)
   // action决策配置
@@ -159,15 +161,13 @@ const Details = (props) => {
     const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
     if (offlineKeyRules && offlineKeyRules?.length > 0) {
       // 循环遍历 offlineKeyRules 数组
-      offlineKeyRules?.forEach((rule) => {
-        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-        conditionsArr?.forEach((conditionGroup) => {
-          conditionGroup?.conditions?.forEach((condition) => {
-            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-              // 匹配成功，给条件对象添加 flagStatus 属性
-              condition.flagStatus = 'light'
-            }
-          })
+      let offlineKeyRuleMap = convertOfflineKeyToMap(offlineKeyRules)
+      conditionsArr?.forEach((conditionGroup) => {
+        conditionGroup?.conditions?.forEach((condition) => {
+          if (offlineKeyRuleMap[`${condition?.leftValue}-${condition?.leftType}`]) {
+            // 匹配成功，给条件对象添加 flagStatus 属性
+            condition.flagStatus = 'light'
+          }
         })
       })
     }
@@ -272,25 +272,54 @@ const Details = (props) => {
   }
   // 深度规则保存
   const onOk = async (values) => {
-    const graphData = await myGraphRef.current.getGraphData()
-    if (graphData?.code === '0') {
+    const andOrData = await andOrRef.current.getData()
+
+    const handleSave = async () => {
       let res = await saveDeepRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
-        conditionExpression: graphData?.graphJSON,
-        offlineKeyRules: graphData?.offlineKeyRules,
+        conditionExpression: andOrData?.graphJSON,
+        offlineKeyRules: andOrData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {
         message.success('保存成功')
         goto('/strategy-manage/rule-depth')
       }
-    } else {
+    }
+    const showConfigError = () => {
       notification['error']({
         message: '配置信息错误',
-        description: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
+        description: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
+    }
+    const { body } = await checkRuleExists(
+      JSON.parse(andOrData?.graphJSON),
+    )
+
+    // 如果规则已存在，提示用户
+    if (body) {
+      Modal.confirm({
+        title: '规则已存在',
+        content: body,
+        okText: '继续创建',
+        cancelText: '取消',
+        onOk: async () => {
+          if (andOrData?.code === '0') {
+            await handleSave();
+          } else {
+            showConfigError();
+          }
+        }
+      })
+      return
+    }
+    // 正常保存流程
+    if (andOrData?.code === '0') {
+      await handleSave()
+    } else {
+      showConfigError()
     }
   }
 
@@ -362,18 +391,15 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="配置信息" name="conditionExpression">
-          <GraphView
-            graphRef={myGraphRef}
-            ref={myGraphRef}
-            id="graph-strategy"
+          <NewAndOr
+            andOrRef={andOrRef}
+            data={conditionExpression || ''}
             configNo={ruleNo}
             configVersion={ruleVersion}
             configType="deepRule"
-            graphData={conditionExpression || ''}
             highlightID={[]}
             isRuleFlag
           />
-          {/* </FormItem> */}
         </Card>
         <Card title="决策信息">
           <FormItem
@@ -496,7 +522,7 @@ const Details = (props) => {
                 onClick={async () => {
                   // TODO 调后端接口获取推荐标签
 
-                  const graphData = await myGraphRef.current.getGraphData()
+                  const graphData = await andOrRef.current.getData()
                   if (graphData?.code === '0') {
                     let res = await computeRuleLabel({
                       ...JSON.parse(graphData?.graphJSON),

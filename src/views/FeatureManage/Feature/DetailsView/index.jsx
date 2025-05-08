@@ -30,6 +30,12 @@ const DetailsView = (props) => {
     ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
+
+  useEffect(() => {
+    if (details?.warnMsg && details?.warnMsg.length != 0) {
+      message.info(details?.warnMsg)
+    }
+  }, [details])
   // 脚本测试 --end
   /**
    *测试脚本
@@ -120,7 +126,7 @@ const DetailsView = (props) => {
               title: '特征描述',
               dataIndex: 'desc',
               ellipsis: true,
-              render:(_,record)=>{
+              render: (_, record) => {
                 return <span>{record.desc}</span>
               }
             },
@@ -182,7 +188,7 @@ const DetailsView = (props) => {
             // },
           ]}></ProDescriptions>
       </Card>
-      <Card
+      {!details?.warnMsg && <Card
         title="脚本信息"
         style={{
           marginTop: '20px',
@@ -197,24 +203,23 @@ const DetailsView = (props) => {
           ruleNo={details?.fname}
           onCompile={onCompile}
         />
-      </Card>
+      </Card>}
       {isCanOption(roles, ['M00000020']) && (
         <Card
-        title="血缘关系 "
-        style={{
-          marginTop: '20px',
-          marginBottom: '20px',
-        }}>
-        <a
-          href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
-          target="_blank"
-          rel="noreferrer">
-          特征血缘关系查询
-        </a>
-      </Card>
+          title="血缘关系 "
+          style={{
+            marginTop: '20px',
+            marginBottom: '20px',
+          }}>
+          <a
+            href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
+            target="_blank"
+            rel="noreferrer">
+            特征血缘关系查询
+          </a>
+        </Card>
 
       )}
-      
       <CommonHistoryList
         historyType="FEATURE"
         ruleNo={details?.fname}

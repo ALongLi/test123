@@ -96,7 +96,10 @@ const Details = (props) => {
       sitemonConfig,
     }
     let alertFlag = false
-    items.forEach(({ alertConfigs }) => {
+    items.forEach(({ alertConfigs,name }) => {
+      if(!name){
+        alertFlag=true
+      }
       alertConfigs.forEach(({ alertConditions }) => {
         alertConditions.forEach(({ nparam, xparam }) => {
           if (!(nparam.toString() && xparam.toString())) {
@@ -108,7 +111,7 @@ const Details = (props) => {
     if (alertFlag) {
       warning({
         title: `请检查报警条件参数`,
-        content: <>{`报警条件 N 和 X 参数不能为空`}</>,
+        content: <>{`名称，报警条件 N 和 X 参数不能为空`}</>,
       })
       return
     }

@@ -15,7 +15,7 @@ import { useSelector } from 'react-redux'
 import EditTableContractFeature from './EditTableContractFeature/index'
 // import './index.scss'
 import { withNavigation } from '@/components/BasePage'
-import GraphView from '@/components/Graph2/index'
+import NewAndOr from '@/components/NewAndOr'
 import { getCompletionRuleDetail } from '@/services/rule-completion'
 import { useAsyncEffect } from 'ahooks'
 
@@ -23,7 +23,7 @@ const Details = (props) => {
   const {
     query: { ruleNo, ruleVersion },
   } = props
-  const myGraphRef = useRef()
+  const andOrRef = useRef()
 
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const [scenes, setScenes] = useState({})
@@ -114,16 +114,14 @@ const Details = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <GraphView
-          ref={myGraphRef}
-          graphRef={myGraphRef}
-          id="graph-strategy"
+        <NewAndOr
+          andOrRef={andOrRef}
+          data={details?.conditionExpression || ''}
           configNo={ruleNo}
           configVersion={ruleVersion}
           configType="COMPLETION_RULE"
-          graphData={details?.conditionExpression || ''}
           highlightID={[]}
-          isRuleFlag
+          mode='view'
         />
       </Card>
       <EditTableContractFeature

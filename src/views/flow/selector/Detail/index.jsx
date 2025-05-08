@@ -5,7 +5,6 @@ import { connect } from 'react-redux'
 
 const { warning } = Modal
 
-// import SceneLog from '../../Components/SceneLog'
 import { getAllScenesForCPS } from '@/services/common'
 import { edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
@@ -13,7 +12,7 @@ import { checkQualified } from '@/utils/common'
 import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
@@ -37,7 +36,7 @@ function Detail(props) {
   const formRef = useRef()
   const drawFormRef = useRef()
   const myFlowRef = useRef()
-  const myGraphRef = useRef()
+  const andOrRef=useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
@@ -285,7 +284,7 @@ function Detail(props) {
     let data = {}
     const param = drawFormRef.current.getFieldValue()
     if (NODE_TYPE.ROUTE == currentNode.data.nodeData.type) {
-      const result = await myGraphRef.current.getGraphData()
+      const result=await andOrRef.current.getData()
       data = {
         desc: param.desc,
         expressionJson: result.graphJSON,
@@ -341,7 +340,7 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       //路由节点的处理
-      result = await myGraphRef.current.getGraphData()
+      result =await andOrRef.current.getData()
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
@@ -577,16 +576,14 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-            <GraphView
-              graphRef={myGraphRef}
-              id="graph-strategy"
-              configNo={ruleNo}
-              configVersion={ruleVersion}
-              configType="flowNode"
-              graphData={currentNode.data.busiData.expressionJson}
-              highlightID={[]}
-              className="mih500 graphBorder w100b"
-            />
+          <NewAndOr
+            data={currentNode.data.busiData.expressionJson}
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="flowNode"
+            highlightID={[]}
+            andOrRef={andOrRef}
+          />
           </Col>
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>

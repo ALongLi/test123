@@ -1,8 +1,8 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-6
- * @LastEditTime: 2023-4-19
- * @LastEditors: zhenwangYang
+ * @LastEditTime: 2025-04-30 10:15:35
+ * @LastEditors: binbinyu
  * @Description: 契约-入参信息
  */
 import { deepClone } from '@/utils'
@@ -52,22 +52,17 @@ const EditTable = (props) => {
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
+  const [form] = Form.useForm()
   const [editableKeys, setEditableRowKeys] = useState([])
 
   const [dataSource, setDataSource] = useState(() => {
-    // //处理返回的详情数据，用于表格的显示
-    // let newInfo = {}
-    // for (let prop in featureInfos) {
-    //   const { editAble, riskDomainDesc, features } = featureInfos[prop]
-    //   newInfo[prop] = {
-    //     editAble,
-    //     features: getFeatureAsync(features),
-    //     riskDomainDesc,
-    //   }
-    // }
+
     return getFeatureAsync(featureInfos)
   })
+  const [allDataSource, setAllDataSource] = useState(() => {
 
+    return getFeatureAsync(featureInfos)
+  })
   const uploadProps = {
     name: 'batchFile',
     action: {},
@@ -106,39 +101,45 @@ const EditTable = (props) => {
     // showUploadList: false,
     // data: params,
   }
-
-  // useEffect(() => {
-  //   ;(async () => {
-  //     const result = await getFeatureList({ pageNo: 1, pageSize: 5 })
-  //     let feature = { list: [], map: {} }
-  //     result.data?.forEach((item) => {
-  //       feature.map[item.fname] = item
-  //       feature.list.push({
-  //         label: `${item.fname}(${item.dataType})(${item.desc})`,
-  //         value: item.fname,
-  //         featureName: item.fname,
-  //         featureDataType: item.dataType,
-  //       })
-  //     })
-  //     setFeatureList(feature)
-
-  //     const riskdomain = await getAllRiskDomains()
-  //     if (riskdomain.code == '0') {
-  //       setAllDomain(riskdomain.body)
-  //     }
-  //   })()
-  // }, [])
   useEffect(() => {
     const newData = getFeatureAsync(featureInfos)
     setDataSource(newData)
+    setAllDataSource(newData)
   }, [featureInfos])
 
   const columns2 = [
+    
+    {
+      title: '特征/属性名称',
+      dataIndex: 'searchName',
+      hideInTable: true,
+      hideInSearch: type != 'look',
+      fieldProps: () => ({
+        allowClear: true,
+      })
+    },
+    {
+      title: '类型',
+      dataIndex: 'searchType',
+      valueType: 'select',
+      hideInSearch: type != 'look',
+      valueEnum: {
+        'all': { text: '全部' },
+        'feature': { text: '特征' },
+        'attribute': { text: '属性' },
+      },
+      hideInTable: true,
+      fieldProps: () => ({
+        placeholder: '默认全部',
+        defaultValue: 'all', // 设置默认值为 '全部'
+      }),
+    },
     {
       title: '特征/属性',
       dataIndex: 'ruleNo',
       width: 150,
       valueType: 'select',
+      hideInSearch: true,
       render: (val, row) => {
         // const type = row.type != undefined ? `(${row.featureDataType})` : ''
         const type = row.type || ''
@@ -195,6 +196,7 @@ const EditTable = (props) => {
                   }
                 })
                 setDataSource(newData)
+                setAllDataSource(newData)
               }
             }, 1000)
             run(value)
@@ -213,12 +215,14 @@ const EditTable = (props) => {
               }
             })
             setDataSource(newData)
+            setAllDataSource(newData)
             from?.setFieldsValue({
               [rowKey || '']: {
                 type: type,
               },
             })
             setDataSource(newData)
+            setAllDataSource(newData)
           },
         }
       },
@@ -231,6 +235,7 @@ const EditTable = (props) => {
     {
       title: '类型',
       dataIndex: 'type',
+      hideInSearch: true,
       valueEnum: {
         feature: { text: '特征' },
         attribute: { text: '属性' },
@@ -293,6 +298,7 @@ const EditTable = (props) => {
           data = feat
         })
         setDataSource(data)
+        setAllDataSource(data)
         setSelectedRowKeys([])
       },
     })
@@ -310,6 +316,7 @@ const EditTable = (props) => {
       })
       data.unshift(...record)
       setDataSource(data)
+      setAllDataSource(data)
     } else {
       //删除，选中的场景改为false
       const data = deepClone(dataSource)
@@ -320,16 +327,9 @@ const EditTable = (props) => {
             .length == 0
         )
       })
-      // const newData = data.map((item) => {
-      //   if (newImport.includes(item.featureCode)) {
-      //     return {
-      //       ...item,
-      //       ...checkScene,
-      //     }
-      //   }
-      //   return item
-      // })
+     
       setDataSource(newData)
+      setAllDataSource(newData)
     }
   }
 
@@ -349,9 +349,6 @@ const EditTable = (props) => {
         return result
       }
 
-      // for (let prop in dataSource) {
-      //   features[prop] = transformFeature(dataSource[prop].features)
-      // }
       return dataSource
     },
   }))
@@ -373,7 +370,27 @@ const EditTable = (props) => {
       code: '0',
     }
   }
-
+ 
+  function filterDataSource(dataSource, searchParams) {
+    // 处理 searchType 为 'all' 的特殊情况
+    const effectiveSearchType = searchParams.searchType === 'all' ? '' : searchParams.searchType;
+   
+    return dataSource.filter(item => {
+      // 当两个条件都为空时（包括 searchType 为 all 的情况），不过滤任何数据
+      if (!searchParams.searchName?.trim() && !effectiveSearchType) {
+        return true;
+      }
+   
+      // 构建匹配条件（支持模糊匹配）
+      const matchesSearchName = !searchParams.searchName?.trim() || 
+                               item.ruleNo.includes(searchParams.searchName.trim());
+      
+      const matchesSearchType = !effectiveSearchType || item.type === effectiveSearchType;
+   
+      // 返回同时满足条件的项（当任一条件为空时，自动满足该条件）
+      return matchesSearchName && matchesSearchType;
+    });
+  }
   return (
     <div className="editTableInput">
       <Card title={title}>
@@ -387,8 +404,6 @@ const EditTable = (props) => {
                 title={'特征批量操作?'}
                 formRef={formRef}
                 width="700px"
-                // open={modalOpen}
-                // visible={modalOpen}
                 trigger={<Button type="primary">批量操作</Button>}
                 onFinish={async (val) => {
                   const excelData = await importExcel(val.upload[0].originFileObj)
@@ -424,19 +439,7 @@ const EditTable = (props) => {
                     </a>
                   </Button>
                 </ProForm.Item>
-                {/*
-                <ProFormUploadButton
-                  label="文件录入"
-                  name="upload"
-                  action="/"
-                  fieldProps={{
-                    accept: '.xls,.xlsx',
-                    multiple: false,
-                    ...uploadProps,
-                  }}
-                  rules={[{ required: true, message: '不能为空' }]}
-                /> */}
-
+              
                 <ProForm.Item
                   name="upload"
                   label="文件录入"
@@ -449,13 +452,7 @@ const EditTable = (props) => {
                     </Button>
                   </Upload>
                 </ProForm.Item>
-                {/* <Button
-                  className="ml10"
-                  type="primary"
-                  target="_blank"
-                  onClick={() => formRef.current.submit()}>
-                  cesh操作
-                </Button> */}
+               
               </ModalForm>
 
               {/* <Button
@@ -484,6 +481,7 @@ const EditTable = (props) => {
                   }
                 : false
             }
+            form = {form}
             // scroll={{
             //   x: 600 + Object.keys(scenesListEnum)?.length * 100,
             // }}
@@ -492,8 +490,32 @@ const EditTable = (props) => {
             actionRef={actionRef}
             // editableFormRef={formRef}
             value={dataSource || []}
-            // onChange={(val) => {
-            // }}
+            search={
+              {
+                defaultCollapsed: false,
+                labelWidth: '100',
+                initialValues: {
+                  searchType: 'all', //设置类型默认值
+                },
+                optionRender: ({ search, reset }, { form }) => [
+                  type === 'look' ?
+                    <Button
+                      type="primary"
+                      key='search'
+                      onClick={() => {
+                        const searchParams = form.getFieldsValue();
+                       const filteredData = filterDataSource(allDataSource, searchParams);
+                       setDataSource(filteredData);
+                       
+                      }}
+                    >
+                      查询
+                    </Button> : null,
+                 
+                ],
+              }
+            }
+           
             rowKey="id"
             headerTitle=""
             recordCreatorProps={false}
@@ -508,6 +530,7 @@ const EditTable = (props) => {
               onValuesChange: (record, recordList) => {
                 const data = deepClone(recordList)
                 setDataSource(data)
+                setAllDataSource(data)
               },
               actionRender: (row, config, defaultDom) => {
                 return [defaultDom.delete || defaultDom.cancel]
@@ -521,15 +544,7 @@ const EditTable = (props) => {
           />
         }
       </Card>
-      {/* <Modal
-        title="特征批量导入"
-        open={isModalOpen}
-        onOk={handleOk}
-        onCancel={handleCancel}
-        width={600}
-        destroyOnClose>
-        <TextArea ref={inputRef} rows={4} />
-      </Modal> */}
+    
     </div>
   )
 }
