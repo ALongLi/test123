@@ -4,6 +4,7 @@ import { getGraphSample } from '@/services/fact-monitor/dashboard'
 import { List, message, Modal, Table, Typography } from 'antd'
 import * as echarts from 'echarts'
 // import { getFatEnv } from '@/utils/common'
+import moment from 'moment'
 
 export default function LineChart({
   graphData,
@@ -328,7 +329,7 @@ export default function LineChart({
         const { code, body } = await getGraphSample({
           id,
           flowType: bypass,
-          sampleTime: params.data[0],
+          sampleTime: moment(params.data[0]).format('YYYY-MM-DD HH:mm:ss'),
           seriesName,
         })
         if (code == 0) {
