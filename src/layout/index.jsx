@@ -603,7 +603,7 @@ export default function Index() {
                     onClick={()=>{
                       window.open(`http://permissions.fat13998.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
                     }}
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer'}}
                    >
                     <UsergroupAddOutlined title="租户权限申请" style={{ fontSize: '20px' }} />
                     </div>
