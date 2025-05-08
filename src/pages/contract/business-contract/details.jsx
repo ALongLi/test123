@@ -9,6 +9,7 @@ import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/contract/business-contract/Details'
 import { getDetail, queryFieldList } from '@/services/business-contract'
+import { v4 as uuidv4 } from 'uuid'
 
 @MyHocPage
 class Index extends Component {
@@ -26,9 +27,17 @@ class Index extends Component {
       const fieldList = await queryFieldList({ epNo, isDraft: true, isEdit: true })
 
       if (res.code === '0' && fieldList.code == '0') {
+        // 复制时，去掉configNo
+        const processedFields = type === 'copy'
+          ? fieldList.body.map(({ configNo, id, ...rest }) => ({
+            ...rest,
+            id: uuidv4() // 生成新的UUID
+          }))
+          : fieldList.body
+
         details = {
           ...res.body,
-          fields: fieldList.body
+          fields: processedFields
         }
       }
     }
