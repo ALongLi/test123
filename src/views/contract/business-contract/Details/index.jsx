@@ -63,7 +63,7 @@ const Details = (props) => {
     return tmp
   })
   const [form] = Form.useForm()
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
   // 契约-入参信息
   const inputTableRef = useRef()
   // 契约-出参信息
@@ -71,8 +71,8 @@ const Details = (props) => {
   const areaRef = useRef()
 
   const submit = async () => {
-    const values=form.getFieldsValue()
-    if(type=='edit' && !values.comment){
+    const values = form.getFieldsValue()
+    if (type == 'edit' && !values.comment) {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
@@ -256,7 +256,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type == 'edit'}>
-                  {eventPointWrite?.writeList?.map((v) => {
+                  {eventPointRead?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
