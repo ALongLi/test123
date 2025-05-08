@@ -127,6 +127,7 @@ function Index(props) {
         parent: parent,
         path: path,
         configNo: item.configNo,
+        jsonFormatted: item.jsonFormatted,
       }
       if (item.children) {
         //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -408,6 +409,7 @@ function Index(props) {
             validateType: validateType,
             configNo: row.configNo,
             remark: row.remark,
+            jsonFormatted: row.jsonFormatted,
           }
           if (row.id.indexOf('add_') == '-1') {
             //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
