@@ -235,6 +235,7 @@ function Index(props) {
       fieldProps: (form, { entity }) => {
         // 通过entity获取当前行数据
         const currentType = entity.type
+        const isDefault = entity.isDefault
         const fieldType = fieldTypeEnum.find(item => item.value === currentType)
         const isNType = fieldType?.key === 'N'
         return {
@@ -250,9 +251,7 @@ function Index(props) {
               value: false,
             },
           ],
-          onChange: (value) => {
-            console.log("🚀 ~ Index ~ value:", value)
-          }
+          disabled: isDefault
         }
       }
     },

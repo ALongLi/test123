@@ -415,9 +415,6 @@ function Index(props) {
               value: false,
             },
           ],
-          onChange: (value) => {
-            console.log("🚀 ~ Index ~ value:", value)
-          }
         }
       }
     },
