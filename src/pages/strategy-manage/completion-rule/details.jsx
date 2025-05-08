@@ -167,7 +167,6 @@ function Index(props) {
       ...vals,
       epNos: [vals.epNo],
       conditionExpression: andOrData?.graphJSON, // 配置信息条件配置提交
-
       rules: originalData,
     })
     if (res.code === '0') {
@@ -209,7 +208,7 @@ function Index(props) {
 
           featureAsyncRef.current.setData(filteredData)
 
-          message.success('已移除失败行')
+          message.success('已移除失败失败的属性/特征')
           Modal.destroyAll() // 关闭所有弹窗
         }
       })
