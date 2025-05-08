@@ -133,22 +133,20 @@ function Index(props) {
         okText: '移除失败的属性/特征',
         cancelText: '关闭',
         onOk: async () => {
-          // 获取当前特征数据
           const currentData = await featureAsyncRef.current.getData()
 
-          // 失败特征集合（使用ruleNo+type作为唯一标识）
+          // 失败特征/属性集合（ruleNo+type作为唯一标识）
           const failedFeatures = new Set(
             res.body.resultList
               .filter(item => !item.success)
               .map(item => `${item.rowData[1]}-${item.rowData[2]}`)
           )
 
-          // 过滤保留未失败的条目
+          // 保留未失败的条目
           const filteredData = currentData.filter(item =>
             !failedFeatures.has(`${item.ruleNo}-${item.type}`)
           )
 
-          // 更新表格数据
           featureAsyncRef.current.setData(filteredData)
 
           message.success('已移除失败行')
