@@ -157,6 +157,7 @@ function Index(props) {
         path: item.path,
         configNo: item.configNo,
         id: item.id,
+        jsonFormatted: item.jsonFormatted,
       }
       if (item.children) {
         //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -167,7 +168,6 @@ function Index(props) {
   }
 
   const treeChange = (value, label, extra, options) => {
-    debugger
     let tmpPathArr = value.split('.')
     console.log(extra, options)
     const isExistParent = () => {
@@ -222,7 +222,7 @@ function Index(props) {
           level: mapItem.level,
           id,
           disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
-          jsonFormatted: false,
+          jsonFormatted: mapItem.jsonFormatted
         }
         newExpandKey.push(id)
         if (i == 0) {
