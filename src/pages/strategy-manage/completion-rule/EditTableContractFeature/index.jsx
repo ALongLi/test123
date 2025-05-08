@@ -474,6 +474,10 @@ const EditTable = (props) => {
 
       return dataSource
     },
+    setData: (newData) => {
+      setDataSource(sortData(getFeatureAsync(newData)));
+      setAllDataSource(sortData(getFeatureAsync(newData)));
+    }
   }))
   const checkFeature = () => {
     let errTitle = []

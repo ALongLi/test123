@@ -92,7 +92,7 @@ function Index(props) {
    */
   const onSubmit = async () => {
     let vals = await form.validateFields()
-    const andOrData=await andOrRef.current.getData()
+    const andOrData = await andOrRef.current.getData()
     if (andOrData?.code !== '0') {
       Modal.error({
         title: '配置信息错误',
@@ -114,7 +114,7 @@ function Index(props) {
       message.success('保存成功')
       goto('/strategy-manage/completion/rule')
     } else if (res.code == '-4') {
-      Modal.info({
+      Modal.confirm({
         title: '导入校验不通过',
         content: (
           <div>
@@ -130,6 +130,30 @@ function Index(props) {
             </div>
           </div>
         ),
+        okText: '移除失败的属性/特征',
+        cancelText: '关闭',
+        onOk: async () => {
+          // 获取当前特征数据
+          const currentData = await featureAsyncRef.current.getData()
+
+          // 失败特征集合（使用ruleNo+type作为唯一标识）
+          const failedFeatures = new Set(
+            res.body.resultList
+              .filter(item => !item.success)
+              .map(item => `${item.rowData[1]}-${item.rowData[2]}`)
+          )
+
+          // 过滤保留未失败的条目
+          const filteredData = currentData.filter(item =>
+            !failedFeatures.has(`${item.ruleNo}-${item.type}`)
+          )
+
+          // 更新表格数据
+          featureAsyncRef.current.setData(filteredData)
+
+          message.success('已移除失败行')
+          Modal.destroyAll() // 关闭所有弹窗
+        }
       })
     } else {
       Modal.error({
@@ -197,7 +221,7 @@ function Index(props) {
                     // console.log("list--",list,map)
                     // setScenes({list,map})
                   }}
-                  // disabled={epNo}
+                // disabled={epNo}
                 >
                   {eventPointSelect?.map((v) => {
                     return (
@@ -218,8 +242,7 @@ function Index(props) {
                 mode="multiple"
                 placeholder="不选默认全部"
                 multiple
-
-                // rules={[{ required: true, message: '不能为空' }]}
+              // rules={[{ required: true, message: '不能为空' }]}
               />
             </Col>
 
@@ -239,14 +262,14 @@ function Index(props) {
         </Card>
 
         <Card title="配置信息" name="conditionExpression">
-        <NewAndOr
-          andOrRef={andOrRef}
-          data={details?.conditionExpression || ''}
-          configNo={ruleNo}
-          configVersion={ruleVersion}
-          configType="COMPLETION_RULE"
-          highlightID={[]}
-        />
+          <NewAndOr
+            andOrRef={andOrRef}
+            data={details?.conditionExpression || ''}
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="COMPLETION_RULE"
+            highlightID={[]}
+          />
         </Card>
         <EditTableContractFeature
           title="补齐特征与属性"
@@ -266,7 +289,7 @@ function Index(props) {
           //   },
           // }}
           editableKeys={editableKeys}
-          // features={details.features}
+        // features={details.features}
         />
 
         {type === 'edit' && (
