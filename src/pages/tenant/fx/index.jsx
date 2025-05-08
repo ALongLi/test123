@@ -113,8 +113,23 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (env == 'pro') {
-          arr.push(
+        // if (env == 'pro') {
+        //   arr.push(
+        //     <AuthWrapper key="edit" auth="FP29183">
+        //       <a
+        //         onClick={() => {
+        //           record.modalType = 'edit'
+        //           setEditRowData(record)
+        //           setEditModalVisit(true)
+        //           // onEdit(record)
+        //         }}>
+        //         编辑
+        //       </a>
+        //     </AuthWrapper>
+        //   )
+        // }
+
+        arr.push(
             <AuthWrapper key="edit" auth="FP29183">
               <a
                 onClick={() => {
@@ -127,8 +142,6 @@ function TableList(props) {
               </a>
             </AuthWrapper>
           )
-        }
-
         arr.push(
           <AuthWrapper key="delete" auth="FP29184">
             {/* <Popconfirm
@@ -220,25 +233,42 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (env == 'pro') {
-              arr.push(
-                <AuthWrapper key="add" auth="FP29186">
-                  <Button
-                    id="btnAdd"
-                    icon={<PlusOutlined />}
-                    key="submit"
-                    type="primary"
-                    onClick={() => {
-                      setEditRowData({
-                        modalType: 'add',
-                      })
-                      setEditModalVisit(true)
-                    }}>
-                    新建
-                  </Button>
-                </AuthWrapper>
-              )
-            }
+            // if (env == 'pro') {
+            //   arr.push(
+            //     <AuthWrapper key="add" auth="FP29186">
+            //       <Button
+            //         id="btnAdd"
+            //         icon={<PlusOutlined />}
+            //         key="submit"
+            //         type="primary"
+            //         onClick={() => {
+            //           setEditRowData({
+            //             modalType: 'add',
+            //           })
+            //           setEditModalVisit(true)
+            //         }}>
+            //         新建
+            //       </Button>
+            //     </AuthWrapper>
+            //   )
+            // }
+            arr.push(
+              <AuthWrapper key="add" auth="FP29186">
+                <Button
+                  id="btnAdd"
+                  icon={<PlusOutlined />}
+                  key="submit"
+                  type="primary"
+                  onClick={() => {
+                    setEditRowData({
+                      modalType: 'add',
+                    })
+                    setEditModalVisit(true)
+                  }}>
+                  新建
+                </Button>
+              </AuthWrapper>
+            )
             return arr
           },
         }}
