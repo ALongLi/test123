@@ -394,7 +394,7 @@ function Index(props) {
       dataIndex: 'remark',
     },
     {
-      title: '是否为json',
+      title: '是否为json格式',
       dataIndex: 'jsonFormatted',
       valueType: 'select',
       fieldProps: (form, { entity }) => {
