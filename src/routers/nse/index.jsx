@@ -1501,7 +1501,7 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
           },
           {
-            path: ':tenantId',
+            path: ':system/:tenantId',
             label: '用户权限申请',
             hidden: true,
             // role: 'nse_auth_mnt:user_mnt',

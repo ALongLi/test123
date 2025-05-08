@@ -590,15 +590,23 @@ export default function Index() {
                       </g>
                     </svg>
                   </a>
-                  <LinkButton
+                  {/* <LinkButton
                     key="edit"
-                    href={`${rsk_tenant_id}`}
+                    href={`nse/${rsk_tenant_id}`}
                     onClick={() => {
-                      navigate(`${rsk_tenant_id}`)
+                      navigate(`nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
-                  </LinkButton>
+                  </LinkButton> */}
+                   <div 
+                    onClick={()=>{
+                      window.open(`http://permissions.fat13998.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
+                    }}
+                    style={{ cursor: 'pointer' }}
+                   >
+                    <UsergroupAddOutlined title="租户权限申请" style={{ fontSize: '20px' }} />
+                    </div>
                 </Space>
               )}
             </div>
