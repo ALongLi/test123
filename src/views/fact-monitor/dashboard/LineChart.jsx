@@ -76,14 +76,18 @@ export default function LineChart({
 
         if (chartInstance) {
           chartInstance.setOption({
-            xAxis: {
-              data: graphData[0]?.xData,
-            },
             series: graphData?.map((item) => ({
               name: item.name,
-              type: 'line',
-              showSymbol: false,
-              data: item.yData,
+              type: item.dataType === 'basic' ? 'bar' : 'line',
+              showSymbol: item.dataType !== 'basic',
+              yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+              xAxisIndex: 0,
+              itemStyle: {
+                emphasis: {
+                  borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+                },
+              },
+              data: item.data,
             })),
           })
         }
@@ -110,6 +114,7 @@ export default function LineChart({
     chartInstanceRef.current?.dispose()
     chartInstanceRef.current = null
   }, [bypass])
+
   const handleKeyDown = (event) => {
     // ctrl
     if (event.keyCode == 17) {
@@ -127,14 +132,27 @@ export default function LineChart({
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
-      chartInstanceRef.current && chartInstanceRef.current.dispose()
-      chartInstanceRef.current = null
+      chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
+      chartInstanceRef.current && chartInstanceRef.current.dispose()  // 销毁实例
+      chartInstanceRef.current = null  // 清除引用
       window.removeEventListener('resize', handleResize)
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUpp)
     }
   }, [])
+  // 清理函数
+  const cleanupChartEvents = () => {
+    const chart = chartInstanceRef.current;
+    if (chart) {
+      chart.off('click')
+      chart.off('legendselectchanged')
+      chart.off('dataZoom')
+      chart.off('restore')
+    }
+  };
   const renderChart = () => {
+    // 在每次渲染前调用清理
+    cleanupChartEvents()
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
     if (!chartInstance) {
@@ -179,19 +197,41 @@ export default function LineChart({
         containLabel: true,
       },
 
-      xAxis: {
-        type: 'category',
-        boundaryGap: false,
-        data: graphData[0]?.xData,
-        axisLabel: {
-          show: type == 'large' ? true : false,
-          interval: 59,
-          formatter: (data) => data.substring(11, 16),
+      xAxis: [
+        {
+          type: 'time',
+          boundaryGap: false,
+          maxInterval: 3600 * 1000,
+          minInterval: 60 * 1000,
+          // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
+          alignTicks: true,
+          axisLabel: {
+            show: type == 'large' ? true : false,
+            formatter: (value) => {
+              return echarts.time.format(value, '{HH}:{mm}', false);
+            }
+
+          },
         },
-      },
-      yAxis: {
-        type: 'value',
-      },
+      ],
+      yAxis: [
+        // 左侧主坐标轴
+        {
+          type: 'value',
+          axisLabel: {
+            formatter: (value) => value
+          }
+        },
+        // 右侧百分比坐标轴
+        {
+          type: 'value',
+          position: 'right', // 显示在右侧
+          axisLabel: {
+            formatter: (value) => `${(value * 100).toFixed(0)}%` // 转换为百分比
+          },
+          splitLine: { show: false }
+        }
+      ],
       dataZoom: [
         {
           type: 'inside',
@@ -200,23 +240,24 @@ export default function LineChart({
       ],
 
       series: graphData?.map((item) => ({
+        emphasis: {
+          focus: 'self'
+        },
         name: item.name,
-        type: 'line',
-        showSymbol: true,
-        // symbolSize: 10, // default 4 设置拐点大小
+        type: item.dataType === 'basic' ? 'bar' : 'line',
+        showSymbol: item.dataType !== 'basic',
+        yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+        xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
         itemStyle: {
           emphasis: {
             borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-            // borderColor: '#ff0000', // 高亮状态下边框颜色
-            // color: 'rgba(0,0,0,0)', // 使拐点背景透明
           },
         },
-        data: item.yData,
+        data: item.data,
       })),
     }
 
     options && chartInstance.setOption(options)
-    chartInstance.off('legendselectchanged')
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
       console.log('legendselectchanged', name, selected, ctrlDownRef.current)
       if (ctrlDownRef.current) {
@@ -233,7 +274,6 @@ export default function LineChart({
         legend: { selected },
       })
     })
-    chartInstance.off('dataZoom')
     chartInstance.on('dataZoom', ({ batch }) => {
       const { start, end } = batch[0]
       if (start == 0 && end == 100) {
@@ -241,8 +281,10 @@ export default function LineChart({
           xAxis: {
             axisLabel: {
               show: type == 'large' ? true : false,
-              interval: 59,
-              formatter: (data) => data.substring(11, 16),
+              formatter: (value) => {
+                // 自定义时间格式，例如显示为 "HH:mm"
+                return echarts.time.format(value, '{HH}:{mm}', false);
+              }
             },
           },
         })
@@ -252,13 +294,15 @@ export default function LineChart({
             axisLabel: {
               show: type == 'large' ? true : false,
               interval: 'auto',
-              formatter: (data) => data.substring(11, 16),
+              formatter: (value) => {
+                // 自定义时间格式，例如显示为 "HH:mm"
+                return echarts.time.format(value, '{HH}:{mm}', false);
+              }
             },
           },
         })
       }
     })
-    chartInstance.off('restore')
     chartInstance.on('restore', ({ batch }) => {
       chartInstance.dispatchAction({
         type: 'takeGlobalCursor',
@@ -273,11 +317,9 @@ export default function LineChart({
         const searchParams = new URL(location.href).searchParams
         const id = searchParams.get('id') || ''
         // params.seriesIndex 就是点击的点所在的线的索引
-        var seriesIndex = params.seriesIndex
-        console.log("🚀 ~ seriesIndex:", seriesIndex)
-        const selectedItem = graphData[seriesIndex]
-        console.log("🚀 ~ graphData:", graphData)
-        console.log("🚀 ~ selectedItem:", selectedItem)
+        const currentSeries = chartInstance.getOption().series
+        const clickedSeries = currentSeries[params.seriesIndex]
+        const selectedItem = graphData.find(item => item.name === clickedSeries.name)
         const { seriesName, dataType } = selectedItem
         if (dataType != 'basic') {
           message.error('此图表类型不支持抽样')
@@ -286,7 +328,7 @@ export default function LineChart({
         const { code, body } = await getGraphSample({
           id,
           flowType: bypass,
-          sampleTime: params.name,
+          sampleTime: params.data[0],
           seriesName,
         })
         if (code == 0) {
@@ -294,6 +336,8 @@ export default function LineChart({
           showModal()
         }
       })
+
+
 
     }
     chartInstance.dispatchAction({
