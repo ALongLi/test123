@@ -101,14 +101,74 @@ function Index(props) {
       return
     }
 
-    const data = await featureAsyncRef.current.getData()
+    const originalData = await featureAsyncRef.current.getData()
+    // 检测重复项逻辑
+    const duplicates = []
+    const seenKeys = new Map() // 使用Map记录首次出现位置
+    const duplicateItems = []
+
+    originalData.forEach((item, index) => {
+      const uniqueKey = `${item.ruleNo}-${item.type}`
+      if (seenKeys.has(uniqueKey)) {
+        duplicates.push({
+          ruleNo: item.ruleNo,
+          type: item.type,
+        })
+        duplicateItems.push(uniqueKey)
+      } else {
+        seenKeys.set(uniqueKey, index)
+      }
+    })
+    if (duplicates.length > 0) {
+      // 显示重复项弹窗
+      Modal.confirm({
+        title: '发现重复特征/属性',
+        width: 800,
+        content: (
+          <div>
+            <p>共发现 {duplicates.length} 处重复项：</p>
+            <div style={{ maxHeight: 400, overflow: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr>
+                    <th style={{ border: '1px solid #ddd', padding: 8 }}>特征/属性</th>
+                    <th style={{ border: '1px solid #ddd', padding: 8 }}>类型</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {duplicates.map((dup, i) => (
+                    <tr key={i}>
+                      <td style={{ border: '1px solid #ddd', padding: 8 }}>{dup.ruleNo}</td>
+                      <td style={{ border: '1px solid #ddd', padding: 8 }}>{dup.type}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ),
+        okText: '去重',
+        cancelText: '取消',
+        onOk: async () => {
+          // 执行去重操作
+          const uniqueData = originalData.filter((item, index) => {
+            const uniqueKey = `${item.ruleNo}-${item.type}`
+            return !duplicateItems.includes(uniqueKey) || seenKeys.get(uniqueKey) === index
+          })
+          // 更新表格数据
+          featureAsyncRef.current.setData(uniqueData)
+        }
+      })
+      return
+    }
+    // 无重复直接提交
     let res = await saveCompletionRule({
       ...details,
       ...vals,
       epNos: [vals.epNo],
       conditionExpression: andOrData?.graphJSON, // 配置信息条件配置提交
 
-      rules: data,
+      rules: originalData,
     })
     if (res.code === '0') {
       message.success('保存成功')
