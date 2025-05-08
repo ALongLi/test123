@@ -147,6 +147,7 @@ function TableList(props) {
         )
         if(env != 'pro'){
           arr.push(
+            <>
           <a
             onClick={() => {
               record.modalType = 'edit'
@@ -156,6 +157,7 @@ function TableList(props) {
             }}>
             同步到子环境
           </a>
+          </>
           )
         }
         return arr
@@ -280,6 +282,8 @@ function TableList(props) {
         onVisibleChange={setEditModalVisit}
         tableRowData={editRowData}
         reload={reload}></EditorForm>
+        
+
     </>
   )
 }
