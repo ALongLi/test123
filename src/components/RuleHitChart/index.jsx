@@ -125,7 +125,7 @@ const RuleHitChart = ({ ruleNo, type }) => {
                 <Select
                     placeholder="请选择执行方式"
                     options={groupMap.factorName?.map(item => ({
-                        label: item,
+                        label: item === 'rule_sync_hit' ? '同步' : item === 'rule_async_hit' ? '异步' : item,
                         value: item
                     })) || []}
                     style={{ width: 200 }}
