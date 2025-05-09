@@ -601,7 +601,7 @@ export default function Index() {
                   </LinkButton> */}
                    <div 
                     onClick={()=>{
-                      window.open(`http://permissions.fat13998.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
+                      window.open(`http://permissions.fat78.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer'}}
                    >
