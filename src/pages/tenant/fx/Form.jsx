@@ -110,9 +110,10 @@ export default (props) => {
               // if (getEnv() == 'pro') {
               // if (window.domainMap.tacFwsWeb) {
               // 同步到FWS环境
-              const { code } = await saveSyncAccess({
-                ...body,
-              })
+              // 此接口废弃不用 2025.05.09
+              // const { code } = await saveSyncAccess({
+              //   ...body,
+              // })
 
               message.success('操作成功')
               props.reload()
