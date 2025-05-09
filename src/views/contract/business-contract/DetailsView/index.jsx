@@ -12,15 +12,15 @@ const DetailsView = (props) => {
   const type = query.type
   const [details, setDetail] = useState(() => {
     const newRickText = props.details.richTextDesc?.replace('<br>', '') || '' //把第一行的<br>替换掉，这个换行符是自动生成的
-    let is_finite =true
-    if(newRickText.indexOf('\n')>-1){
+    let is_finite = true
+    if (newRickText.indexOf('\n') > -1) {
       //有换行符是要显示的
-      is_finite=true
-    }else{
+      is_finite = true
+    } else {
       //就一行，判断下这里面有没内容
-      is_finite= />(.+)<\/p>/.test(newRickText) //判断是否有值
+      is_finite = />(.+)<\/p>/.test(newRickText) //判断是否有值
     }
-  
+
     return {
       ...props.details,
       is_finite,
@@ -37,7 +37,7 @@ const DetailsView = (props) => {
     })
     return tmp
   })
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
   // 契约-入参信息
   const inputTableRef = useRef()
   // 契约-出参信息
@@ -58,7 +58,7 @@ const DetailsView = (props) => {
               title: '接入点',
               dataIndex: 'epNo',
               render: (value) => {
-                return <span>{eventPointWrite.selectMap[value]}</span>
+                return <span>{eventPointRead.selectMap[value]}</span>
               },
             },
             {
