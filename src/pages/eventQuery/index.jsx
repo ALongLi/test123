@@ -160,9 +160,9 @@ function Index({ roles, tenantDomain }) {
       if (isCanOption(roles, 'B00000118')) {
         obj['1'] = '旁路'
       }
-      if (isCanOption(roles, 'B00000119')) {
-        obj['2'] = '场景迁移'
-      }
+      // if (isCanOption(roles, 'B00000119')) {
+      //   obj['2'] = '场景迁移'
+      // }
 
       return obj
     } else if (platform == platformEnum.JD) {
@@ -466,8 +466,8 @@ function Index({ roles, tenantDomain }) {
                   border: '1px solid #d9d9d9',
                   padding: '4px 8px',
                   borderRadius: 4,
-                  marginBottom:'6px',
-                  marginRight:'8px'
+                  marginBottom: '6px',
+                  marginRight: '8px'
                 }}
               >
                 {opt.label}
