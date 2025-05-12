@@ -407,7 +407,7 @@ const Details = (props) => {
                     })
                     setEpNo(val)
                   }}>
-                  {eventPointRead?.writeList?.map((v) => {
+                  {eventPointRead?.readList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
