@@ -215,7 +215,7 @@ function Detail({ goto, query, roles, userInfo }) {
            
           </Row>
         </Card>
-        {(rsk_tenant_id != tenantId ) && (
+        {(rsk_tenant_id != tenantId ) && 
           <Card title="申请原因">
             <Row>
               <Col span={24}>
@@ -227,7 +227,7 @@ function Detail({ goto, query, roles, userInfo }) {
                 />
               </Col>
             </Row>
-          </Card>)
+          </Card>
         }
        
 
