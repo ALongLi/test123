@@ -256,7 +256,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type == 'edit'}>
-                  {eventPointRead?.writeList?.map((v) => {
+                  {eventPointRead?.readList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
