@@ -37,16 +37,11 @@ export default function Graph(props) {
     const { body } = await getAttrGraphData(params)
     body?.forEach((graphItem) => {
       // 时间轴
-      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
-      const yData = graphItem.data.map((item) => item[1])
       const numberData = graphItem.data.map(item => [Number(item[0]), Number(item[1])]);
       graphItem?.sample?.forEach((item) => {
         item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
       })
-      graphItem.xData = xData
-      graphItem.yData = yData
       graphItem.data = numberData
-      graphItem.yDataChunk = chunk(yData, 60)
     })
 
     graphDataRef.current = body

@@ -342,7 +342,6 @@ export default function LineChart({
       chart.off('click')
       chart.off('legendselectchanged')
       chart.off('dataZoom')
-      chart.off('restore')
     }
   };
   const renderChart = () => {
@@ -533,24 +532,18 @@ export default function LineChart({
         })
       }
     })
-    chartInstance.getZr().off('click')
+    chartInstance.off('click')
     if (showTable) {
-      chartInstance.getZr().on('click', function (params) {
-        var pointInPixel = [params.offsetX, params.offsetY]
-        if (chartInstance.containPixel('grid', pointInPixel)) {
-          if (params.topTarget && params.topTarget.type === 'rect') {
-            // 只能点击柱状图采样
-            const seriesIndex = params.topTarget.parent.__ecComponentInfo.index;
-            const dataIndex = params.topTarget.__dataIndex
-            const series = chartInstance.getOption().series[seriesIndex];
-            if (series && series.data[dataIndex]) {
-              const [timestamp] = series.data[dataIndex];
-              const xCode = series.name;
-              getSampleData(xCode, timestamp);
-              return;
-            }
-          }
+      chartInstance.on('click', function (params) {
+        const currentSeries = chartInstance.getOption().series
+        const clickedSeries = currentSeries[params.seriesIndex]
+        const selectedItem = dataRef.current.find(item => item.attrCode === clickedSeries.name)
+        const { dataType } = selectedItem
+        if (dataType != 'basic') {
+          message.error('此图表类型不支持抽样')
+          return
         }
+        getSampleData(params.seriesName, params.data[0])
       })
     }
     chartInstance.dispatchAction({

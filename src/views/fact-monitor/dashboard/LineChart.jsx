@@ -79,7 +79,7 @@ export default function LineChart({
           chartInstance.setOption({
             series: graphData?.map((item) => ({
               name: item.name,
-              type: item.dataType === 'basic' ? 'bar' : 'line',
+              type: item.dataType === 'hitRate' ? 'line' : 'bar',
               showSymbol: item.dataType !== 'basic',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
@@ -204,7 +204,6 @@ export default function LineChart({
           boundaryGap: false,
           maxInterval: 3600 * 1000,
           minInterval: 60 * 1000,
-          // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
           alignTicks: true,
           axisLabel: {
             show: type == 'large' ? true : false,
@@ -245,7 +244,7 @@ export default function LineChart({
           focus: 'self'
         },
         name: item.name,
-        type: item.dataType === 'basic' ? 'bar' : 'line',
+        type: item.dataType === 'hitRate' ? 'line' : 'bar',
         showSymbol: item.dataType !== 'basic',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
@@ -320,7 +319,7 @@ export default function LineChart({
         // params.seriesIndex 就是点击的点所在的线的索引
         const currentSeries = chartInstance.getOption().series
         const clickedSeries = currentSeries[params.seriesIndex]
-        const selectedItem = graphData.find(item => item.name === clickedSeries.name)
+        const selectedItem = dataRef.current.find(item => item.name === clickedSeries.name)
         const { seriesName, dataType } = selectedItem
         if (dataType != 'basic') {
           message.error('此图表类型不支持抽样')
