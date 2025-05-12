@@ -34,16 +34,18 @@ export default function Graph(props) {
     body.forEach((graphItem) => {
       const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
       const yData = graphItem.data.map((item) => item[1])
+      const numberData = graphItem.data.map(item => [Number(item[0]), Number(item[1])]);
       graphItem?.sample?.forEach((item) => {
         item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
       })
       graphItem.samplObj = Object.fromEntries(graphItem?.sample || [])
       graphItem.xData = xData
       graphItem.yData = yData
+      graphItem.data = numberData
       graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
-    setGraphData(body?.filter((item) => item.dataType == 'basic' || item.dataType == type))
+    setGraphData(body?.filter((item) => item.dataType == 'basic' || item.dataType == type || item.dataType == 'hitRate'))
   }
   const bypassChange = () => {
     let newbypass = bypass
@@ -128,7 +130,7 @@ export default function Graph(props) {
                 ]}
                 onChange={(val) => {
                   const filterData = graphDataRef.current?.filter(
-                    (item) => item.dataType == 'basic' || item.dataType == val
+                    (item) => item.dataType == 'basic' || item.dataType == val || item.dataType == 'hitRate'
                   )
                   console.log('clickfilterData----', filterData)
                   console.log('graphDataRef----', graphDataRef.current)

@@ -538,32 +538,17 @@ export default function LineChart({
       chartInstance.getZr().on('click', function (params) {
         var pointInPixel = [params.offsetX, params.offsetY]
         if (chartInstance.containPixel('grid', pointInPixel)) {
-          var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
-          var xIndex = pointInGrid[0]
-          let seriesIndex
-          if (params?.topTarget?.type === 'ec-polyline') {
-            seriesIndex = params?.topTarget?.parent?.parent?.__ecComponentInfo?.index
-          }
-          //点击拐点
-          else if (params?.topTarget?.type === 'Line') {
-            console.log(
-              'arams?.target?.parent?.parent---',
-              params?.target?.parent?.parent,
-              params?.target?.parent?.parent?.__ecComponentInfo?.index
-            )
-            seriesIndex =
-              params?.target?.parent?.parent?.__ecComponentInfo?.index !== undefined
-                ? params?.target?.parent?.parent?.__ecComponentInfo?.index
-                : params?.target?.parent?.parent?.parent?.__ecComponentInfo?.index
-          }
-
-          var op = chartInstance.getOption()
-          //获得图表中我们想要的数据
-          var xTime = op?.xAxis?.[0]?.data[xIndex]
-          var sampleTime = new Date(xTime).getTime()
-          var xCode = op?.series?.[seriesIndex]?.name
-          if (xCode && sampleTime) {
-            getSampleData(xCode, sampleTime)
+          if (params.topTarget && params.topTarget.type === 'rect') {
+            // 只能点击柱状图采样
+            const seriesIndex = params.topTarget.parent.__ecComponentInfo.index;
+            const dataIndex = params.topTarget.__dataIndex
+            const series = chartInstance.getOption().series[seriesIndex];
+            if (series && series.data[dataIndex]) {
+              const [timestamp] = series.data[dataIndex];
+              const xCode = series.name;
+              getSampleData(xCode, timestamp);
+              return;
+            }
           }
         }
       })
