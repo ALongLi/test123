@@ -188,12 +188,42 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
 
+  const getParentKeys = (data) => {
+    return data.reduce((keys, item) => {
+      if (item.children && item.children.length > 0) {
+        keys.push(item.configNo)
+        keys = keys.concat(getParentKeys(item.children))
+      }
+      return keys
+    }, [])
+  }
+
+  const removeEmptyChildren = (data) => {
+    return data.map(item => {
+      const newItem = { ...item };
+      if (newItem.children && Array.isArray(newItem.children)) {
+        if (newItem.children.length === 0) {
+          delete newItem.children;
+        } else {
+          newItem.children = removeEmptyChildren(newItem.children);
+        }
+      }
+      return newItem;
+    });
+  };
+
   const getList = async (param) => {
     const result = await queryList(param)
     if (result.code == '0') {
-      setDataSource(result.body.data)
+      //清理下children
+      const cleanedData = removeEmptyChildren(result.body.data)
+      //设置下expandedRowKeys
+      const parentKeys = getParentKeys(cleanedData)
+      setExpandedRowKeys(parentKeys)
+      setDataSource(cleanedData)
     }
   }
+
   const expand = async (record) => {
     const { epNo, configNo } = record
     const childNode = await queryList({ rootConfigNo: configNo, epNo, pageNo: 1, pageSize: 1000 })
@@ -324,7 +354,7 @@ function TableList(props) {
         dataSource={dataSource}
         columns={initColumns}
         search={{
-          defaultCollapsed: false,
+          // defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
