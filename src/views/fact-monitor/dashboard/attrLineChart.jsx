@@ -111,20 +111,41 @@ export default function LineChart({
           },
         },
 
-        xAxis: {
-          type: 'category',
-          boundaryGap: false,
-          data: graphData[0]?.xData,
-          axisLabel: {
-            show: type == 'large' ? true : false,
-            interval: 59,
-            formatter: (data) => data.substring(11, 16),
-          },
-        },
+        xAxis: [
+          {
+            type: 'time',
+            boundaryGap: false,
+            maxInterval: 3600 * 1000,
+            minInterval: 60 * 1000,
+            // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
+            alignTicks: true,
+            axisLabel: {
+              show: type == 'large' ? true : false,
+              formatter: (value) => {
+                return echarts.time.format(value, '{HH}:{mm}', false);
+              }
 
-        yAxis: {
-          type: 'value',
-        },
+            },
+          },
+        ],
+        yAxis: [
+          // 左侧主坐标轴
+          {
+            type: 'value',
+            axisLabel: {
+              formatter: (value) => value
+            }
+          },
+          // 右侧百分比坐标轴
+          {
+            type: 'value',
+            position: 'right', // 显示在右侧
+            axisLabel: {
+              formatter: (value) => `${(value * 100).toFixed(0)}%` // 转换为百分比
+            },
+            splitLine: { show: false }
+          }
+        ],
 
         legend: {
           data: filteredLineData
@@ -148,11 +169,18 @@ export default function LineChart({
             xAxisIndex: [0],
           },
         ],
-        series: filteredLineData?.map((item) => ({
+        series: graphData?.map((item) => ({
           name: item.attrCode,
-          type: 'line',
-          showSymbol: true,
-          data: item.yData,
+          type: item.dataType === 'hitRate' ? 'line' : 'bar',
+          showSymbol: item.dataType !== 'basic',
+          yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+          xAxisIndex: 0,
+          itemStyle: {
+            emphasis: {
+              borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+            },
+          },
+          data: item.data,
         })),
       },
       {
@@ -199,9 +227,23 @@ export default function LineChart({
 
         if (chartInstance) {
           let option = {
-            xAxis: {
-              data: graphData[0]?.xData,
-            },
+            xAxis: [
+              {
+                type: 'time',
+                boundaryGap: false,
+                maxInterval: 3600 * 1000,
+                minInterval: 60 * 1000,
+                // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
+                alignTicks: true,
+                axisLabel: {
+                  show: type == 'large' ? true : false,
+                  formatter: (value) => {
+                    return echarts.time.format(value, '{HH}:{mm}', false);
+                  }
+
+                },
+              },
+            ],
             legend: {
               data: graphData
                 ?.sort((a, b) => {
@@ -219,9 +261,16 @@ export default function LineChart({
             },
             series: graphData?.map((item) => ({
               name: item.attrCode,
-              type: 'line',
-              showSymbol: true,
-              data: item.yData,
+              type: item.dataType === 'hitRate' ? 'line' : 'bar',
+              showSymbol: item.dataType !== 'basic',
+              yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+              xAxisIndex: 0,
+              itemStyle: {
+                emphasis: {
+                  borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+                },
+              },
+              data: item.data,
             })),
           }
           chartInstance.setOption(option)
@@ -277,6 +326,7 @@ export default function LineChart({
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
+      chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
       chartInstanceRef.current && chartInstanceRef.current.dispose()
       chartInstanceRef.current = null
       window.removeEventListener('resize', handleResize)
@@ -285,7 +335,18 @@ export default function LineChart({
     }
   }, [])
   // 图表加载开始
+  // 清理函数
+  const cleanupChartEvents = () => {
+    const chart = chartInstanceRef.current;
+    if (chart) {
+      chart.off('click')
+      chart.off('legendselectchanged')
+      chart.off('dataZoom')
+      chart.off('restore')
+    }
+  };
   const renderChart = () => {
+    cleanupChartEvents()
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
     if (!chartInstance) {
@@ -367,31 +428,62 @@ export default function LineChart({
         containLabel: true,
       },
 
-      xAxis: {
-        type: 'category',
-        boundaryGap: false,
-        data: graphData[0]?.xData,
-        axisLabel: {
-          show: type == 'large' ? true : false,
-          interval: 59,
-          formatter: (data) => data.substring(11, 16),
+      xAxis: [
+        {
+          type: 'time',
+          boundaryGap: false,
+          maxInterval: 3600 * 1000,
+          minInterval: 60 * 1000,
+          // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
+          alignTicks: true,
+          axisLabel: {
+            show: type == 'large' ? true : false,
+            formatter: (value) => {
+              return echarts.time.format(value, '{HH}:{mm}', false);
+            }
+
+          },
         },
-      },
-      yAxis: {
-        type: 'value',
-      },
+      ],
+      yAxis: [
+        // 左侧主坐标轴
+        {
+          type: 'value',
+          axisLabel: {
+            formatter: (value) => value
+          }
+        },
+        // 右侧百分比坐标轴
+        {
+          type: 'value',
+          position: 'right', // 显示在右侧
+          axisLabel: {
+            formatter: (value) => `${(value * 100).toFixed(0)}%` // 转换为百分比
+          },
+          splitLine: { show: false }
+        }
+      ],
       dataZoom: [
         {
           type: 'inside',
           xAxisIndex: [0],
         },
       ],
-
       series: graphData?.map((item) => ({
+        emphasis: {
+          focus: 'self'
+        },
         name: item.attrCode,
-        type: 'line',
-        showSymbol: true,
-        data: item.yData,
+        type: item.dataType === 'hitRate' ? 'line' : 'bar',
+        showSymbol: item.dataType !== 'basic',
+        yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+        xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
+        itemStyle: {
+          emphasis: {
+            borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+          },
+        },
+        data: item.data,
       })),
     }
     // 每次重置的时候 设置notMerge: true 把上次的数据清空
@@ -421,8 +513,9 @@ export default function LineChart({
           xAxis: {
             axisLabel: {
               show: type == 'large' ? true : false,
-              interval: 59,
-              formatter: (data) => data.substring(11, 16),
+              formatter: (value) => {
+                return echarts.time.format(value, '{HH}:{mm}', false);
+              }
             },
           },
         })
@@ -432,7 +525,9 @@ export default function LineChart({
             axisLabel: {
               show: type == 'large' ? true : false,
               interval: 'auto',
-              formatter: (data) => data.substring(11, 16),
+              formatter: (value) => {
+                return echarts.time.format(value, '{HH}:{mm}', false);
+              }
             },
           },
         })
