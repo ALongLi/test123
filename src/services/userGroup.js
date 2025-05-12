@@ -100,6 +100,15 @@ export function saveAccess(data) {
   })
 }
 
+export function saveAsyncAccess(data,syncFatNo) {
+  return post({
+    url: 'access-detail/save',
+    data,
+    urlType:'tacWeb',
+    syncFatNo:syncFatNo,
+    showMsg: true,
+  })
+}
 // 新增,更新 ,同步到fws环境
 export function saveSyncAccess(data) {
   return post({
