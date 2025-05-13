@@ -6,28 +6,29 @@ import './index.ctc.css'
 import './index.scss'
 const { Option } = Select
 let tempMetricData = []
-export const  AlertCon= (props) => {
-  const { value = [], metricRef = {}, enumData,type,attrList = [] } = props
+export const AlertCon = (props) => {
+  const { value = [], metricRef = {}, enumData, type, attrList = [] } = props
   const [data, setMetricData] = useState(value)
-  useEffect(() => { 
-    if( value && value.length > 0){
+  useEffect(() => {
+    if (value && value.length > 0) {
       tempMetricData = value
-      setMetricData( deepClone(value))
-    }else{
-     
+      setMetricData(deepClone(value))
+    } else {
+
       const newPushData = [
         {
           alertConfigs: [{
             alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
+            owner: '',
             accounts: [],
-            level:'',
+            level: '',
             tpGroups: [],
             frequency: 'FIVE_MINUTE',
             timeRange: [],
-            attrExpType:''
+            attrExpType: ''
           }
-      ]
-    }]
+          ]
+        }]
       // tempdata.push({
       //   alertConfigs: [{
       //     alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
@@ -44,7 +45,7 @@ export const  AlertCon= (props) => {
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
     }
-   
+
   }, [value])
 
   /*
@@ -81,7 +82,7 @@ export const  AlertCon= (props) => {
     },
   }))
 
- 
+
 
   const userSearch = (inputValue, option) => {
     //console.log(inputValue, option)
@@ -91,23 +92,24 @@ export const  AlertCon= (props) => {
     return false
   }
 
- 
+
   //报警设置操作
   const alarmOpt = (type, rowIndex, alarmIndex, key, value) => {
     let tempdata = deepClone(tempMetricData)
-    
+
     if (!tempdata[rowIndex].alertConfigs) {
       tempdata[rowIndex].alertConfigs = []
     }
     if (type == 'add') {
       tempdata[rowIndex].alertConfigs.push({
         alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-        accounts:[],
-        level:'',
+        owner: '',
+        accounts: [],
+        level: '',
         tpGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
-        attrExpType:''
+        attrExpType: ''
       })
     } else if (type == 'del') {
       tempdata[rowIndex].alertConfigs.splice(alarmIndex, 1)
@@ -159,30 +161,30 @@ export const  AlertCon= (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, accounts,level, frequency, timeRange, tpGroups,attrExpType } = item
+      const { alertConditions, owner, accounts, level, frequency, timeRange, tpGroups, attrExpType } = item
       const alarmView = (
         <>
-            <div className="df mb20 aic">
+          <div className="df mb20 aic">
             <div className="w80">统计项：</div>
             <div className="w100b">
-                <Select
-                
-                  showSearch
-                  style={{ width: '100%' }}
-                  allowClear
-                  defaultValue={attrExpType}
-                  disabled={type=== "view"}
-                  onChange={(value) =>
-                    alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)}
-                 >
-                  {attrList?.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.value}>
-                        {v.label}
-                      </Option>
-                    )
-                  })}
-                </Select>
+              <Select
+
+                showSearch
+                style={{ width: '100%' }}
+                allowClear
+                defaultValue={attrExpType}
+                disabled={type === "view"}
+                onChange={(value) =>
+                  alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)}
+              >
+                {attrList?.map((v) => {
+                  return (
+                    <Option key={v.key} value={v.value}>
+                      {v.label}
+                    </Option>
+                  )
+                })}
+              </Select>
             </div>
           </div>
           <div className="df mb20 aic">
@@ -203,14 +205,14 @@ export const  AlertCon= (props) => {
                       style={{ width: '30%', marginRight: '20px' }}
                       defaultValue={containerItem.type}
                       options={enumData.alertConditionType}
-                      disabled={type=== "view"}
+                      disabled={type === "view"}
                       onChange={(val) =>
                         containerOpt('change', rowIndex, alertIndex, containerIndex, 'type', val)
                       }></Select>
                     <Input
                       addonBefore="N"
                       defaultValue={containerItem.nparam}
-                      disabled={type=== "view"}
+                      disabled={type === "view"}
                       onChange={(e) =>
                         containerOpt(
                           'change',
@@ -225,7 +227,7 @@ export const  AlertCon= (props) => {
                     />
                     <Input
                       addonBefore="X"
-                      disabled={type=== "view"}
+                      disabled={type === "view"}
                       defaultValue={containerItem.xparam}
                       onChange={(e) =>
                         containerOpt(
@@ -243,28 +245,42 @@ export const  AlertCon= (props) => {
                     {type != "view" && (
                       <>
                         <PlusCircleOutlined
-                        onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
-                        className="dynamic-add-button"
-                      />
-                      <MinusCircleOutlined
-                        onClick={() => containerOpt('del', rowIndex, alertIndex, containerIndex)}
-                        className="dynamic-delete-button"
-                      />
+                          onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
+                          className="dynamic-add-button"
+                        />
+                        <MinusCircleOutlined
+                          onClick={() => containerOpt('del', rowIndex, alertIndex, containerIndex)}
+                          className="dynamic-delete-button"
+                        />
                       </>
                     )}
-                    
+
                   </div>
                 )
               })}
-               {type != "view" && (
-                 <Button type="dashed" onClick={() => containerOpt('add', rowIndex, alertIndex)}>
+              {type != "view" && (
+                <Button type="dashed" onClick={() => containerOpt('add', rowIndex, alertIndex)}>
                   新增条件
                 </Button>
-               )} 
-             
+              )}
+
             </div>
           </div>
-         
+          <div className="df mb20 aic">
+            <div className="w80 tac">Owner：</div>
+            <div className="w100b">
+              <Select
+                showSearch
+                filterOption={userSearch}
+                style={{ width: '100%' }}
+                options={enumData.allUser}
+                defaultValue={owner || []}
+                disabled={type === "view"}
+                onChange={(value) =>
+                  alarmOpt('change', rowIndex, alertIndex, 'owner', value)
+                }></Select>
+            </div>
+          </div>
           <div className="df mb20 aic">
             <div className="w80 tac">通知：</div>
             <div className="w100b">
@@ -275,7 +291,7 @@ export const  AlertCon= (props) => {
                 style={{ width: '100%' }}
                 options={enumData.allUser}
                 defaultValue={accounts || []}
-                disabled={type=== "view"}
+                disabled={type === "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'accounts', value)
                 }></Select>
@@ -289,7 +305,7 @@ export const  AlertCon= (props) => {
                 style={{ width: '100%' }}
                 options={enumData.allTpGroup}
                 defaultValue={tpGroups || []}
-                disabled={type=== "view"}
+                disabled={type === "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'tpGroups', value)
                 }></Select>
@@ -314,7 +330,7 @@ export const  AlertCon= (props) => {
                 style={{ width: '100%' }}
                 options={enumData.alertFrequency}
                 defaultValue={frequency || 'FIVE_MINUTE'}
-                disabled={type=== "view"}
+                disabled={type === "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'frequency', value)
                 }></Select>
@@ -327,7 +343,7 @@ export const  AlertCon= (props) => {
                 mode="multiple"
                 style={{ width: '100%' }}
                 options={enumData.alertTimeRange}
-                disabled={type=== "view"}
+                disabled={type === "view"}
                 defaultValue={timeRange || []}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'timeRange', value)
@@ -346,7 +362,7 @@ export const  AlertCon= (props) => {
               </Button>
             </div>
           )}
-          
+
         </div>
       )
     })
@@ -358,8 +374,8 @@ export const  AlertCon= (props) => {
       const { alertConfigs = [] } = item
       const listView = (
         <>
-        
-       
+
+
           <div className="df aic">
             <div className="w70 tac">报警：</div>
             <div className="w95b borderD9D9D9 p20">
@@ -368,8 +384,8 @@ export const  AlertCon= (props) => {
                 <Button type="dashed" onClick={() => alarmOpt('add', index)}>
                   新增报警
                 </Button>
-              )} 
-              
+              )}
+
             </div>
           </div>
         </>
@@ -382,7 +398,7 @@ export const  AlertCon= (props) => {
           <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
             {listView}
           </div>
-          
+
         </div>
       )
     })
