@@ -115,7 +115,12 @@ export default (props) => {
               //   ...body,
               // })
               // 生产环境配置完成后  需要自动同步到FWS环境  调一个接口 域名为fuw环境的 自动同步
-              
+              if (getEnv() == 'pro' && window.domainMap.tacFwsWeb){
+                const { code } = await saveSyncAccess({
+                  ...body,
+                })
+              }
+
               message.success('操作成功')
               props.reload()
               return true
