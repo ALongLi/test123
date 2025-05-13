@@ -90,7 +90,11 @@ export default (props) => {
         modalForm.setFieldsValue({
           ...data,
         })
-      
+        initForm.setFieldsValue({
+          ...data,
+          destTenant: data.code,
+          srcTenant:'',
+        })
       } else {
         setDetail({})
         setSitesList(sitesRef.current)
@@ -154,21 +158,22 @@ export default (props) => {
   };
 
   const  handleInit = () => {
- 
-    
+    console.log('handleInitdetail',detail)
+    initForm.setFieldsValue({
+      srcTenant:'',
+      destTenant: detail.code,
+    })
      handleApplyChange(true)
     
   };
   const handleApplyChange = (visible) => {
-    if (visible) {
-      initFormRef?.current?.resetFields()
-    }
+    
     setInitModalVisible(visible)
   }
   return (
     <>
       <ModalForm
-        title={modalType == 'edit' ? '编辑租户222' : '新增租户'}
+        title={modalType == 'edit' ? '编辑租户' : '新增租户'}
         visible={props.visible}
         onVisibleChange={props.onVisibleChange}
         // initialValues={detail}
@@ -327,8 +332,10 @@ export default (props) => {
 
        <ModalForm
             title={'权限初始化'}
-            formRef={initFormRef}
+             key="initModal"
+           
             form={initForm}
+            formRef={initFormRef}
             width="500px"
             okText="确定"
             visible={initModalVisible}
@@ -336,9 +343,7 @@ export default (props) => {
             {...modalLayout}
             layout="horizontal"
             labelAlign="left"
-            initialValues={{
-              destTenant: detail?.code, // 静态默认值（可选）
-            }}
+           
             onFinish={async (values) => {
               console.log('values', values)
               if(values.srcTenant === detail?.code) {
@@ -357,6 +362,7 @@ export default (props) => {
                   setInitModalVisible(false)
                   return true
                 }else{
+                 
                   message.error(msg || '权限初始化失败')
                 }
               } catch (errorInfo) {
@@ -365,6 +371,9 @@ export default (props) => {
               
             }}
           >
+
+
+          
             <ProFormSelect
               name="srcTenant"
               label="源租户"
