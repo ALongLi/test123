@@ -25,7 +25,6 @@ import { querystring } from '@ctrip/nfes-util'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import { generateUUID } from '@/utils'
 import { getNSEFetchUrl } from '@/config'
-// import EditTableBus from '../../component/EditTableBus'
 import { EditTableBus, History } from '../../component'
 import MyEditor from '@/components/MyEditor'
 import { cloneDeep } from 'lodash-es'
@@ -51,7 +50,7 @@ const Details = (props) => {
   const [fileList, setFileList] = useState([])
   const [param, setParam] = useState(() => {
     let tmp = { input: [], output: [] }
-    if (type == 'edit') {
+    if (type == 'edit' || type == 'copy') {
       details.fields?.forEach((item) => {
         if (item.validateType == 'REQUEST') {
           tmp.input.push(item)
@@ -241,6 +240,7 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
+          desc: type === 'copy' ? `${details.desc || ''}_copy` : details.desc
         }}
         onFinish={submit}>
         <Card title="基础信息">

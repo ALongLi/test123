@@ -8,27 +8,36 @@
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/contract/business-contract/Details'
-import {getDetail,queryFieldList} from '@/services/business-contract'
+import { getDetail, queryFieldList } from '@/services/business-contract'
+import { v4 as uuidv4 } from 'uuid'
 
 @MyHocPage
 class Index extends Component {
   static menuRule = ['B00000271'] //菜单权限所用字段
   state = {}
   async componentDidMount() {
-    const query= this.props?.query || {}
-    const {type,epNo}=query
+    const query = this.props?.query || {}
+    const { type, epNo } = query
     let details = {}
-    if (type=='edit') {
+    if (type == 'edit' || type == 'copy') {
       let res = await getDetail({
         epNo,
-        isDraft:true
+        isDraft: true
       })
-      const fieldList=await queryFieldList({ epNo,isDraft:true,isEdit:true})
+      const fieldList = await queryFieldList({ epNo, isDraft: true, isEdit: true })
 
-      if (res.code === '0' && fieldList.code=='0') {
-        details={
+      if (res.code === '0' && fieldList.code == '0') {
+        // 复制时，去掉configNo
+        const processedFields = type === 'copy'
+          ? fieldList.body.map(({ configNo, id, ...rest }) => ({
+            ...rest,
+            id: uuidv4() // 生成新的UUID
+          }))
+          : fieldList.body
+
+        details = {
           ...res.body,
-          fields:fieldList.body
+          fields: processedFields
         }
       }
     }

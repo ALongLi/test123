@@ -106,14 +106,25 @@ function TableList(props) {
             </a>,
             <AuthWrapper auth={['B00000271']} key="edit">
               <a
-                key="view"
+                key="edit"
                 href={`/business-contract/details?epNo=${record.epNo}&type=edit`}
                 target="_blank"
                 rel="noreferrer"
                 id="btnFeatureDetail">
                 编辑
               </a>
+              <a
+                key="copy"
+                href={`/business-contract/details?epNo=${record.epNo}&type=copy`}
+                target="_blank"
+                rel="noreferrer"
+                id="btnFeatureDetail"
+                style={{ marginLeft: '16px' }}
+              >
+                复制
+              </a>
             </AuthWrapper>,
+
           ]
         }
 
