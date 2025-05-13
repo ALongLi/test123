@@ -201,6 +201,7 @@ export default function LineChart({
           borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
         },
       },
+      smooth: true,
       data: item.data,
     })),
   }
@@ -210,14 +211,25 @@ export default function LineChart({
       if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
         if (chartInstance) {
-          options && chartInstance.setOption(options, true)
+          options && chartInstance.setOption(options)
         }
       } else {
         renderChart()
       }
       dataRef.current = graphData
     }
-  }, [graphData, dataType])
+  }, [graphData])
+
+  useEffect(() => {
+    if (graphData?.length > 0) {
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.dispose();
+        chartInstanceRef.current = null;
+      }
+      renderChart()
+      dataRef.current = graphData
+    }
+  }, [dataType])
 
   useEffect(() => {
     if (graphData?.length > 0) {
