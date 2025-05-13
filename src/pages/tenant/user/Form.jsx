@@ -182,33 +182,9 @@ export default (props) => {
         modalProps={{
           onCancel: onCancel,
         }}
-        // onFinish={async (values) => {
-        //   for (const item of Object.keys(values)) {
-        //     if (typeof values[item] === 'string') {
-        //       values[item] = values[item].trim()
-        //     }
-        //   }
-        //   try {
-        //     // await form.validateFields()
-        //     let { code } = await saveTenant({
-        //       enabled: false, // 新增时默认不启用
-        //       ...detail,
-        //       ...values,
-        //       administrators: values?.administrators.map((item) => item.value),
-        //       create: modalType == 'create',
-        //     })
-
-        //     if (code == 0) {
-        //       message.success('提交成功')
-        //       props.reload()
-        //       return true
-        //     }
-        //   } catch (errorInfo) {
-        //     console.log('Failed:', errorInfo)
-        //   }
-        // }}
+     
         submitter={{
-          render: (_, dom) => [
+          render: (_, dom) => modalType == 'edit' ? [
             <Button key="init" onClick={handleInit}>
               权限初始化
           </Button>,
@@ -221,8 +197,16 @@ export default (props) => {
               确认提交
             </Button>,
            
-          ],
+          ]:[// 自定义取消
+            <Button key="cancel" onClick={handleCancel}>
+            取消
+          </Button>,
+           // 自定义提交按钮
+           <Button type="primary" key="submit"onClick={handleApply}>
+             确认提交
+           </Button>,],
         }}
+        
         
         >
         <Row>
