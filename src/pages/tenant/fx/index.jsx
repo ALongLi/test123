@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-04-03 17:08:12
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-05-13 10:07:54
+ * @LastEditTime: 2025-05-13 10:10:55
  * @FilePath: \cloudweb\src\pages\tenant\fx\index.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -247,7 +247,8 @@ function TableList(props) {
       },childEnv)
       if (res?.code === '0') {
         message.success('同步成功')
-        
+        modalRef?.current?.resetFields()
+         setSyncModalVisit(false)
       }else{
         message.error(res?.message || '同步失败,请检查子环境号是否正确')
       }
@@ -256,8 +257,7 @@ function TableList(props) {
       console.log('error', error)
     }
    
-    modalRef?.current?.resetFields()
-    setSyncModalVisit(false)
+    
     
     
 
