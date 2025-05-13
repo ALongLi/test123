@@ -32,6 +32,7 @@ import {
   filterMenuRoutes,
   getAuthDomainKey,
   getEnv,
+  getEnvMap,
   isTeant,
   platform,
   platformEnum,
@@ -77,6 +78,8 @@ export default function Index() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const env = getEnv()
+  const { fatEnv } = getEnvMap()
+  console.log('env---', fatEnv)
   // const match = useMatch(uselocation.pathname)
   //test test
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
@@ -601,7 +604,7 @@ export default function Index() {
                   </LinkButton> */}
                    <div 
                     onClick={()=>{
-                      window.open(`http://permissions.fat78.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
+                      window.open(`http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer'}}
                    >
