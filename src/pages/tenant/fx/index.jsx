@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-04-03 17:08:12
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-05-12 21:45:07
+ * @LastEditTime: 2025-05-13 10:07:54
  * @FilePath: \cloudweb\src\pages\tenant\fx\index.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -233,19 +233,29 @@ function TableList(props) {
     const {childEnv = '' } = values || {}
     console.log("syncRowData---",syncRowData)
     const { code,type, zhName,parentCode} = syncRowData || {}
-   const res =  await saveAsyncAccess({
-      code,
-      type,
-      zhName,
-      parentCode,
-      system: 'nse',
-    },childEnv)
-    if (res?.code === '0') {
-      message.success('同步成功')
-      
-    }else{
-      message.error(res?.message || '同步失败,请检查子环境号是否正确')
+    if(!childEnv || childEnv?.indexOf('fat') == -1){
+      message.error('请输入fat+子环境号')
+      return
     }
+    try  { 
+      const res =  await saveAsyncAccess({
+        code,
+        type,
+        zhName,
+        parentCode,
+        system: 'nse',
+      },childEnv)
+      if (res?.code === '0') {
+        message.success('同步成功')
+        
+      }else{
+        message.error(res?.message || '同步失败,请检查子环境号是否正确')
+      }
+    } catch (error) {
+      message.error('同步失败,请检查子环境号是否正确')
+      console.log('error', error)
+    }
+   
     modalRef?.current?.resetFields()
     setSyncModalVisit(false)
     
