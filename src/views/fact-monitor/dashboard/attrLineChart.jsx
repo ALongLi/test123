@@ -3,6 +3,7 @@ import { getAttrSampleData } from '@/services/fact-monitor/dashboard'
 import * as echarts from 'echarts'
 import { List, Modal, Table, Typography, message, Descriptions, Input } from 'antd'
 // import { getFatEnv } from '@/utils/common'
+import './LineChart.css'
 
 export default function LineChart({
   graphData,
@@ -24,6 +25,46 @@ export default function LineChart({
   const ctrlDownRef = useRef(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+
+  const [selectedSeries, setSelectedSeries] = useState([])
+  const handleTableRowClick = (record, event) => {
+    const seriesName = record.attrCode
+    const chartInstance = chartInstanceRef.current
+    if (!chartInstance) return
+
+    // 获取当前选中状态
+    const currentSelected = chartInstance.getOption().legend[0].selected || {}
+    const newSelected = { ...currentSelected }
+
+    // 判断是否按住Ctrl键
+    const isCtrlPressed = event.ctrlKey || event.metaKey
+
+    if (isCtrlPressed) {
+      // 切换选中状态
+      newSelected[seriesName] = !newSelected[seriesName]
+    } else {
+      // 清除其他选中状态
+      Object.keys(newSelected).forEach(key => {
+        newSelected[key] = false
+      });
+      newSelected[seriesName] = true
+    }
+
+    // 更新图表
+    chartInstance.setOption({
+      legend: { selected: newSelected }
+    });
+
+    // 更新选中系列状态
+    const newSeries = isCtrlPressed
+      ? selectedSeries.includes(seriesName)
+        ? selectedSeries.filter(attrCode => attrCode !== seriesName)
+        : [...selectedSeries, seriesName]
+      : [seriesName]
+
+    setSelectedSeries(newSeries)
+  }
+
   // const fatEnv = getFatEnv()
   let oldLink = location.origin + '/event-query/detailsView?eventId='
   // let oldLink
@@ -41,7 +82,7 @@ export default function LineChart({
   const dataRef = useRef()
   const handleSearch = (value) => {
     setSearchText(value)
-    const tableData = graphData.filter((item) => !item.avg10Data)
+    const tableData = graphData.filter((item) => item.dataType == 'basic')
     // table的过滤数据
     const filteredTableData = tableData.filter((item) =>
       item.attrCode.toLowerCase().includes(value?.toLowerCase())
@@ -171,7 +212,7 @@ export default function LineChart({
         ],
         series: graphData?.map((item) => ({
           name: item.attrCode,
-          type: item.dataType === 'hitRate' ? 'line' : 'bar',
+          type: item.dataType === 'basic' ? 'bar' : 'line',
           showSymbol: item.dataType !== 'basic',
           yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
           xAxisIndex: 0,
@@ -220,7 +261,7 @@ export default function LineChart({
     if (graphData?.length > 0) {
       console.log('graphData刷新--', graphData, dataType)
       // console.log("dataRef---",dataRef,chartInstanceRef)
-      setFilteredData(graphData?.filter((item) => !item.avg10Data))
+      setFilteredData(graphData?.filter((item) => item.dataType == 'basic'))
       dataRef.current = graphData
       if (dataRef.current?.length > 0 && chartInstanceRef.current && dataType === 'avg10') {
         let chartInstance = chartInstanceRef.current
@@ -261,7 +302,7 @@ export default function LineChart({
             },
             series: graphData?.map((item) => ({
               name: item.attrCode,
-              type: item.dataType === 'hitRate' ? 'line' : 'bar',
+              type: item.dataType === 'basic' ? 'bar' : 'line',
               showSymbol: item.dataType !== 'basic',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
@@ -289,6 +330,16 @@ export default function LineChart({
   useEffect(() => {
     setSearchText('')
   }, [dataType])
+  useEffect(() => {
+    if (graphData?.length > 0) {
+      // 根据visible属性初始化选中系列
+      const initialSelected = graphData
+        .filter(item => item.visible)
+        .map(item => item.attrCode);
+
+      setSelectedSeries(initialSelected);
+    }
+  }, [graphData])
   const handleKeyDown = (event) => {
     // ctrl
     if (event.keyCode == 17) {
@@ -473,7 +524,7 @@ export default function LineChart({
           focus: 'self'
         },
         name: item.attrCode,
-        type: item.dataType === 'hitRate' ? 'line' : 'bar',
+        type: item.dataType === 'basic' ? 'bar' : 'line',
         showSymbol: item.dataType !== 'basic',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
@@ -490,19 +541,29 @@ export default function LineChart({
     chartInstance.off('legendselectchanged')
     // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
-      if (ctrlDownRef.current) {
-        // ctrl按下 用默认行为
+      const isCtrlPressed = ctrlDownRef.current;
+      const currentSelected = selected[name];
+      // 更新React状态
+      setSelectedSeries(prev => {
+        if (isCtrlPressed) {
+          return currentSelected
+            ? [...prev, name]
+            : prev.filter(n => n !== name)
+        }
+        return currentSelected ? [name] : []
+      })
+
+      if (!isCtrlPressed && currentSelected) {
+        // 强制单选
+        const newSelected = Object.keys(selected).reduce((acc, key) => {
+          acc[key] = key === name
+          return acc
+        }, {})
+        chartInstance.setOption({
+          legend: { selected: newSelected }
+        })
         return
       }
-      for (const key in selected) {
-        if (Object.hasOwnProperty.call(selected, key)) {
-          selected[key] = false
-        }
-      }
-      selected[name] = true
-      chartInstance.setOption({
-        legend: { selected },
-      })
     })
     chartInstance.off('dataZoom')
     chartInstance.on('dataZoom', ({ batch }) => {
@@ -545,6 +606,13 @@ export default function LineChart({
         }
         getSampleData(params.seriesName, params.data[0])
       })
+    }
+    if (selectedSeries.length > 0) {
+      const legendSelected = graphData.reduce((acc, cur) => {
+        acc[cur.attrCode] = selectedSeries.includes(cur.attrCode)
+        return acc
+      }, {})
+      options.legend.selected = legendSelected
     }
     chartInstance.dispatchAction({
       type: 'takeGlobalCursor',
@@ -592,6 +660,13 @@ export default function LineChart({
               total: filteredData.length,
               showTotal: (total, range) => `第${range[0]}-${range[1]}条， 总共 ${total} 条`,
             }}
+            onRow={(record) => ({
+              onClick: (e) => handleTableRowClick(record, e),
+              style: { cursor: 'pointer' }
+            })}
+            rowClassName={(record) =>
+              selectedSeries.includes(record.attrCode) ? 'selected-highlight-row' : ''
+            }
           />
         </>
       )}

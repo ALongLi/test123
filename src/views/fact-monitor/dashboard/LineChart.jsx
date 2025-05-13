@@ -5,6 +5,7 @@ import { List, message, Modal, Table, Typography } from 'antd'
 import * as echarts from 'echarts'
 // import { getFatEnv } from '@/utils/common'
 import moment from 'moment'
+import './LineChart.css'
 
 export default function LineChart({
   graphData,
@@ -17,6 +18,45 @@ export default function LineChart({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
+  const [selectedSeries, setSelectedSeries] = useState([])
+  const handleTableRowClick = (record, event) => {
+    const seriesName = record.name
+    const chartInstance = chartInstanceRef.current
+    if (!chartInstance) return
+
+    // 获取当前选中状态
+    const currentSelected = chartInstance.getOption().legend[0].selected || {}
+    const newSelected = { ...currentSelected }
+
+    // 判断是否按住Ctrl键
+    const isCtrlPressed = event.ctrlKey || event.metaKey
+
+    if (isCtrlPressed) {
+      // 切换选中状态
+      newSelected[seriesName] = !newSelected[seriesName]
+    } else {
+      // 清除其他选中状态
+      Object.keys(newSelected).forEach(key => {
+        newSelected[key] = false
+      });
+      newSelected[seriesName] = true
+    }
+
+    // 更新图表
+    chartInstance.setOption({
+      legend: { selected: newSelected }
+    });
+
+    // 更新选中系列状态
+    const newSeries = isCtrlPressed
+      ? selectedSeries.includes(seriesName)
+        ? selectedSeries.filter(name => name !== seriesName)
+        : [...selectedSeries, seriesName]
+      : [seriesName]
+
+    setSelectedSeries(newSeries)
+  }
+
   const ctrlDownRef = useRef(false)
   // const fatEnv = getFatEnv()
   let oldLink = location.origin + '/event-query/detailsView?eventId='
@@ -79,7 +119,7 @@ export default function LineChart({
           chartInstance.setOption({
             series: graphData?.map((item) => ({
               name: item.name,
-              type: item.dataType === 'hitRate' ? 'line' : 'bar',
+              type: item.dataType === 'basic' ? 'bar' : 'line',
               showSymbol: item.dataType !== 'basic',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
@@ -95,7 +135,6 @@ export default function LineChart({
       } else {
         renderChart()
       }
-
       dataRef.current = graphData
     }
   }, [graphData])
@@ -103,10 +142,18 @@ export default function LineChart({
   useEffect(() => {
     if (graphData?.length > 0) {
       renderChart()
-
       dataRef.current = graphData
     }
   }, [dataType])
+  useEffect(() => {
+    if (graphData?.length > 0) {
+      // 根据visible属性初始化选中系列
+      const initialSelected = graphData
+        .filter(item => item.visible)
+        .map(item => item.name);
+      setSelectedSeries(initialSelected);
+    }
+  }, [graphData])
   useEffect(() => {
     chartInstanceRef.current?.dispose()
     chartInstanceRef.current = null
@@ -244,7 +291,7 @@ export default function LineChart({
           focus: 'self'
         },
         name: item.name,
-        type: item.dataType === 'hitRate' ? 'line' : 'bar',
+        type: item.dataType === 'basic' ? 'bar' : 'line',
         showSymbol: item.dataType !== 'basic',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
@@ -259,20 +306,29 @@ export default function LineChart({
 
     options && chartInstance.setOption(options)
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
-      console.log('legendselectchanged', name, selected, ctrlDownRef.current)
-      if (ctrlDownRef.current) {
-        // ctrl按下 用默认行为
+      const isCtrlPressed = ctrlDownRef.current;
+      const currentSelected = selected[name];
+      // 更新React状态
+      setSelectedSeries(prev => {
+        if (isCtrlPressed) {
+          return currentSelected
+            ? [...prev, name]
+            : prev.filter(n => n !== name)
+        }
+        return currentSelected ? [name] : []
+      })
+
+      if (!isCtrlPressed && currentSelected) {
+        // 强制单选
+        const newSelected = Object.keys(selected).reduce((acc, key) => {
+          acc[key] = key === name
+          return acc
+        }, {})
+        chartInstance.setOption({
+          legend: { selected: newSelected }
+        })
         return
       }
-      for (const key in selected) {
-        if (Object.hasOwnProperty.call(selected, key)) {
-          selected[key] = false
-        }
-      }
-      selected[name] = true
-      chartInstance.setOption({
-        legend: { selected },
-      })
     })
     chartInstance.on('dataZoom', ({ batch }) => {
       const { start, end } = batch[0]
@@ -336,10 +392,15 @@ export default function LineChart({
           showModal()
         }
       })
-
-
-
     }
+    if (selectedSeries.length > 0) {
+      const legendSelected = graphData.reduce((acc, cur) => {
+        acc[cur.name] = selectedSeries.includes(cur.name)
+        return acc
+      }, {})
+      options.legend.selected = legendSelected
+    }
+
     chartInstance.dispatchAction({
       type: 'takeGlobalCursor',
       key: 'dataZoomSelect',
@@ -358,7 +419,15 @@ export default function LineChart({
           pagination={false}
           scroll={{ x: 1500 }}
           size="small"
-          columns={columns}></Table>
+          columns={columns}
+          onRow={(record) => ({
+            onClick: (e) => handleTableRowClick(record, e),
+            style: { cursor: 'pointer' }
+          })}
+          rowClassName={(record) =>
+            selectedSeries.includes(record.name) ? 'selected-highlight-row' : ''
+          }
+        ></Table>
       )}
 
       <Modal title="抽样" open={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
