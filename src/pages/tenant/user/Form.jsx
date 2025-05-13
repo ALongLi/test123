@@ -8,11 +8,18 @@ import ProForm, {
   ProFormTextArea,
 } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Col, Form, message, Row, Select } from 'antd'
+import { Button,Col, Form, message, Row, Select } from 'antd'
 import { debounce } from 'lodash-es'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-
+const modalLayout = {
+  labelCol: {
+    span: 5,
+  },
+  wrapperCol: {
+    span: 16,
+  },
+}
 export default (props) => {
   const formItemLayout = {
     labelCol: { span: 4 },
@@ -22,9 +29,11 @@ export default (props) => {
   let { tableRowData, visible } = props
   let { modalType } = tableRowData
   const formRef = useRef()
+  const initFormRef = useRef()
   const [modalForm] = Form.useForm()
   const webSiteList = useSelector(({ common }) => common.webSite.list)
   const [sitesList, setSitesList] = useState([])
+  const [initModalVisible, setInitModalVisible] = useState(false)
 
   // 人员列表
   const [rolePreviewList, setRolePreviewList] = useState([])
@@ -88,10 +97,58 @@ export default (props) => {
       setRolePreviewList([])
     }
   }, 500)
+  const   handleApply = async () => { 
+    const values = await formRef.current.validateFields()
+    for (const item of Object.keys(values)) {
+      if (typeof values[item] === 'string') {
+        values[item] = values[item].trim()
+      }
+    }
+    try {
+      // await form.validateFields()
+      let { code,message:msg } = await saveTenant({
+        enabled: false, // 新增时默认不启用
+        ...detail,
+        ...values,
+        administrators: values?.administrators.map((item) => item.value),
+        create: modalType == 'create',
+      })
+
+      if (code == 0) {
+        message.success('提交成功')
+        props.reload()
+        props.onVisibleChange(false)
+        return true
+      }else {
+        message.error(msg)
+        props.onVisibleChange(false)
+        return false
+      }
+    } catch (errorInfo) {
+      props.onVisibleChange(false)
+      console.log('Failed:', errorInfo)
+    }
+  };
+ const   handleCancel = () => {
+    modalForm.resetFields()
+    formRef.current.resetFields()
+    props.onVisibleChange(false)
+  };
+
+  const  handleInit = () => {
+     console.log('handleInit')
+     handleApplyChange(true)
+  };
+  const handleApplyChange = (visible) => {
+    if (visible) {
+      initFormRef?.current?.resetFields()
+    }
+    setInitModalVisible(visible)
+  }
   return (
     <>
       <ModalForm
-        title={modalType == 'edit' ? '编辑租户' : '新增租户'}
+        title={modalType == 'edit' ? '编辑租户222' : '新增租户'}
         visible={props.visible}
         onVisibleChange={props.onVisibleChange}
         // initialValues={detail}
@@ -105,31 +162,49 @@ export default (props) => {
         modalProps={{
           onCancel: onCancel,
         }}
-        onFinish={async (values) => {
-          for (const item of Object.keys(values)) {
-            if (typeof values[item] === 'string') {
-              values[item] = values[item].trim()
-            }
-          }
-          try {
-            // await form.validateFields()
-            let { code } = await saveTenant({
-              enabled: false, // 新增时默认不启用
-              ...detail,
-              ...values,
-              administrators: values?.administrators.map((item) => item.value),
-              create: modalType == 'create',
-            })
+        // onFinish={async (values) => {
+        //   for (const item of Object.keys(values)) {
+        //     if (typeof values[item] === 'string') {
+        //       values[item] = values[item].trim()
+        //     }
+        //   }
+        //   try {
+        //     // await form.validateFields()
+        //     let { code } = await saveTenant({
+        //       enabled: false, // 新增时默认不启用
+        //       ...detail,
+        //       ...values,
+        //       administrators: values?.administrators.map((item) => item.value),
+        //       create: modalType == 'create',
+        //     })
 
-            if (code == 0) {
-              message.success('提交成功')
-              props.reload()
-              return true
-            }
-          } catch (errorInfo) {
-            console.log('Failed:', errorInfo)
-          }
-        }}>
+        //     if (code == 0) {
+        //       message.success('提交成功')
+        //       props.reload()
+        //       return true
+        //     }
+        //   } catch (errorInfo) {
+        //     console.log('Failed:', errorInfo)
+        //   }
+        // }}
+        submitter={{
+          render: (_, dom) => [
+            <Button key="init" onClick={handleInit}>
+              权限初始化
+          </Button>,
+             // 自定义取消
+             <Button key="cancel" onClick={handleCancel}>
+             取消
+           </Button>,
+            // 自定义提交按钮
+            <Button type="primary" key="submit"onClick={handleApply}>
+              确认提交
+            </Button>,
+           
+          ],
+        }}
+        
+        >
         <Row>
           <Col span={24}>
             <ProFormText
@@ -245,6 +320,50 @@ export default (props) => {
           </Col>
         </Row>
       </ModalForm>
+
+       <ModalForm
+          title={'权限初始化'}
+          formRef={initFormRef}
+          width="500px"
+          okText="确定"
+          visible={initModalVisible}
+          onFinish={handleApply}
+          onVisibleChange={handleApplyChange}
+          {...modalLayout}
+          layout="horizontal"
+          labelAlign="left"
+        
+          >
+              <ProFormSelect
+                name="epNo"
+                label="源租户"
+                className="select"
+                
+                showSearch
+                // onChange={(val) => handleChange(val, calcIndex)}
+                // valueEnum={eventPointSelectEnum}
+              
+              />
+              <ProFormText
+          name="childEnv"
+          label="源租户"
+          placeholder="请输入源租户"
+          
+          rules={[{ required: true, message: '请输入' }]}
+          
+          
+          />
+          <ProFormText
+          name="childEnv"
+          label="目标租户"
+          placeholder="请输入"
+          
+          rules={[{ required: true, message: '请输入' }]}
+          
+          
+          />
+        </ModalForm>
+    
     </>
   )
 }
