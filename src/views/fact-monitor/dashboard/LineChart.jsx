@@ -109,26 +109,125 @@ export default function LineChart({
   const handleCancel = () => {
     setIsModalOpen(false)
   }
+  let options = {
+    tooltip: {
+      trigger: 'axis',
+    },
+    legend: {
+      data: graphData?.map((item) => item.name),
+      // bottom: 10,
+      selected: graphData?.reduce((acc, cur) => {
+        acc[cur.name] = cur.visible
+        return acc
+      }, {}),
+      type: 'scroll',
+      bottom: 0,
+    },
+    toolbox: {
+      show: type == 'large' ? true : false,
+      feature: {
+        dataZoom: {
+          yAxisIndex: 'none',
+          title: {
+            zoom: '区域缩放',
+            back: '区域缩放还原',
+          },
+        },
+        restore: {
+          title: '还原',
+        },
+      },
+    },
+    grid: {
+      left: '3%',
+      top: type == 'large' ? '40' : '10',
+      right: '4%',
+      bottom: '40',
+      containLabel: true,
+    },
+
+    xAxis: [
+      {
+        type: 'time',
+        boundaryGap: false,
+        maxInterval: 3600 * 1000,
+        minInterval: 60 * 1000,
+        alignTicks: true,
+        axisLabel: {
+          show: type == 'large' ? true : false,
+          formatter: (value) => {
+            return echarts.time.format(value, '{HH}:{mm}', false);
+          }
+
+        },
+      },
+    ],
+    yAxis: [
+      // 左侧主坐标轴
+      {
+        type: 'value',
+        axisLabel: {
+          formatter: (value) => value
+        }
+      },
+      // 右侧百分比坐标轴
+      {
+        type: 'value',
+        position: 'right', // 显示在右侧
+        axisLabel: {
+          formatter: (value) => `${(value * 100).toFixed(0)}%` // 转换为百分比
+        },
+        splitLine: { show: false }
+      }
+    ],
+    dataZoom: [
+      {
+        type: 'inside',
+        xAxisIndex: [0],
+      },
+    ],
+
+    series: graphData?.map((item) => ({
+      emphasis: {
+        focus: 'self'
+      },
+      name: item.name,
+      type: item.dataType === 'basic' ? 'bar' : 'line',
+      showSymbol: item.dataType !== 'basic',
+      yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+      xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
+      itemStyle: {
+        emphasis: {
+          borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+        },
+      },
+      data: item.data,
+    })),
+  }
   // // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
     if (graphData?.length > 0) {
-      // 销毁旧实例
-      if (chartInstanceRef.current) {
-        chartInstanceRef.current.dispose()
-        chartInstanceRef.current = null
+      if (dataRef.current?.length > 0 && chartInstanceRef.current) {
+        let chartInstance = chartInstanceRef.current
+        if (chartInstance) {
+          options && chartInstance.setOption(options, true)
+        }
+      } else {
+        renderChart()
       }
-      renderChart()
       dataRef.current = graphData
-      if (graphData?.length > 0) {
-        // 根据visible属性初始化选中系列
-        const initialSelected = graphData
-          .filter(item => item.visible)
-          .map(item => item.name);
-        setSelectedSeries(initialSelected);
-      }
     }
-  }, [dataType, graphData])
+  }, [graphData, dataType])
 
+  useEffect(() => {
+    if (graphData?.length > 0) {
+      // 根据visible属性初始化选中系列
+      const initialSelected = graphData
+        .filter(item => item.visible)
+        .map(item => item.name);
+      setSelectedSeries(initialSelected);
+    }
+  }, [graphData])
 
   useEffect(() => {
     chartInstanceRef.current?.dispose()
@@ -184,101 +283,7 @@ export default function LineChart({
     }
     // chartInstance.clear()
     //配置项(数据都来自于props)
-    let options = {
-      tooltip: {
-        trigger: 'axis',
-      },
-      legend: {
-        data: graphData?.map((item) => item.name),
-        // bottom: 10,
-        selected: graphData?.reduce((acc, cur) => {
-          acc[cur.name] = cur.visible
-          return acc
-        }, {}),
-        type: 'scroll',
-        bottom: 0,
-      },
-      toolbox: {
-        show: type == 'large' ? true : false,
-        feature: {
-          dataZoom: {
-            yAxisIndex: 'none',
-            title: {
-              zoom: '区域缩放',
-              back: '区域缩放还原',
-            },
-          },
-          restore: {
-            title: '还原',
-          },
-        },
-      },
-      grid: {
-        left: '3%',
-        top: type == 'large' ? '40' : '10',
-        right: '4%',
-        bottom: '40',
-        containLabel: true,
-      },
 
-      xAxis: [
-        {
-          type: 'time',
-          boundaryGap: false,
-          maxInterval: 3600 * 1000,
-          minInterval: 60 * 1000,
-          alignTicks: true,
-          axisLabel: {
-            show: type == 'large' ? true : false,
-            formatter: (value) => {
-              return echarts.time.format(value, '{HH}:{mm}', false);
-            }
-
-          },
-        },
-      ],
-      yAxis: [
-        // 左侧主坐标轴
-        {
-          type: 'value',
-          axisLabel: {
-            formatter: (value) => value
-          }
-        },
-        // 右侧百分比坐标轴
-        {
-          type: 'value',
-          position: 'right', // 显示在右侧
-          axisLabel: {
-            formatter: (value) => `${(value * 100).toFixed(0)}%` // 转换为百分比
-          },
-          splitLine: { show: false }
-        }
-      ],
-      dataZoom: [
-        {
-          type: 'inside',
-          xAxisIndex: [0],
-        },
-      ],
-
-      series: graphData?.map((item) => ({
-        emphasis: {
-          focus: 'self'
-        },
-        name: item.name,
-        type: item.dataType === 'basic' ? 'bar' : 'line',
-        showSymbol: item.dataType !== 'basic',
-        yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
-        xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
-        itemStyle: {
-          emphasis: {
-            borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-          },
-        },
-        data: item.data,
-      })),
-    }
 
     options && chartInstance.setOption(options)
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
