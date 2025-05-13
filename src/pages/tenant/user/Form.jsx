@@ -334,34 +334,29 @@ export default (props) => {
           labelAlign="left"
         
           >
-              <ProFormSelect
-                name="epNo"
-                label="源租户"
-                className="select"
-                
-                showSearch
-                // onChange={(val) => handleChange(val, calcIndex)}
-                // valueEnum={eventPointSelectEnum}
+            <ProFormSelect
+              name="srcTenant"
+              label="源租户"
+              className="select"
               
-              />
-              <ProFormText
-          name="childEnv"
-          label="源租户"
-          placeholder="请输入源租户"
-          
-          rules={[{ required: true, message: '请输入' }]}
-          
-          
-          />
-          <ProFormText
-          name="childEnv"
-          label="目标租户"
-          placeholder="请输入"
-          
-          rules={[{ required: true, message: '请输入' }]}
-          
+              rules={[{ required: true, message: '请选择' }]}
+              showSearch
+              // onChange={(val) => handleChange(val, calcIndex)}
+              // valueEnum={eventPointSelectEnum}
+            
+            />
+            <ProFormSelect
+             name="destTenant "
+            label="目标租户"
+            className="select"
+            
+            rules={[{ required: true, message: '请选择' }]}
+            showSearch
+            // onChange={(val) => handleChange(val, calcIndex)}
+            // valueEnum={eventPointSelectEnum}
           
           />
+         
         </ModalForm>
     
     </>
