@@ -1,4 +1,5 @@
-import { saveTenant, tenantDetail } from '@/services/tenant/user'
+import { saveTenant, tenantDetail,getPageList,tenantInit } from '@/services/tenant/user'
+
 import { getUserByAccount } from '@/services/userGroup'
 import ProForm, {
   ModalForm,
@@ -31,6 +32,7 @@ export default (props) => {
   const formRef = useRef()
   const initFormRef = useRef()
   const [modalForm] = Form.useForm()
+  const [initForm] = Form.useForm()
   const webSiteList = useSelector(({ common }) => common.webSite.list)
   const [sitesList, setSitesList] = useState([])
   const [initModalVisible, setInitModalVisible] = useState(false)
@@ -39,6 +41,8 @@ export default (props) => {
   const [rolePreviewList, setRolePreviewList] = useState([])
   // 详情数据
   const [detail, setDetail] = useState({})
+
+  const [allTenantList,setAllTenantList] = useState([])
 
   const onCancel = () => {
     modalForm.resetFields()
@@ -51,6 +55,19 @@ export default (props) => {
     //   label: item.name,
     //   value: item.name,
     // }))
+    const {  body, code, message: msg } = await getPageList({
+      page: 1,
+      pageSize: 1000,
+    })
+    if(code== "0"){
+       const options = body?.data?.map(item => ({
+      
+        label: item?.name,  // 显示在下拉框中的文本
+        value: item?.code,  // 实际提交的值
+      }));
+      console.log('options',options)
+      setAllTenantList(options)
+    }
     sitesRef.current = webSiteList
     setSitesList(webSiteList)
   }, [])
@@ -73,6 +90,7 @@ export default (props) => {
         modalForm.setFieldsValue({
           ...data,
         })
+      
       } else {
         setDetail({})
         setSitesList(sitesRef.current)
@@ -136,8 +154,10 @@ export default (props) => {
   };
 
   const  handleInit = () => {
-     console.log('handleInit')
+ 
+    
      handleApplyChange(true)
+    
   };
   const handleApplyChange = (visible) => {
     if (visible) {
@@ -322,38 +342,71 @@ export default (props) => {
       </ModalForm>
 
        <ModalForm
-          title={'权限初始化'}
-          formRef={initFormRef}
-          width="500px"
-          okText="确定"
-          visible={initModalVisible}
-          onFinish={handleApply}
-          onVisibleChange={handleApplyChange}
-          {...modalLayout}
-          layout="horizontal"
-          labelAlign="left"
-        
+            title={'权限初始化'}
+            formRef={initFormRef}
+            form={initForm}
+            width="500px"
+            okText="确定"
+            visible={initModalVisible}
+            onVisibleChange={handleApplyChange}
+            {...modalLayout}
+            layout="horizontal"
+            labelAlign="left"
+            initialValues={{
+              destTenant: detail?.code, // 静态默认值（可选）
+            }}
+            onFinish={async (values) => {
+              console.log('values', values)
+              if(values.srcTenant === detail?.code) {
+                message.error('源租户不能与目标租户一致')
+                return
+              }
+              try {
+                let { code,message:msg } = await tenantInit({
+                  destTenant: detail?.code,
+                  srcTenant: values?.srcTenant,
+                })
+                if (code == 0) {
+                  message.success(msg || '权限初始化成功')
+                  props.reload()
+                  initFormRef.current.resetFields()
+                  setInitModalVisible(false)
+                  return true
+                }else{
+                  message.error(msg || '权限初始化失败')
+                }
+              } catch (errorInfo) {
+                console.log('Failed:', errorInfo)
+              }
+              
+            }}
           >
             <ProFormSelect
               name="srcTenant"
               label="源租户"
               className="select"
-              
+              fieldProps={{
+                options: allTenantList,    // 传入转换后的选项
+                
+              }}
               rules={[{ required: true, message: '请选择' }]}
               showSearch
               // onChange={(val) => handleChange(val, calcIndex)}
-              // valueEnum={eventPointSelectEnum}
-            
+              
             />
             <ProFormSelect
-             name="destTenant "
-            label="目标租户"
-            className="select"
-            
-            rules={[{ required: true, message: '请选择' }]}
-            showSearch
-            // onChange={(val) => handleChange(val, calcIndex)}
-            // valueEnum={eventPointSelectEnum}
+              name="destTenant"
+              label="目标租户"
+              className="select"
+              disabled
+              // value={rolePreviewValue}
+              fieldProps={{
+                options: allTenantList,    // 传入转换后的选项
+                
+              }}
+              rules={[{ required: true, message: '请选择' }]}
+              showSearch
+           
           
           />
          
