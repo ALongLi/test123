@@ -109,51 +109,27 @@ export default function LineChart({
   const handleCancel = () => {
     setIsModalOpen(false)
   }
-  // 每当props改变的时候就会实时重新渲染
+  // // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
     if (graphData?.length > 0) {
-      if (dataRef.current?.length > 0 && chartInstanceRef.current) {
-        let chartInstance = chartInstanceRef.current
-
-        if (chartInstance) {
-          chartInstance.setOption({
-            series: graphData?.map((item) => ({
-              name: item.name,
-              type: item.dataType === 'basic' ? 'bar' : 'line',
-              showSymbol: item.dataType !== 'basic',
-              yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
-              xAxisIndex: 0,
-              itemStyle: {
-                emphasis: {
-                  borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-                },
-              },
-              data: item.data,
-            })),
-          })
-        }
-      } else {
-        renderChart()
+      // 销毁旧实例
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.dispose()
+        chartInstanceRef.current = null
       }
-      dataRef.current = graphData
-    }
-  }, [graphData])
-
-  useEffect(() => {
-    if (graphData?.length > 0) {
       renderChart()
       dataRef.current = graphData
+      if (graphData?.length > 0) {
+        // 根据visible属性初始化选中系列
+        const initialSelected = graphData
+          .filter(item => item.visible)
+          .map(item => item.name);
+        setSelectedSeries(initialSelected);
+      }
     }
-  }, [dataType])
-  useEffect(() => {
-    if (graphData?.length > 0) {
-      // 根据visible属性初始化选中系列
-      const initialSelected = graphData
-        .filter(item => item.visible)
-        .map(item => item.name);
-      setSelectedSeries(initialSelected);
-    }
-  }, [graphData])
+  }, [dataType, graphData])
+
+
   useEffect(() => {
     chartInstanceRef.current?.dispose()
     chartInstanceRef.current = null

@@ -210,7 +210,7 @@ export default function LineChart({
             xAxisIndex: [0],
           },
         ],
-        series: graphData?.map((item) => ({
+        series: filteredLineData?.map((item) => ({
           name: item.attrCode,
           type: item.dataType === 'basic' ? 'bar' : 'line',
           showSymbol: item.dataType !== 'basic',
