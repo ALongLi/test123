@@ -26,7 +26,6 @@ export default function Graph({ roles, query }) {
   const id = searchParams.get('id') || ''
   const handleGraphData = async (bypass) => {
     const { body: basicInfo } = await getDefInfo({ id })
-
     const label = searchParams.get('label') || basicInfo?.name || ''
     nameRef.current = label
     const { body } = await getGraphData({
@@ -70,7 +69,7 @@ export default function Graph({ roles, query }) {
     return () => {
       clearInterval(timer)
     }
-  }, [date, bypass])
+  }, [date, bypass, type])
   return (
     <>
       <Card
