@@ -55,25 +55,38 @@ export default (props) => {
     //   label: item.name,
     //   value: item.name,
     // }))
-    const {  body, code, message: msg } = await getPageList({
-      page: 1,
-      pageSize: 1000,
-    })
-    if(code== "0"){
-       const options = body?.data?.map(item => ({
+    // const {  body, code, message: msg } = await getPageList({
+    //   page: 1,
+    //   pageSize: 1000,
+    // })
+    // if(code== "0"){
+    //    const options = body?.data?.map(item => ({
       
-        label: item?.name,  // 显示在下拉框中的文本
-        value: item?.code,  // 实际提交的值
-      }));
-      console.log('options',options)
-      setAllTenantList(options)
-    }
+    //     label: item?.name,  // 显示在下拉框中的文本
+    //     value: item?.code,  // 实际提交的值
+    //   }));
+    //   console.log('options',options)
+    //   setAllTenantList(options)
+    // }
     sitesRef.current = webSiteList
     setSitesList(webSiteList)
   }, [])
   useAsyncEffect(async () => {
     if (visible) {
       if (modalType == 'edit') {
+        const {  body:allTenant, code:code1, message: msg1 } = await getPageList({
+          page: 1,
+          pageSize: 1000,
+        })
+        if(code1== "0"){
+          const options = allTenant?.data?.map(item => ({
+         
+           label: item?.name,  // 显示在下拉框中的文本
+           value: item?.code,  // 实际提交的值
+         }));
+         console.log('options',options)
+         setAllTenantList(options)
+       }
         const { body, code, message: msg } = await tenantDetail(tableRowData.code)
         if (code != 0) {
           message.error(msg)
