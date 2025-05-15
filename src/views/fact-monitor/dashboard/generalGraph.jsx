@@ -45,7 +45,7 @@ export default function Graph(props) {
       graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
-    setGraphData(body?.filter((item) => item.dataType == 'basic' || item.dataType == type || item.dataType == 'hitRate'))
+    setGraphData(body?.filter((item) => item.dataType == 'basic' || item.dataType == type))
   }
   const bypassChange = () => {
     let newbypass = bypass
@@ -63,11 +63,11 @@ export default function Graph(props) {
     clearInterval(timer)
     timer = setInterval(() => {
       handleGraphData(bypass)
-    }, 1000 * 6)
+    }, 1000 * 60)
     return () => {
       clearInterval(timer)
     }
-  }, [date, bypass])
+  }, [date, bypass, type])
   return (
     <>
       <Card
@@ -127,10 +127,11 @@ export default function Graph(props) {
                   },
                   { label: '十日平均', value: 'avg10' },
                   { label: '移动平均', value: 'ma' },
+                  { label: '命中率', value: 'hitRate' },
                 ]}
                 onChange={(val) => {
                   const filterData = graphDataRef.current?.filter(
-                    (item) => item.dataType == 'basic' || item.dataType == val || item.dataType == 'hitRate'
+                    (item) => item.dataType == 'basic' || item.dataType == val
                   )
                   console.log('clickfilterData----', filterData)
                   console.log('graphDataRef----', graphDataRef.current)
