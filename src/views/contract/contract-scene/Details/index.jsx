@@ -137,7 +137,7 @@ const Details = (props) => {
   })
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
   const [fileList, setFileList] = useState([])
   const [faScene, setFaScene] = useState([])
   const inputTableRef = useRef()
@@ -174,8 +174,8 @@ const Details = (props) => {
   }
 
   const submit = async () => {
-    const values=form.getFieldsValue()
-    if(type=='edit' && !values.comment){
+    const values = form.getFieldsValue()
+    if (type == 'edit' && !values.comment) {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
@@ -407,7 +407,7 @@ const Details = (props) => {
                     })
                     setEpNo(val)
                   }}>
-                  {eventPointWrite?.writeList?.map((v) => {
+                  {eventPointRead?.readList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

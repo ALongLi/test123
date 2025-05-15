@@ -20,7 +20,7 @@ function TableList(props) {
   //两个path,指向同一个页面，后端请求时区分request,response，两个页面仅此区别
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
   const [dataSource, setDataSource] = useState([])
   const [scenes, setScenes] = useState({})
   const [batchVisible, setBatchVisible] = useState(false)
@@ -36,7 +36,7 @@ function TableList(props) {
       title: 'CP名称',
       dataIndex: 'epNos',
       width: 200,
-      valueEnum: eventPointWrite.selectMap,
+      valueEnum: eventPointRead.selectMap,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -54,7 +54,7 @@ function TableList(props) {
       title: 'CP名称',
       dataIndex: 'epNo',
       width: 200,
-      valueEnum: eventPointWrite.selectMap,
+      valueEnum: eventPointRead.selectMap,
       hideInSearch: true,
     },
     {
