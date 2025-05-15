@@ -153,6 +153,11 @@ const list = (publishType) => {
                 <a className="cancelAudit">终止发布</a>
               </Button>
             )}
+            {record?.status === 'PUBLISHED' && (
+              <Button type="primary" size="small">
+                <a className="rollback">回滚</a>
+              </Button>
+            )}
           </Space>
         </div>
       ),

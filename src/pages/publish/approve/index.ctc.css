@@ -9,12 +9,12 @@
 .w80b{width:80%}
 .w20b{width:20%}
 .tar{text-align:right}
-.mb10{margin-bottom:10px}
+.cFF0000{color:#FF0000}
 .fwb{font-weight:bold}
+.mb10{margin-bottom:10px}
 .fs15{font-size:15px}
 .w100{width:100px}
 .dib{display:inline-block}
-.cFF0000{color:#FF0000}
 .mt10{margin-top:10px}
 .c00710D{color:#00710D}
 .mt20{margin-top:20px}
@@ -22,4 +22,5 @@
 .ofa{overflow:auto}
 .mah500{max-height:500px}
 .ctc-mt20-mb20{margin-top:20px;margin-bottom:20px}
+.ctc-mb10-mt10{margin-bottom:10px;margin-top:10px}
 .ctc-pl10-pr10{padding-left:10px;padding-right:10px}
