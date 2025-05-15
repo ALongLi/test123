@@ -20,9 +20,9 @@ export async function queryList(param) {
     showMsg: 'notification',
   })
 }
-export async function save(param,type) {
+export async function save(param, type) {
   return post({
-    url: `bizContract/${type=='add'?'create':'save'}`,
+    url: `bizContract/${(type === 'add' || type === 'copy') ? 'create' : 'save'}`,
     param,
     showMsg: 'notification',
     loading: true,
@@ -52,7 +52,7 @@ export async function revert(param) {
     loading: true,
   })
 }
-export async function offline(param){
+export async function offline(param) {
   return post({
     url: 'bizContract/offline',
     param,
@@ -60,7 +60,7 @@ export async function offline(param){
     loading: true,
   })
 }
-export async function online(param){
+export async function online(param) {
   return post({
     url: 'bizContract/online',
     param,
@@ -73,7 +73,7 @@ export async function exportContract(param) {
   return post({
     url: `bizContract/exportJson?epNo=${param.epNo}`,
     param,
-    responseType:'blob',
+    responseType: 'blob',
     showMsg: 'notification',
   })
 }
@@ -87,3 +87,10 @@ export async function jsonParse(param) {
   })
 }
 
+export async function getFieldTypeEnum(param) {
+  return get({
+    url: `bizContract/fieldTypeEnum`,
+    param,
+    showMsg: 'notification',
+  })
+}
