@@ -449,7 +449,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow', 'cancelAudit'].includes(className)) {
+    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback'].includes(className)) {
       return
     }
     let { releaseTar: result } = await this.getReleaseTarList({ releaseTarNo })
@@ -524,6 +524,23 @@ class List extends MyBasePage {
           })
         }
       )
+    }
+    if (className == 'rollback') {
+      if (publishType === '0') {
+        const res = await checkBeforeReCreate(
+          { releaseOrderNo: result?.body[0]?.releaseTarNo },
+          false
+        )
+        if (res?.code === '0') {
+          this.onRePublish(result?.body[0]?.releaseTarNo)
+        } else {
+          WarningView({
+            title: '警告',
+            content: <div className="mt20">{res?.message}</div>,
+          })
+          return
+        }
+      }
     }
   }
   onRuleDiff = async (record, event) => {
@@ -813,18 +830,17 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '',reportFiles = [] } = currentTar
+    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '', reportFiles = [] } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    let fileObj = { reportFiles}
+    let fileObj = { reportFiles }
     const params = {
       releaseTarNo,
       releaseVerifyRemark: remark,
       currentStatus: currentTar.status,
       event: puhlishEvent,
       ...fileObj,
-      
     }
     console.log("发布入参", params)
     if (publishType == '0') {
@@ -871,24 +887,24 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFiles && currentTar.reportFiles.length > 0
               ? currentTar?.reportFiles?.map((item) => {
-                                return {
-                                  key: item.fileId,
-                                  uid: item.fileId,
-                                  name: item.fileName,
-                                  status: 'done',
-                                  downloadUrl:
-                                  publishType == '0'
-                                    ? getFetchUrl(
-                                        `configs/rule/release_order/downloadReport/${item.fileId}`
-                                      )
-                                    : getFetchUrlOld(
-                                        this.env,
-                                        `configs/rule/release-tar/downloadReport/${item.fileId}`
-                                      ),
-                                }
-                              }) 
+                return {
+                  key: item.fileId,
+                  uid: item.fileId,
+                  name: item.fileName,
+                  status: 'done',
+                  downloadUrl:
+                    publishType == '0'
+                      ? getFetchUrl(
+                        `configs/rule/release_order/downloadReport/${item.fileId}`
+                      )
+                      : getFetchUrlOld(
+                        this.env,
+                        `configs/rule/release-tar/downloadReport/${item.fileId}`
+                      ),
+                }
+              })
               : [
-               
+
               ]
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -1348,7 +1364,7 @@ class List extends MyBasePage {
                     />
                   </div>
                 </div>
-              
+
                 {publishType == '0' ? (
                   <>
                     <div className="df aic searchItem w30b mt-[20px]">
@@ -1384,7 +1400,7 @@ class List extends MyBasePage {
                     </div>
                   </>
                 )}
-              
+
               </>
             )}
 
@@ -1466,12 +1482,14 @@ class List extends MyBasePage {
     )
   }
   // 历史版本重新发布
-  onRePublish = async () => {
+  onRePublish = async (releaseTarNo) => {
     const { currentTar } = this.state
+    // 回滚传releaseTarNo，重新创建发布单从currentTar.releaseTarNo取
+    const releaseOrderNo = releaseTarNo ? releaseTarNo : currentTar.releaseTarNo
     const {
       publishRedux: { commEnum },
     } = this.props
-    const res = await checkBeforeReCreate({ releaseOrderNo: currentTar.releaseTarNo })
+    const res = await checkBeforeReCreate({ releaseOrderNo })
     if (res?.success) {
       const otherUserContent = res?.body?.DRAFT_BY_OTHER_USER
         ? `${res?.body?.DRAFT_BY_OTHER_USER.join()}：草稿（非本人）\n`
@@ -1501,7 +1519,7 @@ class List extends MyBasePage {
         cancelText: '取消',
         onOk: async (close) => {
           let res = await reCreateAndAddCart({
-            releaseOrderNo: currentTar.releaseTarNo,
+            releaseOrderNo
           })
           if (res.code === '0') {
             const shoppingCart = res?.body
