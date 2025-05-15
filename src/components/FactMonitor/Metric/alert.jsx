@@ -276,6 +276,7 @@ export const AlertCon = (props) => {
                 options={enumData.allUser}
                 defaultValue={owner || []}
                 disabled={type === "view"}
+                allowClear
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'owner', value)
                 }></Select>

@@ -255,6 +255,7 @@ export const Metric = (props) => {
                 style={{ width: '100%' }}
                 options={enumData.allUser}
                 defaultValue={owner || []}
+                allowClear
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'owner', value)
                 }></Select>
