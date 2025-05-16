@@ -1483,13 +1483,13 @@ class List extends MyBasePage {
   }
   // 历史版本重新发布
   onRePublish = async (releaseTarNo) => {
-    const { currentTar } = this.state
-    // 回滚传releaseTarNo，重新创建发布单从currentTar.releaseTarNo取
-    const releaseOrderNo = releaseTarNo ? releaseTarNo : currentTar.releaseTarNo
+    // const { currentTar } = this.state
+    // // 回滚传releaseTarNo，重新创建发布单从currentTar.releaseTarNo取
+    // const releaseOrderNo = releaseTarNo ? releaseTarNo : currentTar.releaseTarNo
     const {
       publishRedux: { commEnum },
     } = this.props
-    const res = await checkBeforeReCreate({ releaseOrderNo })
+    const res = await checkBeforeReCreate({ releaseTarNo })
     if (res?.success) {
       const otherUserContent = res?.body?.DRAFT_BY_OTHER_USER
         ? `${res?.body?.DRAFT_BY_OTHER_USER.join()}：草稿（非本人）\n`
@@ -1519,7 +1519,7 @@ class List extends MyBasePage {
         cancelText: '取消',
         onOk: async (close) => {
           let res = await reCreateAndAddCart({
-            releaseOrderNo
+            releaseTarNo
           })
           if (res.code === '0') {
             const shoppingCart = res?.body
