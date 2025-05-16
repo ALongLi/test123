@@ -34,12 +34,14 @@ export default function Graph(props) {
     body.forEach((graphItem) => {
       const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
       const yData = graphItem.data.map((item) => item[1])
+      const numberData = graphItem.data.map(item => [Number(item[0]), Number(item[1])]);
       graphItem?.sample?.forEach((item) => {
         item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
       })
       graphItem.samplObj = Object.fromEntries(graphItem?.sample || [])
       graphItem.xData = xData
       graphItem.yData = yData
+      graphItem.data = numberData
       graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
@@ -61,11 +63,11 @@ export default function Graph(props) {
     clearInterval(timer)
     timer = setInterval(() => {
       handleGraphData(bypass)
-    }, 1000 * 6)
+    }, 1000 * 60)
     return () => {
       clearInterval(timer)
     }
-  }, [date, bypass])
+  }, [date, bypass, type])
   return (
     <>
       <Card
@@ -125,6 +127,7 @@ export default function Graph(props) {
                   },
                   { label: '十日平均', value: 'avg10' },
                   { label: '移动平均', value: 'ma' },
+                  { label: '命中率', value: 'hitRate' },
                 ]}
                 onChange={(val) => {
                   const filterData = graphDataRef.current?.filter(

@@ -207,11 +207,7 @@ const DetailsView = (props) => {
         editAuth={isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])}
       />
       <Card title="规则命中历史" style={{ marginBottom: '20px' }}>
-        {details?.ruleHiGraph?.xaxis?.length ? (
-          <RuleHitChart data={details.ruleHiGraph} />
-        ) : (
-          <Empty />
-        )}
+        <RuleHitChart ruleNo={ruleNo} type='fast' />
       </Card>
       <div className="details_footer">
         <Space size={'large'}>

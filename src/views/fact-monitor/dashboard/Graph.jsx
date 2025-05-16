@@ -26,7 +26,6 @@ export default function Graph({ roles, query }) {
   const id = searchParams.get('id') || ''
   const handleGraphData = async (bypass) => {
     const { body: basicInfo } = await getDefInfo({ id })
-
     const label = searchParams.get('label') || basicInfo?.name || ''
     nameRef.current = label
     const { body } = await getGraphData({
@@ -37,12 +36,14 @@ export default function Graph({ roles, query }) {
     body.forEach((graphItem) => {
       const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
       const yData = graphItem.data.map((item) => item[1])
+      const numberData = graphItem.data.map(item => [Number(item[0]), Number(item[1])]);
       graphItem?.sample?.forEach((item) => {
         item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
       })
       graphItem.samplObj = Object.fromEntries(graphItem?.sample || [])
       graphItem.xData = xData
       graphItem.yData = yData
+      graphItem.data = numberData
       graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
@@ -68,7 +69,7 @@ export default function Graph({ roles, query }) {
     return () => {
       clearInterval(timer)
     }
-  }, [date, bypass])
+  }, [date, bypass, type])
   return (
     <>
       <Card
@@ -100,21 +101,21 @@ export default function Graph({ roles, query }) {
               options={[
                 isCanOption(roles, ['biz_monitor:view', 'B00000104'])
                   ? {
-                      label: '正式',
-                      value: 'formal',
-                    }
+                    label: '正式',
+                    value: 'formal',
+                  }
                   : null,
                 isCanOption(roles, ['biz_monitor_bypass:view', 'B00000173'])
                   ? {
-                      label: '验证',
-                      value: 'verify',
-                    }
+                    label: '验证',
+                    value: 'verify',
+                  }
                   : null,
                 isCanOption(roles, ['biz_monitor_bypass:view', 'B00000174'])
                   ? {
-                      label: '旁路',
-                      value: 'bypass',
-                    }
+                    label: '旁路',
+                    value: 'bypass',
+                  }
                   : null,
               ].filter(Boolean)}
               onChange={(value) => {
@@ -141,6 +142,7 @@ export default function Graph({ roles, query }) {
                   },
                   { label: '十日平均', value: 'avg10' },
                   { label: '移动平均', value: 'ma' },
+                  { label: '命中率', value: 'hitRate' },
                 ]}
                 onChange={(val) => {
                   const filterData = graphDataRef.current?.filter(
