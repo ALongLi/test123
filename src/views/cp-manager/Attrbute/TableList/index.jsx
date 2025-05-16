@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Table } from 'antd'
@@ -7,6 +7,7 @@ import {
   saveAttributeDict,
   addCategory,
   deleteById,
+  getAttributeCategoryEnumTree
 } from '@/services/cp-manager'
 import { getEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -14,6 +15,32 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
+
+const convertToTreeData = (data) => {
+  const processNode = (obj, level = 0) => {
+    return Object.entries(obj).map(([key, value]) => {
+      const node = {
+        title: key,
+        value: key,
+      };
+      // 处理嵌套对象
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        const children = processNode(value, level + 1);
+        // 空对象处理逻辑
+        if (Object.keys(value).length === 0) {
+          node.isLeaf = true;
+        } else {
+          node.children = children;
+        }
+      } else {
+        node.isLeaf = true;
+      }
+      return node;
+    });
+  };
+  return processNode(data || {});
+};
+
 
 function asyncModal({ title, content }) {
   return new Promise(function (resolve) {
@@ -44,17 +71,43 @@ function TableList(props) {
   const [attrVisible, setAttrVisible] = useState(false)
   const [demandFormValues, setDemandFormValues] = useState({})
   const [type, setType] = useState('edit')
+  const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState('')
   const actionRef = useRef()
   const formRef = useRef()
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
-  // const attributeTypeSelectEnum = getEnumMap(attributeTypeSelect)
+
+  useEffect(() => {
+    const fetchAttributeCategoryEnumTree = async () => {
+      const res = await getAttributeCategoryEnumTree()
+      if (res.code === '0') {
+        const treeData = convertToTreeData(res.body)
+        setAttributeCategoryEnumTree(treeData)
+      }
+    }
+    fetchAttributeCategoryEnumTree()
+  }, [])
+
   const initColumns = [
     {
       title: '属性分类',
       dataIndex: 'categoryCode',
       valueType: 'select',
       valueEnum: attributeCategoryEnum,
+    },
+    {
+      title: '属性分类',
+      dataIndex: 'categoryCode2',
+      valueType: 'treeSelect',
+      fieldProps: {
+        treeData: attributeCategoryEnumTree, // 正确属性名
+        showSearch: true,
+        fieldNames: {
+          label: 'title',
+          value: 'value',
+          children: 'children'
+        }
+      }
     },
     {
       title: '属性类型',
@@ -124,7 +177,7 @@ function TableList(props) {
             查看
           </a>,
         ]
-        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit','B00000029'])) {
+        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
           // 单属性
           menu = menu.concat([
             <a
@@ -144,7 +197,7 @@ function TableList(props) {
           ])
         } else if (
           attributeType == 'Complex' &&
-          isCanOption(roles, ['attribute_dict_complex:edit','B00000029'])
+          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029'])
         ) {
           // 拼接属性
           menu = menu.concat([
@@ -166,7 +219,7 @@ function TableList(props) {
         } else if (
           attributeType == 'System' &&
           !isGlobal &&
-          isCanOption(roles, ['attribute_dict_complex:edit','B00000029','FP30607'])
+          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029', 'FP30607'])
         ) {
           // 拼接属性
           menu = menu.concat([
@@ -364,7 +417,7 @@ function TableList(props) {
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
             if (
-              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit','B00000029','FP30607'])
+              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit', 'B00000029', 'FP30607'])
             ) {
               arr.push(
                 <Button
@@ -384,9 +437,9 @@ function TableList(props) {
           },
         }}
         manualRequest={false}
-        // scroll={{
-        //   x: 1300,
-        // }}
+      // scroll={{
+      //   x: 1300,
+      // }}
       ></ProTable>
       <EditUser
         type={type}

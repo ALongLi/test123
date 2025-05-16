@@ -73,6 +73,17 @@ export async function getViConfigSelectList(ctx) {
   )
 }
 
+// 属性字典-获取分类树
+export async function getAttributeCategoryEnumTree(ctx) {
+  return request(
+    {
+      url: 'attributeCategory/getEnumTree',
+      method: 'GET',
+    },
+    ctx
+  )
+}
+
 // 场景锲约-列表查询
 export async function querySceneContractPageList(param) {
   let res = await request({
