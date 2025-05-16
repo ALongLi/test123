@@ -1196,7 +1196,7 @@ class List extends MyBasePage {
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
-          isButtonShow={republishable}
+          isButtonShow={false}
           // okText={'重新创建发布单'}
           // onOk={() => this.onRePublish()}
           cancelButtonProps={{ style: { display: 'none' } }}>
