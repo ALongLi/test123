@@ -1489,7 +1489,7 @@ class List extends MyBasePage {
     const {
       publishRedux: { commEnum },
     } = this.props
-    const res = await checkBeforeReCreate({ releaseTarNo })
+    const res = await checkBeforeReCreate({ releaseOrderNo: releaseTarNo })
     if (res?.success) {
       const otherUserContent = res?.body?.DRAFT_BY_OTHER_USER
         ? `${res?.body?.DRAFT_BY_OTHER_USER.join()}：草稿（非本人）\n`
@@ -1519,7 +1519,7 @@ class List extends MyBasePage {
         cancelText: '取消',
         onOk: async (close) => {
           let res = await reCreateAndAddCart({
-            releaseTarNo
+            releaseOrderNo: releaseTarNo
           })
           if (res.code === '0') {
             const shoppingCart = res?.body
