@@ -125,7 +125,6 @@ export default function RuleConfig(props) {
           const { name, collapsed, expressionJson, assignmentNode, ...rest } =
             action.getCurrentRowData()
           const logical = expressionJson?.logical
-          debugger
           return (
             <Card
               style={{
@@ -388,7 +387,7 @@ export default function RuleConfig(props) {
               <Row
                 style={{
                   height: collapsed ? '0px' : 'auto',
-                  overflow: 'hidden',
+                  overflow: 'visible',
 
                   transition: 'height 0.3s',
                 }}>

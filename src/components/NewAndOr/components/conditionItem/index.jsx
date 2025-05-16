@@ -12,10 +12,33 @@ import {
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import { treePrefixEnum } from '@/config/common'
 import { deepClone } from '@/utils'
-import { EnglishPrefix, LeftType } from '../../config'
+import { EnglishPrefix, LeftType } from '@/config/common'
 import './index.ctc.css'
 import './index.scss'
 import { debounce, filter } from 'lodash-es'
+
+const screenSize={
+  'large':{
+    left:"500px",
+    right:"30%",
+    dragWidth:"75%"
+  },
+  'large-half':{
+    left:"420px",
+    right:"27%",
+    dragWidth:'80%'
+  },
+  'little':{
+    left:"250px",
+    right:"32%",
+    dragWidth:"78%"
+  },
+  'little-half':{
+    left:"230px",
+    right:"23%",
+    dragWidth:"80%"
+  }
+}
 function Index(props) {
   const {
     masterFlowNo,
@@ -49,18 +72,29 @@ function Index(props) {
     判断是否大尺寸，标准尺寸诸如快速规则、深度规则，父容器整个屏幕
     非大尺寸，有几种：小屏幕、笔记本|pad， 决策流只有1/3屏， 测试阶段的条件表达式一个弹框
   */
-  const isBigSize = () => {
+  const getSceeenType = () => {
+    let screenType=''
     const innerWidth = window.innerWidth > 1600 ? true : false //是否是大屏幕
     if (innerWidth == false) {
       //小屏幕
-      return false
+      if(['flowNode'].includes(configType)){
+        //是抽屉式半弹层
+        return 'little-half'
+      }
+      return 'little'
     }
     if (mode == 'exec') {
       //虽然是大屏幕， 但是测试阶段
-      return false
+      return 'little'
     }
+    if(['flowNode'].includes(configType)){
+      //是大屏幕，但是是抽屉式半弹层
+      return 'large-half'
+    }
+    //兜底大尺寸
+    return 'large'
   }
-  const isLargeScreen = isBigSize() //是否是大屏幕
+  const sceeenType = getSceeenType() //是否是大屏幕
   const initTreeData = () => {
     const common = treeSelectData.list?.filter((item) => {
       if (item.code == 'common') {
@@ -202,12 +236,12 @@ function Index(props) {
   console.log(treeData)
 
   return (
-    <div className={'conditionItem_default'}>
+    <div className={'conditionItem_default'} style={{width:screenSize[sceeenType].dragWidth}}>
       <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
       <div className="calculate__con_leftselect pr">
-        <div className="calculate__con_leftselect-div pa l200 t-20 zi100 w100">
+        <div className="calculate__con_leftselect-div pa r0 t-20 zi100 w100">
           <Tooltip placement="top" title="查看">
             <Button
               icon={<EyeTwoTone className="fs14" />}
@@ -226,7 +260,7 @@ function Index(props) {
         <Tooltip placement="top" title={value.leftValue}>
           <TreeSelect
             showSearch
-            style={{ width: isLargeScreen ? '350px' : '250px', border: styleBorderColor }}
+            style={{ width:screenSize[sceeenType].left, border: styleBorderColor }}
             value={value.leftValue}
             dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
             //数据合并显示文案略有差异
@@ -262,6 +296,7 @@ function Index(props) {
         </Tooltip>
       </div>
       <Select
+       className='ml5 mr5'
         style={{ width: 100, border: styleBorderColor }}
         value={value.operator}
         options={operFilter}
@@ -272,11 +307,11 @@ function Index(props) {
       />
       {['empty', 'notEmpty'].includes(value.operator) ? (
         //为空、不为空，不展示右值
-        <span className="dib" style={{ width: isLargeScreen ? '30%' : '15%' }}></span>
+        <span className="dib" style={{ width:screenSize[sceeenType].right}}></span>
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
-            style={{ width: isLargeScreen ? '30%' : '20%', border: styleBorderColor }}
+            style={{ width: screenSize[sceeenType].right, border: styleBorderColor }}
             // defaultValue={value.rightValue}
             value={value.rightValue}
             placeholder="请输入右值"

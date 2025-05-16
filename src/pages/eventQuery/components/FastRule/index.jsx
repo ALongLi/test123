@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Card, Radio, Row, Col, Table, Modal, Segmented } from 'antd'
 import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { useSelector } from 'react-redux'
 import { resultCode } from '@/views/config/dataType'
 import AuthWrapper from '@/components/AuthWrapper'
@@ -192,7 +193,7 @@ export default function Index(props) {
           title="快照"
           open={isModalVisible}
           onOk={handleCancel}
-          width={1000}
+          width={'70%'}
           footer={null}
           onCancel={handleCancel}>
           <GraphView
@@ -203,6 +204,12 @@ export default function Index(props) {
             mode="view"
             className="mih500 graphBorder w100b graph-strategy-event-container"
           />
+
+          {/* <NewAndOr
+            data={snapshotData?.conditionExpression}
+            highlightID={snapshotData?.highlightID}
+            mode="exec"
+          /> */}
         </Modal>
       </Card>
     </>

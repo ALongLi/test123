@@ -1,0 +1,32 @@
+
+.assign_container{
+
+  .calculate__con_leftassign{
+    display: inline-block;
+    width: 35%;
+    position: relative;
+    .calculate__con_leftassign-div{
+        display: none;
+        position: absolute;
+        z-index: 100;
+        width: 70px;
+        right: 0px;
+        top: -15px;
+    }
+    &-btn {
+      font-size: 8px;
+      height: 25px;
+      width: 25px;
+      &-icon {
+        color: #1890ff;
+        font-size: 12px;
+      }
+    }
+  }
+
+  .calculate__con_leftassign:hover {
+    .calculate__con_leftassign-div {
+      display: block;
+    }
+  }
+}
