@@ -99,7 +99,6 @@ class List extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
     isNoopFlow: false,
-    republishable: false, //是否可以重新发布
   }
   constructor(props) {
     super(props)
@@ -462,21 +461,13 @@ class List extends MyBasePage {
         url: url,
         method: 'GET',
       })
-      let republishable = false
-      if (publishType === '0') {
-        const res = await checkBeforeReCreate(
-          { releaseOrderNo: result?.body[0]?.releaseTarNo },
-          false
-        )
-        republishable = record?.status === 'PUBLISHED' && res?.code === '0'
-      }
+
 
       this.setState(
         {
           currentTar: result.body[0],
           modalViewType: 'edit',
           report: report.body,
-          republishable: republishable,
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -527,19 +518,7 @@ class List extends MyBasePage {
     }
     if (className == 'rollback') {
       if (publishType === '0') {
-        const res = await checkBeforeReCreate(
-          { releaseOrderNo: result?.body[0]?.releaseTarNo },
-          false
-        )
-        if (res?.code === '0') {
-          this.onRePublish(result?.body[0]?.releaseTarNo)
-        } else {
-          WarningView({
-            title: '警告',
-            content: <div className="mt20">{res?.message}</div>,
-          })
-          return
-        }
+        this.onRePublish(result?.body[0]?.releaseTarNo)
       }
     }
   }
@@ -1046,7 +1025,6 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
-      republishable,
     } = this.state
     const { publishRedux } = this.props
     let isReportView = true
@@ -1498,7 +1476,7 @@ class List extends MyBasePage {
         ? `${res?.body?.DRAFT_BY_CURRENT_USER.join()}：草稿（本人）\n`
         : ''
       Modal.confirm({
-        title: '确认要发布此版本？',
+        title: '确认要回滚？',
         icon: <ExclamationCircleOutlined />,
         width: 600,
         content: (
@@ -1552,13 +1530,19 @@ class List extends MyBasePage {
             })
             message.success('添加到待发布清单成功，请创建旁路验证任务')
             close()
-            this.MyModalRef.current.hide()
+            this.MyModalRef.current && this.MyModalRef.current.show()
             this.byPassModalRef.current.show()
           } else {
             close()
           }
         },
       })
+    } else {
+      WarningView({
+        title: '警告',
+        content: <div className="mt20">{res?.message}</div>,
+      })
+      return
     }
   }
   submitByPass = async () => {
