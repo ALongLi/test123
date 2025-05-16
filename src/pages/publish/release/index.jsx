@@ -1197,8 +1197,8 @@ class List extends MyBasePage {
           width={'60%'}
           ref={this.MyModalRef}
           isButtonShow={republishable}
-          okText={'重新创建发布单'}
-          onOk={() => this.onRePublish()}
+          // okText={'重新创建发布单'}
+          // onOk={() => this.onRePublish()}
           cancelButtonProps={{ style: { display: 'none' } }}>
           <ProTableView
             columns={
