@@ -387,8 +387,8 @@ export default function RuleConfig(props) {
               <Row
                 style={{
                   height: collapsed ? '0px' : 'auto',
-                  overflow: 'visible',
-
+                  overflow: 'hidden',
+                  paddingTop:'5px',
                   transition: 'height 0.3s',
                 }}>
                 {/* <Col span={3}> */}

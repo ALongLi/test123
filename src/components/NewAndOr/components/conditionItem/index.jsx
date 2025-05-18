@@ -19,24 +19,24 @@ import { debounce, filter } from 'lodash-es'
 
 const screenSize={
   'large':{
-    left:"500px",
-    right:"30%",
-    dragWidth:"75%"
+    left:"400px",
+    right:"300px",
+    dragWidth:"1050px"
   },
   'large-half':{
     left:"420px",
-    right:"27%",
-    dragWidth:'80%'
+    right:"200px",
+    dragWidth:'850px'
   },
   'little':{
     left:"250px",
-    right:"32%",
-    dragWidth:"78%"
+    right:"200px",
+    dragWidth:'720px'
   },
   'little-half':{
     left:"230px",
-    right:"23%",
-    dragWidth:"80%"
+    right:"150px",
+    dragWidth:"620px"
   }
 }
 function Index(props) {
