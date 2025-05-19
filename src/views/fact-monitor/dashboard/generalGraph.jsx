@@ -56,9 +56,8 @@ export default function Graph(props) {
     })
     const newFilteredData = body?.filter((item) => item.dataType == 'basic' || item.dataType == type)
     if (!isEqual(graphDataRef.current, newFilteredData)) {
-      graphDataRef.current = newFilteredData;
-      setGraphData(newFilteredData);
-      console.timeEnd('handleGraphData执行时间');
+      graphDataRef.current = newFilteredData
+      setGraphData(newFilteredData)
     }
   }, [id, date, type])
 

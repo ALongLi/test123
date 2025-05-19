@@ -25,7 +25,6 @@ export default function Graph({ roles, query }) {
   const searchParams = new URL(location.href).searchParams
   const id = searchParams.get('id') || ''
   const handleGraphData = useCallback(async (bypass) => {
-    console.time('handleGraphData执行时间')
     const { body: basicInfo } = await getDefInfo({ id })
     const label = searchParams.get('label') || basicInfo?.name || ''
     nameRef.current = label
@@ -64,7 +63,6 @@ export default function Graph({ roles, query }) {
     if (!isEqual(graphDataRef.current, newFilteredData)) {
       graphDataRef.current = newFilteredData
       setGraphData(newFilteredData)
-      console.timeEnd('handleGraphData执行时间')
     }
   }, [id, date, type])
 
