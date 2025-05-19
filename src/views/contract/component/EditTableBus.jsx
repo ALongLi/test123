@@ -462,9 +462,7 @@ function Index(props) {
     }
     param['isEdit'] = type == 'view' ? false : true
     const res = await queryFieldList(param)
-
     const newdata = recursion(res.body)
-
     setDataSource(newdata)
     setEditableRowKeys([])
     setSelectedRowKeys([])
@@ -474,39 +472,43 @@ function Index(props) {
   return (
     <div>
       <div className="df aic ml20 mb20">
-        <div className="df aic mr20">
-          <div className="w90">字段名称:</div>
-          <Input
-            onChange={(e) => {
-              paramRef.current.name = e.target.value
-            }}
-          />
-        </div>
-        <div className="df aic mr20">
-          <div className="w90">字段描述:</div>
-          <Input
-            onChange={(e) => {
-              paramRef.current.desc = e.target.value
-            }}
-          />
-        </div>
-        <div className="df aic mr20">
-          <div className="w70">是否必填:</div>
-          <Select
-            style={{ width: '200px' }}
-            options={[
-              { label: '是', value: 'Y' },
-              { label: '否', value: 'N' },
-            ]}
-            allowClear
-            onChange={(value) => {
-              paramRef.current.required = value
-            }}
-          />
-        </div>
-        <Button type="primary" className="mr20" onClick={queryField}>
-          查询
-        </Button>
+        {type === 'view' && (
+          <>
+            <div className="df aic mr20">
+              <div className="w90">字段名称:</div>
+              <Input
+                onChange={(e) => {
+                  paramRef.current.name = e.target.value
+                }}
+              />
+            </div>
+            <div className="df aic mr20">
+              <div className="w90">字段描述:</div>
+              <Input
+                onChange={(e) => {
+                  paramRef.current.desc = e.target.value
+                }}
+              />
+            </div>
+            <div className="df aic mr20">
+              <div className="w70">是否必填:</div>
+              <Select
+                style={{ width: '200px' }}
+                options={[
+                  { label: '是', value: 'Y' },
+                  { label: '否', value: 'N' },
+                ]}
+                allowClear
+                onChange={(value) => {
+                  paramRef.current.required = value
+                }}
+              />
+            </div>
+            <Button type="primary" className="mr20" onClick={queryField}>
+              查询
+            </Button>
+          </>
+        )}
         {type != 'view' && (
           <>
             <Button

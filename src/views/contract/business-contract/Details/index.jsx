@@ -291,24 +291,26 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        <Card className="df jcr">
-          <Button
-            type="primary"
-            className="mr10"
-            onClick={() => {
-              setIsOpen(true)
-            }}>
-            报文导入
-          </Button>
-          <Button type="primary" className="mr10" onClick={exportContr}>
-            契约导出
-          </Button>
-          <Upload {...uploadProps}>
-            <Button type="primary" icon={<UploadOutlined />}>
-              契约导入
+        {type === 'edit' && (
+          <Card className="df jcr">
+            <Button
+              type="primary"
+              className="mr10"
+              onClick={() => {
+                setIsOpen(true)
+              }}>
+              报文导入
             </Button>
-          </Upload>
-        </Card>
+            <Button type="primary" className="mr10" onClick={exportContr}>
+              契约导出
+            </Button>
+            <Upload {...uploadProps}>
+              <Button type="primary" icon={<UploadOutlined />}>
+                契约导入
+              </Button>
+            </Upload>
+          </Card>
+        )}
         <Col span={24}>
           <Card title={'契约入参'}>
             <EditTableBus
