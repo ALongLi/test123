@@ -1242,14 +1242,6 @@ export default function Index(props) {
             // setIsModalVisible(false)
             setGraphNodeObj({ visible: false })
           }}>
-          <GraphView
-            id="graph-strategy-event-modal"
-            graphData={graphNodeObj?.conditionExpression}
-            highlightID={graphNodeObj?.highlightID}
-            mode="view"
-            masterFlowNo={graphNodeObj?.curNode?.parent}
-            className="mih500 graphBorder w100b graph-strategy-event-container"
-          />
           <NewAndOr
             data={graphNodeObj?.conditionExpression}
             highlightID={graphNodeObj?.highlightID}

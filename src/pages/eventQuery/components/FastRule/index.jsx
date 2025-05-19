@@ -50,7 +50,7 @@ export default function Index(props) {
     conditionObj.conditions.forEach((item) => {
       item.conditions.forEach((item2) => {
         const { id, leftValue } = item2
-        if (highlightID.includes(id)) {
+        if(highlightID[id]!=undefined){
           // 高亮的id，运行了，找到运行时的值，快速规则
           item2.runtimeValue = dataSource?.riskFact?.properties[leftValue]
         }
@@ -196,20 +196,11 @@ export default function Index(props) {
           width={'70%'}
           footer={null}
           onCancel={handleCancel}>
-          <GraphView
-            // id="graph-strategy-event"
-            id={'graph-strategy-event' + tabKey}
-            graphData={snapshotData?.conditionExpression}
-            highlightID={snapshotData?.highlightID}
-            mode="view"
-            className="mih500 graphBorder w100b graph-strategy-event-container"
-          />
-
-          {/* <NewAndOr
+          <NewAndOr
             data={snapshotData?.conditionExpression}
             highlightID={snapshotData?.highlightID}
             mode="exec"
-          /> */}
+          />
         </Modal>
       </Card>
     </>
