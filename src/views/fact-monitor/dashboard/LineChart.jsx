@@ -53,7 +53,6 @@ export default function LineChart({
         ? selectedSeries.filter(name => name !== seriesName)
         : [...selectedSeries, seriesName]
       : [seriesName]
-
     setSelectedSeries(newSeries)
   }
 
@@ -117,6 +116,9 @@ export default function LineChart({
         let chartInstance = chartInstanceRef.current
         if (chartInstance) {
           chartInstance.setOption({
+            legend: {
+              data: graphData?.map((item) => item.name),
+            },
             series: graphData?.map((item) => ({
               emphasis: {
                 focus: 'self'
@@ -155,13 +157,11 @@ export default function LineChart({
   }, [dataType])
 
   useEffect(() => {
-    if (graphData?.length > 0) {
-      // 根据visible属性初始化选中系列
-      const initialSelected = graphData
-        .filter(item => item.visible)
-        .map(item => item.name);
-      setSelectedSeries(initialSelected);
-    }
+    setSelectedSeries(prev =>
+      prev.filter(name =>
+        graphData.some(item => item.name === name)
+      )
+    )
   }, [graphData])
 
   useEffect(() => {
@@ -402,7 +402,7 @@ export default function LineChart({
         }
       })
     }
-    if (selectedSeries.length > 0) {
+    if (selectedSeries?.length > 0) {
       const legendSelected = graphData.reduce((acc, cur) => {
         acc[cur.name] = selectedSeries.includes(cur.name)
         return acc

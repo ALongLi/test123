@@ -61,7 +61,6 @@ export default function LineChart({
         ? selectedSeries.filter(attrCode => attrCode !== seriesName)
         : [...selectedSeries, seriesName]
       : [seriesName]
-
     setSelectedSeries(newSeries)
   }
 
@@ -258,12 +257,13 @@ export default function LineChart({
   // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
     // 每次切换预测线时  series数据会刷新 lengend数据不变。
+
     if (graphData?.length > 0) {
       console.log('graphData刷新--', graphData, dataType)
       // console.log("dataRef---",dataRef,chartInstanceRef)
       setFilteredData(graphData?.filter((item) => item.dataType == 'basic'))
       dataRef.current = graphData
-      if (dataRef.current?.length > 0 && chartInstanceRef.current && dataType === 'avg10') {
+      if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
 
         if (chartInstance) {
@@ -333,15 +333,16 @@ export default function LineChart({
   }, [dataType])
 
   useEffect(() => {
-    if (graphData?.length > 0) {
-      // 根据visible属性初始化选中系列
-      const initialSelected = graphData
-        .filter(item => item.visible)
-        .map(item => item.attrCode);
-
-      setSelectedSeries(initialSelected);
-    }
+    setSelectedSeries(prev =>
+      prev.filter(attrCode =>
+        graphData.some(item => item.attrCode === attrCode)
+      )
+    )
   }, [graphData])
+
+
+
+
 
   const getSampleData = async (attrCode, sampleTime) => {
     let res = await getAttrSampleData({
@@ -618,7 +619,7 @@ export default function LineChart({
         getSampleData(params.seriesName, params.data[0])
       })
     }
-    if (selectedSeries.length > 0) {
+    if (selectedSeries?.length > 0) {
       const legendSelected = graphData.reduce((acc, cur) => {
         acc[cur.attrCode] = selectedSeries.includes(cur.attrCode)
         return acc
@@ -627,7 +628,7 @@ export default function LineChart({
     }
     const initialSelected = graphData
       .filter(item => item.visible)
-      .map(item => item.name)
+      .map(item => item.attrCode)
     setSelectedSeries(initialSelected)
     chartInstance.dispatchAction({
       type: 'takeGlobalCursor',
@@ -678,7 +679,7 @@ export default function LineChart({
               style: { cursor: 'pointer' }
             })}
             rowClassName={(record) =>
-              selectedSeries.includes(record.attrCode) ? 'selected-highlight-row' : ''
+              selectedSeries?.includes(record?.attrCode) ? 'selected-highlight-row' : ''
             }
           />
         </>
