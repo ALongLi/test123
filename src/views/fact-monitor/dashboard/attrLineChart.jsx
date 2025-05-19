@@ -213,7 +213,7 @@ export default function LineChart({
         series: filteredLineData?.map((item) => ({
           name: item.attrCode,
           type: item.dataType === 'basic' ? 'bar' : 'line',
-          showSymbol: item.dataType !== 'basic',
+          showSymbol: item.dataType === 'hitRate',
           yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
           xAxisIndex: 0,
           itemStyle: {
@@ -303,7 +303,7 @@ export default function LineChart({
             series: graphData?.map((item) => ({
               name: item.attrCode,
               type: item.dataType === 'basic' ? 'bar' : 'line',
-              showSymbol: item.dataType !== 'basic',
+              showSymbol: item.dataType === 'hitRate',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
               itemStyle: {
@@ -525,7 +525,7 @@ export default function LineChart({
         },
         name: item.attrCode,
         type: item.dataType === 'basic' ? 'bar' : 'line',
-        showSymbol: item.dataType !== 'basic',
+        showSymbol: item.dataType === 'hitRate',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
         itemStyle: {
