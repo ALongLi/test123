@@ -16,12 +16,6 @@ export default function LineChart({
   date,
   type = 'small',
 }) {
-  useEffect(() => {
-    console.log('组件渲染了')
-    return () => {
-      console.log('组件卸载了')
-    }
-  })
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
   const [selectedSeries, setSelectedSeries] = useState([])
