@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { getAttrSampleData } from '@/services/fact-monitor/dashboard'
 import * as echarts from 'echarts'
 import { List, Modal, Table, Typography, message, Descriptions, Input } from 'antd'
@@ -212,7 +212,7 @@ export default function LineChart({
         ],
         series: filteredLineData?.map((item) => ({
           name: item.attrCode,
-          type: item.dataType === 'basic' ? 'bar' : 'line',
+          type: 'line',
           showSymbol: item.dataType === 'hitRate',
           yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
           xAxisIndex: 0,
@@ -302,7 +302,7 @@ export default function LineChart({
             },
             series: graphData?.map((item) => ({
               name: item.attrCode,
-              type: item.dataType === 'basic' ? 'bar' : 'line',
+              type: 'line',
               showSymbol: item.dataType === 'hitRate',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
@@ -330,28 +330,8 @@ export default function LineChart({
   useEffect(() => {
     setSearchText('')
   }, [dataType])
-  useEffect(() => {
-    if (graphData?.length > 0) {
-      // 根据visible属性初始化选中系列
-      const initialSelected = graphData
-        .filter(item => item.visible)
-        .map(item => item.attrCode);
 
-      setSelectedSeries(initialSelected);
-    }
-  }, [graphData])
-  const handleKeyDown = (event) => {
-    // ctrl
-    if (event.keyCode == 17) {
-      ctrlDownRef.current = true
-    }
-  }
-  const handleKeyUpp = (event) => {
-    // ctrl
-    if (event.keyCode == 17) {
-      ctrlDownRef.current = false
-    }
-  }
+
   const getSampleData = async (attrCode, sampleTime) => {
     let res = await getAttrSampleData({
       attrCode: attrCode,
@@ -372,19 +352,39 @@ export default function LineChart({
       message.error(res.message)
     }
   }
+  const handleKeyDown = useCallback((event) => {
+    // ctrl
+    if (event.keyCode == 17) {
+      ctrlDownRef.current = true
+    }
+  }, [])
+  const handleKeyUpp = useCallback((event) => {
+    // ctrl
+    if (event.keyCode == 17) {
+      ctrlDownRef.current = false
+    }
+  }, [])
+  const handleResize = useCallback(() => {
+    chartInstanceRef.current && chartInstanceRef.current?.resize()
+  }, [])
+
   useEffect(() => {
-    window.addEventListener('resize', handleResize)
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
       chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
       chartInstanceRef.current && chartInstanceRef.current.dispose()
       chartInstanceRef.current = null
-      window.removeEventListener('resize', handleResize)
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUpp)
     }
   }, [])
+
+  useEffect(() => {
+    const resizeHandler = () => handleResize()
+    window.addEventListener('resize', resizeHandler)
+    return () => window.removeEventListener('resize', resizeHandler)
+  }, [handleResize])
   // 图表加载开始
   // 清理函数
   const cleanupChartEvents = () => {
@@ -614,6 +614,10 @@ export default function LineChart({
       }, {})
       options.legend.selected = legendSelected
     }
+    const initialSelected = graphData
+      .filter(item => item.visible)
+      .map(item => item.name)
+    setSelectedSeries(initialSelected)
     chartInstance.dispatchAction({
       type: 'takeGlobalCursor',
       key: 'dataZoomSelect',
@@ -621,9 +625,7 @@ export default function LineChart({
     })
   }
   // 图表加载完成
-  const handleResize = () => {
-    chartInstanceRef.current && chartInstanceRef.current?.resize()
-  }
+
   const handlePageChange = (page) => {
     setCurrentPage(page)
   }

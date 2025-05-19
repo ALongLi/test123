@@ -139,7 +139,6 @@ export default function LineChart({
       } else {
         renderChart()
       }
-
       dataRef.current = graphData
     }
   }, [graphData])
