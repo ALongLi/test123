@@ -327,10 +327,21 @@ export default function LineChart({
     chartInstanceRef.current = null
     setSearchText('')
   }, [bypass, date, sceneCode])
+
   useEffect(() => {
     setSearchText('')
   }, [dataType])
 
+  useEffect(() => {
+    if (graphData?.length > 0) {
+      // 根据visible属性初始化选中系列
+      const initialSelected = graphData
+        .filter(item => item.visible)
+        .map(item => item.attrCode);
+
+      setSelectedSeries(initialSelected);
+    }
+  }, [graphData])
 
   const getSampleData = async (attrCode, sampleTime) => {
     let res = await getAttrSampleData({
@@ -524,7 +535,7 @@ export default function LineChart({
           focus: 'self'
         },
         name: item.attrCode,
-        type: item.dataType === 'basic' ? 'bar' : 'line',
+        type: 'line',
         showSymbol: item.dataType === 'hitRate',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,

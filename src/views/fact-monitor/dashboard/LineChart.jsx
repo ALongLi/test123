@@ -155,6 +155,16 @@ export default function LineChart({
   }, [dataType])
 
   useEffect(() => {
+    if (graphData?.length > 0) {
+      // 根据visible属性初始化选中系列
+      const initialSelected = graphData
+        .filter(item => item.visible)
+        .map(item => item.name);
+      setSelectedSeries(initialSelected);
+    }
+  }, [graphData])
+
+  useEffect(() => {
     chartInstanceRef.current?.dispose()
     chartInstanceRef.current = null
   }, [date, bypass])
