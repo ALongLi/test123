@@ -33,8 +33,10 @@ function Index(props) {
     })
   }
   const newfieldsData = recursion(fieldsData)
+  console.log("🚀 ~ Index ~ newfieldsData:", newfieldsData)
 
   const [dataSource, setDataSource] = useState(newfieldsData)
+  console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState(ids)

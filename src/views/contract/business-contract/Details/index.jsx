@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
+import React, { useState, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import {
   Form,
@@ -10,24 +10,19 @@ import {
   Space,
   Button,
   message,
-  notification,
-  TreeSelect,
   Modal,
   Upload,
 } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 const { TextArea } = Input
-import { connect } from 'react-redux'
 import { save, exportContract, jsonParse } from '@/services/business-contract'
 import styles from './index.module.scss'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { querystring } from '@ctrip/nfes-util'
-import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import ProForm from '@ant-design/pro-form'
 import { generateUUID } from '@/utils'
 import { getNSEFetchUrl } from '@/config'
-import { EditTableBus, History } from '../../component'
+import { EditTableBus } from '../../component'
 import MyEditor from '@/components/MyEditor'
-import { cloneDeep } from 'lodash-es'
+import { v4 as uuidv4 } from 'uuid'
 import './index.ctc.css'
 
 const FormItem = Form.Item
@@ -41,6 +36,23 @@ const layout = {
     sm: { span: 10 },
   },
 }
+function processFields(fields, level = 0) {
+  return fields.map(field => {
+    const { configNo, children, ...rest } = field
+    const processed = {
+      id: uuidv4(),
+      level,  // 添加层级字段
+      ...rest
+    }
+
+    // 递归处理子字段时层级+1
+    if (children?.length) {
+      processed.children = processFields(children, level + 1)
+    }
+    return processed
+  })
+}
+
 
 const Details = (props) => {
   const { query, goto } = props
@@ -50,7 +62,7 @@ const Details = (props) => {
   const [fileList, setFileList] = useState([])
   const [param, setParam] = useState(() => {
     let tmp = { input: [], output: [] }
-    if (type == 'edit' || type == 'copy') {
+    if (type == 'edit') {
       details.fields?.forEach((item) => {
         if (item.validateType == 'REQUEST') {
           tmp.input.push(item)
@@ -58,6 +70,9 @@ const Details = (props) => {
           tmp.output.push(item)
         }
       })
+    } else if (type == 'copy') {
+      tmp.input = processFields(details.fields?.requestFieldList || [])
+      tmp.output = processFields(details.fields?.responseFieldList || [])
     }
     return tmp
   })
