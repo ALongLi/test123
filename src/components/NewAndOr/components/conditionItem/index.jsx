@@ -21,7 +21,7 @@ const screenSize={
   'large':{
     left:"400px",
     right:"300px",
-    dragWidth:"1050px"
+    dragWidth:"950px"
   },
   'large-half':{
     left:"420px",
