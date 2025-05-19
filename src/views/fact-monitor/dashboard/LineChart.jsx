@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 
 import { getGraphSample } from '@/services/fact-monitor/dashboard'
 import { List, message, Modal, Table, Typography } from 'antd'
@@ -16,6 +16,12 @@ export default function LineChart({
   date,
   type = 'small',
 }) {
+  useEffect(() => {
+    console.log('组件渲染了')
+    return () => {
+      console.log('组件卸载了')
+    }
+  })
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
   const [selectedSeries, setSelectedSeries] = useState([])
@@ -122,7 +128,7 @@ export default function LineChart({
                 focus: 'self'
               },
               name: item.name,
-              type: item.dataType === 'basic' ? 'bar' : 'line',
+              type: 'line',
               showSymbol: item.dataType !== 'basic',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
@@ -154,48 +160,45 @@ export default function LineChart({
       dataRef.current = graphData
     }
   }, [dataType])
-  useEffect(() => {
-    setSelectedSeries(prev =>
-      prev.filter(name =>
-        graphData.some(item => item.name === name)
-      )
-    );
-  }, [graphData])
 
   useEffect(() => {
     chartInstanceRef.current?.dispose()
     chartInstanceRef.current = null
-  }, [date])
-  useEffect(() => {
-    chartInstanceRef.current?.dispose()
-    chartInstanceRef.current = null
-  }, [bypass])
+  }, [date, bypass])
 
-  const handleKeyDown = (event) => {
+  const handleKeyDown = useCallback((event) => {
     // ctrl
     if (event.keyCode == 17) {
       ctrlDownRef.current = true
     }
-  }
-  const handleKeyUpp = (event) => {
+  }, [])
+  const handleKeyUpp = useCallback((event) => {
     // ctrl
     if (event.keyCode == 17) {
       ctrlDownRef.current = false
     }
-  }
+  }, [])
+  const handleResize = useCallback(() => {
+    chartInstanceRef.current && chartInstanceRef.current?.resize()
+  }, [])
   useEffect(() => {
-    window.addEventListener('resize', handleResize)
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
       chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
       chartInstanceRef.current && chartInstanceRef.current.dispose()  // 销毁实例
       chartInstanceRef.current = null  // 清除引用
-      window.removeEventListener('resize', handleResize)
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUpp)
     }
   }, [])
+
+  useEffect(() => {
+    const resizeHandler = () => handleResize()
+    window.addEventListener('resize', resizeHandler)
+    return () => window.removeEventListener('resize', resizeHandler)
+  }, [handleResize])
+
   // 清理函数
   const cleanupChartEvents = () => {
     const chart = chartInstanceRef.current;
@@ -300,7 +303,7 @@ export default function LineChart({
           focus: 'self'
         },
         name: item.name,
-        type: item.dataType === 'basic' ? 'bar' : 'line',
+        type: 'line',
         showSymbol: item.dataType !== 'basic',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
@@ -343,7 +346,6 @@ export default function LineChart({
             axisLabel: {
               show: type == 'large' ? true : false,
               formatter: (value) => {
-                // 自定义时间格式，例如显示为 "HH:mm"
                 return echarts.time.format(value, '{HH}:{mm}', false);
               }
             },
@@ -356,7 +358,6 @@ export default function LineChart({
               show: type == 'large' ? true : false,
               interval: 'auto',
               formatter: (value) => {
-                // 自定义时间格式，例如显示为 "HH:mm"
                 return echarts.time.format(value, '{HH}:{mm}', false);
               }
             },
@@ -416,9 +417,8 @@ export default function LineChart({
       dataZoomSelectActive: true,
     })
   }
-  const handleResize = () => {
-    chartInstanceRef.current && chartInstanceRef.current?.resize()
-  }
+
+
   return (
     <>
       <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>
