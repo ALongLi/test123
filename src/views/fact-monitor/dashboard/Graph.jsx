@@ -15,8 +15,6 @@ function disabledDate(current) {
 }
 
 export default function Graph({ roles, query }) {
-
-
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
@@ -24,11 +22,10 @@ export default function Graph({ roles, query }) {
   const graphDataRef = useRef()
   const nameRef = useRef()
   const navigate = useNavigate()
-
   const searchParams = new URL(location.href).searchParams
   const id = searchParams.get('id') || ''
   const handleGraphData = useCallback(async (bypass) => {
-    console.time('handleGraphData执行时间');
+    console.time('handleGraphData执行时间')
     const { body: basicInfo } = await getDefInfo({ id })
     const label = searchParams.get('label') || basicInfo?.name || ''
     nameRef.current = label
@@ -62,13 +59,12 @@ export default function Graph({ roles, query }) {
       graphItem.yData = yData
       graphItem.data = numberData
       graphItem.yDataChunk = chunk(yData, 60)
-    });
-    console.log("🚀 ~ handleGraphData ~ body:", body)
+    })
     const newFilteredData = body?.filter((item) => item.dataType == 'basic' || item.dataType == type)
     if (!isEqual(graphDataRef.current, newFilteredData)) {
-      graphDataRef.current = newFilteredData;
-      setGraphData(newFilteredData);
-      console.timeEnd('handleGraphData执行时间');
+      graphDataRef.current = newFilteredData
+      setGraphData(newFilteredData)
+      console.timeEnd('handleGraphData执行时间')
     }
   }, [id, date, type])
 
