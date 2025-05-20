@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 
 import { getGraphSample } from '@/services/fact-monitor/dashboard'
 import { List, message, Modal, Table, Typography } from 'antd'
@@ -53,7 +53,6 @@ export default function LineChart({
         ? selectedSeries.filter(name => name !== seriesName)
         : [...selectedSeries, seriesName]
       : [seriesName]
-
     setSelectedSeries(newSeries)
   }
 
@@ -117,20 +116,15 @@ export default function LineChart({
         let chartInstance = chartInstanceRef.current
         if (chartInstance) {
           chartInstance.setOption({
+            legend: {
+              data: graphData?.map((item) => item.name),
+            },
             series: graphData?.map((item) => ({
-              emphasis: {
-                focus: 'self'
-              },
               name: item.name,
-              type: item.dataType === 'basic' ? 'bar' : 'line',
-              showSymbol: item.dataType !== 'basic',
+              type: 'line',
+              showSymbol: item.dataType === 'hitRate',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
-              itemStyle: {
-                emphasis: {
-                  borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-                },
-              },
               smooth: true,
               data: item.data,
             })),
@@ -139,7 +133,6 @@ export default function LineChart({
       } else {
         renderChart()
       }
-
       dataRef.current = graphData
     }
   }, [graphData])
@@ -154,48 +147,53 @@ export default function LineChart({
       dataRef.current = graphData
     }
   }, [dataType])
+
   useEffect(() => {
     setSelectedSeries(prev =>
       prev.filter(name =>
         graphData.some(item => item.name === name)
       )
-    );
+    )
   }, [graphData])
 
-  useEffect(() => {
-    chartInstanceRef.current?.dispose()
-    chartInstanceRef.current = null
-  }, [date])
-  useEffect(() => {
-    chartInstanceRef.current?.dispose()
-    chartInstanceRef.current = null
-  }, [bypass])
+  // useEffect(() => {
+  //   chartInstanceRef.current?.dispose()
+  //   chartInstanceRef.current = null
+  // }, [date, bypass])
 
-  const handleKeyDown = (event) => {
+  const handleKeyDown = useCallback((event) => {
     // ctrl
     if (event.keyCode == 17) {
       ctrlDownRef.current = true
     }
-  }
-  const handleKeyUpp = (event) => {
+  }, [])
+  const handleKeyUpp = useCallback((event) => {
     // ctrl
     if (event.keyCode == 17) {
       ctrlDownRef.current = false
     }
-  }
+  }, [])
+  const handleResize = useCallback(() => {
+    chartInstanceRef.current && chartInstanceRef.current?.resize()
+  }, [])
   useEffect(() => {
-    window.addEventListener('resize', handleResize)
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
       chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
       chartInstanceRef.current && chartInstanceRef.current.dispose()  // 销毁实例
       chartInstanceRef.current = null  // 清除引用
-      window.removeEventListener('resize', handleResize)
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUpp)
     }
   }, [])
+
+  useEffect(() => {
+    const resizeHandler = () => handleResize()
+    window.addEventListener('resize', resizeHandler)
+    return () => window.removeEventListener('resize', resizeHandler)
+  }, [handleResize])
+
   // 清理函数
   const cleanupChartEvents = () => {
     const chart = chartInstanceRef.current;
@@ -218,6 +216,7 @@ export default function LineChart({
     //配置项(数据都来自于props)
 
     let options = {
+      animation: false,
       tooltip: {
         trigger: 'axis',
       },
@@ -296,12 +295,9 @@ export default function LineChart({
       ],
 
       series: graphData?.map((item) => ({
-        emphasis: {
-          focus: 'self'
-        },
         name: item.name,
-        type: item.dataType === 'basic' ? 'bar' : 'line',
-        showSymbol: item.dataType !== 'basic',
+        type: 'line',
+        showSymbol: item.dataType === 'hitRate',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
         smooth: true,
@@ -343,7 +339,6 @@ export default function LineChart({
             axisLabel: {
               show: type == 'large' ? true : false,
               formatter: (value) => {
-                // 自定义时间格式，例如显示为 "HH:mm"
                 return echarts.time.format(value, '{HH}:{mm}', false);
               }
             },
@@ -356,7 +351,6 @@ export default function LineChart({
               show: type == 'large' ? true : false,
               interval: 'auto',
               formatter: (value) => {
-                // 自定义时间格式，例如显示为 "HH:mm"
                 return echarts.time.format(value, '{HH}:{mm}', false);
               }
             },
@@ -370,6 +364,26 @@ export default function LineChart({
         key: 'dataZoomSelect',
         dataZoomSelectActive: true,
       })
+      if (chartInstance) {
+        chartInstance.setOption({
+          legend: {
+            data: dataRef?.current?.map((item) => item.name),
+          },
+          series: dataRef?.current?.map((item) => ({
+            name: item.name,
+            type: 'line',
+            showSymbol: item.dataType === 'hitRate',
+            yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+            xAxisIndex: 0,
+            smooth: true,
+            data: item.data,
+          })),
+        })
+        const initialSelected = dataRef?.current
+          ?.filter(item => item.visible)
+          ?.map(item => item.name)
+        setSelectedSeries(initialSelected)
+      }
     })
     // chartInstance.getZr().off('click')
     if (showTable) {
@@ -398,7 +412,7 @@ export default function LineChart({
         }
       })
     }
-    if (selectedSeries.length > 0) {
+    if (selectedSeries?.length > 0) {
       const legendSelected = graphData.reduce((acc, cur) => {
         acc[cur.name] = selectedSeries.includes(cur.name)
         return acc
@@ -416,9 +430,8 @@ export default function LineChart({
       dataZoomSelectActive: true,
     })
   }
-  const handleResize = () => {
-    chartInstanceRef.current && chartInstanceRef.current?.resize()
-  }
+
+
   return (
     <>
       <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>

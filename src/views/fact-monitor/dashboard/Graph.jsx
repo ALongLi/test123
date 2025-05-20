@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { getGraphData, getDefInfo } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space, Button, Segmented } from 'antd'
 import { chunk } from 'lodash-es'
@@ -9,6 +9,7 @@ import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
 import { RollbackOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
+import isEqual from 'lodash/isEqual';
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
@@ -21,10 +22,9 @@ export default function Graph({ roles, query }) {
   const graphDataRef = useRef()
   const nameRef = useRef()
   const navigate = useNavigate()
-
   const searchParams = new URL(location.href).searchParams
   const id = searchParams.get('id') || ''
-  const handleGraphData = async (bypass) => {
+  const handleGraphData = useCallback(async (bypass) => {
     const { body: basicInfo } = await getDefInfo({ id })
     const label = searchParams.get('label') || basicInfo?.name || ''
     nameRef.current = label
@@ -34,31 +34,38 @@ export default function Graph({ roles, query }) {
       flowType: bypass,
     })
     body.forEach((graphItem) => {
-      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
-      const yData = graphItem.data.map((item) => item[1])
-      const numberData = graphItem.data.map(item => [Number(item[0]), Number(item[1])]);
-      graphItem?.sample?.forEach((item) => {
-        item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
+      const { data, sample } = graphItem
+      const xData = []
+      const yData = []
+      const numberData = data.map(([x, y]) => {
+        const formattedX = moment(x).format('YYYY-MM-DD HH:mm:ss')
+        xData.push(formattedX)
+        yData.push(y)
+
+        return [Number(x), Number(y)]
       })
-      graphItem.samplObj = Object.fromEntries(graphItem?.sample || [])
+      // 格式化 sample 数据
+      if (sample) {
+        sample.forEach((item) => {
+          item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
+        })
+        graphItem.samplObj = Object.fromEntries(sample)
+      } else {
+        graphItem.samplObj = {}
+      }
+      // 更新 graphItem 属性
       graphItem.xData = xData
       graphItem.yData = yData
       graphItem.data = numberData
       graphItem.yDataChunk = chunk(yData, 60)
     })
-    graphDataRef.current = body
-    setGraphData(body?.filter((item) => item.dataType == 'basic' || item.dataType == type))
-  }
-  const bypassChange = () => {
-    let newbypass = bypass
-    if (newbypass == 0) {
-      newbypass = 1
-    } else {
-      newbypass = 0
+    const newFilteredData = body?.filter((item) => item.dataType == 'basic' || item.dataType == type)
+    if (!isEqual(graphDataRef.current, newFilteredData)) {
+      graphDataRef.current = newFilteredData
+      setGraphData(newFilteredData)
     }
-    setByPass(newbypass)
-    handleGraphData(newbypass)
-  }
+  }, [id, date, type])
+
   useEffect(() => {
     let timer
     handleGraphData(bypass)
@@ -69,7 +76,8 @@ export default function Graph({ roles, query }) {
     return () => {
       clearInterval(timer)
     }
-  }, [date, bypass, type])
+  }, [handleGraphData, bypass])
+
   return (
     <>
       <Card
@@ -120,7 +128,6 @@ export default function Graph({ roles, query }) {
               ].filter(Boolean)}
               onChange={(value) => {
                 setByPass(value)
-                handleGraphData(value)
               }}
             />
           </div>
@@ -150,6 +157,7 @@ export default function Graph({ roles, query }) {
                   )
                   console.log('clickfilterData----', filterData)
                   console.log('graphDataRef----', graphDataRef.current)
+                  graphDataRef.current = filterData
                   setGraphData(filterData)
                   setType(val)
                 }}></Select>

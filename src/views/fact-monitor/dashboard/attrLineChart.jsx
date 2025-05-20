@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { getAttrSampleData } from '@/services/fact-monitor/dashboard'
 import * as echarts from 'echarts'
 import { List, Modal, Table, Typography, message, Descriptions, Input } from 'antd'
@@ -61,7 +61,6 @@ export default function LineChart({
         ? selectedSeries.filter(attrCode => attrCode !== seriesName)
         : [...selectedSeries, seriesName]
       : [seriesName]
-
     setSelectedSeries(newSeries)
   }
 
@@ -91,11 +90,16 @@ export default function LineChart({
     const filteredLineData = graphData.filter((item) =>
       item.attrCode.toLowerCase().includes(value?.toLowerCase())
     )
+    const newSelected = filteredLineData
+      .filter(item => item.visible)
+      .map(item => item.attrCode)
+    setSelectedSeries(newSelected)
     setFilteredData(filteredTableData)
     dataRef.current = filteredLineData
     let chartInstance = chartInstanceRef.current
     chartInstance.setOption(
       {
+        animation: false,
         tooltip: {
           trigger: 'axis',
 
@@ -212,15 +216,10 @@ export default function LineChart({
         ],
         series: filteredLineData?.map((item) => ({
           name: item.attrCode,
-          type: item.dataType === 'basic' ? 'bar' : 'line',
-          showSymbol: item.dataType !== 'basic',
+          type: 'line',
+          showSymbol: item.dataType === 'hitRate',
           yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
           xAxisIndex: 0,
-          itemStyle: {
-            emphasis: {
-              borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-            },
-          },
           data: item.data,
         })),
       },
@@ -258,33 +257,18 @@ export default function LineChart({
   // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
     // 每次切换预测线时  series数据会刷新 lengend数据不变。
+
     if (graphData?.length > 0) {
       console.log('graphData刷新--', graphData, dataType)
       // console.log("dataRef---",dataRef,chartInstanceRef)
       setFilteredData(graphData?.filter((item) => item.dataType == 'basic'))
       dataRef.current = graphData
-      if (dataRef.current?.length > 0 && chartInstanceRef.current && dataType === 'avg10') {
+      if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
 
         if (chartInstance) {
           let option = {
-            xAxis: [
-              {
-                type: 'time',
-                boundaryGap: false,
-                maxInterval: 3600 * 1000,
-                minInterval: 60 * 1000,
-                // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
-                alignTicks: true,
-                axisLabel: {
-                  show: type == 'large' ? true : false,
-                  formatter: (value) => {
-                    return echarts.time.format(value, '{HH}:{mm}', false);
-                  }
-
-                },
-              },
-            ],
+            animation: false,
             legend: {
               data: graphData
                 ?.sort((a, b) => {
@@ -302,15 +286,10 @@ export default function LineChart({
             },
             series: graphData?.map((item) => ({
               name: item.attrCode,
-              type: item.dataType === 'basic' ? 'bar' : 'line',
-              showSymbol: item.dataType !== 'basic',
+              type: 'line',
+              showSymbol: item.dataType === 'hitRate',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
-              itemStyle: {
-                emphasis: {
-                  borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-                },
-              },
               data: item.data,
             })),
           }
@@ -320,38 +299,23 @@ export default function LineChart({
         renderChart()
       }
     }
-  }, [graphData, dataType])
+  }, [graphData])
 
   useEffect(() => {
     chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
     setSearchText('')
-  }, [bypass, date, sceneCode])
-  useEffect(() => {
-    setSearchText('')
-  }, [dataType])
-  useEffect(() => {
-    if (graphData?.length > 0) {
-      // 根据visible属性初始化选中系列
-      const initialSelected = graphData
-        .filter(item => item.visible)
-        .map(item => item.attrCode);
+  }, [bypass, date, sceneCode, dataType])
 
-      setSelectedSeries(initialSelected);
-    }
+
+  useEffect(() => {
+    setSelectedSeries(prev =>
+      prev.filter(attrCode =>
+        graphData.some(item => item.attrCode === attrCode)
+      )
+    )
   }, [graphData])
-  const handleKeyDown = (event) => {
-    // ctrl
-    if (event.keyCode == 17) {
-      ctrlDownRef.current = true
-    }
-  }
-  const handleKeyUpp = (event) => {
-    // ctrl
-    if (event.keyCode == 17) {
-      ctrlDownRef.current = false
-    }
-  }
+
   const getSampleData = async (attrCode, sampleTime) => {
     let res = await getAttrSampleData({
       attrCode: attrCode,
@@ -372,19 +336,39 @@ export default function LineChart({
       message.error(res.message)
     }
   }
+  const handleKeyDown = useCallback((event) => {
+    // ctrl
+    if (event.keyCode == 17) {
+      ctrlDownRef.current = true
+    }
+  }, [])
+  const handleKeyUpp = useCallback((event) => {
+    // ctrl
+    if (event.keyCode == 17) {
+      ctrlDownRef.current = false
+    }
+  }, [])
+  const handleResize = useCallback(() => {
+    chartInstanceRef.current && chartInstanceRef.current?.resize()
+  }, [])
+
   useEffect(() => {
-    window.addEventListener('resize', handleResize)
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
       chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
       chartInstanceRef.current && chartInstanceRef.current.dispose()
       chartInstanceRef.current = null
-      window.removeEventListener('resize', handleResize)
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUpp)
     }
   }, [])
+
+  useEffect(() => {
+    const resizeHandler = () => handleResize()
+    window.addEventListener('resize', resizeHandler)
+    return () => window.removeEventListener('resize', resizeHandler)
+  }, [handleResize])
   // 图表加载开始
   // 清理函数
   const cleanupChartEvents = () => {
@@ -393,6 +377,7 @@ export default function LineChart({
       chart.off('click')
       chart.off('legendselectchanged')
       chart.off('dataZoom')
+      chart.off('restore')
     }
   };
   const renderChart = () => {
@@ -405,9 +390,9 @@ export default function LineChart({
     // chartInstance.clear()
     //配置项(数据都来自于props)
     let options = {
+      animation: false,
       tooltip: {
         trigger: 'axis',
-
         position: function (point, params, dom, rect, size) {
           // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
           // 提示框位置
@@ -520,25 +505,16 @@ export default function LineChart({
         },
       ],
       series: graphData?.map((item) => ({
-        emphasis: {
-          focus: 'self'
-        },
         name: item.attrCode,
-        type: item.dataType === 'basic' ? 'bar' : 'line',
-        showSymbol: item.dataType !== 'basic',
+        type: 'line',
+        showSymbol: item.dataType === 'hitRate',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
-        itemStyle: {
-          emphasis: {
-            borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-          },
-        },
         data: item.data,
       })),
     }
     // 每次重置的时候 设置notMerge: true 把上次的数据清空
     options && chartInstance.setOption(options, { notMerge: true, lazyUpdate: true })
-    chartInstance.off('legendselectchanged')
     // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
       const isCtrlPressed = ctrlDownRef.current;
@@ -565,7 +541,6 @@ export default function LineChart({
         return
       }
     })
-    chartInstance.off('dataZoom')
     chartInstance.on('dataZoom', ({ batch }) => {
       const { start, end } = batch[0]
       if (start == 0 && end == 100) {
@@ -593,7 +568,45 @@ export default function LineChart({
         })
       }
     })
-    chartInstance.off('click')
+    chartInstance.on('restore', ({ batch }) => {
+      chartInstance.dispatchAction({
+        type: 'takeGlobalCursor',
+        key: 'dataZoomSelect',
+        dataZoomSelectActive: true,
+      })
+      if (chartInstance) {
+        let option = {
+          legend: {
+            data: graphData
+              ?.sort((a, b) => {
+                if (a.visible === b.visible) return 0 // 如果两者都是 true 或 false，则保持原有顺序
+                if (a.visible) return -1 // 如果a是true而b是false，则a排在b前面
+                return 1 // 如果a是false而b是true，则b排在a前面
+              })
+              .map((item) => item.attrCode),
+            selected: dataRef?.current?.reduce((acc, cur) => {
+              acc[cur.attrCode] = cur.visible
+              return acc
+            }, {}),
+            type: 'scroll',
+            bottom: 0,
+          },
+          series: dataRef?.current?.map((item) => ({
+            name: item.attrCode,
+            type: 'line',
+            showSymbol: item.dataType === 'hitRate',
+            yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+            xAxisIndex: 0,
+            data: item.data,
+          })),
+        }
+        chartInstance.setOption(option)
+        const initialSelected = dataRef?.current
+          ?.filter(item => item.visible)
+          ?.map(item => item.attrCode)
+        setSelectedSeries(initialSelected)
+      }
+    })
     if (showTable) {
       chartInstance.on('click', function (params) {
         const currentSeries = chartInstance.getOption().series
@@ -607,13 +620,17 @@ export default function LineChart({
         getSampleData(params.seriesName, params.data[0])
       })
     }
-    if (selectedSeries.length > 0) {
+    if (selectedSeries?.length > 0) {
       const legendSelected = graphData.reduce((acc, cur) => {
         acc[cur.attrCode] = selectedSeries.includes(cur.attrCode)
         return acc
       }, {})
       options.legend.selected = legendSelected
     }
+    const initialSelected = graphData
+      .filter(item => item.visible)
+      .map(item => item.attrCode)
+    setSelectedSeries(initialSelected)
     chartInstance.dispatchAction({
       type: 'takeGlobalCursor',
       key: 'dataZoomSelect',
@@ -621,9 +638,7 @@ export default function LineChart({
     })
   }
   // 图表加载完成
-  const handleResize = () => {
-    chartInstanceRef.current && chartInstanceRef.current?.resize()
-  }
+
   const handlePageChange = (page) => {
     setCurrentPage(page)
   }
@@ -665,7 +680,7 @@ export default function LineChart({
               style: { cursor: 'pointer' }
             })}
             rowClassName={(record) =>
-              selectedSeries.includes(record.attrCode) ? 'selected-highlight-row' : ''
+              selectedSeries?.includes(record?.attrCode) ? 'selected-highlight-row' : ''
             }
           />
         </>
