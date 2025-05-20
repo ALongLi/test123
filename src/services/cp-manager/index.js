@@ -84,6 +84,16 @@ export async function getAttributeCategoryEnumTree(ctx) {
   )
 }
 
+// 属性字典-获取历史推荐
+export async function getHistoryAttributeRecommend(param) {
+  return request({
+    url: 'attributeCategory/getHistoryAttributeRecommend',
+    method: 'POST',
+    param,
+  })
+}
+
+
 // 场景锲约-列表查询
 export async function querySceneContractPageList(param) {
   let res = await request({

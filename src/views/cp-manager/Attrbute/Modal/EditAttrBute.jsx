@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { Form, Button, Modal, Input, Select, Tooltip, Space } from 'antd'
+import { Form, Button, Modal, Input, Select, Tooltip, Space, Spin } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 // import { ModalCodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
 import { ProFormDependency } from '@ant-design/pro-form'
-import { queryAllAttributes } from '@/services/cp-manager'
+import { queryAllAttributes, getHistoryAttributeRecommend } from '@/services/cp-manager'
 import { isTeant, platform, platformEnum } from '@/utils'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 const FormItem = Form.Item
@@ -31,12 +31,30 @@ function CreateForm(props) {
   const [demandForm] = Form.useForm()
   const [attributList, setAttributList] = useState([])
   const [attribuMap, setAttribuMap] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [recommendData, setRecommendData] = useState(null)
 
   useEffect(() => {
     demandForm.setFieldsValue({
       ...demandFormValues
     })
   }, [demandFormValues, demandForm])
+
+  const handleAttributeRecommend = async () => {
+    try {
+      setLoading(true)
+      setRecommendData(null)
+      const values = await demandForm.validateFields();
+      const { name, code } = values
+      const res = await getHistoryAttributeRecommend({
+        name: name?.trim(),
+        code: code?.trim(),
+      })
+      setRecommendData(res.body || [])
+    } finally {
+      setLoading(false)
+    }
+  }
   /**
    * 提交
    */
@@ -85,20 +103,22 @@ function CreateForm(props) {
           <ProFormBeforeText
             name="code"
             label="属性名称"
-            rules={[{ required: true, message: '请输入！' }]}
-            disabled={type === 'view' || type === 'edit'}>
+            rules={[{ required: true, message: '请输入属性名称！' }]}
+            disabled={type === 'view' || type === 'edit'}
+            placeholder="请输入属性名称"
+          >
           </ProFormBeforeText>
-          <FormItem name="name" label="属性描述" rules={[{ required: true, message: '请输入！' }]}>
-            <Input placeholder="请输入" disabled={type === 'view'}></Input>
+          <FormItem name="name" label="属性描述" rules={[{ required: true, message: '请输入属性描述！' }]}>
+            <Input placeholder="请输入属性描述" disabled={type === 'view'}></Input>
           </FormItem>
 
           <FormItem
             name="dataType"
             label="数据类型"
-            rules={[{ required: true, message: '请选择！' }]}>
+            rules={[{ required: true, message: '请选择数据类型！' }]}>
             <Select
               allowClear
-              placeholder="请选择"
+              placeholder="请选择数据类型"
               disabled={type === 'view' || type === 'edit'}>
               {attributeDataTypeSelect?.map((item) => (
                 <Option value={item.key} key={item.key}>
@@ -131,6 +151,24 @@ function CreateForm(props) {
           <FormItem name="remark" label="属性备注">
             <Input placeholder="请输入属性备注" disabled={type === 'view'}></Input>
           </FormItem>
+          <FormItem label="深度思考">
+            <div style={{ minHeight: 60 }}>
+              {loading ? (
+                <div style={{ textAlign: 'center' }}>
+                  <Spin tip="正在深度思考中..." />
+                </div>
+              ) : recommendData ? (
+                <div>
+                  <div>推荐属性：</div>
+                  {recommendData.map(item => (
+                    <div key={item.id}>{item.name} - {item.code}</div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ color: '#999' }}>点击属性推荐获取复用字段</div>
+              )}
+            </div>
+          </FormItem>
         </Form>
       </>
     )
@@ -141,6 +179,13 @@ function CreateForm(props) {
     }
     return (
       <>
+        <Button
+          type="primary"
+          onClick={handleAttributeRecommend}
+          style={{ marginLeft: 8 }}
+        >
+          属性推荐
+        </Button>
         <Button type="primary" onClick={submit}>
           保存
         </Button>
