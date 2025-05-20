@@ -299,17 +299,14 @@ export default function LineChart({
         renderChart()
       }
     }
-  }, [graphData, dataType])
+  }, [graphData])
 
   useEffect(() => {
     chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
     setSearchText('')
-  }, [bypass, date, sceneCode])
+  }, [bypass, date, sceneCode, dataType])
 
-  useEffect(() => {
-    setSearchText('')
-  }, [dataType])
 
   useEffect(() => {
     setSelectedSeries(prev =>
