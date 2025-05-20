@@ -134,6 +134,11 @@ export default function Graph(props) {
                   { label: '命中率', value: 'hitRate' },
                 ]}
                 onChange={(val) => {
+                  const filterData = graphDataRef.current?.filter(
+                    (item) => item.dataType == 'basic' || item.dataType == val
+                  )
+                  graphDataRef.current = filterData
+                  setGraphData(filterData)
                   setType(val)
                 }}></Select>
             </Input.Group>
@@ -144,7 +149,6 @@ export default function Graph(props) {
               disabledDate={disabledDate}
               onChange={(date, dateString) => {
                 setDate(dateString)
-                setGraphData([])
               }}
             />
           </Space>
