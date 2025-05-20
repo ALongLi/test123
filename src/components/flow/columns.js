@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2023-10-17 15:39:47
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2025-05-20 13:21:25
+ * @FilePath: \cloudweb\src\components\flow\columns.js
+ * @Description: 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 import { MinusCircleOutlined } from '@ant-design/icons'
 import './columns.ctc.css'
 export function getColumns(obj) {
@@ -37,7 +46,8 @@ export function getColumns(obj) {
             <a
               key="edit"
               href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
-              target="_blank">
+              target="_blank"
+              rel="noreferrer">
               查看
             </a>
           </>,
