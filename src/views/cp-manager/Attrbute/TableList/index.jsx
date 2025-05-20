@@ -7,7 +7,8 @@ import {
   saveAttributeDict,
   addCategory,
   deleteById,
-  getAttributeCategoryEnumTree
+  getAttributeCategoryEnumTree,
+  getAllCategories
 } from '@/services/cp-manager'
 import { getEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -16,31 +17,26 @@ import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
 
-const convertToTreeData = (data) => {
-  const processNode = (obj, level = 0) => {
+const convertToTreeData = (data, enumData) => {
+  const processNode = (obj, level = 0, parentPath = '') => {
     return Object.entries(obj).map(([key, value]) => {
+      const currentPath = `${parentPath}/${key}`; // 生成层级路径
+      const matchedCategory = enumData.find(item => item.categoryCode === key);
       const node = {
-        title: key,
-        value: key,
-      };
-      // 处理嵌套对象
+        title: matchedCategory?.categoryName || key,
+        value: currentPath,
+      }
       if (value && typeof value === 'object' && !Array.isArray(value)) {
-        const children = processNode(value, level + 1);
-        // 空对象处理逻辑
-        if (Object.keys(value).length === 0) {
-          node.isLeaf = true;
-        } else {
-          node.children = children;
-        }
+        node.children = processNode(value, level + 1, currentPath);
+        node.isLeaf = node.children.length === 0;
       } else {
         node.isLeaf = true;
       }
       return node;
     });
   };
-  return processNode(data || {});
+  return processNode(data || {}, 0, '');
 };
-
 
 function asyncModal({ title, content }) {
   return new Promise(function (resolve) {
@@ -79,10 +75,12 @@ function TableList(props) {
 
   useEffect(() => {
     const fetchAttributeCategoryEnumTree = async () => {
-      const res = await getAttributeCategoryEnumTree()
-      if (res.code === '0') {
-        const treeData = convertToTreeData(res.body)
-        setAttributeCategoryEnumTree(treeData)
+      const res = await getAttributeCategoryEnumTree();
+      const res2 = await getAllCategories(); // 假设这是获取枚举数据的接口
+
+      if (res.code === '0' && res2.code === '0') {
+        const treeData = convertToTreeData(res.body, res2.body); // 传入枚举数据
+        setAttributeCategoryEnumTree(treeData);
       }
     }
     fetchAttributeCategoryEnumTree()
@@ -92,15 +90,11 @@ function TableList(props) {
     {
       title: '属性分类',
       dataIndex: 'categoryCode',
-      valueType: 'select',
-      valueEnum: attributeCategoryEnum,
-    },
-    {
-      title: '属性分类',
-      dataIndex: 'categoryCode2',
       valueType: 'treeSelect',
       fieldProps: {
         treeData: attributeCategoryEnumTree,
+        treeNodeFilterProp: 'title',
+        treeDefaultExpandAll: true,
         showSearch: true,
         allowClear: true,
         fieldNames: {

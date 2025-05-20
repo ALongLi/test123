@@ -33,6 +33,7 @@ function CreateForm(props) {
   const [attribuMap, setAttribuMap] = useState([])
   const [loading, setLoading] = useState(false)
   const [recommendData, setRecommendData] = useState(null)
+  const [thinkString, setThinkString] = useState(null)
 
   useEffect(() => {
     demandForm.setFieldsValue({
@@ -44,6 +45,7 @@ function CreateForm(props) {
     try {
       setLoading(true)
       setRecommendData(null)
+      setThinkString(null)
       const values = await demandForm.validateFields();
       const { name, code } = values
       const res = await getHistoryAttributeRecommend({
@@ -159,10 +161,7 @@ function CreateForm(props) {
                 </div>
               ) : recommendData ? (
                 <div>
-                  <div>推荐属性：</div>
-                  {recommendData.map(item => (
-                    <div key={item.id}>{item.name} - {item.code}</div>
-                  ))}
+
                 </div>
               ) : (
                 <div style={{ color: '#999' }}>点击属性推荐获取复用字段</div>

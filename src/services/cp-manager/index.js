@@ -84,11 +84,21 @@ export async function getAttributeCategoryEnumTree(ctx) {
   )
 }
 
+// 属性字典-获取全量属性枚举
+export async function getAllCategories(ctx) {
+  return request(
+    {
+      url: 'attributeCategory/getAllCategories',
+      method: 'GET',
+    },
+    ctx
+  )
+}
 // 属性字典-获取历史推荐
 export async function getHistoryAttributeRecommend(param) {
   return request({
     url: 'attributeCategory/getHistoryAttributeRecommend',
-    method: 'POST',
+    method: 'GET',
     param,
   })
 }
