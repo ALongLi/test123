@@ -164,10 +164,10 @@ export default function LineChart({
     )
   }, [graphData])
 
-  useEffect(() => {
-    chartInstanceRef.current?.dispose()
-    chartInstanceRef.current = null
-  }, [date, bypass])
+  // useEffect(() => {
+  //   chartInstanceRef.current?.dispose()
+  //   chartInstanceRef.current = null
+  // }, [date, bypass])
 
   const handleKeyDown = useCallback((event) => {
     // ctrl

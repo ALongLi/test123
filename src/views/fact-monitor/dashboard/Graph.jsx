@@ -128,7 +128,6 @@ export default function Graph({ roles, query }) {
               ].filter(Boolean)}
               onChange={(value) => {
                 setByPass(value)
-                handleGraphData(value)
               }}
             />
           </div>
@@ -153,13 +152,6 @@ export default function Graph({ roles, query }) {
                   { label: '命中率', value: 'hitRate' },
                 ]}
                 onChange={(val) => {
-                  const filterData = graphDataRef.current?.filter(
-                    (item) => item.dataType == 'basic' || item.dataType == val
-                  )
-                  console.log('clickfilterData----', filterData)
-                  console.log('graphDataRef----', graphDataRef.current)
-                  graphDataRef.current = filterData
-                  setGraphData(filterData)
                   setType(val)
                 }}></Select>
             </Input.Group>
