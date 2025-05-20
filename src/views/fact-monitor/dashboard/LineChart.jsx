@@ -216,6 +216,7 @@ export default function LineChart({
     //配置项(数据都来自于props)
 
     let options = {
+      animation: false,
       tooltip: {
         trigger: 'axis',
       },
