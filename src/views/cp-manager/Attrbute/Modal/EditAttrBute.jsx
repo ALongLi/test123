@@ -52,6 +52,7 @@ function CreateForm(props) {
         name: name?.trim(),
         code: code?.trim(),
       })
+      setThinkString(res?.body?.thinkString || '')
       setRecommendData(res.body || [])
     } finally {
       setLoading(false)

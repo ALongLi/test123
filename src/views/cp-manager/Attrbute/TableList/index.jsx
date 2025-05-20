@@ -76,7 +76,7 @@ function TableList(props) {
   useEffect(() => {
     const fetchAttributeCategoryEnumTree = async () => {
       const res = await getAttributeCategoryEnumTree();
-      const res2 = await getAllCategories(); // 假设这是获取枚举数据的接口
+      const res2 = await getAllCategories();
 
       if (res.code === '0' && res2.code === '0') {
         const treeData = convertToTreeData(res.body, res2.body); // 传入枚举数据
@@ -369,9 +369,20 @@ function TableList(props) {
         actionRef={actionRef}
         formRef={formRef}
         request={(params) => {
+          const processCategoryCode = (path) => {
+            if (!path) return null;
+            const levels = path.split('/').filter(Boolean);
+            return {
+              firstLevel: levels[0] || undefined,
+              secondLevel: levels[1] || undefined,
+              thirdLevel: levels[2] || undefined
+            }
+          }
+
           const relParams = {
             ...params,
             pageNo: params.current,
+            multiLevelCategory: processCategoryCode(params?.categoryCode)
           }
           delete relParams.current
           return queryAttributeDictPageList(relParams)

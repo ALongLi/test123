@@ -98,7 +98,7 @@ export async function getAllCategories(ctx) {
 export async function getHistoryAttributeRecommend(param) {
   return request({
     url: 'attributeCategory/getHistoryAttributeRecommend',
-    method: 'GET',
+    method: 'POST',
     param,
   })
 }
