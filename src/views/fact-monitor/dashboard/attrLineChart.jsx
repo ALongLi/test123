@@ -90,6 +90,10 @@ export default function LineChart({
     const filteredLineData = graphData.filter((item) =>
       item.attrCode.toLowerCase().includes(value?.toLowerCase())
     )
+    const newSelected = filteredLineData
+      .filter(item => item.visible)
+      .map(item => item.attrCode)
+    setSelectedSeries(newSelected)
     setFilteredData(filteredTableData)
     dataRef.current = filteredLineData
     let chartInstance = chartInstanceRef.current
@@ -268,23 +272,6 @@ export default function LineChart({
 
         if (chartInstance) {
           let option = {
-            xAxis: [
-              {
-                type: 'time',
-                boundaryGap: false,
-                maxInterval: 3600 * 1000,
-                minInterval: 60 * 1000,
-                // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
-                alignTicks: true,
-                axisLabel: {
-                  show: type == 'large' ? true : false,
-                  formatter: (value) => {
-                    return echarts.time.format(value, '{HH}:{mm}', false);
-                  }
-
-                },
-              },
-            ],
             legend: {
               data: graphData
                 ?.sort((a, b) => {
@@ -339,10 +326,6 @@ export default function LineChart({
       )
     )
   }, [graphData])
-
-
-
-
 
   const getSampleData = async (attrCode, sampleTime) => {
     let res = await getAttrSampleData({
@@ -405,6 +388,7 @@ export default function LineChart({
       chart.off('click')
       chart.off('legendselectchanged')
       chart.off('dataZoom')
+      chart.off('restore')
     }
   };
   const renderChart = () => {
@@ -550,7 +534,6 @@ export default function LineChart({
     }
     // 每次重置的时候 设置notMerge: true 把上次的数据清空
     options && chartInstance.setOption(options, { notMerge: true, lazyUpdate: true })
-    chartInstance.off('legendselectchanged')
     // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
       const isCtrlPressed = ctrlDownRef.current;
@@ -577,7 +560,6 @@ export default function LineChart({
         return
       }
     })
-    chartInstance.off('dataZoom')
     chartInstance.on('dataZoom', ({ batch }) => {
       const { start, end } = batch[0]
       if (start == 0 && end == 100) {
@@ -605,7 +587,50 @@ export default function LineChart({
         })
       }
     })
-    chartInstance.off('click')
+    chartInstance.on('restore', ({ batch }) => {
+      chartInstance.dispatchAction({
+        type: 'takeGlobalCursor',
+        key: 'dataZoomSelect',
+        dataZoomSelectActive: true,
+      })
+      if (chartInstance) {
+        let option = {
+          legend: {
+            data: graphData
+              ?.sort((a, b) => {
+                if (a.visible === b.visible) return 0 // 如果两者都是 true 或 false，则保持原有顺序
+                if (a.visible) return -1 // 如果a是true而b是false，则a排在b前面
+                return 1 // 如果a是false而b是true，则b排在a前面
+              })
+              .map((item) => item.attrCode),
+            selected: dataRef?.current?.reduce((acc, cur) => {
+              acc[cur.attrCode] = cur.visible
+              return acc
+            }, {}),
+            type: 'scroll',
+            bottom: 0,
+          },
+          series: dataRef?.current?.map((item) => ({
+            name: item.attrCode,
+            type: 'line',
+            showSymbol: item.dataType === 'hitRate',
+            yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+            xAxisIndex: 0,
+            itemStyle: {
+              emphasis: {
+                borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+              },
+            },
+            data: item.data,
+          })),
+        }
+        chartInstance.setOption(option)
+        const initialSelected = dataRef?.current
+          ?.filter(item => item.visible)
+          ?.map(item => item.attrCode)
+        setSelectedSeries(initialSelected)
+      }
+    })
     if (showTable) {
       chartInstance.on('click', function (params) {
         const currentSeries = chartInstance.getOption().series

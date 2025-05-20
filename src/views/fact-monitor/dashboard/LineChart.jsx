@@ -374,6 +374,34 @@ export default function LineChart({
         key: 'dataZoomSelect',
         dataZoomSelectActive: true,
       })
+      if (chartInstance) {
+        chartInstance.setOption({
+          legend: {
+            data: dataRef?.current?.map((item) => item.name),
+          },
+          series: dataRef?.current?.map((item) => ({
+            emphasis: {
+              focus: 'self'
+            },
+            name: item.name,
+            type: 'line',
+            showSymbol: item.dataType === 'hitRate',
+            yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
+            xAxisIndex: 0,
+            itemStyle: {
+              emphasis: {
+                borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+              },
+            },
+            smooth: true,
+            data: item.data,
+          })),
+        })
+        const initialSelected = dataRef?.current
+          ?.filter(item => item.visible)
+          ?.map(item => item.name)
+        setSelectedSeries(initialSelected)
+      }
     })
     // chartInstance.getZr().off('click')
     if (showTable) {

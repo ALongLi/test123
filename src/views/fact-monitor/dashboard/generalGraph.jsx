@@ -144,6 +144,7 @@ export default function Graph(props) {
               disabledDate={disabledDate}
               onChange={(date, dateString) => {
                 setDate(dateString)
+                setGraphData([])
               }}
             />
           </Space>
