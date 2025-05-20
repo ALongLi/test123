@@ -219,11 +219,6 @@ export default function LineChart({
           showSymbol: item.dataType === 'hitRate',
           yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
           xAxisIndex: 0,
-          itemStyle: {
-            emphasis: {
-              borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-            },
-          },
           data: item.data,
         })),
       },
@@ -293,11 +288,6 @@ export default function LineChart({
               showSymbol: item.dataType === 'hitRate',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
-              itemStyle: {
-                emphasis: {
-                  borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-                },
-              },
               data: item.data,
             })),
           }
@@ -516,19 +506,11 @@ export default function LineChart({
         },
       ],
       series: graphData?.map((item) => ({
-        emphasis: {
-          focus: 'self'
-        },
         name: item.attrCode,
         type: 'line',
         showSymbol: item.dataType === 'hitRate',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
-        itemStyle: {
-          emphasis: {
-            borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-          },
-        },
         data: item.data,
       })),
     }
@@ -616,11 +598,6 @@ export default function LineChart({
             showSymbol: item.dataType === 'hitRate',
             yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
             xAxisIndex: 0,
-            itemStyle: {
-              emphasis: {
-                borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-              },
-            },
             data: item.data,
           })),
         }

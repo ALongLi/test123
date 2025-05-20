@@ -120,19 +120,11 @@ export default function LineChart({
               data: graphData?.map((item) => item.name),
             },
             series: graphData?.map((item) => ({
-              emphasis: {
-                focus: 'self'
-              },
               name: item.name,
               type: 'line',
               showSymbol: item.dataType === 'hitRate',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
-              itemStyle: {
-                emphasis: {
-                  borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-                },
-              },
               smooth: true,
               data: item.data,
             })),
@@ -302,9 +294,6 @@ export default function LineChart({
       ],
 
       series: graphData?.map((item) => ({
-        emphasis: {
-          focus: 'self'
-        },
         name: item.name,
         type: 'line',
         showSymbol: item.dataType === 'hitRate',
@@ -380,19 +369,11 @@ export default function LineChart({
             data: dataRef?.current?.map((item) => item.name),
           },
           series: dataRef?.current?.map((item) => ({
-            emphasis: {
-              focus: 'self'
-            },
             name: item.name,
             type: 'line',
             showSymbol: item.dataType === 'hitRate',
             yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
             xAxisIndex: 0,
-            itemStyle: {
-              emphasis: {
-                borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
-              },
-            },
             smooth: true,
             data: item.data,
           })),
