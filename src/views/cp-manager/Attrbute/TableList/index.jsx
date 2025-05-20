@@ -100,8 +100,9 @@ function TableList(props) {
       dataIndex: 'categoryCode2',
       valueType: 'treeSelect',
       fieldProps: {
-        treeData: attributeCategoryEnumTree, // 正确属性名
+        treeData: attributeCategoryEnumTree,
         showSearch: true,
+        allowClear: true,
         fieldNames: {
           label: 'title',
           value: 'value',
@@ -124,12 +125,10 @@ function TableList(props) {
       title: '属性名称',
       dataIndex: 'code',
       initialValue: ruleNo,
-      // hideInSearch: true,
     },
     {
       title: '属性描述',
       dataIndex: 'name',
-      // ellipsis: true,
     },
     {
       title: '数据类型',
@@ -143,11 +142,6 @@ function TableList(props) {
       hideInSearch: true,
       ellipsis: true,
     },
-    // {
-    //   title: '方法体',
-    //   dataIndex: 'valueMethod',
-    //   hideInSearch: true,
-    // },
     {
       title: '创建时间',
       dataIndex: 'createAt',
@@ -251,14 +245,6 @@ function TableList(props) {
     setCreateModalVisible(true)
     setType('edit')
     setDemandFormValues(record)
-    // setDemandFormValues(record)
-    // const res = await findById({
-    //   id: record.id,
-    // })
-    // if (res.code === '0') {
-    //   setCreateModalVisible(true)
-    //   setDemandFormValues(res.body)
-    // }
   }
   /**
    * 查看
@@ -275,14 +261,6 @@ function TableList(props) {
     } else {
       setDemandFormValues(record)
     }
-
-    // const res = await findById({
-    //   id: record.id,
-    // })
-    // if (res.code === '0') {
-    //   setCreateModalVisible(true)
-    //   setDemandFormValues(res.body)
-    // }
   }
   const onDelete = (id) => {
     Modal.confirm({
@@ -388,12 +366,6 @@ function TableList(props) {
       message.error(res.message)
     }
   }
-  // useEffect(() => {
-  //   if (querystring('ticket', location.href)) {
-  //     const newurl = ridUrlParam(location.href, ['ticket'])
-  //     history.replaceState(null, '', newurl)
-  //   }
-  // }, [])
 
   return (
     <>
