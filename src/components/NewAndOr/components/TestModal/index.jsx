@@ -216,15 +216,6 @@ export default function Index(props) {
                     title: 'traceLog',
                     content: (
                       <>
-                        {/* <GraphView
-                          {...props}
-                          id={props.id + recordKey}
-                          mode="view"
-                          graphData={JSON.stringify(submitGraphData)}
-                          highlightID={highlightID}
-                          isRuleFlag={false}
-                        /> */}
-
                         <NewAndOr
                           data={JSON.stringify(submitGraphData)}
                           mode="exec"
@@ -332,15 +323,6 @@ export default function Index(props) {
                 title: 'traceLog',
                 content: (
                   <>
-                    {/* <GraphView
-                      {...props}
-                      id={props.id + id}
-                      mode="view"
-                      graphData={JSON.stringify(submitGraphData)}
-                      highlightID={conditionResults}
-                      isRuleFlag={false}
-                    /> */}
-
                     <NewAndOr
                       data={JSON.stringify(submitGraphData)}
                       mode="exec"
