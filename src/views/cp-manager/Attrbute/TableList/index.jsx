@@ -18,7 +18,7 @@ import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
 
-const convertToTreeData = (data, enumData) => {
+const convertCategoriesToTreeData = (data, enumData) => {
   const processNode = (obj, level = 0, parentPath = '') => {
     return Object.entries(obj).map(([key, value]) => {
       const currentPath = `${parentPath}/${key}`; // 生成层级路径
@@ -37,6 +37,30 @@ const convertToTreeData = (data, enumData) => {
     });
   };
   return processNode(data || {}, 0, '');
+}
+
+const convertToTreeData = (sourceData, parentPath = '') => {
+  return sourceData.map(item => {
+    // 生成当前节点路径（使用label作为路径标识）
+    const currentPath = parentPath ? `${parentPath}/${item.label}` : item.label;
+
+    // 构建基础节点
+    const node = {
+      title: item.value,
+      value: currentPath,
+      key: item.label,
+    };
+
+    // 递归处理子节点（通过data字段判断）
+    if (item.data && Array.isArray(item.data)) {
+      node.children = convertToTreeData(item.data, currentPath);
+      node.isLeaf = false;
+    } else {
+      node.isLeaf = true;
+    }
+
+    return node;
+  });
 };
 
 function asyncModal({ title, content }) {
@@ -69,23 +93,24 @@ function TableList(props) {
   const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
   const [attributeAuditEnum, setAttributeAuditEnum] = useState([])
   const [attributeSourceEnum, setAttributeSourceEnum] = useState([])
+  console.log("🚀 ~ attributeSourceEnum:", attributeSourceEnum)
   const actionRef = useRef()
   const formRef = useRef()
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
 
   useEffect(() => {
     const fetchAttributeCategoryEnumTree = async () => {
-      const res = await getAttributeCategoryEnumTree();
-      const res2 = await getAllCategories();
-      const res3 = await getEnum();
+      const res = await getAttributeCategoryEnumTree()
+      const res2 = await getAllCategories()
+      const res3 = await getEnum()
       if (res.code === '0' && res2.code === '0') {
-        const treeData = convertToTreeData(res.body, res2.body); // 传入枚举数据
-        setAttributeCategoryEnumTree(treeData);
+        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
+        setAttributeCategoryEnumTree(treeData)
       }
       if (res3.code === '0') {
-        const { attributeAuditEnum, attributeSourceEnum } = res3.body
+        const { attributeAuditEnum = [], attributeSourceEnum = [] } = res3.body || {}
         setAttributeAuditEnum(attributeAuditEnum)
-        setAttributeSourceEnum(attributeSourceEnum)
+        setAttributeSourceEnum(convertToTreeData(attributeSourceEnum))
       }
     }
     fetchAttributeCategoryEnumTree()

@@ -36,6 +36,7 @@ function CreateForm(props) {
   const [recommendLoading, setRecommendLoading] = useState(false)
   const [recommendResult, setRecommendResult] = useState(null)
   const [classificationRecommendLoading, setClassificationRecommendLoading] = useState(false)
+  const [confidenceReason, setConfidenceReason] = useState(null)
   const [classificationRecommendations, setClassificationRecommendations] = useState(null)
 
   useEffect(() => {
@@ -64,20 +65,39 @@ function CreateForm(props) {
     try {
       setClassificationRecommendLoading(true)
       setClassificationRecommendations(null)
+      setConfidenceReason(null)
+
       const values = await demandForm.validateFields()
       const { name, code, remark, source } = values
 
-      // 调用接口（保持接口名称不变）
       const res = await getDifyClassify({
         name: name?.trim(),
         code: code?.trim(),
+        remark,
+        source
       })
 
-      setClassificationRecommendations(res?.body?.recommendCategories || [])
+      const standardResult = res?.body?.standardResult || {}
+      const {
+        firstClass = '',
+        secondClass = '',
+        thirdClass = '',
+        confidenceReason = ''
+      } = standardResult
+
+      const classificationPath = [firstClass, secondClass, thirdClass]
+        .filter(c => c?.trim()) // 过滤空分类
+        .join('/')
+
+      // 设置状态
+      setClassificationRecommendations(classificationPath)
+      setConfidenceReason(confidenceReason)
+
     } finally {
       setClassificationRecommendLoading(false)
     }
   }
+
   /**
    * 提交
    */
@@ -154,16 +174,20 @@ function CreateForm(props) {
             label="数据来源"
             name="source"
             rules={[{ required: true, message: '请选择数据来源！' }]}>
-            <Select
-              allowClear
+            <TreeSelect
               placeholder="请选择数据来源"
-              disabled={type === 'view'}>
-              {attributeCategorySelect?.map((item) => (
-                <Option value={item.key} key={item.key}>
-                  {item.value}
-                </Option>
-              ))}
-            </Select>
+              disabled={type === 'view'}
+              treeData={attributeSourceEnum}
+              treeDefaultExpandAll
+              fieldNames={{
+                label: 'title',
+                value: 'value',
+                children: 'children',
+              }}
+              treeNodeFilterProp='title'
+              showSearch
+              allowClear
+            />
           </FormItem>
           <FormItem
             label="属性分类"
@@ -182,8 +206,7 @@ function CreateForm(props) {
               treeNodeFilterProp='title'
               showSearch
               allowClear
-            >
-            </TreeSelect>
+            />
           </FormItem>
           <FormItem
             label="模型推荐分类"
@@ -235,7 +258,7 @@ function CreateForm(props) {
               )}
             </FormItem>
           }
-        </Form>
+        </Form >
       </>
     )
   }
