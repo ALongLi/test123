@@ -8,7 +8,8 @@ import {
   addCategory,
   deleteById,
   getAttributeCategoryEnumTree,
-  getAllCategories
+  getAllCategories,
+  getEnum
 } from '@/services/cp-manager'
 import { getEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -57,8 +58,6 @@ function asyncModal({ title, content }) {
 function TableList(props) {
   const {
     attributeDataTypeSelect,
-    attributeCategorySelect,
-    // attributeTypeSelect,
     ruleNo,
     dispatch,
     roles,
@@ -67,20 +66,26 @@ function TableList(props) {
   const [attrVisible, setAttrVisible] = useState(false)
   const [demandFormValues, setDemandFormValues] = useState({})
   const [type, setType] = useState('edit')
-  const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState('')
+  const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
+  const [attributeAuditEnum, setAttributeAuditEnum] = useState([])
+  const [attributeSourceEnum, setAttributeSourceEnum] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
-  const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
 
   useEffect(() => {
     const fetchAttributeCategoryEnumTree = async () => {
       const res = await getAttributeCategoryEnumTree();
       const res2 = await getAllCategories();
-
+      const res3 = await getEnum();
       if (res.code === '0' && res2.code === '0') {
         const treeData = convertToTreeData(res.body, res2.body); // 传入枚举数据
         setAttributeCategoryEnumTree(treeData);
+      }
+      if (res3.code === '0') {
+        const { attributeAuditEnum, attributeSourceEnum } = res3.body
+        setAttributeAuditEnum(attributeAuditEnum)
+        setAttributeSourceEnum(attributeSourceEnum)
       }
     }
     fetchAttributeCategoryEnumTree()
@@ -425,6 +430,8 @@ function TableList(props) {
         setAttrVisible={setAttrVisible}
         demandFormValues={demandFormValues}
         setCreateModalVisible={setCreateModalVisible}
+        attributeCategoryEnumTree={attributeCategoryEnumTree}
+        attributeSourceEnum={attributeSourceEnum}
         onSubmit={onSubmit}
         onCancel={() => {
           setCreateModalVisible(false)

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { Form, Button, Modal, Input, Select, Tooltip, Space, Spin } from 'antd'
+import { Form, Button, Modal, Input, Select, Tooltip, Space, Spin, Tag, TreeSelect } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 // import { ModalCodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
 import { ProFormDependency } from '@ant-design/pro-form'
-import { queryAllAttributes, getHistoryAttributeRecommend } from '@/services/cp-manager'
+import { queryAllAttributes, getHistoryAttributeRecommend, getDifyClassify } from '@/services/cp-manager'
 import { isTeant, platform, platformEnum } from '@/utils'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 const FormItem = Form.Item
@@ -25,15 +25,18 @@ function CreateForm(props) {
     onCancel,
     attributeCategorySelect,
     attributeDataTypeSelect,
+    attributeCategoryEnumTree,
     type,
     roles,
+    attributeSourceEnum
   } = props
   const [demandForm] = Form.useForm()
   const [attributList, setAttributList] = useState([])
   const [attribuMap, setAttribuMap] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [recommendData, setRecommendData] = useState(null)
-  const [thinkString, setThinkString] = useState(null)
+  const [recommendLoading, setRecommendLoading] = useState(false)
+  const [recommendResult, setRecommendResult] = useState(null)
+  const [classificationRecommendLoading, setClassificationRecommendLoading] = useState(false)
+  const [classificationRecommendations, setClassificationRecommendations] = useState(null)
 
   useEffect(() => {
     demandForm.setFieldsValue({
@@ -43,19 +46,36 @@ function CreateForm(props) {
 
   const handleAttributeRecommend = async () => {
     try {
-      setLoading(true)
-      setRecommendData(null)
-      setThinkString(null)
+      setRecommendLoading(true)
+      setRecommendResult(null)
       const values = await demandForm.validateFields();
       const { name, code } = values
       const res = await getHistoryAttributeRecommend({
         name: name?.trim(),
         code: code?.trim(),
       })
-      setThinkString(res?.body?.thinkString || '')
-      setRecommendData(res.body || [])
+      setRecommendResult(res?.body?.recommendResult || [])
     } finally {
-      setLoading(false)
+      setRecommendLoading(false)
+    }
+  }
+
+  const handleClassificationRecommend = async () => {
+    try {
+      setClassificationRecommendLoading(true)
+      setClassificationRecommendations(null)
+      const values = await demandForm.validateFields()
+      const { name, code, remark, source } = values
+
+      // 调用接口（保持接口名称不变）
+      const res = await getDifyClassify({
+        name: name?.trim(),
+        code: code?.trim(),
+      })
+
+      setClassificationRecommendations(res?.body?.recommendCategories || [])
+    } finally {
+      setClassificationRecommendLoading(false)
     }
   }
   /**
@@ -131,12 +151,12 @@ function CreateForm(props) {
             </Select>
           </FormItem>
           <FormItem
-            label="属性分类"
-            name="categoryCode"
-            rules={[{ required: true, message: '请选择属性分类！' }]}>
+            label="数据来源"
+            name="source"
+            rules={[{ required: true, message: '请选择数据来源！' }]}>
             <Select
               allowClear
-              placeholder="请选择属性分类"
+              placeholder="请选择数据来源"
               disabled={type === 'view'}>
               {attributeCategorySelect?.map((item) => (
                 <Option value={item.key} key={item.key}>
@@ -144,6 +164,30 @@ function CreateForm(props) {
                 </Option>
               ))}
             </Select>
+          </FormItem>
+          <FormItem
+            label="属性分类"
+            name="categoryCode"
+            rules={[{ required: true, message: '请选择属性分类！' }]}>
+            <TreeSelect
+              placeholder="请选择属性分类"
+              disabled={type === 'view'}
+              treeData={attributeCategoryEnumTree}
+              treeDefaultExpandAll
+              fieldNames={{
+                label: 'title',
+                value: 'value',
+                children: 'children',
+              }}
+              treeNodeFilterProp='title'
+              showSearch
+              allowClear
+            >
+            </TreeSelect>
+          </FormItem>
+          <FormItem
+            label="模型推荐分类"
+          >
           </FormItem>
           <FormItem
             name="defaultValue"
@@ -154,21 +198,43 @@ function CreateForm(props) {
           <FormItem name="remark" label="属性备注">
             <Input placeholder="请输入属性备注" disabled={type === 'view'}></Input>
           </FormItem>
-          <FormItem label="深度思考">
-            <div style={{ minHeight: 60 }}>
+          {/* <FormItem label="深度思考">
+            <div >
               {loading ? (
                 <div style={{ textAlign: 'center' }}>
                   <Spin tip="正在深度思考中..." />
                 </div>
-              ) : recommendData ? (
+              ) : thinkString ? (
                 <div>
-
+                  {thinkString}
                 </div>
               ) : (
                 <div style={{ color: '#999' }}>点击属性推荐获取复用字段</div>
               )}
             </div>
-          </FormItem>
+          </FormItem> */}
+          {recommendResult &&
+            <FormItem label="推荐复用字段">
+              {recommendResult?.length > 0 ? (
+                recommendResult.map(item => (
+                  <Tag
+                    key={item.code}
+                    style={{
+                      borderRadius: 8,
+                      padding: '6px 12px',
+                      border: '1px solid #d9d9d9',
+                      backgroundColor: '#fafafa'
+                    }}
+                  >
+                    <div style={{ fontSize: 12, color: '#666' }}>{item.code}</div>
+                    <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name}</div>
+                  </Tag>
+                ))
+              ) : (
+                <div>无</div>
+              )}
+            </FormItem>
+          }
         </Form>
       </>
     )
@@ -182,10 +248,19 @@ function CreateForm(props) {
         <Button
           type="primary"
           onClick={handleAttributeRecommend}
+          loading={recommendLoading}
           style={{ marginLeft: 8 }}
         >
           属性推荐
         </Button>
+        {recommendResult && <Button
+          type="primary"
+          onClick={handleClassificationRecommend}
+          loading={classificationRecommendLoading}
+          style={{ marginLeft: 8 }}
+        >
+          不符合需求,继续新建
+        </Button>}
         <Button type="primary" onClick={submit}>
           保存
         </Button>
@@ -203,7 +278,7 @@ function CreateForm(props) {
       <Modal
         // forceRender
         centered={true}
-        width={600}
+        width={1200}
         bodyStyle={{ padding: '32px 20px' }}
         destroyOnClose={true}
         maskClosable={false}

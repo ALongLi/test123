@@ -83,6 +83,16 @@ export async function getAttributeCategoryEnumTree(ctx) {
     ctx
   )
 }
+// 属性字典-获取枚举
+export async function getEnum(ctx) {
+  return request(
+    {
+      url: 'attribute/enum',
+      method: 'GET',
+    },
+    ctx
+  )
+}
 
 // 属性字典-获取全量属性枚举
 export async function getAllCategories(ctx) {
@@ -103,6 +113,14 @@ export async function getHistoryAttributeRecommend(param) {
   })
 }
 
+// 属性字典-获取推荐分类
+export async function getDifyClassify(param) {
+  return request({
+    url: 'attributeCategory/getDifyClassify',
+    method: 'POST',
+    param,
+  })
+}
 
 // 场景锲约-列表查询
 export async function querySceneContractPageList(param) {
