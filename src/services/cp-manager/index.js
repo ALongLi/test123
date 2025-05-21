@@ -10,8 +10,24 @@ export async function queryAttributeDictPageList(param) {
     param,
   })
   if (res.code === '0') {
+    const convertCategoryToPath = (categoryObj) => {
+      if (!categoryObj) return ''
+      return [
+        categoryObj.firstLevel,
+        categoryObj.secondLevel,
+        categoryObj.thirdLevel
+      ]
+        .filter(Boolean)
+        .join('/')
+    }
+
+    const convertedData = (res.body?.data || []).map(item => ({
+      ...item,
+      multiLevelCategory: convertCategoryToPath(item.multiLevelCategory),
+      source: convertCategoryToPath(item.source),
+    }))
     return {
-      data: res.body?.data || [],
+      data: convertedData || [],
       success: true,
       total: res.body?.totalCount,
     }

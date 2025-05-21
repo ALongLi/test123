@@ -17,11 +17,14 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
+import { field } from '@antv/g2/lib/mark/utils'
 
 const convertCategoriesToTreeData = (data, enumData) => {
   const processNode = (obj, level = 0, parentPath = '') => {
     return Object.entries(obj).map(([key, value]) => {
-      const currentPath = `${parentPath}/${key}`; // 生成层级路径
+      const currentPath = parentPath
+        ? `${parentPath}/${key}`
+        : key // 生成当前节点路径
       const matchedCategory = enumData.find(item => item.categoryCode === key);
       const node = {
         title: matchedCategory?.categoryName || key,
@@ -42,13 +45,13 @@ const convertCategoriesToTreeData = (data, enumData) => {
 const convertToTreeData = (sourceData, parentPath = '') => {
   return sourceData.map(item => {
     // 生成当前节点路径（使用label作为路径标识）
-    const currentPath = parentPath ? `${parentPath}/${item.label}` : item.label;
+    const currentPath = parentPath ? `${parentPath}/${item.value}` : item.value;
 
     // 构建基础节点
     const node = {
-      title: item.value,
+      title: item.label,
       value: currentPath,
-      key: item.label,
+      key: item.value,
     };
 
     // 递归处理子节点（通过data字段判断）
@@ -119,7 +122,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: '属性分类',
-      dataIndex: 'categoryCode',
+      dataIndex: 'multiLevelCategory',
       valueType: 'treeSelect',
       fieldProps: {
         treeData: attributeCategoryEnumTree,
@@ -167,6 +170,40 @@ function TableList(props) {
       ellipsis: true,
     },
     {
+      title: '状态',
+      dataIndex: 'auditStatus',
+      hideInSearch: true,
+      valueType: 'select',
+      fieldProps: {
+        options: attributeAuditEnum,
+      },
+      render: (_, record) => {
+        const status = record?.auditStatus;
+        const matchedEnum = attributeAuditEnum?.find(item => item.value === status);
+        if (!status || !matchedEnum) return '-';
+        const statusColors = {
+          PROCESSING: '#faad14',
+          REFUSE: '#ff4d4f',
+          PASS: '#52c41a'
+        };
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span
+              style={{
+                display: 'inline-block',
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                backgroundColor: statusColors[status]
+              }}
+            />
+            {matchedEnum.label}
+          </div>
+        );
+      },
+      ellipsis: true,
+    },
+    {
       title: '创建时间',
       dataIndex: 'createAt',
       hideInSearch: true,
@@ -185,7 +222,7 @@ function TableList(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        const { attributeType, isGlobal } = record
+        const { attributeType, isGlobal, auditStatus } = record
         let menu = [
           <a
             key="view"
@@ -195,67 +232,69 @@ function TableList(props) {
             查看
           </a>,
         ]
-        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
-          // 单属性
-          menu = menu.concat([
-            <a
-              key="edit"
-              onClick={() => {
-                onEdit(record)
-              }}>
-              修改
-            </a>,
-            <a
-              key="delete"
-              onClick={() => {
-                onDelete(record.id)
-              }}>
-              删除
-            </a>,
-          ])
-        } else if (
-          attributeType == 'Complex' &&
-          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029'])
-        ) {
-          // 拼接属性
-          menu = menu.concat([
-            <a
-              key="edit"
-              onClick={() => {
-                onEdit(record)
-              }}>
-              修改
-            </a>,
-            <a
-              key="delete"
-              onClick={() => {
-                onDelete(record.id)
-              }}>
-              删除
-            </a>,
-          ])
-        } else if (
-          attributeType == 'System' &&
-          !isGlobal &&
-          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029', 'FP30607'])
-        ) {
-          // 拼接属性
-          menu = menu.concat([
-            <a
-              key="edit"
-              onClick={() => {
-                onEdit(record)
-              }}>
-              修改
-            </a>,
-            <a
-              key="delete"
-              onClick={() => {
-                onDelete(record.id)
-              }}>
-              删除
-            </a>,
-          ])
+        if (auditStatus !== 'PROCESSING') {
+          if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
+            // 单属性
+            menu = menu.concat([
+              <a
+                key="edit"
+                onClick={() => {
+                  onEdit(record)
+                }}>
+                修改
+              </a>,
+              <a
+                key="delete"
+                onClick={() => {
+                  onDelete(record.id)
+                }}>
+                删除
+              </a>,
+            ])
+          } else if (
+            attributeType == 'Complex' &&
+            isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029'])
+          ) {
+            // 拼接属性
+            menu = menu.concat([
+              <a
+                key="edit"
+                onClick={() => {
+                  onEdit(record)
+                }}>
+                修改
+              </a>,
+              <a
+                key="delete"
+                onClick={() => {
+                  onDelete(record.id)
+                }}>
+                删除
+              </a>,
+            ])
+          } else if (
+            attributeType == 'System' &&
+            !isGlobal &&
+            isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029', 'FP30607'])
+          ) {
+            // 拼接属性
+            menu = menu.concat([
+              <a
+                key="edit"
+                onClick={() => {
+                  onEdit(record)
+                }}>
+                修改
+              </a>,
+              <a
+                key="delete"
+                onClick={() => {
+                  onDelete(record.id)
+                }}>
+                删除
+              </a>,
+            ])
+          }
         }
         return menu
       },
@@ -268,7 +307,10 @@ function TableList(props) {
   const onEdit = async (record) => {
     setCreateModalVisible(true)
     setType('edit')
-    setDemandFormValues(record)
+    setDemandFormValues({
+      ...record,
+      manualInputMultiLevel: record?.multiLevelCategory || {},
+    })
   }
   /**
    * 查看
@@ -277,14 +319,10 @@ function TableList(props) {
   const onView = async (record) => {
     setCreateModalVisible(true)
     setType('view')
-    if (record.attributeType == 'Complex') {
-      setDemandFormValues({
-        ...record,
-        code: record.complexAttrs,
-      })
-    } else {
-      setDemandFormValues(record)
-    }
+    setDemandFormValues({
+      ...record,
+      manualInputMultiLevel: record?.multiLevelCategory || {},
+    })
   }
   const onDelete = (id) => {
     Modal.confirm({
