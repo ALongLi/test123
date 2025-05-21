@@ -11,7 +11,7 @@ import {
   FullscreenOutlined,
 } from '@ant-design/icons'
 import { ReactSortable } from 'react-sortablejs'
-import { EnglishPrefix } from './config'
+import { EnglishPrefix } from '@/config/common'
 import { generateid } from '@/utils/common'
 import { cloneDeep, rest } from 'lodash-es'
 import {
@@ -237,12 +237,13 @@ export default function Index(props) {
           highlightID={highlightID}
           configNo={configNo}
           configType={configType}
+          masterFlowNo={masterFlowNo}
         />
       )
     })
     return (
       <ReactSortable
-        disabled={mode == 'view' ? true : false}
+        disabled={['view', 'exec'].includes(mode) ? true : false}
         list={item.conditions}
         setList={(newList) => {
           let newdata = cloneDeep(conditData)
@@ -363,20 +364,20 @@ export default function Index(props) {
     )
   }
   //计算或这个div块高度
-  const calculateOrHeight=(group)=>{
-    if(group.conditions?.length==1)return "17%"
-    if(group.conditions?.length==2)return "32%"
-    if(group.conditions?.length>2)return "45%"
+  const calculateOrHeight = (group) => {
+    if (group.conditions?.length == 1) return '17%'
+    if (group.conditions?.length == 2) return '32%'
+    if (group.conditions?.length > 2) return '45%'
   }
 
   return (
     <>
       <div className={isFullScreen ? 'fullscreen' : ''}>
-        <div className='df jcsb'>
+        <div className="df jcsb">
           <div className="tools">
             <Tooltip placement="bottom" title={'切换全屏'}>
               <FullscreenOutlined
-                className='h24'
+                className="h24"
                 onClick={() => {
                   setFullSceeen(!isFullScreen)
                 }}
@@ -402,7 +403,7 @@ export default function Index(props) {
             </div>
             <div className="w95b">
               <ReactSortable
-                disabled={mode == 'view' ? true : false}
+                disabled={['view', 'exec'].includes(mode) ? true : false}
                 list={conditData.conditions}
                 setList={(newList) => {
                   const newdata = cloneDeep(conditData)
@@ -414,7 +415,7 @@ export default function Index(props) {
                     <div className="expressItem" key={item.id}>
                       <div className="df aic pa t5 r0">
                         <Input
-                          style={{ width: '120px'}}
+                          style={{ width: '120px' }}
                           defaultValue={item.alias}
                           placeholder="请输入描述"
                           onChange={(e) => {
@@ -434,10 +435,14 @@ export default function Index(props) {
                           </div>
                         )}
                       </div>
-                     {/* 这里是左侧且标识 */}
-                     <div className="pa w20  bgcfceac7 h30 pa t17b l-10 cefa907 tac lh30 fwb" style={{top:calculateOrHeight(conditData.conditions[index])}}>
+                      {/* 这里是左侧且标识,子元素超过1显示且 */}
+                      {item.conditions.length > 1 && (
+                        <div
+                          className="pa w20  bgcfceac7 h30 pa t17b l-10 cefa907 tac lh30 fwb"
+                          style={{ top: calculateOrHeight(conditData.conditions[index]) }}>
                           或
-                      </div>
+                        </div>
+                      )}
 
                       <div className="df ml25">
                         {/* 这里是每行的条件 */}

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import NewAndOr from '@/components/NewAndOr'
 import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space,Upload } from 'antd'
-import GraphView from '@/components/Graph2'
 import { formatAndOrLeft, handleCopyInfo } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
 import {

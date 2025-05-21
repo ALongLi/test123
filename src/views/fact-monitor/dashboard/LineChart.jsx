@@ -77,7 +77,10 @@ export default function LineChart({
   const chartRef = useRef()
   const chartInstanceRef = useRef()
   const dataRef = useRef()
-
+  const bypassRef = useRef(bypass)
+  useEffect(() => {
+    bypassRef.current = bypass
+  }, [bypass])
   const columns = [
     {
       title: '名称',
@@ -402,7 +405,7 @@ export default function LineChart({
         }
         const { code, body } = await getGraphSample({
           id,
-          flowType: bypass,
+          flowType: bypassRef.current,
           sampleTime: moment(params.data[0]).format('YYYY-MM-DD HH:mm:ss'),
           seriesName,
         })

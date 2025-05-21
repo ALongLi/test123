@@ -15,7 +15,7 @@ export async function queryFieldList(param) {
 }
 export async function queryFieldListAll(epNo) {
   return get({
-    url: `openApi/contract/queryFieldList/${epNo}`,
+    url: `bizContract/queryAllFieldList/${epNo}`,
     showMsg: 'notification',
   })
 }

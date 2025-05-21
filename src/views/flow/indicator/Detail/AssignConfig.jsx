@@ -13,7 +13,16 @@ import {
   Space,
   Tooltip,
   TreeSelect,
+  Button,
+  message
 } from 'antd'
+import {
+  DeleteOutlined,
+  PlusCircleOutlined,
+  QuestionCircleOutlined,
+  EyeTwoTone,
+  FileTextOutlined,
+} from '@ant-design/icons'
 import React, { memo, useState } from 'react'
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
 import { useAsyncEffect } from 'ahooks'
@@ -23,7 +32,7 @@ import { AssignmentContent } from '@/components/TipsDesc/flow'
 const { Option } = Select
 const { warning } = Modal
 import './index.ctc.css'
-import { DeleteOutlined, PlusCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import './AssignConfig.scss'
 
 function AssignConfig({
   attrList,
@@ -275,6 +284,28 @@ function AssignConfig({
     }
   }, [value])
 
+  const handleCopyInfo = (leftValue) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(leftValue) //https下才能用
+        .then(() => {
+          message.success('复制成功')
+        })
+        .catch((error) => {
+          message.error('复制失败', error)
+        })
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = leftValue
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
+    }
+  }
+
+
   return (
     <>
       <div span={24}>
@@ -288,7 +319,28 @@ function AssignConfig({
           return (
             <>
               <div key={item.id} className="mb10 df aic">
-                <span className="dib w35b">
+                <span className="calculate__con_leftassign">
+                  {item.leftValue && (
+                    <div className="calculate__con_leftassign-div">
+                      <Tooltip placement="top" title="查看">
+                        <Button
+                          icon={<EyeTwoTone className="calculate__con_leftassign-btn-icon" />}
+                          className="calculate__con_leftassign-btn"
+                          onClick={() => {
+                            window.open(`/flow/deciFlow/detailsView?ruleNo=${masterDecisionFlowNo}`)
+                          }}></Button>
+                      </Tooltip>
+                      <Tooltip placement="top" title="复制信息">
+                        <Button
+                          icon={<FileTextOutlined className="calculate__con_leftassign-btn-icon" />}
+                          className="calculate__con_leftassign-btn"
+                          onClick={() => {
+                            handleCopyInfo(item.leftValue)
+                          }}></Button>
+                      </Tooltip>
+                    </div>
+                  )}
+
                   <Select
                     labelInValue
                     showSearch
