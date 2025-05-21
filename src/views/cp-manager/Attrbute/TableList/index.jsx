@@ -450,7 +450,7 @@ function TableList(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
-            multiLevelCategory: processCategoryCode(params?.categoryCode)
+            multiLevelCategory: processCategoryCode(params?.multiLevelCategory)
           }
           delete relParams.current
           return queryAttributeDictPageList(relParams)

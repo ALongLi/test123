@@ -254,13 +254,14 @@ function CreateForm(props) {
           <FormItem
             label="属性分类"
             name="manualInputMultiLevel"
-            rules={[{ required: true, message: '请选择属性分类！' }]}
+
           >
             <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
               {/* 属性分类 */}
               <div style={{ flex: 2 }}>
                 <FormItem
                   name="manualInputMultiLevel"
+                  rules={[{ required: true, message: '请选择属性分类！' }]}
                   noStyle
                 >
                   <TreeSelect
