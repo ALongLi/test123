@@ -31,10 +31,13 @@ function CreateForm(props) {
   const [demandForm] = Form.useForm()
   const [recommendLoading, setRecommendLoading] = useState(false)
   const [recommendResult, setRecommendResult] = useState(null)
-  console.log("🚀 ~ CreateForm ~ recommendResult:", recommendResult)
   const [classificationRecommendLoading, setClassificationRecommendLoading] = useState(false)
   const [confidenceReason, setConfidenceReason] = useState(null)
   const [classificationRecommendations, setClassificationRecommendations] = useState(null)
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [pendingSubmitValues, setPendingSubmitValues] = useState(null);
+  const [noPromptDisabled, setNoPromptDisabled] = useState(false);
+
   const attributeAbortControllerRef = useRef()
   const classificationAbortControllerRef = useRef()
 
@@ -49,13 +52,7 @@ function CreateForm(props) {
 
   useEffect(() => {
     if (createModalVisible && (type === 'edit' || type === 'view')) {
-      // 同步设置表单值
       demandForm.setFieldsValue({ ...demandFormValues })
-      // 使用setTimeout等待渲染周期
-      // const timer = setTimeout(() => {
-      //   handleRecommend()
-      // }, 100)
-      // return () => clearTimeout(timer)
     }
   }, [demandFormValues, createModalVisible, type])
 
@@ -177,37 +174,19 @@ function CreateForm(props) {
    */
   const submit = async () => {
     try {
-      const fieldsValue = await demandForm.validateFields();
-
-      // 获取手动输入和模型推荐的分类路径
+      const fieldsValue = await demandForm.validateFields()
       const manualPath = findChinesePath(fieldsValue.manualInputMultiLevel, attributeCategoryEnumTree)
       const modelPath = findChinesePath(classificationRecommendations?.englishPath, attributeCategoryEnumTree)
-
-      // 比较分类路径是否一致
-      if (manualPath !== modelPath) {
-        Modal.confirm({
-          title: '提示',
-          centered: true,
-          width: 600,
-          content: (
-            <div>
-              <p style={{ color: '#ff4d4f' }}>检测到模型识别分类与人工填写分类不一致，将创建审批流</p>
-              <p>手动选择分类路径: {manualPath || '-'}</p>
-              <p>模型推荐分类路径: {modelPath || '-'}</p>
-
-            </div>
-          ),
-          okText: '确认保存',
-          cancelText: '取消',
-          onOk: async () => {
-            await performSubmit(fieldsValue);
-          }
-        });
+      const showWarning = localStorage.getItem('showClassificationWarning') !== 'false'
+      if (showWarning && manualPath !== modelPath) {
+        setPendingSubmitValues(fieldsValue)
+        setShowWarningModal(true)
+        setNoPromptDisabled(false)
       } else {
-        await performSubmit(fieldsValue);
+        await performSubmit(fieldsValue)
       }
     } catch (error) {
-      console.error('表单验证失败:', error);
+      console.error('表单验证失败:', error)
     }
   };
 
@@ -227,6 +206,7 @@ function CreateForm(props) {
       ...fieldsValue,
       ...formatValue,
     })
+    handleCancel()
   }
 
   const handleFormValuesChange = (changedValues, allValues) => {
@@ -493,6 +473,9 @@ function CreateForm(props) {
     setConfidenceReason(null)
     setRecommendLoading(false)
     setClassificationRecommendLoading(false)
+    // 警告模态相关状态重置
+    setShowWarningModal(false)
+    setPendingSubmitValues(null)
     // 关闭弹窗
     onCancel()
   }
@@ -518,6 +501,48 @@ function CreateForm(props) {
         footer={renderFooter()}>
         {renderContent()}
       </Modal>
+      {showWarningModal && (
+        <Modal
+          title="提示"
+          centered
+          open={showWarningModal}
+          width={600}
+          onCancel={() => setShowWarningModal(false)}
+          footer={[
+            <Button
+              key="no-prompt"
+              onClick={() => {
+                localStorage.setItem('showClassificationWarning', 'false');
+                setNoPromptDisabled(true);
+              }}
+              disabled={noPromptDisabled}
+              type="link"
+              style={{ float: 'left' }}
+            >
+              {noPromptDisabled ? '已关闭提示' : '不再提示'}
+            </Button>,
+            <Button key="cancel" onClick={() => setShowWarningModal(false)}>
+              取消
+            </Button>,
+            <Button
+              key="submit"
+              type="primary"
+              onClick={() => {
+                performSubmit(pendingSubmitValues);
+                setShowWarningModal(false);
+              }}
+            >
+              确认保存
+            </Button>,
+          ]}
+        >
+          <div>
+            <p style={{ color: '#ff4d4f' }}>检测到模型识别分类与人工填写分类不一致，将创建审批流</p>
+            <p>手动选择分类路径: {findChinesePath(pendingSubmitValues?.manualInputMultiLevel, attributeCategoryEnumTree) || '无'}</p>
+            <p>模型推荐分类路径: {classificationRecommendations?.chinesePath || '无'}</p>
+          </div>
+        </Modal>
+      )}
     </>
   )
 }
