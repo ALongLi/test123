@@ -219,6 +219,7 @@ function CreateForm(props) {
       source: convertPathToObject(fieldsValue.source),
       chinesePath: convertPathToObject(classificationRecommendations?.chinesePath),
       confidenceReason: confidenceReason,
+      attributeType: 'Single'
     }
 
     await onSubmit({
