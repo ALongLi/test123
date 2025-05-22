@@ -354,7 +354,7 @@ function CreateForm(props) {
                         {classificationRecommendations?.chinesePath ?
                           <Tooltip
                             color='#108ee9'
-                            title={'应用模型推荐分类'}
+                            title={type !== 'add' && '应用模型推荐分类'}
                             onClick={() => {
                               if (classificationRecommendations.englishPath) {
                                 demandForm.setFieldsValue({
@@ -443,7 +443,16 @@ function CreateForm(props) {
   }
   const renderFooter = () => {
     if (type === 'view') {
-      return null
+      return <Button
+        type="primary"
+        onClick={() => {
+          handleRecommend()
+        }}
+        loading={recommendLoading || classificationRecommendLoading}
+        style={{ marginLeft: 8 }}
+      >
+        属性推荐
+      </Button>
     }
     return (
       <>
