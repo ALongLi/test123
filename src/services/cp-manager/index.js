@@ -126,6 +126,7 @@ export async function getHistoryAttributeRecommend(param) {
     url: 'attributeCategory/getHistoryAttributeRecommend',
     method: 'POST',
     param,
+    signal: param.signal
   })
 }
 
@@ -135,6 +136,7 @@ export async function getDifyClassify(param) {
     url: 'attributeCategory/getDifyClassify',
     method: 'POST',
     param,
+    signal: param.signal
   })
 }
 

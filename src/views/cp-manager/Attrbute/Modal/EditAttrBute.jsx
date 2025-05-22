@@ -1,13 +1,11 @@
-import React, { useState, useEffect } from 'react'
-import { Form, Button, Modal, Input, Select, Tooltip, Space, Spin, Tag, TreeSelect, Popover } from 'antd'
+import React, { useState, useEffect, useRef } from 'react'
+import { Form, Button, Modal, Input, Select, Tooltip, Space, Spin, Tag, TreeSelect, Popover, message } from 'antd'
 import { ExclamationCircleOutlined, RedoOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 // import { ModalCodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
-import { ProFormDependency } from '@ant-design/pro-form'
 import { queryAllAttributes, getHistoryAttributeRecommend, getDifyClassify } from '@/services/cp-manager'
-import { isTeant, platform, platformEnum } from '@/utils'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 const FormItem = Form.Item
 const { Option } = Select
@@ -31,14 +29,15 @@ function CreateForm(props) {
     attributeSourceEnum
   } = props
   const [demandForm] = Form.useForm()
-  const [attributList, setAttributList] = useState([])
-  const [attribuMap, setAttribuMap] = useState([])
   const [recommendLoading, setRecommendLoading] = useState(false)
   const [recommendResult, setRecommendResult] = useState(null)
+  console.log("🚀 ~ CreateForm ~ recommendResult:", recommendResult)
   const [classificationRecommendLoading, setClassificationRecommendLoading] = useState(false)
   const [confidenceReason, setConfidenceReason] = useState(null)
   const [classificationRecommendations, setClassificationRecommendations] = useState(null)
   const [showSaveButton, setShowSaveButton] = useState(false)
+  const attributeAbortControllerRef = useRef()
+  const classificationAbortControllerRef = useRef()
 
   const convertPathToObject = (path) => {
     const levels = (path || '').split('/')
@@ -52,93 +51,129 @@ function CreateForm(props) {
   useEffect(() => {
     if (createModalVisible && (type === 'edit' || type === 'view')) {
       // 同步设置表单值
-      demandForm.setFieldsValue({ ...demandFormValues });
-
+      demandForm.setFieldsValue({ ...demandFormValues })
       // 使用setTimeout等待渲染周期
       const timer = setTimeout(() => {
-        handleClassificationRecommend();
-      }, 100);
-
-      return () => clearTimeout(timer);
+        handleRecommend()
+      }, 100)
+      return () => clearTimeout(timer)
     }
-  }, [demandFormValues, createModalVisible, type]);
+  }, [demandFormValues, createModalVisible, type])
 
 
-  const handleAttributeRecommend = async () => {
+  const handleRecommend = async () => {
     try {
-      setRecommendLoading(true)
-      setRecommendResult(null)
-      const values = await demandForm.validateFields();
-      const { name, code } = values
+      // 两个方法同时调用validateFields,
+      // 当第一个验证完成后，第二个验证可能检测到表单状态已变化，导致第一个请求的验证结果被标记为过期(outOfDate)
+      const values = await demandForm.validateFields()
+      // 并行发送请求
+      await Promise.all([
+        handleAttributeRecommend(values),
+        handleClassificationRecommend(values)
+      ]);
+    } catch (error) {
+      if (error.outOfDate) {
+        message.warning('表单数据已更新，请重新操作');
+      }
+    }
+  }
+
+  const handleAttributeRecommend = async (preValidatedValues = null) => {
+    try {
+      // 终止前序请求
+      attributeAbortControllerRef.current?.abort();
+      const attributeController = new AbortController();
+      attributeAbortControllerRef.current = attributeController;
+      setRecommendLoading(true);
+      setRecommendResult(null);
+      const values = preValidatedValues ?? await demandForm.validateFields()
       const res = await getHistoryAttributeRecommend({
-        name: name?.trim(),
-        code: code?.trim(),
-      })
-      setRecommendResult(res?.body?.recommendResult || [])
+        name: values.name?.trim(),
+        code: values.code?.trim(),
+        signal: attributeController.signal
+      });
+      // 检查请求是否已被中止
+      if (!attributeController.signal.aborted) {
+        setRecommendResult(res?.body?.recommendResult ?? []);
+      }
+    } catch (error) {
+      if (error.isCanceled) {
+        console.log('请求被主动取消')
+      } else {
+        console.log("handleAttributeRecommend ~ error:", error)
+      }
     } finally {
       setRecommendLoading(false)
     }
   }
 
-  const handleClassificationRecommend = async () => {
+  const handleClassificationRecommend = async (preValidatedValues = null) => {
     try {
+      // 终止前序请求
+      classificationAbortControllerRef.current?.abort()
+      const classificationController = new AbortController()
+      classificationAbortControllerRef.current = classificationController
       setClassificationRecommendLoading(true)
       setClassificationRecommendations(null)
       setConfidenceReason(null)
-
-      const values = await demandForm.validateFields()
-      const { name, code, remark, source } = values
-
+      const values = preValidatedValues ?? await demandForm.validateFields()
+      const { name, code, remark } = values
       const res = await getDifyClassify({
         name: name?.trim(),
         code: code?.trim(),
         remark,
-        // source: convertPathToObject(source)
+        signal: classificationController.signal
       })
 
-      const standardResult = res?.body?.standardResult || {}
-      const {
-        firstClass = '',
-        secondClass = '',
-        thirdClass = '',
-        confidenceReason = ''
-      } = standardResult
+      if (!classificationController.signal.aborted) {
+        const standardResult = res?.body?.standardResult || {}
+        const {
+          firstClass = '',
+          secondClass = '',
+          thirdClass = '',
+          confidenceReason = ''
+        } = standardResult
 
-      const chinesePath = [firstClass, secondClass, thirdClass]
-        .filter(c => c?.trim())
-        .join('/')
+        const englishPath = [firstClass, secondClass, thirdClass]
+          .filter(c => c?.trim())
+          .join('/')
 
-      // 从本地分类树查找英文路径
-      const englishPath = findEnglishPath(chinesePath, attributeCategoryEnumTree) || ''
-      // 设置状态
-      setClassificationRecommendations({
-        chinesePath,
-        englishPath
-      })
-      setConfidenceReason(confidenceReason)
-      setShowSaveButton(true)
+        const chinesePath = findChinesePath(englishPath, attributeCategoryEnumTree) || ''
+        setClassificationRecommendations({ englishPath, chinesePath })
+        setConfidenceReason(confidenceReason)
+        setShowSaveButton(true)
+      }
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        console.log('分类推荐请求被取消')
+      } else {
+        console.log("handleClassificationRecommend ~ error:", error)
+      }
     } finally {
       setClassificationRecommendLoading(false)
     }
   }
-
-  const findEnglishPath = (chinesePath, treeData) => {
-    const pathSegments = chinesePath.split('/')
-    let currentNodes = treeData
-    let englishPath = []
-
-    for (const segment of pathSegments) {
-      const foundNode = currentNodes.find(
-        node => node.title === segment
-      )
-      if (!foundNode) break
-      englishPath.push(foundNode.value)
-      currentNodes = foundNode.children || []
+  const findChinesePath = (targetPath, treeData) => {
+    let result = ''
+    const traverse = (nodes, parentTitles = []) => {
+      for (const node of nodes) {
+        const currentPath = [...parentTitles, node.title];
+        if (node.value === targetPath) {
+          result = currentPath.join('/');
+          return true
+        }
+        // 递归搜索子节点
+        if (node.children && node.children.length > 0) {
+          if (traverse(node.children, currentPath)) {
+            return true
+          }
+        }
+      }
+      return false
     }
-
-    return englishPath.join('/')
-  }
-
+    traverse(treeData || [])
+    return result
+  };
   /**
    * 提交
    */
@@ -178,22 +213,39 @@ function CreateForm(props) {
     }
   };
 
-  // 新增独立提交方法
   const performSubmit = async (fieldsValue) => {
     const formatValue = {
       code: fieldsValue.code?.trim(),
       manualInputMultiLevel: convertPathToObject(fieldsValue.manualInputMultiLevel),
       modelOutputMultiLevel: convertPathToObject(classificationRecommendations?.englishPath),
-      source: convertPathToObject(fieldsValue.source)
-    };
+      source: convertPathToObject(fieldsValue.source),
+      chinesePath: convertPathToObject(classificationRecommendations?.chinesePath),
+      confidenceReason: confidenceReason,
+    }
 
     await onSubmit({
       ...demandFormValues,
       ...fieldsValue,
       ...formatValue,
-    });
-  };
+    })
+  }
 
+  const handleFormValuesChange = (changedValues, allValues) => {
+    // 判断是否有非分类字段被修改
+    const changedFields = Object.keys(changedValues);
+    const isNonCategoryChange = changedFields.some(
+      field => field !== 'manualInputMultiLevel'
+    );
+    if (isNonCategoryChange) {
+      // 清空推荐结果
+      setRecommendResult(null);
+      setClassificationRecommendations(null);
+      setShowSaveButton(false);
+      // 取消进行中的请求
+      attributeAbortControllerRef.current?.abort();
+      classificationAbortControllerRef.current?.abort();
+    }
+  };
 
 
   const renderContent = () => {
@@ -204,6 +256,7 @@ function CreateForm(props) {
           form={demandForm}
           preserve={false}
           {...formLayout}
+          onValuesChange={handleFormValuesChange}
         >
           <ProFormBeforeText
             name="code"
@@ -254,7 +307,7 @@ function CreateForm(props) {
           <FormItem
             label="属性分类"
             name="manualInputMultiLevel"
-
+            rules={[{ required: true, message: '' }]}
           >
             <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
               {/* 属性分类 */}
@@ -287,62 +340,62 @@ function CreateForm(props) {
               <div style={{ flex: 1, height: '32px', display: 'flex', alignItems: 'center' }}>
                 <Space>
                   <div style={{ fontSize: 14, color: 'rgba(0,0,0,0.45)' }}>模型推荐分类:</div>
-                  {classificationRecommendations && (
-                    <>
-                      {classificationRecommendations.chinesePath ? <span
-                        style={{ cursor: 'pointer', fontSize: 14 }}
-                        onClick={() => {
-                          if (classificationRecommendations.englishPath) {
-                            demandForm.setFieldsValue({
-                              manualInputMultiLevel: classificationRecommendations.englishPath
-                            })
-                          }
+                  {
+                    classificationRecommendLoading ? (
+                      <RedoOutlined
+                        style={{
+                          color: '#1890ff',
+                          marginLeft: 8,
+                          fontSize: 14
                         }}
-                      >
-                        {classificationRecommendations.chinesePath}
-                      </span> : '无'
-                      }
-                      {confidenceReason && (
-                        <Popover
-                          content={
-                            <div style={{
-                              maxWidth: 400,
-                              whiteSpace: 'pre-wrap',
-                              wordBreak: 'break-word'
-                            }}>
-                              {confidenceReason}
-                            </div>
-                          }
-                          title="置信理由"
-                          overlayStyle={{ maxWidth: 500 }}
-                        >
-                          <ExclamationCircleOutlined
-                            style={{
-                              cursor: 'pointer',
-                              marginLeft: 8,
-                              color: 'rgba(0,0,0,0.45)'
+                        spin
+                      />
+                    ) : (
+                      <>
+                        {classificationRecommendations?.chinesePath ?
+                          <Tooltip
+                            color='#108ee9'
+                            title={'应用模型推荐分类'}
+                            onClick={() => {
+                              if (classificationRecommendations.englishPath) {
+                                demandForm.setFieldsValue({
+                                  manualInputMultiLevel: classificationRecommendations.englishPath
+                                })
+                              }
                             }}
-                          />
-                        </Popover>
-                      )}
-                    </>
-                  )}
-                  {/* 新增刷新按钮 */}
-                  <Tooltip title={classificationRecommendLoading && '模型思考中'}>
-                    <RedoOutlined
-                      onClick={() => {
-                        if (!classificationRecommendLoading) {
-                          handleClassificationRecommend()
+                          >
+                            <span style={{ cursor: 'pointer', fontSize: 14, color: '#1890ff' }}>
+                              {classificationRecommendations.chinesePath}
+                            </span>
+                          </Tooltip>
+                          : '无'
                         }
-                      }}
-                      style={{
-                        cursor: 'pointer',
-                        color: classificationRecommendLoading ? '#ccc' : '#1890ff',
-                        marginLeft: 8
-                      }}
-                      spin={classificationRecommendLoading}
-                    />
-                  </Tooltip>
+                        {confidenceReason && (
+                          <Popover
+                            content={
+                              <div style={{
+                                maxWidth: 400,
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word'
+                              }}>
+                                {confidenceReason}
+                              </div>
+                            }
+                            title="置信理由"
+                            overlayStyle={{ maxWidth: 500 }}
+                          >
+                            <ExclamationCircleOutlined
+                              style={{
+                                cursor: 'pointer',
+                                marginLeft: 8,
+                                color: 'rgba(0,0,0,0.45)'
+                              }}
+                            />
+                          </Popover>
+                        )}
+                      </>
+                    )
+                  }
                 </Space>
               </div>
             </div>
@@ -350,28 +403,41 @@ function CreateForm(props) {
           <FormItem name="remark" label="属性备注">
             <Input placeholder="请输入属性备注" disabled={type === 'view'}></Input>
           </FormItem>
-          {recommendResult &&
-            <FormItem label="推荐复用字段">
-              {recommendResult?.length > 0 ? (
-                recommendResult.map(item => (
-                  <Tag
-                    key={item.code}
+          {/* {recommendResult && */}
+          <FormItem label="推荐复用字段">
+            <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
+              {
+                recommendLoading ? (
+                  <RedoOutlined
                     style={{
-                      borderRadius: 8,
-                      padding: '6px 12px',
-                      border: '1px solid #d9d9d9',
-                      backgroundColor: '#fafafa'
+                      color: '#1890ff',
+                      marginLeft: 8,
+                      fontSize: 14
                     }}
-                  >
-                    <div style={{ fontSize: 12, color: '#666' }}>{item.code}</div>
-                    <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name}</div>
-                  </Tag>
-                ))
-              ) : (
-                <div>无</div>
-              )}
-            </FormItem>
-          }
+                    spin
+                  />
+                ) : recommendResult?.length > 0 ? (
+                  recommendResult.map(item => (
+                    <Tag
+                      key={item.code}
+                      style={{
+                        borderRadius: 8,
+                        padding: '6px 12px',
+                        border: '1px solid #d9d9d9',
+                        backgroundColor: '#fafafa'
+                      }}
+                    >
+                      <div style={{ fontSize: 12, color: '#666' }}>{item.code}</div>
+                      <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name}</div>
+                    </Tag>
+                  ))
+                ) : (
+                  <div>无</div>
+                )
+              }
+            </div>
+          </FormItem>
+          {/* } */}
         </Form >
       </>
     )
@@ -384,25 +450,19 @@ function CreateForm(props) {
       <>
         <Button
           type="primary"
-          onClick={handleAttributeRecommend}
-          loading={recommendLoading}
+          onClick={() => {
+            handleRecommend()
+          }}
+          loading={recommendLoading || classificationRecommendLoading}
           style={{ marginLeft: 8 }}
         >
           属性推荐
         </Button>
-        {recommendResult && !showSaveButton && <Button
-          type="primary"
-          onClick={handleClassificationRecommend}
-          loading={classificationRecommendLoading}
-          style={{ marginLeft: 8 }}
-        >
-          不符合需求,继续新建
-        </Button>}
         <Button
           type="primary"
           onClick={submit}
           disabled={!classificationRecommendations || classificationRecommendLoading}>
-          保存
+          {type === 'edit' ? '保存' : (recommendResult?.length > 0 ? '不符合需求，继续新建' : '新建')}
         </Button>
         {/* <Button
           onClick={() => {
@@ -414,20 +474,20 @@ function CreateForm(props) {
     )
   }
   const handleCancel = () => {
-    // 重置表单
-    demandForm.resetFields();
-    // 清空所有推荐相关状态
-    setRecommendResult(null);
-    setClassificationRecommendations(null);
-    setConfidenceReason(null);
-    // 重置加载状态
-    setRecommendLoading(false);
-    setClassificationRecommendLoading(false);
-    // 隐藏保存按钮
-    setShowSaveButton(false);
+    // 取消所有进行中的请求
+    attributeAbortControllerRef.current?.abort()
+    classificationAbortControllerRef.current?.abort()
+    // 重置表单和状态
+    demandForm.resetFields()
+    setRecommendResult(null)
+    setClassificationRecommendations(null)
+    setConfidenceReason(null)
+    setRecommendLoading(false)
+    setClassificationRecommendLoading(false)
+    setShowSaveButton(false)
     // 关闭弹窗
-    onCancel();
-  };
+    onCancel()
+  }
 
   return (
     <>
