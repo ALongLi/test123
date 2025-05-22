@@ -351,9 +351,9 @@ function CreateForm(props) {
                         {classificationRecommendations?.chinesePath ?
                           <Tooltip
                             color='#108ee9'
-                            title={type !== 'add' && '应用模型推荐分类'}
+                            title={type !== 'view' && '应用模型推荐分类'}
                             onClick={() => {
-                              if (classificationRecommendations.englishPath) {
+                              if (classificationRecommendations.englishPath || type !== 'view') {
                                 demandForm.setFieldsValue({
                                   manualInputMultiLevel: classificationRecommendations.englishPath
                                 })
