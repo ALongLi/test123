@@ -291,7 +291,7 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        {type === 'edit' && (
+        {(type === 'edit' || type === 'add') && (
           <Card className="df jcr">
             <Button
               type="primary"
