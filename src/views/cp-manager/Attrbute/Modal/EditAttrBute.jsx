@@ -182,8 +182,8 @@ function CreateForm(props) {
       const fieldsValue = await demandForm.validateFields();
 
       // 获取手动输入和模型推荐的分类路径
-      const manualPath = fieldsValue.manualInputMultiLevel;
-      const modelPath = classificationRecommendations?.englishPath;
+      const manualPath = findChinesePath(fieldsValue.manualInputMultiLevel, attributeCategoryEnumTree)
+      const modelPath = findChinesePath(classificationRecommendations?.englishPath, attributeCategoryEnumTree)
 
       // 比较分类路径是否一致
       if (manualPath !== modelPath) {
@@ -194,8 +194,8 @@ function CreateForm(props) {
           content: (
             <div>
               <p style={{ color: '#ff4d4f' }}>检测到模型识别分类与人工填写分类不一致，将创建审批流</p>
-              <p>手动选择分类路径: {manualPath || '未选择'}</p>
-              <p>模型推荐分类路径: {modelPath || '无推荐'}</p>
+              <p>手动选择分类路径: {manualPath || '-'}</p>
+              <p>模型推荐分类路径: {modelPath || '-'}</p>
 
             </div>
           ),
