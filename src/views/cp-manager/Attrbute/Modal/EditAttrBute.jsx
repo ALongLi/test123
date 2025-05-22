@@ -306,8 +306,7 @@ function CreateForm(props) {
           </FormItem>
           <FormItem
             label="属性分类"
-            name="manualInputMultiLevel"
-            rules={[{ required: true, message: '' }]}
+            required
           >
             <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
               {/* 属性分类 */}
