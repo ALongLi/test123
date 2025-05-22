@@ -238,6 +238,9 @@ function CreateForm(props) {
       // 清空推荐结果
       setRecommendResult(null)
       setClassificationRecommendations(null)
+      setConfidenceReason(null)
+      setRecommendLoading(false)
+      setClassificationRecommendLoading(false)
       // 取消进行中的请求
       attributeAbortControllerRef.current?.abort()
       classificationAbortControllerRef.current?.abort()
