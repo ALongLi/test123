@@ -35,7 +35,6 @@ function CreateForm(props) {
   const [classificationRecommendLoading, setClassificationRecommendLoading] = useState(false)
   const [confidenceReason, setConfidenceReason] = useState(null)
   const [classificationRecommendations, setClassificationRecommendations] = useState(null)
-  const [showSaveButton, setShowSaveButton] = useState(false)
   const attributeAbortControllerRef = useRef()
   const classificationAbortControllerRef = useRef()
 
@@ -53,10 +52,10 @@ function CreateForm(props) {
       // 同步设置表单值
       demandForm.setFieldsValue({ ...demandFormValues })
       // 使用setTimeout等待渲染周期
-      const timer = setTimeout(() => {
-        handleRecommend()
-      }, 100)
-      return () => clearTimeout(timer)
+      // const timer = setTimeout(() => {
+      //   handleRecommend()
+      // }, 100)
+      // return () => clearTimeout(timer)
     }
   }, [demandFormValues, createModalVisible, type])
 
@@ -141,7 +140,6 @@ function CreateForm(props) {
         const chinesePath = findChinesePath(englishPath, attributeCategoryEnumTree) || ''
         setClassificationRecommendations({ englishPath, chinesePath })
         setConfidenceReason(confidenceReason)
-        setShowSaveButton(true)
       }
     } catch (error) {
       if (error.name === 'AbortError') {
@@ -238,12 +236,11 @@ function CreateForm(props) {
     );
     if (isNonCategoryChange) {
       // 清空推荐结果
-      setRecommendResult(null);
-      setClassificationRecommendations(null);
-      setShowSaveButton(false);
+      setRecommendResult(null)
+      setClassificationRecommendations(null)
       // 取消进行中的请求
-      attributeAbortControllerRef.current?.abort();
-      classificationAbortControllerRef.current?.abort();
+      attributeAbortControllerRef.current?.abort()
+      classificationAbortControllerRef.current?.abort()
     }
   };
 
@@ -469,7 +466,7 @@ function CreateForm(props) {
         <Button
           type="primary"
           onClick={submit}
-          disabled={!classificationRecommendations || classificationRecommendLoading}>
+          disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading}>
           {type === 'edit' ? '保存' : (recommendResult?.length > 0 ? '不符合需求，继续新建' : '新建')}
         </Button>
         {/* <Button
@@ -492,7 +489,6 @@ function CreateForm(props) {
     setConfidenceReason(null)
     setRecommendLoading(false)
     setClassificationRecommendLoading(false)
-    setShowSaveButton(false)
     // 关闭弹窗
     onCancel()
   }
