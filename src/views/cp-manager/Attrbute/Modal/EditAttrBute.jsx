@@ -150,16 +150,15 @@ function CreateForm(props) {
   }
   const findChinesePath = (targetPath, treeData) => {
     let result = ''
-    const traverse = (nodes, parentTitles = []) => {
+    const traverse = (nodes) => {
       for (const node of nodes) {
-        const currentPath = [...parentTitles, node.title];
         if (node.value === targetPath) {
-          result = currentPath.join('/');
+          result = node.title
           return true
         }
         // 递归搜索子节点
         if (node.children && node.children.length > 0) {
-          if (traverse(node.children, currentPath)) {
+          if (traverse(node.children)) {
             return true
           }
         }
@@ -447,12 +446,14 @@ function CreateForm(props) {
         >
           属性推荐
         </Button>
-        <Button
-          type="primary"
-          onClick={submit}
-          disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading}>
-          {type === 'edit' ? '保存' : (recommendResult?.length > 0 ? '不符合需求，继续新建' : '新建')}
-        </Button>
+        {classificationRecommendations && (
+          <Button
+            type="primary"
+            onClick={submit}
+            disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading}>
+            {type === 'edit' ? '保存' : (recommendResult?.length > 0 ? '不符合需求，继续新建' : '新建')}
+          </Button>
+        )}
         {/* <Button
           onClick={() => {
             onCancel()

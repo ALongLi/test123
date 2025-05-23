@@ -19,19 +19,26 @@ import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
 import { field } from '@antv/g2/lib/mark/utils'
 
-const convertCategoriesToTreeData = (data, enumData) => {
-  const processNode = (obj, level = 0, parentPath = '') => {
+const convertCategoriesToTreeData = (data, enumData, parentNames = []) => {
+  const processNode = (obj, level = 0, parentPath = '', parentNames = []) => {
     return Object.entries(obj).map(([key, value]) => {
-      const currentPath = parentPath
-        ? `${parentPath}/${key}`
-        : key // 生成当前节点路径
-      const matchedCategory = enumData.find(item => item.categoryCode === key);
-      const node = {
-        title: matchedCategory?.categoryName || key,
-        value: currentPath,
+      const currentPath = parentPath ? `${parentPath}/${key}` : key
+      const matchedCategory = enumData.find(item => item.categoryCode === key)
+      // 构建当前层级名称数组
+      const currentNames = [...parentNames]
+      if (matchedCategory) {
+        currentNames.push(matchedCategory.categoryName || key)
+      } else {
+        currentNames.push(key)
       }
+
+      const node = {
+        title: currentNames.join(' - '),  // 用 - 连接所有层级名称
+        value: currentPath,
+      };
+
       if (value && typeof value === 'object' && !Array.isArray(value)) {
-        node.children = processNode(value, level + 1, currentPath);
+        node.children = processNode(value, level + 1, currentPath, currentNames)
         node.isLeaf = node.children.length === 0;
       } else {
         node.isLeaf = true;
@@ -39,8 +46,9 @@ const convertCategoriesToTreeData = (data, enumData) => {
       return node;
     });
   };
-  return processNode(data || {}, 0, '');
-}
+  return processNode(data || {}, 0, '', []);
+};
+
 
 const convertToTreeData = (sourceData, parentPath = '') => {
   return sourceData.map(item => {
