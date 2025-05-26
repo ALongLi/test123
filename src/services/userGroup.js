@@ -106,7 +106,7 @@ export function saveAsyncAccess(data,syncFatNo) {
     data,
     urlType:'tacWeb',
     syncFatNo:syncFatNo,
-    showMsg: true,
+    showMsg: false,
   })
 }
 // 新增,更新 ,同步到fws环境  废弃
