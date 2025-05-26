@@ -199,13 +199,12 @@ function CreateForm(props) {
       confidenceReason: confidenceReason,
       attributeType: 'Single'
     }
-
-    await onSubmit({
+    const res = await onSubmit({
       ...demandFormValues,
       ...fieldsValue,
       ...formatValue,
     })
-    handleCancel()
+    res?.success === true && handleCancel()
   }
 
   const handleFormValuesChange = (changedValues, allValues) => {
@@ -451,7 +450,7 @@ function CreateForm(props) {
             type="primary"
             onClick={submit}
             disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading}>
-            {type === 'edit' ? '保存' : (recommendResult?.length > 0 ? '不符合需求，继续新建' : '新建')}
+            {type === 'edit' ? '保存' : '新建'}
           </Button>
         )}
         {/* <Button
