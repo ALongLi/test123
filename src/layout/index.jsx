@@ -593,7 +593,7 @@ export default function Index() {
                       </g>
                     </svg>
                   </a>
-                  {/* <LinkButton
+                  <LinkButton
                     key="edit"
                     href={`nse/${rsk_tenant_id}`}
                     onClick={() => {
@@ -601,15 +601,15 @@ export default function Index() {
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
-                  </LinkButton> */}
-                   <div 
+                  </LinkButton>
+                   {/* <div 
                     onClick={()=>{
                       window.open(`http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer'}}
                    >
                     <UsergroupAddOutlined title="租户权限申请" style={{ fontSize: '20px' }} />
-                    </div>
+                    </div> */}
                 </Space>
               )}
             </div>

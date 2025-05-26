@@ -163,6 +163,9 @@ function Detail({ goto, query, roles, userInfo }) {
             <>
               <div>
               用户信息
+              <span style={{ fontSize: 14, color: '#000' }}>
+                  ( 系统： nse )
+                </span>
                 <span style={{ fontSize: 14, color: '#000', marginLeft: 10 }}>
                   (租户：{tenantId || rsk_tenant_id})
                 </span>
