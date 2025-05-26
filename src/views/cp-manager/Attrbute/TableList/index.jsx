@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Table } from 'antd'
@@ -7,9 +7,6 @@ import {
   saveAttributeDict,
   addCategory,
   deleteById,
-  getAttributeCategoryEnumTree,
-  getAllCategories,
-  getEnum
 } from '@/services/cp-manager'
 import { getEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -17,62 +14,6 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
-import { field } from '@antv/g2/lib/mark/utils'
-
-const convertCategoriesToTreeData = (data, enumData, parentNames = []) => {
-  const processNode = (obj, level = 0, parentPath = '', parentNames = []) => {
-    return Object.entries(obj).map(([key, value]) => {
-      const currentPath = parentPath ? `${parentPath}/${key}` : key
-      const matchedCategory = enumData.find(item => item.categoryCode === key)
-      // 构建当前层级名称数组
-      const currentNames = [...parentNames]
-      if (matchedCategory) {
-        currentNames.push(matchedCategory.categoryName || key)
-      } else {
-        currentNames.push(key)
-      }
-
-      const node = {
-        title: currentNames.join(' - '),  // 用 - 连接所有层级名称
-        value: currentPath,
-      };
-
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        node.children = processNode(value, level + 1, currentPath, currentNames)
-        node.isLeaf = node.children.length === 0;
-      } else {
-        node.isLeaf = true;
-      }
-      return node;
-    });
-  };
-  return processNode(data || {}, 0, '', []);
-};
-
-
-const convertToTreeData = (sourceData, parentPath = '') => {
-  return sourceData.map(item => {
-    // 生成当前节点路径（使用label作为路径标识）
-    const currentPath = parentPath ? `${parentPath}/${item.value}` : item.value;
-
-    // 构建基础节点
-    const node = {
-      title: item.label,
-      value: currentPath,
-      key: item.value,
-    };
-
-    // 递归处理子节点（通过data字段判断）
-    if (item.data && Array.isArray(item.data)) {
-      node.children = convertToTreeData(item.data, currentPath);
-      node.isLeaf = false;
-    } else {
-      node.isLeaf = true;
-    }
-
-    return node;
-  });
-};
 
 function asyncModal({ title, content }) {
   return new Promise(function (resolve) {
@@ -90,9 +31,11 @@ function asyncModal({ title, content }) {
     })
   })
 }
-function TableList(props) {
+function TableListNew(props) {
   const {
     attributeDataTypeSelect,
+    attributeCategorySelect,
+    // attributeTypeSelect,
     ruleNo,
     dispatch,
     roles,
@@ -101,49 +44,17 @@ function TableList(props) {
   const [attrVisible, setAttrVisible] = useState(false)
   const [demandFormValues, setDemandFormValues] = useState({})
   const [type, setType] = useState('edit')
-  const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
-  const [attributeAuditEnum, setAttributeAuditEnum] = useState([])
-  const [attributeSourceEnum, setAttributeSourceEnum] = useState([])
-  console.log("🚀 ~ attributeSourceEnum:", attributeSourceEnum)
   const actionRef = useRef()
   const formRef = useRef()
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
-
-  useEffect(() => {
-    const fetchAttributeCategoryEnumTree = async () => {
-      const res = await getAttributeCategoryEnumTree()
-      const res2 = await getAllCategories()
-      const res3 = await getEnum()
-      if (res.code === '0' && res2.code === '0') {
-        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
-        setAttributeCategoryEnumTree(treeData)
-      }
-      if (res3.code === '0') {
-        const { attributeAuditEnum = [], attributeSourceEnum = [] } = res3.body || {}
-        setAttributeAuditEnum(attributeAuditEnum)
-        setAttributeSourceEnum(convertToTreeData(attributeSourceEnum))
-      }
-    }
-    fetchAttributeCategoryEnumTree()
-  }, [])
-
+  const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
+  // const attributeTypeSelectEnum = getEnumMap(attributeTypeSelect)
   const initColumns = [
     {
       title: '属性分类',
-      dataIndex: 'multiLevelCategory',
-      valueType: 'treeSelect',
-      fieldProps: {
-        treeData: attributeCategoryEnumTree,
-        treeNodeFilterProp: 'title',
-        treeDefaultExpandAll: true,
-        showSearch: true,
-        allowClear: true,
-        fieldNames: {
-          label: 'title',
-          value: 'value',
-          children: 'children'
-        }
-      }
+      dataIndex: 'categoryCode',
+      valueType: 'select',
+      valueEnum: attributeCategoryEnum,
     },
     {
       title: '属性类型',
@@ -160,10 +71,12 @@ function TableList(props) {
       title: '属性名称',
       dataIndex: 'code',
       initialValue: ruleNo,
+      // hideInSearch: true,
     },
     {
       title: '属性描述',
       dataIndex: 'name',
+      // ellipsis: true,
     },
     {
       title: '数据类型',
@@ -177,40 +90,11 @@ function TableList(props) {
       hideInSearch: true,
       ellipsis: true,
     },
-    {
-      title: '状态',
-      dataIndex: 'auditStatus',
-      hideInSearch: true,
-      valueType: 'select',
-      fieldProps: {
-        options: attributeAuditEnum,
-      },
-      render: (_, record) => {
-        const status = record?.auditStatus;
-        const matchedEnum = attributeAuditEnum?.find(item => item.value === status);
-        if (!status || !matchedEnum) return '-';
-        const statusColors = {
-          PROCESSING: '#faad14',
-          REFUSE: '#ff4d4f',
-          PASS: '#52c41a'
-        };
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                display: 'inline-block',
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                backgroundColor: statusColors[status]
-              }}
-            />
-            {matchedEnum.label}
-          </div>
-        );
-      },
-      ellipsis: true,
-    },
+    // {
+    //   title: '方法体',
+    //   dataIndex: 'valueMethod',
+    //   hideInSearch: true,
+    // },
     {
       title: '创建时间',
       dataIndex: 'createAt',
@@ -230,7 +114,7 @@ function TableList(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        const { attributeType, isGlobal, auditStatus } = record
+        const { attributeType, isGlobal } = record
         let menu = [
           <a
             key="view"
@@ -240,69 +124,67 @@ function TableList(props) {
             查看
           </a>,
         ]
-        if (auditStatus !== 'PROCESSING') {
-          if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
-            // 单属性
-            menu = menu.concat([
-              <a
-                key="edit"
-                onClick={() => {
-                  onEdit(record)
-                }}>
-                修改
-              </a>,
-              <a
-                key="delete"
-                onClick={() => {
-                  onDelete(record.id)
-                }}>
-                删除
-              </a>,
-            ])
-          } else if (
-            attributeType == 'Complex' &&
-            isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029'])
-          ) {
-            // 拼接属性
-            menu = menu.concat([
-              <a
-                key="edit"
-                onClick={() => {
-                  onEdit(record)
-                }}>
-                修改
-              </a>,
-              <a
-                key="delete"
-                onClick={() => {
-                  onDelete(record.id)
-                }}>
-                删除
-              </a>,
-            ])
-          } else if (
-            attributeType == 'System' &&
-            !isGlobal &&
-            isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029', 'FP30607'])
-          ) {
-            // 拼接属性
-            menu = menu.concat([
-              <a
-                key="edit"
-                onClick={() => {
-                  onEdit(record)
-                }}>
-                修改
-              </a>,
-              <a
-                key="delete"
-                onClick={() => {
-                  onDelete(record.id)
-                }}>
-                删除
-              </a>,
-            ])
-          }
+        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
+          // 单属性
+          menu = menu.concat([
+            <a
+              key="edit"
+              onClick={() => {
+                onEdit(record)
+              }}>
+              修改
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>,
+          ])
+        } else if (
+          attributeType == 'Complex' &&
+          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029'])
+        ) {
+          // 拼接属性
+          menu = menu.concat([
+            <a
+              key="edit"
+              onClick={() => {
+                onEdit(record)
+              }}>
+              修改
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>,
+          ])
+        } else if (
+          attributeType == 'System' &&
+          !isGlobal &&
+          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029', 'FP30607'])
+        ) {
+          // 拼接属性
+          menu = menu.concat([
+            <a
+              key="edit"
+              onClick={() => {
+                onEdit(record)
+              }}>
+              修改
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>,
+          ])
         }
         return menu
       },
@@ -315,10 +197,15 @@ function TableList(props) {
   const onEdit = async (record) => {
     setCreateModalVisible(true)
     setType('edit')
-    setDemandFormValues({
-      ...record,
-      manualInputMultiLevel: record?.multiLevelCategory || {},
-    })
+    setDemandFormValues(record)
+    // setDemandFormValues(record)
+    // const res = await findById({
+    //   id: record.id,
+    // })
+    // if (res.code === '0') {
+    //   setCreateModalVisible(true)
+    //   setDemandFormValues(res.body)
+    // }
   }
   /**
    * 查看
@@ -327,10 +214,22 @@ function TableList(props) {
   const onView = async (record) => {
     setCreateModalVisible(true)
     setType('view')
-    setDemandFormValues({
-      ...record,
-      manualInputMultiLevel: record?.multiLevelCategory || {},
-    })
+    if (record.attributeType == 'Complex') {
+      setDemandFormValues({
+        ...record,
+        code: record.complexAttrs,
+      })
+    } else {
+      setDemandFormValues(record)
+    }
+
+    // const res = await findById({
+    //   id: record.id,
+    // })
+    // if (res.code === '0') {
+    //   setCreateModalVisible(true)
+    //   setDemandFormValues(res.body)
+    // }
   }
   const onDelete = (id) => {
     Modal.confirm({
@@ -436,6 +335,12 @@ function TableList(props) {
       message.error(res.message)
     }
   }
+  // useEffect(() => {
+  //   if (querystring('ticket', location.href)) {
+  //     const newurl = ridUrlParam(location.href, ['ticket'])
+  //     history.replaceState(null, '', newurl)
+  //   }
+  // }, [])
 
   return (
     <>
@@ -445,20 +350,9 @@ function TableList(props) {
         actionRef={actionRef}
         formRef={formRef}
         request={(params) => {
-          const processCategoryCode = (path) => {
-            if (!path) return null;
-            const levels = path.split('/').filter(Boolean);
-            return {
-              firstLevel: levels[0] || undefined,
-              secondLevel: levels[1] || undefined,
-              thirdLevel: levels[2] || undefined
-            }
-          }
-
           const relParams = {
             ...params,
             pageNo: params.current,
-            multiLevelCategory: processCategoryCode(params?.multiLevelCategory)
           }
           delete relParams.current
           return queryAttributeDictPageList(relParams)
@@ -501,8 +395,6 @@ function TableList(props) {
         setAttrVisible={setAttrVisible}
         demandFormValues={demandFormValues}
         setCreateModalVisible={setCreateModalVisible}
-        attributeCategoryEnumTree={attributeCategoryEnumTree}
-        attributeSourceEnum={attributeSourceEnum}
         onSubmit={onSubmit}
         onCancel={() => {
           setCreateModalVisible(false)
@@ -524,4 +416,4 @@ function mapStateToProps(state) {
   } = state.common
   return { attributeDataTypeSelect, attributeCategorySelect }
 }
-export default connect(mapStateToProps)(TableList)
+export default connect(mapStateToProps)(TableListNew)

@@ -8,16 +8,33 @@
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/Attrbute/TableList'
+import TableListNew from '@/views/cp-manager/Attrbute/TableListNew'
+import { platform } from '@/utils'
+import { useRouteLoaderData } from 'react-router-dom'
 @MyHocPage
 class Index extends Component {
   render() {
     const {
       userInfo: { roles },
       query: { ruleNo },
+      tenantDomain: { rsk_tenant_id = '' },
     } = this.props
+    const isNew = platform === 'nse' && rsk_tenant_id === 'finance'
     return (
       <div className="main-con">
-        <TableList goto={this.props.goto} roles={roles} ruleNo={ruleNo} />
+        {isNew ? (
+          <TableListNew
+            goto={this.props.goto}
+            roles={roles}
+            ruleNo={ruleNo}
+          />
+        ) : (
+          <TableList
+            goto={this.props.goto}
+            roles={roles}
+            ruleNo={ruleNo}
+          />
+        )}
       </div>
     )
   }
