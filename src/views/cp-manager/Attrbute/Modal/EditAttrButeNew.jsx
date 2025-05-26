@@ -337,7 +337,7 @@ function CreateForm(props) {
                             color='#108ee9'
                             title={type !== 'view' && '应用模型推荐分类'}
                             onClick={() => {
-                              if (classificationRecommendations.englishPath || type !== 'view') {
+                              if (classificationRecommendations.englishPath && type !== 'view') {
                                 demandForm.setFieldsValue({
                                   manualInputMultiLevel: classificationRecommendations.englishPath
                                 })
