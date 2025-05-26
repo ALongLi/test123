@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-04-03 17:08:12
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-05-13 19:34:18
+ * @LastEditTime: 2025-05-26 13:40:04
  * @FilePath: \cloudweb\src\pages\tenant\fx\index.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -269,8 +269,6 @@ function TableList(props) {
 }
  const handleConfuse = async () => {
      // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
-     const values = await modalRef.current?.validateFields();
-    console.log('values', values)
     modalRef?.current?.resetFields()
     setSyncModalVisit(false)
    
