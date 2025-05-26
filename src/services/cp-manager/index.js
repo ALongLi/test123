@@ -140,6 +140,14 @@ export async function getDifyClassify(param) {
   })
 }
 
+export async function getAttributeByCode(param) {
+  return request({
+    url: 'attribute/detailByCode',
+    method: 'GET',
+    param,
+  })
+}
+
 // 场景锲约-列表查询
 export async function querySceneContractPageList(param) {
   let res = await request({

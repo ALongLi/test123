@@ -5,7 +5,7 @@ import { connect } from 'react-redux'
 // import { ModalCodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
-import { queryAllAttributes, getHistoryAttributeRecommend, getDifyClassify } from '@/services/cp-manager'
+import { queryAllAttributes, getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode } from '@/services/cp-manager'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 const FormItem = Form.Item
 const { Option } = Select
@@ -37,7 +37,7 @@ function CreateForm(props) {
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [pendingSubmitValues, setPendingSubmitValues] = useState(null);
   const [noPromptDisabled, setNoPromptDisabled] = useState(false);
-
+  const [popoverData, setPopoverData] = useState({})
   const attributeAbortControllerRef = useRef()
   const classificationAbortControllerRef = useRef()
 
@@ -61,6 +61,7 @@ function CreateForm(props) {
     try {
       // 两个方法同时调用validateFields,
       // 当第一个验证完成后，第二个验证可能检测到表单状态已变化，导致第一个请求的验证结果被标记为过期(outOfDate)
+      setPopoverData({})
       const values = await demandForm.validateFields()
       // 并行发送请求
       await Promise.all([
@@ -113,11 +114,12 @@ function CreateForm(props) {
       setClassificationRecommendations(null)
       setConfidenceReason(null)
       const values = preValidatedValues ?? await demandForm.validateFields()
-      const { name, code, remark } = values
+      const { name, code, remark, source } = values
       const res = await getDifyClassify({
         name: name?.trim(),
         code: code?.trim(),
         remark,
+        source,
         signal: classificationController.signal
       })
 
@@ -226,8 +228,38 @@ function CreateForm(props) {
       attributeAbortControllerRef.current?.abort()
       classificationAbortControllerRef.current?.abort()
     }
-  };
+  }
 
+  const fetchAttributeDetail = async (code) => {
+    try {
+      setPopoverData(prev => ({
+        ...prev,
+        [code]: { loading: true, data: null }
+      }));
+
+      const res = await getAttributeByCode({ code })
+
+      setPopoverData(prev => ({
+        ...prev,
+        [code]: {
+          loading: false,
+          data: {
+            "属性名称": res?.body.code,
+            "属性描述": res?.body.name,
+            "数据类型": res?.body.dataType,
+            "数据来源": res?.body.source,
+            "属性分类": res?.body.categoryCode,
+            "属性备注": res?.body.remark
+          }
+        }
+      }));
+    } catch (error) {
+      setPopoverData(prev => ({
+        ...prev,
+        [code]: { loading: false, data: null }
+      }));
+    }
+  }
 
   const renderContent = () => {
     return (
@@ -404,11 +436,38 @@ function CreateForm(props) {
                         borderRadius: 8,
                         padding: '6px 12px',
                         border: '1px solid #d9d9d9',
-                        backgroundColor: '#fafafa'
+                        backgroundColor: '#fafafa',
+                        cursor: 'pointer'
+                      }}
+                      onMouseEnter={() => {
+                        if (!popoverData[item.code]?.data && !popoverData[item.code]?.loading) {
+                          fetchAttributeDetail(item.code)
+                        }
                       }}
                     >
-                      <div style={{ fontSize: 12, color: '#666' }}>{item.code}</div>
-                      <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name}</div>
+                      <Popover
+                        content={
+                          popoverData[item.code]?.loading ? (
+                            <Spin size="small" />
+                          ) : popoverData[item.code]?.data ? (
+                            <div style={{ maxWidth: 500 }}>
+                              {Object.entries(popoverData[item.code].data).map(([key, value]) => (
+                                <div key={key} style={{ margin: '4px 0' }}>
+                                  <span style={{ color: '#666', marginRight: 8 }}>{key}:</span>
+                                  <span>{value || '无'}</span>
+                                </div>
+                              ))}
+                            </div>
+                          ) : null
+                        }
+                        trigger="hover"
+                        overlayStyle={{ maxWidth: 400 }}
+                      >
+                        <div>
+                          <div style={{ fontSize: 12, color: '#666' }}>{item.code}</div>
+                          <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name}</div>
+                        </div>
+                      </Popover>
                     </Tag>
                   ))
                 ) : (
@@ -478,6 +537,7 @@ function CreateForm(props) {
     // 警告模态相关状态重置
     setShowWarningModal(false)
     setPendingSubmitValues(null)
+    setPopoverData({})
     // 关闭弹窗
     onCancel()
   }
