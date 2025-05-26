@@ -205,6 +205,8 @@ function CreateForm(props) {
       ...formatValue,
     })
     res?.success === true && handleCancel()
+    setRecommendResult(null)
+    setClassificationRecommendations(null)
   }
 
   const handleFormValuesChange = (changedValues, allValues) => {
