@@ -64,3 +64,12 @@ export async function batchSaveAndAddToCart(data) {
     // showMsg: true,
   })
 }
+
+//  补齐规则-获取补齐规则分类
+export function getCategoryName(data) {
+  return post({
+    url: 'completionRule/getCategoryName',
+    data,
+    showMsg: true,
+  })
+}

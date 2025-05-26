@@ -1,12 +1,15 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Chart } from '@antv/g2'
-import { rotate } from '@antv/x6/lib/util/dom/transform';
+import { getRuleHitInfo as getFastRuleHitInfo } from '@/services/strategy-manage/rule-speed'
+import { getRuleHitInfo as getDepthRuleHitInfo } from '@/services/strategy-manage/rule-depth'
+import { Button, Select, Form } from 'antd'
 
-
-const RuleHitChart = ({ data }) => {
+const RuleHitChart = ({ ruleNo, type }) => {
     const containerRef = useRef(null);
     const chartRef = useRef(null);
-
+    const [ruleHiGraph, setRuleHiGraph] = useState({})
+    const [groupMap, setGroupMap] = useState({})
+    const getRuleHitInfo = type === 'fast' ? getFastRuleHitInfo : getDepthRuleHitInfo
     // 数据转换
     const convertData = (rawData = { xaxis: [], series: [] }) => {
         return rawData.series?.flatMap(series =>
@@ -18,11 +21,31 @@ const RuleHitChart = ({ data }) => {
         ) || [];
     };
 
-
-    console.log("🚀 ~ RuleHitChart ~ convertData(data):", convertData(data))
+    const handleSearch = async (values) => {
+        try {
+            const res = await getRuleHitInfo({
+                ruleNo,
+                groupMap: {
+                    ...values,
+                } // 携带表单参数
+            })
+            if (res.code === '0') {
+                const { ruleGraph, groupMap } = res.body || {}
+                setRuleHiGraph(ruleGraph)
+                setGroupMap(groupMap)
+            }
+        } catch (error) {
+            console.error('查询失败:', error)
+        }
+    }
 
     useEffect(() => {
-        if (!data || !containerRef.current) return;
+        handleSearch()
+    }, [])
+
+
+    useEffect(() => {
+        if (!ruleHiGraph || !containerRef.current) return;
 
         // 销毁旧图表
         if (chartRef.current) {
@@ -37,7 +60,7 @@ const RuleHitChart = ({ data }) => {
 
         // 基础配置
         chart
-            .data(convertData(data))
+            .data(convertData(ruleHiGraph))
             .encode('x', 'date')
             .encode('y', 'value')
             .encode('color', 'rule')
@@ -48,7 +71,7 @@ const RuleHitChart = ({ data }) => {
             })
             .scale('y', { nice: true })
             .axis('x', {
-                tickCount: data.xaxis?.length || 30, // 设置X轴刻度数量
+                tickCount: ruleHiGraph.xaxis?.length || 30, // 设置X轴刻度数量
                 label: {
                     autoRotate: true, // 自动计算最佳旋转角度
                     style: {
@@ -63,7 +86,6 @@ const RuleHitChart = ({ data }) => {
                 labelFormatter: d => `${d}次`
             })
             .legend('color', { title: false })
-            .title(data.title || '规则命中历史')
 
         // 绘制图形
         chart.line()
@@ -80,9 +102,45 @@ const RuleHitChart = ({ data }) => {
         chartRef.current = chart;
 
         return () => chart.destroy();
-    }, [data])
+    }, [ruleHiGraph])
 
-    return <div ref={containerRef} style={{ width: '100%', height: 400 }} />
+    return <>
+        <Form
+            layout="inline"
+            style={{ maxWidth: 'none' }}
+            onFinish={handleSearch}
+        >
+            <Form.Item label="场景" name="scene">
+                <Select
+                    placeholder="请选择场景"
+                    options={groupMap.scene?.map(item => ({
+                        label: item,
+                        value: item
+                    })) || []}
+                    style={{ width: 300 }}
+                    allowClear
+                />
+            </Form.Item>
+            <Form.Item label="执行方式" name="factorName">
+                <Select
+                    placeholder="请选择执行方式"
+                    options={groupMap.factorName?.map(item => ({
+                        label: item === 'rule_sync_hit' ? '同步' : item === 'rule_async_hit' ? '异步' : item,
+                        value: item
+                    })) || []}
+                    style={{ width: 200 }}
+                    allowClear
+                />
+            </Form.Item>
+            <Form.Item label={null}>
+                <Button type="primary" htmlType="submit">
+                    查询
+                </Button>
+            </Form.Item>
+        </Form>
+        <div ref={containerRef} style={{ width: '100%', height: 400 }} />
+    </>
+
 };
 
 export default RuleHitChart

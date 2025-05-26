@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Card, Radio, Row, Col, Table, Modal, Segmented } from 'antd'
 import GraphView from '@/components/Graph2'
+import NewAndOr from '@/components/NewAndOr'
 import { useSelector } from 'react-redux'
 import { resultCode } from '@/views/config/dataType'
 import AuthWrapper from '@/components/AuthWrapper'
@@ -49,7 +50,7 @@ export default function Index(props) {
     conditionObj.conditions.forEach((item) => {
       item.conditions.forEach((item2) => {
         const { id, leftValue } = item2
-        if (highlightID.includes(id)) {
+        if(highlightID[id]!=undefined){
           // 高亮的id，运行了，找到运行时的值，快速规则
           item2.runtimeValue = dataSource?.riskFact?.properties[leftValue]
         }
@@ -192,16 +193,13 @@ export default function Index(props) {
           title="快照"
           open={isModalVisible}
           onOk={handleCancel}
-          width={1000}
+          width={'70%'}
           footer={null}
           onCancel={handleCancel}>
-          <GraphView
-            // id="graph-strategy-event"
-            id={'graph-strategy-event' + tabKey}
-            graphData={snapshotData?.conditionExpression}
+          <NewAndOr
+            data={snapshotData?.conditionExpression}
             highlightID={snapshotData?.highlightID}
-            mode="view"
-            className="mih500 graphBorder w100b graph-strategy-event-container"
+            mode="exec"
           />
         </Modal>
       </Card>
