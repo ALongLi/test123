@@ -8,6 +8,7 @@ import { contractType } from './config'
 import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
 import ParamsInput from './ParamsInput'
+import { getFieldTypeEnum } from '@/services/business-contract'
 
 function Index(props) {
   const {
@@ -18,21 +19,29 @@ function Index(props) {
     onChange,
     epNo,
   } = props
-  console.log("🚀 ~ Index ~ epNo:", epNo)
   const [dataSource, setDataSource] = useState(value)
-  console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
   const [editableKeys, setEditableRowKeys] = useState([])
-  console.log("🚀 ~ Index ~ editableKeys:", editableKeys)
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
-  console.log("🚀 ~ Index ~ expandedRowKeys:", expandedRowKeys)
+  const [fieldTypeEnum, setFieldTypeEnum] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
   const treeSelectRef = useRef()
   const [tableForm] = Form.useForm()
+
+  useEffect(() => {
+    const fetchFieldTypeEnum = async () => {
+      const res = await getFieldTypeEnum()
+      if (res.code == '0') {
+        const { body } = res
+        setFieldTypeEnum(body)
+      }
+    }
+    fetchFieldTypeEnum()
+  }, [])
 
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 3
@@ -148,6 +157,7 @@ function Index(props) {
         path: item.path,
         configNo: item.configNo,
         id: item.id,
+        jsonFormatted: item.jsonFormatted,
       }
       if (item.children) {
         //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -212,6 +222,7 @@ function Index(props) {
           level: mapItem.level,
           id,
           disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
+          jsonFormatted: mapItem.jsonFormatted
         }
         newExpandKey.push(id)
         if (i == 0) {
@@ -344,15 +355,22 @@ function Index(props) {
     {
       title: '类型',
       dataIndex: 'type',
-      valueEnum: contractType,
-      value: 'map',
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      // valueEnum: contractType,
+      valueType: 'select',
+      formItemProps: () => {
         return {
-          showSearch: true,
-          allowClear: false,
-          disabled: true,
+          rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      fieldProps: (form, { entity }) => ({
+        showSearch: true,
+        allowClear: false,
+        disabled: true,
+        options: fieldTypeEnum.map(item => ({ label: item.value, value: item.value })),
+        onChange: () => {
+          formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
+        }
+      })
     },
     {
       title: '是否必填',
@@ -374,6 +392,31 @@ function Index(props) {
     {
       title: '枚举备注',
       dataIndex: 'remark',
+    },
+    {
+      title: '是否为json格式',
+      dataIndex: 'jsonFormatted',
+      valueType: 'select',
+      fieldProps: (form, { entity }) => {
+        // 通过entity获取当前行数据
+        const currentType = entity.type
+        const fieldType = fieldTypeEnum.find(item => item.value === currentType)
+        const isNType = fieldType?.key === 'N'
+        return {
+          allowClear: true,
+          options: [
+            {
+              label: '是',
+              value: true,
+              disabled: isNType, // 当类型key为N时禁用"是"选项
+            },
+            {
+              label: '否',
+              value: false,
+            },
+          ],
+        }
+      }
     },
     {
       title: '校验器',

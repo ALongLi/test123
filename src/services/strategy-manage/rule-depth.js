@@ -118,3 +118,12 @@ export async function checkRuleExists(param) {
     showMsg: true,
   })
 }
+
+export async function getRuleHitInfo(param) {
+  return request({
+    url: 'deepRule/ruleHitInfo',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
