@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-04-03 17:08:12
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-05-26 13:40:04
+ * @LastEditTime: 2025-05-27 19:44:57
  * @FilePath: \cloudweb\src\pages\tenant\fx\index.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -137,7 +137,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (env != 'pro') {
+        if (env == 'pro') {
           arr.push(
             <AuthWrapper key="edit" auth="FP29183">
               <a
@@ -170,6 +170,7 @@ function TableList(props) {
             {/* </Popconfirm> */}
           </AuthWrapper>
         )
+        // 只有测试环境才同步到子环境
         if(env != 'pro'){
           arr.push(
             <>
@@ -300,7 +301,7 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (env != 'pro') {
+            if (env == 'pro') {
               arr.push(
                 <AuthWrapper key="add" auth="FP29186">
                   <Button
