@@ -20,7 +20,7 @@ import EditUser from '../Modal/EditAttrButeNew'
 import AddUser from '../Modal/AddAttrBute'
 import { field } from '@antv/g2/lib/mark/utils'
 
-const convertCategoriesToTreeData = (data, enumData, parentNames = []) => {
+const convertCategoriesToTreeData = (data, enumData) => {
   const processNode = (obj, level = 0, parentPath = '', parentNames = []) => {
     return Object.entries(obj).map(([key, value]) => {
       const currentPath = parentPath ? `${parentPath}/${key}` : key

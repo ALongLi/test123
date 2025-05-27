@@ -69,9 +69,7 @@ function CreateForm(props) {
         handleClassificationRecommend(values)
       ]);
     } catch (error) {
-      if (error.outOfDate) {
-        message.warning('表单数据已更新，请重新操作');
-      }
+      console.log("handleRecommend ~ error:", error)
     }
   }
 
@@ -119,26 +117,29 @@ function CreateForm(props) {
         name: name?.trim(),
         code: code?.trim(),
         remark,
-        source,
+        source: convertPathToObject(source),
         signal: classificationController.signal
       })
+      if (res?.success) {
+        if (!classificationController.signal.aborted) {
+          const standardResult = res?.body?.standardResult || {}
+          const {
+            firstClass = '',
+            secondClass = '',
+            thirdClass = '',
+            confidenceReason = ''
+          } = standardResult
 
-      if (!classificationController.signal.aborted) {
-        const standardResult = res?.body?.standardResult || {}
-        const {
-          firstClass = '',
-          secondClass = '',
-          thirdClass = '',
-          confidenceReason = ''
-        } = standardResult
+          const englishPath = [firstClass, secondClass, thirdClass]
+            .filter(c => c?.trim())
+            .join('/')
 
-        const englishPath = [firstClass, secondClass, thirdClass]
-          .filter(c => c?.trim())
-          .join('/')
-
-        const chinesePath = findChinesePath(englishPath, attributeCategoryEnumTree) || ''
-        setClassificationRecommendations({ englishPath, chinesePath })
-        setConfidenceReason(confidenceReason)
+          const chinesePath = findChinesePath(englishPath, attributeCategoryEnumTree) || ''
+          setClassificationRecommendations({ englishPath, chinesePath })
+          setConfidenceReason(confidenceReason)
+        }
+      } else {
+        message.error(`获取模型分类失败，${res?.message}`)
       }
     } catch (error) {
       if (error.name === 'AbortError') {
