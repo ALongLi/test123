@@ -32,6 +32,7 @@ import {
   filterMenuRoutes,
   getAuthDomainKey,
   getEnv,
+  getEnvMap,
   isTeant,
   platform,
   platformEnum,
@@ -77,6 +78,8 @@ export default function Index() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const env = getEnv()
+  const { fatEnv } = getEnvMap()
+  console.log('env---', fatEnv)
   // const match = useMatch(uselocation.pathname)
   //test test
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
@@ -592,13 +595,21 @@ export default function Index() {
                   </a>
                   <LinkButton
                     key="edit"
-                    href={`${rsk_tenant_id}`}
+                    href={`nse/${rsk_tenant_id}`}
                     onClick={() => {
-                      navigate(`${rsk_tenant_id}`)
+                      navigate(`nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
                   </LinkButton>
+                   {/* <div 
+                    onClick={()=>{
+                      window.open(`http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
+                    }}
+                    style={{ cursor: 'pointer'}}
+                   >
+                    <UsergroupAddOutlined title="租户权限申请" style={{ fontSize: '20px' }} />
+                    </div> */}
                 </Space>
               )}
             </div>

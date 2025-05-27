@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2025-04-03 17:08:12
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2025-05-26 13:40:04
+ * @FilePath: \cloudweb\src\pages\tenant\fx\index.jsx
+ * @Description: 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 import AuthWrapper from '@/components/AuthWrapper/index'
 import { MyHocPage } from '@/components/BasePage'
 import { typeMap } from '@/components/ProFormTree/index'
@@ -5,11 +14,25 @@ import { delAccess, getAccessTree } from '@/services/userGroup'
 import { getEnvMap } from '@/utils/env'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
+import { ModalForm, ProFormText } from '@ant-design/pro-form'
 import { Button, message, Modal, Tag } from 'antd'
 import { useCallback, useRef, useState } from 'react'
+import {
+
+  saveAsyncAccess,
+ 
+} from '@/services/userGroup'
 import EditorForm from './Form'
 const { env } = getEnvMap()
 
+const modalLayout = {
+  labelCol: {
+    span: 8,
+  },
+  wrapperCol: {
+    span: 16,
+  },
+}
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -39,8 +62,13 @@ function TableList(props) {
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [isExpanded, setisExpanded] = useState(false)
 
+  // 同步到子环境弹窗
+  const [syncModalVisit, setSyncModalVisit] = useState(false)
+  const [syncRowData, setSyncRowData] = useState({})
+
   const actionRef = useRef()
   const formRef = useRef()
+ const  modalRef = useRef()
   const initColumns = [
     {
       title: '模块',
@@ -103,13 +131,13 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 140,
+      width: 180,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (env == 'pro') {
+        if (env != 'pro') {
           arr.push(
             <AuthWrapper key="edit" auth="FP29183">
               <a
@@ -125,6 +153,7 @@ function TableList(props) {
           )
         }
 
+       
         arr.push(
           <AuthWrapper key="delete" auth="FP29184">
             {/* <Popconfirm
@@ -141,6 +170,21 @@ function TableList(props) {
             {/* </Popconfirm> */}
           </AuthWrapper>
         )
+        if(env != 'pro'){
+          arr.push(
+            <>
+          <a
+            onClick={() => {
+              record.modalType = 'edit'
+              setSyncRowData(record)
+              setSyncModalVisit(true)
+              // onEdit(record)
+            }}>
+            同步到子环境
+          </a>
+          </>
+          )
+        }
         return arr
       },
     },
@@ -156,6 +200,7 @@ function TableList(props) {
       onOk: async () => {
         let res = await delAccess({
           code: id,
+          system:'nse'
         })
         if (res.code === '0') {
           message.success('删除成功')
@@ -174,6 +219,61 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current?.reload()
   }, [])
+
+  const handleApplyChange = (visible) => {
+    if (visible) {
+      modalRef?.current?.resetFields()
+    }
+    setSyncModalVisit(visible)
+  }
+  const handleApply = async () => {
+    // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
+    const values = await modalRef.current?.validateFields();
+    console.log('values提交接口的事', values)
+    const {childEnv = '' } = values || {}
+    console.log("syncRowData---",syncRowData)
+    const { code,type, zhName,parentCode} = syncRowData || {}
+    if(!childEnv || childEnv?.indexOf('fat') == -1){
+      message.error('请输入fat+子环境号')
+      return
+    }
+    try  { 
+      const res =  await saveAsyncAccess({
+        code,
+        type,
+        zhName,
+        parentCode,
+        system: 'nse',
+      },childEnv)
+      if (res?.code === '0') {
+        message.success('同步成功')
+        modalRef?.current?.resetFields()
+         setSyncModalVisit(false)
+      }else{
+        message.error(res?.message || '同步失败,请检查子环境号是否正确')
+        modalRef?.current?.resetFields()
+        return 
+      }
+    } catch (error) {
+      message.error('同步失败,请检查子环境号是否正确')
+      modalRef?.current?.resetFields()
+      
+      console.log('error', error)
+      return
+    }
+   
+    
+    
+    
+
+}
+ const handleConfuse = async () => {
+     // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
+    modalRef?.current?.resetFields()
+    setSyncModalVisit(false)
+   
+  }
+
   return (
     <>
       <ProTable
@@ -182,7 +282,10 @@ function TableList(props) {
         actionRef={actionRef}
         formRef={formRef}
         request={async (params) => {
-          const { body } = await getAccessTree(params)
+          const { body } = await getAccessTree({
+            ...params,
+            system:'nse'
+          })
 
           return {
             data: body || [],
@@ -197,7 +300,7 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (env == 'pro') {
+            if (env != 'pro') {
               arr.push(
                 <AuthWrapper key="add" auth="FP29186">
                   <Button
@@ -259,6 +362,44 @@ function TableList(props) {
         onVisibleChange={setEditModalVisit}
         tableRowData={editRowData}
         reload={reload}></EditorForm>
+
+        <ModalForm
+                 title={'同步到子环境'}
+                 formRef={modalRef}
+                 width="500px"
+                 okText="提交"
+                 visible={syncModalVisit}
+                 onFinish={handleApply}
+                 onVisibleChange={handleApplyChange}
+                 {...modalLayout}
+                 layout="horizontal"
+                 labelAlign="left"
+                 submitter={{
+                   render: (_, dom) => [
+                      // 自定义取消/重置按钮（如果需要）
+                      <Button key="cancel" onClick={handleConfuse}>
+                      取消
+                    </Button>,
+                     // 自定义提交按钮
+                     <Button type="primary" key="submit"onClick={handleApply}>
+                       同步到子环境
+                     </Button>,
+                    
+                   ],
+                 }}
+                 >
+                 <ProFormText
+                  name="childEnv"
+                  label="目标子环境（fat）"
+                  placeholder="请输入目标子环境全称（带上fat）"
+                  
+                  rules={[{ required: true, message: '请输入' }]}
+                  
+                  
+                 />
+               </ModalForm>
+        
+
     </>
   )
 }

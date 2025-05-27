@@ -163,6 +163,9 @@ function Detail({ goto, query, roles, userInfo }) {
             <>
               <div>
               用户信息
+              <span style={{ fontSize: 14, color: '#000' }}>
+                  ( 系统： nse )
+                </span>
                 <span style={{ fontSize: 14, color: '#000', marginLeft: 10 }}>
                   (租户：{tenantId || rsk_tenant_id})
                 </span>
@@ -215,7 +218,7 @@ function Detail({ goto, query, roles, userInfo }) {
            
           </Row>
         </Card>
-        {(rsk_tenant_id != tenantId ) && (
+        {(rsk_tenant_id != tenantId ) && 
           <Card title="申请原因">
             <Row>
               <Col span={24}>
@@ -227,7 +230,7 @@ function Detail({ goto, query, roles, userInfo }) {
                 />
               </Col>
             </Row>
-          </Card>)
+          </Card>
         }
        
 
