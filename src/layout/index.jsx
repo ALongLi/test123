@@ -47,6 +47,7 @@ import './index.less'
 import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getQConfig } from '@/services/common'
+import { handleCopyInfo } from '@/utils/expression'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -597,7 +598,10 @@ export default function Index() {
                     key="edit"
                     href={`nse/${rsk_tenant_id}`}
                     onClick={() => {
-                      navigate(`nse/${rsk_tenant_id}`)
+                    console.log(window.location)
+                    const  hostName = window.location.host
+                       navigate(`nse/${rsk_tenant_id}`)
+                      handleCopyInfo(hostName+'/nse/' + rsk_tenant_id,'permission')
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
