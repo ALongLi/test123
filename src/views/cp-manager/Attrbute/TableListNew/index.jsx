@@ -4,7 +4,7 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Table } from 'antd'
 import {
-  queryAttributeDictPageList,
+  queryAttributeDictPageListNew,
   saveAttributeDict,
   addCategory,
   deleteById,
@@ -105,7 +105,6 @@ function TableList(props) {
   const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
   const [attributeAuditEnum, setAttributeAuditEnum] = useState([])
   const [attributeSourceEnum, setAttributeSourceEnum] = useState([])
-  console.log("🚀 ~ attributeSourceEnum:", attributeSourceEnum)
   const actionRef = useRef()
   const formRef = useRef()
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
@@ -462,7 +461,7 @@ function TableList(props) {
             multiLevelCategory: processCategoryCode(params?.multiLevelCategory)
           }
           delete relParams.current
-          return queryAttributeDictPageList(relParams)
+          return queryAttributeDictPageListNew(relParams)
         }}
         columns={initColumns}
         search={{

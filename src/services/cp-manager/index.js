@@ -3,7 +3,7 @@
  */
 import { requestNSE as request } from '@/config/request'
 // 属性字典-列表查询
-export async function queryAttributeDictPageList(param) {
+export async function queryAttributeDictPageListNew(param) {
   let res = await request({
     url: 'attribute/queryAttributeDictPageList',
     method: 'POST',
@@ -28,6 +28,25 @@ export async function queryAttributeDictPageList(param) {
     }))
     return {
       data: convertedData || [],
+      success: true,
+      total: res.body?.totalCount,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+export async function queryAttributeDictPageList(param) {
+  let res = await request({
+    url: 'attribute/queryAttributeDictPageList',
+    method: 'POST',
+    param,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
       success: true,
       total: res.body?.totalCount,
     }
