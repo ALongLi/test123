@@ -3,6 +3,43 @@
  */
 import { requestNSE as request } from '@/config/request'
 // 列表查询
+export async function queryPageListNew(param) {
+  let res = await request({
+    url: 'standardAttribute/page',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+  })
+  if (res.code === '0') {
+    const convertCategoryToPath = (categoryObj) => {
+      if (!categoryObj) return ''
+      return [
+        categoryObj.firstLevel,
+        categoryObj.secondLevel,
+        categoryObj.thirdLevel
+      ]
+        .filter(Boolean)
+        .join('/')
+    }
+
+    const convertedData = (res.body?.data || []).map(item => ({
+      ...item,
+      multiLevelCategory: convertCategoryToPath(item.multiLevelCategory),
+      source: convertCategoryToPath(item.source),
+    }))
+    return {
+      data: convertedData || [],
+      success: true,
+      total: res.body?.totalCount,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+
 export async function queryPageList(param) {
   let res = await request({
     url: 'standardAttribute/page',
@@ -85,7 +122,7 @@ export async function exportExcel(param) {
     url: 'standardAttribute/exportExcel',
     method: 'POST',
     param,
-    responseType:'blob',
+    responseType: 'blob',
     showMsg: 'notification',
   })
 }

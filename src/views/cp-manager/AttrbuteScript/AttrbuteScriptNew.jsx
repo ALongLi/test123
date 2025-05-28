@@ -1,0 +1,708 @@
+/*
+ * @Author: zhenwangYang
+ * @Date: 2023-4-10
+ * @LastEditTime: 2023-4-20
+ * @LastEditors: zhenwangYang
+ * @Description: 标准属性管理
+ */
+import AuthWrapper from '@/components/AuthWrapper'
+import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
+import LinkButton from '@/components/LinkButton'
+import { DownDetails } from '@/services/common'
+import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories, getEnum } from '@/services/cp-manager'
+import {
+  // batchAddRelease,
+  applyEnable,
+  batchImportScene,
+  confirmDisable,
+  deleteById,
+  exportExcel,
+  queryPageListNew,
+} from '@/services/cp-manager/attrbute-script'
+import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
+import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
+import { getEnumMap, getNewEnumMap } from '@/utils'
+import { runtimeStatus } from '@/utils/enum'
+import { isCanOption } from '@/utils/member'
+import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
+import ProTable from '@ant-design/pro-table'
+import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
+import { debounce } from 'lodash-es'
+import { useCallback, useRef, useState, useEffect } from 'react'
+import { connect } from 'react-redux'
+import { Link } from 'react-router-dom'
+import Import from '../Components/ModalImportAttrbute'
+// import './index.scss'
+// const LINK_URL =
+//   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
+const LINK_URL = '/static/standardAttribute.xlsx'
+function TableList(props) {
+  const {
+    goto,
+    roles,
+    attributeCategorySelect,
+    eventPointSelect,
+    eventPointRead,
+    eventPointWrite,
+    attributeDataTypeSelect,
+  } = props
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [completionRules, setCompletionRules] = useState([])
+
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [importVisible, setImportVisible] = useState(false)
+  const [tipTable, setTipsTable] = useState([])
+  const [isTipTable, setIsTipTable] = useState(false)
+  const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
+  const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
+  // 批量上下线
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
+  const [bloodCheck, setBloodCheck] = useState([])
+  const [exportPar, setExportPar] = useState({})
+  // 批量上下线 --end
+
+  //批量添加场景
+  const [scenesAddVisible, setScenesAddVisible] = useState(false)
+  console.log('eventPointSelectMap--', eventPointSelectMap, eventPointSelect)
+  const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
+  useEffect(() => {
+    const fetchAttributeCategoryEnumTree = async () => {
+      const res = await getAttributeCategoryEnumTree()
+      const res2 = await getAllCategories()
+      if (res.code === '0' && res2.code === '0') {
+        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
+        console.log("🚀 ~ fetchAttributeCategoryEnumTree ~ treeData:", treeData)
+        setAttributeCategoryEnumTree(treeData)
+      }
+    }
+    fetchAttributeCategoryEnumTree()
+  }, [])
+
+  const initColumns = [
+    {
+      title: 'CP名称',
+      dataIndex: 'epNos',
+      valueType: 'select',
+      valueEnum: eventPointSelectMap,
+      fieldProps: () => {
+        return {
+          allowClear: true,
+          showSearch: true,
+        }
+      },
+      render: (_, record) => {
+        return (
+          <p>
+            {eventPointSelectMap?.[record?.epNo]?.text}
+            {record?.temporaryTag && (
+              <Tag color="purple" style={{ marginLeft: '4px' }}>
+                暂存
+              </Tag>
+            )}
+          </p>
+        )
+      },
+      width: 200,
+    },
+    {
+      title: '属性名称',
+      dataIndex: 'attributeCode',
+      //  ellipsis: true,
+    },
+    {
+      title: '属性描述',
+      dataIndex: 'attributeName',
+      //  ellipsis: true,
+    },
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus,
+    },
+    {
+      title: '属性类型',
+      dataIndex: 'attributeDataType',
+      valueEnum: attributeDataTypeEnum,
+      hideInSearch: true,
+    },
+    {
+      title: '属性分类',
+      dataIndex: 'multiLevelCategory',
+      valueType: 'treeSelect',
+      fieldProps: {
+        treeData: attributeCategoryEnumTree,
+        treeNodeFilterProp: 'title',
+        treeDefaultExpandAll: true,
+        showSearch: true,
+        allowClear: true,
+        fieldNames: {
+          label: 'title',
+          value: 'value',
+          children: 'children'
+        }
+      }
+    },
+    {
+      title: '脚本内容',
+      dataIndex: 'valueScript',
+      hideInTable: true,
+    },
+    {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      //ellipsis: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      sorter: (a, b) => a.updateAt - b.updateAt,
+      // ellipsis: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      ellipsis: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = [
+          <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
+            <LinkButton
+              key="view"
+              href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`}
+              goto={goto}>
+              查看
+            </LinkButton>
+          </AuthWrapper>,
+          <AuthWrapper auth={['standard_attribute:edit', 'B00000020']} key="copy">
+            <Space>
+              <LinkButton
+                key="copy"
+                goto={goto}
+                href={`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`}>
+                复制
+              </LinkButton>
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper auth={['B00000074']} key="edit">
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'STANDARD_ATTRIBUTE'}
+              reload={reload}
+              ruleNo={record?.code}
+            />
+          </AuthWrapper>,
+        ]
+        return arr
+      },
+    },
+  ]
+
+  /**
+   * 批量添加到待验证清单
+   */
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'STANDARD_ATTRIBUTE',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待验证清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(`${res.body}` || '操作成功')
+          reload()
+          setSelectedRowKeys([])
+        } else if (res.code == 1) {
+          // message.warning(res?.body)
+          Modal.warning({
+            title: res?.message,
+            content: '',
+          })
+          reload()
+          setSelectedRowKeys([])
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+  /**
+   * 批量申请上线/下线
+   */
+  const handleBatchONOFF = async (val) => {
+    let res = await applyEnable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      nos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message || '操作成功')
+      setSelectedRowKeys([])
+      reload()
+    } else if (res.code == 1) {
+      // message.warning(res?.message)
+      Modal.warning({
+        title: res?.message,
+        content: '',
+      })
+      setSelectedRowKeys([])
+      reload()
+    }
+    setBatchVisible(false)
+  }
+  /**
+   * 删除
+   */
+  const onDelete = () => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await deleteById({
+          nos: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res?.message || '删除成功')
+          setSelectedRowKeys([])
+          reload()
+        } else if (res.code == 1) {
+          // message.warning(res?.message)
+          Modal.warning({
+            title: res?.message,
+            content: '',
+          })
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+
+  const handleOnline = useCallback(() => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }, [])
+
+  const handleOffline = async () => {
+    setBatchType('offline')
+    let { body, code, message: msg } = await confirmDisable(selectedRowKeys)
+    if (code == '0') {
+      const checkinfo = []
+      body.map((item) =>
+        checkinfo.push({
+          key: item.ruleNo,
+          ruleNo: item.extra.attributeCode,
+          msg: item.msg,
+          nodeType: item.extra.nodeType,
+        })
+      )
+      setBloodCheck(checkinfo)
+      setBatchVisible(true)
+    } else {
+      message.error('血缘检查失败', msg)
+    }
+  }
+
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const reload = useCallback(() => {
+    actionRef?.current?.reload()
+  }, [])
+
+  // const exportAll = async () =>{
+  //   console.log("导出全部--",exportPar)
+  //   await exportExcel(exportPar)
+  // }
+
+  const handleAddScenes = async () => {
+    setScenesAddVisible(true)
+  }
+
+  const handleTipsModal = () => {
+    setIsTipTable(false)
+  }
+  /**
+   * 批量添加场景
+   */
+  const onSubmit = async (values) => {
+    const res = await batchImportScene(values)
+    const { code, body, cusRenderType } = res || {}
+    const { success = false, tableResults = [] } = body || {}
+    if (code === '0') {
+      if (success === true) {
+        reload()
+        setScenesAddVisible(false)
+        message.success('批量添加场景成功')
+      } else {
+        setScenesAddVisible(false)
+        setTipsTable(tableResults)
+        setIsTipTable(true)
+      }
+    } else {
+      reload()
+      // message.error(res?.message || '添加失败')
+    }
+  }
+
+  const handleSearch = debounce(async (value) => {
+    if (!value) setCompletionRules([])
+    const { code, body } = await getFuzzyCompletionRules(value)
+    setCompletionRules(body)
+  }, 500)
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="code"
+        tableClassName={'myProTable'}
+        actionRef={actionRef}
+        formRef={formRef}
+        request={(params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const processCategoryCode = (path) => {
+            if (!path) return null;
+            const levels = path.split('/').filter(Boolean);
+            return {
+              firstLevel: levels[0] || undefined,
+              secondLevel: levels[1] || undefined,
+              thirdLevel: levels[2] || undefined
+            }
+          }
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+            epNos: params?.epNos ? [params.epNos] : [],
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+            multiLevelCategory: processCategoryCode(params?.multiLevelCategory)
+          }
+          delete relParams.current
+          setExportPar(relParams)
+          return queryPageListNew(relParams)
+        }}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <Button
+              icon={<PlusOutlined />}
+              key="submit2"
+              type="primary"
+              disabled={!isCanOption(roles, ['standard_attribute:edit', 'B00000020'])}
+              onClick={() => {
+                goto(`/cp-manager/attrbute-script/details?type=add`)
+              }}>
+              新建
+            </Button>,
+          ],
+        }}
+        manualRequest={false}
+        scroll={{
+          x: 1500,
+        }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        tableAlertRender={false}
+        toolBarRender={() => [
+          // <AuthWrapper key="handle" auth={['B00000268']}>
+          //   <ModalForm
+          //     title="属性批量补齐"
+          //     layout="horizontal"
+          //     trigger={
+          //       <Button
+          //         key="btnMakeupFeature"
+          //         id="btnMakeupFeature"
+          //         disabled={selectedRowKeys.length === 0}>
+          //         属性批量补齐
+          //       </Button>
+          //     }
+          //     // form={form}
+          //     autoFocusFirstInput
+          //     modalProps={{
+          //       destroyOnClose: true,
+          //       onCancel: () => console.log('run'),
+          //     }}
+          //     submitTimeout={2000}
+          //     onFinish={async (values) => {
+          //       // selectedRowKeys
+          //       const {
+          //         code,
+          //         body,
+          //         message: msg,
+          //       } = await batchSaveAndAddToCart({
+          //         ...values,
+          //         rules: selectedRowKeys.map((ruleNo) => ({
+          //           ruleNo,
+          //           type: 'attribute',
+          //         })),
+          //       })
+          //       if (code == 1) {
+          //         // message.warning(msg)
+
+          //         Modal.info({
+          //           title: msg,
+          //           // okText: '',
+          //           width: 800,
+          //           content: (
+          //             <>
+          //               <Table
+          //                 dataSource={body}
+          //                 columns={[
+          //                   {
+          //                     title: '规则编号',
+          //                     dataIndex: 'ruleNo',
+          //                     key: 'ruleNo',
+          //                     render: (text, record) => {
+          //                       return (
+          //                         <Link
+          //                           to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+          //                           {record.ruleNo}
+          //                         </Link>
+          //                       )
+          //                     },
+          //                   },
+          //                   {
+          //                     title: '错误描述',
+          //                     dataIndex: 'desc',
+          //                   },
+          //                 ]}
+          //                 style={{ width: '700px' }}
+          //                 scroll={{ y: 300 }}
+          //               />
+          //             </>
+          //           ),
+          //         })
+          //       }
+          //       if (code == '-4') {
+          //         Modal.info({
+          //           title: '补齐校验不通过',
+          //           content: (
+          //             <div>
+          //               <span>{`总条数:${body.totalCnt}，校验成功:${body.successCnt}`}</span>
+          //               <div>
+          //                 查看错误信息:
+          //                 <a
+          //                   onClick={() => {
+          //                     DownDetails({ fileId: body.fileId })
+          //                   }}>
+          //                   下载
+          //                 </a>
+          //               </div>
+          //             </div>
+          //           ),
+          //         })
+          //       }
+          //       if (code === '0') {
+          //         message.success('操作成功')
+          //         return true
+          //       }
+          //     }}>
+          //     <Alert
+          //       message="确认批量添加属性补齐至待发布清单？"
+          //       type="warning"
+          //       showIcon
+          //       className="mb20"
+          //     />
+
+          //     <ProFormSelect
+          //       name="ruleNos"
+          //       // valueEnum={scenes.scenesListEnum}
+          //       allowClear={false}
+          //       label="补齐规则编号"
+          //       mode="multiple"
+          //       fieldProps={{
+          //         showSearch: true,
+          //         onSearch: handleSearch,
+          //         options: completionRules,
+          //         // optionItemRender(item) {
+          //         //   return item.label + ' - ' + item.value;
+          //         // },
+          //         fieldNames: { label: 'ruleNo', value: 'ruleNo' },
+          //       }}
+          //       multiple
+          //       rules={[{ required: true, message: '不能为空' }]}
+          //     />
+          //   </ModalForm>
+          // </AuthWrapper>,
+          <AuthWrapper key="handle" auth={['standard_attribute:delete', 'B00000021']}>
+            <Space>
+              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                批量删除
+              </Button>
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle2" auth={['standard_attribute:edit', 'B00000020']}>
+            <Space>
+              <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                批量申请上线
+              </Button>
+              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                批量申请下线
+              </Button>
+
+              <Button
+                type="primary"
+                key="import"
+                onClick={() => {
+                  setImportVisible(true)
+                }}>
+                导入
+              </Button>
+
+              <Button type="primary" onClick={handleAddScenes}>
+                批量添加场景
+              </Button>
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle4" auth={['B00000019']}>
+            <Button
+              type="primary"
+              key="export"
+              onClick={() => {
+                exportExcel(exportPar)
+              }}>
+              导出全部
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074']}>
+            <Button
+              key="add"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待验证清单
+            </Button>
+          </AuthWrapper>,
+        ]}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+          showSizeChanger: true,
+        }}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+      {/* 导入属性 */}
+      <Import
+        importVisible={importVisible}
+        setImportVisible={setImportVisible}
+        eventPointSelect={eventPointWrite?.writeList}
+        reload={reload}
+        params={{
+          url: `standardAttribute/batchImport`,
+          linkUrl: LINK_URL,
+          linkTitle: '标准属性模板',
+        }}
+      />
+      {/* 批量申请上线/下线 */}
+      <Apply
+        batchVisible={batchVisible}
+        bloodTest={true}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+        bloodCheck={bloodCheck}
+      />
+      <ScenesAdd
+        scenesAddVisible={scenesAddVisible}
+        setScenesAddVisible={setScenesAddVisible}
+        eventPointSelect={eventPointWrite?.writeList}
+        onSubmit={onSubmit}
+        onCancel={() => {
+          setScenesAddVisible(false)
+        }}
+      />
+      <Modal title="场景批量导入结果" open={isTipTable} onCancel={handleTipsModal} footer={null}>
+        <div
+          style={{
+            maxHeight: '60vh',
+            overflow: 'auto',
+            padding: '10px',
+          }}>
+          {tipTable?.map((table, index) => (
+            <div key={index}>
+              <h3>{table.tableName}</h3>
+              <Table
+                dataSource={table.rows}
+                columns={table.columnNames.map((columnName, columnIndex) => ({
+                  title: columnName,
+                  dataIndex: `column-${columnIndex}`,
+                  key: `column-${columnIndex}`,
+                  render: (_, record) => {
+                    console.log('record--', record)
+                    return record[columnIndex]
+                  },
+                }))}
+                pagination={false}
+              />
+            </div>
+          ))}
+        </div>
+      </Modal>
+    </>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { attributeDataTypeSelect, attributeCategorySelect, eventPointSelect },
+  } = state.common
+  return { attributeDataTypeSelect, attributeCategorySelect, eventPointSelect }
+}
+export default connect(mapStateToProps)(TableList)

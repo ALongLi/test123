@@ -20,8 +20,9 @@ import EditUser from '../Modal/EditAttrButeNew'
 import AddUser from '../Modal/AddAttrBute'
 import { field } from '@antv/g2/lib/mark/utils'
 
-const convertCategoriesToTreeData = (data, enumData) => {
+export const convertCategoriesToTreeData = (data, enumData) => {
   const processNode = (obj, level = 0, parentPath = '', parentNames = []) => {
+
     return Object.entries(obj).map(([key, value]) => {
       const currentPath = parentPath ? `${parentPath}/${key}` : key
       const matchedCategory = enumData.find(item => item.categoryCode === key)
@@ -32,7 +33,6 @@ const convertCategoriesToTreeData = (data, enumData) => {
       } else {
         currentNames.push(key)
       }
-
       const node = {
         title: currentNames.join(' - '),  // 用 - 连接所有层级名称
         value: currentPath,
@@ -454,7 +454,6 @@ function TableList(props) {
               thirdLevel: levels[2] || undefined
             }
           }
-
           const relParams = {
             ...params,
             pageNo: params.current,
