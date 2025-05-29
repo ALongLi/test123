@@ -5,7 +5,7 @@ import fs from 'fs'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 import zipPlugin from './plugin/zip.mjs'
-
+import viteCompression from 'vite-plugin-compression'
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 
 import vitePluginImp from 'vite-plugin-imp' // 按需引入
@@ -98,7 +98,8 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         }),
         apply: 'build',
       },
-
+      viteCompression({ algorithm: 'brotliCompress', ext: '.br', threshold: 10240 }),
+      viteCompression({ algorithm: 'gzip', ext: '.gz', threshold: 10240 }),
       zipPlugin(),
     ],
     esbuild: {
@@ -118,10 +119,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
-            }
-            if (id.includes('node_modules')) {
-              // 将node_modules中的库分割到vendor chunk中
-              return 'vendor';
             }
           },
         },
