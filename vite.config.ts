@@ -119,9 +119,14 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
             }
+            if (id.includes('node_modules')) {
+              // 将node_modules中的库分割到vendor chunk中
+              return 'vendor';
+            }
           },
         },
       },
+      chunkSizeWarningLimit: 1000 // 设置chunk大小警告限制为1000KB
     },
     css: {
       preprocessorOptions: {
