@@ -314,7 +314,7 @@ class Index extends MyBasePage {
       addModel['offlineBypass'] = false
     } else {
       //选了离线验证
-      addModel['time'] = time
+      addModel['time'] = 60*24*7 //离线验证7天xinliu需求
       addModel['offlineBypass'] = true
     }
     if (Object.keys(reportFile).length > 0) {

@@ -46,7 +46,7 @@ export function getList(param) {
 // 模糊查询属性字典和特征
 export async function fuzzyProperties(param) {
   return request({
-    url: 'common/fuzzyProperties',
+    url: 'common/fuzzyAttributes',
     method: 'GET',
     param,
     showMsg: 'notification',
