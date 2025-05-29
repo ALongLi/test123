@@ -4,14 +4,10 @@ import RuleHitChart from '@/components/RuleHitChart'
 import { platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { useSetState } from 'ahooks'
-import { Button, Card, Space, Tag, Empty } from 'antd'
-import { useEffect, useRef } from 'react'
-import ActionViewTable from '../../Components/ActionViewTable'
-import { paramsToActions } from '../../utils'
+import { Button, Card, Space, Tag } from 'antd'
+import { useRef } from 'react'
 const DetailsView = (props) => {
   const { goto, details, roles, ruleNo, ruleVersion } = props
-  const myGraphRef = useRef()
   const actionRef = useRef()
   const getConditionExpression = () => {
     const { offlineKeyRules = [], conditionExpression = '' } = details || {}
@@ -170,11 +166,7 @@ const DetailsView = (props) => {
         editAuth={isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])}
       />
       <Card title="规则命中历史" style={{ marginBottom: '20px' }}>
-        {details?.ruleHiGraph?.xaxis?.length ? (
-          <RuleHitChart data={details.ruleHiGraph} />
-        ) : (
-          <Empty />
-        )}
+        <RuleHitChart ruleNo={ruleNo} type='depth' />
       </Card>
 
       <div className="details_footer">

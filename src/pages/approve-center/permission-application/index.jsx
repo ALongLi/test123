@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 10:54:13
+ * @LastEditTime: 2025-05-26 13:23:53
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -459,7 +459,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         </div>
         <Tabs defaultActiveKey={1} >
             <TabPane tab="查看" key="1">
-              {riskData?.allowViewRiskDomain && riskData?.allowViewRiskDomain != {} ? Object.values(riskData?.allowViewRiskDomain)?.map((item, index) => {
+              {riskData?.dataAccess?.allowViewRiskDomain && riskData?.dataAccess?.allowViewRiskDomain != {} ? Object.values(riskData?.dataAccess?.allowViewRiskDomain)?.map((item, index) => {
                   return (
                     
                     <Tag key={index} style={{ marginLeft: '2px' ,marginBottom:'10px'}} color="blue">
@@ -470,7 +470,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                 
             </TabPane>
             <TabPane tab="编辑" key="2">
-              {riskData?.allowEditRiskDomain && riskData?.allowEditRiskDomain != {} ? Object.values(riskData?.allowEditRiskDomain)?.map((item, index) => {
+              {riskData?.dataAccess?.allowEditRiskDomain && riskData?.dataAccess?.allowEditRiskDomain != {} ? Object.values(riskData?.dataAccess?.allowEditRiskDomain)?.map((item, index) => {
                   return (
                     
                     <Tag key={index} style={{ marginLeft: '2px' ,marginBottom:'10px'}} color="blue">
@@ -481,7 +481,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                 
             </TabPane>
             <TabPane tab="发布" key="3">
-                {riskData?.allowPublishRiskDomain && riskData?.allowPublishRiskDomain != {} ? Object.values(riskData?.allowPublishRiskDomain)?.map((item, index) => {
+                {riskData?.dataAccess?.allowPublishRiskDomain && riskData?.dataAccess?.allowPublishRiskDomain != {} ? Object.values(riskData?.dataAccess?.allowPublishRiskDomain)?.map((item, index) => {
                   return (
                    
                     <Tag key={index} style={{ marginLeft: '2px' ,marginBottom:'10px'}} color="blue">

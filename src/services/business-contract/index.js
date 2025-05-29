@@ -13,6 +13,12 @@ export async function queryFieldList(param) {
     showMsg: 'notification',
   })
 }
+export async function queryFieldListAll(epNo) {
+  return get({
+    url: `bizContract/queryAllFieldList/${epNo}`,
+    showMsg: 'notification',
+  })
+}
 export async function queryList(param) {
   return post({
     url: 'bizContract/queryList',

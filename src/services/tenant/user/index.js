@@ -68,3 +68,12 @@ export function detailTenantConfig(tenantCode) {
     data: {},
   })
 }
+
+// 租户权限初始化
+export function tenantInit(params) {
+  return get({
+    url: `tenant-access/init`,
+    params,
+    urlType: 'tacWeb',
+  })
+}

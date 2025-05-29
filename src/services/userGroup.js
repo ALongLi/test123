@@ -100,16 +100,34 @@ export function saveAccess(data) {
   })
 }
 
+export function saveAsyncAccess(data,syncFatNo) {
+  return post({
+    url: 'access-detail/save',
+    data,
+    urlType:'tacWeb',
+    syncFatNo:syncFatNo,
+    showMsg: false,
+  })
+}
+// 新增,更新 ,同步到fws环境  废弃
+// export function saveSyncAccess(data) {
+//   return post({
+//     url: 'access-sync-detail/save',
+//     data,
+//     urlType: 'tacFwsWeb',
+//     showMsg: true,
+//   })
+// }
+
 // 新增,更新 ,同步到fws环境
 export function saveSyncAccess(data) {
   return post({
-    url: 'access-sync-detail/save',
+    url: 'access-detail/save',
     data,
     urlType: 'tacFwsWeb',
     showMsg: true,
   })
 }
-
 // 删除权限
 export function delAccess(params) {
   return get({

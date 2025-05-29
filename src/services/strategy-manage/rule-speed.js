@@ -101,3 +101,11 @@ export async function batchCopy(param) {
   })
 }
 
+export async function getRuleHitInfo(param) {
+  return request({
+    url: 'fastRule/ruleHitInfo',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

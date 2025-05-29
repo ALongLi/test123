@@ -161,12 +161,17 @@ export const formatAndOrLeft = (data = []) => {
   }
 }
 // 复制方法
-export  const  handleCopyInfo = (text) => {
+export  const  handleCopyInfo = (text,permission) => {
   if(navigator.clipboard && window.isSecureContext){
     navigator.clipboard.writeText(text) //https下才能用
     .then(() => {
       message.destroy()
-      message.success('复制成功');
+      if(permission == 'permission'){
+        message.success('权限申请链接复制成功，请粘贴给申请人员使用');
+      }else{
+        message.success('复制成功');
+      }
+     
     })
     .catch((error) => {
       message.error('复制失败', error);
@@ -179,6 +184,10 @@ export  const  handleCopyInfo = (text) => {
     document.execCommand('copy');
     document.body.removeChild(textarea);
     message.destroy()
-    message.success('复制成功');
+    if(permission == 'permission'){
+      message.success('权限申请链接复制成功，请粘贴给申请人员使用');
+    }else{
+      message.success('复制成功');
+    }
   }   
 }

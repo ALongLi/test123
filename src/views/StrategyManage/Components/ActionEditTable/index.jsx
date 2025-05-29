@@ -310,7 +310,7 @@ const Index = (props) => {
     {
       title: '入参',
       dataIndex: 'inputs',
-      width: 500,
+      width: 800,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table = {}
         if (record?.tableName) {
@@ -361,7 +361,7 @@ const Index = (props) => {
     {
       title: '出参',
       dataIndex: 'outputs',
-      width: 500,
+      width: 800,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table = {}
         if (record?.tableName) {
@@ -406,8 +406,22 @@ const Index = (props) => {
       render: (text, record, _, action) => [
         <a
           key="editable"
-          onClick={() => {
+          onClick={async () => {
+            // 进入编辑状态
+            console.log('宽表进入编辑')
             action?.startEditable?.(record.id)
+            const { body: allWideList } = await getAllOnlineWideTables()
+            const wideTableList = allWideList.map((item) => ({
+              label: item.tableName + '(' + item.desc + ')',
+              value: item.tableName,
+              inputs: item.inputs,
+              outputs: item.outputs,
+            }))
+        
+            setState({
+              wideTableList: wideTableList,
+            })
+
           }}>
           编辑
         </a>,
@@ -1749,7 +1763,7 @@ const Index = (props) => {
           //  editableFormRef={editorFormRefQmq}
           value={dataSourceWIDETABLE}
           onChange={(val) => {
-            console.log('宽表---',val)
+           
             setDataSource({
               dataSourceWIDETABLE: val,
             })
@@ -1808,6 +1822,7 @@ const Index = (props) => {
             form: formPushVar,
             editableKeys: editableKeys?.editableKeysVARIABLE,
             onChange: (val) => {
+              console.log('宽表进入编辑---',val)
               setEditableRowKeys({
                 editableKeysVARIABLE: val,
               })

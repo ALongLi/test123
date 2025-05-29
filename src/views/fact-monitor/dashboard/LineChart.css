@@ -1,0 +1,11 @@
+.selected-highlight-row {
+  background-color: rgb(230, 244, 255) !important;
+
+  .ant-table-cell-fix-left {
+    background: rgb(230, 244, 255) !important;
+  }
+
+  .ant-table-cell-row-hover {
+    background: rgb(230, 244, 255) !important;
+  }
+}
