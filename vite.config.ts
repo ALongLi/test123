@@ -98,8 +98,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         }),
         apply: 'build',
       },
-      viteCompression({ algorithm: 'brotliCompress', ext: '.br', threshold: 10240 }),
-      viteCompression({ algorithm: 'gzip', ext: '.gz', threshold: 10240 }),
       zipPlugin(),
     ],
     esbuild: {
@@ -123,7 +121,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           },
         },
       },
-      chunkSizeWarningLimit: 1000 // 设置chunk大小警告限制为1000KB
     },
     css: {
       preprocessorOptions: {
