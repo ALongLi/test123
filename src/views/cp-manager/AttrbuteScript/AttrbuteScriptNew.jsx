@@ -10,7 +10,7 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { DownDetails } from '@/services/common'
-import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories, getEnum } from '@/services/cp-manager'
+import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories } from '@/services/cp-manager'
 import {
   // batchAddRelease,
   applyEnable,

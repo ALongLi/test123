@@ -19,6 +19,7 @@ import {
   Modal,
   Collapse,
   Tooltip,
+  TreeSelect
 } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import {
@@ -39,6 +40,8 @@ import { getAllScenesForCPS } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
+import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories, getEnum } from '@/services/cp-manager'
 import './index.scss'
 const FormItem = Form.Item
 const { Panel } = Collapse
@@ -75,6 +78,12 @@ const formItemLayout2 = {
 const { Option } = Select
 const { TextArea } = Input
 const attributeType = 'Single'
+const convertCategoryToPath = (categoryObj) => {
+  if (!categoryObj) return '';
+  return [categoryObj.firstLevel, categoryObj.secondLevel, categoryObj.thirdLevel]
+    .filter(Boolean)
+    .join('/');
+};
 
 const Details = (props) => {
   const {
@@ -109,6 +118,18 @@ const Details = (props) => {
   // 脚本测试 --end
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
+  const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
+  useEffect(() => {
+    const fetchAttributeCategoryEnumTree = async () => {
+      const res = await getAttributeCategoryEnumTree()
+      const res2 = await getAllCategories()
+      if (res.code === '0' && res2.code === '0') {
+        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
+        setAttributeCategoryEnumTree(treeData)
+      }
+    }
+    fetchAttributeCategoryEnumTree()
+  }, [])
   const handleSearch = async (val) => {
     if (val) {
       let res = await fuzzyQueryAttribute({
@@ -127,15 +148,29 @@ const Details = (props) => {
   const handleSelect = async (val) => {
     let selectObj = optionsList.filter((v) => v.code === val)
     if (Array.isArray(selectObj) && selectObj?.length > 0) {
+      const convertCategoryToPath = (categoryObj) => {
+        if (!categoryObj) return ''
+        return [
+          categoryObj.firstLevel,
+          categoryObj.secondLevel,
+          categoryObj.thirdLevel
+        ]
+          .filter(Boolean)
+          .join('/')
+      }
+      const multiLevelCategory = convertCategoryToPath(selectObj[0].multiLevelCategory) || ''
       form.setFieldsValue({
         attributeName: selectObj[0].name || '',
         attributeDataType: selectObj[0].dataType || '',
-        attributeCategory: selectObj[0].categoryCode || '',
+        multiLevelCategory: multiLevelCategory,
         defaultValue: selectObj[0].defaultValue || '',
         // valueScript: selectObj[0].valueScript || '', //修改属性名称时，脚本信息不带出
       })
     }
   }
+
+
+
   // 模糊查询属性字典 --end
   useEffect(() => {
     ; (async () => {
@@ -171,10 +206,23 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
+    const processCategoryCode = (path) => {
+      if (!path) return null;
+      const levels = path.split('/').filter(Boolean);
+      return {
+        firstLevel: levels[0] || undefined,
+        secondLevel: levels[1] || undefined,
+        thirdLevel: levels[2] || undefined
+      }
+    }
+
+    const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+
     let res = await save({
       ...values,
       code: type === 'edit' ? details?.code : undefined,
       id: type === 'edit' ? details?.id : undefined,
+      multiLevelCategory
     })
     if (res.code === '0') {
       message.success('保存成功')
@@ -292,6 +340,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
+          multiLevelCategory: convertCategoryToPath(details.multiLevelCategory)
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -362,22 +411,25 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请输入' }]}>
                 <Input placeholder="选择属性名称后带出,不可编辑" disabled={true} />
               </FormItem>
-
               <FormItem
                 label="属性分类"
-                name="attributeCategory"
+                name="multiLevelCategory"
                 rules={[{ required: true, message: '请选择' }]}>
-                <Select placeholder="选择属性名称后带出,不可编辑" showSearch disabled={true}>
-                  {attributeCategorySelect?.map((item) => {
-                    return (
-                      <Option key={item.key} value={item.key}>
-                        {item.value}
-                      </Option>
-                    )
-                  })}
-                </Select>
+                <TreeSelect
+                  placeholder="选择属性名称后带出,不可编辑"
+                  showSearch
+                  disabled={true}
+                  treeData={attributeCategoryEnumTree}
+                  treeNodeFilterProp="title"
+                  treeDefaultExpandAll
+                  allowClear
+                  fieldNames={{
+                    label: 'title',
+                    value: 'value',
+                    children: 'children',
+                  }}
+                />
               </FormItem>
-
               <FormItem
                 label="属性数据类型"
                 name="attributeDataType"
