@@ -110,6 +110,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       loader: 'tsx',
     },
     build: {
+      sourcemap: false, // 关闭 sourcemap 生成
       rollupOptions: {
         output: {
           chunkFileNames: 'assets/js/[name]-[hash].js',
