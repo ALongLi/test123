@@ -7,7 +7,7 @@ import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vi
 import zipPlugin from './plugin/zip.mjs'
 import viteCompression from 'vite-plugin-compression'
 // import basicSsl from '@vitejs/plugin-basic-ssl'
-
+import visualizer from 'rollup-plugin-visualizer';
 import vitePluginImp from 'vite-plugin-imp' // 按需引入
 
 // import { dependencies } from './package.json'
@@ -72,6 +72,10 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           ],
         },
       }),
+      visualizer({
+        open: true, // 自动打开报告
+        filename: 'bundle-report.html'
+      }),
 
       splitVendorChunkPlugin(),
 
@@ -112,11 +116,71 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           entryFileNames: 'assets/js/[name]-[hash].js',
           assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
           manualChunks(id) {
-            if (id.includes('node_modules/antd') && id.includes('style')) {
+            if (id.includes('node_modules/antd')) {
               return 'antd'
+            }
+            if (id.includes('node_modules/@ant-design')) {
+              return '@ant-design'
+            }
+            if (id.includes('node_modules/moment')) {
+              return 'moment'
+            }
+            if (id.includes('node_modules/react-router-dom')) {
+              return 'react-router-dom'
+            }
+            if (id.includes('node_modules/react-dom')) {
+              return 'react-dom'
+            }
+            if (id.includes('node_modules/@antv/g6-core')) {
+              return '@antv/g6-core'
+            }
+            if (id.includes('node_modules/@antv/g6-element')) {
+              return '@antv/g6-element'
+            }
+            if (id.includes('node_modules/@antv/g6-core')) {
+              return '@antv/g6-core'
+            }
+
+            if (id.includes('node_modules/@antv/g6-plugin')) {
+              return '@antv/g6-plugin'
+            }
+            if (id.includes('node_modules/echarts')) {
+              return 'echarts'
+            }
+            if (id.includes('node_modules/zrender')) {
+              return 'zrender'
+            }
+            if (id.includes('node_modules/xlsx')) {
+              return 'xlsx'
             }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
+            }
+            if (id.includes('node_modules/monaco-editor/esm/vs/')) {
+              if (id.includes('language')) {
+                return 'monaco-editor/language'
+              }
+              if (id.includes('editor')) {
+                if (id.includes('contrib')) {
+                  return 'monaco-editor/editor/contrib'
+                }
+
+                if (id.includes('base/browser')) {
+                  return 'monaco-editor/editor/base/browser'
+                }
+                if (id.includes('browser')) {
+                  return 'monaco-editor/editor/browser'
+                }
+                if (id.includes('base/common')) {
+                  return 'monaco-editor/editor/base/common'
+                }
+                if (id.includes('common')) {
+                  return 'monaco-editor/editor/common'
+                }
+
+                return 'monaco-editor/editor'
+              }
+              return 'monaco-editor'
             }
           },
         },
