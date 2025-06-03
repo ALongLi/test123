@@ -120,6 +120,35 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
             }
+            if (id.includes('node_modules/moment')) {
+              return 'moment'
+            }
+
+            if (id.includes('node_modules/monaco-editor/esm/vs/')) {
+              if (id.includes('editor')) {
+                if (id.includes('contrib')) {
+                  return 'monaco-editor/editor/contrib'
+                }
+
+                if (id.includes('base/browser')) {
+                  return 'monaco-editor/editor/base/browser'
+                }
+                if (id.includes('browser')) {
+                  return 'monaco-editor/editor/browser'
+                }
+                if (id.includes('base/common')) {
+                  return 'monaco-editor/editor/base/common'
+                }
+                if (id.includes('common')) {
+                  return 'monaco-editor/editor/common'
+                }
+
+                return 'monaco-editor/editor'
+              }
+              return 'monaco-editor'
+            }
+
+
           },
         },
       },
