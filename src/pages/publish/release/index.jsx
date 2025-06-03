@@ -11,10 +11,10 @@ import {
   isTeant,
 } from '@/utils'
 
-import { Button, Input, message, Radio, Spin, Table, Space, Select, Modal } from 'antd'
+import { Button, Input, message, Radio, Spin, Table, Popover, Select, Modal } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
-import { SearchOutlined, MenuUnfoldOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { SearchOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import {
   SelectView,
   ModalView,
@@ -1476,14 +1476,31 @@ class List extends MyBasePage {
         ? `${res?.body?.DRAFT_BY_CURRENT_USER.join()}：草稿（本人）\n`
         : ''
       Modal.confirm({
-        title: '确认要回滚？',
-        icon: <ExclamationCircleOutlined />,
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <Popover
+              content="注意：回滚操作将会回到发布前的版本，若无历史版本，则会禁用当前版本。"
+              trigger="hover"
+              placement="top"
+            >
+              <ExclamationCircleOutlined
+                style={{
+                  marginRight: 8,
+                  color: '#faad14',
+                  cursor: 'pointer'
+                }}
+              />
+            </Popover>
+            确认要回滚？
+          </div>
+        ),
+        icon: null,
+        // icon: <ExclamationCircleOutlined />,
         width: 600,
         content: (
           <>
             {otherUserContent || currentUserContent ? (
               <>
-                <div style={{ color: 'red' }}>注意：回滚操作将会回到发布前的版本，若无历史版本，则会禁用当前版本。</div>
                 <div>点击确认后，现存草稿版本将会被替换，并自动提交至待发布清单。</div>
                 <div>草稿明细：</div>
                 {otherUserContent && <div>{otherUserContent}</div>}
@@ -1491,7 +1508,6 @@ class List extends MyBasePage {
               </>
             ) : (
               <>
-                <div style={{ color: 'red' }}>注意：回滚操作将会回到发布前的版本，若无历史版本，则会禁用当前版本。</div>
                 <span>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</span>
               </>
             )}
