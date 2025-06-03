@@ -113,7 +113,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           chunkFileNames: 'assets/js/[name]-[hash].js',
           entryFileNames: 'assets/js/[name]-[hash].js',
           assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
-          manualChunks(id) {
+          manualChunks(id,{ getModuleInfo }) {
             if (id.includes('node_modules/antd') && id.includes('style')) {
               return 'antd'
             }
@@ -125,6 +125,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             }
 
             if (id.includes('node_modules/monaco-editor/esm/vs/')) {
+              if (id.includes('language')) {
+                return 'monaco-editor/language'
+              }
               if (id.includes('editor')) {
                 if (id.includes('contrib')) {
                   return 'monaco-editor/editor/contrib'
@@ -147,8 +150,13 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
               }
               return 'monaco-editor'
             }
-
-
+            // 超过 200KB 的模块单独拆分
+            const moduleInfo = getModuleInfo(id)
+            const size = moduleInfo.code.lengths
+            console.log('size---', size)
+            if (size > 800 * 1024) {
+              return `big-module-${path.basename(id, path.extname(id))}`
+            }
           },
         },
       },
