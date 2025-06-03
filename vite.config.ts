@@ -170,12 +170,12 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
 
             if (id.includes('node_modules/monaco-editor/esm/vs/')) {
 
-              // if (id.includes('basic-languages')) {
-              //   return 'monaco-editor/basic-languages'
-              // }
-              // if (id.includes('language')) {
-              //   return 'monaco-editor/language'
-              // }
+              if (id.includes('basic-languages')) {
+                return 'monaco-editor/basic-languages'
+              }
+              if (id.includes('language')) {
+                return 'monaco-editor/language'
+              }
               // if (id.includes('base')) {
               //   return 'monaco-editor/base'
               // }
