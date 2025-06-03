@@ -39,7 +39,11 @@ export default function FxModuleForm(props) {
   }
 
   useAsyncEffect(async () => {
-    const { body } = await getAccessTree()
+    const { body } = await getAccessTree(
+      {
+        system:'nse',
+      }
+    )
 
     setTreeData(body)
   }, [])
@@ -51,6 +55,7 @@ export default function FxModuleForm(props) {
           code,
           message: msg,
         } = await getTenantAccess({
+          system:'nse',
           tenantId: tableRowData.code,
         })
         if (code != 0) {
@@ -96,6 +101,7 @@ export default function FxModuleForm(props) {
               ...detail,
               ...values,
               tenantId: tableRowData.code,
+              system:'nse',
             })
 
             if (code == 0) {

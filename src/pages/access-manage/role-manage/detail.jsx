@@ -91,7 +91,6 @@ function Detail({ goto, query }) {
       const { body: detailMes } = await getRoleDetail({ id: details?.id })
       console.log('detailMes', detailMes)
       setRoleDetail(detailMes)
-      debugger
       form.setFieldsValue({
         ...detailMes,
         roleName: detailMes.roleName,
@@ -106,14 +105,14 @@ function Detail({ goto, query }) {
         functionIds: detailMes?.functionGroupInfos
           ? detailMes?.functionGroupInfos?.map((item) => item.id)
           : [],
-        allowViewRiskDomain: detailMes?.allowViewRiskDomain
-          ? Object.keys(detailMes?.allowViewRiskDomain)
+        allowViewRiskDomain: detailMes?.dataAccess?.allowViewRiskDomain
+          ? Object.keys(detailMes?.dataAccess?.allowViewRiskDomain)
           : [],
-        allowEditRiskDomain: detailMes?.allowEditRiskDomain
-          ? Object.keys(detailMes?.allowEditRiskDomain)
+        allowEditRiskDomain:  detailMes?.dataAccess?.allowEditRiskDomain
+          ? Object.keys(detailMes?.dataAccess?.allowEditRiskDomain)
           : [],
-        allowPublishRiskDomain: detailMes?.allowPublishRiskDomain
-          ? Object.keys(detailMes?.allowPublishRiskDomain)
+        allowPublishRiskDomain:  detailMes?.dataAccess?.allowPublishRiskDomain
+          ? Object.keys(detailMes?.dataAccess?.allowPublishRiskDomain)
           : [],
       })
     }
@@ -221,9 +220,11 @@ function Detail({ goto, query }) {
       roleDesc,
       roleReviewer: roleObj,
       functionIds: paramsFunctionIds,
-      allowViewRiskDomain: paramRiskDomainView,
-      allowEditRiskDomain: paramRiskDomainEdit,
-      allowPublishRiskDomain: paramRiskDomainPublish,
+      dataAccess:(allowViewRiskDomain || allowEditRiskDomain || allowPublishRiskDomain) ? {
+        allowViewRiskDomain: paramRiskDomainView,
+        allowEditRiskDomain: paramRiskDomainEdit,
+        allowPublishRiskDomain: paramRiskDomainPublish,
+      } : {},
     }
 
     console.log('params---', params)
@@ -385,8 +386,8 @@ function Detail({ goto, query }) {
 
         <Card title="数据权限">
           <Row>
-            {TYPELIST?.map((domainType) => (
-              <Col span={24}>
+            {TYPELIST?.map((domainType,index) => (
+              <Col span={24} key= {index}>
                 <FormItem label={domainType.label} name={domainType?.name} {...customLayout}>
                   <Checkbox.Group>
                     <Row gutter={8} style={{ marginTop: 5 }}>

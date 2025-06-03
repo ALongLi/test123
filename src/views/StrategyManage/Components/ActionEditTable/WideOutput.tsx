@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-04-03 17:08:12
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-04-10 20:53:33
+ * @LastEditTime: 2025-05-28 15:40:31
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.tsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -85,7 +85,7 @@ const WideOutput: React.FC<{
                       </Select>
                     </Form.Item>
                   </Col>
-                  <Col span={4} className="mr5">
+                  <Col span={3} className="mr5">
                     <Form.Item
                       {...field}
                       name={[field.name, 'outputType']}
@@ -110,7 +110,7 @@ const WideOutput: React.FC<{
                     </Form.Item>
                   </Col>
 
-                  <Col span={11}>
+                  <Col span={12}>
                     <ProFormDependency name={[[recordKey, 'outputs', field.name]]}>
                       {({ ...rest }) => {
                         const type = rest[recordKey]['outputs'][field.name]['outputType']
