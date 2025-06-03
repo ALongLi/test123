@@ -112,13 +112,14 @@ function CreateForm(props) {
       setClassificationRecommendations(null)
       setConfidenceReason(null)
       const values = preValidatedValues ?? await demandForm.validateFields()
-      const { name, code, remark, source } = values
+      const { name, code, remark, source, manualInputMultiLevel } = values
       const res = await getDifyClassify({
         name: name?.trim(),
         code: code?.trim(),
         remark,
         source: convertPathToObject(source),
-        signal: classificationController.signal
+        signal: classificationController.signal,
+        manualInputMultiLevel: convertPathToObject(manualInputMultiLevel),
       })
       if (res?.success) {
         if (!classificationController.signal.aborted) {
