@@ -12,6 +12,14 @@ const list = (publishType) => {
     {
       title: `${publishTtitle}编号`,
       dataIndex: 'releaseTarNo',
+      render: (text, record) => {
+        return (
+          <Space>
+            <span className="wspre">{text}</span>
+            {record?.isRollbackOrder && <Tag color="red">回滚</Tag>}
+          </Space>
+        )
+      },
     },
     {
       title: `${publishTtitle}名称`,
@@ -131,6 +139,7 @@ const list = (publishType) => {
       width: 120,
       render: (text) => {
         return <span className="wspre">{text}</span>
+
       },
     },
   ]

@@ -1459,7 +1459,7 @@ class List extends MyBasePage {
       </>
     )
   }
-  // 历史版本重新发布
+  // 回滚发布
   onRePublish = async (releaseTarNo) => {
     // const { currentTar } = this.state
     // // 回滚传releaseTarNo，重新创建发布单从currentTar.releaseTarNo取
@@ -1483,13 +1483,17 @@ class List extends MyBasePage {
           <>
             {otherUserContent || currentUserContent ? (
               <>
+                <div style={{ color: 'red' }}>注意：回滚操作将会回到发布前的版本，若无历史版本，则会禁用当前版本。</div>
                 <div>点击确认后，现存草稿版本将会被替换，并自动提交至待发布清单。</div>
                 <div>草稿明细：</div>
                 {otherUserContent && <div>{otherUserContent}</div>}
                 {currentUserContent && <div>{currentUserContent}</div>}
               </>
             ) : (
-              <span>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</span>
+              <>
+                <div style={{ color: 'red' }}>注意：回滚操作将会回到发布前的版本，若无历史版本，则会禁用当前版本。</div>
+                <span>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</span>
+              </>
             )}
           </>
         ),
@@ -1611,6 +1615,7 @@ class List extends MyBasePage {
       releaseVerifyRemark,
       ids: selectedRowKeys,
       dataSource: selectedBypDataSource,
+      isRollbackOrder: true, //回滚发布单
     }
     if (isTeant) {
       addModel['relatedTenantIds'] = selectedTenantIds
