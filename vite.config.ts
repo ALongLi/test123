@@ -114,7 +114,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           entryFileNames: 'assets/js/[name]-[hash].js',
           assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
           manualChunks(id,{ getModuleInfo }) {
-            if (id.includes('node_modules/antd') && id.includes('style')) {
+            if (id.includes('node_modules/antd')) {
               return 'antd'
             }
             if (id.includes('node_modules/@ant-design')) {
@@ -122,9 +122,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
-            }
-            if (id.includes('node_modules/@reduxjs')) {
-              return '@reduxjs'
             }
             if (id.includes('node_modules/@wangeditor/editor')) {
               return '@wangeditor/editor'
