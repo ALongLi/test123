@@ -133,9 +133,16 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/@antv/x6')) {
               return 'antv/x6'
             }
-            if (id.includes('node_modules/@antv/g6')) {
-              return 'antv/g6'
+            if (id.includes('node_modules/@antv/g6-core')) {
+              return '@antv/g6-core'
             }
+            if (id.includes('node_modules/@antv/g6-element')) {
+              return '@antv/g6-element'
+            }
+            if (id.includes('node_modules/@antv/g6-plugin')) {
+              return '@antv/g6-plugin'
+            }
+
             if (id.includes('node_modules/echarts')) {
               return 'echarts'
             }
