@@ -117,8 +117,26 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/antd') && id.includes('style')) {
               return 'antd'
             }
+            if (id.includes('node_modules/@ant-design')) {
+              return '@ant-design'
+            }
+            if (id.includes('node_modules/@icons')) {
+              return '@icons'
+            }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
+            }
+            if (id.includes('node_modules/typescript')) {
+              return 'typescript'
+            }
+            if (id.includes('node_modules/@reduxjs')) {
+              return '@reduxjs'
+            }
+            if (id.includes('node_modules/@wangeditor/editor')) {
+              return '@wangeditor/editor'
+            }
+            if (id.includes('node_modules/@wangeditor/editor-for-react')) {
+              return '@wangeditor/editor-for-react'
             }
             if (id.includes('node_modules/react-router-dom')) {
               return 'react-router-dom'
@@ -132,6 +150,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             }
             if (id.includes('node_modules/@antv/x6')) {
               return 'antv/x6'
+            }
+            if (id.includes('node_modules/@antv/g2')) {
+              return 'antv/g2'
             }
             if (id.includes('node_modules/@antv/g6-core')) {
               return '@antv/g6-core'
