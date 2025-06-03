@@ -33,7 +33,7 @@ const { Option } = Select
 
 import './index.scss'
 // -- Monaco Editor Imports --
-import * as monaco from 'monaco-editor'
+import * as monaco from  'monaco-editor/esm/vs/editor/editor.main.js'
 
 import DiffEditor from './DiffEditor'
 

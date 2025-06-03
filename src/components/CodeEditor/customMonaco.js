@@ -1,4 +1,4 @@
-import * as monaco from 'monaco-editor'
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.main.js'
 
 monaco.languages?.setLanguageConfiguration('java', {
   // wordPattern: /[a-zA-Z]+|([^`~!@#%^&*()-=+[{]}\|;:'",.<>\/?\s]+)/,

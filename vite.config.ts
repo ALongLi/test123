@@ -120,14 +120,44 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
             }
+            if (id.includes('node_modules/react-router-dom')) {
+              return 'react-router-dom'
+            }
+            if (id.includes('node_modules/react-dom')) {
+              return 'react-dom'
+            }
+
             if (id.includes('node_modules/moment')) {
               return 'moment'
             }
+            if (id.includes('node_modules/@antv/x6')) {
+              return 'antv/x6'
+            }
+            if (id.includes('node_modules/@antv/g6')) {
+              return 'antv/g6'
+            }
+            if (id.includes('node_modules/echarts')) {
+              return 'echarts'
+            }
+            if (id.includes('node_modules/zrender')) {
+              return 'zrender'
+            }
+            if (id.includes('node_modules/xlsx')) {
+              return 'xlsx'
+            }
+
+
+
 
             if (id.includes('node_modules/monaco-editor/esm/vs/')) {
+
+              if (id.includes('basic-languages')) {
+                return 'monaco-editor/basic-languages'
+              }
               if (id.includes('language')) {
                 return 'monaco-editor/language'
               }
+              
               if (id.includes('editor')) {
                 if (id.includes('contrib')) {
                   return 'monaco-editor/editor/contrib'
