@@ -120,14 +120,8 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/@ant-design')) {
               return '@ant-design'
             }
-            if (id.includes('node_modules/@icons')) {
-              return '@icons'
-            }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
-            }
-            if (id.includes('node_modules/typescript')) {
-              return 'typescript'
             }
             if (id.includes('node_modules/@reduxjs')) {
               return '@reduxjs'
@@ -185,24 +179,30 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
               if (id.includes('language')) {
                 return 'monaco-editor/language'
               }
+              if (id.includes('base')) {
+                return 'monaco-editor/base'
+              }
+              if (id.includes('platform')) {
+                return 'monaco-editor/platform'
+              }
               
               if (id.includes('editor')) {
-                if (id.includes('contrib')) {
-                  return 'monaco-editor/editor/contrib'
-                }
+                // if (id.includes('contrib')) {
+                //   return 'monaco-editor/editor/contrib'
+                // }
 
-                if (id.includes('base/browser')) {
-                  return 'monaco-editor/editor/base/browser'
-                }
-                if (id.includes('browser')) {
-                  return 'monaco-editor/editor/browser'
-                }
-                if (id.includes('base/common')) {
-                  return 'monaco-editor/editor/base/common'
-                }
-                if (id.includes('common')) {
-                  return 'monaco-editor/editor/common'
-                }
+                // if (id.includes('base/browser')) {
+                //   return 'monaco-editor/editor/base/browser'
+                // }
+                // if (id.includes('browser')) {
+                //   return 'monaco-editor/editor/browser'
+                // }
+                // if (id.includes('base/common')) {
+                //   return 'monaco-editor/editor/base/common'
+                // }
+                // if (id.includes('common')) {
+                //   return 'monaco-editor/editor/common'
+                // }
 
                 return 'monaco-editor/editor'
               }
