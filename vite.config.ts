@@ -129,12 +129,12 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/@wangeditor/editor-for-react')) {
               return '@wangeditor/editor-for-react'
             }
-            if (id.includes('node_modules/react-router-dom')) {
-              return 'react-router-dom'
-            }
-            if (id.includes('node_modules/react-dom')) {
-              return 'react-dom'
-            }
+            // if (id.includes('node_modules/react-router-dom')) {
+            //   return 'react-router-dom'
+            // }
+            // if (id.includes('node_modules/react-dom')) {
+            //   return 'react-dom'
+            // }
 
             if (id.includes('node_modules/moment')) {
               return 'moment'
@@ -170,18 +170,18 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
 
             if (id.includes('node_modules/monaco-editor/esm/vs/')) {
 
-              if (id.includes('basic-languages')) {
-                return 'monaco-editor/basic-languages'
-              }
-              if (id.includes('language')) {
-                return 'monaco-editor/language'
-              }
-              if (id.includes('base')) {
-                return 'monaco-editor/base'
-              }
-              if (id.includes('platform')) {
-                return 'monaco-editor/platform'
-              }
+              // if (id.includes('basic-languages')) {
+              //   return 'monaco-editor/basic-languages'
+              // }
+              // if (id.includes('language')) {
+              //   return 'monaco-editor/language'
+              // }
+              // if (id.includes('base')) {
+              //   return 'monaco-editor/base'
+              // }
+              // if (id.includes('platform')) {
+              //   return 'monaco-editor/platform'
+              // }
               
               if (id.includes('editor')) {
                 if (id.includes('contrib')) {
