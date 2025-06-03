@@ -200,9 +200,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
                 // if (id.includes('base/common')) {
                 //   return 'monaco-editor/editor/base/common'
                 // }
-                // if (id.includes('common')) {
-                //   return 'monaco-editor/editor/common'
-                // }
+                if (id.includes('common')) {
+                  return 'monaco-editor/editor/common'
+                }
 
                 return 'monaco-editor/editor'
               }
