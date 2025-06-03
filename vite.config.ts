@@ -187,9 +187,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
               }
               
               if (id.includes('editor')) {
-                // if (id.includes('contrib')) {
-                //   return 'monaco-editor/editor/contrib'
-                // }
+                if (id.includes('contrib')) {
+                  return 'monaco-editor/editor/contrib'
+                }
 
                 // if (id.includes('base/browser')) {
                 //   return 'monaco-editor/editor/base/browser'
