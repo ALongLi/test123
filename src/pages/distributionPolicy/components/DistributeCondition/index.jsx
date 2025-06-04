@@ -28,8 +28,8 @@ function Index(props) {
       }
       let res = await fuzzyProperties(params)
       if (res.code === '0') {
-        const { attributes = [], features = [] } = res.body
-        setOptionsList([...attributes, ...features])
+        const { attributes = [] } = res.body
+        setOptionsList([...attributes])
       } else {
         setOptionsList([])
       }
