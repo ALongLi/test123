@@ -9,6 +9,11 @@ export const byPassConfig = [
   { desc: '7天', value: '6', key: 'byPassConfig_6' },
   { desc: '跳过旁路', value: '5', key: 'byPassConfig_5' },
 ]
+export const byPassConfigManual = [
+  { desc: '120分钟', value: '7', key: 'byPassConfig_3' },
+  { desc: '1天', value: '4', key: 'byPassConfig_4' },
+  { desc: '7天', value: '6', key: 'byPassConfig_6' },
+]
 
 //获取旁路时间
 export function getPassTime(name) {
@@ -23,7 +28,7 @@ export function getPassTime(name) {
 }
 
 //旁路时间下拉框配置，具体分钟
-export const byPassConfigMap = { 1: 10, 2: 30, 3: 60, 4: 24 * 60, 5: 0, 6: 7 * 24 * 60 }
+export const byPassConfigMap = { 1: 10, 2: 30, 3: 60, 4: 24 * 60, 5: 0, 6: 7 * 24 * 60,7:60*2 }
 
 //旁路时间下拉框配置
 export const dataSourceSelectArr = [
