@@ -117,9 +117,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/antd') && id.includes('style')) {
               return 'antd'
             }
-            if (id.includes('node_modules/@ant-design')) {
-              return '@ant-design'
-            }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
             }
