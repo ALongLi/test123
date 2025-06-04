@@ -62,6 +62,7 @@ function CreateForm(props) {
       // 两个方法同时调用validateFields,
       // 当第一个验证完成后，第二个验证可能检测到表单状态已变化，导致第一个请求的验证结果被标记为过期(outOfDate)
       setPopoverData({})
+      debugger
       const values = await demandForm.validateFields()
       // 并行发送请求
       await Promise.all([
@@ -328,7 +329,23 @@ function CreateForm(props) {
               <div style={{ flex: 2 }}>
                 <FormItem
                   name="manualInputMultiLevel"
-                  rules={[{ required: true, message: '请选择属性分类！' }]}
+                  rules={[
+                    {
+                      required: true,
+                      message: '请选择属性分类！'
+                    },
+                    // 检查是否为空对象
+                    () => ({
+                      validator(_, value) {
+                        if (typeof value === 'object' && value !== null) {
+                          if (Object.keys(value).length === 0) {
+                            return Promise.reject(new Error('请选择属性分类！'));
+                          }
+                        }
+                        return Promise.resolve()
+                      },
+                    }),
+                  ]}
                   noStyle
                 >
                   <TreeSelect
@@ -516,12 +533,6 @@ function CreateForm(props) {
             {type === 'edit' ? '保存' : '新建'}
           </Button>
         )}
-        {/* <Button
-          onClick={() => {
-            onCancel()
-          }}>
-          关闭
-        </Button> */}
       </>
     )
   }
