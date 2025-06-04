@@ -169,15 +169,15 @@ function TableList(props) {
       // hideInSearch: true,
     },
     {
-      title: '是否展示共享特征',
-      dataIndex: 'isDisplayShared ',
+      title: '展示其他域共享特征',
+      dataIndex: 'isDisplayShared',
       hideInTable: true,
-      initialValue: true,
+      initialValue: "true",
       valueEnum: {
-        [true]: {
+        true: {
           text: '是',
         },
-        [false]: {
+        false: {
           text: '否',
         },
       },

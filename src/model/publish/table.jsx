@@ -260,88 +260,91 @@ const detail = [
     ),
   },
 ]
-const detailForNSE = [
-  {
-    title: '名称',
-    dataIndex: 'ruleNo',
-    render: (ruleNo, record) => {
-      let whitespace = '  '
-      if (record.level) {
-        for (let i = 0; i < record.level; i++) {
-          whitespace += whitespace
+
+const detailForNSE=(recordClickState={})=>{
+  return [
+    {
+      title: '名称',
+      dataIndex: 'ruleNo',
+      render: (ruleNo, record) => {
+        let whitespace = '  '
+        if (record.level) {
+          for (let i = 0; i < record.level; i++) {
+            whitespace += whitespace
+          }
         }
-      }
-      return record.level ? (
-        <span className="wspre fwb">
-          {whitespace}
-          <Tag color="blue">{ruleNo}</Tag>
-        </span>
-      ) : (
-        <Tag color="blue" className="fwb">
-          {ruleNo}
-        </Tag>
-      )
+        return record.level ? (
+          <span className="wspre fwb">
+            {whitespace}
+            <Tag color="blue">{ruleNo}</Tag>
+          </span>
+        ) : (
+          <Tag color="blue" className="fwb">
+            {ruleNo}
+          </Tag>
+        )
+      },
     },
-  },
-  {
-    title: '类型',
-    dataIndex: 'ruleCartTypeDesc',
-    render: (text) => {
-      return <span className="wspre">{text}</span>
+    {
+      title: '类型',
+      dataIndex: 'ruleCartTypeDesc',
+      render: (text) => {
+        return <span className="wspre">{text}</span>
+      },
     },
-  },
-  // {
-  //   title: '所属平台',
-  //   dataIndex: 'platform',
-  //   hideInTable: isTeant,
-  // },
-  {
-    title: '所属风险域',
-    dataIndex: 'riskDomain',
-    hideInTable: isTeant,
-  },
-  {
-    title: '操作人',
-    dataIndex: 'updateUserName',
-  },
-  {
-    title: '规则版本',
-    dataIndex: 'ruleVersion',
-    render: (text, record) => {
-      return !!text && text != '-' ? (
-        <a href={record.linkUrl} target="_blank" rel="noreferrer">
-          {text}
-        </a>
-      ) : (
-        '-'
-      )
+    // {
+    //   title: '所属平台',
+    //   dataIndex: 'platform',
+    //   hideInTable: isTeant,
+    // },
+    {
+      title: '所属风险域',
+      dataIndex: 'riskDomain',
+      hideInTable: isTeant,
     },
-  },
-  {
-    title: '启用状态',
-    dataIndex: 'enable',
-    render: (enable, record) => (record.ruleCartType === 'D_FLOW' ? '-' : enable),
-  },
-  {
-    title: '操作时间',
-    dataIndex: 'updateAt',
-  },
-  {
-    title: '操作',
-    key: 'action',
-    render: (text, record) => (
+    {
+      title: '操作人',
+      dataIndex: 'updateUserName',
+    },
+    {
+      title: '规则版本',
+      dataIndex: 'ruleVersion',
+      render: (text, record) => {
+        return !!text && text != '-' ? (
+          <a href={record.linkUrl} target="_blank" rel="noreferrer">
+            {text}
+          </a>
+        ) : (
+          '-'
+        )
+      },
+    },
+    {
+      title: '启用状态',
+      dataIndex: 'enable',
+      render: (enable, record) => (record.ruleCartType === 'D_FLOW' ? '-' : enable),
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'updateAt',
+    },
+    {
+      title: '操作',
+      key: 'action',
+      render: (text, record) => (
       <div className="w120">
-        <Space size="middle">
-          {record.ruleCartType != 'D_FLOW' && (
-            <Button type="primary" size="small">
-              <a className="rowdiff">规则差异</a>
-            </Button>
-          )}
-        </Space>
-      </div>
-    ),
-  },
-]
+          <Space size="middle" >
+            {record.ruleCartType != 'D_FLOW' && (
+              <Button type="primary" size="small" style={recordClickState[record?.key||record?.id] == true ? { backgroundColor: 'red',borderColor:'red' } : null}>
+                <a className="rowdiff">规则差异</a>
+              </Button>
+            )}
+          </Space>
+        </div>
+      )
+    },
+  ]
+}
 
 const detailForCart = [
   {
