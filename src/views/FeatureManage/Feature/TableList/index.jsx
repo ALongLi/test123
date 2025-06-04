@@ -451,7 +451,7 @@ function TableList(props) {
         columns={initColumns}
         search={{
           defaultCollapsed: false,
-          labelWidth: '125',
+          labelWidth: '140',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
