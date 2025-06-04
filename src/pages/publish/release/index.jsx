@@ -1550,7 +1550,6 @@ class List extends MyBasePage {
             })
             message.success('添加到待发布清单成功，请创建旁路验证任务')
             close()
-            this.MyModalRef.current.hide()
             this.byPassModalRef.current.show()
           } else {
             close()
