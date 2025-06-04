@@ -113,49 +113,12 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           chunkFileNames: 'assets/js/[name]-[hash].js',
           entryFileNames: 'assets/js/[name]-[hash].js',
           assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
-          manualChunks(id,{ getModuleInfo }) {
+          manualChunks(id) {
             if (id.includes('node_modules/antd') && id.includes('style')) {
               return 'antd'
             }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
-            }
-            if (id.includes('node_modules/moment')) {
-              return 'moment'
-            }
-
-            if (id.includes('node_modules/monaco-editor/esm/vs/')) {
-              if (id.includes('language')) {
-                return 'monaco-editor/language'
-              }
-              if (id.includes('editor')) {
-                if (id.includes('contrib')) {
-                  return 'monaco-editor/editor/contrib'
-                }
-
-                if (id.includes('base/browser')) {
-                  return 'monaco-editor/editor/base/browser'
-                }
-                if (id.includes('browser')) {
-                  return 'monaco-editor/editor/browser'
-                }
-                if (id.includes('base/common')) {
-                  return 'monaco-editor/editor/base/common'
-                }
-                if (id.includes('common')) {
-                  return 'monaco-editor/editor/common'
-                }
-
-                return 'monaco-editor/editor'
-              }
-              return 'monaco-editor'
-            }
-            // 超过 200KB 的模块单独拆分
-            const moduleInfo = getModuleInfo(id)
-            const size = moduleInfo.code.lengths
-            console.log('size---', size)
-            if (size > 800 * 1024) {
-              return `big-module-${path.basename(id, path.extname(id))}`
             }
           },
         },
