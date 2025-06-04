@@ -168,6 +168,20 @@ function TableList(props) {
       dataIndex: 'updateUserName',
       // hideInSearch: true,
     },
+    {
+      title: '是否展示共享特征',
+      dataIndex: 'isDisplayShared ',
+      hideInTable: true,
+      initialValue: true,
+      valueEnum: {
+        [true]: {
+          text: '是',
+        },
+        [false]: {
+          text: '否',
+        },
+      },
+    },
 
     {
       title: '操作',
@@ -437,7 +451,7 @@ function TableList(props) {
         columns={initColumns}
         search={{
           defaultCollapsed: false,
-          labelWidth: '100',
+          labelWidth: '125',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
