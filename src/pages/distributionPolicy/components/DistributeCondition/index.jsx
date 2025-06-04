@@ -1,7 +1,7 @@
 import { Form, Input, Select } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 // import { PlusOutlined } from '@ant-design/icons'
-import { fuzzyProperties } from '@/services/distributionPolicy'
+import { fuzzyAttributes } from '@/services/distributionPolicy'
 import { isTeant } from '@/utils'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useRouteLoaderData } from 'react-router-dom'
@@ -26,9 +26,9 @@ function Index(props) {
       if (isTeant) {
         params.tenantId = tenantId
       }
-      let res = await fuzzyProperties(params)
+      let res = await fuzzyAttributes(params)
       if (res.code === '0') {
-        const { attributes = [],} = res.body
+        const { attributes = [], } = res.body
         setOptionsList([...attributes])
       } else {
         setOptionsList([])
@@ -95,9 +95,8 @@ function Index(props) {
           return (
             <Select showSearch onSearch={handleSearch} notFoundContent={null} allowClear>
               {optionsList.map((item, i) => (
-                <Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${
-                  Object.values(item)?.[0]
-                }`}</Option>
+                <Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${Object.values(item)?.[0]
+                  }`}</Option>
               ))}
             </Select>
           )
