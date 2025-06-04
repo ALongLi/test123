@@ -11,7 +11,6 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { Button, Card, Form, message, Modal, Space, Upload } from 'antd'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-
 // import { useSetState } from 'ahooks'
 import { fuzzyProperties } from '@/services/distributionPolicy/index'
 import importExcel from '@/utils/importExcel'
@@ -28,52 +27,53 @@ const layout = {
     span: 18,
   },
 }
-const sortData = (data) => {
-  const sortedData = [...data].sort((a, b) => {
-    // 处理空分类情况
-    const aHasCategory = Boolean(a?.categoryName?.trim())
-    const bHasCategory = Boolean(b?.categoryName?.trim())
-
-    // 第一优先级：无分类的排在最前
-    if (!aHasCategory && bHasCategory) return -1
-    if (aHasCategory && !bHasCategory) return 1
-    if (!aHasCategory && !bHasCategory) {
-      // 当两者都无分类时进入第二优先级比较
-      const typeOrder = { feature: 1, attribute: 2 }
-      return (typeOrder[a?.type] || 3) - (typeOrder[b?.type] || 3)
-    }
-
-    // 第二优先级：有分类的按名称排序
-    const categoryCompare = a.categoryName.localeCompare(b.categoryName)
-    if (categoryCompare !== 0) return categoryCompare
-
-    // 第三优先级：类型排序（feature在前）
-    const typeOrder = { feature: 1, attribute: 2 }
-    return (typeOrder[a.type] || 3) - (typeOrder[b.type] || 3)
-  })
-  return [...sortedData]
-}
-
-const getFeatureAsync = (list) => {
-  let newList = list?.map((items, i) => {
-    return {
-      ...items,
-      id: (Date.now() + i).toString(),
-    }
-  })
-  return newList || []
-}
-
-const normFile = (e) => {
-  console.log('Upload event:', e)
-  if (Array.isArray(e)) {
-    return e
-  }
-  return e && e.fileList
-}
 const EditTable = (props) => {
   const { title, featureInfos, type, tableRef } = props
-  console.log("🚀 ~ EditTable ~ type:", type)
+  const categoryField = window.tenantAndDomain?.rsk_tenant_id === 'finance' ? 'multiLevelCategoryName' : 'categoryName'
+
+  const sortData = (data) => {
+    const sortedData = [...data].sort((a, b) => {
+      // 处理空分类情况
+      const aHasCategory = Boolean(a?.[categoryField]?.trim())
+      const bHasCategory = Boolean(b?.[categoryField]?.trim())
+
+      // 第一优先级：无分类的排在最前
+      if (!aHasCategory && bHasCategory) return -1
+      if (aHasCategory && !bHasCategory) return 1
+      if (!aHasCategory && !bHasCategory) {
+        // 当两者都无分类时进入第二优先级比较
+        const typeOrder = { feature: 1, attribute: 2 }
+        return (typeOrder[a?.type] || 3) - (typeOrder[b?.type] || 3)
+      }
+
+      // 第二优先级：有分类的按名称排序
+      const categoryCompare = a[categoryField].localeCompare(b[categoryField])
+      if (categoryCompare !== 0) return categoryCompare
+
+      // 第三优先级：类型排序（feature在前）
+      const typeOrder = { feature: 1, attribute: 2 }
+      return (typeOrder[a.type] || 3) - (typeOrder[b.type] || 3)
+    })
+    return [...sortedData]
+  }
+
+  const getFeatureAsync = (list) => {
+    let newList = list?.map((items, i) => {
+      return {
+        ...items,
+        id: (Date.now() + i).toString(),
+      }
+    })
+    return newList || []
+  }
+
+  const normFile = (e) => {
+    console.log('Upload event:', e)
+    if (Array.isArray(e)) {
+      return e
+    }
+    return e && e.fileList
+  }
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const actionRef = useRef()
@@ -107,7 +107,7 @@ const EditTable = (props) => {
 
     let rowSpan = 1;
     for (let i = recordIndex + 1; i < pageData.length; i++) {
-      if (pageData[i]?.categoryName === value &&
+      if (pageData[i]?.[categoryField] === value &&
         !editableKeys.includes(pageData[i].id)) {
         rowSpan++;
       } else {
@@ -118,7 +118,7 @@ const EditTable = (props) => {
     // 修改后的判断条件
     const shouldShow =
       recordIndex === 0 ||
-      pageData[recordIndex - 1]?.categoryName !== value ||
+      pageData[recordIndex - 1]?.[categoryField] !== value ||
       editableKeys.includes(pageData[recordIndex - 1]?.id);
 
     return shouldShow ?
@@ -210,7 +210,7 @@ const EditTable = (props) => {
     },
     {
       title: '分类',
-      dataIndex: 'categoryName',
+      dataIndex: categoryField,
       width: 150,
       hideInSearch: true,
       render: categoryColumnRender,
@@ -248,7 +248,8 @@ const EditTable = (props) => {
                 text: value,
               })
               if (result.code == '0') {
-                const { attributes = [], features = [], attributeCategory = [], featureCategory = [] } = result.body
+                const { attributes = [], features = [], featureCategory = [] } = result.body
+                const attributeCategory = window.tenantAndDomain?.rsk_tenant_id === 'finance' ? result.body.multiLevelAttributeCategory || [] : result.body.attributeCategory || []
                 const attributeCategoryMap = new Map()
                 attributeCategory.forEach(cat => {
                   const [key] = Object.keys(cat)
@@ -266,7 +267,7 @@ const EditTable = (props) => {
                     value: Object.keys(item)?.[0],
                     type: 'attribute',
                     featureDataType: item.dataType,
-                    categoryName: attributeCategoryMap.get(attributeKey) || ''
+                    [categoryField]: attributeCategoryMap.get(attributeKey) || ''
                   }
                 })
                 const featureOptions = features.map((item) => {
@@ -276,7 +277,7 @@ const EditTable = (props) => {
                     value: Object.keys(item)?.[0],
                     type: 'feature',
                     featureDataType: item.dataType,
-                    categoryName: featureCategoryMap.get(featureKey) || ''
+                    [categoryField]: featureCategoryMap.get(featureKey) || ''
                   }
                 })
                 const options = [...attributeOptions, ...featureOptions]
@@ -296,14 +297,13 @@ const EditTable = (props) => {
           onChange: (value, option) => {
             const newData = deepClone(dataSource)
             let type = ''
-            let categoryName = ''
+            let categoryValue = option[categoryField] || '';
             newData.forEach((item) => {
               if (item.id === entry.id) {
                 item.ruleNo = option.value
-                item.categoryName = option.categoryName
+                item[categoryField] = categoryValue
                 item.type = option.type
                 type = option.type
-                categoryName = option.categoryName
                 // item.featureCode = option.value
                 // item.featureName = option.featureName
                 // item.featureDataType = option.featureDataType
@@ -312,7 +312,7 @@ const EditTable = (props) => {
             form?.setFieldsValue({
               [rowKey || '']: {
                 type: type,
-                categoryName: categoryName
+                [categoryField]: categoryValue
               },
             })
             setDataSource(newData)
@@ -424,7 +424,12 @@ const EditTable = (props) => {
       // 导入
       const data = deepClone(dataSource)
       const record = excelData.map((item, index) => {
-        return { id: item.decisionTable$Id, type: item['类型'], ruleNo: item['名称'] }
+        return {
+          id: item.decisionTable$Id,
+          type: item['类型'],
+          ruleNo: item['名称'],
+          [categoryField]: '' // 初始化分类字段
+        }
       })
       const transformedData = transformData(record)
       const res = await getCategoryName(transformedData)
@@ -432,9 +437,9 @@ const EditTable = (props) => {
       const attributeCategoryMap = res.body.attributeCategoryMap || {}
       record.forEach(item => {
         if (item.type === 'feature' && featureCategoryMap[item.ruleNo]) {
-          item.categoryName = featureCategoryMap[item.ruleNo]
+          item[categoryField] = featureCategoryMap[item.ruleNo]
         } else if (item.type === 'attribute' && attributeCategoryMap[item.ruleNo]) {
-          item.categoryName = attributeCategoryMap[item.ruleNo]
+          item[categoryField] = attributeCategoryMap[item.ruleNo]
         }
       })
       data.unshift(...record)
