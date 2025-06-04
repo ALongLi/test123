@@ -128,7 +128,6 @@ export default function LineChart({
               showSymbol: item.dataType === 'hitRate',
               yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
               xAxisIndex: 0,
-              smooth: true,
               data: item.data,
             })),
           })
@@ -303,7 +302,6 @@ export default function LineChart({
         showSymbol: item.dataType === 'hitRate',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
         xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
-        smooth: true,
         data: item.data,
       })),
     }
@@ -378,7 +376,6 @@ export default function LineChart({
             showSymbol: item.dataType === 'hitRate',
             yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
             xAxisIndex: 0,
-            smooth: true,
             data: item.data,
           })),
         })

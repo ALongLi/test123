@@ -200,12 +200,12 @@ export async function copyReleaseAndAddCart(param) {
 }
 
 // 重新创建发布单-保存前检查
-export async function checkBeforeReCreate(param, showMsg = true) {
+export async function checkBeforeReCreate(param) {
   return request({
     url: 'release/rollback/checkBeforeReCreate',
     method: 'GET',
     param,
-    showMsg: showMsg
+    showMsg: false,
   })
 }
 

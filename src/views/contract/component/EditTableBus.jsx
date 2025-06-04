@@ -216,11 +216,6 @@ function Index(props) {
     {
       title: '字段描述',
       dataIndex: 'desc',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
     },
     {
       title: '枚举备注',

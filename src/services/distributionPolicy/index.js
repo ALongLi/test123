@@ -43,6 +43,16 @@ export function getList(param) {
     showMsg: 'notification',
   })
 }
+// 模糊查询属性字典-用于分发策略
+export async function fuzzyAttributes(param) {
+  return request({
+    url: 'common/fuzzyAttributes',
+    method: 'GET',
+    param,
+    showMsg: 'notification',
+  })
+}
+
 // 模糊查询属性字典和特征
 export async function fuzzyProperties(param) {
   return request({
@@ -52,3 +62,4 @@ export async function fuzzyProperties(param) {
     showMsg: 'notification',
   })
 }
+
