@@ -191,6 +191,7 @@ function TableList(props) {
         if (!status || !matchedEnum) return '-';
         const statusColors = {
           PROCESSING: '#faad14',
+          INTIAL: '#faad14',
           REFUSE: '#ff4d4f',
           PASS: '#52c41a'
         };
@@ -240,7 +241,7 @@ function TableList(props) {
             查看
           </a>,
         ]
-        if (auditStatus !== 'PROCESSING') {
+        if (auditStatus !== 'PROCESSING' && auditStatus !== 'INTIAL') {
           if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
             // 单属性
             menu = menu.concat([
