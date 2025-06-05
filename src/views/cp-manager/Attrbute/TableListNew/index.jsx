@@ -358,15 +358,6 @@ function TableList(props) {
    * 修改保存
    */
   const onSubmit = async (values) => {
-    if (demandFormValues.dataType && values.dataType != demandFormValues.dataType) {
-      // 更改了数据类型，需要弹框确认
-      // Modal.confirm({
-      const flag = await asyncModal({
-        title: '数据类型变更确认',
-        content: '检测到您本次提交的数据类型有变更，请确认此次变更？',
-      })
-      if (!flag) return
-    }
     const { code, body, message: msg } = await saveAttributeDict(values)
     if (code === '0') {
       // 保存失败，有依赖属性
@@ -410,11 +401,13 @@ function TableList(props) {
         setCreateModalVisible(false)
         actionRef.current.reload()
         message.success('保存成功')
+        return { success: true }
       } else {
-        //
+        return { success: false, message: '保存失败' }
       }
     } else {
       message.error(msg)
+      return { success: false, message: msg }
     }
   }
   /**

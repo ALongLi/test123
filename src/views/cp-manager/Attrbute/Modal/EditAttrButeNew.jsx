@@ -62,13 +62,18 @@ function CreateForm(props) {
       // 两个方法同时调用validateFields,
       // 当第一个验证完成后，第二个验证可能检测到表单状态已变化，导致第一个请求的验证结果被标记为过期(outOfDate)
       setPopoverData({})
-      debugger
       const values = await demandForm.validateFields()
-      // 并行发送请求
-      await Promise.all([
-        handleAttributeRecommend(values),
-        handleClassificationRecommend(values)
-      ]);
+      if (type === 'add') {
+        // 并行发送请求
+        await Promise.all([
+          handleAttributeRecommend(values),
+          handleClassificationRecommend(values)
+        ])
+      } else {
+        // 如果是编辑或查看状态，只进行分类推荐
+        await handleClassificationRecommend(values)
+      }
+
     } catch (error) {
       console.log("handleRecommend ~ error:", error)
     }
@@ -209,6 +214,7 @@ function CreateForm(props) {
       ...fieldsValue,
       ...formatValue,
     })
+    debugger
     res?.success === true && handleCancel()
     setRecommendResult(null)
     setClassificationRecommendations(null)
@@ -435,66 +441,68 @@ function CreateForm(props) {
             <Input placeholder="请输入属性备注" disabled={type === 'view'}></Input>
           </FormItem>
           {/* {recommendResult && */}
-          <FormItem label="推荐复用字段">
-            <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
-              {
-                recommendLoading ? (
-                  <RedoOutlined
-                    style={{
-                      color: '#1890ff',
-                      marginLeft: 8,
-                      fontSize: 14
-                    }}
-                    spin
-                  />
-                ) : recommendResult?.length > 0 ? (
-                  recommendResult.map(item => (
-                    <Tag
-                      key={item.code}
+          {
+            type === 'add' && <FormItem label="推荐复用字段">
+              <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
+                {
+                  recommendLoading ? (
+                    <RedoOutlined
                       style={{
-                        borderRadius: 8,
-                        padding: '6px 12px',
-                        border: '1px solid #d9d9d9',
-                        backgroundColor: '#fafafa',
-                        cursor: 'pointer'
+                        color: '#1890ff',
+                        marginLeft: 8,
+                        fontSize: 14
                       }}
-                      onMouseEnter={() => {
-                        if (!popoverData[item.code]?.data && !popoverData[item.code]?.loading) {
-                          fetchAttributeDetail(item.code)
-                        }
-                      }}
-                    >
-                      <Popover
-                        content={
-                          popoverData[item.code]?.loading ? (
-                            <Spin size="small" />
-                          ) : popoverData[item.code]?.data ? (
-                            <div style={{ maxWidth: 500 }}>
-                              {Object.entries(popoverData[item.code].data).map(([key, value]) => (
-                                <div key={key} style={{ margin: '4px 0' }}>
-                                  <span style={{ color: '#666', marginRight: 8 }}>{key}:</span>
-                                  <span>{value || '无'}</span>
-                                </div>
-                              ))}
-                            </div>
-                          ) : null
-                        }
-                        trigger="hover"
-                        overlayStyle={{ maxWidth: 400 }}
+                      spin
+                    />
+                  ) : recommendResult?.length > 0 ? (
+                    recommendResult.map(item => (
+                      <Tag
+                        key={item.code}
+                        style={{
+                          borderRadius: 8,
+                          padding: '6px 12px',
+                          border: '1px solid #d9d9d9',
+                          backgroundColor: '#fafafa',
+                          cursor: 'pointer'
+                        }}
+                        onMouseEnter={() => {
+                          if (!popoverData[item.code]?.data && !popoverData[item.code]?.loading) {
+                            fetchAttributeDetail(item.code)
+                          }
+                        }}
                       >
-                        <div>
-                          <div style={{ fontSize: 12, color: '#666' }}>{item.code}</div>
-                          <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name}</div>
-                        </div>
-                      </Popover>
-                    </Tag>
-                  ))
-                ) : (
-                  <div>无</div>
-                )
-              }
-            </div>
-          </FormItem>
+                        <Popover
+                          content={
+                            popoverData[item.code]?.loading ? (
+                              <Spin size="small" />
+                            ) : popoverData[item.code]?.data ? (
+                              <div style={{ maxWidth: 500 }}>
+                                {Object.entries(popoverData[item.code].data).map(([key, value]) => (
+                                  <div key={key} style={{ margin: '4px 0' }}>
+                                    <span style={{ color: '#666', marginRight: 8 }}>{key}:</span>
+                                    <span>{value || '无'}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : null
+                          }
+                          trigger="hover"
+                          overlayStyle={{ maxWidth: 400 }}
+                        >
+                          <div>
+                            <div style={{ fontSize: 12, color: '#666' }}>{item.code}</div>
+                            <div style={{ fontSize: 14, fontWeight: 500 }}>{item.name}</div>
+                          </div>
+                        </Popover>
+                      </Tag>
+                    ))
+                  ) : (
+                    <div>无</div>
+                  )
+                }
+              </div>
+            </FormItem>
+          }
           {/* } */}
         </Form >
       </>
@@ -513,6 +521,28 @@ function CreateForm(props) {
         属性推荐
       </Button>
     }
+    if (type === 'add') {
+      return <>
+        <Button
+          type="primary"
+          onClick={() => {
+            handleRecommend()
+          }}
+          loading={recommendLoading || classificationRecommendLoading}
+          style={{ marginLeft: 8 }}
+        >
+          属性推荐
+        </Button>
+        {classificationRecommendations && recommendResult && (
+          <Button
+            type="primary"
+            onClick={submit}
+            disabled={!classificationRecommendations || !recommendResult || recommendLoading || classificationRecommendLoading}>
+            不符合要求，继续新建
+          </Button>
+        )}
+      </>
+    }
     return (
       <>
         <Button
@@ -530,7 +560,7 @@ function CreateForm(props) {
             type="primary"
             onClick={submit}
             disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading}>
-            {type === 'edit' ? '保存' : '新建'}
+            保存
           </Button>
         )}
       </>
