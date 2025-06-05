@@ -600,7 +600,7 @@ function CreateForm(props) {
       <Modal
         // forceRender
         centered={true}
-        width={1600}
+        width={'50%'}
         bodyStyle={{ padding: '32px 20px' }}
         destroyOnClose={true}
         maskClosable={false}
