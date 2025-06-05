@@ -178,6 +178,7 @@ function TableList(props) {
         const statusColors = {
           PROCESSING: '#faad14',
           INTIAL: '#faad14',
+          REJECT: '#faad14',
           REFUSE: '#ff4d4f',
           PASS: '#52c41a'
         };
