@@ -20,12 +20,13 @@ import {
   InfoView,
   SelectView,
   SelectBox,
-  UploadBatch
+  UploadBatch,
 } from '@/components/antdView'
 
 import { SearchOutlined } from '@ant-design/icons'
 import {
   byPassConfig,
+  byPassConfigManual,
   byPassConfigMap,
   dataSourceSelectArr,
   publishTypeOpt,
@@ -39,7 +40,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
-import { uploadFileWithUrl,batchUploadFile } from '@/utils/file'
+import { uploadFileWithUrl, batchUploadFile } from '@/utils/file'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
@@ -242,8 +243,8 @@ class Index extends MyBasePage {
     } else {
       reportList = fileId?.map((fileId, index) => ({
         fileId,
-          fileName: reportFile[index].name
-      }));
+        fileName: reportFile[index].name,
+      }))
       addModel.reportFiles = reportList
       // addModel.reportFileId = fileId
       // addModel.reportFileName = reportFile.name
@@ -294,10 +295,7 @@ class Index extends MyBasePage {
       })
       return
     }
-    let time = 120
-    if (selectedBypDataSource != 'AUTONOMOUS_PUSH') {
-      time = byPassConfigMap[selectedBypPass]
-    }
+    let time = byPassConfigMap[selectedBypPass]
     let addModel = {
       releaseTarName,
       releaseDesc,
@@ -314,7 +312,7 @@ class Index extends MyBasePage {
       addModel['offlineBypass'] = false
     } else {
       //选了离线验证
-      addModel['time'] = 60*24*7 //离线验证7天xinliu需求
+      addModel['time'] = time //离线验证可选,刘鑫需求
       addModel['offlineBypass'] = true
     }
     if (Object.keys(reportFile).length > 0) {
@@ -376,6 +374,7 @@ class Index extends MyBasePage {
   onDataSourceChange = (val) => {
     this.setState({
       selectedBypDataSource: val,
+      selectedBypPass: val == 'AUTONOMOUS_PUSH' ? '7' : '3' //手动推送时默认是7(120分钟),其它是3(60分钟)
     })
     //数据来源切换时清空下旁路验证小结
     this['releaseVerifyRemark'] = ''
@@ -775,7 +774,7 @@ class Index extends MyBasePage {
               style={{ width: 200 }}
               // defaultValue={selectedBypPass}
               value={selectedBypPass}
-              disabled={isNoopFlow}
+              //disabled={isNoopFlow}
               onChange={(val) => this.onBypassChange(val)}
             />
             {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
@@ -784,7 +783,12 @@ class Index extends MyBasePage {
         {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">旁路配置：</div>
-            <SelectView style={{ width: 200 }} defaultValue="120分钟" disabled={true} />
+            <SelectView
+              style={{ width: 200 }}
+              value={selectedBypPass}
+              option={byPassConfigManual}
+              onChange={(val) => this.onBypassChange(val)}
+            />
           </div>
         )}
         {selectedBypPass == '5' && (

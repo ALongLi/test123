@@ -168,6 +168,14 @@ const approvelistColumn = (publishType) => [
   {
     title: '发布单编号',
     dataIndex: 'releaseTarNo',
+    render: (text, record) => {
+      return (
+        <Space>
+          <span className="wspre">{text}</span>
+          {record?.isRollbackOrder && <Tag color="red">回滚</Tag>}
+        </Space>
+      )
+    },
   },
   {
     title: '发布单名称',

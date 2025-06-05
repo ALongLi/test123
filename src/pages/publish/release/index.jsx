@@ -11,10 +11,10 @@ import {
   isTeant,
 } from '@/utils'
 
-import { Button, Input, message, Radio, Spin, Table, Space, Select, Modal } from 'antd'
+import { Button, Input, message, Radio, Spin, Table, Popover, Select, Modal } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
-import { SearchOutlined, MenuUnfoldOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { SearchOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import {
   SelectView,
   ModalView,
@@ -99,7 +99,6 @@ class List extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
     isNoopFlow: false,
-    republishable: false, //是否可以重新发布
   }
   constructor(props) {
     super(props)
@@ -449,7 +448,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow', 'cancelAudit'].includes(className)) {
+    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback'].includes(className)) {
       return
     }
     let { releaseTar: result } = await this.getReleaseTarList({ releaseTarNo })
@@ -462,21 +461,13 @@ class List extends MyBasePage {
         url: url,
         method: 'GET',
       })
-      let republishable = false
-      if (publishType === '0') {
-        const res = await checkBeforeReCreate(
-          { releaseOrderNo: result?.body[0]?.releaseTarNo },
-          false
-        )
-        republishable = record?.status === 'PUBLISHED' && res?.code === '0'
-      }
+
 
       this.setState(
         {
           currentTar: result.body[0],
           modalViewType: 'edit',
           report: report.body,
-          republishable: republishable,
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -524,6 +515,11 @@ class List extends MyBasePage {
           })
         }
       )
+    }
+    if (className == 'rollback') {
+      if (publishType === '0') {
+        this.onRePublish(result?.body[0]?.releaseTarNo)
+      }
     }
   }
   onRuleDiff = async (record, event) => {
@@ -813,18 +809,17 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '',reportFiles = [] } = currentTar
+    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '', reportFiles = [] } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    let fileObj = { reportFiles}
+    let fileObj = { reportFiles }
     const params = {
       releaseTarNo,
       releaseVerifyRemark: remark,
       currentStatus: currentTar.status,
       event: puhlishEvent,
       ...fileObj,
-      
     }
     console.log("发布入参", params)
     if (publishType == '0') {
@@ -871,24 +866,24 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFiles && currentTar.reportFiles.length > 0
               ? currentTar?.reportFiles?.map((item) => {
-                                return {
-                                  key: item.fileId,
-                                  uid: item.fileId,
-                                  name: item.fileName,
-                                  status: 'done',
-                                  downloadUrl:
-                                  publishType == '0'
-                                    ? getFetchUrl(
-                                        `configs/rule/release_order/downloadReport/${item.fileId}`
-                                      )
-                                    : getFetchUrlOld(
-                                        this.env,
-                                        `configs/rule/release-tar/downloadReport/${item.fileId}`
-                                      ),
-                                }
-                              }) 
+                return {
+                  key: item.fileId,
+                  uid: item.fileId,
+                  name: item.fileName,
+                  status: 'done',
+                  downloadUrl:
+                    publishType == '0'
+                      ? getFetchUrl(
+                        `configs/rule/release_order/downloadReport/${item.fileId}`
+                      )
+                      : getFetchUrlOld(
+                        this.env,
+                        `configs/rule/release-tar/downloadReport/${item.fileId}`
+                      ),
+                }
+              })
               : [
-               
+
               ]
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -1030,7 +1025,6 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
-      republishable,
     } = this.state
     const { publishRedux } = this.props
     let isReportView = true
@@ -1180,9 +1174,9 @@ class List extends MyBasePage {
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
-          isButtonShow={republishable}
-          okText={'重新创建发布单'}
-          onOk={() => this.onRePublish()}
+          isButtonShow={false}
+          // okText={'重新创建发布单'}
+          // onOk={() => this.onRePublish()}
           cancelButtonProps={{ style: { display: 'none' } }}>
           <ProTableView
             columns={
@@ -1348,7 +1342,7 @@ class List extends MyBasePage {
                     />
                   </div>
                 </div>
-              
+
                 {publishType == '0' ? (
                   <>
                     <div className="df aic searchItem w30b mt-[20px]">
@@ -1384,7 +1378,7 @@ class List extends MyBasePage {
                     </div>
                   </>
                 )}
-              
+
               </>
             )}
 
@@ -1465,13 +1459,15 @@ class List extends MyBasePage {
       </>
     )
   }
-  // 历史版本重新发布
-  onRePublish = async () => {
-    const { currentTar } = this.state
+  // 回滚发布
+  onRePublish = async (releaseTarNo) => {
+    // const { currentTar } = this.state
+    // // 回滚传releaseTarNo，重新创建发布单从currentTar.releaseTarNo取
+    // const releaseOrderNo = releaseTarNo ? releaseTarNo : currentTar.releaseTarNo
     const {
       publishRedux: { commEnum },
     } = this.props
-    const res = await checkBeforeReCreate({ releaseOrderNo: currentTar.releaseTarNo })
+    const res = await checkBeforeReCreate({ releaseOrderNo: releaseTarNo })
     if (res?.success) {
       const otherUserContent = res?.body?.DRAFT_BY_OTHER_USER
         ? `${res?.body?.DRAFT_BY_OTHER_USER.join()}：草稿（非本人）\n`
@@ -1480,8 +1476,26 @@ class List extends MyBasePage {
         ? `${res?.body?.DRAFT_BY_CURRENT_USER.join()}：草稿（本人）\n`
         : ''
       Modal.confirm({
-        title: '确认要发布此版本？',
-        icon: <ExclamationCircleOutlined />,
+        title: (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <Popover
+              content="注意：回滚操作将会回到发布前的版本，若无历史版本，则会禁用当前版本。"
+              trigger="hover"
+              placement="top"
+            >
+              <ExclamationCircleOutlined
+                style={{
+                  marginRight: 8,
+                  color: '#faad14',
+                  cursor: 'pointer'
+                }}
+              />
+            </Popover>
+            确认要回滚？
+          </div>
+        ),
+        icon: null,
+        // icon: <ExclamationCircleOutlined />,
         width: 600,
         content: (
           <>
@@ -1493,7 +1507,9 @@ class List extends MyBasePage {
                 {currentUserContent && <div>{currentUserContent}</div>}
               </>
             ) : (
-              <span>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</span>
+              <>
+                <span>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</span>
+              </>
             )}
           </>
         ),
@@ -1501,7 +1517,7 @@ class List extends MyBasePage {
         cancelText: '取消',
         onOk: async (close) => {
           let res = await reCreateAndAddCart({
-            releaseOrderNo: currentTar.releaseTarNo,
+            releaseOrderNo: releaseTarNo
           })
           if (res.code === '0') {
             const shoppingCart = res?.body
@@ -1534,13 +1550,18 @@ class List extends MyBasePage {
             })
             message.success('添加到待发布清单成功，请创建旁路验证任务')
             close()
-            this.MyModalRef.current.hide()
             this.byPassModalRef.current.show()
           } else {
             close()
           }
         },
       })
+    } else {
+      WarningView({
+        title: '警告',
+        content: <div className="mt20">{res?.message}</div>,
+      })
+      return
     }
   }
   submitByPass = async () => {
@@ -1609,6 +1630,7 @@ class List extends MyBasePage {
       releaseVerifyRemark,
       ids: selectedRowKeys,
       dataSource: selectedBypDataSource,
+      isRollbackOrder: true, //回滚发布单
     }
     if (isTeant) {
       addModel['relatedTenantIds'] = selectedTenantIds

@@ -28,7 +28,7 @@ function Index(props) {
       }
       let res = await fuzzyAttributes(params)
       if (res.code === '0') {
-        const { attributes = [], } = res.body
+        const { attributes = [] } = res.body
         setOptionsList([...attributes])
       } else {
         setOptionsList([])
@@ -75,13 +75,13 @@ function Index(props) {
   ]
   const otherColumn = [
     {
-      title: '属性特征',
+      title: '属性',
       dataIndex: 'newColumnSource',
       align: 'center',
       fieldProps: () => {
         return {
           showSearch: true,
-          placeholder: '属性和特征',
+          placeholder: '属性',
         }
       },
       valueType: 'select',
