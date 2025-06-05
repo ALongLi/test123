@@ -7,6 +7,7 @@ import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
 import { queryAllAttributes, getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode } from '@/services/cp-manager'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
+
 const FormItem = Form.Item
 const { Option } = Select
 const formLayout = {
@@ -214,7 +215,6 @@ function CreateForm(props) {
       ...fieldsValue,
       ...formatValue,
     })
-    debugger
     res?.success === true && handleCancel()
     setRecommendResult(null)
     setClassificationRecommendations(null)
@@ -245,20 +245,30 @@ function CreateForm(props) {
         ...prev,
         [code]: { loading: true, data: null }
       }));
-
       const res = await getAttributeByCode({ code })
-
+      let sourceValue = res?.body.source;
+      if (sourceValue && typeof sourceValue === 'object') {
+        sourceValue = [sourceValue.firstLevel, sourceValue.secondLevel, sourceValue.thirdLevel]
+          .filter(level => level)
+          .join('/');
+      }
+      let multiLevelCategoryValue = res?.body.multiLevelCategory;
+      if (multiLevelCategoryValue && typeof multiLevelCategoryValue === 'object') {
+        multiLevelCategoryValue = [multiLevelCategoryValue.firstLevel, multiLevelCategoryValue.secondLevel, multiLevelCategoryValue.thirdLevel]
+          .filter(level => level)
+          .join('/');
+      }
       setPopoverData(prev => ({
         ...prev,
         [code]: {
           loading: false,
           data: {
-            "属性名称": res?.body.code,
-            "属性描述": res?.body.name,
-            "数据类型": res?.body.dataType,
-            "数据来源": res?.body.source,
-            "属性分类": res?.body.categoryCode,
-            "属性备注": res?.body.remark
+            "属性名称": res?.body.code || '-',
+            "属性描述": res?.body.name || '-',
+            "数据类型": res?.body.dataType || '-',
+            "数据来源": findChinesePath(sourceValue, attributeSourceEnum) || '-',
+            "属性分类": findChinesePath(multiLevelCategoryValue, attributeCategoryEnumTree) || '-',
+            "属性备注": res?.body.remark || '-'
           }
         }
       }));
@@ -480,7 +490,7 @@ function CreateForm(props) {
                                 {Object.entries(popoverData[item.code].data).map(([key, value]) => (
                                   <div key={key} style={{ margin: '4px 0' }}>
                                     <span style={{ color: '#666', marginRight: 8 }}>{key}:</span>
-                                    <span>{value || '无'}</span>
+                                    {value == null ? '无' : (typeof value === 'object' ? JSON.stringify(value) : value)}
                                   </div>
                                 ))}
                               </div>
@@ -518,7 +528,7 @@ function CreateForm(props) {
         loading={recommendLoading || classificationRecommendLoading}
         style={{ marginLeft: 8 }}
       >
-        属性推荐
+        分类校验
       </Button>
     }
     if (type === 'add') {
@@ -538,7 +548,7 @@ function CreateForm(props) {
             type="primary"
             onClick={submit}
             disabled={!classificationRecommendations || !recommendResult || recommendLoading || classificationRecommendLoading}>
-            不符合要求，继续新建
+            {recommendResult.length > 0 ? ' 不符合需求，继续新建' : '新建'}
           </Button>
         )}
       </>
@@ -553,14 +563,14 @@ function CreateForm(props) {
           loading={recommendLoading || classificationRecommendLoading}
           style={{ marginLeft: 8 }}
         >
-          属性推荐
+          分类校验
         </Button>
         {classificationRecommendations && (
           <Button
             type="primary"
             onClick={submit}
             disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading}>
-            保存
+            保存修改
           </Button>
         )}
       </>

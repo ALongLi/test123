@@ -22,7 +22,6 @@ import { field } from '@antv/g2/lib/mark/utils'
 
 export const convertCategoriesToTreeData = (data, enumData) => {
   const processNode = (obj, level = 0, parentPath = '', parentNames = []) => {
-
     return Object.entries(obj).map(([key, value]) => {
       const currentPath = parentPath ? `${parentPath}/${key}` : key
       const matchedCategory = enumData.find(item => item.categoryCode === key)
@@ -37,7 +36,6 @@ export const convertCategoriesToTreeData = (data, enumData) => {
         title: currentNames.join(' - '),  // 用 - 连接所有层级名称
         value: currentPath,
       };
-
       if (value && typeof value === 'object' && !Array.isArray(value)) {
         node.children = processNode(value, level + 1, currentPath, currentNames)
         node.isLeaf = node.children.length === 0;
