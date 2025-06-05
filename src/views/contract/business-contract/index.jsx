@@ -205,7 +205,7 @@ function TableList(props) {
               id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['B00000271'])}
               onClick={() => {
-                goto(`/business-contract/details?type=add`)
+                window.open(`/business-contract/details?type=add`)
               }}>
               新建
             </Button>,
