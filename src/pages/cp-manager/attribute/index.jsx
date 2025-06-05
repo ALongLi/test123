@@ -10,7 +10,7 @@ import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/Attrbute/TableList'
 import TableListNew from '@/views/cp-manager/Attrbute/TableListNew'
 import { platform } from '@/utils'
-import { useRouteLoaderData } from 'react-router-dom'
+
 @MyHocPage
 class Index extends Component {
   render() {

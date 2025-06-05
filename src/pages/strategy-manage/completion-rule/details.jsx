@@ -33,7 +33,6 @@ function Index(props) {
     goto,
     query: { epNo, type, ruleNo, ruleVersion },
   } = props
-  const rsk_tenant_id = window.tenantAndDomain?.rsk_tenant_id
   const andOrRef = useRef()
 
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)

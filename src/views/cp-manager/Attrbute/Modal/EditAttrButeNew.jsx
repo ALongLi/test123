@@ -3,9 +3,8 @@ import { Form, Button, Modal, Input, Select, Tooltip, Space, Spin, Tag, TreeSele
 import { ExclamationCircleOutlined, RedoOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 // import { ModalCodeEditor } from '@/components/CodeEditor'
-import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
-import { queryAllAttributes, getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode } from '@/services/cp-manager'
+import { getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode } from '@/services/cp-manager'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 
 const FormItem = Form.Item
@@ -14,7 +13,6 @@ const formLayout = {
   labelCol: { span: 4 },
   wrapperCol: { span: 18 },
 }
-const { TextArea } = Input
 function CreateForm(props) {
   const {
     createModalVisible,

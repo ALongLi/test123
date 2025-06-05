@@ -178,7 +178,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   //合并单元格用的函数
   const cellMergeOpt = (propertyArr, featureArr, type) => {
-    debugger
     function propOpt() {
       let property = {}
       propertyArr?.forEach((item, index) => {
@@ -271,88 +270,88 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return data
   }
   const isEmptyChange = (checked) => {
-    const selectedCategory = attributeTreeSelected.all[0] || '';
+    const selectedCategory = attributeTreeSelected.all[0] || ''
 
     const data = details.propertyList?.filter((item) => {
       // 分类路径过滤
       const categoryMatch = selectedCategory === '' ||
-        item.categoryName.startsWith(selectedCategory);
+        item.categoryName.startsWith(selectedCategory)
 
-      const value = item.value + '';
-      let valueCondition = true;
+      const value = item.value + ''
+      let valueCondition = true
 
       if (checked) {
         if (switchVal['isDefault']) {
-          valueCondition = value != '' && value != 'null' && item.isDefaultValue == false;
+          valueCondition = value != '' && value != 'null' && item.isDefaultValue == false
         } else if (switchVal['onlyDefault']) {
-          valueCondition = value != '' && value != 'null' && item.isDefaultValue == true;
+          valueCondition = value != '' && value != 'null' && item.isDefaultValue == true
         } else {
-          valueCondition = value != '' && value != 'null';
+          valueCondition = value != '' && value != 'null'
         }
       } else {
         if (switchVal['onlyDefault']) {
-          valueCondition = item.isDefaultValue == true;
+          valueCondition = item.isDefaultValue == true
         } else if (switchVal['isDefault']) {
-          valueCondition = item.isDefaultValue == false;
+          valueCondition = item.isDefaultValue == false
         } else {
-          valueCondition = true;
+          valueCondition = true
         }
       }
 
-      return categoryMatch && valueCondition;
-    }) || [];
+      return categoryMatch && valueCondition
+    }) || []
 
-    setPropertyList(data);
-    const celldata = cellMergeOpt(data, '', 'property');
-    setMergeCell({ ...celldata });
-    setSwitchVal({ ...switchVal, isEmpty: checked });
+    setPropertyList(data)
+    const celldata = cellMergeOpt(data, '', 'property')
+    setMergeCell({ ...celldata })
+    setSwitchVal({ ...switchVal, isEmpty: checked })
   }
 
   // 属性列表不看默认值切换方法（整合分类路径过滤）
   const isDefaultChange = (checked, isOnlyDefalut) => {
-    const selectedCategory = attributeTreeSelected.all[0] || '';
+    const selectedCategory = attributeTreeSelected.all[0] || ''
 
     const data = details.propertyList?.filter((item) => {
       // 分类路径过滤
       const categoryMatch = selectedCategory === '' ||
-        item.categoryName.startsWith(selectedCategory);
+        item.categoryName.startsWith(selectedCategory)
 
-      const value = item.value + '';
-      let valueCondition = true;
+      const value = item.value + ''
+      let valueCondition = true
 
       if (checked) {
         if (isOnlyDefalut === 'onlyDefault') {
           if (switchVal['isEmpty']) {
-            valueCondition = item.isDefaultValue == true && value != '' && value != 'null';
+            valueCondition = item.isDefaultValue == true && value != '' && value != 'null'
           } else {
-            valueCondition = item.isDefaultValue == true;
+            valueCondition = item.isDefaultValue == true
           }
         } else {
           if (switchVal['isEmpty']) {
-            valueCondition = item.isDefaultValue == false && value != '' && value != 'null';
+            valueCondition = item.isDefaultValue == false && value != '' && value != 'null'
           } else {
-            valueCondition = item.isDefaultValue == false;
+            valueCondition = item.isDefaultValue == false
           }
         }
       } else {
         if (switchVal['isEmpty']) {
-          valueCondition = value != '' && value != 'null';
+          valueCondition = value != '' && value != 'null'
         } else {
-          valueCondition = true;
+          valueCondition = true
         }
       }
 
-      return categoryMatch && valueCondition;
-    });
+      return categoryMatch && valueCondition
+    })
 
-    setPropertyList(data);
-    const celldata = cellMergeOpt(data, null, 'property');
-    setMergeCell({ ...celldata });
+    setPropertyList(data)
+    const celldata = cellMergeOpt(data, null, 'property')
+    setMergeCell({ ...celldata })
 
     if (isOnlyDefalut === 'onlyDefault') {
-      setSwitchVal({ ...switchVal, onlyDefault: checked, isDefault: checked ? false : switchVal.isDefault });
+      setSwitchVal({ ...switchVal, onlyDefault: checked, isDefault: checked ? false : switchVal.isDefault })
     } else {
-      setSwitchVal({ ...switchVal, isDefault: checked, onlyDefault: checked ? false : switchVal.onlyDefault });
+      setSwitchVal({ ...switchVal, isDefault: checked, onlyDefault: checked ? false : switchVal.onlyDefault })
     }
   }
 
@@ -421,40 +420,40 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     setAttributeTreeSelected({
       ...attributeTreeSelected,
       [type]: selectedKeys
-    });
+    })
 
-    const selectedCategory = selectedKeys[0] || '';
-    const { isEmpty, isDefault, onlyDefault } = switchVal;
+    const selectedCategory = selectedKeys[0] || ''
+    const { isEmpty, isDefault, onlyDefault } = switchVal
 
     const filtered = details.propertyList.filter(item => {
       // 分类路径匹配
       const categoryMatch = selectedCategory === '' ||
-        item.categoryName.startsWith(selectedCategory);
+        item.categoryName.startsWith(selectedCategory)
 
       // 值条件过滤
-      const value = String(item.value);
-      let valueCondition = true;
+      const value = String(item.value)
+      let valueCondition = true
 
       if (isEmpty) {
-        valueCondition = value !== '' && value !== 'null';
+        valueCondition = value !== '' && value !== 'null'
       }
 
       if (onlyDefault) {
-        valueCondition = valueCondition && item.isDefaultValue;
+        valueCondition = valueCondition && item.isDefaultValue
       } else if (isDefault) {
-        valueCondition = valueCondition && !item.isDefaultValue;
+        valueCondition = valueCondition && !item.isDefaultValue
       }
 
-      return categoryMatch && valueCondition;
-    });
+      return categoryMatch && valueCondition
+    })
 
-    setPropertyList(filtered);
-    const celldata = cellMergeOpt(filtered, null, 'property');
+    setPropertyList(filtered)
+    const celldata = cellMergeOpt(filtered, null, 'property')
     setMergeCell(prev => ({
       ...prev,
       property: celldata.property
-    }));
-  };
+    }))
+  }
 
 
   // 修改reactjson组件中默认的复制的逻辑--改成不带引号
@@ -504,7 +503,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   const transformTree = (data, parentLevel = -1) => {
     return data.map(node => {
-      const currentLevel = parentLevel + 1;
+      const currentLevel = parentLevel + 1
       return {
         code: node.categoryCode,
         name: node.categoryName,
@@ -513,9 +512,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         children: node.children?.length
           ? transformTree(node.children, currentLevel)
           : []
-      };
-    });
-  };
+      }
+    })
+  }
 
   console.log("🚀 ~   transformTree(details?.attributeCategoryTreeMap || []):", transformTree(details?.attributeCategoryTreeMap || []))
   const items = [

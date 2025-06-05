@@ -73,22 +73,6 @@ const convertToTreeData = (sourceData, parentPath = '') => {
   });
 };
 
-function asyncModal({ title, content }) {
-  return new Promise(function (resolve) {
-    Modal.confirm({
-      title,
-      content,
-      okText: '确定',
-      cancelText: '取消',
-      onOk: async () => {
-        resolve(true)
-      },
-      onCancel: () => {
-        resolve(false)
-      },
-    })
-  })
-}
 function TableList(props) {
   const {
     attributeDataTypeSelect,
