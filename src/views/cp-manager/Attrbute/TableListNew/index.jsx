@@ -2,7 +2,8 @@
 import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Table } from 'antd'
+import { Button, message, Modal, Popover } from 'antd'
+import { getQConfig } from '@/services/common'
 import {
   queryAttributeDictPageListNew,
   saveAttributeDict,
@@ -18,7 +19,6 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrButeNew'
 import AddUser from '../Modal/AddAttrBute'
-import { field } from '@antv/g2/lib/mark/utils'
 
 export const convertCategoriesToTreeData = (data, enumData) => {
   const processNode = (obj, level = 0, parentPath = '', parentNames = []) => {
@@ -97,6 +97,7 @@ function TableList(props) {
     roles,
   } = props
   const [createModalVisible, setCreateModalVisible] = useState(false)
+  const [approver, setApprover] = useState('')
   const [attrVisible, setAttrVisible] = useState(false)
   const [demandFormValues, setDemandFormValues] = useState({})
   const [type, setType] = useState('edit')
@@ -112,6 +113,8 @@ function TableList(props) {
       const res = await getAttributeCategoryEnumTree()
       const res2 = await getAllCategories()
       const res3 = await getEnum()
+      const res4 = await getQConfig('attrbuteApprover')
+      setApprover(res4?.data?.approver || '-')
       if (res.code === '0' && res2.code === '0') {
         const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
         setAttributeCategoryEnumTree(treeData)
@@ -187,13 +190,15 @@ function TableList(props) {
         const status = record?.auditStatus;
         const matchedEnum = attributeAuditEnum?.find(item => item.value === status);
         if (!status || !matchedEnum) return '-';
+
         const statusColors = {
           PROCESSING: '#faad14',
           INTIAL: '#faad14',
           REFUSE: '#ff4d4f',
           PASS: '#52c41a'
         };
-        return (
+
+        const statusIndicator = (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span
               style={{
@@ -207,6 +212,21 @@ function TableList(props) {
             {matchedEnum.label}
           </div>
         );
+
+        // 显示审批人气泡
+        if (status === 'PROCESSING' || status === 'INTIAL') {
+          return (
+            <Popover
+              content={`审批人: ${approver || '未设置'}`}
+              title="审批信息"
+              trigger="hover"
+            >
+              {statusIndicator}
+            </Popover>
+          );
+        }
+
+        return statusIndicator;
       },
       ellipsis: true,
     },
