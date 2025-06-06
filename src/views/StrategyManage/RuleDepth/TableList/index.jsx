@@ -252,8 +252,8 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`}>
+                onClick={() => { window.open(`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`) }}
+              >
                 复制
               </LinkButton>,
             ]
@@ -529,7 +529,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])}
               onClick={() => {
-                goto(`/strategy-manage/rule-depth/details?type=add`)
+                window.open(`/strategy-manage/rule-depth/details?type=add`)
               }}>
               新建
             </Button>,

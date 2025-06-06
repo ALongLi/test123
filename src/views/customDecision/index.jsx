@@ -171,8 +171,8 @@ export default function Index(props) {
         <AuthWrapper key="edit" auth={['custom_decision:edit', 'B00000054']}>
           <LinkButton
             className="copy"
-            goto={goto}
-            href={`/strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`}>
+            onClick={()=>{window.open(`/strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`)}}
+          >
             复制
           </LinkButton>
         </AuthWrapper>,
@@ -332,7 +332,7 @@ export default function Index(props) {
               type="primary"
               disabled={!isCanOption(roles, ['custom_decision:edit', 'B00000054'])}
               onClick={() => {
-                goto(`/strategy-manage/custom-decision/details?type=add`)
+                window.open(`/strategy-manage/custom-decision/details?type=add`)
               }}>
               新建
             </Button>,

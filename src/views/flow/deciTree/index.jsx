@@ -192,8 +192,8 @@ function Index(props) {
             <AuthWrapper auth={['nse_decision_tree:edit', 'B00000051']}>
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/flow/deciTree/details?type=copy&ruleNo=${record?.treeNo}`}>
+                onClick={()=>{window.open(`/flow/deciTree/details?type=copy&ruleNo=${record?.treeNo}`)}}
+              >
                 复制
               </LinkButton>
             </AuthWrapper>
@@ -415,7 +415,7 @@ function Index(props) {
                   type="primary"
                   disabled={!isCanOption(roles, ['nse_decision_tree:edit', 'B00000051'])}
                   onClick={() => {
-                    goto(`/flow/deciTree/details`)
+                    window.open(`/flow/deciTree/details`)
                   }}>
                   新建
                 </Button>,
