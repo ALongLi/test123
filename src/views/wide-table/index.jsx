@@ -145,8 +145,8 @@ export default function Index(props) {
             ...[
               <LinkButton
                 key="copy"
-                href={`/wide-table/details?type=copy&ruleNo=${record.name}`}
-                goto={goto}>
+                onClick={()=>{window.open(`/wide-table/details?type=copy&ruleNo=${record.name}`)}}
+              >
                 复制
               </LinkButton>,
 
@@ -310,7 +310,7 @@ export default function Index(props) {
                     type="primary"
                     disabled={!isCanOption(roles, ['B00000262'])}
                     onClick={() => {
-                      goto(`/wide-table/details?type=add`)
+                      window.open(`/wide-table/details?type=add`)
                     }}>
                     新建
                   </Button>,
