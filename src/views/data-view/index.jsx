@@ -127,8 +127,8 @@ function Index(props) {
                   <LinkButton
                     id="linkCopy"
                     key="copy"
-                    href={`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`}
-                    goto={goto}>
+                    onClick={()=>{ window.open(`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`) }}
+                  >
                     复制
                   </LinkButton>
                 </AuthWrapper>
@@ -300,7 +300,7 @@ function Index(props) {
                       type="primary"
                       disabled={!isCanOption(roles, ['nse_data_view:edit','B00000043','FP29181'])}
                       onClick={() => {
-                        goto(`/feature-manage/data-view/details?type=add`)
+                        window.open(`/feature-manage/data-view/details?type=add`)
                       }}>
                       新建
                     </Button>,

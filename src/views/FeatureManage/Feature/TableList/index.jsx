@@ -210,8 +210,10 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 id="btnFeatureCopy"
-                goto={goto}
-                href={`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`}>
+                onClick={() => {
+                  window.open(`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`)
+                }}
+              >
                 复制
               </LinkButton>,
             ]
@@ -461,7 +463,7 @@ function TableList(props) {
               id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['nse_feature:edit', 'B00000031'])}
               onClick={() => {
-                goto(`/feature-manage/feature/details?type=add`)
+                window.open(`/feature-manage/feature/details?type=add`)
               }}>
               新建
             </Button>,
