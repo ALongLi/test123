@@ -151,10 +151,18 @@ function Index(props) {
         cancelText: '取消',
         onOk: async () => {
           // 执行去重操作
-          const uniqueData = originalData.filter((item, index) => {
-            const uniqueKey = `${item.ruleNo}-${item.type}`
-            return !duplicateItems.includes(uniqueKey) || seenKeys.get(uniqueKey) === index
-          })
+          const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id === 'finance'
+          const uniqueData = originalData
+            .filter((item, index) => {
+              const uniqueKey = `${item.ruleNo}-${item.type}`
+              return !duplicateItems.includes(uniqueKey) || seenKeys.get(uniqueKey) === index
+            })
+            .map(item =>
+              (isFinanceTenant && item.type === 'attribute')
+                ? { ...item, multiLevelCategoryName: item.categoryName }
+                : item
+            )
+
           // 更新表格数据
           featureAsyncRef.current.setData(uniqueData)
         }
@@ -192,8 +200,7 @@ function Index(props) {
         okText: '移除失败的属性/特征',
         cancelText: '关闭',
         onOk: async () => {
-          const currentData = await featureAsyncRef.current.getData()
-
+          const currentData = (await featureAsyncRef.current.getData()) || []
           // 失败特征/属性集合（ruleNo+type作为唯一标识）
           const failedFeatures = new Set(
             res.body.resultList
@@ -201,15 +208,19 @@ function Index(props) {
               .map(item => `${item.rowData[1]}-${item.rowData[2]}`)
           )
 
-          // 保留未失败的条目
-          const filteredData = currentData.filter(item =>
-            !failedFeatures.has(`${item.ruleNo}-${item.type}`)
-          )
+          // 处理数据：过滤 + 条件转换
+          const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id === 'finance'
+          const newList = currentData
+            .filter(item => !failedFeatures.has(`${item.ruleNo}-${item.type}`))
+            .map(item =>
+              (isFinanceTenant && item.type === 'attribute')
+                ? { ...item, multiLevelCategoryName: item.categoryName }
+                : item
+            )
 
-          featureAsyncRef.current.setData(filteredData)
-
-          message.success('已移除失败失败的属性/特征')
-          Modal.destroyAll() // 关闭所有弹窗
+          featureAsyncRef.current.setData(newList)
+          message.success('已移除失败的属性/特征')
+          Modal.destroyAll()
         }
       })
     } else {

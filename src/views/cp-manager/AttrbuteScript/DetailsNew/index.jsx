@@ -1,0 +1,671 @@
+/*
+ * @Author: zhenwangYang
+ * @Date: 2023-4-10
+ * @LastEditTime: 2023-4-14
+ * @LastEditors: zhenwangYang
+ * @Description: 属性管理
+ */
+import React, { useState, useEffect } from 'react'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  Select,
+  Input,
+  Space,
+  Button,
+  message,
+  Modal,
+  Collapse,
+  Tooltip,
+  TreeSelect
+} from 'antd'
+import { querystring } from '@ctrip/nfes-util'
+import {
+  PlusOutlined,
+  ExclamationCircleOutlined,
+  RightOutlined,
+  DeleteOutlined,
+} from '@ant-design/icons'
+import { connect } from 'react-redux'
+import { getEnumList } from '@/utils/common'
+import { debounce } from '@/utils'
+import { compile, parse } from '@/services/script'
+import { CodeEditor } from '@/components/CodeEditor'
+import { ModalTest } from '@/components/ScriptTest/index'
+import { useSetState } from 'ahooks'
+import { save, getEditorData, getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
+import { getAllScenesForCPS } from '@/services/common'
+import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
+import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
+import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories, getEnum } from '@/services/cp-manager'
+import './index.scss'
+const FormItem = Form.Item
+const { Panel } = Collapse
+const layout = {
+  labelCol: {
+    xs: { span: 8 },
+    lg: { span: 2 },
+  },
+  wrapperCol: {
+    xs: { span: 16 },
+    lg: { span: 10 },
+  },
+}
+const layoutillegalValues = {
+  labelCol: {
+    xs: { span: 4 },
+    lg: { span: 2 },
+  },
+  wrapperCol: {
+    xs: { span: 18 },
+    lg: { span: 22 },
+  },
+}
+const formItemLayout2 = {
+  labelCol: {
+    xs: { span: 3 },
+    sm: { span: 1 },
+  },
+  wrapperCol: {
+    xs: { span: 21 },
+    sm: { span: 23 },
+  },
+}
+const { Option } = Select
+const { TextArea } = Input
+const attributeType = 'Single'
+const convertCategoryToPath = (categoryObj) => {
+  if (!categoryObj) return '';
+  return [categoryObj.firstLevel, categoryObj.secondLevel, categoryObj.thirdLevel]
+    .filter(Boolean)
+    .join('/');
+};
+
+const Details = (props) => {
+  const {
+    details,
+    goto,
+    type = 'add',
+    attributeDataTypeSelect,
+    eventPointSelect,
+    eventPointWrite,
+    attributeCategorySelect,
+  } = props
+  const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
+  const gotoUrl =
+    attributeType === 'Single' ? '/cp-manager/attrbute-script' : '/cp-manager/attrbute-complex'
+  // 辑器所有数据 - 属性、函数、数据视图,属性
+  const [dataSource, setDataSource] = useState([[], [], [], []])
+  const [scenes, setScenes] = useState({ list: [], map: {} })
+  // const [scenesCode,setScenesCode]=useState([])
+  const [form] = Form.useForm()
+  // 脚本测试
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const [scriptInfo, setScriptInfo] = useSetState({
+    sceneType: 'Attribute',
+    scriptBody: '',
+    scriptNo: '',
+    scriptType: 'JAVA',
+    valueType: null,
+    ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
+    ruleVersion: querystring('ruleVersion', location.href),
+  })
+  const [inputParams, setInputParams] = useState([])
+  // 脚本测试 --end
+  // 模糊查询属性字典--start
+  const [optionsList, setOptionsList] = useState([])
+  const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
+  useEffect(() => {
+    const fetchAttributeCategoryEnumTree = async () => {
+      const res = await getAttributeCategoryEnumTree()
+      const res2 = await getAllCategories()
+      if (res.code === '0' && res2.code === '0') {
+        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
+        setAttributeCategoryEnumTree(treeData)
+      }
+    }
+    fetchAttributeCategoryEnumTree()
+  }, [])
+  const handleSearch = async (val) => {
+    if (val) {
+      let res = await fuzzyQueryAttribute({
+        queryText: val,
+        // type: 'BASIC',
+        queryCategory: false,
+        attributeType,
+      })
+      if (res.code === '0') {
+        setOptionsList(res.body)
+      } else {
+        setOptionsList([])
+      }
+    }
+  }
+  const handleSelect = async (val) => {
+    let selectObj = optionsList.filter((v) => v.code === val)
+    if (Array.isArray(selectObj) && selectObj?.length > 0) {
+      const convertCategoryToPath = (categoryObj) => {
+        if (!categoryObj) return ''
+        return [
+          categoryObj.firstLevel,
+          categoryObj.secondLevel,
+          categoryObj.thirdLevel
+        ]
+          .filter(Boolean)
+          .join('/')
+      }
+      const multiLevelCategory = convertCategoryToPath(selectObj[0].multiLevelCategory) || ''
+      form.setFieldsValue({
+        attributeName: selectObj[0].name || '',
+        attributeDataType: selectObj[0].dataType || '',
+        multiLevelCategory: multiLevelCategory,
+        defaultValue: selectObj[0].defaultValue || '',
+        // valueScript: selectObj[0].valueScript || '', //修改属性名称时，脚本信息不带出
+      })
+    }
+  }
+
+
+
+  // 模糊查询属性字典 --end
+  useEffect(() => {
+    ; (async () => {
+      let res = await getEditorData({
+        dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
+      })
+
+      if (res.code === '0') {
+        const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
+        setDataSource([dataViews, functions, features, attributeDicts])
+      }
+
+      const resScenes = await getAllScenesInCp({ epNo: details?.epNo })
+      const { body = [] } = resScenes
+      if (resScenes.code == '0') {
+        let newObj = {}
+        body.forEach((item) => {
+          newObj[item?.key] = item?.key + '-' + item?.value
+        })
+        console.log('newObj1--', newObj)
+        console.log('list1--', body)
+        setScenes({ list: body, map: newObj })
+      }
+
+      //  const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
+      // console.log("list--",list,map)
+      // setScenes({list,map})
+    })()
+  }, [])
+
+  /**
+   * 保存
+   * @param {Object} values
+   */
+  const submit = async (values) => {
+    const processCategoryCode = (path) => {
+      if (!path) return null;
+      const levels = path.split('/').filter(Boolean);
+      return {
+        firstLevel: levels[0] || undefined,
+        secondLevel: levels[1] || undefined,
+        thirdLevel: levels[2] || undefined
+      }
+    }
+
+    const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+
+    let res = await save({
+      ...values,
+      code: type === 'edit' ? details?.code : undefined,
+      id: type === 'edit' ? details?.id : undefined,
+      multiLevelCategory
+    })
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto(gotoUrl)
+    }
+  }
+  /**
+   * 暂存
+   */
+  const holdSubmit = async () => {
+    let values = await form.validateFields()
+    await submit({
+      ...values,
+      temporaryTag: true,
+    })
+  }
+  /**
+   * 编译
+   * @param {String} value  编辑器输入得内容
+   */
+  const onCompile = async (value) => {
+    const valueType = await form.getFieldValue('attributeDataType')
+    setScriptInfo({
+      valueType: valueType || null,
+    })
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+      valueType: valueType || null,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+      })
+      if (res2.code === '0') {
+        message.success('编译成功!')
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+  /**
+   * 测试
+   *@param {String} value  编辑器输入得内容
+   */
+  const onTest = async (value) => {
+    const valueType = await form.getFieldValue('dataType')
+    setScriptInfo({
+      valueType: valueType || null,
+    })
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+      valueType: valueType || null,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+      })
+      if (res2.code === '0') {
+        // message.success('编译成功!')
+        setInputParams(res?.body?.paramDtoList)
+        setScriptInfo({
+          scriptBody: value,
+        })
+        setIsModalVisible(true)
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+  const MyCustomDeleteIcon = (props) => {
+    // 自定义删除图标组件
+    return (
+      <Button type="text" {...props} style={{ color: 'red', marginLeft: 8 }}>
+        <RightOutlined />
+      </Button>
+    )
+  }
+  return (
+    <div className="attr-details">
+      <ProForm
+        form={form}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
+        {...layout}
+        onFinish={submit}
+        initialValues={{
+          ...details,
+          comment: '',
+          multiLevelCategory: convertCategoryToPath(details.multiLevelCategory)
+        }}>
+        <Card title="基础信息">
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="CP点"
+                name="epNo"
+                rules={[{ required: true, message: '请选择CP点' }]}>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  disabled={type === 'view' || type === 'edit'}
+                  onChange={async (value) => {
+                    // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                    const res = await getAllScenesInCp({ epNo: value })
+                    const { body = [] } = res
+                    if (res.code == '0') {
+                      let newObj = {}
+                      body.forEach((item) => {
+                        newObj[item?.key] = item?.key + '-' + item?.value
+                      })
+                      console.log('newObj--', newObj)
+                      console.log('list--', body)
+                      setScenes({ list: body, map: newObj })
+                    }
+
+                    // console.log("list--",list,map)
+                    // setScenes({list,map})
+                  }}>
+                  {eventPointWrite?.writeList?.map((item) => {
+                    return (
+                      <Option key={item.key} value={item.key}>
+                        {item.desc}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+
+              <FormItem
+                label="属性名称"
+                name="attributeCode"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  showSearch
+                  onSearch={(val) => {
+                    debounce(handleSearch(val), 300)
+                  }}
+                  onSelect={handleSelect}
+                  notFoundContent={null}
+                  filterOption={false}
+                  placeholder="请选择"
+                  disabled={type === 'edit'}
+                  allowClear>
+                  {optionsList.map((item) => (
+                    <Option
+                      key={item.code}
+                      className={
+                        item.nodeType === 'CATEGORY' ? 'item_class' : ''
+                      }>{`${item.code} | ${item?.name}`}</Option>
+                  ))}
+                </Select>
+              </FormItem>
+
+              <FormItem
+                label="属性描述"
+                name="attributeName"
+                rules={[{ required: true, message: '请输入' }]}>
+                <Input placeholder="选择属性名称后带出,不可编辑" disabled={true} />
+              </FormItem>
+              <FormItem
+                label="属性分类"
+                name="multiLevelCategory"
+                rules={[{ required: true, message: '请选择' }]}>
+                <TreeSelect
+                  placeholder="选择属性名称后带出,不可编辑"
+                  showSearch
+                  disabled={true}
+                  treeData={attributeCategoryEnumTree}
+                  treeNodeFilterProp="title"
+                  treeDefaultExpandAll
+                  allowClear
+                  fieldNames={{
+                    label: 'title',
+                    value: 'value',
+                    children: 'children',
+                  }}
+                />
+              </FormItem>
+              <FormItem
+                label="属性数据类型"
+                name="attributeDataType"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="选择属性名称后带出,不可编辑"
+                  options={attributeDataTypeSelectOptions}
+                  disabled={true}
+                />
+              </FormItem>
+
+              <FormItem
+                shouldUpdate={(prevValues, currentValues) =>
+                  prevValues.attributeDataType !== currentValues.attributeDataType
+                }
+                noStyle>
+                {({ getFieldValue }) => {
+                  const dataTypeVal = getFieldValue('attributeDataType')
+                  return (
+                    <FormItem
+                      label="属性默认值"
+                      name="defaultValue"
+                      disabled={type === 'edit'}
+                      rules={[
+                        {
+                          required: dataTypeVal === 'STRING' ? false : true,
+                          message: '请输入默认值',
+                        },
+                      ]}>
+                      <Input placeholder="请输入默认值(若不填默认值为空)" />
+                    </FormItem>
+                  )
+                }}
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem label="属性异常值" {...layoutillegalValues}>
+                <ProFormList
+                  className="propError"
+                  name="illegalValues"
+                  creatorButtonProps={{
+                    creatorButtonText: '新建',
+                    icon: false,
+                    type: 'link',
+                    style: { width: 'unset' },
+                  }}
+                  copyIconProps={false}
+                  deleteIconProps={{ tooltipText: '删除' }}
+                  itemRender={({ listDom, action }) => (
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        marginInlineEnd: 25,
+                      }}>
+                      {listDom}
+                      {action}
+                    </div>
+                  )}>
+                  <Input.Group compact>
+                    <ProFormSelect
+                      key="useMode"
+                      initialValue="common"
+                      options={illegalValuesOptions}
+                      width="xs"
+                      name={['illegalValueType']}
+                      allowClear={false}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请选择',
+                        },
+                      ]}
+                    />
+                    <ProFormText
+                      allowClear={false}
+                      width="xs"
+                      name={['value']}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请输入',
+                        },
+                      ]}
+                    />
+                  </Input.Group>
+                </ProFormList>
+              </FormItem>
+              <FormItem label="备注信息" name="remark">
+                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+              </FormItem>
+            </Col>
+          </Row>
+        </Card>
+        <Card title="脚本信息">
+          <Collapse className="mb20" defaultActiveKey="1" style={{ marginBottom: '20px' }}>
+            <Panel header="default脚本" key="1">
+              <FormItem
+                label=""
+                name="valueScript"
+                {...formItemLayout2}
+                rules={[{ required: true, message: '请输入脚本信息' }]}>
+                <CodeEditor
+                  side={{
+                    dataSource: dataSource,
+                    width: 404,
+                    showTags: [true, true, false, true, false],
+                  }}
+                  onCompile={onCompile}
+                  onTest={onTest}
+                  historyType="STANDARD_ATTRIBUTE"
+                  originalScript={details?.valueScript}
+                  ruleNo={details?.code}
+                />
+              </FormItem>
+            </Panel>
+          </Collapse>
+
+          <FormItem label="" {...formItemLayout2}>
+            <ProFormList
+              className="propCodeList"
+              name="scenesGroupConfigures"
+              creatorButtonProps={{
+                creatorButtonText: '添加场景脚本',
+                icon: <PlusOutlined />,
+                type: 'Button',
+                style: { background: '#1890FF', color: '#fff', width: '200px', marginTop: '20px' },
+              }}
+              // min={1}
+              copyIconProps={false}
+              deleteIconProps={false}
+            // deleteIconProps={{tooltipText: '删除' }}
+            >
+              {(f, index, action) => {
+                console.log('详情回显', f, index, action)
+                return (
+                  <>
+                    <Row
+                      style={{
+                        alignItems: 'baseline',
+                        width: '90%',
+                        marginTop: '20px',
+                        marginBottom: '10px',
+                      }}>
+                      <Col span={12}>
+                        <ProFormSelect
+                          name="sceneCodes"
+                          label="场景"
+                          className="select"
+                          mode="multiple"
+                          showSearch
+                          valueEnum={scenes?.map}
+                        />
+                      </Col>
+                      <Col span={6}>
+                        <Tooltip title="删除场景脚本">
+                          <DeleteOutlined
+                            style={{
+                              marginLeft: '10px',
+                              marginTop: '8px',
+                            }}
+                            onClick={() => {
+                              action.remove?.(index)
+                            }}
+                          />
+                        </Tooltip>
+                      </Col>
+                    </Row>
+
+                    <Collapse className="mb20">
+                      <Panel header="场景脚本信息" key="1">
+                        <ProFormText name="valueScript">
+                          <CodeEditor
+                            side={{
+                              dataSource: dataSource,
+                              width: 404,
+                              showTags: [true, true, false, true, false],
+                            }}
+                            style={{ width: '100%' }}
+                            onCompile={onCompile}
+                            onTest={onTest}
+                            historyType="STANDARD_ATTRIBUTE"
+                            sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
+                            originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
+                            ruleNo={details?.code}
+                          />
+                        </ProFormText>
+                      </Panel>
+                    </Collapse>
+                  </>
+                )
+              }}
+            </ProFormList>
+          </FormItem>
+
+          {type === 'edit' && (
+            <Row gutter={16}>
+              <Col span={24}>
+                <FormItem
+                  label="变更描述"
+                  name="comment"
+                  rules={[{ required: true, message: '请输入变更描述' }]}>
+                  <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                </FormItem>
+              </Col>
+            </Row>
+          )}
+        </Card>
+
+        <div className="details_footer">
+          <div className="details_footer_left"></div>
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+            <Button onClick={holdSubmit}>暂存</Button>
+            <Button
+              onClick={() => {
+                goto(gotoUrl)
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </ProForm>
+      <ModalTest
+        visible={isModalVisible}
+        setVisible={setIsModalVisible}
+        scriptInfo={scriptInfo}
+        inputParams={inputParams}></ModalTest>
+    </div>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { eventPointSelect, attributeDataTypeSelect, attributeCategorySelect },
+  } = state.common
+  return { attributeDataTypeSelect, eventPointSelect, attributeCategorySelect }
+}
+export default connect(mapStateToProps)(Details)

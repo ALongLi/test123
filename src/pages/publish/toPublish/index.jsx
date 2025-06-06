@@ -374,7 +374,7 @@ class Index extends MyBasePage {
   onDataSourceChange = (val) => {
     this.setState({
       selectedBypDataSource: val,
-      selectedBypPass:val=='AUTONOMOUS_PUSH'?'7':'3' //手动推送时默认是7(120分钟),其它是3(60分钟)
+      selectedBypPass: val == 'AUTONOMOUS_PUSH' ? '7' : '3' //手动推送时默认是7(120分钟),其它是3(60分钟)
     })
     //数据来源切换时清空下旁路验证小结
     this['releaseVerifyRemark'] = ''
