@@ -1052,7 +1052,7 @@ class List extends MyBasePage {
           onClose={() => this.onReject()}>
           <ProTableView
             columns={
-              publishRedux.publishType == '0' ? publishColumns.detailForNSE : publishColumns.detail
+              publishRedux.publishType == '0' ? publishColumns.detailForNSE() : publishColumns.detail
             }
             toolBarRender={false}
             dataSource={this.getPublishDetail()}
@@ -1119,10 +1119,11 @@ class List extends MyBasePage {
           onClose={() => this.onReject()}>
           <ProTableView
             columns={
-              publishRedux.publishType == '0' ? publishColumns.detailForNSE : publishColumns.detail
+              publishRedux.publishType == '0' ? publishColumns.detailForNSE() : publishColumns.detail
             }
             toolBarRender={false}
             dataSource={this.getPublishDetail()}
+            dataSource={[]}
             onRowClick={this.onRuleDiff}
           />
           <div className="mt20"></div>
@@ -1180,7 +1181,7 @@ class List extends MyBasePage {
           cancelButtonProps={{ style: { display: 'none' } }}>
           <ProTableView
             columns={
-              publishRedux.publishType == '0' ? publishColumns.detailForNSE : publishColumns.detail
+              publishRedux.publishType == '0' ? publishColumns.detailForNSE() : publishColumns.detail
             }
             toolBarRender={false}
             dataSource={this.getPublishDetail()}
