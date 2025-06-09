@@ -615,7 +615,6 @@ class List extends MyBasePage {
     return minutes < 10; // 小于10分钟返回true，否则false
   }
   onRowClick = async (record, event) => {
-    debugger
     console.log("onRowClick---", record)
     console.log("onRowClickState---", this.state)
     const { releaseTarNo, createUserId ,
@@ -772,7 +771,6 @@ class List extends MyBasePage {
     }
   }
   onRuleDiff = async (record, event) => {
-    console.log('123234',record,event)
     const { recordClickState } = this.state
     const { common } = this.state.qconfigData
     const { publishRedux } = this.props
@@ -959,7 +957,7 @@ class List extends MyBasePage {
         enable: item.enable ? '启用' : '禁用',
       })
     })
-    debugger
+
     return data
   }
   renderBtn() {
