@@ -28,7 +28,8 @@ export default function importExcel(file, tableTemplate = []) {
 
       let sheetNames = workbook.SheetNames // 工作表名称集合
       let worksheet = workbook.Sheets[sheetNames[0]] // 这里我们只读取第一张sheet
-      let json = XLSX.utils.sheet_to_json(worksheet)
+      // row false 返回的才是原始数据
+      let json = XLSX.utils.sheet_to_json(worksheet, { raw: false })
 
       resolve(
         json.map((item) => ({
