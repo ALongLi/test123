@@ -201,8 +201,8 @@ function TableList(props) {
           <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
             <LinkButton
               key="view"
-              href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`}
-              goto={goto}>
+              onClick={()=>{ window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`) }}
+            >
               查看
             </LinkButton>
           </AuthWrapper>,
@@ -210,8 +210,8 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`}>
+                onClick={()=>{ window.open(`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`) }}
+              >
                 复制
               </LinkButton>
             </Space>
@@ -442,7 +442,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['standard_attribute:edit', 'B00000020'])}
               onClick={() => {
-                goto(`/cp-manager/attrbute-script/details?type=add`)
+                window.open(`/cp-manager/attrbute-script/details?type=add`)
               }}>
               新建
             </Button>,
