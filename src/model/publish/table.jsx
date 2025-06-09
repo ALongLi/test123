@@ -12,6 +12,14 @@ const list = (publishType) => {
     {
       title: `${publishTtitle}编号`,
       dataIndex: 'releaseTarNo',
+      render: (text, record) => {
+        return (
+          <Space>
+            <span className="wspre">{text}</span>
+            {record?.isRollbackOrder && <Tag color="red">回滚</Tag>}
+          </Space>
+        )
+      },
     },
     {
       title: `${publishTtitle}名称`,
@@ -131,6 +139,7 @@ const list = (publishType) => {
       width: 120,
       render: (text) => {
         return <span className="wspre">{text}</span>
+
       },
     },
   ]
@@ -152,6 +161,16 @@ const list = (publishType) => {
               <Button type="primary" size="small">
                 <a className="cancelAudit">终止发布</a>
               </Button>
+            )}
+            {record?.status === 'PUBLISHED' && publishType === '0' && (
+              <Tooltip
+                title='仅线上版本可回滚。默认回滚到上一个版本，若无历史版本，则会禁用当前版本。'
+
+              >
+                <Button type="primary" size="small">
+                  <a className="rollback">回滚</a>
+                </Button>
+              </Tooltip>
             )}
           </Space>
         </div>
