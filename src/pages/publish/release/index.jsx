@@ -1123,7 +1123,6 @@ class List extends MyBasePage {
             }
             toolBarRender={false}
             dataSource={this.getPublishDetail()}
-            dataSource={[]}
             onRowClick={this.onRuleDiff}
           />
           <div className="mt20"></div>
