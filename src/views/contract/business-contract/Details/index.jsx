@@ -137,7 +137,7 @@ const Details = (props) => {
       let fileType = pattern.test(file.name)
       const isLt20M = file.size / 1024 / 1024 < 20
       if (!fileType) {
-        message.error(`${file.name} 不是excel文件`)
+        message.error(`${file.name} 不是json文件`)
         return false
       }
       if (!isLt20M) {
