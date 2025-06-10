@@ -26,6 +26,7 @@ import {
   allScene,
   exportSceneField,
 } from '@/services/business-contract/bizScene'
+import { queryFieldListAll } from '@/services/business-contract'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { test } from '@/services/business-contract/bizScene'
 import { generateUUID } from '@/utils'
@@ -407,7 +408,31 @@ const Details = (props) => {
                       excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
                     })
                     setEpNo(val)
-                  }}>
+                    if (val && type === 'add') {
+                      Modal.confirm({
+                        title: '提示',
+                        content: '是否带入契约字段默认值？',
+                        onOk: async () => {
+                          const res = await queryFieldListAll(val)
+                          if (res.code === '0') {
+                            const requestFields = res.body?.requestFieldList || []
+                            const resultFields = res.body?.responseFieldList || []
+                            const { newdata: newRequestData, ids: requestIds, expandIds: requestExpandIds } = loopDataForimport(requestFields)
+                            const { newdata: newResultData, ids: resultIds, expandIds: resultExpandIds } = loopDataForimport(resultFields)
+                            // 设置表单字段
+                            form.setFieldsValue({ requestFields: newRequestData, resultFields: newResultData })
+                            // 更新入参表格
+                            inputTableRef.current.update(newRequestData, requestIds, requestExpandIds)
+                            // 更新出参表格
+                            outputTableRef.current.update(newResultData, resultIds, resultExpandIds)
+                          } else {
+                            message.error(res.message || '获取默认字段失败');
+                          }
+                        },
+                      })
+                    }
+                  }
+                  }>
                   {eventPointRead?.readList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
