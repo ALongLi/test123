@@ -168,6 +168,20 @@ function TableList(props) {
       dataIndex: 'updateUserName',
       // hideInSearch: true,
     },
+    {
+      title: '展示其他域共享特征',
+      dataIndex: 'isDisplayShared',
+      hideInTable: true,
+      initialValue: "true",
+      valueEnum: {
+        true: {
+          text: '是',
+        },
+        false: {
+          text: '否',
+        },
+      },
+    },
 
     {
       title: '操作',
@@ -196,8 +210,10 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 id="btnFeatureCopy"
-                goto={goto}
-                href={`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`}>
+                onClick={() => {
+                  window.open(`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`)
+                }}
+              >
                 复制
               </LinkButton>,
             ]
@@ -437,7 +453,7 @@ function TableList(props) {
         columns={initColumns}
         search={{
           defaultCollapsed: false,
-          labelWidth: '100',
+          labelWidth: '140',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
@@ -447,7 +463,7 @@ function TableList(props) {
               id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['nse_feature:edit', 'B00000031'])}
               onClick={() => {
-                goto(`/feature-manage/feature/details?type=add`)
+                window.open(`/feature-manage/feature/details?type=add`)
               }}>
               新建
             </Button>,

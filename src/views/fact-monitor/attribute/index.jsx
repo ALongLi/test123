@@ -77,24 +77,24 @@ function Index(props) {
             <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
-                goto={goto}
-                href={`/fact-monitor/dashboard/attrGraph?id=${record.id}&epNo=${record.epNo}`}>
+                onClick={()=>window.open(`/fact-monitor/dashboard/attrGraph?id=${record.id}&epNo=${record.epNo}`)}
+              >
                 图表
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
-                goto={goto}
-                href={`/fact-monitor/attribute/details?type=view&id=${record.id}`}>
+                onClick={()=>window.open(`/fact-monitor/attribute/details?type=view&id=${record.id}`)}
+              >
                 查看
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['attr_monitor:edit', 'B00000111']}>
               <LinkButton
                 key="edit"
-                goto={goto}
-                href={`/fact-monitor/attribute/details?type=edit&id=${record.id}`}>
+                onClick={()=>window.open(`/fact-monitor/attribute/details?type=edit&id=${record.id}`)}
+              >
                 修改
               </LinkButton>
             </AuthWrapper>

@@ -279,7 +279,7 @@ function TableList(props) {
                 onClick={() => {
                   sessionStorage.setItem('listItem', JSON.stringify(record))
 
-                  goto('/bwlist/bwlist/edit?type=view')
+                  window.open('/bwlist/bwlist/edit?type=view')
                 }}>
                 查看
               </a>
@@ -406,7 +406,7 @@ function TableList(props) {
                 key="submit"
                 type="primary"
                 onClick={() => {
-                  goto('/bwlist/bwlist/edit')
+                  window.open('/bwlist/bwlist/edit')
                 }}>
                 新增
               </Button>

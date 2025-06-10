@@ -227,7 +227,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/distributionPolicy/details?id=${record?.id}`)
+    window.open(`/distributionPolicy/details?id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {
@@ -333,7 +333,7 @@ const TableList = () => {
                   key="add"
                   type="primary"
                   onClick={() => {
-                    goto(`/distributionPolicy/details`)
+                    window.open(`/distributionPolicy/details`)
                   }}>
                   新建分发策略
                 </Button>

@@ -154,8 +154,8 @@ function Index(props) {
             <AuthWrapper auth={['nse_identification_tree:edit','B00000041']}>
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/flow/recognition/details?type=copy&ruleNo=${record.treeNo}`}>
+                onClick={()=>{window.open(`/flow/recognition/details?type=copy&ruleNo=${record.treeNo}`)}}
+              >
                 复制
               </LinkButton>
             </AuthWrapper>
@@ -377,7 +377,7 @@ function Index(props) {
                   type="primary"
                   disabled={!isCanOption(roles, ['nse_identification_tree:edit','B00000041'])}
                   onClick={() => {
-                    goto(`/flow/recognition/details`)
+                    window.open(`/flow/recognition/details`)
                   }}>
                   新建
                 </Button>,

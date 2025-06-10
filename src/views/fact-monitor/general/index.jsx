@@ -112,16 +112,16 @@ function Index(props) {
             <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
-                goto={goto}
-                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=formal`}>
+                onClick={()=>window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=formal`)}
+              >
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
-                goto={goto}
-                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=bypass`}>
+                onClick={()=>window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=bypass`)}
+              >
                 图表(旁路)
               </LinkButton>
             </AuthWrapper>
@@ -129,14 +129,14 @@ function Index(props) {
             <AuthWrapper auth={['generic_monitor:edit', 'B00000108']}>
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/fact-monitor/general/details?type=copy&id=${record.id}`}>
+                onClick={()=>window.open(`/fact-monitor/general/details?type=copy&id=${record.id}`)}
+              >
                 <span className="mr10">拷贝</span>
               </LinkButton>
               <LinkButton
                 key="edit"
-                goto={goto}
-                href={`/fact-monitor/general/details?type=edit&id=${record.id}`}>
+                onClick={()=>window.open(`/fact-monitor/general/details?type=edit&id=${record.id}`)}
+              >
                 修改
               </LinkButton>
             </AuthWrapper>

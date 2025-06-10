@@ -108,9 +108,11 @@ export default function Index(props) {
       render: (_, record) => {
         let arr = record?.associateFlow
           ? [
-            <Link key="view" to={getDetailLink(record.type, record.name)}>
-              <a target="_blank">查看</a>
-            </Link>,
+            <a 
+              target="_blank"  
+              href={getDetailLink(record.type, record.name)}
+              rel="noreferrer"
+            >查看</a>,
             <Button
               key="open"
               type="text"
@@ -122,9 +124,11 @@ export default function Index(props) {
             </Button>,
           ]
           : [
-            <Link key="view" to={getDetailLink(record.type, record.name)}>
-              <a target="_blank">查看</a>
-            </Link>,
+            <a key="view"
+              target="_blank"
+              href={getDetailLink(record.type, record.name)}
+              rel="noreferrer"
+            >查看</a>
           ]
         return arr
       },

@@ -76,8 +76,8 @@ function Index(props) {
               <LinkButton
                 id="btnCopy"
                 key="copy"
-                href={`/basicconfig/event/polymers/details?type=edit&id=${record.id}`}
-                goto={goto}>
+                onClick={()=>{window.open(`/basicconfig/event/polymers/details?type=edit&id=${record.id}`)}}
+              >
                 修改
               </LinkButton>,
 
@@ -147,7 +147,7 @@ function Index(props) {
                     type="primary"
                     disabled={!isCanOption(roles, ['nse_feature_function:edit','B00000179'])}
                     onClick={() => {
-                      goto(`/basicconfig/event/polymers/details?type=add`)
+                      window.open(`/basicconfig/event/polymers/details?type=add`)
                     }}>
                     新建
                   </Button>,
