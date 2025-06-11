@@ -571,7 +571,6 @@ function Index(props) {
     <div>
       <EditableProTable
         expandable={{
-          // defaultExpandAllRows: true,
           indentSize: 10,
           expandedRowKeys,
           onExpand: (expanded, record) => {
@@ -581,6 +580,18 @@ function Index(props) {
               setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
             }
           },
+        }}
+        onRow={(record) => {
+          return {
+            onClick: () => {
+              if (type !== 'view') {
+                setEditableKey(record.id)
+              }
+            },
+            style: {
+              cursor: type !== 'view' ? 'pointer' : 'default'
+            }
+          };
         }}
         bordered
         actionRef={actionRef}
@@ -631,6 +642,9 @@ function Index(props) {
             setTimeout(() => {
               deletingRef.current = false;
             }, 100);
+          },
+          onCancel: () => {
+            setEditableKey(null)
           },
           deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
