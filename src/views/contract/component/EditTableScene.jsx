@@ -22,7 +22,8 @@ function Index(props) {
   const [dataSource, setDataSource] = useState(value)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
-  const [editableKeys, setEditableRowKeys] = useState([])
+  // 只允许单个key进入编辑
+  const [editableKey, setEditableKey] = useState(null)
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [fieldTypeEnum, setFieldTypeEnum] = useState([])
@@ -56,7 +57,7 @@ function Index(props) {
     const [list, addId] = loopDataSourceAdd(dataSource, record)
     setDataSource(list)
     // 新建行进入编辑状态
-    setEditableRowKeys([...editableKeys, addId])
+    setEditableKey(addId)
   }
   const recursiveDelete = (data, key, deletedKeys = new Set()) => {
     const result = data
@@ -260,18 +261,14 @@ function Index(props) {
         // 保留原有展开状态中仍然存在的ID，并合并新ID
         const preservedExpanded = expandedRowKeys.filter(k =>
           dsFilt.some(item => item.id === k)
-        );
+        )
         const newExpandedKeys = [...new Set([...preservedExpanded, ...newExpandKey])]
-        // 过滤掉已删除的编辑状态
-        const preservedEditable = editableKeys.filter(k =>
-          tabledata.some(item => item.id === k)
-        );
-        const newEditableKeys = [...preservedEditable, ...newExpandKey]
+        const lastNewKey = newExpandKey[newExpandKey.length - 1]
         setDataSource(tabledata)
         setExpandedRowKeys(newExpandedKeys)
-        setEditableRowKeys(newEditableKeys)
+        setEditableKey(lastNewKey)
         onChange(tabledata)
-      }, 100);
+      }, 100)
     }
     const isExist = isExistParent(dataSource)
     if (!isExist) {
@@ -511,7 +508,7 @@ function Index(props) {
             <a
               key="editable"
               onClick={() => {
-                action?.startEditable?.(record.id)
+                setEditableKey(record.id)
               }}>
               编辑
             </a>,
@@ -558,15 +555,23 @@ function Index(props) {
     update: (data, ids, expandIds) => {
       setDataSource(data)
       setExpandedRowKeys(expandIds)
-      setEditableRowKeys(ids)
+      setEditableKey(ids)
     },
   }))
+
+  const findNodeInTree = (nodes, targetId) => {
+    for (const node of nodes) {
+      if (node.id === targetId) return true
+      if (node.children && findNodeInTree(node.children, targetId)) return true
+    }
+    return false
+  }
 
   return (
     <div>
       <EditableProTable
         expandable={{
-          defaultExpandAllRows: true,
+          // defaultExpandAllRows: true,
           indentSize: 10,
           expandedRowKeys,
           onExpand: (expanded, record) => {
@@ -593,13 +598,14 @@ function Index(props) {
               type="dashed"
               onClick={() => {
                 const id = `add_0${Date.now()}`
-                actionRef.current?.addEditRecord?.(
-                  {
-                    id,
-                    level: 0,
-                  },
-                  { newRecordType: 'dataSource', position: 'top' }
-                )
+                const newRecord = {
+                  id,
+                  level: 0,
+                }
+                const newDataSource = [newRecord, ...dataSource]
+                setDataSource(newDataSource)
+                setEditableKey(id)
+                onChange(newDataSource)
               }}
               icon={<PlusOutlined />}>
               新增
@@ -608,18 +614,18 @@ function Index(props) {
         ]}
         editable={{
           type: 'multiple',
-          editableKeys,
+          editableKeys: editableKey ? [editableKey] : [],
           form: tableForm,
-          onChange: setEditableRowKeys,
+          onChange: keys => setEditableKey(keys[0] || null),
           onDelete: async (key) => {
             deletingRef.current = true;
             const [newData, deletedKeys] = recursiveDelete(dataSource, key);
             setExpandedRowKeys(prev =>
               prev.filter(k => !deletedKeys.has(k))
             );
-            setEditableRowKeys(prev =>
-              prev.filter(k => !deletedKeys.has(k))
-            );
+            if (editableKey === key) {
+              setEditableKey(null)
+            }
             setDataSource(newData);
             onChange(newData);
             setTimeout(() => {
@@ -632,18 +638,17 @@ function Index(props) {
             if (deletingRef.current) {
               return
             }
+
             const map = loopConvertDataToMap(treeData)
-            const newEditableKeys = new Set(editableKeys)
             const mergeData = (data) => {
               if (!record?.name) {
                 return data
               }
+
               const mapItem = map[record.name] || {}
               return data.map((item) => {
                 if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) {
-                  // 只处理add开头的id 并匹配到当前编辑行
                   const newId = generateUUID()
-                  newEditableKeys.add(newId)
                   return {
                     ...item,
                     ...mapItem,
@@ -651,12 +656,12 @@ function Index(props) {
                     content: '',
                     validate: '',
                     level: item.level,
-                    disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
+                    disabled: true,
                     ...(item.children !== undefined && { children: item.children })
                   }
                 } else {
                   if (item.children) {
-                    const newChildren = mergeData(item.children)
+                    const newChildren = mergeData(item.children);
                     return {
                       ...item,
                       children: newChildren,
@@ -666,24 +671,31 @@ function Index(props) {
                 }
               })
             }
+
             const validRecords = recordList.filter(r =>
               dataSource.some(d => d.id === r.id)
-            )
+            );
+
             const newRecordList = mergeData(validRecords)
-            const allValidIds = new Set();
-            const traverse = (nodes) => {
-              nodes.forEach(item => {
-                allValidIds.add(item.id)
-                if (item.children) traverse(item.children)
-              })
-            };
-            traverse(newRecordList)
-            // 过滤状态
-            const validEditableKeys = [...newEditableKeys].filter(k => allValidIds.has(k))
-            const validExpandedKeys = expandedRowKeys.filter(k => allValidIds.has(k))
+
+            // 只保持当前编辑行的状态
+            let newEditableKey = null
+            // 如果当前有编辑行
+            if (editableKey) {
+              // 查找该行在新数据中是否存在
+              const currentRowExists = newRecordList.some(item =>
+                item.id === editableKey ||
+                (item.children && findNodeInTree(item.children, editableKey))
+              )
+              // 如果存在，保持编辑状态
+              if (currentRowExists) {
+                newEditableKey = editableKey
+              }
+            }
+
+            // 更新状态
             setDataSource(newRecordList)
-            setEditableRowKeys(validEditableKeys)
-            setExpandedRowKeys(validExpandedKeys)
+            setEditableKey(newEditableKey)
             onChange(newRecordList)
           },
           actionRender: (row, config, defaultDom) => {

@@ -260,7 +260,7 @@ const Details = (props) => {
     let ids = [],
       expandIds = []
     const loopData = (data) => {
-      return data.map((item, index) => {
+      return data.map((item) => {
         const id = item.id || generateUUID() //没有ID给它生成一个
         ids.push(id)
         if (item.children?.length > 0) {
