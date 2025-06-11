@@ -24,8 +24,8 @@ const nseRouteList = [
     element: <LayoutPage />,
     id: 'root-layout',
     loader: async ({ params, ...rest }) => {
-      const { data } = await getQConfig()
-      window.domainMap = data
+      // const { data } = await getQConfig()
+      // window.domainMap = data
       if (window.tenantAndDomain?.rsk_tenant_id) {
         return window.tenantAndDomain
       }
@@ -272,7 +272,9 @@ const nseRouteList = [
                 path: 'business-contract/validator-configuration/detailsView',
                 label: '校验器配置查看',
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/contract/validator-configuration/detailsView')),
+                element: lazyLoad(() =>
+                  import('@/pages/contract/validator-configuration/detailsView')
+                ),
               },
               {
                 path: 'business-contract/validator-configuration/details',
@@ -484,7 +486,7 @@ const nseRouteList = [
             path: 'blood-line/graph',
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
-            role: ['M00000020'],//保持和血缘关系一致
+            role: ['M00000020'], //保持和血缘关系一致
           },
           {
             path: 'feature-classify',

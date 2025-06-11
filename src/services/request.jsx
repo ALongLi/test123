@@ -94,10 +94,10 @@ service.interceptors.request.use(
       config.params = Object.assign(params || {}, param)
     }
 
-    if (originUrl?.startsWith('slef')) {
-      config.url = originUrl.replace('slef', getSLAppUrl())
-      return config
-    }
+    // if (originUrl?.startsWith('slef')) {
+    //   config.url = originUrl.replace('slef', getSLAppUrl())
+    //   return config
+    // }
 
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain

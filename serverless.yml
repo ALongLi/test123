@@ -12,7 +12,7 @@ provider:
     # {String|Array} `Access-Control-Expose-Headers`
     exposeHeaders: Content-Length
     # {String|Array} `Access-Control-Allow-Headers`
-    allowHeaders: rsk-sso-token, cookieorigin, Origin, X-Requested-With, Content-Type, Accept, Authorization, X-CSRF-TOKEN
+    allowHeaders: rsk-sso-token,rsk_tenant_token,rsk_tenant_id,rsk_domain_token,rsk_domain_id, cookieorigin, Origin, X-Requested-With, Content-Type, Accept, Authorization, X-CSRF-TOKEN
     # {String|Number} `Access-Control-Max-Age` in seconds
     maxAge: 360000
     # {Boolean} `Access-Control-Allow-Credentials`, default is false.
