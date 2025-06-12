@@ -316,7 +316,7 @@ function Index(props) {
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
-      width: '20%',
+      width: '300px',
       renderFormItem: (_, options) => {
         return (
           <TreeSelect
@@ -652,7 +652,6 @@ function Index(props) {
             if (deletingRef.current) {
               return
             }
-
             const map = loopConvertDataToMap(treeData)
             const mergeData = (data) => {
               if (!record?.name) {

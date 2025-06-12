@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { Form, Card, Row, Col, Input, Space, Button, message, Modal, Select, Alert } from 'antd'
 import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons'
 import ProForm from '@ant-design/pro-form'
@@ -53,6 +53,24 @@ const Details = (props) => {
   const [inputParams, setInputParams] = useState([])
   const [typeEnum, setTypeEnum] = useState([])
 
+  const processedDetails = useMemo(() => {
+    if (!details) return {};
+
+    const constantParams = details.params?.filter(
+      item => item.type === 'constant'
+    ) || [];
+
+    const expressionParams = details.params?.filter(
+      item => item.type === 'expression'
+    ) || [];
+
+    return {
+      ...details,
+      constantParams,
+      expressionParams
+    };
+  }, [details])
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -68,9 +86,22 @@ const Details = (props) => {
   }, [])
 
   const submit = async (values) => {
-    const submitValues = type === 'edit'
-      ? { ...values, id: details.id }
-      : { ...values }
+    const mergedParams = [
+      ...(values.constantParams || []),
+      ...(values.expressionParams || [])
+    ];
+
+    const submitValues = {
+      ...values,
+      params: mergedParams,
+    };
+    delete submitValues.constantParams
+    delete submitValues.expressionParams
+
+    if (type === 'edit') {
+      submitValues.id = details.id
+    }
+
     const result = await save(submitValues)
     let resMsg = ''
     if (result.code == '0') {
@@ -142,6 +173,9 @@ const Details = (props) => {
       })
       if (res2.code === '0') {
         // message.success('编译成功!')
+        const constantParams = form.getFieldValue('constantParams') || [];
+        const expressionParams = form.getFieldValue('expressionParams') || [];
+        const allParams = [...constantParams, ...expressionParams];
         setInputParams([
           {
             "paramName": "java.lang.Object",
@@ -156,10 +190,10 @@ const Details = (props) => {
             "dataType": "STRING",
             "value": form.getFieldValue('errorMessageTemplate')
           }])
-        console.log("🚀 ~ onTest ~ form.getFieldValue('errorMessageTemplate'):", form.getFieldValue('errorMessageTemplate'))
         setScriptInfo({
           scriptBody: value,
           sceneType,
+          allParams // 添加合并后的参数
         })
         setIsModalVisible(true)
       } else {
@@ -185,9 +219,7 @@ const Details = (props) => {
         submitter={false}
         form={form}
         {...layout}
-        initialValues={{
-          ...details,
-        }}
+        initialValues={processedDetails}
         onFinish={submit}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -258,45 +290,91 @@ const Details = (props) => {
             <Col span={24}>
               <FormItem
                 label="校验参数:"
-                name="params"
               >
-                <Form.List name="params" >
-                  {(fields, { add, remove }) => (
-                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
-                      {fields.map(({ key, name, ...restField }) => (
-                        <Space key={key} align="baseline" size='large'>
-                          <Form.Item
-                            {...restField}
-                            name={[name, 'desc']}
-                            label="描述"
-                            rules={[{ required: true, message: '请输入描述' }]}
-                          >
-                            <Input />
-                          </Form.Item>
-                          <Form.Item
-                            {...restField}
-                            label="样例"
-                            name={[name, 'example']}
-                            rules={[{ required: true, message: '请输入样例' }]}
-                          >
-                            <Input />
-                          </Form.Item>
-                          {fields.length > 0 && (
-                            <MinusCircleOutlined onClick={() => remove(name)} />
-                          )}
-                        </Space>
-                      ))}
-                      <Button
-                        type="dashed"
-                        onClick={() => add()}
-                        disabled={fields.length >= 2}
-                        icon={<PlusOutlined />}
-                      >
-                        添加参数
-                      </Button>
-                    </div>
-                  )}
-                </Form.List>
+                <FormItem
+                  label="固定值参数:"
+                >
+                  <Form.List name="constantParams" >
+                    {(fields, { add, remove }) => (
+                      <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                        {fields.map(({ key, name, ...restField }) => (
+                          <Space key={key} align="baseline" size='large'>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'desc']}
+                              label="描述"
+                              rules={[{ required: true, message: '请输入描述' }]}
+                            >
+                              <Input />
+                            </Form.Item>
+                            <Form.Item
+                              {...restField}
+                              label="样例"
+                              name={[name, 'example']}
+                              rules={[{ required: true, message: '请输入样例' }]}
+                            >
+                              <Input />
+                            </Form.Item>
+                            <Form.Item name={[name, 'type']} initialValue="constant" hidden></Form.Item>
+                            {fields.length > 0 && (
+                              <MinusCircleOutlined onClick={() => remove(name)} />
+                            )}
+                          </Space>
+                        ))}
+                        <Button
+                          type="dashed"
+                          onClick={() => add()}
+                          disabled={fields.length >= 2}
+                          icon={<PlusOutlined />}
+                        >
+                          添加参数
+                        </Button>
+                      </div>
+                    )}
+                  </Form.List>
+                </FormItem>
+                <FormItem
+                  label="表达式参数:"
+                >
+                  <Form.List name="expressionParams" >
+                    {(fields, { add, remove }) => (
+                      <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                        {fields.map(({ key, name, ...restField }) => (
+                          <Space key={key} align="baseline" size='large'>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'desc']}
+                              label="描述"
+                              rules={[{ required: true, message: '请输入描述' }]}
+                            >
+                              <Input />
+                            </Form.Item>
+                            <Form.Item
+                              {...restField}
+                              label="样例"
+                              name={[name, 'example']}
+                              rules={[{ required: true, message: '请输入样例' }]}
+                            >
+                              <Input />
+                            </Form.Item>
+                            <Form.Item name={[name, 'type']} initialValue="expression" hidden></Form.Item>
+                            {fields.length > 0 && (
+                              <MinusCircleOutlined onClick={() => remove(name)} />
+                            )}
+                          </Space>
+                        ))}
+                        <Button
+                          type="dashed"
+                          onClick={() => add()}
+                          disabled={fields.length >= 2}
+                          icon={<PlusOutlined />}
+                        >
+                          添加参数
+                        </Button>
+                      </div>
+                    )}
+                  </Form.List>
+                </FormItem>
               </FormItem>
             </Col>
             <Alert
@@ -379,7 +457,7 @@ const Details = (props) => {
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
         inputParams={inputParams}
-        params={form.getFieldValue('params')}
+        params={scriptInfo.allParams || []}
       >
       </ModalTest>
     </div>
