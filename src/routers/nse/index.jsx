@@ -1287,6 +1287,28 @@ const nseRouteList = [
             role: ['M00000065'],
             element: lazyLoad(() => import('@/pages/tool/feature-commontool')),
           },
+
+          {
+            path: 'event-split',
+            label: '事件拆分配置',
+            role: ['M00000064'],
+            element: lazyLoad(() => import('@/pages/tool/event-split')),
+          },
+
+          {
+            path: 'event-split/details',
+            label: '事件拆分配置编辑',
+            element: lazyLoad(() => import('@/pages/tool/event-split/Detail')),
+            hidden: true,
+            role: ['nse_feature_function:view', 'B00000179'],
+          },
+          {
+            path: 'event-split/detailsView',
+            label: '事件拆分配置详情',
+            element: lazyLoad(() => import('@/pages/tool/event-split/DetailsView')),
+            hidden: true,
+            role: ['nse_feature_function:view', 'B00000178'],
+          },
         ],
       },
       {
