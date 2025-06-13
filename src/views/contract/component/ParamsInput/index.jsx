@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Input, Row, Typography, Collapse } from 'antd';
+import { Input, Row, Typography } from 'antd';
 
-const { Panel } = Collapse;
 const { Text } = Typography;
 const { TextArea } = Input;
 
 const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
-  console.log("🚀 ~ ParamsInput ~ params:", params)
-  console.log("🚀 ~ ParamsInput ~ value:", value)
+  if (!params || params.length === 0) return null;
+
   // 合并初始化逻辑
   const [configValues, setConfigValues] = useState(() =>
     params.map(config => {
@@ -63,7 +62,6 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
           [type]: newParams
         };
       });
-      console.log("🚀 ~ handleChange ~ updated:", updated)
       // 通知父组件变化
       onChange?.(updated);
       return updated;
@@ -83,7 +81,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
             // 固定值参数使用TextArea
             if (type === 'constantParams') {
               return (
-                <div key={`${type}-${idx}`} style={{ marginBottom: 8 }}>
+                <div key={`${type}-${config.configNo}-${idx}`} style={{ marginBottom: 8 }}>
                   <TextArea
                     rows={1}
                     style={{ width: '100%' }}
@@ -99,7 +97,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
             }
             // 表达式参数使用Input并单独一行
             return (
-              <div key={`${type}-${idx}`} style={{ marginBottom: 8 }}>
+              <div key={`${type}-${config.configNo}-${idx}`} style={{ marginBottom: 8 }}>
                 <Input
                   style={{ width: '100%' }}
                   value={values[idx] || ''}
@@ -118,15 +116,23 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
   };
 
   return (
-    <Collapse defaultActiveKey={params.map((_, i) => i.toString())}>
-      {params.map((config, index) => {
+    <div style={{ padding: 12 }}>
+      {params.map((config) => {
         const configValue = configValues.find(v => v.configNo === config.configNo) || {};
 
         return (
-          <Panel
-            header={`校验器: ${config.configNo}`}
-            key={index.toString()}
+          <div
+            key={String(config.configNo)}
+            style={{
+              marginBottom: 12,
+              paddingBottom: 8,
+              borderBottom: params.length > 1 ? '1px dashed #e0e0e0' : 'none'
+            }}
           >
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>
+              校验器: {config.configNo}
+            </Text>
+
             {renderParamGroup(
               config,
               'constantParams',
@@ -140,13 +146,12 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
               '表达式参数',
               configValue.expressionParams || []
             )}
-          </Panel>
+          </div>
         );
       })}
-    </Collapse>
+    </div>
   );
 };
-
 
 // 数组长度补齐工具
 const padArray = (arr, targetLength, fillValue = '') => {
