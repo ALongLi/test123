@@ -451,7 +451,7 @@ function CreateForm(props) {
           {/* {recommendResult && */}
           {
             type === 'add' && <FormItem label="推荐复用字段">
-              <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap' }}>
                 {
                   recommendLoading ? (
                     <RedoOutlined
