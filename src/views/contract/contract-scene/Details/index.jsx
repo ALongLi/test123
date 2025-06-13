@@ -61,13 +61,11 @@ export const processInputValidators = (processedFields) => {
   if (!processedFields) return processedFields
   return processedFields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
-    const { validatorConfigs, ...restField } = field
-    const result = { ...restField }
-    if (validatorConfigs && Object.keys(validatorConfigs).length > 0) {
-      const [validateType] = Object.keys(validatorConfigs)
-      const paramsArray = validatorConfigs[validateType] || []
-      result.validate = validateType
-      result.params = paramsArray
+    const { validatorConfigList } = field
+    const result = { ...field }
+    if (validatorConfigList && Object.keys(validatorConfigList).length > 0) {
+      const configNos = validatorConfigList.map(item => item.configNo);
+      result.validate = configNos
     }
     if (hasChildren) {
       result.children = processInputValidators(field.children)
@@ -81,17 +79,14 @@ export const processOutputValidators = (fields) => {
   return fields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validate, params, ...restField } = field
-    const validatorConfigs = {}
+    const validatorConfigList = []
     if (validate) {
-      validatorConfigs[validate] = Array.isArray(params)
-        ? params
-        : params !== undefined
-          ? [params]
-          : []
+      validatorConfigList.push(...(Array.isArray(params) ? params : [params]))
     }
     const result = {
       ...restField,
-      validatorConfigs: Object.keys(validatorConfigs).length ? validatorConfigs : {}
+      validatorConfigList: validatorConfigList.length ? validatorConfigList : [],
+      validatorConfigs: {}
     }
     if (hasChildren) {
       result.children = processOutputValidators(field.children)
@@ -125,9 +120,12 @@ const loopDataSource = (data) => {
 
 const Details = (props) => {
   const { query, goto } = props
+  console.log("🚀 ~ Details ~ props:", props)
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
+    debugger
     const requestFields = processInputValidators(props.details.requestFields || [])
+    console.log("🚀 ~ const[details,setDetail]=useState ~ requestFields:", requestFields)
     const resultFields = processInputValidators(props.details.resultFields || [])
     return {
       ...props.details,
@@ -136,6 +134,7 @@ const Details = (props) => {
       resultFields: loopDataSource(resultFields || []),
     }
   })
+  console.log("🚀 ~ const[details,setDetail]=useState ~ details:", details)
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
   const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
@@ -180,8 +179,8 @@ const Details = (props) => {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
-    const requestFields = processOutputValidators(values?.requestFields || []);
-    const resultFields = processOutputValidators(values?.resultFields || []);
+    const requestFields = values?.requestFields || []
+    const resultFields = values?.resultFields || []
     await inputTableRef?.current?.checkForm()
     let param = {
       epNo: values.epNo,

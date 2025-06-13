@@ -418,32 +418,46 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      width: '20%',
+      width: '300px',
       render: (text) => {
-        const findItem = enumVal.list.data?.find(item => item.configNo === text);
+        const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
+        const descriptions = validateValues.map(configNo => {
+          const item = enumVal.list.data?.find(item => item.configNo === configNo);
+          return item ? `${configNo}: ${item.desc}` : configNo;
+        }).join('\n');  // 使用换行符连接
         return (
           <Tooltip
-            title={`${findItem?.desc || ''}`}
-            overlayStyle={{ maxWidth: 600 }}
+            title={descriptions}
+            overlayStyle={{
+              maxWidth: 600,
+              whiteSpace: 'pre-line'
+            }}
           >
-            <span>
-              {text}
+            <span style={{ whiteSpace: 'pre-line' }}>
+              {descriptions}
             </span>
           </Tooltip>
         );
       },
-      renderFormItem: () => (
-        <Select
-          placeholder="请选择校验器"
-          allowClear
-          options={
-            enumVal.list.data?.map(item => {
-              return ({
+      renderFormItem: (_, { record }) => {
+        const value = Array.isArray(record.validate)
+          ? record.validate
+          : (record.validate ? [record.validate] : []);
+
+        return (
+          <Select
+            mode="multiple" // 关键修改：启用多选模式
+            placeholder="请选择校验器"
+            allowClear
+            value={value}
+            options={
+              enumVal.list.data?.map(item => ({
                 label: (
                   <Tooltip
                     title={item.desc}
                     overlayStyle={{ maxWidth: 600 }}
-                    placement="left"         >
+                    placement="left"
+                  >
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>{item.configNo}</span>
                       <span
@@ -454,37 +468,48 @@ function Index(props) {
                           overflow: 'hidden',
                           textOverflow: 'ellipsis'
                         }}
-                      >{item.desc}</span>
+                      >
+                        {item.desc}
+                      </span>
                     </div>
                   </Tooltip>
                 ),
                 value: item.configNo
-              })
-            })}
-        />
-      ),
-
+              }))
+            }
+          />
+        );
+      },
     },
     {
       title: '校验参数',
-      dataIndex: 'params',
+      dataIndex: 'validatorConfigList',
       width: '15%',
       renderFormItem: (_, { record }) => {
-        const params = paramsEnum[record.validate] || []
-        return <ParamsInput params={params} initValue={record?.params || []} />
+        console.log("🚀 ~ Index ~ record1:", record)
+        // const params = paramsEnum[record.validate] || []
+        const result = (record.validate || []).map(configNo => {
+          const params = paramsEnum[configNo] || []
+          return {
+            configNo: configNo,
+            constantParams: params.filter(p => p.type === "constant"),
+            expressionParams: params.filter(p => p.type === "expression")
+          }
+        })
+        return <ParamsInput params={result} value={record.validatorConfigList} />
       },
       render: (_, record) => {
-        const formattedParams = () => {
-          const values = Array.isArray(record?.params)
-            ? record.params
-            : (record?.params !== undefined ? [record.params] : [])
-          return values.join(', ')
-        }
-        return (
-          <span className="params-display">
-            {formattedParams() || '-'}
-          </span>
-        )
+        // const params = paramsEnum[record.validate] || []
+        const result = (record.validate || []).map(configNo => {
+          const params = paramsEnum[configNo] || []
+          return {
+            configNo: configNo,
+            constantParams: params.filter(p => p.type === "constant"),
+            expressionParams: params.filter(p => p.type === "expression")
+          }
+        })
+        console.log("🚀 ~ Index ~ result2:", result)
+        return <ParamsInput params={result} value={record.validatorConfigList} readOnly={true} />
       },
     },
     {
