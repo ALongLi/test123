@@ -258,8 +258,8 @@ const TableList = () => {
           defaultSelectedRowKeys: [],
         }}
         tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => {
-          const open_num = selectedRows?.reduce((pre, item) => (item?.enabled ? pre + 1 : pre), 0)
-          const close_num = selectedRows?.reduce((pre, item) => (!item?.enabled ? pre + 1 : pre), 0)
+          const open_num = selectedRowKeys?.reduce((pre, item) => (item?.enabled ? pre + 1 : pre), 0)
+          const close_num = selectedRowKeys?.reduce((pre, item) => (!item?.enabled ? pre + 1 : pre), 0)
           return (
             <div style={{ display: 'flex' }}>
               <Space size={24} style={{ flex: 1 }}>
