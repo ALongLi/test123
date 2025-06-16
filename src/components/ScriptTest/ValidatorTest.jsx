@@ -14,6 +14,7 @@ import './ScriptTest.scss'
 
 export default function ModalTest(props) {
   const { inputParams, scriptInfo = {}, width = '80%', titleExtra = {}, params } = props
+  console.log("🚀 ~ ModalTest ~ inputParams:", inputParams)
   const { visible, setVisible } = props
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
@@ -203,15 +204,12 @@ export default function ModalTest(props) {
       title: '入参',
       dataIndex: 'inputParams',
       width: '100px',
-      // renderFormItem: () => {
-      //   return <ParamList inputParams={cloneDeep(inputParams)} />
-      // },
       render: (inputParams) => {
         const content = (
           <div>
             {inputParams.map((item, index) => (
               <p key={`team_${index}`}>
-                {item.paramName} : {item.value}
+                {item.paramName} : {JSON.stringify(item.value)}
               </p>
             ))}
           </div>
@@ -219,10 +217,10 @@ export default function ModalTest(props) {
         return (
           <Popover content={content} title="入参">
             <p>
-              {inputParams[0].paramName} : {inputParams[0].value}
+              {inputParams[0].paramName} : {JSON.stringify(inputParams[0].value)}
             </p>
             <p>
-              {inputParams[1].paramName} : {inputParams[1].value}
+              {inputParams[1].paramName} : {JSON.stringify(inputParams[1].value)}
             </p>
             <a>悬浮查看更多</a>
           </Popover>
@@ -234,7 +232,6 @@ export default function ModalTest(props) {
       dataIndex: 'expectedResult',
       valueType: 'code',
       width: '80px',
-      // ellipsis: true,
     },
     {
       title: '输出结果',

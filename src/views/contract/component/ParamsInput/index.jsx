@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Input, Row, Typography } from 'antd';
-
+import { Input, Row, Typography, TreeSelect } from 'antd';
+import { queryFieldList } from '@/services/business-contract'
 const { Text } = Typography;
 const { TextArea } = Input;
 
-const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
+const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, validateType }) => {
   if (!params || params.length === 0) return null;
-
+  const [treeData, setTreeData] = useState([])
   // 合并初始化逻辑
   const [configValues, setConfigValues] = useState(() =>
     params.map(config => {
@@ -67,6 +67,31 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
       return updated;
     });
   };
+  const treeSelectSearch = async (value) => {
+
+    // 2. 调用 API 获取数据
+    const namelist = await queryFieldList({
+      epNo,
+      name: value,
+      isOnline: true,
+      validateType,
+    })
+
+    // 3. 数据转换
+    const loopTree = (data) => {
+      return data.map((item) => ({
+        ...item,
+        label: item.name,
+        value: item.path,
+        required: item.required ? 'Y' : 'N',
+        children: item.children ? loopTree(item.children) : undefined
+      }))
+    }
+
+    if (namelist.code == '0') {
+      setTreeData(loopTree(namelist.body))
+    }
+  }
 
   // 渲染参数组
   const renderParamGroup = (config, type, title, values) => {
@@ -78,6 +103,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
         <Text strong>{title}</Text>
         <div style={{ marginTop: 8 }}>
           {params.map((param, idx) => {
+            console.log("🚀 ~ {params.map ~ param:", param)
             // 固定值参数使用TextArea
             if (type === 'constantParams') {
               return (
@@ -98,7 +124,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
             // 表达式参数使用Input并单独一行
             return (
               <div key={`${type}-${config.configNo}-${idx}`} style={{ marginBottom: 8 }}>
-                <Input
+                {/* <Input
                   style={{ width: '100%' }}
                   value={values[idx] || ''}
                   onChange={(e) =>
@@ -106,7 +132,25 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false }) => {
                   }
                   placeholder={param.desc || param.example || ''}
                   readOnly={readOnly}
+                /> */}
+                <TreeSelect
+                  style={{ width: '100%' }}
+                  value={values[idx] || undefined}
+                  onChange={(value) =>
+                    handleChange(config.configNo, type, idx, value)
+                  }
+                  placeholder={param.desc || param.example || ''}
+                  readOnly={readOnly}
+                  showSearch
+                  allowClear
+                  treeData={treeData}
+                  onFocus={() => treeSelectSearch('')}
+                  onSearch={treeSelectSearch}
+                  treeDefaultExpandAll
+                  fieldNames={{ label: 'label', value: 'value', children: 'children' }}
+                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
                 />
+
               </div>
             );
           })}

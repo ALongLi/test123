@@ -219,7 +219,7 @@ function Index(props) {
           path: mapItem.path,
           remark: mapItem.remark,
           type: mapItem.type,
-          validate: '',
+          validate: null,
           level: mapItem.level,
           id,
           disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
@@ -389,6 +389,26 @@ function Index(props) {
     {
       title: '枚举备注',
       dataIndex: 'remark',
+      render: (text) => {
+        if (!text) return null;
+
+        return (
+          <Tooltip
+            title={text}
+            overlayStyle={{ maxWidth: 600 }}
+            mouseEnterDelay={0.3}
+          >
+            <div style={{
+              maxWidth: 200,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>
+              {text}
+            </div>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '是否为json格式',
@@ -484,7 +504,7 @@ function Index(props) {
     {
       title: '校验参数',
       dataIndex: 'validatorConfigList',
-      width: '15%',
+      width: '20%',
       renderFormItem: (_, { record }) => {
         console.log("🚀 ~ Index ~ record1:", record)
         // const params = paramsEnum[record.validate] || []
@@ -496,7 +516,7 @@ function Index(props) {
             expressionParams: params.filter(p => p.type === "expression")
           }
         })
-        return <ParamsInput params={result} value={record.validatorConfigList} />
+        return <ParamsInput params={result} value={record.validatorConfigList} epNo={epNo} validateType={validateType} />
       },
       render: (_, record) => {
         // const params = paramsEnum[record.validate] || []
@@ -509,7 +529,7 @@ function Index(props) {
           }
         })
         console.log("🚀 ~ Index ~ result2:", result)
-        return <ParamsInput params={result} value={record.validatorConfigList} readOnly={true} />
+        return <ParamsInput params={result} value={record.validatorConfigList} readOnly={true} epNo={epNo} validateType={validateType} />
       },
     },
     {

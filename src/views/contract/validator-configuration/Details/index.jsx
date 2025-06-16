@@ -186,6 +186,10 @@ const Details = (props) => {
             "dataType": "STRING"
           },
           {
+            "paramName": "[Ljava.lang.Object;",
+            "dataType": "STRING"
+          },
+          {
             "paramName": "errorMessageTemplate",
             "dataType": "STRING",
             "value": form.getFieldValue('errorMessageTemplate')

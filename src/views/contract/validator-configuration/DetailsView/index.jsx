@@ -184,6 +184,10 @@ const Details = (props) => {
             "dataType": "STRING"
           },
           {
+            "paramName": "[Ljava.lang.Object;",
+            "dataType": "STRING"
+          },
+          {
             "paramName": "errorMessageTemplate",
             "dataType": "STRING",
             "value": form.getFieldValue('errorMessageTemplate')
@@ -270,10 +274,12 @@ const Details = (props) => {
                     <span>
                       <span style={{ color: 'red' }}>&#123;value&#125;</span>
                       表示校验值，
-                      <span style={{ color: 'red' }}>&#123;0&#125;</span>
-                      或
-                      <span style={{ color: 'red' }}>&#123;1&#125;</span>
-                      表示第一个或第二个参数
+                      <span style={{ color: 'red' }}>&#123;constant1&#125;</span>
+                      表示带一个固定值参数，
+                      <span style={{ color: 'red' }}>&#123;expression1&#125;</span>
+                      表示带一个表达式参数，
+                      <span style={{ color: 'red' }}>&#123;expressionValue1&#125;</span>
+                      表示带一个表达式对应的值。
                     </span>
                   }
                   type="info"

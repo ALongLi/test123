@@ -332,25 +332,7 @@ export default function ModalTest(props) {
             </Popover>
           )
         }
-
-        // (
-        //   <span className='wbba maw400'>TODO</span>
-        // )
       },
-      // render: (_) => {
-      //   return (
-      //     <>
-      //       {Array.isArray(_)
-      //         ? (_ || []).map((item) => (
-      //             <>
-      //               <span style={{ width: '100%' }}>{item.paramName}:</span>
-      //               <span style={{ width: '100%' }}>{item.value}</span>
-      //             </>
-      //           ))
-      //         : _}
-      //     </>
-      //   )
-      // },
     },
     {
       title: '预期结果',
