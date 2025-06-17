@@ -278,10 +278,12 @@ const Details = (props) => {
                     <span>
                       <span style={{ color: 'red' }}>&#123;value&#125;</span>
                       表示校验值，
-                      <span style={{ color: 'red' }}>&#123;0&#125;</span>
-                      或
-                      <span style={{ color: 'red' }}>&#123;1&#125;</span>
-                      表示第一个或第二个参数
+                      <span style={{ color: 'red' }}>&#123;constant1&#125;</span>
+                      表示带一个固定值参数，
+                      <span style={{ color: 'red' }}>&#123;expression1&#125;</span>
+                      表示带一个表达式参数，
+                      <span style={{ color: 'red' }}>&#123;expressionValue1&#125;</span>
+                      表示带一个表达式对应的值。
                     </span>
                   }
                   type="info"
@@ -383,10 +385,10 @@ const Details = (props) => {
                   在脚本可使用
                   <span style={{ color: 'red' }}>$value</span>
                   表示校验值，
-                  <span style={{ color: 'red' }}>$params[0]</span>
+                  <span style={{ color: 'red' }}>$constant[0]</span>
+                  表示第一个固定值参数，
+                  <span style={{ color: 'red' }}>$expressionValue[1]</span>
                   表示第一个参数，
-                  <span style={{ color: 'red' }}>$params[1]</span>
-                  表示第二个参数，
                   <span style={{ color: 'red' }}>$validatorResult</span>
                   表示结果是否通过(true/false)
                 </span>
