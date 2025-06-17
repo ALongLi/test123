@@ -293,92 +293,88 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="校验参数:"
+                label="固定值参数:"
               >
-                <FormItem
-                  label="固定值参数:"
-                >
-                  <Form.List name="constantParams" >
-                    {(fields, { add, remove }) => (
-                      <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
-                        {fields.map(({ key, name, ...restField }) => (
-                          <Space key={key} align="baseline" size='large'>
-                            <Form.Item
-                              {...restField}
-                              name={[name, 'desc']}
-                              label="描述"
-                              rules={[{ required: true, message: '请输入描述' }]}
-                            >
-                              <Input />
-                            </Form.Item>
-                            <Form.Item
-                              {...restField}
-                              label="样例"
-                              name={[name, 'example']}
-                              rules={[{ required: true, message: '请输入样例' }]}
-                            >
-                              <Input />
-                            </Form.Item>
-                            <Form.Item name={[name, 'type']} initialValue="constant" hidden></Form.Item>
-                            {fields.length > 0 && (
-                              <MinusCircleOutlined onClick={() => remove(name)} />
-                            )}
-                          </Space>
-                        ))}
-                        <Button
-                          type="dashed"
-                          onClick={() => add()}
-                          disabled={fields.length >= 2}
-                          icon={<PlusOutlined />}
-                        >
-                          添加参数
-                        </Button>
-                      </div>
-                    )}
-                  </Form.List>
-                </FormItem>
-                <FormItem
-                  label="表达式参数:"
-                >
-                  <Form.List name="expressionParams" >
-                    {(fields, { add, remove }) => (
-                      <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
-                        {fields.map(({ key, name, ...restField }) => (
-                          <Space key={key} align="baseline" size='large'>
-                            <Form.Item
-                              {...restField}
-                              name={[name, 'desc']}
-                              label="描述"
-                              rules={[{ required: true, message: '请输入描述' }]}
-                            >
-                              <Input />
-                            </Form.Item>
-                            <Form.Item
-                              {...restField}
-                              label="样例"
-                              name={[name, 'example']}
-                              rules={[{ required: true, message: '请输入样例' }]}
-                            >
-                              <Input />
-                            </Form.Item>
-                            <Form.Item name={[name, 'type']} initialValue="expression" hidden></Form.Item>
-                            {fields.length > 0 && (
-                              <MinusCircleOutlined onClick={() => remove(name)} />
-                            )}
-                          </Space>
-                        ))}
-                        <Button
-                          type="dashed"
-                          onClick={() => add()}
-                          disabled={fields.length >= 2}
-                          icon={<PlusOutlined />}
-                        >
-                          添加参数
-                        </Button>
-                      </div>
-                    )}
-                  </Form.List>
-                </FormItem>
+                <Form.List name="constantParams" >
+                  {(fields, { add, remove }) => (
+                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                      {fields.map(({ key, name, ...restField }) => (
+                        <Space key={key} align="baseline" size='large'>
+                          <Form.Item
+                            {...restField}
+                            name={[name, 'desc']}
+                            label="描述"
+                            rules={[{ required: true, message: '请输入描述' }]}
+                          >
+                            <Input />
+                          </Form.Item>
+                          <Form.Item
+                            {...restField}
+                            label="样例"
+                            name={[name, 'example']}
+                            rules={[{ required: true, message: '请输入样例' }]}
+                          >
+                            <Input />
+                          </Form.Item>
+                          <Form.Item name={[name, 'type']} initialValue="constant" hidden></Form.Item>
+                          {fields.length > 0 && (
+                            <MinusCircleOutlined onClick={() => remove(name)} />
+                          )}
+                        </Space>
+                      ))}
+                      <Button
+                        type="dashed"
+                        onClick={() => add()}
+                        disabled={fields.length >= 2}
+                        icon={<PlusOutlined />}
+                      >
+                        添加参数
+                      </Button>
+                    </div>
+                  )}
+                </Form.List>
+              </FormItem>
+              <FormItem
+                label="表达式参数:"
+              >
+                <Form.List name="expressionParams" >
+                  {(fields, { add, remove }) => (
+                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                      {fields.map(({ key, name, ...restField }) => (
+                        <Space key={key} align="baseline" size='large'>
+                          <Form.Item
+                            {...restField}
+                            name={[name, 'desc']}
+                            label="描述"
+                            rules={[{ required: true, message: '请输入描述' }]}
+                          >
+                            <Input />
+                          </Form.Item>
+                          <Form.Item
+                            {...restField}
+                            label="样例"
+                            name={[name, 'example']}
+                            rules={[{ required: true, message: '请输入样例' }]}
+                          >
+                            <Input />
+                          </Form.Item>
+                          <Form.Item name={[name, 'type']} initialValue="expression" hidden></Form.Item>
+                          {fields.length > 0 && (
+                            <MinusCircleOutlined onClick={() => remove(name)} />
+                          )}
+                        </Space>
+                      ))}
+                      <Button
+                        type="dashed"
+                        onClick={() => add()}
+                        disabled={fields.length >= 2}
+                        icon={<PlusOutlined />}
+                      >
+                        添加参数
+                      </Button>
+                    </div>
+                  )}
+                </Form.List>
               </FormItem>
             </Col>
             <Alert
