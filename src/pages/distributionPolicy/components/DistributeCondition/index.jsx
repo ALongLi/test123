@@ -85,11 +85,6 @@ function Index(props) {
         }
       },
       valueType: 'select',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
       renderFormItem: (_, { defaultRender, recordKey, type }, form) => {
         if (type === 'form') {
           return (

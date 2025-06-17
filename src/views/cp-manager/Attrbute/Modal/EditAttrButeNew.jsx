@@ -4,7 +4,7 @@ import { ExclamationCircleOutlined, RedoOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 // import { ModalCodeEditor } from '@/components/CodeEditor'
 import styles from './EditAttrBute.module.scss'
-import { getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode } from '@/services/cp-manager'
+import { getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode, saveDiffLog } from '@/services/cp-manager'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 
 const FormItem = Form.Item
@@ -278,6 +278,46 @@ function CreateForm(props) {
     }
   }
 
+  // 保存差异日志
+  const saveDiff = async (params) => {
+    try {
+      // 这里调用实际的API服务
+      await saveDiffLog(params)
+      console.log('差异日志保存成功')
+    } catch (error) {
+      console.error('保存差异日志失败:', error)
+    }
+  }
+  // 应用模型推荐分类
+  // 如果当前手动输入的分类与模型推荐的分类不一致，则保存差异日志并应用模型推荐分类
+  const applyRecommendation = () => {
+    if (classificationRecommendations.englishPath && type !== 'view') {
+      const formValues = demandForm.getFieldsValue()
+      const currentManualPath = formValues.manualInputMultiLevel || ''
+      const modelRecommendPath = classificationRecommendations.englishPath || ''
+      // 比较分类是否相同
+      const isSameClassification = currentManualPath === modelRecommendPath
+      // 只有在分类不同时才保存差异日志
+      if (!isSameClassification) {
+        const diffParams = {
+          code: formValues.code?.trim() || '',
+          confidenceReason: confidenceReason || '',
+          difyMultiLevel: convertPathToObject(modelRecommendPath),
+          manualInputMultiLevel: convertPathToObject(currentManualPath),
+          name: formValues.name || '',
+          remark: formValues.remark || '',
+          source: convertPathToObject(formValues.source)
+        };
+        saveDiff(diffParams)
+      }
+      demandForm.setFieldsValue({
+        manualInputMultiLevel: modelRecommendPath
+      })
+    }
+  }
+
+
+
   const renderContent = () => {
     return (
       <>
@@ -401,13 +441,7 @@ function CreateForm(props) {
                           <Tooltip
                             color='#108ee9'
                             title={type !== 'view' && '应用模型推荐分类'}
-                            onClick={() => {
-                              if (classificationRecommendations.englishPath && type !== 'view') {
-                                demandForm.setFieldsValue({
-                                  manualInputMultiLevel: classificationRecommendations.englishPath
-                                })
-                              }
-                            }}
+                            onClick={applyRecommendation}
                           >
                             <span style={{ cursor: 'pointer', fontSize: 14, color: '#1890ff' }}>
                               {classificationRecommendations.chinesePath}
