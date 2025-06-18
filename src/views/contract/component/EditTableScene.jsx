@@ -312,6 +312,28 @@ function Index(props) {
     }
   }
 
+  // 自动展开逻辑
+  useEffect(() => {
+    const shouldAutoExpand = () => {
+      // 1. 检查是否只有一个节点
+      if (dataSource.length !== 1) return false
+
+      // 2. 检查该节点是否是eventBody
+      const eventBodyNode = dataSource[0]
+      if (eventBodyNode.name !== 'eventBody') return false
+
+      // 3. 检查是否有子节点 - 通过children数组判断
+      const hasChildren = eventBodyNode.children && eventBodyNode.children.length > 0
+      if (!hasChildren) return false
+
+      // 4. 检查是否未展开 - 使用 expandedRowKeys 判断
+      return !expandedRowKeys.includes(eventBodyNode.id)
+    };
+
+    if (shouldAutoExpand()) {
+      setExpandedRowKeys(prevKeys => [...prevKeys, dataSource[0].id])
+    }
+  }, [dataSource, expandedRowKeys])
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
