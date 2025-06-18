@@ -1,5 +1,5 @@
 import { Button, Card, Col, Form, message, notification, Row, Select, Space } from 'antd'
-import { useRef, useState } from 'react'
+import { useDebugValue, useRef, useState } from 'react'
 
 import ProForm, {
   ProFormDigit,
@@ -11,16 +11,15 @@ import ProForm, {
 } from '@ant-design/pro-form'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
-import { create, edit, view } from '@/services/func'
-import { querystring } from '@ctrip/nfes-util'
+import { view } from '@/services/func'
 
 import { Expression } from '@/components'
 import { withNavigation } from '@/components/BasePage'
+import { getEventSplitDetail, saveEventSplit } from '@/services/event-split'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { useAsyncEffect, useLockFn } from 'ahooks'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
-import { saveEventSplit } from '@/services/event-split'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 
 const layout = {
   labelCol: {
@@ -41,30 +40,33 @@ const formItemLayout = {
     sm: { span: 23 },
   },
 }
-function Detail(props) {
-  const { goto } = props
+function Detail({ goto, query }) {
+  const { ruleNo, ruleVersion, type } = query
   const [form] = Form.useForm()
 
   const formRef = useRef()
 
-  const [searchParams] = useSearchParams()
-  const type = searchParams.get('type')
   const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite || {})
 
   const { writeList = [] } = eventPointWrite
 
-  const [details, setDetails] = useState({
-    useContextClass: false,
-  })
+  const [details, setDetails] = useState({})
 
   useAsyncEffect(async () => {
-    const ruleNo = searchParams.get('ruleNo')
     if (ruleNo) {
-      const { body } = await view({
-        ruleNo,
-        ruleVersion: searchParams.get('ruleVersion'),
+      const { body } = await getEventSplitDetail({
+        configNo: ruleNo,
+        version: ruleVersion,
       })
-      form.setFieldsValue({ ...body, comment: '' })
+      setDetails(body)
+      debugger
+      const condition = convertStrToExpression(body?.condition)
+      formRef.current?.setFieldsValue({
+        ...body,
+        condition,
+        condition_expr: condition.expr,
+        condition_condition: condition.conditions,
+      })
     }
   }, [])
 
@@ -73,8 +75,8 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = useLockFn(async (values) => {
-    debugger
     const res = await saveEventSplit({
+      ...details,
       ...values,
       condition: convertExpressionToStr(values?.condition),
     })
@@ -175,8 +177,8 @@ function Detail(props) {
             name="splitType"
             label="拆分逻辑"
             valueEnum={{
-              2: '动态拆分(需指定拆分list)',
-              3: '拆固定数量',
+              dynamic_split: '动态拆分(需指定拆分list)',
+              // 3: '拆固定数量',
             }}
             rules={[{ required: true, message: '请选择' }]}></ProFormSelect>
 
@@ -188,7 +190,7 @@ function Detail(props) {
           />
 
           <ProFormList
-            name="eventPointConfigs"
+            name="splitFieldMapping"
             label="映射配置"
             // rules={[{ required: true, message: '这是必填项' }]}
             copyIconProps={false}
@@ -224,6 +226,19 @@ function Detail(props) {
             placeholder="请输入"
             rules={[{ required: true, message: '请输入' }]}
           />
+
+          {type == 'edit' && (
+            <Col span={24}>
+              <ProFormTextArea
+                label="变更描述:"
+                name="comment"
+                placeholder="请输入变更描述"
+                rules={[{ required: true, message: '请输入变更描述' }]}
+                rows={4}
+                maxLength={256}
+              />
+            </Col>
+          )}
         </Card>
         <div className="details_footer">
           <Space size={'large'}>

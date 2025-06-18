@@ -15,6 +15,7 @@ import { isTeant } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
+import { deleteEventSplit, enableEventSplit, getEventSplitList } from '@/services/event-split'
 
 function Index(props) {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
@@ -32,13 +33,13 @@ function Index(props) {
   const initColumns = [
     {
       title: '接入点',
-      dataIndex: 'epNos',
+      dataIndex: 'epNo',
       width: 200,
-      render: (_, record) => {
-        return record.epNos?.map((item, index) => {
-          return <div key={`${record.id}-${item}`}>{`${item}-${eventPointRead.map[item]}`}</div>
-        })
-      },
+      // render: (_, record) => {
+      //   return record.epNos?.map((item, index) => {
+      //     return <div key={`${record.id}-${item}`}>{`${item}-${eventPointRead.map[item]}`}</div>
+      //   })
+      // },
       valueEnum: eventPointRead?.selectMap,
       fieldProps: {
         showSearch: true,
@@ -50,13 +51,13 @@ function Index(props) {
 
     {
       title: '配置名称',
-      dataIndex: 'funcName',
+      dataIndex: 'configNo',
       hideInSearch: true,
     },
 
     {
       title: '优先级',
-      dataIndex: 'funcName',
+      dataIndex: 'priority',
       hideInSearch: true,
     },
     {
@@ -116,7 +117,7 @@ function Index(props) {
           arr.push(
             <a
               id="btnDetail"
-              href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
+              href={`/tool/event-split/detailsView?ruleNo=${record.configNo}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -125,48 +126,29 @@ function Index(props) {
         }
         if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
           // 租户管理没有风险域
-          if (record.isGlobal) {
-            // 系统函数策略平台不能操作
-          } else {
-            if (workDomain == 'common' || isTeant) {
-              arr.push(
-                ...[
-                  <LinkButton
-                    id="btnCopy"
-                    key="copy"
-                    onClick={() => {
-                      window.open(
-                        `/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`
-                      )
-                    }}>
-                    复制
-                  </LinkButton>,
-                ]
-              )
-              if (isCanOption(roles, ['B00000074', 'FP31953'])) {
-                arr.push(
-                  <CommonShoping
-                    record={record}
-                    key="shopping"
-                    ruleCartType={'FUNCTION'}
-                    reload={reload}
-                    ruleNo={record?.funcName}
-                  />
-                )
-              }
-            } else if (isCanOption(roles, ['B00000074', 'FP31953'])) {
-              arr.push(
-                ...[
-                  <CommonShoping
-                    record={record}
-                    key="shopping"
-                    ruleCartType={'FUNCTION'}
-                    reload={reload}
-                    ruleNo={record?.funcName}
-                  />,
-                ]
-              )
-            }
+
+          arr.push(
+            ...[
+              <LinkButton
+                id="btnCopy"
+                key="copy"
+                onClick={() => {
+                  window.open(`/tool/event-split/details?type=copy&ruleNo=${record.configNo}`)
+                }}>
+                复制
+              </LinkButton>,
+            ]
+          )
+          if (isCanOption(roles, ['B00000074', 'FP31953'])) {
+            arr.push(
+              <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'FUNCTION'}
+                reload={reload}
+                ruleNo={record?.configNo}
+              />
+            )
           }
         }
         return arr
@@ -180,7 +162,7 @@ function Index(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'FUNCTION',
+        ruleCartType: 'EVENT_SPLIT_CONFIG',
         ruleNo: item,
       }
     })
@@ -211,10 +193,10 @@ function Index(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = async (val) => {
-    let res = await enableFeatureFunction({
+    let res = await enableEventSplit({
       ...val,
       enable: batchType === 'online' ? true : false,
-      funcNames: selectedRowKeys,
+      nos: selectedRowKeys,
     })
     if (res.code === '0') {
       message.success(res.message)
@@ -240,8 +222,8 @@ function Index(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let res = await deleteFeatureFunction({
-          funcNames: selectedRowKeys,
+        let res = await deleteEventSplit({
+          ids: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res.message || '删除成功')
@@ -274,7 +256,7 @@ function Index(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="funcName"
+        rowKey="configNo"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -287,7 +269,7 @@ function Index(props) {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body } = await getFuncList(relParams)
+          const { body } = await getEventSplitList(relParams)
           // setUrlState(params)
 
           return {
