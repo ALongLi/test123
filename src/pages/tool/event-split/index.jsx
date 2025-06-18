@@ -223,7 +223,7 @@ function Index(props) {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await deleteEventSplit({
-          ids: selectedRowKeys,
+          nos: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res.message || '删除成功')

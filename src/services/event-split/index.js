@@ -39,5 +39,6 @@ export function deleteEventSplit(data) {
   return post({
     url: 'eventSplit/delete',
     data,
+    showMsg: true,
   })
 }
