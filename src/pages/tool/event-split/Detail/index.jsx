@@ -19,6 +19,8 @@ import { withNavigation } from '@/components/BasePage'
 import { useAsyncEffect, useLockFn } from 'ahooks'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
+import { saveEventSplit } from '@/services/event-split'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 
 const layout = {
   labelCol: {
@@ -71,22 +73,16 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = useLockFn(async (values) => {
-    const type = querystring('type', location.href)
-    values.inputs = values.inputs || []
-    let res
-    if (type == 'edit') {
-      res = await edit({
-        ...values,
-      })
-    } else {
-      res = await create({
-        ...values,
-      })
-    }
+    debugger
+    const res = await saveEventSplit({
+      ...values,
+      condition: convertExpressionToStr(values?.condition),
+    })
+
     // return
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/feature-manage/func')
+      goto('/tool/event-split')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -112,6 +108,7 @@ function Detail(props) {
         initialValues={{
           ...details,
           comment: '',
+          condition: convertStrToExpression(details?.condition),
         }}>
         <Card title="基础信息">
           <Row>
@@ -169,7 +166,7 @@ function Detail(props) {
         </Card>
         <Card title="拆分条件">
           <ProForm.Item name="condition" {...formItemLayout}>
-            <Expression title="" name="condit" type={type} />
+            <Expression title="" name="condition" type={type} />
           </ProForm.Item>
         </Card>
 
