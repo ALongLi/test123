@@ -1,5 +1,5 @@
 import { Button, Card, Col, Form, message, notification, Row, Select, Space } from 'antd'
-import { useDebugValue, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import ProForm, {
   ProFormDigit,
@@ -11,15 +11,12 @@ import ProForm, {
 } from '@ant-design/pro-form'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
-import { view } from '@/services/func'
-
 import { Expression } from '@/components'
 import { withNavigation } from '@/components/BasePage'
 import { getEventSplitDetail, saveEventSplit } from '@/services/event-split'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { useAsyncEffect, useLockFn } from 'ahooks'
 import { useSelector } from 'react-redux'
-import { useSearchParams } from 'react-router-dom'
 
 const layout = {
   labelCol: {

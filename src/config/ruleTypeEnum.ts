@@ -22,4 +22,5 @@ export enum FlowNodeType {
   PUSH_ACTION = 'PUSH_ACTION', // 推送Action
   COMMON_PUSH_ACTION = 'COMMON_PUSH_ACTION', // 推送Action config
   COMPLETION_RULE = 'COMPLETION_RULE', // 补齐规则
+  EVENT_SPLIT_CONFIG = 'EVENT_SPLIT_CONFIG', // 事件拆分配置
 }
