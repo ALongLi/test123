@@ -25,7 +25,7 @@ const TableList = () => {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-
+  const [selectedRows, setSelectedRows] = useState([])
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   // CP列表--读取
@@ -254,12 +254,17 @@ const TableList = () => {
         rowSelection={{
           selections: [Table.SELECTION_ALL, Table.SELECTION_INVERT],
           selectedRowKeys,
-          onChange: setSelectedRowKeys,
+          onChange: (selectedRowKeys, selectedRows) => {
+            setSelectedRowKeys(selectedRowKeys)
+            setSelectedRows(selectedRows)
+          },
           defaultSelectedRowKeys: [],
         }}
-        tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => {
-          const open_num = selectedRows?.reduce((pre, item) => (item?.enabled ? pre + 1 : pre), 0)
-          const close_num = selectedRows?.reduce((pre, item) => (!item?.enabled ? pre + 1 : pre), 0)
+        tableAlertRender={({ onCleanSelected }) => {
+          const open_num = selectedRows.reduce((pre, item) =>
+            (item?.enabled ? pre + 1 : pre), 0)
+          const close_num = selectedRows.reduce((pre, item) =>
+            (!item?.enabled ? pre + 1 : pre), 0)
           return (
             <div style={{ display: 'flex' }}>
               <Space size={24} style={{ flex: 1 }}>
