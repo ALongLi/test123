@@ -736,7 +736,7 @@ function Index(props) {
                     ...mapItem,
                     id: newId,
                     content: '',
-                    validate: '',
+                    validate: null,
                     level: item.level,
                     disabled: true,
                     ...(item.children !== undefined && { children: item.children })
