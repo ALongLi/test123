@@ -131,7 +131,6 @@ export default function logDetail(props) {
 
     const handleMouseEnter = debounce(async (event, nodeInfo) => {
       // 请求子节点信息
-      console.log('nodeInfo', nodeInfo)
       let innerHtml
       const { eventPoint, logPrefix, traceLoggerData } = nodeInfo
       // 只有特征和属性，才需要展示toolTip子节点，其余不展示
@@ -351,7 +350,7 @@ export default function logDetail(props) {
   };
   //  加载一级树节点
   const renderTreeNode = (title) => {
-    return <div className='titleCon' >
+    return <div className='titleCon'>
       <div
         className="boldText"
       >{title?.logPrefix}</div>
@@ -488,11 +487,11 @@ export default function logDetail(props) {
   }, [targetElementRef, marginElementRef]);
 
   const leftSiderStyle = {
-    width: isCollapsed ? '30px' : 'auto',
+    width: isCollapsed ? '30px' : '300px',
     transition: 'width 0.3s ease', // 添加过渡效果  
   };
   const rightConStyle = {
-    marginLeft: isCollapsed ? '30px' : 'auto', // 与 leftSider 的宽度相匹配  
+    marginLeft: isCollapsed ? '30px' : '300px', // 与 leftSider 的宽度相匹配  
     transition: 'margin-left 0.3s ease', // 添加过渡效果  
   };
   const handleCollapse = () => {
