@@ -1,11 +1,9 @@
-import React, { useState, useEffect, useRef, useMemo, forwardRef, useCallback, useImperativeHandle } from 'react'
-import { Tooltip, Tree, Switch, message } from 'antd'
-import { LeftCircleOutlined, LeftOutlined, DownOutlined, RightCircleOutlined } from '@ant-design/icons'
-import './index.scss'
-import { useAsyncEffect, useSetState } from 'ahooks';
-import { queryTraceLog, getDependChildren } from '@/services/event-query'
-import { isCanOption } from '@/utils/member'
-import { debounce } from 'lodash-es'
+import { getDependChildren } from '@/services/event-query';
+import { DownOutlined, LeftCircleOutlined, LeftOutlined, RightCircleOutlined } from '@ant-design/icons';
+import { Switch, Tooltip, Tree, message } from 'antd';
+import { debounce } from 'lodash-es';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import './index.scss';
 
 
 export default function logDetail(props) {
@@ -347,7 +345,7 @@ export default function logDetail(props) {
     />);
   };
   const getClassName = (key) => {
-    return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名  
+    return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名
   };
   //  加载一级树节点
   const renderTreeNode = (title) => {
@@ -442,14 +440,14 @@ export default function logDetail(props) {
 
   const treeData = useMemo(() => {
     const generatedTreeData = generateTreeData(logDetail)
-    // 遍历生成的树形数据，确保所有一级节点都有 children 属性  
+    // 遍历生成的树形数据，确保所有一级节点都有 children 属性
     function ensureChildren(nodes) {
       return nodes.map(node => {
-        // 对于没有 children 的节点，为其分配一个空数组  
+        // 对于没有 children 的节点，为其分配一个空数组
         if (!node.children) {
           node.children = [];
         }
-        // 如果节点有子节点，递归地确保这些子节点也有 children 属性  
+        // 如果节点有子节点，递归地确保这些子节点也有 children 属性
         if (node.children) {
           node.children = ensureChildren(node.children);
         }
@@ -457,7 +455,7 @@ export default function logDetail(props) {
       });
     }
 
-    // 对顶级节点调用 ensureChildren 函数  
+    // 对顶级节点调用 ensureChildren 函数
     return ensureChildren(generatedTreeData);
   }, []); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算 （可能有白屏问题。待优化）
 
@@ -466,7 +464,7 @@ export default function logDetail(props) {
     const targetElement = targetElementRef.current;
     const marginElement = marginElementRef.current;
     if (!targetElement || !marginElement) {
-      return; // 如果引用无效，则不执行任何操作  
+      return; // 如果引用无效，则不执行任何操作
     }
     if (targetElement && marginElement) {
       const resizeObserver = new ResizeObserver((entries) => {
@@ -489,11 +487,11 @@ export default function logDetail(props) {
 
   const leftSiderStyle = {
     width: isCollapsed ? '30px' : 'auto',
-    transition: 'width 0.3s ease', // 添加过渡效果  
+    transition: 'width 0.3s ease', // 添加过渡效果
   };
   const rightConStyle = {
-    marginLeft: isCollapsed ? '30px' : 'auto', // 与 leftSider 的宽度相匹配  
-    transition: 'margin-left 0.3s ease', // 添加过渡效果  
+    marginLeft: isCollapsed ? '30px' : 'auto', // 与 leftSider 的宽度相匹配
+    transition: 'margin-left 0.3s ease', // 添加过渡效果
   };
   const handleCollapse = () => {
     setIsCollapsed(!isCollapsed);
