@@ -1,4 +1,4 @@
-import { Button, Card, Col, Form, message, notification, Row, Select, Space } from 'antd'
+import { Button, Card, Col, Form, Input, message, notification, Row, Select, Space } from 'antd'
 import { useRef, useState } from 'react'
 
 import ProForm, {
@@ -56,13 +56,13 @@ function Detail({ goto, query }) {
         version: ruleVersion,
       })
       setDetails(body)
-      debugger
       const condition = convertStrToExpression(body?.condition)
       formRef.current?.setFieldsValue({
         ...body,
         condition,
         condition_expr: condition.expr,
         condition_condition: condition.conditions,
+        resultMergeFields: body?.resultMergeFields?.map((v) => ({ value: v })) || [],
       })
     }
   }, [])
@@ -76,6 +76,8 @@ function Detail({ goto, query }) {
       ...details,
       ...values,
       condition: convertExpressionToStr(values?.condition),
+
+      resultMergeFields: values?.resultMergeFields?.map((v) => v.value) || [],
     })
 
     // return
@@ -223,7 +225,46 @@ function Detail({ goto, query }) {
             placeholder="请输入"
             rules={[{ required: true, message: '请输入' }]}
           />
+          {/* <ProForm.Item name="resultMergeFields" label="结果合并字段">
+            <TagList />
+          </ProForm.Item> */}
 
+          <ProFormList
+            className="propError"
+            name="resultMergeFields"
+            label="结果合并字段"
+            creatorButtonProps={{
+              creatorButtonText: '新建',
+              icon: false,
+              type: 'link',
+              style: { width: 'unset' },
+            }}
+            copyIconProps={false}
+            deleteIconProps={{ tooltipText: '删除' }}
+            itemRender={({ listDom, action }) => (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  marginInlineEnd: 25,
+                }}>
+                {listDom}
+                {action}
+              </div>
+            )}>
+            <Input.Group compact>
+              <ProFormText
+                allowClear={false}
+                width="xs"
+                name={['value']}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入',
+                  },
+                ]}
+              />
+            </Input.Group>
+          </ProFormList>
           {type == 'edit' && (
             <Col span={24}>
               <ProFormTextArea

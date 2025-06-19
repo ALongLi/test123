@@ -144,7 +144,7 @@ function Index(props) {
               <CommonShoping
                 record={record}
                 key="shopping"
-                ruleCartType={'FUNCTION'}
+                ruleCartType={'EVENT_SPLIT_CONFIG'}
                 reload={reload}
                 ruleNo={record?.configNo}
               />

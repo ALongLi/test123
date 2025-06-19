@@ -12,7 +12,7 @@ import ProForm, {
   ProFormText,
 } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Button, Card, Space } from 'antd'
+import { Button, Card, Input, Space } from 'antd'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
@@ -36,7 +36,7 @@ const formItemLayout = {
     sm: { span: 23 },
   },
 }
-const DetailsView = ({ query, goto }) => {
+const DetailsView = ({ query }) => {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const navigate = useNavigate()
   const formRef = useRef()
@@ -58,8 +58,8 @@ const DetailsView = ({ query, goto }) => {
       condition,
       condition_expr: condition.expr,
       condition_condition: condition.conditions,
+      resultMergeFields: body?.resultMergeFields?.map((v) => ({ value: v })) || [],
     })
-    debugger
   }, [])
 
   return (
@@ -177,18 +177,37 @@ const DetailsView = ({ query, goto }) => {
             rules={[{ required: true, message: '请输入' }]}
           />
 
-          {type == 'edit' && (
-            <Col span={24}>
-              <ProFormTextArea
-                label="变更描述:"
-                name="comment"
-                placeholder="请输入变更描述"
-                rules={[{ required: true, message: '请输入变更描述' }]}
-                rows={4}
-                maxLength={256}
+          <ProFormList
+            className="propError"
+            name="resultMergeFields"
+            label="结果合并字段"
+            creatorButtonProps={false}
+            copyIconProps={false}
+            deleteIconProps={false}
+            itemRender={({ listDom, action }) => (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  marginInlineEnd: 25,
+                }}>
+                {listDom}
+                {action}
+              </div>
+            )}>
+            <Input.Group compact>
+              <ProFormText
+                allowClear={false}
+                width="xs"
+                name={['value']}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入',
+                  },
+                ]}
               />
-            </Col>
-          )}
+            </Input.Group>
+          </ProFormList>
         </Card>
       </ProForm>
       <CommonHistoryList
