@@ -567,14 +567,16 @@ function Index(props) {
             <a
               key="addChildrenItem"
               disabled={record?.level > 3 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation() // 阻止冒泡
                 onAdd(action, record)
               }}>
               添加子节点
             </a>,
             <a
               key="editable"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation() // 阻止冒泡
                 setEditableKey(record.id)
               }}>
               编辑
@@ -779,16 +781,25 @@ function Index(props) {
             onChange(newRecordList)
           },
           actionRender: (row, config, defaultDom) => {
+            const wrapStopPropagation = (element) => {
+              return React.cloneElement(element, {
+                onClick: (e) => {
+                  e.stopPropagation();
+                  element.props.onClick?.();
+                }
+              });
+            };
             let arr = [
               <a
                 key="addChildrenItem"
                 disabled={row?.level > 3 || !/List<Map>|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation()
                   onAdd(actionRef, row)
                 }}>
                 添加子节点
               </a>,
-              defaultDom.delete,
+              wrapStopPropagation(defaultDom.delete),
             ]
             if (row.hasChild && !row.isExpand) {
               //有父节点，且已经展开过，则不再显示展开子节点入口

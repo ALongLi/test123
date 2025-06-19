@@ -7,6 +7,7 @@ const { TextArea } = Input;
 const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, validateType }) => {
   if (!params || params.length === 0) return null;
   const [treeData, setTreeData] = useState([])
+  console.log("🚀 ~ treeData:", treeData)
   // 合并初始化逻辑
   const [configValues, setConfigValues] = useState(() =>
     params.map(config => {
@@ -69,7 +70,6 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
   };
   const treeSelectSearch = async (value) => {
 
-    // 2. 调用 API 获取数据
     const namelist = await queryFieldList({
       epNo,
       name: value,
@@ -77,7 +77,6 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
       validateType,
     })
 
-    // 3. 数据转换
     const loopTree = (data) => {
       return data.map((item) => ({
         ...item,
@@ -146,7 +145,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
                   treeData={treeData}
                   onFocus={() => treeSelectSearch('')}
                   onSearch={treeSelectSearch}
-                  treeDefaultExpandAll
+                  treeDefaultExpandAll={true}
                   fieldNames={{ label: 'label', value: 'value', children: 'children' }}
                   dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
                 />
