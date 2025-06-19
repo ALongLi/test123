@@ -255,36 +255,44 @@ const Details = (props) => {
     return newdata
   }
 
-  const loopDataForimport = (data) => {
+  const loopDataForimport = (data, currentLevel = 0) => {
     let ids = [],
       expandIds = []
-    const loopData = (data) => {
-      return data.map((item) => {
-        const id = item.id || generateUUID() //没有ID给它生成一个
+
+    const loopData = (nodes, level) => {
+      return nodes.map((item) => {
+        const id = item.id || generateUUID()
         ids.push(id)
-        if (item.children?.length > 0) {
-          expandIds.push(id)
-          const newChildren = loopData(item.children)
-          return {
-            ...item,
-            id,
-            required: item.required ? 'Y' : 'N',
-            children: newChildren,
-          }
-        }
-        return {
+
+        // 创建基础节点对象
+        const baseItem = {
           ...item,
           id,
-          required: item.required ? 'Y' : 'N',
-          children: null,
+          level, // 设置当前层级
+          required: item.required ? 'Y' : 'N'
+        }
+
+        // 处理子节点
+        if (item.children?.length > 0) {
+          const children = loopData(item.children, level + 1)
+          expandIds.push(id)
+          return {
+            ...baseItem,
+            children
+          }
+        } else {
+          // 没有子节点时显式设置 children: null
+          return {
+            ...baseItem,
+            children: null
+          }
         }
       })
     }
-    const newdata = loopData(data)
     return {
-      newdata,
+      newdata: loopData(data, currentLevel),
       ids,
-      expandIds,
+      expandIds
     }
   }
   const serviceUrl = getNSEFetchUrl(`bizSceneContract/importJson`)
