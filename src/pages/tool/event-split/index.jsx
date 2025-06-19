@@ -113,7 +113,7 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature_function:view', 'B00000178', 'FP29178'])) {
+        if (isCanOption(roles, ['B00000316'])) {
           arr.push(
             <a
               id="btnDetail"
@@ -124,7 +124,7 @@ function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
+        if (isCanOption(roles, ['B00000317'])) {
           // 租户管理没有风险域
 
           arr.push(
@@ -286,37 +286,23 @@ function Index(props) {
           defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
-            let arr = []
-            if (
-              isCanOption(roles, [
-                'nse_feature_function:edit',
-                'nse_feature_function:view',
-                'FP29179',
-                'B00000179',
-              ])
-            ) {
-              if (workDomain == 'common' || isTeant) {
-                arr.push(
-                  ...[
-                    ...dom.reverse(),
-                    <Button
-                      id="btnAdd"
-                      icon={<PlusOutlined />}
-                      key="add"
-                      type="primary"
-                      disabled={
-                        !isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])
-                      }
-                      onClick={() => {
-                        window.open(`/tool/event-split/details?type=add`)
-                      }}>
-                      新建
-                    </Button>,
-                  ]
-                )
-              } else {
-                return [...dom.reverse()]
-              }
+            let arr = [...dom.reverse()]
+            if (isCanOption(roles, ['B00000317'])) {
+              arr.push(
+                ...[
+                  <Button
+                    id="btnAdd"
+                    icon={<PlusOutlined />}
+                    key="add"
+                    type="primary"
+                    disabled={!isCanOption(roles, ['B00000317'])}
+                    onClick={() => {
+                      window.open(`/tool/event-split/details?type=add`)
+                    }}>
+                    新建
+                  </Button>,
+                ]
+              )
             }
             return arr
           },
@@ -345,10 +331,7 @@ function Index(props) {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (
-            isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179']) &&
-            (workDomain == 'common' || isTeant)
-          ) {
+          if (isCanOption(roles, ['B00000317'])) {
             arr.push(
               ...[
                 <Button
@@ -368,10 +351,7 @@ function Index(props) {
               ]
             )
           }
-          if (
-            isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953']) &&
-            (workDomain == 'common' || isTeant)
-          ) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953'])) {
             arr.push(
               ...[
                 <Button
@@ -384,10 +364,7 @@ function Index(props) {
               ]
             )
           }
-          if (
-            isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600']) &&
-            (workDomain == 'common' || isTeant)
-          ) {
+          if (isCanOption(roles, ['B00000318'])) {
             arr.push(
               <Button
                 id="btnBatchDel"

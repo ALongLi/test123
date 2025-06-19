@@ -1291,7 +1291,7 @@ const nseRouteList = [
           {
             path: 'event-split',
             label: '事件拆分配置',
-            role: ['M00000064'],
+            role: ['M00000110', 'B00000316'],
             element: lazyLoad(() => import('@/pages/tool/event-split')),
           },
 
@@ -1300,14 +1300,15 @@ const nseRouteList = [
             label: '事件拆分配置编辑',
             element: lazyLoad(() => import('@/pages/tool/event-split/Detail')),
             hidden: true,
-            role: ['nse_feature_function:view', 'B00000179'],
+
+            role: ['B00000317'],
           },
           {
             path: 'event-split/detailsView',
             label: '事件拆分配置详情',
             element: lazyLoad(() => import('@/pages/tool/event-split/DetailsView')),
             hidden: true,
-            role: ['nse_feature_function:view', 'B00000178'],
+            role: ['B00000316'],
           },
         ],
       },

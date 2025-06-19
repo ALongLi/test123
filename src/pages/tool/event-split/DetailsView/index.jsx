@@ -206,7 +206,7 @@ const DetailsView = ({ query }) => {
       <CommonHistoryList
         historyType="EVENT_SPLIT_CONFIG"
         ruleNo={details?.configNo}
-        editAuth={isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])}
+        editAuth={isCanOption(roles, ['B00000317'])}
       />
       <div className="details_footer">
         <Space size={'large'}>
