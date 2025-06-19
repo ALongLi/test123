@@ -144,15 +144,8 @@ const DetailsView = ({ query }) => {
             label="映射配置"
             // rules={[{ required: true, message: '这是必填项' }]}
             copyIconProps={false}
-            creatorButtonProps={{
-              creatorButtonText: '添加一组映射',
-              style: { width: '200px' },
-              disabled: type == 'view',
-            }}
-            // deleteIconProps={{
-            //   Icon: CloseCircleOutlined,
-            //   tooltipText: '删除',
-            // }}
+            creatorButtonProps={false}
+            deleteIconProps={false}
             // {...layout}
           >
             <ProFormGroup key="group">
