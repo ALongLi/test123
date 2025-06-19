@@ -4,8 +4,7 @@ export default function beautify(code) {
   let val = js_beautify(code, {
     e4x: false,
     operator_linebreak: "after",
-    break_before_operators: ["||", "&&"],  // 禁止在 ||/&& 前换行
-    wrap_line_length: 1000
+   
   })
   val = val.replaceAll('# # ', '##')
   val = val.replaceAll('# #', '##')
