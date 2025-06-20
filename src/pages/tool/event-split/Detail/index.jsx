@@ -233,10 +233,21 @@ function Detail({ goto, query }) {
           <ProFormSelect
             name="resultMergeType"
             label="返回结果明细"
-            valueEnum={{
-              2: '指定返回路径(list拼接)',
-              0: '不返回',
-              1: '默认返回list(MAP)',
+            fieldProps={{
+              options: [
+                {
+                  label: '不返回',
+                  value: 0,
+                },
+                {
+                  label: '默认返回list(MAP)',
+                  value: 1,
+                },
+                {
+                  label: '指定返回路径(list拼接)',
+                  value: 2,
+                },
+              ],
             }}
             rules={[{ required: true, message: '请选择' }]}></ProFormSelect>
 
