@@ -41,6 +41,8 @@ import useUpdate from './hooks/useUpdate'
 import beautify from './utils'
 import { uniqueArr } from '@/utils/common'
 import { requestNSE as request } from '@/config/request'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
 
 // import { debounce } from '@/utils/common'
 
@@ -450,6 +452,11 @@ export default function CodeEditor(props) {
     try {
       props?.editorDidMount && props?.editorDidMount(editor, monaco)
     } catch (error) {
+      clogging.custom({
+        type:"error",
+        title:"编辑器CodeEditor.editorDidMount出错",
+        message:error.message,
+      })
       console.log(error)
     }
   }

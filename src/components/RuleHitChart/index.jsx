@@ -3,6 +3,8 @@ import { Chart } from '@antv/g2'
 import { getRuleHitInfo as getFastRuleHitInfo } from '@/services/strategy-manage/rule-speed'
 import { getRuleHitInfo as getDepthRuleHitInfo } from '@/services/strategy-manage/rule-depth'
 import { Button, Select, Form } from 'antd'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
 
 const RuleHitChart = ({ ruleNo, type }) => {
     const containerRef = useRef(null);
@@ -36,6 +38,11 @@ const RuleHitChart = ({ ruleNo, type }) => {
             }
         } catch (error) {
             console.error('查询失败:', error)
+            clogging.custom({
+                type:"error",
+                title:"规则命中请求接口时，失败",
+                message:error.message,
+              })
         }
     }
 
