@@ -94,7 +94,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['B00000032'])) {
+        if (isCanOption(roles, ['B00000270'])) {
           arr = [
             <a
               key="view"

@@ -274,11 +274,11 @@ const Details = (props) => {
                     <span>
                       <span style={{ color: 'red' }}>&#123;value&#125;</span>
                       表示校验值，
-                      <span style={{ color: 'red' }}>&#123;constant1&#125;</span>
+                      <span style={{ color: 'red' }}>&#123;constant0&#125;</span>
                       表示带一个固定值参数，
-                      <span style={{ color: 'red' }}>&#123;expression1&#125;</span>
+                      <span style={{ color: 'red' }}>&#123;expression0&#125;</span>
                       表示带一个表达式参数，
-                      <span style={{ color: 'red' }}>&#123;expressionValue1&#125;</span>
+                      <span style={{ color: 'red' }}>&#123;expressionValue0&#125;</span>
                       表示带一个表达式对应的值。
                     </span>
                   }
