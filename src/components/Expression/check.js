@@ -1,4 +1,6 @@
 import { bracketsIsMatch } from '@/utils/common'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
 
 // 校验一个条件
 export const checkOneCondition = (rule, val, callback, values, index) => {
@@ -99,6 +101,11 @@ function exprCommonCheck(conditions, logical) {
   try {
     eval(expression.replace(/@/g, 'true'))
   } catch (e) {
+    clogging.custom({
+      type:"error",
+      title:"逻辑表达式错误！",
+      message:e.message,
+    })
     return '逻辑表达式错误！'
   }
 
