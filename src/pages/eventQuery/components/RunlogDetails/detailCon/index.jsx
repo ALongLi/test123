@@ -487,11 +487,11 @@ export default function logDetail(props) {
   }, [targetElementRef, marginElementRef]);
 
   const leftSiderStyle = {
-    width: isCollapsed ? '30px' : '300px',
+    width: isCollapsed ? '30px' : '350px',
     transition: 'width 0.3s ease', // 添加过渡效果  
   };
   const rightConStyle = {
-    marginLeft: isCollapsed ? '30px' : '300px', // 与 leftSider 的宽度相匹配  
+    marginLeft: isCollapsed ? '30px' : '350px', // 与 leftSider 的宽度相匹配  
     transition: 'margin-left 0.3s ease', // 添加过渡效果  
   };
   const handleCollapse = () => {
