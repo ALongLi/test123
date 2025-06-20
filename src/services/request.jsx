@@ -210,6 +210,10 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
+    if (axios.isCancel(err)) {
+      // 请求取消
+      return Promise.reject({ isCanceled: true })
+    }
     const { loading = false } = err.config || {}
     if (loading) hideLoading()
 

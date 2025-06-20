@@ -105,6 +105,7 @@ class List extends MyBasePage {
     isDivisionRateByPassAndOnline:false ,//规则2：旁路拒绝率/生产拒绝率​>2
     isDiffCountRate:false, //规则3：差异量>10%
     isDiffTime:false ,// 旁路耗时过短
+    recordClickState:{} //记录旁路验证任务详情中的list项 是否点击过
 
   }
   constructor(props) {
@@ -723,7 +724,8 @@ class List extends MyBasePage {
           isDiffRateByPassAndOnline:isDiffRateByPassAndOnline ,// 规则1：∣旁路拒绝率−生产拒绝率∣>10%
           isDivisionRateByPassAndOnline:isDivisionRateByPassAndOnline ,//规则2：旁路拒绝率/生产拒绝率​>2
           isDiffCountRate:isDiffCountRate, //规则3：差异量>10%
-          isDiffTime:isDiffTime
+          isDiffTime:isDiffTime,
+          recordClickState:{}
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -769,6 +771,7 @@ class List extends MyBasePage {
     }
   }
   onRuleDiff = async (record, event) => {
+    const { recordClickState } = this.state
     const { common } = this.state.qconfigData
     const { publishRedux } = this.props
     const diffDesc = common.diffDesc
@@ -797,8 +800,11 @@ class List extends MyBasePage {
       })
     }
 
+    const newClickState = { ...recordClickState }
+    newClickState[record?.key||record?.id] = true
     this.setState({
       loading: false,
+      recordClickState:newClickState //设置规则差异被点击过
     })
     if (result.code == '0') {
       let { rightValue, leftValue, scenesScriptDiff } = result.body
@@ -951,6 +957,7 @@ class List extends MyBasePage {
         enable: item.enable ? '启用' : '禁用',
       })
     })
+
     return data
   }
   renderBtn() {
@@ -1426,7 +1433,8 @@ class List extends MyBasePage {
     
       diffCountRate, //规则3：差异量>10%
       isDiffCountRate,
-      isDiffTime
+      isDiffTime,
+      recordClickState //记录点击过的
     } = this.state
     console.log("this.state--弹窗打开",this.state)
     const { publishRedux } = this.props
@@ -1536,7 +1544,7 @@ class List extends MyBasePage {
 
         break
       case 'edit':
-        if (this.isByPassList) {
+        if (this.isByPassList) {  //看了代码，已经没有bypass/list这个入口了，不用适配
           //旁路验证记录页面进入的
           // 旁路验证任务详情 查看弹窗
           childElem = (
@@ -1548,7 +1556,7 @@ class List extends MyBasePage {
               <ProTableView
                 columns={
                   publishRedux.publishType == '0'
-                    ? publishColummns.detailForNSE
+                    ? publishColummns.detailForNSE()
                     : publishColummns.detail
                 }
                 toolBarRender={false}
@@ -1639,7 +1647,7 @@ class List extends MyBasePage {
               <ProTableView
                 columns={
                   publishRedux.publishType == '0'
-                    ? publishColummns.detailForNSE
+                    ? publishColummns.detailForNSE(recordClickState)
                     : publishColummns.detail
                 }
                 toolBarRender={false}

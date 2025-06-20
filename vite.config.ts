@@ -107,6 +107,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       loader: 'tsx',
     },
     build: {
+      sourcemap: false,
       rollupOptions: {
         output: {
           chunkFileNames: 'assets/js/[name]-[hash].js',
@@ -168,3 +169,4 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
     },
   }
 }
+

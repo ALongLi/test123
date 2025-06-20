@@ -175,17 +175,16 @@ function TableList(props) {
           <AuthWrapper auth={['counter_data_flow:view', 'B00000164']} key="view">
             <LinkButton
               key="view"
-              href={`/counter/detailsView?ruleNo=${record.flowName}`}
-              goto={goto}>
+              onClick={()=>{window.open(`/counter/detailsView?ruleNo=${record.flowName}`)}}
+            >
               查看
             </LinkButton>
           </AuthWrapper>,
           <AuthWrapper auth={['counter_data_flow:view', 'B00000164']} key="query">
             <LinkButton
               key="query"
-              href={`/counter/query?ruleNo=${record.flowName}`}
-              disabled={record?.onlineEnable === null}
-              goto={goto}>
+              onClick={()=>{window.open(`/counter/query?ruleNo=${record.flowName}`)}}
+              disabled={record?.onlineEnable === null}>
               实时查询
             </LinkButton>
           </AuthWrapper>,
@@ -193,9 +192,9 @@ function TableList(props) {
             {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
               <LinkButton
                 key="verify"
-                href={`/counter/verify?ruleNo=${record.flowName}`}
                 disabled={!(record?.draftEnable === true)}
-                goto={goto}>
+                onClick={()=>{window.open(`/counter/verify?ruleNo=${record.flowName}`)}}
+              >
                 验证
               </LinkButton>
             )}
@@ -203,9 +202,9 @@ function TableList(props) {
           <AuthWrapper auth={['counter_data_flow:edit', 'B00000163']} key="copy">
             <LinkButton
               key="copy"
-              href={`/counter/details?type=copy&ruleNo=${record.flowName}`}
+              onClick={()=>{window.open(`/counter/details?type=copy&ruleNo=${record.flowName}`)}}
               disabled={!(record?.draftEnable === true)}
-              goto={goto}>
+            >
               复制
             </LinkButton>
           </AuthWrapper>,
@@ -360,7 +359,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['counter_data_flow:edit', 'B00000163'])}
               onClick={() => {
-                goto(`/counter/details?type=add`)
+                window.open(`/counter/details?type=add`)
               }}>
               新建
             </Button>,

@@ -104,8 +104,8 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="view"
-                href={`/cp-manager/contract-business/detailsView?ruleNo=${record.configNo}`}
-                goto={goto}>
+                onClick={() => { window.open(`/cp-manager/contract-business/detailsView?ruleNo=${record.configNo}`) }}
+              >
                 查看
               </LinkButton>
             </Space>
@@ -114,8 +114,8 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                href={`/cp-manager/contract-business/details?ruleNo=${record.configNo}&type=copy`}
-                goto={goto}>
+                onClick={() => { window.open(`/cp-manager/contract-business/details?ruleNo=${record.configNo}&type=copy`) }}
+              >
                 复制
               </LinkButton>
             </Space>
@@ -265,7 +265,7 @@ function TableList(props) {
               key="submit2"
               type="primary"
               onClick={() => {
-                goto('/cp-manager/contract-business/details')
+                window.open('/cp-manager/contract-business/details')
               }}>
               新建
             </Button>,

@@ -139,8 +139,8 @@ function TableList(props) {
           <AuthWrapper auth={['nse_merge_data:view','B00000025']} key="view">
             <LinkButton
               key="view"
-              href={`/cp-manager/data-merge/detailsView?ruleNo=${record?.mergeDataNo}`}
-              goto={goto}>
+              onClick={()=>{window.open(`/cp-manager/data-merge/detailsView?ruleNo=${record?.mergeDataNo}`)}}
+            >
               查看
             </LinkButton>
           </AuthWrapper>,
@@ -148,8 +148,8 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                href={`/cp-manager/data-merge/details?ruleNo=${record.mergeDataNo}&type=copy`}
-                goto={goto}>
+                onClick={()=>{window.open(`/cp-manager/data-merge/details?ruleNo=${record.mergeDataNo}&type=copy`)}}
+              >
                 复制
               </LinkButton>
              
@@ -305,7 +305,7 @@ function TableList(props) {
               key="submit2"
               type="primary"
               onClick={() => {
-                goto('/cp-manager/data-merge/details?type=add')
+                window.open('/cp-manager/data-merge/details?type=add')
               }}>
               新建
             </Button>,

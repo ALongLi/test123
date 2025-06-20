@@ -108,8 +108,8 @@ export default function Index(props) {
             ...[
               <LinkButton
                 key="copy"
-                href={`/decision-table/details?type=copy&ruleNo=${record.decisionName}`}
-                goto={goto}>
+                onClick={()=>{window.open(`/decision-table/details?type=copy&ruleNo=${record.decisionName}`)}}
+              >
                 复制
               </LinkButton>,
 
@@ -272,7 +272,7 @@ export default function Index(props) {
                     type="primary"
                     // disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
                     onClick={() => {
-                      goto(`/decision-table/details?type=add`)
+                      window.open(`/decision-table/details?type=add`)
                     }}>
                     新建
                   </Button>,

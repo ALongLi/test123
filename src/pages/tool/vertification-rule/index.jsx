@@ -101,7 +101,7 @@ export default withNavigation(({ goto,query, roles }) => {
             <a
               key="view"
               onClick={() => {
-                goto(`/tool/vertification-rule/details?ruleNo=${record.ruleNo}&type=view`)
+                window.open(`/tool/vertification-rule/details?ruleNo=${record.ruleNo}&type=view`)
               }}>
               查看
             </a>
@@ -113,7 +113,7 @@ export default withNavigation(({ goto,query, roles }) => {
             <a
               key="edit"
               onClick={() => {
-                goto(`/tool/vertification-rule/details?ruleNo=${record.ruleNo}&type=edit`)
+                window.open(`/tool/vertification-rule/details?ruleNo=${record.ruleNo}&type=edit`)
               }}>
               编辑
             </a>

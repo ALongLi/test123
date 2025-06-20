@@ -335,7 +335,7 @@ function Index(props) {
                   type="primary"
                   disabled={!isCanOption(roles, ['nse_flow_selector:edit','B00000184'])}
                   onClick={() => {
-                    goto(`/flow/selector/details`)
+                    window.open(`/flow/selector/details`)
                   }}>
                   新建
                 </Button>,

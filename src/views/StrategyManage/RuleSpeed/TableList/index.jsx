@@ -227,8 +227,8 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/strategy-manage/rule-speed/details?type=copy&ruleNo=${record.ruleNo}`}>
+                onClick={() => { window.open(`/strategy-manage/rule-speed/details?type=copy&ruleNo=${record.ruleNo}`) }}
+              >
                 复制
               </LinkButton>,
             ]
@@ -462,7 +462,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])}
               onClick={() => {
-                goto(`/strategy-manage/rule-speed/details?type=add`)
+                window.open(`/strategy-manage/rule-speed/details?type=add`)
               }}>
               新建
             </Button>,

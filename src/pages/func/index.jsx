@@ -113,8 +113,8 @@ function Index(props) {
                   <LinkButton
                     id="btnCopy"
                     key="copy"
-                    href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
-                    goto={goto}>
+                    onClick={()=>{window.open(`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`)}}
+                  >
                     复制
                   </LinkButton>,
                 ]
@@ -302,7 +302,7 @@ function Index(props) {
                         !isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])
                       }
                       onClick={() => {
-                        goto(`/feature-manage/func/details?type=add`)
+                        window.open(`/feature-manage/func/details?type=add`)
                       }}>
                       新建
                     </Button>,

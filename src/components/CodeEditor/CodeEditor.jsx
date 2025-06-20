@@ -499,7 +499,7 @@ export default function CodeEditor(props) {
     if (startColumn == 1 && endColumn == 2) {
       // 表明处于第一个字符范围
       editor.setPosition({
-        lineNumber ,
+        lineNumber,
         column: 1
       })
     }
@@ -551,7 +551,7 @@ export default function CodeEditor(props) {
   }, [ruleNo])
   useEffect(() => {
     if (originalScript) originalScriptRef.current = originalScript
-    if(historyList.length!=0){
+    if (historyList.length != 0) {
       setDiffState({
         tableDataSouce: historyList || [],
       })
@@ -1083,7 +1083,7 @@ export default function CodeEditor(props) {
               style={{ marginRight: '10px' }}>
               编译
             </Button>
-            {isTestBtnShow&&<Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+            {isTestBtnShow && <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
               测试
             </Button>}
           </div>

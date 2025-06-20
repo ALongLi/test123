@@ -140,7 +140,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/basicconfig/scene/cache/detail?sceneCode=${record?.sceneCode}&id=${record?.id}`)
+    window.open(`/basicconfig/scene/cache/detail?sceneCode=${record?.sceneCode}&id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {
@@ -246,7 +246,7 @@ const TableList = () => {
                   key="add"
                   type="primary"
                   onClick={() => {
-                    goto(`/basicconfig/scene/cache/detail`)
+                    window.open(`/basicconfig/scene/cache/detail`)
                   }}>
                   新建场景缓存
                 </Button>

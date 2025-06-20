@@ -259,7 +259,7 @@ function TableList(props) {
                 key="add"
                 type="primary"
                 onClick={() => {
-                  goto('detail?type=add')
+                  window.open('/bwlist/ruleConfig/detail?type=add')
                 }}>
                 新增
               </Button>

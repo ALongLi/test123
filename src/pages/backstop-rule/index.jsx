@@ -281,7 +281,7 @@ const TableList = () => {
               <Button
                 type="primary"
                 onClick={() => {
-                  goto(`/backstop-rule/details?type=add`)
+                  window.open(`/backstop-rule/details?type=add`)
                 }}>
                 新建
               </Button>

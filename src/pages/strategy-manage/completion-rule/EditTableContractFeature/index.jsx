@@ -56,6 +56,14 @@ const sortData = (data) => {
 
 const getFeatureAsync = (list) => {
   let newList = list?.map((items, i) => {
+    if (window.tenantAndDomain?.rsk_tenant_id === 'finance' && items.type === 'attribute') {
+      return {
+        ...items,
+        categoryName: items.multiLevelCategoryName, // 采用多级分类名称
+        id: (Date.now() + i).toString(),
+      }
+    }
+    // 其他情况直接返回，并添加id
     return {
       ...items,
       id: (Date.now() + i).toString(),
@@ -73,7 +81,6 @@ const normFile = (e) => {
 }
 const EditTable = (props) => {
   const { title, featureInfos, type, tableRef } = props
-  console.log("🚀 ~ EditTable ~ type:", type)
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const actionRef = useRef()
@@ -248,7 +255,8 @@ const EditTable = (props) => {
                 text: value,
               })
               if (result.code == '0') {
-                const { attributes = [], features = [], attributeCategory = [], featureCategory = [] } = result.body
+                const { attributes = [], features = [], featureCategory = [] } = result.body
+                const attributeCategory = window.tenantAndDomain?.rsk_tenant_id === 'finance' ? result.body.multiLevelAttributeCategory || [] : result.body.attributeCategory || []
                 const attributeCategoryMap = new Map()
                 attributeCategory.forEach(cat => {
                   const [key] = Object.keys(cat)
@@ -429,7 +437,7 @@ const EditTable = (props) => {
       const transformedData = transformData(record)
       const res = await getCategoryName(transformedData)
       const featureCategoryMap = res.body.featureCategoryMap || {}
-      const attributeCategoryMap = res.body.attributeCategoryMap || {}
+      const attributeCategoryMap = window.tenantAndDomain?.rsk_tenant_id === 'finance' ? res.body.attributeMultiCategoryMap || [] : res.body.attributeCategoryMap || []
       record.forEach(item => {
         if (item.type === 'feature' && featureCategoryMap[item.ruleNo]) {
           item.categoryName = featureCategoryMap[item.ruleNo]
