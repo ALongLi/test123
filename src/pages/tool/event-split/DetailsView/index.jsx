@@ -6,6 +6,7 @@ import { convertStrToExpression } from '@/utils/expression'
 import { isCanOption } from '@/utils/member'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProForm, {
+  ProFormDependency,
   ProFormGroup,
   ProFormList,
   ProFormSelect,
@@ -163,44 +164,50 @@ const DetailsView = ({ query }) => {
               />
             </ProFormGroup>
           </ProFormList>
-          <ProFormText
+          {/* <ProFormText
             name="splitPrimaryKey"
             label="拆分后结果唯一标记位"
             placeholder="请输入"
             rules={[{ required: true, message: '请输入' }]}
-          />
+          /> */}
 
-          <ProFormList
-            className="propError"
-            name="resultMergeFields"
-            label="结果合并字段"
-            creatorButtonProps={false}
-            copyIconProps={false}
-            deleteIconProps={false}
-            itemRender={({ listDom, action }) => (
-              <div
-                style={{
-                  display: 'inline-flex',
-                  marginInlineEnd: 25,
-                }}>
-                {listDom}
-                {action}
-              </div>
-            )}>
-            <Input.Group compact>
-              <ProFormText
-                allowClear={false}
-                width="xs"
-                name={['value']}
-                rules={[
-                  {
-                    required: true,
-                    message: '请输入',
-                  },
-                ]}
-              />
-            </Input.Group>
-          </ProFormList>
+          <ProFormSelect
+            name="resultMergeType"
+            label="返回结果明细"
+            valueEnum={{
+              2: '指定返回路径(list拼接)',
+              0: '不返回',
+              1: '默认返回list(MAP)',
+            }}
+            rules={[{ required: true, message: '请选择' }]}></ProFormSelect>
+
+          <ProFormDependency name={['resultMergeType']}>
+            {({ resultMergeType }) => {
+              if (resultMergeType == '1') {
+                return (
+                  <>
+                    <ProFormText
+                      name="resultMergePrimaryKey"
+                      label="拆分后结果唯一标记位"
+                      placeholder=""
+                      rules={[{ required: true, message: '不能为空' }]}
+                    />
+                  </>
+                )
+              } else if (resultMergeType == '2') {
+                return (
+                  <>
+                    <ProFormText
+                      name="resultMergePath"
+                      label="指定返回路径(list拼接)"
+                      placeholder=""
+                      rules={[{ required: true, message: '不能为空' }]}
+                    />
+                  </>
+                )
+              }
+            }}
+          </ProFormDependency>
         </Card>
       </ProForm>
       <CommonHistoryList

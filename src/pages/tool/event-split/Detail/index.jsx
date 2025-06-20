@@ -2,6 +2,7 @@ import { Button, Card, Col, Form, Input, message, notification, Row, Select, Spa
 import { useRef, useState } from 'react'
 
 import ProForm, {
+  ProFormDependency,
   ProFormDigit,
   ProFormGroup,
   ProFormList,
@@ -219,52 +220,54 @@ function Detail({ goto, query }) {
               />
             </ProFormGroup>
           </ProFormList>
-          <ProFormText
+          {/* <ProFormText
             name="splitPrimaryKey"
             label="拆分后结果唯一标记位"
             placeholder="请输入"
             rules={[{ required: true, message: '请输入' }]}
-          />
+          /> */}
           {/* <ProForm.Item name="resultMergeFields" label="结果合并字段">
             <TagList />
           </ProForm.Item> */}
 
-          <ProFormList
-            className="propError"
-            name="resultMergeFields"
-            label="结果合并字段"
-            creatorButtonProps={{
-              creatorButtonText: '新建',
-              icon: false,
-              type: 'link',
-              style: { width: 'unset' },
+          <ProFormSelect
+            name="resultMergeType"
+            label="返回结果明细"
+            valueEnum={{
+              2: '指定返回路径(list拼接)',
+              0: '不返回',
+              1: '默认返回list(MAP)',
             }}
-            copyIconProps={false}
-            deleteIconProps={{ tooltipText: '删除' }}
-            itemRender={({ listDom, action }) => (
-              <div
-                style={{
-                  display: 'inline-flex',
-                  marginInlineEnd: 25,
-                }}>
-                {listDom}
-                {action}
-              </div>
-            )}>
-            <Input.Group compact>
-              <ProFormText
-                allowClear={false}
-                width="xs"
-                name={['value']}
-                rules={[
-                  {
-                    required: true,
-                    message: '请输入',
-                  },
-                ]}
-              />
-            </Input.Group>
-          </ProFormList>
+            rules={[{ required: true, message: '请选择' }]}></ProFormSelect>
+
+          <ProFormDependency name={['resultMergeType']}>
+            {({ resultMergeType }) => {
+              if (resultMergeType == '1') {
+                return (
+                  <>
+                    <ProFormText
+                      name="resultMergePrimaryKey"
+                      label="拆分后结果唯一标记位"
+                      placeholder=""
+                      rules={[{ required: true, message: '不能为空' }]}
+                    />
+                  </>
+                )
+              } else if (resultMergeType == '2') {
+                return (
+                  <>
+                    <ProFormText
+                      name="resultMergePath"
+                      label="指定返回路径(list拼接)"
+                      placeholder=""
+                      rules={[{ required: true, message: '不能为空' }]}
+                    />
+                  </>
+                )
+              }
+            }}
+          </ProFormDependency>
+
           {type == 'edit' && (
             <Col span={24}>
               <ProFormTextArea
