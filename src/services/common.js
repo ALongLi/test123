@@ -235,7 +235,7 @@ export async function getAllScenesForCPS(param) {
 // 获取接入点
 export function getQConfig(property = 'domain', fileType = 'json') {
   return get({
-    url: 'slef/qconfig',
+    url: 'qconfig',
     method: 'GET',
     urlType: 'slef',
     params: {
