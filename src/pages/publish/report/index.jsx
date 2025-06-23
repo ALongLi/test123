@@ -507,13 +507,17 @@ class Index extends MyBasePage {
     if (!reportData.reportItems) {
       return []
     }
-    const newReportData = []
+    const newReportData = [],
+      subNewReportData = []
     //平台是CTRIP则取reportItems中数据，平台是TRIP取 tripReportItems数据
-    let datalist = []
+    let datalist = [],
+      subDetailList = []
     if (radioValue == 'CTRIP') {
       datalist = reportData.reportItems
+      subDetailList = reportData.subReportItems
     } else if (radioValue == 'TRIP') {
       datalist = reportData.tripReportItems
+      subDetailList = reportData.tripSubReportItems
     } else if (radioValue == 'TRAVIX') {
       datalist = reportData.travixReportItems
     }
@@ -563,7 +567,57 @@ class Index extends MyBasePage {
         newReportData.push(reportItem)
       })
     })
-    return newReportData
+
+    subDetailList.forEach((item, index) => {
+      item.epItems.forEach((epnoItem, epNoIndex) => {
+        const {
+          epNo,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        } = epnoItem
+        diffItems.forEach((diffitem, diffindex) => {
+          diffitem.key = `diff_${diffindex}`
+        })
+        this.epNos.push(epNo)
+        const reportItem = {
+          ...epnoItem,
+          key: index + '_' + epNo,
+          verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
+          startReportTime: item.startReportTime,
+          endReportTime: item.endReportTime,
+          //这个对像是用来标记，是否需要合并单元格， 表格中旁路验证时间段会有多个请求，要把时间段合并
+          mergeFirstObj: {
+            list: item.epItems.length,
+            index: epNoIndex,
+          },
+          version: item.version,
+          epNo: `${epNo}-${eventPoint.map[epNo]}`,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        }
+        subNewReportData.push(reportItem)
+      })
+    })
+
+    // return newReportData
+
+    return [newReportData, subNewReportData]
   }
   //甘特图显示
   ganntView = () => {
@@ -659,10 +713,10 @@ class Index extends MyBasePage {
       tenantId,
       webSiteList,
     } = this.state
-    const { webSite } = this.props
     const ep = this.props.eventPoint.map
-    const reportList = this.genTableData()
-    const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
+    const [reportList = [], subReportList = []] = this.genTableData()
+    debugger
+    // const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
       <div className="bgcffffff p24">
         <>
@@ -742,13 +796,27 @@ class Index extends MyBasePage {
                 toolBarRender={false}
                 bordered
                 columns={rpColummns?.list}
-                // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList} test
                 dataSource={reportList}
                 pagination={{
                   showSizeChanger: true,
                 }}
                 onRowClick={this.onRowClick}
               />
+
+              {subReportList.length > 0 && (
+                <>
+                  <ProTableView
+                    toolBarRender={false}
+                    bordered
+                    columns={rpColummns?.subList}
+                    dataSource={subReportList}
+                    pagination={{
+                      showSizeChanger: true,
+                    }}
+                    onRowClick={this.onRowClick}
+                  />
+                </>
+              )}
               {/* {isNSE && <DiffStat platform={radioValue} tenantId={tenantId} />} */}
               {<DiffStat platform={radioValue} tenantId={tenantId} />}
             </>
