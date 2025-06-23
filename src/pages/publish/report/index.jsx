@@ -1,6 +1,6 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, isTeant, platform, platformEnum, uniqueArr, urlTypeEnum } from '@/utils'
+import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
 import { Button, Radio, Select } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
@@ -12,12 +12,12 @@ const env = getEnv()
 import DiffStat from './components'
 
 import { getConfigInfosec } from '@/config'
+import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
+import { connect } from 'react-redux'
 import ByPassRes from './components/ByPassRes'
 import SceneTable from './components/SceneTable'
 import './index.ctc.css'
 import './index.less'
-import { connect } from 'react-redux'
-import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -75,14 +75,11 @@ class Index extends MyBasePage {
       const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
       // relatedTenants = body
       const { body: webSiteList } = await getWebSites(this.state.tenantId)
-      this.setState(
-        {
-          webSiteList,
-          relatedTenants: body,
-          radioValue: webSiteList[0]?.name || 'TRIP',
-        },
-        async () => {}
-      )
+      this.setState({
+        webSiteList,
+        relatedTenants: body,
+        radioValue: webSiteList[0]?.name || 'TRIP',
+      })
     }
     const reportData = (await this.queryReport()) || {}
     if (reportData.associatedReleaseTars?.length > 0) {

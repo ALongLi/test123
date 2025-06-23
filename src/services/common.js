@@ -123,7 +123,7 @@ export function getAllBwListNos(param) {
   })
 }
 // 获取名单库所有描述
-export async function getAllBwListNoDesc( param) {
+export async function getAllBwListNoDesc(param) {
   return get({
     url: `common/getAllBwListNoDesc`,
     param,
@@ -237,6 +237,7 @@ export function getQConfig(property = 'domain', fileType = 'json') {
   return get({
     url: 'slef/qconfig',
     method: 'GET',
+    prefixURL: 'slef',
     params: {
       fileName: property,
       fileType,
