@@ -333,7 +333,7 @@ function Index(props) {
     if (shouldAutoExpand()) {
       setExpandedRowKeys(prevKeys => [...prevKeys, dataSource[0].id])
     }
-  }, [dataSource, expandedRowKeys])
+  }, [dataSource])
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
