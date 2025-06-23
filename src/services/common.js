@@ -237,7 +237,7 @@ export function getQConfig(property = 'domain', fileType = 'json') {
   return get({
     url: 'slef/qconfig',
     method: 'GET',
-    prefixURL: 'slef',
+    urlType: 'slef',
     params: {
       fileName: property,
       fileType,
