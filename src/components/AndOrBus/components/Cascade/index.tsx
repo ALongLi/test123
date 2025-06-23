@@ -12,6 +12,8 @@ import { TreeNode } from 'antd/lib/tree-select'
 import { getAttrFeature } from '@/services/graph'
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
 import './index.scss'
 
 interface IProp {
@@ -223,7 +225,11 @@ class Calculate extends React.Component<IProp, IState> {
         })
       return data
     } catch (e) {
-      console.log('and|or初始左值特征时出错', e)
+      clogging.custom({
+        type:"error",
+        title:"and|or初始左值特征时出错",
+        message:e.message,
+      })
       return treeSelectData
     }
   }

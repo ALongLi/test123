@@ -48,6 +48,8 @@ import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
+import { getFCP,getLCP} from '@/utils/performance'
+import * as metric from '@/utils/metric'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -189,6 +191,20 @@ export default function Index() {
     })
     return () => {
       window.removeEventListener('storage', handleStorageChange)
+    }
+  }, [])
+
+  useEffect(() => {
+    const pageName=window.location.pathname
+    let timeOut=null
+    getFCP((value)=>{
+       metric.add({type:"FCP",pageName:pageName},value)
+    })
+     timeOut=getLCP((value)=>{
+      metric.add({type:"LCP",pageName:pageName},value)
+    })
+    return ()=>{
+      clearTimeout(timeOut)
     }
   }, [])
 
