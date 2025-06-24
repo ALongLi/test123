@@ -90,13 +90,20 @@ const Details = (props) => {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
-
     const inputCheck = await inputTableRef?.current?.checkForm()
     const outputCheck = await outputTableRef?.current?.checkForm()
     const inputRow = inputTableRef.current.getTableData() || []
     const outputRow = outputTableRef.current.getTableData() || []
+    // name/path 属性的空格
+    const trimProperties = (obj) => {
+      if (obj.name && typeof obj.name === 'string') obj.name = obj.name.trim()
+      if (obj.path && typeof obj.path === 'string') obj.path = obj.path.trim()
+      return obj
+    }
+    const processedInput = inputRow.map(trimProperties)
+    const processedOutput = outputRow.map(trimProperties)
     const param = {
-      addOrUpdate: inputRow.concat(outputRow),
+      addOrUpdate: processedInput.concat(processedOutput),
       ...values,
     }
     const result = await save(param, type) //test
