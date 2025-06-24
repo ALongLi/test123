@@ -67,7 +67,7 @@ function Index(props) {
       valueEnum: runtimeStatus,
     },
     {
-      title: '函数状态',
+      title: '状态',
       dataIndex: 'draftEnable',
       hideInSearch: true,
       render: (_, record) => {
@@ -92,11 +92,7 @@ function Index(props) {
       title: '更新人',
       dataIndex: 'updateUserName',
     },
-    {
-      title: '脚本内容',
-      dataIndex: 'scriptBody',
-      hideInTable: true,
-    },
+
     {
       title: '更新时间',
       dataIndex: 'updateAt',
