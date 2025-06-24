@@ -7,43 +7,59 @@ export default function EventSplit({ eventId }) {
   const [dataSource, setDataSource] = React.useState({})
   const [splitEventList, setSplitEventList] = React.useState([])
   // 事件拆分结果展示
-  const columns = [
-    {
-      title: '上游消费最终结果',
-      dataIndex: 'finalResult',
-      valueType: 'jsonCode',
-      width: 200,
-    },
-  ]
-  splitEventList.forEach((item) => {
-    columns.push({
-      title: (
-        <>
-          <div className="text-center">
-            子事件({item.eventId})
-            <br />
-            <a
-              href={`/event-query/detailsView?eventId=${item.eventId}`}
-              target="_blank"
-              rel="noopener noreferrer">
-              事件详情
-            </a>
-          </div>
-        </>
-      ),
-      dataIndex: item.eventId,
-      valueType: 'jsonCode',
-      width: 200,
-    })
+  const columns = []
+  splitEventList.forEach((item, i) => {
+    if (i === 0) {
+      // 母单
+      columns.push({
+        title: (
+          <>
+            <div className="text-center">
+              母事件({item.eventId})
+              <br />
+              <a
+                href={`/event-query/detailsView?eventId=${item.eventId}`}
+                target="_blank"
+                rel="noopener noreferrer">
+                事件详情
+              </a>
+            </div>
+          </>
+        ),
+        dataIndex: item.eventId,
+        valueType: 'jsonCode',
+        width: 200,
+      })
+    } else {
+      columns.push({
+        title: (
+          <>
+            <div className="text-center">
+              子事件({item.eventId})
+              <br />
+              <a
+                href={`/event-query/detailsView?eventId=${item.eventId}`}
+                target="_blank"
+                rel="noopener noreferrer">
+                事件详情
+              </a>
+            </div>
+          </>
+        ),
+        dataIndex: item.eventId,
+        valueType: 'jsonCode',
+        width: 200,
+      })
+    }
   })
   useAsyncEffect(async () => {
     const { body } = await getEventSplitResult(eventId)
 
     const result = {
-      finalResult: JSON.stringify(body.mainEventResult.finalResult),
+      [body.mainEventResult.eventId]: JSON.stringify(body.mainEventResult.finalResult),
     }
 
-    setSplitEventList(body.splitEventResult)
+    setSplitEventList([body.mainEventResult, ...body.splitEventResult])
     body.splitEventResult.forEach((item) => {
       result[item.eventId] = JSON.stringify(item.finalResult)
     })
