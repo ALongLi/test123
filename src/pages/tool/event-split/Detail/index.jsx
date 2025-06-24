@@ -63,6 +63,8 @@ function Detail({ goto, query }) {
         condition,
         condition_expr: condition.expr,
         condition_condition: condition.conditions,
+        configNo: type === 'copy' ? `${body?.configNo}_copy` : body?.configNo,
+
         resultMergeFields: body?.resultMergeFields?.map((v) => ({ value: v })) || [],
       })
     }
