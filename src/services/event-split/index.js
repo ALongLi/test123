@@ -7,6 +7,7 @@ import { get, post } from '@/config/request'
 export function getEventSplitList(param) {
   return post({
     url: 'eventSplit/queryPageList',
+    showMsg: true,
     param,
   })
 }

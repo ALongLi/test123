@@ -73,11 +73,11 @@ function Detail({ goto, query }) {
    * @param {Object} values
    */
   const submit = useLockFn(async (values) => {
+    if (type == 'copy') delete details.id
     const res = await saveEventSplit({
       ...details,
       ...values,
       condition: convertExpressionToStr(values?.condition),
-
       resultMergeFields: values?.resultMergeFields?.map((v) => v.value) || [],
     })
 
