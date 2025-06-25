@@ -66,7 +66,6 @@ export async function save(param) {
     url: 'standardAttribute/save',
     method: 'POST',
     param,
-    showMsg: 'notification',
   })
 }
 // 批量申请上下线

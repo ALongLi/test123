@@ -8,7 +8,6 @@ export function save(param) {
   return post({
     url: 'postRouteV2/save',
     param,
-    showMsg: 'notification',
   })
 }
 //删除
