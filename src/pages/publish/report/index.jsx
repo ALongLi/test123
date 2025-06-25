@@ -835,6 +835,24 @@ class Index extends MyBasePage {
                 onSampleClick={this.onSampleClick}
                 dataSource={reportData.sceneReportData}
               />
+
+              {subReportList.length > 0 && (
+                <>
+                  <div className="diff-item-title">变更详情统计拆分子事件</div>
+
+                  <ProTableView
+                    headerTitle="子单报告"
+                    toolBarRender={false}
+                    bordered
+                    columns={rpColummns?.subList}
+                    dataSource={subReportList}
+                    pagination={{
+                      showSizeChanger: true,
+                    }}
+                    onRowClick={this.onRowClick}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
