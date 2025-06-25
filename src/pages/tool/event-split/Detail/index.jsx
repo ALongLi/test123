@@ -126,6 +126,8 @@ function Detail({ goto, query }) {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
+                  disabled={type === 'edit'}
+
                   // mode="multiple"
                 >
                   {writeList?.map((v) => {
@@ -144,6 +146,7 @@ function Detail({ goto, query }) {
                 name="configNo"
                 label="配置名称"
                 placeholder="请输入"
+                disabled={type === 'edit'}
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
