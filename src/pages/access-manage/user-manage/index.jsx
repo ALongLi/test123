@@ -179,9 +179,9 @@ function TableList({ goto }) {
       width: 300,
       render: (text, record) => {
         const allRiskDomain = {
-          ...record?.allowViewRiskDomain,
-          ...record?.allowEditRiskDomain,
-          ...record?.allowPublishRiskDomain,
+          ...record?.dataAccess?.allowViewRiskDomain,
+          ...record?.dataAccess?.allowEditRiskDomain,
+          ...record?.dataAccess?.allowPublishRiskDomain
         }
         const idMapArray = Object.entries(allRiskDomain)
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }))

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
+import React, { useState, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import {
   Form,
@@ -10,25 +10,19 @@ import {
   Space,
   Button,
   message,
-  notification,
-  TreeSelect,
   Modal,
   Upload,
 } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 const { TextArea } = Input
-import { connect } from 'react-redux'
 import { save, exportContract, jsonParse } from '@/services/business-contract'
 import styles from './index.module.scss'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { querystring } from '@ctrip/nfes-util'
-import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import ProForm from '@ant-design/pro-form'
 import { generateUUID } from '@/utils'
 import { getNSEFetchUrl } from '@/config'
-// import EditTableBus from '../../component/EditTableBus'
-import { EditTableBus, History } from '../../component'
+import { EditTableBus } from '../../component'
 import MyEditor from '@/components/MyEditor'
-import { cloneDeep } from 'lodash-es'
+import { v4 as uuidv4 } from 'uuid'
 import './index.ctc.css'
 
 const FormItem = Form.Item
@@ -42,6 +36,23 @@ const layout = {
     sm: { span: 10 },
   },
 }
+function processFields(fields, level = 0) {
+  return fields.map(field => {
+    const { configNo, children, ...rest } = field
+    const processed = {
+      id: uuidv4(),
+      level,  // 添加层级字段
+      ...rest
+    }
+
+    // 递归处理子字段时层级+1
+    if (children?.length) {
+      processed.children = processFields(children, level + 1)
+    }
+    return processed
+  })
+}
+
 
 const Details = (props) => {
   const { query, goto } = props
@@ -59,11 +70,14 @@ const Details = (props) => {
           tmp.output.push(item)
         }
       })
+    } else if (type == 'copy') {
+      tmp.input = processFields(details.fields?.requestFieldList || [])
+      tmp.output = processFields(details.fields?.responseFieldList || [])
     }
     return tmp
   })
   const [form] = Form.useForm()
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
   // 契约-入参信息
   const inputTableRef = useRef()
   // 契约-出参信息
@@ -71,8 +85,8 @@ const Details = (props) => {
   const areaRef = useRef()
 
   const submit = async () => {
-    const values=form.getFieldsValue()
-    if(type=='edit' && !values.comment){
+    const values = form.getFieldsValue()
+    if (type == 'edit' && !values.comment) {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
@@ -241,6 +255,7 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
+          desc: type === 'copy' ? `${details.desc || ''}_copy` : details.desc
         }}
         onFinish={submit}>
         <Card title="基础信息">
@@ -256,7 +271,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type == 'edit'}>
-                  {eventPointWrite?.writeList?.map((v) => {
+                  {eventPointRead?.readList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
@@ -276,24 +291,26 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        <Card className="df jcr">
-          <Button
-            type="primary"
-            className="mr10"
-            onClick={() => {
-              setIsOpen(true)
-            }}>
-            报文导入
-          </Button>
-          <Button type="primary" className="mr10" onClick={exportContr}>
-            契约导出
-          </Button>
-          <Upload {...uploadProps}>
-            <Button type="primary" icon={<UploadOutlined />}>
-              契约导入
+        {(type === 'edit' || type === 'add') && (
+          <Card className="df jcr">
+            <Button
+              type="primary"
+              className="mr10"
+              onClick={() => {
+                setIsOpen(true)
+              }}>
+              报文导入
             </Button>
-          </Upload>
-        </Card>
+            <Button type="primary" className="mr10" onClick={exportContr}>
+              契约导出
+            </Button>
+            <Upload {...uploadProps}>
+              <Button type="primary" icon={<UploadOutlined />}>
+                契约导入
+              </Button>
+            </Upload>
+          </Card>
+        )}
         <Col span={24}>
           <Card title={'契约入参'}>
             <EditTableBus

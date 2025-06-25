@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-28 10:29:49
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-04-21 17:27:16
+ * @LastEditTime: 2025-05-28 15:41:20
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideInput.tsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -77,7 +77,7 @@ const checkBoxChange = (val:object, index: number) =>{
                       </Select>
                     </Form.Item>
                   </Col>
-                  <Col span={11}>
+                  <Col span={12}>
                     <Form.Item
                       {...field}
                       name={[field.name, 'columnValue']}

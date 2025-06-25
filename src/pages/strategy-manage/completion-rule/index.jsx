@@ -299,7 +299,7 @@ function Index(props) {
                 key="add"
                 type="primary"
                 onClick={() => {
-                  goto(`/strategy-manage/completion/rule/details?type=add`)
+                  window.open(`/strategy-manage/completion/rule/details?type=add`)
                 }}>
                 新建
               </Button>

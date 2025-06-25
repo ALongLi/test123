@@ -33,7 +33,11 @@ export default (props) => {
 
   useAsyncEffect(async () => {
     if (visible) {
-      const { body } = await getAccessTree()
+      const { body } = await getAccessTree(
+        {
+           system:'nse'
+        }
+      )
       setTreeData(body || [])
       if (modalType == 'edit') {
         // const { body, code, message: msg } = await tenantDetail(tableRowData.code)
@@ -100,14 +104,22 @@ export default (props) => {
             const { code, body } = await saveAccess({
               ...detail,
               ...values,
+              system: 'nse',
             })
             if (code == 0) {
               // if (getEnv() == 'pro') {
               // if (window.domainMap.tacFwsWeb) {
               // 同步到FWS环境
-              const { code } = await saveSyncAccess({
-                ...body,
-              })
+              // 此接口废弃不用 2025.05.09
+              // const { code } = await saveSyncAccess({
+              //   ...body,
+              // })
+              // 生产环境配置完成后  需要自动同步到FWS环境  调一个接口 域名为fuw环境的 自动同步
+              if (getEnv() == 'pro' && window.domainMap.tacFwsWeb){
+                const { code } = await saveSyncAccess({
+                  ...body,
+                })
+              }
 
               message.success('操作成功')
               props.reload()

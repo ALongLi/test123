@@ -45,17 +45,17 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPointWrite={},
+    eventPointWrite = {},
     id,
   } = props
-  const {writeList=[]}=eventPointWrite
+  const { writeList = [] } = eventPointWrite
   const { domainList } = useRouteLoaderData('root-layout')
 
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
   const metricRef = useRef(null)
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const monitorEnum = await getMonitorEnum()
       setEnumData(monitorEnum.body || {})
     })()
@@ -96,9 +96,9 @@ const Details = (props) => {
       sitemonConfig,
     }
     let alertFlag = false
-    items.forEach(({ alertConfigs,name }) => {
-      if(!name){
-        alertFlag=true
+    items.forEach(({ alertConfigs, name }) => {
+      if (!name) {
+        alertFlag = true
       }
       alertConfigs.forEach(({ alertConditions }) => {
         alertConditions.forEach(({ nparam, xparam }) => {

@@ -241,8 +241,10 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/tool/cutflow-rules/details?type=copy&configNo=${record.configNo}`}>
+                onClick={() => {
+                  window.open(`/tool/cutflow-rules/details?type=copy&configNo=${record.configNo}`)
+                }}
+              >
                 复制
               </LinkButton>,
             ]
@@ -413,7 +415,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['decision_cut_flow:edit', 'B00000149'])}
               onClick={() => {
-                goto(`/tool/cutflow-rules/details?type=add`)
+                window.open(`/tool/cutflow-rules/details?type=add`)
               }}>
               新建
             </Button>,

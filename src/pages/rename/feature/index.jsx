@@ -100,8 +100,8 @@ function TableList(props) {
            
               <LinkButton
                 key="edit"
-                goto={goto}
-                href={`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=view`}>
+                onClick={() => { window.open(`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=view`) }}
+              >
                 查看
               </LinkButton>
           </>,

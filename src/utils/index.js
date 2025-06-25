@@ -16,7 +16,7 @@ export {
   getFatEnv,
   convertOfflineKeyToMap
 } from './common'
-export { getEnv } from './env'
+export { getEnv,getEnvMap } from './env'
 
 export const platformEnum = {
   SC: 'sc',

@@ -1,15 +1,13 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, Input } from 'antd'
-import { PlusOutlined, PlusCircleTwoTone, MinusCircleTwoTone } from '@ant-design/icons'
-import { getDetail, queryFieldList, save } from '@/services/business-contract'
-import { contractType } from './config'
-import { cloneDeep } from 'lodash-es'
+import { Form, Button, Select, message, Modal, Input } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
+import { queryFieldList, save, getFieldTypeEnum } from '@/services/business-contract'
 import './EditTableBus.ctc.css'
 
 function Index(props) {
   const {
-    query: { epNo,type},
+    query: { epNo, type },
     fieldsData,
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
@@ -35,15 +33,28 @@ function Index(props) {
     })
   }
   const newfieldsData = recursion(fieldsData)
+  console.log("🚀 ~ Index ~ newfieldsData:", newfieldsData)
 
   const [dataSource, setDataSource] = useState(newfieldsData)
+  console.log("🚀 ~ Index ~ dataSource:", dataSource)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState(ids)
+  const [fieldTypeEnum, setFieldTypeEnum] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
   const paramRef = useRef({})
+  useEffect(() => {
+    const fetchFieldTypeEnum = async () => {
+      const res = await getFieldTypeEnum()
+      if (res.code == '0') {
+        const { body } = res
+        setFieldTypeEnum(body)
+      }
+    }
+    fetchFieldTypeEnum()
+  }, [])
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 3
     if (isAdd) {
@@ -71,18 +82,18 @@ function Index(props) {
             children:
               item?.children?.length > 0
                 ? [
-                    ...item.children,
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ]
+                  ...item.children,
+                  {
+                    id: addId,
+                    level: level + 1,
+                  },
+                ]
                 : [
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ],
+                  {
+                    id: addId,
+                    level: level + 1,
+                  },
+                ],
           }
         } else {
           if (item.children) {
@@ -118,6 +129,7 @@ function Index(props) {
         parent: parent,
         path: path,
         configNo: item.configNo,
+        jsonFormatted: item.jsonFormatted,
       }
       if (item.children) {
         //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -128,7 +140,7 @@ function Index(props) {
   }
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
-    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true,isEdit:type=='view'?false:true })
+    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true, isEdit: type == 'view' ? false : true })
     if (childNode.body?.length == 0) {
       return
     }
@@ -173,12 +185,19 @@ function Index(props) {
     {
       title: '类型',
       dataIndex: 'type',
-      valueEnum: contractType,
+      // valueEnum: contractType,
+      valueType: 'select',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      fieldProps: (form, { entity }) => ({
+        options: fieldTypeEnum.map(item => ({ label: item.value, value: item.value })),
+        onChange: () => {
+          formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
+        }
+      })
     },
     {
       title: '是否必填',
@@ -187,7 +206,7 @@ function Index(props) {
         Y: '是',
         N: '否',
       },
-      width:"100px",
+      width: "100px",
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -197,11 +216,6 @@ function Index(props) {
     {
       title: '字段描述',
       dataIndex: 'desc',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
     },
     {
       title: '枚举备注',
@@ -211,6 +225,33 @@ function Index(props) {
           rules: [{ required: false, message: '此项为必填项' }],
         }
       },
+    },
+    {
+      title: '是否为json格式',
+      dataIndex: 'jsonFormatted',
+      valueType: 'select',
+      fieldProps: (form, { entity }) => {
+        // 通过entity获取当前行数据
+        const currentType = entity.type
+        const isDefault = entity.isDefault
+        const fieldType = fieldTypeEnum.find(item => item.value === currentType)
+        const isNType = fieldType?.key === 'N'
+        return {
+          allowClear: true,
+          options: [
+            {
+              label: '是',
+              value: true,
+              disabled: isNType, // 当类型key为N时禁用"是"选项
+            },
+            {
+              label: '否',
+              value: false,
+            },
+          ],
+          disabled: isDefault
+        }
+      }
     },
     {
       title: '操作',
@@ -326,13 +367,13 @@ function Index(props) {
         })
         .map((item) => {
           if (item.children) {
-            const newchild=filterTreeArray(item.children, bList)
-            item.children =newchild.length>0?newchild:null
+            const newchild = filterTreeArray(item.children, bList)
+            item.children = newchild.length > 0 ? newchild : null
           }
           return item
         })
     }
-    const newdata = filterTreeArray(dataSource,ids)
+    const newdata = filterTreeArray(dataSource, ids)
     console.log(newdata)
     setDataSource(newdata)
     setSelectedRowKeys([])
@@ -365,6 +406,7 @@ function Index(props) {
             validateType: validateType,
             configNo: row.configNo,
             remark: row.remark,
+            jsonFormatted: row.jsonFormatted,
           }
           if (row.id.indexOf('add_') == '-1') {
             //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
@@ -392,7 +434,7 @@ function Index(props) {
       return rowData
     },
     reset: async () => {
-      const fieldList = await queryFieldList({ epNo, isDraft: true,isEdit:type=='view'?false:true  })
+      const fieldList = await queryFieldList({ epNo, isDraft: true, isEdit: type == 'view' ? false : true })
       const param = fieldList.body?.filter((item) => {
         return item.validateType == validateType
       })
@@ -413,11 +455,9 @@ function Index(props) {
     if (required) {
       param.required = required == 'Y' ? true : false
     }
-    param['isEdit']=type=='view'?false:true 
+    param['isEdit'] = type == 'view' ? false : true
     const res = await queryFieldList(param)
-
     const newdata = recursion(res.body)
-
     setDataSource(newdata)
     setEditableRowKeys([])
     setSelectedRowKeys([])
@@ -427,39 +467,43 @@ function Index(props) {
   return (
     <div>
       <div className="df aic ml20 mb20">
-        <div className="df aic mr20">
-          <div className="w90">字段名称:</div>
-          <Input
-            onChange={(e) => {
-              paramRef.current.name = e.target.value
-            }}
-          />
-        </div>
-        <div className="df aic mr20">
-          <div className="w90">字段描述:</div>
-          <Input
-            onChange={(e) => {
-              paramRef.current.desc = e.target.value
-            }}
-          />
-        </div>
-        <div className="df aic mr20">
-          <div className="w70">是否必填:</div>
-          <Select
-            style={{ width: '200px' }}
-            options={[
-              { label: '是', value: 'Y' },
-              { label: '否', value: 'N' },
-            ]}
-            allowClear
-            onChange={(value) => {
-              paramRef.current.required = value
-            }}
-          />
-        </div>
-        <Button type="primary" className="mr20" onClick={queryField}>
-          查询
-        </Button>
+        {type === 'view' && (
+          <>
+            <div className="df aic mr20">
+              <div className="w90">字段名称:</div>
+              <Input
+                onChange={(e) => {
+                  paramRef.current.name = e.target.value
+                }}
+              />
+            </div>
+            <div className="df aic mr20">
+              <div className="w90">字段描述:</div>
+              <Input
+                onChange={(e) => {
+                  paramRef.current.desc = e.target.value
+                }}
+              />
+            </div>
+            <div className="df aic mr20">
+              <div className="w70">是否必填:</div>
+              <Select
+                style={{ width: '200px' }}
+                options={[
+                  { label: '是', value: 'Y' },
+                  { label: '否', value: 'N' },
+                ]}
+                allowClear
+                onChange={(value) => {
+                  paramRef.current.required = value
+                }}
+              />
+            </div>
+            <Button type="primary" className="mr20" onClick={queryField}>
+              查询
+            </Button>
+          </>
+        )}
         {type != 'view' && (
           <>
             <Button

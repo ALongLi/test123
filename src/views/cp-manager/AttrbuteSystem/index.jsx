@@ -115,8 +115,8 @@ function TableList(props) {
           <AuthWrapper auth={['system_attribute:view', 'FP30609', 'B00000206']} key="view">
             <LinkButton
               key="view"
-              href={`/cp-manager/attrbute-system/detailsView?ruleNo=${record?.code}`}
-              goto={goto}>
+              onClick={() => { window.open(`/cp-manager/attrbute-system/detailsView?ruleNo=${record?.code}`) }}
+            >
               查看
             </LinkButton>
           </AuthWrapper>,
@@ -125,8 +125,8 @@ function TableList(props) {
               <Space>
                 <LinkButton
                   key="copy"
-                  goto={goto}
-                  href={`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`}>
+                  onClick={() => { window.open(`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`) }}
+                >
                   复制
                 </LinkButton>
               </Space>

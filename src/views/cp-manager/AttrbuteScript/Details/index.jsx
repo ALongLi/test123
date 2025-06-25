@@ -132,13 +132,13 @@ const Details = (props) => {
         attributeDataType: selectObj[0].dataType || '',
         attributeCategory: selectObj[0].categoryCode || '',
         defaultValue: selectObj[0].defaultValue || '',
-        valueScript: selectObj[0].valueScript || '',
+        // valueScript: selectObj[0].valueScript || '', //修改属性名称时，脚本信息不带出
       })
     }
   }
   // 模糊查询属性字典 --end
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
@@ -508,7 +508,7 @@ const Details = (props) => {
               // min={1}
               copyIconProps={false}
               deleteIconProps={false}
-              // deleteIconProps={{tooltipText: '删除' }}
+            // deleteIconProps={{tooltipText: '删除' }}
             >
               {(f, index, action) => {
                 console.log('详情回显', f, index, action)

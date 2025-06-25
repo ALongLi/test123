@@ -29,89 +29,38 @@ function CreateForm(props) {
     roles,
   } = props
   const [demandForm] = Form.useForm()
-  // const [attrVisible, setAttrVisible] = useState(false)
-  // 脚本编辑
-  // const [scriptVisible, setScriptVisible] = useState(false)
-  // const [valueScript, setValueScript] = useSetState({
-  //   value: '',
-  //   rowKey: '',
-  //   valueType: '',
-  // })
   const [attributList, setAttributList] = useState([])
   const [attribuMap, setAttribuMap] = useState([])
 
   useEffect(() => {
-    //     attributeType
-    // :
-    // "System"
-    // categoryCode
-    // :
-    // "system"
-    // if (isTeant) {
-    //   demandFormValues.attributeType = 'System'
-    //   demandFormValues.categoryCode = 'sys_system'
-    // }
     demandForm.setFieldsValue({
       ...demandFormValues,
       categoryCodess: 'invalid fields',
     })
   }, [demandFormValues, demandForm])
-  // 脚本编辑
-  // const handleScript = async (val) => {
-  //   const { dataType, code, attributeType } = demandForm.getFieldsValue([
-  //     'dataType',
-  //     'code',
-  //     'attributeType',
-  //     val,
-  //   ])
-  //   let formatName = ''
-  //   if (code && attributeType == 'Complex') {
-  //     formatName = code
-  //       .sort((a, b) => a.localeCompare(b))
-  //       .reduce((previous, current) => {
-  //         previous += '$' + attribuMap[current].split('丨')[0].trim() + '+"_"+'
-  //         // previous += current + '_'
-  //         return previous
-  //       }, '')
-  //     formatName = 'return ' + formatName.substring(0, formatName.length - 5) + ';'
-  //   }
-  //   setValueScript({
-  //     value: demandFormValues[val] || formatName,
-  //     rowKey: val,
-  //     valueType: dataType || null,
-  //   })
-  //   setScriptVisible(true)
-  // }
-  // const handleOk = (val) => {
-  //   const { rowKey } = valueScript
-  //   demandForm.setFieldsValue({
-  //     [rowKey]: val || '',
-  //   })
-  //   setScriptVisible(false)
-  // }
   /**
    * 提交
    */
   const submit = async () => {
     const fieldsValue = await demandForm.validateFields()
-    const { complexAttrs, attributeType, code } = fieldsValue
+    const { code } = fieldsValue
     let formatValue = {}
-    if (code && attributeType == 'Complex') {
-      formatValue = complexAttrs
-        .sort((a, b) => a.localeCompare(b))
-        .reduce(
-          (previous, current) => {
-            const checkCode = attribuMap[current].split('丨')[0].trim()
-            previous.valueScript += '$' + checkCode + '+"_"+'
-            return previous
-          },
-          {
-            valueScript: '',
-          }
-        )
-      formatValue.valueScript =
-        'return ' + formatValue.valueScript.substring(0, formatValue.valueScript.length - 5) + ';'
-    }
+    // if (code && attributeType == 'Complex') {
+    //   formatValue = complexAttrs
+    //     .sort((a, b) => a.localeCompare(b))
+    //     .reduce(
+    //       (previous, current) => {
+    //         const checkCode = attribuMap[current].split('丨')[0].trim()
+    //         previous.valueScript += '$' + checkCode + '+"_"+'
+    //         return previous
+    //       },
+    //       {
+    //         valueScript: '',
+    //       }
+    //     )
+    //   formatValue.valueScript =
+    //     'return ' + formatValue.valueScript.substring(0, formatValue.valueScript.length - 5) + ';'
+    // }
     formatValue.code = code?.trim()
     await onSubmit({
       ...demandFormValues,
@@ -126,33 +75,33 @@ function CreateForm(props) {
       demandForm.setFieldsValue({
         name: '',
         code: undefined,
-        dataType: val === 'Complex' ? 'STRING' : '',
+        dataType: '',
         // dataType: '',
       })
     }
   }
-  // 属性名称切换联动
-  const codeChange = (val) => {
-    if (val) {
-      const formparams = demandForm.getFieldsValue()
-      if (val && formparams.attributeType == 'Complex' && type == 'add') {
-        let formatObj = val
-          .sort((a, b) => a.localeCompare(b))
-          .reduce(
-            (previous, current) => {
-              previous.name += attribuMap[current].split('丨')[1].trim() + '_'
-              previous.code += current + '_'
-              return previous
-            },
-            { code: '', name: '' }
-          )
-        formatObj.name = formatObj.name.substring(0, formatObj.name.length - 1)
-        formatObj.code = formatObj.code.substring(0, formatObj.code.length - 1)
-        const { name, code } = formatObj
-        demandForm.setFieldsValue({ name, code })
-      }
-    }
-  }
+  // // 属性名称切换联动
+  // const codeChange = (val) => {
+  //   if (val) {
+  //     const formparams = demandForm.getFieldsValue()
+  //     if (val && formparams.attributeType == 'Complex' && type == 'add') {
+  //       let formatObj = val
+  //         .sort((a, b) => a.localeCompare(b))
+  //         .reduce(
+  //           (previous, current) => {
+  //             previous.name += attribuMap[current].split('丨')[1].trim() + '_'
+  //             previous.code += current + '_'
+  //             return previous
+  //           },
+  //           { code: '', name: '' }
+  //         )
+  //       formatObj.name = formatObj.name.substring(0, formatObj.name.length - 1)
+  //       formatObj.code = formatObj.code.substring(0, formatObj.code.length - 1)
+  //       const { name, code } = formatObj
+  //       demandForm.setFieldsValue({ name, code })
+  //     }
+  //   }
+  // }
 
   useAsyncEffect(async () => {
     if (createModalVisible) {
@@ -236,32 +185,32 @@ function CreateForm(props) {
               options={
                 platform == platformEnum.TENANT
                   ? [
-                      {
-                        label: '系统属性',
-                        value: 'System',
-                      },
-                    ]
+                    {
+                      label: '系统属性',
+                      value: 'System',
+                    },
+                  ]
                   : [
-                      {
-                        label: '单属性',
-                        value: 'Single',
-                        // disabled: !roles?.includes('B00000020'),
-                      },
-                      {
-                        label: '拼接属性',
-                        value: 'Complex',
-                        // disabled: !roles?.includes('B00000023'),
-                      },
-                      // {
-                      //   label: '系统属性',
-                      //   value: 'System',
-                      //   disabled: !roles?.includes('attribute_dict_complex:edit'),
-                      // },
-                    ].filter(Boolean)
+                    {
+                      label: '单属性',
+                      value: 'Single',
+                      // disabled: !roles?.includes('B00000020'),
+                    },
+                    // {
+                    //   label: '拼接属性',
+                    //   value: 'Complex',
+                    //   // disabled: !roles?.includes('B00000023'),
+                    // },
+                    // {
+                    //   label: '系统属性',
+                    //   value: 'System',
+                    //   disabled: !roles?.includes('attribute_dict_complex:edit'),
+                    // },
+                  ].filter(Boolean)
               }></Select>
           </FormItem>
 
-          <ProFormDependency name={['attributeType']}>
+          {/* <ProFormDependency name={['attributeType']}>
             {({ attributeType }) => {
               if (attributeType == 'Complex') {
                 return (
@@ -281,7 +230,7 @@ function CreateForm(props) {
                 )
               }
             }}
-          </ProFormDependency>
+          </ProFormDependency> */}
           <ProFormBeforeText
             name="code"
             label="属性名称"
@@ -294,9 +243,6 @@ function CreateForm(props) {
           </FormItem>
           <ProFormDependency name={['attributeType']}>
             {({ attributeType }) => {
-              if (attributeType === 'Complex') {
-                // demandForm.setFieldsValue({ dataType: 'STRING' })
-              }
               return (
                 <FormItem
                   name="dataType"
@@ -305,7 +251,7 @@ function CreateForm(props) {
                   <Select
                     allowClear
                     placeholder="请选择"
-                    disabled={type === 'view' || type === 'edit' || attributeType == 'Complex'}>
+                    disabled={type === 'view' || type === 'edit'}>
                     {attributeDataTypeSelect?.map((item) => (
                       <Option value={item.key} key={item.key}>
                         {item.value}
@@ -317,12 +263,12 @@ function CreateForm(props) {
             }}
           </ProFormDependency>
 
-          <FormItem
+          {/* <FormItem
             name="defaultValue"
             label="缺省默认"
             rules={[{ required: false, message: '请输入缺省默认！' }]}>
             <Input placeholder="请输入缺省默认" disabled={type === 'view'}></Input>
-          </FormItem>
+          </FormItem> */}
           <FormItem name="remark" label="属性备注">
             <Input placeholder="请输入属性备注" disabled={type === 'view'}></Input>
           </FormItem>
@@ -339,9 +285,9 @@ function CreateForm(props) {
               <TextArea rows={4} placeholder="请输入取值脚本" disabled={type === 'view'} />
             )}
           </FormItem> */}
-          <FormItem name="validationScript" label="校验脚本">
+          {/* <FormItem name="validationScript" label="校验脚本">
             <TextArea rows={4} placeholder="可以为空，不写就是没有" disabled={type === 'view'} />
-          </FormItem>
+          </FormItem> */}
         </Form>
       </>
     )

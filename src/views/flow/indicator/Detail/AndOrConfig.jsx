@@ -12,7 +12,13 @@ import { generateid } from '@/components/AndOr/utility'
 import { findItem } from '@/components/AndOrBus/components/Cascade'
 import { getAttrFeature } from '@/services/graph'
 import { getAuthDomainKey } from '@/utils'
-import { CopyOutlined, DeleteOutlined, PlusCircleOutlined, FileTextOutlined } from '@ant-design/icons'
+import {
+  CopyOutlined,
+  DeleteOutlined,
+  PlusCircleOutlined,
+  FileTextOutlined,
+  EyeTwoTone
+} from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { TreeNode } from 'antd/lib/tree-select'
 import { cloneDeep } from 'lodash-es'
@@ -67,10 +73,10 @@ function renderNode(param) {
   const arr = param?.replace(/\)/g, '')?.split('(')
   const node = Array.isArray(arr)
     ? arr?.map((item, i) => (
-      <span key={i} style={COLOR_ARR[i]}>
-        {i > 0 ? `(${item})` : item}
-      </span>
-    ))
+        <span key={i} style={COLOR_ARR[i]}>
+          {i > 0 ? `(${item})` : item}
+        </span>
+      ))
     : param
   return (
     <p key={param} style={{ margin: '0', wordBreak: 'break-all', wordWrap: 'break-word' }}>
@@ -174,8 +180,9 @@ export function renderTreeNode(attrFeature) {
         selectable={false}
         value={item.code}
         title={
-          <b style={{ color: '#003DD8' }}>{`${item.title}${item.shared == true ? '(共享)' : ''
-            }`}</b>
+          <b style={{ color: '#003DD8' }}>{`${item.title}${
+            item.shared == true ? '(共享)' : ''
+          }`}</b>
         }>
         {item.name === 'prop' ? renderAttr(item) : renderFeature(item)}
       </TreeNode>
@@ -305,6 +312,21 @@ function AndOrConfig({
       document.execCommand('copy')
       document.body.removeChild(textarea)
       message.success('复制成功')
+    }
+  }
+  const toDetailForType = (rowValue) => {
+    let { leftValue = '', leftType } = rowValue || {}
+    leftValue = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
+    switch (leftType) {
+      case 'feature':
+        window.open(`/feature-manage/feature/detailsView?ruleNo=${leftValue}`)
+        break
+      case 'attr':
+        window.open(`/cp-manager/attribute?ruleNo=${leftValue}`)
+        break
+      case 'indicator':
+        window.open(`/flow/deciFlow/detailsView?ruleNo=${masterFlowNo}`)
+        break
     }
   }
 
@@ -441,9 +463,9 @@ function AndOrConfig({
                         })
                       },
                     }}
-                  // itemRender={({ listDom, action }) => {
-                  //   return <div className="cus-container">{listDom}</div>
-                  // }}
+                    // itemRender={({ listDom, action }) => {
+                    //   return <div className="cus-container">{listDom}</div>
+                    // }}
                   >
                     {(f, index, action, count) => {
                       // console.log(f, index, action, count)
@@ -455,7 +477,11 @@ function AndOrConfig({
                                 name="leftValue"
                                 rules={[{ required: true, message: '不能为空' }]}>
                                 <TreeSelect
-                                  style={{ width: '300px', backgroundColor: 'pink', position: 'relative' }}
+                                  style={{
+                                    width: '300px',
+                                    backgroundColor: 'pink',
+                                    position: 'relative',
+                                  }}
                                   placeholder="请选择左值(特征、属性、指标)"
                                   // onBlur={this.handleSelectLeftBlur}
                                   // onFocus={this.handleSelectLeftFocus}
@@ -475,15 +501,35 @@ function AndOrConfig({
                               </ProForm.Item>
                               <ProFormDependency key="leftValue" name={['leftValue']}>
                                 {({ leftValue }) => {
-                                  return leftValue?<Tooltip placement="top" title="复制信息">
-                                    <Button
-                                      icon={<FileTextOutlined className="calculate__con_leftselect-btn-icon" />}
-                                      className='calculate__con_leftselect-btn'
-                                      onClick={() => { handleCopyInfo(leftValue) }}></Button>
-                                  </Tooltip>:<></>
+                                  return leftValue ? (
+                                    <div className='calculate__con_leftselect-div'>
+                                      <Tooltip placement="top" title="查看">
+                                        <Button
+                                          icon={
+                                            <EyeTwoTone className='calculate__con_leftselect-btn-icon'  />
+                                          }
+                                          className="calculate__con_leftselect-btn"
+                                          onClick={() => {
+                                            const newLeftArr=leftValue.indexOf('-')>-1?leftValue.split('-'):[]
+                                            toDetailForType({leftType:newLeftArr[0],leftValue:newLeftArr[1]})
+                                          }}></Button>
+                                      </Tooltip>
+                                      <Tooltip placement="top" title="复制信息">
+                                        <Button
+                                          icon={
+                                            <FileTextOutlined className='calculate__con_leftselect-btn-icon'  />
+                                          }
+                                          className="calculate__con_leftselect-btn"
+                                          onClick={() => {
+                                            handleCopyInfo(leftValue)
+                                          }}></Button>
+                                      </Tooltip>
+                                      </div>
+                                  ) : (
+                                    <></>
+                                  )
                                 }}
                               </ProFormDependency>
-
                             </div>
 
                             <ProFormDependency key="leftValue" name={['leftValue']}>
@@ -526,7 +572,14 @@ function AndOrConfig({
                               }}
                             </ProFormDependency>
 
-                            {mode=='view' && <ProFormText name='runtimeValue' disabled style={{ width: '200px' }} placeholder={'快照值'}/>}
+                            {mode == 'view' && (
+                              <ProFormText
+                                name="runtimeValue"
+                                disabled
+                                style={{ width: '200px' }}
+                                placeholder={'快照值'}
+                              />
+                            )}
 
                             {mode == 'edit' && (
                               <Space
@@ -556,6 +609,7 @@ function AndOrConfig({
                                     }}
                                   />
                                 </Tooltip>
+
                                 <Tooltip title="复制">
                                   <CopyOutlined
                                     style={{

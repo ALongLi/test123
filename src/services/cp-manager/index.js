@@ -3,6 +3,41 @@
  */
 import { requestNSE as request } from '@/config/request'
 // 属性字典-列表查询
+export async function queryAttributeDictPageListNew(param) {
+  let res = await request({
+    url: 'attribute/queryAttributeDictPageList',
+    method: 'POST',
+    param,
+  })
+  if (res.code === '0') {
+    const convertCategoryToPath = (categoryObj) => {
+      if (!categoryObj) return ''
+      return [
+        categoryObj.firstLevel,
+        categoryObj.secondLevel,
+        categoryObj.thirdLevel
+      ]
+        .filter(Boolean)
+        .join('/')
+    }
+
+    const convertedData = (res.body?.data || []).map(item => ({
+      ...item,
+      multiLevelCategory: convertCategoryToPath(item.multiLevelCategory),
+      source: convertCategoryToPath(item.source),
+    }))
+    return {
+      data: convertedData || [],
+      success: true,
+      total: res.body?.totalCount,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
 export async function queryAttributeDictPageList(param) {
   let res = await request({
     url: 'attribute/queryAttributeDictPageList',
@@ -72,6 +107,74 @@ export async function getViConfigSelectList(ctx) {
     ctx
   )
 }
+
+// 属性字典-获取分类树
+export async function getAttributeCategoryEnumTree(ctx) {
+  return request(
+    {
+      url: 'attributeCategory/getEnumTree',
+      method: 'GET',
+    },
+    ctx
+  )
+}
+// 属性字典-获取枚举
+export async function getEnum(ctx) {
+  return request(
+    {
+      url: 'attribute/enum',
+      method: 'GET',
+    },
+    ctx
+  )
+}
+
+// 属性字典-获取全量属性枚举
+export async function getAllCategories(ctx) {
+  return request(
+    {
+      url: 'attributeCategory/getAllCategories',
+      method: 'GET',
+    },
+    ctx
+  )
+}
+// 属性字典-获取历史推荐
+export async function getHistoryAttributeRecommend(param) {
+  return request({
+    url: 'attributeCategory/getHistoryAttributeRecommend',
+    method: 'POST',
+    param,
+    signal: param.signal
+  })
+}
+
+// 属性字典-获取推荐分类
+export async function getDifyClassify(param) {
+  return request({
+    url: 'attributeCategory/getDifyClassify',
+    method: 'POST',
+    param,
+    signal: param.signal
+  })
+}
+
+export async function getAttributeByCode(param) {
+  return request({
+    url: 'attribute/detailByCode',
+    method: 'GET',
+    param,
+  })
+}
+
+export async function saveDiffLog(param) {
+  return request({
+    url: 'attributeCategory/saveDiffLog',
+    method: 'POST',
+    param,
+  })
+}
+
 
 // 场景锲约-列表查询
 export async function querySceneContractPageList(param) {

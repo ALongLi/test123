@@ -118,8 +118,9 @@ export const Metric = (props) => {
     if (type == 'add') {
       tempdata[rowIndex].alertConfigs.push({
         alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-        accounts:[],
-        level:'',
+        owner: '',
+        accounts: [],
+        level: '',
         tpGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
@@ -174,7 +175,7 @@ export const Metric = (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, accounts, level, frequency, timeRange, tpGroups } = item
+      const { alertConditions, accounts, level, frequency, timeRange, tpGroups, owner } = item
       const alarmView = (
         <>
           <div className="df mb20 aic">
@@ -243,6 +244,21 @@ export const Metric = (props) => {
               <Button type="dashed" onClick={() => containerOpt('add', rowIndex, alertIndex)}>
                 新增条件
               </Button>
+            </div>
+          </div>
+          <div className="df mb20 aic">
+            <div className="w80 tac">Owner：</div>
+            <div className="w100b">
+              <Select
+                showSearch
+                filterOption={userSearch}
+                style={{ width: '100%' }}
+                options={enumData.allUser}
+                defaultValue={owner || []}
+                allowClear
+                onChange={(value) =>
+                  alarmOpt('change', rowIndex, alertIndex, 'owner', value)
+                }></Select>
             </div>
           </div>
           <div className="df mb20 aic">

@@ -245,7 +245,11 @@ function TableList({ goto }) {
     }))
     setUserGroupList(userGroupList)
 
-    const { body:accessTree } = await getAccessTree()
+    const { body:accessTree } = await getAccessTree(
+      {
+        system:'nse'
+      }
+    )
     const treeArray = flattenList(accessTree)
     setAccessGroupMapTree(accessTree);
     setAccessGroupMapArray(treeArray)

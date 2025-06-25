@@ -20,7 +20,7 @@ function TableList(props) {
   //两个path,指向同一个页面，后端请求时区分request,response，两个页面仅此区别
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
   const [dataSource, setDataSource] = useState([])
   const [scenes, setScenes] = useState({})
   const [batchVisible, setBatchVisible] = useState(false)
@@ -36,7 +36,7 @@ function TableList(props) {
       title: 'CP名称',
       dataIndex: 'epNos',
       width: 200,
-      valueEnum: eventPointWrite.selectMap,
+      valueEnum: eventPointRead.selectMap,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -54,7 +54,7 @@ function TableList(props) {
       title: 'CP名称',
       dataIndex: 'epNo',
       width: 200,
-      valueEnum: eventPointWrite.selectMap,
+      valueEnum: eventPointRead.selectMap,
       hideInSearch: true,
     },
     {
@@ -114,6 +114,17 @@ function TableList(props) {
               id="btnFeatureDetail">
               查看
             </a>,
+            <AuthWrapper auth={['B00000274']} key="edit">
+              <a
+                key="copy"
+                href={`/business-contract/scene/details?ruleNo=${record.configNo}&type=copy`}
+                target="_blank"
+                rel="noreferrer"
+                id="btnFeatureDetail"
+              >
+                复制
+              </a>
+            </AuthWrapper>
           ]
           if (record.hasChild && !record.isExpand) {
             //有子节点，具没有展开过，显示展开按钮
@@ -177,12 +188,42 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
 
+  const getParentKeys = (data) => {
+    return data.reduce((keys, item) => {
+      if (item.children && item.children.length > 0) {
+        keys.push(item.configNo)
+        keys = keys.concat(getParentKeys(item.children))
+      }
+      return keys
+    }, [])
+  }
+
+  const removeEmptyChildren = (data) => {
+    return data.map(item => {
+      const newItem = { ...item };
+      if (newItem.children && Array.isArray(newItem.children)) {
+        if (newItem.children.length === 0) {
+          delete newItem.children;
+        } else {
+          newItem.children = removeEmptyChildren(newItem.children);
+        }
+      }
+      return newItem;
+    });
+  };
+
   const getList = async (param) => {
     const result = await queryList(param)
     if (result.code == '0') {
-      setDataSource(result.body.data)
+      //清理下children
+      const cleanedData = removeEmptyChildren(result.body.data)
+      //设置下expandedRowKeys
+      const parentKeys = getParentKeys(cleanedData)
+      setExpandedRowKeys(parentKeys)
+      setDataSource(cleanedData)
     }
   }
+
   const expand = async (record) => {
     const { epNo, configNo } = record
     const childNode = await queryList({ rootConfigNo: configNo, epNo, pageNo: 1, pageSize: 1000 })
@@ -313,7 +354,7 @@ function TableList(props) {
         dataSource={dataSource}
         columns={initColumns}
         search={{
-          defaultCollapsed: false,
+          // defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
@@ -324,7 +365,7 @@ function TableList(props) {
               id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['B00000274'])}
               onClick={() => {
-                goto(`/business-contract/scene/details?type=add`)
+                window.open(`/business-contract/scene/details?type=add`)
               }}>
               新建
             </Button>,

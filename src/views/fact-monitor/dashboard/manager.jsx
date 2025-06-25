@@ -82,7 +82,7 @@ export default function Manager({ goto }) {
       align: 'left',
       render: (_, record) => [
         <AuthWrapper key="edit" auth={['B00000232']}>
-          <LinkButton key="look" href={`/fact-monitor/dashboard?id=${record.id}`} goto={goto}>
+          <LinkButton key="look"   onClick={()=>window.open(`/fact-monitor/dashboard?id=${record.id}`)}>
             查看
           </LinkButton>
         </AuthWrapper>,

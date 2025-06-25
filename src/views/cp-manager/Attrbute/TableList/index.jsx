@@ -31,7 +31,7 @@ function asyncModal({ title, content }) {
     })
   })
 }
-function TableList(props) {
+function TableListNew(props) {
   const {
     attributeDataTypeSelect,
     attributeCategorySelect,
@@ -124,7 +124,7 @@ function TableList(props) {
             查看
           </a>,
         ]
-        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit','B00000029'])) {
+        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
           // 单属性
           menu = menu.concat([
             <a
@@ -144,7 +144,7 @@ function TableList(props) {
           ])
         } else if (
           attributeType == 'Complex' &&
-          isCanOption(roles, ['attribute_dict_complex:edit','B00000029'])
+          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029'])
         ) {
           // 拼接属性
           menu = menu.concat([
@@ -166,7 +166,7 @@ function TableList(props) {
         } else if (
           attributeType == 'System' &&
           !isGlobal &&
-          isCanOption(roles, ['attribute_dict_complex:edit','B00000029','FP30607'])
+          isCanOption(roles, ['attribute_dict_complex:edit', 'B00000029', 'FP30607'])
         ) {
           // 拼接属性
           menu = menu.concat([
@@ -364,7 +364,7 @@ function TableList(props) {
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
             if (
-              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit','B00000029','FP30607'])
+              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit', 'B00000029', 'FP30607'])
             ) {
               arr.push(
                 <Button
@@ -384,9 +384,9 @@ function TableList(props) {
           },
         }}
         manualRequest={false}
-        // scroll={{
-        //   x: 1300,
-        // }}
+      // scroll={{
+      //   x: 1300,
+      // }}
       ></ProTable>
       <EditUser
         type={type}
@@ -416,4 +416,4 @@ function mapStateToProps(state) {
   } = state.common
   return { attributeDataTypeSelect, attributeCategorySelect }
 }
-export default connect(mapStateToProps)(TableList)
+export default connect(mapStateToProps)(TableListNew)

@@ -17,7 +17,7 @@ function TableList(props) {
   const { goto, roles, treeData } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
   const [scenes, setScenes] = useState({})
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -26,7 +26,7 @@ function TableList(props) {
       title: 'CP名称',
       dataIndex: 'epNos',
       width: 200,
-      valueEnum: eventPointWrite.selectMap,
+      valueEnum: eventPointRead.selectMap,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -44,7 +44,7 @@ function TableList(props) {
       title: 'CP名称',
       dataIndex: 'epNo',
       width: 200,
-      valueEnum: eventPointWrite.selectMap,
+      valueEnum: eventPointRead.selectMap,
       hideInSearch: true,
     },
     {
@@ -106,14 +106,25 @@ function TableList(props) {
             </a>,
             <AuthWrapper auth={['B00000271']} key="edit">
               <a
-                key="view"
+                key="edit"
                 href={`/business-contract/details?epNo=${record.epNo}&type=edit`}
                 target="_blank"
                 rel="noreferrer"
                 id="btnFeatureDetail">
                 编辑
               </a>
+              <a
+                key="copy"
+                href={`/business-contract/details?epNo=${record.epNo}&type=copy`}
+                target="_blank"
+                rel="noreferrer"
+                id="btnFeatureDetail"
+                style={{ marginLeft: '16px' }}
+              >
+                复制
+              </a>
             </AuthWrapper>,
+
           ]
         }
 
@@ -194,7 +205,7 @@ function TableList(props) {
               id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['B00000271'])}
               onClick={() => {
-                goto(`/business-contract/details?type=add`)
+                window.open(`/business-contract/details?type=add`)
               }}>
               新建
             </Button>,
