@@ -10,7 +10,11 @@ import {
   QuestionOutlined,
   ForkOutlined,
   HistoryOutlined,
+  CopyOutlined,
 } from '@ant-design/icons'
+
+import copy from 'copy-to-clipboard'
+
 import {
   Button,
   Tooltip,
@@ -42,7 +46,7 @@ import beautify from './utils'
 import { uniqueArr } from '@/utils/common'
 import { requestNSE as request } from '@/config/request'
 import * as clogging from '@/utils/clogging'
-import {PageNameEnum} from '@/config/pageName'
+import { PageNameEnum } from '@/config/pageName'
 
 // import { debounce } from '@/utils/common'
 
@@ -394,6 +398,7 @@ export default function CodeEditor(props) {
       commit: true,
       help: true,
       fullScreen: true,
+      copy: false,
     },
     showHead = true,
     height = 400,
@@ -406,7 +411,7 @@ export default function CodeEditor(props) {
     target = '',
     ruleNo = '', // 规则号如果存在就发起请求，否则用 historyList
     sceneNos = [], // 场景码  标准属性场景脚本使用
-    isTestBtnShow = true //是否显示测试按钮--名单库规则配置中不需要
+    isTestBtnShow = true, //是否显示测试按钮--名单库规则配置中不需要
   } = props
   console.log('props', props)
   const { dataSource } = side
@@ -453,9 +458,9 @@ export default function CodeEditor(props) {
       props?.editorDidMount && props?.editorDidMount(editor, monaco)
     } catch (error) {
       clogging.custom({
-        type:"error",
-        title:"编辑器CodeEditor.editorDidMount出错",
-        message:error.message,
+        type: 'error',
+        title: '编辑器CodeEditor.editorDidMount出错',
+        message: error.message,
       })
       console.log(error)
     }
@@ -500,7 +505,7 @@ export default function CodeEditor(props) {
       // 表明处于第一个字符范围
       editor.setPosition({
         lineNumber,
-        column: 1
+        column: 1,
       })
     }
   })
@@ -508,6 +513,7 @@ export default function CodeEditor(props) {
   useEffect(() => {
     createEditor()
     if (value) originalScriptRef.current = value
+
     return () => {
       // editorRef.current = null
       editor?.dispose()
@@ -883,6 +889,11 @@ export default function CodeEditor(props) {
       ),
     })
   }
+  const copyClick = async () => {
+    copy(editor.getValue() || '')
+    message.success('复制成功')
+  }
+
   const handleRowClick = (record, type = 'original') => {
     if (type == 'original') {
       setDiffState({
@@ -939,13 +950,13 @@ export default function CodeEditor(props) {
         style={
           isMaxScreen
             ? {
-              position: 'fixed',
-              width: ' 100vw',
-              height: '100vh',
-              left: 0,
-              top: 0,
-              zIndex: 99,
-            }
+                position: 'fixed',
+                width: ' 100vw',
+                height: '100vh',
+                left: 0,
+                top: 0,
+                zIndex: 99,
+              }
             : {}
         }>
         <div>
@@ -1058,6 +1069,12 @@ export default function CodeEditor(props) {
                         onClick={fullScreen}></Button>
                     </Tooltip>
                   )}
+
+                  {showRight.copy && (
+                    <Tooltip title="复制">
+                      <Button id="copy" icon={<CopyOutlined />} onClick={copyClick}></Button>
+                    </Tooltip>
+                  )}
                 </div>
               </div>
             </div>
@@ -1083,9 +1100,11 @@ export default function CodeEditor(props) {
               style={{ marginRight: '10px' }}>
               编译
             </Button>
-            {isTestBtnShow && <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
-              测试
-            </Button>}
+            {isTestBtnShow && (
+              <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+                测试
+              </Button>
+            )}
           </div>
         )}
       </div>
