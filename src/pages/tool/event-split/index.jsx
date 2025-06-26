@@ -263,8 +263,10 @@ function Index(props) {
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+            epNos: params.epNo,
           }
           delete relParams.current
+          delete relParams.epNo
           const { body } = await getEventSplitList(relParams)
           // setUrlState(params)
 
