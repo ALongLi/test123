@@ -264,7 +264,7 @@ function Detail({ goto, query }) {
                     <ProFormText
                       name="resultMergePrimaryKey"
                       label="拆分后结果唯一标记位"
-                      placeholder=""
+                      placeholder="例：finalResult.***"
                       rules={[{ required: true, message: '不能为空' }]}
                     />
                   </>
@@ -275,7 +275,7 @@ function Detail({ goto, query }) {
                     <ProFormText
                       name="resultMergePath"
                       label="指定返回路径(list拼接)"
-                      placeholder=""
+                      placeholder="例：finalResult.***"
                       rules={[{ required: true, message: '不能为空' }]}
                     />
                   </>
