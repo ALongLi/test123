@@ -80,6 +80,11 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
+      title: '规则分类code',
+      dataIndex: 'code',
+      hideInSearch: true,
+    },
+    {
       title: '规则分类描述',
       dataIndex: 'desc',
       hideInSearch: true,
@@ -116,9 +121,8 @@ function TableList(props) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => {
-       
         let arr = []
-        if (isCanOption(roles, ['rule_category:edit','B00000065'])) {
+        if (isCanOption(roles, ['rule_category:edit', 'B00000065'])) {
           arr.push(
             <a
               id="edit"
@@ -135,7 +139,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['rule_category:delete','B00000066'])) {
+        if (isCanOption(roles, ['rule_category:delete', 'B00000066'])) {
           arr.push(
             <a
               id="delete"
@@ -232,7 +236,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['rule_category:edit','B00000065'])}
+              disabled={!isCanOption(roles, ['rule_category:edit', 'B00000065'])}
               onClick={() => {
                 setDemandFormValues({})
                 setType('save')
