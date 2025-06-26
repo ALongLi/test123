@@ -68,6 +68,11 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
+      title: '特征分类code',
+      dataIndex: 'code',
+      hideInSearch: true,
+    },
+    {
       title: '特征分类描述',
       dataIndex: 'desc',
       hideInSearch: true,
