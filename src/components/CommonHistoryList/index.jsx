@@ -7,6 +7,8 @@ import CommonShoping from '@/components/CommonShoping'
 import { isCanOption } from '../AuthWrapper'
 import { draftPreCheck } from '@/services/request'
 import AuthWrapper from '@/components/AuthWrapper'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
@@ -94,6 +96,11 @@ const CommonHistoryList = (props) => {
                   }
                 } catch (error) {
                   console.error('草稿预检错误:', error)
+                  clogging.custom({
+                    type:"error",
+                    title:"草稿预检错误",
+                    message:error.message,
+                  })
                 }
               }}
               key="edit">
@@ -117,6 +124,11 @@ const CommonHistoryList = (props) => {
                   }
                 } catch (error) {
                   console.error('草稿预检错误:', error)
+                  clogging.custom({
+                    type:"error",
+                    title:"草稿预检错误",
+                    message:error.message,
+                  })
                 }
               }}
               key="edit">

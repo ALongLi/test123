@@ -1,5 +1,8 @@
 import service, { get } from '@/services/request'
 import { urlTypeEnum } from '@/utils'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
+
 interface EventPoint {
   key: string
   name: string
@@ -121,6 +124,11 @@ export async function getEventPoint() {
       }
     }
   } catch (e) {
+    clogging.custom({
+      type:"error",
+      title:"获取eventpoint错误",
+      message:e.message
+    })
     return {
       map: {},
       list: [],
