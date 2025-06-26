@@ -264,7 +264,6 @@ function Detail({ goto, query }) {
                     <ProFormText
                       name="resultMergePrimaryKey"
                       label="拆分后结果唯一标记位"
-                      placeholder="例：finalResult.***"
                       rules={[{ required: true, message: '不能为空' }]}
                     />
                   </>
