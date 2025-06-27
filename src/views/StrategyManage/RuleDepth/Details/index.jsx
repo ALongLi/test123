@@ -530,43 +530,39 @@ const Details = (props) => {
                     recommendRef.current = true
 
                     if (res.code === '0') {
-                      // 给下拉框赋值
-                      // message.success('保存成功')
                       form.setFieldsValue({
                         categoryCode: res.body?.ruleNo,
                       })
 
                       if (res.body?.ruleNo) {
-                        message.success(
-                          '规则分类标签推荐成功：' + res.body?.ruleName
-                          // + '(' + res.body?.ruleNo + ')'
-                        )
-
-                        // <CodeEditor side={false} showFooter={false} language="json" />
-
-                        Modal.info({
-                          width: '80%',
-                          title: '规则分类标签推荐报文',
-                          icon: null,
-                          content: (
-                            <CodeEditor
-                              value={JSON.stringify(JSON.parse(res.body?.requestFact), null, 4)}
-                              side={false}
-                              showRight={{
-                                compare: false,
-                                commit: false,
-                                help: false,
-                                fullScreen: false,
-                                copy: true,
-                              }}
-                              showFooter={false}
-                              language="json"
-                            />
-                          ),
-                        })
+                        message.success('规则分类标签推荐成功：' + res.body?.ruleName)
                       } else {
                         message.warning('规则分类标签推荐为空')
                       }
+                      Modal.info({
+                        width: '80%',
+                        title: '规则分类标签推荐报文',
+                        icon: null,
+                        content: (
+                          <CodeEditor
+                            value={JSON.stringify(
+                              JSON.parse(res.body?.requestFact || '{}'),
+                              null,
+                              4
+                            )}
+                            side={false}
+                            showRight={{
+                              compare: false,
+                              commit: false,
+                              help: false,
+                              fullScreen: false,
+                              copy: true,
+                            }}
+                            showFooter={false}
+                            language="json"
+                          />
+                        ),
+                      })
                       // goto('/strategy-manage/rule-depth')
                     }
                   } else {
