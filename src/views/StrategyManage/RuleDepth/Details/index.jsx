@@ -22,7 +22,7 @@ import {
   saveDeepRule,
   getDeepRuleRelationData,
   computeRuleLabel,
-  checkRuleExists
+  checkRuleExists,
 } from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
 import NewAndOr from '@/components/NewAndOr'
@@ -38,6 +38,7 @@ import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
 import { cloneDeep, debounce } from 'lodash-es'
 import { getFuzzyActions } from '@/services/common'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
+import { CodeEditor } from '@/components/CodeEditor'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
@@ -294,9 +295,7 @@ const Details = (props) => {
         description: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
     }
-    const { body } = await checkRuleExists(
-      JSON.parse(andOrData?.graphJSON),
-    )
+    const { body } = await checkRuleExists(JSON.parse(andOrData?.graphJSON))
 
     // 如果规则已存在，提示用户
     if (body) {
@@ -307,11 +306,11 @@ const Details = (props) => {
         cancelText: '取消',
         onOk: async () => {
           if (andOrData?.code === '0') {
-            await handleSave();
+            await handleSave()
           } else {
-            showConfigError();
+            showConfigError()
           }
-        }
+        },
       })
       return
     }
@@ -531,20 +530,39 @@ const Details = (props) => {
                     recommendRef.current = true
 
                     if (res.code === '0') {
-                      // 给下拉框赋值
-                      // message.success('保存成功')
                       form.setFieldsValue({
                         categoryCode: res.body?.ruleNo,
                       })
 
                       if (res.body?.ruleNo) {
-                        message.success(
-                          '规则分类标签推荐成功：' + res.body?.ruleName
-                          // + '(' + res.body?.ruleNo + ')'
-                        )
+                        message.success('规则分类标签推荐成功：' + res.body?.ruleName)
                       } else {
                         message.warning('规则分类标签推荐为空')
                       }
+                      Modal.info({
+                        width: '80%',
+                        title: '规则分类标签推荐报文',
+                        icon: null,
+                        content: (
+                          <CodeEditor
+                            value={JSON.stringify(
+                              JSON.parse(res.body?.requestFact || '{}'),
+                              null,
+                              4
+                            )}
+                            side={false}
+                            showRight={{
+                              compare: false,
+                              commit: false,
+                              help: false,
+                              fullScreen: false,
+                              copy: true,
+                            }}
+                            showFooter={false}
+                            language="json"
+                          />
+                        ),
+                      })
                       // goto('/strategy-manage/rule-depth')
                     }
                   } else {
