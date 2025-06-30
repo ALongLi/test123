@@ -170,7 +170,7 @@ class Index extends MyBasePage {
       bypassEventId: record.bypassEventId,
     }
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    let url = `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`
+    let url = `bypass_monitor/configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`
     if (isTeant) {
       url = url + `&tenantId=${this.state.tenantId}`
     }

@@ -1,4 +1,5 @@
 import { getEventSplitResult } from '@/services/event-query'
+import { BellOutlined, FlagOutlined } from '@ant-design/icons'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { useAsyncEffect } from 'ahooks'
 import React from 'react'
@@ -15,11 +16,15 @@ export default function EventSplit({ eventId }) {
         title: (
           <>
             <div className="text-center">
+              {item.eventId === eventId && (
+                <FlagOutlined style={{ color: '#f5222d', fontSize: '18px' }} />
+              )}
               母事件({item.eventId})
               <br />
               <a
                 href={`/event-query/detailsView?eventId=${item.eventId}`}
                 target="_blank"
+                className={item.eventId === eventId ? 'red' : ''}
                 rel="noopener noreferrer">
                 事件详情
               </a>
@@ -35,6 +40,9 @@ export default function EventSplit({ eventId }) {
         title: (
           <>
             <div className="text-center">
+              {item.eventId === eventId && (
+                <FlagOutlined style={{ color: '#f5222d', fontSize: '18px' }} />
+              )}
               子事件({item.eventId})
               <br />
               <a
