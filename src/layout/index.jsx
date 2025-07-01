@@ -198,7 +198,11 @@ export default function Index() {
     const pageName=window.location.pathname
     let timeOut=null
     getFCP((value)=>{
-       metric.add({type:"FCP",pageName:pageName},value)
+       if(value<5000){
+        //发现有很大的值比如：6676768787， 很大的一看就不正常，就不发送了
+        metric.add({type:"FCP",pageName:pageName},value)
+       }
+
     })
      timeOut=getLCP((value)=>{
       metric.add({type:"LCP",pageName:pageName},value)

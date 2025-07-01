@@ -172,6 +172,17 @@ const Details = (props) => {
         message.success('保存成功')
         goto('/feature-manage/feature')
       }
+    }else if(res.code=='-5'){
+      Modal.info({
+        title:"保存成功",
+        content:<div>
+          <div> {res.message} </div>
+         </div>,
+        onOk:()=>{
+          goto('/feature-manage/feature')
+        }
+
+      })      
     } else {
       notification['error']({
         message: '保存失败!!!',

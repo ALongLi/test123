@@ -19,7 +19,8 @@ import {
   Modal,
   Collapse,
   Tooltip,
-  TreeSelect
+  TreeSelect,
+  notification
 } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import {
@@ -227,6 +228,23 @@ const Details = (props) => {
     if (res.code === '0') {
       message.success('保存成功')
       goto(gotoUrl)
+    }else if(res.code=='-5'){
+      Modal.info({
+        title:"保存成功",
+        content:<div>
+          <div> {res.message} </div>
+         </div>,
+        onOk:()=>{
+          goto(gotoUrl)
+        }
+      })      
+    } else {
+      notification['error']({
+        message: '保存失败!!!',
+        description: res.message,
+        duration: 5,
+        key: 'error',
+      })
     }
   }
   /**

@@ -15,7 +15,6 @@ export function create(param) {
   return post({
     url: 'customDecision/save',
     param,
-    showMsg: 'notification',
   })
 }
 
@@ -24,7 +23,6 @@ export function edit(param) {
   return post({
     url: 'customDecision/update',
     param,
-    showMsg: 'notification',
   })
 }
 
