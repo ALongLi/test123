@@ -275,7 +275,17 @@ function Detail({ goto, query }) {
                       name="resultMergePath"
                       label="指定返回路径(list拼接)"
                       placeholder="例：finalResult.***"
-                      rules={[{ required: true, message: '不能为空' }]}
+                      rules={[
+                        { required: true, message: '不能为空' },
+                        {
+                          validator(_, value) {
+                            if (value && /\s/.test(value)) {
+                              return Promise.reject(new Error('空格不允许输入,请检查'))
+                            }
+                            return Promise.resolve()
+                          },
+                        },
+                      ]}
                     />
                   </>
                 )

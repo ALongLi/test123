@@ -75,18 +75,17 @@ const Details = (props) => {
     await handleSubmit(values)
   }
   const handleSubmit = async (values) => {
-    debugger
     // Loading.show({ content: '正在处理', isShowCancel: true, needMask: true })
-    // let res = await saveBasicInfo({
-    //   ...values,
-    //   identifyCondition: convertExpressionToStr(values?.identifyCondition),
-    //   id: details?.id,
-    // })
-    // // Loading.hide()
-    // if (res.code === '0') {
-    //   message.success('保存成功')
-    //   goto('/cp-manager/scene-manage')
-    // }
+    let res = await saveBasicInfo({
+      ...values,
+      identifyCondition: convertExpressionToStr(values?.identifyCondition),
+      id: details?.id,
+    })
+    // Loading.hide()
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/cp-manager/scene-manage')
+    }
   }
 
   useAsyncEffect(async () => {
