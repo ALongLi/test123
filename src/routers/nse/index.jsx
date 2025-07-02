@@ -711,22 +711,6 @@ const nseRouteList = [
           //   key: 'post-routing',
           //   children: [],
           // },
-
-          // 下线旧的后置路由
-          {
-            path: 'post-router',
-            label: '后置路由规则(旧)',
-            role: ['M00000030'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/post-routing')),
-          },
-          {
-            path: 'post-router/details',
-            label: '后置路由-详情',
-            role: ['B00000056'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/post-routing/details')),
-          },
           {
             path: 'post-routing',
             label: '后置路由规则',

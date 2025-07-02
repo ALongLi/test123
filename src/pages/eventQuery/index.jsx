@@ -149,6 +149,7 @@ function Index({ roles, tenantDomain }) {
   const [timePreRangeOpt, setTimimePreRangeOpt] = useState('today')
   const [pickerOpen, setPickerOpen] = useState(false)
 
+
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
@@ -197,6 +198,11 @@ function Index({ roles, tenantDomain }) {
         allowClear: false,
         onChange: async (value) => {
           formRef?.current?.resetFields()
+          //切换时清除下columnsState, 我们这版本不支持方法：actionRef.current.resetColumnsState(); 直接清除localstroage
+          localStorage.removeItem('customDecisionColumnsState');
+          setColumnsStateMap( {name: {
+            show: false,
+          }})
           formRef?.current?.setFieldsValue({
             eventPoint: value,
           })
