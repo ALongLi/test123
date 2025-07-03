@@ -88,7 +88,7 @@ import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
 import { platformEnum, platform } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { async } from '@antv/x6/lib/registry/marker/async'
+
 
 //
 const customLayout = {
@@ -284,30 +284,38 @@ function Detail(props) {
         attrFeature,
       })
     })()
+    
+    const initFlow=()=>{
+      const flow = new FlowChart({
+        containerId: 'flow-strategy',
+        type: FLOW_TYPE.DECISION_TREE,
+        graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
+        //graphData: mock,
+        //onNodeClick: this.handleNodeClick,
+        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+        onNodeEdit: (nodeId, data) => {
+          nodeDbClick(nodeId, data, flow)
+        },
+        renderNodeContent: (nodeId, data) => {
+          if (NODE_TYPE.DECISION == data.nodeData.type) {
+            return data.busiData.desc || '决策'
+          } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
+            return data.busiData.desc || '路由'
+          } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
+            return data.busiData.desc || 'default'
+          }
+        },
+      })
+      setFlow(flow)
+      updateBusiData(flow, nodeDetail)
+    }
+    // requestAnimationFrame(()=>{
+    //   initFlow()
+    // })
+    setTimeout(()=>{
+      initFlow()
+    },0)
 
-    const flow = new FlowChart({
-      containerId: 'flow-strategy',
-      type: FLOW_TYPE.DECISION_TREE,
-      graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
-      //graphData: mock,
-      //onNodeClick: this.handleNodeClick,
-      onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
-      onNodeEdit: (nodeId, data) => {
-        nodeDbClick(nodeId, data, flow)
-      },
-      renderNodeContent: (nodeId, data) => {
-        if (NODE_TYPE.DECISION == data.nodeData.type) {
-          return data.busiData.desc || '决策'
-        } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
-          return data.busiData.desc || '路由'
-        } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
-          return data.busiData.desc || 'default'
-        }
-      },
-    })
-
-    setFlow(flow)
-    updateBusiData(flow, nodeDetail)
   }, [])
   useEffect(() => {
     ;(async () => {
@@ -395,9 +403,14 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
+    showLoading()
     let newActions = []
     //先检查下画布中数据是否合法
     let flowData = flowChart.getGraphData()
+    let flowDataMap={}
+    flowData.nodes.forEach((item)=>{
+      flowDataMap[item.id]=item
+    })
     //default节点因不能点击，给它赋予一些默认值
     flowData.nodes.forEach((item, index) => {
       const name = item.data.busiData.name
@@ -430,7 +443,6 @@ function Detail(props) {
         return
       }
     }
-    flowData = flowChart.getGraphData()
     // 决策子流保存配置信息
     let flowParam = {
       startNode: {},
@@ -440,7 +452,6 @@ function Detail(props) {
       flowEdges: [],
     }
     flowData.nodes.forEach((item) => {
-      console.log('item保存的配置信息--', item)
       const {
         data: { busiData, nodeData },
       } = item
@@ -461,7 +472,6 @@ function Detail(props) {
           //决策节点 决策操作处理
           //actions要重新处理下，序列化后给后端
           newActions = []
-          console.log('busiData--决策操作', busiData)
           busiData.actions?.forEach((item) => {
             // TODO 引擎名单库还要单独处理下
             // 提交的格式为
@@ -554,14 +564,16 @@ function Detail(props) {
     })
     flowData.edges.forEach((item) => {
       const { id, data, source, target } = item
-      const sourceData = flowChart.getNodeData(source.cell)
-      const targetData = flowChart.getNodeData(target.cell)
+      // const sourceData = flowChart.getNodeData(source.cell)
+      // const targetData = flowChart.getNodeData(target.cell)
       flowParam['flowEdges'].push({
         desc: id,
         instruct: data.level || '',
         name: id,
-        source: source.cell == 'start' ? NODE_TYPE.START : sourceData.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
-        target: targetData.busiData.name,
+        // source: source.cell == 'start' ? NODE_TYPE.START : sourceData.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
+        // target: targetData.busiData.name,
+        source:source.cell == 'start' ? NODE_TYPE.START :flowDataMap[source.cell].data.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
+        target: flowDataMap[target.cell].data.busiData.name,
       })
     })
     //决策信息保存入参 配置信息是decisionNodes
@@ -577,7 +589,6 @@ function Detail(props) {
       param.riskLevelConfigId = riskLevelConfigId
     }
     try {
-      showLoading()
       // 决策子流详情 决策信息编辑保存
       let result = await deciTreeSave(param)
       warning({
@@ -585,7 +596,7 @@ function Detail(props) {
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
-            goto('/flow/deciTree')
+           // goto('/flow/deciTree')
           }
         },
       })
@@ -607,6 +618,7 @@ function Detail(props) {
   }
   const onClose = async () => {
     //data当前取到的值，originalData节点上次保存的值
+    debugger
     let data = {},
       originalData = cloneDeep(currentNode)
     const param = drawFormRef.current.getFieldValue()
@@ -1821,6 +1833,7 @@ function Detail(props) {
   // 点击抽屉弹窗的保存按钮
   const onOK = async () => {
     //验证form表单中项
+    debugger
     const {
       nodeId,
       data: { busiData, nodeData },
@@ -2080,12 +2093,12 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          <NewAndOr
+          {/* <NewAndOr
             data={currentNode.data.busiData.expressionJson}
             masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
             highlightID={[]}
             andOrRef={andOrRef}
-          />
+          /> */}
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>

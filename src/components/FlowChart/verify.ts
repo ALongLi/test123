@@ -18,7 +18,7 @@ import {
   INodesRule,
 } from './config/flows'
 import { NODE_TYPE } from './config/nodes'
-import { IEdge, INodeData } from './dataManager'
+import { IEdge, INodeData,INode } from './dataManager'
 import { PORT_TYPE } from './node'
 interface IVerifyParam {
   flowRef: FlowChart
@@ -27,7 +27,7 @@ interface ICommonOption {
   /** 是否要新增节点 */
   isNew?: boolean
   /*新增类型，有菜单上的添加子节点按钮触发、和连线触发*/
-  newType?:string
+  newType?: string
   /** 要新增节点的类型 */
   addNodeType?: NODE_TYPE
 }
@@ -165,13 +165,38 @@ export default class Verify {
     return verifyResult
   }
   /**
+   * 校验边的优先级是否合法
+   */
+  verifyRouteEdgeLevelAllEdges = (
+    currentEdge: IEdge,
+    allEdges: IEdge[]
+  ) => {
+    const edges = allEdges.filter((item) => {
+      return (
+        item?.id != currentEdge.id &&
+        item.source?.cell === currentEdge.source.cell
+      )
+    })
+    const sameLevelsEdges = edges?.filter((item) => {
+      return item.data.level === currentEdge.data.level
+    })
+    const verifyResult: IVerifyResult[] = []
+    if (sameLevelsEdges?.length) {
+      verifyResult.push({
+        nodeIds: sameLevelsEdges?.map((item) => item.target?.cell),
+        ...errConfig['015'],
+      })
+    }
+    return verifyResult
+  }
+  /**
    * 指定节点id
    * 校验其与其父节点的关系是否合法
    * 校验逻辑: 该节点的父节点是否可以有某类型的节点，以及其数量是否满足规则
    * */
   verifyParent(nodeId: string, options?: ICommonOption) {
     const { nodesRule } = this.graphTypeConfig?.rule || {}
-    const { isNew,newType, addNodeType } = options || {}
+    const { isNew, newType, addNodeType } = options || {}
     const curNode = this.graphRef.getCellById(nodeId)
     const [curNodeType] = this.flowRef.dataManager.getAllNodeType([curNode]) || []
     // 父节点规则
@@ -179,15 +204,15 @@ export default class Verify {
     // 父节点类型规则
     const parentNodeTypesRule = parentNodeRule?.map((item) => item.type)
     const parentNodes = this.flowRef.nodeManager.getParentNode(nodeId)
-    let parentNodesLength =0
-    if(isNew){
-      if(newType=='connection'){
-        parentNodesLength=parentNodes?.length
-      }else{
-        parentNodesLength=parentNodes?.length+1
+    let parentNodesLength = 0
+    if (isNew) {
+      if (newType == 'connection') {
+        parentNodesLength = parentNodes?.length
+      } else {
+        parentNodesLength = parentNodes?.length + 1
       }
-    } else{
-      parentNodesLength=parentNodes?.length
+    } else {
+      parentNodesLength = parentNodes?.length
     }
     if (parentNodesLength > connectInMax) {
       return [
@@ -210,15 +235,15 @@ export default class Verify {
       const needVerifyNodes = this.filterNodes(parentNodes, needVerifyNodeType)
       // 不能当父亲， 没必要往下计算了
       if (canBeParent) {
-        let length =0
-        if(isNew){
-          if(newType=='connection'){
-            length= needVerifyNodes?.length
-          }else{
-            length=needVerifyNodes?.length+1
+        let length = 0
+        if (isNew) {
+          if (newType == 'connection') {
+            length = needVerifyNodes?.length
+          } else {
+            length = needVerifyNodes?.length + 1
           }
-        }else{
-          length=needVerifyNodes?.length
+        } else {
+          length = needVerifyNodes?.length
         }
         const [min, max] =
           parentNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
@@ -240,6 +265,68 @@ export default class Verify {
     })
     return verifyResult
   }
+
+    /**
+   * 指定节点id
+   * 校验其与其父节点的关系是否合法
+   * 校验逻辑: 该节点的父节点是否可以有某类型的节点，以及其数量是否满足规则
+   * */
+    verifyParentV2(curNode:INode,edges:IEdge[]) {
+      const nodeId=curNode.id
+      const { nodesRule } = this.graphTypeConfig?.rule || {}
+     const curNodeType =curNode.data.nodeData.type
+      // 父节点规则
+      const { parentNode: parentNodeRule, connectInMax = Infinity } = nodesRule[curNodeType] || {}
+      // 父节点类型规则
+      const parentNodeTypesRule = parentNodeRule?.map((item) => item.type)
+
+      const parentNodeId = edges?.filter((item) => item?.target?.cell === curNode.id)?.map((item) => item?.source?.cell)
+      const parentNodes=parentNodeId?.map((item) =>this.graphRef.getCellById(item))
+
+
+      let parentNodesLength = parentNodes?.length
+
+      if (parentNodesLength > connectInMax) {
+        return [
+          {
+            ...errConfig['012'],
+            errData: {
+              connectInMax,
+            },
+            nodeIds: [nodeId],
+          },
+        ]
+      }
+      // 去重
+      const needVerifyNodeTypes =this.flowRef.dataManager.getAllNodeType(parentNodes)
+      const verifyResult: IVerifyResult[] = []
+      needVerifyNodeTypes?.forEach((needVerifyNodeType) => {
+        const canBeParent = parentNodeTypesRule?.includes(needVerifyNodeType)
+        let isInLimit = false
+        const needVerifyNodes = this.filterNodes(parentNodes, needVerifyNodeType)
+        // 不能当父亲， 没必要往下计算了
+        if (canBeParent) {
+          let length = needVerifyNodes?.length
+          const [min, max] =
+            parentNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
+          isInLimit = length >= min && length <= max
+        }
+        const status = canBeParent && isInLimit
+        // 当前节点的个数 是否满足个数要求
+        !status &&
+          verifyResult.push({
+            ...errConfig['006'],
+            errData: {
+              canBeParent,
+              isInLimit,
+              sourceNodeType: curNodeType,
+            },
+            nodeIds: this.transNode2NodeId(needVerifyNodes),
+            nodeType: needVerifyNodeType,
+          })
+      })
+      return verifyResult
+    }
   /**
    * 指定节点id
    * 校验其与其子节点的关系是否合法
@@ -247,7 +334,7 @@ export default class Verify {
    * */
   verifyChild(nodeId: string, options?: ICommonOption) {
     const { nodesRule } = this.graphTypeConfig?.rule || {}
-    const { isNew,newType, addNodeType } = options || {}
+    const { isNew, newType, addNodeType } = options || {}
     const curNode = this.graphRef.getCellById(nodeId)
     const [curNodeType] = this.flowRef.dataManager.getAllNodeType([curNode]) || []
     // 子节点规则
@@ -256,16 +343,16 @@ export default class Verify {
     const childNodeTypesRule = childNodeRule?.map((item) => item.type)
     const childNodes = this.flowRef.nodeManager.getChildNode(nodeId)
     let childNodesLength = 0
-    if(isNew){
-      if(newType=='connection'){
+    if (isNew) {
+      if (newType == 'connection') {
         //通过连线新增
-        childNodesLength=childNodes?.length
-      }else{
+        childNodesLength = childNodes?.length
+      } else {
         //菜单上的添加子节点新增
-        childNodesLength=childNodes?.length+1
+        childNodesLength = childNodes?.length + 1
       }
-    }else{
-      childNodesLength=childNodes?.length
+    } else {
+      childNodesLength = childNodes?.length
     }
     if (childNodesLength > connectOutMax) {
       return [
@@ -289,19 +376,20 @@ export default class Verify {
       // 不能当儿子， 没必要往下计算了
       if (canBeChild) {
         let length
-        if(isNew){
-          if(newType=='connection'){
+        if (isNew) {
+          if (newType == 'connection') {
             //新建时是通过连线触发的
-            length=needVerifyNodes?.length
+            length = needVerifyNodes?.length
           }
-          if(newType=='menu'){
+          if (newType == 'menu') {
             //是通是menu菜单上的添加子节点触发的
-            length=needVerifyNodes?.length+1
+            length = needVerifyNodes?.length + 1
           }
-        }else{
-          length=needVerifyNodes?.length
+        } else {
+          length = needVerifyNodes?.length
         }
-        const [min, max] =childNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
+        const [min, max] =
+          childNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
         isInLimit = length >= min && length <= max
       }
       const status = canBeChild && isInLimit
@@ -344,7 +432,7 @@ export default class Verify {
     const allSiblingNodes = this.flowRef.nodeManager.getChildNode(parentNodeId)
     // 获取当前所有的节点类型
     const allSiblingNodeType = this.flowRef.dataManager.getAllNodeType(allSiblingNodes)
-    const { isNew,newType, addNodeType } = options || {}
+    const { isNew, newType, addNodeType } = options || {}
     // 需要对比校验的节点类型
     // 新增节点场景的话 只需要校验的新增节点类型即可
     // 否则校验所有节点类型之间的兄弟关系
@@ -376,17 +464,17 @@ export default class Verify {
           const siblingLength = Math.max(sameTypeNodes?.length - 1, 0)
           // 如果是新增场景 还需要加一
           let length
-          if(isNew){
-            if(newType=='connection'){
+          if (isNew) {
+            if (newType == 'connection') {
               //新建时是通过连线触发的
-              length=siblingLength
+              length = siblingLength
             }
-            if(newType=='menu'){
+            if (newType == 'menu') {
               //新建是通过menu菜单上的添加子节点触发的
-              length=siblingLength+1
+              length = siblingLength + 1
             }
-          }else{
-            length=siblingLength
+          } else {
+            length = siblingLength
           }
           const isInLimit = min <= length && length <= max
           const status = isInLimit
@@ -482,8 +570,15 @@ export default class Verify {
    * 给定节点id
    * 校验其兄弟关系是否合法
    * */
-  verifySibling(nodeId: string, options?: ICommonOption): IVerifyResult[] {
-    const parentNodes = this.flowRef.nodeManager.getParentNode(nodeId)
+  verifySibling(nodeId: string, options?: ICommonOption,edges?:IEdge[]): IVerifyResult[] {
+    let parentNodes=[]
+    if(edges){
+      //传了所有边信息，直接从边上取父节点
+      const parentNodeId = edges?.filter((item) => item?.target?.cell ===nodeId)?.map((item) => item?.source?.cell)
+      parentNodes=parentNodeId?.map((item) =>this.graphRef.getCellById(item))
+    }else{
+      parentNodes = this.flowRef.nodeManager.getParentNode(nodeId)
+    }
     const verifyResult: IVerifyResult[] = []
     parentNodes?.forEach((item) => {
       const result = this.verifySiblingByParentId(item?.id, options)
@@ -546,7 +641,6 @@ export default class Verify {
               ...errConfig['004'],
             })
           }
-
         }
       })
     })
@@ -566,14 +660,14 @@ export default class Verify {
    * @returns
    */
   validateConnection = (param: Options.ValidateConnectionArgs) => {
-    const {edge, type, previous}=param
-    const sourceCell=edge.getSourceCell()
-    const targetCell=edge.getTargetCell()
-    const sourcePortId=edge.getSourcePortId()
-    const targetPortId=edge.getTargetPortId()
+    const { edge, type, previous } = param
+    const sourceCell = edge.getSourceCell()
+    const targetCell = edge.getTargetCell()
+    const sourcePortId = edge.getSourcePortId()
+    const targetPortId = edge.getTargetPortId()
     function checkDirection() {
-      const isOutPort =sourcePortId === PORT_TYPE.OUT
-      const isInPort = targetPortId=== PORT_TYPE.IN
+      const isOutPort = sourcePortId === PORT_TYPE.OUT
+      const isInPort = targetPortId === PORT_TYPE.IN
       return isOutPort && isInPort
     }
     const checkIsWithoutLoop = () => {
@@ -583,7 +677,7 @@ export default class Verify {
       })
       return !hasTargeNode
     }
-    console.log('sourceCell,targetCell',sourceCell,targetCell)
+    console.log('sourceCell,targetCell', sourceCell, targetCell)
     const checkRule = () => {
       const sourceNodeType = sourceCell?.getData<INodeData>()?.nodeData?.type
       const targetNodeType = targetCell?.getData<INodeData>()?.nodeData?.type
@@ -621,17 +715,17 @@ export default class Verify {
       }
       const verifyChild = this.verifyChild(sourceCell?.id, {
         isNew: true,
-        newType:"connection",
+        newType: 'connection',
         addNodeType: targetNodeType,
       })
       const verifyParent = this.verifyParent(targetCell?.id, {
         isNew: true,
-        newType:"connection",
+        newType: 'connection',
         addNodeType: sourceNodeType,
       })
       const verifySibling = this.verifySiblingByParentId(sourceCell?.id, {
         isNew: true,
-        newType:"connection",
+        newType: 'connection',
         addNodeType: targetNodeType,
       })
       const verifyNodeNumberOnOnePathResult = verifyNodeNumberOnOnePath()
@@ -683,12 +777,12 @@ export default class Verify {
       const verifyParentResult = verifyParent()
       const verifyChildResult = this.verifyChild(curNodeId, {
         isNew: true,
-        newType:"menu",
+        newType: 'menu',
         addNodeType: item?.type,
       })
       const verifySiblingResult = this.verifySiblingByParentId(curNodeId, {
         isNew: true,
-        newType:"menu",
+        newType: 'menu',
         addNodeType: item?.type,
       })
       const verifyNodeNumberOnOnePathResult = this.verifyNodeNumberOnOnePath(curNodeId, {
@@ -799,14 +893,20 @@ export default class Verify {
    * 校验节点的父子、兄弟关系是否合法
    */
   verifyGraphNodes() {
-    const nodes = this.flowRef.getGraphData()?.nodes || []
+    const {nodes=[],edges=[]} = this.flowRef.getGraphData()
     const verifyResult: IVerifyResult[] = []
+    // let nodesMap={}
+    // nodes.forEach((item)=>{
+    //   nodesMap[item.id]=item
+    // })
     nodes?.forEach((node) => {
-      const verifyParentResult = this.verifyParent(node?.id)
+      //const verifyParentResult = this.verifyParent(node?.id,{},node)
+      const verifyParentResult = this.verifyParentV2(node,edges)
       const verifyChildResult = this.verifyChild(node?.id)
-      const verifySiblingResult = this.verifySibling(node?.id)
-      const result = [...verifyParentResult, ...verifyChildResult, ...verifySiblingResult]
+      const verifySiblingResult = this.verifySibling(node?.id,{},edges)
+      const result = [...verifyParentResult, ...verifyChildResult,...verifySiblingResult]
       verifyResult.push(...result)
+
     })
     return verifyResult
   }
@@ -819,8 +919,12 @@ export default class Verify {
   verifyGraphRouteEdgeLevel() {
     const { edges } = this.flowRef.getGraphData()
     let verifyResult: IVerifyResult[] = []
-    edges?.forEach((item) => {
-      const verifyResultItem = this.verifyRouteEdgeLevel(item?.id, item.data.level)
+    //只取level有值的，这些边才需要是否有相同层级
+    const newEdges=edges.filter((item)=>{
+      return item.data.level!=undefined
+    })
+    newEdges?.forEach((item) => {
+      const verifyResultItem = this.verifyRouteEdgeLevelAllEdges(item,newEdges)
       verifyResult = [...verifyResult, ...verifyResultItem]
     })
     return verifyResult

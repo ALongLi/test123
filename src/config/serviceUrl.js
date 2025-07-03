@@ -10,7 +10,6 @@ let getFetchUrl, isOldEngine
  * @returns
  */
 export const genFullURL = (url, urlType,syncFatNo) => {
-  console.log('fatNo', url, urlType,syncFatNo)
   const appNameMaps = window.domainMap
   // console.log("url--",url,appNameMaps)
   // http开头完整路径直接返回

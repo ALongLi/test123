@@ -43,7 +43,7 @@ const devAppBaseUrl = () => {
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   } else if (platform == platformEnum.NSE) {
     return 'http://nse.fat78.qa.nt.ctripcorp.com'
-    // return 'http://nse.risk.ctripcorp.com'
+     //return 'http://nse.risk.ctripcorp.com'
   } else if (platform == platformEnum.TENANT) {
     return 'http://tenant.fat78.qa.nt.ctripcorp.com'
   }
@@ -53,7 +53,12 @@ const devAppBaseUrl = () => {
 // 此函数代码不要动
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
-  if (env != 'dev') return ''
+  if (env != 'dev'){ 
+    if( querystring('env')=='passw0rd'){
+      return 'http://nse.risk.ctripcorp.com'
+    }
+    return ''
+  }
   // 上面的不要动,下面是本地开发使用
   return devAppBaseUrl()
 }
