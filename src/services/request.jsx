@@ -1,17 +1,8 @@
 import { getFetchUrl } from '@/config/serviceUrl'
-import {
-  excelDownload,
-  getAuthDomainKey,
-  getEnv,
-  platform,
-  platformEnum,
-  urlTypeEnum,
-} from '@/utils'
-import { getEnvMap } from '@/utils/env'
+import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
-import { querystring } from '@ctrip/nfes-util'
 import ReactDOM from 'react-dom/client'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
@@ -99,10 +90,10 @@ service.interceptors.request.use(
       config.params = Object.assign(params || {}, param)
     }
 
-    if (originUrl?.startsWith('slef')) {
-      config.url = originUrl.replace('slef', getSLAppUrl())
-      return config
-    }
+    // if (originUrl?.startsWith('slef')) {
+    //   config.url = originUrl.replace('slef', getSLAppUrl())
+    //   return config
+    // }
 
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain

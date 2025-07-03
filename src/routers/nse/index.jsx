@@ -24,8 +24,8 @@ const nseRouteList = [
     element: <LayoutPage />,
     id: 'root-layout',
     loader: async ({ params, ...rest }) => {
-      const { data } = await getQConfig()
-      window.domainMap = data
+      // const { data } = await getQConfig()
+      // window.domainMap = data
       if (window.tenantAndDomain?.rsk_tenant_id) {
         return window.tenantAndDomain
       }
@@ -272,7 +272,9 @@ const nseRouteList = [
                 path: 'business-contract/validator-configuration/detailsView',
                 label: '校验器配置查看',
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/contract/validator-configuration/detailsView')),
+                element: lazyLoad(() =>
+                  import('@/pages/contract/validator-configuration/detailsView')
+                ),
               },
               {
                 path: 'business-contract/validator-configuration/details',
@@ -484,7 +486,7 @@ const nseRouteList = [
             path: 'blood-line/graph',
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
-            role: ['M00000020'],//保持和血缘关系一致
+            role: ['M00000020'], //保持和血缘关系一致
           },
           {
             path: 'feature-classify',
@@ -1268,6 +1270,29 @@ const nseRouteList = [
             label: '特征(不分风险域)',
             role: ['M00000065'],
             element: lazyLoad(() => import('@/pages/tool/feature-commontool')),
+          },
+
+          {
+            path: 'event-split',
+            label: '事件拆分配置',
+            role: ['M00000110', 'B00000316'],
+            element: lazyLoad(() => import('@/pages/tool/event-split')),
+          },
+
+          {
+            path: 'event-split/details',
+            label: '事件拆分配置编辑',
+            element: lazyLoad(() => import('@/pages/tool/event-split/Detail')),
+            hidden: true,
+
+            role: ['B00000317'],
+          },
+          {
+            path: 'event-split/detailsView',
+            label: '事件拆分配置详情',
+            element: lazyLoad(() => import('@/pages/tool/event-split/DetailsView')),
+            hidden: true,
+            role: ['B00000316'],
           },
         ],
       },

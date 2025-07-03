@@ -62,29 +62,29 @@ export default function Diffstat(props) {
   useEffect(() => {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
     console.log({ releaseTarNo })
-      ; (async () => {
-        const { body } = await getByPassDiff(releaseTarNo, platform, tenantId)
-        //const body = servicedata.body
-        const datasource = {}
-        for (let key in body) {
-          let formatBody = body[key].map((e) => e.details).flat()
-          const data = []
-          formatBody.forEach((item) => {
-            data.push(item)
-            if (item.details) {
-              item.details.forEach((e) => {
-                data.push({
-                  ...e,
-                  parentType: item.ruleType,
-                  scenesNo: item.ruleName,
-                })
+    ;(async () => {
+      const { body } = await getByPassDiff(releaseTarNo, platform, tenantId)
+      //const body = servicedata.body
+      const datasource = {}
+      for (let key in body) {
+        let formatBody = body[key].map((e) => e.details).flat()
+        const data = []
+        formatBody.forEach((item) => {
+          data.push(item)
+          if (item.details) {
+            item.details.forEach((e) => {
+              data.push({
+                ...e,
+                parentType: item.ruleType,
+                scenesNo: item.ruleName,
               })
-            }
-          })
-          datasource[key] = formatBody
-        }
-        setDataSource(datasource)
-      })()
+            })
+          }
+        })
+        datasource[key] = formatBody
+      }
+      setDataSource(datasource)
+    })()
   }, [platform, tenantId])
   const columnsFeatAttr = [
     {
@@ -209,7 +209,6 @@ export default function Diffstat(props) {
                 subTitle: `${ruleTypeEnum[ruleType]}结果`,
               })
               setModalVisible(true)
-
             }}>
             抽样
           </a>
@@ -369,7 +368,6 @@ export default function Diffstat(props) {
                 <div className="result-w150">
                   <CollapseText content={row?.bypassSample?.ruleResult} />
                 </div>
-
               ),
             },
             {
@@ -406,7 +404,6 @@ export default function Diffstat(props) {
                 <div className="result-w150">
                   <CollapseText content={row?.onlineSample?.ruleResult} />
                 </div>
-
               ),
             },
             {
@@ -469,7 +466,11 @@ export default function Diffstat(props) {
       }
     }
     return arr.map((item) => {
-      return <div className="diff-item-20">{item}</div>
+      return (
+        <div className="diff-item-20" key={Math.random()}>
+          {item}
+        </div>
+      )
     })
   }
   return (

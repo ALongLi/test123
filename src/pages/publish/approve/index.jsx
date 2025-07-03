@@ -7,7 +7,7 @@ import {
   SelectView,
   UploadFile,
   WarningView,
-  UploadBatch
+  UploadBatch,
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
@@ -31,6 +31,7 @@ const { TextArea } = Input
 
 import './index.ctc.css'
 import './index.less'
+import customClog from '@/utils/clogging'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -74,9 +75,9 @@ class Index extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
     releaseLimitData: {
-      diffRateByPassAndOnline:'0.1', // 规则1 
-      divisionRateByPassAndOnline:'2', // 规则2 
-      diffCountRate:'0.1', // 规则3
+      diffRateByPassAndOnline: '0.1', // 规则1
+      divisionRateByPassAndOnline: '2', // 规则2
+      diffCountRate: '0.1', // 规则3
     },
   }
   constructor(props) {
@@ -100,10 +101,10 @@ class Index extends MyBasePage {
       await dispatch(setPublishEnum(publishRedux.publishType))
     }
   }
-    async getQConfigLimitData () {
-         const { code: limitCode, data: limitData } = await getQConfig('logLimit')
-       return limitData
-    }
+  async getQConfigLimitData() {
+    const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+    return limitData
+  }
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
     const {
       eventPoint,
@@ -182,10 +183,9 @@ class Index extends MyBasePage {
     let { newRuleGroup } = this.state
     const { qconfigData, reptColumns } = this.initData()
     await this.getCommEnum()
-    const  releaseLimitData = await this.getQConfigLimitData()
+    const releaseLimitData = await this.getQConfigLimitData()
 
     console.log('releaseLimitData-----', releaseLimitData)
-  
 
     const { releaseTar, totalCount } = await this.getReleaseTarList()
     try {
@@ -202,7 +202,7 @@ class Index extends MyBasePage {
       qconfigData,
       reptColumns,
       totalCount,
-      releaseLimitData
+      releaseLimitData,
     })
   }
   onAudit = async (status, type) => {
@@ -215,9 +215,8 @@ class Index extends MyBasePage {
         releaseTarNo,
         releaseVerifyRemark,
         canSecondAudit,
-      
-        reportFiles = []
-        
+
+        reportFiles = [],
       },
     } = this.state
     const { publishRedux } = this.props
@@ -233,10 +232,10 @@ class Index extends MyBasePage {
       releaseVerifyRemark: releaseVerifyRemark,
       currentStatus: this.state.currentTar.status,
       event: puhlishEvent,
-      ...fileObj
+      ...fileObj,
     }
     console.log('params审核', params)
-    console.log("publishRedux---",publishRedux)
+    console.log('publishRedux---', publishRedux)
     if (publishRedux.publishType == '1') {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
@@ -320,40 +319,57 @@ class Index extends MyBasePage {
 
     let result = {},
       report = {},
-      reportContent = {};
+      reportContent = {}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
         param: { releaseTarNo, source: 'approve', status: [status] },
         urlType: urlTypeEnum.OLD,
       })
-      report = await this.fetchData({
-        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-        method: 'GET',
-        // urlType: urlTypeEnum.OLD,
-      })
-      reportContent = await this.fetchData({
-        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-        method: 'GET',
-        // urlType: urlTypeEnum.OLD,
-      })
-      result.body = list.body
+      try {
+        report = await this.fetchData({
+          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+          method: 'GET',
+          // urlType: urlTypeEnum.OLD,
+        })
+        reportContent = await this.fetchData({
+          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+          method: 'GET',
+          // urlType: urlTypeEnum.OLD,
+        })
+      } catch (error) {
+        customClog({
+          type: 'error',
+          title: 'report_exist接口服务报错',
+          message: error.message,
+        })
+      }
 
+      result.body = list.body
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/detail',
         param: { releaseTarNo, source: 'approve', status: [status] },
       })
-      report = await this.fetchData({
-        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-        method: 'GET',
-        // urlType: urlTypeEnum.OLD,
-      })
-      reportContent = await this.fetchData({
-        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-        method: 'GET',
-        // urlType: urlTypeEnum.OLD,
-      })
+      try {
+        report = await this.fetchData({
+          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+          method: 'GET',
+          // urlType: urlTypeEnum.OLD,
+        })
+        reportContent = await this.fetchData({
+          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+          method: 'GET',
+          // urlType: urlTypeEnum.OLD,
+        })
+      } catch (error) {
+        customClog({
+          type: 'error',
+          title: 'report_exist接口服务报错',
+          message: error.message,
+        })
+      }
+
       result.body = list.body.data
     }
     this.setState(
@@ -493,7 +509,7 @@ class Index extends MyBasePage {
   }
   getPublishDetail = () => {
     const { currentTar, qconfigData } = this.state
-    console.log("回显getPublishDetail--",currentTar)
+    console.log('回显getPublishDetail--', currentTar)
     const {
       publishRedux: {
         commEnum: { MapObj },
@@ -571,7 +587,7 @@ class Index extends MyBasePage {
   }
   renderRemark() {
     const { currentTar } = this.state
-    console.log("renderRemark详情回显--",currentTar)
+    console.log('renderRemark详情回显--', currentTar)
     const {
       publishRedux: { publishType },
     } = this.props
@@ -585,14 +601,16 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {currentTar?.reportFiles && currentTar?.reportFiles?.length> 0 && isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
+        {currentTar?.reportFiles &&
+          currentTar?.reportFiles?.length > 0 &&
+          isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
             <div className="df mt10">
               <div className="fwb w100">上线申请报告：</div>
               <UploadBatch
                 showUploadButton={false}
                 showRemoveIcon={false}
                 publishType={publishType}
-                defaultFileList={ currentTar?.reportFiles?.map((item) => {
+                defaultFileList={currentTar?.reportFiles?.map((item) => {
                   return {
                     key: item.fileId,
                     uid: item.fileId,
@@ -600,25 +618,28 @@ class Index extends MyBasePage {
                     status: 'done',
                     downloadUrl:
                       publishType == '0'
-                        ? getFetchUrl(
-                          `configs/rule/release_order/downloadReport/${item.fileId}`
-                        )
+                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
                         : getFetchUrlOld(
-                          this.env,
-                          `configs/rule/release-tar/downloadReport/${item.fileId}`
-                        )
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${item.fileId}`
+                          ),
                   }
-                })
-               }
+                })}
               />
             </div>
           )}
-          
       </>
     )
   }
   renderModalView = () => {
-    const { modalViewType, currentTar = {}, reptColumns,report,reportContent,releaseLimitData } = this.state
+    const {
+      modalViewType,
+      currentTar = {},
+      reptColumns,
+      report,
+      reportContent,
+      releaseLimitData,
+    } = this.state
     const { publishRedux } = this.props
     if (modalViewType != 'edit') {
       return
@@ -639,14 +660,14 @@ class Index extends MyBasePage {
         eventStatus = 'PASSED'
       }
     }
-    let  isDiffCountRate 
-    let  limitDiffRate = releaseLimitData.diffCountRate
-    if(report && reportContent){
-      const { diffCount,totalCount,tripDiffCount,tripTotalCount } = reportContent
-     
-      const  diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
-      const  tripDiffCountRate =  Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
-      if(diffCountRate > limitDiffRate|| tripDiffCountRate > limitDiffRate ){
+    let isDiffCountRate
+    let limitDiffRate = releaseLimitData.diffCountRate
+    if (report && reportContent) {
+      const { diffCount, totalCount, tripDiffCount, tripTotalCount } = reportContent
+
+      const diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+      const tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
+      if (diffCountRate > limitDiffRate || tripDiffCountRate > limitDiffRate) {
         isDiffCountRate = true
       }
     }
@@ -655,7 +676,6 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-       
         isButtonShow
         okText={okText}
         cancelText={cancelText}
@@ -710,10 +730,9 @@ class Index extends MyBasePage {
         </div>
         {this.renderBtn()}
         {this.renderRemark()}
-        {isDiffCountRate  && (
+        {isDiffCountRate && (
           <div className="mb10 cFF0000 fwb mt10">旁路验证差异量较大，请谨慎发布！！！</div>
         )}
-        
       </ModalView>
     )
     return childElem

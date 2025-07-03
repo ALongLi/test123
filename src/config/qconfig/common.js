@@ -33,7 +33,9 @@ export const common = {
     'FEATURE_MAKEUP',
     'TRIP_FULL_LINK',
     'BIZ_SCENE_CONTRACT',
-    'VALIDATOR'
+    'EVENT_SPLIT_CONFIG',
+
+    'VALIDATOR',
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -80,7 +82,8 @@ export const common = {
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
     BIZ_SCENE_CONTRACT: 'business-contract/scene/detailsView',
-    VALIDATOR: 'business-contract/validator-configuration/detailsView'
+    VALIDATOR: 'business-contract/validator-configuration/detailsView',
+    EVENT_SPLIT_CONFIG: 'tool/event-split/detailsView',
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -130,7 +133,8 @@ export const common = {
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
     VALIDATOR: 'business-contract/validator-configuration/detailsView',
-    BIZ_SCENE_CONTRACT: "business-contract/scene/detailsView"
+    BIZ_SCENE_CONTRACT: 'business-contract/scene/detailsView',
+    EVENT_SPLIT_CONFIG: 'tool/event-split/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=

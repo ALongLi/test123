@@ -109,7 +109,8 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'FEATURE_MAKEUP',
       'TRIP_FULL_LINK',
       'BIZ_SCENE_CONTRACT',
-      'VALIDATOR'
+      'EVENT_SPLIT_CONFIG',
+      'VALIDATOR',
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
