@@ -373,7 +373,6 @@ function Detail(props) {
             }
           }
         })
-        debugger
         setCurrentNode({ nodeId, data })
         setDeciVisible(true)
         break
@@ -618,7 +617,6 @@ function Detail(props) {
   }
   const onClose = async () => {
     //data当前取到的值，originalData节点上次保存的值
-    debugger
     let data = {},
       originalData = cloneDeep(currentNode)
     const param = drawFormRef.current.getFieldValue()
@@ -1833,7 +1831,6 @@ function Detail(props) {
   // 点击抽屉弹窗的保存按钮
   const onOK = async () => {
     //验证form表单中项
-    debugger
     const {
       nodeId,
       data: { busiData, nodeData },
@@ -2093,12 +2090,12 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          {/* <NewAndOr
+          <NewAndOr
             data={currentNode.data.busiData.expressionJson}
             masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
             highlightID={[]}
             andOrRef={andOrRef}
-          /> */}
+          />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>
