@@ -25,7 +25,7 @@ import {
   SelectBox,
   InfoView,
   UploadFile,
-  UploadBatch
+  UploadBatch,
 } from '@/components/antdView'
 import { uploadFileWithUrl } from '@/utils/file'
 import { checkBeforeReCreate, reCreateAndAddCart } from '@/services/feature-manage'
@@ -43,6 +43,7 @@ import { detail, shoppingCartColumns } from '@/model/shoppingCart/table'
 import { getTenants } from '@/services/common'
 import './index.less'
 import './index.ctc.css'
+import customClog from '@/utils/clogging'
 
 @MyHocPage
 class List extends MyBasePage {
@@ -457,12 +458,21 @@ class List extends MyBasePage {
         platformEnum.SC == siteType
           ? `configs/bypass/report/report_exist/${releaseTarNo}`
           : `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
-      const report = await this.fetchData({
-        url: url,
-        method: 'GET',
-      })
 
+      let report = {}
 
+      try {
+        report = await this.fetchData({
+          url: url,
+          method: 'GET',
+        })
+      } catch (error) {
+        customClog({
+          type: 'error',
+          title: 'report_exist接口服务报错',
+          message: error.message,
+        })
+      }
       this.setState(
         {
           currentTar: result.body[0],
@@ -809,7 +819,13 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar } = this.state
-    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '', reportFiles = [] } = currentTar
+    const {
+      releaseTarNo,
+      releaseVerifyRemark,
+      reportFileId = '',
+      reportFileName = '',
+      reportFiles = [],
+    } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
@@ -821,7 +837,7 @@ class List extends MyBasePage {
       event: puhlishEvent,
       ...fileObj,
     }
-    console.log("发布入参", params)
+    console.log('发布入参', params)
     if (publishType == '0') {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
@@ -866,25 +882,21 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFiles && currentTar.reportFiles.length > 0
               ? currentTar?.reportFiles?.map((item) => {
-                return {
-                  key: item.fileId,
-                  uid: item.fileId,
-                  name: item.fileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(
-                        `configs/rule/release_order/downloadReport/${item.fileId}`
-                      )
-                      : getFetchUrlOld(
-                        this.env,
-                        `configs/rule/release-tar/downloadReport/${item.fileId}`
-                      ),
-                }
-              })
-              : [
-
-              ]
+                  return {
+                    key: item.fileId,
+                    uid: item.fileId,
+                    name: item.fileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${item.fileId}`
+                          ),
+                  }
+                })
+              : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
           showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
@@ -1052,7 +1064,9 @@ class List extends MyBasePage {
           onClose={() => this.onReject()}>
           <ProTableView
             columns={
-              publishRedux.publishType == '0' ? publishColumns.detailForNSE() : publishColumns.detail
+              publishRedux.publishType == '0'
+                ? publishColumns.detailForNSE()
+                : publishColumns.detail
             }
             toolBarRender={false}
             dataSource={this.getPublishDetail()}
@@ -1119,7 +1133,9 @@ class List extends MyBasePage {
           onClose={() => this.onReject()}>
           <ProTableView
             columns={
-              publishRedux.publishType == '0' ? publishColumns.detailForNSE() : publishColumns.detail
+              publishRedux.publishType == '0'
+                ? publishColumns.detailForNSE()
+                : publishColumns.detail
             }
             toolBarRender={false}
             dataSource={this.getPublishDetail()}
@@ -1180,7 +1196,9 @@ class List extends MyBasePage {
           cancelButtonProps={{ style: { display: 'none' } }}>
           <ProTableView
             columns={
-              publishRedux.publishType == '0' ? publishColumns.detailForNSE() : publishColumns.detail
+              publishRedux.publishType == '0'
+                ? publishColumns.detailForNSE()
+                : publishColumns.detail
             }
             toolBarRender={false}
             dataSource={this.getPublishDetail()}
@@ -1378,7 +1396,6 @@ class List extends MyBasePage {
                     </div>
                   </>
                 )}
-
               </>
             )}
 
@@ -1481,13 +1498,12 @@ class List extends MyBasePage {
             <Popover
               content="注意：回滚操作将会回到发布前的版本，若无历史版本，则会禁用当前版本。"
               trigger="hover"
-              placement="top"
-            >
+              placement="top">
               <ExclamationCircleOutlined
                 style={{
                   marginRight: 8,
                   color: '#faad14',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
                 }}
               />
             </Popover>
@@ -1517,7 +1533,7 @@ class List extends MyBasePage {
         cancelText: '取消',
         onOk: async (close) => {
           let res = await reCreateAndAddCart({
-            releaseOrderNo: releaseTarNo
+            releaseOrderNo: releaseTarNo,
           })
           if (res.code === '0') {
             const shoppingCart = res?.body

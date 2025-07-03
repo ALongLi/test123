@@ -144,6 +144,110 @@ export const reportColumns = (req, isNSETarNO) => {
       ),
     },
   ]
+
+  const subList = [
+    {
+      title: '旁路验证时间',
+      dataIndex: 'verifyTime',
+      width: 200,
+      render: (_, record) => {
+        return (
+          <span>
+            {record.startReportTime}
+            <b>至</b>
+            {record.endReportTime}
+          </span>
+        )
+      },
+      onCell: (val, index) => {
+        const { mergeFirstObj } = val
+        let rowSpanVal = 0
+        if (mergeFirstObj.index == 0) {
+          //这一行是首行，需要合并余下的行
+          rowSpanVal = mergeFirstObj.list > 0 ? mergeFirstObj.list : 0
+        }
+        if (index == 0 && mergeFirstObj.index != 0) {
+          //当遇到分页，因为前一页合了一部分，需要把剩余的合并了
+          rowSpanVal = mergeFirstObj.list - mergeFirstObj.index
+        }
+        return {
+          rowSpan: rowSpanVal,
+        }
+      },
+      // render(_, row) {
+      //   return {
+      //     children: <span dangerouslySetInnerHTML={{ __html: row.verifyTime }}></span>,
+      //     props: {
+      //       rowSpan: row.rowSpan,
+      //     },
+      //   }
+      // },
+      //return <span className="wspre">{text}</span>
+      // return <span dangerouslySetInnerHTML={{__html:text}}></span>
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+    },
+    {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+    },
+    {
+      title: (
+        <Tooltip title="旁路验证请求数量">
+          <span>
+            总量
+            <QuestionCircleOutlined className="ml3" />
+          </span>
+        </Tooltip>
+      ),
+      dataIndex: 'totalCount',
+      render: (text) => {
+        return <span className="fwb">{text}</span>
+      },
+    },
+    {
+      title: (
+        <Tooltip title="旁路验证时间段内生产执行结果同旁路验证执行结果不一致;(包括决策分、决策结果、决策码任意存在差异，则都会标记为差异)">
+          <span>
+            子事件差异量
+            <QuestionCircleOutlined className="ml3" />
+          </span>
+        </Tooltip>
+      ),
+      dataIndex: 'diffCount',
+      render: (text) => {
+        return (
+          <span className="fwb " style={{ color: text == 0 ? '' : 'red' }}>
+            {text}
+          </span>
+        )
+      },
+    },
+    {
+      title: (
+        <Tooltip title="在差异量中一分钟抽样一笔">
+          <span>
+            差异抽样
+            <QuestionCircleOutlined className="ml3" />
+          </span>
+        </Tooltip>
+      ),
+      key: 'action',
+      render: (record) => (
+        <div className="w40">
+          <Space size="middle">
+            {record.diffItems.length > 0 && (
+              <Button type="primary" size="small">
+                <a className="lookrow">查看</a>
+              </Button>
+            )}
+          </Space>
+        </div>
+      ),
+    },
+  ]
   if (isNSETarNO) {
     //nse发布单再加三列
     list.push(
@@ -424,6 +528,7 @@ export const reportColumns = (req, isNSETarNO) => {
   ]
   return {
     list,
+    subList,
     detail,
     detailForTarNo,
     ganntForDesc,
