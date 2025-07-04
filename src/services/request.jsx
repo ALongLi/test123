@@ -45,9 +45,6 @@ const devAppBaseUrl = () => {
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
   if (env != 'dev'){ 
-    if( querystring('env')=='passw0rd'){
-      return 'http://nse.risk.ctripcorp.com'
-    }
     return ''
   }
   // 上面的不要动,下面是本地开发使用
