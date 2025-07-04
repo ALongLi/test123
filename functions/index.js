@@ -62,8 +62,9 @@ module.exports = async function (ctx) {
     console.log({
       assetsPath: assetsPath,
     })
-    console.log('ctx---',ctx)
-    //const customEnv=util('custom',)
+    const customEnv=util.querystring('customEnv',ctx.req.url)
+    console.log('ctx---',ctx,customEnv)
+    //
     ctx.type = 'html'
     // return html
     return (
