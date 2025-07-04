@@ -46,11 +46,12 @@ module.exports = async function (ctx) {
   } catch (error) {
     console.log('QConfig Error:', error)
   }
-
+  const customEnv=util.querystring('customEnv',ctx.req.url)
   const SITE_ENV = {
     subEnv,
     env,
     AppID,
+    customEnv
   }
   console.log('ctx.path', ctx.path)
   if (
@@ -62,9 +63,6 @@ module.exports = async function (ctx) {
     console.log({
       assetsPath: assetsPath,
     })
-    const customEnv=util.querystring('customEnv',ctx.req.url)
-    console.log('ctx---',ctx,customEnv)
-    //
     ctx.type = 'html'
     // return html
     return (
