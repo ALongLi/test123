@@ -2,6 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const html = fs.readFileSync(path.resolve(__dirname, '../dist/index.html'), 'utf-8')
 const { foundationFramework: ff, qconfig } = require('tripcore')
+const util=require('@ctrip/nfes-util')
 
 // 获取 AppID，Env 等环境变量
 // (async () => {
@@ -61,6 +62,8 @@ module.exports = async function (ctx) {
     console.log({
       assetsPath: assetsPath,
     })
+    console.log('ctx---',ctx)
+    //const customEnv=util('custom',)
     ctx.type = 'html'
     // return html
     return (
