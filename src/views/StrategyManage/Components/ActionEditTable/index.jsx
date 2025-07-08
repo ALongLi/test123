@@ -262,7 +262,7 @@ const Index = (props) => {
           allowClear: false,
           options: state.wideTableList,
           onChange: async (value) => {
-            const beginTime = new Date().getTime()
+           
             // 通过表名的value值 筛选出第二列所映射展示的数据
             const table = state.wideTableList.filter((item) => {
               return item.value == value
@@ -405,26 +405,66 @@ const Index = (props) => {
       valueType: 'option',
       render: (text, record, _, action) => [
         <a
-          key="editable"
-          onClick={async () => {
-            // 进入编辑状态
-            console.log('宽表进入编辑')
-            action?.startEditable?.(record.id)
-            const { body: allWideList } = await getAllOnlineWideTables()
-            const wideTableList = allWideList.map((item) => ({
-              label: item.tableName + '(' + item.desc + ')',
-              value: item.tableName,
-              inputs: item.inputs,
-              outputs: item.outputs,
-            }))
-        
-            setState({
-              wideTableList: wideTableList,
-            })
-
-          }}>
-          编辑
-        </a>,
+        key="editable"
+        onClick={async () => {
+          console.log('宽表进入编辑')
+          // 进入编辑状态
+          action?.startEditable?.(record.id)
+      
+          // 重新获取最新的宽表列表
+          const { body: allWideList } = await getAllOnlineWideTables()
+          const wideTableList = allWideList?.map((item) => ({
+            label: item.tableName + '(' + item.desc + ')',
+            value: item.tableName,
+            inputs: item.inputs,
+            outputs: item.outputs,
+          }))
+          // 更新 state 中的 wideTableList
+          setState({ wideTableList })
+      
+          // 如果 record 已选择表名，则根据最新模板更新 inputs 和 outputs 数据
+          if (record.tableName) {
+            const newTable = wideTableList?.find(item => item.value === record?.tableName)
+            if (newTable) {
+              // 保持原有 inputs 数据：若模板中某字段在原数据中存在则保留 columnValue，否则取默认值
+              const newInputs = newTable.inputs?.map(templateItem => {
+                const old = record.inputs?.find(i => i.columnName === templateItem.columnName) || {}
+                return {
+                  columnName: templateItem.columnName,
+                  columnValue: old.columnValue || templateItem.columnValue,
+                  columnValueType: templateItem.columnValueType,
+                }
+              }) || []
+              // 同理更新 outputs 数据
+              const newOutputs = newTable?.outputs?.map(templateItem => {
+                const old = record.outputs?.find(i => i.columnName === templateItem.columnName) || {}
+                return {
+                  columnName: templateItem.columnName,
+                  // 若原有数据存在，则保留，否则默认使用模板值
+                  columnValue: old.columnValue || templateItem.columnValue,
+            
+                  outputType: templateItem.columnValueType === 'RAW' ? 'constant' : 'variable',
+                  columnValueType: '', 
+                }
+              }) || []
+      
+              // 找到当前行在 dataSourceWIDETABLE 中的索引
+              const newData = [...dataSourceWIDETABLE]
+              const rowIndex = newData.findIndex(item => item.id === record.id)
+              if (rowIndex > -1) {
+                newData[rowIndex] = {
+                  ...newData[rowIndex],
+                  inputs: newInputs,
+                  outputs: newOutputs,
+                }
+                setDataSource({ dataSourceWIDETABLE: newData })
+              }
+            }
+          }
+        }}
+      >
+        编辑
+      </a>,
         <a
           key="delete"
           onClick={() => {
