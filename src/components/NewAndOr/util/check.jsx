@@ -1,5 +1,5 @@
 import { treePrefixEnum } from '@/config/common'
-import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
+import { getAttrFeatureV2,getAttrFeatureOnlyUse } from '@/services/graph/andOrNew'
 
 export const checkNotEmpty = (data,operatorData) => {
   let isNotEmpty = true
@@ -32,7 +32,22 @@ export const checkExpressVal = async (data,operatorData,masterFlowNo,configType)
   let isCheck = true
   const errMsg = []
   const emptyLeftMsg = []
-  const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
+  let expressionParameters=[]
+  //把用到的左值放到数组中，去掉重复，格式如;[{code:xxx,ruleType:xxxxx}]
+  data.conditions.forEach((item)=>{
+    item.conditions.forEach((conItem)=>{
+       const leftval=conItem.leftValue.split('-')[1]
+       const leftType=conItem.leftType
+       const existsParam=expressionParameters.filter((paramItem)=>{
+         return paramItem.code==leftval && paramItem.ruleType==leftType
+       })
+       if(existsParam.length==0){
+        expressionParameters.push({code:leftval,ruleType:leftType})
+       }
+    })
+  })
+  //const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
+   const attrResult = await getAttrFeatureOnlyUse({ masterDecisionFlowNo: masterFlowNo,expressionParameters })
   data?.conditions?.forEach((item) => {
     item?.conditions?.forEach((childItem) => {
       const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
