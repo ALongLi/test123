@@ -241,6 +241,13 @@ function Detail(props) {
 
     })()
     
+
+    // setTimeout(()=>{
+    //   initFlow()
+    // },0)
+
+  }, [])
+  useEffect(()=>{
     const initFlow=()=>{
       const flow = new FlowChart({
         containerId: 'flow-strategy',
@@ -265,14 +272,10 @@ function Detail(props) {
       setFlow(flow)
       updateBusiData(flow, nodeDetail)
     }
-    // requestAnimationFrame(()=>{
-    //   initFlow()
-    // })
-    setTimeout(()=>{
+    requestAnimationFrame(()=>{
       initFlow()
-    },0)
-
-  }, [])
+    })
+  },[])
   useEffect(() => {
     ;(async () => {
       if ((details && details?.epNos && details?.epNos?.length > 0) || selectNos) {
