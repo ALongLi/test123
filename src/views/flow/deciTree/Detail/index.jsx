@@ -366,9 +366,6 @@ function Detail(props) {
     //先检查下画布中数据是否合法
     let flowData = flowChart.getGraphData()
     let flowDataMap={}
-    flowData.nodes.forEach((item)=>{
-      flowDataMap[item.id]=item
-    })
     //default节点因不能点击，给它赋予一些默认值
     flowData.nodes.forEach((item, index) => {
       const name = item.data.busiData.name
@@ -381,6 +378,11 @@ function Detail(props) {
           expressionJson: '',
         })
       }
+    })
+    //重新再取下节点数据
+    flowData = flowChart.getGraphData()
+    flowData.nodes.forEach((item)=>{
+      flowDataMap[item.id]=item
     })
     if (!values.temporaryTag == true) {
       //非暂存状态要检查图中数据
@@ -554,7 +556,7 @@ function Detail(props) {
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
-            goto('/flow/deciTree')
+           // goto('/flow/deciTree')
           }
         },
       })
