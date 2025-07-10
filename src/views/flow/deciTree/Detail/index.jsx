@@ -556,7 +556,7 @@ function Detail(props) {
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
-           // goto('/flow/deciTree')
+            goto('/flow/deciTree')
           }
         },
       })
