@@ -74,6 +74,7 @@ const content = (
     <p>核身:81-89</p>
   </div>
 )
+
 const Details = (props) => {
   const { details, goto, treeData, type = 'add', ruleNo, ruleVersion, roles } = props
   let treeDataDecision = props.treeDataDecision
@@ -83,6 +84,7 @@ const Details = (props) => {
       item.disabled = true
     })
   }
+
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
@@ -332,6 +334,46 @@ const Details = (props) => {
     // 量少,不用模糊搜索了,直接全量
     await handleSearch('')
   }, [])
+
+  // 添加 DOM 操作的错误处理（谷歌翻译为英文的情况下，如果添加treeSelect节点，然后删除到空时，会报错）
+  useEffect(() => {
+    // 保存原始方法
+    const originalRemoveChild = Node.prototype.removeChild
+    const originalInsertBefore = Node.prototype.insertBefore
+
+    // 重写 removeChild 方法
+    Node.prototype.removeChild = function (child) {
+      try {
+        if (child.parentNode === this) {
+          return originalRemoveChild.call(this, child)
+        }
+        return child
+      } catch (e) {
+        console.warn('removeChild error caught (likely due to Google Translate):', e)
+        return child
+      }
+    }
+
+    // 重写 insertBefore 方法
+    Node.prototype.insertBefore = function (newNode, referenceNode) {
+      try {
+        if (!referenceNode || referenceNode.parentNode === this) {
+          return originalInsertBefore.call(this, newNode, referenceNode)
+        }
+        return this.appendChild(newNode)
+      } catch (e) {
+        console.warn('insertBefore error caught (likely due to Google Translate):', e)
+        return this.appendChild(newNode)
+      }
+    }
+
+    // 清理函数
+    return () => {
+      Node.prototype.removeChild = originalRemoveChild
+      Node.prototype.insertBefore = originalInsertBefore
+    }
+  }, [])
+
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -429,6 +471,7 @@ const Details = (props) => {
             rules={[{ required: false, message: '请选择风险码' }]}
             label="风险码:">
             <TreeSelect
+              key="decision-code-tree-select"
               style={{ width: '100%' }}
               showSearch
               treeNodeFilterProp="title"
