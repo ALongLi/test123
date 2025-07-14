@@ -1204,7 +1204,7 @@ class List extends MyBasePage {
           <ProTableView
             columns={
               publishRedux.publishType == '0'
-                ? publishColumns.detailForNSE()
+                ? publishColumns.detailForNSE(recordClickState)
                 : publishColumns.detail
             }
             toolBarRender={false}
