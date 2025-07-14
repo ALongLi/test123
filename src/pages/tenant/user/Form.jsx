@@ -1,4 +1,4 @@
-import { saveTenant, tenantDetail,getPageList,tenantInit } from '@/services/tenant/user'
+import { saveTenant, tenantDetail, getPageList, tenantInit } from '@/services/tenant/user'
 
 import { getUserByAccount } from '@/services/userGroup'
 import ProForm, {
@@ -9,7 +9,7 @@ import ProForm, {
   ProFormTextArea,
 } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Button,Col, Form, message, Row, Select } from 'antd'
+import { Button, Col, Form, message, Row, Select } from 'antd'
 import { debounce } from 'lodash-es'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
@@ -44,7 +44,7 @@ export default (props) => {
   // 详情数据
   const [detail, setDetail] = useState({})
 
-  const [allTenantList,setAllTenantList] = useState([])
+  const [allTenantList, setAllTenantList] = useState([])
 
   const onCancel = () => {
     modalForm.resetFields()
@@ -63,7 +63,7 @@ export default (props) => {
     // })
     // if(code== "0"){
     //    const options = body?.data?.map(item => ({
-      
+
     //     label: item?.name,  // 显示在下拉框中的文本
     //     value: item?.code,  // 实际提交的值
     //   }));
@@ -76,19 +76,22 @@ export default (props) => {
   useAsyncEffect(async () => {
     if (visible) {
       if (modalType == 'edit') {
-        const {  body:allTenant, code:code1, message: msg1 } = await getPageList({
+        const {
+          body: allTenant,
+          code: code1,
+          message: msg1,
+        } = await getPageList({
           page: 1,
           pageSize: 1000,
         })
-        if(code1== "0"){
-          const options = allTenant?.data?.map(item => ({
-         
-           label: item?.name,  // 显示在下拉框中的文本
-           value: item?.code,  // 实际提交的值
-         }));
-         console.log('options',options)
-         setAllTenantList(options)
-       }
+        if (code1 == '0') {
+          const options = allTenant?.data?.map((item) => ({
+            label: item?.name, // 显示在下拉框中的文本
+            value: item?.code, // 实际提交的值
+          }))
+          console.log('options', options)
+          setAllTenantList(options)
+        }
         const { body, code, message: msg } = await tenantDetail(tableRowData.code)
         if (code != 0) {
           message.error(msg)
@@ -108,7 +111,7 @@ export default (props) => {
         initForm.setFieldsValue({
           ...data,
           destTenant: data.code,
-          srcTenant:'',
+          srcTenant: '',
         })
       } else {
         setDetail({})
@@ -134,7 +137,7 @@ export default (props) => {
       setRolePreviewList([])
     }
   }, 500)
-  const   handleApply = async () => { 
+  const handleApply = async () => {
     const values = await formRef.current.validateFields()
     for (const item of Object.keys(values)) {
       if (typeof values[item] === 'string') {
@@ -143,7 +146,7 @@ export default (props) => {
     }
     try {
       // await form.validateFields()
-      let { code,message:msg } = await saveTenant({
+      let { code, message: msg } = await saveTenant({
         enabled: false, // 新增时默认不启用
         ...detail,
         ...values,
@@ -156,9 +159,7 @@ export default (props) => {
         props.reload()
         props.onVisibleChange(false)
         return true
-      }else {
-        message.error(msg)
-        props.onVisibleChange(false)
+      } else {
         return false
       }
     } catch (errorInfo) {
@@ -170,24 +171,22 @@ export default (props) => {
       props.onVisibleChange(false)
       console.log('Failed:', errorInfo)
     }
-  };
- const   handleCancel = () => {
+  }
+  const handleCancel = () => {
     modalForm.resetFields()
     formRef.current.resetFields()
     props.onVisibleChange(false)
-  };
+  }
 
-  const  handleInit = () => {
-    console.log('handleInitdetail',detail)
+  const handleInit = () => {
+    console.log('handleInitdetail', detail)
     initForm.setFieldsValue({
-      srcTenant:'',
+      srcTenant: '',
       destTenant: detail.code,
     })
-     handleApplyChange(true)
-    
-  };
+    handleApplyChange(true)
+  }
   const handleApplyChange = (visible) => {
-    
     setInitModalVisible(visible)
   }
   return (
@@ -207,33 +206,33 @@ export default (props) => {
         modalProps={{
           onCancel: onCancel,
         }}
-     
         submitter={{
-          render: (_, dom) => modalType == 'edit' ? [
-            <Button key="init" onClick={handleInit}>
-              权限初始化
-          </Button>,
-             // 自定义取消
-             <Button key="cancel" onClick={handleCancel}>
-             取消
-           </Button>,
-            // 自定义提交按钮
-            <Button type="primary" key="submit"onClick={handleApply}>
-              确认提交
-            </Button>,
-           
-          ]:[// 自定义取消
-            <Button key="cancel" onClick={handleCancel}>
-            取消
-          </Button>,
-           // 自定义提交按钮
-           <Button type="primary" key="submit"onClick={handleApply}>
-             确认提交
-           </Button>,],
-        }}
-        
-        
-        >
+          render: (_, dom) =>
+            modalType == 'edit'
+              ? [
+                  <Button key="init" onClick={handleInit}>
+                    权限初始化
+                  </Button>,
+                  // 自定义取消
+                  <Button key="cancel" onClick={handleCancel}>
+                    取消
+                  </Button>,
+                  // 自定义提交按钮
+                  <Button type="primary" key="submit" onClick={handleApply}>
+                    确认提交
+                  </Button>,
+                ]
+              : [
+                  // 自定义取消
+                  <Button key="cancel" onClick={handleCancel}>
+                    取消
+                  </Button>,
+                  // 自定义提交按钮
+                  <Button type="primary" key="submit" onClick={handleApply}>
+                    确认提交
+                  </Button>,
+                ],
+        }}>
         <Row>
           <Col span={24}>
             <ProFormText
@@ -350,86 +349,66 @@ export default (props) => {
         </Row>
       </ModalForm>
 
-       <ModalForm
-            title={'权限初始化'}
-             key="initModal"
-           
-            form={initForm}
-            formRef={initFormRef}
-            width="500px"
-            okText="确定"
-            visible={initModalVisible}
-            onVisibleChange={handleApplyChange}
-            {...modalLayout}
-            layout="horizontal"
-            labelAlign="left"
-           
-            onFinish={async (values) => {
-              console.log('values', values)
-              if(values.srcTenant === detail?.code) {
-                message.error('源租户不能与目标租户一致')
-                return
-              }
-              try {
-                let { code,message:msg } = await tenantInit({
-                  destTenant: detail?.code,
-                  srcTenant: values?.srcTenant,
-                })
-                if (code == 0) {
-                  message.success(msg || '权限初始化成功')
-                  props.reload()
-                  initFormRef.current.resetFields()
-                  setInitModalVisible(false)
-                  return true
-                }else{
-                 
-                  message.error(msg || '权限初始化失败')
-                }
-              } catch (errorInfo) {
-                clogging.custom({
-                  type: "error",
-                  title: "权限初始化失败",
-                  message: errorInfo.message
-                })
-                console.log('Failed:', errorInfo)
-              }
-              
-            }}
-          >
-
-
-          
-            <ProFormSelect
-              name="srcTenant"
-              label="源租户"
-              className="select"
-              fieldProps={{
-                options: allTenantList,    // 传入转换后的选项
-                
-              }}
-              rules={[{ required: true, message: '请选择' }]}
-              showSearch
-              // onChange={(val) => handleChange(val, calcIndex)}
-              
-            />
-            <ProFormSelect
-              name="destTenant"
-              label="目标租户"
-              className="select"
-              disabled
-              // value={rolePreviewValue}
-              fieldProps={{
-                options: allTenantList,    // 传入转换后的选项
-                
-              }}
-              rules={[{ required: true, message: '请选择' }]}
-              showSearch
-           
-          
-          />
-         
-        </ModalForm>
-    
+      <ModalForm
+        title={'权限初始化'}
+        key="initModal"
+        form={initForm}
+        formRef={initFormRef}
+        width="500px"
+        okText="确定"
+        visible={initModalVisible}
+        onVisibleChange={handleApplyChange}
+        {...modalLayout}
+        layout="horizontal"
+        labelAlign="left"
+        onFinish={async (values) => {
+          console.log('values', values)
+          if (values.srcTenant === detail?.code) {
+            message.error('源租户不能与目标租户一致')
+            return
+          }
+          try {
+            let { code, message: msg } = await tenantInit({
+              destTenant: detail?.code,
+              srcTenant: values?.srcTenant,
+            })
+            if (code == 0) {
+              message.success(msg || '权限初始化成功')
+              props.reload()
+              initFormRef.current.resetFields()
+              setInitModalVisible(false)
+              return true
+            } else {
+              message.error(msg || '权限初始化失败')
+            }
+          } catch (errorInfo) {
+            console.log('Failed:', errorInfo)
+          }
+        }}>
+        <ProFormSelect
+          name="srcTenant"
+          label="源租户"
+          className="select"
+          fieldProps={{
+            options: allTenantList, // 传入转换后的选项
+          }}
+          rules={[{ required: true, message: '请选择' }]}
+          showSearch
+          // onChange={(val) => handleChange(val, calcIndex)}
+        />
+        <ProFormSelect
+          name="destTenant"
+          label="目标租户"
+          className="select"
+          disabled
+          // value={rolePreviewValue}
+          fieldProps={{
+            options: allTenantList, // 传入转换后的选项
+          }}
+          rules={[{ required: true, message: '请选择' }]}
+          showSearch
+        />
+      </ModalForm>
     </>
   )
 }
