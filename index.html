@@ -14,18 +14,34 @@
     <title></title>
 
     <script>
-      window.SITE_ENV = { subEnv: 'FAT254', env: 'fws' }
+      window.SITE_ENV = { subEnv: 'FAT78', env: 'fws' }
       const { subEnv, env } = window.SITE_ENV
+      // const DOMAIN_MAP_DATA = {
+      //   monitor: 'http://rsk.monitor.fws.qa.nt.ctripcorp.com',
+      //   'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
+      //   'circuit-breaker': 'http://circuit.break.fws.qa.nt.ctripcorp.com',
+      //   old: 'http://configs.background.fws.qa.nt.ctripcorp.com',
+      //   'rsk-bwlist': 'http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com',
+      //   bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
+      //   slef: 'http://nse.fws.qa.nt.ctripcorp.com',
+      //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+      //   default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
+      // }
+
+      // 租户管理平台
       const DOMAIN_MAP_DATA = {
         monitor: 'http://rsk.monitor.fws.qa.nt.ctripcorp.com',
-        'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
         'circuit-breaker': 'http://circuit.break.fws.qa.nt.ctripcorp.com',
-        old: 'http://configs.background.fws.qa.nt.ctripcorp.com',
-        'rsk-bwlist': 'http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com',
-        bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
+        auth: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/auth',
+        bypass_monitor:
+          'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/bypass_monitor/manage/platform',
+        'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
+        tacWeb: 'http://tac.web.fws.qa.nt.ctripcorp.com',
+        'data-proxy': 'http://tenantdataproxy.fws.qa.nt.ctripcorp.com',
+        clogging: 'http://rsk-bff-function.fws.faas.qa.nt.ctripcorp.com',
         slef: 'http://nse.fws.qa.nt.ctripcorp.com',
-        clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-        default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
+
+        default: 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/manage/platform',
       }
       for (const key in DOMAIN_MAP_DATA) {
         if (subEnv && env == 'fws') {
