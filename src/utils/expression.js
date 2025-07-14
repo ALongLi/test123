@@ -1,4 +1,6 @@
 import { message } from 'antd';
+import * as clogging from '@/utils/clogging'
+
 export function convertExpressionToStr(value) {
   if (!value) {
     return `{"expr":"","conditions":[]}`
@@ -67,6 +69,11 @@ export function convertStrToExpression(str) {
   try {
     obj = JSON.parse(str)
   } catch (error) {
+    clogging.custom({
+      type: "error",
+      title: "工具expression.convertStrToExpression出错",
+      message: error.message
+    })
     console.log(`error:'${str}!!!${error}`)
     obj = { expr: '', conditions: [] }
   }
@@ -174,6 +181,11 @@ export  const  handleCopyInfo = (text,permission) => {
      
     })
     .catch((error) => {
+      clogging.custom({
+        type: "error",
+        title: "工具expression.handleCopyInfo出错",
+        message: error.message
+      })
       message.error('复制失败', error);
     });
   }else{

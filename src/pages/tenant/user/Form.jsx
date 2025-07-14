@@ -13,6 +13,8 @@ import { Button,Col, Form, message, Row, Select } from 'antd'
 import { debounce } from 'lodash-es'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
+import * as clogging from '@/utils/clogging'
+
 const modalLayout = {
   labelCol: {
     span: 5,
@@ -160,6 +162,11 @@ export default (props) => {
         return false
       }
     } catch (errorInfo) {
+      clogging.custom({
+        type: "error",
+        title: "提交失败",
+        message: errorInfo.message
+      })
       props.onVisibleChange(false)
       console.log('Failed:', errorInfo)
     }
@@ -379,6 +386,11 @@ export default (props) => {
                   message.error(msg || '权限初始化失败')
                 }
               } catch (errorInfo) {
+                clogging.custom({
+                  type: "error",
+                  title: "权限初始化失败",
+                  message: errorInfo.message
+                })
                 console.log('Failed:', errorInfo)
               }
               

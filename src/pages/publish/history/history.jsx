@@ -16,6 +16,8 @@ import { setPublishEnum } from '@/store/stateSlice/publish'
 import './history.less'
 import './history.ctc.css'
 import { urlTypeEnum } from '@/utils'
+import * as clogging from '@/utils/clogging'
+
 let qconfigData = {}
 @MyHocPage
 class History extends MyBasePage {
@@ -185,6 +187,11 @@ class History extends MyBasePage {
         this.props.userInfo.bizRoles.bizRuleR
       )
     } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "publish.history页面componentDidMount方法出错",
+        message: e.message,
+      })
       console.log(e)
     }
     this.setState({

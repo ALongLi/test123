@@ -31,6 +31,8 @@ import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
 import UniformModal from '../Modal/UniformModal'
 import { FileTextOutlined, CopyTwoTone, InfoCircleOutlined } from '@ant-design/icons'
+import * as clogging from '@/utils/clogging'
+
 const layout = {
   labelCol: {
     span: 2,
@@ -144,6 +146,11 @@ const DetailsView = (props) => {
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "复制失败",
+            message: error.message
+          })
           message.error('复制失败', error)
         })
     } else {

@@ -5,6 +5,7 @@ import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
 import { useNavigate, useRouteLoaderData, useSearchParams } from 'react-router-dom'
 import queryString from 'query-string'
+import * as clogging from '@/utils/clogging'
 
 class MyBasePage extends Component {
   constructor(props) {
@@ -28,6 +29,11 @@ class MyBasePage extends Component {
       if (error.response.status === 403) {
         return { code: '-1', body: {} }
       }
+      clogging.custom({
+        type: "error",
+        title: "组件BasePage.fetchData方法出错",
+        message: error.message
+      })
       throw error
     }
   }

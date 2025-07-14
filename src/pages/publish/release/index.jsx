@@ -162,6 +162,11 @@ class List extends MyBasePage {
       )
       //isAnyRule = isCanOption(this.props.userInfo.roles, qconfigData.list.anyRule)
     } catch (e) {
+      customClog({
+        type: 'error',
+        title: 'publish.release页面componentDidMount方法出错',
+        message: e.message,
+      })
       console.log(e)
     }
     if (isTeant) {

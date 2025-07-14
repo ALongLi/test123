@@ -10,6 +10,7 @@ import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import CommonStatus from '@/components/CommonStatus'
 import Apply from '@/components/Apply'
 import { type } from 'os'
+import * as clogging from '@/utils/clogging'
 
 function TableList(props) {
   const { goto, roles, query } = props
@@ -146,6 +147,11 @@ function TableList(props) {
           setTypeEnum(res.body)
         }
       } catch (error) {
+        clogging.custom({
+          type: "error",
+          title: "获取数据失败",
+          message: error.message
+        })
         console.log("🚀 ~ fetchData ~ error:", error)
       }
     }

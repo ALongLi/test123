@@ -47,6 +47,8 @@ import { CopySelect } from '@/components/CopySelect'
 import { debounce } from 'lodash-es'
 import { async } from '@antv/x6/lib/registry/marker/async'
 import { draftPreCheck } from '@/services/request'
+import * as clogging from '@/utils/clogging'
+
 const { confirm, warning, info, error, success } = Modal
 
 const layout = {
@@ -341,6 +343,11 @@ const Details = (props) => {
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "复制失败",
+            message: error.message
+          })
           message.error('复制失败', error)
         })
     } else {

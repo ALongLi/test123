@@ -2,6 +2,7 @@ import { getEnv } from '@/utils'
 import { getFetchUrl } from '@/config/serviceUrl'
 import service, { requestNSE, requestNSEBlob } from '@/services/request'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+import * as clogging from '@/utils/clogging'
 
 const env = getEnv()
 
@@ -39,6 +40,12 @@ export const uploadFileWithUrl = async (url, file, opts) => {
     console.log("options文件上传---",options)
     res = await service(options)
   } catch (e) {
+    clogging.custom({
+      type: "error",
+      title: "工具file.uploadFileWithUrl出错",
+      message: e.message
+    })
+
     return ''
   } finally {
     //Loading.hide()
@@ -78,6 +85,11 @@ export const batchUploadFile = async (url, fileList, opts) => {
     const options = Object.assign({}, defaultOptions, opts)
     res = await service(options)
   } catch (e) {
+    clogging.custom({
+      type: "error",
+      title: "工具file.batchUploadFile出错",
+      message: e.message
+    })
     return ''
   } finally {
     //Loading.hide()

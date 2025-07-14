@@ -19,6 +19,7 @@ import { useRouteLoaderData } from 'react-router-dom'
 import { msgTip } from '@/utils/common'
 import { DrawerForm, ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useSelector } from 'react-redux'
+import * as clogging from '@/utils/clogging'
 
 const layout = {
   labelCol: {
@@ -321,6 +322,11 @@ function TableList(props) {
           msgTip(code, msg)
           requestDataSource()
         } catch (error) {
+          clogging.custom({
+            type: "error",
+            title: "启用|禁用失败",
+            message: error.message
+          })   
           console.log(error)
         }
       },

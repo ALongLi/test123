@@ -32,6 +32,7 @@ const { TextArea } = Input
 import './index.ctc.css'
 import './index.less'
 import customClog from '@/utils/clogging'
+import * as clogging from '@/utils/clogging'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -194,6 +195,11 @@ class Index extends MyBasePage {
         this.props.userInfo.bizRoles.bizRuleR
       )
     } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "publish.approve页面componentDidMount方法出错",
+        message: e.message,
+      })
       console.log(e)
     }
     this.setState({
@@ -504,6 +510,11 @@ class Index extends MyBasePage {
     try {
       return MapObj.releaseStatusMap[currentTar.status]
     } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "publish.approve页面renderTitle方法出错",
+        message: e.message,
+      })
       console.warn(e)
     }
   }
@@ -620,9 +631,9 @@ class Index extends MyBasePage {
                       publishType == '0'
                         ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
                         : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${item.fileId}`
-                          ),
+                          this.env,
+                          `configs/rule/release-tar/downloadReport/${item.fileId}`
+                        ),
                   }
                 })}
               />
@@ -792,6 +803,11 @@ class Index extends MyBasePage {
           isCheck = true
         }
       } catch (e) {
+        clogging.custom({
+          type: "error",
+          title: "publish.approve页面globalSearch方法出错",
+          message: e.message,
+        })
         console.log(e)
       }
       return isCheck

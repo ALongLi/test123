@@ -33,6 +33,7 @@ const { Option } = Select
 const { warning } = Modal
 import './index.ctc.css'
 import './AssignConfig.scss'
+import * as clogging from '@/utils/clogging'
 
 function AssignConfig({
   attrList,
@@ -292,6 +293,11 @@ function AssignConfig({
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "复制失败",
+            message: error.message
+          })
           message.error('复制失败', error)
         })
     } else {

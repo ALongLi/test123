@@ -3,6 +3,7 @@ import { Graph } from '@antv/x6';
 import '@antv/x6-react-shape';
 import Node from './node';
 import { addTypeToData, calculatePosition, fillTheId } from './utility';
+import * as clogging from '@/utils/clogging'
 
 
 
@@ -62,7 +63,7 @@ export default class AndOr {
    * 初始化
    */
   init =async () => {
-     this.initGraphData(this.data);
+    this.initGraphData(this.data);
     this.graph = this.createGraph();
     this.registerNode();
     this.node = new Node({ graphRef: this.graph, calData: this.calData, nodes: this.nodes, initPositon: this.initPositon,mode:this.mode });
@@ -82,7 +83,12 @@ export default class AndOr {
     let deepCloneData = null;
     try {
       deepCloneData = JSON.parse(JSON.stringify(data));
-    } catch {
+    } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "组件AndOr.initGraphData方法出错",
+        message: e.message
+      })
       throw new Error('system break');
     }
     fillTheId(deepCloneData);
