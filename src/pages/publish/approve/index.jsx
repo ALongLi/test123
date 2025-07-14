@@ -79,6 +79,7 @@ class Index extends MyBasePage {
       divisionRateByPassAndOnline: '2', // 规则2
       diffCountRate: '0.1', // 规则3
     },
+    recordClickState: {}, //记录旁路验证任务详情中的list项 是否点击过
   }
   constructor(props) {
     super(props)
@@ -378,6 +379,7 @@ class Index extends MyBasePage {
         modalViewType: 'edit',
         report: report.body,
         reportContent: reportContent.body,
+        recordClickState: {}
       },
       () => {
         this.MyModalRef.current.show()
@@ -390,6 +392,7 @@ class Index extends MyBasePage {
     })
   }
   onRuleDiff = async (record, event) => {
+    const { recordClickState } = this.state
     const { common } = this.state.qconfigData
     const { publishRedux } = this.props
     const diffDesc = common.diffDesc
@@ -417,8 +420,11 @@ class Index extends MyBasePage {
       })
     }
 
+    const newClickState = { ...recordClickState }
+    newClickState[record?.key || record?.id] = true
     this.setState({
       loading: false,
+      recordClickState: newClickState, //设置规则差异被点击过
     })
     if (result.code == '0') {
       let { rightValue, leftValue, scenesScriptDiff } = result.body
@@ -620,9 +626,9 @@ class Index extends MyBasePage {
                       publishType == '0'
                         ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
                         : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${item.fileId}`
-                          ),
+                          this.env,
+                          `configs/rule/release-tar/downloadReport/${item.fileId}`
+                        ),
                   }
                 })}
               />
@@ -639,6 +645,7 @@ class Index extends MyBasePage {
       report,
       reportContent,
       releaseLimitData,
+      recordClickState, //记录点击过的
     } = this.state
     const { publishRedux } = this.props
     if (modalViewType != 'edit') {
@@ -682,7 +689,7 @@ class Index extends MyBasePage {
         onOk={() => this.onAudit(eventStatus)}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
-          columns={publishRedux.publishType == '0' ? detailForNSEColumn : detailColumn}
+          columns={publishRedux.publishType == '0' ? detailForNSEColumn(recordClickState) : detailColumn}
           toolBarRender={false}
           dataSource={this.getPublishDetail()}
           pagination={{ hideOnSinglePage: true }}
