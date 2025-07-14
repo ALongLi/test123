@@ -100,6 +100,7 @@ class List extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
     isNoopFlow: false,
+    recordClickState: {}, //记录旁路验证任务详情中的list项 是否点击过
   }
   constructor(props) {
     super(props)
@@ -478,6 +479,7 @@ class List extends MyBasePage {
           currentTar: result.body[0],
           modalViewType: 'edit',
           report: report.body,
+          recordClickState: {},
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -533,6 +535,7 @@ class List extends MyBasePage {
     }
   }
   onRuleDiff = async (record, event) => {
+    const { recordClickState } = this.state
     const { common } = this.state.qconfigData
     const { publishRedux } = this.props
     const diffDesc = common.diffDesc
@@ -547,8 +550,11 @@ class List extends MyBasePage {
       type: ruleCartType,
     }
 
+    const newClickState = { ...recordClickState }
+    newClickState[record?.key || record?.id] = true
     this.setState({
       loading: true,
+      recordClickState: newClickState, //设置规则差异被点击过
     })
     let result = {}
     if (publishRedux.publishType == '0') {
@@ -1037,6 +1043,7 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
+      recordClickState, //记录点击过的
     } = this.state
     const { publishRedux } = this.props
     let isReportView = true
@@ -1134,7 +1141,7 @@ class List extends MyBasePage {
           <ProTableView
             columns={
               publishRedux.publishType == '0'
-                ? publishColumns.detailForNSE()
+                ? publishColumns.detailForNSE(recordClickState)
                 : publishColumns.detail
             }
             toolBarRender={false}
