@@ -88,7 +88,7 @@ import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
 import { platformEnum, platform } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { async } from '@antv/x6/lib/registry/marker/async'
+import * as metric from '@/utils/metric'
 
 //
 const customLayout = {
@@ -395,6 +395,7 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
+    const begin=new Date().getTime()
     let newActions = []
     //先检查下画布中数据是否合法
     let flowData = flowChart.getGraphData()
@@ -580,6 +581,9 @@ function Detail(props) {
       showLoading()
       // 决策子流详情 决策信息编辑保存
       let result = await deciTreeSave(param)
+      const end=new Date().getTime()
+      //保存时增加耗时监控
+      metric.add({type:"SAVE",pageName:location.pathname},end-begin)
       warning({
         title: `决策子流变更`,
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
@@ -590,6 +594,7 @@ function Detail(props) {
         },
       })
       hideLoading()
+
     } catch (e) {
       hideLoading()
     }
@@ -607,6 +612,7 @@ function Detail(props) {
   }
   const onClose = async () => {
     //data当前取到的值，originalData节点上次保存的值
+    const begin=new Date().getTime()
     let data = {},
       originalData = cloneDeep(currentNode)
     const param = drawFormRef.current.getFieldValue()
@@ -659,7 +665,9 @@ function Detail(props) {
       })
       return
     }
-
+    const end=new Date().getTime()
+    //增加一个耗时监控
+    metric.add({type:"INP",pageName:location.pathname},end-begin)
     setVisible(false)
     setDeciVisible(false)
   }
