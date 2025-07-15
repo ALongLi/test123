@@ -23,6 +23,8 @@ import {
  
 } from '@/services/userGroup'
 import EditorForm from './Form'
+import * as clogging from '@/utils/clogging'
+
 const { env } = getEnvMap()
 
 const modalLayout = {
@@ -256,6 +258,11 @@ function TableList(props) {
         return 
       }
     } catch (error) {
+      clogging.custom({
+        type: "error",
+        title: "同步失败",
+        message: error.message
+      })
       message.error('同步失败,请检查子环境号是否正确')
       modalRef?.current?.resetFields()
       

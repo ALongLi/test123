@@ -13,6 +13,8 @@ import {
 } from '@ant-design/icons'
 import { useLocalStorageState } from 'ahooks'
 import './index.ctc.css'
+import * as clogging from '@/utils/clogging'
+
 const { confirm } = Modal
 
 function TableList(props) {
@@ -342,6 +344,11 @@ function TableList(props) {
           msgTip(code, msg)
           requestDataSource()
         } catch (error) {
+          clogging.custom({
+            type: "error",
+            title: "启用|禁用失败",
+            message: error.message
+          })    
           console.log(error)
         }
       },

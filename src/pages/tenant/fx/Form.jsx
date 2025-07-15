@@ -12,6 +12,7 @@ import { ModalForm, ProFormSelect, ProFormText, ProFormTreeSelect } from '@ant-d
 import { useAsyncEffect } from 'ahooks'
 import { Col, Form, message, Row } from 'antd'
 import { useRef, useState } from 'react'
+import * as clogging from '@/utils/clogging'
 
 export default (props) => {
   const formItemLayout = {
@@ -134,6 +135,11 @@ export default (props) => {
               // return true
             }
           } catch (errorInfo) {
+            clogging.custom({
+              type: "error",
+              title: "编辑|新增功能权限失败",
+              message: errorInfo.message
+            })
             console.log('Failed:', errorInfo)
           }
         }}>

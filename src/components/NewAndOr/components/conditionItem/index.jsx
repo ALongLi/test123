@@ -228,6 +228,11 @@ function Index(props) {
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "组件NewAndOr.handleCopyInfo方法出错",
+            message: error.message,
+          })
           message.error('复制失败', error)
         })
     } else {

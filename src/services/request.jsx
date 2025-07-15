@@ -5,6 +5,7 @@ import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
 import ReactDOM from 'react-dom/client'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
+import * as clogging from '@/utils/clogging'
 
 //创建一个axios示例
 // FormData 使用 ,json格式不用引入
@@ -303,6 +304,11 @@ export const draftPreCheck = (historyType, ruleNo) => {
         }
       })
       .catch((error) => {
+        clogging.custom({
+          type: "error",
+          title: `预检失败: ${error.message}`,
+          message: error.message
+        })
         reject(new Error(`预检失败: ${error.message}`))
       })
   })

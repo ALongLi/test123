@@ -33,6 +33,7 @@ import CollapseText from '../publish/report/components/CollapseText'
 import './index.scss'
 import './details.ctc.css'
 import EventSplit from './components/EventSplit'
+import * as clogging from '@/utils/clogging'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
@@ -411,8 +412,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       (type == 'sync'
         ? details.featureMap?.[0]
         : type == 'all'
-        ? details.featureMap?.[2]
-        : details.featureMap?.[1]) || []
+          ? details.featureMap?.[2]
+          : details.featureMap?.[1]) || []
     let filteredList = ftList
     //step1:特征名称文本匹配
     if (matchText && matchText.length != 0) {
@@ -525,6 +526,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "复制失败",
+            message: error.message
+          })
           message.error('复制失败', error)
         })
     } else {

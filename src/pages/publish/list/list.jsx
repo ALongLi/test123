@@ -163,6 +163,11 @@ class List extends MyBasePage {
         this.props.userInfo.bizRoles.bizRuleR
       )
     } catch (e) {
+      customClog({
+        type: 'error',
+        title: 'publish.list页面componentDidMount方法出错',
+        message: e.message,
+      })
       console.log(e)
     }
     this.setState({

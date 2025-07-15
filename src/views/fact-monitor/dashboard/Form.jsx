@@ -4,6 +4,7 @@ import { useAsyncEffect } from 'ahooks'
 import { Form } from 'antd'
 import { useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
+import * as clogging from '@/utils/clogging'
 
 export default ({ rowData, visible, type, onCancel, reload, riskDomainEnum }) => {
   const formItemLayout = {
@@ -70,6 +71,11 @@ export default ({ rowData, visible, type, onCancel, reload, riskDomainEnum }) =>
             reload()
             return true
           } catch (errorInfo) {
+            clogging.custom({
+              type: "error",
+              title: "编辑|新增失败",
+              message: errorInfo.message
+            })
             console.log('Failed:', errorInfo)
           }
         }}>
