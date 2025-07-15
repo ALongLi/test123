@@ -228,7 +228,7 @@ class Calculate extends React.Component<IProp, IState> {
       clogging.custom({
         type:"error",
         title:"and|or初始左值特征时出错",
-        message:e.message,
+        message:e.message
       })
       return treeSelectData
     }
@@ -393,6 +393,11 @@ class Calculate extends React.Component<IProp, IState> {
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "组件AndOrBus.handleCopyInfo方法出错",
+            message: error.message,
+          })
           message.error('复制失败', error)
         })
     } else {

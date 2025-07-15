@@ -23,6 +23,7 @@ import { useAsyncEffect } from 'ahooks'
 import { TreeNode } from 'antd/lib/tree-select'
 import { cloneDeep } from 'lodash-es'
 import './AndOrConfig.scss'
+import * as clogging from '@/utils/clogging'
 
 const customLayout = {
   labelCol: {
@@ -251,6 +252,11 @@ function AndOrConfig({
         })
       return data
     } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "and|or初始左值特征时出错",
+        message: e.message
+      })
       console.log('and|or初始左值特征时出错', e)
       return treeSelectData
     }
@@ -302,6 +308,11 @@ function AndOrConfig({
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "复制失败",
+            message: error.message
+          })
           message.error('复制失败', error)
         })
     } else {

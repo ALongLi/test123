@@ -5,6 +5,7 @@ import { useAsyncEffect } from 'ahooks'
 import { Col, Form, message, Row } from 'antd'
 import { useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
+import * as clogging from '@/utils/clogging'
 
 const formatTreeData = (data, accessIds = []) => {
   return data.map((item) => {
@@ -110,6 +111,11 @@ export default function FxModuleForm(props) {
               return true
             }
           } catch (errorInfo) {
+            clogging.custom({
+              type: "error",
+              title: "保存失败",
+              message: errorInfo.message
+            })
             console.log('Failed:', errorInfo)
           }
         }}>

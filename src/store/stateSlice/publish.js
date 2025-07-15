@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { getCommonData } from '@/model/common'
+import * as clogging from '@/utils/clogging'
 
 // 获取枚举值
 export const setPublishEnum = createAsyncThunk('publish/commEnum', async (type) => {
@@ -7,6 +8,11 @@ export const setPublishEnum = createAsyncThunk('publish/commEnum', async (type) 
     const commEnum = await getCommonData(type)
     return { publishType: type, commEnum }
   } catch (e) {
+    clogging.custom({
+      type: "error",
+      title: "获取枚举值失败",
+      message: e.message
+    })
     return { publishType: type, commEnum: {} }
   }
 })

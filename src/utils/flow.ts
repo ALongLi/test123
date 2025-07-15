@@ -3,6 +3,8 @@ import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import { flowNodeDetail, NodeDetail } from '@/services/flow'
 import { FlowNodeType } from '@/config/ruleTypeEnum'
 import { querystring } from '@ctrip/nfes-util'
+import * as clogging from '@/utils/clogging'
+
 interface CompareFlow {
   ruleSetNodes: Array<{ name: string; desc: string; ruleSetNo: string }>
   flowEdges: Array<{ name: string; desc: string; source: string; target: string; instruct: string }>
@@ -87,6 +89,11 @@ export function compareFlow(currentFlow: any, originalFlow: any) {
     }
     return isCheck
   } catch (ex) {
+    clogging.custom({
+      type: "error",
+      title: "工具flow.compareFlow出错",
+      message: ex.message
+    })
     console.log('比较异常', ex)
     return isCheck
   }
@@ -243,6 +250,11 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
           }
         }
       } catch (e) {
+        clogging.custom({
+          type: "error",
+          title: "工具flow.compareNodeData出错",
+          message: e.message
+        })
         isChange = true
       }
       break

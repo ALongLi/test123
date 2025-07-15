@@ -2,7 +2,6 @@ import { get, post } from '@/services/request'
 function custom({ type, title, message, addInfo = {} }) {
   return post({
     url: 'clogging/clog',
-    urlType: 'clogging',
     data: {
       type,
       title,

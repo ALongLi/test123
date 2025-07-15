@@ -255,6 +255,11 @@ function Detail(props) {
       })
       // Loading.hide()
     } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "选择器变更失败",
+        message: e.message
+      })
       // Loading.hide()
     }
   }

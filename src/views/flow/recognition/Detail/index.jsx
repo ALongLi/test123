@@ -40,6 +40,7 @@ import RuleConfig from '../../indicator/Detail/RuleConfig'
 import { formatBackDomData } from '../../indicator/Detail/transform'
 import { useAsyncEffect } from 'ahooks'
 import { getAttrFeature, getOperators } from '@/services/graph'
+import * as clogging from '@/utils/clogging'
 
 const initColumns = [
   {
@@ -555,6 +556,11 @@ function Detail(props) {
       })
       //Loading.hide()
     } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "保存识别子流出错",
+        message: e.message
+      })
       //Loading.hide()
     }
   }
@@ -651,6 +657,11 @@ function Detail(props) {
               },
             })
           } catch (e) {
+            clogging.custom({
+              type: "error",
+              title: "保存识别子流出错",
+              message: e.message
+            })
             // Loading.hide()
           }
         },

@@ -45,6 +45,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
 import { getTenants } from '@/services/common'
+import * as clogging from '@/utils/clogging'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
@@ -117,6 +118,11 @@ class Index extends MyBasePage {
         this.props.userInfo.bizRoles.bizRuleR
       )
     } catch (e) {
+      clogging.custom({
+        type: "error",
+        title: "publish.toPublish页面componentDidMount方法出错",
+        message: e.message
+      })
       console.log(e)
     }
     if (isTeant) {

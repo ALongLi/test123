@@ -82,7 +82,7 @@ const detailColumn = [
     ),
   },
 ]
-const detailForNSEColumn = [
+const detailForNSEColumn = (recordClickState={})=>[
   {
     title: '名称',
     dataIndex: 'ruleNo',
@@ -155,7 +155,7 @@ const detailForNSEColumn = [
       <div className="w120">
         <Space size="middle">
           {record.ruleCartType != 'D_FLOW' && (
-            <Button type="primary" size="small">
+            <Button type="primary" size="small" style={recordClickState?.[record?.key||record?.id] == true ? { backgroundColor: 'red',borderColor:'red' } : null}>
               <a className="rowdiff">规则差异</a>
             </Button>
           )}

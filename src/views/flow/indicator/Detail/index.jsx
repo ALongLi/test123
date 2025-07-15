@@ -48,6 +48,8 @@ import graphData2domData, { formatBackDomData, formatDomData } from './transform
 import { useAsyncEffect } from 'ahooks'
 import ProFormTree from './ProFormTree'
 import { trim } from 'lodash-es'
+import * as clogging from '@/utils/clogging'
+
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
@@ -554,6 +556,11 @@ function Detail(props) {
         })
         // Loading.hide()
       } catch (e) {
+        clogging.custom({
+          type: "error",
+          title: "保存指标规则失败",
+          message: e.message
+        })
         //Loading.hide()
       }
     } else {
@@ -609,6 +616,11 @@ function Detail(props) {
         })
         // Loading.hide()
       } catch (e) {
+        clogging.custom({
+          type: "error",
+          title: "保存指标规则失败",
+          message: e.message
+        })
         //Loading.hide()
       }
     }
