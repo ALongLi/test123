@@ -123,8 +123,8 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="view"
-                href={`/cp-manager/contract-manage/detailsView?ruleNo=${record?.code}`}
-                goto={goto}>
+                onClick={()=>{ window.open(`/cp-manager/contract-manage/detailsView?ruleNo=${record?.code}`) }}
+              >
                 查看属性
               </LinkButton>
             </Space>

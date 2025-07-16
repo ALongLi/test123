@@ -22,7 +22,7 @@ import {
   saveDeepRule,
   getDeepRuleRelationData,
   computeRuleLabel,
-  checkRuleExists
+  checkRuleExists,
 } from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
 import NewAndOr from '@/components/NewAndOr'
@@ -38,6 +38,7 @@ import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
 import { cloneDeep, debounce } from 'lodash-es'
 import { getFuzzyActions } from '@/services/common'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
+import { CodeEditor } from '@/components/CodeEditor'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
@@ -73,6 +74,7 @@ const content = (
     <p>核身:81-89</p>
   </div>
 )
+
 const Details = (props) => {
   const { details, goto, treeData, type = 'add', ruleNo, ruleVersion, roles } = props
   let treeDataDecision = props.treeDataDecision
@@ -82,6 +84,7 @@ const Details = (props) => {
       item.disabled = true
     })
   }
+
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
@@ -294,9 +297,7 @@ const Details = (props) => {
         description: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
     }
-    const { body } = await checkRuleExists(
-      JSON.parse(andOrData?.graphJSON),
-    )
+    const { body } = await checkRuleExists(JSON.parse(andOrData?.graphJSON))
 
     // 如果规则已存在，提示用户
     if (body) {
@@ -307,11 +308,11 @@ const Details = (props) => {
         cancelText: '取消',
         onOk: async () => {
           if (andOrData?.code === '0') {
-            await handleSave();
+            await handleSave()
           } else {
-            showConfigError();
+            showConfigError()
           }
-        }
+        },
       })
       return
     }
@@ -333,6 +334,46 @@ const Details = (props) => {
     // 量少,不用模糊搜索了,直接全量
     await handleSearch('')
   }, [])
+
+  // 添加 DOM 操作的错误处理（谷歌翻译为英文的情况下，如果添加treeSelect节点，然后删除到空时，会报错）
+  useEffect(() => {
+    // 保存原始方法
+    const originalRemoveChild = Node.prototype.removeChild
+    const originalInsertBefore = Node.prototype.insertBefore
+
+    // 重写 removeChild 方法
+    Node.prototype.removeChild = function (child) {
+      try {
+        if (child.parentNode === this) {
+          return originalRemoveChild.call(this, child)
+        }
+        return child
+      } catch (e) {
+        console.warn('removeChild error caught (likely due to Google Translate):', e)
+        return child
+      }
+    }
+
+    // 重写 insertBefore 方法
+    Node.prototype.insertBefore = function (newNode, referenceNode) {
+      try {
+        if (!referenceNode || referenceNode.parentNode === this) {
+          return originalInsertBefore.call(this, newNode, referenceNode)
+        }
+        return this.appendChild(newNode)
+      } catch (e) {
+        console.warn('insertBefore error caught (likely due to Google Translate):', e)
+        return this.appendChild(newNode)
+      }
+    }
+
+    // 清理函数
+    return () => {
+      Node.prototype.removeChild = originalRemoveChild
+      Node.prototype.insertBefore = originalInsertBefore
+    }
+  }, [])
+
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -430,6 +471,7 @@ const Details = (props) => {
             rules={[{ required: false, message: '请选择风险码' }]}
             label="风险码:">
             <TreeSelect
+              key="decision-code-tree-select"
               style={{ width: '100%' }}
               showSearch
               treeNodeFilterProp="title"
@@ -531,20 +573,39 @@ const Details = (props) => {
                     recommendRef.current = true
 
                     if (res.code === '0') {
-                      // 给下拉框赋值
-                      // message.success('保存成功')
                       form.setFieldsValue({
                         categoryCode: res.body?.ruleNo,
                       })
 
                       if (res.body?.ruleNo) {
-                        message.success(
-                          '规则分类标签推荐成功：' + res.body?.ruleName
-                          // + '(' + res.body?.ruleNo + ')'
-                        )
+                        message.success('规则分类标签推荐成功：' + res.body?.ruleName)
                       } else {
                         message.warning('规则分类标签推荐为空')
                       }
+                      Modal.info({
+                        width: '80%',
+                        title: '规则分类标签推荐报文',
+                        icon: null,
+                        content: (
+                          <CodeEditor
+                            value={JSON.stringify(
+                              JSON.parse(res.body?.requestFact || '{}'),
+                              null,
+                              4
+                            )}
+                            side={false}
+                            showRight={{
+                              compare: false,
+                              commit: false,
+                              help: false,
+                              fullScreen: false,
+                              copy: true,
+                            }}
+                            showFooter={false}
+                            language="json"
+                          />
+                        ),
+                      })
                       // goto('/strategy-manage/rule-depth')
                     }
                   } else {

@@ -1,19 +1,11 @@
 import { getFetchUrl } from '@/config/serviceUrl'
-import {
-  excelDownload,
-  getAuthDomainKey,
-  getEnv,
-  platform,
-  platformEnum,
-  urlTypeEnum,
-} from '@/utils'
-import { getEnvMap } from '@/utils/env'
+import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
-import { querystring } from '@ctrip/nfes-util'
 import ReactDOM from 'react-dom/client'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
+import * as clogging from '@/utils/clogging'
 
 //创建一个axios示例
 // FormData 使用 ,json格式不用引入
@@ -35,27 +27,6 @@ function showLoading() {
 // 隐藏loading
 function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
-}
-
-// 开发环境调试设置本地接口调用
-const devAppBaseUrl = () => {
-  if (platform == platformEnum.JD) {
-    return 'http://jd.fat78.qa.nt.ctripcorp.com'
-  } else if (platform == platformEnum.NSE) {
-    return 'http://nse.fat13720.qa.nt.ctripcorp.com'
-    // return 'http://nse.risk.ctripcorp.com'
-  } else if (platform == platformEnum.TENANT) {
-    return 'http://tenant.fat78.qa.nt.ctripcorp.com'
-  }
-  return ''
-}
-
-// 此函数代码不要动
-const getSLAppUrl = () => {
-  const { env } = getEnvMap()
-  if (env != 'dev') return ''
-  // 上面的不要动,下面是本地开发使用
-  return devAppBaseUrl()
 }
 
 // 设置拦截器
@@ -94,10 +65,10 @@ service.interceptors.request.use(
       config.params = Object.assign(params || {}, param)
     }
 
-    if (originUrl?.startsWith('slef')) {
-      config.url = originUrl.replace('slef', getSLAppUrl())
-      return config
-    }
+    // if (originUrl?.startsWith('slef')) {
+    //   config.url = originUrl.replace('slef', getSLAppUrl())
+    //   return config
+    // }
 
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain
@@ -333,6 +304,11 @@ export const draftPreCheck = (historyType, ruleNo) => {
         }
       })
       .catch((error) => {
+        clogging.custom({
+          type: "error",
+          title: `预检失败: ${error.message}`,
+          message: error.message
+        })
         reject(new Error(`预检失败: ${error.message}`))
       })
   })

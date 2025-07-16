@@ -8,6 +8,7 @@ const { Option } = Select
 import Import from '../Import'
 
 import './index.scss'
+import * as clogging from '@/utils/clogging'
 
 function isPlainObject(val) {
   return Object.prototype.toString.call(val) == '[object Object]'
@@ -122,6 +123,11 @@ export default function Index(props) {
         selection.removeAllRanges()
         selection.addRange(range)
       } catch (error) {
+        clogging.custom({
+          type: "error",
+          title: "光标重新渲染处理失败",
+          message: error.message
+        })
         console.log(error)
       }
     }, 0)

@@ -372,7 +372,7 @@ function Index(props) {
                   type="primary"
                   disabled={!isCanOption(roles, ['nse_master_flow:edit','B00000115'])}
                   onClick={() => {
-                    goto(`/flow/deciFlow/details`)
+                    window.open(`/flow/deciFlow/details`)
                   }}>
                   新建
                 </Button>,

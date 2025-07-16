@@ -304,7 +304,7 @@ function Index(props) {
                     type="primary"
                     disabled={!isCanOption(roles, ['feature_makeup:edit','B00000037'])}
                     onClick={() => {
-                      goto(`/feature-manage/feature/completion/details?type=add`)
+                      window.open(`/feature-manage/feature/completion/details?type=add`)
                     }}>
                     新建
                   </Button>,

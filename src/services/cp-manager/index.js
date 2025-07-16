@@ -167,6 +167,15 @@ export async function getAttributeByCode(param) {
   })
 }
 
+export async function saveDiffLog(param) {
+  return request({
+    url: 'attributeCategory/saveDiffLog',
+    method: 'POST',
+    param,
+  })
+}
+
+
 // 场景锲约-列表查询
 export async function querySceneContractPageList(param) {
   let res = await request({

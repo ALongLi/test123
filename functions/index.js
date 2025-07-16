@@ -1,7 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 const html = fs.readFileSync(path.resolve(__dirname, '../dist/index.html'), 'utf-8')
-const ff = require('tripcore').foundationFramework
+const { foundationFramework: ff, qconfig } = require('tripcore')
 
 // 获取 AppID，Env 等环境变量
 // (async () => {
@@ -25,6 +25,26 @@ module.exports = async function (ctx) {
   const subEnv = await ff.getSubEnv()
   const env = await ff.getEnv()
   const AppID = ff.getAppID()
+  const configFileName = AppID + ':domain.json'
+
+  let DOMAIN_MAP_DATA = {}
+  try {
+    const _qconfig = qconfig.getConfig(configFileName)
+
+    DOMAIN_MAP_DATA = await _qconfig.get()
+    console.log('QConfig Datas:', DOMAIN_MAP_DATA)
+    for (const key in DOMAIN_MAP_DATA) {
+      if (subEnv && env == 'fws') {
+        DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
+          '.fws.',
+          '.' + subEnv.toLocaleLowerCase() + '.'
+        )
+      }
+      console.log(key)
+    }
+  } catch (error) {
+    console.log('QConfig Error:', error)
+  }
 
   const SITE_ENV = {
     subEnv,
@@ -43,14 +63,15 @@ module.exports = async function (ctx) {
     })
     ctx.type = 'html'
     // return html
-    const reg = /<link rel="stylesheet" href="\/assets\/css\/antd-[a-z0-9.">]+/ //antd css 重新调整位置
-    const antdLink = html.match(reg)?.[0]
     return (
       html
         .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${assetsPath}'`)
         // .replace(antdLink, '')
         .replace('// SITE_ENV', ` window.SITE_ENV  = ${JSON.stringify(SITE_ENV)}`)
-        .replace(/\/assets\//g, `${assetsPath}assets/`)
+        .replace(
+          '// DOMAIN_MAP',
+          ` window.DOMAIN_MAP  = ${JSON.stringify(DOMAIN_MAP_DATA, null, 2)}`
+        )
     )
   }
   // if (ctx.path === '/' || ctx.path === '/index.html') {

@@ -92,8 +92,8 @@ function TableList(props) {
           arr.push(
             <LinkButton
               key="view"
-              href={`/model-platform/model/detailsView?ruleNo=${record.modelName}`}
-              goto={goto}>
+              onClick={() => { window.open(`/model-platform/model/detailsView?ruleNo=${record.modelName}`) }}
+            >
               查看
             </LinkButton>
           )
@@ -103,20 +103,20 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/model-platform/model/details?type=copy&ruleNo=${record.modelName}`}>
+                onClick={() => { window.open(`/model-platform/model/details?type=copy&ruleNo=${record.modelName}`) }}
+              >
                 复制
               </LinkButton>,
               <LinkButton
                 key="down"
-                goto={goto}
-                href={`/model-platform/model/auto-model-file?modelName=${record.modelName}`}>
+                onClick={() => { window.open(`/model-platform/model/auto-model-file?modelName=${record.modelName}`) }}
+              >
                 历史版本
               </LinkButton>,
               <LinkButton
                 key="down"
-                goto={goto}
-                href={`/model-platform/model/uniform-model-file?modelName=${record.modelName}`}>
+                onClick={() => { window.open(`/model-platform/model/uniform-model-file?modelName=${record.modelName}`) }}
+              >
                 归一化
               </LinkButton>,
             ]
@@ -268,7 +268,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['nse_model:edit', 'B00000097'])}
               onClick={() => {
-                goto(`/model-platform/model/details?type=add`)
+                window.open(`/model-platform/model/details?type=add`)
               }}>
               新建
             </Button>,
@@ -288,12 +288,12 @@ function TableList(props) {
           if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
             arr.push(
               ...[
-                // <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
-                //   批量申请上线
-                // </Button>,
-                // <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
-                //   批量申请下线
-                // </Button>,
+                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                  批量申请上线
+                </Button>,
+                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                  批量申请下线
+                </Button>,
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}

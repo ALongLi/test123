@@ -48,6 +48,8 @@ import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
+import { getFCP,getLCP} from '@/utils/performance'
+import * as metric from '@/utils/metric'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -136,7 +138,7 @@ export default function Index() {
           childItem.children.forEach((threeItem) => {
             threeItem.label = (
               <LinkButton
-                key="edit"
+                key={threeItem.key}
                 href={threeItem.key}
                 onClick={() => {
                   navigate(threeItem.key)
@@ -148,7 +150,7 @@ export default function Index() {
         } else {
           childItem.label = (
             <LinkButton
-              key="edit"
+              key={childItem.key}
               href={childItem.key}
               onClick={() => {
                 navigate(childItem.key)
@@ -189,6 +191,24 @@ export default function Index() {
     })
     return () => {
       window.removeEventListener('storage', handleStorageChange)
+    }
+  }, [])
+
+  useEffect(() => {
+    const pageName=window.location.pathname
+    let timeOut=null
+    getFCP((value)=>{
+       if(value<5000){
+        //发现有很大的值比如：6676768787， 很大的一看就不正常，就不发送了
+        metric.add({type:"FCP",pageName:pageName},value)
+       }
+
+    })
+     timeOut=getLCP((value)=>{
+      metric.add({type:"LCP",pageName:pageName},value)
+    })
+    return ()=>{
+      clearTimeout(timeOut)
     }
   }, [])
 
@@ -595,18 +615,18 @@ export default function Index() {
                     </svg>
                   </a>
                   <LinkButton
-                    key="edit"
+                    key="permission"
                     href={`nse/${rsk_tenant_id}`}
                     onClick={() => {
-                    console.log(window.location)
-                    const  hostName = window.location.host
-                       navigate(`nse/${rsk_tenant_id}`)
-                      handleCopyInfo(hostName+'/nse/' + rsk_tenant_id,'permission')
+                      console.log(window.location)
+                      const hostName = window.location.host
+                      navigate(`nse/${rsk_tenant_id}`)
+                      handleCopyInfo(hostName + '/nse/' + rsk_tenant_id, 'permission')
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
                   </LinkButton>
-                   {/* <div 
+                  {/* <div
                     onClick={()=>{
                       window.open(`http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
                     }}

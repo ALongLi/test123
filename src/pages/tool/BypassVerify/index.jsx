@@ -7,6 +7,7 @@ import './index.scss'
 // import { isCanOption } from '@/utils/member'
 import { withNavigation } from '@/components/BasePage'
 import { riskVerify } from '@/services/bypass'
+import * as clogging from '@/utils/clogging'
 
 export default withNavigation(({ roles }) => {
   const [detail, setDetail] = useState()
@@ -48,6 +49,11 @@ export default withNavigation(({ roles }) => {
               const { body = {} } = await riskVerify(objParams)
               setDetail(body)
             } catch (error) {
+              clogging.custom({
+                type: "error",
+                title: "输入内容不是JSON格式",
+                message: error.message
+              })
               message.error('输入内容不是JSON格式')
               console.warn('JSON parse error')
             }

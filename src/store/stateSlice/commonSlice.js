@@ -20,6 +20,8 @@ import {
   domainGenerate,
 } from '@/services/tenant/tenAndUser'
 import { getModelInputValueTreeDataMap } from '@/services/model-platform'
+import * as clogging from '@/utils/clogging'
+
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 export const exampleInitialState = {
   // 用户信息
@@ -244,6 +246,11 @@ export const getModelInputValueTreeData = createAsyncThunk(
         })
         modelList.inputTypeMap = inputTypeMap
       } catch (e) {
+        clogging.custom({
+          type: "error",
+          title: "获取模型输入参数下拉框失败",
+          message: e.message
+        })
         console.log(e)
       }
     }

@@ -6,6 +6,7 @@ import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
 import  LogDetail from './detailCon/index'
 import { Spin } from 'antd'; // 
+import * as clogging from '@/utils/clogging'
 export default function Index({  attributeAndFeature,requestReceive,roles ,collapseLimit}) {
   const [logDetailDom , setLogDetailDom] = useState() // 日志dom结构
   const [leftTreeData,setLeftTreeData] = useState([]) //左侧树 数据
@@ -26,6 +27,11 @@ export default function Index({  attributeAndFeature,requestReceive,roles ,colla
         setLogDetailDom(asyncLog)
         setLoading(false);  
       } catch (error) {  
+        clogging.custom({
+          type: "error",
+          title: "异步日志请求失败",
+          message: error.message
+        })
         console.error('请求失败:', error);  
         setLoading(false);
       }  

@@ -191,16 +191,16 @@ function TableList(props) {
           <AuthWrapper key="handle" auth={['scene_contract:view', 'B00000011']}>
             <LinkButton
               key="view"
-              href={`/cp-manager/scene-manage/detailsView?ruleNo=${record.sceneCode}`}
-              goto={goto}>
+              onClick={() => { window.open(`/cp-manager/scene-manage/detailsView?ruleNo=${record.sceneCode}`) }}
+            >
               基础信息
             </LinkButton>
           </AuthWrapper>,
           <AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
             <LinkButton
               key="manage"
-              href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
-              goto={goto}>
+              onClick={() => { window.open(`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`) }}
+            >
               后台配置
             </LinkButton>
           </AuthWrapper>,
@@ -365,7 +365,7 @@ function TableList(props) {
               key="submit2"
               type="primary"
               onClick={() => {
-                goto('/cp-manager/scene-manage/details')
+                window.open('/cp-manager/scene-manage/details')
               }}>
               新建
             </Button>,

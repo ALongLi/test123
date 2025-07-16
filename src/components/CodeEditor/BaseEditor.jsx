@@ -9,6 +9,8 @@ import {
 import { Button, Tooltip, InputNumber, Radio, List, Modal, Input, Select } from 'antd'
 import { js_beautify } from 'js-beautify'
 import { useDebounceEffect } from 'ahooks'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
 const { Option } = Select
 
 import './index.scss'
@@ -64,6 +66,11 @@ export default function CodeEditor(props) {
       props?.editorDidMount && props?.editorDidMount(editor, monaco)
     } catch (error) {
       console.log(error)
+      clogging.custom({
+        type:"error",
+        title:"编辑器BaseEditor.editorDidMount方法出错",
+        message:error.message,
+      })
     }
   }
   useEffect(() => {

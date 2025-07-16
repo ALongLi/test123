@@ -10,6 +10,7 @@ import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import CommonStatus from '@/components/CommonStatus'
 import Apply from '@/components/Apply'
 import { type } from 'os'
+import * as clogging from '@/utils/clogging'
 
 function TableList(props) {
   const { goto, roles, query } = props
@@ -102,8 +103,8 @@ function TableList(props) {
           arr.push(
             <LinkButton
               key="view"
-              href={`/business-contract/validator-configuration/detailsView?ruleNo=${record.configNo}`}
-              goto={goto}>
+              onClick={()=>{window.open(`/business-contract/validator-configuration/detailsView?ruleNo=${record.configNo}`)}}
+            >
               查看
             </LinkButton>
           )
@@ -113,8 +114,8 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                goto={goto}
-                href={`/business-contract/validator-configuration/details?type=copy&ruleNo=${record.configNo}`}>
+                onClick={()=>{window.open(`/business-contract/validator-configuration/details?type=copy&ruleNo=${record.configNo}`)}}
+              >
                 复制
               </LinkButton>
             ]
@@ -146,6 +147,11 @@ function TableList(props) {
           setTypeEnum(res.body)
         }
       } catch (error) {
+        clogging.custom({
+          type: "error",
+          title: "获取数据失败",
+          message: error.message
+        })
         console.log("🚀 ~ fetchData ~ error:", error)
       }
     }
@@ -287,7 +293,7 @@ function TableList(props) {
               id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['B00000299'])}
               onClick={() => {
-                goto(`/business-contract/validator-configuration/details?type=add`)
+                window.open(`/business-contract/validator-configuration/details?type=add`)
               }}>
               新建
             </Button>,

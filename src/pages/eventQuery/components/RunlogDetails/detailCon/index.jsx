@@ -1,12 +1,22 @@
-import React, { useState, useEffect, useRef, useMemo, forwardRef, useCallback, useImperativeHandle } from 'react'
-import { Tooltip, Tree, Switch, message } from 'antd'
-import { LeftCircleOutlined, LeftOutlined, DownOutlined, RightCircleOutlined } from '@ant-design/icons'
-import './index.scss'
-import { useAsyncEffect, useSetState } from 'ahooks';
-import { queryTraceLog, getDependChildren } from '@/services/event-query'
-import { isCanOption } from '@/utils/member'
+import { getDependChildren } from '@/services/event-query'
+import {
+  DownOutlined,
+  LeftCircleOutlined,
+  LeftOutlined,
+  RightCircleOutlined,
+} from '@ant-design/icons'
+import { Switch, Tooltip, Tree, message } from 'antd'
 import { debounce } from 'lodash-es'
-
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import './index.scss'
 
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
@@ -14,13 +24,13 @@ export default function logDetail(props) {
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
-  const targetElementRef = useRef(null);
-  const marginElementRef = useRef(null);
+  const targetElementRef = useRef(null)
+  const marginElementRef = useRef(null)
   const [isCollapsed, setIsCollapsed] = useState(true)
   const tooltipContainerRef = useRef(null) // 保存悬浮的数据
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
   const timeoutRef = useRef(null) //绑定定时器，方便清除
-  const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null })//绑定监听的事件，方便清除
+  const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null }) //绑定监听的事件，方便清除
 
   useEffect(() => {
     return () => {
@@ -42,25 +52,23 @@ export default function logDetail(props) {
       }
       isHoverTooltipRef.current = null
     }
-
   }, [])
 
-
   const calculateDelayTime = (createdAt, committedAt) => {
-    return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
-  };
-  const { TreeNode } = Tree;
+    return new Date(committedAt).getTime() - new Date(createdAt).getTime() || 0
+  }
+  const { TreeNode } = Tree
   const calculateAnChorStr = (logPrefix) => {
-    const pos1 = logPrefix.lastIndexOf('[');
-    const pos2 = logPrefix.lastIndexOf(']');
-    return logPrefix.substring(pos1 + 1, pos2);
-  };
+    const pos1 = logPrefix.lastIndexOf('[')
+    const pos2 = logPrefix.lastIndexOf(']')
+    return logPrefix.substring(pos1 + 1, pos2)
+  }
   const generateTreeData = (traceLogTmLnNodes) => {
     let newOneLayerMap = {}
     const treeDataList = traceLogTmLnNodes?.map((item, index) => {
-      const Str = item.data.logPrefix;
-      const anChorStr = calculateAnChorStr(Str);
-      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+      const Str = item.data.logPrefix
+      const anChorStr = calculateAnChorStr(Str)
+      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt)
       const currentKey = item.dataIndex + item.data.logPrefix
       // 第一层，无父元素
       newOneLayerMap[currentKey] = {
@@ -68,305 +76,375 @@ export default function logDetail(props) {
         expanded: true, //初始最外层默认展开
       }
       return {
-        title: renderTreeNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
+        title: renderTreeNode({
+          logPrefix: item.data.logPrefix,
+          logTime: delayTime + 'ms',
+          dataIndex: item.dataIndex + item.data.logPrefix,
+        }),
         key: currentKey,
         contentId: item.dataIndex + item.data.logPrefix,
-        children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap, currentKey) : null,
-      };
-    });
+        children: item.nodes
+          ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap, currentKey)
+          : null,
+      }
+    })
     setAllLayerToOneLayerMap(newOneLayerMap)
     return treeDataList
-  };
+  }
 
   /**
    * 检测字符串大小
    */
   const checkSize = (inputText) => {
-    const bytes = getStringSizeInBytes(inputText);
-    const maxBytes = collapseLimit * 1024 * 1024; // 0.03MB=0.03*1024*1024
+    const bytes = getStringSizeInBytes(inputText)
+    const maxBytes = collapseLimit * 1024 * 1024 // 0.03MB=0.03*1024*1024
     return bytes < maxBytes
-  };
+  }
 
   const getStringSizeInBytes = (str) => {
     // 使用 TextEncoder API 直接获取 UTF-8 字节长度（现代浏览器支持）
     if (window?.TextEncoder) {
-      return new TextEncoder().encode(str).length;
+      return new TextEncoder().encode(str).length
     }
 
     // 兼容旧浏览器的计算方式
-    let bytes = 0;
+    let bytes = 0
     for (let i = 0; i < str.length; i++) {
-      const code = str.charCodeAt(i);
+      const code = str.charCodeAt(i)
       if (code <= 0x7f) {
-        bytes += 1;
+        bytes += 1
       } else if (code <= 0x7ff) {
-        bytes += 2;
+        bytes += 2
       } else if (code <= 0xffff) {
-        bytes += 3;
+        bytes += 3
       } else {
-        bytes += 4;
+        bytes += 4
       }
     }
-    return bytes;
+    return bytes
   }
 
+  const LogDetailItem = React.memo(
+    ({
+      isGlobalSwitch,
+      setIsGlobalSwitch,
+      item,
+      parentExpandState,
+      onNodeClick,
+      getExpandedKeys,
+      firstLayerExpand,
+      setFirstLayerExpand,
+    }) => {
+      const currentKey = item.dataIndex + item.data.logPrefix
+      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt)
+      const anChorStr = calculateAnChorStr(item.data.logPrefix)
+      const isUpLimit = checkSize(item.data.traceLoggerData.join(','))
+      const isHasChild = item.nodes && item.nodes.length != 0
 
+      const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
+      const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
 
-  const LogDetailItem = React.memo(({ isGlobalSwitch, setIsGlobalSwitch, item, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
-    const currentKey = item.dataIndex + item.data.logPrefix
-    const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
-    const anChorStr = calculateAnChorStr(item.data.logPrefix);
-    const isUpLimit = checkSize(item.data.traceLoggerData.join(','))
-    const isHasChild = item.nodes && item.nodes.length != 0
+      useEffect(() => {
+        // console.log('currentKey',currentKey)
+        // debugger
+        setIsContentExpand(
+          isGlobalSwitch ? parentExpandState : parentExpandState ? isUpLimit : parentExpandState
+        )
+        setIsChildContentExpand(parentExpandState)
+      }, [parentExpandState]) // 只监听 parentExpandState
 
-    const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
-    const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
-
-    useEffect(() => {
-      // console.log('currentKey',currentKey)
-      // debugger
-      setIsContentExpand(isGlobalSwitch ? parentExpandState : (parentExpandState ? isUpLimit : parentExpandState));
-      setIsChildContentExpand(parentExpandState);
-    }, [parentExpandState]); // 只监听 parentExpandState
-
-    const handleMouseEnter = debounce(async (event, nodeInfo) => {
-      // 请求子节点信息
-      console.log('nodeInfo', nodeInfo)
-      let innerHtml
-      const { eventPoint, logPrefix, traceLoggerData } = nodeInfo
-      // 只有特征和属性，才需要展示toolTip子节点，其余不展示
-      const isShowTip = /特征|属性/.test(logPrefix)
-      if (isShowTip) {
-        const versionPattern = /version\s*:\s*(.*)/i
-        const version = traceLoggerData[0].match(versionPattern)[1].trim() //提取version
-        const nodePattern = /^([^\[]+)\[([^\]]+)\]$/
-        const match = logPrefix.match(nodePattern)
-        if (version) {
-          const { code, body, message: msg } = await getDependChildren({
-            eventPoint,
-            version,
-            nodeType: match[1].trim() == '特征' ? 'feature' : 'attribute',
-            nodeName: match[2].trim()
-          })
-          if (code == '0') {
-            const { attributes, features } = body
-            const innerAttributesHtmlArr = attributes.length != 0 ? attributes?.map(item => {
-              let returnValue = attributeAndFeature?.[item]?.value
-              return returnValue ? `<div>
+      const handleMouseEnter = debounce(async (event, nodeInfo) => {
+        // 请求子节点信息
+        let innerHtml
+        const { eventPoint, logPrefix, traceLoggerData } = nodeInfo
+        // 只有特征和属性，才需要展示toolTip子节点，其余不展示
+        const isShowTip = /特征|属性/.test(logPrefix)
+        if (isShowTip) {
+          const versionPattern = /version\s*:\s*(.*)/i
+          const version = traceLoggerData[0].match(versionPattern)[1].trim() //提取version
+          const nodePattern = /^([^\[]+)\[([^\]]+)\]$/
+          const match = logPrefix.match(nodePattern)
+          if (version) {
+            const {
+              code,
+              body,
+              message: msg,
+            } = await getDependChildren({
+              eventPoint,
+              version,
+              nodeType: match[1].trim() == '特征' ? 'feature' : 'attribute',
+              nodeName: match[2].trim(),
+            })
+            if (code == '0') {
+              const { attributes, features } = body
+              const innerAttributesHtmlArr =
+                attributes.length != 0
+                  ? attributes?.map((item) => {
+                      let returnValue = attributeAndFeature?.[item]?.value
+                      return returnValue
+                        ? `<div>
               属性[${item}]: ${returnValue}
-              </div>`: ''
-            }) : []
+              </div>`
+                        : ''
+                    })
+                  : []
 
-            const innerFeaturesHtmlArr = features.length != 0 ? features?.map(item => {
-              let returnValue = attributeAndFeature?.[item]?.value
-              return returnValue ? `<div>
+              const innerFeaturesHtmlArr =
+                features.length != 0
+                  ? features?.map((item) => {
+                      let returnValue = attributeAndFeature?.[item]?.value
+                      return returnValue
+                        ? `<div>
               特征[${item}]: ${attributeAndFeature?.[item]?.value}
-              </div>`: ''
-            }) : []
+              </div>`
+                        : ''
+                    })
+                  : []
 
-            innerHtml = [...innerAttributesHtmlArr, ...innerFeaturesHtmlArr].join('') || '无子节点返回值'
-          } else {
-            message.info(msg || '当前节点的子节点获取失败')
-            innerHtml = `<div>当前节点的子节点获取失败<div>`
-          }
-
-        }
-
-
-        if (tooltipContainerRef.current) {
-          tooltipContainerRef.current.style.display = `block`
-          tooltipContainerRef.current.innerHTML = `<div>${innerHtml}</div`
-          tooltipContainerRef.current.style.left = `${event.clientX + 20}px`
-          tooltipContainerRef.current.style.top = `${event.clientY}px`
-        } else {
-          //为空，初始化一个div
-          const tooltipContainer = document.createElement('div')
-          // 监听进入/出tooltip
-          const handleTooltipEnter = () => isHoverTooltipRef.current = true
-          const handleTooltipLeave = () => {
-            isHoverTooltipRef.current = false
-            tooltipContainer.style.display = 'none'
-          }
-          tooltipContainer.addEventListener('mouseenter', handleTooltipEnter)
-          tooltipContainer.addEventListener('mouseleave', handleTooltipLeave)
-          // 存储监听的引用，方便在卸载时清除
-          tooltipListenersRef.current = {
-            mouseenter: handleTooltipEnter,
-            mouseleave: handleTooltipLeave
-          }
-
-
-          tooltipContainer.className = 'children_result_tips_container'
-          tooltipContainer.innerHTML = `<div>${innerHtml}<div>`
-          tooltipContainer.style.backgroundColor = '#fff'
-          tooltipContainer.style.padding = '8px'
-          tooltipContainer.style.maxHeight = '300px'
-          tooltipContainer.style.overflowY = 'auto'
-          tooltipContainer.style.position = 'absolute'
-          tooltipContainer.style.border = '0.5px solid #ccc'
-          tooltipContainer.style.borderRadius = '6px'
-          tooltipContainer.style.boxShadow = '0 8px 12px 0 rgb(149 147 147)'
-          tooltipContainer.style.left = `${event.clientX}px`
-          tooltipContainer.style.top = `${event.clientY}px`
-          tooltipContainerRef.current = tooltipContainer
-          const root = document.querySelector('#root')
-          root.appendChild(tooltipContainer)
-          tooltipContainerRef.current = tooltipContainer //绑定ref
-        }
-      }
-    }, 500)
-
-    const handleMouseLeave = (event) => {
-      timeoutRef.current = setTimeout(() => {
-        if (tooltipContainerRef.current && !isHoverTooltipRef?.current) { //同时鼠标未进入tooltip区域
-          tooltipContainerRef.current.style.display = 'none'
-        }
-      }, 100)
-    }
-
-
-    let renderedItems = useMemo(() => {
-      return (<div
-        key={currentKey}
-        id={currentKey}
-        className='timeLineCon'
-      >
-        <div className='timeTop' onClick={() => {
-          // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
-          if (isCollapsed == false) { //左侧树展开时，才会联动左侧高亮,节省性能
-            isGlobalSwitch ? setIsGlobalSwitch(false) : null
-            let newOneLayerMap = { ...allLayerToOneLayerMap }
-            const parentKey = newOneLayerMap[currentKey].parentKey
-
-
-            const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
-              newExpandedKeys = [...newExpandedKeys, targetKey]
-              let parentKey = newOneLayerMap[targetKey]?.parentKey || null
-              if (parentKey) {
-                newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
-              }
-              return newExpandedKeys
-
-            }
-
-            const expandedKeys = getExpandedKeys()
-            if (parentKey) {
-              const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
-              handleRightNodeClick(currentKey, newExpandedKeys)
+              innerHtml =
+                [...innerAttributesHtmlArr, ...innerFeaturesHtmlArr].join('') || '无子节点返回值'
             } else {
-              handleRightNodeClick(currentKey, expandedKeys)
+              message.info(msg || '当前节点的子节点获取失败')
+              innerHtml = `<div>当前节点的子节点获取失败<div>`
+            }
+          }
+
+          if (tooltipContainerRef.current) {
+            tooltipContainerRef.current.style.display = `block`
+            tooltipContainerRef.current.innerHTML = `<div>${innerHtml}</div`
+            tooltipContainerRef.current.style.left = `${event.clientX + 20}px`
+            tooltipContainerRef.current.style.top = `${event.clientY}px`
+          } else {
+            //为空，初始化一个div
+            const tooltipContainer = document.createElement('div')
+            // 监听进入/出tooltip
+            const handleTooltipEnter = () => (isHoverTooltipRef.current = true)
+            const handleTooltipLeave = () => {
+              isHoverTooltipRef.current = false
+              tooltipContainer.style.display = 'none'
+            }
+            tooltipContainer.addEventListener('mouseenter', handleTooltipEnter)
+            tooltipContainer.addEventListener('mouseleave', handleTooltipLeave)
+            // 存储监听的引用，方便在卸载时清除
+            tooltipListenersRef.current = {
+              mouseenter: handleTooltipEnter,
+              mouseleave: handleTooltipLeave,
             }
 
+            tooltipContainer.className = 'children_result_tips_container'
+            tooltipContainer.innerHTML = `<div>${innerHtml}<div>`
+            tooltipContainer.style.backgroundColor = '#fff'
+            tooltipContainer.style.padding = '8px'
+            tooltipContainer.style.maxHeight = '300px'
+            tooltipContainer.style.overflowY = 'auto'
+            tooltipContainer.style.position = 'absolute'
+            tooltipContainer.style.border = '0.5px solid #ccc'
+            tooltipContainer.style.borderRadius = '6px'
+            tooltipContainer.style.boxShadow = '0 8px 12px 0 rgb(149 147 147)'
+            tooltipContainer.style.left = `${event.clientX}px`
+            tooltipContainer.style.top = `${event.clientY}px`
+            tooltipContainerRef.current = tooltipContainer
+            const root = document.querySelector('#root')
+            root.appendChild(tooltipContainer)
+            tooltipContainerRef.current = tooltipContainer //绑定ref
           }
-        }}>
-          <div
-            onMouseEnter={(e) => handleMouseEnter(e, {
-              eventPoint: item.data.epNo,
-              logPrefix: item.data.logPrefix,
-              traceLoggerData: item.data.traceLoggerData
-            })}
-            onMouseLeave={handleMouseLeave}>
-            <span className='logPre'>{item.data.logPrefix}</span>
-          </div>
-          <span className='logPre'>{'[' + item.data.ip + ']'}</span>
-          <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
-          <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+        }
+      }, 500)
 
-          <div className='btn-container'>
-            {isHasChild && <div
-              className='contentCollapse'
-              onClick={(e) => {
-                if (isHasChild) { //才会有展开 收缩的箭头图标
-                  isGlobalSwitch ? setIsGlobalSwitch(false) : null
-                  if (Object.keys(firstLayerExpand).includes(currentKey)) {
-                    setFirstLayerExpand(prevState => ({
-                      ...prevState,
-                      [currentKey]: !isChildContentExpand
-                    }))
-                  }
-                  setIsChildContentExpand(!isChildContentExpand)
-                  setIsContentExpand(!isChildContentExpand)
-                  e.stopPropagation()
-                }
-              }}
-            >{isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
-            </div>}
+      const handleMouseLeave = (event) => {
+        timeoutRef.current = setTimeout(() => {
+          if (tooltipContainerRef.current && !isHoverTooltipRef?.current) {
+            //同时鼠标未进入tooltip区域
+            tooltipContainerRef.current.style.display = 'none'
+          }
+        }, 100)
+      }
+
+      let renderedItems = useMemo(() => {
+        return (
+          <div key={currentKey} id={currentKey} className="timeLineCon">
             <div
-              className='contentCollapse'
-              onClick={(e) => {
-                setIsContentExpand(!isContentExpand)
-                e.stopPropagation()
-              }}>{isContentExpand ? <div className='collapse-btn'>[收缩内容]</div> :
-                !isUpLimit ? <Tooltip title='日志内容较大,默认收缩,点击展开'>[展开内容]</Tooltip> : <div className='collapse-btn'>[展开内容]</div>
-              }</div>
+              className="timeTop"
+              onClick={() => {
+                // 控制左边tree的展开项 --如果当前tree是折叠的，递归向上，将父也展开，否则看不见高亮的这项
+                if (isCollapsed == false) {
+                  //左侧树展开时，才会联动左侧高亮,节省性能
+                  isGlobalSwitch ? setIsGlobalSwitch(false) : null
+                  let newOneLayerMap = { ...allLayerToOneLayerMap }
+                  const parentKey = newOneLayerMap[currentKey].parentKey
+
+                  const upDealExpand = (targetKey, newExpandedKeys, newOneLayerMap) => {
+                    newExpandedKeys = [...newExpandedKeys, targetKey]
+                    let parentKey = newOneLayerMap[targetKey]?.parentKey || null
+                    if (parentKey) {
+                      newExpandedKeys = upDealExpand(parentKey, newExpandedKeys, newOneLayerMap)
+                    }
+                    return newExpandedKeys
+                  }
+
+                  const expandedKeys = getExpandedKeys()
+                  if (parentKey) {
+                    const newExpandedKeys = upDealExpand(parentKey, expandedKeys, newOneLayerMap)
+                    handleRightNodeClick(currentKey, newExpandedKeys)
+                  } else {
+                    handleRightNodeClick(currentKey, expandedKeys)
+                  }
+                }
+              }}>
+              <div
+                onMouseEnter={(e) =>
+                  handleMouseEnter(e, {
+                    eventPoint: item.data.epNo,
+                    logPrefix: item.data.logPrefix,
+                    traceLoggerData: item.data.traceLoggerData,
+                  })
+                }
+                onMouseLeave={handleMouseLeave}>
+                <span className="logPre">{item.data.logPrefix}</span>
+              </div>
+              <span className="logPre">{'[' + item.data.ip + ']'}</span>
+              <span
+                className="delayTime"
+                style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>
+                {'耗时：' + delayTime + 'ms'}
+              </span>
+              <span className="logPre">{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+
+              <div className="btn-container">
+                {isHasChild && (
+                  <div
+                    className="contentCollapse"
+                    onClick={(e) => {
+                      if (isHasChild) {
+                        //才会有展开 收缩的箭头图标
+                        isGlobalSwitch ? setIsGlobalSwitch(false) : null
+                        if (Object.keys(firstLayerExpand).includes(currentKey)) {
+                          setFirstLayerExpand((prevState) => ({
+                            ...prevState,
+                            [currentKey]: !isChildContentExpand,
+                          }))
+                        }
+                        setIsChildContentExpand(!isChildContentExpand)
+                        setIsContentExpand(!isChildContentExpand)
+                        e.stopPropagation()
+                      }
+                    }}>
+                    {isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
+                  </div>
+                )}
+                <div
+                  className="contentCollapse"
+                  onClick={(e) => {
+                    setIsContentExpand(!isContentExpand)
+                    e.stopPropagation()
+                  }}>
+                  {isContentExpand ? (
+                    <div className="collapse-btn">[收缩内容]</div>
+                  ) : !isUpLimit ? (
+                    <Tooltip title="日志内容较大,默认收缩,点击展开">[展开内容]</Tooltip>
+                  ) : (
+                    <div className="collapse-btn">[展开内容]</div>
+                  )}
+                </div>
+              </div>
+
+              {isHasChild && (
+                <div>
+                  {isChildContentExpand ? (
+                    <DownOutlined className="collapseIcon" />
+                  ) : (
+                    <LeftOutlined className="collapseIcon" />
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="logDetail">
+              <div className="detailContent">
+                {item.data.traceLoggerData &&
+                  isContentExpand &&
+                  renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+                {isHasChild && isChildContentExpand && (
+                  <LogDetailList
+                    nodes={item.nodes}
+                    domain={anChorStr}
+                    parentExpandState={isChildContentExpand}
+                    onNodeClick={onNodeClick}
+                    getExpandedKeys={getExpandedKeys}
+                    firstLayerExpand={firstLayerExpand}
+                    setFirstLayerExpand={setFirstLayerExpand}
+                    isGlobalSwitch={isGlobalSwitch}
+                    setIsGlobalSwitch={setIsGlobalSwitch}
+                  />
+                )}
+              </div>
+            </div>
           </div>
+        )
+      }, [parentExpandState, isChildContentExpand, isContentExpand])
 
-          {isHasChild && <div>{isChildContentExpand ? <DownOutlined className='collapseIcon' /> : <LeftOutlined className='collapseIcon' />}</div>}
-        </div>
-
-        <div className='logDetail'>
-          <div className='detailContent'>
-            {item.data.traceLoggerData && isContentExpand && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-            {isHasChild && isChildContentExpand && <LogDetailList
-              nodes={item.nodes}
-              domain={anChorStr}
-              parentExpandState={isChildContentExpand}
-              onNodeClick={onNodeClick}
-              getExpandedKeys={getExpandedKeys}
-              firstLayerExpand={firstLayerExpand}
-              setFirstLayerExpand={setFirstLayerExpand}
-              isGlobalSwitch={isGlobalSwitch}
-              setIsGlobalSwitch={setIsGlobalSwitch}
-            />}
-          </div>
-        </div>
-      </div>)
-
-    }, [parentExpandState, isChildContentExpand, isContentExpand])
-
-    return <div>{renderedItems}</div>
-  }, (prevProps, nextProps) => {
-    // 核心比较逻辑：仅当 parentExpandState 变化时触发
-    return prevProps.parentExpandState === nextProps.parentExpandState;
-  }
+      return <div>{renderedItems}</div>
+    },
+    (prevProps, nextProps) => {
+      // 核心比较逻辑：仅当 parentExpandState 变化时触发
+      return prevProps.parentExpandState === nextProps.parentExpandState
+    }
   )
 
-
-
-  const LogDetailList = ({ isGlobalSwitch, setIsGlobalSwitch, nodes, domain, parentExpandState, onNodeClick, getExpandedKeys, firstLayerExpand, setFirstLayerExpand }) => {
-    return nodes.map((item, index) => <LogDetailItem
-      item={item}
-      key={item.dataIndex + item.data.logPrefix}
-      parentExpandState={parentExpandState}
-      onNodeClick={onNodeClick}
-      getExpandedKeys={getExpandedKeys}
-      firstLayerExpand={firstLayerExpand}
-      setFirstLayerExpand={setFirstLayerExpand}
-      isGlobalSwitch={isGlobalSwitch}
-      setIsGlobalSwitch={setIsGlobalSwitch}
-    />);
-  };
+  const LogDetailList = ({
+    isGlobalSwitch,
+    setIsGlobalSwitch,
+    nodes,
+    domain,
+    parentExpandState,
+    onNodeClick,
+    getExpandedKeys,
+    firstLayerExpand,
+    setFirstLayerExpand,
+  }) => {
+    return nodes.map((item, index) => (
+      <LogDetailItem
+        item={item}
+        key={item.dataIndex + item.data.logPrefix}
+        parentExpandState={parentExpandState}
+        onNodeClick={onNodeClick}
+        getExpandedKeys={getExpandedKeys}
+        firstLayerExpand={firstLayerExpand}
+        setFirstLayerExpand={setFirstLayerExpand}
+        isGlobalSwitch={isGlobalSwitch}
+        setIsGlobalSwitch={setIsGlobalSwitch}
+      />
+    ))
+  }
   const getClassName = (key) => {
-    return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名  
-  };
+    return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon' // 根据状态返回类名
+  }
   //  加载一级树节点
   const renderTreeNode = (title) => {
-    return <div className='titleCon' >
-      <div
-        className="boldText"
-      >{title?.logPrefix}</div>
-      <div className='titleTimes' style={{ background: getTimeBack(title?.logTime), color: getTimeColor(title?.logTime) }}>{title?.logTime}</div>
-    </div>;
-  };
+    return (
+      <div className="titleCon">
+        <div className="boldText">{title?.logPrefix}</div>
+        <div
+          className="titleTimes"
+          style={{ background: getTimeBack(title?.logTime), color: getTimeColor(title?.logTime) }}>
+          {title?.logTime}
+        </div>
+      </div>
+    )
+  }
   // 加载子级树节点
   const renderChildNode = (title) => {
-    return <div className='titleCon'>
-      <div
-        className="titleText"
-      >{title?.logPrefix}</div>
-      <div className='titleTimes' style={{ background: getTimeBack(title?.logTime), color: getTimeColor(title?.logTime) }}>{title?.logTime}</div>
-    </div>;
-  };
+    return (
+      <div className="titleCon">
+        <div className="titleText">{title?.logPrefix}</div>
+        <div
+          className="titleTimes"
+          style={{ background: getTimeBack(title?.logTime), color: getTimeColor(title?.logTime) }}>
+          {title?.logTime}
+        </div>
+      </div>
+    )
+  }
   // 导航树子节点设置
   const renderChildTree = (nodes, domain, execEngine, newOneLayerMap, parentKey) => {
     const treeChildNode = nodes.map((item, index) => {
@@ -381,7 +459,8 @@ export default function logDetail(props) {
         expanded: true,
       }
       let childrenData = []
-      if (pos1 > 1 && Str[pos1 - 1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
+      if (pos1 > 1 && Str[pos1 - 1] == '[') {
+        // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
         pos1 = pos1 - 1
       }
       var anChorStr = Str.substring(pos1 + 1, pos2)
@@ -391,14 +470,19 @@ export default function logDetail(props) {
       if (Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')) {
         childrenData = []
       } else {
-        childrenData = item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap, currentKey) : null
+        childrenData = item.nodes
+          ? renderChildTree(item.nodes, anChorStr, 'sync', newOneLayerMap, currentKey)
+          : null
       }
       return {
-        title: renderChildNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
+        title: renderChildNode({
+          logPrefix: item.data.logPrefix,
+          logTime: delayTime + 'ms',
+          dataIndex: item.dataIndex + item.data.logPrefix,
+        }),
         key: item.dataIndex + item.data.logPrefix,
         contentId: currentKey,
         children: childrenData,
-
       }
     })
     return treeChildNode
@@ -408,11 +492,9 @@ export default function logDetail(props) {
     const item = parseFloat(itemVal)
     if (item < 100) {
       return '#369090'
-    }
-    else if (item > 300) {
+    } else if (item > 300) {
       return '#FA5C14'
-    }
-    else {
+    } else {
       return '#f6ff00'
     }
   }
@@ -421,83 +503,88 @@ export default function logDetail(props) {
     const item = parseFloat(itemVal)
     if (item < 100) {
       return '#fff'
-    }
-    else if (item > 300) {
+    } else if (item > 300) {
       return '#fff'
-    }
-    else {
+    } else {
       return '#000'
     }
   }
   // DEBUG 数据展示
   const renderTraceLoggerDataList = (items, logPrefix) => {
     const dom = items.map((item, index) => {
-      return <div key={index + logPrefix} style={{ wordBreak: 'break-all', padding: '0px 4px', wordWrap: 'break-word' }}>{item}</div>
+      return (
+        <div
+          key={index + logPrefix}
+          style={{ wordBreak: 'break-all', padding: '0px 4px', wordWrap: 'break-word' }}>
+          {item}
+        </div>
+      )
     })
 
-    return <div className='traceLoggerBorder' style={{ display: 'block' }}>{dom}</div>
+    return (
+      <div className="traceLoggerBorder" style={{ display: 'block' }}>
+        {dom}
+      </div>
+    )
   }
-
-
 
   const treeData = useMemo(() => {
     const generatedTreeData = generateTreeData(logDetail)
-    // 遍历生成的树形数据，确保所有一级节点都有 children 属性  
+    // 遍历生成的树形数据，确保所有一级节点都有 children 属性
     function ensureChildren(nodes) {
-      return nodes.map(node => {
-        // 对于没有 children 的节点，为其分配一个空数组  
+      return nodes.map((node) => {
+        // 对于没有 children 的节点，为其分配一个空数组
         if (!node.children) {
-          node.children = [];
+          node.children = []
         }
-        // 如果节点有子节点，递归地确保这些子节点也有 children 属性  
+        // 如果节点有子节点，递归地确保这些子节点也有 children 属性
         if (node.children) {
-          node.children = ensureChildren(node.children);
+          node.children = ensureChildren(node.children)
         }
-        return node;
-      });
+        return node
+      })
     }
 
-    // 对顶级节点调用 ensureChildren 函数  
-    return ensureChildren(generatedTreeData);
-  }, []); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算 （可能有白屏问题。待优化）
+    // 对顶级节点调用 ensureChildren 函数
+    return ensureChildren(generatedTreeData)
+  }, []) // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算 （可能有白屏问题。待优化）
 
   useEffect(() => {
-
-    const targetElement = targetElementRef.current;
-    const marginElement = marginElementRef.current;
+    const targetElement = targetElementRef.current
+    const marginElement = marginElementRef.current
     if (!targetElement || !marginElement) {
-      return; // 如果引用无效，则不执行任何操作  
+      return // 如果引用无效，则不执行任何操作
     }
     if (targetElement && marginElement) {
       const resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
           if (entry.target === targetElement) {
-            const targetWidth = entry.contentRect.width;
-            marginElement.style.marginLeft = `${targetWidth + 20}px`;
+            const targetWidth = entry.contentRect.width
+            marginElement.style.marginLeft = `${targetWidth + 20}px`
           }
         }
-      });
+      })
       // 开始监听目标元素的大小变化
-      resizeObserver.observe(targetElement);
+      resizeObserver.observe(targetElement)
       // 返回一个清除函数，在组件卸载时停止监听
       return () => {
-        resizeObserver.unobserve(targetElement);
-        resizeObserver.disconnect();
-      };
+        resizeObserver.unobserve(targetElement)
+        resizeObserver.disconnect()
+      }
     }
-  }, [targetElementRef, marginElementRef]);
+  }, [targetElementRef, marginElementRef])
 
   const leftSiderStyle = {
-    width: isCollapsed ? '30px' : 'auto',
-    transition: 'width 0.3s ease', // 添加过渡效果  
-  };
+    width: isCollapsed ? '30px' : '350px',
+    transition: 'width 0.3s ease', // 添加过渡效果
+  }
   const rightConStyle = {
-    marginLeft: isCollapsed ? '30px' : 'auto', // 与 leftSider 的宽度相匹配  
-    transition: 'margin-left 0.3s ease', // 添加过渡效果  
-  };
+    marginLeft: isCollapsed ? '30px' : '350px', // 与 leftSider 的宽度相匹配
+    transition: 'margin-left 0.3s ease', // 添加过渡效果
+  }
   const handleCollapse = () => {
-    setIsCollapsed(!isCollapsed);
-  };
+    setIsCollapsed(!isCollapsed)
+  }
   // 渲染树的子节点
   const renderTreeNodes = (data) =>
     data?.map((item) => {
@@ -506,80 +593,88 @@ export default function logDetail(props) {
           <TreeNode title={item.title} key={item.key}>
             {renderTreeNodes(item.children)}
           </TreeNode>
-        );
+        )
       }
-      return <TreeNode {...item} />;
-    });
+      return <TreeNode {...item} />
+    })
 
   const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
     let outerLayerExpand = {}
-    logDetail?.map(firstLayer => outerLayerExpand[firstLayer.dataIndex + firstLayer.data.logPrefix] = true)
+    logDetail?.map(
+      (firstLayer) => (outerLayerExpand[firstLayer.dataIndex + firstLayer.data.logPrefix] = true)
+    )
     const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的收缩，后面每一层都依赖上一层
     const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
-    return (<>
-      <div className='headCon'>
-        跟踪日志
-        <div className='switchContainer'>
-          <Switch
-            checkedChildren="展开"
-            unCheckedChildren="收缩"
-            defaultChecked
-            onChange={(checked) => {
-              let newFirstLayerExpand = { ...firstLayerExpand }
-              Object.keys(newFirstLayerExpand).map(key => newFirstLayerExpand[key] = checked)
-              setIsGlobalSwitch(true)
-              setFirstLayerExpand(newFirstLayerExpand)
-            }} />
+    return (
+      <>
+        <div className="headCon">
+          跟踪日志
+          <div className="switchContainer">
+            <Switch
+              checkedChildren="展开"
+              unCheckedChildren="收缩"
+              defaultChecked
+              onChange={(checked) => {
+                let newFirstLayerExpand = { ...firstLayerExpand }
+                Object.keys(newFirstLayerExpand).map((key) => (newFirstLayerExpand[key] = checked))
+                setIsGlobalSwitch(true)
+                setFirstLayerExpand(newFirstLayerExpand)
+              }}
+            />
+          </div>
         </div>
-      </div>
-      <div
-        className="site-layout-background"
-        style={{
-          padding: 0,
-          margin: 0,
-          minHeight: 280,
-        }}
-      >
-        <div>
-          {logDetail?.map((item, index) => {
-            const renderFirstItem = useMemo(() => { //第一层
-              return <>
-                <LogDetailItem
-                  item={item}
-                  key={item.dataIndex + item.data.logPrefix}
-                  parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
-                  onNodeClick={onNodeClick}
-                  getExpandedKeys={getExpandedKeys}
-                  firstLayerExpand={firstLayerExpand}
-                  setFirstLayerExpand={setFirstLayerExpand}
-                  isGlobalSwitch={isGlobalSwitch}
-                  setIsGlobalSwitch={setIsGlobalSwitch}
-                />
-              </>
-            }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
+        <div
+          className="site-layout-background"
+          style={{
+            padding: 0,
+            margin: 0,
+            minHeight: 280,
+          }}>
+          <div>
+            {logDetail?.map((item, index) => {
+              const renderFirstItem = useMemo(() => {
+                //第一层
+                return (
+                  <>
+                    <LogDetailItem
+                      item={item}
+                      key={item.dataIndex + item.data.logPrefix}
+                      parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
+                      onNodeClick={onNodeClick}
+                      getExpandedKeys={getExpandedKeys}
+                      firstLayerExpand={firstLayerExpand}
+                      setFirstLayerExpand={setFirstLayerExpand}
+                      isGlobalSwitch={isGlobalSwitch}
+                      setIsGlobalSwitch={setIsGlobalSwitch}
+                    />
+                  </>
+                )
+              }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
 
-            return <div>{renderFirstItem}</div>
-          })}
+              return <div>{renderFirstItem}</div>
+            })}
+          </div>
         </div>
-      </div>
-    </>)
-  });
+      </>
+    )
+  })
 
   //将左侧树的状态单独隔离开
   const leftTreeRef = useRef()
-  const LeftTree = forwardRef((props, ref) => { // 允许组件使用 ref 将 DOM 节点暴露给父组件。
-    const [selectedKeys, setSelectedKeys] = useState([]);
-    const [expandedKeys, setExpandedKeys] = useState(props.treeData?.map(item => item.key))//初始只有第一层是展开的，
+  const LeftTree = forwardRef((props, ref) => {
+    // 允许组件使用 ref 将 DOM 节点暴露给父组件。
+    const [selectedKeys, setSelectedKeys] = useState([])
+    const [expandedKeys, setExpandedKeys] = useState(props.treeData?.map((item) => item.key)) //初始只有第一层是展开的，
 
     // 暴露更新状态的方法
     useImperativeHandle(ref, () => ({
       updateTreeState: (selectedKey, parentKeys = []) => {
         setSelectedKeys([selectedKey]) //设置高亮
-        setExpandedKeys(prev => [...new Set([...prev, ...parentKeys])]) //设置展开
+        setExpandedKeys((prev) => [...new Set([...prev, ...parentKeys])]) //设置展开
       },
-      getExpandedKeys: () => expandedKeys
-    }));
+      getExpandedKeys: () => expandedKeys,
+    }))
 
     return (
       <Tree
@@ -587,45 +682,53 @@ export default function logDetail(props) {
         expandedKeys={expandedKeys}
         onSelect={(selectedKeys, { node }) => {
           setSelectedKeys([node.key])
-          document.getElementById(node.key)?.scrollIntoView({ behavior: 'smooth' });
+          document.getElementById(node.key)?.scrollIntoView({ behavior: 'smooth' })
         }}
-        onExpand={setExpandedKeys}
-      >
+        onExpand={setExpandedKeys}>
         {renderTreeNodes(props.treeData)}
       </Tree>
-    );
-  });
+    )
+  })
   //点击右侧日志，更新左侧tree状态
   const handleRightNodeClick = useCallback((key, parentKeys) => {
-    leftTreeRef.current?.updateTreeState(key, parentKeys);
-  }, []);
+    leftTreeRef.current?.updateTreeState(key, parentKeys)
+  }, [])
   const getExpandedKeys = () => {
     if (leftTreeRef.current) {
       return leftTreeRef.current.getExpandedKeys()
     }
-  };
-
+  }
 
   return (
-    <div className="runlog-detail" >
-      <div className='detailCon'>
-        <div className='leftSider' style={leftSiderStyle} ref={targetElementRef}>
-          <div className='leftTreeCon'>
-            <div className='headCon'>
-              {!isCollapsed && (<div>快捷导航</div>)}
-              <div onClick={handleCollapse}>{isCollapsed ? (<RightCircleOutlined title='展开' />) : (<LeftCircleOutlined title='收起' />)}</div>
+    <div className="runlog-detail">
+      <div className="detailCon">
+        <div className="leftSider" style={leftSiderStyle} ref={targetElementRef}>
+          <div className="leftTreeCon">
+            <div className="headCon">
+              {!isCollapsed && <div>快捷导航</div>}
+              <div onClick={handleCollapse}>
+                {isCollapsed ? (
+                  <RightCircleOutlined title="展开" />
+                ) : (
+                  <LeftCircleOutlined title="收起" />
+                )}
+              </div>
             </div>
 
             {!isCollapsed && (
-              <div className='treeBox'>
+              <div className="treeBox">
                 <LeftTree ref={leftTreeRef} treeData={treeData} />
               </div>
             )}
           </div>
         </div>
         {/* 右侧内容区 */}
-        <div className='rightCon' style={rightConStyle} ref={marginElementRef}>
-          <DetailLog logDetail={logDetail} onNodeClick={handleRightNodeClick} getExpandedKeys={getExpandedKeys} />
+        <div className="rightCon" style={rightConStyle} ref={marginElementRef}>
+          <DetailLog
+            logDetail={logDetail}
+            onNodeClick={handleRightNodeClick}
+            getExpandedKeys={getExpandedKeys}
+          />
         </div>
       </div>
     </div>

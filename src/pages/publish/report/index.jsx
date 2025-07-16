@@ -1,6 +1,6 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, isTeant, platform, platformEnum, uniqueArr, urlTypeEnum } from '@/utils'
+import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
 import { Button, Radio, Select } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
@@ -12,12 +12,12 @@ const env = getEnv()
 import DiffStat from './components'
 
 import { getConfigInfosec } from '@/config'
+import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
+import { connect } from 'react-redux'
 import ByPassRes from './components/ByPassRes'
 import SceneTable from './components/SceneTable'
 import './index.ctc.css'
 import './index.less'
-import { connect } from 'react-redux'
-import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -75,14 +75,11 @@ class Index extends MyBasePage {
       const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
       // relatedTenants = body
       const { body: webSiteList } = await getWebSites(this.state.tenantId)
-      this.setState(
-        {
-          webSiteList,
-          relatedTenants: body,
-          radioValue: webSiteList[0]?.name || 'TRIP',
-        },
-        async () => {}
-      )
+      this.setState({
+        webSiteList,
+        relatedTenants: body,
+        radioValue: webSiteList[0]?.name || 'TRIP',
+      })
     }
     const reportData = (await this.queryReport()) || {}
     if (reportData.associatedReleaseTars?.length > 0) {
@@ -173,7 +170,7 @@ class Index extends MyBasePage {
       bypassEventId: record.bypassEventId,
     }
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    let url = `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`
+    let url = `bypass_monitor/configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`
     if (isTeant) {
       url = url + `&tenantId=${this.state.tenantId}`
     }
@@ -510,13 +507,17 @@ class Index extends MyBasePage {
     if (!reportData.reportItems) {
       return []
     }
-    const newReportData = []
+    const newReportData = [],
+      subNewReportData = []
     //平台是CTRIP则取reportItems中数据，平台是TRIP取 tripReportItems数据
-    let datalist = []
+    let datalist = [],
+      subDetailList = []
     if (radioValue == 'CTRIP') {
       datalist = reportData.reportItems
+      subDetailList = reportData.subReportItems
     } else if (radioValue == 'TRIP') {
       datalist = reportData.tripReportItems
+      subDetailList = reportData.tripSubReportItems
     } else if (radioValue == 'TRAVIX') {
       datalist = reportData.travixReportItems
     }
@@ -566,7 +567,57 @@ class Index extends MyBasePage {
         newReportData.push(reportItem)
       })
     })
-    return newReportData
+
+    subDetailList.forEach((item, index) => {
+      item.epItems.forEach((epnoItem, epNoIndex) => {
+        const {
+          epNo,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        } = epnoItem
+        diffItems.forEach((diffitem, diffindex) => {
+          diffitem.key = `diff_${diffindex}`
+        })
+        this.epNos.push(epNo)
+        const reportItem = {
+          ...epnoItem,
+          key: index + '_' + epNo,
+          verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
+          startReportTime: item.startReportTime,
+          endReportTime: item.endReportTime,
+          //这个对像是用来标记，是否需要合并单元格， 表格中旁路验证时间段会有多个请求，要把时间段合并
+          mergeFirstObj: {
+            list: item.epItems.length,
+            index: epNoIndex,
+          },
+          version: item.version,
+          epNo: `${epNo}-${eventPoint.map[epNo]}`,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        }
+        subNewReportData.push(reportItem)
+      })
+    })
+
+    // return newReportData
+
+    return [newReportData, subNewReportData]
   }
   //甘特图显示
   ganntView = () => {
@@ -662,10 +713,10 @@ class Index extends MyBasePage {
       tenantId,
       webSiteList,
     } = this.state
-    const { webSite } = this.props
     const ep = this.props.eventPoint.map
-    const reportList = this.genTableData()
-    const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
+    const [reportList = [], subReportList = []] = this.genTableData()
+    debugger
+    // const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
       <div className="bgcffffff p24">
         <>
@@ -745,13 +796,30 @@ class Index extends MyBasePage {
                 toolBarRender={false}
                 bordered
                 columns={rpColummns?.list}
-                // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList} test
                 dataSource={reportList}
                 pagination={{
                   showSizeChanger: true,
                 }}
                 onRowClick={this.onRowClick}
               />
+
+              {subReportList.length > 0 && (
+                <>
+                  <div className="diff-item-title">变更详情统计拆分子事件</div>
+
+                  <ProTableView
+                    headerTitle="子单报告"
+                    toolBarRender={false}
+                    bordered
+                    columns={rpColummns?.subList}
+                    dataSource={subReportList}
+                    pagination={{
+                      showSizeChanger: true,
+                    }}
+                    onRowClick={this.onRowClick}
+                  />
+                </>
+              )}
               {/* {isNSE && <DiffStat platform={radioValue} tenantId={tenantId} />} */}
               {<DiffStat platform={radioValue} tenantId={tenantId} />}
             </>
@@ -767,6 +835,24 @@ class Index extends MyBasePage {
                 onSampleClick={this.onSampleClick}
                 dataSource={reportData.sceneReportData}
               />
+
+              {subReportList.length > 0 && (
+                <>
+                  <div className="diff-item-title">变更详情统计拆分子事件</div>
+
+                  <ProTableView
+                    headerTitle="子单报告"
+                    toolBarRender={false}
+                    bordered
+                    columns={rpColummns?.subList}
+                    dataSource={subReportList}
+                    pagination={{
+                      showSizeChanger: true,
+                    }}
+                    onRowClick={this.onRowClick}
+                  />
+                </>
+              )}
             </>
           )}
         </div>

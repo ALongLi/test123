@@ -147,7 +147,7 @@ export default withNavigation(({ goto, roles }) => {
             <a
               key="view"
               onClick={() => {
-                goto(`/feature-manage/feature/detailsView?ruleNo=${record.fname}`)
+                window.open(`/feature-manage/feature/detailsView?ruleNo=${record.fname}`)
               }}>
               查看
             </a>
@@ -202,7 +202,7 @@ export default withNavigation(({ goto, roles }) => {
               type="primary"
               disabled={!roles.includes('system_tools_d:view')}
               onClick={() => {
-                goto('/feature-manage/feature/details?type=add')
+                window.open('/feature-manage/feature/details?type=add')
               }}>
               新建
             </Button>,

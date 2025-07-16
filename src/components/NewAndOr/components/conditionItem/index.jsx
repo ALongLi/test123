@@ -13,6 +13,8 @@ import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import { treePrefixEnum } from '@/config/common'
 import { deepClone } from '@/utils'
 import { EnglishPrefix, LeftType } from '@/config/common'
+import * as clogging from '@/utils/clogging'
+import {PageNameEnum} from '@/config/pageName'
 import './index.ctc.css'
 import './index.scss'
 import { debounce, filter } from 'lodash-es'
@@ -150,6 +152,11 @@ function Index(props) {
           return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
         } catch (e) {
           console.log(e, item)
+          clogging.custom({
+            type:"error",
+            title:"NewAndOr组件左值切换出错",
+            message:e.message,
+          })
         }
       },
       'children'
@@ -221,6 +228,11 @@ function Index(props) {
           message.success('复制成功')
         })
         .catch((error) => {
+          clogging.custom({
+            type: "error",
+            title: "组件NewAndOr.handleCopyInfo方法出错",
+            message: error.message,
+          })
           message.error('复制失败', error)
         })
     } else {

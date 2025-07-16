@@ -359,7 +359,7 @@ function TableList(props) {
                   key="submit2"
                   type="primary"
                   onClick={() => {
-                    goto(`details?type=add`)
+                    window.open(`/circuit-break/config/details?type=add`)
                   }}>
                   新建
                 </Button>

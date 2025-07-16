@@ -317,7 +317,7 @@ const TableList = () => {
               <Button
                 type="primary"
                 onClick={() => {
-                  goto(`/post-routing/details?type=add`)
+                  window.open(`/post-routing/details?type=add`)
                 }}>
                 新建
               </Button>

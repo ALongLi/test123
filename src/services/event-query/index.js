@@ -44,6 +44,15 @@ export function queryTraceLog(param) {
   })
 }
 
+// 查看日志详情
+export function getEventSplitResult(eventId) {
+  return get({
+    url: 'events/splitResult',
+    params: {
+      eventId,
+    },
+  })
+}
 // 获取日志某个节点的子节点getDependChildren
 export function getDependChildren(param) {
   return post({

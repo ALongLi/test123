@@ -84,16 +84,15 @@ function Index(props) {
       render: (record) => (
         <Space>
           <AuthWrapper key="more" auth={['B00000007']}>
-            <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
-              <Button
-                type="primary"
-                className="bgcF1C40F bdcF1C40F mr0"
-                size="small"
-                // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
-              >
-                修改
-              </Button>
-            </Link>
+            <Button
+              type="primary"
+              className="bgcF1C40F bdcF1C40F mr0"
+              size="small"
+              onClick={()=>{window.open(`/basicconfig/detail?type=edit&epNo=${record.epNo}`)}}
+              // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
+            >
+              修改
+            </Button>
           </AuthWrapper>
           {/* <AuthWrapper key="more" auth={['B00000141']}>
             <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
@@ -216,7 +215,7 @@ function Index(props) {
                 key="add"
                 type="primary"
                 onClick={() => {
-                  goto('/basicconfig/detail?type=add')
+                  window.open('/basicconfig/detail?type=add')
                 }}>
                 新建
               </Button>
@@ -246,7 +245,7 @@ function Index(props) {
               key="add"
               type="primary"
               onClick={() => {
-                goto('/basicconfig/actionlog')
+                window.open('/basicconfig/actionlog')
               }}>
               查询日志
             </Button>,
