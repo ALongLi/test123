@@ -23,7 +23,7 @@ Array.prototype.myForEach = async function (callback, thisArg) {
     await callback.call(thisArg, this[i], i, this)
   }
 }
-export default function FilterConfig({ initialProcessConditions }) {
+export default function FilterConfig({ initialProcessConditions,formRef }) {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
 
   const [fieldList, setFieldList] = React.useState({})
@@ -83,7 +83,7 @@ export default function FilterConfig({ initialProcessConditions }) {
         creatorButtonProps={{ creatorButtonText: '添加关键字', type: 'primary' }}>
         {(f, index, action) => {
           return (
-            <Card style={{margin:'20px'}}>
+            <Card style={{ margin: '20px' }}>
               <Row>
                 <Col span={11}>
                   <ProFormText name="keyWord" label="查询关键字名称：" />
@@ -121,7 +121,7 @@ export default function FilterConfig({ initialProcessConditions }) {
                     fieldList: fieldList,
                   })
                   return (
-                    <Card style={{marginTop:'20px'}}>
+                    <Card style={{ marginTop: '20px' }}>
                       <Row>
                         <Col span={22}>
                           <Row>
@@ -151,6 +151,17 @@ export default function FilterConfig({ initialProcessConditions }) {
                                 fieldProps={{
                                   options: fieldList[calcIndex],
                                 }}
+                                onChange={(val,option)=>{
+                                  const detailsValue= formRef.current.getFieldValue('processConditions')
+                                  detailsValue[index].keyConfigs[epIndex]['queryKey']=option.label
+                                  formRef.current.setFieldValue('processConditions',detailsValue)
+                                  debugger
+                                }}
+                              />
+                              <ProFormText
+                                name="queryKey"
+                                hidden // 隐藏表单项（不显示）
+                                noStyle // 不渲染额外的样式容器
                               />
                             </Col>
                           </Row>

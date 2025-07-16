@@ -168,7 +168,7 @@ function Detail(props) {
                 wrapperCol={{
                   span: 22,
                 }}>
-                <FilterConfig initialProcessConditions={details?.processConditions || ''} />
+                <FilterConfig initialProcessConditions={details?.processConditions || ''} formRef={formRef} />
               </FormItem>
             </Col>
           </Row>

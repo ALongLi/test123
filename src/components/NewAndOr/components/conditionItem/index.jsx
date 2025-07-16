@@ -23,7 +23,7 @@ const screenSize={
   'large':{
     left:"400px",
     right:"300px",
-    dragWidth:"950px"
+    dragWidth:"960px"
   },
   'large-half':{
     left:"420px",
@@ -119,6 +119,14 @@ function Index(props) {
   const [operFilter, setOperFilter] = useState([])
 
   useEffect(() => {
+    if(mode=='exec'){
+      /*
+         执行阶段，运算符全展示， 这个逻辑背景是点快速规则里的快照，拿到的是当前风险域的全量特征属性，
+         不一定有这个特征，而运算符跟特征走的，没有特征也就没有运算符
+      */
+      setOperFilter(operatorData.list)
+      return
+    }
     if (!value.leftValue) {
       setOperFilter(operatorData.list)
     } else {
@@ -151,12 +159,12 @@ function Index(props) {
         try {
           return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
         } catch (e) {
-          console.log(e, item)
-          clogging.custom({
-            type:"error",
-            title:"NewAndOr组件左值切换出错",
-            message:e.message,
-          })
+          console.log('111111111',e, item)
+          // clogging.custom({
+          //   type:"error",
+          //   title:"NewAndOr组件左值切换出错",
+          //   message:e.message,
+          // })
         }
       },
       'children'

@@ -220,7 +220,6 @@ export function deciTreeSave(param) {
     url: 'decisionFlowTree/save',
     param,
     showMsg: false,
-    loading: true,
   })
 }
 //决策树启用禁用
