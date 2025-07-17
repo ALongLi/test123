@@ -73,3 +73,52 @@ export async function getAttrFeatureV2(param) {
     list,
   }
 }
+
+export async function getAttrFeatureOnlyUse(param) {
+  let map = {},
+    list = []
+  const attrFeature = await post({
+    url: 'common/checkExpressionParameterExist',
+    param,
+  })
+  if (attrFeature.code == '0') {
+    list = attrFeature.body
+    attrFeature.body.forEach((item) => {
+      item.value = item.key
+      item.selectable=false
+      item.title = (
+        <b style={{ color: '#003DD8' }}>{`${item.title}${item.shared == true ? '(共享)' : ''}`}</b>
+      )
+
+      item.children.forEach((childrenItem) => {
+        childrenItem.value=childrenItem.key
+        if (childrenItem.type == 'node') {
+          map[childrenItem.code] = childrenItem
+        } else if (childrenItem.type == 'root') {
+          childrenItem.selectable=false
+          childrenItem.title=<b style={{ color: '#003DD8' }}>{childrenItem.title}</b>
+
+          childrenItem.children.forEach((threeItem) => {
+            threeItem.value=threeItem.key
+           
+            if (threeItem.type == 'root') {
+              threeItem.selectable=false
+              threeItem.title=<b style={{ color: '#003DD8' }}>{threeItem.title}</b>
+              threeItem.children.forEach((last) => {
+                last.value=last.key
+                map[last.code] = last
+              })
+            } else if (threeItem.type == 'node') {
+
+              map[threeItem.code] = threeItem
+            }
+          })
+        }
+      })
+    })
+  }
+  return {
+    map,
+    list,
+  }
+}
