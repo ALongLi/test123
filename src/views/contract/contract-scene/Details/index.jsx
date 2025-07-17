@@ -26,6 +26,7 @@ import {
   allScene,
   exportSceneField,
 } from '@/services/business-contract/bizScene'
+import { queryFieldListAll } from '@/services/business-contract'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { test } from '@/services/business-contract/bizScene'
 import { generateUUID } from '@/utils'
@@ -60,13 +61,11 @@ export const processInputValidators = (processedFields) => {
   if (!processedFields) return processedFields
   return processedFields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
-    const { validatorConfigs, ...restField } = field
-    const result = { ...restField }
-    if (validatorConfigs && Object.keys(validatorConfigs).length > 0) {
-      const [validateType] = Object.keys(validatorConfigs)
-      const paramsArray = validatorConfigs[validateType] || []
-      result.validate = validateType
-      result.params = paramsArray
+    const { validatorConfigList } = field
+    const result = { ...field }
+    if (validatorConfigList && Object.keys(validatorConfigList).length > 0) {
+      const configNos = validatorConfigList.map(item => item.configNo);
+      result.validate = configNos
     }
     if (hasChildren) {
       result.children = processInputValidators(field.children)
@@ -80,17 +79,14 @@ export const processOutputValidators = (fields) => {
   return fields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validate, params, ...restField } = field
-    const validatorConfigs = {}
+    const validatorConfigList = []
     if (validate) {
-      validatorConfigs[validate] = Array.isArray(params)
-        ? params
-        : params !== undefined
-          ? [params]
-          : []
+      validatorConfigList.push(...(Array.isArray(params) ? params : [params]))
     }
     const result = {
       ...restField,
-      validatorConfigs: Object.keys(validatorConfigs).length ? validatorConfigs : {}
+      validatorConfigList: validatorConfigList.length ? validatorConfigList : [],
+      validatorConfigs: {}
     }
     if (hasChildren) {
       result.children = processOutputValidators(field.children)
@@ -124,9 +120,12 @@ const loopDataSource = (data) => {
 
 const Details = (props) => {
   const { query, goto } = props
+  console.log("🚀 ~ Details ~ props:", props)
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
+    debugger
     const requestFields = processInputValidators(props.details.requestFields || [])
+    console.log("🚀 ~ const[details,setDetail]=useState ~ requestFields:", requestFields)
     const resultFields = processInputValidators(props.details.resultFields || [])
     return {
       ...props.details,
@@ -135,6 +134,7 @@ const Details = (props) => {
       resultFields: loopDataSource(resultFields || []),
     }
   })
+  console.log("🚀 ~ const[details,setDetail]=useState ~ details:", details)
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
   const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
@@ -179,8 +179,8 @@ const Details = (props) => {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
-    const requestFields = processOutputValidators(values?.requestFields || []);
-    const resultFields = processOutputValidators(values?.resultFields || []);
+    const requestFields = values?.requestFields || []
+    const resultFields = values?.resultFields || []
     await inputTableRef?.current?.checkForm()
     let param = {
       epNo: values.epNo,
@@ -255,36 +255,44 @@ const Details = (props) => {
     return newdata
   }
 
-  const loopDataForimport = (data) => {
+  const loopDataForimport = (data, currentLevel = 0) => {
     let ids = [],
       expandIds = []
-    const loopData = (data) => {
-      return data.map((item, index) => {
-        const id = item.id || generateUUID() //没有ID给它生成一个
+
+    const loopData = (nodes, level) => {
+      return nodes.map((item) => {
+        const id = item.id || generateUUID()
         ids.push(id)
-        if (item.children?.length > 0) {
-          expandIds.push(id)
-          const newChildren = loopData(item.children)
-          return {
-            ...item,
-            id,
-            required: item.required ? 'Y' : 'N',
-            children: newChildren,
-          }
-        }
-        return {
+
+        // 创建基础节点对象
+        const baseItem = {
           ...item,
           id,
-          required: item.required ? 'Y' : 'N',
-          children: null,
+          level, // 设置当前层级
+          required: item.required ? 'Y' : 'N'
+        }
+
+        // 处理子节点
+        if (item.children?.length > 0) {
+          const children = loopData(item.children, level + 1)
+          expandIds.push(id)
+          return {
+            ...baseItem,
+            children
+          }
+        } else {
+          // 没有子节点时显式设置 children: null
+          return {
+            ...baseItem,
+            children: null
+          }
         }
       })
     }
-    const newdata = loopData(data)
     return {
-      newdata,
+      newdata: loopData(data, currentLevel),
       ids,
-      expandIds,
+      expandIds
     }
   }
   const serviceUrl = getNSEFetchUrl(`bizSceneContract/importJson`)
@@ -407,7 +415,31 @@ const Details = (props) => {
                       excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
                     })
                     setEpNo(val)
-                  }}>
+                    if (val && type === 'add') {
+                      Modal.confirm({
+                        title: '提示',
+                        content: '是否带入契约字段默认值？',
+                        onOk: async () => {
+                          const res = await queryFieldListAll(val)
+                          if (res.code === '0') {
+                            const requestFields = res.body?.requestFieldList || []
+                            const resultFields = res.body?.responseFieldList || []
+                            const { newdata: newRequestData, ids: requestIds, expandIds: requestExpandIds } = loopDataForimport(requestFields)
+                            const { newdata: newResultData, ids: resultIds, expandIds: resultExpandIds } = loopDataForimport(resultFields)
+                            // 设置表单字段
+                            form.setFieldsValue({ requestFields: newRequestData, resultFields: newResultData })
+                            // 更新入参表格
+                            inputTableRef.current.update(newRequestData, requestIds, requestExpandIds)
+                            // 更新出参表格
+                            outputTableRef.current.update(newResultData, resultIds, resultExpandIds)
+                          } else {
+                            message.error(res.message || '获取默认字段失败');
+                          }
+                        },
+                      })
+                    }
+                  }
+                  }>
                   {eventPointRead?.readList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>

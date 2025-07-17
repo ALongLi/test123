@@ -378,6 +378,26 @@ function Index(props) {
     setDataSource(newdata)
     setSelectedRowKeys([])
   }
+
+  useEffect(() => {
+    // 检查是否只有eventbody节点且需要展开
+    const shouldAutoExpand = () => {
+      // 检查是否只有一个节点
+      if (dataSource.length !== 1) return false
+      // 检查该节点是否是eventbody
+      const eventBodyNode = dataSource[0]
+      if (eventBodyNode.name !== 'eventBody') return false
+      // 检查是否有子节点
+      if (!eventBodyNode.hasChild) return false
+      // 检查是否未展开
+      return !expandedRowKeys.includes(eventBodyNode.id)
+    };
+    // 如果满足条件，执行展开操作
+    if (shouldAutoExpand()) {
+      expandRootConfig(actionRef, dataSource[0])
+    }
+  }, [dataSource])
+
   // 向父组件暴露的方法
   useImperativeHandle(tableRef, () => ({
     checkForm: async () => {

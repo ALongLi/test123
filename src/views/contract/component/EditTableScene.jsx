@@ -22,7 +22,8 @@ function Index(props) {
   const [dataSource, setDataSource] = useState(value)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [paramsEnum, setParamsEnum] = useState({})
-  const [editableKeys, setEditableRowKeys] = useState([])
+  // 只允许单个key进入编辑
+  const [editableKey, setEditableKey] = useState(null)
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [fieldTypeEnum, setFieldTypeEnum] = useState([])
@@ -56,7 +57,7 @@ function Index(props) {
     const [list, addId] = loopDataSourceAdd(dataSource, record)
     setDataSource(list)
     // 新建行进入编辑状态
-    setEditableRowKeys([...editableKeys, addId])
+    setEditableKey(addId)
   }
   const recursiveDelete = (data, key, deletedKeys = new Set()) => {
     const result = data
@@ -218,7 +219,7 @@ function Index(props) {
           path: mapItem.path,
           remark: mapItem.remark,
           type: mapItem.type,
-          validate: '',
+          validate: null,
           level: mapItem.level,
           id,
           disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
@@ -260,18 +261,14 @@ function Index(props) {
         // 保留原有展开状态中仍然存在的ID，并合并新ID
         const preservedExpanded = expandedRowKeys.filter(k =>
           dsFilt.some(item => item.id === k)
-        );
+        )
         const newExpandedKeys = [...new Set([...preservedExpanded, ...newExpandKey])]
-        // 过滤掉已删除的编辑状态
-        const preservedEditable = editableKeys.filter(k =>
-          tabledata.some(item => item.id === k)
-        );
-        const newEditableKeys = [...preservedEditable, ...newExpandKey]
+        const lastNewKey = newExpandKey[newExpandKey.length - 1]
         setDataSource(tabledata)
         setExpandedRowKeys(newExpandedKeys)
-        setEditableRowKeys(newEditableKeys)
+        setEditableKey(lastNewKey)
         onChange(tabledata)
-      }, 100);
+      }, 100)
     }
     const isExist = isExistParent(dataSource)
     if (!isExist) {
@@ -315,11 +312,33 @@ function Index(props) {
     }
   }
 
+  // 自动展开逻辑
+  useEffect(() => {
+    const shouldAutoExpand = () => {
+      // 1. 检查是否只有一个节点
+      if (dataSource.length !== 1) return false
+
+      // 2. 检查该节点是否是eventBody
+      const eventBodyNode = dataSource[0]
+      if (eventBodyNode.name !== 'eventBody') return false
+
+      // 3. 检查是否有子节点 - 通过children数组判断
+      const hasChildren = eventBodyNode.children && eventBodyNode.children.length > 0
+      if (!hasChildren) return false
+
+      // 4. 检查是否未展开 - 使用 expandedRowKeys 判断
+      return !expandedRowKeys.includes(eventBodyNode.id)
+    };
+
+    if (shouldAutoExpand()) {
+      setExpandedRowKeys(prevKeys => [...prevKeys, dataSource[0].id])
+    }
+  }, [dataSource])
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
-      width: '20%',
+      width: '300px',
       renderFormItem: (_, options) => {
         return (
           <TreeSelect
@@ -392,6 +411,26 @@ function Index(props) {
     {
       title: '枚举备注',
       dataIndex: 'remark',
+      render: (text) => {
+        if (!text) return null;
+
+        return (
+          <Tooltip
+            title={text}
+            overlayStyle={{ maxWidth: 600 }}
+            mouseEnterDelay={0.3}
+          >
+            <div style={{
+              maxWidth: 200,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>
+              {text}
+            </div>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '是否为json格式',
@@ -421,32 +460,46 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      width: '20%',
+      width: '300px',
       render: (text) => {
-        const findItem = enumVal.list.data?.find(item => item.configNo === text);
+        const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
+        const descriptions = validateValues.map(configNo => {
+          const item = enumVal.list.data?.find(item => item.configNo === configNo);
+          return item ? `${configNo}: ${item.desc}` : configNo;
+        }).join('\n');  // 使用换行符连接
         return (
           <Tooltip
-            title={`${findItem?.desc || ''}`}
-            overlayStyle={{ maxWidth: 600 }}
+            title={descriptions}
+            overlayStyle={{
+              maxWidth: 600,
+              whiteSpace: 'pre-line'
+            }}
           >
-            <span>
-              {text}
+            <span style={{ whiteSpace: 'pre-line' }}>
+              {descriptions}
             </span>
           </Tooltip>
         );
       },
-      renderFormItem: () => (
-        <Select
-          placeholder="请选择校验器"
-          allowClear
-          options={
-            enumVal.list.data?.map(item => {
-              return ({
+      renderFormItem: (_, { record }) => {
+        const value = Array.isArray(record.validate)
+          ? record.validate
+          : (record.validate ? [record.validate] : []);
+
+        return (
+          <Select
+            mode="multiple" // 关键修改：启用多选模式
+            placeholder="请选择校验器"
+            allowClear
+            value={value}
+            options={
+              enumVal.list.data?.map(item => ({
                 label: (
                   <Tooltip
                     title={item.desc}
                     overlayStyle={{ maxWidth: 600 }}
-                    placement="left"         >
+                    placement="left"
+                  >
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>{item.configNo}</span>
                       <span
@@ -457,37 +510,48 @@ function Index(props) {
                           overflow: 'hidden',
                           textOverflow: 'ellipsis'
                         }}
-                      >{item.desc}</span>
+                      >
+                        {item.desc}
+                      </span>
                     </div>
                   </Tooltip>
                 ),
                 value: item.configNo
-              })
-            })}
-        />
-      ),
-
+              }))
+            }
+          />
+        );
+      },
     },
     {
       title: '校验参数',
-      dataIndex: 'params',
-      width: '15%',
+      dataIndex: 'validatorConfigList',
+      width: '20%',
       renderFormItem: (_, { record }) => {
-        const params = paramsEnum[record.validate] || []
-        return <ParamsInput params={params} initValue={record?.params || []} />
+        console.log("🚀 ~ Index ~ record1:", record)
+        // const params = paramsEnum[record.validate] || []
+        const result = (record.validate || []).map(configNo => {
+          const params = paramsEnum[configNo] || []
+          return {
+            configNo: configNo,
+            constantParams: params.filter(p => p.type === "constant"),
+            expressionParams: params.filter(p => p.type === "expression")
+          }
+        })
+        return <ParamsInput params={result} value={record.validatorConfigList} epNo={epNo} validateType={validateType} />
       },
       render: (_, record) => {
-        const formattedParams = () => {
-          const values = Array.isArray(record?.params)
-            ? record.params
-            : (record?.params !== undefined ? [record.params] : [])
-          return values.join(', ')
-        }
-        return (
-          <span className="params-display">
-            {formattedParams() || '-'}
-          </span>
-        )
+        // const params = paramsEnum[record.validate] || []
+        const result = (record.validate || []).map(configNo => {
+          const params = paramsEnum[configNo] || []
+          return {
+            configNo: configNo,
+            constantParams: params.filter(p => p.type === "constant"),
+            expressionParams: params.filter(p => p.type === "expression")
+          }
+        })
+        console.log("🚀 ~ Index ~ result2:", result)
+        return <ParamsInput params={result} value={record.validatorConfigList} readOnly={true} epNo={epNo} validateType={validateType} />
       },
     },
     {
@@ -503,15 +567,17 @@ function Index(props) {
             <a
               key="addChildrenItem"
               disabled={record?.level > 3 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation() // 阻止冒泡
                 onAdd(action, record)
               }}>
               添加子节点
             </a>,
             <a
               key="editable"
-              onClick={() => {
-                action?.startEditable?.(record.id)
+              onClick={(e) => {
+                e.stopPropagation() // 阻止冒泡
+                setEditableKey(record.id)
               }}>
               编辑
             </a>,
@@ -558,15 +624,22 @@ function Index(props) {
     update: (data, ids, expandIds) => {
       setDataSource(data)
       setExpandedRowKeys(expandIds)
-      setEditableRowKeys(ids)
+      setEditableKey(ids)
     },
   }))
+
+  const findNodeInTree = (nodes, targetId) => {
+    for (const node of nodes) {
+      if (node.id === targetId) return true
+      if (node.children && findNodeInTree(node.children, targetId)) return true
+    }
+    return false
+  }
 
   return (
     <div>
       <EditableProTable
         expandable={{
-          defaultExpandAllRows: true,
           indentSize: 10,
           expandedRowKeys,
           onExpand: (expanded, record) => {
@@ -576,6 +649,18 @@ function Index(props) {
               setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
             }
           },
+        }}
+        onRow={(record) => {
+          return {
+            onClick: () => {
+              if (type !== 'view') {
+                setEditableKey(record.id)
+              }
+            },
+            style: {
+              cursor: type !== 'view' ? 'pointer' : 'default'
+            }
+          };
         }}
         bordered
         actionRef={actionRef}
@@ -593,13 +678,14 @@ function Index(props) {
               type="dashed"
               onClick={() => {
                 const id = `add_0${Date.now()}`
-                actionRef.current?.addEditRecord?.(
-                  {
-                    id,
-                    level: 0,
-                  },
-                  { newRecordType: 'dataSource', position: 'top' }
-                )
+                const newRecord = {
+                  id,
+                  level: 0,
+                }
+                const newDataSource = [newRecord, ...dataSource]
+                setDataSource(newDataSource)
+                setEditableKey(id)
+                onChange(newDataSource)
               }}
               icon={<PlusOutlined />}>
               新增
@@ -608,23 +694,26 @@ function Index(props) {
         ]}
         editable={{
           type: 'multiple',
-          editableKeys,
+          editableKeys: editableKey ? [editableKey] : [],
           form: tableForm,
-          onChange: setEditableRowKeys,
+          onChange: keys => setEditableKey(keys[0] || null),
           onDelete: async (key) => {
             deletingRef.current = true;
             const [newData, deletedKeys] = recursiveDelete(dataSource, key);
             setExpandedRowKeys(prev =>
               prev.filter(k => !deletedKeys.has(k))
             );
-            setEditableRowKeys(prev =>
-              prev.filter(k => !deletedKeys.has(k))
-            );
+            if (editableKey === key) {
+              setEditableKey(null)
+            }
             setDataSource(newData);
             onChange(newData);
             setTimeout(() => {
               deletingRef.current = false;
             }, 100);
+          },
+          onCancel: () => {
+            setEditableKey(null)
           },
           deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
@@ -633,30 +722,28 @@ function Index(props) {
               return
             }
             const map = loopConvertDataToMap(treeData)
-            const newEditableKeys = new Set(editableKeys)
             const mergeData = (data) => {
               if (!record?.name) {
                 return data
               }
+
               const mapItem = map[record.name] || {}
               return data.map((item) => {
                 if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) {
-                  // 只处理add开头的id 并匹配到当前编辑行
                   const newId = generateUUID()
-                  newEditableKeys.add(newId)
                   return {
                     ...item,
                     ...mapItem,
                     id: newId,
                     content: '',
-                    validate: '',
+                    validate: null,
                     level: item.level,
-                    disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
+                    disabled: true,
                     ...(item.children !== undefined && { children: item.children })
                   }
                 } else {
                   if (item.children) {
-                    const newChildren = mergeData(item.children)
+                    const newChildren = mergeData(item.children);
                     return {
                       ...item,
                       children: newChildren,
@@ -666,37 +753,53 @@ function Index(props) {
                 }
               })
             }
+
             const validRecords = recordList.filter(r =>
               dataSource.some(d => d.id === r.id)
-            )
+            );
+
             const newRecordList = mergeData(validRecords)
-            const allValidIds = new Set();
-            const traverse = (nodes) => {
-              nodes.forEach(item => {
-                allValidIds.add(item.id)
-                if (item.children) traverse(item.children)
-              })
-            };
-            traverse(newRecordList)
-            // 过滤状态
-            const validEditableKeys = [...newEditableKeys].filter(k => allValidIds.has(k))
-            const validExpandedKeys = expandedRowKeys.filter(k => allValidIds.has(k))
+
+            // 只保持当前编辑行的状态
+            let newEditableKey = null
+            // 如果当前有编辑行
+            if (editableKey) {
+              // 查找该行在新数据中是否存在
+              const currentRowExists = newRecordList.some(item =>
+                item.id === editableKey ||
+                (item.children && findNodeInTree(item.children, editableKey))
+              )
+              // 如果存在，保持编辑状态
+              if (currentRowExists) {
+                newEditableKey = editableKey
+              }
+            }
+
+            // 更新状态
             setDataSource(newRecordList)
-            setEditableRowKeys(validEditableKeys)
-            setExpandedRowKeys(validExpandedKeys)
+            setEditableKey(newEditableKey)
             onChange(newRecordList)
           },
           actionRender: (row, config, defaultDom) => {
+            const wrapStopPropagation = (element) => {
+              return React.cloneElement(element, {
+                onClick: (e) => {
+                  e.stopPropagation();
+                  element.props.onClick?.();
+                }
+              });
+            };
             let arr = [
               <a
                 key="addChildrenItem"
                 disabled={row?.level > 3 || !/List<Map>|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation()
                   onAdd(actionRef, row)
                 }}>
                 添加子节点
               </a>,
-              defaultDom.delete,
+              wrapStopPropagation(defaultDom.delete),
             ]
             if (row.hasChild && !row.isExpand) {
               //有父节点，且已经展开过，则不再显示展开子节点入口
