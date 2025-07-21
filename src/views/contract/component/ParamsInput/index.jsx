@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Input, Row, Typography, TreeSelect } from 'antd';
+import { Input, Row, Typography, TreeSelect, Card, Space, Divider } from 'antd';
 import { queryFieldList } from '@/services/business-contract'
-const { Text } = Typography;
+const { Text, Title } = Typography;
 const { TextArea } = Input;
 
 const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, validateType }) => {
@@ -99,46 +99,86 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
 
     return (
       <div style={{ marginBottom: 16 }}>
-        <Text strong>{title}</Text>
-        <div style={{ marginTop: 8 }}>
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          marginBottom: 12,
+          padding: '6px 10px',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '6px',
+          border: '1px solid #e9ecef'
+        }}>
+          <div style={{
+            width: '3px',
+            height: '14px',
+            backgroundColor: type === 'constantParams' ? '#1890ff' : '#52c41a',
+            borderRadius: '1.5px',
+            marginRight: '6px'
+          }} />
+          <Text strong style={{
+            fontSize: '13px',
+            color: '#262626',
+            margin: 0
+          }}>
+            {title}
+          </Text>
+        </div>
+        <Space direction="vertical" size="small" style={{ width: '100%' }}>
           {params.map((param, idx) => {
             console.log("🚀 ~ {params.map ~ param:", param)
             // 固定值参数使用TextArea
             if (type === 'constantParams') {
               return (
-                <div key={`${type}-${config.configNo}-${idx}`} style={{ marginBottom: 8 }}>
+                <div key={`${type}-${config.configNo}-${idx}`}>
+                  <Text style={{
+                    fontSize: '11px',
+                    color: '#8c8c8c',
+                    marginBottom: '3px',
+                    display: 'block'
+                  }}>
+                    {param.desc || `参数 ${idx + 1}`}
+                  </Text>
                   <TextArea
                     rows={1}
-                    style={{ width: '100%' }}
+                    style={{
+                      width: '100%',
+                      borderRadius: '6px',
+                      border: '1px solid #d9d9d9',
+                      transition: 'all 0.3s ease',
+                      fontSize: '13px',
+                      padding: '6px 8px'
+                    }}
                     value={values[idx] || ''}
                     onChange={(e) =>
                       handleChange(config.configNo, type, idx, e.target.value)
                     }
-                    placeholder={param.desc || param.example || ''}
+                    placeholder={param.example || '请输入固定值参数'}
                     readOnly={readOnly}
                   />
                 </div>
               );
             }
-            // 表达式参数使用Input并单独一行
+            // 表达式参数使用TreeSelect
             return (
-              <div key={`${type}-${config.configNo}-${idx}`} style={{ marginBottom: 8 }}>
-                {/* <Input
-                  style={{ width: '100%' }}
-                  value={values[idx] || ''}
-                  onChange={(e) =>
-                    handleChange(config.configNo, type, idx, e.target.value)
-                  }
-                  placeholder={param.desc || param.example || ''}
-                  readOnly={readOnly}
-                /> */}
+              <div key={`${type}-${config.configNo}-${idx}`}>
+                <Text style={{
+                  fontSize: '11px',
+                  color: '#8c8c8c',
+                  marginBottom: '3px',
+                  display: 'block'
+                }}>
+                  {param.desc || `表达式 ${idx + 1}`}
+                </Text>
                 <TreeSelect
-                  style={{ width: '100%' }}
+                  style={{
+                    width: '100%',
+                    borderRadius: '6px'
+                  }}
                   value={values[idx] || undefined}
                   onChange={(value) =>
                     handleChange(config.configNo, type, idx, value)
                   }
-                  placeholder={param.desc || param.example || ''}
+                  placeholder={param.example || '请选择字段'}
                   readOnly={readOnly}
                   showSearch
                   allowClear
@@ -147,51 +187,72 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
                   onSearch={treeSelectSearch}
                   treeDefaultExpandAll={true}
                   fieldNames={{ label: 'label', value: 'value', children: 'children' }}
-                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  dropdownStyle={{
+                    maxHeight: 300,
+                    overflow: 'auto',
+                    borderRadius: '6px',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.12)'
+                  }}
                 />
-
               </div>
             );
           })}
-        </div>
+        </Space>
       </div>
     );
   };
 
   return (
-    <div style={{ padding: 12 }}>
-      {params.map((config) => {
-        const configValue = configValues.find(v => v.configNo === config.configNo) || {};
+    <div style={{ padding: '12px' }}>
+      <Space direction="vertical" size="small" style={{ width: '100%' }}>
+        {params.map((config, index) => {
+          const configValue = configValues.find(v => v.configNo === config.configNo) || {};
 
-        return (
-          <div
-            key={String(config.configNo)}
-            style={{
-              marginBottom: 12,
-              paddingBottom: 8,
-              borderBottom: params.length > 1 ? '1px dashed #e0e0e0' : 'none'
-            }}
-          >
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>
-              校验器: {config.configNo}
-            </Text>
+          return (
+            <Card
+              key={String(config.configNo)}
+              style={{
+                borderRadius: '8px',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+                border: '1px solid #f0f0f0',
+                overflow: 'hidden'
+              }}
+              bodyStyle={{ padding: '16px' }}
+            >
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                marginBottom: '16px',
+                paddingBottom: '12px',
+                borderBottom: '1px solid #f0f0f0'
+              }}>
+                <Title level={5} style={{
+                  margin: 0,
+                  color: '#262626',
+                  fontWeight: 600,
+                  fontSize: '14px'
+                }}>
+                  校验器: {config.originalConfigNo || config.configNo}
+                </Title>
+              </div>
 
-            {renderParamGroup(
-              config,
-              'constantParams',
-              '固定值参数',
-              configValue.constantParams || []
-            )}
+              {renderParamGroup(
+                config,
+                'constantParams',
+                '固定值参数',
+                configValue.constantParams || []
+              )}
 
-            {renderParamGroup(
-              config,
-              'expressionParams',
-              '表达式参数',
-              configValue.expressionParams || []
-            )}
-          </div>
-        );
-      })}
+              {renderParamGroup(
+                config,
+                'expressionParams',
+                '表达式参数',
+                configValue.expressionParams || []
+              )}
+            </Card>
+          );
+        })}
+      </Space>
     </div>
   );
 };
