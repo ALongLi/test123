@@ -500,39 +500,51 @@ function Index(props) {
             {validateValues.map((item, index) => {
               // 兼容新旧数据格式
               const configNo = typeof item === 'string' ? item : item.configNo;
-              const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === configNo);
+              const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === item);
+
+              // 如果没有找到对应的enumItem，只显示一个简单的"-"
+              if (!enumItem) {
+                return <span key={index}>-</span>;
+              }
 
               return (
-                <div key={index} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  marginBottom: index < validateValues.length - 1 ? 4 : 0,
-                  padding: '4px 8px',
-                  backgroundColor: '#f8f9fa',
-                  borderRadius: '4px',
-                  border: '1px solid #e9ecef',
-                  fontSize: '12px',
-                  lineHeight: '1.4'
-                }}>
-                  <span style={{
-                    color: '#1890ff',
-                    fontWeight: 500,
-                    flexShrink: 0,
-                    marginRight: '8px'
+                <Tooltip
+                  key={index}
+                  title={`${configNo}-${enumItem.desc}`}
+                  overlayStyle={{ maxWidth: 600 }}
+                  mouseEnterDelay={0.3}
+                >
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    marginBottom: index < validateValues.length - 1 ? 4 : 0,
+                    padding: '4px 8px',
+                    backgroundColor: '#f8f9fa',
+                    borderRadius: '4px',
+                    border: '1px solid #e9ecef',
+                    fontSize: '12px',
+                    lineHeight: '1.4'
                   }}>
-                    {configNo}
-                  </span>
-                  <span style={{
-                    color: '#666',
-                    flex: 1,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis'
-                  }}>
-                    {enumItem?.desc || '未知校验器'}
-                  </span>
-                </div>
+                    <span style={{
+                      color: '#1890ff',
+                      fontWeight: 500,
+                      flexShrink: 0,
+                      marginRight: '8px'
+                    }}>
+                      {configNo}
+                    </span>
+                    <span style={{
+                      color: '#666',
+                      flex: 1,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis'
+                    }}>
+                      {enumItem.desc}
+                    </span>
+                  </div>
+                </Tooltip>
               );
             })}
           </div>
