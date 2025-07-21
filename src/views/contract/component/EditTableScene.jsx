@@ -9,6 +9,7 @@ import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
 import ParamsInput from './ParamsInput'
 import { getFieldTypeEnum } from '@/services/business-contract'
+import './EditTableScene.scss'
 
 function Index(props) {
   const {
@@ -344,9 +345,7 @@ function Index(props) {
         return (
           <TreeSelect
             showSearch
-            style={{
-              width: '100%',
-            }}
+            className="tree-select"
             value={options.record.name || ''}
             dropdownStyle={{
               maxHeight: 400,
@@ -397,7 +396,7 @@ function Index(props) {
     {
       title: '是否必填',
       dataIndex: 'required',
-      width: 100,
+      width: 120,
       valueEnum: {
         Y: '是',
         N: '否',
@@ -420,12 +419,7 @@ function Index(props) {
             overlayStyle={{ maxWidth: 600 }}
             mouseEnterDelay={0.3}
           >
-            <div style={{
-              maxWidth: 200,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
+            <div className="field-description">
               {text}
             </div>
           </Tooltip>
@@ -444,12 +438,7 @@ function Index(props) {
             overlayStyle={{ maxWidth: 600 }}
             mouseEnterDelay={0.3}
           >
-            <div style={{
-              maxWidth: 200,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
+            <div className="field-description">
               {text}
             </div>
           </Tooltip>
@@ -492,11 +481,11 @@ function Index(props) {
         const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
 
         if (validateValues.length === 0) {
-          return <span style={{ color: '#999', fontStyle: 'italic' }}>暂无校验器</span>;
+          return <span className="no-validator">暂无校验器</span>;
         }
 
         return (
-          <div style={{ width: '100%' }}>
+          <div className="validator-container">
             {validateValues.map((item, index) => {
               // 兼容新旧数据格式
               const configNo = typeof item === 'string' ? item : item.configNo;
@@ -514,33 +503,11 @@ function Index(props) {
                   overlayStyle={{ maxWidth: 600 }}
                   mouseEnterDelay={0.3}
                 >
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    marginBottom: index < validateValues.length - 1 ? 4 : 0,
-                    padding: '4px 8px',
-                    backgroundColor: '#f8f9fa',
-                    borderRadius: '4px',
-                    border: '1px solid #e9ecef',
-                    fontSize: '12px',
-                    lineHeight: '1.4'
-                  }}>
-                    <span style={{
-                      color: '#1890ff',
-                      fontWeight: 500,
-                      flexShrink: 0,
-                      marginRight: '8px'
-                    }}>
+                  <div className="validator-item">
+                    <span className="validator-config-no">
                       {configNo}
                     </span>
-                    <span style={{
-                      color: '#666',
-                      flex: 1,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
-                    }}>
+                    <span className="validator-desc">
                       {enumItem.desc}
                     </span>
                   </div>
@@ -581,21 +548,11 @@ function Index(props) {
         };
 
         return (
-          <div style={{ width: '100%' }}>
+          <div className="validator-container">
             {value.map((item, index) => (
-              <div key={item.id} style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                marginBottom: index < value.length - 1 ? 6 : 0,
-                padding: '6px 8px',
-                backgroundColor: '#fafafa',
-                borderRadius: '6px',
-                border: '1px solid #f0f0f0',
-                transition: 'all 0.2s ease'
-              }}>
+              <div key={item.id} className="validator-form-item">
                 <Select
-                  style={{ flex: 1, minWidth: 0 }}
+                  className="validator-select"
                   placeholder="请选择校验器"
                   allowClear
                   value={item.configNo || undefined}
@@ -609,29 +566,11 @@ function Index(props) {
                           overlayStyle={{ maxWidth: 600 }}
                           placement="left"
                         >
-                          <div style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            width: '100%',
-                            minWidth: 0
-                          }}>
-                            <span style={{
-                              flexShrink: 0,
-                              marginRight: '8px'
-                            }}>
+                          <div className="validator-option">
+                            <span className="option-config-no">
                               {enumItem.configNo}
                             </span>
-                            <span
-                              style={{
-                                color: '#999',
-                                flex: 1,
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                minWidth: 0
-                              }}
-                            >
+                            <span className="option-desc">
                               {enumItem.desc}
                             </span>
                           </div>
@@ -646,19 +585,7 @@ function Index(props) {
                   size="small"
                   icon={<MinusOutlined />}
                   onClick={() => handleRemove(item.id)}
-                  style={{
-                    color: '#666',
-                    padding: 0,
-                    minWidth: '24px',
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '50%',
-                    borderColor: '#d9d9d9',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'all 0.2s ease'
-                  }}
+                  className="validator-remove-btn"
                 />
               </div>
             ))}
@@ -667,14 +594,7 @@ function Index(props) {
               size="small"
               icon={<PlusOutlined />}
               onClick={handleAdd}
-              style={{
-                width: '100%',
-                marginTop: value.length > 0 ? 8 : 0,
-                height: '36px',
-                borderRadius: '6px',
-                borderColor: '#d9d9d9',
-                color: '#666'
-              }}
+              className="validator-add-btn"
             >
               添加校验器
             </Button>
@@ -829,9 +749,7 @@ function Index(props) {
                 setEditableKey(record.id)
               }
             },
-            style: {
-              cursor: type !== 'view' ? 'pointer' : 'default'
-            }
+            className: type !== 'view' ? 'editable-row' : 'view-row'
           };
         }}
         bordered

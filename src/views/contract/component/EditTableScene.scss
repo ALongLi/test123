@@ -1,4 +1,141 @@
-  .editing-row {
-      background-color: red !important;
-      transition: background-color 0.3s;
+.edit-table-scene {
+  .field-description {
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
+
+  .validator-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    padding: 4px 8px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+    font-size: 12px;
+    line-height: 1.4;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .validator-config-no {
+      color: #1890ff;
+      font-weight: 500;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .validator-desc {
+      color: #666;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .validator-form-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    background-color: #fafafa;
+    border-radius: 6px;
+    border: 1px solid #f0f0f0;
+    transition: all 0.2s ease;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .validator-select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .validator-remove-btn {
+      color: #666;
+      padding: 0;
+      min-width: 24px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border-color: #d9d9d9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+  }
+
+  .validator-add-btn {
+    width: 100%;
+    margin-top: 8px;
+    height: 36px;
+    border-radius: 6px;
+    border-color: #d9d9d9;
+    color: #666;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  .validator-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+
+    .option-config-no {
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .option-desc {
+      color: #999;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+  }
+
+  .tree-select {
+    width: 100%;
+  }
+
+  .tree-select-dropdown {
+    max-height: 400px;
+    overflow: auto;
+  }
+
+  .validator-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .editable-row {
+    cursor: pointer;
+  }
+
+  .view-row {
+    cursor: default;
+  }
+
+  .no-validator {
+    color: #999;
+    font-style: italic;
+  }
+
+  .validator-container {
+    width: 100%;
+  }
+}

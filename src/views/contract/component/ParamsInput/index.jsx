@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Input, Row, Typography, TreeSelect, Card, Space, Divider } from 'antd';
 import { queryFieldList } from '@/services/business-contract'
+import './ParamsInput.scss'
 const { Text, Title } = Typography;
 const { TextArea } = Input;
 
@@ -109,56 +110,26 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
     if (params.length === 0) return null;
 
     return (
-      <div style={{ marginBottom: 16 }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          marginBottom: 12,
-          padding: '6px 10px',
-          backgroundColor: '#f8f9fa',
-          borderRadius: '6px',
-          border: '1px solid #e9ecef'
-        }}>
-          <div style={{
-            width: '3px',
-            height: '14px',
-            backgroundColor: type === 'constantParams' ? '#1890ff' : '#52c41a',
-            borderRadius: '1.5px',
-            marginRight: '6px'
-          }} />
-          <Text strong style={{
-            fontSize: '13px',
-            color: '#262626',
-            margin: 0
-          }}>
+      <div className="param-group">
+        <div className="param-group-header">
+          <div className={`param-group-indicator ${type === 'constantParams' ? 'constant' : 'expression'}`} />
+          <Text strong className="param-group-title">
             {title}
           </Text>
         </div>
-        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+        <Space direction="vertical" size="small" className="param-space">
           {params.map((param, idx) => {
             console.log("🚀 ~ {params.map ~ param:", param)
             // 固定值参数使用TextArea
             if (type === 'constantParams') {
               return (
-                <div key={`${type}-${config.uniqueId}-${idx}`}>
-                  <Text style={{
-                    fontSize: '11px',
-                    color: '#8c8c8c',
-                    marginBottom: '3px',
-                    display: 'block'
-                  }}>
+                <div key={`${type}-${config.uniqueId}-${idx}`} className="param-item">
+                  <Text className="param-label">
                     {param.desc || `参数 ${idx + 1}`}
                   </Text>
                   <TextArea
                     rows={1}
-                    style={{
-                      width: '100%',
-                      borderRadius: '6px',
-                      border: '1px solid #d9d9d9',
-                      transition: 'all 0.3s ease',
-                      fontSize: '13px',
-                      padding: '6px 8px'
-                    }}
+                    className="param-input"
                     value={values[idx] || ''}
                     onChange={(e) =>
                       handleChange(config.uniqueId, type, idx, e.target.value)
@@ -171,20 +142,12 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
             }
             // 表达式参数使用TreeSelect
             return (
-              <div key={`${type}-${config.uniqueId}-${idx}`}>
-                <Text style={{
-                  fontSize: '11px',
-                  color: '#8c8c8c',
-                  marginBottom: '3px',
-                  display: 'block'
-                }}>
+              <div key={`${type}-${config.uniqueId}-${idx}`} className="param-item">
+                <Text className="param-label">
                   {param.desc || `表达式 ${idx + 1}`}
                 </Text>
                 <TreeSelect
-                  style={{
-                    width: '100%',
-                    borderRadius: '6px'
-                  }}
+                  className="param-tree-select"
                   value={values[idx] || undefined}
                   onChange={(value) =>
                     handleChange(config.uniqueId, type, idx, value)
@@ -214,35 +177,19 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
   };
 
   return (
-    <div style={{ padding: '12px' }}>
-      <Space direction="vertical" size="small" style={{ width: '100%' }}>
+    <div className="params-input">
+      <Space direction="vertical" size="small" className="param-space">
         {paramsWithIds.map((config, index) => {
           const configValue = configValues.find(v => v.uniqueId === config.uniqueId) || {};
 
           return (
             <Card
               key={config.uniqueId}
-              style={{
-                borderRadius: '8px',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
-                border: '1px solid #f0f0f0',
-                overflow: 'hidden'
-              }}
+              className="config-card"
               bodyStyle={{ padding: '16px' }}
             >
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                marginBottom: '16px',
-                paddingBottom: '12px',
-                borderBottom: '1px solid #f0f0f0'
-              }}>
-                <Title level={5} style={{
-                  margin: 0,
-                  color: '#262626',
-                  fontWeight: 600,
-                  fontSize: '14px'
-                }}>
+              <div className="config-header">
+                <Title level={5} className="config-title">
                   校验器: {config.originalConfigNo || config.configNo}
                 </Title>
               </div>
