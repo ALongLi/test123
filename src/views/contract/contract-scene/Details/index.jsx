@@ -16,6 +16,7 @@ import {
   Upload,
   message
 } from 'antd'
+const { Option } = Select
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
@@ -123,7 +124,6 @@ const Details = (props) => {
   console.log("🚀 ~ Details ~ props:", props)
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
-    debugger
     const requestFields = processInputValidators(props.details.requestFields || [])
     console.log("🚀 ~ const[details,setDetail]=useState ~ requestFields:", requestFields)
     const resultFields = processInputValidators(props.details.resultFields || [])

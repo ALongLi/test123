@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Button, message, TreeSelect, Select, Tooltip } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined, MinusOutlined } from '@ant-design/icons'
 import { getDetail } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
 import { contractType } from './config'
@@ -387,7 +387,7 @@ function Index(props) {
       fieldProps: (form, { entity }) => ({
         showSearch: true,
         allowClear: false,
-        disabled: true,
+        // disabled: true,
         options: fieldTypeEnum.map(item => ({ label: item.value, value: item.value })),
         onChange: () => {
           formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
@@ -486,28 +486,56 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      width: 200,
+      width: 300,
       render: (text) => {
         // 处理新的数据结构：对象数组格式
         const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
-        const descriptions = validateValues.map(item => {
-          // 兼容新旧数据格式
-          const configNo = typeof item === 'string' ? item : item.configNo;
-          const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === configNo);
-          return enumItem ? `${configNo}: ${enumItem.desc}` : configNo;
-        }).join('\n');
+
+        if (validateValues.length === 0) {
+          return <span style={{ color: '#999', fontStyle: 'italic' }}>暂无校验器</span>;
+        }
+
         return (
-          <Tooltip
-            title={descriptions}
-            overlayStyle={{
-              maxWidth: 600,
-              whiteSpace: 'pre-line'
-            }}
-          >
-            <span style={{ whiteSpace: 'pre-line' }}>
-              {descriptions}
-            </span>
-          </Tooltip>
+          <div style={{ width: '100%' }}>
+            {validateValues.map((item, index) => {
+              // 兼容新旧数据格式
+              const configNo = typeof item === 'string' ? item : item.configNo;
+              const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === configNo);
+
+              return (
+                <div key={index} style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  marginBottom: index < validateValues.length - 1 ? 4 : 0,
+                  padding: '4px 8px',
+                  backgroundColor: '#f8f9fa',
+                  borderRadius: '4px',
+                  border: '1px solid #e9ecef',
+                  fontSize: '12px',
+                  lineHeight: '1.4'
+                }}>
+                  <span style={{
+                    color: '#1890ff',
+                    fontWeight: 500,
+                    flexShrink: 0,
+                    marginRight: '8px'
+                  }}>
+                    {configNo}
+                  </span>
+                  <span style={{
+                    color: '#666',
+                    flex: 1,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}>
+                    {enumItem?.desc || '未知校验器'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         );
       },
       renderFormItem: (_, { record }) => {
@@ -546,14 +574,21 @@ function Index(props) {
               <div key={item.id} style={{
                 display: 'flex',
                 alignItems: 'center',
-                marginBottom: index < value.length - 1 ? 8 : 0
+                gap: 6,
+                marginBottom: index < value.length - 1 ? 6 : 0,
+                padding: '6px 8px',
+                backgroundColor: '#fafafa',
+                borderRadius: '6px',
+                border: '1px solid #f0f0f0',
+                transition: 'all 0.2s ease'
               }}>
                 <Select
-                  style={{ flex: 1 }}
+                  style={{ flex: 1, minWidth: 0 }}
                   placeholder="请选择校验器"
                   allowClear
                   value={item.configNo || undefined}
                   onChange={(selectedConfigNo) => handleChange(item.id, selectedConfigNo)}
+                  dropdownStyle={{ minWidth: '300px', maxWidth: '400px' }}
                   options={
                     enumVal.list.data?.map(enumItem => ({
                       label: (
@@ -562,15 +597,27 @@ function Index(props) {
                           overlayStyle={{ maxWidth: 600 }}
                           placement="left"
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span>{enumItem.configNo}</span>
+                          <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            width: '100%',
+                            minWidth: 0
+                          }}>
+                            <span style={{
+                              flexShrink: 0,
+                              marginRight: '8px'
+                            }}>
+                              {enumItem.configNo}
+                            </span>
                             <span
                               style={{
                                 color: '#999',
-                                marginLeft: 8,
+                                flex: 1,
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
-                                textOverflow: 'ellipsis'
+                                textOverflow: 'ellipsis',
+                                minWidth: 0
                               }}
                             >
                               {enumItem.desc}
@@ -583,14 +630,24 @@ function Index(props) {
                   }
                 />
                 <Button
-                  type="link"
-                  danger
+                  type="dashed"
                   size="small"
+                  icon={<MinusOutlined />}
                   onClick={() => handleRemove(item.id)}
-                  style={{ marginLeft: 4, padding: '0 4px' }}
-                >
-                  删除
-                </Button>
+                  style={{
+                    color: '#666',
+                    padding: 0,
+                    minWidth: '24px',
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '50%',
+                    borderColor: '#d9d9d9',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.2s ease'
+                  }}
+                />
               </div>
             ))}
             <Button
@@ -598,7 +655,14 @@ function Index(props) {
               size="small"
               icon={<PlusOutlined />}
               onClick={handleAdd}
-              style={{ width: '100%', marginTop: value.length > 0 ? 8 : 0 }}
+              style={{
+                width: '100%',
+                marginTop: value.length > 0 ? 8 : 0,
+                height: '36px',
+                borderRadius: '6px',
+                borderColor: '#d9d9d9',
+                color: '#666'
+              }}
             >
               添加校验器
             </Button>
