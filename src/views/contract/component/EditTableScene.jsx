@@ -338,7 +338,8 @@ function Index(props) {
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
-      width: '300px',
+      width: 200,
+      ellipsis: true,
       renderFormItem: (_, options) => {
         return (
           <TreeSelect
@@ -374,6 +375,8 @@ function Index(props) {
     {
       title: '类型',
       dataIndex: 'type',
+      width: 120,
+      ellipsis: true,
       // valueEnum: contractType,
       valueType: 'select',
       formItemProps: () => {
@@ -394,6 +397,7 @@ function Index(props) {
     {
       title: '是否必填',
       dataIndex: 'required',
+      width: 100,
       valueEnum: {
         Y: '是',
         N: '否',
@@ -407,13 +411,33 @@ function Index(props) {
     {
       title: '字段描述',
       dataIndex: 'desc',
+      width: 150,
+      render: (text) => {
+        if (!text) return null;
+        return (
+          <Tooltip
+            title={text}
+            overlayStyle={{ maxWidth: 600 }}
+            mouseEnterDelay={0.3}
+          >
+            <div style={{
+              maxWidth: 200,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>
+              {text}
+            </div>
+          </Tooltip>
+        );
+      },
     },
     {
       title: '枚举备注',
       dataIndex: 'remark',
+      width: 150,
       render: (text) => {
         if (!text) return null;
-
         return (
           <Tooltip
             title={text}
@@ -435,6 +459,8 @@ function Index(props) {
     {
       title: '是否为json格式',
       dataIndex: 'jsonFormatted',
+      width: 120,
+      ellipsis: true,
       valueType: 'select',
       fieldProps: (form, { entity }) => {
         // 通过entity获取当前行数据
@@ -460,7 +486,7 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      width: '300px',
+      width: 200,
       render: (text) => {
         const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
         const descriptions = validateValues.map(configNo => {
@@ -526,7 +552,8 @@ function Index(props) {
     {
       title: '校验参数',
       dataIndex: 'validatorConfigList',
-      width: '20%',
+      width: 300,
+      ellipsis: true,
       renderFormItem: (_, { record }) => {
         console.log("🚀 ~ Index ~ record1:", record)
         // const params = paramsEnum[record.validate] || []
@@ -557,7 +584,7 @@ function Index(props) {
     {
       title: '操作',
       valueType: 'option',
-      width: 180,
+      width: 150,
       align: 'center',
       fixed: 'right',
       render: (text, record, _, action) => {
@@ -637,8 +664,10 @@ function Index(props) {
   }
 
   return (
-    <div>
+    <div className="edit-table-scene">
       <EditableProTable
+        scroll={{ x: 1200 }}
+        tableLayout="fixed"
         expandable={{
           indentSize: 10,
           expandedRowKeys,
