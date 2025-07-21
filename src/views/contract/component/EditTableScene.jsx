@@ -532,19 +532,137 @@ function Index(props) {
         const handleAdd = () => {
           const newValidator = { id: generateUUID(), configNo: '' };
           const newValue = [...value, newValidator];
-          formRef.current?.setRowData?.(record.id, { validate: newValue });
+          // 添加校验器时，同时添加空的校验参数
+          const currentValidatorConfigList = record.validatorConfigList || [];
+          const newValidatorConfigList = [...currentValidatorConfigList, { configNo: '', constantParams: [], expressionParams: [] }];
+
+          // 直接更新 dataSource 中的对应记录
+          const updateDataSource = (data) => {
+            return data.map(item => {
+              if (item.id === record.id) {
+                return {
+                  ...item,
+                  validate: newValue,
+                  validatorConfigList: newValidatorConfigList
+                };
+              }
+              if (item.children) {
+                return {
+                  ...item,
+                  children: updateDataSource(item.children)
+                };
+              }
+              return item;
+            });
+          };
+
+          const newDataSource = updateDataSource(dataSource);
+          setDataSource(newDataSource);
+          onChange(newDataSource);
+
+          // 同时更新表单数据
+          formRef.current?.setRowData?.(record.id, {
+            validate: newValue,
+            validatorConfigList: newValidatorConfigList
+          });
         };
 
         const handleRemove = (id) => {
           const newValue = value.filter(item => item.id !== id);
-          formRef.current?.setRowData?.(record.id, { validate: newValue });
+          // 找到被删除项的索引
+          const removedIndex = value.findIndex(item => item.id === id);
+          // 同步删除对应的校验参数
+          const currentValidatorConfigList = record.validatorConfigList || [];
+          const newValidatorConfigList = currentValidatorConfigList.filter((_, index) => index !== removedIndex);
+
+          // 直接更新 dataSource 中的对应记录
+          const updateDataSource = (data) => {
+            return data.map(item => {
+              if (item.id === record.id) {
+                return {
+                  ...item,
+                  validate: newValue,
+                  validatorConfigList: newValidatorConfigList
+                };
+              }
+              if (item.children) {
+                return {
+                  ...item,
+                  children: updateDataSource(item.children)
+                };
+              }
+              return item;
+            });
+          };
+
+          const newDataSource = updateDataSource(dataSource);
+          setDataSource(newDataSource);
+          onChange(newDataSource);
+
+          // 同时更新表单数据
+          formRef.current?.setRowData?.(record.id, {
+            validate: newValue,
+            validatorConfigList: newValidatorConfigList
+          });
         };
 
         const handleChange = (id, selectedConfigNo) => {
+          console.log("🚀 ~ handleChange validator:", { id, selectedConfigNo, currentValidate: value });
           const newValue = value.map(item =>
             item.id === id ? { ...item, configNo: selectedConfigNo } : item
           );
-          formRef.current?.setRowData?.(record.id, { validate: newValue });
+
+          // 找到被修改项的索引
+          const changedIndex = value.findIndex(item => item.id === id);
+          // 更新对应的校验参数配置
+          const currentValidatorConfigList = record.validatorConfigList || [];
+          const newValidatorConfigList = [...currentValidatorConfigList];
+          if (newValidatorConfigList[changedIndex]) {
+            // 重置对应索引的校验参数，因为校验器类型变了
+            newValidatorConfigList[changedIndex] = {
+              configNo: selectedConfigNo,
+              constantParams: [],
+              expressionParams: []
+            };
+          } else {
+            // 如果索引位置不存在，创建新的
+            newValidatorConfigList[changedIndex] = {
+              configNo: selectedConfigNo,
+              constantParams: [],
+              expressionParams: []
+            };
+          }
+          console.log("🚀 ~ handleChange newValidatorConfigList:", newValidatorConfigList);
+
+          // 直接更新 dataSource 中的对应记录
+          const updateDataSource = (data) => {
+            return data.map(item => {
+              if (item.id === record.id) {
+                return {
+                  ...item,
+                  validate: newValue,
+                  validatorConfigList: newValidatorConfigList
+                };
+              }
+              if (item.children) {
+                return {
+                  ...item,
+                  children: updateDataSource(item.children)
+                };
+              }
+              return item;
+            });
+          };
+
+          const newDataSource = updateDataSource(dataSource);
+          setDataSource(newDataSource);
+          onChange(newDataSource);
+
+          // 同时更新表单数据
+          formRef.current?.setRowData?.(record.id, {
+            validate: newValue,
+            validatorConfigList: newValidatorConfigList
+          });
         };
 
         return (
@@ -623,7 +741,43 @@ function Index(props) {
           }
         }).filter(item => item.configNo); // 过滤掉空的配置号
 
-        return <ParamsInput params={result} value={record.validatorConfigList} epNo={epNo} validateType={validateType} />
+        return <ParamsInput
+          params={result}
+          value={record.validatorConfigList}
+          onChange={(updatedParams) => {
+            console.log("🚀 ~ EditTableScene ParamsInput onChange:", { recordId: record.id, updatedParams });
+            // 直接更新 dataSource 中的对应记录
+            const updateDataSource = (data) => {
+              return data.map(item => {
+                if (item.id === record.id) {
+                  return {
+                    ...item,
+                    validatorConfigList: updatedParams
+                  };
+                }
+                if (item.children) {
+                  return {
+                    ...item,
+                    children: updateDataSource(item.children)
+                  };
+                }
+                return item;
+              });
+            };
+
+            const newDataSource = updateDataSource(dataSource);
+            console.log("🚀 ~ EditTableScene newDataSource after params update:", newDataSource);
+            setDataSource(newDataSource);
+            onChange(newDataSource);
+
+            // 同时更新表单数据
+            formRef.current?.setRowData?.(record.id, {
+              validatorConfigList: updatedParams
+            });
+          }}
+          epNo={epNo}
+          validateType={validateType}
+        />
       },
       render: (_, record) => {
         // 适配新的校验器数据格式
@@ -641,7 +795,13 @@ function Index(props) {
         }).filter(item => item.configNo); // 过滤掉空的配置号
 
         console.log("🚀 ~ Index ~ result2:", result)
-        return <ParamsInput params={result} value={record.validatorConfigList} readOnly={true} epNo={epNo} validateType={validateType} />
+        return <ParamsInput
+          params={result}
+          value={record.validatorConfigList}
+          readOnly={true}
+          epNo={epNo}
+          validateType={validateType}
+        />
       },
     },
     {
@@ -811,6 +971,12 @@ function Index(props) {
             if (deletingRef.current) {
               return
             }
+
+            // 如果变更的是校验器或校验参数字段，跳过处理，让我们的自定义逻辑处理
+            if (record && (record.validate !== undefined || record.validatorConfigList !== undefined)) {
+              return
+            }
+
             const map = loopConvertDataToMap(treeData)
             const mergeData = (data) => {
               if (!record?.name) {
@@ -827,6 +993,7 @@ function Index(props) {
                     id: newId,
                     content: '',
                     validate: item.validate || null, // 保持用户设置的校验器，如果没有则为 null
+                    validatorConfigList: item.validatorConfigList || [], // 保持校验参数
                     level: item.level,
                     disabled: true,
                     ...(item.children !== undefined && { children: item.children })

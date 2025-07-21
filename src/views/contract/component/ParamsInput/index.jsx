@@ -8,7 +8,7 @@ const { TextArea } = Input;
 const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, validateType }) => {
   if (!params || params.length === 0) return null;
   const [treeData, setTreeData] = useState([])
-  console.log("🚀 ~ treeData:", treeData)
+  console.log("🚀 ~ ParamsInput props:", { params, value, readOnly })
 
   // 为每个参数配置添加唯一标识
   const paramsWithIds = params.map((config, index) => ({
@@ -18,9 +18,9 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
 
   // 合并初始化逻辑
   const [configValues, setConfigValues] = useState(() =>
-    paramsWithIds.map(config => {
-      const saved = value.find(v => v.configNo === config.configNo && v.uniqueId === config.uniqueId) ||
-        value.find(v => v.configNo === config.configNo); // 兼容旧数据
+    paramsWithIds.map((config, index) => {
+      // 使用索引匹配，确保多个相同configNo的校验器能正确对应
+      const saved = value[index] || {};
       return {
         configNo: config.configNo,
         uniqueId: config.uniqueId,
@@ -38,9 +38,9 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
 
   // 单一同步effect (关键修复)
   useEffect(() => {
-    const newValues = paramsWithIds.map(config => {
-      const saved = value.find(v => v.configNo === config.configNo && v.uniqueId === config.uniqueId) ||
-        value.find(v => v.configNo === config.configNo) || {}; // 兼容旧数据
+    const newValues = paramsWithIds.map((config, index) => {
+      // 使用索引匹配，确保多个相同configNo的校验器能正确对应
+      const saved = value[index] || {};
       return {
         configNo: config.configNo,
         uniqueId: config.uniqueId,
@@ -76,6 +76,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
         };
       });
       // 通知父组件变化
+      console.log("🚀 ~ ParamsInput handleChange:", { uniqueId, type, index, newValue, updated });
       onChange?.(updated);
       return updated;
     });
