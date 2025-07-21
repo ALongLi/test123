@@ -488,11 +488,14 @@ function Index(props) {
       dataIndex: 'validate',
       width: 200,
       render: (text) => {
+        // 处理新的数据结构：对象数组格式
         const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
-        const descriptions = validateValues.map(configNo => {
-          const item = enumVal.list.data?.find(item => item.configNo === configNo);
-          return item ? `${configNo}: ${item.desc}` : configNo;
-        }).join('\n');  // 使用换行符连接
+        const descriptions = validateValues.map(item => {
+          // 兼容新旧数据格式
+          const configNo = typeof item === 'string' ? item : item.configNo;
+          const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === configNo);
+          return enumItem ? `${configNo}: ${enumItem.desc}` : configNo;
+        }).join('\n');
         return (
           <Tooltip
             title={descriptions}
@@ -508,44 +511,98 @@ function Index(props) {
         );
       },
       renderFormItem: (_, { record }) => {
-        const value = Array.isArray(record.validate)
-          ? record.validate
-          : (record.validate ? [record.validate] : []);
+        // 确保 validate 是数组格式，并转换为新的对象格式
+        let value = Array.isArray(record.validate) ? record.validate : (record.validate ? [record.validate] : []);
+
+        // 转换旧格式数据为新格式（如果需要）
+        value = value.map(item => {
+          if (typeof item === 'string') {
+            return { id: generateUUID(), configNo: item };
+          }
+          return item.id ? item : { id: generateUUID(), configNo: item.configNo };
+        });
+
+        const handleAdd = () => {
+          const newValidator = { id: generateUUID(), configNo: '' };
+          const newValue = [...value, newValidator];
+          formRef.current?.setRowData?.(record.id, { validate: newValue });
+        };
+
+        const handleRemove = (id) => {
+          const newValue = value.filter(item => item.id !== id);
+          formRef.current?.setRowData?.(record.id, { validate: newValue });
+        };
+
+        const handleChange = (id, selectedConfigNo) => {
+          const newValue = value.map(item =>
+            item.id === id ? { ...item, configNo: selectedConfigNo } : item
+          );
+          formRef.current?.setRowData?.(record.id, { validate: newValue });
+        };
 
         return (
-          <Select
-            mode="multiple" // 关键修改：启用多选模式
-            placeholder="请选择校验器"
-            allowClear
-            value={value}
-            options={
-              enumVal.list.data?.map(item => ({
-                label: (
-                  <Tooltip
-                    title={item.desc}
-                    overlayStyle={{ maxWidth: 600 }}
-                    placement="left"
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>{item.configNo}</span>
-                      <span
-                        style={{
-                          color: '#999',
-                          marginLeft: 8,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
-                        }}
-                      >
-                        {item.desc}
-                      </span>
-                    </div>
-                  </Tooltip>
-                ),
-                value: item.configNo
-              }))
-            }
-          />
+          <div style={{ width: '100%' }}>
+            {value.map((item, index) => (
+              <div key={item.id} style={{
+                display: 'flex',
+                alignItems: 'center',
+                marginBottom: index < value.length - 1 ? 8 : 0
+              }}>
+                <Select
+                  style={{ flex: 1 }}
+                  placeholder="请选择校验器"
+                  allowClear
+                  value={item.configNo || undefined}
+                  onChange={(selectedConfigNo) => handleChange(item.id, selectedConfigNo)}
+                  options={
+                    enumVal.list.data?.map(enumItem => ({
+                      label: (
+                        <Tooltip
+                          title={enumItem.desc}
+                          overlayStyle={{ maxWidth: 600 }}
+                          placement="left"
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <span>{enumItem.configNo}</span>
+                            <span
+                              style={{
+                                color: '#999',
+                                marginLeft: 8,
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis'
+                              }}
+                            >
+                              {enumItem.desc}
+                            </span>
+                          </div>
+                        </Tooltip>
+                      ),
+                      value: enumItem.configNo
+                    }))
+                  }
+                />
+                <Button
+                  type="link"
+                  danger
+                  size="small"
+                  onClick={() => handleRemove(item.id)}
+                  style={{ marginLeft: 4, padding: '0 4px' }}
+                >
+                  删除
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="dashed"
+              size="small"
+              icon={<PlusOutlined />}
+              onClick={handleAdd}
+              style={{ width: '100%', marginTop: value.length > 0 ? 8 : 0 }}
+            >
+              添加校验器
+            </Button>
+          </div>
         );
       },
     },
@@ -556,27 +613,37 @@ function Index(props) {
       ellipsis: true,
       renderFormItem: (_, { record }) => {
         console.log("🚀 ~ Index ~ record1:", record)
-        // const params = paramsEnum[record.validate] || []
-        const result = (record.validate || []).map(configNo => {
+        // 适配新的校验器数据格式
+        const validateList = record.validate || [];
+        const result = validateList.map(item => {
+          // 兼容新旧数据格式
+          const configNo = typeof item === 'string' ? item : item.configNo;
           const params = paramsEnum[configNo] || []
           return {
             configNo: configNo,
+            originalConfigNo: configNo, // 保留原始配置号用于显示
             constantParams: params.filter(p => p.type === "constant"),
             expressionParams: params.filter(p => p.type === "expression")
           }
-        })
+        }).filter(item => item.configNo); // 过滤掉空的配置号
+
         return <ParamsInput params={result} value={record.validatorConfigList} epNo={epNo} validateType={validateType} />
       },
       render: (_, record) => {
-        // const params = paramsEnum[record.validate] || []
-        const result = (record.validate || []).map(configNo => {
+        // 适配新的校验器数据格式
+        const validateList = record.validate || [];
+        const result = validateList.map(item => {
+          // 兼容新旧数据格式
+          const configNo = typeof item === 'string' ? item : item.configNo;
           const params = paramsEnum[configNo] || []
           return {
             configNo: configNo,
+            originalConfigNo: configNo, // 保留原始配置号用于显示
             constantParams: params.filter(p => p.type === "constant"),
             expressionParams: params.filter(p => p.type === "expression")
           }
-        })
+        }).filter(item => item.configNo); // 过滤掉空的配置号
+
         console.log("🚀 ~ Index ~ result2:", result)
         return <ParamsInput params={result} value={record.validatorConfigList} readOnly={true} epNo={epNo} validateType={validateType} />
       },
@@ -765,7 +832,7 @@ function Index(props) {
                     ...mapItem,
                     id: newId,
                     content: '',
-                    validate: null,
+                    validate: item.validate || null, // 保持用户设置的校验器，如果没有则为 null
                     level: item.level,
                     disabled: true,
                     ...(item.children !== undefined && { children: item.children })

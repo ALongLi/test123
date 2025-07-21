@@ -8,12 +8,21 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
   if (!params || params.length === 0) return null;
   const [treeData, setTreeData] = useState([])
   console.log("🚀 ~ treeData:", treeData)
+
+  // 为每个参数配置添加唯一标识
+  const paramsWithIds = params.map((config, index) => ({
+    ...config,
+    uniqueId: `${config.configNo}_${index}` // 为重复的配置号创建唯一标识
+  }));
+
   // 合并初始化逻辑
   const [configValues, setConfigValues] = useState(() =>
-    params.map(config => {
-      const saved = value.find(v => v.configNo === config.configNo);
+    paramsWithIds.map(config => {
+      const saved = value.find(v => v.configNo === config.configNo && v.uniqueId === config.uniqueId) ||
+        value.find(v => v.configNo === config.configNo); // 兼容旧数据
       return {
         configNo: config.configNo,
+        uniqueId: config.uniqueId,
         constantParams: padArray(
           saved?.constantParams || [],
           config.constantParams?.length || 0
@@ -28,10 +37,12 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
 
   // 单一同步effect (关键修复)
   useEffect(() => {
-    const newValues = params.map(config => {
-      const saved = value.find(v => v.configNo === config.configNo) || {};
+    const newValues = paramsWithIds.map(config => {
+      const saved = value.find(v => v.configNo === config.configNo && v.uniqueId === config.uniqueId) ||
+        value.find(v => v.configNo === config.configNo) || {}; // 兼容旧数据
       return {
         configNo: config.configNo,
+        uniqueId: config.uniqueId,
         constantParams: padArray(
           saved.constantParams || [],
           config.constantParams?.length || 0
@@ -50,10 +61,10 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
   }, [params, value]); // 同时监听两个依赖
 
   // 输入变化处理
-  const handleChange = (configNo, type, index, newValue) => {
+  const handleChange = (uniqueId, type, index, newValue) => {
     setConfigValues(prev => {
       const updated = prev.map(config => {
-        if (config.configNo !== configNo) return config;
+        if (config.uniqueId !== uniqueId) return config;
 
         const newParams = [...config[type]];
         newParams[index] = newValue;
@@ -129,7 +140,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
             // 固定值参数使用TextArea
             if (type === 'constantParams') {
               return (
-                <div key={`${type}-${config.configNo}-${idx}`}>
+                <div key={`${type}-${config.uniqueId}-${idx}`}>
                   <Text style={{
                     fontSize: '11px',
                     color: '#8c8c8c',
@@ -150,7 +161,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
                     }}
                     value={values[idx] || ''}
                     onChange={(e) =>
-                      handleChange(config.configNo, type, idx, e.target.value)
+                      handleChange(config.uniqueId, type, idx, e.target.value)
                     }
                     placeholder={param.example || '请输入固定值参数'}
                     readOnly={readOnly}
@@ -160,7 +171,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
             }
             // 表达式参数使用TreeSelect
             return (
-              <div key={`${type}-${config.configNo}-${idx}`}>
+              <div key={`${type}-${config.uniqueId}-${idx}`}>
                 <Text style={{
                   fontSize: '11px',
                   color: '#8c8c8c',
@@ -176,7 +187,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
                   }}
                   value={values[idx] || undefined}
                   onChange={(value) =>
-                    handleChange(config.configNo, type, idx, value)
+                    handleChange(config.uniqueId, type, idx, value)
                   }
                   placeholder={param.example || '请选择字段'}
                   readOnly={readOnly}
@@ -205,12 +216,12 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
   return (
     <div style={{ padding: '12px' }}>
       <Space direction="vertical" size="small" style={{ width: '100%' }}>
-        {params.map((config, index) => {
-          const configValue = configValues.find(v => v.configNo === config.configNo) || {};
+        {paramsWithIds.map((config, index) => {
+          const configValue = configValues.find(v => v.uniqueId === config.uniqueId) || {};
 
           return (
             <Card
-              key={String(config.configNo)}
+              key={config.uniqueId}
               style={{
                 borderRadius: '8px',
                 boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
