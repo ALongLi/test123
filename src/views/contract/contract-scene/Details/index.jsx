@@ -80,15 +80,16 @@ export const processOutputValidators = (fields) => {
   return fields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validate, params, ...restField } = field
-    const validatorConfigList = []
-    if (validate) {
-      validatorConfigList.push(...(Array.isArray(params) ? params : [params]))
-    }
+
+    // 保持现有的 validatorConfigList，不要重新构建
     const result = {
       ...restField,
-      validatorConfigList: validatorConfigList.length ? validatorConfigList : [],
+      // 如果 validatorConfigList 存在就保持，否则设为空数组
+      validatorConfigList: field.validatorConfigList || [],
+      // 强制设置 validatorConfigs 为空对象
       validatorConfigs: {}
     }
+
     if (hasChildren) {
       result.children = processOutputValidators(field.children)
     }
@@ -182,6 +183,11 @@ const Details = (props) => {
     const requestFields = values?.requestFields || []
     const resultFields = values?.resultFields || []
     await inputTableRef?.current?.checkForm()
+
+    // 处理字段，确保validatorConfigs为空对象
+    const processedRequestFields = processOutputValidators(requestFields || [])
+    const processedResultFields = processOutputValidators(resultFields || [])
+
     let param = {
       epNo: values.epNo,
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
@@ -189,8 +195,8 @@ const Details = (props) => {
       desc: values.desc,
       richTextDesc: values.richTextDesc,
       condition: convertExpressionToStr(values.condition),
-      requestFields: loopConvertField(requestFields || []),
-      resultFields: loopConvertField(resultFields || []),
+      requestFields: loopConvertField(processedRequestFields),
+      resultFields: loopConvertField(processedResultFields),
       comment: values.comment,
     }
     if (type == 'edit') {

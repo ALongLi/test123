@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Button, message, TreeSelect, Select, Tooltip } from 'antd'
-import { PlusOutlined, MinusOutlined } from '@ant-design/icons'
+import { PlusOutlined, MinusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
 import { getDetail } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
 import { contractType } from './config'
@@ -886,6 +886,32 @@ function Index(props) {
     return false
   }
 
+  // 获取所有有子节点的节点ID（用于一键展开）
+  const getAllExpandableNodeIds = (nodes) => {
+    const ids = []
+    const traverse = (nodeList) => {
+      nodeList.forEach(node => {
+        if (node.children && node.children.length > 0) {
+          ids.push(node.id)
+          traverse(node.children)
+        }
+      })
+    }
+    traverse(nodes)
+    return ids
+  }
+
+  // 一键展开所有节点
+  const handleExpandAll = () => {
+    const allExpandableIds = getAllExpandableNodeIds(dataSource)
+    setExpandedRowKeys(allExpandableIds)
+  }
+
+  // 一键折叠所有节点
+  const handleCollapseAll = () => {
+    setExpandedRowKeys([])
+  }
+
   return (
     <div className="edit-table-scene">
       <EditableProTable
@@ -923,9 +949,26 @@ function Index(props) {
         value={dataSource}
         onChange={setDataSource}
         toolBarRender={() => [
+          <Button.Group key="expand-buttons">
+            <Button
+              type="default"
+              onClick={handleExpandAll}
+              icon={<ExpandOutlined />}
+              size="middle">
+              展开全部
+            </Button>
+            <Button
+              type="default"
+              onClick={handleCollapseAll}
+              icon={<ShrinkOutlined />}
+              size="middle">
+              折叠全部
+            </Button>
+          </Button.Group>,
           type !== 'view' && (
             <Button
-              type="dashed"
+              key="add-button"
+              type="primary"
               onClick={() => {
                 const id = `add_0${Date.now()}`
                 const newRecord = {
@@ -938,7 +981,7 @@ function Index(props) {
                 onChange(newDataSource)
               }}
               icon={<PlusOutlined />}>
-              新增
+              新增字段
             </Button>
           ),
         ]}
