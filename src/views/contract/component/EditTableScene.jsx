@@ -28,6 +28,7 @@ function Index(props) {
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [fieldTypeEnum, setFieldTypeEnum] = useState([])
+  const [hasUserInteracted, setHasUserInteracted] = useState(false) // 标记用户是否已经交互过
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
@@ -313,8 +314,11 @@ function Index(props) {
     }
   }
 
-  // 自动展开逻辑
+  // 自动展开逻辑 - 仅在初始化时触发，避免编辑时频繁展开
   useEffect(() => {
+    // 如果用户已经手动操作过展开/折叠，就不再自动展开
+    if (hasUserInteracted) return
+
     const shouldAutoExpand = () => {
       // 1. 检查是否只有一个节点
       if (dataSource.length !== 1) return false
@@ -331,10 +335,11 @@ function Index(props) {
       return !expandedRowKeys.includes(eventBodyNode.id)
     };
 
+    // 只在初始化时自动展开
     if (shouldAutoExpand()) {
-      setExpandedRowKeys(prevKeys => [...prevKeys, dataSource[0].id])
+      setExpandedRowKeys([dataSource[0].id])
     }
-  }, [dataSource])
+  }, [dataSource, hasUserInteracted, expandedRowKeys])
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
@@ -481,7 +486,7 @@ function Index(props) {
         const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
 
         if (validateValues.length === 0) {
-          return <span className="no-validator">暂无校验器</span>;
+          return <>-</>;
         }
 
         return (
@@ -905,11 +910,13 @@ function Index(props) {
   const handleExpandAll = () => {
     const allExpandableIds = getAllExpandableNodeIds(dataSource)
     setExpandedRowKeys(allExpandableIds)
+    setHasUserInteracted(true) // 标记用户已交互
   }
 
   // 一键折叠所有节点
   const handleCollapseAll = () => {
     setExpandedRowKeys([])
+    setHasUserInteracted(true) // 标记用户已交互
   }
 
   return (
@@ -926,6 +933,7 @@ function Index(props) {
             } else {
               setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
             }
+            setHasUserInteracted(true) // 标记用户已交互
           },
         }}
         onRow={(record) => {
@@ -1011,6 +1019,8 @@ function Index(props) {
           deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
           onValuesChange: (record, recordList) => {
+            // 标记用户已交互，避免自动展开干扰编辑
+            setHasUserInteracted(true)
 
             const map = loopConvertDataToMap(treeData)
 
