@@ -968,37 +968,50 @@ function Index(props) {
           deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
           onValuesChange: (record, recordList) => {
-            if (deletingRef.current) {
-              return
-            }
-
-            // 如果变更的是校验器或校验参数字段，跳过处理，让我们的自定义逻辑处理
-            if (record && (record.validate !== undefined || record.validatorConfigList !== undefined)) {
-              return
-            }
 
             const map = loopConvertDataToMap(treeData)
-            const mergeData = (data) => {
-              if (!record?.name) {
-                return data
-              }
 
-              const mapItem = map[record.name] || {}
+            // 判断是否为首次选择字段名称的逻辑
+            const isFirstTimeSelectingName = (currentItem, changeRecord) => {
+              // 必须是新增行
+              if (currentItem.id.indexOf('add') === -1) return false
+              // 必须是name字段发生了变化
+              if (!changeRecord?.name) return false
+              // 必须是从空值变为有值（首次选择）
+              if (currentItem.name && currentItem.name !== changeRecord.name) return false
+              return true
+            }
+
+            const mergeData = (data) => {
               return data.map((item) => {
-                if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) {
+                // 判断当前行是否匹配变更记录
+                const isCurrentRecord = item.id === record.id || item.name === record.name
+
+                if (isCurrentRecord && isFirstTimeSelectingName(item, record)) {
+                  // 首次选择字段名称时，自动导入mapItem数据
+                  const mapItem = map[record.name] || {}
                   const newId = generateUUID()
                   return {
                     ...item,
-                    ...mapItem,
+                    ...record, // 保持表单中的所有用户输入
+                    ...mapItem, // 自动导入的字段数据
                     id: newId,
                     content: '',
-                    validate: item.validate || null, // 保持用户设置的校验器，如果没有则为 null
+                    validate: item.validate || null, // 保持用户设置的校验器
                     validatorConfigList: item.validatorConfigList || [], // 保持校验参数
                     level: item.level,
                     disabled: true,
                     ...(item.children !== undefined && { children: item.children })
                   }
+                } else if (isCurrentRecord) {
+                  // 其他编辑情况，只更新用户修改的字段，不覆盖已有数据
+                  return {
+                    ...item,
+                    ...record, // 只应用用户的编辑内容
+                    ...(item.children !== undefined && { children: item.children })
+                  }
                 } else {
+                  // 处理子节点
                   if (item.children) {
                     const newChildren = mergeData(item.children);
                     return {
