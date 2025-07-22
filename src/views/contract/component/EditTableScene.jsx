@@ -485,16 +485,22 @@ function Index(props) {
         // 处理新的数据结构：对象数组格式
         const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
 
-        if (validateValues.length === 0) {
+        // 过滤出有效的校验器（有configNo的）
+        const validValidators = validateValues.filter(item => {
+          const configNo = typeof item === 'string' ? item : item.configNo;
+          return configNo; // 过滤掉空的configNo
+        });
+
+        if (validValidators.length === 0) {
           return <>-</>;
         }
 
         return (
           <div className="validator-container">
-            {validateValues.map((item, index) => {
+            {validValidators.map((item, index) => {
               // 兼容新旧数据格式
               const configNo = typeof item === 'string' ? item : item.configNo;
-              const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === item);
+              const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === configNo);
 
               // 如果没有找到对应的enumItem，只显示一个简单的"-"
               if (!enumItem) {
