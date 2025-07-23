@@ -35,9 +35,12 @@ const ChatContent = ({ onClose }) => {
     const scrollContent = useRef(null)
     const conversationId = useRef('')
     const [searchParams, setSearchParams] = useSearchParams()
-    const { isFull, move } = layout
-    const { userInput, messages, chunkVal, index, isLoading } = chat
-
+    const { userInfo } = useSelector(({ common }) => ({
+        userInfo: common.userInfo || {},
+    }))
+    const userAvatar = useMemo(() => userInfo.userImg, [userInfo.userImg])
+    const { userInput } = chat
+    
     const getOffset = (e) => {
         const rect = dragDom.current.getBoundingClientRect()
         offset.current = {
@@ -50,14 +53,20 @@ const ChatContent = ({ onClose }) => {
 
     const handleDrag = useCallback(
         throttle((e) => {
+            const rect = dragDom.current?.getBoundingClientRect()
+            if (!rect) return
+
+            let newX = e.clientX - offset.current.x
+            let newY = e.clientY - offset.current.y
+
+            newX = Math.max(0, Math.min(newX, window.innerWidth - rect.width))
+            newY = Math.max(0, Math.min(newY, window.innerHeight - rect.height))
+
             setLayout(prev => ({
                 ...prev,
-                move: {
-                    x: e.clientX - offset.current.x + 'px',
-                    y: e.clientY - offset.current.y + 'px'
-                }
+                move: { x: newX + 'px', y: newY + 'px' }
             }))
-        }, 20), [])
+        }, 20), []) // 移除依赖项，避免闭包问题
 
     const finishDrag = useCallback(() => {
         document.removeEventListener('mousemove', handleDrag)
@@ -118,8 +127,8 @@ const ChatContent = ({ onClose }) => {
                     },
                     body: JSON.stringify({
                         inputs: {},
-                        // query: `866b311e-00fa-43a3-a996-073f33747d6b ${userInput}`,
-                        query: `${searchParams.get('eventId')} ${userInput}`,
+                        query: `48e5d1d5-4739-4b21-91f2-3d2a52c76b5c ${userInput}`,
+                        // query: `${searchParams.get('eventId')} ${userInput}`,
                         response_mode: 'streaming',
                         conversation_id: conversationId.current || '',
                         user: userInfo.userName || '',
@@ -189,7 +198,7 @@ const ChatContent = ({ onClose }) => {
                         </MarkDown>}
                 </div>
                 {message.role === 'user'
-                    ? <img className="user-area-img" src={userInfo.userImg}></img>
+                    ? <img className="user-area-img" src={userAvatar}></img>
                     : <RobotOutlined className="ai-area-img" />}
             </div >
         )
@@ -203,10 +212,6 @@ const ChatContent = ({ onClose }) => {
         }))
         conversationId.current = ''
     }
-
-    const { userInfo } = useSelector(({ common }) => ({
-        userInfo: common.userInfo || {},
-    }))
 
     useEffect(() => {
         if (interval.current) return
