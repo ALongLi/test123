@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from "react"
 import './index.scss'
-import { Button, Input, message } from "antd"
+import { Button, Input } from "antd"
 import {
     FullscreenOutlined,
     CloseOutlined,
@@ -66,7 +66,7 @@ const ChatContent = ({ onClose }) => {
                 ...prev,
                 move: { x: newX + 'px', y: newY + 'px' }
             }))
-        }, 20), []) // 移除依赖项，避免闭包问题
+        }, 20), [])
 
     const finishDrag = useCallback(() => {
         document.removeEventListener('mousemove', handleDrag)
@@ -127,8 +127,7 @@ const ChatContent = ({ onClose }) => {
                     },
                     body: JSON.stringify({
                         inputs: {},
-                        query: `48e5d1d5-4739-4b21-91f2-3d2a52c76b5c ${userInput}`,
-                        // query: `${searchParams.get('eventId')} ${userInput}`,
+                        query: `${searchParams.get('eventId')} ${userInput}`,
                         response_mode: 'streaming',
                         conversation_id: conversationId.current || '',
                         user: userInfo.userName || '',
@@ -259,7 +258,7 @@ const ChatContent = ({ onClose }) => {
                 <div>
                     <Icon
                         component={layout.isFull ? FullscreenExitOutlined : FullscreenOutlined}
-                        onClick={(e) => { setLayout(prev => ({ ...prev, isFull: !prev.isFull })) }}
+                        onClick={() => { setLayout(prev => ({ ...prev, isFull: !prev.isFull })) }}
                         className="operation-icon"
                     />
                     <CloseOutlined
