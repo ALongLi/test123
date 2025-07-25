@@ -1581,7 +1581,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
-        {!(tabKey == 7 || tabKey == 8) && <AIChat />}
+        <AIChat />
       </div>
     </>
   )

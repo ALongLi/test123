@@ -40,7 +40,7 @@ const ChatContent = ({ onClose }) => {
     }))
     const userAvatar = useMemo(() => userInfo.userImg, [userInfo.userImg])
     const { userInput } = chat
-    
+
     const getOffset = (e) => {
         const rect = dragDom.current.getBoundingClientRect()
         offset.current = {
@@ -165,7 +165,7 @@ const ChatContent = ({ onClose }) => {
                 }
                 setChat(prev => ({
                     ...prev,
-                    chunkVal: prev.chunkVal + `错误:${errorMap[obj.code] || errorMap.default}`
+                    chunkVal: prev.chunkVal + `错误: ${errorMap[obj.code] +': '+ obj.message || errorMap.default}`
                 }))
             }
         }
