@@ -1,14 +1,11 @@
 import { js_beautify } from 'js-beautify'
 
 export default function beautify(code) {
-  console.log('code---',code)
   let val = js_beautify(code, {
     e4x: false,
     operator_linebreak: "after",
-    break_before_operators: ["||", "&&"],  // 禁止在 ||/&& 前换行
-    wrap_line_length: 1000
+   
   })
-  console.log('beautifyval',val)
   val = val.replaceAll('# # ', '##')
   val = val.replaceAll('# #', '##')
   val =  val.replaceAll('@ @ ', '@@')
@@ -36,7 +33,7 @@ export default function beautify(code) {
   val = val
   // 修复条件表达式前的多余换行和空格
   .replaceAll(/\*\*[\s\n]*/g, '**')
-  // 调整条件间的连接符格式（换行+13空格）
+  // 调整条件间的连接符格式（换行+空格）
   .replaceAll(/\|\|\s*\*\*/g, ' ||\n     **')
   // 修复第一行的多余空格
   .replace(/(jbx_income_base)\s+>=/g, '$1 >=');
