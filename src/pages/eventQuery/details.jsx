@@ -34,6 +34,7 @@ import './index.scss'
 import './details.ctc.css'
 import EventSplit from './components/EventSplit'
 import * as clogging from '@/utils/clogging'
+import AIChat from './components/AI-chat'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
@@ -1580,6 +1581,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
+        {!(tabKey == 7 || tabKey == 8) && <AIChat />}
       </div>
     </>
   )

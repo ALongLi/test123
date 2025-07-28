@@ -11,6 +11,7 @@ import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 // import BloodLine from '../Modal/BloodLine'
 import { connect, useSelector } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
+import ContractTest from '@/components/ContractTest'
 import Apply from '@/components/Apply'
 import './index.scss'
 import './index.ctc.css'
@@ -27,6 +28,7 @@ function TableList(props) {
   const [batchType, setBatchType] = useState('')
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
+  const [testModalOpen, setTestModalOpen] = useState(false);
   const initColumns = [
     {
       title: '契约编码',
@@ -104,7 +106,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['B00000032'])) {
+        if (isCanOption(roles, ['B00000273'])) {
           arr = [
             <a
               key="view"
@@ -187,7 +189,9 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-
+  const onTest = () => {
+    setTestModalOpen(true);
+  };
   const getParentKeys = (data) => {
     return data.reduce((keys, item) => {
       if (item.children && item.children.length > 0) {
@@ -384,6 +388,11 @@ function TableList(props) {
           let arr = []
           arr.push(
             ...[
+              <AuthWrapper key="handle" auth={['B00000273']}>
+                <Button key="test" onClick={onTest}>
+                  测试
+                </Button>
+              </AuthWrapper>,
               <AuthWrapper key="handle" auth={['B00000275']}>
                 <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
@@ -433,6 +442,11 @@ function TableList(props) {
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
+      />
+      <ContractTest
+        open={testModalOpen}
+        onClose={() => setTestModalOpen(false)}
+        epNoEnum={eventPointRead.selectMap}
       />
     </>
   )
