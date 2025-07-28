@@ -211,19 +211,39 @@ export default function Index() {
       }
     }
 
-    setTimeout(() => {
+    // 1. 创建观察器实例
+    const observer = new MutationObserver((mutations) => {
+      debugger
       const isTransGoogle = isGoogleTrans()
-      if (!isTransGoogle) {
-        return
-      }else{
+      if (isTransGoogle) {
         rewriteNode()
+      } else {
+        Node.prototype.removeChild = originalRemoveChild
+        Node.prototype.insertBefore = originalInsertBefore
       }
-    }, 500)
-    // 清理函数
-    return () => {
-      Node.prototype.removeChild = originalRemoveChild
-      Node.prototype.insertBefore = originalInsertBefore
+    })
+    // 2. 配置观察选项
+    const config = {
+      childList: true, // 监听子节点变化
+      subtree: true, // 监听所有后代节点
     }
+
+    const targetNode = document.getElementById('current_tenant')
+    observer.observe(targetNode, config)
+
+    // setTimeout(() => {
+    //   const isTransGoogle = isGoogleTrans()
+    //   if (!isTransGoogle) {
+    //     return
+    //   }else{
+    //     rewriteNode()
+    //   }
+    // }, 500)
+    // 清理函数
+    // return () => {
+    //   Node.prototype.removeChild = originalRemoveChild
+    //   Node.prototype.insertBefore = originalInsertBefore
+    // }
   }, [])
 
   const handleStorageChange = (event) => {
