@@ -3,7 +3,7 @@
     right: 20px;
     bottom: 70px;
     cursor: pointer;
-    font-size: 25px;
+    font-size: 24px;
     padding: 8px;
     color: white !important;
     background-color: rgba(0, 55, 255, 0.82);
@@ -146,6 +146,41 @@
                 p {
                     margin-bottom: 0;
                 }
+            }
+        }
+    }
+
+    .wel-body {
+        margin: auto;
+        font-size: 16px;
+        font-weight: 600;
+        width: fit-content;
+        background-color: white;
+        box-shadow: 0 0 5px rgba(128, 128, 128, 0.452);
+        border-radius: 6px;
+        padding: 9px;
+
+        .wel-head {
+            width: fit-content;
+            margin-bottom: 12px;
+            font-size: .95em;
+        }
+
+        .wel-con {
+            display: flex;
+            justify-content: space-around;
+            flex-direction: column;
+            gap: 9px;
+            font-size: .8em;
+
+            span {
+                width: fit-content;
+                background-color: white;
+                box-shadow: 0 0 5px rgba(128, 128, 128, 0.628);
+                border-radius: 6px;
+                padding: 4px;
+                color: rgba(0, 51, 255, 0.721);
+                cursor: pointer;
             }
         }
     }

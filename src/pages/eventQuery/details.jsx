@@ -35,6 +35,7 @@ import './details.ctc.css'
 import EventSplit from './components/EventSplit'
 import * as clogging from '@/utils/clogging'
 import AIChat from './components/AI-chat'
+import { useSelector } from 'react-redux'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
@@ -1512,6 +1513,17 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ),
     },
   ]
+
+  const isAllow = () => {
+    const allowList = ['whh吴好好', 'sal孙傲林', 'ctc陈廷墀', 'zjw张继伟', 'mhs孟海山']
+    const { userInfo } = useSelector(({ common }) => ({
+      userInfo: common.userInfo || {},
+    }))
+    if (allowList.includes(userInfo.userName)) return true
+    const pureNames = allowList.map(item => item.replace(/^[a-z]+/, ''))
+    return pureNames.some(pureName => userInfo.userName.includes(pureName))
+  }
+
   return (
     <>
       <div className="main-con">
@@ -1581,7 +1593,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
-        <AIChat />
+        {isAllow() && <AIChat />}
       </div>
     </>
   )

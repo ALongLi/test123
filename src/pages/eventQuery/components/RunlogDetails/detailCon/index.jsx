@@ -19,6 +19,8 @@ import React, {
 } from 'react'
 import './index.scss'
 import ChatContent from '../../AI-chat/details'
+import { useSelector, useDispatch } from "react-redux"
+import { turnLogShow, closeLogShow } from "@/store/stateSlice/AIChat"
 
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
@@ -34,6 +36,8 @@ export default function logDetail(props) {
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
   const timeoutRef = useRef(null) //绑定定时器，方便清除
   const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null }) //绑定监听的事件，方便清除
+  const { fullShow, logShow } = useSelector((state) => state.aiChat)
+  const dispatch = useDispatch()
 
   useEffect(() => {
     return () => {
@@ -601,6 +605,35 @@ export default function logDetail(props) {
       return <TreeNode {...item} />
     })
 
+  const handleTurnOn = () => {
+    if (fullShow) return
+    else if (!fullShow && !logShow) {
+      setShowChat(true)
+      dispatch(turnLogShow())
+    }
+  }
+
+  const handleTurnOff = () => {
+    setShowChat(false)
+    dispatch(closeLogShow())
+  }
+
+  useEffect(() => {
+    return () => {
+      dispatch(closeLogShow())
+    }
+  }, [])
+
+  const isAllow = () => {
+    const allowList = ['whh吴好好', 'sal孙傲林', 'ctc陈廷墀', 'zjw张继伟', 'mhs孟海山']
+    const { userInfo } = useSelector(({ common }) => ({
+      userInfo: common.userInfo || {},
+    }))
+    if (allowList.includes(userInfo.userName)) return true
+    const pureNames = allowList.map(item => item.replace(/^[a-z]+/, ''))
+    return pureNames.some(pureName => userInfo.userName.includes(pureName))
+  }
+
   const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
     let outerLayerExpand = {}
     logDetail?.map(
@@ -613,10 +646,10 @@ export default function logDetail(props) {
       <>
         <div className="headCon">
           跟踪日志
-          <div className='aiChat' onClick={() => { setShowChat(true) }}>
+          {isAllow() && <div className='aiChat' onClick={handleTurnOn}>
             <RobotOutlined className='aiChatIcon' />
             <div className='aiChatTitle'>ask AI</div>
-          </div>
+          </div>}
           <div className="switchContainer">
             <Switch
               checkedChildren="展开"
@@ -663,7 +696,7 @@ export default function logDetail(props) {
             })}
           </div>
         </div>
-        {showChat && <ChatContent onClose={() => { setShowChat(false) }} />}
+        {showChat && <ChatContent onClose={handleTurnOff} />}
       </>
     )
   })

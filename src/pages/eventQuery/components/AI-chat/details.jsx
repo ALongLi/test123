@@ -20,14 +20,18 @@ import { throttle } from "lodash-es"
 const ChatContent = ({ onClose }) => {
     const [layout, setLayout] = useState({
         isFull: false,
-        move: { x: '35%', y: '20%' }
+        move: { x: '1%', y: '25%' }
     })
     const [chat, setChat] = useState({
         userInput: '',
         messages: [],
         chunkVal: '',
         index: 0,
-        isLoading: false
+        isLoading: false,
+        isComposing: false,
+        isWelcome: true,
+        welcomeCon: '',
+        welQuestion: []
     })
     const offset = useRef({ x: 0, y: 0 })
     const interval = useRef(null)
@@ -44,7 +48,7 @@ const ChatContent = ({ onClose }) => {
     const getOffset = (e) => {
         const rect = dragDom.current.getBoundingClientRect()
         offset.current = {
-            x: e.clientX - rect.left,
+            x: rect.right - e.clientX,
             y: e.clientY - rect.top
         }
         document.addEventListener('mousemove', handleDrag)
@@ -55,13 +59,10 @@ const ChatContent = ({ onClose }) => {
         throttle((e) => {
             const rect = dragDom.current?.getBoundingClientRect()
             if (!rect) return
-
-            let newX = e.clientX - offset.current.x
+            let newX = window.innerWidth - e.clientX - offset.current.x
             let newY = e.clientY - offset.current.y
-
             newX = Math.max(0, Math.min(newX, window.innerWidth - rect.width))
             newY = Math.max(0, Math.min(newY, window.innerHeight - rect.height))
-
             setLayout(prev => ({
                 ...prev,
                 move: { x: newX + 'px', y: newY + 'px' }
@@ -73,12 +74,25 @@ const ChatContent = ({ onClose }) => {
         document.removeEventListener('mouseup', finishDrag)
     }, [])
 
-    const startChat = async () => {
+    const enterSend = (e) => {
+        if (e.key === 'Enter' && !chat.isComposing) {
+            e.preventDefault()
+            startChat()
+        }
+    }
+
+    const startChat = async (ques = userInput) => {
+        if (chat.isWelcome) setChat(prev => ({
+            ...prev,
+            isWelcome: false,
+            welcomeCon: '',
+            welQuestion: []
+        }))
         setChat(prev => ({ ...prev, isLoading: true, userInput: '' }))
         const userMessage = {
             id: `user-${Date.now()}`,
             role: 'user',
-            content: userInput
+            content: ques
         }
         const aiMessage = {
             id: `ai-${Date.now()}`,
@@ -91,7 +105,7 @@ const ChatContent = ({ onClose }) => {
         }))
 
         try {
-            const res = await fetchData(userInput)
+            const res = await fetchData(ques)
             if (res.body) {
                 const reader = res.body.getReader()
                 const decoder = new TextDecoder('utf-8')
@@ -165,7 +179,7 @@ const ChatContent = ({ onClose }) => {
                 }
                 setChat(prev => ({
                     ...prev,
-                    chunkVal: prev.chunkVal + `错误: ${errorMap[obj.code] +': '+ obj.message || errorMap.default}`
+                    chunkVal: prev.chunkVal + `错误: ${errorMap[obj.code] + ': ' + obj.message || errorMap.default}`
                 }))
             }
         }
@@ -203,6 +217,50 @@ const ChatContent = ({ onClose }) => {
         )
     }
 
+    const welcome = () => {
+        return (
+            <div className="wel-body">
+                <div className="wel-head">
+                    {/* {chat.welcomeCon || '请输入你想问的问题,我将会开始分析日志信息'} */}
+                    {'请输入你想问的问题,我将会开始分析日志信息'}
+                </div>
+                <div className="wel-con">
+                    可以参考以下提问：
+                    {chat.welQuestion.map((question, index) => (
+                        <span
+                            key={index}
+                            onClick={() => { sendWelQues(question) }}>
+                            {question}
+                        </span>
+                    ))}
+                </div>
+            </div>
+        )
+    }
+
+    const sendWelQues = (ques) => {
+        setChat(prev => ({ ...prev, userInput: ques }))
+        startChat(ques)
+    }
+
+    const getWelcome = async () => {
+        const API_KEY = 'app-aBDIJe3oTPtKqOSKlgZcGLGZ'
+        const res = await fetch(
+            'https://tdify.ctripcorp.com/v1/parameters',
+            {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`
+                }
+            })
+        const obj = await res.json()
+        setChat(prev => ({
+            ...prev,
+            welcomeCon: obj.opening_statement,
+            welQuestion: obj.suggested_questions
+        }))
+    }
+
     const closeChat = () => {
         onClose()
         setChat(prev => ({
@@ -236,6 +294,10 @@ const ChatContent = ({ onClose }) => {
         scrollContent.current?.scrollIntoView({ behavior: 'smooth' })
     }, [chat.messages])
 
+    useEffect(() => {
+        getWelcome()
+    }, [])
+
     return (
         <div
             ref={dragDom}
@@ -244,7 +306,7 @@ const ChatContent = ({ onClose }) => {
                 position: 'fixed',
                 width: layout.isFull ? 800 : 500,
                 height: layout.isFull ? 700 : 500,
-                left: layout.move.x,
+                right: layout.move.x,
                 top: layout.move.y,
             }}>
             <div
@@ -268,6 +330,7 @@ const ChatContent = ({ onClose }) => {
             </div>
             <div
                 className="chat-body-content">
+                {chat.isWelcome && welcome()}
                 {chat.messages.map((message) => classifyChat(message))}
                 <div ref={scrollContent} />
             </div>
@@ -278,6 +341,9 @@ const ChatContent = ({ onClose }) => {
                     value={chat.userInput}
                     onChange={(e) => { setChat(prev => ({ ...prev, userInput: e.target.value })) }}
                     placeholder="输入你想知道的任何问题"
+                    onKeyDown={enterSend}
+                    onCompositionStart={() => { setChat(prev => ({ ...prev, isComposing: true })) }}
+                    onCompositionEnd={() => { setChat(prev => ({ ...prev, isComposing: false })) }}
                 />
                 <Button
                     style={{ height: 35 }}
