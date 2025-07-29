@@ -1044,7 +1044,7 @@ function Index(props) {
             const mergeData = (data) => {
               return data.map((item) => {
                 // 判断当前行是否匹配变更记录
-                const isCurrentRecord = item.id === record.id || item.name === record.name
+                const isCurrentRecord = item.id === record.id
 
                 if (isCurrentRecord && isFirstTimeSelectingName(item, record)) {
                   // 首次选择字段名称时，自动导入mapItem数据
