@@ -213,7 +213,6 @@ export default function Index() {
 
     // 1. 创建观察器实例
     const observer = new MutationObserver((mutations) => {
-      debugger
       const isTransGoogle = isGoogleTrans()
       if (isTransGoogle) {
         rewriteNode()
@@ -231,19 +230,6 @@ export default function Index() {
     const targetNode = document.getElementById('current_tenant')
     observer.observe(targetNode, config)
 
-    // setTimeout(() => {
-    //   const isTransGoogle = isGoogleTrans()
-    //   if (!isTransGoogle) {
-    //     return
-    //   }else{
-    //     rewriteNode()
-    //   }
-    // }, 500)
-    // 清理函数
-    // return () => {
-    //   Node.prototype.removeChild = originalRemoveChild
-    //   Node.prototype.insertBefore = originalInsertBefore
-    // }
   }, [])
 
   const handleStorageChange = (event) => {
