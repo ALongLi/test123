@@ -52,6 +52,7 @@ import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getDeviceInfo } from '@/utils/hooks/useMediaQuery'
+import { logStyleStatus } from '@/utils/styleCheck'
 import './MobileLayout.less'
 
 const { Header, Content } = Layout
@@ -141,6 +142,7 @@ const MobileLayout = ({ children }) => {
         const currentTime = new Date().toLocaleString('zh-CN')
         const url = window.location.href
         const userAgent = navigator.userAgent
+        const styleStatus = logStyleStatus() // 添加样式状态检查
 
         return {
             // 设备信息
@@ -176,6 +178,13 @@ const MobileLayout = ({ children }) => {
                 subTitle: subTitle,
                 currentPath: location.pathname,
                 currentRoute: lastRoute?.route?.label || ''
+            },
+            // 样式状态
+            styles: {
+                antdLoaded: styleStatus.antd.loaded,
+                customLoaded: styleStatus.custom.loaded,
+                antdDetails: styleStatus.antd,
+                customDetails: styleStatus.custom
             }
         }
     }
@@ -421,6 +430,26 @@ const MobileLayout = ({ children }) => {
                     <div className="debug-item">
                         <span className="debug-label">当前页面:</span>
                         <span className="debug-value">{debugInfo.app.currentRoute}</span>
+                    </div>
+                </div>
+
+                <div className="debug-section">
+                    <h4>样式状态</h4>
+                    <div className="debug-item">
+                        <span className="debug-label">Antd样式:</span>
+                        <span className="debug-value" style={{ color: debugInfo.styles.antdLoaded ? '#52c41a' : '#f5222d' }}>
+                            {debugInfo.styles.antdLoaded ? '✅ 已加载' : '❌ 未加载'}
+                        </span>
+                    </div>
+                    <div className="debug-item">
+                        <span className="debug-label">自定义样式:</span>
+                        <span className="debug-value" style={{ color: debugInfo.styles.customLoaded ? '#52c41a' : '#f5222d' }}>
+                            {debugInfo.styles.customLoaded ? '✅ 已加载' : '❌ 未加载'}
+                        </span>
+                    </div>
+                    <div className="debug-item">
+                        <span className="debug-label">Antd详情:</span>
+                        <span className="debug-value">{JSON.stringify(debugInfo.styles.antdDetails, null, 2)}</span>
                     </div>
                 </div>
 

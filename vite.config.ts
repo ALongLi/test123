@@ -3,12 +3,11 @@ import react from '@vitejs/plugin-react'
 import * as path from 'path'
 import fs from 'fs'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
-import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 import zipPlugin from './plugin/zip.mjs'
 
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 
-import vitePluginImp from 'vite-plugin-imp' // 按需引入
+// import vitePluginImp from 'vite-plugin-imp' // 移除未使用的导入
 
 // import { dependencies } from './package.json'
 
@@ -75,29 +74,32 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
 
       splitVendorChunkPlugin(),
 
-      {
-        ...vitePluginImp({
-          libList: [
-            {
-              libName: 'antd',
-              style: (name) => {
-                return `antd/dist/antd.css`
-              },
-            },
-          ],
-        }),
-        apply: 'serve',
-      },
+      // 移除可能冲突的antd样式处理插件，改为在main.jsx中直接导入
+      // {
+      //   ...vitePluginImp({
+      //     libList: [
+      //       {
+      //         libName: 'antd',
+      //         style: (name) => {
+      //           return `antd/dist/antd.css`
+      //         },
+      //       },
+      //     ],
+      //   }),
+      //   apply: 'serve',
+      // },
+
       monacoEditorPlugin({
         languageWorkers: ['editorWorkerService', 'json'],
       }),
 
-      {
-        ...styleImport({
-          resolves: [AntdResolve()],
-        }),
-        apply: 'build',
-      },
+      // 移除生产环境的按需导入插件，避免样式丢失
+      // {
+      //   ...styleImport({
+      //     resolves: [AntdResolve()],
+      //   }),
+      //   apply: 'build',
+      // },
 
       zipPlugin(),
     ],
