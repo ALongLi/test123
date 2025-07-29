@@ -1,18 +1,27 @@
 import { platform, platformEnum } from '@/utils'
+import { isMobile } from '@/utils/hooks/useMediaQuery'
 import nseRouteList from './nse'
+import mobileRouteList from './mobile'
 import scRouteList from './sc'
 import tenantRouteList from './tenant'
 import vlRouteList from './vl'
 
 let routeList = []
-if (platformEnum.SC == platform) {
-  routeList = scRouteList
-} else if (platformEnum.JD == platform) {
-  routeList = vlRouteList
-} else if (platformEnum.TENANT == platform) {
-  routeList = tenantRouteList
+
+// 检查是否为移动端设备
+if (isMobile()) {
+  routeList = mobileRouteList
 } else {
-  routeList = nseRouteList
+  if (platformEnum.SC == platform) {
+    routeList = scRouteList
+  } else if (platformEnum.JD == platform) {
+    routeList = vlRouteList
+  } else if (platformEnum.TENANT == platform) {
+    routeList = tenantRouteList
+  } else {
+    routeList = nseRouteList
+  }
+
 }
 
 export { routeList }

@@ -6,19 +6,15 @@ import {
     Button,
     Dropdown,
     Avatar,
-    Space,
     Modal,
-    Form,
     Select,
     BackTop,
-    message
 } from 'antd'
 import {
     MenuOutlined,
     CaretDownFilled,
     ExclamationCircleOutlined,
     ExportOutlined,
-    RightCircleTwoTone,
     SettingFilled,
     ArrowUpOutlined,
     UsergroupAddOutlined
@@ -27,12 +23,12 @@ import { useDispatch, useSelector } from 'react-redux'
 import {
     Link,
     matchRoutes,
+    Outlet,
     useLocation,
     useNavigate,
     useRouteLoaderData
 } from 'react-router-dom'
 import { getEnumAndEP, getInfo, getWebSite } from '@/store/stateSlice/commonSlice'
-import { isCanOption } from '@/components/AuthWrapper'
 import { routeList } from '@/routers'
 import {
     filterMenuRoutes,
@@ -43,8 +39,6 @@ import {
     platform,
     platformEnum
 } from '@/utils'
-import LinkButton from '@/components/LinkButton'
-import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
 import { setCookie } from '@ctrip/nfes-util'
@@ -56,10 +50,9 @@ import { logStyleStatus } from '@/utils/styleCheck'
 import './MobileLayout.less'
 
 const { Header, Content } = Layout
-const { Option } = Select
-const { title, subTitle, headBackground } = multiplePlatformText[platform]
+const { title, subTitle } = multiplePlatformText[platform]
 
-const MobileLayout = ({ children }) => {
+const MobileLayout = () => {
     const [drawerVisible, setDrawerVisible] = useState(false)
     const [notice, setNotice] = useState({})
     const [debugModalVisible, setDebugModalVisible] = useState(false)
@@ -692,7 +685,7 @@ const MobileLayout = ({ children }) => {
                 </div>
             </Drawer>
             <Content className="mobile-content">
-                {children}
+                <Outlet />
             </Content>
 
             <BackTop

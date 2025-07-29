@@ -1,16 +1,14 @@
-import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
   ExportOutlined,
-  EyeInvisibleOutlined,
   RightCircleTwoTone,
   SettingFilled,
   ArrowUpOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons'
-import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button, Space } from 'antd'
+import { Dropdown, Layout, Menu, Modal, Form, Select, BackTop, Space } from 'antd'
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -19,7 +17,6 @@ import {
   matchRoutes,
   Outlet,
   useLocation,
-  useMatch,
   useNavigate,
   useRouteLoaderData,
 } from 'react-router-dom'
@@ -44,14 +41,11 @@ import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
-import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
 import { getFCP, getLCP } from '@/utils/performance'
 import * as metric from '@/utils/metric'
-import { isMobile } from '@/utils/hooks/useMediaQuery'
-import MobileLayout from './MobileLayout'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -66,10 +60,6 @@ const style = {
 }
 const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
-  // 判断是否为移动端
-  if (isMobile()) {
-    return <MobileLayout><Outlet /></MobileLayout>
-  }
 
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
