@@ -183,8 +183,13 @@ const MobileLayout = ({ children }) => {
             styles: {
                 antdLoaded: styleStatus.antd.loaded,
                 customLoaded: styleStatus.custom.loaded,
+                mobileLoaded: styleStatus.mobile.loaded,
+                lessLoaded: styleStatus.less.loaded,
+                overallLoaded: styleStatus.overall,
                 antdDetails: styleStatus.antd,
-                customDetails: styleStatus.custom
+                customDetails: styleStatus.custom,
+                mobileDetails: styleStatus.mobile,
+                lessDetails: styleStatus.less
             }
         }
     }
@@ -436,6 +441,12 @@ const MobileLayout = ({ children }) => {
                 <div className="debug-section">
                     <h4>样式状态</h4>
                     <div className="debug-item">
+                        <span className="debug-label">总体状态:</span>
+                        <span className="debug-value" style={{ color: debugInfo.styles.overallLoaded ? '#52c41a' : '#f5222d' }}>
+                            {debugInfo.styles.overallLoaded ? '✅ 样式正常' : '❌ 存在问题'}
+                        </span>
+                    </div>
+                    <div className="debug-item">
                         <span className="debug-label">Antd样式:</span>
                         <span className="debug-value" style={{ color: debugInfo.styles.antdLoaded ? '#52c41a' : '#f5222d' }}>
                             {debugInfo.styles.antdLoaded ? '✅ 已加载' : '❌ 未加载'}
@@ -448,8 +459,20 @@ const MobileLayout = ({ children }) => {
                         </span>
                     </div>
                     <div className="debug-item">
-                        <span className="debug-label">Antd详情:</span>
-                        <span className="debug-value">{JSON.stringify(debugInfo.styles.antdDetails, null, 2)}</span>
+                        <span className="debug-label">移动端样式:</span>
+                        <span className="debug-value" style={{ color: debugInfo.styles.mobileLoaded ? '#52c41a' : '#f5222d' }}>
+                            {debugInfo.styles.mobileLoaded ? '✅ 已加载' : '❌ 未加载'}
+                        </span>
+                    </div>
+                    <div className="debug-item">
+                        <span className="debug-label">Less编译:</span>
+                        <span className="debug-value" style={{ color: debugInfo.styles.lessLoaded ? '#52c41a' : '#f5222d' }}>
+                            {debugInfo.styles.lessLoaded ? '✅ 已编译' : '❌ 未编译'}
+                        </span>
+                    </div>
+                    <div className="debug-item">
+                        <span className="debug-label">自定义详情:</span>
+                        <span className="debug-value">{debugInfo.styles.customDetails.reason}</span>
                     </div>
                 </div>
 
