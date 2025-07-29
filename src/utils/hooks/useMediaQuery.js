@@ -27,16 +27,22 @@ export const useMediaQuery = (query) => {
     return matches
 }
 
-// 检测是否为移动端（基于屏幕尺寸）
-export const useIsMobile = () => useMediaQuery('(max-width: 768px)')
-
 // 获取当前设备类型
 export const getDeviceType = () => {
     if (typeof window === 'undefined') return 'desktop'
 
-    const width = window.innerWidth
-    if (width < 768) return 'mobile'
-    if (width < 992) return 'tablet'
+    const userAgent = navigator.userAgent.toLowerCase()
+
+    // 检测移动设备
+    if (/android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile|tablet|phone/i.test(userAgent)) {
+        // 进一步区分手机和平板
+        if (/ipad|tablet/i.test(userAgent) ||
+            (/android/i.test(userAgent) && !/mobile/i.test(userAgent))) {
+            return 'tablet'
+        }
+        return 'mobile'
+    }
+
     return 'desktop'
 }
 

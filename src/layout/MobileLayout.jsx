@@ -52,7 +52,7 @@ import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getDeviceInfo } from '@/utils/hooks/useMediaQuery'
-import './MobileLayout.css'
+import './MobileLayout.less'
 
 const { Header, Content } = Layout
 const { Option } = Select
@@ -437,14 +437,13 @@ const MobileLayout = ({ children }) => {
     return (
         <Layout className="mobile-layout">
             {/* 测试less样式是否正常工作 */}
-            <div className="test-less-working">测试Less样式是否正常工作</div>
             <Header className="mobile-header">
                 <div className="mobile-header-content">
                     <div className="mobile-header-left">
                         <Button
                             type="text"
                             icon={<MenuOutlined />}
-                            onClick={() => setDrawerVisible(true)}
+                            onClick={() => setDrawerVisible(prevVisible => !prevVisible)}
                             className="menu-trigger"
                         />
                         <div
@@ -487,7 +486,7 @@ const MobileLayout = ({ children }) => {
             </Header>
 
             <Drawer
-                title="菜单"
+                // title="菜单"
                 placement="left"
                 onClose={() => setDrawerVisible(false)}
                 open={drawerVisible}
