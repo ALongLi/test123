@@ -198,45 +198,47 @@
 }
 
 .domain-dropdown-button {
-    flex: 1;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 12px;
-    border: 1px solid @border-color;
-    border-radius: 6px;
-    background: linear-gradient(135deg, @white 0%, @bg-lighter 100%);
-    transition: all 0.3s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    color: inherit;
+    flex: 1 !important;
+    height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 12px !important;
+    border: 1px solid @border-color !important;
+    border-radius: 6px !important;
+    background: linear-gradient(135deg, @white 0%, @bg-lighter 100%) !important;
+    background-color: @white !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    color: inherit !important;
 
     &:hover {
-        border-color: @primary-color;
-        background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
-        box-shadow: 0 2px 8px @shadow-primary;
-        transform: translateY(-1px);
-        color: @primary-color;
+        border-color: @primary-color !important;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%) !important;
+        background-color: #f0f9ff !important;
+        box-shadow: 0 2px 8px @shadow-primary !important;
+        transform: translateY(-1px) !important;
+        color: @primary-color !important;
     }
 
     .button-text {
-        flex: 1;
-        text-align: left;
-        margin-right: 8px;
-        font-weight: 500;
-        font-size: 13px;
-        color: @text-color;
+        flex: 1 !important;
+        text-align: left !important;
+        margin-right: 8px !important;
+        font-weight: 500 !important;
+        font-size: 13px !important;
+        color: @text-color !important;
     }
 
     .button-icon {
-        font-size: 11px;
-        color: @text-light;
-        transition: all 0.3s ease;
-        transform: rotate(0deg);
+        font-size: 11px !important;
+        color: @text-light !important;
+        transition: all 0.3s ease !important;
+        transform: rotate(0deg) !important;
 
         &.hover {
-            color: @primary-color;
-            transform: rotate(180deg);
+            color: @primary-color !important;
+            transform: rotate(180deg) !important;
         }
     }
 }
@@ -248,31 +250,33 @@
 }
 
 .footer-button {
-    flex: 1;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 500;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 4px @shadow-light;
-    background: linear-gradient(135deg, @white 0%, @bg-lighter 100%);
-    border: 1px solid @border-color;
-    color: @text-secondary;
+    flex: 1 !important;
+    height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    border-radius: 8px !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 2px 4px @shadow-light !important;
+    background: linear-gradient(135deg, @white 0%, @bg-lighter 100%) !important;
+    background-color: @white !important;
+    border: 1px solid @border-color !important;
+    color: @text-secondary !important;
 
     &:hover {
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-        background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
-        border-color: @primary-hover;
-        color: @primary-hover;
-        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%) !important;
+        background-color: #f0f9ff !important;
+        border-color: @primary-hover !important;
+        color: @primary-hover !important;
+        transform: translateY(-1px) !important;
     }
 
     .button-icon {
-        font-size: 16px;
-        margin-right: 4px;
+        font-size: 16px !important;
+        margin-right: 4px !important;
     }
 }
 
