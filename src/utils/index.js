@@ -14,7 +14,8 @@ export {
   deepClone,
   generateUUID,
   getFatEnv,
-  convertOfflineKeyToMap
+  convertOfflineKeyToMap,
+  isGoogleTrans
 } from './common'
 export { getEnv,getEnvMap } from './env'
 

@@ -36,6 +36,7 @@ import {
   isTeant,
   platform,
   platformEnum,
+  isGoogleTrans,
 } from '@/utils'
 import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
@@ -48,7 +49,7 @@ import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
-import { getFCP,getLCP} from '@/utils/performance'
+import { getFCP, getLCP } from '@/utils/performance'
 import * as metric from '@/utils/metric'
 const { Header, Sider, Content } = Layout
 const style = {
@@ -178,6 +179,59 @@ export default function Index() {
     // }
   }, [])
 
+  useEffect(() => {
+    // 保存原始方法
+    const originalRemoveChild = Node.prototype.removeChild
+    const originalInsertBefore = Node.prototype.insertBefore
+    const rewriteNode = () => {
+      // 重写 removeChild 方法
+      Node.prototype.removeChild = function (child) {
+        try {
+          if (child.parentNode === this) {
+            return originalRemoveChild.call(this, child)
+          }
+          return child
+        } catch (e) {
+          console.warn('removeChild error caught (likely due to Google Translate):', e)
+          return child
+        }
+      }
+
+      // 重写 insertBefore 方法
+      Node.prototype.insertBefore = function (newNode, referenceNode) {
+        try {
+          if (!referenceNode || referenceNode.parentNode === this) {
+            return originalInsertBefore.call(this, newNode, referenceNode)
+          }
+          return this.appendChild(newNode)
+        } catch (e) {
+          console.warn('insertBefore error caught (likely due to Google Translate):', e)
+          return this.appendChild(newNode)
+        }
+      }
+    }
+
+    // 1. 创建观察器实例
+    const observer = new MutationObserver((mutations) => {
+      const isTransGoogle = isGoogleTrans()
+      if (isTransGoogle) {
+        rewriteNode()
+      } else {
+        Node.prototype.removeChild = originalRemoveChild
+        Node.prototype.insertBefore = originalInsertBefore
+      }
+    })
+    // 2. 配置观察选项
+    const config = {
+      childList: true, // 监听子节点变化
+      subtree: true, // 监听所有后代节点
+    }
+
+    const targetNode = document.getElementById('current_tenant')
+    observer.observe(targetNode, config)
+
+  }, [])
+
   const handleStorageChange = (event) => {
     if (event.key == 'domainId') {
       // ctrlDownRef.current = false
@@ -195,19 +249,18 @@ export default function Index() {
   }, [])
 
   useEffect(() => {
-    const pageName=window.location.pathname
-    let timeOut=null
-    getFCP((value)=>{
-       if(value<5000){
+    const pageName = window.location.pathname
+    let timeOut = null
+    getFCP((value) => {
+      if (value < 5000) {
         //发现有很大的值比如：6676768787， 很大的一看就不正常，就不发送了
-        metric.add({type:"FCP",pageName:pageName},value)
-       }
-
+        metric.add({ type: 'FCP', pageName: pageName }, value)
+      }
     })
-     timeOut=getLCP((value)=>{
-      metric.add({type:"LCP",pageName:pageName},value)
+    timeOut = getLCP((value) => {
+      metric.add({ type: 'LCP', pageName: pageName }, value)
     })
-    return ()=>{
+    return () => {
       clearTimeout(timeOut)
     }
   }, [])
@@ -507,7 +560,9 @@ export default function Index() {
                         placement="bottomRight">
                         <div className="cFFFFFF mr20 fwb">
                           <RightCircleTwoTone className="fs16" />
-                          <span className="ml5">当前租户：</span>
+                          <span className="ml5" id="current_tenant">
+                            当前租户：
+                          </span>
                           <span className="fwb">{tenantDomain['rsk_tenant_name']}</span>
                           <CaretDownFilled className="fs11" />
                         </div>
