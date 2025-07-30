@@ -90,7 +90,6 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
           key.startsWith('DI_')
         ) {
           if (key.startsWith('DI_')) {
-            debugger
             element.flowResults.forEach(({ nodeResults, parentFlowId, flowId, ...flow }) => {
               let hilightNodes, version
               let typeCode
@@ -188,7 +187,6 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
           if (typeCode == 'DT') {
             result.push(newItem)
           } else if (typeCode == 'DI') {
-            debugger
             newItem.nodeId = element.nodeId
             result.push(newItem)
           } else {
