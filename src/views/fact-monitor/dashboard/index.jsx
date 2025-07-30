@@ -17,13 +17,19 @@ import { Button, Select, Space, message } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import useUrlState from '@/hooks/useUrlState'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper/index'
+import { getDeviceType } from '@/utils/hooks/useMediaQuery'
+import './index.css'
 
 const Grid = ({ goto, roles }) => {
   const [items, setItems] = useState([])
-
   const [now, setNow] = useState(Date.now())
   const [urlState, setUrlState] = useUrlState({})
   const byPassFlag = isCanOption(roles, ['biz_monitor:view', 'B00000104']) ? 'formal' : 'bypass' //有业务监控正式权限bypass传formal,否则传bypass
+
+  // 检测设备类型
+  const deviceType = getDeviceType()
+  const isMobile = deviceType === 'mobile'
+
   const [state, setState] = useSetState({
     opt: [],
     defaultValue: '',
@@ -33,6 +39,7 @@ const Grid = ({ goto, roles }) => {
     isShard: null, //  null 不展示按钮，true为共享，显示取消共享，false没共享，展示共享按钮
     isWatched: false,
   })
+
   const touchSensor = useSensor(TouchSensor, {
     activationConstraint: {
       delay: 250,
@@ -206,34 +213,40 @@ const Grid = ({ goto, roles }) => {
   return (
     <>
       <div className="dashboard">
-        <h2></h2>
+        {!isMobile && <h2></h2>}
+        <div style={{
+          display: 'flex',
+          width: isMobile ? '100%' : 'auto',
+          alignItems: 'flex-end',
+          flexDirection: 'row',
+          gap: '12px',
+          boxSizing: 'border-box'
+        }}>
+          <Select
+            key={now}
+            defaultValue={state.defaultValue}
+            value={state.defaultValue}
+            className="select"
+            style={{ flex: 1, minWidth: 0 }} // 添加minWidth: 0确保flex收缩正常工作
+            options={state.opt}
+            virtual={false}
+            showSearch
+            filterOption={(input, option) =>
+              (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+            onChange={handleChange}
+          />
 
-        <div style={{ display: 'flex' }}>
-          <Space>
-            <Select
-              key={now}
-              defaultValue={state.defaultValue}
-              value={state.defaultValue}
-              className="select"
-              options={state.opt}
-              virtual={false}
-              showSearch
-              filterOption={(input, option) =>
-                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-              }
-              onChange={handleChange}></Select>
-
-            <AuthWrapper auth={'B00000226'}>
-              <Space>{renderButton()}</Space>
-            </AuthWrapper>
-          </Space>
+          <AuthWrapper auth={'B00000226'}>
+            <Space style={{ flexShrink: 0, flexWrap: 'nowrap' }}>{renderButton()}</Space>
+          </AuthWrapper>
         </div>
       </div>
       <DndContext
         sensors={sensors}
         // collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
-        // modifiers={[restrictToFirstScrollableAncestor]}
+      // modifiers={[restrictToFirstScrollableAncestor]}
       >
         <div className="grid-group">
           <SortableContext items={items} strategy={rectSortingStrategy}>
@@ -249,6 +262,7 @@ const Grid = ({ goto, roles }) => {
                     canEdit={state?.canEdit}
                     item={item}
                     bypass={byPassFlag}
+                    isMobile={isMobile}
                   />
                 )
               })}

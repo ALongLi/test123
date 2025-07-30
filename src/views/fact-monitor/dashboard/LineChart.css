@@ -9,3 +9,76 @@
     background: rgb(230, 244, 255) !important;
   }
 }
+
+/* LineChart 移动端样式 */
+@media (max-width: 768px) {
+
+  /* 图表容器 */
+  .line-chart-container {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+  }
+
+  /* 图表标题 */
+  .line-chart-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  /* 图表内容 */
+  .line-chart-content {
+    width: 100%;
+    height: calc(100% - 40px);
+  }
+
+  /* 表格样式调整 */
+  .line-chart-table {
+    font-size: 12px;
+  }
+
+  .line-chart-table .ant-table-thead>tr>th {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .line-chart-table .ant-table-tbody>tr>td {
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  /* 图表工具提示 */
+  .line-chart-tooltip {
+    font-size: 12px;
+  }
+
+  /* 图例样式 */
+  .line-chart-legend {
+    font-size: 11px;
+    margin-top: 8px;
+  }
+
+  /* 响应式调整 */
+  @media (max-width: 480px) {
+    .line-chart-container {
+      min-height: 180px;
+    }
+
+    .line-chart-title {
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .line-chart-table .ant-table-thead>tr>th {
+      padding: 6px 3px;
+      font-size: 11px;
+    }
+
+    .line-chart-table .ant-table-tbody>tr>td {
+      padding: 4px 3px;
+      font-size: 10px;
+    }
+  }
+}

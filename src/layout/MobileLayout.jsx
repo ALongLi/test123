@@ -57,6 +57,7 @@ const MobileLayout = () => {
     const [notice, setNotice] = useState({})
     const [debugModalVisible, setDebugModalVisible] = useState(false)
     const [nseClickCount, setNseClickCount] = useState(0)
+    const [nseClickTimer, setNseClickTimer] = useState(null)
     const [hoverStates, setHoverStates] = useState({
         tenantButton: false,
         domainButton: false,
@@ -113,20 +114,37 @@ const MobileLayout = () => {
         getconfig()
     }, [])
 
+    // 组件卸载时清理定时器
+    useEffect(() => {
+        return () => {
+            if (nseClickTimer) {
+                clearTimeout(nseClickTimer)
+            }
+        }
+    }, [nseClickTimer])
+
     // 处理NSE图标点击
     const handleNseClick = () => {
+        // 清除之前的定时器
+        if (nseClickTimer) {
+            clearTimeout(nseClickTimer)
+        }
+
         const newCount = nseClickCount + 1
         setNseClickCount(newCount)
 
         if (newCount >= 5) {
             setDebugModalVisible(true)
             setNseClickCount(0) // 重置计数
+            setNseClickTimer(null) // 清除定时器引用
+        } else {
+            // 3秒后重置计数
+            const timer = setTimeout(() => {
+                setNseClickCount(0)
+                setNseClickTimer(null)
+            }, 3000)
+            setNseClickTimer(timer)
         }
-
-        // 3秒后重置计数
-        setTimeout(() => {
-            setNseClickCount(0)
-        }, 3000)
     }
 
     // 获取调试信息

@@ -9,8 +9,9 @@ import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Space, message } from 'antd'
 
 import LineChart from './LineChart'
+import './GridItem.css'
 
-const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypass }) => {
+const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypass, isMobile }) => {
   const sortable = useSortable({ ...item, id: item.id })
 
   const [graphData, setGraphData] = useState([])
@@ -52,8 +53,8 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
               style={
                 item.enabled === false
                   ? {
-                      color: 'red',
-                    }
+                    color: 'red',
+                  }
                   : {}
               }>
               {item.label}
@@ -63,10 +64,11 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
         bordered={false}
         size="small"
         extra={
-          <Space>
+          <Space size={isMobile ? 'small' : 'middle'}>
             {canEdit && (
               <>
                 <Button
+                  size={isMobile ? 'small' : 'middle'}
                   icon={<DeleteOutlined />}
                   onClick={async () => {
                     await removeWidgets({
@@ -78,6 +80,7 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
                   }}
                 />
                 <Button
+                  size={isMobile ? 'small' : 'middle'}
                   icon={<EditOutlined />}
                   onClick={() => {
                     goto(`/fact-monitor/definition/details?type=edit&id=${item.id}`)
@@ -86,6 +89,7 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
               </>
             )}
             <Button
+              size={isMobile ? 'small' : 'middle'}
               icon={<FullscreenOutlined />}
               onClick={() => {
                 // goto(`/fact-monitor/dashboard/graph?id=${item.id}&bypass=${bypass}`)

@@ -133,14 +133,6 @@ export const logStyleStatus = () => {
     const mobileResult = checkMobileStyles()
     const lessResult = checkLessCompilation()
 
-    console.group('📊 样式加载状态检查')
-    console.log('🎨 Antd样式:', antdResult.loaded ? '✅ 已加载' : '❌ 未加载', antdResult)
-    console.log('🎯 自定义样式:', customResult.loaded ? '✅ 已加载' : '❌ 未加载', customResult)
-    console.log('📱 移动端样式:', mobileResult.loaded ? '✅ 已加载' : '❌ 未加载', mobileResult)
-    console.log('⚙️ Less编译:', lessResult.loaded ? '✅ 已编译' : '❌ 未编译', lessResult)
-    console.log('🌍 环境:', process.env.NODE_ENV)
-    console.groupEnd()
-
     return {
         antd: antdResult,
         custom: customResult,
