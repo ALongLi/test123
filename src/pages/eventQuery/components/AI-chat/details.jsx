@@ -348,7 +348,7 @@ const ChatContent = ({ onClose }) => {
                 <Button
                     style={{ height: 35 }}
                     type='primary'
-                    onClick={startChat}
+                    onClick={() => startChat()}
                     loading={chat.isLoading}
                     disabled={chat.userInput.length === 0}
                 >
