@@ -1,5 +1,4 @@
 import { useState } from 'react'
-
 import moment from 'moment'
 import { getGraphData, removeWidgets } from '@/services/fact-monitor/dashboard'
 import { DeleteOutlined, EditOutlined, FullscreenOutlined } from '@ant-design/icons'
@@ -13,14 +12,18 @@ import './GridItem.css'
 
 const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypass, isMobile }) => {
   const sortable = useSortable({ ...item, id: item.id })
-
   const [graphData, setGraphData] = useState([])
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = sortable
 
-  const style = {
+  // 移动端禁用拖拽
+  const mobileDisabled = isMobile;
+
+  // 条件样式：移动端使用空样式，非移动端使用拖拽变换样式
+  const style = mobileDisabled ? {} : {
     transform: CSS.Transform.toString(transform),
     transition,
   }
+
   useAsyncEffect(async () => {
     if (item.id) {
       const { body } = await getGraphData({
@@ -41,11 +44,15 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
 
   return (
     <div
-      ref={setNodeRef}
+      ref={mobileDisabled ? null : setNodeRef}  // 移动端不设置拖拽节点引用
       style={style}
-      {...attributes}
-      {...listeners}
-      className={isDragging ? 'grid-item-active' : 'grid-item'}>
+      {...(mobileDisabled ? {} : attributes)}   // 移动端不传递拖拽属性
+      {...(mobileDisabled ? {} : listeners)}    // 移动端不传递拖拽监听器
+      className={
+        mobileDisabled
+          ? 'grid-item'  // 移动端始终使用基础样式
+          : (isDragging ? 'grid-item-active' : 'grid-item')  // 非移动端根据拖拽状态变化
+      }>
       <Card
         title={
           <>
@@ -92,7 +99,6 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
               size={isMobile ? 'small' : 'middle'}
               icon={<FullscreenOutlined />}
               onClick={() => {
-                // goto(`/fact-monitor/dashboard/graph?id=${item.id}&bypass=${bypass}`)
                 window.open(
                   `/fact-monitor/dashboard/graph?id=${item.id}&label=${item.label}&bypass=${bypass}`
                 )

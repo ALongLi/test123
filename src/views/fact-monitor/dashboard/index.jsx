@@ -230,7 +230,7 @@ const Grid = ({ goto, roles }) => {
             style={{ flex: 1, minWidth: 0 }} // 添加minWidth: 0确保flex收缩正常工作
             options={state.opt}
             virtual={false}
-            showSearch
+            showSearch={!isMobile}
             filterOption={(input, option) =>
               (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
             }
