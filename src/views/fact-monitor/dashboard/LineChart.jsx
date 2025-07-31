@@ -15,6 +15,7 @@ export default function LineChart({
   bypass,
   date,
   type = 'small',
+  isMobile = false,
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
@@ -263,7 +264,9 @@ export default function LineChart({
           minInterval: 60 * 1000,
           alignTicks: true,
           axisLabel: {
-            show: type == 'large' ? true : false,
+            show: type === 'large' || isMobile,  // 移动端强制显示
+            interval: 'auto',
+            rotate: isMobile ? 45 : 0,          // 移动端旋转标签避免重叠
             formatter: (value) => {
               return echarts.time.format(value, '{HH}:{mm}', false);
             }
@@ -338,7 +341,9 @@ export default function LineChart({
         chartInstance.setOption({
           xAxis: {
             axisLabel: {
-              show: type == 'large' ? true : false,
+              show: type === 'large' || isMobile,
+              interval: 'auto',
+              rotate: isMobile ? 45 : 0,       // 移动端旋转标签避免重叠
               formatter: (value) => {
                 return echarts.time.format(value, '{HH}:{mm}', false);
               }
@@ -349,8 +354,9 @@ export default function LineChart({
         chartInstance.setOption({
           xAxis: {
             axisLabel: {
-              show: type == 'large' ? true : false,
+              show: type === 'large' || isMobile,
               interval: 'auto',
+              rotate: isMobile ? 45 : 0,       // 移动端旋转标签避免重叠
               formatter: (value) => {
                 return echarts.time.format(value, '{HH}:{mm}', false);
               }

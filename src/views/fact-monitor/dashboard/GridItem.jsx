@@ -106,7 +106,7 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
             />
           </Space>
         }>
-        <LineChart showTable={false} graphData={graphData} height={200} />
+        <LineChart showTable={false} graphData={graphData} height={200} isMobile={isMobile} />
       </Card>
     </div>
   )

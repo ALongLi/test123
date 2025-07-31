@@ -9,7 +9,8 @@ import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
 import { RollbackOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import isEqual from 'lodash/isEqual';
+import isEqual from 'lodash/isEqual'
+import { getDeviceType } from '@/utils/hooks/useMediaQuery'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
@@ -24,6 +25,10 @@ export default function Graph({ roles, query }) {
   const navigate = useNavigate()
   const searchParams = new URL(location.href).searchParams
   const id = searchParams.get('id') || ''
+
+  // 检测设备类型
+  const deviceType = getDeviceType()
+  const isMobile = deviceType === 'mobile'
   const handleGraphData = useCallback(async (bypass) => {
     const { body: basicInfo } = await getDefInfo({ id })
     const label = searchParams.get('label') || basicInfo?.name || ''
@@ -85,17 +90,20 @@ export default function Graph({ roles, query }) {
         extra={
           <Space>
             <Button
-              icon={<RollbackOutlined />}
               onClick={() => {
                 navigate('/fact-monitor/definition?name=' + nameRef.current)
-              }}>
+              }}
+            >
               返回
             </Button>
           </Space>
         }>
         <AuthWrapper auth={['biz_monitor:edit', 'B00000233']}>
           <div className="tar mb10">
-            <Button target="_blank" href={`/fact-monitor/definition/details?type=edit&id=${id}`}>
+            <Button
+              size={isMobile ? 'small' : 'middle'}
+              target="_blank"
+              href={`/fact-monitor/definition/details?type=edit&id=${id}`}>
               编辑图表
             </Button>
           </div>
@@ -106,6 +114,7 @@ export default function Graph({ roles, query }) {
             {/* <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button> */}
             <Segmented
               value={bypass}
+              size={isMobile ? 'small' : 'middle'}
               options={[
                 isCanOption(roles, ['biz_monitor:view', 'B00000104'])
                   ? {
@@ -136,12 +145,21 @@ export default function Graph({ roles, query }) {
         <div
           style={{
             display: 'flex',
+            flexDirection: 'column'
           }}>
-          <Space>
+          <Space size={isMobile ? 'small' : 'middle'}>
             <Input.Group compact>
-              <Input style={{ width: '70px' }} readOnly disabled defaultValue="预测线" />
+              <Input
+                style={{ width: '70px' }}
+                size={isMobile ? 'small' : 'middle'}
+                readOnly
+                disabled
+                defaultValue="预测线"
+              />
               <Select
                 defaultValue="basic"
+                size={isMobile ? 'small' : 'middle'}
+                // style={{ width: isMobile ? '100px' : 'auto' }}
                 options={[
                   {
                     label: '不显示',
@@ -167,18 +185,23 @@ export default function Graph({ roles, query }) {
               allowClear={false}
               defaultValue={moment(Date.now())}
               disabledDate={disabledDate}
+              size={isMobile ? 'small' : 'middle'}
+              style={{ width: isMobile ? '120px' : 'auto' }}
               onChange={(date, dateString) => {
                 setDate(dateString)
               }}
             />
           </Space>
-          <div
-            style={{
-              marginLeft: 'calc(50% - 400px)',
-              fontSize: '20px',
-            }}>
-            {nameRef.current}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div
+              style={{
+                fontSize: '20px',
+                marginTop: '10px',
+              }}>
+              {nameRef.current}
+            </div>
           </div>
+
         </div>
 
         <LineChart
@@ -188,6 +211,7 @@ export default function Graph({ roles, query }) {
           dataType={type}
           graphData={graphData}
           height={400}
+          isMobile={isMobile}
         />
       </Card>
     </>
