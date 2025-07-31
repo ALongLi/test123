@@ -9,6 +9,8 @@ import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
 import './index.ctc.css'
+import '../common-mobile.css'
+import { isMobile } from '@/utils/hooks/useMediaQuery'
 
 function Index(props) {
   const { goto, roles, eventPoint } = props
@@ -67,17 +69,18 @@ function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: 200,
+      width: isMobile() ? 100 : 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
+      className: 'operation-column',
       render: (_, record) => {
         return [
           <>
             <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
-                onClick={()=>window.open(`/fact-monitor/dashboard/attrGraph?id=${record.id}&epNo=${record.epNo}`)}
+                onClick={() => window.open(`/fact-monitor/dashboard/attrGraph?id=${record.id}&epNo=${record.epNo}`)}
               >
                 图表
               </LinkButton>
@@ -85,7 +88,7 @@ function Index(props) {
             <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
-                onClick={()=>window.open(`/fact-monitor/attribute/details?type=view&id=${record.id}`)}
+                onClick={() => window.open(`/fact-monitor/attribute/details?type=view&id=${record.id}`)}
               >
                 查看
               </LinkButton>
@@ -93,7 +96,7 @@ function Index(props) {
             <AuthWrapper auth={['attr_monitor:edit', 'B00000111']}>
               <LinkButton
                 key="edit"
-                onClick={()=>window.open(`/fact-monitor/attribute/details?type=edit&id=${record.id}`)}
+                onClick={() => window.open(`/fact-monitor/attribute/details?type=edit&id=${record.id}`)}
               >
                 修改
               </LinkButton>

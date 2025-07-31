@@ -10,6 +10,8 @@ import { useCallback, useRef, useState } from 'react'
 import EditorForm from './Form'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getAllRiskDomains } from '@/services/common'
+import '../common-mobile.css'
+import { isMobile } from '@/utils/hooks/useMediaQuery'
 
 export default function Manager({ goto }) {
   const actionRef = useRef()
@@ -76,13 +78,14 @@ export default function Manager({ goto }) {
     {
       title: '操作',
       key: 'option',
-      width: 200,
+      width: isMobile() ? 70 : 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
+      className: 'operation-column',
       render: (_, record) => [
         <AuthWrapper key="edit" auth={['B00000232']}>
-          <LinkButton key="look"   onClick={()=>window.open(`/fact-monitor/dashboard?id=${record.id}`)}>
+          <LinkButton key="look" onClick={() => window.open(`/fact-monitor/dashboard?id=${record.id}`)}>
             查看
           </LinkButton>
         </AuthWrapper>,
@@ -206,9 +209,9 @@ export default function Manager({ goto }) {
           ],
         }}
         manualRequest={false}
-        // scroll={{
-        //   x: 1500,
-        // }}
+        scroll={{
+          x: 1200,
+        }}
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
