@@ -19,11 +19,11 @@ import React, {
 } from 'react'
 import './index.scss'
 import ChatContent from '../../AI-chat/details'
-import { useSelector, useDispatch } from "react-redux"
-import { turnLogShow, closeLogShow } from "@/store/stateSlice/AIChat"
+import { get } from '@/services/request'
+import { getQConfig } from '@/services/common'
 
 export default function logDetail(props) {
-  const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
+  const { logDetail = [], collapseLimit, attributeAndFeature, fullShow, logShow, changeLogShow } = props || {}
   // console.log('值数据', attributeAndFeature)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
@@ -36,8 +36,6 @@ export default function logDetail(props) {
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
   const timeoutRef = useRef(null) //绑定定时器，方便清除
   const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null }) //绑定监听的事件，方便清除
-  const { fullShow, logShow } = useSelector((state) => state.aiChat)
-  const dispatch = useDispatch()
 
   useEffect(() => {
     return () => {
@@ -604,34 +602,35 @@ export default function logDetail(props) {
       }
       return <TreeNode {...item} />
     })
-
-  const handleTurnOn = () => {
-    if (fullShow) return
+  const handleTurn = (val) => {
+    if (val && fullShow) return
     else if (!fullShow && !logShow) {
-      setShowChat(true)
-      dispatch(turnLogShow())
+      setShowChat(val)
+      changeLogShow(val)
     }
-  }
-
-  const handleTurnOff = () => {
-    setShowChat(false)
-    dispatch(closeLogShow())
+    else {
+      setShowChat(val)
+    }
   }
 
   useEffect(() => {
     return () => {
-      dispatch(closeLogShow())
+      setShowChat(false)
+      changeLogShow(false)
     }
   }, [])
 
-  const isAllow = () => {
-    const allowList = ['whh吴好好', 'sal孙傲林', 'ctc陈廷墀', 'zjw张继伟', 'mhs孟海山']
-    const { userInfo } = useSelector(({ common }) => ({
-      userInfo: common.userInfo || {},
-    }))
-    if (allowList.includes(userInfo.userName)) return true
-    const pureNames = allowList.map(item => item.replace(/^[a-z]+/, ''))
-    return pureNames.some(pureName => userInfo.userName.includes(pureName))
+  const isAllow = async () => {
+    try {
+      const { data: allowList } = await getQConfig('attrbuteApprover')
+      const aiChatAllowList = allowList.aiChatAllowList
+      const userResponse = await get({ url: 'user/info' })
+      const employeeNo = userResponse.body.employeeNo
+      return aiChatAllowList.includes(employeeNo)
+    } catch (error) {
+      console.error('检查用户权限时出错:', error)
+      return false
+    }
   }
 
   const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
@@ -646,10 +645,11 @@ export default function logDetail(props) {
       <>
         <div className="headCon">
           跟踪日志
-          {isAllow() && <div className='aiChat' onClick={handleTurnOn}>
-            <RobotOutlined className='aiChatIcon' />
-            <div className='aiChatTitle'>ask AI</div>
-          </div>}
+          {isAllow() &&
+            <div className='aiChat' onClick={() => handleTurn(true)}>
+              <RobotOutlined className='aiChatIcon' />
+              <div className='aiChatTitle'>ask AI</div>
+            </div>}
           <div className="switchContainer">
             <Switch
               checkedChildren="展开"
@@ -696,7 +696,7 @@ export default function logDetail(props) {
             })}
           </div>
         </div>
-        {showChat && <ChatContent onClose={handleTurnOff} />}
+        {showChat && <ChatContent onClose={() => handleTurn(false)} />}
       </>
     )
   })

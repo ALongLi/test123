@@ -35,7 +35,7 @@ import './details.ctc.css'
 import EventSplit from './components/EventSplit'
 import * as clogging from '@/utils/clogging'
 import AIChat from './components/AI-chat'
-import { useSelector } from 'react-redux'
+import { get } from '@/services/request'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
@@ -52,6 +52,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
+  const [show, setShow] = useState({ fullShow: false, logShow: false })
   //属性列表切换
   const [switchVal, setSwitchVal] = useState({
     onlyDefault: false, //只看默认值
@@ -1488,6 +1489,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
+              fullShow={show.fullShow}
+              logShow={show.logShow}
+              changeLogShow={(val) => { setShow(prev => ({ ...prev, logShow: val })) }}
             />
           )}
         </>
@@ -1507,6 +1511,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
+              fullShow={show.fullShow}
+              logShow={show.logShow}
+              changeLogShow={(val) => { setShow(prev => ({ ...prev, logShow: val })) }}
             />
           )}
         </>
@@ -1514,14 +1521,17 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   ]
 
-  const isAllow = () => {
-    const allowList = ['whh吴好好', 'sal孙傲林', 'ctc陈廷墀', 'zjw张继伟', 'mhs孟海山']
-    const { userInfo } = useSelector(({ common }) => ({
-      userInfo: common.userInfo || {},
-    }))
-    if (allowList.includes(userInfo.userName)) return true
-    const pureNames = allowList.map(item => item.replace(/^[a-z]+/, ''))
-    return pureNames.some(pureName => userInfo.userName.includes(pureName))
+  const isAllow  = async () => {
+    try {
+      const { data: allowList } = await getQConfig('attrbuteApprover')
+      const aiChatAllowList = allowList.aiChatAllowList
+      const userResponse = await get({ url: 'user/info' })
+      const employeeNo = userResponse.body.employeeNo
+      return aiChatAllowList.includes(employeeNo)
+    } catch (error) {
+      console.error('检查用户权限时出错:', error)
+      return false
+    }
   }
 
   return (
@@ -1593,7 +1603,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
-        {isAllow() && <AIChat />}
+        {isAllow() &&
+          <AIChat
+            changeShow={(val) => { setShow(prev => ({ ...prev, fullShow: val })) }}
+            logShow={show.logShow}
+          />}
       </div>
     </>
   )
