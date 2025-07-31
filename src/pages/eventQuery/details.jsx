@@ -1550,7 +1550,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         width: '20%',
                         sorter: (a, b) => {
                           // false排在true前面（错误在前）
-                          if (a.result === b.result) return a.path.localeCompare(b.path);
+                          if (a.result === b.result) return a?.path?.localeCompare(b?.path);
                           return a.result ? 1 : -1;
                         },
                         defaultSortOrder: 'ascend',
