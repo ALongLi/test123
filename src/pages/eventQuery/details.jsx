@@ -1,5 +1,5 @@
 import { withNavigation } from '@/components/BasePage'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { view } from '@/services/event-query'
 import { getQConfig } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
@@ -52,7 +52,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
-  const [show, setShow] = useState({ fullShow: false, logShow: false })
+  const [show, setShow] = useState({ fullShow: false, logShow: false, isAllow: false })
   //属性列表切换
   const [switchVal, setSwitchVal] = useState({
     onlyDefault: false, //只看默认值
@@ -1521,7 +1521,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   ]
 
-  const isAllow  = async () => {
+  const isAllow = async () => {
     try {
       const { data: allowList } = await getQConfig('attrbuteApprover')
       const aiChatAllowList = allowList.aiChatAllowList
@@ -1533,6 +1533,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       return false
     }
   }
+
+  useEffect(() => {
+    isAllow().then(res => setShow(prev => ({ ...prev, isAllow: res })))
+  }, [])
 
   return (
     <>
@@ -1603,7 +1607,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
-        {isAllow() &&
+        {show.isAllow &&
           <AIChat
             changeShow={(val) => { setShow(prev => ({ ...prev, fullShow: val })) }}
             logShow={show.logShow}

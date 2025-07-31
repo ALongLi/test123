@@ -21,6 +21,7 @@ import './index.scss'
 import ChatContent from '../../AI-chat/details'
 import { get } from '@/services/request'
 import { getQConfig } from '@/services/common'
+import { log } from 'console'
 
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature, fullShow, logShow, changeLogShow } = props || {}
@@ -28,6 +29,7 @@ export default function logDetail(props) {
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [showChat, setShowChat] = useState(false)
+  const [allow, setAllow] = useState(false)
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null)
   const marginElementRef = useRef(null)
@@ -603,13 +605,13 @@ export default function logDetail(props) {
       return <TreeNode {...item} />
     })
   const handleTurn = (val) => {
-    if (val && fullShow) return
+    if (val && (fullShow || logShow)) return
     else if (!fullShow && !logShow) {
       setShowChat(val)
       changeLogShow(val)
-    }
-    else {
+    }else if (!val && logShow) {
       setShowChat(val)
+      changeLogShow(val)
     }
   }
 
@@ -633,6 +635,10 @@ export default function logDetail(props) {
     }
   }
 
+  useEffect(() => {
+    isAllow().then(res => setAllow(res))
+  }, [])
+
   const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
     let outerLayerExpand = {}
     logDetail?.map(
@@ -645,7 +651,7 @@ export default function logDetail(props) {
       <>
         <div className="headCon">
           跟踪日志
-          {isAllow() &&
+          {allow &&
             <div className='aiChat' onClick={() => handleTurn(true)}>
               <RobotOutlined className='aiChatIcon' />
               <div className='aiChatTitle'>ask AI</div>
