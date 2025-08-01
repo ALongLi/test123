@@ -16,7 +16,7 @@ import {
   Input,
   Tree,
 } from 'antd'
-import { RightOutlined, LeftOutlined } from '@ant-design/icons'
+import { RightOutlined, LeftOutlined, RobotOutlined } from '@ant-design/icons'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -34,8 +34,8 @@ import './index.scss'
 import './details.ctc.css'
 import EventSplit from './components/EventSplit'
 import * as clogging from '@/utils/clogging'
-import AIChat from './components/AI-chat'
-import { get } from '@/services/request'
+import ChatContent from './components/AI-chat/index'
+import { useSelector } from 'react-redux'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
@@ -52,7 +52,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
-  const [show, setShow] = useState({ fullShow: false, logShow: false, isAllow: false })
+  const [hasShow, setHasShow] = useState(false)
+  const [showChat, setShowChat] = useState(false)
+
   //属性列表切换
   const [switchVal, setSwitchVal] = useState({
     onlyDefault: false, //只看默认值
@@ -96,6 +98,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   //日志大文件上限
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
+  const userInfo = useSelector((state) => state.common?.userInfo)
 
   useAsyncEffect(async () => {
     const { eventId } = query || {}
@@ -1489,9 +1492,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
-              fullShow={show.fullShow}
-              logShow={show.logShow}
-              changeLogShow={(val) => { setShow(prev => ({ ...prev, logShow: val })) }}
+              hasShow={hasShow}
+              changeShow={(val) => { setHasShow(val) }}
             />
           )}
         </>
@@ -1511,9 +1513,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
-              fullShow={show.fullShow}
-              logShow={show.logShow}
-              changeLogShow={(val) => { setShow(prev => ({ ...prev, logShow: val })) }}
+              hasShow={hasShow}
+              changeShow={(val) => { setHasShow(val) }}
             />
           )}
         </>
@@ -1521,13 +1522,19 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   ]
 
+  const handleTurn = (val) => {
+    if (hasShow && val) return
+    if (showChat !== val) {
+      setShowChat(val)
+      setHasShow(val)
+    }
+  }
+
   const isAllow = async () => {
     try {
       const { data: allowList } = await getQConfig('attrbuteApprover')
       const aiChatAllowList = allowList.aiChatAllowList
-      const userResponse = await get({ url: 'user/info' })
-      const employeeNo = userResponse.body.employeeNo
-      return aiChatAllowList.includes(employeeNo)
+      return aiChatAllowList.includes(userInfo.employeeNo)
     } catch (error) {
       console.error('检查用户权限时出错:', error)
       return false
@@ -1535,7 +1542,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   }
 
   useEffect(() => {
-    isAllow().then(res => setShow(prev => ({ ...prev, isAllow: res })))
+    isAllow().then(res => setShowChat(false))
   }, [])
 
   return (
@@ -1607,12 +1614,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
-        {show.isAllow &&
-          <AIChat
-            changeShow={(val) => { setShow(prev => ({ ...prev, fullShow: val })) }}
-            logShow={show.logShow}
-          />}
       </div>
+      {isAllow && <RobotOutlined
+        className='chat-icon'
+        onClick={() => { handleTurn(true) }}
+      />}
+      {showChat && <ChatContent onClose={() => handleTurn(false)} />}
     </>
   )
 })

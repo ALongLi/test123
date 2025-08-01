@@ -18,13 +18,12 @@ import React, {
   useState,
 } from 'react'
 import './index.scss'
-import ChatContent from '../../AI-chat/details'
-import { get } from '@/services/request'
+import ChatContent from '../../AI-chat/index'
 import { getQConfig } from '@/services/common'
-import { log } from 'console'
+import { useSelector } from 'react-redux'
 
 export default function logDetail(props) {
-  const { logDetail = [], collapseLimit, attributeAndFeature, fullShow, logShow, changeLogShow } = props || {}
+  const { logDetail = [], collapseLimit, attributeAndFeature, hasShow, changeShow } = props || {}
   // console.log('值数据', attributeAndFeature)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
@@ -38,6 +37,7 @@ export default function logDetail(props) {
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
   const timeoutRef = useRef(null) //绑定定时器，方便清除
   const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null }) //绑定监听的事件，方便清除
+  const userInfo = useSelector((state) => state.common?.userInfo)
 
   useEffect(() => {
     return () => {
@@ -58,6 +58,8 @@ export default function logDetail(props) {
         tooltipContainerRef.current = null
       }
       isHoverTooltipRef.current = null
+      setShowChat(false)
+      changeShow(false)
     }
   }, [])
 
@@ -604,31 +606,20 @@ export default function logDetail(props) {
       }
       return <TreeNode {...item} />
     })
+
   const handleTurn = (val) => {
-    if (val && (fullShow || logShow)) return
-    else if (!fullShow && !logShow) {
+    if (hasShow && val) return
+    if (showChat !== val) {
       setShowChat(val)
-      changeLogShow(val)
-    }else if (!val && logShow) {
-      setShowChat(val)
-      changeLogShow(val)
+      changeShow(val)
     }
   }
-
-  useEffect(() => {
-    return () => {
-      setShowChat(false)
-      changeLogShow(false)
-    }
-  }, [])
 
   const isAllow = async () => {
     try {
       const { data: allowList } = await getQConfig('attrbuteApprover')
       const aiChatAllowList = allowList.aiChatAllowList
-      const userResponse = await get({ url: 'user/info' })
-      const employeeNo = userResponse.body.employeeNo
-      return aiChatAllowList.includes(employeeNo)
+      return aiChatAllowList.includes(userInfo.employeeNo)
     } catch (error) {
       console.error('检查用户权限时出错:', error)
       return false
