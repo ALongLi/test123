@@ -180,56 +180,61 @@ export default function Index() {
   }, [])
 
   useEffect(() => {
-    // 保存原始方法
-    const originalRemoveChild = Node.prototype.removeChild
-    const originalInsertBefore = Node.prototype.insertBefore
-    const rewriteNode = () => {
-      // 重写 removeChild 方法
-      Node.prototype.removeChild = function (child) {
-        try {
-          if (child.parentNode === this) {
-            return originalRemoveChild.call(this, child)
+    try {
+      // 保存原始方法
+      const originalRemoveChild = Node.prototype.removeChild
+      const originalInsertBefore = Node.prototype.insertBefore
+      const rewriteNode = () => {
+        // 重写 removeChild 方法
+        Node.prototype.removeChild = function (child) {
+          try {
+            if (child.parentNode === this) {
+              return originalRemoveChild.call(this, child)
+            }
+            return child
+          } catch (e) {
+            console.warn('removeChild error caught (likely due to Google Translate):', e)
+            return child
           }
-          return child
-        } catch (e) {
-          console.warn('removeChild error caught (likely due to Google Translate):', e)
-          return child
+        }
+
+        // 重写 insertBefore 方法
+        Node.prototype.insertBefore = function (newNode, referenceNode) {
+          try {
+            if (!referenceNode || referenceNode.parentNode === this) {
+              return originalInsertBefore.call(this, newNode, referenceNode)
+            }
+            return this.appendChild(newNode)
+          } catch (e) {
+            console.warn('insertBefore error caught (likely due to Google Translate):', e)
+            return this.appendChild(newNode)
+          }
         }
       }
 
-      // 重写 insertBefore 方法
-      Node.prototype.insertBefore = function (newNode, referenceNode) {
-        try {
-          if (!referenceNode || referenceNode.parentNode === this) {
-            return originalInsertBefore.call(this, newNode, referenceNode)
-          }
-          return this.appendChild(newNode)
-        } catch (e) {
-          console.warn('insertBefore error caught (likely due to Google Translate):', e)
-          return this.appendChild(newNode)
+      // 1. 创建观察器实例
+      const observer = new MutationObserver((mutations) => {
+        const isTransGoogle = isGoogleTrans()
+        if (isTransGoogle) {
+          rewriteNode()
+        } else {
+          Node.prototype.removeChild = originalRemoveChild
+          Node.prototype.insertBefore = originalInsertBefore
         }
+      })
+      // 2. 配置观察选项
+      const config = {
+        childList: true, // 监听子节点变化
+        subtree: true, // 监听所有后代节点
       }
-    }
 
-    // 1. 创建观察器实例
-    const observer = new MutationObserver((mutations) => {
-      const isTransGoogle = isGoogleTrans()
-      if (isTransGoogle) {
-        rewriteNode()
-      } else {
-        Node.prototype.removeChild = originalRemoveChild
-        Node.prototype.insertBefore = originalInsertBefore
+      const targetNode = document.getElementById('current_tenant')
+      if (targetNode) {
+        observer.observe(targetNode, config)
       }
-    })
-    // 2. 配置观察选项
-    const config = {
-      childList: true, // 监听子节点变化
-      subtree: true, // 监听所有后代节点
+    } catch (err) {
+      console.error(err)
     }
-
-    const targetNode = document.getElementById('current_tenant')
-    observer.observe(targetNode, config)
-
   }, [])
 
   const handleStorageChange = (event) => {
