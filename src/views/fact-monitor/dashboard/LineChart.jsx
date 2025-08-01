@@ -234,7 +234,7 @@ export default function LineChart({
         bottom: 0,
       },
       toolbox: {
-        show: type == 'large' ? true : false,
+        show: type == 'large' && !isMobile,
         feature: {
           dataZoom: {
             yAxisIndex: 'none',
@@ -264,13 +264,12 @@ export default function LineChart({
           minInterval: 60 * 1000,
           alignTicks: true,
           axisLabel: {
-            show: type === 'large' || isMobile,  // 移动端强制显示
+            show: type === 'large',
             interval: 'auto',
             rotate: isMobile ? 45 : 0,          // 移动端旋转标签避免重叠
             formatter: (value) => {
               return echarts.time.format(value, '{HH}:{mm}', false);
             }
-
           },
         },
       ],
@@ -304,7 +303,7 @@ export default function LineChart({
         type: 'line',
         showSymbol: item.dataType === 'hitRate',
         yAxisIndex: item.dataType === 'hitRate' ? 1 : 0,
-        xAxisIndex: item.dataType === 'hitRate' ? 0 : 0,
+        xAxisIndex: 0,
         data: item.data,
       })),
     }
@@ -440,7 +439,11 @@ export default function LineChart({
 
   return (
     <>
-      <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>
+      <div
+        ref={chartRef}
+        className="chart"
+        style={{ width: '100%', height: height }}
+      ></div>
       {showTable && (
         <Table
           dataSource={graphData.filter((item) => item.dataType == 'basic')}
