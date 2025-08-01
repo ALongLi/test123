@@ -23,12 +23,10 @@ import { getQConfig } from '@/services/common'
 import { useSelector } from 'react-redux'
 
 export default function logDetail(props) {
-  const { logDetail = [], collapseLimit, attributeAndFeature, hasShow, changeShow } = props || {}
+  const { logDetail = [], collapseLimit, attributeAndFeature, showChat } = props || {}
   // console.log('值数据', attributeAndFeature)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
-  const [showChat, setShowChat] = useState(false)
-  const [allow, setAllow] = useState(false)
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null)
   const marginElementRef = useRef(null)
@@ -58,8 +56,6 @@ export default function logDetail(props) {
         tooltipContainerRef.current = null
       }
       isHoverTooltipRef.current = null
-      setShowChat(false)
-      changeShow(false)
     }
   }, [])
 
@@ -615,20 +611,6 @@ export default function logDetail(props) {
     }
   }
 
-  const isAllow = async () => {
-    try {
-      const { data: allowList } = await getQConfig('attrbuteApprover')
-      const aiChatAllowList = allowList.aiChatAllowList
-      return aiChatAllowList.includes(userInfo.employeeNo)
-    } catch (error) {
-      console.error('检查用户权限时出错:', error)
-      return false
-    }
-  }
-
-  useEffect(() => {
-    isAllow().then(res => setAllow(res))
-  }, [])
 
   const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
     let outerLayerExpand = {}
@@ -642,11 +624,6 @@ export default function logDetail(props) {
       <>
         <div className="headCon">
           跟踪日志
-          {allow &&
-            <div className='aiChat' onClick={() => handleTurn(true)}>
-              <RobotOutlined className='aiChatIcon' />
-              <div className='aiChatTitle'>ask AI</div>
-            </div>}
           <div className="switchContainer">
             <Switch
               checkedChildren="展开"
@@ -693,7 +670,7 @@ export default function logDetail(props) {
             })}
           </div>
         </div>
-        {showChat && <ChatContent onClose={() => handleTurn(false)} />}
+        {showChat && <ChatContent/>}
       </>
     )
   })

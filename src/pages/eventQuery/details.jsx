@@ -1492,8 +1492,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
-              hasShow={hasShow}
-              changeShow={(val) => { setHasShow(val) }}
+              showChat={showChat}
+              // hasShow={hasShow}
+              // changeShow={(val) => { setHasShow(val) }}
             />
           )}
         </>
@@ -1521,28 +1522,19 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ),
     },
   ]
-
-  const handleTurn = (val) => {
-    if (hasShow && val) return
-    if (showChat !== val) {
-      setShowChat(val)
-      setHasShow(val)
-    }
-  }
-
-  const isAllow = async () => {
-    try {
-      const { data: allowList } = await getQConfig('attrbuteApprover')
-      const aiChatAllowList = allowList.aiChatAllowList
-      return aiChatAllowList.includes(userInfo.employeeNo)
-    } catch (error) {
-      console.error('检查用户权限时出错:', error)
-      return false
-    }
-  }
-
   useEffect(() => {
-    isAllow().then(res => setShowChat(false))
+    const isAllow = async () => {
+      try {
+        const { data: allowList } = await getQConfig('attrbuteApprover')
+        const aiChatAllowList = allowList.aiChatAllowList
+        const isAiAuth= aiChatAllowList.includes(userInfo.employeeNo)
+        setShowChat(isAiAuth)
+      } catch (error) {
+        console.error('检查用户权限时出错:', error)
+        return false
+      }
+    }
+    isAllow()
   }, [])
 
   return (
@@ -1615,11 +1607,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
       </div>
-      {isAllow && <RobotOutlined
-        className='chat-icon'
-        onClick={() => { handleTurn(true) }}
-      />}
-      {showChat && <ChatContent onClose={() => handleTurn(false)} />}
+      {showChat && <ChatContent />}
     </>
   )
 })

@@ -186,3 +186,15 @@
         height: 30px;
     }
 }
+
+.chat-icon {
+    position: fixed;
+    right: 20px;
+    bottom: 70px;
+    cursor: pointer;
+    font-size: 24px;
+    padding: 8px;
+    color: white !important;
+    background-color: rgba(0, 55, 255, 0.82);
+    border-radius: 50%;
+  }
