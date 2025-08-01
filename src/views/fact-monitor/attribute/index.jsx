@@ -240,7 +240,7 @@ function Index(props) {
         }}
         manualRequest={false}
         scroll={{
-          x: 1500,
+          x: 'max-content',
         }}
         rowSelection={{
           selectedRowKeys,

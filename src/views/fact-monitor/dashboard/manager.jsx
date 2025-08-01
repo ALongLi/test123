@@ -210,7 +210,7 @@ export default function Manager({ goto }) {
         }}
         manualRequest={false}
         scroll={{
-          x: 1200,
+          x: 'max-content',
         }}
         rowSelection={{
           selectedRowKeys,
