@@ -20,6 +20,38 @@
     min-height: 200px;
   }
 
+  /* 图表触摸优化 */
+  .chart {
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+
+  /* 移动端工具箱按钮 */
+  .echarts-toolbox {
+    touch-action: manipulation;
+  }
+
+  /* 移动端图例触摸优化 */
+  .echarts-legend {
+    touch-action: manipulation;
+  }
+
+  /* 移动端重置按钮触摸优化 */
+  .mobile-reset-button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 24px;
+    min-width: 40px;
+  }
+
+  .mobile-reset-button:active {
+    background: rgba(255, 255, 255, 0.3) !important;
+  }
+
   /* 图表标题 */
   .line-chart-title {
     font-size: 14px;

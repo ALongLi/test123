@@ -194,8 +194,26 @@ export default function LineChart({
   useEffect(() => {
     const resizeHandler = () => handleResize()
     window.addEventListener('resize', resizeHandler)
+
+    // 移动端优化：防止页面缩放
+    if (isMobile) {
+      const preventZoom = (e) => {
+        if (e.touches.length > 1) {
+          e.preventDefault()
+        }
+      }
+      document.addEventListener('touchstart', preventZoom, { passive: false })
+      document.addEventListener('touchmove', preventZoom, { passive: false })
+
+      return () => {
+        window.removeEventListener('resize', resizeHandler)
+        document.removeEventListener('touchstart', preventZoom)
+        document.removeEventListener('touchmove', preventZoom)
+      }
+    }
+
     return () => window.removeEventListener('resize', resizeHandler)
-  }, [handleResize])
+  }, [handleResize, isMobile])
 
   // 清理函数
   const cleanupChartEvents = () => {
@@ -213,7 +231,16 @@ export default function LineChart({
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
     if (!chartInstance) {
-      chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
+      chartInstance = chartInstanceRef.current = echarts.init(chartRef.current, null, {
+        // 移动端优化配置
+        useDirtyRect: true, // 提高性能
+        renderer: 'canvas',
+        // 移动端触摸优化
+        ...(isMobile && {
+          useCoarsePointer: true,
+          pointerSize: 44, // 增大触摸区域
+        })
+      })
     }
     // chartInstance.clear()
     //配置项(数据都来自于props)
@@ -222,6 +249,34 @@ export default function LineChart({
       animation: false,
       tooltip: {
         trigger: 'axis',
+        // 移动端优化tooltip
+        ...(isMobile && {
+          confine: true, // 确保tooltip不超出容器
+          enterable: false, // 移动端不需要鼠标悬停
+          appendToBody: false,
+          position: function (point, params, dom, rect, size) {
+            // 移动端tooltip位置优化
+            const [x, y] = point;
+            const [width, height] = size.contentSize;
+            const chartWidth = chartRef.current?.clientWidth || 0;
+            const chartHeight = chartRef.current?.clientHeight || 0;
+
+            let posX = x + 10;
+            let posY = y - 10;
+
+            // 确保tooltip不超出右边界
+            if (posX + width > chartWidth) {
+              posX = x - width - 10;
+            }
+
+            // 确保tooltip不超出上边界
+            if (posY < 0) {
+              posY = y + 10;
+            }
+
+            return [posX, posY];
+          }
+        })
       },
       legend: {
         data: graphData?.map((item) => item.name),
@@ -232,9 +287,25 @@ export default function LineChart({
         }, {}),
         type: 'scroll',
         bottom: 0,
+        // 移动端图例优化
+        ...(isMobile && {
+          itemWidth: 12,
+          itemHeight: 8,
+          itemGap: 8,
+          textStyle: {
+            fontSize: 12
+          },
+          pageButtonItemGap: 5,
+          pageButtonGap: 5,
+          pageButtonPosition: 'end',
+          pageIconSize: 12,
+          pageTextStyle: {
+            fontSize: 12
+          }
+        })
       },
       toolbox: {
-        show: type == 'large' ? true : false,
+        show: type == 'large' || isMobile,
         feature: {
           dataZoom: {
             yAxisIndex: 'none',
@@ -296,6 +367,12 @@ export default function LineChart({
         {
           type: 'inside',
           xAxisIndex: [0],
+          // 移动端优化：启用双指缩放
+          zoomOnMouseWheel: !isMobile,
+          moveOnMouseMove: !isMobile,
+          moveOnMouseWheel: !isMobile,
+          // 移动端手势支持
+          preventDefaultMouseMove: isMobile,
         },
       ],
 
