@@ -103,46 +103,99 @@ export default function LineChart({
         animation: false,
         tooltip: {
           trigger: 'axis',
+          ...(isMobile && {
+            textStyle: {
+              fontSize: 10,
+              lineHeight: 14
+            },
+            padding: [6, 8],
+            extraCssText: 'width: 280px; max-height: 300px; overflow-y: auto; overflow-x: hidden;',
+            position: function (point, params, dom, rect, size) {
+              // 获取视口尺寸
+              const viewportWidth = document.documentElement.clientWidth;
+              const viewportHeight = document.documentElement.clientHeight;
 
-          position: function (point, params, dom, rect, size) {
-            // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
-            // 提示框位置
-            var x = 0 // x坐标位置
-            var y = 0 // y坐标位置
+              // 获取图表容器的位置信息
+              const chartContainer = chartRef.current;
+              const chartRect = chartContainer.getBoundingClientRect();
 
-            // 当前鼠标位置
-            var pointX = point[0]
-            var pointY = point[1]
+              // tooltip尺寸
+              const tooltipWidth = 280;
+              const tooltipHeight = Math.min(300, size.contentSize[1] || 200);
 
-            // 外层div大小
-            // var viewWidth = size.viewSize[0];
-            // var viewHeight = size.viewSize[1];
+              // 计算相对于图表容器的位置
+              let x = point[0];
+              let y = point[1];
 
-            // 提示框大小
-            var boxWidth = size.contentSize[0]
-            var boxHeight = size.contentSize[1]
+              // 转换为相对于视口的位置
+              const viewportX = chartRect.left + x;
+              const viewportY = chartRect.top + y;
 
-            // boxWidth > pointX 说明鼠标左边放不下提示框
-            if (boxWidth > pointX) {
-              x = 5
-            } else {
-              // 左边放的下
-              x = pointX - boxWidth
+              // 计算最终位置，确保不超出视口边界
+              let finalX = viewportX;
+              let finalY = viewportY;
+
+              // 水平位置调整
+              if (finalX + tooltipWidth > viewportWidth - 20) {
+                finalX = viewportWidth - tooltipWidth - 20;
+              }
+              if (finalX < 20) {
+                finalX = 20;
+              }
+
+              // 垂直位置调整
+              if (finalY + tooltipHeight > viewportHeight - 20) {
+                finalY = viewportHeight - tooltipHeight - 20;
+              }
+              if (finalY < 20) {
+                finalY = 20;
+              }
+
+              // 转换回相对于图表容器的位置
+              return [finalX - chartRect.left, finalY - chartRect.top];
             }
+          }),
+          ...(!isMobile && {
+            position: function (point, params, dom, rect, size) {
+              // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
+              // 提示框位置
+              var x = 0 // x坐标位置
+              var y = 0 // y坐标位置
 
-            // boxHeight > pointY 说明鼠标上边放不下提示框
-            if (boxHeight > pointY) {
-              y = 5
-            } else {
-              // 上边放得下
-              y = pointY - boxHeight
-            }
+              // 当前鼠标位置
+              var pointX = point[0]
+              var pointY = point[1]
 
-            return [x, y]
-          },
+              // 外层div大小
+              // var viewWidth = size.viewSize[0];
+              // var viewHeight = size.viewSize[1];
+
+              // 提示框大小
+              var boxWidth = size.contentSize[0]
+              var boxHeight = size.contentSize[1]
+
+              // boxWidth > pointX 说明鼠标左边放不下提示框
+              if (boxWidth > pointX) {
+                x = 5
+              } else {
+                // 左边放的下
+                x = pointX - boxWidth
+              }
+
+              // boxHeight > pointY 说明鼠标上边放不下提示框
+              if (boxHeight > pointY) {
+                y = 5
+              } else {
+                // 上边放得下
+                y = pointY - boxHeight
+              }
+
+              return [x, y]
+            },
+          })
         },
         toolbox: {
-          show: type == 'large' ? true : false,
+          show: type == 'large' && !isMobile,
           feature: {
             dataZoom: {
               yAxisIndex: 'none',
@@ -216,6 +269,13 @@ export default function LineChart({
             type: 'inside',
             xAxisIndex: [0],
           },
+          // 移动端添加页面缩放滚动条
+          ...(isMobile ? [{
+            type: 'slider',
+            xAxisIndex: [0],
+            bottom: 36, // 放在图例上方
+            height: 16,
+          }] : []),
         ],
         series: filteredLineData?.map((item) => ({
           name: item.attrCode,
@@ -360,7 +420,7 @@ export default function LineChart({
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
       chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
-      chartInstanceRef.current && chartInstanceRef.current.dispose()
+      chartInstanceRef.current && chartInstanceRef.current.dispose()  // 销毁实例
       chartInstanceRef.current = null
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUpp)
@@ -396,42 +456,96 @@ export default function LineChart({
       animation: false,
       tooltip: {
         trigger: 'axis',
-        position: function (point, params, dom, rect, size) {
-          // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
-          // 提示框位置
-          var x = 0 // x坐标位置
-          var y = 0 // y坐标位置
+        ...(isMobile && {
+          textStyle: {
+            fontSize: 10,
+            lineHeight: 14
+          },
+          padding: [6, 8],
+          extraCssText: 'width: 280px; max-height: 300px; overflow-y: auto; overflow-x: hidden;',
+          position: function (point, params, dom, rect, size) {
+            // 获取视口尺寸
+            const viewportWidth = document.documentElement.clientWidth;
+            const viewportHeight = document.documentElement.clientHeight;
 
-          // 当前鼠标位置
-          var pointX = point[0]
-          var pointY = point[1]
+            // 获取图表容器的位置信息
+            const chartContainer = chartRef.current;
+            const chartRect = chartContainer.getBoundingClientRect();
 
-          // 外层div大小
-          // var viewWidth = size.viewSize[0];
-          // var viewHeight = size.viewSize[1];
+            // tooltip尺寸
+            const tooltipWidth = 280;
+            const tooltipHeight = Math.min(300, size.contentSize[1] || 200);
 
-          // 提示框大小
-          var boxWidth = size.contentSize[0]
-          var boxHeight = size.contentSize[1]
+            // 计算相对于图表容器的位置
+            let x = point[0];
+            let y = point[1];
 
-          // boxWidth > pointX 说明鼠标左边放不下提示框
-          if (boxWidth > pointX) {
-            x = 5
-          } else {
-            // 左边放的下
-            x = pointX - boxWidth
+            // 转换为相对于视口的位置
+            const viewportX = chartRect.left + x;
+            const viewportY = chartRect.top + y;
+
+            // 计算最终位置，确保不超出视口边界
+            let finalX = viewportX;
+            let finalY = viewportY;
+
+            // 水平位置调整
+            if (finalX + tooltipWidth > viewportWidth - 20) {
+              finalX = viewportWidth - tooltipWidth - 20;
+            }
+            if (finalX < 20) {
+              finalX = 20;
+            }
+
+            // 垂直位置调整
+            if (finalY + tooltipHeight > viewportHeight - 20) {
+              finalY = viewportHeight - tooltipHeight - 20;
+            }
+            if (finalY < 20) {
+              finalY = 20;
+            }
+
+            // 转换回相对于图表容器的位置
+            return [finalX - chartRect.left, finalY - chartRect.top];
           }
+        }),
+        ...(!isMobile && {
+          position: function (point, params, dom, rect, size) {
+            // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
+            // 提示框位置
+            var x = 0 // x坐标位置
+            var y = 0 // y坐标位置
 
-          // boxHeight > pointY 说明鼠标上边放不下提示框
-          if (boxHeight > pointY) {
-            y = 5
-          } else {
-            // 上边放得下
-            y = pointY - boxHeight
-          }
+            // 当前鼠标位置
+            var pointX = point[0]
+            var pointY = point[1]
 
-          return [x, y]
-        },
+            // 外层div大小
+            // var viewWidth = size.viewSize[0];
+            // var viewHeight = size.viewSize[1];
+
+            // 提示框大小
+            var boxWidth = size.contentSize[0]
+            var boxHeight = size.contentSize[1]
+
+            // boxWidth > pointX 说明鼠标左边放不下提示框
+            if (boxWidth > pointX) {
+              x = 5
+            } else {
+              // 左边放的下
+              x = pointX - boxWidth
+            }
+
+            // boxHeight > pointY 说明鼠标上边放不下提示框
+            if (boxHeight > pointY) {
+              y = 5
+            } else {
+              // 上边放得下
+              y = pointY - boxHeight
+            }
+
+            return [x, y]
+          },
+        })
       },
       legend: {
         data: graphData?.map((item) => item.attrCode),
@@ -444,7 +558,7 @@ export default function LineChart({
         bottom: 0,
       },
       toolbox: {
-        show: type == 'large' ? true : false,
+        show: type == 'large' && !isMobile,
         feature: {
           dataZoom: {
             yAxisIndex: 'none',
@@ -462,7 +576,7 @@ export default function LineChart({
         left: '3%',
         top: type == 'large' ? '40' : '10',
         right: '4%',
-        bottom: '40',
+        bottom: isMobile ? '50' : '40',
         containLabel: true,
       },
 
@@ -508,6 +622,13 @@ export default function LineChart({
           type: 'inside',
           xAxisIndex: [0],
         },
+        // 移动端添加页面缩放滚动条
+        ...(isMobile ? [{
+          type: 'slider',
+          xAxisIndex: [0],
+          bottom: 36, // 放在图例上方
+          height: 16,
+        }] : []),
       ],
       series: graphData?.map((item) => ({
         name: item.attrCode,
@@ -577,11 +698,14 @@ export default function LineChart({
       }
     })
     chartInstance.on('restore', ({ batch }) => {
-      chartInstance.dispatchAction({
-        type: 'takeGlobalCursor',
-        key: 'dataZoomSelect',
-        dataZoomSelectActive: true,
-      })
+      // 移动端不自动激活区域缩放，避免与滚动条冲突
+      if (!isMobile) {
+        chartInstance.dispatchAction({
+          type: 'takeGlobalCursor',
+          key: 'dataZoomSelect',
+          dataZoomSelectActive: true,
+        })
+      }
       if (chartInstance) {
         let option = {
           legend: {
@@ -597,7 +721,7 @@ export default function LineChart({
               return acc
             }, {}),
             type: 'scroll',
-            bottom: 0,
+            bottom: 0, // 移动端图例在滚动条下方
           },
           series: dataRef?.current?.map((item) => ({
             name: item.attrCode,
@@ -639,11 +763,14 @@ export default function LineChart({
       .filter(item => item.visible)
       .map(item => item.attrCode)
     setSelectedSeries(initialSelected)
-    chartInstance.dispatchAction({
-      type: 'takeGlobalCursor',
-      key: 'dataZoomSelect',
-      dataZoomSelectActive: true,
-    })
+    // 移动端不自动激活区域缩放，避免与滚动条冲突
+    if (!isMobile) {
+      chartInstance.dispatchAction({
+        type: 'takeGlobalCursor',
+        key: 'dataZoomSelect',
+        dataZoomSelectActive: true,
+      })
+    }
   }
   // 图表加载完成
 
@@ -657,7 +784,11 @@ export default function LineChart({
   }
   return (
     <>
-      <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>
+      <div
+        ref={chartRef}
+        className={`chart ${isMobile ? 'line-chart-container' : ''}`}
+        style={{ width: '100%', height: height }}
+      ></div>
       {showTable && (
         <>
           {/* 搜索框 */}

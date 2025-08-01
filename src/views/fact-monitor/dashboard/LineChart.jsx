@@ -222,6 +222,58 @@ export default function LineChart({
       animation: false,
       tooltip: {
         trigger: 'axis',
+        ...(isMobile && {
+          textStyle: {
+            fontSize: 10,
+            lineHeight: 14
+          },
+          padding: [6, 8],
+          extraCssText: 'width: 280px; max-height: 300px; overflow-y: auto; overflow-x: hidden;',
+          position: function (point, params, dom, rect, size) {
+            // 获取视口尺寸
+            const viewportWidth = document.documentElement.clientWidth;
+            const viewportHeight = document.documentElement.clientHeight;
+
+            // 获取图表容器的位置信息
+            const chartContainer = chartRef.current;
+            const chartRect = chartContainer.getBoundingClientRect();
+
+            // tooltip尺寸
+            const tooltipWidth = 280;
+            const tooltipHeight = Math.min(300, size.contentSize[1] || 200);
+
+            // 计算相对于图表容器的位置
+            let x = point[0];
+            let y = point[1];
+
+            // 转换为相对于视口的位置
+            const viewportX = chartRect.left + x;
+            const viewportY = chartRect.top + y;
+
+            // 计算最终位置，确保不超出视口边界
+            let finalX = viewportX;
+            let finalY = viewportY;
+
+            // 水平位置调整
+            if (finalX + tooltipWidth > viewportWidth - 20) {
+              finalX = viewportWidth - tooltipWidth - 20;
+            }
+            if (finalX < 20) {
+              finalX = 20;
+            }
+
+            // 垂直位置调整
+            if (finalY + tooltipHeight > viewportHeight - 20) {
+              finalY = viewportHeight - tooltipHeight - 20;
+            }
+            if (finalY < 20) {
+              finalY = 20;
+            }
+
+            // 转换回相对于图表容器的位置
+            return [finalX - chartRect.left, finalY - chartRect.top];
+          }
+        })
       },
       legend: {
         data: graphData?.map((item) => item.name),
@@ -231,7 +283,7 @@ export default function LineChart({
           return acc
         }, {}),
         type: 'scroll',
-        bottom: 0,
+        bottom: 0, // 移动端图例在滚动条下方
       },
       toolbox: {
         show: type == 'large' && !isMobile,
@@ -252,7 +304,7 @@ export default function LineChart({
         left: '3%',
         top: type == 'large' ? '40' : '10',
         right: '4%',
-        bottom: '40',
+        bottom: isMobile ? '50' : '40', // 移动端为滚动条和图例留出更多空间
         containLabel: true,
       },
 
@@ -296,6 +348,13 @@ export default function LineChart({
           type: 'inside',
           xAxisIndex: [0],
         },
+        // 移动端添加页面缩放滚动条
+        ...((isMobile && type === 'large') ? [{
+          type: 'slider',
+          xAxisIndex: [0],
+          bottom: 36, // 放在图例上方
+          height: 16,
+        }] : []),
       ],
 
       series: graphData?.map((item) => ({
@@ -429,11 +488,14 @@ export default function LineChart({
       .map(item => item.name)
     setSelectedSeries(initialSelected)
 
-    chartInstance.dispatchAction({
-      type: 'takeGlobalCursor',
-      key: 'dataZoomSelect',
-      dataZoomSelectActive: true,
-    })
+    // 移动端不自动激活区域缩放，避免与滚动条冲突
+    if (!isMobile) {
+      chartInstance.dispatchAction({
+        type: 'takeGlobalCursor',
+        key: 'dataZoomSelect',
+        dataZoomSelectActive: true,
+      })
+    }
   }
 
 
@@ -441,7 +503,7 @@ export default function LineChart({
     <>
       <div
         ref={chartRef}
-        className="chart"
+        className={`chart ${isMobile ? 'line-chart-container' : ''}`}
         style={{ width: '100%', height: height }}
       ></div>
       {showTable && (

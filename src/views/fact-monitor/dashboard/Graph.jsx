@@ -159,7 +159,7 @@ export default function Graph({ roles, query }) {
               <Select
                 defaultValue="basic"
                 size={isMobile ? 'small' : 'middle'}
-                // style={{ width: isMobile ? '100px' : 'auto' }}
+                style={{ width: isMobile ? '80px' : 'auto' }}
                 options={[
                   {
                     label: '不显示',
