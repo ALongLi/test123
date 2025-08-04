@@ -5,7 +5,7 @@ import { queryTraceLog } from '@/services/event-query'
 import LogDetail from './detailCon/index'
 import { Spin } from 'antd';
 import * as clogging from '@/utils/clogging'
-export default function Index({ attributeAndFeature, requestReceive, roles, collapseLimit, hasShow, changeShow }) {
+export default function Index({ attributeAndFeature, requestReceive, roles, collapseLimit,showChat }) {
   const [logDetailDom, setLogDetailDom] = useState() // 日志dom结构
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
@@ -48,8 +48,7 @@ export default function Index({ attributeAndFeature, requestReceive, roles, coll
           logDetail={logDetailDom}
           collapseLimit={collapseLimit}
           attributeAndFeature={attributeAndFeature}
-          hasShow={hasShow}
-          changeShow={changeShow}
+          showChat={showChat}
         />
       )}
     </div>
