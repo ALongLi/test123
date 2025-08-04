@@ -18,14 +18,13 @@ import React, {
   useState,
 } from 'react'
 import './index.scss'
-import ChatContent from '../../AI-chat/details'
+import ChatContent from '../../AI-chat/index'
 
 export default function logDetail(props) {
-  const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
+  const { logDetail = [], collapseLimit, attributeAndFeature, showChat } = props || {}
   // console.log('值数据', attributeAndFeature)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
-  const [showChat, setShowChat] = useState(false)
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null)
   const marginElementRef = useRef(null)
@@ -613,10 +612,6 @@ export default function logDetail(props) {
       <>
         <div className="headCon">
           跟踪日志
-          <div className='aiChat' onClick={() => { setShowChat(true) }}>
-            <RobotOutlined className='aiChatIcon' />
-            <div className='aiChatTitle'>ask AI</div>
-          </div>
           <div className="switchContainer">
             <Switch
               checkedChildren="展开"
@@ -663,7 +658,7 @@ export default function logDetail(props) {
             })}
           </div>
         </div>
-        {showChat && <ChatContent onClose={() => { setShowChat(false) }} />}
+        {showChat && <ChatContent/>}
       </>
     )
   })

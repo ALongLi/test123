@@ -1,5 +1,5 @@
 import { withNavigation } from '@/components/BasePage'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { view } from '@/services/event-query'
 import { getQConfig } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
@@ -34,7 +34,8 @@ import './index.scss'
 import './details.ctc.css'
 import EventSplit from './components/EventSplit'
 import * as clogging from '@/utils/clogging'
-import AIChat from './components/AI-chat'
+import ChatContent from './components/AI-chat/index'
+import { useSelector } from 'react-redux'
 
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
@@ -51,6 +52,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
+  const [showChat, setShowChat] = useState(false)
+
   //属性列表切换
   const [switchVal, setSwitchVal] = useState({
     onlyDefault: false, //只看默认值
@@ -94,6 +97,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   //日志大文件上限
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
+  const userInfo = useSelector((state) => state.common?.userInfo)
 
   useAsyncEffect(async () => {
     const { eventId } = query || {}
@@ -1487,6 +1491,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
+              showChat={showChat}
             />
           )}
         </>
@@ -1506,12 +1511,33 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
+              showChat={showChat}
             />
           )}
         </>
       ),
     },
   ]
+  useEffect(() => {
+    const isAllow = async () => {
+      try {
+        const { data: allowList } = await getQConfig('attrbuteApprover')
+        const aiChatAllowList = allowList.aiChatAllowList
+        const isAiAuth= aiChatAllowList.includes(userInfo.employeeNo)
+        setShowChat(isAiAuth)
+      } catch (error) {
+        console.error('检查用户权限时出错:', error)
+        clogging.custom({
+          type: "error",
+          title: "检查用户权限出错",
+          message: error.message
+        })
+        return false
+      }
+    }
+    isAllow()
+  }, [])
+
   return (
     <>
       <div className="main-con">
@@ -1581,8 +1607,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
-        {!(tabKey == 7 || tabKey == 8) && <AIChat />}
       </div>
+      {showChat && <ChatContent />}
     </>
   )
 })
