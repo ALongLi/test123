@@ -16,7 +16,7 @@ import {
   Input,
   Tree,
 } from 'antd'
-import { RightOutlined, LeftOutlined, RobotOutlined } from '@ant-design/icons'
+import { RightOutlined, LeftOutlined } from '@ant-design/icons'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -52,7 +52,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
-  const [hasShow, setHasShow] = useState(false)
   const [showChat, setShowChat] = useState(false)
 
   //属性列表切换
@@ -1493,8 +1492,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               roles={roles}
               collapseLimit={logContentCollapseLimit}
               showChat={showChat}
-              // hasShow={hasShow}
-              // changeShow={(val) => { setHasShow(val) }}
             />
           )}
         </>
@@ -1514,8 +1511,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               requestReceive={details?.riskFact?.requestReceive}
               roles={roles}
               collapseLimit={logContentCollapseLimit}
-              hasShow={hasShow}
-              changeShow={(val) => { setHasShow(val) }}
+              showChat={showChat}
             />
           )}
         </>
@@ -1531,6 +1527,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         setShowChat(isAiAuth)
       } catch (error) {
         console.error('检查用户权限时出错:', error)
+        clogging.custom({
+          type: "error",
+          title: "检查用户权限出错",
+          message: error.message
+        })
         return false
       }
     }

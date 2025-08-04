@@ -16,6 +16,7 @@ import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import rehypeHighlight from 'rehype-highlight' // 代码高亮
 import 'highlight.js/styles/atom-one-dark.css'
 import { throttle } from 'lodash-es'
+import * as clogging from '@/utils/clogging'
 
 const ChatContent = ({ onClose }) => {
   const [layout, setLayout] = useState({
@@ -125,7 +126,11 @@ const ChatContent = ({ onClose }) => {
         }
       }
     } catch (error) {
-      console.log('聊天出错:', error.message)
+      clogging.custom({
+        type: "error",
+        title: "eventQuery页面startChat方法出错",
+        message: error.message
+      })
     } finally {
       setChat((prev) => ({ ...prev, isLoading: false }))
     }
@@ -151,7 +156,11 @@ const ChatContent = ({ onClose }) => {
       })
       return res
     } catch (error) {
-      throw error
+      clogging.custom({
+        type: "error",
+        title: "eventQuery页面fetchData方法出错",
+        message: error.message
+      })
     }
   }
 

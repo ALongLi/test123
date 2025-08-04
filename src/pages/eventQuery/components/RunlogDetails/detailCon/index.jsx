@@ -19,8 +19,6 @@ import React, {
 } from 'react'
 import './index.scss'
 import ChatContent from '../../AI-chat/index'
-import { getQConfig } from '@/services/common'
-import { useSelector } from 'react-redux'
 
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature, showChat } = props || {}
@@ -35,7 +33,6 @@ export default function logDetail(props) {
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
   const timeoutRef = useRef(null) //绑定定时器，方便清除
   const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null }) //绑定监听的事件，方便清除
-  const userInfo = useSelector((state) => state.common?.userInfo)
 
   useEffect(() => {
     return () => {
@@ -602,15 +599,6 @@ export default function logDetail(props) {
       }
       return <TreeNode {...item} />
     })
-
-  const handleTurn = (val) => {
-    if (hasShow && val) return
-    if (showChat !== val) {
-      setShowChat(val)
-      changeShow(val)
-    }
-  }
-
 
   const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
     let outerLayerExpand = {}
