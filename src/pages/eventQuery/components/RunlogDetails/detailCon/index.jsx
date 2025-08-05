@@ -702,11 +702,13 @@ export default function logDetail(props) {
       setLeftSiderWidth(clampedWidth)
     }, 16)
 
+    // 鼠标移动事件处理
     const handleMouseMove = (e) => {
       const newWidth = startWidth + (e.clientX - startX)
       throttledSetWidth(newWidth)
     }
 
+    // 结束拖拽时恢复样式
     const handleMouseUp = () => {
       setIsResizing(false)
       throttledSetWidth.cancel() // 取消待执行的节流函数
@@ -719,15 +721,14 @@ export default function logDetail(props) {
     // 监听鼠标移动事件
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize' //左右双向箭头的样式
+    document.body.style.userSelect = 'none' //禁用了页面上的文本选择功能
   }, [isCollapsed, leftSiderWidth])
 
   return (
     <div className="runlog-detail">
       <div className="detailCon" style={{
         position: 'relative',
-        height: 'calc(100vh - 200px)', // 设置明确的高度
         minHeight: '600px' // 设置最小高度，确保有足够空间显示内容
       }}>
         <div className="leftSider" style={leftSiderStyle} ref={targetElementRef}>
