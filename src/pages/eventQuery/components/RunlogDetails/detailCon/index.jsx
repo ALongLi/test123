@@ -36,6 +36,13 @@ export default function logDetail(props) {
   const timeoutRef = useRef(null) //绑定定时器，方便清除
   const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null }) //绑定监听的事件，方便清除
 
+  // 拖拽相关的 ref
+  const dragStateRef = useRef({
+    startX: 0,
+    startWidth: 0,
+    throttledSetWidth: null
+  })
+
   useEffect(() => {
     return () => {
       // 清除定时器
@@ -55,8 +62,11 @@ export default function logDetail(props) {
         tooltipContainerRef.current = null
       }
       isHoverTooltipRef.current = null
+
     }
   }, [])
+
+
 
   const calculateDelayTime = (createdAt, committedAt) => {
     return new Date(committedAt).getTime() - new Date(createdAt).getTime() || 0
@@ -560,10 +570,7 @@ export default function logDetail(props) {
 
   // 使用 useMemo 优化 rightConStyle 计算，减少重新渲染
   const rightConStyle = useMemo(() => ({
-    position: 'absolute',
-    left: isCollapsed ? '50px' : '370px', // 使用动态宽度
-    right: 0, // 右边贴到父容器右边界
-    top: 0, // 顶部对齐
+    marginLeft: isCollapsed ? '50px' : '350px',
   }), [isCollapsed])
 
   const handleCollapse = () => {
@@ -684,17 +691,39 @@ export default function logDetail(props) {
     }
   }
 
+  // 导航部分拖拽相关
+  // 导航部分拖拽---鼠标移动事件处理 
+  const handleMouseMove = useCallback((e) => {
+    const { startX, startWidth, throttledSetWidth } = dragStateRef.current
+    const newWidth = startWidth + (e.clientX - startX)
+    throttledSetWidth(newWidth)
+  }, [])
+
+  // 导航部分拖拽---结束拖拽事件处理
+  const handleMouseUp = useCallback(() => {
+    setIsResizing(false)
+    const { throttledSetWidth } = dragStateRef.current
+    throttledSetWidth?.cancel() // 取消待执行的节流函数
+    // 清理拖拽相关的监听器和状态
+    document.removeEventListener('mousemove', handleMouseMove)
+    document.removeEventListener('mouseup', handleMouseUp)
+    document.body.style.cursor = 'default'
+    document.body.style.userSelect = 'auto'
+  }, [handleMouseMove])
+
+  // div绑定的鼠标按下事件
   const handleMouseDown = useCallback((e) => {
     console.log('鼠标按下',)
     if (isCollapsed) return // 收缩状态下不允许拖拽
     e.preventDefault()
     setIsResizing(true)
 
-    const startX = e.clientX
-    const startWidth = leftSiderWidth
+    // 设置拖拽初始状态
+    dragStateRef.current.startX = e.clientX
+    dragStateRef.current.startWidth = leftSiderWidth
 
-    // 使用 lodash throttle 优化性能，每16ms最多执行一次（约60fps）
-    const throttledSetWidth = throttle((newWidth) => {
+    // 创建节流函数
+    dragStateRef.current.throttledSetWidth = throttle((newWidth) => {
       // 限制最小和最大宽度
       const minWidth = 350
       const maxWidth = 800
@@ -702,35 +731,18 @@ export default function logDetail(props) {
       setLeftSiderWidth(clampedWidth)
     }, 16)
 
-    // 鼠标移动事件处理
-    const handleMouseMove = (e) => {
-      const newWidth = startWidth + (e.clientX - startX)
-      throttledSetWidth(newWidth)
-    }
-
-    // 结束拖拽时恢复样式
-    const handleMouseUp = () => {
-      setIsResizing(false)
-      throttledSetWidth.cancel() // 取消待执行的节流函数
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
-      document.body.style.cursor = 'default'
-      document.body.style.userSelect = 'auto'
-    }
-
     // 监听鼠标移动事件
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
+    // 确保鼠标按下时，在拖拽过程中的样式
     document.body.style.cursor = 'col-resize' //左右双向箭头的样式
     document.body.style.userSelect = 'none' //禁用了页面上的文本选择功能
-  }, [isCollapsed, leftSiderWidth])
+
+  }, [isCollapsed, leftSiderWidth, handleMouseMove, handleMouseUp])
 
   return (
     <div className="runlog-detail">
-      <div className="detailCon" style={{
-        position: 'relative',
-        minHeight: '600px' // 设置最小高度，确保有足够空间显示内容
-      }}>
+      <div className="detailCon" style={{display: 'flex'}}>
         <div className="leftSider" style={leftSiderStyle} ref={targetElementRef}>
           <div className="leftTreeCon">
             <div className="headCon">
@@ -750,6 +762,7 @@ export default function logDetail(props) {
               </div>
             )}
           </div>
+
           {/* 拖拽手柄 */}
           {!isCollapsed && (
             <div
@@ -770,6 +783,14 @@ export default function logDetail(props) {
             />
           )}
         </div>
+        {/* 这是一个leftSider的占位节点，为什么呢？因为leftSider fixed已经脱离文档流了，如果右侧也设置absolute，那么整个高度都为0
+        所以需要一个占位节点，让右侧div的marginLeft起作用 */}
+        {
+          !isCollapsed && (
+            <div className="placeDiv" style={{ width: '350px', height: '600px' }}>
+            </div>
+          )
+        }
         {/* 右侧内容区 */}
         <div className="rightCon" style={rightConStyle} ref={marginElementRef}>
           <DetailLog
