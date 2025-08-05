@@ -567,11 +567,11 @@ class Index extends MyBasePage {
 
       // 处理数据格式
       let allItems = cart.body.data || []
-      allItems = allItems.map((item, index) => {
+      allItems = allItems.map((item) => {
         item.key = item.id
         const ruleCartType = item['ruleCartType']
         let epNosDesc = []
-        item.epNos?.forEach((epno, index) => {
+        item.epNos?.forEach((epno) => {
           const epnodesc = `${epno}-${eventPoint.map[epno]}`
           epNosDesc.push(epnodesc)
         })
