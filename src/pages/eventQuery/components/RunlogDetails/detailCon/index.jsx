@@ -7,7 +7,7 @@ import {
   RobotOutlined
 } from '@ant-design/icons'
 import { Switch, Tooltip, Tree, message } from 'antd'
-import { debounce } from 'lodash-es'
+import { debounce, throttle } from 'lodash-es'
 import React, {
   forwardRef,
   useCallback,
@@ -29,6 +29,8 @@ export default function logDetail(props) {
   const targetElementRef = useRef(null)
   const marginElementRef = useRef(null)
   const [isCollapsed, setIsCollapsed] = useState(true)
+  const [leftSiderWidth, setLeftSiderWidth] = useState(350) // 左侧面板宽度状态
+  const [isResizing, setIsResizing] = useState(false) // 是否正在拖拽调整大小
   const tooltipContainerRef = useRef(null) // 保存悬浮的数据
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
   const timeoutRef = useRef(null) //绑定定时器，方便清除
@@ -551,39 +553,19 @@ export default function logDetail(props) {
     return ensureChildren(generatedTreeData)
   }, []) // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算 （可能有白屏问题。待优化）
 
-  useEffect(() => {
-    const targetElement = targetElementRef.current
-    const marginElement = marginElementRef.current
-    if (!targetElement || !marginElement) {
-      return // 如果引用无效，则不执行任何操作
-    }
-    if (targetElement && marginElement) {
-      const resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.target === targetElement) {
-            const targetWidth = entry.contentRect.width
-            marginElement.style.marginLeft = `${targetWidth + 20}px`
-          }
-        }
-      })
-      // 开始监听目标元素的大小变化
-      resizeObserver.observe(targetElement)
-      // 返回一个清除函数，在组件卸载时停止监听
-      return () => {
-        resizeObserver.unobserve(targetElement)
-        resizeObserver.disconnect()
-      }
-    }
-  }, [targetElementRef, marginElementRef])
-
   const leftSiderStyle = {
-    width: isCollapsed ? '30px' : '350px',
-    transition: 'width 0.3s ease', // 添加过渡效果
+    width: isCollapsed ? '30px' : `${leftSiderWidth}px`,
+    zIndex: 1000
   }
-  const rightConStyle = {
-    marginLeft: isCollapsed ? '30px' : '350px', // 与 leftSider 的宽度相匹配
-    transition: 'margin-left 0.3s ease', // 添加过渡效果
-  }
+
+  // 使用 useMemo 优化 rightConStyle 计算，减少重新渲染
+  const rightConStyle = useMemo(() => ({
+    position: 'absolute',
+    left: isCollapsed ? '50px' : '370px', // 使用动态宽度
+    right: 0, // 右边贴到父容器右边界
+    top: 0, // 顶部对齐
+  }), [isCollapsed])
+
   const handleCollapse = () => {
     setIsCollapsed(!isCollapsed)
   }
@@ -658,7 +640,7 @@ export default function logDetail(props) {
             })}
           </div>
         </div>
-        {showChat && <ChatContent/>}
+        {showChat && <ChatContent />}
       </>
     )
   })
@@ -702,9 +684,52 @@ export default function logDetail(props) {
     }
   }
 
+  const handleMouseDown = useCallback((e) => {
+    console.log('鼠标按下',)
+    if (isCollapsed) return // 收缩状态下不允许拖拽
+    e.preventDefault()
+    setIsResizing(true)
+
+    const startX = e.clientX
+    const startWidth = leftSiderWidth
+
+    // 使用 lodash throttle 优化性能，每16ms最多执行一次（约60fps）
+    const throttledSetWidth = throttle((newWidth) => {
+      // 限制最小和最大宽度
+      const minWidth = 350
+      const maxWidth = 800
+      const clampedWidth = Math.max(minWidth, Math.min(maxWidth, newWidth))
+      setLeftSiderWidth(clampedWidth)
+    }, 16)
+
+    const handleMouseMove = (e) => {
+      const newWidth = startWidth + (e.clientX - startX)
+      throttledSetWidth(newWidth)
+    }
+
+    const handleMouseUp = () => {
+      setIsResizing(false)
+      throttledSetWidth.cancel() // 取消待执行的节流函数
+      document.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('mouseup', handleMouseUp)
+      document.body.style.cursor = 'default'
+      document.body.style.userSelect = 'auto'
+    }
+
+    // 监听鼠标移动事件
+    document.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('mouseup', handleMouseUp)
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+  }, [isCollapsed, leftSiderWidth])
+
   return (
     <div className="runlog-detail">
-      <div className="detailCon">
+      <div className="detailCon" style={{
+        position: 'relative',
+        height: 'calc(100vh - 200px)', // 设置明确的高度
+        minHeight: '600px' // 设置最小高度，确保有足够空间显示内容
+      }}>
         <div className="leftSider" style={leftSiderStyle} ref={targetElementRef}>
           <div className="leftTreeCon">
             <div className="headCon">
@@ -724,6 +749,25 @@ export default function logDetail(props) {
               </div>
             )}
           </div>
+          {/* 拖拽手柄 */}
+          {!isCollapsed && (
+            <div
+              className="resize-handle"
+              onMouseDown={handleMouseDown}
+              style={{
+                position: 'absolute',
+                right: '-3px',
+                top: 0,
+                bottom: 0,
+                width: '6px',
+                cursor: 'col-resize',
+                // backgroundColor: isResizing ? '#1890ff' : 'transparent',
+                borderRight: '1px solid #d9d9d9',
+                zIndex: 1001,
+                // transition: isResizing ? 'none' : 'background-color 0.2s ease', // 拖拽时禁用过渡动画
+              }}
+            />
+          )}
         </div>
         {/* 右侧内容区 */}
         <div className="rightCon" style={rightConStyle} ref={marginElementRef}>

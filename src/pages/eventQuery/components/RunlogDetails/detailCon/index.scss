@@ -49,8 +49,20 @@
     margin-right: 10px;
     position: fixed;
     display: inline-block;
-    width: 350px; // 固定宽度
+    background-color: #fff;
+    width: 350px; // 格式化时候宽度为350,后续用户拖拽会变
     overflow: hidden; // 隐藏超出部分
+    
+    // 拖拽手柄悬停效果
+    .resize-handle:hover {
+      background-color: #1890ff !important;
+    }
+    
+    // 拖拽时的样式
+    &.resizing {
+      user-select: none;
+      pointer-events: none;
+    }
   }
 
   .leftTreeCon {
@@ -116,7 +128,6 @@
     padding: 0 5px 24px;
     border: 1px solid #ccc;
     height: auto;
-    margin-left: 320px;
 
     .headCon {
       width: 100%;
