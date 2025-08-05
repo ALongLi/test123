@@ -54,7 +54,7 @@
   }
 
   .leftTreeCon {
-    height: 450px;
+    height: calc(100vh - 260px);
     width: 100%; // 占满父容器宽度
     overflow: hidden; // 隐藏超出部分
 
@@ -80,7 +80,7 @@
 
     .treeBox {
       width: 100%;
-      height: 400px;
+      height: calc(100vh - 310px);
       overflow-x: auto; // 横向滚动
       overflow-y: auto; // 纵向滚动
       padding: 0 20px 50px 0;
