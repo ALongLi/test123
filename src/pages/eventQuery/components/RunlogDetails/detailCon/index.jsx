@@ -4,7 +4,9 @@ import {
   LeftCircleOutlined,
   LeftOutlined,
   RightCircleOutlined,
-  RobotOutlined
+  RobotOutlined,
+  MenuFoldOutlined,
+  DoubleLeftOutlined
 } from '@ant-design/icons'
 import { Switch, Tooltip, Tree, message } from 'antd'
 import { debounce, throttle } from 'lodash-es'
@@ -739,7 +741,16 @@ export default function logDetail(props) {
               {isCollapsed ? (
                 <RightCircleOutlined title="展开" />
               ) : (
+                <div>
+                {leftSiderWidth>350&&<DoubleLeftOutlined  
+                title='导航栏宽度格式化'
+                style={{marginRight:'8px'}} 
+                onClick={(e)=>{
+                  e.stopPropagation() // 阻止事件冒泡
+                  setLeftSiderWidth(350) // 还原导航栏宽度为初始值
+                }}/>}
                 <LeftCircleOutlined title="收起" />
+                </div>
               )}
             </div>
           </div>

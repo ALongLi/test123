@@ -2,6 +2,7 @@ import * as nse from './serviceUrl-nse'
 import * as vl from './serviceUrl-vl'
 import { platform, platformEnum } from '@/utils'
 import { getEnvMap } from '@/utils/env'
+import { querystring } from '@ctrip/nfes-util'
 let getFetchUrl, isOldEngine
 
 /**
@@ -10,7 +11,14 @@ let getFetchUrl, isOldEngine
  * @returns
  */
 export const genFullURL = (url, prefixURL, syncFatNo) => {
-  const appNameMaps = window.DOMAIN_MAP
+  const signal = querystring('signal', location.href)
+  let appNameMaps
+  if(signal=='lilytest123'){
+     appNameMaps = window.PRO_DOMAIN_MAP// 生产接口
+  }else{
+     appNameMaps = window.DOMAIN_MAP
+  }
+
   // console.log("url--",url,appNameMaps)
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
