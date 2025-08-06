@@ -228,6 +228,13 @@
   }
 
   .timeLineCon {
+     // 隔离渲染上下文-类似创建了"渲染孤岛"，避免局部更新影响整个页面
+    // layout 隔离布局计算，内部布局变化不影响外部元素；
+    // style 隔离样式计算，内部样式变化不影响外部元素；
+    // paint隔离绘制区域，内部重绘不会触发外部重绘
+    contain: layout style paint; 
+    will-change: auto;
+    
     margin: 0;
     margin-top: 8px;
     padding-top: 6px;
