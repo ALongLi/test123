@@ -129,7 +129,7 @@ export const registerCustomNode = (bloodConfigData) => {
           const nodeType = model?.nodeType
           mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 })
           colorBar?.attr({
-            fill: bloodConfigData[nodeType].color || '#d9d9d9',
+            fill: bloodConfigData[nodeType]?.color || '#d9d9d9',
           })
           colorBar?.attr({ stroke: '#fff', lineWidth: 1 })
         }
@@ -145,7 +145,7 @@ export const registerCustomNode = (bloodConfigData) => {
           const nodeType = model?.nodeType
           mainRect.attr({ stroke: '#d9d9d9', lineWidth: 1 })
           colorBar?.attr({
-            fill: bloodConfigData[nodeType].color || '#d9d9d9',
+            fill: bloodConfigData[nodeType]?.color || '#d9d9d9',
           })
           colorBar?.attr({ stroke: '#fff', lineWidth: 1 })
         }

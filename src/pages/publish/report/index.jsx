@@ -85,11 +85,11 @@ class Index extends MyBasePage {
     }
 
     let reportData = {}
-    const reportDataV1 = (await this.queryReport()) || {}
+    // const reportDataV1 = (await this.queryReport()) || {}
     const reportDataV2 = (await this.queryReportV2()) || {}
 
     reportData = {
-      ...reportDataV1,
+      // ...reportDataV1,
       ...reportDataV2,
     }
     if (reportData.associatedReleaseTars?.length > 0) {

@@ -376,7 +376,6 @@ export default function Index({ graphNodeTypeEnum, nodeTypeSelect, bloodConfigDa
         })
       } else {
         setGraphData({ nodes: nodes, edges })
-        debugger
         const newRelatedTypes = {}
         usedTypes.map((item) => {
           newRelatedTypes[item] = {

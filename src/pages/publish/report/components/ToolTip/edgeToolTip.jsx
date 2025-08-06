@@ -7,6 +7,7 @@ export function customizedEdgeToolTip() {
     offsetY: -120, // 向上偏移
     getContent: (e) => {
       const model = e.item.getModel()
+      debugger
       const { source, target, epNos } = model
       const sourceModel = edgeToolTip.graph.findById(source).getModel()
       const targetModel = edgeToolTip.graph.findById(target).getModel()
@@ -24,7 +25,6 @@ export function customizedEdgeToolTip() {
         <div>
           <div>source节点：${sourceHtml}</div>
           <div>target节点：${targetHtml}</div>
-          <div>关联CP点：${epNos.join('、')}</div>
         </div>
       `
     },

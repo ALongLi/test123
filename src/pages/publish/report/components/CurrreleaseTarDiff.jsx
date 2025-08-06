@@ -2,11 +2,9 @@ import ProTable from '@ant-design/pro-table'
 import { Modal, Table } from 'antd'
 import { useState } from 'react'
 
-import './index.scss'
-import { render } from 'react-dom'
 import { getDetailLink } from '@/utils/common'
-import { diffGraph } from '@/services/bypass'
 import GraphDiffModal from './GraphDiffModal'
+import './index.scss'
 
 const ruleTypeEnum = {
   fastRule: '规则',

@@ -20,10 +20,10 @@ const FlowDescView = ({
                 className="base_contain"
                 style={{
                   borderLeftColor: bloodConfigData?.[item.typeCode]?.color || '#d9d9d9',
-                  backgroundColor: selectedType === item ? '#FFE4E1' : '#fff',
+                  backgroundColor: selectedType === item.typeCode ? '#FFE4E1' : '#fff',
                 }}
                 onClick={() => {
-                  // highlightTypeNode(item)
+                  highlightTypeNode(item.typeCode)
                 }}
                 onDoubleClick={() => {
                   // hideTypeItem(item)

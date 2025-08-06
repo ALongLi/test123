@@ -10,6 +10,7 @@ import { centerGraph, customizedToolBar } from './ToolBar'
 import { registerCustomNode } from './RegisterNode'
 import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
 import { Graph } from '@antv/g6'
+import { getToolTipDetail } from './ToolTip/nodeToolTip'
 
 const ruleTypeEnum = {
   fastRule: '规则',
@@ -28,6 +29,11 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     nodeTypeSelect: [],
     bloodConfigData: {},
   })
+
+  const tooltipContainerRef = useRef(null) //节点的tooltip
+  const isHoverTooltip = useRef(null)
+  const hideTimer = useRef(null)
+  const tooltipListenersRef = useRef({ mouseenter: null, mouseleave: null })
 
   const [selectedNodeType, setSelectedNodeType] = useState(null) //高亮的节点类型
   const graphInstance = useRef(null) //保存流图实例
@@ -114,6 +120,153 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     })
     newToolbar.graph = graphInstance.current //为自定义工具栏绑定graph
     newEdgeToolTip.graph = graphInstance.current //为自定义tooltip栏绑定graph
+
+    graphInstance.current.on('node:mouseenter', async function (evt) {
+      const item = evt.item
+      graphInstance.current.setItemState(item, 'hover', true)
+
+      // 节点的tooltip显示
+      const model = item.getModel()
+      //将渲染坐标转换为 Canvas 画布坐标
+      const canvasPoint = graphInstance.current.getCanvasByPoint(model.x + 135, model.y)
+
+      clearTimeout(hideTimer.current) //清除所有的定时器
+      if (tooltipContainerRef.current) {
+        tooltipContainerRef.current.style.display = `block`
+        tooltipContainerRef.current.style.left = `${canvasPoint.x}px`
+        tooltipContainerRef.current.style.top = `${canvasPoint.y}px`
+        tooltipContainerRef.current.innerHTML = getToolTipDetail(item)
+      } else {
+        //为空，初始化一个div
+        const tooltipContainer = document.createElement('div')
+        const handleTooltipEnter = () => (isHoverTooltip.current = true)
+        const handleTooltipLeave = () => {
+          isHoverTooltip.current = false
+          tooltipContainer.style.display = 'none'
+        }
+        tooltipContainer.addEventListener('mouseenter', handleTooltipEnter)
+        tooltipContainer.addEventListener('mouseleave', handleTooltipLeave)
+        // 存储监听事件引用，便于销毁时清除
+        tooltipListenersRef.current = {
+          mouseenter: handleTooltipEnter,
+          mouseleave: handleTooltipLeave,
+        }
+        tooltipContainer.className = 'blood_graph_tips_container'
+        tooltipContainer.innerHTML = getToolTipDetail(item)
+        tooltipContainer.style.position = 'absolute'
+        tooltipContainer.style.left = `${canvasPoint.x + 20}px`
+        tooltipContainer.style.top = `${canvasPoint.y}px`
+        container.appendChild(tooltipContainer)
+        tooltipContainerRef.current = tooltipContainer
+      }
+    })
+
+    graphInstance.current.on('node:mouseleave', async function (evt) {
+      const item = evt.item
+      const isSelected = item.hasState('selected')
+      if (!isSelected) {
+        graphInstance.current.setItemState(item, 'hover', false)
+      }
+
+      // 延迟隐藏 Tooltip
+      hideTimer.current = setTimeout(() => {
+        if (!isHoverTooltip.current && tooltipContainerRef.current) {
+          tooltipContainerRef.current.style.display = 'none'
+        }
+      }, 100)
+    })
+
+    // 绑定事件
+    graphInstance.current.on('node:click', async function (evt) {
+      const item = evt.item
+      // 入边、出边
+      const relatedEdges = [...item.getInEdges(), ...item.getOutEdges()]
+      const itemData = item.getModel()
+      //下一次点击的节点和上一个不一致
+      const prevNode = selectedNodeRef.current.selectedNode
+      if (prevNode?.getModel()?.id !== itemData.id) {
+        // step1.节点高亮
+        if (prevNode) {
+          //取消前一个高亮
+          graphInstance.current.setItemState(prevNode, 'selected', false)
+          let preNodeRelatedEdges = selectedNodeRef.current.relatedEdges
+          preNodeRelatedEdges.forEach((edge) => {
+            graphInstance.current.setItemState(edge, 'active', false)
+          })
+        }
+        graphInstance.current.setItemState(item, 'selected', true)
+        setSelectedNode(item)
+        // step2.节点相关的边高亮
+        relatedEdges.forEach((edge) => {
+          graphInstance.current.setItemState(edge, 'active', true)
+        })
+      } else {
+        //选中的是同一个节点,高亮取反
+        const isSelected = item.hasState('selected')
+        graphInstance.current.setItemState(item, 'selected', !isSelected)
+        relatedEdges.forEach((edge) => {
+          graphInstance.current.setItemState(edge, 'active', !isSelected)
+        })
+      }
+    })
+
+    //双击，跳转(以点击节点为目标节点查询，携带条件)
+    graphInstance.current.on('node:dblclick', async function (evt) {
+      const itemData = evt.item.getModel()
+      const { id, nodeType } = itemData
+      // console.log('双击节点', itemData)
+      // TODO 对比差异
+      // console.log('查询表单里的节点类型', typeEnumRef.current.graphNodeTypeEnum)
+      // if (Object.keys(typeEnumRef.current.graphNodeTypeEnum).includes(nodeType)) {
+      //   window.open(
+      //     `/feature-manage/blood-line/graph?nodeName=${id.split('|')[1]}&nodeType=${nodeType}`
+      //   )
+      // } else {
+      //   message.info(`搜索表单不支持查询${typeEnumRef.current.nodeTypeSelect[nodeType].text}节点`)
+      // }
+    })
+    graphInstance.current.on('edge:mouseenter', async function (evt) {
+      const item = evt.item
+      graphInstance.current.setItemState(item, 'active', true)
+    })
+    graphInstance.current.on('edge:mouseleave', async function (evt) {
+      const item = evt.item
+      const currentEdgeId = item.getModel().id
+      // 如果是之前点击节点从而高亮的边，此时不应该置灰
+      const preSelectedNodeItem = selectedNodeRef.current.selectedNode
+      const preRelatedEdges = selectedNodeRef.current.relatedEdges
+      let isIncludeCurrentEdge = false //是否包含当前进入的这条边
+      preRelatedEdges.map((item) => {
+        if (item.getModel().id == currentEdgeId) {
+          isIncludeCurrentEdge = true
+        }
+      })
+
+      if (
+        !(preSelectedNodeItem && preSelectedNodeItem.hasState('selected') && isIncludeCurrentEdge)
+      ) {
+        graphInstance.current.setItemState(item, 'active', false)
+      }
+    })
+  }
+
+  //点击右上角图标，高亮同种类型的所有节点
+  const highlightTypeNode = (targetType) => {
+    debugger
+    // 判断是否是同一个类型二次点击
+    const isSameType = selectedNodeType === targetType
+
+    // 更新选中状态
+    setSelectedNodeType(isSameType ? null : targetType) //重复点击节点类型，高亮状态消失
+
+    graphData.nodes.map((item) => {
+      const type = item.id.split('|')[0]
+      debugger
+      const node = graphInstance.current.findById(item.id)
+      const shouldHighlight = !isSameType && type === targetType
+      graphInstance.current.priorityState(node, 'highlight') //如果之前搜索导致高亮是黄色，现在这个浅色无法覆盖，设置优先级
+      graphInstance.current.setItemState(node, 'highlight', shouldHighlight)
+    })
   }
   useEffect(() => {
     // if (!graphInstance.current) {
@@ -126,7 +279,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       }
       graphInstance.current.data(graphData)
       graphInstance.current.render()
-      debugger
 
       setSelectedNode(null)
     }
@@ -186,14 +338,14 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                 selectedType={selectedNodeType}
                 setSelectedNodeType={setSelectedNodeType}
                 // graphInstance={graphInstance}
-                // highlightTypeNode={highlightTypeNode}
+                highlightTypeNode={highlightTypeNode}
                 relatedTypes={modalState.relatedTypes}
                 bloodConfigData={modalState.bloodConfigData}
                 // hideTypeItem={hideTypeItem}
               />
             }>
             {/* <div className="node_num_container">节点数目：{graphData?.nodes?.length}</div> */}
-            <div className="relative">
+            <div className="relative blood-graph-container">
               <div
                 id="blood_container"
                 className="blood_container"
