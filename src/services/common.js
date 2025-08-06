@@ -3,6 +3,13 @@
  */
 import { convertListToMap } from '@/utils/common'
 import { get, post, requestNSEBlob as requestBlob } from './request'
+
+// 站点转换
+
+export const webSiteTrans = {
+  TRIP: 'SGP',
+  CTRIP: 'SHA',
+}
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
   return get({
@@ -169,11 +176,17 @@ export function getTenantsByReleaseNo(releaseOrderNo) {
 }
 
 //  获取租户数据源平台枚举
-export function getWebSites(tenantId) {
-  return get({
-    url: 'common/platForms',
+export async function getWebSites(tenantId) {
+  const res = await get({
+    url: 'common/webSites',
     params: { tenantId },
   })
+  return {
+    ...res,
+    body: res.body.forEach((item) => {
+      item.label = webSiteTrans[item.name] || item.name
+    }),
+  }
 }
 
 //获取NSE中所有规则类型

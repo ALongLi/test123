@@ -666,7 +666,7 @@ class List extends MyBasePage {
             tripOnlineRejectRate,
             tripDiffCount,
             tripTotalCount,
-          } = reportContent?.body
+          } = reportContent.body || {}
 
           //  const  diffRateByPassAndOnline = Math.abs(
           //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)

@@ -3,37 +3,37 @@ import { Card, Col, Popover, Row } from 'antd'
 import React from 'react'
 import PieChart from './PieChart'
 
-export default function ByPassRes({ reportData, eventPoint,radioValue }) {
-  // const { totalCount, diffCount, onlineRejectRate, bypassRejectRate, scoreDistributions } =
-  //   reportData
-  let totalCount,diffCount,onlineRejectRate,bypassRejectRate,scoreDistributions,resultValidateFailRate
-  if(radioValue=='CTRIP'){
-    totalCount=reportData.totalCount
-    diffCount=reportData.diffCount
-    onlineRejectRate=reportData.onlineRejectRate
-    bypassRejectRate=reportData.bypassRejectRate
-    scoreDistributions=reportData.scoreDistributions
-    resultValidateFailRate = reportData.resultValidateFailRate
-  }else if(radioValue=='TRIP'){
-    totalCount=reportData.tripTotalCount
-    diffCount=reportData.tripDiffCount
-    onlineRejectRate=reportData.tripOnlineRejectRate
-    bypassRejectRate=reportData.tripBypassRejectRate
-    scoreDistributions=reportData.tripScoreDistributions
-    resultValidateFailRate = reportData.tripResultValidateFailRate
-  }else if(radioValue=='TRAVIX'){
-    totalCount=reportData.travixTotalCount
-    diffCount=reportData.travixDiffCount
-    onlineRejectRate=reportData.travixOnlineRejectRate
-    bypassRejectRate=reportData.travixBypassRejectRate
-    scoreDistributions=reportData.travixScoreDistributions
-    resultValidateFailRate = reportData.travixResultValidateFailRate
+export default function ByPassRes({ reportData, eventPoint, radioValue }) {
+  let totalCount,
+    diffCount,
+    onlineRejectRate,
+    bypassRejectRate,
+    resultValidateFailRate,
+    functionErrorFeatures,
+    record
+  if (radioValue == 'CTRIP') {
+    record = reportData?.shaSiteReport?.summaryReport || {}
+  } else if (radioValue == 'TRIP') {
+    record = reportData?.sgpSiteReport?.summaryReport || {}
   }
-  
-  console.log('resultValidateFailRate', resultValidateFailRate)
-  // const epName = `${epNo}-${eventPoint.map[epNo]}`
+  totalCount = record.totalCount
+  diffCount = record.totalDiffCount
+  onlineRejectRate = record.onlineRejectRate
+  bypassRejectRate = record.bypassRejectRate
+  resultValidateFailRate = record.resultValidateFailRate
+  functionErrorFeatures = record.functionErrorFeatures
   const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
   const renderResult = () => {
+    if (functionErrorFeatures?.length > 0) {
+      // 函数错误
+
+      return (
+        <div>
+          <span className="text-red-500">函数错误：</span>
+          依赖函数上下文的特征{functionErrorFeatures}可能存在错误，需关注
+        </div>
+      )
+    }
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
@@ -85,34 +85,21 @@ export default function ByPassRes({ reportData, eventPoint,radioValue }) {
       )
     }
   }
+
   return (
     <>
       <Card title="旁路验证结论" style={{ marginBottom: '20px' }}>
-        <div style={{display:'flex'}}>
+        <div style={{ display: 'flex' }}>
           {renderResult()}
           {parseFloat(resultValidateFailRate) > 0 && (
-            <div style={{color:'#ff0015',marginLeft:'10px',fontWeight:600}}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
+            <div
+              style={{
+                color: '#ff0015',
+                marginLeft: '10px',
+                fontWeight: 600,
+              }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}
         </div>
-        
-        {diffCount > 0 &&
-          scoreDistributions?.map((item, index) => {
-            const { epNo, bypassLevelMap, onlineLevelMap } = item
-            const epName = `${epNo}-${eventPoint?.[epNo]}`
-
-            return (
-              <Row key={epNo} justify="space-around" align="middle">
-                <Col span={12}>
-                  {/* 生产事件-{epName} */}
-                  <PieChart data={onlineLevelMap} height={400} epName={epName} title="生产事件" radioValue={radioValue} />
-                </Col>
-                <Col span={12}>
-                  {/* 旁路事件-{epName} */}
-                  <PieChart data={bypassLevelMap} height={400} epName={epName} title="旁路事件" radioValue={radioValue} />
-                </Col>
-              </Row>
-            )
-          })}
       </Card>
     </>
   )

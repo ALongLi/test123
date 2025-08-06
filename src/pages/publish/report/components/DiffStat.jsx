@@ -13,6 +13,7 @@ const ruleTypeEnum = {
   feature: '特征',
   scenes: '场景契约',
   attribute: '属性',
+  sceneAttribute: '场景属性',
   standardAttribute: '标准属性',
 }
 //得到公用的合并单元格
@@ -51,6 +52,7 @@ function mergeCells(dataSource, type) {
 export default function Diffstat(props) {
   const { platform, tenantId } = props
   const [dataSource, setDataSource] = useState({})
+  const [ruleType, setRuleType] = useState('')
   const [sampleDataSource, setSampleDataSource] = useState([])
   const [modalVisible, setModalVisible] = useState(false)
   // const [, setRowData] = useState({})
@@ -202,12 +204,106 @@ export default function Diffstat(props) {
                 requestSource,
               })
               setSampleDataSource(body)
+              setRuleType(ruleType)
+
               // setRowData(row)
               // ruleTypeEnum[ruleType]
               setState({
                 title: `(${ruleName}) ${ruleTypeEnum[ruleType]}抽样`,
                 subTitle: `${ruleTypeEnum[ruleType]}结果`,
               })
+              setModalVisible(true)
+            }}>
+            抽样
+          </a>
+        ),
+    },
+  ]
+
+  const columnSceneAttribute = [
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      key: 'epNo',
+      width: 150,
+      render: (value, row, index) => {
+        //在render中所有的合并都仅仅相对所有的 epNo 这一列来说，index从O开始计算
+        const obj = {
+          children: value,
+          props: {},
+        }
+        const { ruleType } = row
+        const arrResult = mergeCells(dataSource[ruleType], 'epNo')
+        for (let i = 0; i < arrResult[0].length; i++) {
+          if (index == arrResult[1][i]) {
+            obj.props.rowSpan = arrResult[0][i]
+          }
+          if (index > arrResult[1][i] && index < arrResult[1][i + 1]) {
+            obj.props.rowSpan = 0
+          }
+        }
+        return obj
+      },
+    },
+    {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+      width: 100,
+    },
+    {
+      title: '生产场景',
+      dataIndex: 'onlineScene',
+    },
+
+    {
+      title: '旁路场景',
+      dataIndex: 'bypassScene',
+    },
+
+    {
+      title: '场景差异数量',
+      dataIndex: 'sceneDiffCount',
+    },
+
+    {
+      title: '属性差异数量',
+      dataIndex: 'attributeDiffCount',
+    },
+
+    {
+      title: '属性差异抽样',
+      render: (text, row) =>
+        row.ruleType != 'scenes' && (
+          <a
+            onClick={async () => {
+              const { epNo, ruleName, ruleType, scenesNo = '', requestSource = '' } = row
+              const releaseTarNo = querystring('releaseOrderNo', location.href)
+
+              const { body } = await byPassSample({
+                epNo,
+                releaseTarNo,
+                ruleNo: ruleName,
+                // ruleNo:"lxy_rule",
+                platform,
+                ruleType,
+                scenesNo,
+                requestSource,
+              })
+              setSampleDataSource(body)
+
+              setRuleType(ruleType)
+
+              if (ruleType == 'sceneAttribute') {
+                setState({
+                  title: ` ${ruleTypeEnum[ruleType]}抽样`,
+                  subTitle: `${ruleTypeEnum[ruleType]}结果`,
+                })
+              } else {
+                setState({
+                  title: `(${ruleName}) ${ruleTypeEnum[ruleType]}抽样`,
+                  subTitle: `${ruleTypeEnum[ruleType]}结果`,
+                })
+              }
               setModalVisible(true)
             }}>
             抽样
@@ -332,6 +428,8 @@ export default function Diffstat(props) {
                 requestSource,
               })
               setSampleDataSource(body)
+              setRuleType(ruleType)
+
               // setRowData(row)
               ruleTypeEnum[ruleType]
               setState({
@@ -424,6 +522,14 @@ export default function Diffstat(props) {
       ],
     },
   ]
+
+  if (ruleType == 'sceneAttribute') {
+    sampleColumns.unshift({
+      title: '属性名称',
+      dataIndex: 'subjectName',
+      width: 150,
+    })
+  }
   const rendderDiff = () => {
     if (Object.keys(dataSource).length == 0) return
     let arr = []
@@ -436,6 +542,24 @@ export default function Diffstat(props) {
             <ProTable
               dataSource={dataSource[key]}
               columns={columnsFeatAttr}
+              pagination={false}
+              bordered
+              options={false}
+              search={false}
+              toolBarRender={false}
+              headerTitle=""
+              rowKey={'key'}
+            />
+          </>
+        )
+      } else if (['sceneAttribute'].includes(key)) {
+        //这些类型用的表格格式
+        arr.push(
+          <>
+            <div className="diff-item-title">变更详情统计{ruleTypeEnum[key]}</div>
+            <ProTable
+              dataSource={dataSource[key]}
+              columns={columnSceneAttribute}
               pagination={false}
               bordered
               options={false}

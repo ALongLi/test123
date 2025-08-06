@@ -197,8 +197,8 @@ class Index extends MyBasePage {
       )
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "publish.approve页面componentDidMount方法出错",
+        type: 'error',
+        title: 'publish.approve页面componentDidMount方法出错',
         message: e.message,
       })
       console.log(e)
@@ -227,7 +227,9 @@ class Index extends MyBasePage {
       },
     } = this.state
     const { publishRedux } = this.props
-    const puhlishEvent = getReleaseOrderEvent(status)
+    // const puhlishEvent = getReleaseOrderEvent(status)
+    const puhlishEvent = 'FIRST_PASSED'
+
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
@@ -385,7 +387,7 @@ class Index extends MyBasePage {
         modalViewType: 'edit',
         report: report.body,
         reportContent: reportContent.body,
-        recordClickState: {}
+        recordClickState: {},
       },
       () => {
         this.MyModalRef.current.show()
@@ -517,8 +519,8 @@ class Index extends MyBasePage {
       return MapObj.releaseStatusMap[currentTar.status]
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "publish.approve页面renderTitle方法出错",
+        type: 'error',
+        title: 'publish.approve页面renderTitle方法出错',
         message: e.message,
       })
       console.warn(e)
@@ -637,9 +639,9 @@ class Index extends MyBasePage {
                       publishType == '0'
                         ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
                         : getFetchUrlOld(
-                          this.env,
-                          `configs/rule/release-tar/downloadReport/${item.fileId}`
-                        ),
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${item.fileId}`
+                          ),
                   }
                 })}
               />
@@ -700,7 +702,9 @@ class Index extends MyBasePage {
         onOk={() => this.onAudit(eventStatus)}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
-          columns={publishRedux.publishType == '0' ? detailForNSEColumn(recordClickState) : detailColumn}
+          columns={
+            publishRedux.publishType == '0' ? detailForNSEColumn(recordClickState) : detailColumn
+          }
           toolBarRender={false}
           dataSource={this.getPublishDetail()}
           pagination={{ hideOnSinglePage: true }}
@@ -811,8 +815,8 @@ class Index extends MyBasePage {
         }
       } catch (e) {
         clogging.custom({
-          type: "error",
-          title: "publish.approve页面globalSearch方法出错",
+          type: 'error',
+          title: 'publish.approve页面globalSearch方法出错',
           message: e.message,
         })
         console.log(e)
