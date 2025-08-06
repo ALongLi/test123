@@ -26,32 +26,47 @@ export const filterGraphData = (graphData) => {
   }
   return res
 }
-export const getData = (graphData, runtimeValueMap = {}) => {
+export const getData = (graphData, runtimeValueMap = {}, indicators) => {
   if (!graphData) return graphData
   let newGraphData = graphData ? JSON.parse(graphData) : {}
   if (newGraphData.conditions?.length > 0) {
-    return prefixGraphData(newGraphData, runtimeValueMap)
+    return prefixGraphData(newGraphData, runtimeValueMap, indicators)
   }
   return {}
 }
 //返显时处理
-export const prefixGraphData = function (graphData, runtimeValueMap = {}) {
+export const prefixGraphData = function (graphData, runtimeValueMap = {}, indicators = []) {
   let newConditions = graphData?.conditions?.map((item) => {
     return {
       ...item,
       conditions: item?.conditions
         ?.map((childItem) => {
-          const { leftValue = '', leftType = '', operator = '', rightValue = '', runtimeValue = '' } = childItem
+          const {
+            leftValue = '',
+            leftType = '',
+            operator = '',
+            rightValue = '',
+            runtimeValue = '',
+          } = childItem
           const newLeft =
             leftValue.indexOf('-') > -1 ? leftValue : `${treePrefixEnum[leftType]}-${leftValue}`
           let newRuntimeValue = runtimeValue + ''
           if (Object.keys(runtimeValueMap).length != 0) {
-            newRuntimeValue = runtimeValueMap?.[leftValue]+'' || ''
+            newRuntimeValue = runtimeValueMap?.[leftValue] + '' || ''
+          }
+          if (leftType == 'DECISION_INDICATOR') {
+            // 指标节点
+            debugger
+            newRuntimeValue = indicators?.filter((item) => item.name == leftValue)?.[0]?.value
+          } else {
+            if (Object.keys(runtimeValueMap).length != 0) {
+              newRuntimeValue = runtimeValueMap?.[leftValue] + '' || ''
+            }
           }
           return {
             ...childItem,
             leftValue: newLeft, //返显时还要补全前缀
-            runtimeValue: newRuntimeValue 
+            runtimeValue: newRuntimeValue,
           }
         })
         .filter(Boolean),

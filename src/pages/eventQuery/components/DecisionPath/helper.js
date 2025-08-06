@@ -37,9 +37,15 @@ let typeEnum = {
  * @param { Array | Object } data 数据源
  * @param { Array } result 输出结果
  * 2025-04-17 添加parentId 原因:可能存在不同节点下的子节点一样，那么子节点key一样会造成收缩/展开时混乱，因此给每个节点在原有key基础上加上"|父节点id'
-*/
+ */
 
-export const generateTree = (parentId, data, result = [], routeList = []) => {
+export const generateTree = (
+  parentId,
+  data,
+  result = [],
+  routeList = [],
+  rootMainFLowId = undefined
+) => {
   if (Array.isArray(data)) {
     data.forEach(
       ({
@@ -65,12 +71,13 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
             typeCode: 'SF',
             hilightNodes: Object.keys(nodeResults),
             riskResult,
+            rootMainFLowId,
             children: [],
           }
           result.push(newItem)
 
           if (nodeResults) {
-            generateTree(flowId, nodeResults, newItem.children, routeList)
+            generateTree(flowId, nodeResults, newItem.children, routeList, rootMainFLowId)
           }
         }
       }
@@ -79,7 +86,10 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
     for (const key in data) {
       if (Object.hasOwnProperty.call(data, key)) {
         const element = data[key]
-        // 左边树过滤节点
+        if (key.startsWith('DF_')) {
+          // 主决策流
+          debugger
+        }
         if (
           key.startsWith('RO_') ||
           key.startsWith('RT_') ||
@@ -89,6 +99,7 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
           key.startsWith('DE_') ||
           key.startsWith('DI_')
         ) {
+          // 左边树过滤节点
           if (key.startsWith('DI_')) {
             element.flowResults.forEach(({ nodeResults, parentFlowId, flowId, ...flow }) => {
               let hilightNodes, version
@@ -107,20 +118,40 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
                 parentFlowId,
                 type: typeEnum[typeCode],
                 typeCode,
+
                 hilightNodes,
+                rootMainFLowId,
               }
               newItem.nodeId = element.nodeId
               result.push(newItem)
             })
           } else {
             if (element.nodeResults) {
-              generateTree(element.flowId || element.nodeId, element.nodeResults, [], routeList)
+              generateTree(
+                element.flowId || element.nodeId,
+                element.nodeResults,
+                [],
+                routeList,
+                rootMainFLowId
+              )
             }
             if (element.flowResults) {
-              generateTree(element.flowId | element.nodeId, element.flowResults[0].nodeResults, [], routeList)
+              generateTree(
+                element.flowId | element.nodeId,
+                element.flowResults[0].nodeResults,
+                [],
+                routeList,
+                rootMainFLowId
+              )
             }
             if (element.ruleSetResults) {
-              generateTree(element.flowId | element.nodeId, element.ruleSetResults[0].ruleResults, [], routeList)
+              generateTree(
+                element.flowId | element.nodeId,
+                element.ruleSetResults[0].ruleResults,
+                [],
+                routeList,
+                rootMainFLowId
+              )
             }
             if (key.startsWith('RO_')) {
               routeList.push(element)
@@ -171,6 +202,7 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
             riskDomain: element?.riskDomain,
             children: [],
             execEngine: element.execEngine,
+            rootMainFLowId,
           }
           if (typeCode == 'RL') {
             //遍历到深度规则集时，把数量显示出来
@@ -195,14 +227,38 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
 
           if (typeCode != 'DI') {
             if (element.nodeResults && typeCode != 'DT') {
-              generateTree(element.flowId || element.nodeId, element.nodeResults, newItem.children, routeList)
+              generateTree(
+                element.flowId || element.nodeId,
+                element.nodeResults,
+                newItem.children,
+                routeList,
+                rootMainFLowId
+              )
             }
             if (element.flowResults && typeCode != 'DT') {
               if (typeCode == 'IS') {
-                generateTree(element.flowId || element.nodeId, element.flowResults, newItem.children, routeList, newItem)
+                generateTree(
+                  element.flowId || element.nodeId,
+                  element.flowResults,
+                  newItem.children,
+                  routeList,
+                  // newItem,
+                  rootMainFLowId
+                )
               } else {
                 element.flowResults.forEach((flow) => {
-                  generateTree(element.flowId || element.nodeId, flow.nodeResults, newItem.children, routeList, newItem)
+                  let rootMainFLowId
+                  if (flow.flowType == 'mainFlow') {
+                    rootMainFLowId = flow.flowId
+                  }
+                  generateTree(
+                    element.flowId || element.nodeId,
+                    flow.nodeResults,
+                    newItem.children,
+                    routeList,
+                    // newItem,
+                    rootMainFLowId
+                  )
                 })
                 newItem.children.forEach((item) => {
                   item.parent = newItem.id
@@ -212,13 +268,25 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
 
             if (element.ruleSetResults && typeCode != 'DT') {
               // console.log(element.ruleSetResults[0].ruleResults)
-              generateTree(element.flowId, element.ruleSetResults[0].ruleResults, newItem.children, routeList)
+              generateTree(
+                element.flowId,
+                element.ruleSetResults[0].ruleResults,
+                newItem.children,
+                routeList,
+                rootMainFLowId
+              )
             }
             if (typeCode == 'DT') {
               if (element.flowResults) {
                 element.flowResults.forEach((flow) => {
                   // generateTree(flow.nodeResults, newItem.children,routeList)
-                  generateTree(flow.nodeId || flow.flowId, flow.nodeResults, [], routeList)
+                  generateTree(
+                    flow.nodeId || flow.flowId,
+                    flow.nodeResults,
+                    [],
+                    routeList,
+                    rootMainFLowId
+                  )
                 })
               }
             }
@@ -231,7 +299,6 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
 
   return [result, routeList]
 }
-
 
 export function findHilightIds(graphData, busiNodes) {
   const { nodes, edges } = graphData

@@ -185,6 +185,7 @@ export default function Index(props) {
   const {
     details,
     properties,
+    indicators,
     decisionFlowIndicators,
     decisionResult = [],
     finalRiskDomain,
@@ -273,7 +274,10 @@ export default function Index(props) {
       dataIndex: 'ruleNo',
       render: (_, { ruleNo }) => {
         return (
-          <a href={`/strategy-manage/rule-depth/detailsView?ruleNo=${ruleNo}`} target="_blank">
+          <a
+            href={`/strategy-manage/rule-depth/detailsView?ruleNo=${ruleNo}`}
+            target="_blank"
+            rel="noreferrer">
             {ruleNo}
           </a>
         )
@@ -318,7 +322,8 @@ export default function Index(props) {
                     ruleVersion: version,
                     skipDomain: true,
                   })
-                  let highlightIDList = [],highlightID=conditionResult.conditionResults
+                  let highlightIDList = [],
+                    highlightID = conditionResult.conditionResults
                   //筛选需高亮的节点ID
                   for (let item in conditionResult.conditionResults) {
                     highlightIDList.push(item) //把对像转为数组，执行过的都高亮
@@ -465,8 +470,9 @@ export default function Index(props) {
       })
       setRiskObj(curNode?.riskResult)
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
+      const { parentFlowId, id, nodeId, rootMainFLowId } = node
+
       if (curNode?.typeCode == 'DI') {
-        const { parentFlowId, id, nodeId } = node
         const parentNode = findTreeNode(
           [...treeData.sync, ...treeData.async],
           parentFlowId + '丨SF',
@@ -479,7 +485,7 @@ export default function Index(props) {
           flowGraphJson,
         } = (await treeNodeHelp?.query(id, nodeId, parentFlowId, parentNode?.version)) || {}
         seGraphVersion(version)
-
+        debugger
         if (version == 1) {
           //找到当前节点的上游的主决策流
           let { body } = await identiDetail({
@@ -505,7 +511,15 @@ export default function Index(props) {
             }
           }
         } else {
-          const formatRuleNode = formatBackDomData(ruleNode, properties)
+          const flowIndicators =
+            decisionFlowIndicators.filter(
+              //tree上点击识别子流节点时，后端并没返回parent,因此自己去写接口请求
+              (item) =>
+                item.flowId == golobalNode.parent ||
+                item.flowId == nodeRef.current.masterDecisionFlow
+            )?.[0] || {}
+          debugger
+          const formatRuleNode = formatBackDomData(ruleNode, properties, flowIndicators?.indicators)
           setTimeout(() => {
             ruleFormRef?.current?.setFieldsValue({
               ruleNode: formatRuleNode,
@@ -1247,7 +1261,7 @@ export default function Index(props) {
             highlightID={graphNodeObj?.highlightID}
             masterFlowNo={graphNodeObj?.curNode?.parent}
             mode="exec"
-            flowNode='flowNode'
+            flowNode="flowNode"
           />
         </Modal>
         <Modal
