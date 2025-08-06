@@ -23,14 +23,10 @@ import ChatContent from '../../AI-chat/index'
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature, showChat } = props || {}
   // console.log('值数据', attributeAndFeature)
-  const [loading, setLoading] = useState(true) // 页面loading
-  const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null)
   const marginElementRef = useRef(null)
   const [isCollapsed, setIsCollapsed] = useState(true)
-  const [leftSiderWidth, setLeftSiderWidth] = useState(350) // 左侧面板宽度状态
-  const [isResizing, setIsResizing] = useState(false) // 是否正在拖拽调整大小
   const tooltipContainerRef = useRef(null) // 保存悬浮的数据
   const isHoverTooltipRef = useRef() //绑定是否悬浮节点上
   const timeoutRef = useRef(null) //绑定定时器，方便清除
@@ -430,9 +426,7 @@ export default function logDetail(props) {
       />
     ))
   }
-  const getClassName = (key) => {
-    return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon' // 根据状态返回类名
-  }
+
   //  加载一级树节点
   const renderTreeNode = (title) => {
     return (
@@ -561,21 +555,17 @@ export default function logDetail(props) {
 
     // 对顶级节点调用 ensureChildren 函数
     return ensureChildren(generatedTreeData)
-  }, []) // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算 （可能有白屏问题。待优化）
+  }, [logDetail]) // 修复依赖项，确保logDetail变化时重新计算
 
-  const leftSiderStyle = {
-    width: isCollapsed ? '30px' : `${leftSiderWidth}px`,
-    zIndex: 1000
-  }
-
-  // 使用 useMemo 优化 rightConStyle 计算，减少重新渲染
+  // 简化的样式计算，避免依赖leftSiderWidth
   const rightConStyle = useMemo(() => ({
-    marginLeft: isCollapsed ? '50px' : '350px',
+    marginLeft: isCollapsed ? '50px' : '350px', // 使用固定值，避免动态计算
   }), [isCollapsed])
 
   const handleCollapse = () => {
     setIsCollapsed(!isCollapsed)
   }
+
   // 渲染树的子节点
   const renderTreeNodes = (data) =>
     data?.map((item) => {
@@ -652,139 +642,165 @@ export default function logDetail(props) {
     )
   })
 
+  // 创建一个独立的左侧面板组件，包含所有拖拽逻辑，不能把leftSiderWidth放在父组件中，否则每次更新促使整个页面重新渲染
   //将左侧树的状态单独隔离开
   const leftTreeRef = useRef()
-  const LeftTree = forwardRef((props, ref) => {
-    // 允许组件使用 ref 将 DOM 节点暴露给父组件。
+  const LeftSiderPanel = React.memo(() => {
+    const [leftSiderWidth, setLeftSiderWidth] = useState(350) // 左侧面板宽度状态移到内部
+    // const [isResizing, setIsResizing] = useState(false) // 是否正在拖拽调整大小
     const [selectedKeys, setSelectedKeys] = useState([])
-    const [expandedKeys, setExpandedKeys] = useState(props.treeData?.map((item) => item.key)) //初始只有第一层是展开的，
+    const [expandedKeys, setExpandedKeys] = useState(treeData?.map((item) => item.key) || []) //初始只有第一层是展开的
 
-    // 暴露更新状态的方法
-    useImperativeHandle(ref, () => ({
+    // 拖拽相关的 ref
+    const dragStateRef = useRef({
+      startX: 0,
+      startWidth: 0,
+      throttledSetWidth: null
+    })
+
+    // 当treeData变化时，更新expandedKeys--初始只展开第一层key
+    useEffect(() => {
+      if (treeData?.length > 0 && expandedKeys.length === 0) {
+        setExpandedKeys(treeData.map((item) => item.key))
+      }
+    }, [treeData])
+
+    // 导航部分拖拽---鼠标移动事件处理 
+    const handleMouseMove = useCallback((e) => {
+      const { startX, startWidth, throttledSetWidth } = dragStateRef.current
+      const newWidth = startWidth + (e.clientX - startX)
+      throttledSetWidth(newWidth)
+    }, [])
+
+    // 导航部分拖拽---结束拖拽事件处理
+    const handleMouseUp = useCallback(() => {
+      // setIsResizing(false)
+      const { throttledSetWidth } = dragStateRef.current
+      throttledSetWidth?.cancel() // 取消待执行的节流函数
+      // 清理拖拽相关的监听器和状态
+      document.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('mouseup', handleMouseUp)
+      document.body.style.cursor = 'default'
+      document.body.style.userSelect = 'auto'
+    }, [handleMouseMove])
+
+    // div绑定的鼠标按下事件
+    const handleMouseDown = useCallback((e) => {
+      console.log('鼠标按下')
+      if (isCollapsed) return // 收缩状态下不允许拖拽
+      e.preventDefault()
+      // setIsResizing(true)
+
+      // 设置拖拽初始状态
+      dragStateRef.current.startX = e.clientX
+      dragStateRef.current.startWidth = leftSiderWidth
+
+      // 创建节流函数，注意这里不会影响expandedKeys状态
+      dragStateRef.current.throttledSetWidth = throttle((newWidth) => {
+        // 限制最小和最大宽度
+        const minWidth = 350
+        const maxWidth = 800
+        const clampedWidth = Math.max(minWidth, Math.min(maxWidth, newWidth))
+        setLeftSiderWidth(clampedWidth)
+      }, 16)
+
+      // 监听鼠标移动事件
+      document.addEventListener('mousemove', handleMouseMove)
+      document.addEventListener('mouseup', handleMouseUp)
+      // 确保鼠标按下时，在拖拽过程中的样式
+      document.body.style.cursor = 'col-resize' //左右双向箭头的样式
+      document.body.style.userSelect = 'none' //禁用了页面上的文本选择功能
+
+    }, [isCollapsed, leftSiderWidth, handleMouseMove, handleMouseUp, expandedKeys])
+
+    // 暴露方法给父组件 ,让右侧的日志部分能够获取/设置 左侧Tree的展开/高亮
+    useImperativeHandle(leftTreeRef, () => ({
       updateTreeState: (selectedKey, parentKeys = []) => {
         setSelectedKeys([selectedKey]) //设置高亮
         setExpandedKeys((prev) => [...new Set([...prev, ...parentKeys])]) //设置展开
       },
+      expandTreeByGivenKeys: (keys = []) => {
+        setExpandedKeys(keys)
+      },
       getExpandedKeys: () => expandedKeys,
-    }))
+    }), [expandedKeys])
+
+    const leftSiderStyle = {
+      width: isCollapsed ? '30px' : `${leftSiderWidth}px`,
+      zIndex: 1000
+    }
 
     return (
-      <Tree
-        selectedKeys={selectedKeys}
-        expandedKeys={expandedKeys}
-        onSelect={(selectedKeys, { node }) => {
-          setSelectedKeys([node.key])
-          document.getElementById(node.key)?.scrollIntoView({ behavior: 'smooth' })
-        }}
-        onExpand={setExpandedKeys}>
-        {renderTreeNodes(props.treeData)}
-      </Tree>
+      <div className="leftSider" style={leftSiderStyle} ref={targetElementRef}>
+        <div className="leftTreeCon">
+          <div className="headCon">
+            {!isCollapsed && <div>快捷导航</div>}
+            <div onClick={handleCollapse}>
+              {isCollapsed ? (
+                <RightCircleOutlined title="展开" />
+              ) : (
+                <LeftCircleOutlined title="收起" />
+              )}
+            </div>
+          </div>
+
+          {!isCollapsed && (
+            <div className="treeBox">
+              <Tree
+                selectedKeys={selectedKeys}
+                expandedKeys={expandedKeys}
+                onSelect={(selectedKeys, { node }) => {
+                  setSelectedKeys([node.key])
+                  document.getElementById(node.key)?.scrollIntoView({ behavior: 'smooth' })
+                }}
+                onExpand={setExpandedKeys}>
+                {renderTreeNodes(treeData)}
+              </Tree>
+            </div>
+          )}
+        </div>
+
+        {/* 导航栏右侧，用户点击该div开始拖拽 */}
+        {!isCollapsed && (
+          <div
+            className="resize-handle"
+            onMouseDown={handleMouseDown}
+            style={{
+              position: 'absolute',
+              right: '-3px',
+              top: 0,
+              bottom: 0,
+              width: '6px',
+              cursor: 'col-resize',
+              borderRight: '1px solid #d9d9d9',
+              zIndex: 1001,
+            }}
+          />
+        )}
+      </div>
     )
   })
+
   //点击右侧日志，更新左侧tree状态
   const handleRightNodeClick = useCallback((key, parentKeys) => {
     leftTreeRef.current?.updateTreeState(key, parentKeys)
   }, [])
-  const getExpandedKeys = () => {
+
+  const getExpandedKeys = useCallback(() => {
     if (leftTreeRef.current) {
       return leftTreeRef.current.getExpandedKeys()
     }
-  }
-
-  // 导航部分拖拽相关
-  // 导航部分拖拽---鼠标移动事件处理 
-  const handleMouseMove = useCallback((e) => {
-    const { startX, startWidth, throttledSetWidth } = dragStateRef.current
-    const newWidth = startWidth + (e.clientX - startX)
-    throttledSetWidth(newWidth)
+    return []
   }, [])
-
-  // 导航部分拖拽---结束拖拽事件处理
-  const handleMouseUp = useCallback(() => {
-    setIsResizing(false)
-    const { throttledSetWidth } = dragStateRef.current
-    throttledSetWidth?.cancel() // 取消待执行的节流函数
-    // 清理拖拽相关的监听器和状态
-    document.removeEventListener('mousemove', handleMouseMove)
-    document.removeEventListener('mouseup', handleMouseUp)
-    document.body.style.cursor = 'default'
-    document.body.style.userSelect = 'auto'
-  }, [handleMouseMove])
-
-  // div绑定的鼠标按下事件
-  const handleMouseDown = useCallback((e) => {
-    console.log('鼠标按下',)
-    if (isCollapsed) return // 收缩状态下不允许拖拽
-    e.preventDefault()
-    setIsResizing(true)
-
-    // 设置拖拽初始状态
-    dragStateRef.current.startX = e.clientX
-    dragStateRef.current.startWidth = leftSiderWidth
-
-    // 创建节流函数
-    dragStateRef.current.throttledSetWidth = throttle((newWidth) => {
-      // 限制最小和最大宽度
-      const minWidth = 350
-      const maxWidth = 800
-      const clampedWidth = Math.max(minWidth, Math.min(maxWidth, newWidth))
-      setLeftSiderWidth(clampedWidth)
-    }, 16)
-
-    // 监听鼠标移动事件
-    document.addEventListener('mousemove', handleMouseMove)
-    document.addEventListener('mouseup', handleMouseUp)
-    // 确保鼠标按下时，在拖拽过程中的样式
-    document.body.style.cursor = 'col-resize' //左右双向箭头的样式
-    document.body.style.userSelect = 'none' //禁用了页面上的文本选择功能
-
-  }, [isCollapsed, leftSiderWidth, handleMouseMove, handleMouseUp])
 
   return (
     <div className="runlog-detail">
-      <div className="detailCon" style={{display: 'flex'}}>
-        <div className="leftSider" style={leftSiderStyle} ref={targetElementRef}>
-          <div className="leftTreeCon">
-            <div className="headCon">
-              {!isCollapsed && <div>快捷导航</div>}
-              <div onClick={handleCollapse}>
-                {isCollapsed ? (
-                  <RightCircleOutlined title="展开" />
-                ) : (
-                  <LeftCircleOutlined title="收起" />
-                )}
-              </div>
-            </div>
+      <div className="detailCon" style={{ display: 'flex' }}>
+        <LeftSiderPanel />
 
-            {!isCollapsed && (
-              <div className="treeBox">
-                <LeftTree ref={leftTreeRef} treeData={treeData} />
-              </div>
-            )}
-          </div>
-
-          {/* 拖拽手柄 */}
-          {!isCollapsed && (
-            <div
-              className="resize-handle"
-              onMouseDown={handleMouseDown}
-              style={{
-                position: 'absolute',
-                right: '-3px',
-                top: 0,
-                bottom: 0,
-                width: '6px',
-                cursor: 'col-resize',
-                // backgroundColor: isResizing ? '#1890ff' : 'transparent',
-                borderRight: '1px solid #d9d9d9',
-                zIndex: 1001,
-                // transition: isResizing ? 'none' : 'background-color 0.2s ease', // 拖拽时禁用过渡动画
-              }}
-            />
-          )}
-        </div>
-        {/* 这是一个leftSider的占位节点，为什么呢？因为leftSider fixed已经脱离文档流了，如果右侧也设置absolute，那么整个高度都为0
-        所以需要一个占位节点，让右侧div的marginLeft起作用 */}
+        {/* 这是一个leftSider的占位节点，为什么呢？因为leftSider fixed已经脱离文档流了；
+        如果右侧也设置absolute，那么整个高度都为0,背景的白色无法生效
+        =>设置了一个占位节点，让右侧日志div的marginLeft起作用 */}
         {
           !isCollapsed && (
             <div className="placeDiv" style={{ width: '350px', height: '600px' }}>
