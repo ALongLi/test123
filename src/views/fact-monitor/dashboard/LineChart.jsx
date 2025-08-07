@@ -222,6 +222,7 @@ export default function LineChart({
       animation: false,
       tooltip: {
         trigger: 'axis',
+        enterable: true, // 允许鼠标进入tooltip
         ...(isMobile && {
           textStyle: {
             fontSize: 10,
