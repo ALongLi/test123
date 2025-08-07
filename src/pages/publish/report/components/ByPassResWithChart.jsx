@@ -1,9 +1,11 @@
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { Card, Col, Popover, Row } from 'antd'
-import React, { useState } from 'react'
+import { Card, Col, Popover, Radio, Row } from 'antd'
+import React, { useEffect, useState } from 'react'
 import PieChart from './PieChart'
 
 export default function ByPassResWithChart({
+  webSiteList,
+  setRadio,
   reportData,
   eventPoint,
   radioValue,
@@ -43,13 +45,14 @@ export default function ByPassResWithChart({
   functionErrorFeatures = record.functionErrorFeatures
 
   const [chartVisible, setChartVisible] = useState(false)
+  const [webSiteValue, setWebSiteValue] = useState(false)
   console.log('resultValidateFailRate', resultValidateFailRate)
   // const epName = `${epNo}-${eventPoint.map[epNo]}`
   const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
-  const renderResult = () => {
+
+  const renderFunError = () => {
     if (functionErrorFeatures?.length > 0) {
       // 函数错误
-
       return (
         <div>
           <span className="text-red-500">函数错误：</span>
@@ -57,6 +60,8 @@ export default function ByPassResWithChart({
         </div>
       )
     }
+  }
+  const renderResult = () => {
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
@@ -108,9 +113,55 @@ export default function ByPassResWithChart({
       )
     }
   }
+
+  const calcWebsite = () => {
+    const shaDiffCount = reportData?.shaSiteReport?.summaryReport?.totalDiffCount || 0
+    const sgpDiffCount = reportData?.sgpSiteReport?.summaryReport?.totalDiffCount || 0
+    if (shaDiffCount >= sgpDiffCount) {
+      return 'CTRIP'
+    }
+    return 'TRIP'
+  }
+
+  useEffect(() => {
+    if (reportData.releaseTarNo) {
+      const webSite = calcWebsite()
+      setWebSiteValue(webSite)
+      setRadio(webSite)
+    }
+  }, [reportData])
+  const handleChange = (e) => {
+    radioValue = e.target.value
+    setWebSiteValue(radioValue)
+    setRadio(radioValue)
+  }
   return (
     <>
-      <Card title="旁路验证结论" style={{ marginBottom: '20px' }}>
+      <Card
+        title={
+          <>
+            <div className="df">
+              <div>
+                <span className="fs16 mr10 fwb c1890ff">平台:</span>
+                <Radio.Group
+                  onChange={handleChange}
+                  // defaultValue={radioValue}
+                  value={webSiteValue}
+                  buttonStyle="solid">
+                  {webSiteList.map(({ value, name, label }) => {
+                    const val = value || name
+                    return (
+                      <Radio.Button value={val} key={val}>
+                        {label}
+                      </Radio.Button>
+                    )
+                  })}
+                </Radio.Group>
+              </div>
+            </div>
+          </>
+        }
+        style={{ marginBottom: '20px' }}>
         <div style={{ display: 'flex' }}>
           {renderResult()}
           {parseFloat(resultValidateFailRate) > 0 && (
@@ -131,6 +182,7 @@ export default function ByPassResWithChart({
             </a>
           )}
         </div>
+        <div style={{ display: 'flex' }}>{renderFunError()}</div>
 
         {diffCount > 0 &&
           chartVisible &&
