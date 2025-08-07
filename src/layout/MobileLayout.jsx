@@ -576,6 +576,8 @@ const MobileLayout = () => {
                                         <Dropdown
                                             menu={{ items: renderTenand(), onClick: authTenantChange }}
                                             placement="topLeft"
+                                            getPopupContainer={(triggerNode) => triggerNode.parentNode}
+                                            overlayStyle={{ maxHeight: '60vh', overflow: 'auto' }}
                                         >
                                             <Button
                                                 size="small"
@@ -604,6 +606,8 @@ const MobileLayout = () => {
                                         <Dropdown
                                             menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
                                             placement="topLeft"
+                                            getPopupContainer={(triggerNode) => triggerNode.parentNode}
+                                            overlayStyle={{ maxHeight: '60vh', overflow: 'auto' }}
                                         >
                                             <Button
                                                 size="small"

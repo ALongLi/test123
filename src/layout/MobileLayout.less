@@ -154,12 +154,27 @@
 
 .mobile-drawer {
     z-index: 1002;
+
+    // 确保Drawer内容可以正常滚动
+    .ant-drawer-content-wrapper {
+        overflow: visible !important;
+    }
+
+    .ant-drawer-content {
+        overflow: visible !important;
+    }
+
+    .ant-drawer-body {
+        overflow: visible !important;
+        padding: 0 !important;
+    }
 }
 
 .drawer-container {
     display: flex;
     flex-direction: column;
     height: 100%;
+    overflow: hidden;
 }
 
 .drawer-menu-container {
