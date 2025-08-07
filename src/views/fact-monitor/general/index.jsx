@@ -103,10 +103,10 @@ function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: isMobile() ? 100 : 300,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
+      width: isMobile() ? 80 : 300,
       className: 'operation-column',
       render: (_, record) => {
         return [

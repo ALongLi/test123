@@ -78,7 +78,7 @@ export default function Manager({ goto }) {
     {
       title: '操作',
       key: 'option',
-      width: isMobile() ? 70 : 200,
+      width: isMobile() ? 60 : 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',

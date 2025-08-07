@@ -105,7 +105,7 @@ function Index(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'left',
-      width: isMobile() ? 100 : 200,
+      width: isMobile() ? 60 : 200,
       className: 'operation-column',
       render: (_, record) => {
         return [
