@@ -304,21 +304,35 @@ const TokenManageDetail = () => {
     return foundOption ? foundOption.text : epNo;
   };
   // 添加状态转换函数
+//   const getStatusText = (status) => {
+//     const statusMap = {
+//       'DRAFT': '草稿',
+//       'REJECTED': '审核驳回', 
+//       'APPROVED': '审核通过',
+//       'ONLINE': '已发布',
+//       'OFFLINE': '已下线',
+//       'DISABLED': '已禁用',  
+//       'ENABLED': '已启用',   
+//       'EXPIRED': '已过期',  
+//     //   'PENDING': '待审核'  
+//       'PENDING_REVIEW': '待审核' 
+//     };
+//     return statusMap[status] || status || '未知状态';
+//   };
+
   const getStatusText = (status) => {
     const statusMap = {
       'DRAFT': '草稿',
+      'PENDING_REVIEW': '待审核',
+      'APPROVED': '审核通过',    
       'REJECTED': '审核驳回', 
-      'APPROVED': '审核通过',
-      'ONLINE': '已发布',
-      'OFFLINE': '已下线',
-      'DISABLED': '已禁用',  
-      'ENABLED': '已启用',   
-      'EXPIRED': '已过期',  
-    //   'PENDING': '待审核'  
-      'PENDING_REVIEW': '待审核' 
+      'ONLINE': '已上线',
+      'DISABLED': '已下线'
+       
     };
     return statusMap[status] || status || '未知状态';
   };
+
   const renderViewPage = () => (
     <div style={{ minHeight: '100vh', position: 'relative', paddingBottom: '100px' }}>
       <div className="p-1">
@@ -349,7 +363,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: '#000000d9', // 保持文字清晰可读
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
@@ -361,7 +375,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: '#000000d9',
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
@@ -373,7 +387,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: '#000000d9',
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
@@ -409,7 +423,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: '#000000d9',
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
@@ -423,7 +437,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: '#000000d9',
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
@@ -436,7 +450,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: '#000000d9',
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
@@ -460,7 +474,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: tokenData?.isValid ? '#52c41a' : '#ff4d4f',
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
@@ -472,7 +486,7 @@ const TokenManageDetail = () => {
                 style={{
                   color: '#000000d9',
                   backgroundColor: '#fafafa',
-                  cursor: 'text'
+                //   cursor: 'text'
                 }}
               />
             </Form.Item>
