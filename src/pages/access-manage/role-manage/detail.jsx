@@ -274,7 +274,11 @@ function Detail({ goto, query }) {
 
     const getRoleName = async () => {
       const { body: accountInfo } = await getEmpInfo({ account: value })
+
+      console.log('accountInfo', accountInfo);
       const { name, account, empCode } = accountInfo
+
+      console.log('name', name);
       if (name && account && empCode) {
         const data = [
           {

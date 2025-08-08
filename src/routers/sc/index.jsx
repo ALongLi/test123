@@ -940,10 +940,111 @@ const scRouteList = [
           },
         ],
       },
+
+    
+      // {
+      //   icon: <AimOutlined />,
+      //   label: '基础配置',
+      //   // role: ['base_configs:view'],
+      //   path: 'basicconfig',
+      //   children: [
+      //     {
+      //       path: 'event/polymers',
+      //       label: '事件聚合配置',
+      //       role: ['agg_query:config'],
+      //       element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
+      //     },
+      //     {
+      //       path: 'event/polymers/details',
+      //       label: '事件聚合配置-详情',
+      //       role: ['agg_query:config'],
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
+      //     },
+      //     {
+      //       path: 'eventpoint',
+      //       label: '接入点管理',
+      //       role: ['base_configs:view'],
+      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
+      //     },
+      //     {
+      //       path: 'detail',
+      //       label: '接入点管理-详情',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/detail')),
+      //     },
+      //     {
+      //       path: 'eventpoint/more',
+      //       label: '接入点配置',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/more')),
+      //     },
+      //     {
+      //       path: 'editNormalizeRule',
+      //       label: '接入点数据标准化规则',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule')),
+      //     },
+      //     {
+      //       path: 'actionlog',
+      //       label: '接入配置操作日志',
+      //       role: ['base_configs:view'],
+      //       element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
+      //     },
+      //   ],
+      // },
+
+
+      // {
+      //   icon: <ToolOutlined />,
+      //   label: 'Token管理',
+      //   role: ['token_manage:view'],
+      //   path: '',
+      //   key: 'token-manage',
+      //   children: [
+      //     {
+      //       path: 'token-manage/list',
+      //       label: 'Token列表',
+      //       role: ['token_manage:view'],
+      //       element: lazyLoad(() => import('@/pages/token-manage/list')),
+      //     },
+
+
+      //     {
+      //       path: 'token-manage/form',
+      //       label: 'Token表单',
+      //       role: ['administrator', 'P00000030'],
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/token-manage/detail')),
+      //     },
+
+      //     // {
+      //     //   path: 'token-manage/add',
+      //     //   label: '新增Token',
+      //     //   role: ['token_manage:edit'],
+      //     //   hidden: true,
+      //     //   element: lazyLoad(() => import('@/pages/token-manage/detail')),
+      //     // },
+      //     // {
+      //     //   path: 'token-manage/edit',
+      //     //   label: '编辑Token',
+      //     //   role: ['token_manage:edit'],
+      //     //   hidden: true,
+      //     //   element: lazyLoad(() => import('@/pages/token-manage/detail')),
+      //     // },
+      //     {
+      //       path: 'token-manage/view',
+      //       label: '查看Token',
+      //       role: ['token_manage:view'],
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/token-manage/detail')),
+      //     },
+      //   ],
+      // },
+
       {
         icon: <AimOutlined />,
         label: '基础配置',
-        // role: ['base_configs:view'],
         path: 'basicconfig',
         children: [
           {
@@ -989,8 +1090,34 @@ const scRouteList = [
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
+          
+          {
+            path: 'basicconfig/token-manage',
+            label: 'Token管理',
+            role: ['token_manage:view'],
+            element: lazyLoad(() => import('@/pages/token-manage/list')), 
+          },
+          {
+            path: 'basicconfig/token-manage/form',
+            label: 'Token表单',
+            role: ['administrator', 'P00000030'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')), 
+          },
+          {
+            path: 'basicconfig/token-manage/view',
+            label: '查看Token',
+            role: ['token_manage:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')), 
+          },
         ],
       },
+
+      
+
+
+
       {
         icon: <DotChartOutlined />,
         label: '数据分发策略',

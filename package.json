@@ -40,6 +40,7 @@
     "antd": "4.24.15",
     "axios": "^0.27.2",
     "copy-to-clipboard": "^3.3.3",
+    "dayjs": "^1.11.13",
     "echarts": "^5.5.1",
     "file-saver": "^2.0.5",
     "highlight.js": "^11.11.1",
