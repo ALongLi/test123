@@ -534,13 +534,71 @@ class Index extends MyBasePage {
       })
     }
   }
-  onCreate = () => {
+  // 获取选中项目的完整数据
+  getSelectedItemsData = async (selectedRowKeys) => {
+    const {
+      publishRedux: { publishType },
+    } = this.props
+
+    if (publishType == '1') {
+      // 老引擎cartQuery 包含全部数据，直接从中查找
+      const { cartQuery } = this.state
+      return selectedRowKeys.map(id =>
+        cartQuery.body.find(item => item.id === id)
+      ).filter(Boolean)
+    } else {
+      // 新引擎：需要重新请求全部数据来获取选中项目的完整信息
+      const { ruleRootUrl, urlForLink } = qconfigData.common
+      const {
+        eventPoint,
+        publishRedux: { commEnum },
+      } = this.props
+
+      // 请求全部数据
+      const cart = await this.fetchData({
+        url: 'configs/rule/shopping-cart/query',
+        param: {
+          ...this.state.lastParam,
+          pageNo: 1,
+          pageSize: 1000,
+          epNos: this.state.lastParam?.epNos ? [this.state.lastParam.epNos] : []
+        },
+      })
+
+      // 处理数据格式
+      let allItems = cart.body.data || []
+      allItems = allItems.map((item) => {
+        item.key = item.id
+        const ruleCartType = item['ruleCartType']
+        let epNosDesc = []
+        item.epNos?.forEach((epno) => {
+          const epnodesc = `${epno}-${eventPoint.map[epno]}`
+          epNosDesc.push(epnodesc)
+        })
+        item['epNosDesc'] = epNosDesc
+        item['ruleCartTypeDesc'] = `${commEnum.MapObj.cartTypeMap[ruleCartType]}`
+        item['importType'] = item.type
+
+        const isLink = urlForLink.includes(ruleCartType)
+        item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
+        item['teamdesc'] = `${item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''}`
+        return item
+      })
+
+      // 返回选中的项目
+      return selectedRowKeys.map(id =>
+        allItems.find(item => item.id === id)
+      ).filter(Boolean)
+    }
+  }
+
+  onCreate = async () => {
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { cartQuery } = this.state
     let isctrip = false,
       isqunar = false,
       teamList = [],
       ruleCartTypeList = []
+
     if (selectedRowKeys.length < 1) {
       WarningView({
         title: '请先选择规则编号',
@@ -552,26 +610,37 @@ class Index extends MyBasePage {
       })
       return
     }
-    let newCartList = []
-    for (let id of selectedRowKeys) {
-      cartQuery.body.forEach((item, index) => {
-        if (id == item.id) {
-          newCartList.push(item)
-          if (item.platform && item.platform.toUpperCase() == 'CTRIP') {
-            isctrip = true
-          }
-          if (item.platform && item.platform.toUpperCase() == 'QUNAR') {
-            isqunar = true
-          }
-          if (item.riskDomain) {
-            teamList.push(item.riskDomain)
-          }
 
-          ruleCartTypeList.push(item.ruleCartType)
-          return
-        }
+    // 获取选中项目的完整数据
+    const newCartList = await this.getSelectedItemsData(selectedRowKeys)
+
+    // 检查是否所有选中的项目都找到了
+    if (newCartList.length !== selectedRowKeys.length) {
+      WarningView({
+        title: '数据获取失败',
+        content: (
+          <div className="mt20">
+            <div>部分选中项目数据获取失败，请重新选择</div>
+          </div>
+        ),
       })
+      return
     }
+
+    // 处理选中的项目数据
+    newCartList.forEach((item) => {
+      if (item.platform && item.platform.toUpperCase() == 'CTRIP') {
+        isctrip = true
+      }
+      if (item.platform && item.platform.toUpperCase() == 'QUNAR') {
+        isqunar = true
+      }
+      if (item.riskDomain) {
+        teamList.push(item.riskDomain)
+      }
+      ruleCartTypeList.push(item.ruleCartType)
+    })
+
     if (!this.isSamePlatForm(newCartList)) {
       WarningView({
         title: '警告:验证提醒',
