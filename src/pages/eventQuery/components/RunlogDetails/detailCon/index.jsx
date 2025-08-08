@@ -701,8 +701,7 @@ export default function logDetail(props) {
       dragStateRef.current.throttledSetWidth = throttle((newWidth) => {
         // 限制最小和最大宽度
         const minWidth = 350
-        const maxWidth = 800
-        const clampedWidth = Math.max(minWidth, Math.min(maxWidth, newWidth))
+        const clampedWidth = Math.max(minWidth,  newWidth)
         setLeftSiderWidth(clampedWidth)
       }, 16)
 
