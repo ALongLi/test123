@@ -355,6 +355,17 @@ const MobileLayout = () => {
         }
     ]
 
+    // 渲染内容（等待公共数据加载完成后再渲染业务页面）
+    const renderContent = () => {
+        if (tenantDomain.tenantList?.length > 0) {
+            if (userInfo.account && eventPoint?.code == '0') {
+                return <Outlet key={location.pathname + location.search} />
+            }
+            return null
+        }
+        return <Outlet key={location.pathname + location.search} />
+    }
+
     // 渲染调试信息
     const renderDebugInfo = () => {
         const debugInfo = getDebugInfo()
@@ -707,7 +718,7 @@ const MobileLayout = () => {
                 </div>
             </Drawer>
             <Content className="mobile-content">
-                <Outlet />
+                {renderContent()}
             </Content>
 
             <BackTop

@@ -42,9 +42,10 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPointWrite: { writeList },
+    eventPointWrite = {},
     id,
   } = props
+  const { writeList = [] } = eventPointWrite
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
   const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
@@ -67,14 +68,14 @@ const Details = (props) => {
   const [alertData, setAlertData] = useState({})
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const monitorEnum = await getMonitorEnum()
       setEnumData(monitorEnum.body || {})
     })()
   }, [])
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (details && details?.epNo) {
         const { monitorItems = [] } = details || {}
 
