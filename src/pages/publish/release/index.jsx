@@ -186,7 +186,39 @@ class List extends MyBasePage {
       selectParam,
       statusForSearch,
       totalCount,
+    }, () => {
+      const isOpen = querystring('isopen', location.href)
+      const tarNo = querystring('releaseOrderNo', location.href)
+      if (isOpen === '1' && tarNo) {
+        this.immediatePop(tarNo)
+      }
     })
+  }
+  async immediatePop(releaseOrderNo) {
+    try {
+      const res = await this.getReleaseTarList({ releaseTarNo: releaseOrderNo })
+      let result = res.releaseTar
+      if (result.body == null) return
+      const url = platformEnum.SC === siteType
+        ? `configs/bypass/report/report_exist/${releaseOrderNo}`
+        : `bypass_monitor/configs/bypass/report/report_exist/${releaseOrderNo}`
+      let report = {}
+      report = await this.fetchData({ url, method: 'GET' })
+      this.setState({
+        currentTar: result.body[0],
+        modalViewType: 'edit',
+        report: report.body || {},
+        recordClickState: {},
+      }, () => {
+        this.MyModalRef.current.show()
+      })
+    } catch (error) {
+      customClog({
+        type: 'error',
+        title: '发布历史页immediatePop方法出错',
+        message: error.message,
+      })
+    }
   }
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
     const { eventPoint, publishRedux, eventPointRead, eventPointWrite } = this.props
