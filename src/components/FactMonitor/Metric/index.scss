@@ -1,6 +1,81 @@
-.borderD9D9D9{
+.borderD9D9D9 {
     border: 1px solid #D9D9D9;
 }
-.borderD9D9D9 .left{
+
+.borderD9D9D9 .left {
     border-right: 1px solid #D9D9D9;
+}
+
+@media (max-width: 768px) {
+    .metric-container .df {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .metric-container .condition-row {
+        flex-direction: column;
+    }
+
+    .metric-container .condition-row input[disabled] {
+        width: 100% !important;
+        margin-bottom: 8px;
+    }
+
+    .metric-container .condition-row .ant-input,
+    .metric-container .condition-row .ant-select {
+        width: 100% !important;
+        margin-right: 0 !important;
+    }
+
+    .metric-container .condition-row .ant-btn {
+        margin-top: 8px;
+    }
+
+    .metric-container .ant-input-group-wrapper {
+        width: 100% !important;
+    }
+
+    .metric-container .condition-row .dynamic-add-button,
+    .metric-container .condition-row .dynamic-delete-button {
+        position: static;
+        margin-top: 5px;
+    }
+
+    .metric-container .w70,
+    .metric-container .w80 {
+        width: 100% !important;
+        text-align: left;
+        margin-bottom: 8px;
+    }
+
+    .metric-container .w90b,
+    .metric-container .w95b,
+    .metric-container .w100b,
+    .metric-container .w50b,
+    .metric-container .w10b {
+        width: 100% !important;
+    }
+
+    .metric-container .p20 {
+        padding: 12px;
+    }
+
+    .metric-container .mr20 {
+        margin-right: 0 !important;
+    }
+
+    .metric-container .mb20 {
+        margin-bottom: 12px;
+    }
+
+    .metric-container .borderD9D9D9 .left {
+        border-right: none;
+        border-bottom: 1px solid #D9D9D9;
+    }
+
+    /* 让输入与选择在移动端占满宽度 */
+    .metric-container .ant-select,
+    .metric-container .ant-input {
+        width: 100% !important;
+    }
 }

@@ -183,7 +183,7 @@ export const Metric = (props) => {
             <div className="w100b borderD9D9D9 p20 ">
               {alertConditions?.map((containerItem, containerIndex) => {
                 return (
-                  <div className="df pr mb20" key={`container_${generateUUID()}`}>
+                  <div className="df pr mb20 condition-row" key={`container_${generateUUID()}`}>
                     <Input
                       defaultValue="类型"
                       disabled
@@ -229,14 +229,17 @@ export const Metric = (props) => {
                       }
                       style={{ width: '20%', marginRight: '20px' }}
                     />
-                    <PlusCircleOutlined
-                      onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
-                      className="dynamic-add-button"
-                    />
-                    <MinusCircleOutlined
-                      onClick={() => containerOpt('del', rowIndex, alertIndex, containerIndex)}
-                      className="dynamic-delete-button"
-                    />
+                    <Space>
+                      <PlusCircleOutlined
+                        onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
+                        className="dynamic-add-button"
+                      />
+                      <MinusCircleOutlined
+                        onClick={() => containerOpt('del', rowIndex, alertIndex, containerIndex)}
+                        className="dynamic-delete-button"
+                      />
+                    </Space>
+
                   </div>
                 )
               })}
@@ -452,7 +455,7 @@ export const Metric = (props) => {
     return view
   }
   return (
-    <div>
+    <div className="metric-container">
       {renderMetric()}
       <Button className="" type="primary" onClick={() => metricOpt('add')}>
         新增指标

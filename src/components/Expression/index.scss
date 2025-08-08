@@ -9,6 +9,7 @@
   right: 0px;
   width: 40px;
 }
+
 .dynamic-add-button {
   position: absolute;
   top: 4px;
@@ -20,13 +21,16 @@
   right: 40px;
   width: 40px;
 }
+
 .dynamic-delete-button:hover {
   color: #777;
 }
+
 .dynamic-delete-button[disabled] {
   cursor: not-allowed;
   opacity: 0.5;
 }
+
 // .ant-row .ant-form-item {
 //   margin-bottom: 10px;
 // }
@@ -40,4 +44,43 @@
   right: 8px;
   width: 80px;
   height: 30px;
+}
+
+@media (max-width: 768px) {
+
+  .expression-container .dynamic-add-button,
+  .expression-container .dynamic-delete-button,
+  .expression-container .operation-test-button {
+    position: static;
+    right: auto;
+    top: auto;
+  }
+
+  .expression-container .ant-form-item {
+    margin-bottom: 0;
+  }
+
+  .expression-container .ant-col-xs-offset-3 {
+    margin-left: 0;
+  }
+
+  .expression-container .operation-test-button {
+    display: block;
+    width: 100% !important;
+    margin-bottom: 8px;
+  }
+
+  /* 覆盖内联 90% 宽度，移动端全宽 */
+  .expression-container .ant-input,
+  .expression-container .ant-select {
+    width: 100% !important;
+  }
+
+  /* 条件行按钮在移动端向下换行并靠左 */
+  .expression-container .dynamic-add-button,
+  .expression-container .dynamic-delete-button {
+    display: inline-block;
+    margin-top: 8px;
+    margin-right: 12px;
+  }
 }

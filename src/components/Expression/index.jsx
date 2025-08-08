@@ -39,7 +39,7 @@ export const Expression = (props) => {
   const formItemLayoutWithOutLabel = getDefaultLayoutWithOutLabel(formItemLayout)
   // value = initValue(value, defaultValue)
   return (
-    <>
+    <div className="expression-container">
       {title && (
         <>
           <Title level={5}>{title}</Title>
@@ -128,6 +128,6 @@ export const Expression = (props) => {
           测试
         </Button>
       </Form.Item>
-    </>
+    </div>
   )
 }
