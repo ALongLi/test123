@@ -11,6 +11,8 @@ export default function ByPassResWithChart({
   radioValue,
   showChart = true,
 }) {
+  const [chartVisible, setChartVisible] = useState(false)
+  const [webSiteValue, setWebSiteValue] = useState(radioValue)
   let totalCount,
     diffCount,
     onlineRejectRate,
@@ -18,8 +20,9 @@ export default function ByPassResWithChart({
     scoreDistributions,
     resultValidateFailRate,
     functionErrorFeatures,
+    relatedDiffCount,
     record
-  if (radioValue == 'CTRIP') {
+  if (webSiteValue == 'CTRIP') {
     record = reportData?.shaSiteReport?.summaryReport || {}
     // totalCount = reportData.totalCount
     // diffCount = reportData.diffCount
@@ -27,7 +30,7 @@ export default function ByPassResWithChart({
     // bypassRejectRate = reportData.bypassRejectRate
     scoreDistributions = reportData?.shaSiteReport?.scoreDistributions
     // resultValidateFailRate = reportData.resultValidateFailRate
-  } else if (radioValue == 'TRIP') {
+  } else if (webSiteValue == 'TRIP') {
     record = reportData?.sgpSiteReport?.summaryReport || {}
 
     // totalCount = reportData.tripTotalCount
@@ -43,13 +46,22 @@ export default function ByPassResWithChart({
   bypassRejectRate = record.bypassRejectRate
   resultValidateFailRate = record.resultValidateFailRate
   functionErrorFeatures = record.functionErrorFeatures
+  relatedDiffCount = record.relatedDiffCount
 
-  const [chartVisible, setChartVisible] = useState(false)
-  const [webSiteValue, setWebSiteValue] = useState(false)
   console.log('resultValidateFailRate', resultValidateFailRate)
   // const epName = `${epNo}-${eventPoint.map[epNo]}`
   const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
 
+  const divisionRateByPassAndOnline =
+    parseFloat(onlineRejectRate) && parseFloat(onlineRejectRate) != 0
+      ? Math.abs(parseFloat(bypassRejectRate) / parseFloat(onlineRejectRate))
+      : 0 //旁路拒绝率/生产拒绝率
+
+  const diffRateByPassAndOnline = Math.abs(
+    parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
+  ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
+
+  const relatedDiffRate = totalCount && ((relatedDiffCount / totalCount) * 100).toFixed(2) //相关差异占比
   const renderFunError = () => {
     if (functionErrorFeatures?.length > 0) {
       // 函数错误
@@ -79,36 +91,122 @@ export default function ByPassResWithChart({
       )
     }
     if (diffCount > 0) {
-      const difference = Math.abs(
-        parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
-      ).toFixed(2)
+      if (diffRateByPassAndOnline > 10 || divisionRateByPassAndOnline > 2) {
+        //
+
+        return (
+          <div>
+            <div>
+              <span className="text-red-500">旁路与生产拒绝差异率过大，需审批：</span>
+              旁路拒绝率和生产拒绝率相差
+              {diffRateByPassAndOnline}%
+              <Popover
+                content={
+                  <>
+                    <div>
+                      <p>生产拒绝率：{onlineRejectRate}</p>
+                      <p>旁路拒绝率：{bypassRejectRate}</p>
+                    </div>
+                  </>
+                }>
+                <QuestionCircleOutlined />
+              </Popover>
+              ， 需增加产品审批
+            </div>
+            <div>
+              <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+              {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+            </div>
+
+            <div>
+              <span>旁路总差异：</span>
+              生产与旁路共有 {diffCount} 占总量的 {diffRate}% ;
+            </div>
+          </div>
+        )
+      }
 
       return (
         <div>
-          <span style={{ color: 'rgb(255,102,0)' }}>需关注：</span>
-          生产与旁路共有 <span style={{ color: 'rgb(255,102,0)' }}>{diffCount}</span>
-          笔差异，占总量的
-          <span
-            style={{ color: diffRate >= 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
-            {diffRate}%
-          </span>
-          ;
-          {difference < 1 ? (
-            <span>旁路拒绝率与生产拒绝率基本一致</span>
-          ) : (
-            <span>旁路拒绝率与生产拒绝率相差{difference}%</span>
-          )}
-          <Popover
-            content={
-              <>
-                <div>
-                  <p>生产拒绝率：{onlineRejectRate}</p>
-                  <p>旁路拒绝率：{bypassRejectRate}</p>
-                </div>
-              </>
-            }>
-            <QuestionCircleOutlined />
-          </Popover>
+          <div>
+            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+            {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+          </div>
+
+          <div>
+            <span>旁路总差异：</span>
+            生产与旁路共有 {diffCount} 占总量的 {diffRate}% ; 旁路拒绝率和生产拒绝率相差
+            {diffRateByPassAndOnline}%
+            <Popover
+              content={
+                <>
+                  <div>
+                    <p>生产拒绝率：{onlineRejectRate}</p>
+                    <p>旁路拒绝率：{bypassRejectRate}</p>
+                  </div>
+                </>
+              }>
+              <QuestionCircleOutlined />
+            </Popover>
+          </div>
+        </div>
+      )
+      return (
+        <div>
+          <div>
+            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+            {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+            <span style={{ color: 'rgb(255,102,0)' }}>{diffCount}</span>
+            笔差异，占总量的
+            <span
+              style={{ color: diffRate >= 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
+              {diffRate}%
+            </span>
+            ;
+            {diffRateByPassAndOnline < 1 ? (
+              <span>旁路拒绝率与生产拒绝率基本一致</span>
+            ) : (
+              <span>旁路拒绝率与生产拒绝率相差{diffRateByPassAndOnline}%</span>
+            )}
+            <Popover
+              content={
+                <>
+                  <div>
+                    <p>生产拒绝率：{onlineRejectRate}</p>
+                    <p>旁路拒绝率：{bypassRejectRate}</p>
+                  </div>
+                </>
+              }>
+              <QuestionCircleOutlined />
+            </Popover>
+          </div>
+
+          <div>
+            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+            生产与旁路共有 <span style={{ color: 'rgb(255,102,0)' }}>{diffCount}</span>
+            笔差异，占总量的
+            <span
+              style={{ color: diffRate >= 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
+              {diffRate}%
+            </span>
+            ;
+            {diffRateByPassAndOnline < 1 ? (
+              <span>旁路拒绝率与生产拒绝率基本一致</span>
+            ) : (
+              <span>旁路拒绝率与生产拒绝率相差{diffRateByPassAndOnline}%</span>
+            )}
+            <Popover
+              content={
+                <>
+                  <div>
+                    <p>生产拒绝率：{onlineRejectRate}</p>
+                    <p>旁路拒绝率：{bypassRejectRate}</p>
+                  </div>
+                </>
+              }>
+              <QuestionCircleOutlined />
+            </Popover>
+          </div>
         </div>
       )
     }
@@ -127,13 +225,17 @@ export default function ByPassResWithChart({
     if (reportData.releaseTarNo) {
       const webSite = calcWebsite()
       setWebSiteValue(webSite)
-      setRadio(webSite)
+      if (setRadio) {
+        setRadio(radioValue)
+      }
     }
   }, [reportData])
   const handleChange = (e) => {
     radioValue = e.target.value
     setWebSiteValue(radioValue)
-    setRadio(radioValue)
+    if (setRadio) {
+      setRadio(radioValue)
+    }
   }
   return (
     <>
@@ -142,7 +244,6 @@ export default function ByPassResWithChart({
           <>
             <div className="df">
               <div>
-                <span className="fs16 mr10 fwb c1890ff">平台:</span>
                 <Radio.Group
                   onChange={handleChange}
                   // defaultValue={radioValue}
@@ -162,6 +263,13 @@ export default function ByPassResWithChart({
           </>
         }
         style={{ marginBottom: '20px' }}>
+        <h1
+          className="font-size-24 "
+          style={{
+            fontSize: '18px',
+          }}>
+          旁路报告：
+        </h1>
         <div style={{ display: 'flex' }}>
           {renderResult()}
           {parseFloat(resultValidateFailRate) > 0 && (
@@ -178,7 +286,7 @@ export default function ByPassResWithChart({
               onClick={() => {
                 setChartVisible(!chartVisible)
               }}>
-              {chartVisible ? '隐藏' : '显示'}图表
+              {chartVisible ? '隐藏' : '查看'}差异图
             </a>
           )}
         </div>

@@ -42,6 +42,7 @@ import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
 import './list.ctc.css'
 import './list.less'
+import ByPassResWithChart from '../report/components/ByPassResWithChart'
 
 //是否从发布管理进来的
 
@@ -106,6 +107,10 @@ class List extends MyBasePage {
     isDiffCountRate: false, //规则3：差异量>10%
     isDiffTime: false, // 旁路耗时过短
     recordClickState: {}, //记录旁路验证任务详情中的list项 是否点击过
+
+    reportData: {},
+    radioValue: this.props?.webSite.list[0]?.value || 'CTRIP',
+    webSiteList: this.props?.webSite.list || [],
   }
   constructor(props) {
     super(props)
@@ -618,6 +623,29 @@ class List extends MyBasePage {
     const minutes = Math.round((diff / (1000 * 60)) * 10) / 10 // 转换为分钟
     return minutes < 10 // 小于10分钟返回true，否则false
   }
+
+  queryReportV2 = async (releaseTarNo) => {
+    let result = {}
+    let url = 'bypass_monitor/configs/bypass/report/queryV2'
+
+    let params = {
+      includeDetail: true,
+      releaseTarNo: releaseTarNo,
+    }
+    if (isTeant) {
+      params.tenantId = this.state.tenantId
+    }
+    result = await this.fetchData({
+      url: url,
+      method: 'GET',
+      params,
+    })
+
+    if (result.code == '0') {
+      return result.body
+    }
+    return {}
+  }
   onRowClick = async (record, event) => {
     console.log('onRowClick---', record)
     console.log('onRowClickState---', this.state)
@@ -640,6 +668,9 @@ class List extends MyBasePage {
       let isDiffTime = false,
         report = {},
         reportContent = {}
+
+      let reportData = {}
+
       const url =
         platformEnum.SC == siteType
           ? `configs/bypass/report/report_exist/${releaseTarNo}`
@@ -650,80 +681,85 @@ class List extends MyBasePage {
           url: url,
           method: 'GET',
         })
-
         reportContent = await this.fetchData({
           url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
           method: 'GET',
         })
+        const reportDataV2 = (await this.queryReportV2(releaseTarNo)) || {}
 
-        if (reportContent?.code == '0' && reportContent?.body) {
-          const {
-            bypassRejectRate,
-            onlineRejectRate,
-            diffCount,
-            totalCount,
-            tripBypassRejectRate,
-            tripOnlineRejectRate,
-            tripDiffCount,
-            tripTotalCount,
-          } = reportContent.body || {}
+        reportData = {
+          ...reportContent.body,
 
-          //  const  diffRateByPassAndOnline = Math.abs(
-          //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
-          //   )
-          let diffRateByPassAndOnline =
-            Math.abs(
-              parseFloat(bypassRejectRate.replace('%', '')) -
-                parseFloat(onlineRejectRate.replace('%', ''))
-            ) / 100
-          // 保留1位小数（数值类型）
-          diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
-          const divisionRateByPassAndOnline =
-            parseFloat(onlineRejectRate) && parseFloat(onlineRejectRate) != 0
-              ? Math.abs(parseFloat(bypassRejectRate) / parseFloat(onlineRejectRate))
-              : 0
-          const diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
-
-          const tripDiffRateByPassAndOnline =
-            Math.abs(
-              parseFloat(tripBypassRejectRate.replace('%', '')) -
-                parseFloat(tripOnlineRejectRate.replace('%', ''))
-            ) / 100
-          const tripDivisionRateByPassAndOnline =
-            parseFloat(tripOnlineRejectRate) && parseFloat(tripOnlineRejectRate) != 0
-              ? Math.abs(parseFloat(tripBypassRejectRate) / parseFloat(tripOnlineRejectRate))
-              : 0
-          const tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
-          //满足规则1
-          if (
-            diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline ||
-            tripDiffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
-          ) {
-            isDiffRateByPassAndOnline = true
-          }
-
-          // 满足规则2
-          if (
-            divisionRateByPassAndOnline >
-              this.state.releaseLimitData?.divisionRateByPassAndOnline ||
-            tripDivisionRateByPassAndOnline >
-              this.state.releaseLimitData?.divisionRateByPassAndOnline
-          ) {
-            isDivisionRateByPassAndOnline = true
-          }
-
-          // 满足规则3
-          if (
-            diffCountRate > this.state.releaseLimitData?.diffCountRate ||
-            tripDiffCountRate > this.state.releaseLimitData?.diffCountRate
-          ) {
-            isDiffCountRate = true
-          }
-        } else {
-          if (epNos && epNos?.length > 0 && bypassDiffTime) {
-            isDiffTime = true
-          }
+          ...reportDataV2,
         }
+        // if (reportContent?.code == '0' && reportContent?.body) {
+        //   const {
+        //     bypassRejectRate,
+        //     onlineRejectRate,
+        //     diffCount,
+        //     totalCount,
+        //     tripBypassRejectRate,
+        //     tripOnlineRejectRate,
+        //     tripDiffCount,
+        //     tripTotalCount,
+        //   } = reportContent.body || {}
+
+        //   //  const  diffRateByPassAndOnline = Math.abs(
+        //   //     parseFloat(bypassRejectRate) - parseFloat(onlineRejectRate)
+        //   //   )
+        //   let diffRateByPassAndOnline =
+        //     Math.abs(
+        //       parseFloat(bypassRejectRate.replace('%', '')) -
+        //         parseFloat(onlineRejectRate.replace('%', ''))
+        //     ) / 100
+        //   // 保留1位小数（数值类型）
+        //   diffRateByPassAndOnline = Math.round(diffRateByPassAndOnline * 10) / 10
+        //   const divisionRateByPassAndOnline =
+        //     parseFloat(onlineRejectRate) && parseFloat(onlineRejectRate) != 0
+        //       ? Math.abs(parseFloat(bypassRejectRate) / parseFloat(onlineRejectRate))
+        //       : 0
+        //   const diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
+
+        //   const tripDiffRateByPassAndOnline =
+        //     Math.abs(
+        //       parseFloat(tripBypassRejectRate.replace('%', '')) -
+        //         parseFloat(tripOnlineRejectRate.replace('%', ''))
+        //     ) / 100
+        //   const tripDivisionRateByPassAndOnline =
+        //     parseFloat(tripOnlineRejectRate) && parseFloat(tripOnlineRejectRate) != 0
+        //       ? Math.abs(parseFloat(tripBypassRejectRate) / parseFloat(tripOnlineRejectRate))
+        //       : 0
+        //   const tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
+        //   //满足规则1
+        //   if (
+        //     diffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline ||
+        //     tripDiffRateByPassAndOnline > this.state.releaseLimitData?.diffRateByPassAndOnline
+        //   ) {
+        //     isDiffRateByPassAndOnline = true
+        //   }
+
+        //   // 满足规则2
+        //   if (
+        //     divisionRateByPassAndOnline >
+        //       this.state.releaseLimitData?.divisionRateByPassAndOnline ||
+        //     tripDivisionRateByPassAndOnline >
+        //       this.state.releaseLimitData?.divisionRateByPassAndOnline
+        //   ) {
+        //     isDivisionRateByPassAndOnline = true
+        //   }
+
+        //   // 满足规则3
+        //   if (
+        //     diffCountRate > this.state.releaseLimitData?.diffCountRate ||
+        //     tripDiffCountRate > this.state.releaseLimitData?.diffCountRate
+        //   ) {
+        //     isDiffCountRate = true
+        //   }
+        // } else {
+        //   if (epNos && epNos?.length > 0 && bypassDiffTime) {
+        //     isDiffTime = true
+        //   }
+        // }
       } catch (error) {
         customClog({
           type: 'error',
@@ -738,7 +774,7 @@ class List extends MyBasePage {
           currentTar: releaseTar.body[0],
           modalViewType: 'edit',
           report: report.body,
-          reportContent: reportContent.body,
+          reportContent: reportData,
           isDiffRateByPassAndOnline: isDiffRateByPassAndOnline, // 规则1：∣旁路拒绝率−生产拒绝率∣>10%
           isDivisionRateByPassAndOnline: isDivisionRateByPassAndOnline, //规则2：旁路拒绝率/生产拒绝率​>2
           isDiffCountRate: isDiffCountRate, //规则3：差异量>10%
@@ -1431,6 +1467,9 @@ class List extends MyBasePage {
       isDiffCountRate,
       isDiffTime,
       recordClickState, //记录点击过的
+      webSiteList,
+      radioValue,
+      reportContent,
     } = this.state
     console.log('this.state--弹窗打开', this.state)
     const { publishRedux } = this.props
@@ -1652,6 +1691,13 @@ class List extends MyBasePage {
                 onRowClick={this.onRuleDiff}
               />
               <div className="mt20"></div>
+
+              <ByPassResWithChart
+                webSiteList={webSiteList}
+                reportData={reportContent}
+                radioValue={radioValue}
+                showChart={false}
+              />
               {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
                 <div className="df mb10 aic mt20">
                   <span className="fwb fs15 w140 dib">验证报告：</span>
@@ -1976,7 +2022,8 @@ class List extends MyBasePage {
 }
 
 function mapStateToProps(state) {
-  const { publishRedux = {} } = state
-  return { publishRedux }
+  const { publishRedux = {}, common = {} } = state
+  const { webSite = {} } = common
+  return { publishRedux, webSite }
 }
 export default connect(mapStateToProps)(List)

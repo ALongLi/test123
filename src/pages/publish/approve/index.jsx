@@ -721,7 +721,8 @@ class Index extends MyBasePage {
           </div>
         )}
         <div className="mb10">
-          <span className="fwb fs15 w100 dib">数据来源：</span>
+          {/* 待审核表单 */}
+          {/* <span className="fwb fs15 w100 dib">数据来源：</span> */}
           {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
           {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]?.desc ||
             '-'}

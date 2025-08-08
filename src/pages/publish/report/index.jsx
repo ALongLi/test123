@@ -90,6 +90,7 @@ class Index extends MyBasePage {
 
     reportData = {
       // ...reportDataV1,
+
       ...reportDataV2,
     }
     if (reportData.associatedReleaseTars?.length > 0) {

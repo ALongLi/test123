@@ -170,7 +170,7 @@ export default function CurrreleaseTarDiff({ dataSource }) {
       ),
     },
   ]
-  if (ruleType == 'FunctionError') {
+  if (ruleType == '函数错误') {
     columns = funColumns
   } else {
     columns = sampleColumns
