@@ -2,20 +2,21 @@ import React from 'react'
 
 import {
   ModalView,
-  ProTableView,
   PageQueryProTableView,
+  ProTableView,
   SelectView,
-  UploadFile,
-  WarningView,
   UploadBatch,
+  WarningView,
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
+import DiffEditor from '@/components/CodeEditor/DiffEditor'
+import { dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import { approvelistColumn, detailColumn, detailForNSEColumn } from '@/model/approve/table'
 import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import { getEnv, isTeant, urlTypeEnum } from '@/utils'
-import { publishTypeOpt, dataSourceSelectArr } from '@/config/bypass'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
@@ -23,16 +24,13 @@ import { querystring } from '@ctrip/nfes-util'
 import { Button, Input, Select, Spin, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
-import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
-import DiffEditor from '@/components/CodeEditor/DiffEditor'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { getQConfig } from '@/services/common'
 const { TextArea } = Input
 
+import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
-import customClog from '@/utils/clogging'
-import * as clogging from '@/utils/clogging'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -227,8 +225,8 @@ class Index extends MyBasePage {
       },
     } = this.state
     const { publishRedux } = this.props
-    // const puhlishEvent = getReleaseOrderEvent(status)
-    const puhlishEvent = 'FIRST_PASSED'
+    let puhlishEvent = getReleaseOrderEvent(status)
+    puhlishEvent = 'FIRST_PASSED'
 
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
