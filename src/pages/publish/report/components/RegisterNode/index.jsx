@@ -41,7 +41,7 @@ export const registerCustomNode = (bloodConfigData) => {
     //自定义
     draw(cfg, group) {
       //cfg 节点的配置项
-      const { id, root, nodeName, nodeType } = cfg
+      const { id, isVersionDiff, nodeName, nodeType } = cfg
       debugger
       //动态计算节点的高度
       const maxTextWidth = nodeConfig.width - nodeConfig.colorBarWidth - nodeConfig.padding * 2
@@ -69,7 +69,7 @@ export const registerCustomNode = (bloodConfigData) => {
           y: 0,
           width: nodeConfig.width,
           height: dynamicHeight,
-          fill: root ? '#bae0ff' : '#fff',
+          fill: isVersionDiff ? '#bae0ff' : '#fff',
           stroke: '#d9d9d9',
           lineWidth: 1,
           radius: [0, 2, 2, 0],
@@ -98,7 +98,7 @@ export const registerCustomNode = (bloodConfigData) => {
             y: nodeConfig.padding + index * nodeConfig.lineHeight,
             textAlign: 'center',
             textBaseline: 'top',
-            fill: root ? '#fff' : 'rgba(0,0,0,0.85)',
+            fill: isVersionDiff ? '#fff' : 'rgba(0,0,0,0.85)',
             fontSize: nodeConfig.fontSize,
           },
           capture: false,

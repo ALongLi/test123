@@ -252,7 +252,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
 
   //点击右上角图标，高亮同种类型的所有节点
   const highlightTypeNode = (targetType) => {
-    debugger
     // 判断是否是同一个类型二次点击
     const isSameType = selectedNodeType === targetType
 
@@ -261,7 +260,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
 
     graphData.nodes.map((item) => {
       const type = item.id.split('|')[0]
-      debugger
       const node = graphInstance.current.findById(item.id)
       const shouldHighlight = !isSameType && type === targetType
       graphInstance.current.priorityState(node, 'highlight') //如果之前搜索导致高亮是黄色，现在这个浅色无法覆盖，设置优先级
@@ -319,20 +317,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           <Card
             title="血缘详情"
             className="blood_detail"
-            // extra={
-            //   Object.keys(relatedTypes).length != 0 ? (
-            //     <FlowDescView
-            //       selectedType={selectedNodeType}
-            //       setSelectedNodeType={setSelectedNodeType}
-            //       graphInstance={graphInstance}
-            //       highlightTypeNode={highlightTypeNode}
-            //       relatedTypes={relatedTypes}
-            //       typeEnumRef={typeEnumRef}
-            //       hideTypeItem={hideTypeItem}
-            //     />
-            //   ) : null
-            // }
-
             extra={
               <FlowDescView
                 selectedType={selectedNodeType}
