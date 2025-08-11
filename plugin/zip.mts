@@ -34,7 +34,10 @@ export default function zipPack(options?: Options): PluginOption {
           readDir(dirZip, fillPath)
         } else {
           // 读取每个文件为buffer存到zip中
-          zip.file(fileName, fs.readFileSync(fillPath))
+          // zip.file(fileName, fs.readFileSync(fillPath))
+          // 将 Buffer 转换为 Uint8Array
+
+          zip.file(fileName, new Uint8Array(fs.readFileSync(fillPath)))
         }
       })
     }
