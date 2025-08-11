@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Select, DatePicker, InputNumber, Button, Card, message, Space, Descriptions } from 'antd';
+import { Form, Input, Select, DatePicker, InputNumber, Button, Card, message, Space } from 'antd';
+import ProDescriptions from '@ant-design/pro-descriptions'
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
@@ -13,7 +14,6 @@ import {
   publishToken,
   offlineToken 
 } from '@/services/token-manage';
-// import dayjs from 'dayjs';
 import dayjs from '@/utils/dayjs';
 
 import { getAllRoleGroup,getAllAccessGroup} from '@/services/userGroup'
@@ -71,37 +71,6 @@ const TokenManageDetail = () => {
       console.error('获取平台枚举失败:', error);
     }
   };
-
-//   const loadTokenData = async (id) => {
-//     setLoading(true);
-//     try {
-//       const { body, success } = await getTokenDetail({ tokenId: id });
-
-//       console.log('body', body);
-//       console.log('tokenData',tokenData);
-
-//       if (success && body) {
-//         setTokenData(body);
-//         form.setFieldsValue({
-//           token: body.token,
-//           platform: body.platform,
-//           accessPoint: body.epNo,
-//           totalLimit: body.amount,
-//           qps: body.qps,
-//           expireTime: body.expireAt ? dayjs(body.expireAt) : null,
-//           desc: body.desc,
-//         });
-//         if (body.tokenContacts && Array.isArray(body.tokenContacts)) {
-//           form.setFieldValue('contactsVal', body.tokenContacts);
-//           setContactValue(body.tokenContacts);
-//         }
-//       }
-//     } catch (error) {
-//       message.error('获取Token信息失败');
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
 
   const loadTokenData = async (id) => {
     setLoading(true);
@@ -240,11 +209,15 @@ const TokenManageDetail = () => {
           epNo: tokenData.epNo,
           amount: tokenData.amount,
           qps: tokenData.qps,
-          expireAt: tokenData.expireTime?.format('YYYY-MM-DD HH:mm:ss'),
+          expireAt: tokenData.expireAt ? dayjs(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss') : null,
           desc: tokenData.desc,
           tokenContacts: tokenData.tokenContacts || []
         };
-        
+  
+        if (isEdit) {
+          submitData.tokenId = tokenId;
+        }
+  
         setLoading(true);
         const { success, message: msg } = await submitToken(submitData);
         if (success) {
@@ -254,7 +227,7 @@ const TokenManageDetail = () => {
           message.error(msg || '提交审核失败');
         }
       } else {
-        // 编辑或新建页面需要验证表单
+
         const values = await form.validateFields();
         setLoading(true);
         const submitData = {
@@ -267,11 +240,11 @@ const TokenManageDetail = () => {
           desc: values.desc,
           tokenContacts: values.contactsVal || []
         };
-
+  
         if (isEdit) {
           submitData.tokenId = tokenId;
         }
-
+  
         const { success, message: msg } = await submitToken(submitData);
         if (success) {
           message.success('提交审核成功');
@@ -333,233 +306,144 @@ const TokenManageDetail = () => {
     return statusMap[status] || status || '未知状态';
   };
 
-  const renderViewPage = () => (
-    <div style={{ minHeight: '100vh', position: 'relative', paddingBottom: '100px' }}>
-      <div className="p-1">
-        <Card>
-          {/* <div className="mb-4 flex items-center">
-            <Button
-              type="text"
-              icon={<ArrowLeftOutlined />}
-              onClick={handleBack}
-              className="mr-2"
-            >
-              返回
-            </Button>
-            <span className="text-lg font-medium">Token详情</span>
-          </div> */}
+  const renderViewPage = () => {
+
+    const descriptionColumns = [
+      {
+        title: 'Token',
+        dataIndex: 'token',
+        span: 2, 
+        copyable: true, 
+      },
+      {
+        title: '平台',
+        dataIndex: 'platform',
+      },
+      {
+        title: '接入点',
+        dataIndex: 'epNo',
+        render: (_, record) => getAccessPointLabel(record.epNo),
+      },
+      {
+        title: '总量',
+        dataIndex: 'amount',
+        render: (amount) => `${amount || 0}`,
+      },
+      {
+        title: 'QPS',
+        dataIndex: 'qps',
+        render: (qps) => `${qps || 0}`,
+      },
+      {
+        title: '过期时间',
+        dataIndex: 'expireAt',
+        render: (expireAt) => expireAt ? dayjs(expireAt).format('YYYY-MM-DD HH:mm:ss') : '-',
+      },
+      {
+        title: 'Token联系人',
+        dataIndex: 'tokenContacts',
+        span: 2,
+        render: (tokenContacts) => {
+          if (tokenContacts && tokenContacts.length > 0) {
+            return tokenContacts.join(', ');
+          }
+          return '-';
+        },
+      },
+      {
+        title: '描述',
+        dataIndex: 'desc',
+        span: 2,
+        render: (desc) => desc || '-',
+      },
+      {
+        title: '是否有效',
+        dataIndex: 'isValid',
+        render: (isValid) => (
+          <span style={{ color: isValid ? '#52c41a' : '#ff4d4f' }}>
+            {isValid ? '有效' : '无效'}
+          </span>
+        ),
+      },
+      // {
+      //   title: '已推送/限额',
+      //   dataIndex: 'pushed',
+      //   render: (_, record) => `${record.pushed || 0}/${record.amount || 0}`,
+      // },
+
+      {
+        title: '已推送/限额',
+        dataIndex: 'pushed',
+        render: (_, record) => {
+          // 如果 pushed 为 null 或 undefined，显示"无推送"
+          if (record.pushed === null || record.pushed === undefined) {
+            return '无推送';
+          }
+          // 否则正常显示 pushed/amount 格式
+          return `${record.pushed}/${record.amount || 0}`;
+        },
+      },
+    ];
   
-          {/* 使用Form布局但所有字段都disabled */}
-          <Form
-            layout="horizontal"
-            labelCol={{ span: 4 }}
-            wrapperCol={{ span: 20 }}
-            className="max-w-4xl"
-          >
-            <Form.Item label="Token：">
-              <Input
-                value={tokenData?.token || ''}
-                disabled
-                style={{
-                  color: '#000000d9', // 保持文字清晰可读
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="平台：">
-              <Input
-                value={tokenData?.platform || ''}
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="接入点：">
-              <Input
-                value={getAccessPointLabel(tokenData?.epNo) || ''}
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="总量：">
-              <InputNumber
-                value={tokenData?.amount || 0}
-                disabled
-                style={{
-                  width: '200px',
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="QPS：">
-              <InputNumber
-                value={tokenData?.qps || 0}
-                disabled
-                style={{
-                  width: '200px',
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="过期时间：">
-              <Input
-                value={tokenData?.expireAt ? dayjs(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss') : ''}
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="Token联系人：">
-              <Input
-                value={tokenData?.tokenContacts && tokenData.tokenContacts.length > 0
-                  ? tokenData.tokenContacts.join(', ')
-                  : ''}
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="描述：">
-              <TextArea
-                value={tokenData?.desc || ''}
-                disabled
-                rows={4}
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            {/* <Form.Item label="状态：">
-              <Input
-                value={getStatusText(tokenData?.status)} // 需要添加状态转换函数
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                  cursor: 'text'
-                }}
-              />
-            </Form.Item> */}
-  
-            <Form.Item label="是否有效：">
-              <Input
-                value={tokenData?.isValid ? '有效' : '无效'}
-                disabled
-                style={{
-                  color: tokenData?.isValid ? '#52c41a' : '#ff4d4f',
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            <Form.Item label="已推送/限额：">
-              <Input
-                value={`${tokenData?.pushed || 0}/${tokenData?.amount || 0}`}
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                //   cursor: 'text'
-                }}
-              />
-            </Form.Item>
-  
-            {/* <Form.Item label="创建时间：">
-              <Input
-                value={tokenData?.createAt ? dayjs(tokenData.createAt).format('YYYY-MM-DD HH:mm:ss') : ''}
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                  cursor: 'text'
-                }}
-              />
-            </Form.Item> */}
-  
-            {/* <Form.Item label="更新人：">
-              <Input
-                value={tokenData?.updateUserName || ''}
-                disabled
-                style={{
-                  color: '#000000d9',
-                  backgroundColor: '#fafafa',
-                  cursor: 'text'
-                }}
-              />
-            </Form.Item> */}
-          </Form>
-        </Card>
-      </div>
-  
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          right: 0,
-          left: 0,
-          backgroundColor: '#fff',
-          borderTop: '1px solid #e8e8e8',
-          padding: '16px 24px',
-          zIndex: 1000,
-          boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.09)',
-        }}
-      >
+    return (
+      <div style={{ minHeight: '100vh', position: 'relative', paddingBottom: '100px' }}>
+        <div className="p-1">
+          <Card>
+            <ProDescriptions
+              title="Token详情"
+              dataSource={tokenData}
+              columns={descriptionColumns}
+              column={2} // 每行显示2列
+              bordered
+              size="default"
+              loading={loading}
+            />
+          </Card>
+        </div>
+        
         <div
           style={{
-            maxWidth: '1200px',
-            margin: '0 auto',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            alignItems: 'center',
+            position: 'fixed',
+            bottom: 0,
+            right: 0,
+            left: 0,
+            backgroundColor: '#fff',
+            borderTop: '1px solid #e8e8e8',
+            padding: '7px 24px',
+            zIndex: 1000,
+            boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.09)',
           }}
         >
-          <Space size={16}>
-            <Button
-              type="primary"
-              size="large"
-              onClick={handleSubmit}
-              loading={loading}
-            >
-              提交审核
-            </Button>
-            <Button
-              size="large"
-              onClick={handleBack}
-            >
-              返回
-            </Button>
-          </Space>
+          <div
+            style={{
+              maxWidth: '1200px',
+              margin: '0 0 0 auto',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+            }}
+          >
+            <Space size={16}>
+              <Button
+                type="primary"
+                size="middle"
+                onClick={handleSubmit}
+                loading={loading}
+              >
+                提交审核
+              </Button>
+              <Button
+                size="middle"
+                onClick={handleBack}
+              >
+                返回
+              </Button>
+            </Space>
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
   
 
 
@@ -741,7 +625,7 @@ const TokenManageDetail = () => {
           left: 0,
           backgroundColor: '#fff',
           borderTop: '1px solid #e8e8e8',
-          padding: '16px 24px',
+          padding: '7px 24px',
           zIndex: 1000,
           boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.09)',
         }}
@@ -749,7 +633,7 @@ const TokenManageDetail = () => {
         <div
           style={{
             maxWidth: '1200px',
-            margin: '0 auto',
+            margin: '0 0 0 auto',
             display: 'flex',
             justifyContent: 'flex-end',
             alignItems: 'center',
@@ -760,7 +644,7 @@ const TokenManageDetail = () => {
               <>
                 <Button
                   type="primary"
-                  size="large"
+                  size="middle"
                   onClick={handleSave}
                   loading={loading}
                 >
@@ -768,14 +652,14 @@ const TokenManageDetail = () => {
                 </Button>
                 <Button
                   type="primary"
-                  size="large"
+                  size="middle"
                   onClick={handleSubmit}
                   loading={loading}
                 >
                   提交审核
                 </Button>
                 <Button
-                  size="large"
+                  size="middle"
                   onClick={handleBack}
                 >
                   取消
@@ -785,7 +669,7 @@ const TokenManageDetail = () => {
               <>
                 <Button
                   type="primary"
-                  size="large"
+                  size="middle"
                   onClick={handleSave}
                   loading={loading}
                 >
@@ -793,14 +677,14 @@ const TokenManageDetail = () => {
                 </Button>
                 <Button
                   type="primary"
-                  size="large"
+                  size="middle"
                   onClick={handleSubmit}
                   loading={loading}
                 >
                   提交审核
                 </Button>
                 <Button
-                  size="large"
+                  size="middle"
                   onClick={handleBack}
                 >
                   取消

@@ -14,7 +14,6 @@ import {
   batchEnable  
 } from '@/services/token-manage';
 import Apply from '@/components/Apply';
-// import dayjs from 'dayjs';
 import dayjs from '@/utils/dayjs'; 
 
 // 添加权限检查函数
@@ -55,8 +54,8 @@ const TokenManageList = ({ goto, roles }) => {
     'PENDING_REVIEW': { text: '待审核', status: 'Processing' },
     'ONLINE': { text: '已上线', status: 'Success' },
     'DISABLED': { text: '已下线', status: 'Error' },
-    'APPROVED': { text: '审核通过', status: 'Success' }, 
-    'REJECTED': { text: '审核驳回', status: 'Error' },   
+    // 'APPROVED': { text: '审核通过', status: 'Success' }, 
+    // 'REJECTED': { text: '审核驳回', status: 'Error' },   
   };
 
   useEffect(() => {
@@ -190,6 +189,20 @@ const TokenManageList = ({ goto, roles }) => {
   };
 
   const initColumns = [
+
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      width: 80,
+      initialValue: urlState?.epNo,
+      valueEnum: eventPointRiskEnum,
+      render: (_, record) => getAccessPointLabel(record.epNo),
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+    },
+    
     {
       title: 'Token',
       dataIndex: 'token',
@@ -208,18 +221,7 @@ const TokenManageList = ({ goto, roles }) => {
         allowClear: true,
       },
     },
-    {
-      title: '接入点',
-      dataIndex: 'epNo',
-      width: 80,
-      initialValue: urlState?.epNo,
-      valueEnum: eventPointRiskEnum,
-      render: (_, record) => getAccessPointLabel(record.epNo),
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-    },
+
     {
       title: '状态',
       dataIndex: 'status',
@@ -256,12 +258,27 @@ const TokenManageList = ({ goto, roles }) => {
         </Tag>
       ),
     },
+    // {
+    //   title: '已推送 / 限额',
+    //   dataIndex: 'usage',
+    //   width: 90,
+    //   hideInSearch: true,
+    //   render: (_, record) => `${record.pushed || 0}/${record.amount || 0}`,
+    // },
+
     {
       title: '已推送 / 限额',
       dataIndex: 'usage',
       width: 90,
       hideInSearch: true,
-      render: (_, record) => `${record.pushed || 0}/${record.amount || 0}`,
+      render: (_, record) => {
+        // 如果 pushed 为 null 或 undefined，显示"无推送"
+        if (record.pushed === null || record.pushed === undefined) {
+          return '无推送';
+        }
+        //  pushed/amount 格式
+        return `${record.pushed}/${record.amount || 0}`;
+      },
     },
     
     {
@@ -336,13 +353,25 @@ const TokenManageList = ({ goto, roles }) => {
           }
           
           // 审核通过状态可以发布
-          if (record.status === 'APPROVED') {
+
+          // if (record.status === 'APPROVED') {
+          //   arr.push(
+          //     <a key="publish" onClick={() => handlePublish(record)}>
+          //       发布
+          //     </a>
+          //   );
+          // }
+
+          if (record.status === 'DRAFT') {
             arr.push(
               <a key="publish" onClick={() => handlePublish(record)}>
-                发布
+                上线
               </a>
             );
           }
+
+
+          
           
           // 已上线状态可以下线
           if (record.status === 'ONLINE') {
@@ -353,14 +382,14 @@ const TokenManageList = ({ goto, roles }) => {
             );
           }
           
-          // 已下线状态可以重新发布
-          if (record.status === 'DISABLED') {
-            arr.push(
-              <a key="republish" onClick={() => handlePublish(record)}>
-                重新发布
-              </a>
-            );
-          }
+          // // 已下线状态可以重新发布
+          // if (record.status === 'DISABLED') {
+          //   arr.push(
+          //     <a key="republish" onClick={() => handlePublish(record)}>
+          //       重新发布
+          //     </a>
+          //   );
+          // }
         }
         return arr;
       },
@@ -397,181 +426,110 @@ const TokenManageList = ({ goto, roles }) => {
               console.log('表单值改变:', changedValues, allValues);
             },
           }}
-        // request={async (params) => {
-        // // 统一去除空格但保留空值参数
-        // const cleanParams = {};
-        // for (const [key, value] of Object.entries(params)) {
-        //     if (value !== undefined && value !== null) {
-        //     if (typeof value === 'string') {
-        //         // 对字符串进行trim处理，但保留空字符串
-        //         cleanParams[key] = value.trim();
-        //     } else {
-        //         cleanParams[key] = value;
-        //     }
-        //     } else {
-        //     // 保留 undefined 或 null 值
-        //     cleanParams[key] = value;
-        //     }
-        // }
-        
-        // // 更新URL状态
-        // setUrlState(cleanParams);
-        
-        // try {
-        //     // 构建查询参数
-        //     const requestParams = {
-        //     pageNo: (cleanParams.current || 1) - 1, // 后端页码从0开始
-        //     pageSize: cleanParams.pageSize || 10,
-        //     };
-            
-        //     // 添加搜索参数
-        //     if (cleanParams.token !== undefined) requestParams.token = cleanParams.token;
-        //     if (cleanParams.epNo !== undefined) requestParams.epNo = cleanParams.epNo;
-        //     if (cleanParams.platform !== undefined) requestParams.platform = cleanParams.platform;
-        //     if (cleanParams.status !== undefined) requestParams.status = cleanParams.status;
-        //     if (cleanParams.tokenContact !== undefined) requestParams.tokenContact = cleanParams.tokenContact;
-        //     if (cleanParams.updateUserName !== undefined) requestParams.updateUserName = cleanParams.updateUserName;
-            
-        //     // 处理排序参数
-        //     if (cleanParams.sorter && Object.keys(cleanParams.sorter).length > 0) {
-        //     const sortField = Object.keys(cleanParams.sorter)[0];
-        //     const sortOrder = cleanParams.sorter[sortField];
-        //     if (sortOrder === 'ascend') {
-        //         requestParams.ascendBy = sortField;
-        //     } else if (sortOrder === 'descend') {
-        //         requestParams.descendBy = sortField;
-        //     }
-        //     }
-            
-        //     console.log('发送查询参数:', requestParams);
-        //     const { body, success } = await getTokenList(requestParams);
 
-        //     // 打印所有记录的状态
-
-        
-        //     if (success && body && body.data) {
-        //         console.log('=== 所有记录的状态 ===');
-        //         body.data.forEach((record, index) => {
-        //           console.log(`记录 ${index + 1}: Token=${record.token}, Status=${record.status}`);
-        //         });
-                
-        //         // 统计各状态的数量
-        //         const statusCount = {};
-        //         body.data.forEach(record => {
-        //           statusCount[record.status] = (statusCount[record.status] || 0) + 1;
-        //         });
-        //         console.log('状态统计:', statusCount);
-        //       }
-
-        //     console.log('查询结果:', body);
-            
-        //     if (success && body) {
-        //     return {
-        //         data: body.data || [],
-        //         success: true,
-        //         total: body.totalCount || 0,
-        //     };
-        //     }
-        //     return {
-        //     data: [],
-        //     success: false,
-        //     total: 0,
-        //     };
-        // } catch (error) {
-        //     console.error('获取Token列表失败:', error);
-        //     message.error('获取Token列表失败');
-        //     return {
-        //     data: [],
-        //     success: false,
-        //     total: 0,
-        //     };
-        // }
-        // }}
 
         request={async (params) => {
-            // 统一去除空格但保留空值参数
-            const cleanParams = {};
-            for (const [key, value] of Object.entries(params)) {
-              if (value !== undefined && value !== null) {
-                if (typeof value === 'string') {
-                  cleanParams[key] = value.trim();
-                } else {
-                  cleanParams[key] = value;
-                }
+          const cleanParams = {};
+          for (const [key, value] of Object.entries(params)) {
+            if (value !== undefined && value !== null) {
+              if (typeof value === 'string') {
+                cleanParams[key] = value.trim();
               } else {
                 cleanParams[key] = value;
               }
+            } else {
+              cleanParams[key] = value;
+            }
+          }
+          setUrlState(cleanParams);
+          try {
+            const requestParams = {
+              pageNo: cleanParams.current || 1,  
+              pageSize: cleanParams.pageSize || 10,
+            };
+            
+            // 添加搜索参数时增加日志
+            if (cleanParams.token !== undefined) requestParams.token = cleanParams.token;
+            if (cleanParams.epNo !== undefined) requestParams.epNo = cleanParams.epNo;
+            if (cleanParams.platform !== undefined) requestParams.platform = cleanParams.platform;
+            if (cleanParams.status !== undefined) {
+              requestParams.status = cleanParams.status;
+              console.log('状态筛选参数:', cleanParams.status);
+            }
+            if (cleanParams.tokenContact !== undefined) requestParams.tokenContact = cleanParams.tokenContact;
+            if (cleanParams.updateUserName !== undefined) requestParams.updateUserName = cleanParams.updateUserName;
+            
+            // 处理排序参数
+            if (cleanParams.sorter && Object.keys(cleanParams.sorter).length > 0) {
+              const sortField = Object.keys(cleanParams.sorter)[0];
+              const sortOrder = cleanParams.sorter[sortField];
+              if (sortOrder === 'ascend') {
+                requestParams.ascendBy = sortField;
+              } else if (sortOrder === 'descend') {
+                requestParams.descendBy = sortField;
+              }
             }
             
-            setUrlState(cleanParams);
+            console.log('发送查询参数:', requestParams);
+            const { body, success } = await getTokenList(requestParams);
             
-            try {
-              const requestParams = {
-                pageNo: (cleanParams.current || 1) - 1,
-                pageSize: cleanParams.pageSize || 10,
-              };
+            if (success && body && body.data) {
+              console.log('查询结果:', body);
+              console.log('=== 查询结果 ===');
+              console.log('总数:', body.totalCount);
+              console.log('返回数据条数:', body.data.length);
+              console.log('当前页:', body.pageNo);
+              console.log('总页数:', body.totalPage);
               
-              // 添加搜索参数时增加日志
-              if (cleanParams.token !== undefined) requestParams.token = cleanParams.token;
-              if (cleanParams.epNo !== undefined) requestParams.epNo = cleanParams.epNo;
-              if (cleanParams.platform !== undefined) requestParams.platform = cleanParams.platform;
-              if (cleanParams.status !== undefined) {
-                requestParams.status = cleanParams.status;
-                console.log('状态筛选参数:', cleanParams.status); // 添加日志
+              if (requestParams.status) {
+                const statusMismatch = body.data.filter(item => item.status !== requestParams.status);
+                if (statusMismatch.length > 0) {
+                  console.warn('状态筛选可能有问题，返回了不匹配的数据:', statusMismatch);
+                }
               }
-              if (cleanParams.tokenContact !== undefined) requestParams.tokenContact = cleanParams.tokenContact;
-              if (cleanParams.updateUserName !== undefined) requestParams.updateUserName = cleanParams.updateUserName;
+            }
+        
+            if (success && body) {
+              let filteredData = body.data || [];
+              let totalCount = body.totalCount || 0;
               
-              // 处理排序参数
-              if (cleanParams.sorter && Object.keys(cleanParams.sorter).length > 0) {
-                const sortField = Object.keys(cleanParams.sorter)[0];
-                const sortOrder = cleanParams.sorter[sortField];
-                if (sortOrder === 'ascend') {
-                  requestParams.ascendBy = sortField;
-                } else if (sortOrder === 'descend') {
-                  requestParams.descendBy = sortField;
+              // 如果有状态筛选且后端没有正确筛选，前端补充筛选
+              if (requestParams.status && body.data) {
+                const originalLength = body.data.length;
+                filteredData = body.data.filter(item => item.status === requestParams.status);
+                if (originalLength !== filteredData.length) {
+                  console.log('前端补充状态筛选:', {
+                    original: originalLength,
+                    filtered: filteredData.length,
+                    status: requestParams.status
+                  });
+                  totalCount = filteredData.length;
                 }
               }
               
-              console.log('发送查询参数:', requestParams);
-              const { body, success } = await getTokenList(requestParams);
-              
-              if (success && body && body.data) {
-                console.log('=== 查询结果 ===');
-                console.log('总数:', body.totalCount);
-                console.log('返回数据条数:', body.data.length);
-                
-                // 如果有状态筛选，验证返回的数据
-                if (requestParams.status) {
-                  const statusMismatch = body.data.filter(item => item.status !== requestParams.status);
-                  if (statusMismatch.length > 0) {
-                    console.warn('状态筛选可能有问题，返回了不匹配的数据:', statusMismatch);
-                  }
-                }
-              }
-              
-              if (success && body) {
-                return {
-                  data: body.data || [],
-                  success: true,
-                  total: body.totalCount || 0,
-                };
-              }
               return {
-                data: [],
-                success: false,
-                total: 0,
-              };
-            } catch (error) {
-              console.error('获取Token列表失败:', error);
-              message.error('获取Token列表失败');
-              return {
-                data: [],
-                success: false,
-                total: 0,
+                data: filteredData,
+                success: true,
+                total: totalCount,
               };
             }
-          }}
+        
+            return {
+              data: [],
+              success: false,
+              total: 0,
+            };
+          } catch (error) {
+            console.error('获取Token列表失败:', error);
+            message.error('获取Token列表失败');
+            return {
+              data: [],
+              success: false,
+              total: 0,
+            };
+          }
+        }}
+          
    
         columns={initColumns}
         search={{
