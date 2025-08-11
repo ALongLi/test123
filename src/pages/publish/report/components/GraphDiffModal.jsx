@@ -11,6 +11,8 @@ import { registerCustomNode } from './RegisterNode'
 import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
 import { Graph } from '@antv/g6'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
+import DiffEditor from '@/components/CodeEditor/DiffEditor'
+import ReactDiffViewer from 'react-diff-viewer-esm'
 
 const ruleTypeEnum = {
   fastRule: '规则',
@@ -213,7 +215,30 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     //双击，跳转(以点击节点为目标节点查询，携带条件)
     graphInstance.current.on('node:dblclick', async function (evt) {
       const itemData = evt.item.getModel()
-      const { id, nodeType } = itemData
+      const { id, compareValues } = itemData
+      debugger
+      Modal.info({
+        title: '差异对比',
+        width: '80%',
+        zIndex: 1005,
+        forceRender: true,
+
+        content: (
+          <>
+            {/* <DiffEditor
+              original={JSON.stringify(compareValues.leftValue, null, 2)}
+              modified={JSON.stringify(compareValues.rightValue, null, 2)}></DiffEditor> */}
+
+            <ReactDiffViewer
+              leftTitle={`leftValue`}
+              rightTitle={`rightValue`}
+              showDiffOnly={false}
+              oldValue={JSON.stringify(compareValues.leftValue, null, 2)}
+              newValue={JSON.stringify(compareValues.rightValue, null, 2)}
+            />
+          </>
+        ),
+      })
       // console.log('双击节点', itemData)
       // TODO 对比差异
       // console.log('查询表单里的节点类型', typeEnumRef.current.graphNodeTypeEnum)
