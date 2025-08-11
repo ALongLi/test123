@@ -1,53 +1,36 @@
-import React, { useEffect, useRef } from 'react'
-import {
-  Col,
-  Table,
-  Row,
-  Tree,
-  Card,
-  Modal,
-  Tag,
-  Radio,
-  Segmented,
-  message,
-  Select,
-  Input,
-} from 'antd'
-import { LeftCircleTwoTone, RightCircleTwoTone } from '@ant-design/icons'
-import { useSelector } from 'react-redux'
-import ProDescriptions from '@ant-design/pro-descriptions'
 import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import NewAndOr from '@/components/NewAndOr'
-import './index.scss'
-import './index.ctc.css'
-import { resultCode } from '@/views/config/dataType'
-import { generateTree, findTreeNode, findHilightIds } from './helper'
 import {
   deciTreeDetail,
   detail,
   flowNodeDetail,
   identiDetail,
   masterFlowDetail,
-  masterFlowIndicator,
 } from '@/services/flow'
-import { useState } from 'react'
+import { LeftCircleTwoTone, RightCircleTwoTone } from '@ant-design/icons'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import { Card, Col, Input, Modal, Radio, Row, Segmented, Select, Table, Tag, Tree } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { findHilightIds, findTreeNode, generateTree } from './helper'
+import './index.ctc.css'
+import './index.scss'
 
 import { useAsyncEffect, useSetState } from 'ahooks'
 
 import LinkButton from '@/components/LinkButton'
 
-import { getDetail } from '@/services/strategy-manage/rule-depths'
-import { getDetail as getRuleDetail } from '@/services/strategy-manage/rule-depth'
-import RenderTitle from './RenderTitle'
-import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
-import ProForm from '@ant-design/pro-form'
-import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
-import { getAttrFeature, getOperators } from '@/services/graph'
 import AuthWrapper from '@/components/AuthWrapper'
-import ChildFlowView from '@/views/flow/component/childFlow'
+import { getAttrFeature, getOperators } from '@/services/graph'
+import { getDetail as getRuleDetail } from '@/services/strategy-manage/rule-depth'
+import { getDetail } from '@/services/strategy-manage/rule-depths'
+import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
+import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
+import ProForm from '@ant-design/pro-form'
+import RenderTitle from './RenderTitle'
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -503,7 +486,12 @@ export default function Index(props) {
             flowObj.updateGraphData((flowGraphJson && JSON.parse(flowGraphJson)) || {})
             //更新完之后，再居中对齐全下
             flowObj.layout.adaptive()
-            const hilightIds = findHilightIds(JSON.parse(flowGraphJson), curNode.hilightNodes)
+            const hilightIds = findHilightIds(
+              JSON.parse(flowGraphJson),
+              curNode.hilightNodes,
+              curNode.hilightEdgesMap
+            )
+            debugger
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             nodeRef.current = {
               ...nodeRef.current,
@@ -586,7 +574,12 @@ export default function Index(props) {
             flowObj.updateGraphData(flowGraphJson)
             //更新完之后，再居中对齐全下
             flowObj.layout.adaptive()
-            const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
+            const hilightIds = findHilightIds(
+              flowGraphJson,
+              curNode.hilightNodes,
+              curNode.hilightEdgesMap
+            )
+            debugger
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             if (curNode.typeCode == 'SF') {
               //找到其识别子流
@@ -893,7 +886,12 @@ export default function Index(props) {
                 }
               },
             })
-            const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
+            const hilightIds = findHilightIds(
+              flowGraphJson,
+              curNode.hilightNodes,
+              curNode.hilightEdgesMap
+            )
+            debugger
             setFlowObj(flow)
             flow.highlight(hilightIds, {
               borderColor: '#fe941b',

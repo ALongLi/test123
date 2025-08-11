@@ -5,8 +5,6 @@
  * @param keyField 自定义 key 字段
  * @param node 找到的node 可以不传
  */
-import { generateUUID } from '@/utils'
-import { rest } from 'lodash-es'
 
 export function findTreeNode(tree, curKey, keyField, node = null) {
   tree.forEach((item) => {
@@ -30,6 +28,22 @@ let typeEnum = {
   IS: '识别流节点',
   RL: '深度规则集',
   DR: '深度规则',
+}
+
+const calcHilightEdgesMap = (nodeResults, hilightEdgesMap = []) => {
+  for (const key in nodeResults) {
+    if (Object.prototype.hasOwnProperty.call(nodeResults, key)) {
+      const element = nodeResults[key]
+      let source,
+        target = key
+      if (key != 'START') {
+        source = element.prevNodeId
+        hilightEdgesMap.push({ source, target })
+      }
+    }
+  }
+
+  return hilightEdgesMap
 }
 
 /**
@@ -70,6 +84,7 @@ export const generateTree = (
             version: flowVersion || version,
             typeCode: 'SF',
             hilightNodes: Object.keys(nodeResults),
+            hilightEdgesMap: calcHilightEdgesMap(nodeResults, []),
             riskResult,
             rootMainFLowId,
             children: [],
@@ -86,10 +101,6 @@ export const generateTree = (
     for (const key in data) {
       if (Object.hasOwnProperty.call(data, key)) {
         const element = data[key]
-        if (key.startsWith('DF_')) {
-          // 主决策流
-          debugger
-        }
         if (
           key.startsWith('RO_') ||
           key.startsWith('RT_') ||
@@ -102,11 +113,16 @@ export const generateTree = (
           // 左边树过滤节点
           if (key.startsWith('DI_')) {
             element.flowResults.forEach(({ nodeResults, parentFlowId, flowId, ...flow }) => {
-              let hilightNodes, version
+              let hilightNodes,
+                hilightEdgesMap = [],
+                version
               let typeCode
 
               if (nodeResults) {
                 hilightNodes = Object.keys(nodeResults)
+
+                hilightEdgesMap = calcHilightEdgesMap(nodeResults, [])
+
                 version = flow?.flowVersion
                 typeCode = 'DI'
               }
@@ -120,6 +136,7 @@ export const generateTree = (
                 typeCode,
 
                 hilightNodes,
+                hilightEdgesMap,
                 rootMainFLowId,
               }
               newItem.nodeId = element.nodeId
@@ -158,11 +175,19 @@ export const generateTree = (
             }
           }
         } else {
-          let hilightNodes, id, execEngine, title, version, parentFlowId
+          let hilightNodes,
+            hilightEdgesMap = [],
+            id,
+            execEngine,
+            title,
+            version,
+            parentFlowId
           let typeCode = key.split('_')[0]
 
           if (element.nodeResults) {
             hilightNodes = Object.keys(element.nodeResults)
+            hilightEdgesMap = calcHilightEdgesMap(element.nodeResults, [])
+
             id = element.flowId
             version = element?.flowVersion
             typeCode = 'SELECT'
@@ -170,6 +195,8 @@ export const generateTree = (
           }
           if (element?.flowResults?.[0]?.nodeResults) {
             hilightNodes = Object.keys(element?.flowResults?.[0]?.nodeResults)
+            hilightEdgesMap = calcHilightEdgesMap(element?.flowResults?.[0]?.nodeResults)
+
             id = element.flowResults?.[0]?.flowId
             version = element.flowResults?.[0]?.flowVersion
             parentFlowId = element.flowResults?.[0]?.parentFlowId
@@ -178,6 +205,9 @@ export const generateTree = (
             hilightNodes = element?.ruleSetResults?.[0]?.ruleResults?.filter(
               (item) => item.conditionResult.finalResult
             )
+            debugger
+            // hilightEdgesMap = calcHilightEdgesMap(element?.flowResults?.[0]?.nodeResults)
+
             id = element.ruleSetResults?.[0]?.name
             version = element.ruleSetResults?.[0]?.version
           }
@@ -198,6 +228,7 @@ export const generateTree = (
             type: typeEnum[typeCode],
             typeCode,
             hilightNodes,
+            hilightEdgesMap,
             riskResult: element.riskResult,
             riskDomain: element?.riskDomain,
             children: [],
@@ -300,24 +331,41 @@ export const generateTree = (
   return [result, routeList]
 }
 
-export function findHilightIds(graphData, busiNodes) {
+export function findHilightIds(graphData, busiNodes, hilightEdgesMap) {
   const { nodes, edges } = graphData
+
+  let hilightNodesIdMap = {} // 高亮节点id映射表
   const hilightNodesId = nodes
     .map(({ id, data }) => {
       if (data.nodeData.type == 'START') {
+        hilightNodesIdMap['START'] = id
         return id
       } else {
         if (busiNodes.includes(data.busiData.name)) {
+          hilightNodesIdMap[data.busiData.name] = id
+
           return id
         }
       }
     })
     .filter(Boolean)
+
   const hilightEdgesId = edges
     .map(({ id, source, target }) => {
-      if (hilightNodesId.includes(source.cell) && hilightNodesId.includes(target.cell)) {
+      const hilightEdge = hilightEdgesMap?.filter((item) => {
+        if (
+          hilightNodesIdMap[item.source] == source.cell &&
+          hilightNodesIdMap[item.target] == target.cell
+        ) {
+          return true
+        }
+      })
+      if (hilightEdge.length > 0) {
         return id
       }
+      // if (hilightNodesId.includes(source.cell) && hilightNodesId.includes(target.cell)) {
+      //   return id
+      // }
     })
     .filter(Boolean)
 
