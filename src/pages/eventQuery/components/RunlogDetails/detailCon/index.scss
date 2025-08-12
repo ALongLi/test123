@@ -232,7 +232,8 @@
     // layout 隔离布局计算，内部布局变化不影响外部元素；
     // style 隔离样式计算，内部样式变化不影响外部元素；
     // paint隔离绘制区域，内部重绘不会触发外部重绘
-    contain: layout style paint; 
+
+    contain: layout style; 
     will-change: auto;
     
     margin: 0;
@@ -251,6 +252,11 @@
       margin-left: -6px;
       position: relative;
       display: flex;
+      
+      // 方案3: 使用transform代替负margin（如果contain: paint必须保留）
+      // margin-left: 0;
+      // transform: translateX(-6px);
+      
       // justify-content: space-between;
       .collapseIcon {
         position: absolute;

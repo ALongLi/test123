@@ -562,7 +562,7 @@ export default function logDetail(props) {
 
   // 简化的样式计算，避免依赖leftSiderWidth
   const rightConStyle = useMemo(() => ({
-    marginLeft: isCollapsed ? '50px' : '350px', // 使用固定值，避免动态计算
+    marginLeft: isCollapsed ? '50px' : '360px', // 使用固定值，避免动态计算
   }), [isCollapsed])
 
   const handleCollapse = () => {
@@ -689,7 +689,6 @@ export default function logDetail(props) {
 
     // div绑定的鼠标按下事件
     const handleMouseDown = useCallback((e) => {
-      console.log('鼠标按下')
       if (isCollapsed) return // 收缩状态下不允许拖拽
       e.preventDefault()
       // setIsResizing(true)
@@ -814,12 +813,12 @@ export default function logDetail(props) {
         {/* 这是一个leftSider的占位节点，为什么呢？因为leftSider fixed已经脱离文档流了；
         如果右侧也设置absolute，那么整个高度都为0,背景的白色无法生效
         =>设置了一个占位节点，让右侧日志div的marginLeft起作用 */}
-        {
-          !isCollapsed && (
-            <div className="placeDiv" style={{ width: '350px', height: '600px' }}>
+        {/* {
+          !isCollapsed && ( */}
+            <div className="placeDiv" style={{ width: '0px', height: '600px' }}>
             </div>
-          )
-        }
+          {/* )
+        } */}
         {/* 右侧内容区 */}
         <div className="rightCon" style={rightConStyle} ref={marginElementRef}>
           <DetailLog
