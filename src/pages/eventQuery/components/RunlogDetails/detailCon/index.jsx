@@ -563,6 +563,7 @@ export default function logDetail(props) {
   // 简化的样式计算，避免依赖leftSiderWidth
   const rightConStyle = useMemo(() => ({
     marginLeft: isCollapsed ? '50px' : '360px', // 使用固定值，避免动态计算
+    width: isCollapsed ? 'calc(100% - 50px)' : 'calc(100% - 370px)',
   }), [isCollapsed])
 
   const handleCollapse = () => {
