@@ -120,7 +120,15 @@ export async function importDetails(param) {
   
 }
 
-
+// 下载删除模板
+export async function downLoadDeleteTmpl(param) {
+  return requestNSEBlob({
+    url: `widetabledata/downloadDelTmpl`,
+    method: 'GET',
+    param,
+   showMsg: 'notification',
+  })
+}
 
 
 
