@@ -179,7 +179,7 @@ export default function CurrreleaseTarDiff({ dataSource }) {
   return (
     <>
       <div className="content">
-        <div className="mb10  fs16 fwb mt20 text-orange-400">当前发布单关联差异</div>
+        <div className="mb10  fs16 fwb  text-orange-400">当前发布单关联差异</div>
 
         <ProTable
           dataSource={dataSource}

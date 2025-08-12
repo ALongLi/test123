@@ -1,5 +1,5 @@
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { Card, Col, Popover, Radio, Row } from 'antd'
+import { Card, Col, Popover, Radio, Row, Tabs } from 'antd'
 import React, { useEffect, useState } from 'react'
 import PieChart from './PieChart'
 
@@ -151,64 +151,6 @@ export default function ByPassResWithChart({
           </div>
         </div>
       )
-      return (
-        <div>
-          <div>
-            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-            {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
-            <span style={{ color: 'rgb(255,102,0)' }}>{diffCount}</span>
-            笔差异，占总量的
-            <span
-              style={{ color: diffRate >= 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
-              {diffRate}%
-            </span>
-            ;
-            {diffRateByPassAndOnline < 1 ? (
-              <span>旁路拒绝率与生产拒绝率基本一致</span>
-            ) : (
-              <span>旁路拒绝率与生产拒绝率相差{diffRateByPassAndOnline}%</span>
-            )}
-            <Popover
-              content={
-                <>
-                  <div>
-                    <p>生产拒绝率：{onlineRejectRate}</p>
-                    <p>旁路拒绝率：{bypassRejectRate}</p>
-                  </div>
-                </>
-              }>
-              <QuestionCircleOutlined />
-            </Popover>
-          </div>
-
-          <div>
-            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-            生产与旁路共有 <span style={{ color: 'rgb(255,102,0)' }}>{diffCount}</span>
-            笔差异，占总量的
-            <span
-              style={{ color: diffRate >= 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
-              {diffRate}%
-            </span>
-            ;
-            {diffRateByPassAndOnline < 1 ? (
-              <span>旁路拒绝率与生产拒绝率基本一致</span>
-            ) : (
-              <span>旁路拒绝率与生产拒绝率相差{diffRateByPassAndOnline}%</span>
-            )}
-            <Popover
-              content={
-                <>
-                  <div>
-                    <p>生产拒绝率：{onlineRejectRate}</p>
-                    <p>旁路拒绝率：{bypassRejectRate}</p>
-                  </div>
-                </>
-              }>
-              <QuestionCircleOutlined />
-            </Popover>
-          </div>
-        </div>
-      )
     }
   }
 
@@ -230,8 +172,8 @@ export default function ByPassResWithChart({
       }
     }
   }, [reportData])
-  const handleChange = (e) => {
-    radioValue = e.target.value
+  const handleChange = (radioValue) => {
+    // radioValue = e.target.value
     setWebSiteValue(radioValue)
     if (setRadio) {
       setRadio(radioValue)
@@ -239,37 +181,26 @@ export default function ByPassResWithChart({
   }
   return (
     <>
-      <Card
-        title={
-          <>
-            <div className="df">
-              <div>
-                <Radio.Group
-                  onChange={handleChange}
-                  // defaultValue={radioValue}
-                  value={webSiteValue}
-                  buttonStyle="solid">
-                  {webSiteList.map(({ value, name, label }) => {
-                    const val = value || name
-                    return (
-                      <Radio.Button value={val} key={val}>
-                        {label}
-                      </Radio.Button>
-                    )
-                  })}
-                </Radio.Group>
-              </div>
-            </div>
-          </>
-        }
-        style={{ marginBottom: '20px' }}>
+      <Card className="card-wrap" style={{ marginBottom: '20px' }}>
+        <Tabs
+          defaultActiveKey={webSiteValue}
+          items={webSiteList.map(({ value, name, label }) => {
+            const val = value || name
+            return {
+              key: val,
+              label: label || name,
+            }
+          })}
+          onChange={handleChange}
+        />
         <h1
           className="font-size-24 "
           style={{
-            fontSize: '18px',
+            fontSize: '16px',
           }}>
           旁路报告：
         </h1>
+        <div style={{ display: 'flex' }}>{renderFunError()}</div>
         <div style={{ display: 'flex' }}>
           {renderResult()}
           {parseFloat(resultValidateFailRate) > 0 && (
@@ -290,7 +221,6 @@ export default function ByPassResWithChart({
             </a>
           )}
         </div>
-        <div style={{ display: 'flex' }}>{renderFunError()}</div>
 
         {diffCount > 0 &&
           chartVisible &&

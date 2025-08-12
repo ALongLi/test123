@@ -228,14 +228,27 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
             {/* <DiffEditor
               original={JSON.stringify(compareValues.leftValue, null, 2)}
               modified={JSON.stringify(compareValues.rightValue, null, 2)}></DiffEditor> */}
-
-            <ReactDiffViewer
-              leftTitle={`leftValue`}
-              rightTitle={`rightValue`}
-              showDiffOnly={false}
-              oldValue={JSON.stringify(compareValues.leftValue, null, 2)}
-              newValue={JSON.stringify(compareValues.rightValue, null, 2)}
-            />
+            {/* <div className="mb20 diffBorder ofa mah500">
+              <ReactDiffViewer
+                leftTitle={`${diffDesc[key] || key}(线上)`}
+                rightTitle={`${diffDesc[key] || key}(旁路)`}
+                showDiffOnly={false}
+                oldValue={past}
+                newValue={current}
+              />
+            </div> */}
+            <div className="overflow-auto max-h-[200px]">
+              <ReactDiffViewer
+                leftTitle={`leftValue`}
+                rightTitle={`rightValue`}
+                showDiffOnly={false}
+                styles={{
+                  height: '200px',
+                }}
+                oldValue={JSON.stringify(compareValues.leftValue, null, 2)}
+                newValue={JSON.stringify(compareValues.rightValue, null, 2)}
+              />
+            </div>
           </>
         ),
       })
@@ -338,29 +351,15 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         }}
         footer={false}
         zIndex={1005}>
-        <div className="of_auto">
-          <Card
-            title="血缘详情"
-            className="blood_detail"
-            extra={
-              <FlowDescView
-                selectedType={selectedNodeType}
-                setSelectedNodeType={setSelectedNodeType}
-                // graphInstance={graphInstance}
-                highlightTypeNode={highlightTypeNode}
-                relatedTypes={modalState.relatedTypes}
-                bloodConfigData={modalState.bloodConfigData}
-                // hideTypeItem={hideTypeItem}
-              />
-            }>
-            {/* <div className="node_num_container">节点数目：{graphData?.nodes?.length}</div> */}
-            <div className="relative blood-graph-container">
-              <div
-                id="blood_container"
-                className="blood_container"
-                style={{ backgroundColor: '#fff' }}></div>
-            </div>
-          </Card>
+        <div className="of_auto blood_detail">
+          {/* <Card title="血缘详情" className="blood_detail"> */}
+          <div className="relative blood-graph-container">
+            <div
+              id="blood_container"
+              className="blood_container"
+              style={{ backgroundColor: '#fff' }}></div>
+          </div>
+          {/* </Card> */}
         </div>
       </Modal>
     </>

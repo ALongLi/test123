@@ -104,3 +104,9 @@
     background-clip: content-box;
   }
 }
+
+.card-wrap {
+  .ant-card-body {
+    padding-top: 0px !important;
+  }
+}
