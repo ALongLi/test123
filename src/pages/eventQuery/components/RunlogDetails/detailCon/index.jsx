@@ -1,6 +1,7 @@
 import { getDependChildren } from '@/services/event-query'
 import {
   DownOutlined,
+  CaretDownOutlined,
   LeftCircleOutlined,
   LeftOutlined,
   RightCircleOutlined,
@@ -757,6 +758,8 @@ export default function logDetail(props) {
           {!isCollapsed && (
             <div className="treeBox">
               <Tree
+                showLine={true}
+                switcherIcon={<CaretDownOutlined />}
                 selectedKeys={selectedKeys}
                 expandedKeys={expandedKeys}
                 onSelect={(selectedKeys, { node }) => {
