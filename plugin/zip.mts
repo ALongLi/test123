@@ -59,7 +59,7 @@ export default function zipPack(options?: Options): PluginOption {
           const dest = path.join(distPath, './' + fileName)
           removeExistedZip()
           // 把zip包写到硬盘中，这个content现在是一段buffer
-          fs.writeFileSync(dest, content)
+          fs.writeFileSync(dest, content as NodeJS.ArrayBufferView)
         })
     }
     removeExistedZip()
