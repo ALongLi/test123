@@ -14,7 +14,9 @@ const ruleTypeEnum = {
   sceneAttribute: '场景属性',
   standardAttribute: '标准属性',
 }
-export default function CurrreleaseTarDiff({ dataSource }) {
+export default function CurrreleaseTarDiff({ siteReport }) {
+  const { reportDetails, functionContextLossDetails } = siteReport
+
   const [ruleType, setRuleType] = useState('')
   const [graphSampleId, setGraphSampleId] = useState('')
   const [sampleDataSource, setSampleDataSource] = useState([])
@@ -24,8 +26,29 @@ export default function CurrreleaseTarDiff({ dataSource }) {
 
   const columnsFeatAttr = [
     {
-      title: '差异类型',
+      title: '差异原因',
       dataIndex: 'type',
+      render: (text, row) => (
+        <div className="flex">
+          <div className="w-[80px]">配置变更：</div>
+          {row.reasonConfigs.map((item, index) => {
+            return (
+              <>
+                <span>
+                  {item.typeDesc}
+                  <a
+                    key="view"
+                    target="_blank"
+                    href={getDetailLink(item.configType, item.configName)}
+                    rel="noreferrer">
+                    {item.configName}
+                  </a>
+                </span>
+              </>
+            )
+          })}
+        </div>
+      ),
     },
     {
       title: '请求来源',
@@ -49,7 +72,40 @@ export default function CurrreleaseTarDiff({ dataSource }) {
             const { type, sampleVos } = row
 
             setSampleDataSource(sampleVos)
-            setRuleType(type)
+            setRuleType('other')
+
+            setModalVisible(true)
+          }}>
+          查看
+        </a>
+      ),
+    },
+  ]
+
+  const columnsFunc = [
+    {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+      hideInTable: true,
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+    },
+
+    {
+      title: '差异量',
+      dataIndex: 'diffCount',
+    },
+    {
+      title: '差异抽样',
+      render: (text, row) => (
+        <a
+          onClick={async () => {
+            const { type, sampleVos } = row
+
+            setSampleDataSource(sampleVos)
+            setRuleType('函数错误')
 
             setModalVisible(true)
           }}>
@@ -100,32 +156,32 @@ export default function CurrreleaseTarDiff({ dataSource }) {
       dataIndex: 'bypassLevel',
       width: 120,
     },
-    {
-      title: '差异原因',
-      dataIndex: 'originEventId',
-      render: (text, row) => (
-        <div className="flex">
-          <div className="w-[80px]">配置变更：</div>
+    // {
+    //   title: '差异原因',
+    //   dataIndex: 'originEventId',
+    //   render: (text, row) => (
+    //     <div className="flex">
+    //       <div className="w-[80px]">配置变更：</div>
 
-          {row.reasonConfigs.map((item, index) => {
-            return (
-              <>
-                <span>
-                  {item.typeDesc}
-                  <a
-                    key="view"
-                    target="_blank"
-                    href={getDetailLink(item.configType, item.configName)}
-                    rel="noreferrer">
-                    {item.configName}
-                  </a>
-                </span>
-              </>
-            )
-          })}
-        </div>
-      ),
-    },
+    //       {row.reasonConfigs.map((item, index) => {
+    //         return (
+    //           <>
+    //             <span>
+    //               {item.typeDesc}
+    //               <a
+    //                 key="view"
+    //                 target="_blank"
+    //                 href={getDetailLink(item.configType, item.configName)}
+    //                 rel="noreferrer">
+    //                 {item.configName}
+    //               </a>
+    //             </span>
+    //           </>
+    //         )
+    //       })}
+    //     </div>
+    //   ),
+    // },
 
     {
       title: '差异tracelog',
@@ -179,19 +235,32 @@ export default function CurrreleaseTarDiff({ dataSource }) {
   return (
     <>
       <div className="content">
-        <div className="mb10  fs16 fwb  text-orange-400">当前发布单关联差异</div>
-
+        <div className="mb10  fs16 fwb  text-orange-400">当前发布单需关注</div>
         <ProTable
-          dataSource={dataSource}
+          headerTitle="配置变更差异抽样"
+          dataSource={reportDetails}
           columns={columnsFeatAttr}
           pagination={false}
           bordered
           options={false}
           search={false}
-          toolBarRender={false}
-          headerTitle=""
+          // toolBarRender={false}
           rowKey={'key'}
         />
+
+        {functionContextLossDetails && functionContextLossDetails.length > 0 && (
+          <ProTable
+            headerTitle="函数上下文获取失败"
+            dataSource={functionContextLossDetails}
+            columns={columnsFunc}
+            pagination={false}
+            bordered
+            options={false}
+            search={false}
+            // toolBarRender={false}
+            rowKey={'key'}
+          />
+        )}
       </div>
 
       <Modal

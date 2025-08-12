@@ -61,6 +61,11 @@ export default function ByPassResWithChart({
     parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
   ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
 
+  const needSecondReview =
+    diffRateByPassAndOnline > 10 ||
+    divisionRateByPassAndOnline > 2 ||
+    functionErrorFeatures?.length > 0
+
   const relatedDiffRate = totalCount && ((relatedDiffCount / totalCount) * 100).toFixed(2) //相关差异占比
   const renderFunError = () => {
     if (functionErrorFeatures?.length > 0) {
@@ -181,7 +186,7 @@ export default function ByPassResWithChart({
   }
   return (
     <>
-      <Card className="card-wrap" style={{ marginBottom: '20px' }}>
+      <Card className="card-wrap mb-[10px] ">
         <Tabs
           defaultActiveKey={webSiteValue}
           items={webSiteList.map(({ value, name, label }) => {
@@ -199,6 +204,20 @@ export default function ByPassResWithChart({
             fontSize: '16px',
           }}>
           旁路报告：
+          {needSecondReview ? (
+            <span className="text-red-500">请谨慎发布</span>
+          ) : (
+            <span className="text-orange-400">需关注</span>
+          )}
+          {showChart && (
+            <a
+              className="pl-[20px] cursor-pointer"
+              onClick={() => {
+                setChartVisible(!chartVisible)
+              }}>
+              {chartVisible ? '隐藏' : '查看'}结果差异分布
+            </a>
+          )}
         </h1>
         <div style={{ display: 'flex' }}>{renderFunError()}</div>
         <div style={{ display: 'flex' }}>
@@ -210,15 +229,6 @@ export default function ByPassResWithChart({
                 marginLeft: '10px',
                 fontWeight: 600,
               }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
-          )}
-          {showChart && (
-            <a
-              className="pl-[20px] cursor-pointer"
-              onClick={() => {
-                setChartVisible(!chartVisible)
-              }}>
-              {chartVisible ? '隐藏' : '查看'}差异图
-            </a>
           )}
         </div>
 
@@ -235,7 +245,7 @@ export default function ByPassResWithChart({
                   {/* 生产事件-{epName} */}
                   <PieChart
                     data={onlineLevelMap}
-                    height={400}
+                    height={250}
                     epName={epName}
                     title="生产事件"
                     radioValue={radioValue}
@@ -245,7 +255,7 @@ export default function ByPassResWithChart({
                   {/* 旁路事件-{epName} */}
                   <PieChart
                     data={bypassLevelMap}
-                    height={400}
+                    height={250}
                     epName={epName}
                     title="旁路事件"
                     radioValue={radioValue}

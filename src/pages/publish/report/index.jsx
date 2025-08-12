@@ -558,16 +558,16 @@ class Index extends MyBasePage {
     //平台是CTRIP则取reportItems中数据，平台是TRIP取 tripReportItems数据
     let datalist = [],
       subDetailList = [],
-      reportDetails = []
+      siteReport = []
     if (radioValue == 'CTRIP') {
       datalist = reportData?.shaSiteReport?.reportItems || []
       subDetailList = reportData?.shaSiteReport?.subReportItems || []
-      reportDetails = reportData?.shaSiteReport?.reportDetails || []
+      siteReport = reportData?.shaSiteReport || []
     } else if (radioValue == 'TRIP') {
       datalist = reportData?.sgpSiteReport?.reportItems || []
       subDetailList = reportData?.sgpSiteReport?.subReportItems || []
 
-      reportDetails = reportData?.sgpSiteReport?.reportDetails || []
+      siteReport = reportData?.sgpSiteReport || {}
     } else if (radioValue == 'TRAVIX') {
       datalist = reportData.travixReportItems
     }
@@ -667,7 +667,7 @@ class Index extends MyBasePage {
 
     // return newReportData
 
-    return [newReportData, subNewReportData, reportDetails]
+    return [newReportData, subNewReportData, siteReport]
   }
 
   radioChange = async (event) => {
@@ -715,7 +715,7 @@ class Index extends MyBasePage {
       webSiteList,
     } = this.state
     const ep = this.props.eventPoint.map
-    const [reportList = [], subReportList = [], reportDetails] = this.genTableData()
+    const [reportList = [], subReportList = [], siteReport] = this.genTableData()
 
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
@@ -761,6 +761,10 @@ class Index extends MyBasePage {
           eventPoint={ep}
           radioValue={radioValue}
         />
+
+        <div className="p10 diffBorder mb-[10px] border-revert">
+          <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
+        </div>
         <div className="p10 diffBorder">
           {
             // //nse站点且是新引擎发布单才有切换按钮
@@ -800,14 +804,13 @@ class Index extends MyBasePage {
                   onRowClick={this.onRowClick}
                 />
               )}
-
-              {reportDetails.length > 0 && (
-                // sadasd
-                <CurrreleaseTarDiff dataSource={reportDetails}></CurrreleaseTarDiff>
+              {/*
+              {
+                <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
                 // <div className="content">
                 //   <div className="mb10  fs16 fwb mt20 text-orange-400">当前发布单关联差异</div>
                 // </div>
-              )}
+              } */}
 
               {subReportList.length > 0 && (
                 <>
