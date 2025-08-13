@@ -86,20 +86,20 @@ const tenantRouteList = [
           {
             path: 'validator-configuration',
             label: '校验器管理',
-            role: ['FP31479'],
+            role: ['FP29182'],
             element: lazyLoad(() => import('@/pages/contract/validator-configuration')),
           },
           {
             path: 'validator-configuration/detailsView',
             label: '校验器配置查看',
-            role: ['FP31479'],
+            role: ['FP29182'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/contract/validator-configuration/detailsView')),
           },
           {
             path: 'validator-configuration/details',
             label: '校验器配置详情',
-            role: ['FP31479'],
+            role: ['FP29182'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/contract/validator-configuration/details')),
           },
