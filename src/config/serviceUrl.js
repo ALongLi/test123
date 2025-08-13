@@ -11,14 +11,7 @@ let getFetchUrl, isOldEngine
  * @returns
  */
 export const genFullURL = (url, prefixURL, syncFatNo) => {
-  const signal = querystring('signal', location.href)
-  let appNameMaps
-  if(signal=='lilytest123'){
-     appNameMaps = window.PRO_DOMAIN_MAP// 生产接口
-  }else{
-     appNameMaps = window.DOMAIN_MAP
-  }
-
+  const appNameMaps = window.domainMap
   // console.log("url--",url,appNameMaps)
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
