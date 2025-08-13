@@ -477,21 +477,21 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '抽样总量',
       dataIndex: 'totalCount',
       render: (text, { totalCount, tripTotalCount, releaseTarNo, ...rest }) => {
-        return releaseTarNo && <span className="fwb cFF0000">{totalCount + tripTotalCount}</span>
+        return releaseTarNo && <span className="fwb cFF0000">{text}</span>
       },
     },
     {
       title: '差异总量',
       dataIndex: 'diffCount',
       render: (text, { diffCount, tripDiffCount, releaseTarNo, ...rest }) => {
-        return releaseTarNo && <span className="fwb cFF0000">{diffCount + tripDiffCount}</span>
+        return releaseTarNo && <span className="fwb cFF0000">{text}</span>
       },
     },
     {
       title: '旁路报告',
       dataIndex: 'releaseTarNo',
       render: (text, { tripTotalCount, totalCount, ...record }) => {
-        if (tripTotalCount + totalCount > 0) {
+        if (totalCount > 0) {
           return (
             <a href={`/publish/report?releaseOrderNo=${text}`} target="blank">
               查看

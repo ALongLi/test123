@@ -585,7 +585,7 @@ class Index extends MyBasePage {
   getReportData = () => {
     const { releaseTarNo, verifyEndTime, verifyStartTime, summaryReport } =
       this.state.reportData || {}
-
+    debugger
     const { totalCount, totalDiffCount } = summaryReport || {}
     return [
       {
@@ -743,9 +743,14 @@ class Index extends MyBasePage {
           </div>
         )}
 
-        <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
+        {reportData?.summaryReport?.totalCount > 0 && (
+          <>
+            <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
 
-        <ByPassRes reportData={reportData} radioValue={'TRIP'} />
+            <ByPassRes reportData={reportData} radioValue={'TRIP'} />
+          </>
+        )}
+
         <div className="mb10">
           {/* 待审核表单 */}
           {/* <span className="fwb fs15 w100 dib">数据来源：</span> */}
