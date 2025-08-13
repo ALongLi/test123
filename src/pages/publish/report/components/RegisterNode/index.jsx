@@ -10,13 +10,15 @@ const nodeConfig = {
 }
 
 // 文本换行计算函数
-function wrapText(text, maxWidth, fontSize) {
+function wrapText(text, maxWidth, fontSize, nodeTypeDesc) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   ctx.font = `${fontSize}px sans-serif`
 
   const lines = []
   if (!text) return lines
+  lines.push(nodeTypeDesc)
+
   const words = text.split('')
 
   let currentLine = words[0]
@@ -41,11 +43,11 @@ export const registerCustomNode = (bloodConfigData) => {
     //自定义
     draw(cfg, group) {
       //cfg 节点的配置项
-      const { id, isVersionDiff, nodeName, nodeType } = cfg
+      const { id, isVersionDiff, nodeName, nodeType, nodeTypeDesc } = cfg
       debugger
       //动态计算节点的高度
       const maxTextWidth = nodeConfig.width - nodeConfig.colorBarWidth - nodeConfig.padding * 2
-      const lines = wrapText(nodeName, maxTextWidth, nodeConfig.fontSize)
+      const lines = wrapText(nodeName, maxTextWidth, nodeConfig.fontSize, nodeTypeDesc)
       const dynamicHeight = lines.length * nodeConfig.lineHeight + nodeConfig.padding * 2
 
       const shapeGroup = group.addGroup()

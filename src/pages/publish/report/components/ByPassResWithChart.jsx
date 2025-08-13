@@ -186,7 +186,7 @@ export default function ByPassResWithChart({
   }
   return (
     <>
-      <Card className="card-wrap mb-[10px] ">
+      <Card className="card-wrap mb-[10px] border-revert">
         <Tabs
           defaultActiveKey={webSiteValue}
           items={webSiteList.map(({ value, name, label }) => {

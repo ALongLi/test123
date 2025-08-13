@@ -1,20 +1,32 @@
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { Card, Col, Popover, Row } from 'antd'
-import React from 'react'
-import PieChart from './PieChart'
+import { Card, Popover } from 'antd'
+import { useState } from 'react'
 
-export default function ByPassRes({ reportData, eventPoint, radioValue }) {
+export default function ByPassRes({ reportData, radioValue }) {
+  const [webSiteValue, setWebSiteValue] = useState(radioValue)
   let totalCount,
     diffCount,
     onlineRejectRate,
     bypassRejectRate,
     resultValidateFailRate,
     functionErrorFeatures,
+    relatedDiffCount,
     record
-  if (radioValue == 'CTRIP') {
+  if (webSiteValue == 'CTRIP') {
     record = reportData?.shaSiteReport?.summaryReport || {}
-  } else if (radioValue == 'TRIP') {
+    // totalCount = reportData.totalCount
+    // diffCount = reportData.diffCount
+    // onlineRejectRate = reportData.onlineRejectRate
+    // bypassRejectRate = reportData.bypassRejectRate
+    // resultValidateFailRate = reportData.resultValidateFailRate
+  } else if (webSiteValue == 'TRIP') {
     record = reportData?.sgpSiteReport?.summaryReport || {}
+
+    // totalCount = reportData.tripTotalCount
+    // diffCount = reportData.tripDiffCount
+    // onlineRejectRate = reportData.tripOnlineRejectRate
+    // bypassRejectRate = reportData.tripBypassRejectRate
+    // resultValidateFailRate = reportData.tripResultValidateFailRate
   }
   totalCount = record.totalCount
   diffCount = record.totalDiffCount
@@ -22,11 +34,30 @@ export default function ByPassRes({ reportData, eventPoint, radioValue }) {
   bypassRejectRate = record.bypassRejectRate
   resultValidateFailRate = record.resultValidateFailRate
   functionErrorFeatures = record.functionErrorFeatures
+  relatedDiffCount = record.relatedDiffCount
+
+  console.log('resultValidateFailRate', resultValidateFailRate)
+  // const epName = `${epNo}-${eventPoint.map[epNo]}`
   const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
-  const renderResult = () => {
+
+  const divisionRateByPassAndOnline =
+    parseFloat(onlineRejectRate) && parseFloat(onlineRejectRate) != 0
+      ? Math.abs(parseFloat(bypassRejectRate) / parseFloat(onlineRejectRate))
+      : 0 //旁路拒绝率/生产拒绝率
+
+  const diffRateByPassAndOnline = Math.abs(
+    parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
+  ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
+
+  const needSecondReview =
+    diffRateByPassAndOnline > 10 ||
+    divisionRateByPassAndOnline > 2 ||
+    functionErrorFeatures?.length > 0
+
+  const relatedDiffRate = totalCount && ((relatedDiffCount / totalCount) * 100).toFixed(2) //相关差异占比
+  const renderFunError = () => {
     if (functionErrorFeatures?.length > 0) {
       // 函数错误
-
       return (
         <div>
           <span className="text-red-500">函数错误：</span>
@@ -34,6 +65,8 @@ export default function ByPassRes({ reportData, eventPoint, radioValue }) {
         </div>
       )
     }
+  }
+  const renderResult = () => {
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
@@ -51,36 +84,64 @@ export default function ByPassRes({ reportData, eventPoint, radioValue }) {
       )
     }
     if (diffCount > 0) {
-      const difference = Math.abs(
-        parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
-      ).toFixed(2)
+      if (diffRateByPassAndOnline > 10 || divisionRateByPassAndOnline > 2) {
+        //
+
+        return (
+          <div>
+            <div>
+              <span className="text-red-500">旁路与生产拒绝差异率过大，需审批：</span>
+              旁路拒绝率和生产拒绝率相差
+              {diffRateByPassAndOnline}%
+              <Popover
+                content={
+                  <>
+                    <div>
+                      <p>生产拒绝率：{onlineRejectRate}</p>
+                      <p>旁路拒绝率：{bypassRejectRate}</p>
+                    </div>
+                  </>
+                }>
+                <QuestionCircleOutlined />
+              </Popover>
+              ， 需增加产品审批
+            </div>
+            <div>
+              <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+              {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+            </div>
+
+            <div>
+              <span>旁路总差异：</span>
+              生产与旁路共有 {diffCount} 占总量的 {diffRate}% ;
+            </div>
+          </div>
+        )
+      }
 
       return (
         <div>
-          <span style={{ color: 'rgb(255,102,0)' }}>需关注：</span>
-          生产与旁路共有 <span style={{ color: 'rgb(255,102,0)' }}>{diffCount}</span>
-          笔差异，占总量的
-          <span
-            style={{ color: diffRate >= 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
-            {diffRate}%
-          </span>
-          ;
-          {difference < 1 ? (
-            <span>旁路拒绝率与生产拒绝率基本一致</span>
-          ) : (
-            <span>旁路拒绝率与生产拒绝率相差{difference}%</span>
-          )}
-          <Popover
-            content={
-              <>
-                <div>
-                  <p>生产拒绝率：{onlineRejectRate}</p>
-                  <p>旁路拒绝率：{bypassRejectRate}</p>
-                </div>
-              </>
-            }>
-            <QuestionCircleOutlined />
-          </Popover>
+          <div>
+            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+            {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+          </div>
+
+          <div>
+            <span>旁路总差异：</span>
+            生产与旁路共有 {diffCount} 占总量的 {diffRate}% ; 旁路拒绝率和生产拒绝率相差
+            {diffRateByPassAndOnline}%
+            <Popover
+              content={
+                <>
+                  <div>
+                    <p>生产拒绝率：{onlineRejectRate}</p>
+                    <p>旁路拒绝率：{bypassRejectRate}</p>
+                  </div>
+                </>
+              }>
+              <QuestionCircleOutlined />
+            </Popover>
+          </div>
         </div>
       )
     }
@@ -88,7 +149,20 @@ export default function ByPassRes({ reportData, eventPoint, radioValue }) {
 
   return (
     <>
-      <Card title="旁路验证结论" style={{ marginBottom: '20px' }}>
+      <Card className="card-wrap mb-[10px] border-revert">
+        <h1
+          className="font-size-24 "
+          style={{
+            fontSize: '16px',
+          }}>
+          {radioValue == 'CTRIP' ? 'SHA' : 'SGP'} 旁路报告：
+          {needSecondReview ? (
+            <span className="text-red-500">请谨慎发布</span>
+          ) : (
+            <span className="text-orange-400">需关注</span>
+          )}
+        </h1>
+        <div style={{ display: 'flex' }}>{renderFunError()}</div>
         <div style={{ display: 'flex' }}>
           {renderResult()}
           {parseFloat(resultValidateFailRate) > 0 && (

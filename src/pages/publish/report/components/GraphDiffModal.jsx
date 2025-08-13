@@ -215,7 +215,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     //双击，跳转(以点击节点为目标节点查询，携带条件)
     graphInstance.current.on('node:dblclick', async function (evt) {
       const itemData = evt.item.getModel()
-      const { id, compareValues } = itemData
+      const { id, compareValues, compareItems } = itemData
       debugger
       Modal.info({
         title: '差异对比',
@@ -237,7 +237,23 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                 newValue={current}
               />
             </div> */}
-            <div className="overflow-auto max-h-[200px]">
+            {compareItems.map((item) => {
+              return (
+                <div className="overflow-auto max-h-[200px]" key={item.title}>
+                  <ReactDiffViewer
+                    leftTitle={item.title + `（生产）`}
+                    rightTitle={item.title + `（旁路）`}
+                    showDiffOnly={false}
+                    styles={{
+                      height: '200px',
+                    }}
+                    oldValue={JSON.stringify(item.leftValue, null, 2)}
+                    newValue={JSON.stringify(item.rightValue, null, 2)}
+                  />
+                </div>
+              )
+            })}
+            {/* <div className="overflow-auto max-h-[200px]">
               <ReactDiffViewer
                 leftTitle={`leftValue`}
                 rightTitle={`rightValue`}
@@ -248,7 +264,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                 oldValue={JSON.stringify(compareValues.leftValue, null, 2)}
                 newValue={JSON.stringify(compareValues.rightValue, null, 2)}
               />
-            </div>
+            </div> */}
           </>
         ),
       })

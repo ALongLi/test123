@@ -43,6 +43,7 @@ import { connect } from 'react-redux'
 import './list.ctc.css'
 import './list.less'
 import ByPassResWithChart from '../report/components/ByPassResWithChart'
+import ByPassRes from '../report/components/ByPassRes'
 
 //是否从发布管理进来的
 
@@ -1692,12 +1693,9 @@ class List extends MyBasePage {
               />
               <div className="mt20"></div>
 
-              <ByPassResWithChart
-                webSiteList={webSiteList}
-                reportData={reportContent}
-                radioValue={radioValue}
-                showChart={false}
-              />
+              <ByPassRes reportData={reportContent} radioValue={'CTRIP'} />
+
+              <ByPassRes reportData={reportContent} radioValue={'TRIP'} />
               {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
                 <div className="df mb10 aic mt20">
                   <span className="fwb fs15 w140 dib">验证报告：</span>
