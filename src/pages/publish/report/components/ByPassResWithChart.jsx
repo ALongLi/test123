@@ -3,7 +3,7 @@ import { Card, Col, Popover, Radio, Row, Tabs } from 'antd'
 import React, { useEffect, useState } from 'react'
 import PieChart from './PieChart'
 
-const reportTypeDesc = {
+export const reportTypeDesc = {
   noDiff: {
     label: '无问题',
     color: 'green', //#00BFFF
@@ -76,7 +76,7 @@ export default function ByPassResWithChart({
     parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
   ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
 
-  let reportType = ''
+  let reportType = 'needAttention'
 
   if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
     reportType = 'noDiff'

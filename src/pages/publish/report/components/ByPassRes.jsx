@@ -1,7 +1,8 @@
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { Card, Popover } from 'antd'
 import { useState } from 'react'
-
+import './index.scss'
+import { reportTypeDesc } from './ByPassResWithChart'
 export default function ByPassRes({ reportData, radioValue }) {
   const [webSiteValue, setWebSiteValue] = useState(radioValue)
   let totalCount,
@@ -49,10 +50,19 @@ export default function ByPassRes({ reportData, radioValue }) {
     parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
   ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
 
-  const needSecondReview =
+  let reportType = 'needAttention'
+
+  if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
+    reportType = 'noDiff'
+  }
+
+  if (
     diffRateByPassAndOnline > 10 ||
     divisionRateByPassAndOnline > 2 ||
     functionErrorFeatures?.length > 0
+  ) {
+    reportType = 'needSecondReview'
+  }
 
   const relatedDiffRate = totalCount && ((relatedDiffCount / totalCount) * 100).toFixed(2) //相关差异占比
   const renderFunError = () => {
@@ -149,18 +159,16 @@ export default function ByPassRes({ reportData, radioValue }) {
 
   return (
     <>
-      <Card className="card-wrap mb-[10px] border-revert">
+      <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
         <h1
           className="font-size-24 "
           style={{
             fontSize: '16px',
           }}>
           {radioValue == 'CTRIP' ? 'SHA' : 'SGP'} 旁路报告：
-          {needSecondReview ? (
-            <span className="text-red-500">请谨慎发布</span>
-          ) : (
-            <span className="text-orange-400">需关注</span>
-          )}
+          <span style={{ color: reportTypeDesc[reportType].color }}>
+            {reportTypeDesc[reportType].label}
+          </span>
         </h1>
         <div style={{ display: 'flex' }}>{renderFunError()}</div>
         <div style={{ display: 'flex' }}>

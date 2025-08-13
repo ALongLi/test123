@@ -31,6 +31,7 @@ const { TextArea } = Input
 import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
+import ByPassRes from '../report/components/ByPassRes'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -317,6 +318,29 @@ class Index extends MyBasePage {
       current: 1, //关闭后重新请求，页码更新
     })
   }
+
+  queryReportV2 = async (releaseTarNo) => {
+    let result = {}
+    let url = 'bypass_monitor/configs/bypass/report/queryV2'
+
+    let params = {
+      includeDetail: true,
+      releaseTarNo: releaseTarNo,
+    }
+    if (isTeant) {
+      params.tenantId = this.state.tenantId
+    }
+    result = await this.fetchData({
+      url: url,
+      method: 'GET',
+      params,
+    })
+
+    if (result.code == '0') {
+      return result.body
+    }
+    return {}
+  }
   onRowClick = async (record, event) => {
     const { releaseTarNo, status } = record
     const { publishRedux } = this.props
@@ -326,7 +350,8 @@ class Index extends MyBasePage {
 
     let result = {},
       report = {},
-      reportContent = {}
+      reportData = {},
+      reportDataV2 = {}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
@@ -335,11 +360,6 @@ class Index extends MyBasePage {
       })
       try {
         report = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
-        reportContent = await this.fetchData({
           url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
           method: 'GET',
           // urlType: urlTypeEnum.OLD,
@@ -364,11 +384,7 @@ class Index extends MyBasePage {
           method: 'GET',
           // urlType: urlTypeEnum.OLD,
         })
-        reportContent = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
+        reportDataV2 = (await this.queryReportV2(releaseTarNo)) || {}
       } catch (error) {
         customClog({
           type: 'error',
@@ -379,12 +395,18 @@ class Index extends MyBasePage {
 
       result.body = list.body.data
     }
+
+    reportData = {
+      ...report.body,
+
+      ...reportDataV2,
+    }
     this.setState(
       {
         currentTar: result.body[0],
         modalViewType: 'edit',
-        report: report.body,
-        reportContent: reportContent.body,
+        report: reportData,
+        reportData,
         recordClickState: {},
       },
       () => {
@@ -561,12 +583,14 @@ class Index extends MyBasePage {
     return data
   }
   getReportData = () => {
-    const { diffCount, releaseTarNo, totalCount, verifyEndTime, verifyStartTime } =
-      this.state.report || {}
+    const { releaseTarNo, verifyEndTime, verifyStartTime, summaryReport } =
+      this.state.reportData || {}
+
+    const { totalCount, totalDiffCount } = summaryReport || {}
     return [
       {
-        ...this.state.report,
-        diffCount,
+        ...this.state.reportData,
+        diffCount: totalDiffCount,
         releaseTarNo,
         totalCount,
         verifyEndTime,
@@ -654,7 +678,7 @@ class Index extends MyBasePage {
       currentTar = {},
       reptColumns,
       report,
-      reportContent,
+      reportData,
       releaseLimitData,
       recordClickState, //记录点击过的
     } = this.state
@@ -680,8 +704,8 @@ class Index extends MyBasePage {
     }
     let isDiffCountRate
     let limitDiffRate = releaseLimitData.diffCountRate
-    if (report && reportContent) {
-      const { diffCount, totalCount, tripDiffCount, tripTotalCount } = reportContent
+    if (report) {
+      const { diffCount, totalCount, tripDiffCount, tripTotalCount } = report
 
       const diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
       const tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
@@ -718,6 +742,10 @@ class Index extends MyBasePage {
             />
           </div>
         )}
+
+        <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
+
+        <ByPassRes reportData={reportData} radioValue={'TRIP'} />
         <div className="mb10">
           {/* 待审核表单 */}
           {/* <span className="fwb fs15 w100 dib">数据来源：</span> */}
