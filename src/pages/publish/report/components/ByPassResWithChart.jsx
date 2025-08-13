@@ -3,6 +3,21 @@ import { Card, Col, Popover, Radio, Row, Tabs } from 'antd'
 import React, { useEffect, useState } from 'react'
 import PieChart from './PieChart'
 
+const reportTypeDesc = {
+  noDiff: {
+    label: '无问题',
+    color: 'green', //#00BFFF
+  },
+  needSecondReview: {
+    label: '请谨慎发布',
+    color: '#ef4444', //#ef4444
+  },
+  // 需关注
+  needAttention: {
+    label: '需关注',
+    color: '#fb923c', //#fb923c
+  },
+}
 export default function ByPassResWithChart({
   webSiteList,
   setRadio,
@@ -61,11 +76,19 @@ export default function ByPassResWithChart({
     parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
   ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
 
-  const needSecondReview =
+  let reportType = ''
+
+  if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
+    reportType = 'noDiff'
+  }
+
+  if (
     diffRateByPassAndOnline > 10 ||
     divisionRateByPassAndOnline > 2 ||
     functionErrorFeatures?.length > 0
-
+  ) {
+    reportType = 'needSecondReview'
+  }
   const relatedDiffRate = totalCount && ((relatedDiffCount / totalCount) * 100).toFixed(2) //相关差异占比
   const renderFunError = () => {
     if (functionErrorFeatures?.length > 0) {
@@ -204,11 +227,14 @@ export default function ByPassResWithChart({
             fontSize: '16px',
           }}>
           旁路报告：
-          {needSecondReview ? (
+          {/* {needSecondReview ? (
             <span className="text-red-500">请谨慎发布</span>
           ) : (
             <span className="text-orange-400">需关注</span>
-          )}
+          )} */}
+          <span style={{ color: reportTypeDesc[reportType].color }}>
+            {reportTypeDesc[reportType].label}
+          </span>
           {showChart && (
             <a
               className="pl-[20px] cursor-pointer"
