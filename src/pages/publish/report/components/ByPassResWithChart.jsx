@@ -235,7 +235,7 @@ export default function ByPassResWithChart({
           <span style={{ color: reportTypeDesc[reportType].color }}>
             {reportTypeDesc[reportType].label}
           </span>
-          {showChart && (
+          {showChart && scoreDistributions?.length > 0 && (
             <a
               className="pl-[20px] cursor-pointer"
               onClick={() => {
