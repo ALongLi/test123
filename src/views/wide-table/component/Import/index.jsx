@@ -3,7 +3,7 @@ import { Modal, Form, Button, message,Select } from 'antd'
 import { Upload } from 'antd'
 import { UploadOutlined,DownloadOutlined } from '@ant-design/icons'
 import importExcel from '@/utils/importExcel'
-import { queryData,importDetails,downLoadTmpl } from '@/services/wide-table'
+import { queryData,importDetails,downLoadTmpl,downLoadDeleteTmpl } from '@/services/wide-table'
 import { getNSEFetchUrl } from '@/config'
 
 
@@ -28,7 +28,16 @@ function Import(props) {
   } = props
   const env = getEnv()
   const serviceUrl = getNSEFetchUrl('widetabledata/import')
+  const deleteServiceUrl = getNSEFetchUrl('widetabledata/bathchDel') // 新增删除接口URL
   const  [checkPlatform, setCheckPlatform] = useState(params?.platform)
+  const [operationType, setOperationType] = useState('import') // 新增操作类型状态
+
+  // 操作类型选项
+  const operationOptions = [
+    { label: '批量导入', value: 'import' },
+    { label: '批量删除', value: 'delete' }
+  ]
+
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -46,7 +55,7 @@ function Import(props) {
   
   const uploadProps = {
     name: 'batchFile',
-    action: serviceUrl,
+    action: operationType === 'import' ? serviceUrl : deleteServiceUrl, // 根据操作类型选择不同的接口
     withCredentials: true,
     accept: '.xls,.xlsx',
     headers: {
@@ -92,10 +101,10 @@ function Import(props) {
             if(failCnt && failCnt >0 && resultFileId){
               tableRef.current.reload()
               Modal.warning({
-                title: '导入结果',
+                title: operationType === 'import' ? '导入结果' : '删除结果',
                 content: (
                   <div>
-                    <p>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</p>
+                    <p>{`共处理${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</p>
                     <p>失败明细:<Button
                         type="primary"
                         style={{
@@ -103,7 +112,7 @@ function Import(props) {
                         }}
                         icon={<DownloadOutlined />}
                         onClick={() => {
-                          handleDown(resultFileId)
+                          operationType === 'import' ? handleDown(resultFileId) : handleDown(resultFileId)
                         }}>
                         下载
                       </Button>
@@ -115,8 +124,8 @@ function Import(props) {
               
             }else{
               Modal.success({
-                title: '导入成功',
-                content: <div>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</div>,
+                title: operationType === 'import' ? '导入成功' : '删除成功',
+                content: <div>{`共处理${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</div>,
                 onOk:()=>{
                   tableRef.current.reload()
                 }
@@ -128,7 +137,7 @@ function Import(props) {
         } else {
           tableRef.current.reload()
           Modal.error({
-            title: '导入失败',
+            title: operationType === 'import' ? '导入失败' : '删除失败',
             content: (
               <div>
                 {message}
@@ -147,19 +156,33 @@ function Import(props) {
     showUploadList: false,
     data: {
       ...params,
-      platform:checkPlatform
+      platform:checkPlatform,
+      operationType: operationType // 新增操作类型参数
     },
   }
 
   const downloadTemplate = () => {
-    downLoadTmpl({
-      name: name,
-      version: ruleVersion,
-    })
+    if (operationType === 'import') {
+      downLoadTmpl({
+        name: name,
+        version: ruleVersion,
+      })
+    } else {
+      downLoadDeleteTmpl({
+        name: name,
+        version: ruleVersion,
+      })
+    }
   }
+
+  // 操作类型变化时的处理
+  const handleOperationTypeChange = (value) => {
+    setOperationType(value)
+  }
+
   return (
     <Modal
-      title="批量录入"
+      title="批量操作"
       open={importVisible}
       footer={null}
       onCancel={() => {
@@ -170,9 +193,19 @@ function Import(props) {
         {...formItemLayout}
         initialValues={{
           type: 'upload',
-          platform:checkPlatform
+          platform:checkPlatform,
+          operationType: 'import'
         }}>
-        <FormItem label="宽表数据模板" name="template">
+        <FormItem label="操作类型" name="operationType"
+          rules={[{ required: true, message: '请选择操作类型' }]}
+        >
+          <Select 
+            placeholder="请选择操作类型" 
+            options={operationOptions}
+            onChange={handleOperationTypeChange}
+          />
+        </FormItem>
+        <FormItem label={`${operationType === 'import' ? '导入数据' : '删除数据'}模板`} name="template">
           <Button type="link">
             <a
                 // href="javascript:void(0)"

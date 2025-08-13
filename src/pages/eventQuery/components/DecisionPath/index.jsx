@@ -1,53 +1,36 @@
-import React, { useEffect, useRef } from 'react'
-import {
-  Col,
-  Table,
-  Row,
-  Tree,
-  Card,
-  Modal,
-  Tag,
-  Radio,
-  Segmented,
-  message,
-  Select,
-  Input,
-} from 'antd'
-import { LeftCircleTwoTone, RightCircleTwoTone } from '@ant-design/icons'
-import { useSelector } from 'react-redux'
-import ProDescriptions from '@ant-design/pro-descriptions'
 import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import NewAndOr from '@/components/NewAndOr'
-import './index.scss'
-import './index.ctc.css'
-import { resultCode } from '@/views/config/dataType'
-import { generateTree, findTreeNode, findHilightIds } from './helper'
 import {
   deciTreeDetail,
   detail,
   flowNodeDetail,
   identiDetail,
   masterFlowDetail,
-  masterFlowIndicator,
 } from '@/services/flow'
-import { useState } from 'react'
+import { LeftCircleTwoTone, RightCircleTwoTone } from '@ant-design/icons'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import { Card, Col, Input, Modal, Radio, Row, Segmented, Select, Table, Tag, Tree } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { findHilightIds, findTreeNode, generateTree } from './helper'
+import './index.ctc.css'
+import './index.scss'
 
 import { useAsyncEffect, useSetState } from 'ahooks'
 
 import LinkButton from '@/components/LinkButton'
 
-import { getDetail } from '@/services/strategy-manage/rule-depths'
-import { getDetail as getRuleDetail } from '@/services/strategy-manage/rule-depth'
-import RenderTitle from './RenderTitle'
-import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
-import ProForm from '@ant-design/pro-form'
-import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
-import { getAttrFeature, getOperators } from '@/services/graph'
 import AuthWrapper from '@/components/AuthWrapper'
-import ChildFlowView from '@/views/flow/component/childFlow'
+import { getAttrFeature, getOperators } from '@/services/graph'
+import { getDetail as getRuleDetail } from '@/services/strategy-manage/rule-depth'
+import { getDetail } from '@/services/strategy-manage/rule-depths'
+import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
+import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
+import ProForm from '@ant-design/pro-form'
+import RenderTitle from './RenderTitle'
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -185,6 +168,7 @@ export default function Index(props) {
   const {
     details,
     properties,
+    indicators,
     decisionFlowIndicators,
     decisionResult = [],
     finalRiskDomain,
@@ -273,7 +257,10 @@ export default function Index(props) {
       dataIndex: 'ruleNo',
       render: (_, { ruleNo }) => {
         return (
-          <a href={`/strategy-manage/rule-depth/detailsView?ruleNo=${ruleNo}`} target="_blank">
+          <a
+            href={`/strategy-manage/rule-depth/detailsView?ruleNo=${ruleNo}`}
+            target="_blank"
+            rel="noreferrer">
             {ruleNo}
           </a>
         )
@@ -318,7 +305,8 @@ export default function Index(props) {
                     ruleVersion: version,
                     skipDomain: true,
                   })
-                  let highlightIDList = [],highlightID=conditionResult.conditionResults
+                  let highlightIDList = [],
+                    highlightID = conditionResult.conditionResults
                   //筛选需高亮的节点ID
                   for (let item in conditionResult.conditionResults) {
                     highlightIDList.push(item) //把对像转为数组，执行过的都高亮
@@ -465,8 +453,9 @@ export default function Index(props) {
       })
       setRiskObj(curNode?.riskResult)
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
+      const { parentFlowId, id, nodeId, rootMainFLowId } = node
+
       if (curNode?.typeCode == 'DI') {
-        const { parentFlowId, id, nodeId } = node
         const parentNode = findTreeNode(
           [...treeData.sync, ...treeData.async],
           parentFlowId + '丨SF',
@@ -479,7 +468,7 @@ export default function Index(props) {
           flowGraphJson,
         } = (await treeNodeHelp?.query(id, nodeId, parentFlowId, parentNode?.version)) || {}
         seGraphVersion(version)
-
+        debugger
         if (version == 1) {
           //找到当前节点的上游的主决策流
           let { body } = await identiDetail({
@@ -497,7 +486,12 @@ export default function Index(props) {
             flowObj.updateGraphData((flowGraphJson && JSON.parse(flowGraphJson)) || {})
             //更新完之后，再居中对齐全下
             flowObj.layout.adaptive()
-            const hilightIds = findHilightIds(JSON.parse(flowGraphJson), curNode.hilightNodes)
+            const hilightIds = findHilightIds(
+              JSON.parse(flowGraphJson),
+              curNode.hilightNodes,
+              curNode.hilightEdgesMap
+            )
+            debugger
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             nodeRef.current = {
               ...nodeRef.current,
@@ -505,7 +499,15 @@ export default function Index(props) {
             }
           }
         } else {
-          const formatRuleNode = formatBackDomData(ruleNode, properties)
+          const flowIndicators =
+            decisionFlowIndicators.filter(
+              //tree上点击识别子流节点时，后端并没返回parent,因此自己去写接口请求
+              (item) =>
+                item.flowId == golobalNode.parent ||
+                item.flowId == nodeRef.current.masterDecisionFlow
+            )?.[0] || {}
+          debugger
+          const formatRuleNode = formatBackDomData(ruleNode, properties, flowIndicators?.indicators)
           setTimeout(() => {
             ruleFormRef?.current?.setFieldsValue({
               ruleNode: formatRuleNode,
@@ -572,7 +574,12 @@ export default function Index(props) {
             flowObj.updateGraphData(flowGraphJson)
             //更新完之后，再居中对齐全下
             flowObj.layout.adaptive()
-            const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
+            const hilightIds = findHilightIds(
+              flowGraphJson,
+              curNode.hilightNodes,
+              curNode.hilightEdgesMap
+            )
+            debugger
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             if (curNode.typeCode == 'SF') {
               //找到其识别子流
@@ -879,7 +886,12 @@ export default function Index(props) {
                 }
               },
             })
-            const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
+            const hilightIds = findHilightIds(
+              flowGraphJson,
+              curNode.hilightNodes,
+              curNode.hilightEdgesMap
+            )
+            debugger
             setFlowObj(flow)
             flow.highlight(hilightIds, {
               borderColor: '#fe941b',
@@ -1247,7 +1259,7 @@ export default function Index(props) {
             highlightID={graphNodeObj?.highlightID}
             masterFlowNo={graphNodeObj?.curNode?.parent}
             mode="exec"
-            flowNode='flowNode'
+            flowNode="flowNode"
           />
         </Modal>
         <Modal
