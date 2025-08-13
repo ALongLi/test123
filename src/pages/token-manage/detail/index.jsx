@@ -5,7 +5,8 @@ import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { getNewEnumMap } from '@/utils';
-import { getEmpInfo } from '@/services/userGroup';
+// import { getEmpInfo } from '@/services/userGroup';
+import { getUserByAccount } from '@/services/userGroup';  
 import {
   getTokenPlatforms,
   getTokenDetail,
@@ -109,19 +110,57 @@ const TokenManageDetail = () => {
   };
 
   // 搜索联系人
+  // const fetchContact = (value, callback) => {
+  //   if (timeout) {
+  //     clearTimeout(timeout);
+  //     timeout = null;
+  //   }
+
+  //   const getContactInfo = async () => {
+  //     try {
+  //       const { body: accountInfo } = await getEmpInfo({ account: value });
+
+
+  //       console.log('accountInfo', accountInfo);
+
+  //       const { name, account, empCode } = accountInfo;
+  //       if (name && account && empCode) {
+  //         const data = [
+  //           {
+  //             value: `${empCode}-${account}(${name})`,
+  //             text: `${empCode}-${account}(${name})`
+  //           }
+  //         ];
+  //         callback(data);
+  //       } else {
+  //         callback([]);
+  //       }
+  //     } catch (error) {
+  //       console.error('搜索联系人失败:', error);
+  //       callback([]);
+  //     }
+  //   };
+
+  //   if (value) {
+  //     timeout = setTimeout(getContactInfo, 300);
+  //   } else {
+  //     callback([]);
+  //   }
+  // };
+
+
   const fetchContact = (value, callback) => {
     if (timeout) {
       clearTimeout(timeout);
       timeout = null;
     }
-
+  
     const getContactInfo = async () => {
       try {
-        const { body: accountInfo } = await getEmpInfo({ account: value });
-
-
+        const { body: accountInfo } = await getUserByAccount(value);
+  
         console.log('accountInfo', accountInfo);
-
+  
         const { name, account, empCode } = accountInfo;
         if (name && account && empCode) {
           const data = [
@@ -139,7 +178,7 @@ const TokenManageDetail = () => {
         callback([]);
       }
     };
-
+  
     if (value) {
       timeout = setTimeout(getContactInfo, 300);
     } else {
@@ -147,7 +186,12 @@ const TokenManageDetail = () => {
     }
   };
 
+  
   const handleContactSearch = (newValue) => {
+
+    console.log('newValue', newValue)
+
+
     if (newValue) {
       fetchContact(newValue, setContactList);
     } else {
