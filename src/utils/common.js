@@ -566,3 +566,15 @@ export function convertOfflineKeyToMap(offlineKeyRules) {
   })
   return offlineKeyRuleMap
 }
+
+//页面是事经谷歌翻译
+export function isGoogleTrans(){
+  var doc=document.getElementById('current_tenant')
+  var font=doc.querySelector('font')
+  if(font){
+    //带了font节点，说明是谷歌翻译过的
+    return true
+  }
+  return false
+
+}

@@ -4,6 +4,7 @@ import {
   LeftCircleOutlined,
   LeftOutlined,
   RightCircleOutlined,
+  RobotOutlined
 } from '@ant-design/icons'
 import { Switch, Tooltip, Tree, message } from 'antd'
 import { debounce } from 'lodash-es'
@@ -17,9 +18,10 @@ import React, {
   useState,
 } from 'react'
 import './index.scss'
+import ChatContent from '../../AI-chat/index'
 
 export default function logDetail(props) {
-  const { logDetail = [], collapseLimit, attributeAndFeature } = props || {}
+  const { logDetail = [], collapseLimit, attributeAndFeature, showChat } = props || {}
   // console.log('值数据', attributeAndFeature)
   const [loading, setLoading] = useState(true) // 页面loading
   const [leftTreeData, setLeftTreeData] = useState([]) //左侧树 数据
@@ -180,25 +182,25 @@ export default function logDetail(props) {
               const innerAttributesHtmlArr =
                 attributes.length != 0
                   ? attributes?.map((item) => {
-                      let returnValue = attributeAndFeature?.[item]?.value
-                      return returnValue
-                        ? `<div>
+                    let returnValue = attributeAndFeature?.[item]?.value
+                    return returnValue
+                      ? `<div>
               属性[${item}]: ${returnValue}
               </div>`
-                        : ''
-                    })
+                      : ''
+                  })
                   : []
 
               const innerFeaturesHtmlArr =
                 features.length != 0
                   ? features?.map((item) => {
-                      let returnValue = attributeAndFeature?.[item]?.value
-                      return returnValue
-                        ? `<div>
+                    let returnValue = attributeAndFeature?.[item]?.value
+                    return returnValue
+                      ? `<div>
               特征[${item}]: ${attributeAndFeature?.[item]?.value}
               </div>`
-                        : ''
-                    })
+                      : ''
+                  })
                   : []
 
               innerHtml =
@@ -656,6 +658,7 @@ export default function logDetail(props) {
             })}
           </div>
         </div>
+        {showChat && <ChatContent/>}
       </>
     )
   })
