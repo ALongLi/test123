@@ -65,7 +65,7 @@ export default function PieChart({ height, data, epName, title, radioValue }) {
           }
           return name + '  ' + data[dataIndex].rate
         },
-        height: 250,
+        height: 160,
       },
       series: [
         {

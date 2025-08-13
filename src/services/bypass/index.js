@@ -53,3 +53,11 @@ export function diffGraph(sampleId) {
     },
   })
 }
+
+//  旁路验证
+export function byPassFeedBack(data) {
+  return get({
+    url: 'bypass_monitor/configs/bypass/report/feedback',
+    data,
+  })
+}

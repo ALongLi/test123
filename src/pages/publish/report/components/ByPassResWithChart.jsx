@@ -1,20 +1,31 @@
-import { QuestionCircleOutlined } from '@ant-design/icons'
-import { Card, Col, Popover, Radio, Row, Tabs } from 'antd'
+import {
+  FrownOutlined,
+  PieChartOutlined,
+  QuestionCircleOutlined,
+  SmileOutlined,
+} from '@ant-design/icons'
+import { Card, Col, Input, Popconfirm, Popover, Radio, Row, Tabs, Tooltip } from 'antd'
 import React, { useEffect, useState } from 'react'
 import PieChart from './PieChart'
+import { byPassFeedBack } from '@/services/bypass'
 
 export const reportTypeDesc = {
   noDiff: {
-    label: '无问题',
-    color: 'green', //#00BFFF
+    label: '无差异',
+    color: 'black', //#00BFFF
   },
   needSecondReview: {
     label: '请谨慎发布',
     color: '#ef4444', //#ef4444
   },
+
+  addBypassTime: {
+    label: '建议增加旁路时间',
+    color: '#fb923c', //#00BFFF
+  },
   // 需关注
   needAttention: {
-    label: '需关注',
+    label: '需关注差异事件',
     color: '#fb923c', //#fb923c
   },
 }
@@ -26,8 +37,12 @@ export default function ByPassResWithChart({
   radioValue,
   showChart = true,
 }) {
+  debugger
   const [chartVisible, setChartVisible] = useState(false)
   const [webSiteValue, setWebSiteValue] = useState(radioValue)
+  const [feedback, setFeedback] = useState('')
+
+  const { releaseTarNo } = reportData || {}
   let totalCount,
     diffCount,
     onlineRejectRate,
@@ -105,7 +120,7 @@ export default function ByPassResWithChart({
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
-          <span style={{ color: 'green' }}>旁路验证无问题：</span>
+          <span>旁路验证无差异：</span>
           生产与旁路结果无差异；旁路拒绝率与生产拒绝率一致
         </div>
       )
@@ -147,7 +162,23 @@ export default function ByPassResWithChart({
             </div>
 
             <div>
-              <span>旁路总差异：</span>
+              <span>
+                旁路总差异
+                {scoreDistributions?.length > 0 && (
+                  <a
+                    className="pl-[4px] cursor-pointer"
+                    onClick={() => {
+                      setChartVisible(!chartVisible)
+                    }}>
+                    {/* {chartVisible ? '隐藏' : '查看'}结果差异分布 */}
+
+                    <Tooltip title="点击查看结果差异分布">
+                      <PieChartOutlined />{' '}
+                    </Tooltip>
+                  </a>
+                )}
+                ：
+              </span>
               生产与旁路共有 {diffCount} 占总量的 {diffRate}% ;
             </div>
           </div>
@@ -157,12 +188,37 @@ export default function ByPassResWithChart({
       return (
         <div>
           <div>
-            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-            {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+            {relatedDiffCount == 0 ? (
+              <>
+                <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+                {relatedDiffCount} 笔差异由当前发布单引起，占总量的 {relatedDiffRate}%
+              </>
+            ) : (
+              <>
+                <span>当前发布单差异：</span>
+                {relatedDiffCount} 当前发布单无关联差异 {relatedDiffRate}%
+              </>
+            )}
           </div>
 
           <div>
-            <span>旁路总差异：</span>
+            <span>
+              旁路总差异
+              {scoreDistributions?.length > 0 && (
+                <a
+                  className="pl-[4px] cursor-pointer"
+                  onClick={() => {
+                    setChartVisible(!chartVisible)
+                  }}>
+                  {/* {chartVisible ? '隐藏' : '查看'}结果差异分布 */}
+
+                  <Tooltip title="点击查看结果差异分布">
+                    <PieChartOutlined />{' '}
+                  </Tooltip>
+                </a>
+              )}
+              ：
+            </span>
             生产与旁路共有 {diffCount} 占总量的 {diffRate}% ; 旁路拒绝率和生产拒绝率相差
             {diffRateByPassAndOnline}%
             <Popover
@@ -226,7 +282,7 @@ export default function ByPassResWithChart({
           style={{
             fontSize: '16px',
           }}>
-          旁路报告：
+          旁路结论：
           {/* {needSecondReview ? (
             <span className="text-red-500">请谨慎发布</span>
           ) : (
@@ -235,18 +291,9 @@ export default function ByPassResWithChart({
           <span style={{ color: reportTypeDesc[reportType].color }}>
             {reportTypeDesc[reportType].label}
           </span>
-          {showChart && scoreDistributions?.length > 0 && (
-            <a
-              className="pl-[20px] cursor-pointer"
-              onClick={() => {
-                setChartVisible(!chartVisible)
-              }}>
-              {chartVisible ? '隐藏' : '查看'}结果差异分布
-            </a>
-          )}
         </h1>
-        <div style={{ display: 'flex' }}>{renderFunError()}</div>
-        <div style={{ display: 'flex' }}>
+        <div className="flex">{renderFunError()}</div>
+        <div className="flex">
           {renderResult()}
           {parseFloat(resultValidateFailRate) > 0 && (
             <div
@@ -256,6 +303,50 @@ export default function ByPassResWithChart({
                 fontWeight: 600,
               }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}
+        </div>
+
+        <div className="flex mt-[10px] cursor-pointer">
+          内容是否对您有用？
+          <span
+            className="ml-[20px]"
+            onClick={async () => {
+              const res = await byPassFeedBack({
+                releaseTarNo,
+                feedback: '',
+                useful: true,
+              })
+            }}>
+            <SmileOutlined />
+            有用
+          </span>
+          <Popconfirm
+            icon={false}
+            title={
+              <>
+                <Input.TextArea
+                  onChange={(e) => setFeedback(e.target.value)}
+                  rows={4}
+                  placeholder="请输入原因"
+                />
+              </>
+            }
+            onConfirm={async () => {
+              const { code } = await byPassFeedBack({
+                releaseTarNo,
+                feedback,
+                useful: false,
+              })
+              console.log('onConfirm', feedback)
+            }}
+            // onCancel={cancel}
+            // okText="Yes"
+            // cancelText="No"
+          >
+            <span className="ml-[20px] cursor-pointer">
+              <FrownOutlined />
+              无用
+            </span>{' '}
+          </Popconfirm>
         </div>
 
         {diffCount > 0 &&

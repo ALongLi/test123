@@ -1693,9 +1693,14 @@ class List extends MyBasePage {
               />
               <div className="mt20"></div>
 
-              <ByPassRes reportData={reportContent} radioValue={'CTRIP'} />
+              {reportContent?.summaryReport?.totalCount > 0 && (
+                <>
+                  <ByPassRes reportData={reportContent} radioValue={'CTRIP'} />
 
-              <ByPassRes reportData={reportContent} radioValue={'TRIP'} />
+                  <ByPassRes reportData={reportContent} radioValue={'TRIP'} />
+                </>
+              )}
+
               {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
                 <div className="df mb10 aic mt20">
                   <span className="fwb fs15 w140 dib">验证报告：</span>

@@ -14,6 +14,7 @@ export default function ByPassRes({ reportData, radioValue }) {
     relatedDiffCount,
     record
   if (webSiteValue == 'CTRIP') {
+    debugger
     record = reportData?.shaSiteReport?.summaryReport || {}
     // totalCount = reportData.totalCount
     // diffCount = reportData.diffCount
@@ -50,12 +51,18 @@ export default function ByPassRes({ reportData, radioValue }) {
     parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
   ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
 
-  let reportType = 'needAttention'
-
+  let reportType = 'noDiff'
   if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
     reportType = 'noDiff'
   }
 
+  if (diffCount > 0) {
+    reportType = 'needAttention'
+  }
+  if (totalCount > 100 && diffCount == 0) {
+    // 建议增加旁路时间
+    reportType = 'addBypassTime'
+  }
   if (
     diffRateByPassAndOnline > 10 ||
     divisionRateByPassAndOnline > 2 ||
@@ -80,7 +87,7 @@ export default function ByPassRes({ reportData, radioValue }) {
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
-          <span style={{ color: 'green' }}>旁路验证无问题：</span>
+          <span style={{ color: 'green' }}>旁路验证无无差异：</span>
           生产与旁路结果无差异；旁路拒绝率与生产拒绝率一致
         </div>
       )
@@ -165,7 +172,7 @@ export default function ByPassRes({ reportData, radioValue }) {
           style={{
             fontSize: '16px',
           }}>
-          {radioValue == 'CTRIP' ? 'SHA' : 'SGP'} 旁路报告：
+          {radioValue == 'CTRIP' ? 'SHA' : 'SGP'} 旁路结论：
           <span style={{ color: reportTypeDesc[reportType].color }}>
             {reportTypeDesc[reportType].label}
           </span>
