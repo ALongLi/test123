@@ -762,7 +762,7 @@ class Index extends MyBasePage {
           radioValue={radioValue}
         />
 
-        <div className="p10 diffBorder mb-[10px] border-revert">
+        <div className="">
           <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
         </div>
         <div className="p10 diffBorder">
