@@ -31,22 +31,24 @@ export default function CurrreleaseTarDiff({ siteReport }) {
       render: (text, row) => (
         <div className="flex">
           <div className="w-[80px]">配置变更：</div>
-          {row.reasonConfigs.map((item, index) => {
-            return (
-              <>
-                <span>
-                  {item.typeDesc}
-                  <a
-                    key="view"
-                    target="_blank"
-                    href={getDetailLink(item.configType, item.configName)}
-                    rel="noreferrer">
-                    {item.configName}
-                  </a>
-                </span>
-              </>
-            )
-          })}
+          <div>
+            {row.reasonConfigs.map((item, index) => {
+              return (
+                <>
+                  <div>
+                    {item.typeDesc}
+                    <a
+                      key="view"
+                      target="_blank"
+                      href={getDetailLink(item.configType, item.configName)}
+                      rel="noreferrer">
+                      {item.configName}
+                    </a>
+                  </div>
+                </>
+              )
+            })}
+          </div>
         </div>
       ),
     },

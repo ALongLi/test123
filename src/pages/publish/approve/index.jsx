@@ -32,6 +32,7 @@ import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
 import ByPassRes from '../report/components/ByPassRes'
+import { getPuhlishEvent } from '../utils'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -217,18 +218,17 @@ class Index extends MyBasePage {
     })
     const {
       selectedRowKeys,
-      currentTar: {
-        releaseTarNo,
-        releaseVerifyRemark,
-        canSecondAudit,
-
-        reportFiles = [],
-      },
+      currentTar: { releaseTarNo, releaseVerifyRemark, canSecondAudit, reportFiles = [] },
+      reportData,
     } = this.state
     const { publishRedux } = this.props
     let puhlishEvent = getReleaseOrderEvent(status)
-    puhlishEvent = 'FIRST_PASSED'
+    // puhlishEvent = 'FIRST_PASSED'
 
+    // 判断是否需要二次审批
+    if (getPuhlishEvent(reportData)) {
+      puhlishEvent = 'FIRST_PASSED'
+    }
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
@@ -349,7 +349,6 @@ class Index extends MyBasePage {
     }
 
     let result = {},
-      report = {},
       reportData = {},
       reportDataV2 = {}
     if (publishRedux.publishType == '1') {
@@ -359,11 +358,7 @@ class Index extends MyBasePage {
         urlType: urlTypeEnum.OLD,
       })
       try {
-        report = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
+        reportDataV2 = (await this.queryReportV2(releaseTarNo)) || {}
       } catch (error) {
         customClog({
           type: 'error',
@@ -379,11 +374,6 @@ class Index extends MyBasePage {
         param: { releaseTarNo, source: 'approve', status: [status] },
       })
       try {
-        report = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
         reportDataV2 = (await this.queryReportV2(releaseTarNo)) || {}
       } catch (error) {
         customClog({
@@ -397,15 +387,12 @@ class Index extends MyBasePage {
     }
 
     reportData = {
-      ...report.body,
-
       ...reportDataV2,
     }
     this.setState(
       {
         currentTar: result.body[0],
         modalViewType: 'edit',
-        report: reportData,
         reportData,
         recordClickState: {},
       },
@@ -585,7 +572,6 @@ class Index extends MyBasePage {
   getReportData = () => {
     const { releaseTarNo, verifyEndTime, verifyStartTime, summaryReport } =
       this.state.reportData || {}
-    debugger
     const { totalCount, totalDiffCount } = summaryReport || {}
     return [
       {
@@ -677,7 +663,6 @@ class Index extends MyBasePage {
       modalViewType,
       currentTar = {},
       reptColumns,
-      report,
       reportData,
       releaseLimitData,
       recordClickState, //记录点击过的
@@ -704,8 +689,8 @@ class Index extends MyBasePage {
     }
     let isDiffCountRate
     let limitDiffRate = releaseLimitData.diffCountRate
-    if (report) {
-      const { diffCount, totalCount, tripDiffCount, tripTotalCount } = report
+    if (reportData) {
+      const { diffCount, totalCount, tripDiffCount, tripTotalCount } = reportData
 
       const diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
       const tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
@@ -784,9 +769,10 @@ class Index extends MyBasePage {
         </div>
         {this.renderBtn()}
         {this.renderRemark()}
-        {isDiffCountRate && (
+        {/* 旁路报告结论显示出来了，这个不需要了 */}
+        {/* {isDiffCountRate && (
           <div className="mb10 cFF0000 fwb mt10">旁路验证差异量较大，请谨慎发布！！！</div>
-        )}
+        )} */}
       </ModalView>
     )
     return childElem
