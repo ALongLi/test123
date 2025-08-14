@@ -109,7 +109,8 @@ export default function LineChart({
               lineHeight: 14
             },
             padding: [6, 8],
-            extraCssText: 'width: 280px; max-height: 300px; overflow-y: auto; overflow-x: hidden;',
+            extraCssText: 'width: 320px; max-height: 320px; overflow-y: auto; overflow-x: hidden;',
+            // 移动端使用智能位置判断，确保不超出屏幕
             position: function (point, params, dom, rect, size) {
               // 获取视口尺寸
               const viewportWidth = document.documentElement.clientWidth;
@@ -119,80 +120,104 @@ export default function LineChart({
               const chartContainer = chartRef.current;
               const chartRect = chartContainer.getBoundingClientRect();
 
-              // tooltip尺寸
-              const tooltipWidth = 280;
-              const tooltipHeight = Math.min(300, size.contentSize[1] || 200);
+              // tooltip尺寸（移动端固定尺寸）
+              const tooltipWidth = 320;
+              const tooltipHeight = Math.min(320, size.contentSize[1] || 200);
+
+              // 安全边距和偏移距离
+              const margin = 10; // 移动端使用更小的边距
+              const offsetDistance = 15; // 与触摸点的偏移距离
 
               // 计算相对于图表容器的位置
               let x = point[0];
               let y = point[1];
 
               // 转换为相对于视口的位置
-              const viewportX = chartRect.left + x;
-              const viewportY = chartRect.top + y;
+              const touchViewportX = chartRect.left + x;
+              const touchViewportY = chartRect.top + y;
 
-              // 计算最终位置，确保不超出视口边界
-              let finalX = viewportX;
-              let finalY = viewportY;
+              // 移动端优先级：上方 -> 下方 -> 左上 -> 右上 -> 左下 -> 右下
+              const positions = [
+                // 上方居中
+                {
+                  x: touchViewportX - tooltipWidth / 2,
+                  y: touchViewportY - tooltipHeight - offsetDistance,
+                  label: 'top-center'
+                },
+                // 下方居中
+                {
+                  x: touchViewportX - tooltipWidth / 2,
+                  y: touchViewportY + offsetDistance,
+                  label: 'bottom-center'
+                },
+                // 左上
+                {
+                  x: touchViewportX - tooltipWidth - offsetDistance,
+                  y: touchViewportY - tooltipHeight - offsetDistance,
+                  label: 'left-top'
+                },
+                // 右上
+                {
+                  x: touchViewportX + offsetDistance,
+                  y: touchViewportY - tooltipHeight - offsetDistance,
+                  label: 'right-top'
+                },
+                // 左下
+                {
+                  x: touchViewportX - tooltipWidth - offsetDistance,
+                  y: touchViewportY + offsetDistance,
+                  label: 'left-bottom'
+                },
+                // 右下
+                {
+                  x: touchViewportX + offsetDistance,
+                  y: touchViewportY + offsetDistance,
+                  label: 'right-bottom'
+                }
+              ];
 
-              // 水平位置调整
-              if (finalX + tooltipWidth > viewportWidth - 20) {
-                finalX = viewportWidth - tooltipWidth - 20;
-              }
-              if (finalX < 20) {
-                finalX = 20;
+              // 选择第一个完全在视口内的位置
+              let finalPosition = null;
+              for (const pos of positions) {
+                if (
+                  pos.x >= margin &&
+                  pos.y >= margin &&
+                  pos.x + tooltipWidth <= viewportWidth - margin &&
+                  pos.y + tooltipHeight <= viewportHeight - margin
+                ) {
+                  finalPosition = pos;
+                  break;
+                }
               }
 
-              // 垂直位置调整
-              if (finalY + tooltipHeight > viewportHeight - 20) {
-                finalY = viewportHeight - tooltipHeight - 20;
-              }
-              if (finalY < 20) {
-                finalY = 20;
+              // 如果没有找到完全合适的位置，使用约束调整策略
+              if (!finalPosition) {
+                let adjustedX = touchViewportX - tooltipWidth / 2; // 默认居中
+                let adjustedY = touchViewportY - tooltipHeight - offsetDistance; // 默认上方
+
+                // 水平边界检查和调整
+                if (adjustedX + tooltipWidth > viewportWidth - margin) {
+                  adjustedX = viewportWidth - tooltipWidth - margin;
+                }
+                if (adjustedX < margin) {
+                  adjustedX = margin;
+                }
+
+                // 垂直边界检查和调整
+                if (adjustedY < margin) {
+                  adjustedY = touchViewportY + offsetDistance; // 切换到下方
+                }
+                if (adjustedY + tooltipHeight > viewportHeight - margin) {
+                  adjustedY = viewportHeight - tooltipHeight - margin;
+                }
+
+                finalPosition = { x: adjustedX, y: adjustedY };
               }
 
               // 转换回相对于图表容器的位置
-              return [finalX - chartRect.left, finalY - chartRect.top];
+              return [finalPosition.x - chartRect.left, finalPosition.y - chartRect.top];
             }
           }),
-          ...(!isMobile && {
-            position: function (point, params, dom, rect, size) {
-              // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
-              // 提示框位置
-              var x = 0 // x坐标位置
-              var y = 0 // y坐标位置
-
-              // 当前鼠标位置
-              var pointX = point[0]
-              var pointY = point[1]
-
-              // 外层div大小
-              // var viewWidth = size.viewSize[0];
-              // var viewHeight = size.viewSize[1];
-
-              // 提示框大小
-              var boxWidth = size.contentSize[0]
-              var boxHeight = size.contentSize[1]
-
-              // boxWidth > pointX 说明鼠标左边放不下提示框
-              if (boxWidth > pointX) {
-                x = 5
-              } else {
-                // 左边放的下
-                x = pointX - boxWidth
-              }
-
-              // boxHeight > pointY 说明鼠标上边放不下提示框
-              if (boxHeight > pointY) {
-                y = 5
-              } else {
-                // 上边放得下
-                y = pointY - boxHeight
-              }
-
-              return [x, y]
-            },
-          })
         },
         toolbox: {
           show: type == 'large' && !isMobile,
@@ -393,7 +418,14 @@ export default function LineChart({
       setSampleData(body?.samples)
       setSampleColums(body?.samples?.length + 1)
       if (body?.samples && body?.samples?.length > 0) {
-        showModal()
+        // 移动端确保Modal状态稳定后再显示
+        if (isMobile) {
+          setTimeout(() => {
+            setIsModalOpen(true);
+          }, 50);
+        } else {
+          showModal();
+        }
       }
     } else {
       message.error(res.message)
@@ -462,7 +494,8 @@ export default function LineChart({
             lineHeight: 14
           },
           padding: [6, 8],
-          extraCssText: 'width: 280px; max-height: 300px; overflow-y: auto; overflow-x: hidden;',
+          extraCssText: 'width: 320px; max-height: 320px; overflow-y: auto; overflow-x: hidden;',
+          // 移动端使用智能位置判断，确保不超出屏幕
           position: function (point, params, dom, rect, size) {
             // 获取视口尺寸
             const viewportWidth = document.documentElement.clientWidth;
@@ -472,80 +505,104 @@ export default function LineChart({
             const chartContainer = chartRef.current;
             const chartRect = chartContainer.getBoundingClientRect();
 
-            // tooltip尺寸
-            const tooltipWidth = 280;
-            const tooltipHeight = Math.min(300, size.contentSize[1] || 200);
+            // tooltip尺寸（移动端固定尺寸）
+            const tooltipWidth = 320;
+            const tooltipHeight = Math.min(320, size.contentSize[1] || 200);
+
+            // 安全边距和偏移距离
+            const margin = 10; // 移动端使用更小的边距
+            const offsetDistance = 15; // 与触摸点的偏移距离
 
             // 计算相对于图表容器的位置
             let x = point[0];
             let y = point[1];
 
             // 转换为相对于视口的位置
-            const viewportX = chartRect.left + x;
-            const viewportY = chartRect.top + y;
+            const touchViewportX = chartRect.left + x;
+            const touchViewportY = chartRect.top + y;
 
-            // 计算最终位置，确保不超出视口边界
-            let finalX = viewportX;
-            let finalY = viewportY;
+            // 移动端优先级：上方 -> 下方 -> 左上 -> 右上 -> 左下 -> 右下
+            const positions = [
+              // 上方居中
+              {
+                x: touchViewportX - tooltipWidth / 2,
+                y: touchViewportY - tooltipHeight - offsetDistance,
+                label: 'top-center'
+              },
+              // 下方居中
+              {
+                x: touchViewportX - tooltipWidth / 2,
+                y: touchViewportY + offsetDistance,
+                label: 'bottom-center'
+              },
+              // 左上
+              {
+                x: touchViewportX - tooltipWidth - offsetDistance,
+                y: touchViewportY - tooltipHeight - offsetDistance,
+                label: 'left-top'
+              },
+              // 右上
+              {
+                x: touchViewportX + offsetDistance,
+                y: touchViewportY - tooltipHeight - offsetDistance,
+                label: 'right-top'
+              },
+              // 左下
+              {
+                x: touchViewportX - tooltipWidth - offsetDistance,
+                y: touchViewportY + offsetDistance,
+                label: 'left-bottom'
+              },
+              // 右下
+              {
+                x: touchViewportX + offsetDistance,
+                y: touchViewportY + offsetDistance,
+                label: 'right-bottom'
+              }
+            ];
 
-            // 水平位置调整
-            if (finalX + tooltipWidth > viewportWidth - 20) {
-              finalX = viewportWidth - tooltipWidth - 20;
-            }
-            if (finalX < 20) {
-              finalX = 20;
+            // 选择第一个完全在视口内的位置
+            let finalPosition = null;
+            for (const pos of positions) {
+              if (
+                pos.x >= margin &&
+                pos.y >= margin &&
+                pos.x + tooltipWidth <= viewportWidth - margin &&
+                pos.y + tooltipHeight <= viewportHeight - margin
+              ) {
+                finalPosition = pos;
+                break;
+              }
             }
 
-            // 垂直位置调整
-            if (finalY + tooltipHeight > viewportHeight - 20) {
-              finalY = viewportHeight - tooltipHeight - 20;
-            }
-            if (finalY < 20) {
-              finalY = 20;
+            // 如果没有找到完全合适的位置，使用约束调整策略
+            if (!finalPosition) {
+              let adjustedX = touchViewportX - tooltipWidth / 2; // 默认居中
+              let adjustedY = touchViewportY - tooltipHeight - offsetDistance; // 默认上方
+
+              // 水平边界检查和调整
+              if (adjustedX + tooltipWidth > viewportWidth - margin) {
+                adjustedX = viewportWidth - tooltipWidth - margin;
+              }
+              if (adjustedX < margin) {
+                adjustedX = margin;
+              }
+
+              // 垂直边界检查和调整
+              if (adjustedY < margin) {
+                adjustedY = touchViewportY + offsetDistance; // 切换到下方
+              }
+              if (adjustedY + tooltipHeight > viewportHeight - margin) {
+                adjustedY = viewportHeight - tooltipHeight - margin;
+              }
+
+              finalPosition = { x: adjustedX, y: adjustedY };
             }
 
             // 转换回相对于图表容器的位置
-            return [finalX - chartRect.left, finalY - chartRect.top];
+            return [finalPosition.x - chartRect.left, finalPosition.y - chartRect.top];
           }
         }),
-        ...(!isMobile && {
-          position: function (point, params, dom, rect, size) {
-            // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
-            // 提示框位置
-            var x = 0 // x坐标位置
-            var y = 0 // y坐标位置
-
-            // 当前鼠标位置
-            var pointX = point[0]
-            var pointY = point[1]
-
-            // 外层div大小
-            // var viewWidth = size.viewSize[0];
-            // var viewHeight = size.viewSize[1];
-
-            // 提示框大小
-            var boxWidth = size.contentSize[0]
-            var boxHeight = size.contentSize[1]
-
-            // boxWidth > pointX 说明鼠标左边放不下提示框
-            if (boxWidth > pointX) {
-              x = 5
-            } else {
-              // 左边放的下
-              x = pointX - boxWidth
-            }
-
-            // boxHeight > pointY 说明鼠标上边放不下提示框
-            if (boxHeight > pointY) {
-              y = 5
-            } else {
-              // 上边放得下
-              y = pointY - boxHeight
-            }
-
-            return [x, y]
-          },
-        })
       },
       legend: {
         data: graphData?.map((item) => item.attrCode),
@@ -555,7 +612,7 @@ export default function LineChart({
           return acc
         }, {}),
         type: 'scroll',
-        bottom: 0,
+        bottom: 0, // 移动端图例在滚动条下方
       },
       toolbox: {
         show: type == 'large' && !isMobile,
@@ -576,7 +633,7 @@ export default function LineChart({
         left: '3%',
         top: type == 'large' ? '40' : '10',
         right: '4%',
-        bottom: isMobile ? '50' : '40',
+        bottom: isMobile ? '50' : '40', // 移动端为滚动条和图例留出更多空间
         containLabel: true,
       },
 
@@ -589,13 +646,12 @@ export default function LineChart({
           // data: graphData.find(item => item.dataType !== 'hitRate')?.xData || [],
           alignTicks: true,
           axisLabel: {
-            show: type === 'large' || isMobile,
+            show: type === 'large',
             interval: 'auto',
-            rotate: isMobile ? 45 : 0,       // 移动端旋转标签避免重叠
+            rotate: isMobile ? 45 : 0,          // 移动端旋转标签避免重叠
             formatter: (value) => {
               return echarts.time.format(value, '{HH}:{mm}', false);
             }
-
           },
         },
       ],
@@ -623,7 +679,7 @@ export default function LineChart({
           xAxisIndex: [0],
         },
         // 移动端添加页面缩放滚动条
-        ...(isMobile ? [{
+        ...((isMobile && type === 'large') ? [{
           type: 'slider',
           xAxisIndex: [0],
           bottom: 36, // 放在图例上方
@@ -740,7 +796,12 @@ export default function LineChart({
       }
     })
     if (showTable) {
-      chartInstance.on('click', function (params) {
+      chartInstance.on('click', async function (params) {
+        // 移动端添加短暂延迟，避免与tooltip事件冲突
+        if (isMobile) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
         const currentSeries = chartInstance.getOption().series
         const clickedSeries = currentSeries[params.seriesIndex]
         const selectedItem = dataRef.current.find(item => item.attrCode === clickedSeries.name)
@@ -830,7 +891,13 @@ export default function LineChart({
         open={isModalOpen}
         onOk={handleOk}
         onCancel={handleCancel}
-        width="80%">
+        {...(isMobile ? {
+          width: '90%',
+          style: { top: 20 }, // 移动端从顶部显示
+          bodyStyle: { maxHeight: '70vh', overflow: 'auto' } // 移动端限制高度
+        } : {
+          width: "80%"
+        })}>
         <Descriptions layout="vertical" bordered column={sampleColums}>
           <Descriptions.Item label="抽样时间">{sampleTimeDes}</Descriptions.Item>
           {sampleData.map((sample, index) => (

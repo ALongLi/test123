@@ -230,6 +230,7 @@ export default function LineChart({
           },
           padding: [6, 8],
           extraCssText: 'width: 320px; max-height: 320px; overflow-y: auto; overflow-x: hidden;',
+          // 移动端使用智能位置判断，确保不超出屏幕
           position: function (point, params, dom, rect, size) {
             // 获取视口尺寸
             const viewportWidth = document.documentElement.clientWidth;
@@ -239,40 +240,102 @@ export default function LineChart({
             const chartContainer = chartRef.current;
             const chartRect = chartContainer.getBoundingClientRect();
 
-            // tooltip尺寸
+            // tooltip尺寸（移动端固定尺寸）
             const tooltipWidth = 320;
             const tooltipHeight = Math.min(320, size.contentSize[1] || 200);
+
+            // 安全边距和偏移距离
+            const margin = 10; // 移动端使用更小的边距
+            const offsetDistance = 15; // 与触摸点的偏移距离
 
             // 计算相对于图表容器的位置
             let x = point[0];
             let y = point[1];
 
             // 转换为相对于视口的位置
-            const viewportX = chartRect.left + x;
-            const viewportY = chartRect.top + y;
+            const touchViewportX = chartRect.left + x;
+            const touchViewportY = chartRect.top + y;
 
-            // 计算最终位置，确保不超出视口边界
-            let finalX = viewportX;
-            let finalY = viewportY;
+            // 移动端优先级：上方 -> 下方 -> 左上 -> 右上 -> 左下 -> 右下
+            const positions = [
+              // 上方居中
+              {
+                x: touchViewportX - tooltipWidth / 2,
+                y: touchViewportY - tooltipHeight - offsetDistance,
+                label: 'top-center'
+              },
+              // 下方居中
+              {
+                x: touchViewportX - tooltipWidth / 2,
+                y: touchViewportY + offsetDistance,
+                label: 'bottom-center'
+              },
+              // 左上
+              {
+                x: touchViewportX - tooltipWidth - offsetDistance,
+                y: touchViewportY - tooltipHeight - offsetDistance,
+                label: 'left-top'
+              },
+              // 右上
+              {
+                x: touchViewportX + offsetDistance,
+                y: touchViewportY - tooltipHeight - offsetDistance,
+                label: 'right-top'
+              },
+              // 左下
+              {
+                x: touchViewportX - tooltipWidth - offsetDistance,
+                y: touchViewportY + offsetDistance,
+                label: 'left-bottom'
+              },
+              // 右下
+              {
+                x: touchViewportX + offsetDistance,
+                y: touchViewportY + offsetDistance,
+                label: 'right-bottom'
+              }
+            ];
 
-            // 水平位置调整
-            if (finalX + tooltipWidth > viewportWidth - 20) {
-              finalX = viewportWidth - tooltipWidth - 20;
-            }
-            if (finalX < 20) {
-              finalX = 20;
+            // 选择第一个完全在视口内的位置
+            let finalPosition = null;
+            for (const pos of positions) {
+              if (
+                pos.x >= margin &&
+                pos.y >= margin &&
+                pos.x + tooltipWidth <= viewportWidth - margin &&
+                pos.y + tooltipHeight <= viewportHeight - margin
+              ) {
+                finalPosition = pos;
+                break;
+              }
             }
 
-            // 垂直位置调整
-            if (finalY + tooltipHeight > viewportHeight - 20) {
-              finalY = viewportHeight - tooltipHeight - 20;
-            }
-            if (finalY < 20) {
-              finalY = 20;
+            // 如果没有找到完全合适的位置，使用约束调整策略
+            if (!finalPosition) {
+              let adjustedX = touchViewportX - tooltipWidth / 2; // 默认居中
+              let adjustedY = touchViewportY - tooltipHeight - offsetDistance; // 默认上方
+
+              // 水平边界检查和调整
+              if (adjustedX + tooltipWidth > viewportWidth - margin) {
+                adjustedX = viewportWidth - tooltipWidth - margin;
+              }
+              if (adjustedX < margin) {
+                adjustedX = margin;
+              }
+
+              // 垂直边界检查和调整
+              if (adjustedY < margin) {
+                adjustedY = touchViewportY + offsetDistance; // 切换到下方
+              }
+              if (adjustedY + tooltipHeight > viewportHeight - margin) {
+                adjustedY = viewportHeight - tooltipHeight - margin;
+              }
+
+              finalPosition = { x: adjustedX, y: adjustedY };
             }
 
             // 转换回相对于图表容器的位置
-            return [finalX - chartRect.left, finalY - chartRect.top];
+            return [finalPosition.x - chartRect.left, finalPosition.y - chartRect.top];
           }
         })
       },
@@ -453,6 +516,11 @@ export default function LineChart({
     // chartInstance.getZr().off('click')
     if (showTable) {
       chartInstance.on('click', async function (params) {
+        // 移动端添加短暂延迟，避免与tooltip事件冲突
+        if (isMobile) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
         //获得图表中我们想要的数据
         const searchParams = new URL(location.href).searchParams
         const id = searchParams.get('id') || ''
@@ -473,7 +541,14 @@ export default function LineChart({
         })
         if (code == 0) {
           setSamplData(body.samples)
-          showModal()
+          // 移动端确保Modal状态稳定后再显示
+          if (isMobile) {
+            setTimeout(() => {
+              setIsModalOpen(true);
+            }, 50);
+          } else {
+            showModal();
+          }
         }
       })
     }
@@ -524,7 +599,12 @@ export default function LineChart({
         ></Table>
       )}
 
-      <Modal title="抽样" open={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
+      <Modal
+        title="抽样"
+        open={isModalOpen}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
         <List
           header={<div>事件</div>}
           dataSource={samplData}

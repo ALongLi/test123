@@ -4,7 +4,7 @@ import { getTenantAndDomain } from '@/services/tenant/tenAndUser'
 import { SendOutlined } from '@ant-design/icons'
 import { FactMonitorModule, IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
-
+import { EventQueryModule } from '../common'
 // 移动端路由配置 - 只保留业务监控和发布管理
 const mobileRouteList = [
     {
@@ -20,7 +20,20 @@ const mobileRouteList = [
         },
         children: [
             IndexRouteItem,
-
+            {
+                path: 'event-query',
+                label: '事件查询',
+                role: ['risk_event:view', 'risk_event_bypass:view', 'M00000001'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/eventQuery')),
+            },
+            {
+                path: 'event-query/detailsView',
+                label: '事件查询详情',
+                role: ['risk_event:view', 'risk_event_bypass:view', 'B00000001'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/eventQuery/details')),
+            },
             // 业务监控
             FactMonitorModule,
 
