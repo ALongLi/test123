@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { getAttrByEpNo, saveDefinition, getMonitorEnums } from '@/services/fact-monitor/attribute'
 
 import './details.ctc.css'
-import styles from './details.module.scss'
+import './details.css'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import DetailPage from './modalDetail/monitorDetail'
@@ -252,6 +252,7 @@ const Details = (props) => {
   const showDetailPage = (attributeCode) => {
     Modal.info({
       title: '监控条件与统计指标',
+      bodyStyle: { maxHeight: '80vh', overflow: 'auto' },
       content: (
         <DetailPage
           modalVisible={true}
@@ -303,12 +304,14 @@ const Details = (props) => {
       title: '属性英文名',
       dataIndex: 'attributeCode',
       key: 'attributeCode',
+      width: 200,
       render: (text, record) => `${record?.attributeCode} - ${record?.name}`,
     },
     {
       title: '空值',
       dataIndex: 'checkEmpty',
       key: 'checkEmpty',
+      width: 80,
       render: (checkEmpty, record) => (
         <Checkbox
           disabled={type === 'view'}
@@ -322,6 +325,7 @@ const Details = (props) => {
       title: '异常值',
       dataIndex: 'checkIllegal',
       key: 'checkIllegal',
+      width: 80,
       render: (text, record) => (
         <Checkbox
           disabled={type === 'view'}
@@ -335,6 +339,7 @@ const Details = (props) => {
       title: '默认值',
       dataIndex: 'checkDefault',
       key: 'checkDefault',
+      width: 80,
       render: (text, record) => (
         <Checkbox
           disabled={type === 'view'}
@@ -347,6 +352,7 @@ const Details = (props) => {
     {
       title: '自定义',
       key: 'customMonitor',
+      width: 100,
       render: (text, record) => {
         return (
           <Button type="primary" onClick={() => showDetailPage(record.attributeCode)}>
@@ -358,6 +364,7 @@ const Details = (props) => {
     {
       title: '报警设置',
       key: 'alertConfigs',
+      width: 100,
       render: (text, record) => (
         <Button type="primary" onClick={() => showAlertDetail(record.attributeCode)}>
           {type === 'view' ? '查看' : '编辑'}
@@ -374,7 +381,7 @@ const Details = (props) => {
     setPageSize(size)
   }
   return (
-    <div className={styles.fmDetails}>
+    <div >
       <Form
         form={form}
         {...layout}
@@ -442,12 +449,12 @@ const Details = (props) => {
             style={{ marginBottom: 16, width: '300px' }}
             onPressEnter={(e) => e.preventDefault()}
           />
-
           <Table
             // dataSource={tableData}
             dataSource={filteredData}
             columns={columns}
             rowKey={(record) => record?.attributeCode}
+            scroll={{ x: 800 }}
             pagination={{
               showSizeChanger: true,
               current: currentPage,

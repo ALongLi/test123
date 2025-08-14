@@ -179,8 +179,8 @@ export const Metric = (props) => {
       const alarmView = (
         <>
           <div className="df mb20 aic">
-            <div className="w80">条件：</div>
-            <div className="w100b borderD9D9D9 p20 ">
+            <div className="w80 tac">条件：</div>
+            <div className="w-full box-border border border-gray-300 p-5">
               {alertConditions?.map((containerItem, containerIndex) => {
                 return (
                   <div className="df pr mb20 condition-row" key={`container_${generateUUID()}`}>
@@ -188,7 +188,7 @@ export const Metric = (props) => {
                       defaultValue="类型"
                       disabled
                       style={{
-                        width: '50px',
+                        width: '60px',
                         backgroundColor: '#d2d2d2 !important',
                       }}
                     />
@@ -439,7 +439,7 @@ export const Metric = (props) => {
           <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
             {listView}
           </div>
-          <div className="w10b df aic jcc">
+          <div className="w10b df aic jcc p20">
             <Space>
               <Button type="primary" danger onClick={() => metricOpt('del', index)}>
                 删除

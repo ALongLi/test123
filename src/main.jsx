@@ -19,7 +19,6 @@ import '@ant-design/pro-form/dist/form.css'
 import '@ant-design/pro-table/dist/table.css'
 import '@ant-design/pro-descriptions/dist/descriptions.css'
 // import '@ant-design/pro-layout/dist/layout.css'
-import './utils/styleCheck' // 导入样式检查工具
 import App from './App'
 import store from './store'
 import { Provider } from 'react-redux'

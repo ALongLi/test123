@@ -46,7 +46,6 @@ import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getDeviceInfo } from '@/utils/hooks/useMediaQuery'
-import { logStyleStatus } from '@/utils/styleCheck'
 import './MobileLayout.less'
 
 const { Header, Content } = Layout
@@ -153,7 +152,6 @@ const MobileLayout = () => {
         const currentTime = new Date().toLocaleString('zh-CN')
         const url = window.location.href
         const userAgent = navigator.userAgent
-        const styleStatus = logStyleStatus() // 添加样式状态检查
 
         return {
             // 设备信息
@@ -190,18 +188,6 @@ const MobileLayout = () => {
                 currentPath: location.pathname,
                 currentRoute: lastRoute?.route?.label || ''
             },
-            // 样式状态
-            styles: {
-                antdLoaded: styleStatus.antd.loaded,
-                customLoaded: styleStatus.custom.loaded,
-                mobileLoaded: styleStatus.mobile.loaded,
-                lessLoaded: styleStatus.less.loaded,
-                overallLoaded: styleStatus.overall,
-                antdDetails: styleStatus.antd,
-                customDetails: styleStatus.custom,
-                mobileDetails: styleStatus.mobile,
-                lessDetails: styleStatus.less
-            }
         }
     }
 
@@ -457,44 +443,6 @@ const MobileLayout = () => {
                     <div className="debug-item">
                         <span className="debug-label">当前页面:</span>
                         <span className="debug-value">{debugInfo.app.currentRoute}</span>
-                    </div>
-                </div>
-
-                <div className="debug-section">
-                    <h4>样式状态</h4>
-                    <div className="debug-item">
-                        <span className="debug-label">总体状态:</span>
-                        <span className="debug-value" style={{ color: debugInfo.styles.overallLoaded ? '#52c41a' : '#f5222d' }}>
-                            {debugInfo.styles.overallLoaded ? '✅ 样式正常' : '❌ 存在问题'}
-                        </span>
-                    </div>
-                    <div className="debug-item">
-                        <span className="debug-label">Antd样式:</span>
-                        <span className="debug-value" style={{ color: debugInfo.styles.antdLoaded ? '#52c41a' : '#f5222d' }}>
-                            {debugInfo.styles.antdLoaded ? '✅ 已加载' : '❌ 未加载'}
-                        </span>
-                    </div>
-                    <div className="debug-item">
-                        <span className="debug-label">自定义样式:</span>
-                        <span className="debug-value" style={{ color: debugInfo.styles.customLoaded ? '#52c41a' : '#f5222d' }}>
-                            {debugInfo.styles.customLoaded ? '✅ 已加载' : '❌ 未加载'}
-                        </span>
-                    </div>
-                    <div className="debug-item">
-                        <span className="debug-label">移动端样式:</span>
-                        <span className="debug-value" style={{ color: debugInfo.styles.mobileLoaded ? '#52c41a' : '#f5222d' }}>
-                            {debugInfo.styles.mobileLoaded ? '✅ 已加载' : '❌ 未加载'}
-                        </span>
-                    </div>
-                    <div className="debug-item">
-                        <span className="debug-label">Less编译:</span>
-                        <span className="debug-value" style={{ color: debugInfo.styles.lessLoaded ? '#52c41a' : '#f5222d' }}>
-                            {debugInfo.styles.lessLoaded ? '✅ 已编译' : '❌ 未编译'}
-                        </span>
-                    </div>
-                    <div className="debug-item">
-                        <span className="debug-label">自定义详情:</span>
-                        <span className="debug-value">{debugInfo.styles.customDetails.reason}</span>
                     </div>
                 </div>
 

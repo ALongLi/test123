@@ -229,7 +229,7 @@ export default function LineChart({
             lineHeight: 14
           },
           padding: [6, 8],
-          extraCssText: 'width: 280px; max-height: 300px; overflow-y: auto; overflow-x: hidden;',
+          extraCssText: 'width: 320px; max-height: 320px; overflow-y: auto; overflow-x: hidden;',
           position: function (point, params, dom, rect, size) {
             // 获取视口尺寸
             const viewportWidth = document.documentElement.clientWidth;
@@ -240,8 +240,8 @@ export default function LineChart({
             const chartRect = chartContainer.getBoundingClientRect();
 
             // tooltip尺寸
-            const tooltipWidth = 280;
-            const tooltipHeight = Math.min(300, size.contentSize[1] || 200);
+            const tooltipWidth = 320;
+            const tooltipHeight = Math.min(320, size.contentSize[1] || 200);
 
             // 计算相对于图表容器的位置
             let x = point[0];
