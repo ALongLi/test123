@@ -67,6 +67,9 @@ const Details = (props) => {
   // 报警弹窗详情
   const [alertData, setAlertData] = useState({})
 
+  const [detailVisibleCode, setDetailVisibleCode] = useState(null)
+  const [alertVisibleCode, setAlertVisibleCode] = useState(null)
+
   useEffect(() => {
     ; (async () => {
       const monitorEnum = await getMonitorEnum()
@@ -250,21 +253,7 @@ const Details = (props) => {
   }
 
   const showDetailPage = (attributeCode) => {
-    Modal.info({
-      title: '监控条件与统计指标',
-      bodyStyle: { maxHeight: '80vh', overflow: 'auto' },
-      content: (
-        <DetailPage
-          modalVisible={true}
-          attributeCode={attributeCode}
-          type={type}
-          enumData={enumData}
-          modalDetail={detailObj[attributeCode]}
-          editedData={editedData[attributeCode]}
-          onSave={(editedData) => handleSave(editedData, attributeCode)}
-        />
-      ),
-    })
+    setDetailVisibleCode(attributeCode)
   }
 
   // 自定义属性与统计指标弹窗 结束
@@ -280,21 +269,7 @@ const Details = (props) => {
   }
 
   const showAlertDetail = (attributeCode) => {
-    Modal.info({
-      title: '报警设置',
-      content: (
-        <AlertDetailPage
-          modalVisible={true}
-          attributeCode={attributeCode}
-          type={type}
-          enumData={enumData}
-          alertData={alertData[attributeCode]}
-          editedData={editedData[attributeCode]}
-          modalDetail={detailObj[attributeCode]}
-          onSave={(editedData) => handleAlertSave(editedData, attributeCode)}
-        />
-      ),
-    })
+    setAlertVisibleCode(attributeCode)
   }
 
   // 自定义属性与统计指标弹窗 结束
@@ -487,6 +462,37 @@ const Details = (props) => {
           </Space>
         </div>
       </Form>
+      {detailVisibleCode && (
+        <DetailPage
+          modalVisible={true}
+          attributeCode={detailVisibleCode}
+          type={type}
+          enumData={enumData}
+          modalDetail={detailObj[detailVisibleCode]}
+          editedData={editedData[detailVisibleCode]}
+          onSave={(data) => {
+            handleSave(data, detailVisibleCode)
+            setDetailVisibleCode(null)
+          }}
+          onClose={() => setDetailVisibleCode(null)}
+        />
+      )}
+      {alertVisibleCode && (
+        <AlertDetailPage
+          modalVisible={true}
+          attributeCode={alertVisibleCode}
+          type={type}
+          enumData={enumData}
+          alertData={alertData[alertVisibleCode]}
+          editedData={editedData[alertVisibleCode]}
+          modalDetail={detailObj[alertVisibleCode]}
+          onSave={(data) => {
+            handleAlertSave(data, alertVisibleCode)
+            setAlertVisibleCode(null)
+          }}
+          onClose={() => setAlertVisibleCode(null)}
+        />
+      )}
     </div>
   )
 }

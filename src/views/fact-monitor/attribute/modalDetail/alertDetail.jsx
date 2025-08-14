@@ -6,6 +6,7 @@ import { AlertCon } from '@/components/FactMonitor/Metric/alert'
 const AlertDetailPage = (props) => {
   const {
     onSave,
+    onClose,
     type,
     attributeCode,
     enumData,
@@ -49,7 +50,7 @@ const AlertDetailPage = (props) => {
   }, [])
   const handleOk = () => {
     if (type === 'view') {
-      Modal.destroyAll()
+      onClose && onClose()
       return
     }
     const items = metricRef.current.getData()
@@ -61,7 +62,7 @@ const AlertDetailPage = (props) => {
 
     setCurEditData(items)
     onSave(alertItems) //
-    Modal.destroyAll() // Close the modal
+    onClose && onClose() // Close the modal
   }
 
   return (
@@ -69,11 +70,11 @@ const AlertDetailPage = (props) => {
       {modalVisible && (
         <Modal
           title="报警设置"
-          open={true} // Assuming the modal is always visible
+          open={modalVisible}
           onOk={handleOk}
           width="90%"
           forceRender
-          onCancel={() => Modal.destroyAll()} // Close the modal when the user clicks "Cancel"
+          onCancel={() => onClose && onClose()} // Close the modal when the user clicks "Cancel"
         >
           <AlertCon
             value={curEditData && curEditData.length > 0 ? curEditData : []}

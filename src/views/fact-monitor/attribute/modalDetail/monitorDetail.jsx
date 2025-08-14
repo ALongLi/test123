@@ -7,7 +7,7 @@ import { use } from 'echarts';
 
 
 const DetailPage = (props) => {
-  const { onSave, type, attributeCode, enumData, modalDetail = {}, modalVisible, editedData = {} } = props || {};
+  const { onSave, onClose, type, attributeCode, enumData, modalDetail = {}, modalVisible, editedData = {} } = props || {};
   const { customMonitor = {} } = modalDetail || {}
   console.log("详情页弹窗editedData--", customMonitor, editedData)
   const [form] = Form.useForm();
@@ -37,7 +37,7 @@ const DetailPage = (props) => {
 
   const handleOk = () => {
     if (type === "view") {
-      Modal.destroyAll();
+      onClose && onClose();
       return
     }
     const items = metricRef.current.getData()
@@ -49,7 +49,7 @@ const DetailPage = (props) => {
         "customItems": items
       }
       onSave(monitorData); // Save data when the user clicks "OK"
-      Modal.destroyAll(); // Close the modal
+      onClose && onClose(); // Close the modal
 
     });
 
@@ -60,11 +60,11 @@ const DetailPage = (props) => {
       {modalVisible &&
         <Modal
           title="监控条件与统计指标"
-          open={true} // Assuming the modal is always visible
+          open={modalVisible}
           onOk={handleOk}
           width='90%'
           forceRender
-          onCancel={() => Modal.destroyAll()} // Close the modal when the user clicks "Cancel"
+          onCancel={() => onClose && onClose()} // Close the modal when the user clicks "Cancel"
         >
           <Form
             form={form}
