@@ -92,7 +92,12 @@ export default function ByPassResWithChart({
   ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
 
   let reportType = 'needAttention'
-
+  if (diffCount > 0) {
+    reportType = 'needAttention'
+  }
+  if (totalCount <= 100 && diffCount == 0) {
+    reportType = 'addBypassTime'
+  }
   if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
     reportType = 'noDiff'
   }

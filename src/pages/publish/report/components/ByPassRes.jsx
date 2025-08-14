@@ -14,7 +14,6 @@ export default function ByPassRes({ reportData, radioValue }) {
     relatedDiffCount,
     record
   if (webSiteValue == 'CTRIP') {
-    debugger
     record = reportData?.shaSiteReport?.summaryReport || {}
     // totalCount = reportData.totalCount
     // diffCount = reportData.diffCount
@@ -52,16 +51,16 @@ export default function ByPassRes({ reportData, radioValue }) {
   ).toFixed(2) //∣旁路拒绝率−生产拒绝率∣
 
   let reportType = 'noDiff'
-  if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
-    reportType = 'noDiff'
-  }
 
   if (diffCount > 0) {
     reportType = 'needAttention'
   }
-  if (totalCount > 100 && diffCount == 0) {
+  if (totalCount <= 100 && diffCount == 0) {
     // 建议增加旁路时间
     reportType = 'addBypassTime'
+  }
+  if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
+    reportType = 'noDiff'
   }
   if (
     diffRateByPassAndOnline > 10 ||
@@ -87,7 +86,7 @@ export default function ByPassRes({ reportData, radioValue }) {
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
-          <span style={{ color: 'green' }}>旁路验证无无差异：</span>
+          <span>旁路验证无无差异：</span>
           生产与旁路结果无差异；旁路拒绝率与生产拒绝率一致
         </div>
       )
@@ -125,7 +124,7 @@ export default function ByPassRes({ reportData, radioValue }) {
             </div>
             <div>
               <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-              {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+              {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
             </div>
 
             <div>
@@ -140,7 +139,7 @@ export default function ByPassRes({ reportData, radioValue }) {
         <div>
           <div>
             <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-            {relatedDiffCount} 笔差异由当前发布单引起，占总量的 {relatedDiffRate}%
+            {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
           </div>
 
           <div>
