@@ -22,6 +22,18 @@ const ruleTypeEnum = {
   sceneAttribute: '场景属性',
   standardAttribute: '标准属性',
 }
+
+const formatDiffValue = (value) => {
+  if (typeof value === 'string') {
+    try {
+      return JSON.stringify(JSON.parse(value), null, 2)
+    } catch (error) {
+      return value
+    }
+  }
+
+  return JSON.stringify(value, null, 2)
+}
 export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, graphSampleId }) {
   const selectedNodeRef = useRef()
   const [selectedNode, setSelectedNode] = useState()
@@ -247,8 +259,8 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                     styles={{
                       height: '200px',
                     }}
-                    oldValue={JSON.stringify(item.leftValue, null, 2)}
-                    newValue={JSON.stringify(item.rightValue, null, 2)}
+                    oldValue={formatDiffValue(item.leftValue)}
+                    newValue={formatDiffValue(item.rightValue)}
                   />
                 </div>
               )
