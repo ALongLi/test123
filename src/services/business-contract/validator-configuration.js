@@ -1,14 +1,14 @@
 import { get, post } from '@/services/request'
 export async function save(param) {
   return post({
-    url: 'manage/platform/validator/save',
+    url: 'validator/save',
     param,
     loading: true,
   })
 }
 export async function queryList(param) {
   return post({
-    url: 'manage/platform/validator/queryPageList',
+    url: 'validator/queryPageList',
     param,
     showMsg: 'notification',
     loading: true,
@@ -16,7 +16,7 @@ export async function queryList(param) {
 }
 export async function getDetail(param) {
   return get({
-    url: 'manage/platform/validator/detail',
+    url: 'validator/detail',
     param,
     showMsg: 'notification',
     loading: true,
@@ -24,7 +24,7 @@ export async function getDetail(param) {
 }
 export async function batchDel(param) {
   return post({
-    url: 'manage/platform/validator/batchDelete',
+    url: 'validator/batchDelete',
     param,
     showMsg: 'notification',
     loading: true,
@@ -32,7 +32,7 @@ export async function batchDel(param) {
 }
 export async function enable(param) {
   return post({
-    url: 'manage/platform/validator/enable',
+    url: 'validator/enable',
     param,
     showMsg: 'notification',
     loading: true,
@@ -40,7 +40,7 @@ export async function enable(param) {
 }
 export async function getTypeCheckBox(param) {
   return get({
-    url: 'manage/platform/validator/typeCheckBox',
+    url: 'validator/typeCheckBox',
     param,
     showMsg: 'notification',
     loading: true,
