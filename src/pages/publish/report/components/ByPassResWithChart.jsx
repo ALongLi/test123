@@ -274,7 +274,7 @@ export default function ByPassResWithChart({
       const webSite = calcWebsite()
       setWebSiteValue(webSite)
       if (setRadio) {
-        setRadio(radioValue)
+        setRadio(webSite)
       }
     }
   }, [reportData])
@@ -289,7 +289,8 @@ export default function ByPassResWithChart({
     <>
       <Card className="card-wrap mb-[10px] border-revert">
         <Tabs
-          defaultActiveKey={webSiteValue}
+          // defaultActiveKey={webSiteValue}
+          activeKey={webSiteValue}
           items={webSiteList.map(({ value, name, label }) => {
             const val = value || name
             return {
