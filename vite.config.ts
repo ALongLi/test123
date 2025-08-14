@@ -1,34 +1,12 @@
 import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import * as path from 'path'
-import fs from 'fs'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
-import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 import zipPlugin from './plugin/zip.mjs'
 
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 
-import vitePluginImp from 'vite-plugin-imp' // 按需引入
-
-// import { dependencies } from './package.json'
-
-// antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
-const antdDeps = ['antd/es', 'antd/es/locale/zh_CN']
-fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
-  try {
-    fs.accessSync(`node_modules/antd/es/${dirname}/style/index.less`)
-    antdDeps.push(`antd/es/${dirname}/index`)
-    antdDeps.push(`antd/es/${dirname}/style/index`)
-    antdDeps.push(`antd/es/${dirname}/style/index.less`)
-    // console.log('File does exist')
-  } catch (err) {
-    antdDeps.push(`antd/es/${dirname}/style/index`)
-    // console.error('File does not exist')
-  }
-})
-
 export default ({ command, mode }: ConfigEnv): UserConfigExport => {
-  // const isBuild = command === 'build'
   return {
     resolve: {
       alias: [
@@ -40,7 +18,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           find: '~antd',
           replacement: path.resolve(__dirname, 'node_modules/antd'),
         },
-
         {
           find: 'lodash',
           replacement: 'lodash-es',
@@ -75,29 +52,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
 
       splitVendorChunkPlugin(),
 
-      {
-        ...vitePluginImp({
-          libList: [
-            {
-              libName: 'antd',
-              style: (name) => {
-                return `antd/dist/antd.css`
-              },
-            },
-          ],
-        }),
-        apply: 'serve',
-      },
       monacoEditorPlugin({
         languageWorkers: ['editorWorkerService', 'json'],
       }),
-
-      {
-        ...styleImport({
-          resolves: [AntdResolve()],
-        }),
-        apply: 'build',
-      },
 
       zipPlugin(),
     ],
@@ -114,7 +71,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           entryFileNames: 'assets/js/[name]-[hash].js',
           assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
           manualChunks(id) {
-            if (id.includes('node_modules/antd') && id.includes('style')) {
+            if (id.includes('node_modules/antd')) {
               return 'antd'
             }
             if (id.includes('node_modules/lodash')) {
@@ -164,7 +121,13 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           '.jsx': 'tsx',
         },
       },
-      include: [...antdDeps, 'jquery', 'jquery-mousewheel', 'mousetrap'],
+      // 简化依赖优化配置，只包含必要的第三方库
+      include: [
+        'antd/es/locale/zh_CN',
+        'jquery',
+        'jquery-mousewheel',
+        'mousetrap'
+      ],
       exclude: ['@antv/x6', '@antv/x6-react-shape'],
     },
   }
