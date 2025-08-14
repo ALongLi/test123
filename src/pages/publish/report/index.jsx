@@ -1,7 +1,7 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
-import { Button, Radio, Select } from 'antd'
+import { Button, Input, message, Popconfirm, Radio, Select } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { renderGanntView } from '@/components/Chart/Gannt'
@@ -19,6 +19,8 @@ import './index.ctc.css'
 import './index.less'
 import ByPassResWithChart from './components/ByPassResWithChart'
 import CurrreleaseTarDiff from './components/CurrreleaseTarDiff'
+import { FrownOutlined, SmileOutlined } from '@ant-design/icons'
+import { byPassFeedBack } from '@/services/bypass'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -37,6 +39,7 @@ class Index extends MyBasePage {
   associatedReleaseTars = []
   isRenderEchart = false
   state = {
+    feedback: '',
     reportData: {},
     radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
     toggleTotalDiff: false,
@@ -720,6 +723,7 @@ class Index extends MyBasePage {
       tenantId,
       webSiteList,
       toggleTotalDiff,
+      feedback,
     } = this.state
     const ep = this.props.eventPoint.map
     const [reportList = [], subReportList = [], siteReport] = this.genTableData()
@@ -739,7 +743,54 @@ class Index extends MyBasePage {
             </div>
           )}
 
-          <div className="mb10 fs16 fwb">旁路验证报告</div>
+          <div className="mb10 fs16 fwb flex justify-between">
+            旁路验证报告
+            <div className="flex  cursor-pointer  feedback-btn ">
+              内容是否对您有用？
+              <a
+                className="ml-[20px]"
+                onClick={async () => {
+                  const res = await byPassFeedBack({
+                    releaseTarNo: this.releaseTarNo,
+                    feedback: '',
+                    useful: true,
+                  })
+
+                  message.success(res.message)
+                }}>
+                <SmileOutlined />
+                有用
+              </a>
+              <Popconfirm
+                icon={false}
+                title={
+                  <>
+                    <Input.TextArea
+                      onChange={(e) => {
+                        this.setState({ feedback: e.target.value })
+                      }}
+                      rows={4}
+                      placeholder="请输入原因"
+                    />
+                  </>
+                }
+                onConfirm={async () => {
+                  const { code, message: msg } = await byPassFeedBack({
+                    releaseTarNo: this.releaseTarNo,
+                    feedback,
+                    useful: false,
+                  })
+                  message.success(msg)
+
+                  console.log('onConfirm', feedback)
+                }}>
+                <a className="ml-[20px] cursor-pointer">
+                  <FrownOutlined />
+                  无用
+                </a>{' '}
+              </Popconfirm>
+            </div>
+          </div>
           <div className="mt10 mb20 df">
             <div className="mr100">
               <span className="fwb">发布单号：</span>
@@ -754,6 +805,7 @@ class Index extends MyBasePage {
               <span>{reportData.verifyEndTime}</span>
             </div>
           </div>
+
           {/* {this.renderAssoDesc()} */}
           {/* 甘特图之类的不再需要了 */}
         </>

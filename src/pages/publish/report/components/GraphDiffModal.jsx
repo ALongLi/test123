@@ -68,7 +68,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       //  graphNodeTypeEnum,
       bloodConfigData: JSON.parse(data?.allNodeType) || {},
     })
-    debugger
   }, [])
 
   useAsyncEffect(async () => {

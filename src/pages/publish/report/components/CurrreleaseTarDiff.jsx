@@ -28,29 +28,37 @@ export default function CurrreleaseTarDiff({ siteReport }) {
     {
       title: '差异原因',
       dataIndex: 'type',
-      render: (text, row) => (
-        <div className="flex">
-          <div className="w-[80px]">配置变更：</div>
-          <div>
-            {row.reasonConfigs.map((item, index) => {
-              return (
-                <>
-                  <div>
-                    {item.typeDesc}
-                    <a
-                      key="view"
-                      target="_blank"
-                      href={getDetailLink(item.configType, item.configName)}
-                      rel="noreferrer">
-                      {item.configName}
-                    </a>
-                  </div>
-                </>
-              )
-            })}
-          </div>
-        </div>
-      ),
+      width: 350,
+      render: (text, { isAssociationReleaseOrder, reasonConfigs }) => {
+        if (isAssociationReleaseOrder) {
+          return (
+            <div className="flex">
+              {/* 为空的未关联发布单做一下区别展示 */}
+              <div className="w-[80px]">配置变更：</div>
+              <div>
+                {reasonConfigs.map((item, index) => {
+                  return (
+                    <>
+                      <div>
+                        {item.typeDesc}
+                        <a
+                          key="view"
+                          target="_blank"
+                          href={getDetailLink(item.configType, item.configName)}
+                          rel="noreferrer">
+                          {item.configName}
+                        </a>
+                      </div>
+                    </>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        } else {
+          return '无关联发布单'
+        }
+      },
     },
     {
       title: '请求来源',

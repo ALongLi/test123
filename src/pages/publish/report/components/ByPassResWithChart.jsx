@@ -21,7 +21,7 @@ export const reportTypeDesc = {
   },
 
   addBypassTime: {
-    label: '建议增加旁路时间',
+    label: '建议增加旁路观察时间',
     color: '#fb923c', //#00BFFF
   },
   // 需关注
@@ -78,7 +78,6 @@ export default function ByPassResWithChart({
   resultValidateFailRate = record.resultValidateFailRate
   functionErrorFeatures = record.functionErrorFeatures
   relatedDiffCount = record.relatedDiffCount
-
   console.log('resultValidateFailRate', resultValidateFailRate)
   // const epName = `${epNo}-${eventPoint.map[epNo]}`
   const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
@@ -159,15 +158,15 @@ export default function ByPassResWithChart({
             </div>
             <div>
               <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-              {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+              {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
             </div>
 
             <div>
               <span>
                 旁路总差异
                 {scoreDistributions?.length > 0 && (
-                  <a
-                    className="pl-[4px] cursor-pointer"
+                  <span
+                    className="pl-[4px] cursor-pointer text-red-500"
                     onClick={() => {
                       setChartVisible(!chartVisible)
                     }}>
@@ -176,7 +175,7 @@ export default function ByPassResWithChart({
                     <Tooltip title="点击查看结果差异分布">
                       <PieChartOutlined />{' '}
                     </Tooltip>
-                  </a>
+                  </span>
                 )}
                 ：
               </span>
@@ -194,19 +193,18 @@ export default function ByPassResWithChart({
           </div>
         )
       }
-
       return (
         <div>
           <div>
-            {relatedDiffCount == 0 ? (
+            {relatedDiffCount != 0 ? (
               <>
                 <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-                {relatedDiffCount} 笔差异由当前发布单引起，占总量的 {relatedDiffRate}%
+                {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
               </>
             ) : (
               <>
                 <span>当前发布单差异：</span>
-                {relatedDiffCount} 当前发布单无关联差异 {relatedDiffRate}%
+                当前发布单无关联差异
               </>
             )}
           </div>
@@ -215,8 +213,8 @@ export default function ByPassResWithChart({
             <span>
               旁路总差异
               {scoreDistributions?.length > 0 && (
-                <a
-                  className="pl-[4px] cursor-pointer"
+                <span
+                  className="pl-[4px] cursor-pointer text-red-500"
                   onClick={() => {
                     setChartVisible(!chartVisible)
                   }}>
@@ -225,7 +223,7 @@ export default function ByPassResWithChart({
                   <Tooltip title="点击查看结果差异分布">
                     <PieChartOutlined />{' '}
                   </Tooltip>
-                </a>
+                </span>
               )}
               ：
             </span>
@@ -322,50 +320,6 @@ export default function ByPassResWithChart({
                 fontWeight: 600,
               }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}
-        </div>
-
-        <div className="flex mt-[10px] cursor-pointer">
-          内容是否对您有用？
-          <span
-            className="ml-[20px]"
-            onClick={async () => {
-              const res = await byPassFeedBack({
-                releaseTarNo,
-                feedback: '',
-                useful: true,
-              })
-            }}>
-            <SmileOutlined />
-            有用
-          </span>
-          <Popconfirm
-            icon={false}
-            title={
-              <>
-                <Input.TextArea
-                  onChange={(e) => setFeedback(e.target.value)}
-                  rows={4}
-                  placeholder="请输入原因"
-                />
-              </>
-            }
-            onConfirm={async () => {
-              const { code } = await byPassFeedBack({
-                releaseTarNo,
-                feedback,
-                useful: false,
-              })
-              console.log('onConfirm', feedback)
-            }}
-            // onCancel={cancel}
-            // okText="Yes"
-            // cancelText="No"
-          >
-            <span className="ml-[20px] cursor-pointer">
-              <FrownOutlined />
-              无用
-            </span>{' '}
-          </Popconfirm>
         </div>
 
         {diffCount > 0 &&

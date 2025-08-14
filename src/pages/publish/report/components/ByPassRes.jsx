@@ -140,7 +140,7 @@ export default function ByPassRes({ reportData, radioValue }) {
         <div>
           <div>
             <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-            {relatedDiffCount} 笔差异由于当前发布单引起，占总量的 {relatedDiffRate}%
+            {relatedDiffCount} 笔差异由当前发布单引起，占总量的 {relatedDiffRate}%
           </div>
 
           <div>
