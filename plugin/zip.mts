@@ -48,7 +48,7 @@ export default function zipPack(options?: Options): PluginOption {
       readDir(zip, distPath)
       zip
         .generateAsync({
-          type: 'nodebuffer', // 压缩类型
+          type: 'uint8array', // 压缩类型
           compression: 'DEFLATE', // 压缩算法
           compressionOptions: {
             // 压缩级别
@@ -58,7 +58,7 @@ export default function zipPack(options?: Options): PluginOption {
         .then((content) => {
           const dest = path.join(distPath, './' + fileName)
           removeExistedZip()
-          // 把zip包写到硬盘中，这个content现在是一段buffer
+          // 把zip包写到硬盘中，这个content现在是 Uint8Array
           fs.writeFileSync(dest, content)
         })
     }
