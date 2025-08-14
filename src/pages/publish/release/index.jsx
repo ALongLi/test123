@@ -186,8 +186,24 @@ class List extends MyBasePage {
       selectParam,
       statusForSearch,
       totalCount,
-    })
+    }, () => this.immediatePop())
   }
+  async immediatePop() {
+    try {
+      const isOpen = querystring('isopen', location.href)
+      const tarNo = querystring('releaseOrderNo', location.href)
+      const record = { releaseTarNo: tarNo }
+      const mockEvent = { target: { className: "lookrow" } }
+      if (isOpen == '1') this.onRowClick(record, mockEvent)
+    } catch (error) {
+      customClog({
+        type: 'error',
+        title: '发布历史页immediatePop方法出错',
+        message: error.message,
+      })
+    }
+  }
+ 
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
     const { eventPoint, publishRedux, eventPointRead, eventPointWrite } = this.props
     const searchParam = selectParam || this.state.selectParam
