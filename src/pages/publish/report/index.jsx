@@ -39,6 +39,7 @@ class Index extends MyBasePage {
   state = {
     reportData: {},
     radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
+    toggleTotalDiff: false,
     webSiteList: this.props?.webSite.list || [],
     divideRadioValue: 'TIME',
     relatedTenants: [],
@@ -681,6 +682,12 @@ class Index extends MyBasePage {
     })
   }
 
+  changeToggleTotalDiff = (radioValue) => {
+    this.setState({
+      toggleTotalDiff: true,
+    })
+  }
+
   tenantChange = async (val) => {
     // const { body: webSiteList } = await getWebSites(val)
     // await this.queryReportByScene()
@@ -712,6 +719,7 @@ class Index extends MyBasePage {
       relatedTenants,
       tenantId,
       webSiteList,
+      toggleTotalDiff,
     } = this.state
     const ep = this.props.eventPoint.map
     const [reportList = [], subReportList = [], siteReport] = this.genTableData()
@@ -757,6 +765,7 @@ class Index extends MyBasePage {
           webSiteList={webSiteList}
           setRadio={this.setRadio}
           reportData={reportData}
+          toggleTotalDiff={this.changeToggleTotalDiff}
           eventPoint={ep}
           radioValue={radioValue}
         />
@@ -791,7 +800,7 @@ class Index extends MyBasePage {
           {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
-              {!isNSE && (
+              {(!isNSE || toggleTotalDiff) && (
                 <ProTableView
                   toolBarRender={false}
                   bordered

@@ -13,6 +13,6 @@ export const isCanOption = (userRoles = [], pageRole) => {
 export default function AuthWrapper(props) {
   const { auth, children, workDomainAuth = true } = props
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
-
+  debugger
   return <>{workDomainAuth && isCanOption(roles, auth) ? children : null}</>
 }

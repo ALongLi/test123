@@ -8,6 +8,7 @@ import { Card, Col, Input, Popconfirm, Popover, Radio, Row, Tabs, Tooltip } from
 import React, { useEffect, useState } from 'react'
 import PieChart from './PieChart'
 import { byPassFeedBack } from '@/services/bypass'
+import AuthWrapper from '@/components/AuthWrapper'
 
 export const reportTypeDesc = {
   noDiff: {
@@ -35,9 +36,9 @@ export default function ByPassResWithChart({
   reportData,
   eventPoint,
   radioValue,
+  toggleTotalDiff,
   showChart = true,
 }) {
-  debugger
   const [chartVisible, setChartVisible] = useState(false)
   const [webSiteValue, setWebSiteValue] = useState(radioValue)
   const [feedback, setFeedback] = useState('')
@@ -180,6 +181,15 @@ export default function ByPassResWithChart({
                 ：
               </span>
               生产与旁路共有 {diffCount} 占总量的 {diffRate}% ;
+              <AuthWrapper auth={['B00000323']}>
+                <a
+                  className="pl-[4px] cursor-pointer"
+                  onClick={() => {
+                    toggleTotalDiff()
+                  }}>
+                  总差异抽样
+                </a>
+              </AuthWrapper>
             </div>
           </div>
         )
@@ -232,6 +242,15 @@ export default function ByPassResWithChart({
               }>
               <QuestionCircleOutlined />
             </Popover>
+            <AuthWrapper auth={['B00000323']}>
+              <a
+                className="pl-[20px] cursor-pointer"
+                onClick={() => {
+                  toggleTotalDiff()
+                }}>
+                总差异抽样
+              </a>
+            </AuthWrapper>
           </div>
         </div>
       )
