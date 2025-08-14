@@ -61,3 +61,11 @@ export function byPassFeedBack(data) {
     data,
   })
 }
+
+//  旁路验证
+export function getNodeVersionCompare(data) {
+  return post({
+    url: 'configs/diff/nodeVersionCompare',
+    data,
+  })
+}

@@ -3,7 +3,7 @@ import { Card, Modal } from 'antd'
 import { getNodeTypeSelectList, getQConfig } from '@/services/common'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import './index.scss'
-import { diffGraph } from '@/services/bypass'
+import { diffGraph, getNodeVersionCompare } from '@/services/bypass'
 import FlowDescView from './FlowDescView'
 import { useEffect, useRef, useState } from 'react'
 import { centerGraph, customizedToolBar } from './ToolBar'
@@ -36,6 +36,7 @@ const formatDiffValue = (value) => {
 }
 export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, graphSampleId }) {
   const selectedNodeRef = useRef()
+  const eventPointRef = useRef()
   const [selectedNode, setSelectedNode] = useState()
 
   const [modalState, setModalState] = useSetState({
@@ -73,11 +74,12 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
   useAsyncEffect(async () => {
     if (tracelogVisible && graphSampleId) {
       const { body } = await diffGraph(graphSampleId)
-      const { graph, relatedTypes } = body
+      const { graph, relatedTypes, eventPoint } = body
       graph.nodes.forEach((node) => {
         node.id = node.nodeId
       })
 
+      eventPointRef.current = eventPoint
       setGraphData(graph)
 
       setModalState({
@@ -227,8 +229,24 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     //双击，跳转(以点击节点为目标节点查询，携带条件)
     graphInstance.current.on('node:dblclick', async function (evt) {
       const itemData = evt.item.getModel()
-      const { id, compareValues, compareItems } = itemData
-      debugger
+      const { id, isVersionDiff, compareItems, nodeType, nodeName, onlineVersion, bypassVersion } =
+        itemData
+
+      if (isVersionDiff) {
+        // 有版本差异
+        const { body } = await getNodeVersionCompare({
+          eventPoint: eventPointRef.current,
+          nodeType,
+          nodeName,
+          leftVersion: onlineVersion,
+          rightVersion: bypassVersion,
+        })
+        compareItems.push({
+          title: '配置差异',
+          leftValue: body.leftValue,
+          rightValue: body.rightValue,
+        })
+      }
       Modal.info({
         title: '差异对比',
         width: '80%',
