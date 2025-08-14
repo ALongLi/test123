@@ -12,16 +12,17 @@ import zipPlugin from './plugin/zip.mjs'
 // import { dependencies } from './package.json'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
-const antdDeps = ['antd/es/locale/zh_CN']
+const antdDeps = ['antd/es', 'antd/es/locale/zh_CN']
 fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
   try {
-    // 只添加有效的组件目录，过滤掉文件
-    const stat = fs.statSync(`node_modules/antd/es/${dirname}`)
-    if (stat.isDirectory() && dirname !== '_util' && dirname !== 'locale') {
-      antdDeps.push(`antd/es/${dirname}/index`)
-    }
+    fs.accessSync(`node_modules/antd/es/${dirname}/style/index.less`)
+    antdDeps.push(`antd/es/${dirname}/index`)
+    antdDeps.push(`antd/es/${dirname}/style/index`)
+    antdDeps.push(`antd/es/${dirname}/style/index.less`)
+    // console.log('File does exist')
   } catch (err) {
-    // 忽略错误
+    antdDeps.push(`antd/es/${dirname}/style/index`)
+    // console.error('File does not exist')
   }
 })
 
