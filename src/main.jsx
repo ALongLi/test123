@@ -14,7 +14,7 @@ moment.locale('zh')
 
 import './index.css'
 // import './style/app.less'
-import 'antd/dist/antd.css' // 取消注释，确保基础样式
+// import 'antd/dist/antd.css'
 import '@ant-design/pro-form/dist/form.css'
 import '@ant-design/pro-table/dist/table.css'
 import '@ant-design/pro-descriptions/dist/descriptions.css'
