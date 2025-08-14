@@ -264,6 +264,13 @@ export default function Index(props) {
   }
   const getData = async () => {
     const newdata = filterGraphData(conditData)
+    if (newdata.conditions.length == 0) {
+      return {
+        code: '-1',
+        message: ['条件不能为空'],
+        graphJSON: '',
+      }
+    }
     const { isNotEmpty, message } = checkNotEmpty(newdata, operatorData)
     if (!isNotEmpty) {
       return {

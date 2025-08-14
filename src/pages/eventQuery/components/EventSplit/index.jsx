@@ -1,87 +1,84 @@
 import { getEventSplitResult } from '@/services/event-query'
-import { BellOutlined, FlagOutlined } from '@ant-design/icons'
-import ProDescriptions from '@ant-design/pro-descriptions'
+import { FlagOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect } from 'ahooks'
 import React from 'react'
 
 export default function EventSplit({ eventId }) {
-  const [dataSource, setDataSource] = React.useState({})
   const [splitEventList, setSplitEventList] = React.useState([])
   // 事件拆分结果展示
-  const columns = []
-  splitEventList.forEach((item, i) => {
-    if (i === 0) {
-      // 母单
-      columns.push({
-        title: (
-          <>
-            <div className="text-center">
-              {item.eventId === eventId && (
-                <FlagOutlined style={{ color: '#f5222d', fontSize: '18px' }} />
-              )}
-              母事件({item.eventId})
-              <br />
-              <a
-                href={`/event-query/detailsView?eventId=${item.eventId}`}
-                target="_blank"
-                className={item.eventId === eventId ? 'red' : ''}
-                rel="noopener noreferrer">
-                事件详情
-              </a>
-            </div>
-          </>
-        ),
-        dataIndex: item.eventId,
-        valueType: 'jsonCode',
-        width: 200,
-      })
-    } else {
-      columns.push({
-        title: (
-          <>
-            <div className="text-center">
-              {item.eventId === eventId && (
-                <FlagOutlined style={{ color: '#f5222d', fontSize: '18px' }} />
-              )}
-              子事件({item.eventId})
-              <br />
-              <a
-                href={`/event-query/detailsView?eventId=${item.eventId}`}
-                target="_blank"
-                rel="noopener noreferrer">
-                事件详情
-              </a>
-            </div>
-          </>
-        ),
-        dataIndex: item.eventId,
-        valueType: 'jsonCode',
-        width: 200,
-      })
-    }
-  })
+  const columns = [
+    {
+      title: '事件类型',
+      dataIndex: 'label',
+      valueType: 'jsonCode',
+      width: 120,
+      render: (text, record) => (
+        <div>
+          {record.eventId === eventId && (
+            <FlagOutlined style={{ color: '#f5222d', fontSize: '18px' }} />
+          )}
+          {record.label}
+        </div>
+      ),
+    },
+    {
+      title: '事件ID',
+      dataIndex: 'eventId',
+      valueType: 'jsonCode',
+      render: (text, record) => (
+        <a
+          href={`/event-query/detailsView?eventId=${record.eventId}`}
+          target="_blank"
+          rel="noopener noreferrer">
+          {text}
+        </a>
+      ),
+      width: 200,
+    },
+    {
+      title: '最终结果',
+      dataIndex: 'finalResult',
+      valueType: 'jsonCode',
+    },
+    {
+      title: '场景分组结果',
+      dataIndex: 'finalResultGroupByScene',
+      valueType: 'jsonCode',
+    },
+  ]
+
   useAsyncEffect(async () => {
     const { body } = await getEventSplitResult(eventId)
 
-    const result = {
-      [body.mainEventResult.eventId]: JSON.stringify(body.mainEventResult.finalResult),
-    }
-
-    setSplitEventList([body.mainEventResult, ...body.splitEventResult])
     body.splitEventResult.forEach((item) => {
-      result[item.eventId] = JSON.stringify(item.finalResult)
+      item.label = '子单事件'
+      item.finalResult = JSON.stringify(item.finalResult)
+      item.finalResultGroupByScene = JSON.stringify(item.finalResultGroupByScene)
     })
-    setDataSource(result)
+    let splitEventList = [
+      {
+        ...body.mainEventResult,
+        finalResult: JSON.stringify(body.mainEventResult.finalResult),
+        finalResultGroupByScene: JSON.stringify(body.mainEventResult.finalResultGroupByScene),
+        label: '母单事件',
+      },
+      ...body.splitEventResult,
+    ]
+    setSplitEventList(splitEventList)
   }, [eventId])
   return (
     <>
-      <ProDescriptions
+      <ProTable
+        rowKey="eventId"
         labelStyle={{
           width: '400px',
           justifyContent: 'flex-end',
         }}
-        dataSource={dataSource}
-        column={1}
+        dataSource={splitEventList}
+        // column={1}
+        search={false}
+        options={false}
         columns={columns}
       />
     </>
