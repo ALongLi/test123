@@ -16,7 +16,7 @@ if (platformEnum.SC == platform) {
 } else if (platformEnum.TENANT == platform) {
   routeList = tenantRouteList
 } else {
-  if (isMobile()) {
+  if (typeof window !== 'undefined' && isMobile()) {
     routeList = mobileRouteList
   } else {
     routeList = nseRouteList
