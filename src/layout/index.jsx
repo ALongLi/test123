@@ -1,14 +1,16 @@
-import { getEnumAndEP, getInfo, getWebSite } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
   ExportOutlined,
+  EyeInvisibleOutlined,
   RightCircleTwoTone,
   SettingFilled,
   ArrowUpOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons'
-import { Dropdown, Layout, Menu, Modal, Form, Select, BackTop, Space } from 'antd'
+import { ModalForm, ProFormText } from '@ant-design/pro-form'
+import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button, Space } from 'antd'
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -17,6 +19,7 @@ import {
   matchRoutes,
   Outlet,
   useLocation,
+  useMatch,
   useNavigate,
   useRouteLoaderData,
 } from 'react-router-dom'
@@ -33,6 +36,7 @@ import {
   isTeant,
   platform,
   platformEnum,
+  isGoogleTrans,
 } from '@/utils'
 import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
@@ -41,6 +45,7 @@ import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
+import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
@@ -60,7 +65,6 @@ const style = {
 }
 const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
-
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const [notice, setNotice] = useState({})
@@ -175,6 +179,64 @@ export default function Index() {
     // }
   }, [])
 
+  useEffect(() => {
+    try {
+      // 保存原始方法
+      const originalRemoveChild = Node.prototype.removeChild
+      const originalInsertBefore = Node.prototype.insertBefore
+      const rewriteNode = () => {
+        // 重写 removeChild 方法
+        Node.prototype.removeChild = function (child) {
+          try {
+            if (child.parentNode === this) {
+              return originalRemoveChild.call(this, child)
+            }
+            return child
+          } catch (e) {
+            console.warn('removeChild error caught (likely due to Google Translate):', e)
+            return child
+          }
+        }
+
+        // 重写 insertBefore 方法
+        Node.prototype.insertBefore = function (newNode, referenceNode) {
+          try {
+            if (!referenceNode || referenceNode.parentNode === this) {
+              return originalInsertBefore.call(this, newNode, referenceNode)
+            }
+            return this.appendChild(newNode)
+          } catch (e) {
+            console.warn('insertBefore error caught (likely due to Google Translate):', e)
+            return this.appendChild(newNode)
+          }
+        }
+      }
+
+      // 1. 创建观察器实例
+      const observer = new MutationObserver((mutations) => {
+        const isTransGoogle = isGoogleTrans()
+        if (isTransGoogle) {
+          rewriteNode()
+        } else {
+          Node.prototype.removeChild = originalRemoveChild
+          Node.prototype.insertBefore = originalInsertBefore
+        }
+      })
+      // 2. 配置观察选项
+      const config = {
+        childList: true, // 监听子节点变化
+        subtree: true, // 监听所有后代节点
+      }
+
+      const targetNode = document.getElementById('current_tenant')
+      if (targetNode) {
+        observer.observe(targetNode, config)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
   const handleStorageChange = (event) => {
     if (event.key == 'domainId') {
       // ctrlDownRef.current = false
@@ -197,12 +259,11 @@ export default function Index() {
     getFCP((value) => {
       if (value < 5000) {
         //发现有很大的值比如：6676768787， 很大的一看就不正常，就不发送了
-        metric.add({ type: "FCP", pageName: pageName }, value)
+        metric.add({ type: 'FCP', pageName: pageName }, value)
       }
-
     })
     timeOut = getLCP((value) => {
-      metric.add({ type: "LCP", pageName: pageName }, value)
+      metric.add({ type: 'LCP', pageName: pageName }, value)
     })
     return () => {
       clearTimeout(timeOut)
@@ -347,6 +408,107 @@ export default function Index() {
     }
   }
 
+  const dropMenu = (
+    <Menu
+      items={[
+        {
+          key: '1',
+          icon: <SettingFilled />,
+          label: <Link to="/user/profile">个人资料</Link>,
+        },
+        {
+          key: '2',
+          icon: <EyeInvisibleOutlined />,
+          label: (
+            <ModalForm
+              title="修改密码"
+              trigger={<a>修改密码</a>}
+              form={form}
+              autoFocusFirstInput
+              modalProps={{
+                destroyOnClose: true,
+                onCancel: () => console.log('run'),
+              }}
+              submitTimeout={2000}
+              onFinish={async (values) => {
+                const { code } = await modifyPassword(values)
+                console.log(values.name)
+                if (code != -1) {
+                  form.resetFields()
+                  message.success('修改成功，请重新登录')
+                  return true
+                }
+              }}>
+              <ProFormText.Password
+                name="oldPassword"
+                label="旧密码"
+                placeholder={'请输入旧密码'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入旧密码',
+                  },
+                ]}
+              />
+
+              <ProFormText.Password
+                name="newPassword"
+                label="新密码"
+                dependencies={['oldPassword']}
+                placeholder={'请输入新密码'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入新密码！',
+                  },
+                  //密码强度正则，最少6位，包括至少1个大写字母，1个小写字母，1个数字，1个特殊字符 var pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/;
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      const pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/
+                      if (getFieldValue('oldPassword') == value) {
+                        return Promise.reject(new Error('新密码不能与旧密码一样!'))
+                      } else if (pPattern.test(value)) {
+                        return Promise.resolve()
+                      } else {
+                        return Promise.reject(new Error('最少6位，至少包含英文字母和数字!'))
+                      }
+                    },
+                  }),
+                ]}
+              />
+
+              <ProFormText.Password
+                name="confirmPassword"
+                label="确认密码"
+                dependencies={['newPassword']}
+                placeholder={'请再次输入新密码！'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请再次输入新密码！',
+                  },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue('newPassword') === value) {
+                        return Promise.resolve()
+                      }
+                      return Promise.reject(new Error('两次输入密码不匹配!'))
+                    },
+                  }),
+                ]}
+              />
+            </ModalForm>
+          ),
+        },
+        {
+          key: '4',
+          icon: <ExportOutlined />,
+          label: <a onClick={() => logOut()}>退出登录</a>,
+        },
+      ]}
+    />
+  )
+
   const dropMenuItem = [
     {
       key: '1',
@@ -403,7 +565,9 @@ export default function Index() {
                         placement="bottomRight">
                         <div className="cFFFFFF mr20 fwb">
                           <RightCircleTwoTone className="fs16" />
-                          <span className="ml5">当前租户：</span>
+                          <span className="ml5" id="current_tenant">
+                            当前租户：
+                          </span>
                           <span className="fwb">{tenantDomain['rsk_tenant_name']}</span>
                           <CaretDownFilled className="fs11" />
                         </div>

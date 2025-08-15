@@ -1299,20 +1299,20 @@ const nseRouteList = [
       {
         icon: <AimOutlined />,
         label: '基础配置',
-        role: ['administrator', 'P00000030'],
+        role: ['P00000030'],
         path: '',
         key: 'basicconfig',
         children: [
           {
             path: 'basicconfig/event/polymers',
             label: '事件聚合配置',
-            role: ['administrator', 'M00000004'],
+            role: ['M00000004'],
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
           },
           {
             path: 'basicconfig/event/polymers/details',
             label: '事件聚合配置-详情',
-            role: ['administrator', 'B00000005'],
+            role: ['B00000005'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
@@ -1334,7 +1334,7 @@ const nseRouteList = [
           {
             path: 'distributionPolicy/list',
             label: '数据分发策略',
-            role: ['administrator', 'M00000003'],
+            role: ['M00000003'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
 
@@ -1348,7 +1348,7 @@ const nseRouteList = [
           {
             path: 'basicconfig/eventpoint',
             label: '接入点管理',
-            role: ['administrator', 'M00000005'],
+            role: ['M00000005'],
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
           },
           {
@@ -1372,13 +1372,13 @@ const nseRouteList = [
           {
             path: 'basicconfig/actionlog',
             label: '接入配置操作日志',
-            role: ['administrator', 'M00000005'],
+            role: ['M00000005'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
           {
             path: 'basicconfig/biz',
             label: '业务线',
-            role: ['administrator', 'M00000077'],
+            role: ['M00000077'],
             element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
           },
 
@@ -1386,7 +1386,7 @@ const nseRouteList = [
             path: 'risk/domain',
             label: '风险域管理',
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
-            role: ['administrator', 'M00000088'],
+            role: ['M00000088'],
           },
           {
             path: 'strategy-manage/decision-point',
