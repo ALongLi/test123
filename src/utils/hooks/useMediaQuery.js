@@ -3,8 +3,8 @@ import { useState, useEffect } from 'react'
 // 检测是否为移动设备
 export const isMobile = () => {
     // return true
-    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent
+    return /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile|tablet|phone|harmonyos/i.test(
+        navigator.userAgent.toLowerCase()
     )
 }
 
@@ -34,7 +34,7 @@ export const getDeviceType = () => {
     const userAgent = navigator.userAgent.toLowerCase()
 
     // 检测移动设备
-    if (/android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile|tablet|phone/i.test(userAgent)) {
+    if (/android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile|tablet|phone|harmonyos/i.test(userAgent)) {
         // 进一步区分手机和平板
         if (/ipad|tablet/i.test(userAgent) ||
             (/android/i.test(userAgent) && !/mobile/i.test(userAgent))) {
