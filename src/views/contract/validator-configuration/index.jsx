@@ -103,7 +103,7 @@ function TableList(props) {
           arr.push(
             <LinkButton
               key="view"
-              onClick={() => { window.open(`/business-contract/validator-configuration/detailsView?ruleNo=${record.configNo}`) }}
+              onClick={() => { window.open(`/validator-configuration/detailsView?ruleNo=${record.configNo}`) }}
             >
               查看
             </LinkButton>
@@ -114,7 +114,7 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                onClick={() => { window.open(`/business-contract/validator-configuration/details?type=copy&ruleNo=${record.configNo}`) }}
+                onClick={() => { window.open(`/validator-configuration/details?type=copy&ruleNo=${record.configNo}`) }}
               >
                 复制
               </LinkButton>
@@ -293,7 +293,7 @@ function TableList(props) {
               id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['FP43091'])}
               onClick={() => {
-                window.open(`/business-contract/validator-configuration/details?type=add`)
+                window.open(`/validator-configuration/details?type=add`)
               }}>
               新建
             </Button>,
