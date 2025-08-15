@@ -1,0 +1,51 @@
+/* 移动端适配样式 - fact-monitor页面通用 */
+
+/* 移动端媒体查询 */
+@media (max-width: 768px) {
+
+    /* ProTable 移动端优化 */
+    .ant-pro-table {
+
+        /* 工具栏按钮组flex布局优化 */
+        .ant-pro-table-list-toolbar-container {
+            .ant-pro-table-list-toolbar-right {
+                .ant-space.ant-space-horizontal.ant-space-align-center {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    justify-content: flex-start;
+
+                    .ant-space-item {
+                        display: flex !important;
+                        flex-shrink: 0;
+                        margin-bottom: 4px;
+
+                        .ant-btn {
+                            min-width: auto;
+                            padding: 4px 8px;
+                            font-size: 10px;
+                            white-space: nowrap;
+                        }
+                    }
+                }
+            }
+        }
+
+        .ant-btn {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 操作列移动端优化 */
+        .operation-column {
+            .ant-space {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+        }
+    }
+
+}

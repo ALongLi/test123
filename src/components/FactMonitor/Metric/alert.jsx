@@ -168,7 +168,6 @@ export const AlertCon = (props) => {
             <div className="w80">统计项：</div>
             <div className="w100b">
               <Select
-
                 showSearch
                 style={{ width: '100%' }}
                 allowClear
@@ -192,7 +191,7 @@ export const AlertCon = (props) => {
             <div className="w100b borderD9D9D9 p20 ">
               {alertConditions?.map((containerItem, containerIndex) => {
                 return (
-                  <div className="df pr mb20" key={`container_${generateUUID()}`}>
+                  <div className="condition-row df pr mb20" key={`container_${generateUUID()}`} style={{ width: '100%' }}>
                     <Input
                       defaultValue="类型"
                       disabled
@@ -243,7 +242,7 @@ export const AlertCon = (props) => {
                     />
                     {/* {type != "view" && ()} */}
                     {type != "view" && (
-                      <>
+                      <Space>
                         <PlusCircleOutlined
                           onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
                           className="dynamic-add-button"
@@ -252,7 +251,7 @@ export const AlertCon = (props) => {
                           onClick={() => containerOpt('del', rowIndex, alertIndex, containerIndex)}
                           className="dynamic-delete-button"
                         />
-                      </>
+                      </Space>
                     )}
 
                   </div>
@@ -375,8 +374,6 @@ export const AlertCon = (props) => {
       const { alertConfigs = [] } = item
       const listView = (
         <>
-
-
           <div className="df aic">
             <div className="w70 tac">报警：</div>
             <div className="w95b borderD9D9D9 p20">
@@ -406,9 +403,8 @@ export const AlertCon = (props) => {
     return view
   }
   return (
-    <div>
+    <div className="metric-container">
       {renderMetric()}
-
     </div>
   )
 }

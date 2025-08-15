@@ -4,8 +4,8 @@
 .w10b{width:10%}
 .aic{align-items:center}
 .jcc{justify-content:center}
-.w90b{width:90%}
 .p20{padding:20px}
+.w90b{width:90%}
 .w95b{width:95%}
 .w70{width:70px}
 .tac{text-align:center}
@@ -14,4 +14,5 @@
 .mr20{margin-right:20px}
 .w100b{width:100%}
 .w80{width:80px}
+.p-5{padding:-5px}
 .pr{position:relative}

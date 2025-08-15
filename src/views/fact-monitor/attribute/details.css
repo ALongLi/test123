@@ -1,0 +1,8 @@
+@media (max-width: 767px) {
+    .ant-modal {
+        max-width: calc(100vw - 16px);
+        margin: 8px auto;
+        max-height: 80vh;
+        overflow: auto;
+    }
+}
