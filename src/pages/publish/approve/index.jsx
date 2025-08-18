@@ -226,7 +226,7 @@ class Index extends MyBasePage {
     // puhlishEvent = 'FIRST_PASSED'
 
     // 判断是否需要二次审批
-    if (getPuhlishEvent(reportData)) {
+    if (getPuhlishEvent(reportData) && 'PENDING' == this.state.currentTar.status) {
       puhlishEvent = 'FIRST_PASSED'
     }
     // eslint-disable-next-line @typescript-eslint/no-this-alias

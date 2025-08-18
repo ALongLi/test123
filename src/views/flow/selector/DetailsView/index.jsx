@@ -252,14 +252,15 @@ function DetailsView(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          <NewAndOr
-            data={currentNode.data.busiData.expressionJson}
-            configNo={ruleNo}
-            configVersion={ruleVersion}
-            configType="flowNode"
-            highlightID={[]}
-            mode="view"
-          />
+            <NewAndOr
+              data={currentNode.data.busiData.expressionJson}
+              nodeType={currentNode.data.nodeData.type}
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
+              highlightID={[]}
+              mode="view"
+            />
           </Col>
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
@@ -339,7 +340,7 @@ function DetailsView(props) {
       <CommonHistoryList
         historyType="FLOW_SELECTOR"
         ruleNo={details.selectorNo}
-        editAuth={isCanOption(roles, ['nse_flow_selector:edit','B00000184'])}
+        editAuth={isCanOption(roles, ['nse_flow_selector:edit', 'B00000184'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

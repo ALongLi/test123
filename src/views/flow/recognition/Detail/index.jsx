@@ -11,7 +11,6 @@ import { connect } from 'react-redux'
 
 const { warning, confirm } = Modal
 
-
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
@@ -96,7 +95,7 @@ function Detail(props) {
   const formRef = useRef()
   const ruleFormRef = useRef()
   const drawFormRef = useRef()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [graphVersion, seGraphVersion] = useState(() => 3) //路由节点显示的状态标识,默认是3，都不显示
 
@@ -557,9 +556,9 @@ function Detail(props) {
       //Loading.hide()
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "保存识别子流出错",
-        message: e.message
+        type: 'error',
+        title: '保存识别子流出错',
+        message: e.message,
       })
       //Loading.hide()
     }
@@ -658,9 +657,9 @@ function Detail(props) {
             })
           } catch (e) {
             clogging.custom({
-              type: "error",
-              title: "保存识别子流出错",
-              message: e.message
+              type: 'error',
+              title: '保存识别子流出错',
+              message: e.message,
             })
             // Loading.hide()
           }
@@ -708,7 +707,7 @@ function Detail(props) {
     const nodeDataType = currentNode.data.nodeData.type
     let originalNodeData = {}
     if (NODE_TYPE.ROUTE == nodeDataType) {
-      const result=await andOrRef.current.getData()
+      const result = await andOrRef.current.getData()
       data = {
         desc: param.desc,
         expressionJson: result.graphJSON,
@@ -782,7 +781,7 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       //路由节点的处理
-      result=await andOrRef.current.getData()
+      result = await andOrRef.current.getData()
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
@@ -974,15 +973,16 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          <NewAndOr
-            data={currentNode.data.busiData.expressionJson}
-            masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
-            configNo={ruleNo}
-            configVersion={ruleVersion}
-            configType="flowNode"
-            highlightID={[]}
-            andOrRef={andOrRef}
-          />
+            <NewAndOr
+              data={currentNode.data.busiData.expressionJson}
+              nodeType={currentNode.data.nodeData.type}
+              masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
+              highlightID={[]}
+              andOrRef={andOrRef}
+            />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>

@@ -395,15 +395,16 @@ function DetailsView(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          <NewAndOr
-            data={currentNode.data.busiData.expressionJson}
-            masterFlowNo={details.masterDecisionFlowNo}
-            configNo={ruleNo}
-            configVersion={ruleVersion}
-            configType="flowNode"
-            highlightID={[]}
-            mode='view'
-          />
+            <NewAndOr
+              data={currentNode.data.busiData.expressionJson}
+              nodeType={currentNode.data.nodeData.type}
+              masterFlowNo={details.masterDecisionFlowNo}
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
+              highlightID={[]}
+              mode="view"
+            />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>
