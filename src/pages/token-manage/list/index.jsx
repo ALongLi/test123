@@ -292,22 +292,13 @@ const TokenManageList = ({ goto, roles }) => {
       render: (time) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
     },
 
-
     {
-      title: '创建日期',
-      dataIndex: 'createAt',
-      width: 80,
-      hideInSearch: true,
-      render: (time) => time ? new Date(time).toLocaleDateString() : '-',
-    },
-
-    // {
-    //     title: '创建日期',
-    //     dataIndex: 'createAt',
-    //     width: 90,
-    //     hideInSearch: true,
-    //     render: (time) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
-    //   },
+        title: '创建日期',
+        dataIndex: 'createAt',
+        width: 90,
+        hideInSearch: true,
+        render: (time) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
+      },
 
 
     {
@@ -407,7 +398,7 @@ const TokenManageList = ({ goto, roles }) => {
         }
 
         // 上线权限 - 草稿状态可以上线
-        if (record.status === 'DRAFT') {
+        if (record.status === 'PENDING_REVIEW') {
           arr.push(
             <AuthWrapper key="publish" auth={['token_manage:edit', 'administrator', 'P00000030']}>
               <a onClick={() => handlePublish(record)}>上线</a>

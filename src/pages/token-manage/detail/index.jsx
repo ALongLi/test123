@@ -79,9 +79,10 @@ const TokenManageDetail = () => {
     try {
       const { body, success } = await getTokenDetail({ tokenId: id });
   
-      console.log('body', body);
+      console.log('详情接口返回数据：', body);
       console.log('body-name',body.updateUserName);
       console.log('body-status',body.status);
+      console.log('isValid值:', body?.isValid, '类型:', typeof body?.isValid);
 
       console.log('body-time',body.updateTime);
       console.log('body-expireAt',body.expireAt);
@@ -401,20 +402,31 @@ const TokenManageDetail = () => {
         span: 2,
         render: (desc) => desc || '-',
       },
+
+      // {
+      //   title: '是否有效',
+      //   dataIndex: 'isValid',
+      //   render: (isValid) => (
+      //     <span style={{ color: isValid ? '#52c41a' : '#ff4d4f' }}>
+      //       {isValid ? '有效' : '无效'}
+      //     </span>
+      //   ),
+      // },
+
       {
         title: '是否有效',
         dataIndex: 'isValid',
-        render: (isValid) => (
-          <span style={{ color: isValid ? '#52c41a' : '#ff4d4f' }}>
-            {isValid ? '有效' : '无效'}
-          </span>
-        ),
+        render: (_, record) => {
+          console.log('渲染是否有效字段:', record.isValid, '数据类型:', typeof record.isValid);
+          const isValid = record.isValid;
+          return (
+            <span style={{ color: isValid ? '#52c41a' : '#ff4d4f' }}>
+              {isValid ? '有效' : '无效'}
+            </span>
+          );
+        },
       },
-      // {
-      //   title: '已推送/限额',
-      //   dataIndex: 'pushed',
-      //   render: (_, record) => `${record.pushed || 0}/${record.amount || 0}`,
-      // },
+
 
       {
         title: '已推送/限额',
@@ -468,7 +480,6 @@ const TokenManageDetail = () => {
             }}
           >
             <Space size={16}>
-              {/* 提交审核按钮用AuthWrapper包装 */}
               <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
                 <Button
                   type="primary"
