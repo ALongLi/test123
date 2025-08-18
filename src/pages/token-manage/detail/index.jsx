@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { getNewEnumMap } from '@/utils';
 // import { getEmpInfo } from '@/services/userGroup';
 import { getUserByAccount } from '@/services/userGroup';  
+import AuthWrapper from '@/components/AuthWrapper';
 import {
   getTokenPlatforms,
   getTokenDetail,
@@ -437,14 +438,13 @@ const TokenManageDetail = () => {
               title="Token详情"
               dataSource={tokenData}
               columns={descriptionColumns}
-              column={2} // 每行显示2列
+              column={2}
               bordered
               size="default"
               loading={loading}
             />
           </Card>
         </div>
-        
         <div
           style={{
             position: 'fixed',
@@ -468,14 +468,17 @@ const TokenManageDetail = () => {
             }}
           >
             <Space size={16}>
-              <Button
-                type="primary"
-                size="middle"
-                onClick={handleSubmit}
-                loading={loading}
-              >
-                提交审核
-              </Button>
+              {/* 提交审核按钮用AuthWrapper包装 */}
+              <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                <Button
+                  type="primary"
+                  size="middle"
+                  onClick={handleSubmit}
+                  loading={loading}
+                >
+                  提交审核
+                </Button>
+              </AuthWrapper>
               <Button
                 size="middle"
                 onClick={handleBack}
@@ -487,6 +490,8 @@ const TokenManageDetail = () => {
         </div>
       </div>
     );
+
+    
   };
   
 
@@ -622,7 +627,7 @@ const TokenManageDetail = () => {
             <Form.Item
               name="contactsVal"
               label="Token联系人："
-              rules={[{ required: false, message: '请选择Token联系人' }]}
+              rules={[{ required: true, message: '请选择Token联系人' }]}
             >
               <Select
                 placeholder="请输入域账户名搜索"
@@ -647,7 +652,7 @@ const TokenManageDetail = () => {
             <Form.Item
               name="desc"
               label="描述："
-              rules={[{ required: false, message: '请输入描述' }]}
+              rules={[{ required: true, message: '请输入描述' }]}
             >
               <TextArea
                 placeholder="请输入Token描述信息"
@@ -683,25 +688,31 @@ const TokenManageDetail = () => {
             alignItems: 'center',
           }}
         >
+
+
           <Space size={16}>
             {isAdd ? (
               <>
-                <Button
-                  type="primary"
-                  size="middle"
-                  onClick={handleSave}
-                  loading={loading}
-                >
-                  保存草稿
-                </Button>
-                <Button
-                  type="primary"
-                  size="middle"
-                  onClick={handleSubmit}
-                  loading={loading}
-                >
-                  提交审核
-                </Button>
+                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                  <Button
+                    type="primary"
+                    size="middle"
+                    onClick={handleSave}
+                    loading={loading}
+                  >
+                    保存草稿
+                  </Button>
+                </AuthWrapper>
+                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                  <Button
+                    type="primary"
+                    size="middle"
+                    onClick={handleSubmit}
+                    loading={loading}
+                  >
+                    提交审核
+                  </Button>
+                </AuthWrapper>
                 <Button
                   size="middle"
                   onClick={handleBack}
@@ -711,22 +722,26 @@ const TokenManageDetail = () => {
               </>
             ) : (
               <>
-                <Button
-                  type="primary"
-                  size="middle"
-                  onClick={handleSave}
-                  loading={loading}
-                >
-                  保存
-                </Button>
-                <Button
-                  type="primary"
-                  size="middle"
-                  onClick={handleSubmit}
-                  loading={loading}
-                >
-                  提交审核
-                </Button>
+                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                  <Button
+                    type="primary"
+                    size="middle"
+                    onClick={handleSave}
+                    loading={loading}
+                  >
+                    保存
+                  </Button>
+                </AuthWrapper>
+                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                  <Button
+                    type="primary"
+                    size="middle"
+                    onClick={handleSubmit}
+                    loading={loading}
+                  >
+                    提交审核
+                  </Button>
+                </AuthWrapper>
                 <Button
                   size="middle"
                   onClick={handleBack}
@@ -736,6 +751,7 @@ const TokenManageDetail = () => {
               </>
             )}
           </Space>
+
         </div>
       </div>
     </div>
