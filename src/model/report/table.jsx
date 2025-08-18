@@ -498,7 +498,12 @@ export const reportColumns = (req, isNSETarNO) => {
             </a>
           )
         }
-        return <span>报告生成中</span>
+        return (
+          <span>
+            报告生成中，
+            <span className="text-orange-400">旁路请求量过少，可能需要增加旁路观察时间</span>
+          </span>
+        )
       },
     },
   ]
