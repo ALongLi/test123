@@ -13,6 +13,7 @@ import { Graph } from '@antv/g6'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import ReactDiffViewer from 'react-diff-viewer-esm'
+import { debounce } from 'lodash-es'
 
 const ruleTypeEnum = {
   fastRule: '规则',
@@ -381,6 +382,46 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     }, 10)
   }, [graphData])
 
+  //屏幕resize
+  const handleScreenResize = debounce(() => {
+    if (!graphInstance.current) return
+    const root = document.querySelector('#blood_container')
+    if (document.fullscreenElement == root) {
+      graphInstance.current.changeSize(window.outerWidth, window.outerHeight)
+    } else {
+      const newWidth = root.offsetWidth
+      const newHeight = 600
+      graphInstance.current.changeSize(newWidth, newHeight)
+      centerGraph(graphInstance.current)
+    }
+  }, 300)
+  useEffect(() => {
+    //监听屏幕大小改变
+    window.addEventListener('resize', handleScreenResize)
+    //监听全屏事件-改变画布大小
+    document.addEventListener('fullscreenchange', handleScreenResize)
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleScreenResize)
+      document.removeEventListener('resize', handleScreenResize)
+      //清除定时器
+      if (hideTimer.current) {
+        clearTimeout(hideTimer.current)
+        hideTimer.current = null
+      }
+      // 清除tooltip 进入/出的事件监听
+      if (tooltipContainerRef.current) {
+        const { mouseenter, mouseleave } = tooltipListenersRef.current
+        tooltipContainerRef.current.removeEventListener('mouseenter', mouseenter)
+        tooltipContainerRef.current.removeEventListener('mouseleave', mouseleave)
+      }
+      // 移除 DOM 元素
+      if (tooltipContainerRef.current) {
+        tooltipContainerRef.current.remove()
+        tooltipContainerRef.current = null
+      }
+    }
+  }, [])
   // 同步 ref 与 state
   useEffect(() => {
     selectedNodeRef.current = {
