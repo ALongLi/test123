@@ -24,6 +24,7 @@ const ruleTypeEnum = {
 }
 
 const formatDiffValue = (value) => {
+  if (!value) return ''
   if (typeof value === 'string') {
     try {
       return JSON.stringify(JSON.parse(value), null, 2)
@@ -228,9 +229,17 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     //双击，跳转(以点击节点为目标节点查询，携带条件)
     graphInstance.current.on('node:dblclick', async function (evt) {
       const itemData = evt.item.getModel()
-      const { id, isVersionDiff, compareItems, nodeType, nodeName, onlineVersion, bypassVersion } =
-        itemData
-
+      const {
+        id,
+        isVersionDiff,
+        compareItems,
+        nodeType,
+        nodeTypeDesc,
+        nodeName,
+        onlineVersion,
+        bypassVersion,
+      } = itemData
+      debugger
       if (isVersionDiff) {
         // 有版本差异
         const { body } = await getNodeVersionCompare({
@@ -247,7 +256,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         })
       }
       Modal.info({
-        title: '差异对比',
+        title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
         width: '80%',
         zIndex: 1005,
         forceRender: true,
@@ -353,7 +362,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     // if (!graphInstance.current) {
     //   initGraph()
     // }
-    if (graphData.nodes.length > 0 && graphData.edges.length > 0) {
+    if (graphData.nodes.length > 0) {
       // initGraph()
       if (!graphInstance.current) {
         initGraph()
