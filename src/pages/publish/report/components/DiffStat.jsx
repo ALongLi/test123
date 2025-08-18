@@ -600,7 +600,9 @@ export default function Diffstat(props) {
   return (
     <>
       <div className="content">
-        <div className="mb10  fs16 fwb mt20">差异详情统计</div>
+        {Object.keys(dataSource).length != 0 && (
+          <div className="mb10  fs16 fwb mt20">差异详情统计</div>
+        )}
         {rendderDiff()}
       </div>
 

@@ -1,10 +1,11 @@
 import ProTable from '@ant-design/pro-table'
-import { Modal, Table } from 'antd'
+import { Modal, Table, Tooltip } from 'antd'
 import { useState } from 'react'
 
 import { getDetailLink } from '@/utils/common'
 import GraphDiffModal from './GraphDiffModal'
 import './index.scss'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 
 const ruleTypeEnum = {
   fastRule: '规则',
@@ -56,7 +57,14 @@ export default function CurrreleaseTarDiff({ siteReport }) {
             </div>
           )
         } else {
-          return '无关联发布单'
+          return (
+            <span>
+              无关联发布单
+              <Tooltip title="系统无法关联到具体发布单的差异事件，建议关注">
+                <QuestionCircleOutlined />
+              </Tooltip>
+            </span>
+          )
         }
       },
     },
@@ -246,11 +254,19 @@ export default function CurrreleaseTarDiff({ siteReport }) {
     <>
       {(functionContextLossDetails?.length > 0 || reportDetails?.length > 0) && (
         <div className="content p10 diffBorder mb-[10px] border-revert">
+          <div className="mb10  fs16 fwb  text-orange-400">当前发布单需关注</div>
+
           {reportDetails && reportDetails.length > 0 && (
             <>
-              <div className="mb10  fs16 fwb  text-orange-400">当前发布单需关注</div>
               <ProTable
-                headerTitle="配置变更差异抽样"
+                headerTitle={
+                  <>
+                    配置变更差异抽样
+                    <Tooltip title="系统关联到当前发布单引起的差异事件">
+                      <QuestionCircleOutlined />
+                    </Tooltip>
+                  </>
+                }
                 dataSource={reportDetails}
                 columns={columnsFeatAttr}
                 pagination={false}

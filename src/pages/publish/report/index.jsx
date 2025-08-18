@@ -826,29 +826,6 @@ class Index extends MyBasePage {
           <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
         </div>
         <div className="p10 diffBorder">
-          {
-            // //nse站点且是新引擎发布单才有切换按钮
-            // <div className="df mb10">
-            //   <div className="mb10">
-            //     <span className="fs16 mr10 fwb c1890ff">平台:</span>
-            //     <Radio.Group
-            //       onChange={this.radioChange}
-            //       // defaultValue={radioValue}
-            //       value={radioValue}
-            //       buttonStyle="solid">
-            //       {webSiteList.map(({ value, name, label }) => {
-            //         const val = value || name
-            //         return (
-            //           <Radio.Button value={val} key={val}>
-            //             {label}
-            //           </Radio.Button>
-            //         )
-            //       })}
-            //     </Radio.Group>
-            //   </div>
-            // </div>
-          }
-
           {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
