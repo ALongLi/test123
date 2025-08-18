@@ -240,6 +240,8 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         bypassVersion,
       } = itemData
       debugger
+
+      let compareList = [...compareItems]
       if (isVersionDiff) {
         // 有版本差异
         const { body } = await getNodeVersionCompare({
@@ -249,7 +251,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           leftVersion: onlineVersion,
           rightVersion: bypassVersion,
         })
-        compareItems.push({
+        compareList.push({
           title: '配置差异',
           leftValue: body.leftValue,
           rightValue: body.rightValue,
@@ -275,7 +277,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                 newValue={current}
               />
             </div> */}
-            {compareItems.map((item) => {
+            {compareList.map((item) => {
               return (
                 <div className="overflow-auto max-h-[200px]" key={item.title}>
                   <ReactDiffViewer
