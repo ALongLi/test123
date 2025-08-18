@@ -114,7 +114,7 @@ const Details = (props) => {
       content: <div>{resMsg}</div>,
       onOk() {
         if (result.code == '0') {
-          goto('/business-contract/validator-configuration')
+          goto('/validator-configuration')
         }
       },
     })
