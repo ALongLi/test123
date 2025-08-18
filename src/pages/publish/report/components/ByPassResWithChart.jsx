@@ -116,7 +116,7 @@ export default function ByPassResWithChart({
       return (
         <div>
           <span className="text-red-500">函数错误：</span>
-          依赖函数上下文的特征{functionErrorFeatures}可能存在错误，需关注
+          依赖函数上下文的特征{functionErrorFeatures.join('、')}可能存在错误，需关注
         </div>
       )
     }
