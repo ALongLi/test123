@@ -318,7 +318,7 @@ export default function ByPassResWithChart({
         <div className="flex">{renderFunError()}</div>
         <div className="flex">{renderResult()}</div>
 
-        <div className="flex">
+        {/* <div className="flex">
           {parseFloat(resultValidateFailRate) > 0 && (
             <div
               style={{
@@ -326,7 +326,7 @@ export default function ByPassResWithChart({
                 fontWeight: 600,
               }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}
-        </div>
+        </div> */}
 
         {diffCount > 0 &&
           chartVisible &&

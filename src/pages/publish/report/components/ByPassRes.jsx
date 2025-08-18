@@ -178,7 +178,7 @@ export default function ByPassRes({ reportData, radioValue }) {
         </h1>
         <div style={{ display: 'flex' }}>{renderFunError()}</div>
         <div style={{ display: 'flex' }}>{renderResult()}</div>
-        <div style={{ display: 'flex' }}>
+        {/* <div style={{ display: 'flex' }}>
           {parseFloat(resultValidateFailRate) > 0 && (
             <div
               style={{
@@ -186,7 +186,7 @@ export default function ByPassRes({ reportData, radioValue }) {
                 fontWeight: 600,
               }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}
-        </div>
+        </div> */}
       </Card>
     </>
   )
