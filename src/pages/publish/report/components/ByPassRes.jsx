@@ -129,7 +129,7 @@ export default function ByPassRes({ reportData, radioValue }) {
 
             <div>
               <span>旁路总差异：</span>
-              生产与旁路共有 {diffCount} 占总量的 {diffRate}% ;
+              生产与旁路共有 {diffCount} 笔差异， 占总量的 {diffRate}% ;
             </div>
           </div>
         )
@@ -144,7 +144,7 @@ export default function ByPassRes({ reportData, radioValue }) {
 
           <div>
             <span>旁路总差异：</span>
-            生产与旁路共有 {diffCount} 占总量的 {diffRate}% ; 旁路拒绝率和生产拒绝率相差
+            生产与旁路共有 {diffCount} 笔差异， 占总量的 {diffRate}% ; 旁路拒绝率和生产拒绝率相差
             {diffRateByPassAndOnline}%
             <Popover
               content={
@@ -177,13 +177,12 @@ export default function ByPassRes({ reportData, radioValue }) {
           </span>
         </h1>
         <div style={{ display: 'flex' }}>{renderFunError()}</div>
+        <div style={{ display: 'flex' }}>{renderResult()}</div>
         <div style={{ display: 'flex' }}>
-          {renderResult()}
           {parseFloat(resultValidateFailRate) > 0 && (
             <div
               style={{
                 color: '#ff0015',
-                marginLeft: '10px',
                 fontWeight: 600,
               }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}

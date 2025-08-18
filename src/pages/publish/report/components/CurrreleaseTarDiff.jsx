@@ -244,30 +244,15 @@ export default function CurrreleaseTarDiff({ siteReport }) {
 
   return (
     <>
-      {functionContextLossDetails?.length > 0 ||
-        (reportDetails?.length > 0 && (
-          <div className="content p10 diffBorder mb-[10px] border-revert">
-            {reportDetails && reportDetails.length > 0 && (
-              <>
-                <div className="mb10  fs16 fwb  text-orange-400">当前发布单需关注</div>
-                <ProTable
-                  headerTitle="配置变更差异抽样"
-                  dataSource={reportDetails}
-                  columns={columnsFeatAttr}
-                  pagination={false}
-                  bordered
-                  options={false}
-                  search={false}
-                  // toolBarRender={false}
-                  rowKey={'key'}
-                />
-              </>
-            )}
-            {functionContextLossDetails && functionContextLossDetails.length > 0 && (
+      {(functionContextLossDetails?.length > 0 || reportDetails?.length > 0) && (
+        <div className="content p10 diffBorder mb-[10px] border-revert">
+          {reportDetails && reportDetails.length > 0 && (
+            <>
+              <div className="mb10  fs16 fwb  text-orange-400">当前发布单需关注</div>
               <ProTable
-                headerTitle="函数上下文获取失败"
-                dataSource={functionContextLossDetails}
-                columns={columnsFunc}
+                headerTitle="配置变更差异抽样"
+                dataSource={reportDetails}
+                columns={columnsFeatAttr}
                 pagination={false}
                 bordered
                 options={false}
@@ -275,9 +260,23 @@ export default function CurrreleaseTarDiff({ siteReport }) {
                 // toolBarRender={false}
                 rowKey={'key'}
               />
-            )}
-          </div>
-        ))}
+            </>
+          )}
+          {functionContextLossDetails && functionContextLossDetails.length > 0 && (
+            <ProTable
+              headerTitle="函数上下文获取失败"
+              dataSource={functionContextLossDetails}
+              columns={columnsFunc}
+              pagination={false}
+              bordered
+              options={false}
+              search={false}
+              // toolBarRender={false}
+              rowKey={'key'}
+            />
+          )}
+        </div>
+      )}
 
       <Modal
         width={1200}
