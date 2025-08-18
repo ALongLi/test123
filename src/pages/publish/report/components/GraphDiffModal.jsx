@@ -25,7 +25,7 @@ const ruleTypeEnum = {
 }
 
 const formatDiffValue = (value) => {
-  if (!value) return ''
+  if (value == null) return ''
   if (typeof value === 'string') {
     try {
       return JSON.stringify(JSON.parse(value), null, 2)
