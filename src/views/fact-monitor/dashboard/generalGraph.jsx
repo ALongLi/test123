@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import LineChart from './LineChart'
 import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
-import isEqual from 'lodash/isEqual';
+import isEqual from 'lodash/isEqual'
+import { getDeviceType } from '@/utils/hooks/useMediaQuery'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
@@ -20,6 +21,10 @@ export default function Graph(props) {
   const nameRef = useRef()
   const searchParams = new URL(location.href).searchParams
   const id = searchParams.get('id') || ''
+
+  // 检测设备类型
+  const deviceType = getDeviceType()
+  const isMobile = deviceType === 'mobile'
   const handleGraphData = useCallback(async (bypass) => {
     const { body: basicInfo } = await getDefInfo({ id })
     const label = searchParams.get('label') || basicInfo?.name || ''
@@ -118,11 +123,18 @@ export default function Graph(props) {
         <div
           style={{
             display: 'flex',
+            flexDirection: 'column'
           }}>
           <Space>
             <Input.Group compact>
-              <Input style={{ width: '70px' }} readOnly disabled defaultValue="预测线" />
+              <Input
+                style={{ width: '70px' }}
+                readOnly
+                size={isMobile ? 'small' : 'middle'}
+                disabled
+                defaultValue="预测线" />
               <Select
+                size={isMobile ? 'small' : 'middle'}
                 defaultValue="basic"
                 options={[
                   {
@@ -144,6 +156,8 @@ export default function Graph(props) {
             </Input.Group>
 
             <DatePicker
+              size={isMobile ? 'small' : 'middle'}
+              style={{ width: isMobile ? '120px' : 'auto' }}
               allowClear={false}
               defaultValue={moment(Date.now())}
               disabledDate={disabledDate}
@@ -152,12 +166,14 @@ export default function Graph(props) {
               }}
             />
           </Space>
-          <div
-            style={{
-              marginLeft: 'calc(50% - 400px)',
-              fontSize: '20px',
-            }}>
-            {nameRef.current}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div
+              style={{
+                fontSize: '20px',
+                marginTop: '10px',
+              }}>
+              {nameRef.current}
+            </div>
           </div>
         </div>
 
@@ -168,6 +184,7 @@ export default function Graph(props) {
           dataType={type}
           graphData={graphData}
           height={400}
+          isMobile={isMobile}
         />
       </Card>
     </>

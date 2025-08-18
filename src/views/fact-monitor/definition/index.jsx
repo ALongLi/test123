@@ -8,9 +8,11 @@ import { Button, Dropdown, message, Modal, Space } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
+import { isMobile } from '@/utils/hooks/useMediaQuery'
 
 import { useRouteLoaderData } from 'react-router-dom'
 import './index.ctc.css'
+import '../common-mobile.css'
 
 function Index(props) {
   const { goto, roles, query, eventPointRead = {} } = props
@@ -100,10 +102,11 @@ function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
+      width: isMobile() ? 60 : 200,
+      className: 'operation-column',
       render: (_, record) => {
         return [
           <>
@@ -115,8 +118,8 @@ function Index(props) {
                       <AuthWrapper auth={['biz_monitor:view', 'B00000104']}>
                         <LinkButton
                           key="look"
-                          onClick={()=>window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=formal`)}
-                          >
+                          onClick={() => window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=formal`)}
+                        >
                           图表(正式)
                         </LinkButton>
                       </AuthWrapper>
@@ -128,7 +131,7 @@ function Index(props) {
                       <AuthWrapper auth={['biz_monitor_bypass:view', 'B00000173']}>
                         <LinkButton
                           key="look"
-                          onClick={()=>window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=verify`)}
+                          onClick={() => window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=verify`)}
                         >
                           图表(验证)
                         </LinkButton>
@@ -141,7 +144,7 @@ function Index(props) {
                       <AuthWrapper auth={['biz_monitor_bypass:view', 'B00000174']}>
                         <LinkButton
                           key="look"
-                          onClick={()=>window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=bypass`)}
+                          onClick={() => window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=bypass`)}
                         >
                           图表(旁路)
                         </LinkButton>
@@ -161,22 +164,22 @@ function Index(props) {
             <AuthWrapper auth={['biz_monitor:edit', 'B00000105']}>
               <LinkButton
                 key="copy"
-                onClick={()=>window.open(`/fact-monitor/definition/details?type=copy&id=${record.id}`)}
+                onClick={() => window.open(`/fact-monitor/definition/details?type=copy&id=${record.id}`)}
               >
-                <span className="mr10">拷贝</span>
+                拷贝
               </LinkButton>
+            </AuthWrapper>
+            <AuthWrapper auth={['biz_monitor:edit', 'B00000105']}>
               <LinkButton
                 key="edit"
-                onClick={()=>window.open(`/fact-monitor/definition/details?type=edit&id=${record.id}`)}
+                onClick={() => window.open(`/fact-monitor/definition/details?type=edit&id=${record.id}`)}
               >
                 修改
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['biz_monitor:delete', 'B00000106']}>
-              <LinkButton key="del">
-                <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
-                  删除
-                </span>
+              <LinkButton key="del" className="cFF005A" onClick={() => onDelete('single', record.id)}>
+                删除
               </LinkButton>
             </AuthWrapper>
           </>,
@@ -381,7 +384,7 @@ function Index(props) {
         }}
         manualRequest={false}
         scroll={{
-          x: 1500,
+          x: 'max-content',
         }}
         rowSelection={{
           selectedRowKeys,
@@ -427,7 +430,7 @@ function Index(props) {
             )
           }
           return arr
-        }}></ProTable>
+        }}></ProTable >
       <Apply batchVisible={isVisible} setBatchVisible={setIsVisible} handle={handleSubmit} />
     </>
   )

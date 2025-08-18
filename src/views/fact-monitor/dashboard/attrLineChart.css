@@ -9,3 +9,40 @@
     background: rgb(230, 244, 255) !important;
   }
 }
+
+/* attrLineChart 移动端样式 */
+@media (max-width: 768px) {
+
+  /* 确保tooltip样式与LineChart保持一致 */
+  .echarts-tooltip {
+    width: 280px !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    font-size: 10px !important;
+    padding: 6px 8px !important;
+    border-radius: 4px !important;
+    position: fixed !important;
+    z-index: 9999 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 移动端tooltip滚动条样式 */
+  .echarts-tooltip::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .echarts-tooltip::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 2px;
+  }
+
+  .echarts-tooltip::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+  }
+
+  .echarts-tooltip::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.5);
+  }
+}

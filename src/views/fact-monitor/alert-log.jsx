@@ -1,6 +1,7 @@
 import { getAlertLogList } from '@/services/fact-monitor'
 import ProTable from '@ant-design/pro-table'
 import { useRef } from 'react'
+import './common-mobile.css'
 
 export default function ErrorLog() {
   const actionRef = useRef()

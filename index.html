@@ -14,7 +14,7 @@
     <title></title>
 
     <script>
-      window.SITE_ENV = { subEnv: 'FAT13523', env: 'fws' }
+      window.SITE_ENV = { subEnv: 'FAT254', env: 'fws' }
       const { subEnv, env } = window.SITE_ENV
       const DOMAIN_MAP_DATA = {
         monitor: 'http://rsk.monitor.fws.qa.nt.ctripcorp.com',
@@ -25,6 +25,7 @@
         bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
         slef: 'http://nse.fws.qa.nt.ctripcorp.com',
         clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
+        async_risk: 'http://asyncengine.risk.fat3377.qa.nt.ctripcorp.com', //异步风控引擎改了url
         default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
       }
       for (const key in DOMAIN_MAP_DATA) {

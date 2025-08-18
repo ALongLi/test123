@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import LineChart from './attrLineChart'
 import { useAsyncEffect } from 'ahooks'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
+import { getDeviceType } from '@/utils/hooks/useMediaQuery'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
@@ -22,6 +23,10 @@ export default function Graph(props) {
   const nameRef = useRef()
   const searchParams = new URL(location.href).searchParams
   const cpId = searchParams.get('id') || ''
+
+  // 检测设备类型
+  const deviceType = getDeviceType()
+  const isMobile = deviceType === 'mobile'
 
   const handleGraphData = async (bypass) => {
     const searchParams = new URL(location.href).searchParams
@@ -101,10 +106,11 @@ export default function Graph(props) {
         <div
           style={{
             display: 'flex',
+            flexDirection: 'column'
           }}>
           <Space>
             <Input.Group compact>
-              <Input style={{ width: '70px' }} readOnly disabled defaultValue="预测线" />
+              <Input style={{ width: '70px' }} readOnly disabled defaultValue="预测线" size={isMobile ? 'small' : 'middle'} />
               <Select
                 defaultValue="basic"
                 options={[
@@ -115,6 +121,7 @@ export default function Graph(props) {
                   { label: '十日平均', value: 'avg10' },
                   { label: '命中率', value: 'hitRate' },
                 ]}
+                size={isMobile ? 'small' : 'middle'}
                 onChange={(val) => {
                   // const filterData = graphDataRef.current?.filter(
                   //   (item) => item.dataType == 'basic' || item.dataType == val
@@ -132,29 +139,35 @@ export default function Graph(props) {
               onChange={(date, dateString) => {
                 setDate(dateString)
               }}
+              size={isMobile ? 'small' : 'middle'}
+              style={{ width: isMobile ? '120px' : 'auto' }}
             />
 
-            <Input.Group compact>
-              <Input style={{ width: '70px' }} readOnly disabled defaultValue="场景" />
-              <Select
-                placeholder="全部"
-                minWidth={200}
-                style={{
-                  minWidth: '200px',
-                }}
-                allowClear={true}
-                options={sceneList}
-                onChange={(val) => {
-                  setSceneCode(val)
-                }}></Select>
-            </Input.Group>
+
           </Space>
-          <div
-            style={{
-              marginLeft: 'calc(50% - 670px)',
-              fontSize: '20px',
-            }}>
-            {nameRef.current}
+          <Input.Group compact style={{ marginTop: '10px' }}>
+            <Input style={{ width: '70px' }} readOnly disabled defaultValue="场景" size={isMobile ? 'small' : 'middle'} />
+            <Select
+              placeholder="全部"
+              minWidth={200}
+              style={{
+                minWidth: '200px',
+              }}
+              size={isMobile ? 'small' : 'middle'}
+              allowClear={true}
+              options={sceneList}
+              onChange={(val) => {
+                setSceneCode(val)
+              }}></Select>
+          </Input.Group>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div
+              style={{
+                fontSize: '20px',
+                marginTop: '10px',
+              }}>
+              {nameRef.current}
+            </div>
           </div>
         </div>
 
@@ -167,6 +180,7 @@ export default function Graph(props) {
           dataType={type}
           graphData={graphData}
           height={400}
+          isMobile={isMobile}
         />
       </Card>
     </>
