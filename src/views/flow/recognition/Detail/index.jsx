@@ -975,7 +975,7 @@ function Detail(props) {
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
-              nodeType={currentNode.data.nodeData.type}
+              nodeType={currentNode?.data?.nodeData?.type}
               masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
               configNo={ruleNo}
               configVersion={ruleVersion}

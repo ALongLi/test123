@@ -387,7 +387,7 @@ function DetailsView(props) {
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
               masterFlowNo={details.masterDecisionFlowNo}
-              nodeType={currentNode.data.nodeData.type}
+              nodeType={currentNode?.data?.nodeData?.type}
 
               highlightID={[]}
               mode="view"

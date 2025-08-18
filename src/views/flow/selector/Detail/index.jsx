@@ -585,7 +585,7 @@ function Detail(props) {
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
               configNo={ruleNo}
-              nodeType={currentNode.data.nodeData.type}
+              nodeType={currentNode?.data?.nodeData?.type}
               configVersion={ruleVersion}
               configType="flowNode"
               highlightID={[]}
