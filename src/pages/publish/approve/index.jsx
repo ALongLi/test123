@@ -974,11 +974,11 @@ class Index extends MyBasePage {
                       code: 'PENDING',
                       desc: `待审核`,
                     },
-                    // {
-                    //   key: 'SECOND_PENDING',
-                    //   code: 'SECOND_PENDING',
-                    //   desc: `待复审`,
-                    // },
+                    {
+                      key: 'SECOND_PENDING',
+                      code: 'SECOND_PENDING',
+                      desc: `待复审`,
+                    },
                   ]}
                   onChange={(val) => this.onEnumChange(val, 'status')}
                 />
