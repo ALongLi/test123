@@ -263,7 +263,9 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-    if (canSecondAudit) {
+
+    if (getPuhlishEvent(reportData)) {
+      // if (canSecondAudit) {
       if (status == 'FIRST_PASSED') {
         title = '初审通过'
       }
@@ -674,7 +676,8 @@ class Index extends MyBasePage {
     let okText = '审核通过',
       cancelText = '审核拒绝',
       eventStatus = 'PASSED'
-    if (currentTar.canSecondAudit) {
+    // if (currentTar.canSecondAudit) {
+    if (getPuhlishEvent(reportData)) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
         okText = '初审通过'
