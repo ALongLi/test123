@@ -1,4 +1,4 @@
-import { Card, Modal } from 'antd'
+import { Card, Modal, Tooltip } from 'antd'
 
 import { getNodeTypeSelectList, getQConfig } from '@/services/common'
 import { useAsyncEffect, useSetState } from 'ahooks'
@@ -14,6 +14,7 @@ import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { debounce } from 'lodash-es'
+import { FileUnknownOutlined } from '@ant-design/icons'
 
 const ruleTypeEnum = {
   fastRule: '规则',
@@ -462,7 +463,16 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
     <>
       <Modal
         width={'90%'}
-        title="差异tracelog"
+        title={
+          <>
+            差异tracelog
+            <Tooltip title="从最终结果旁路与生产的不一致追溯到各个上游节点的变化，其中高亮节点为本次发布变更配置内容，双击可查看生产与旁路比对值">
+              <span className="ml-[10px] relative  top-[3px]">
+                <FileUnknownOutlined />
+              </span>
+            </Tooltip>
+          </>
+        }
         open={tracelogVisible}
         maskClosable={false}
         forceRender

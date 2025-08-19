@@ -112,11 +112,11 @@ export default function CurrreleaseTarDiff({ siteReport }) {
     },
 
     {
-      title: '差异量',
+      title: '失败量',
       dataIndex: 'diffCount',
     },
     {
-      title: '差异抽样',
+      title: '失败抽样',
       render: (text, row) => (
         <a
           onClick={async () => {
