@@ -3,7 +3,10 @@ import { Card, Popover } from 'antd'
 import { useState } from 'react'
 import './index.scss'
 import { reportTypeDesc } from './ByPassResWithChart'
+import { useSelector } from 'react-redux'
 export default function ByPassRes({ reportData, radioValue }) {
+  const websiteObj = useSelector(({ common }) => common.webSite)
+  debugger
   const [webSiteValue, setWebSiteValue] = useState(radioValue)
   let totalCount,
     diffCount,
@@ -165,20 +168,21 @@ export default function ByPassRes({ reportData, radioValue }) {
 
   return (
     <>
-      <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
-        <h1
-          className="font-size-24 "
-          style={{
-            fontSize: '16px',
-          }}>
-          {radioValue == 'CTRIP' ? 'SHA' : 'SGP'} 旁路结论：
-          <span style={{ color: reportTypeDesc[reportType].color }}>
-            {reportTypeDesc[reportType].label}
-          </span>
-        </h1>
-        <div style={{ display: 'flex' }}>{renderFunError()}</div>
-        <div style={{ display: 'flex' }}>{renderResult()}</div>
-        {/* <div style={{ display: 'flex' }}>
+      {websiteObj?.map[radioValue] && (
+        <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
+          <h1
+            className="font-size-24 "
+            style={{
+              fontSize: '16px',
+            }}>
+            {radioValue == 'CTRIP' ? 'SHA' : 'SGP'} 旁路结论：
+            <span style={{ color: reportTypeDesc[reportType].color }}>
+              {reportTypeDesc[reportType].label}
+            </span>
+          </h1>
+          <div style={{ display: 'flex' }}>{renderFunError()}</div>
+          <div style={{ display: 'flex' }}>{renderResult()}</div>
+          {/* <div style={{ display: 'flex' }}>
           {parseFloat(resultValidateFailRate) > 0 && (
             <div
               style={{
@@ -187,7 +191,8 @@ export default function ByPassRes({ reportData, radioValue }) {
               }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}
         </div> */}
-      </Card>
+        </Card>
+      )}
     </>
   )
 }
