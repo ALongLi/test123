@@ -513,14 +513,7 @@ const TokenManageDetail = () => {
         <Card>
           {!isAdd && (
             <div className="mb-4 flex items-center">
-              <Button
-                type="text"
-                icon={<ArrowLeftOutlined />}
-                onClick={handleBack}
-                className="mr-2"
-              >
-                返回
-              </Button>
+
             </div>
           )}
 
@@ -727,7 +720,7 @@ const TokenManageDetail = () => {
                   size="middle"
                   onClick={handleBack}
                 >
-                  取消
+                  返回
                 </Button>
               </>
             ) : (
@@ -756,7 +749,7 @@ const TokenManageDetail = () => {
                   size="middle"
                   onClick={handleBack}
                 >
-                  取消
+                  返回
                 </Button>
               </>
             )}
