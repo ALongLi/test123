@@ -252,11 +252,25 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           leftVersion: onlineVersion,
           rightVersion: bypassVersion,
         })
+        const { leftValue, rightValue } = body
+        const leftScriptBody = leftValue.scriptBody
+        const rightScriptBody = rightValue.scriptBody
+        delete leftValue.scriptBody
+        delete rightValue.scriptBody
         compareList.push({
           title: '配置差异',
-          leftValue: body.leftValue,
-          rightValue: body.rightValue,
+          leftValue: leftValue,
+          rightValue: rightValue,
         })
+
+        if (leftScriptBody || rightScriptBody) {
+          compareList.push({
+            title: '配置差异(scriptBody)',
+            type: 'code',
+            leftValue: leftScriptBody,
+            rightValue: leftScriptBody,
+          })
+        }
       }
       Modal.info({
         title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
@@ -278,7 +292,16 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                 newValue={current}
               />
             </div> */}
-            {compareList.map((item) => {
+            {compareList.map((item, i) => {
+              if (item.type === 'code') {
+                return (
+                  <div className="overflow-auto max-h-[200px]" key={item.title}>
+                    <DiffEditor
+                      original={formatDiffValue(item.leftValue)}
+                      modified={formatDiffValue(item.rightValue)}></DiffEditor>
+                  </div>
+                )
+              }
               return (
                 <div className="overflow-auto max-h-[200px]" key={item.title}>
                   <ReactDiffViewer
@@ -291,6 +314,10 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                     oldValue={formatDiffValue(item.leftValue)}
                     newValue={formatDiffValue(item.rightValue)}
                   />
+
+                  {/* <DiffEditor
+                    original={formatDiffValue(item.leftValue)}
+                    modified={formatDiffValue(item.rightValue)}></DiffEditor> */}
                 </div>
               )
             })}
