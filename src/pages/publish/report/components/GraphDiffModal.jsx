@@ -241,7 +241,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         onlineVersion,
         bypassVersion,
       } = itemData
-      debugger
 
       let compareList = [...compareItems]
       if (isVersionDiff) {
@@ -269,7 +268,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
             title: '配置差异(scriptBody)',
             type: 'code',
             leftValue: leftScriptBody,
-            rightValue: leftScriptBody,
+            rightValue: rightScriptBody,
           })
         }
       }
