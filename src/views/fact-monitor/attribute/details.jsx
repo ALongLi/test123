@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { getAttrByEpNo, saveDefinition, getMonitorEnums } from '@/services/fact-monitor/attribute'
 
 import './details.ctc.css'
-import styles from './details.module.scss'
+import './details.css'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import DetailPage from './modalDetail/monitorDetail'
@@ -42,9 +42,10 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPointWrite: { writeList },
+    eventPointWrite = {},
     id,
   } = props
+  const { writeList = [] } = eventPointWrite
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
   const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
@@ -66,15 +67,18 @@ const Details = (props) => {
   // 报警弹窗详情
   const [alertData, setAlertData] = useState({})
 
+  const [detailVisibleCode, setDetailVisibleCode] = useState(null)
+  const [alertVisibleCode, setAlertVisibleCode] = useState(null)
+
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const monitorEnum = await getMonitorEnum()
       setEnumData(monitorEnum.body || {})
     })()
   }, [])
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (details && details?.epNo) {
         const { monitorItems = [] } = details || {}
 
@@ -249,20 +253,7 @@ const Details = (props) => {
   }
 
   const showDetailPage = (attributeCode) => {
-    Modal.info({
-      title: '监控条件与统计指标',
-      content: (
-        <DetailPage
-          modalVisible={true}
-          attributeCode={attributeCode}
-          type={type}
-          enumData={enumData}
-          modalDetail={detailObj[attributeCode]}
-          editedData={editedData[attributeCode]}
-          onSave={(editedData) => handleSave(editedData, attributeCode)}
-        />
-      ),
-    })
+    setDetailVisibleCode(attributeCode)
   }
 
   // 自定义属性与统计指标弹窗 结束
@@ -278,21 +269,7 @@ const Details = (props) => {
   }
 
   const showAlertDetail = (attributeCode) => {
-    Modal.info({
-      title: '报警设置',
-      content: (
-        <AlertDetailPage
-          modalVisible={true}
-          attributeCode={attributeCode}
-          type={type}
-          enumData={enumData}
-          alertData={alertData[attributeCode]}
-          editedData={editedData[attributeCode]}
-          modalDetail={detailObj[attributeCode]}
-          onSave={(editedData) => handleAlertSave(editedData, attributeCode)}
-        />
-      ),
-    })
+    setAlertVisibleCode(attributeCode)
   }
 
   // 自定义属性与统计指标弹窗 结束
@@ -302,12 +279,14 @@ const Details = (props) => {
       title: '属性英文名',
       dataIndex: 'attributeCode',
       key: 'attributeCode',
+      width: 200,
       render: (text, record) => `${record?.attributeCode} - ${record?.name}`,
     },
     {
       title: '空值',
       dataIndex: 'checkEmpty',
       key: 'checkEmpty',
+      width: 80,
       render: (checkEmpty, record) => (
         <Checkbox
           disabled={type === 'view'}
@@ -321,6 +300,7 @@ const Details = (props) => {
       title: '异常值',
       dataIndex: 'checkIllegal',
       key: 'checkIllegal',
+      width: 80,
       render: (text, record) => (
         <Checkbox
           disabled={type === 'view'}
@@ -334,6 +314,7 @@ const Details = (props) => {
       title: '默认值',
       dataIndex: 'checkDefault',
       key: 'checkDefault',
+      width: 80,
       render: (text, record) => (
         <Checkbox
           disabled={type === 'view'}
@@ -346,6 +327,7 @@ const Details = (props) => {
     {
       title: '自定义',
       key: 'customMonitor',
+      width: 100,
       render: (text, record) => {
         return (
           <Button type="primary" onClick={() => showDetailPage(record.attributeCode)}>
@@ -357,6 +339,7 @@ const Details = (props) => {
     {
       title: '报警设置',
       key: 'alertConfigs',
+      width: 100,
       render: (text, record) => (
         <Button type="primary" onClick={() => showAlertDetail(record.attributeCode)}>
           {type === 'view' ? '查看' : '编辑'}
@@ -373,7 +356,7 @@ const Details = (props) => {
     setPageSize(size)
   }
   return (
-    <div className={styles.fmDetails}>
+    <div >
       <Form
         form={form}
         {...layout}
@@ -441,12 +424,12 @@ const Details = (props) => {
             style={{ marginBottom: 16, width: '300px' }}
             onPressEnter={(e) => e.preventDefault()}
           />
-
           <Table
             // dataSource={tableData}
             dataSource={filteredData}
             columns={columns}
             rowKey={(record) => record?.attributeCode}
+            scroll={{ x: 800 }}
             pagination={{
               showSizeChanger: true,
               current: currentPage,
@@ -479,6 +462,37 @@ const Details = (props) => {
           </Space>
         </div>
       </Form>
+      {detailVisibleCode && (
+        <DetailPage
+          modalVisible={true}
+          attributeCode={detailVisibleCode}
+          type={type}
+          enumData={enumData}
+          modalDetail={detailObj[detailVisibleCode]}
+          editedData={editedData[detailVisibleCode]}
+          onSave={(data) => {
+            handleSave(data, detailVisibleCode)
+            setDetailVisibleCode(null)
+          }}
+          onClose={() => setDetailVisibleCode(null)}
+        />
+      )}
+      {alertVisibleCode && (
+        <AlertDetailPage
+          modalVisible={true}
+          attributeCode={alertVisibleCode}
+          type={type}
+          enumData={enumData}
+          alertData={alertData[alertVisibleCode]}
+          editedData={editedData[alertVisibleCode]}
+          modalDetail={detailObj[alertVisibleCode]}
+          onSave={(data) => {
+            handleAlertSave(data, alertVisibleCode)
+            setAlertVisibleCode(null)
+          }}
+          onClose={() => setAlertVisibleCode(null)}
+        />
+      )}
     </div>
   )
 }

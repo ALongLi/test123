@@ -1,0 +1,489 @@
+// 变量定义
+@primary-color: #1890ff;
+@primary-hover: #40a9ff;
+@header-bg: rgb(0, 73, 176);
+@text-color: #262626;
+@text-secondary: #595959;
+@text-light: #8c8c8c;
+@border-color: #d9d9d9;
+@border-light: #e8e8e8;
+@bg-light: #f5f5f5;
+@bg-lighter: #fafafa;
+@shadow-light: rgba(0, 0, 0, 0.1);
+@shadow-primary: rgba(24, 144, 255, 0.15);
+@white: #ffffff;
+@red: #f36a5a;
+
+.mobile-layout {
+    min-height: 100vh;
+}
+
+.mobile-header {
+    background: @header-bg !important;
+    padding: 0 !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 1003 !important;
+    height: 56px !important;
+    box-shadow: 0 2px 8px @shadow-light !important;
+
+    &-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+        padding: 0 16px;
+    }
+
+    &-left {
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+
+    &-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.menu-trigger {
+    color: @white;
+    font-size: 18px;
+    margin-right: 12px;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.ant-btn:active,
+    &.ant-btn:focus,
+    &.ant-btn:hover {
+        color: @white !important;
+    }
+
+    .anticon {
+        color: @white;
+
+        &:hover,
+        &:focus,
+        &:active {
+            color: @white !important;
+        }
+    }
+}
+
+.env-badge {
+    padding: 3px 6px;
+    font-size: 9px;
+    background-color: @red;
+    height: 20px;
+    line-height: 20px;
+    margin-left: 10px;
+    color: @white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    .title-main {
+        color: @white;
+        font-size: 16px;
+        font-weight: bold;
+        line-height: 1.2;
+        font-style: italic;
+    }
+
+    .title-sub {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 12px;
+        line-height: 1;
+        margin-top: 2px;
+    }
+}
+
+.mobile-notice {
+    color: @white;
+    font-size: 12px;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .user-name {
+        color: @white;
+        font-size: 12px;
+        max-width: 80px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.mobile-content {
+    margin-top: 56px;
+    padding: 16px;
+    background-color: @bg-light;
+    min-height: calc(100vh - 56px);
+}
+
+.mobile-drawer {
+    z-index: 1002;
+
+    // 确保Drawer内容可以正常滚动
+    .ant-drawer-content-wrapper {
+        overflow: visible !important;
+    }
+
+    .ant-drawer-content {
+        overflow: visible !important;
+    }
+
+    .ant-drawer-body {
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+}
+
+.drawer-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.drawer-menu-container {
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 6px;
+}
+
+.drawer-footer {
+    border-top: 1px solid #f0f0f0;
+    padding: 16px;
+    background-color: @bg-lighter;
+}
+
+.footer-content {
+    margin-bottom: 16px;
+}
+
+.domain-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+
+    .domain-label {
+        font-size: 13px;
+        color: @text-secondary;
+        font-weight: 500;
+        min-width: 60px;
+    }
+
+    .domain-value {
+        font-size: 13px;
+        color: @text-light;
+        font-style: italic;
+    }
+}
+
+.domain-dropdown-button {
+    flex: 1 !important;
+    height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 12px !important;
+    border: 1px solid @border-color !important;
+    border-radius: 6px !important;
+    background: linear-gradient(135deg, @white 0%, @bg-lighter 100%) !important;
+    background-color: @white !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    color: inherit !important;
+
+    &:hover {
+        border-color: @primary-color !important;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%) !important;
+        background-color: #f0f9ff !important;
+        box-shadow: 0 2px 8px @shadow-primary !important;
+        transform: translateY(-1px) !important;
+        color: @primary-color !important;
+    }
+
+    .button-text {
+        flex: 1 !important;
+        text-align: left !important;
+        margin-right: 8px !important;
+        font-weight: 500 !important;
+        font-size: 13px !important;
+        color: @text-color !important;
+    }
+
+    .button-icon {
+        font-size: 11px !important;
+        color: @text-light !important;
+        transition: all 0.3s ease !important;
+        transform: rotate(0deg) !important;
+
+        &.hover {
+            color: @primary-color !important;
+            transform: rotate(180deg) !important;
+        }
+    }
+}
+
+.footer-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.footer-button {
+    flex: 1 !important;
+    height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    border-radius: 8px !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 2px 4px @shadow-light !important;
+    background: linear-gradient(135deg, @white 0%, @bg-lighter 100%) !important;
+    background-color: @white !important;
+    border: 1px solid @border-color !important;
+    color: @text-secondary !important;
+
+    &:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%) !important;
+        background-color: #f0f9ff !important;
+        border-color: @primary-hover !important;
+        color: @primary-hover !important;
+        transform: translateY(-1px) !important;
+    }
+
+    .button-icon {
+        font-size: 16px !important;
+        margin-right: 4px !important;
+    }
+}
+
+.domain-dropdown-label {
+    word-break: keep-all;
+}
+
+.mobile-menu {
+    .menu-label {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .menu-clickable-item {
+        width: 100%;
+        padding: 8px 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background-color: @bg-light;
+            padding-left: 8px;
+        }
+
+        &-child {
+            padding-left: 16px;
+
+            &:hover {
+                padding-left: 24px;
+            }
+        }
+    }
+}
+
+.mobile-backtop {
+    &-container {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 1000;
+    }
+
+    width: 40px;
+    height: 40px;
+    background-color: @primary-color;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: @white;
+    font-size: 18px;
+    box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+
+    &:hover {
+        background-color: @primary-hover;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(24, 144, 255, 0.4);
+    }
+}
+
+// 调试弹窗样式
+.debug-modal {
+    .ant-modal-content {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .ant-modal-header {
+        background: linear-gradient(135deg, @primary-color 0%, @primary-hover 100%);
+        border-bottom: none;
+        padding: 16px 24px;
+    }
+
+    .ant-modal-title {
+        color: @white;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .ant-modal-close {
+        color: @white;
+
+        &:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+    }
+
+    .ant-modal-body {
+        padding: 20px;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+}
+
+.debug-info-container {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.debug-section {
+    margin-bottom: 20px;
+    border: 1px solid @border-light;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: @bg-lighter;
+
+    h4 {
+        margin: 0;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, @bg-light 0%, @border-light 100%);
+        border-bottom: 1px solid @border-light;
+        font-size: 14px;
+        font-weight: 600;
+        color: @text-color;
+    }
+}
+
+.debug-item {
+    display: flex;
+    padding: 8px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    align-items: flex-start;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    &.full-width {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .debug-label {
+        min-width: 100px;
+        font-weight: 500;
+        color: @text-secondary;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    .debug-value {
+        flex: 1;
+        color: @text-color;
+        word-break: break-all;
+        font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        font-size: 11px;
+        line-height: 1.4;
+
+        &.user-agent {
+            background-color: @bg-light;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid @border-light;
+            font-size: 10px;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+    }
+}
+
+// 移动端适配
+@media (max-width: 768px) {
+    .debug-modal {
+        margin: 10px;
+
+        .ant-modal-content {
+            border-radius: 8px;
+        }
+
+        .ant-modal-body {
+            padding: 16px;
+            max-height: 60vh;
+        }
+    }
+
+    .debug-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+
+        .debug-label {
+            min-width: auto;
+            margin-right: 0;
+            margin-bottom: 4px;
+        }
+
+        .debug-value {
+            font-size: 10px;
+        }
+    }
+}

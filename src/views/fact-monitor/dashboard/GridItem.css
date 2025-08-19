@@ -1,0 +1,86 @@
+/* GridItem 移动端样式 */
+@media (max-width: 768px) {
+    .grid-item {
+        width: 100% !important;
+        margin-bottom: 16px !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .grid-item .ant-card {
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .grid-item .ant-card-head {
+        padding: 0 16px;
+        min-height: 48px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .grid-item .ant-card-head-title {
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 48px;
+    }
+
+    .grid-item .ant-card-extra {
+        padding: 8px 0;
+    }
+
+    .grid-item .ant-card-body {
+        padding: 16px;
+        min-height: 250px;
+    }
+
+    /* 按钮组样式 */
+    .grid-item .ant-space {
+        gap: 4px !important;
+    }
+
+    .grid-item .ant-btn {
+        padding: 4px 8px;
+        height: 28px;
+        font-size: 12px;
+    }
+
+    .grid-item .ant-btn .anticon {
+        font-size: 12px;
+    }
+
+    /* 拖拽状态 */
+    .grid-item-active {
+        opacity: 0.8;
+        transform: rotate(2deg);
+        z-index: 1000;
+    }
+
+    /* 图表容器 */
+    .grid-item .chart-container {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 480px) {
+        .grid-item .ant-card-head {
+            padding: 0 12px;
+        }
+
+        .grid-item .ant-card-body {
+            padding: 12px;
+            min-height: 220px;
+        }
+
+        .grid-item .ant-btn {
+            padding: 3px 6px;
+            height: 26px;
+            font-size: 11px;
+        }
+
+        .grid-item .ant-btn .anticon {
+            font-size: 11px;
+        }
+    }
+}

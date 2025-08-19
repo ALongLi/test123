@@ -5,8 +5,6 @@
  * @param keyField 自定义 key 字段
  * @param node 找到的node 可以不传
  */
-import { generateUUID } from '@/utils'
-import { rest } from 'lodash-es'
 
 export function findTreeNode(tree, curKey, keyField, node = null) {
   tree.forEach((item) => {
@@ -32,14 +30,36 @@ let typeEnum = {
   DR: '深度规则',
 }
 
+const calcHilightEdgesMap = (nodeResults, hilightEdgesMap = []) => {
+  for (const key in nodeResults) {
+    if (Object.prototype.hasOwnProperty.call(nodeResults, key)) {
+      const element = nodeResults[key]
+      let source,
+        target = key
+      if (key != 'START') {
+        source = element.prevNodeId
+        hilightEdgesMap.push({ source, target })
+      }
+    }
+  }
+
+  return hilightEdgesMap
+}
+
 /**
  *
  * @param { Array | Object } data 数据源
  * @param { Array } result 输出结果
  * 2025-04-17 添加parentId 原因:可能存在不同节点下的子节点一样，那么子节点key一样会造成收缩/展开时混乱，因此给每个节点在原有key基础上加上"|父节点id'
-*/
+ */
 
-export const generateTree = (parentId, data, result = [], routeList = []) => {
+export const generateTree = (
+  parentId,
+  data,
+  result = [],
+  routeList = [],
+  rootMainFLowId = undefined
+) => {
   if (Array.isArray(data)) {
     data.forEach(
       ({
@@ -64,13 +84,15 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
             version: flowVersion || version,
             typeCode: 'SF',
             hilightNodes: Object.keys(nodeResults),
+            hilightEdgesMap: calcHilightEdgesMap(nodeResults, []),
             riskResult,
+            rootMainFLowId,
             children: [],
           }
           result.push(newItem)
 
           if (nodeResults) {
-            generateTree(flowId, nodeResults, newItem.children, routeList)
+            generateTree(flowId, nodeResults, newItem.children, routeList, rootMainFLowId)
           }
         }
       }
@@ -79,7 +101,6 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
     for (const key in data) {
       if (Object.hasOwnProperty.call(data, key)) {
         const element = data[key]
-        // 左边树过滤节点
         if (
           key.startsWith('RO_') ||
           key.startsWith('RT_') ||
@@ -89,13 +110,19 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
           key.startsWith('DE_') ||
           key.startsWith('DI_')
         ) {
+          // 左边树过滤节点
           if (key.startsWith('DI_')) {
             element.flowResults.forEach(({ nodeResults, parentFlowId, flowId, ...flow }) => {
-              let hilightNodes, version
+              let hilightNodes,
+                hilightEdgesMap = [],
+                version
               let typeCode
 
               if (nodeResults) {
                 hilightNodes = Object.keys(nodeResults)
+
+                hilightEdgesMap = calcHilightEdgesMap(nodeResults, [])
+
                 version = flow?.flowVersion
                 typeCode = 'DI'
               }
@@ -107,31 +134,60 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
                 parentFlowId,
                 type: typeEnum[typeCode],
                 typeCode,
+
                 hilightNodes,
+                hilightEdgesMap,
+                rootMainFLowId,
               }
               newItem.nodeId = element.nodeId
               result.push(newItem)
             })
           } else {
             if (element.nodeResults) {
-              generateTree(element.flowId || element.nodeId, element.nodeResults, [], routeList)
+              generateTree(
+                element.flowId || element.nodeId,
+                element.nodeResults,
+                [],
+                routeList,
+                rootMainFLowId
+              )
             }
             if (element.flowResults) {
-              generateTree(element.flowId | element.nodeId, element.flowResults[0].nodeResults, [], routeList)
+              generateTree(
+                element.flowId | element.nodeId,
+                element.flowResults[0].nodeResults,
+                [],
+                routeList,
+                rootMainFLowId
+              )
             }
             if (element.ruleSetResults) {
-              generateTree(element.flowId | element.nodeId, element.ruleSetResults[0].ruleResults, [], routeList)
+              generateTree(
+                element.flowId | element.nodeId,
+                element.ruleSetResults[0].ruleResults,
+                [],
+                routeList,
+                rootMainFLowId
+              )
             }
             if (key.startsWith('RO_')) {
               routeList.push(element)
             }
           }
         } else {
-          let hilightNodes, id, execEngine, title, version, parentFlowId
+          let hilightNodes,
+            hilightEdgesMap = [],
+            id,
+            execEngine,
+            title,
+            version,
+            parentFlowId
           let typeCode = key.split('_')[0]
 
           if (element.nodeResults) {
             hilightNodes = Object.keys(element.nodeResults)
+            hilightEdgesMap = calcHilightEdgesMap(element.nodeResults, [])
+
             id = element.flowId
             version = element?.flowVersion
             typeCode = 'SELECT'
@@ -139,6 +195,8 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
           }
           if (element?.flowResults?.[0]?.nodeResults) {
             hilightNodes = Object.keys(element?.flowResults?.[0]?.nodeResults)
+            hilightEdgesMap = calcHilightEdgesMap(element?.flowResults?.[0]?.nodeResults)
+
             id = element.flowResults?.[0]?.flowId
             version = element.flowResults?.[0]?.flowVersion
             parentFlowId = element.flowResults?.[0]?.parentFlowId
@@ -147,6 +205,9 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
             hilightNodes = element?.ruleSetResults?.[0]?.ruleResults?.filter(
               (item) => item.conditionResult.finalResult
             )
+            debugger
+            // hilightEdgesMap = calcHilightEdgesMap(element?.flowResults?.[0]?.nodeResults)
+
             id = element.ruleSetResults?.[0]?.name
             version = element.ruleSetResults?.[0]?.version
           }
@@ -167,10 +228,12 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
             type: typeEnum[typeCode],
             typeCode,
             hilightNodes,
+            hilightEdgesMap,
             riskResult: element.riskResult,
             riskDomain: element?.riskDomain,
             children: [],
             execEngine: element.execEngine,
+            rootMainFLowId,
           }
           if (typeCode == 'RL') {
             //遍历到深度规则集时，把数量显示出来
@@ -195,14 +258,38 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
 
           if (typeCode != 'DI') {
             if (element.nodeResults && typeCode != 'DT') {
-              generateTree(element.flowId || element.nodeId, element.nodeResults, newItem.children, routeList)
+              generateTree(
+                element.flowId || element.nodeId,
+                element.nodeResults,
+                newItem.children,
+                routeList,
+                rootMainFLowId
+              )
             }
             if (element.flowResults && typeCode != 'DT') {
               if (typeCode == 'IS') {
-                generateTree(element.flowId || element.nodeId, element.flowResults, newItem.children, routeList, newItem)
+                generateTree(
+                  element.flowId || element.nodeId,
+                  element.flowResults,
+                  newItem.children,
+                  routeList,
+                  // newItem,
+                  rootMainFLowId
+                )
               } else {
                 element.flowResults.forEach((flow) => {
-                  generateTree(element.flowId || element.nodeId, flow.nodeResults, newItem.children, routeList, newItem)
+                  let rootMainFLowId
+                  if (flow.flowType == 'mainFlow') {
+                    rootMainFLowId = flow.flowId
+                  }
+                  generateTree(
+                    element.flowId || element.nodeId,
+                    flow.nodeResults,
+                    newItem.children,
+                    routeList,
+                    // newItem,
+                    rootMainFLowId
+                  )
                 })
                 newItem.children.forEach((item) => {
                   item.parent = newItem.id
@@ -212,13 +299,25 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
 
             if (element.ruleSetResults && typeCode != 'DT') {
               // console.log(element.ruleSetResults[0].ruleResults)
-              generateTree(element.flowId, element.ruleSetResults[0].ruleResults, newItem.children, routeList)
+              generateTree(
+                element.flowId,
+                element.ruleSetResults[0].ruleResults,
+                newItem.children,
+                routeList,
+                rootMainFLowId
+              )
             }
             if (typeCode == 'DT') {
               if (element.flowResults) {
                 element.flowResults.forEach((flow) => {
                   // generateTree(flow.nodeResults, newItem.children,routeList)
-                  generateTree(flow.nodeId || flow.flowId, flow.nodeResults, [], routeList)
+                  generateTree(
+                    flow.nodeId || flow.flowId,
+                    flow.nodeResults,
+                    [],
+                    routeList,
+                    rootMainFLowId
+                  )
                 })
               }
             }
@@ -232,25 +331,41 @@ export const generateTree = (parentId, data, result = [], routeList = []) => {
   return [result, routeList]
 }
 
-
-export function findHilightIds(graphData, busiNodes) {
+export function findHilightIds(graphData, busiNodes, hilightEdgesMap) {
   const { nodes, edges } = graphData
+
+  let hilightNodesIdMap = {} // 高亮节点id映射表
   const hilightNodesId = nodes
     .map(({ id, data }) => {
       if (data.nodeData.type == 'START') {
+        hilightNodesIdMap['START'] = id
         return id
       } else {
         if (busiNodes.includes(data.busiData.name)) {
+          hilightNodesIdMap[data.busiData.name] = id
+
           return id
         }
       }
     })
     .filter(Boolean)
+
   const hilightEdgesId = edges
     .map(({ id, source, target }) => {
-      if (hilightNodesId.includes(source.cell) && hilightNodesId.includes(target.cell)) {
+      const hilightEdge = hilightEdgesMap?.filter((item) => {
+        if (
+          hilightNodesIdMap[item.source] == source.cell &&
+          hilightNodesIdMap[item.target] == target.cell
+        ) {
+          return true
+        }
+      })
+      if (hilightEdge.length > 0) {
         return id
       }
+      // if (hilightNodesId.includes(source.cell) && hilightNodesId.includes(target.cell)) {
+      //   return id
+      // }
     })
     .filter(Boolean)
 

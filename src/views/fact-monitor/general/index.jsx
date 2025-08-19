@@ -8,9 +8,10 @@ import { Button, message, Modal } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
-
+import { isMobile } from '@/utils/hooks/useMediaQuery'
 import { useRouteLoaderData } from 'react-router-dom'
 import './index.ctc.css'
+import '../common-mobile.css'
 
 function Index(props) {
   const { goto, roles, eventPointRead = {} } = props
@@ -102,17 +103,18 @@ function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: 300,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
+      width: isMobile() ? 80 : 300,
+      className: 'operation-column',
       render: (_, record) => {
         return [
           <>
             <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
-                onClick={()=>window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=formal`)}
+                onClick={() => window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=formal`)}
               >
                 图表(正式)
               </LinkButton>
@@ -120,7 +122,7 @@ function Index(props) {
             <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
-                onClick={()=>window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=bypass`)}
+                onClick={() => window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=bypass`)}
               >
                 图表(旁路)
               </LinkButton>
@@ -129,13 +131,13 @@ function Index(props) {
             <AuthWrapper auth={['generic_monitor:edit', 'B00000108']}>
               <LinkButton
                 key="copy"
-                onClick={()=>window.open(`/fact-monitor/general/details?type=copy&id=${record.id}`)}
+                onClick={() => window.open(`/fact-monitor/general/details?type=copy&id=${record.id}`)}
               >
                 <span className="mr10">拷贝</span>
               </LinkButton>
               <LinkButton
                 key="edit"
-                onClick={()=>window.open(`/fact-monitor/general/details?type=edit&id=${record.id}`)}
+                onClick={() => window.open(`/fact-monitor/general/details?type=edit&id=${record.id}`)}
               >
                 修改
               </LinkButton>
@@ -315,7 +317,7 @@ function Index(props) {
         }}
         manualRequest={false}
         scroll={{
-          x: 1500,
+          x: 'max-content',
         }}
         rowSelection={{
           selectedRowKeys,
