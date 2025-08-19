@@ -16,9 +16,11 @@ import {
   publishToken,
   offlineToken 
 } from '@/services/token-manage';
-import dayjs from '@/utils/dayjs';
+
+import moment from 'moment';
 
 import { getAllRoleGroup,getAllAccessGroup} from '@/services/userGroup'
+import * as clogging from '@/utils/clogging'
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -70,7 +72,11 @@ const TokenManageDetail = () => {
         setPlatformOptions(options);
       }
     } catch (error) {
-      console.error('获取平台枚举失败:', error);
+      clogging.custom({
+        type: "error",
+        title: "获取平台枚举失败",
+        message: error.message
+      })
     }
   };
 
@@ -78,15 +84,6 @@ const TokenManageDetail = () => {
     setLoading(true);
     try {
       const { body, success } = await getTokenDetail({ tokenId: id });
-  
-      console.log('详情接口返回数据：', body);
-      console.log('body-name',body.updateUserName);
-      console.log('body-status',body.status);
-      console.log('isValid值:', body?.isValid, '类型:', typeof body?.isValid);
-
-      console.log('body-time',body.updateTime);
-      console.log('body-expireAt',body.expireAt);
-  
       if (success && body) {
         setTokenData(body);
         form.setFieldsValue({
@@ -95,7 +92,7 @@ const TokenManageDetail = () => {
           accessPoint: body.epNo,
           totalLimit: body.amount,
           qps: body.qps,
-          expireTime: body.expireAt ? dayjs(body.expireAt) : null,
+          expireTime: body.expireAt ? moment(body.expireAt) : null,
           desc: body.desc,
         });
         if (body.tokenContacts && Array.isArray(body.tokenContacts)) {
@@ -105,51 +102,15 @@ const TokenManageDetail = () => {
       }
     } catch (error) {
       message.error('获取Token信息失败');
-      console.error('日期解析错误:', error);
+      clogging.custom({
+        type: "error",
+        title: "日期解析错误",
+        message: error.message
+      })
     } finally {
       setLoading(false);
     }
   };
-
-  // 搜索联系人
-  // const fetchContact = (value, callback) => {
-  //   if (timeout) {
-  //     clearTimeout(timeout);
-  //     timeout = null;
-  //   }
-
-  //   const getContactInfo = async () => {
-  //     try {
-  //       const { body: accountInfo } = await getEmpInfo({ account: value });
-
-
-  //       console.log('accountInfo', accountInfo);
-
-  //       const { name, account, empCode } = accountInfo;
-  //       if (name && account && empCode) {
-  //         const data = [
-  //           {
-  //             value: `${empCode}-${account}(${name})`,
-  //             text: `${empCode}-${account}(${name})`
-  //           }
-  //         ];
-  //         callback(data);
-  //       } else {
-  //         callback([]);
-  //       }
-  //     } catch (error) {
-  //       console.error('搜索联系人失败:', error);
-  //       callback([]);
-  //     }
-  //   };
-
-  //   if (value) {
-  //     timeout = setTimeout(getContactInfo, 300);
-  //   } else {
-  //     callback([]);
-  //   }
-  // };
-
 
   const fetchContact = (value, callback) => {
     if (timeout) {
@@ -255,7 +216,7 @@ const TokenManageDetail = () => {
           epNo: tokenData.epNo,
           amount: tokenData.amount,
           qps: tokenData.qps,
-          expireAt: tokenData.expireAt ? dayjs(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss') : null,
+          expireAt: tokenData.expireAt ? moment(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss') : null,
           desc: tokenData.desc,
           tokenContacts: tokenData.tokenContacts || []
         };
@@ -383,7 +344,7 @@ const TokenManageDetail = () => {
       {
         title: '过期时间',
         dataIndex: 'expireAt',
-        render: (expireAt) => expireAt ? dayjs(expireAt).format('YYYY-MM-DD HH:mm:ss') : '-',
+        render: (expireAt) => expireAt ? moment(expireAt).format('YYYY-MM-DD HH:mm:ss') : '-',
       },
       {
         title: 'Token联系人',
@@ -403,21 +364,10 @@ const TokenManageDetail = () => {
         render: (desc) => desc || '-',
       },
 
-      // {
-      //   title: '是否有效',
-      //   dataIndex: 'isValid',
-      //   render: (isValid) => (
-      //     <span style={{ color: isValid ? '#52c41a' : '#ff4d4f' }}>
-      //       {isValid ? '有效' : '无效'}
-      //     </span>
-      //   ),
-      // },
-
       {
         title: '是否有效',
         dataIndex: 'isValid',
         render: (_, record) => {
-          console.log('渲染是否有效字段:', record.isValid, '数据类型:', typeof record.isValid);
           const isValid = record.isValid;
           return (
             <span style={{ color: isValid ? '#52c41a' : '#ff4d4f' }}>
@@ -431,11 +381,9 @@ const TokenManageDetail = () => {
         title: '已推送/限额',
         dataIndex: 'pushed',
         render: (_, record) => {
-          // pushed 为 null 或 undefined，显示"无推送/${amount}"
           if (record.pushed === null || record.pushed === undefined) {
             return `无推送/${record.amount || 0}`;
           }
-          // 否则正常显示 
           return `${record.pushed}/${record.amount || 0}`;
         },
       },
@@ -479,7 +427,7 @@ const TokenManageDetail = () => {
             }}
           >
             <Space size={16}>
-              <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+              <AuthWrapper auth={['B00000319']}>
                 <Button
                   type="primary"
                   size="middle"
@@ -500,8 +448,7 @@ const TokenManageDetail = () => {
         </div>
       </div>
     );
-
-    
+   
   };
   
 
@@ -623,7 +570,7 @@ const TokenManageDetail = () => {
                 format="YYYY-MM-DD HH:mm:ss"
                 placeholder="请选择过期时间"
                 style={{ width: '100%' }}
-                disabledDate={(current) => current && current < dayjs().startOf('day')}
+                disabledDate={(current) => current && current < moment().startOf('day')}
               />
             </Form.Item>
 
@@ -659,7 +606,7 @@ const TokenManageDetail = () => {
             >
               <TextArea
                 placeholder="请输入Token描述信息"
-                rows={4}
+                rows={2}
                 maxLength={500}
                 showCount
               />
@@ -692,11 +639,10 @@ const TokenManageDetail = () => {
           }}
         >
 
-
           <Space size={16}>
             {isAdd ? (
               <>
-                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                <AuthWrapper auth={['B00000322']}>
                   <Button
                     type="primary"
                     size="middle"
@@ -706,7 +652,7 @@ const TokenManageDetail = () => {
                     保存草稿
                   </Button>
                 </AuthWrapper>
-                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                <AuthWrapper auth={['B00000319']}>
                   <Button
                     type="primary"
                     size="middle"
@@ -725,7 +671,7 @@ const TokenManageDetail = () => {
               </>
             ) : (
               <>
-                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+                <AuthWrapper auth={['B00000322']}>
                   <Button
                     type="primary"
                     size="middle"
@@ -735,7 +681,8 @@ const TokenManageDetail = () => {
                     保存
                   </Button>
                 </AuthWrapper>
-                <AuthWrapper auth={['token_manage:edit', 'administrator', 'P00000030']}>
+
+                <AuthWrapper auth={['B00000319']}>
                   <Button
                     type="primary"
                     size="middle"

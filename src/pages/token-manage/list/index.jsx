@@ -15,8 +15,7 @@ import {
   batchEnable  
 } from '@/services/token-manage';
 import Apply from '@/components/Apply';
-import dayjs from '@/utils/dayjs'; 
-
+import moment from 'moment';
 
 
 const TokenManageList = ({ goto, roles }) => {
@@ -34,17 +33,6 @@ const TokenManageList = ({ goto, roles }) => {
   });
   const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList);
 
-
-//   const statusEnum = {
-//     'DRAFT': { text: '草稿', status: 'Default' },
-//     'PENDING_REVIEW': { text: '待审核', status: 'Processing' },
-//     'APPROVED': { text: '审核通过', status: 'Success' },
-//     'REJECTED': { text: '审核驳回', status: 'Warning' },
-//     'ONLINE': { text: '已发布', status: 'Success' },
-//     'OFFLINE': { text: '已下线', status: 'Error' },
-//     'DISABLED': { text: '已禁用', status: 'Error' },
-//     'EXPIRED': { text: '已过期', status: 'Error' },
-//   };
 
   const statusEnum = {
     'DRAFT': { text: '草稿', status: 'Default' },
@@ -70,7 +58,11 @@ const TokenManageList = ({ goto, roles }) => {
         setPlatformOptions(platformEnum);
       }
     } catch (error) {
-      console.error('获取平台枚举失败:', error);
+      clogging.custom({
+        type: "error",
+        title: "获取平台枚举失败",
+        message: error.message
+      })
     }
   };
 
@@ -153,7 +145,11 @@ const TokenManageList = ({ goto, roles }) => {
         message.error(res.message || `批量${batchType === 'online' ? '上线' : '下线'}失败，请重试`);
       }
     } catch (error) {
-      console.error('批量操作失败:', error);
+      clogging.custom({
+        type: "error",
+        title: "批量操作失败",
+        message: error.message
+      })
       message.error(`批量${batchType === 'online' ? '上线' : '下线'}失败`);
     }
   };
@@ -255,13 +251,7 @@ const TokenManageList = ({ goto, roles }) => {
         </Tag>
       ),
     },
-    // {
-    //   title: '已推送 / 限额',
-    //   dataIndex: 'usage',
-    //   width: 90,
-    //   hideInSearch: true,
-    //   render: (_, record) => `${record.pushed || 0}/${record.amount || 0}`,
-    // },
+
 
     {
       title: '已推送 / 限额',
@@ -289,7 +279,7 @@ const TokenManageList = ({ goto, roles }) => {
       dataIndex: 'expireAt',
       width: 100,
       hideInSearch: true,
-      render: (time) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
+      render: (time) => time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
     },
 
     {
@@ -297,7 +287,7 @@ const TokenManageList = ({ goto, roles }) => {
         dataIndex: 'createAt',
         width: 90,
         hideInSearch: true,
-        render: (time) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
+        render: (time) => time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
       },
 
 
@@ -307,6 +297,7 @@ const TokenManageList = ({ goto, roles }) => {
       width: 80,
       initialValue: urlState?.updateUserName,
     },
+
     {
       title: '操作',
       dataIndex: 'option',
@@ -315,101 +306,36 @@ const TokenManageList = ({ goto, roles }) => {
       valueType: 'option',
       fixed: 'right',
       align: 'left',
-
-      // render: (_, record) => {
-      //   let arr = [];
-      //   const hasViewPermission = roles.includes('token_manage:view') || roles.includes('administrator') || roles.includes('P00000030');
-      //   const hasEditPermission = roles.includes('token_manage:edit') || roles.includes('administrator') || roles.includes('P00000030');
-      
-      //   if (hasViewPermission) {
-      //     arr.push(
-      //       <a key="view" onClick={() => handleView(record)}>
-      //         查看
-      //       </a>
-      //     );
-      //   }
-        
-      //   if (hasEditPermission) {
-      //     // 草稿和审核驳回状态可以编辑
-      //     if (['DRAFT', 'REJECTED'].includes(record.status)) {
-      //       arr.push(
-      //         <a key="edit" onClick={() => handleEdit(record)}>
-      //           编辑
-      //         </a>
-      //       );
-      //     }
-          
-      //     // 审核通过状态可以发布
-
-      //     // if (record.status === 'APPROVED') {
-      //     //   arr.push(
-      //     //     <a key="publish" onClick={() => handlePublish(record)}>
-      //     //       发布
-      //     //     </a>
-      //     //   );
-      //     // }
-
-      //     if (record.status === 'DRAFT') {
-      //       arr.push(
-      //         <a key="publish" onClick={() => handlePublish(record)}>
-      //           上线
-      //         </a>
-      //       );
-      //     }         
-          
-      //     // 已上线状态可以下线
-      //     if (record.status === 'ONLINE') {
-      //       arr.push(
-      //         <a key="offline" onClick={() => handleOffline(record)}>
-      //           下线
-      //         </a>
-      //       );
-      //     }
-          
-      //     // // 已下线状态可以重新发布
-      //     // if (record.status === 'DISABLED') {
-      //     //   arr.push(
-      //     //     <a key="republish" onClick={() => handlePublish(record)}>
-      //     //       重新发布
-      //     //     </a>
-      //     //   );
-      //     // }
-      //   }
-      //   return arr;
-      // },
-
       render: (_, record) => {
         let arr = [];
-        
-        // 查看权限
         arr.push(
-          <AuthWrapper key="view" auth={['token_manage:view', 'administrator', 'P00000030']}>
+          <AuthWrapper key="view" auth={['M00000111']}>
             <a onClick={() => handleView(record)}>查看</a>
           </AuthWrapper>
         );
-
-        // 编辑权限 - 草稿和审核驳回状态可以编辑
+    
+        // 编辑权限 草稿和审核驳回状态可以编辑
         if (['DRAFT', 'REJECTED'].includes(record.status)) {
           arr.push(
-            <AuthWrapper key="edit" auth={['token_manage:edit', 'administrator', 'P00000030']}>
+            <AuthWrapper key="edit" auth={['B00000322']}>
               <a onClick={() => handleEdit(record)}>编辑</a>
             </AuthWrapper>
           );
         }
-
-        // 上线权限 - 草稿状态可以上线
+    
+        // 上线权限 -待审核状态可以上线
         if (record.status === 'PENDING_REVIEW') {
           arr.push(
-            <AuthWrapper key="publish" auth={['token_manage:edit', 'administrator', 'P00000030']}>
+            <AuthWrapper key="publish" auth={['B00000320']}>
               <a onClick={() => handlePublish(record)}>上线</a>
             </AuthWrapper>
           );
         }
         
-        // 下线权限 - 已上线状态可以下线
+        // 下线权限-已上线状态可以下线
         if (record.status === 'ONLINE') {
           arr.push(
-            <AuthWrapper key="offline" auth={['token_manage:edit', 'administrator', 'P00000030']}>
+            <AuthWrapper key="offline" auth={['B00000321']}>
               <a onClick={() => handleOffline(record)}>下线</a>
             </AuthWrapper>
           );
@@ -429,27 +355,17 @@ const TokenManageList = ({ goto, roles }) => {
 
         form={{
             ignoreRules: false,
-            syncToUrl: true, // 同步到URL
-            syncToInitialValues: true, // 同步到初始值
-            // 表单提交和重置的处理
+            syncToUrl: true, 
+            syncToInitialValues: true, 
             onFinish: async (values) => {
-              // 查询按钮点击时的处理
-              console.log('查询参数:', values);
               actionRef.current?.reload();
             },
             onReset: () => {
-              // 重置按钮点击时的处理
-              console.log('表单重置');
-              console.log('urlState:', urlState);
               setUrlState({});
               actionRef.current?.reload();
 
             },
-            onValuesChange: (changedValues, allValues) => {
-              console.log('表单值改变:', changedValues, allValues);
-            },
           }}
-
 
         request={async (params) => {
           const cleanParams = {};
@@ -477,7 +393,6 @@ const TokenManageList = ({ goto, roles }) => {
             if (cleanParams.platform !== undefined) requestParams.platform = cleanParams.platform;
             if (cleanParams.status !== undefined) {
               requestParams.status = cleanParams.status;
-              console.log('状态筛选参数:', cleanParams.status);
             }
             if (cleanParams.tokenContact !== undefined) requestParams.tokenContact = cleanParams.tokenContact;
             if (cleanParams.updateUserName !== undefined) requestParams.updateUserName = cleanParams.updateUserName;
@@ -492,40 +407,24 @@ const TokenManageList = ({ goto, roles }) => {
                 requestParams.descendBy = sortField;
               }
             }
-            
-            console.log('发送查询参数:', requestParams);
             const { body, success } = await getTokenList(requestParams);
-            
             if (success && body && body.data) {
-              console.log('查询结果:', body);
-              console.log('=== 查询结果 ===');
-              console.log('总数:', body.totalCount);
-              console.log('返回数据条数:', body.data.length);
-              console.log('当前页:', body.pageNo);
-              console.log('总页数:', body.totalPage);
-              
               if (requestParams.status) {
                 const statusMismatch = body.data.filter(item => item.status !== requestParams.status);
                 if (statusMismatch.length > 0) {
                   console.warn('状态筛选可能有问题，返回了不匹配的数据:', statusMismatch);
                 }
               }
-            }
-        
+            }       
             if (success && body) {
               let filteredData = body.data || [];
               let totalCount = body.totalCount || 0;
               
-              // 如果有状态筛选且后端没有正确筛选，前端补充筛选
+              // 前端补充筛选
               if (requestParams.status && body.data) {
                 const originalLength = body.data.length;
                 filteredData = body.data.filter(item => item.status === requestParams.status);
                 if (originalLength !== filteredData.length) {
-                  console.log('前端补充状态筛选:', {
-                    original: originalLength,
-                    filtered: filteredData.length,
-                    status: requestParams.status
-                  });
                   totalCount = filteredData.length;
                 }
               }
@@ -543,7 +442,11 @@ const TokenManageList = ({ goto, roles }) => {
               total: 0,
             };
           } catch (error) {
-            console.error('获取Token列表失败:', error);
+            clogging.custom({
+              type: "error",
+              title: "获取Token列表失败",
+              message: error.message
+            })
             message.error('获取Token列表失败');
             return {
               data: [],
@@ -553,32 +456,14 @@ const TokenManageList = ({ goto, roles }) => {
           }
         }}
           
-   
         columns={initColumns}
-        // search={{
-        //   defaultCollapsed: false,
-        //   labelWidth: '100',
-        //   optionRender: (searchConfig, formProps, dom) => [
-        //     ...dom.reverse(),
-        //     <Button
-        //       key="add"
-        //       type="primary"
-        //       icon={<PlusOutlined />}
-        //       disabled={!(roles.includes('token_manage:edit') || roles.includes('administrator') || roles.includes('P00000030'))}
-        //       onClick={handleCreate}
-        //     >
-        //       新建
-        //     </Button>,
-        //   ],
-        // }}
 
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            // 新建按钮
-            <AuthWrapper key="add" auth={['token_manage:edit', 'administrator', 'P00000030']}>
+            <AuthWrapper key="add" auth={['B00000322']}>
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
@@ -589,6 +474,7 @@ const TokenManageList = ({ goto, roles }) => {
             </AuthWrapper>,
           ],
         }}
+
         pagination={{
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
@@ -600,12 +486,11 @@ const TokenManageList = ({ goto, roles }) => {
           onChange: onSelectChange,
         }}
 
+
         toolBarRender={() => {
           let arr = [];
-          
-          // 批量上线按钮
           arr.push(
-            <AuthWrapper key="batchOnline" auth={['token_manage:edit', 'administrator', 'P00000030']}>
+            <AuthWrapper key="batchOnline" auth={['B00000320']}>
               <Button
                 disabled={selectedRowKeys.length === 0}
                 onClick={handleBatchOnline}
@@ -614,10 +499,8 @@ const TokenManageList = ({ goto, roles }) => {
               </Button>
             </AuthWrapper>
           );
-          
-          // 批量下线按钮
           arr.push(
-            <AuthWrapper key="batchOffline" auth={['token_manage:edit', 'administrator', 'P00000030']}>
+            <AuthWrapper key="batchOffline" auth={['B00000320']}>
               <Button
                 disabled={selectedRowKeys.length === 0}
                 onClick={handleBatchOffline}
@@ -626,7 +509,6 @@ const TokenManageList = ({ goto, roles }) => {
               </Button>
             </AuthWrapper>
           );
-          
           return arr;
         }}
 
