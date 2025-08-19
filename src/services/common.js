@@ -181,11 +181,12 @@ export async function getWebSites(tenantId) {
     url: 'common/platForms',
     params: { tenantId },
   })
+  res.body.forEach((item) => {
+    item.label = webSiteTrans[item.name] || item.name
+  })
+  debugger
   return {
     ...res,
-    body: res.body.forEach((item) => {
-      item.label = webSiteTrans[item.name] || item.name
-    }),
   }
 }
 
