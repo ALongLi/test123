@@ -1718,11 +1718,11 @@ class List extends MyBasePage {
                   )}
                 </div>
               )}
-              {/* <div className="df mb10 aic">
+              <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">数据来源：</span>
                 {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
                   ?.desc || '-'}
-              </div> */}
+              </div>
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
                 {currentTar.releaseTarName}
