@@ -254,10 +254,10 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           rightVersion: bypassVersion,
         })
         const { leftValue, rightValue } = body
-        const leftScriptBody = leftValue.scriptBody
-        const rightScriptBody = rightValue.scriptBody
-        delete leftValue.scriptBody
-        delete rightValue.scriptBody
+        const leftScriptBody = leftValue?.scriptBody
+        const rightScriptBody = rightValue?.scriptBody
+        delete leftValue?.scriptBody
+        delete rightValue?.scriptBody
         compareList.push({
           title: '配置差异',
           leftValue: leftValue,
