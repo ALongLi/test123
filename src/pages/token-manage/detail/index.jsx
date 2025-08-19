@@ -427,16 +427,15 @@ const TokenManageDetail = () => {
         },
       },
 
-
       {
         title: '已推送/限额',
         dataIndex: 'pushed',
         render: (_, record) => {
-          // 如果 pushed 为 null 或 undefined，显示"无推送"
+          // pushed 为 null 或 undefined，显示"无推送/${amount}"
           if (record.pushed === null || record.pushed === undefined) {
-            return '无推送';
+            return `无推送/${record.amount || 0}`;
           }
-          // 否则正常显示 pushed/amount 格式
+          // 否则正常显示 
           return `${record.pushed}/${record.amount || 0}`;
         },
       },

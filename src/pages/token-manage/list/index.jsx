@@ -203,7 +203,7 @@ const TokenManageList = ({ goto, roles }) => {
     {
       title: 'Token',
       dataIndex: 'token',
-      width: 140,
+      width: 100,
       ellipsis: true,
       initialValue: urlState?.token,
     },
@@ -266,14 +266,14 @@ const TokenManageList = ({ goto, roles }) => {
     {
       title: '已推送 / 限额',
       dataIndex: 'usage',
-      width: 90,
+      width: 100,
       hideInSearch: true,
       render: (_, record) => {
-        // 如果 pushed 为 null 或 undefined，显示"无推送"
+        // pushed 为 null 或 undefined，显示"无推送/${amount}"
         if (record.pushed === null || record.pushed === undefined) {
-          return '无推送';
+          return `无推送/${record.amount || 0}`;
         }
-        //  pushed/amount 格式
+        // 否则正常
         return `${record.pushed}/${record.amount || 0}`;
       },
     },
