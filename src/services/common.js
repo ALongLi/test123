@@ -178,7 +178,7 @@ export function getTenantsByReleaseNo(releaseOrderNo) {
 //  获取租户数据源平台枚举
 export async function getWebSites(tenantId) {
   const res = await get({
-    url: 'common/webSites',
+    url: 'common/platForms',
     params: { tenantId },
   })
   return {
