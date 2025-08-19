@@ -1,4 +1,4 @@
-import { Card, Modal, Tooltip } from 'antd'
+import { Card, Modal, Popconfirm, Tooltip } from 'antd'
 
 import { getNodeTypeSelectList, getQConfig } from '@/services/common'
 import { useAsyncEffect, useSetState } from 'ahooks'
@@ -13,7 +13,7 @@ import { Graph } from '@antv/g6'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import ReactDiffViewer from 'react-diff-viewer-esm'
-import { debounce } from 'lodash-es'
+import { debounce, set } from 'lodash-es'
 import { FileUnknownOutlined } from '@ant-design/icons'
 
 const ruleTypeEnum = {
@@ -25,6 +25,13 @@ const ruleTypeEnum = {
   standardAttribute: '标准属性',
 }
 
+const style = {
+  width: '300vw',
+  height: '300vh',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+}
 const formatDiffValue = (value) => {
   if (value == null) return ''
   if (typeof value === 'string') {
@@ -40,6 +47,8 @@ const formatDiffValue = (value) => {
 export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, graphSampleId }) {
   const selectedNodeRef = useRef()
   const eventPointRef = useRef()
+  const [open, setOpen] = useState(() => tracelogVisible)
+
   const [selectedNode, setSelectedNode] = useState()
 
   const [modalState, setModalState] = useSetState({
@@ -458,19 +467,39 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         : [],
     }
   }, [selectedNode])
+  const handleOk = () => {
+    setOpen(false)
+  }
+
+  useEffect(() => {
+    setOpen(tracelogVisible)
+  }, [tracelogVisible])
+
   return (
     <>
       <Modal
         width={'90%'}
         title={
-          <>
+          <div className="flex items-center">
             差异tracelog
-            <Tooltip title="从最终结果旁路与生产的不一致追溯到各个上游节点的变化，其中高亮节点为本次发布变更配置内容，双击可查看生产与旁路比对值">
+            <Popconfirm
+              okText="知道了"
+              onConfirm={handleOk}
+              icon={false}
+              cancelText={false}
+              title={
+                <>
+                  <p>从最终结果旁路与生产的不一致追溯到各个上游节点的变化</p>
+                  <p>其中高亮节点为本次发布变更配置内容</p>
+                  <p>双击可查看生产与旁路比对值</p>
+                </>
+              }
+              open={open}>
               <span className="ml-[10px] relative  top-[3px]">
                 <FileUnknownOutlined />
               </span>
-            </Tooltip>
-          </>
+            </Popconfirm>
+          </div>
         }
         open={tracelogVisible}
         maskClosable={false}
@@ -480,6 +509,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           //
         }}
         onCancel={() => {
+          setOpen(false)
           setTracelogVisible(false)
         }}
         footer={false}
