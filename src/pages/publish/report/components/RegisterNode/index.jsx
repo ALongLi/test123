@@ -44,7 +44,6 @@ export const registerCustomNode = (bloodConfigData) => {
     draw(cfg, group) {
       //cfg 节点的配置项
       const { id, isVersionDiff, nodeName, nodeType, nodeTypeDesc } = cfg
-      debugger
       //动态计算节点的高度
       const maxTextWidth = nodeConfig.width - nodeConfig.colorBarWidth - nodeConfig.padding * 2
       const lines = wrapText(nodeName, maxTextWidth, nodeConfig.fontSize, nodeTypeDesc)

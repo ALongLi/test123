@@ -61,13 +61,13 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
   })
   // const [, setRowData] = useState({})
   useAsyncEffect(async () => {
-    const nodeTypeData = await getNodeTypeSelectList() //所有节点类型枚举
-    let nodeTypeSelect = nodeTypeData.code === '0' ? nodeTypeData.body : []
+    // const nodeTypeData = await getNodeTypeSelectList() //所有节点类型枚举
+    // let nodeTypeSelect = nodeTypeData.code === '0' ? nodeTypeData.body : []
     //  const selectNodeTypeData = await getGraphNodeTypeSelectList(ctx) // 下拉框节点类型枚举
     //节点的类型、颜色、跳链等
     const { code, data } = await getQConfig('bloodConfigData', 'properties')
     setModalState({
-      nodeTypeSelect,
+      // nodeTypeSelect,
       //  graphNodeTypeEnum,
       bloodConfigData: JSON.parse(data?.allNodeType) || {},
     })
