@@ -5,7 +5,6 @@ import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { getNewEnumMap } from '@/utils';
-// import { getEmpInfo } from '@/services/userGroup';
 import { getUserByAccount } from '@/services/userGroup';  
 import AuthWrapper from '@/components/AuthWrapper';
 import {
@@ -284,22 +283,6 @@ const TokenManageDetail = () => {
     return foundOption ? foundOption.text : epNo;
   };
   // 添加状态转换函数
-//   const getStatusText = (status) => {
-//     const statusMap = {
-//       'DRAFT': '草稿',
-//       'REJECTED': '审核驳回', 
-//       'APPROVED': '审核通过',
-//       'ONLINE': '已发布',
-//       'OFFLINE': '已下线',
-//       'DISABLED': '已禁用',  
-//       'ENABLED': '已启用',   
-//       'EXPIRED': '已过期',  
-//     //   'PENDING': '待审核'  
-//       'PENDING_REVIEW': '待审核' 
-//     };
-//     return statusMap[status] || status || '未知状态';
-//   };
-
   const getStatusText = (status) => {
     const statusMap = {
       'DRAFT': '草稿',

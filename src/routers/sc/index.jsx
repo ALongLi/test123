@@ -941,7 +941,6 @@ const scRouteList = [
         ],
       },
 
-    
 
       {
         icon: <AimOutlined />,
@@ -992,54 +991,10 @@ const scRouteList = [
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
           
-          // {
-          //   path: 'basicconfig/token-manage',
-          //   label: 'Token管理',
-          //   role: ['token_manage:view'],
-          //   element: lazyLoad(() => import('@/pages/token-manage/list')), 
-          // },
-          // {
-          //   path: 'basicconfig/token-manage/form',
-          //   label: 'Token表单',
-          //   role: ['administrator', 'P00000030'],
-          //   hidden: true,
-          //   element: lazyLoad(() => import('@/pages/token-manage/detail')), 
-          // },
-          // {
-          //   path: 'basicconfig/token-manage/view',
-          //   label: '查看Token',
-          //   role: ['token_manage:view'],
-          //   hidden: true,
-          //   element: lazyLoad(() => import('@/pages/token-manage/detail')), 
-          // },
-
-          {
-            path: 'basicconfig/token-manage',
-            label: 'Token管理',
-            role: ['M00000111'], // 查询权限
-            element: lazyLoad(() => import('@/pages/token-manage/list')),
-          },
-          {
-            path: 'basicconfig/token-manage/form',
-            label: 'Token表单',
-            role: ['M00000111'], 
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/token-manage/detail')),
-          },
-          {
-            path: 'basicconfig/token-manage/view',
-            label: '查看Token',
-            role: ['M00000111'], // 查询权限
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/token-manage/detail')),
-          },
-
         ],
       },
 
       
-
-
 
       {
         icon: <DotChartOutlined />,

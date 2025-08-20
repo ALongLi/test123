@@ -10,17 +10,6 @@ export const getTokenPlatforms = () => {
 }
 
 // 获取Token列表
-
-// export const getTokenList = (params) => {
-//     return request({
-//       url: '/nseOfflineToken/list',
-//       method: 'POST',
-//       params, 
-//       showMsg: false
-//     })
-//   }
-
-
 export const getTokenList = (data) => {
     return request({
       url: '/nseOfflineToken/list',
