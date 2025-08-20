@@ -396,7 +396,6 @@ const TokenManageList = ({ goto, roles }) => {
             if (cleanParams.updateUserName !== undefined) requestParams.updateUserName = cleanParams.updateUserName;
             
             // 处理排序参数
-
             if (cleanParams.sorter) {
               Object.entries(cleanParams.sorter).forEach(([sortField, sortOrder]) => {
                 if (sortOrder === 'ascend') {
@@ -406,15 +405,6 @@ const TokenManageList = ({ goto, roles }) => {
                 }
               });
             }
-            // if (cleanParams.sorter && Object.keys(cleanParams.sorter).length > 0) {
-            //   const sortField = Object.keys(cleanParams.sorter)[0];
-            //   const sortOrder = cleanParams.sorter[sortField];
-            //   if (sortOrder === 'ascend') {
-            //     requestParams.ascendBy = sortField;
-            //   } else if (sortOrder === 'descend') {
-            //     requestParams.descendBy = sortField;
-            //   }
-            // }
             const { body, success } = await getTokenList(requestParams);
             if (success && body && body.data) {
               if (requestParams.status) {
@@ -427,16 +417,7 @@ const TokenManageList = ({ goto, roles }) => {
             if (success && body) {
               let filteredData = body.data || [];
               let totalCount = body.totalCount || 0;
-              
-              // 前端补充筛选
-              if (requestParams.status && body.data) {
-                const originalLength = body.data.length;
-                filteredData = body.data.filter(item => item.status === requestParams.status);
-                if (originalLength !== filteredData.length) {
-                  totalCount = filteredData.length;
-                }
-              }
-              
+                       
               return {
                 data: filteredData,
                 success: true,

@@ -965,60 +965,6 @@ const vlRouteList = [
         ],
       },
 
-    
-      // {
-      //   icon: <AimOutlined />,
-      //   label: '基础配置',
-      //   // role: ['base_configs:view'],
-      //   path: 'basicconfig',
-      //   children: [
-      //     {
-      //       path: 'event/polymers',
-      //       label: '事件聚合配置',
-      //       role: ['agg_query:config'],
-      //       element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
-      //     },
-      //     {
-      //       path: 'event/polymers/details',
-      //       label: '事件聚合配置-详情',
-      //       role: ['agg_query:config'],
-      //       hidden: true,
-      //       element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
-      //     },
-      //     {
-      //       path: 'eventpoint',
-      //       label: '接入点管理',
-      //       role: ['base_configs:view'],
-      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
-      //     },
-      //     {
-      //       path: 'detail',
-      //       label: '接入点管理-详情',
-      //       hidden: true,
-      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/detail')),
-      //     },
-      //     {
-      //       path: 'eventpoint/more',
-      //       label: '接入点配置',
-      //       hidden: true,
-      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/more')),
-      //     },
-      //     {
-      //       path: 'editNormalizeRule',
-      //       label: '接入点数据标准化规则',
-      //       hidden: true,
-      //       element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule')),
-      //     },
-      //     {
-      //       path: 'actionlog',
-      //       label: '接入配置操作日志',
-      //       role: ['base_configs:view'],
-      //       element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
-      //     },
-      //   ],
-      // },
-
-
       {
         icon: <AimOutlined />,
         label: '基础配置',
