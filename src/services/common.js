@@ -184,7 +184,6 @@ export async function getWebSites(tenantId) {
   res.body.forEach((item) => {
     item.label = webSiteTrans[item.name] || item.name
   })
-  debugger
   return {
     ...res,
   }

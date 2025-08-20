@@ -1,13 +1,10 @@
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { Card, Popover } from 'antd'
-import { useState } from 'react'
-import './index.scss'
-import { reportTypeDesc } from './ByPassResWithChart'
 import { useSelector } from 'react-redux'
+import { reportTypeDesc } from './ByPassResWithChart'
+import './index.scss'
 export default function ByPassRes({ reportData, radioValue }) {
   const websiteObj = useSelector(({ common }) => common.webSite)
-  debugger
-  const [webSiteValue, setWebSiteValue] = useState(radioValue)
   let totalCount,
     diffCount,
     onlineRejectRate,
@@ -16,14 +13,14 @@ export default function ByPassRes({ reportData, radioValue }) {
     functionErrorFeatures,
     relatedDiffCount,
     record
-  if (webSiteValue == 'CTRIP') {
+  if (radioValue == 'CTRIP') {
     record = reportData?.shaSiteReport?.summaryReport || {}
     // totalCount = reportData.totalCount
     // diffCount = reportData.diffCount
     // onlineRejectRate = reportData.onlineRejectRate
     // bypassRejectRate = reportData.bypassRejectRate
     // resultValidateFailRate = reportData.resultValidateFailRate
-  } else if (webSiteValue == 'TRIP') {
+  } else if (radioValue == 'TRIP') {
     record = reportData?.sgpSiteReport?.summaryReport || {}
 
     // totalCount = reportData.tripTotalCount

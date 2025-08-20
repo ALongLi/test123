@@ -1,14 +1,10 @@
-import { ToolBar } from '@antv/g6'
 import {
-  ZoomInOutlined,
-  ZoomOutOutlined,
   CompressOutlined,
   FullscreenOutlined,
-  BorderBottomOutlined,
-  BorderTopOutlined,
-  ColumnHeightOutlined,
-  SearchOutlined,
+  ZoomInOutlined,
+  ZoomOutOutlined,
 } from '@ant-design/icons'
+import { ToolBar } from '@antv/g6'
 import ReactDOM from 'react-dom'
 
 export function customizedToolBar(flowContainer) {
@@ -71,7 +67,7 @@ export function customizedToolBar(flowContainer) {
                 // 计算距离、平移 =>效果:左右居中，上方具体top 20px就行了
                 centerGraph(currentGraph)
                 break
-              case 'fullScreen':
+              case 'fullScreen': {
                 const fullEl = document.querySelector('#blood_container')
                 if (document.fullscreenElement) {
                   //缩回原始大小
@@ -84,6 +80,7 @@ export function customizedToolBar(flowContainer) {
                   fullEl.requestFullscreen()
                 }
                 break
+              }
             }
           }
         })
