@@ -130,7 +130,7 @@ const TokenManageList = ({ goto, roles }) => {
       };
       
       const res = await batchEnable(requestData);
-      
+
       if (res.code === '0') {
         message.success(res.message);
         setSelectedRowKeys([]);
@@ -175,9 +175,7 @@ const TokenManageList = ({ goto, roles }) => {
 
   // 根据epNo获取接入点显示名称
   const getAccessPointLabel = (epNo) => {
-    const accessPointMap = eventPointRiskEnum || {};
-    const allOptions = Object.values(accessPointMap);
-    const foundOption = allOptions.find(option => option.value === epNo);
+    const foundOption = eventPointRiskEnum?.[epNo];
     return foundOption ? foundOption.text : epNo;
   };
 
@@ -186,7 +184,7 @@ const TokenManageList = ({ goto, roles }) => {
     {
       title: '接入点',
       dataIndex: 'epNo',
-      width: 80,
+      width: 120,
       initialValue: urlState?.epNo,
       valueEnum: eventPointRiskEnum,
       render: (_, record) => getAccessPointLabel(record.epNo),
@@ -218,7 +216,7 @@ const TokenManageList = ({ goto, roles }) => {
     {
       title: '状态',
       dataIndex: 'status',
-      width: 90,
+      width: 70,
       initialValue: urlState?.status,
       valueEnum: statusEnum,
 
@@ -301,7 +299,7 @@ const TokenManageList = ({ goto, roles }) => {
     {
       title: '操作',
       dataIndex: 'option',
-      width: 120,
+      width: 100,
       hideInSearch: true,
       valueType: 'option',
       fixed: 'right',
@@ -398,15 +396,25 @@ const TokenManageList = ({ goto, roles }) => {
             if (cleanParams.updateUserName !== undefined) requestParams.updateUserName = cleanParams.updateUserName;
             
             // 处理排序参数
-            if (cleanParams.sorter && Object.keys(cleanParams.sorter).length > 0) {
-              const sortField = Object.keys(cleanParams.sorter)[0];
-              const sortOrder = cleanParams.sorter[sortField];
-              if (sortOrder === 'ascend') {
-                requestParams.ascendBy = sortField;
-              } else if (sortOrder === 'descend') {
-                requestParams.descendBy = sortField;
-              }
+
+            if (cleanParams.sorter) {
+              Object.entries(cleanParams.sorter).forEach(([sortField, sortOrder]) => {
+                if (sortOrder === 'ascend') {
+                  requestParams.ascendBy = sortField;
+                } else if (sortOrder === 'descend') {
+                  requestParams.descendBy = sortField;
+                }
+              });
             }
+            // if (cleanParams.sorter && Object.keys(cleanParams.sorter).length > 0) {
+            //   const sortField = Object.keys(cleanParams.sorter)[0];
+            //   const sortOrder = cleanParams.sorter[sortField];
+            //   if (sortOrder === 'ascend') {
+            //     requestParams.ascendBy = sortField;
+            //   } else if (sortOrder === 'descend') {
+            //     requestParams.descendBy = sortField;
+            //   }
+            // }
             const { body, success } = await getTokenList(requestParams);
             if (success && body && body.data) {
               if (requestParams.status) {
@@ -476,7 +484,7 @@ const TokenManageList = ({ goto, roles }) => {
         }}
 
         pagination={{
-          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+          pageSizeOptions: [10, 20, 50, 100, 500, 1000],
         }}
         manualRequest={false}
         scroll={{ x: 1200 }}

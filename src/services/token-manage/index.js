@@ -51,24 +51,25 @@ export const submitToken = (data) => {
 }
 
 // 发布Token（上线状态）
-export const publishToken = (params) => {
-    return request({
-      url: '/nseOfflineToken/publish',
-      method: 'POST',
-      params, 
-      showMsg: true
-    })
-  }
+export const publishToken = (data) => {
+  return request({
+    url: '/nseOfflineToken/publish',
+    method: 'POST',
+    data, // 改为 data
+    showMsg: true
+  })
+}
+
 
 // 下线Token
-export const offlineToken = (params) => {
-    return request({
-      url: '/nseOfflineToken/offline',
-      method: 'POST',
-      params, 
-      showMsg: true
-    })
-  }
+export const offlineToken = (data) => {
+  return request({
+    url: '/nseOfflineToken/offline', 
+    method: 'POST',
+    data, // 改为 data
+    showMsg: true
+  })
+}
 
 // 批量上下线Token
 export const batchEnable = (data) => {

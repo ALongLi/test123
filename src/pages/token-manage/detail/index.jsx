@@ -120,9 +120,6 @@ const TokenManageDetail = () => {
     const getContactInfo = async () => {
       try {
         const { body: accountInfo } = await getUserByAccount(value);
-  
-        console.log('accountInfo', accountInfo);
-  
         const { name, account, empCode } = accountInfo;
         if (name && account && empCode) {
           const data = [
@@ -136,7 +133,11 @@ const TokenManageDetail = () => {
           callback([]);
         }
       } catch (error) {
-        console.error('搜索联系人失败:', error);
+        clogging.custom({
+          type: "error",
+          title: "搜索联系人失败",
+          message: error.message
+        })
         callback([]);
       }
     };
@@ -150,9 +151,6 @@ const TokenManageDetail = () => {
 
   
   const handleContactSearch = (newValue) => {
-
-    console.log('newValue', newValue)
-
 
     if (newValue) {
       fetchContact(newValue, setContactList);
@@ -276,12 +274,13 @@ const TokenManageDetail = () => {
   };
 
   // 获取接入点显示名称
+
   const getAccessPointLabel = (epNo) => {
-    const accessPointMap = eventPointRiskEnum || {};
-    const allOptions = Object.values(accessPointMap);
-    const foundOption = allOptions.find(option => option.value === epNo);
+    const foundOption = eventPointRiskEnum?.[epNo];
     return foundOption ? foundOption.text : epNo;
   };
+
+  
   // 添加状态转换函数
   const getStatusText = (status) => {
     const statusMap = {
