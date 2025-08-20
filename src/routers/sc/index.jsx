@@ -940,10 +940,11 @@ const scRouteList = [
           },
         ],
       },
+
+
       {
         icon: <AimOutlined />,
         label: '基础配置',
-        // role: ['base_configs:view'],
         path: 'basicconfig',
         children: [
           {
@@ -989,8 +990,12 @@ const scRouteList = [
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
+          
         ],
       },
+
+      
+
       {
         icon: <DotChartOutlined />,
         label: '数据分发策略',

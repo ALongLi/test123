@@ -1,6 +1,7 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities; /* 252526 */
+@tailwind utilities;
+/* 252526 */
 
 /* .ant-btn-primary {
   background-color: #1890ff;
@@ -17,18 +18,22 @@ button,
   background-color: none !important;
   background-image: none !important;
 }
+
 body {
   .ant-message .anticon {
     top: -3px;
   }
 }
+
 .ant-checkbox-group {
   width: 100%;
 }
+
 .ant-image-preview-img-wrapper {
   display: flex;
   justify-content: center;
 }
+
 .trigger {
   padding: 0 24px;
   font-size: 18px;
@@ -49,31 +54,38 @@ body {
 
 .layout {
   .header {
-    @apply p-0 h-12  	w-full  leading-[3rem] z-50 flex text-white items-center;
+    @apply p-0 h-12 w-full leading-[3rem] z-50 flex text-white items-center;
+
     .ant-dropdown-link {
       @apply text-white;
     }
+
     .logo {
-      @apply h-8 m-2  text-white text-center leading-8 text-xl ml-7;
+      @apply h-8 m-2 text-white text-center leading-8 text-xl ml-7;
     }
+
     .center {
       @apply flex-1;
     }
+
     .right-menu {
-      @apply flex  float-right;
+      @apply flex float-right;
     }
   }
 
   .side {
     height: calc(100vh - 55px);
     @apply bg-white;
+
     .ant-layout-sider-trigger {
-      @apply bg-white border-gray-200	 border-t;
+      @apply bg-white border-gray-200 border-t;
+
       .anticon {
         @apply text-black;
       }
     }
   }
+
   .ant-layout-content {
     height: calc(100vh - 55px);
     @apply overflow-auto;
@@ -83,6 +95,7 @@ body {
 .ant-card-body {
   padding: 24px !important;
 }
+
 .h-screen span.anticon {
   display: inline-flex !important;
   /* vertical-align: 0.125em; */
@@ -97,6 +110,7 @@ body {
   line-height: 1;
   content: '*';
 }
+
 .batch {
   position: absolute;
   width: 50%;
@@ -108,6 +122,7 @@ body {
   left: 50%;
   transform: translate(-50%, -50%);
 }
+
 .player {
   display: inline-block;
   text-align: center;
@@ -138,17 +153,6 @@ body {
   transition: width 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
-.dashboard {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  .select {
-    min-width: 300px;
-  }
-  h2 {
-    margin: 0;
-  }
-}
 .grid-group {
   color: black;
   border-radius: 20px;
@@ -179,18 +183,19 @@ body {
 
 /* scrollBar 样式*/
 :global {
-  .ps--active-x > .ps__rail-x,
-  .ps--active-y > .ps__rail-y {
+
+  .ps--active-x>.ps__rail-x,
+  .ps--active-y>.ps__rail-y {
     background-color: transparent;
   }
 
-  .ps__rail-x:hover > .ps__thumb-x,
-  .ps__rail-x:focus > .ps__thumb-x {
+  .ps__rail-x:hover>.ps__thumb-x,
+  .ps__rail-x:focus>.ps__thumb-x {
     height: 8px;
   }
 
-  .ps__rail-y:hover > .ps__thumb-y,
-  .ps__rail-y:focus > .ps__thumb-y {
+  .ps__rail-y:hover>.ps__thumb-y,
+  .ps__rail-y:focus>.ps__thumb-y {
     width: 8px;
   }
 
@@ -209,16 +214,19 @@ body {
     bottom: 4px;
   }
 }
+
 .table-select {
   .ant-form-item {
     margin-bottom: 0 !important;
   }
 }
+
 .no_padding {
   .ant-card-body {
     padding: 0 !important;
   }
 }
+
 .dynamic-operate-button {
   display: inline-flex;
   align-items: center;
@@ -251,24 +259,28 @@ body {
 .ant-input[disabled],
 .ant-input-number-disabled,
 .ant-select-disabled.ant-select:not(.ant-select-customize-input) .ant-select-selector,
-.ant-checkbox-disabled + span {
+.ant-checkbox-disabled+span {
   color: rgba(0, 0, 0, 1) !important;
   background: #fff !important;
 }
+
 .ant-input-affix-wrapper-disabled,
 .ant-input-number-disabled {
   background: #fff !important;
 }
+
 /* 全局样式 */
 .con-bg {
   background: #fff;
 }
+
 /*a标签如果禁用状态，禁卡触发点击事件pointer-events: none*/
 a[disabled] {
   color: rgba(0, 0, 0, 0.25);
   cursor: not-allowed;
   pointer-events: none;
 }
+
 .modalTest_header_title {
   display: flex;
   justify-content: space-between;
@@ -278,6 +290,7 @@ a[disabled] {
 .data_source_form_card {
   .ant-pro-form-group-container {
     min-width: 100% !important;
+
     div.ant-space-item {
       min-width: 100% !important;
     }
@@ -292,12 +305,13 @@ a[disabled] {
 .ant-table-row-expand-icon-expanded {
   border: 1px solid black !important;
 }
+
 .ant-table-row-expand-icon-collapsed {
   border: 1px solid black !important;
 }
 
 .propError {
-  .ant-form-item-control-input-content > div {
+  .ant-form-item-control-input-content>div {
     display: flex;
     flex-wrap: wrap;
   }

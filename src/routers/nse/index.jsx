@@ -1277,6 +1277,7 @@ const nseRouteList = [
           },
         ],
       },
+
       {
         icon: <AimOutlined />,
         label: '基础配置',
@@ -1308,21 +1309,17 @@ const nseRouteList = [
             label: '场景缓存详情',
             role: ['B00000294'],
             hidden: true,
-
             element: lazyLoad(() => import('@/pages/basicconfig/scene-cache/details')),
           },
-
           {
             path: 'distributionPolicy/list',
             label: '数据分发策略',
             role: ['M00000003'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
-
           {
             path: '/distributionPolicy/details',
             label: '数据分发策略详情',
-            // role: [],
             hidden: true,
             element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
           },
@@ -1362,7 +1359,6 @@ const nseRouteList = [
             role: ['M00000077'],
             element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
           },
-
           {
             path: 'risk/domain',
             label: '风险域管理',
@@ -1375,8 +1371,32 @@ const nseRouteList = [
             role: ['M00000032'],
             element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
           },
+
+          {
+            path: 'basicconfig/token-manage',
+            label: 'Token管理',
+            role: ['M00000111'], // 查询权限
+            element: lazyLoad(() => import('@/pages/token-manage/list')),
+          },
+          {
+            path: 'basicconfig/token-manage/form',
+            label: 'Token表单',
+            role: ['M00000111'], 
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')),
+          },
+          {
+            path: 'basicconfig/token-manage/view',
+            label: '查看Token',
+            role: ['M00000111'], 
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')),
+          },
+
         ],
       },
+
+
       {
         icon: <BankOutlined />,
         label: '异步风控引擎',
