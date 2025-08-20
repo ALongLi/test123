@@ -15,6 +15,7 @@ import {
   Radio,
   Input,
   Tree,
+  Empty,
 } from 'antd'
 import { RightOutlined, LeftOutlined } from '@ant-design/icons'
 const { Paragraph } = Typography
@@ -1514,6 +1515,130 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               showChat={showChat}
             />
           )}
+        </>
+      ),
+    },
+    {
+      label: '契约校验',
+      key: '9',
+      children: (
+        <>
+          {/* 请求校验 */}
+          <Card
+            title="请求校验"
+            bordered={false}
+            style={{ marginBottom: '20px' }}>
+            {details?.riskFact?.contractValidationResults?.request?.length > 0 ? (
+              details.riskFact.contractValidationResults.request.map((contract, contractIndex) => (
+                <Card
+                  key={contractIndex}
+                  title={`${contract.scene}`}
+                  size="small"
+                  style={{ marginBottom: '16px' }}
+                  type="inner">
+                  <Table
+                    dataSource={contract.itemResults || []}
+                    pagination={false}
+                    rowKey={(record, index) => `${contract.scene}-request-${index}`}
+                    size="small"
+                    columns={[
+                      {
+                        title: '字段路径',
+                        dataIndex: 'path',
+                        width: '40%',
+                        sorter: (a, b) => a.path.localeCompare(b.path),
+                        render: (text) => (
+                          <span style={{ fontFamily: 'monospace' }}>{text}</span>
+                        ),
+                      },
+                      {
+                        title: '校验结果',
+                        dataIndex: 'result',
+                        width: '20%',
+                        sorter: (a, b) => {
+                          // false排在true前面（错误在前）
+                          if (a.result === b.result) return a?.path?.localeCompare(b?.path);
+                          return a.result ? 1 : -1;
+                        },
+                        defaultSortOrder: 'ascend',
+                        render: (result) => (
+                          <Tag color={result ? 'green' : 'red'}>
+                            {result ? '通过' : '拒绝'}
+                          </Tag>
+                        ),
+                      },
+                      {
+                        title: '错误描述',
+                        dataIndex: 'errorMessage',
+                        width: '40%',
+                        render: (text) => text || '-',
+                      },
+                    ]}
+                  />
+                </Card>
+              ))
+            ) : (
+              <Empty description="暂无请求校验数据" />
+            )}
+          </Card>
+
+          {/* 结果校验 */}
+          <Card
+            title="结果校验"
+            bordered={false}>
+            {details?.riskFact?.contractValidationResults?.result?.length > 0 ? (
+              details.riskFact.contractValidationResults.result.map((contract, contractIndex) => (
+                <Card
+                  key={contractIndex}
+                  title={`${contract.scene}`}
+                  size="small"
+                  style={{ marginBottom: '16px' }}
+                  type="inner">
+                  <Table
+                    dataSource={contract.itemResults || []}
+                    pagination={false}
+                    rowKey={(record, index) => `${contract.scene}-result-${index}`}
+                    size="small"
+                    columns={[
+                      {
+                        title: '字段路径',
+                        dataIndex: 'path',
+                        width: '40%',
+                        sorter: (a, b) => a.path.localeCompare(b.path),
+                        render: (text) => (
+                          <span style={{ fontFamily: 'monospace' }}>{text}</span>
+                        ),
+                      },
+                      {
+                        title: '校验结果',
+                        dataIndex: 'result',
+                        width: '20%',
+                        sorter: (a, b) => {
+                          // false排在true前面（错误在前）
+                          if (a.result === b.result) return a.path.localeCompare(b.path);
+                          return a.result ? 1 : -1;
+                        },
+                        defaultSortOrder: 'ascend',
+                        render: (result) => (
+                          <Tag color={result ? 'green' : 'red'}>
+                            {result ? '通过' : '拒绝'}
+                          </Tag>
+                        ),
+                      },
+                      {
+                        title: '错误描述',
+                        dataIndex: 'errorMessage',
+                        width: '40%',
+                        render: (text) => text || '-',
+                      },
+                    ]}
+                  />
+                </Card>
+              ))
+            ) : (
+              <Empty description="暂无结果校验数据" />
+            )}
+          </Card>
         </>
       ),
     },

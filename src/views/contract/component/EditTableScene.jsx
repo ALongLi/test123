@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Button, message, TreeSelect, Select, Tooltip } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined, MinusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
 import { getDetail } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
 import { contractType } from './config'
@@ -9,6 +9,7 @@ import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
 import ParamsInput from './ParamsInput'
 import { getFieldTypeEnum } from '@/services/business-contract'
+import './EditTableScene.scss'
 
 function Index(props) {
   const {
@@ -27,6 +28,7 @@ function Index(props) {
   const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [fieldTypeEnum, setFieldTypeEnum] = useState([])
+  const [hasUserInteracted, setHasUserInteracted] = useState(false) // 标记用户是否已经交互过
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
@@ -312,8 +314,11 @@ function Index(props) {
     }
   }
 
-  // 自动展开逻辑
+  // 自动展开逻辑 - 仅在初始化时触发，避免编辑时频繁展开
   useEffect(() => {
+    // 如果用户已经手动操作过展开/折叠，就不再自动展开
+    if (hasUserInteracted) return
+
     const shouldAutoExpand = () => {
       // 1. 检查是否只有一个节点
       if (dataSource.length !== 1) return false
@@ -330,22 +335,22 @@ function Index(props) {
       return !expandedRowKeys.includes(eventBodyNode.id)
     };
 
+    // 只在初始化时自动展开
     if (shouldAutoExpand()) {
-      setExpandedRowKeys(prevKeys => [...prevKeys, dataSource[0].id])
+      setExpandedRowKeys([dataSource[0].id])
     }
-  }, [dataSource])
+  }, [dataSource, hasUserInteracted, expandedRowKeys])
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
-      width: '300px',
+      width: 200,
+      ellipsis: true,
       renderFormItem: (_, options) => {
         return (
           <TreeSelect
             showSearch
-            style={{
-              width: '100%',
-            }}
+            className="tree-select"
             value={options.record.name || ''}
             dropdownStyle={{
               maxHeight: 400,
@@ -374,6 +379,8 @@ function Index(props) {
     {
       title: '类型',
       dataIndex: 'type',
+      width: 120,
+      ellipsis: true,
       // valueEnum: contractType,
       valueType: 'select',
       formItemProps: () => {
@@ -384,7 +391,7 @@ function Index(props) {
       fieldProps: (form, { entity }) => ({
         showSearch: true,
         allowClear: false,
-        disabled: true,
+        // disabled: true,
         options: fieldTypeEnum.map(item => ({ label: item.value, value: item.value })),
         onChange: () => {
           formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
@@ -394,6 +401,7 @@ function Index(props) {
     {
       title: '是否必填',
       dataIndex: 'required',
+      width: 120,
       valueEnum: {
         Y: '是',
         N: '否',
@@ -407,25 +415,35 @@ function Index(props) {
     {
       title: '字段描述',
       dataIndex: 'desc',
-    },
-    {
-      title: '枚举备注',
-      dataIndex: 'remark',
+      width: 150,
       render: (text) => {
         if (!text) return null;
-
         return (
           <Tooltip
             title={text}
             overlayStyle={{ maxWidth: 600 }}
             mouseEnterDelay={0.3}
           >
-            <div style={{
-              maxWidth: 200,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
+            <div className="field-description">
+              {text}
+            </div>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      title: '枚举备注',
+      dataIndex: 'remark',
+      width: 150,
+      render: (text) => {
+        if (!text) return null;
+        return (
+          <Tooltip
+            title={text}
+            overlayStyle={{ maxWidth: 600 }}
+            mouseEnterDelay={0.3}
+          >
+            <div className="field-description">
               {text}
             </div>
           </Tooltip>
@@ -435,6 +453,8 @@ function Index(props) {
     {
       title: '是否为json格式',
       dataIndex: 'jsonFormatted',
+      width: 120,
+      ellipsis: true,
       valueType: 'select',
       fieldProps: (form, { entity }) => {
         // 通过entity获取当前行数据
@@ -460,104 +480,345 @@ function Index(props) {
     {
       title: '校验器',
       dataIndex: 'validate',
-      width: '300px',
+      width: 300,
       render: (text) => {
+        // 处理新的数据结构：对象数组格式
         const validateValues = Array.isArray(text) ? text : (text ? [text] : []);
-        const descriptions = validateValues.map(configNo => {
-          const item = enumVal.list.data?.find(item => item.configNo === configNo);
-          return item ? `${configNo}: ${item.desc}` : configNo;
-        }).join('\n');  // 使用换行符连接
+
+        // 过滤出有效的校验器（有configNo的）
+        const validValidators = validateValues.filter(item => {
+          const configNo = typeof item === 'string' ? item : item.configNo;
+          return configNo; // 过滤掉空的configNo
+        });
+
+        if (validValidators.length === 0) {
+          return <>-</>;
+        }
+
         return (
-          <Tooltip
-            title={descriptions}
-            overlayStyle={{
-              maxWidth: 600,
-              whiteSpace: 'pre-line'
-            }}
-          >
-            <span style={{ whiteSpace: 'pre-line' }}>
-              {descriptions}
-            </span>
-          </Tooltip>
+          <div className="validator-container">
+            {validValidators.map((item, index) => {
+              // 兼容新旧数据格式
+              const configNo = typeof item === 'string' ? item : item.configNo;
+              const enumItem = enumVal.list.data?.find(enumItem => enumItem.configNo === configNo);
+
+              // 如果没有找到对应的enumItem，只显示一个简单的"-"
+              if (!enumItem) {
+                return <span key={index}>-</span>;
+              }
+
+              return (
+                <Tooltip
+                  key={index}
+                  title={`${configNo}-${enumItem.desc}`}
+                  overlayStyle={{ maxWidth: 600 }}
+                  mouseEnterDelay={0.3}
+                >
+                  <div className="validator-item">
+                    <span className="validator-config-no">
+                      {configNo}
+                    </span>
+                    <span className="validator-desc">
+                      {enumItem.desc}
+                    </span>
+                  </div>
+                </Tooltip>
+              );
+            })}
+          </div>
         );
       },
       renderFormItem: (_, { record }) => {
-        const value = Array.isArray(record.validate)
-          ? record.validate
-          : (record.validate ? [record.validate] : []);
+        // 确保 validate 是数组格式，并转换为新的对象格式
+        let value = Array.isArray(record.validate) ? record.validate : (record.validate ? [record.validate] : []);
+
+        // 转换旧格式数据为新格式（如果需要）
+        value = value.map(item => {
+          if (typeof item === 'string') {
+            return { id: generateUUID(), configNo: item };
+          }
+          return item.id ? item : { id: generateUUID(), configNo: item.configNo };
+        });
+
+        const handleAdd = () => {
+          const newValidator = { id: generateUUID(), configNo: '' };
+          const newValue = [...value, newValidator];
+          // 添加校验器时，同时添加空的校验参数
+          const currentValidatorConfigList = record.validatorConfigList || [];
+          const newValidatorConfigList = [...currentValidatorConfigList, { configNo: '', constantParams: [], expressionParams: [] }];
+
+          // 直接更新 dataSource 中的对应记录
+          const updateDataSource = (data) => {
+            return data.map(item => {
+              if (item.id === record.id) {
+                return {
+                  ...item,
+                  validate: newValue,
+                  validatorConfigList: newValidatorConfigList
+                };
+              }
+              if (item.children) {
+                return {
+                  ...item,
+                  children: updateDataSource(item.children)
+                };
+              }
+              return item;
+            });
+          };
+
+          const newDataSource = updateDataSource(dataSource);
+          setDataSource(newDataSource);
+          onChange(newDataSource);
+
+          // 同时更新表单数据
+          formRef.current?.setRowData?.(record.id, {
+            validate: newValue,
+            validatorConfigList: newValidatorConfigList
+          });
+        };
+
+        const handleRemove = (id) => {
+          const newValue = value.filter(item => item.id !== id);
+          // 找到被删除项的索引
+          const removedIndex = value.findIndex(item => item.id === id);
+          // 同步删除对应的校验参数
+          const currentValidatorConfigList = record.validatorConfigList || [];
+          const newValidatorConfigList = currentValidatorConfigList.filter((_, index) => index !== removedIndex);
+
+          // 直接更新 dataSource 中的对应记录
+          const updateDataSource = (data) => {
+            return data.map(item => {
+              if (item.id === record.id) {
+                return {
+                  ...item,
+                  validate: newValue,
+                  validatorConfigList: newValidatorConfigList
+                };
+              }
+              if (item.children) {
+                return {
+                  ...item,
+                  children: updateDataSource(item.children)
+                };
+              }
+              return item;
+            });
+          };
+
+          const newDataSource = updateDataSource(dataSource);
+          setDataSource(newDataSource);
+          onChange(newDataSource);
+
+          // 同时更新表单数据
+          formRef.current?.setRowData?.(record.id, {
+            validate: newValue,
+            validatorConfigList: newValidatorConfigList
+          });
+        };
+
+        const handleChange = (id, selectedConfigNo) => {
+          console.log("🚀 ~ handleChange validator:", { id, selectedConfigNo, currentValidate: value });
+          const newValue = value.map(item =>
+            item.id === id ? { ...item, configNo: selectedConfigNo } : item
+          );
+
+          // 找到被修改项的索引
+          const changedIndex = value.findIndex(item => item.id === id);
+          // 更新对应的校验参数配置
+          const currentValidatorConfigList = record.validatorConfigList || [];
+          const newValidatorConfigList = [...currentValidatorConfigList];
+          if (newValidatorConfigList[changedIndex]) {
+            // 重置对应索引的校验参数，因为校验器类型变了
+            newValidatorConfigList[changedIndex] = {
+              configNo: selectedConfigNo,
+              constantParams: [],
+              expressionParams: []
+            };
+          } else {
+            // 如果索引位置不存在，创建新的
+            newValidatorConfigList[changedIndex] = {
+              configNo: selectedConfigNo,
+              constantParams: [],
+              expressionParams: []
+            };
+          }
+          console.log("🚀 ~ handleChange newValidatorConfigList:", newValidatorConfigList);
+
+          // 直接更新 dataSource 中的对应记录
+          const updateDataSource = (data) => {
+            return data.map(item => {
+              if (item.id === record.id) {
+                return {
+                  ...item,
+                  validate: newValue,
+                  validatorConfigList: newValidatorConfigList
+                };
+              }
+              if (item.children) {
+                return {
+                  ...item,
+                  children: updateDataSource(item.children)
+                };
+              }
+              return item;
+            });
+          };
+
+          const newDataSource = updateDataSource(dataSource);
+          setDataSource(newDataSource);
+          onChange(newDataSource);
+
+          // 同时更新表单数据
+          formRef.current?.setRowData?.(record.id, {
+            validate: newValue,
+            validatorConfigList: newValidatorConfigList
+          });
+        };
 
         return (
-          <Select
-            mode="multiple" // 关键修改：启用多选模式
-            placeholder="请选择校验器"
-            allowClear
-            value={value}
-            options={
-              enumVal.list.data?.map(item => ({
-                label: (
-                  <Tooltip
-                    title={item.desc}
-                    overlayStyle={{ maxWidth: 600 }}
-                    placement="left"
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>{item.configNo}</span>
-                      <span
-                        style={{
-                          color: '#999',
-                          marginLeft: 8,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
-                        }}
-                      >
-                        {item.desc}
-                      </span>
-                    </div>
-                  </Tooltip>
-                ),
-                value: item.configNo
-              }))
-            }
-          />
+          <div className="validator-container">
+            {value.map((item, index) => (
+              <div key={item.id} className="validator-form-item">
+                <Select
+                  className="validator-select"
+                  placeholder="请选择校验器"
+                  allowClear
+                  value={item.configNo || undefined}
+                  onChange={(selectedConfigNo) => handleChange(item.id, selectedConfigNo)}
+                  dropdownStyle={{ minWidth: '300px', maxWidth: '400px' }}
+                  options={
+                    enumVal.list.data?.map(enumItem => ({
+                      label: (
+                        <Tooltip
+                          title={enumItem.desc}
+                          overlayStyle={{ maxWidth: 600 }}
+                          placement="left"
+                        >
+                          <div className="validator-option">
+                            <span className="option-config-no">
+                              {enumItem.configNo}
+                            </span>
+                            <span className="option-desc">
+                              {enumItem.desc}
+                            </span>
+                          </div>
+                        </Tooltip>
+                      ),
+                      value: enumItem.configNo
+                    }))
+                  }
+                />
+                <Button
+                  type="dashed"
+                  size="small"
+                  icon={<MinusOutlined />}
+                  onClick={() => handleRemove(item.id)}
+                  className="validator-remove-btn"
+                />
+              </div>
+            ))}
+            <Button
+              type="dashed"
+              size="small"
+              icon={<PlusOutlined />}
+              onClick={handleAdd}
+              className="validator-add-btn"
+            >
+              添加校验器
+            </Button>
+          </div>
         );
       },
     },
     {
       title: '校验参数',
       dataIndex: 'validatorConfigList',
-      width: '20%',
+      width: 300,
+      ellipsis: true,
       renderFormItem: (_, { record }) => {
         console.log("🚀 ~ Index ~ record1:", record)
-        // const params = paramsEnum[record.validate] || []
-        const result = (record.validate || []).map(configNo => {
+        // 适配新的校验器数据格式
+        const validateList = record.validate || [];
+        const result = validateList.map(item => {
+          // 兼容新旧数据格式
+          const configNo = typeof item === 'string' ? item : item.configNo;
           const params = paramsEnum[configNo] || []
           return {
             configNo: configNo,
+            originalConfigNo: configNo, // 保留原始配置号用于显示
             constantParams: params.filter(p => p.type === "constant"),
             expressionParams: params.filter(p => p.type === "expression")
           }
-        })
-        return <ParamsInput params={result} value={record.validatorConfigList} epNo={epNo} validateType={validateType} />
+        }).filter(item => item.configNo); // 过滤掉空的配置号
+
+        return <ParamsInput
+          params={result}
+          value={record.validatorConfigList}
+          onChange={(updatedParams) => {
+            console.log("🚀 ~ EditTableScene ParamsInput onChange:", { recordId: record.id, updatedParams });
+            // 直接更新 dataSource 中的对应记录
+            const updateDataSource = (data) => {
+              return data.map(item => {
+                if (item.id === record.id) {
+                  return {
+                    ...item,
+                    validatorConfigList: updatedParams
+                  };
+                }
+                if (item.children) {
+                  return {
+                    ...item,
+                    children: updateDataSource(item.children)
+                  };
+                }
+                return item;
+              });
+            };
+
+            const newDataSource = updateDataSource(dataSource);
+            console.log("🚀 ~ EditTableScene newDataSource after params update:", newDataSource);
+            setDataSource(newDataSource);
+            onChange(newDataSource);
+
+            // 同时更新表单数据
+            formRef.current?.setRowData?.(record.id, {
+              validatorConfigList: updatedParams
+            });
+          }}
+          epNo={epNo}
+          validateType={validateType}
+        />
       },
       render: (_, record) => {
-        // const params = paramsEnum[record.validate] || []
-        const result = (record.validate || []).map(configNo => {
+        // 适配新的校验器数据格式
+        const validateList = record.validate || [];
+        const result = validateList.map(item => {
+          // 兼容新旧数据格式
+          const configNo = typeof item === 'string' ? item : item.configNo;
           const params = paramsEnum[configNo] || []
           return {
             configNo: configNo,
+            originalConfigNo: configNo, // 保留原始配置号用于显示
             constantParams: params.filter(p => p.type === "constant"),
             expressionParams: params.filter(p => p.type === "expression")
           }
-        })
+        }).filter(item => item.configNo); // 过滤掉空的配置号
+
         console.log("🚀 ~ Index ~ result2:", result)
-        return <ParamsInput params={result} value={record.validatorConfigList} readOnly={true} epNo={epNo} validateType={validateType} />
+        return <ParamsInput
+          params={result}
+          value={record.validatorConfigList}
+          readOnly={true}
+          epNo={epNo}
+          validateType={validateType}
+        />
       },
     },
     {
       title: '操作',
       valueType: 'option',
-      width: 180,
+      width: 150,
       align: 'center',
       fixed: 'right',
       render: (text, record, _, action) => {
@@ -636,9 +897,39 @@ function Index(props) {
     return false
   }
 
+  // 获取所有有子节点的节点ID（用于一键展开）
+  const getAllExpandableNodeIds = (nodes) => {
+    const ids = []
+    const traverse = (nodeList) => {
+      nodeList.forEach(node => {
+        if (node.children && node.children.length > 0) {
+          ids.push(node.id)
+          traverse(node.children)
+        }
+      })
+    }
+    traverse(nodes)
+    return ids
+  }
+
+  // 一键展开所有节点
+  const handleExpandAll = () => {
+    const allExpandableIds = getAllExpandableNodeIds(dataSource)
+    setExpandedRowKeys(allExpandableIds)
+    setHasUserInteracted(true) // 标记用户已交互
+  }
+
+  // 一键折叠所有节点
+  const handleCollapseAll = () => {
+    setExpandedRowKeys([])
+    setHasUserInteracted(true) // 标记用户已交互
+  }
+
   return (
-    <div>
+    <div className="edit-table-scene">
       <EditableProTable
+        scroll={{ x: 1200 }}
+        tableLayout="fixed"
         expandable={{
           indentSize: 10,
           expandedRowKeys,
@@ -648,6 +939,7 @@ function Index(props) {
             } else {
               setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
             }
+            setHasUserInteracted(true) // 标记用户已交互
           },
         }}
         onRow={(record) => {
@@ -657,9 +949,7 @@ function Index(props) {
                 setEditableKey(record.id)
               }
             },
-            style: {
-              cursor: type !== 'view' ? 'pointer' : 'default'
-            }
+            className: type !== 'view' ? 'editable-row' : 'view-row'
           };
         }}
         bordered
@@ -673,9 +963,26 @@ function Index(props) {
         value={dataSource}
         onChange={setDataSource}
         toolBarRender={() => [
+          <Button.Group key="expand-buttons">
+            <Button
+              type="default"
+              onClick={handleExpandAll}
+              icon={<ExpandOutlined />}
+              size="middle">
+              展开全部
+            </Button>
+            <Button
+              type="default"
+              onClick={handleCollapseAll}
+              icon={<ShrinkOutlined />}
+              size="middle">
+              折叠全部
+            </Button>
+          </Button.Group>,
           type !== 'view' && (
             <Button
-              type="dashed"
+              key="add-button"
+              type="primary"
               onClick={() => {
                 const id = `add_0${Date.now()}`
                 const newRecord = {
@@ -688,7 +995,7 @@ function Index(props) {
                 onChange(newDataSource)
               }}
               icon={<PlusOutlined />}>
-              新增
+              新增字段
             </Button>
           ),
         ]}
@@ -718,30 +1025,52 @@ function Index(props) {
           deletePopconfirmMessage: '将同时删除所有子节点，确认删除？',
           // 实时保存
           onValuesChange: (record, recordList) => {
-            if (deletingRef.current) {
-              return
-            }
-            const map = loopConvertDataToMap(treeData)
-            const mergeData = (data) => {
-              if (!record?.name) {
-                return data
-              }
+            // 标记用户已交互，避免自动展开干扰编辑
+            setHasUserInteracted(true)
 
-              const mapItem = map[record.name] || {}
+            const map = loopConvertDataToMap(treeData)
+
+            // 判断是否为首次选择字段名称的逻辑
+            const isFirstTimeSelectingName = (currentItem, changeRecord) => {
+              // 必须是新增行
+              if (currentItem.id.indexOf('add') === -1) return false
+              // 必须是name字段发生了变化
+              if (!changeRecord?.name) return false
+              // 必须是从空值变为有值（首次选择）
+              if (currentItem.name && currentItem.name !== changeRecord.name) return false
+              return true
+            }
+
+            const mergeData = (data) => {
               return data.map((item) => {
-                if (item.id.indexOf('add') > -1 && (item.id === record.id || item.name === record.name)) {
+                // 判断当前行是否匹配变更记录
+                const isCurrentRecord = item.id === record.id
+
+                if (isCurrentRecord && isFirstTimeSelectingName(item, record)) {
+                  // 首次选择字段名称时，自动导入mapItem数据
+                  const mapItem = map[record.name] || {}
                   const newId = generateUUID()
                   return {
                     ...item,
-                    ...mapItem,
+                    ...record, // 保持表单中的所有用户输入
+                    ...mapItem, // 自动导入的字段数据
                     id: newId,
                     content: '',
-                    validate: null,
+                    validate: item.validate || null, // 保持用户设置的校验器
+                    validatorConfigList: item.validatorConfigList || [], // 保持校验参数
                     level: item.level,
                     disabled: true,
                     ...(item.children !== undefined && { children: item.children })
                   }
+                } else if (isCurrentRecord) {
+                  // 其他编辑情况，只更新用户修改的字段，不覆盖已有数据
+                  return {
+                    ...item,
+                    ...record, // 只应用用户的编辑内容
+                    ...(item.children !== undefined && { children: item.children })
+                  }
                 } else {
+                  // 处理子节点
                   if (item.children) {
                     const newChildren = mergeData(item.children);
                     return {

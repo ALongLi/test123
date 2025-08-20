@@ -679,7 +679,7 @@ class Index extends MyBasePage {
       }
     }
     let isDiffCountRate
-    let limitDiffRate = releaseLimitData.diffCountRate
+    let limitDiffRate = releaseLimitData?.diffCountRate
     if (report && reportContent) {
       const { diffCount, totalCount, tripDiffCount, tripTotalCount } = reportContent
 

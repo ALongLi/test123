@@ -77,6 +77,35 @@ const tenantRouteList = [
         ],
       },
       {
+        icon: <AlignCenterOutlined />,
+        label: '引擎接入管理',
+        path: '',
+        key: 'engine-access-manage',
+        id: 'engine-access-manage',
+        children: [
+          {
+            path: 'validator-configuration',
+            label: '校验器管理',
+            role: ['FP43090'],
+            element: lazyLoad(() => import('@/pages/contract/validator-configuration')),
+          },
+          {
+            path: 'validator-configuration/detailsView',
+            label: '校验器配置查看',
+            role: ['FP43090'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/contract/validator-configuration/detailsView')),
+          },
+          {
+            path: 'validator-configuration/details',
+            label: '校验器配置详情',
+            role: ['FP43090'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/contract/validator-configuration/details')),
+          },
+        ],
+      },
+      {
         icon: <FunctionOutlined />,
         label: '函数与视图管理',
         path: 'feature-manage',
