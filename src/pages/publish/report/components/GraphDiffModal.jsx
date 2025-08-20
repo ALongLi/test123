@@ -1,37 +1,20 @@
-import { Card, Modal, Popconfirm, Tooltip } from 'antd'
+import { Modal, Popconfirm } from 'antd'
 
-import { getNodeTypeSelectList, getQConfig } from '@/services/common'
-import { useAsyncEffect, useSetState } from 'ahooks'
-import './index.scss'
-import { diffGraph, getNodeVersionCompare } from '@/services/bypass'
-import FlowDescView from './FlowDescView'
-import { useEffect, useRef, useState } from 'react'
-import { centerGraph, customizedToolBar } from './ToolBar'
-import { registerCustomNode } from './RegisterNode'
-import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
-import { Graph } from '@antv/g6'
-import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
-import ReactDiffViewer from 'react-diff-viewer-esm'
-import { debounce, set } from 'lodash-es'
+import { diffGraph, getNodeVersionCompare } from '@/services/bypass'
+import { getQConfig } from '@/services/common'
 import { FileUnknownOutlined } from '@ant-design/icons'
+import { Graph } from '@antv/g6'
+import { useAsyncEffect, useLocalStorageState, useSetState } from 'ahooks'
+import { debounce } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
+import ReactDiffViewer from 'react-diff-viewer-esm'
+import './index.scss'
+import { registerCustomNode } from './RegisterNode'
+import { centerGraph, customizedToolBar } from './ToolBar'
+import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
+import { getToolTipDetail } from './ToolTip/nodeToolTip'
 
-const ruleTypeEnum = {
-  fastRule: '规则',
-  feature: '特征',
-  scenes: '场景契约',
-  attribute: '属性',
-  sceneAttribute: '场景属性',
-  standardAttribute: '标准属性',
-}
-
-const style = {
-  width: '300vw',
-  height: '300vh',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-}
 const formatDiffValue = (value) => {
   if (value == null) return ''
   if (typeof value === 'string') {
@@ -47,7 +30,10 @@ const formatDiffValue = (value) => {
 export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, graphSampleId }) {
   const selectedNodeRef = useRef()
   const eventPointRef = useRef()
-  const [open, setOpen] = useState(() => tracelogVisible)
+  // const [open, setOpen] = useState(() => tracelogVisible)
+  const [open, setOpen] = useLocalStorageState(' tracelog-tips', {
+    defaultValue: true,
+  })
 
   const [selectedNode, setSelectedNode] = useState()
 
@@ -472,7 +458,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
   }
 
   useEffect(() => {
-    setOpen(tracelogVisible)
+    // setOpen(tracelogVisible)
   }, [tracelogVisible])
 
   return (
