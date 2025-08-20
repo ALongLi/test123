@@ -229,6 +229,10 @@ class Index extends MyBasePage {
     if (getPuhlishEvent(reportData) && 'PENDING' == this.state.currentTar.status) {
       puhlishEvent = 'FIRST_PASSED'
     }
+    if (status == 'REJECTED') {
+      // 拒绝时，还用旧的逻辑
+      puhlishEvent = getReleaseOrderEvent(status)
+    }
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
