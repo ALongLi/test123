@@ -99,22 +99,22 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_model:view', 'B00000298'])) {
+        if (isCanOption(roles, ['FP43090'])) {
           arr.push(
             <LinkButton
               key="view"
-              onClick={()=>{window.open(`/business-contract/validator-configuration/detailsView?ruleNo=${record.configNo}`)}}
+              onClick={() => { window.open(`/validator-configuration/detailsView?ruleNo=${record.configNo}`) }}
             >
               查看
             </LinkButton>
           )
         }
-        if (isCanOption(roles, ['nse_model:edit', 'B00000299'])) {
+        if (isCanOption(roles, ['FP43091'])) {
           arr.push(
             ...[
               <LinkButton
                 key="copy"
-                onClick={()=>{window.open(`/business-contract/validator-configuration/details?type=copy&ruleNo=${record.configNo}`)}}
+                onClick={() => { window.open(`/validator-configuration/details?type=copy&ruleNo=${record.configNo}`) }}
               >
                 复制
               </LinkButton>
@@ -291,9 +291,9 @@ function TableList(props) {
               key="create"
               type="primary"
               id="btnFeatureAdd"
-              disabled={!isCanOption(roles, ['B00000299'])}
+              disabled={!isCanOption(roles, ['FP43091'])}
               onClick={() => {
-                window.open(`/business-contract/validator-configuration/details?type=add`)
+                window.open(`/validator-configuration/details?type=add`)
               }}>
               新建
             </Button>,
@@ -312,12 +312,12 @@ function TableList(props) {
           let arr = []
           arr.push(
             ...[
-              <AuthWrapper key="handle" auth={['B00000300']}>
+              <AuthWrapper key="handle" auth={['FP43091']}>
                 <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </AuthWrapper>,
-              <AuthWrapper key="handle" auth={['B00000299']}>
+              <AuthWrapper key="handle" auth={['FP43091']}>
                 <Button
                   key="show"
                   id="btnBatchOnline"

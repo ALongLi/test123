@@ -1,19 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { Input, Row, Typography, TreeSelect } from 'antd';
+import { Input, Row, Typography, TreeSelect, Card, Space, Divider } from 'antd';
 import { queryFieldList } from '@/services/business-contract'
-const { Text } = Typography;
+import './ParamsInput.scss'
+const { Text, Title } = Typography;
 const { TextArea } = Input;
 
 const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, validateType }) => {
   if (!params || params.length === 0) return null;
   const [treeData, setTreeData] = useState([])
-  console.log("🚀 ~ treeData:", treeData)
+  console.log("🚀 ~ ParamsInput props:", { params, value, readOnly })
+
+  // 为每个参数配置添加唯一标识
+  const paramsWithIds = params.map((config, index) => ({
+    ...config,
+    uniqueId: `${config.configNo}_${index}` // 为重复的配置号创建唯一标识
+  }));
+
   // 合并初始化逻辑
   const [configValues, setConfigValues] = useState(() =>
-    params.map(config => {
-      const saved = value.find(v => v.configNo === config.configNo);
+    paramsWithIds.map((config, index) => {
+      // 使用索引匹配，确保多个相同configNo的校验器能正确对应
+      const saved = value[index] || {};
       return {
         configNo: config.configNo,
+        uniqueId: config.uniqueId,
         constantParams: padArray(
           saved?.constantParams || [],
           config.constantParams?.length || 0
@@ -28,10 +38,12 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
 
   // 单一同步effect (关键修复)
   useEffect(() => {
-    const newValues = params.map(config => {
-      const saved = value.find(v => v.configNo === config.configNo) || {};
+    const newValues = paramsWithIds.map((config, index) => {
+      // 使用索引匹配，确保多个相同configNo的校验器能正确对应
+      const saved = value[index] || {};
       return {
         configNo: config.configNo,
+        uniqueId: config.uniqueId,
         constantParams: padArray(
           saved.constantParams || [],
           config.constantParams?.length || 0
@@ -50,10 +62,10 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
   }, [params, value]); // 同时监听两个依赖
 
   // 输入变化处理
-  const handleChange = (configNo, type, index, newValue) => {
+  const handleChange = (uniqueId, type, index, newValue) => {
     setConfigValues(prev => {
       const updated = prev.map(config => {
-        if (config.configNo !== configNo) return config;
+        if (config.uniqueId !== uniqueId) return config;
 
         const newParams = [...config[type]];
         newParams[index] = newValue;
@@ -64,6 +76,7 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
         };
       });
       // 通知父组件变化
+      console.log("🚀 ~ ParamsInput handleChange:", { uniqueId, type, index, newValue, updated });
       onChange?.(updated);
       return updated;
     });
@@ -98,47 +111,49 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
     if (params.length === 0) return null;
 
     return (
-      <div style={{ marginBottom: 16 }}>
-        <Text strong>{title}</Text>
-        <div style={{ marginTop: 8 }}>
+      <div className="param-group">
+        <div className="param-group-header">
+          <div className={`param-group-indicator ${type === 'constantParams' ? 'constant' : 'expression'}`} />
+          <Text strong className="param-group-title">
+            {title}
+          </Text>
+        </div>
+        <Space direction="vertical" size="small" className="param-space">
           {params.map((param, idx) => {
             console.log("🚀 ~ {params.map ~ param:", param)
             // 固定值参数使用TextArea
             if (type === 'constantParams') {
               return (
-                <div key={`${type}-${config.configNo}-${idx}`} style={{ marginBottom: 8 }}>
+                <div key={`${type}-${config.uniqueId}-${idx}`} className="param-item">
+                  <Text className="param-label">
+                    {param.desc || `参数 ${idx + 1}`}
+                  </Text>
                   <TextArea
                     rows={1}
-                    style={{ width: '100%' }}
+                    className="param-input"
                     value={values[idx] || ''}
                     onChange={(e) =>
-                      handleChange(config.configNo, type, idx, e.target.value)
+                      handleChange(config.uniqueId, type, idx, e.target.value)
                     }
-                    placeholder={param.desc || param.example || ''}
+                    placeholder={param.example || '请输入固定值参数'}
                     readOnly={readOnly}
                   />
                 </div>
               );
             }
-            // 表达式参数使用Input并单独一行
+            // 表达式参数使用TreeSelect
             return (
-              <div key={`${type}-${config.configNo}-${idx}`} style={{ marginBottom: 8 }}>
-                {/* <Input
-                  style={{ width: '100%' }}
-                  value={values[idx] || ''}
-                  onChange={(e) =>
-                    handleChange(config.configNo, type, idx, e.target.value)
-                  }
-                  placeholder={param.desc || param.example || ''}
-                  readOnly={readOnly}
-                /> */}
+              <div key={`${type}-${config.uniqueId}-${idx}`} className="param-item">
+                <Text className="param-label">
+                  {param.desc || `表达式 ${idx + 1}`}
+                </Text>
                 <TreeSelect
-                  style={{ width: '100%' }}
+                  className="param-tree-select"
                   value={values[idx] || undefined}
                   onChange={(value) =>
-                    handleChange(config.configNo, type, idx, value)
+                    handleChange(config.uniqueId, type, idx, value)
                   }
-                  placeholder={param.desc || param.example || ''}
+                  placeholder={param.example || '请选择字段'}
                   readOnly={readOnly}
                   showSearch
                   allowClear
@@ -147,51 +162,56 @@ const ParamsInput = ({ params, value = [], onChange, readOnly = false, epNo, val
                   onSearch={treeSelectSearch}
                   treeDefaultExpandAll={true}
                   fieldNames={{ label: 'label', value: 'value', children: 'children' }}
-                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  dropdownStyle={{
+                    maxHeight: 300,
+                    overflow: 'auto',
+                    borderRadius: '6px',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.12)'
+                  }}
                 />
-
               </div>
             );
           })}
-        </div>
+        </Space>
       </div>
     );
   };
 
   return (
-    <div style={{ padding: 12 }}>
-      {params.map((config) => {
-        const configValue = configValues.find(v => v.configNo === config.configNo) || {};
+    <div className="params-input">
+      <Space direction="vertical" size="small" className="param-space">
+        {paramsWithIds.map((config, index) => {
+          const configValue = configValues.find(v => v.uniqueId === config.uniqueId) || {};
 
-        return (
-          <div
-            key={String(config.configNo)}
-            style={{
-              marginBottom: 12,
-              paddingBottom: 8,
-              borderBottom: params.length > 1 ? '1px dashed #e0e0e0' : 'none'
-            }}
-          >
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>
-              校验器: {config.configNo}
-            </Text>
+          return (
+            <Card
+              key={config.uniqueId}
+              className="config-card"
+              bodyStyle={{ padding: '16px' }}
+            >
+              <div className="config-header">
+                <Title level={5} className="config-title">
+                  校验器: {config.originalConfigNo || config.configNo}
+                </Title>
+              </div>
 
-            {renderParamGroup(
-              config,
-              'constantParams',
-              '固定值参数',
-              configValue.constantParams || []
-            )}
+              {renderParamGroup(
+                config,
+                'constantParams',
+                '固定值参数',
+                configValue.constantParams || []
+              )}
 
-            {renderParamGroup(
-              config,
-              'expressionParams',
-              '表达式参数',
-              configValue.expressionParams || []
-            )}
-          </div>
-        );
-      })}
+              {renderParamGroup(
+                config,
+                'expressionParams',
+                '表达式参数',
+                configValue.expressionParams || []
+              )}
+            </Card>
+          );
+        })}
+      </Space>
     </div>
   );
 };

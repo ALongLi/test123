@@ -16,6 +16,7 @@ import {
   Upload,
   message
 } from 'antd'
+const { Option } = Select
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
@@ -79,15 +80,30 @@ export const processOutputValidators = (fields) => {
   return fields.map(field => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validate, params, ...restField } = field
-    const validatorConfigList = []
-    if (validate) {
-      validatorConfigList.push(...(Array.isArray(params) ? params : [params]))
-    }
+
+    // 过滤掉 configNo 为空的校验器配置
+    const filteredValidatorConfigList = (field.validatorConfigList || []).filter(config =>
+      config.configNo && config.configNo.trim() !== ''
+    )
+
+    // 同时过滤掉 validate 字段中的空配置
+    const filteredValidate = Array.isArray(field.validate)
+      ? field.validate.filter(item => {
+        const configNo = typeof item === 'string' ? item : item.configNo;
+        return configNo && configNo.trim() !== '';
+      })
+      : field.validate
+
     const result = {
       ...restField,
-      validatorConfigList: validatorConfigList.length ? validatorConfigList : [],
+      // 使用过滤后的校验器配置列表
+      validatorConfigList: filteredValidatorConfigList,
+      // 使用过滤后的校验器列表
+      validate: filteredValidate,
+      // 强制设置 validatorConfigs 为空对象
       validatorConfigs: {}
     }
+
     if (hasChildren) {
       result.children = processOutputValidators(field.children)
     }
@@ -123,7 +139,6 @@ const Details = (props) => {
   console.log("🚀 ~ Details ~ props:", props)
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
-    debugger
     const requestFields = processInputValidators(props.details.requestFields || [])
     console.log("🚀 ~ const[details,setDetail]=useState ~ requestFields:", requestFields)
     const resultFields = processInputValidators(props.details.resultFields || [])
@@ -182,6 +197,11 @@ const Details = (props) => {
     const requestFields = values?.requestFields || []
     const resultFields = values?.resultFields || []
     await inputTableRef?.current?.checkForm()
+
+    // 处理字段，确保validatorConfigs为空对象
+    const processedRequestFields = processOutputValidators(requestFields || [])
+    const processedResultFields = processOutputValidators(resultFields || [])
+
     let param = {
       epNo: values.epNo,
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
@@ -189,8 +209,8 @@ const Details = (props) => {
       desc: values.desc,
       richTextDesc: values.richTextDesc,
       condition: convertExpressionToStr(values.condition),
-      requestFields: loopConvertField(requestFields || []),
-      resultFields: loopConvertField(resultFields || []),
+      requestFields: loopConvertField(processedRequestFields),
+      resultFields: loopConvertField(processedResultFields),
       comment: values.comment,
     }
     if (type == 'edit') {

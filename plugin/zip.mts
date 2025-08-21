@@ -1,3 +1,4 @@
+
 import { PluginOption } from 'vite'
 import fs from 'fs'
 import path from 'path'
@@ -79,4 +80,3 @@ export default function zipPack(options?: Options): PluginOption {
   }
 }
 // export default function zipPack
-

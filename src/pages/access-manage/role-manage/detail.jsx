@@ -40,7 +40,6 @@ function Detail({ goto, query }) {
 
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
-  console.log('details', details)
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
   // 功能权限组列表
   const [accessGroupList, setAccessGroupList] = useState([])
@@ -81,7 +80,6 @@ function Detail({ goto, query }) {
     // 存权限组的list
     setAccessGroupList(accessGroupBody)
     const { body: dataGroupBody } = await getAllDomains()
-    console.log('dataGroupBody', dataGroupBody)
     // 存数据权限的list
     setDataGroupList(dataGroupBody)
 
@@ -275,6 +273,7 @@ function Detail({ goto, query }) {
     const getRoleName = async () => {
       const { body: accountInfo } = await getEmpInfo({ account: value })
       const { name, account, empCode } = accountInfo
+
       if (name && account && empCode) {
         const data = [
           {
@@ -290,8 +289,6 @@ function Detail({ goto, query }) {
   }
   const handleSearch = (newValue) => {
     if (newValue) {
-      console.log('newValue', newValue)
-
       fetchRoleReview(newValue, setRolePreviewList)
     } else {
       setRolePreviewList([])

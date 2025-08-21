@@ -4,7 +4,7 @@ import TableList from '@/views/contract/validator-configuration'
 
 @MyHocPage
 class Index extends Component {
-  static menuRule = ['B00000298'] //菜单权限所用字段
+  static menuRule = ['FP43090'] //菜单权限所用字段
   render() {
     const {
       userInfo: { roles },

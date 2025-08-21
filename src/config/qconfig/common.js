@@ -82,7 +82,7 @@ export const common = {
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
     BIZ_SCENE_CONTRACT: 'business-contract/scene/detailsView',
-    VALIDATOR: 'business-contract/validator-configuration/detailsView',
+    VALIDATOR: 'validator-configuration/detailsView',
     EVENT_SPLIT_CONFIG: 'tool/event-split/detailsView',
   },
   //#发布单中用到的类型
@@ -132,7 +132,7 @@ export const common = {
     BACKSTOP_RULE: 'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
-    VALIDATOR: 'business-contract/validator-configuration/detailsView',
+    VALIDATOR: 'validator-configuration/detailsView',
     BIZ_SCENE_CONTRACT: 'business-contract/scene/detailsView',
     EVENT_SPLIT_CONFIG: 'tool/event-split/detailsView',
   },
