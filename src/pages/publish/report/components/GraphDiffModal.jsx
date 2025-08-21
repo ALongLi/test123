@@ -14,6 +14,7 @@ import { registerCustomNode } from './RegisterNode'
 import { centerGraph, customizedToolBar } from './ToolBar'
 import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
+import { isFullScreen } from '@/utils'
 
 const formatDiffValue = (value) => {
   if (value == null) return ''
@@ -270,7 +271,8 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       Modal.info({
         title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
         width: '80%',
-        zIndex: 1005,
+        zIndex: 1015,
+        getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
         forceRender: true,
 
         content: (
