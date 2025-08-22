@@ -254,51 +254,6 @@ export const reportColumns = (req, isNSETarNO) => {
       ...[
         {
           title: (
-            <Tooltip title="区别于default的异常个数(服务查询异常，参数异常等)">
-              <span>
-                异常个数
-                <QuestionCircleOutlined className="ml3" />
-              </span>
-            </Tooltip>
-          ),
-          dataIndex: 'expCount',
-        },
-        {
-          title: (
-            <Tooltip title="异常个数对应的事件数去重">
-              <span>
-                异常事件数
-                <QuestionCircleOutlined className="ml3" />
-              </span>
-            </Tooltip>
-          ),
-          dataIndex: 'expEventCount',
-        },
-        {
-          title: (
-            <Tooltip title="异常事件中一分钟抽样一笔">
-              <span>
-                异常事抽样
-                <QuestionCircleOutlined className="ml3" />
-              </span>
-            </Tooltip>
-          ),
-          key: 'action',
-          render: (record) => (
-            <div className="w40">
-              <Space size="middle">
-                {record?.expEventCount > 0 && (
-                  <Button type="primary" size="small">
-                    <a className="errorEvent">查看</a>
-                  </Button>
-                )}
-              </Space>
-            </div>
-          ),
-        },
-
-        {
-          title: (
             <Tooltip>
               <span>
                 旁路结果校验不通过量

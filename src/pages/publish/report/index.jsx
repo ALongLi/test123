@@ -685,9 +685,10 @@ class Index extends MyBasePage {
     })
   }
 
-  changeToggleTotalDiff = (radioValue) => {
+  changeToggleTotalDiff = () => {
+    const { toggleTotalDiff } = this.state
     this.setState({
-      toggleTotalDiff: true,
+      toggleTotalDiff: !toggleTotalDiff,
     })
   }
 
@@ -743,7 +744,7 @@ class Index extends MyBasePage {
             </div>
           )}
 
-          <div className="mb10 fs16 fwb flex justify-between">
+          <div className="mb10 fs16 fwb flex justify-between text-[#1890ff]">
             旁路验证报告
             <div className="flex  cursor-pointer  feedback-btn ">
               内容是否对您有用？

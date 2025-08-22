@@ -366,6 +366,7 @@ export const getDetailLink = (ruleType, ruleNo = '') => {
   // if (ruleType === 'scene') {
   //   return `${link}/detailsView?sceneCode=${ruleNo}&type=view`
   // }
+  if (!link) return ''
   return `${link}/detailsView?ruleNo=${ruleNo}`
 }
 

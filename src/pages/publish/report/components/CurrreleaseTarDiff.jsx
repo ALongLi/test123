@@ -7,14 +7,6 @@ import GraphDiffModal from './GraphDiffModal'
 import './index.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 
-const ruleTypeEnum = {
-  fastRule: '规则',
-  feature: '特征',
-  scenes: '场景契约',
-  attribute: '属性',
-  sceneAttribute: '场景属性',
-  standardAttribute: '标准属性',
-}
 export default function CurrreleaseTarDiff({ siteReport }) {
   const { reportDetails, functionContextLossDetails } = siteReport
 
@@ -28,7 +20,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
   const columnsFeatAttr = [
     {
       title: '差异原因',
-      dataIndex: 'type',
+      dataIndex: 'reasonConfigs',
       width: 350,
       render: (text, { isAssociationReleaseOrder, reasonConfigs }) => {
         if (isAssociationReleaseOrder) {
@@ -67,6 +59,23 @@ export default function CurrreleaseTarDiff({ siteReport }) {
           )
         }
       },
+
+      // render: (text, row, index) => {
+      //   const obj = {
+      //     children: '111',
+      //     props: {},
+      //   }
+
+      //   // 合并相同内容的单元格
+      //   if (index === 0 || reportDetails[index - 1].reasonConfigs.length != 0) {
+      //     const count = reportDetails.filter((item) => item.reasonConfigs.length != 0).length
+      //     obj.props.rowSpan = count
+      //   } else {
+      //     obj.props.rowSpan = 0
+      //   }
+
+      //   return obj
+      // },
     },
     {
       title: '请求来源',
@@ -76,6 +85,21 @@ export default function CurrreleaseTarDiff({ siteReport }) {
     {
       title: '接入点',
       dataIndex: 'epNo',
+      // render: (text, row, index) => {
+      //   const obj = {
+      //     children: text,
+      //     props: {},
+      //   }
+      //   // 合并相同内容的单元格
+      //   if (index === 0 || reportDetails[index - 1].epNo !== text) {
+      //     const count = reportDetails.filter((item) => item.epNo === text).length
+      //     obj.props.rowSpan = count
+      //   } else {
+      //     obj.props.rowSpan = 0
+      //   }
+
+      //   return obj
+      // },
     },
 
     {

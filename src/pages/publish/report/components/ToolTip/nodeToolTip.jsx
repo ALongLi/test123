@@ -1,21 +1,39 @@
-export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
-  let link = ruleTypeEnum[ruleType]?.link
-  if (link?.length == 0) return '' //部分节点没有跳链
+// export const getDetailLink = (ruleTypeEnum, ruleType, ruleNo = '') => {
+//   let link = ruleTypeEnum[ruleType]?.link
+//   if (link?.length == 0) return '' //部分节点没有跳链
 
-  let noDetailArr = ['attribute']
-  if (noDetailArr.includes(ruleType)) {
-    //没有详情页，直接跳转列表页
-    return link
-  }
-  return `${link}/detailsView?ruleNo=${ruleNo}`
-}
+import { getDetailLink } from '@/utils/common'
+
+//   let noDetailArr = ['attribute']
+//   if (noDetailArr.includes(ruleType)) {
+//     //没有详情页，直接跳转列表页
+//     return link
+//   }
+//   return `${link}/detailsView?ruleNo=${ruleNo}`
+// }
 
 export const getToolTipDetail = (modelItem) => {
-  const { id, nodeName, nodeType: type, descriptions } = modelItem.getModel()
+  const { id, nodeType: type, descriptions } = modelItem.getModel()
 
   const descriptionsHtml =
     descriptions
-      ?.map(({ field, msg }) => {
+      ?.map(({ field, msg, nodeName, nodeType }) => {
+        if (nodeType && getDetailLink(nodeType, nodeName)) {
+          // 节点类型存在
+          return `
+          <div style="display:flex">
+            <div style="flex-shrink: 0;width:90px;text-align:right;white-space: nowrap"> ${field}： </div>
+            <div>
+                <a
+                  key="view"
+                  target="_blank"
+                  href="${getDetailLink(nodeType, nodeName)}"
+                  rel="noreferrer">
+                  ${msg}
+                </a>
+            </div>
+          </div>`
+        }
         return `
     <div style="display:flex">
       <div style="flex-shrink: 0;width:90px;text-align:right;white-space: nowrap"> ${field}： </div>
