@@ -1,5 +1,15 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2025-07-17 17:13:27
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2025-08-22 14:37:14
+ * @FilePath: \cloudweb\src\components\CodeEditor\utils.jsx
+ * @Description: 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 import { js_beautify } from 'js-beautify'
 
+// CodeEditor编辑器正则匹配
 export default function beautify(code) {
   let val = js_beautify(code, {
     e4x: false,
