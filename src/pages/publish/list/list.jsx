@@ -682,14 +682,14 @@ class List extends MyBasePage {
           url: url,
           method: 'GET',
         })
-        reportContent = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-        })
+        // reportContent = await this.fetchData({
+        //   url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
+        //   method: 'GET',
+        // })
         const reportDataV2 = (await this.queryReportV2(releaseTarNo)) || {}
 
         reportData = {
-          ...reportContent.body,
+          // ...reportContent.body,
 
           ...reportDataV2,
         }

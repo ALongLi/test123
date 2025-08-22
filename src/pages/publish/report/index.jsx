@@ -120,7 +120,7 @@ class Index extends MyBasePage {
       }
       // () => {}
     )
-    await this.queryReportByScene()
+    // await this.queryReportByScene()
   }
   componentDidUpdate = () => {
     this.isRenderEchart
@@ -869,7 +869,8 @@ class Index extends MyBasePage {
               {<DiffStat platform={radioValue} tenantId={tenantId} />}
             </>
           )}
-          {divideRadioValue == 'SCENE' && (
+          {/* 场景不需要了 */}
+          {/* {divideRadioValue == 'SCENE' && (
             <>
               <SceneTable
                 sceneData={sceneData}
@@ -899,7 +900,7 @@ class Index extends MyBasePage {
                 </>
               )}
             </>
-          )}
+          )} */}
         </div>
       </div>
     )

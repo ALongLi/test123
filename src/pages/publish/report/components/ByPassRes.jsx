@@ -123,8 +123,17 @@ export default function ByPassRes({ reportData, radioValue }) {
               ， 需增加产品审批
             </div>
             <div>
-              <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-              {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
+              {relatedDiffCount != 0 ? (
+                <>
+                  <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+                  {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
+                </>
+              ) : (
+                <>
+                  <span>当前发布单差异：</span>
+                  当前发布单无关联差异
+                </>
+              )}
             </div>
 
             <div>
@@ -138,8 +147,17 @@ export default function ByPassRes({ reportData, radioValue }) {
       return (
         <div>
           <div>
-            <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-            {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
+            {relatedDiffCount != 0 ? (
+              <>
+                <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+                {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
+              </>
+            ) : (
+              <>
+                <span>当前发布单差异：</span>
+                当前发布单无关联差异
+              </>
+            )}
           </div>
 
           <div>
