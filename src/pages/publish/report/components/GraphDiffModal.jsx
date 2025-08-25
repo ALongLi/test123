@@ -478,7 +478,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
               title={
                 <>
                   <p>从最终结果旁路与生产的不一致追溯到各个上游节点的变化</p>
-                  <p>其中高亮节点表示配置可能发生变更</p>
+                  <p>其中高亮节点需重点关注</p>
                   <p>双击可查看生产与旁路比对值</p>
                 </>
               }
