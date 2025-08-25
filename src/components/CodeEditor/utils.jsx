@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-07-17 17:13:27
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-08-22 14:37:14
+ * @LastEditTime: 2025-08-25 20:11:40
  * @FilePath: \cloudweb\src\components\CodeEditor\utils.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -42,8 +42,9 @@ export default function beautify(code) {
   // .replaceAll(/\*\*\s*\n+\s*(?=[a-zA-Z])/g, '\n**'); // 合并 ** 后的换行，保留行首
   val = val
   // 修复条件表达式前的多余换行和空格
-  .replaceAll(/\*\*[\s\n]*/g, '**')
+  .replaceAll(/\*\*[ \t]*/g, '**')
   // 调整条件间的连接符格式（换行+空格）
+  .replaceAll(/\|\|\s*(\*{6,})/g, ' ||\n     $1')
   .replaceAll(/\|\|\s*\*\*/g, ' ||\n     **')
   // 修复第一行的多余空格
   .replace(/(jbx_income_base)\s+>=/g, '$1 >=');
