@@ -11,7 +11,7 @@ export const reportTypeDesc = {
   },
   needSecondReview: {
     label: '请谨慎发布',
-    color: '#ef4444', //#ef4444
+    color: 'rgb(239 68 68)', //#ef4444
   },
 
   addBypassTime: {

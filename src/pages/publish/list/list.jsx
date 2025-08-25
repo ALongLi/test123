@@ -630,7 +630,7 @@ class List extends MyBasePage {
     let url = 'bypass_monitor/configs/bypass/report/queryV2'
 
     let params = {
-      includeDetail: true,
+      includeDetail: false,
       releaseTarNo: releaseTarNo,
     }
     if (isTeant) {
