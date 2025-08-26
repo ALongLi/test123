@@ -450,15 +450,15 @@ export default function Diffstat(props) {
         {
           title: '旁路',
           children: [
-            {
-              title: '事件时间',
-              dataIndex: 'requestTime',
-            },
-            {
-              title: '事件ID',
-              dataIndex: 'requestTime',
-              render: (value, row) => row?.bypassSample?.eventId,
-            },
+            // {
+            //   title: '事件时间',
+            //   dataIndex: 'requestTime',
+            // },
+            // {
+            //   title: '事件ID',
+            //   dataIndex: 'requestTime',
+            //   render: (value, row) => row?.bypassSample?.eventId,
+            // },
             {
               title: state.subTitle,
               width: 120,
@@ -486,15 +486,15 @@ export default function Diffstat(props) {
         {
           title: '生产',
           children: [
-            {
-              title: '事件时间',
-              dataIndex: 'requestTime',
-            },
-            {
-              title: '事件ID',
-              dataIndex: 'requestTime',
-              render: (value, row) => row?.onlineSample?.eventId,
-            },
+            // {
+            //   title: '事件时间',
+            //   dataIndex: 'requestTime',
+            // },
+            // {
+            //   title: '事件ID',
+            //   dataIndex: 'requestTime',
+            //   render: (value, row) => row?.onlineSample?.eventId,
+            // },
             {
               title: state.subTitle,
               width: 120,
@@ -607,7 +607,7 @@ export default function Diffstat(props) {
       </div>
 
       <Modal
-        width={1200}
+        width={800}
         title="抽样"
         open={modalVisible}
         maskClosable={false}

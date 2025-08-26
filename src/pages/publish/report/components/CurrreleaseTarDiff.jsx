@@ -76,7 +76,18 @@ export default function CurrreleaseTarDiff({ siteReport }) {
 
       render: (text, record, index) => {
         const obj = {
-          children: text ? '当前发布单配置变更' : '未关联发布单',
+          children: text ? (
+            '当前发布单配置变更'
+          ) : (
+            <>
+              <span>
+                未关联发布单
+                <Tooltip title="系统无法关联到具体发布单的差异事件，建议关注">
+                  <QuestionCircleOutlined />
+                </Tooltip>
+              </span>
+            </>
+          ),
           props: {},
         }
         // Calculate rowSpan
@@ -93,7 +104,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
           return (
             <div className="flex">
               {/* 为空的未关联发布单做一下区别展示 */}
-              <div className="w-[80px]">配置变更：</div>
+              <div className="w-[110px]">配置变更：</div>
               <div>
                 {reasonConfigs.map((item, index) => {
                   return (
