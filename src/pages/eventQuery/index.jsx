@@ -452,7 +452,7 @@ function Index({ roles, tenantDomain }) {
         showTime: {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
         },
-        allowClear:false,
+        allowClear:true,
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
