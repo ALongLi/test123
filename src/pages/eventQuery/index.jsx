@@ -447,10 +447,12 @@ function Index({ roles, tenantDomain }) {
       valueType: 'dateTimeRange',
       //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
+
       fieldProps: {
         showTime: {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
         },
+        allowClear:true,
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
@@ -486,7 +488,14 @@ function Index({ roles, tenantDomain }) {
         }
 
       },
-
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
       initialValue: [startTime, endTime],
     },
   ]

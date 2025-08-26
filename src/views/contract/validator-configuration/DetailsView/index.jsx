@@ -402,7 +402,7 @@ const Details = (props) => {
             <Button
               type="primary"
               onClick={() => {
-                goto('/business-contract/scene')
+                goto('/validator-configuration')
               }}>
               返回列表页
             </Button>
@@ -443,7 +443,7 @@ const Details = (props) => {
       <CommonHistoryList
         historyType="VALIDATOR"
         ruleNo={details?.configNo}
-        editAuth={isCanOption(roles, ['B00000299'])}
+        editAuth={isCanOption(roles, ['FP43091'])}
       />
       <ModalTest
         visible={isModalVisible}
