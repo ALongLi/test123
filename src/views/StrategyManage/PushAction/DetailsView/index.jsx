@@ -95,7 +95,8 @@ const DetailsView = (props) => {
         <NewAndOr
           data={details?.conditionExpression || ''}
           highlightID={[]}
-          mode='view'
+          configType="PUSH_ACTION"
+          mode="view"
         />
       </Card>
       {/* <Card

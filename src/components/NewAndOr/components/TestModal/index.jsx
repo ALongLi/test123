@@ -132,7 +132,10 @@ export default function Index(props) {
       item.params = ''
       return item
     })
-    setDataSource([])
+    const dataDef = cloneDeep(defaultData)
+    setEditableRowKeys([dataDef[0].id])
+
+    setDataSource(dataDef)
   }
   const getTestHistory = async () => {
     if (!configNo) {
@@ -202,7 +205,7 @@ export default function Index(props) {
                   submitGraphData.conditions.forEach((item) => {
                     item.conditions.forEach((item2) => {
                       const { id, leftValue, leftType } = item2
-                      if (highlightID[id]!=undefined) {
+                      if (highlightID[id] != undefined) {
                         // 高亮的id，运行了，找到运行时的值
                         item2.runtimeValue = testParameters?.[leftValue]
                         //
@@ -309,7 +312,7 @@ export default function Index(props) {
               submitGraphData.conditions.forEach((item) => {
                 item.conditions.forEach((item2) => {
                   const { id, leftValue, leftType } = item2
-                  if (conditionResults[id]!=undefined) {
+                  if (conditionResults[id] != undefined) {
                     // 高亮的id，运行了，找到运行时的值
                     item2.runtimeValue = testParameters?.[leftValue]
                     //
