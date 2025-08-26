@@ -17,7 +17,73 @@ export default function CurrreleaseTarDiff({ siteReport }) {
   const [tracelogVisible, setTracelogVisible] = useState(false)
   // const [, setRowData] = useState({})
 
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 20 })
+
+  const handleTableChange = (pagination) => {
+    setPagination(pagination)
+  }
+  const getRowSpan = (data, index, obj) => {
+    const currentPageData = data.slice(
+      (pagination.current - 1) * pagination.pageSize,
+      pagination.current * pagination.pageSize
+    )
+
+    const currentItem = currentPageData[index]
+    if (!currentItem) return 0
+
+    if (
+      // index === 0 ||
+      currentPageData[index]?.isAssociationReleaseOrder !=
+      currentPageData[index - 1]?.isAssociationReleaseOrder
+    ) {
+      let rowSpan = 1
+      for (let i = index + 1; i < currentPageData.length; i++) {
+        if (
+          currentPageData[i].isAssociationReleaseOrder ==
+          currentPageData[index].isAssociationReleaseOrder
+        ) {
+          rowSpan++
+        } else {
+          break
+        }
+      }
+      obj.props.rowSpan = rowSpan
+    } else {
+      obj.props.rowSpan = 0
+    }
+    return obj
+  }
+
   const columnsFeatAttr = [
+    {
+      title: '差异类型',
+      dataIndex: 'isAssociationReleaseOrder',
+      width: 350,
+      // render: (text, { isAssociationReleaseOrder, reasonConfigs }) => {
+      //   if (isAssociationReleaseOrder) {
+      //     return '配置变更引起的差异'
+      //   } else {
+      //     return (
+      //       <span>
+      //         非配置变更引起的差异
+      //         {/* <Tooltip title="系统无法关联到具体发布单的差异事件，建议关注">
+      //           <QuestionCircleOutlined />
+      //         </Tooltip> */}
+      //       </span>
+      //     )
+      //   }
+      // },
+
+      render: (text, record, index) => {
+        const obj = {
+          children: text ? '当前发布单配置变更' : '未关联发布单',
+          props: {},
+        }
+        // Calculate rowSpan
+        getRowSpan(reportDetails, index, obj)
+        return obj
+      },
+    },
     {
       title: '差异原因',
       dataIndex: 'reasonConfigs',
@@ -50,12 +116,27 @@ export default function CurrreleaseTarDiff({ siteReport }) {
           )
         } else {
           return (
-            <span>
-              无关联发布单
-              <Tooltip title="系统无法关联到具体发布单的差异事件，建议关注">
-                <QuestionCircleOutlined />
-              </Tooltip>
-            </span>
+            <div className="flex">
+              {/* 为空的未关联发布单做一下区别展示 */}
+              <div>
+                {reasonConfigs.map((item, index) => {
+                  return (
+                    <>
+                      <div>
+                        {item.typeDesc}
+                        <a
+                          key="view"
+                          target="_blank"
+                          href={getDetailLink(item.configType, item.configName)}
+                          rel="noreferrer">
+                          {item.configName}
+                        </a>
+                      </div>
+                    </>
+                  )
+                })}
+              </div>
+            </div>
           )
         }
       },
@@ -293,7 +374,9 @@ export default function CurrreleaseTarDiff({ siteReport }) {
                 }
                 dataSource={reportDetails}
                 columns={columnsFeatAttr}
-                pagination={false}
+                // pagination={false}
+                pagination={pagination}
+                onChange={handleTableChange}
                 bordered
                 options={false}
                 search={false}
