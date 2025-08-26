@@ -286,6 +286,26 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/cp-manager/attr-completion/detailsView')),
             role: ['feature_makeup:view', 'B00000036'],
           },
+          {
+            path: 'cp-manager/risk-label',
+            label: '风险标签管理',
+            role: ['M00000112'],
+            element: lazyLoad(() => import('@/pages/cp-manager/risk-label')),
+          },
+          {
+            path: 'cp-manager/risk-label/detailsView',
+            label: '风险标签管理-查看',
+            role: ['B00000320'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/risk-label/detailsView')),
+          },
+          {
+            path: 'cp-manager/risk-label/details',
+            label: '风险标签管理-详情',
+            role: ['B00000321'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/risk-label/details')),
+          },
         ],
       },
       {
@@ -1381,14 +1401,14 @@ const nseRouteList = [
           {
             path: 'basicconfig/token-manage/form',
             label: 'Token表单',
-            role: ['M00000111'], 
+            role: ['M00000111'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/token-manage/detail')),
           },
           {
             path: 'basicconfig/token-manage/view',
             label: '查看Token',
-            role: ['M00000111'], 
+            role: ['M00000111'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/token-manage/detail')),
           },
