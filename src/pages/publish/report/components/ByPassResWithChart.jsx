@@ -188,15 +188,6 @@ export default function ByPassResWithChart({
                 ：
               </span>
               生产与旁路共有 {diffCount} 笔差异， 占总量的 {diffRate}% ;
-              {relatedDiffCount == 0 && (
-                <a
-                  className="pl-[20px] cursor-pointer"
-                  onClick={() => {
-                    toggleTotalDiff()
-                  }}>
-                  总差异抽样
-                </a>
-              )}
             </div>
           </div>
         )
@@ -248,17 +239,6 @@ export default function ByPassResWithChart({
               }>
               <QuestionCircleOutlined />
             </Popover>
-            {relatedDiffCount == 0 && (
-              <AuthWrapper auth={['B00000323']}>
-                <a
-                  className="pl-[20px] cursor-pointer"
-                  onClick={() => {
-                    toggleTotalDiff()
-                  }}>
-                  总差异抽样
-                </a>
-              </AuthWrapper>
-            )}
           </div>
         </div>
       )
