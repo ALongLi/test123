@@ -110,7 +110,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
                   return (
                     <>
                       <div>
-                        {item.typeDesc}
+                        {item.typeDesc}：
                         <a
                           key="view"
                           target="_blank"
@@ -134,7 +134,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
                   return (
                     <>
                       <div>
-                        {item.typeDesc}
+                        {item.typeDesc}：
                         <a
                           key="view"
                           target="_blank"
