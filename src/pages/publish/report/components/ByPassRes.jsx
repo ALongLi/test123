@@ -86,8 +86,8 @@ export default function ByPassRes({ reportData, radioValue }) {
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
-          <span>旁路验证无无差异：</span>
-          生产与旁路结果无差异；旁路拒绝率与生产拒绝率一致
+          <span>旁路验证无差异：</span>旁路共 {totalCount}
+          笔差异；旁路拒绝率与生产拒绝率一致，无可抽样差异
         </div>
       )
     }

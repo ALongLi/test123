@@ -830,18 +830,19 @@ class Index extends MyBasePage {
           {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
-              {(!isNSE || toggleTotalDiff) && (
-                <ProTableView
-                  toolBarRender={false}
-                  bordered
-                  columns={rpColummns?.list}
-                  dataSource={reportList}
-                  pagination={{
-                    showSizeChanger: true,
-                  }}
-                  onRowClick={this.onRowClick}
-                />
-              )}
+              <ProTableView
+                // headerTitle="旁路验证报告"
+                // isShowHeaderTitle={true}
+                toolBarRender={false}
+                bordered
+                columns={rpColummns?.list}
+                dataSource={reportList}
+                pagination={{
+                  showSizeChanger: true,
+                }}
+                onRowClick={this.onRowClick}
+              />
+
               {/*
               {
                 <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
