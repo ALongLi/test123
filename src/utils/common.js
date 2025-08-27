@@ -287,7 +287,7 @@ export const checkQualifiedCp = async (
 // SystemAttribute("systemAttribute","系统属性")
 export const ruleTypeEnum = {
   attribute: { text: '属性', link: '/cp-manager/attribute' },
-  scene: { text: '场景', link: '/cp-manager/cp-info' },
+  scene: { text: '场景', link: '/cp-manager/scene-manage' },
   feature: { text: '特征', link: '/feature-manage/feature' },
   model: { text: '模型', link: '/model-platform/model' },
 
@@ -320,7 +320,6 @@ export const ruleTypeEnum = {
   pushAction: { text: 'Action推送规则', link: '/strategy-manage/push-action' },
   commonPushAction: { text: '统一Action推送配置', link: '/strategy-manage/push-config' },
 }
-
 
 export function deepClone(data) {
   const map = new WeakMap()
@@ -364,9 +363,10 @@ export const getDetailLink = (ruleType, ruleNo = '') => {
   if (noDetailArr.includes(ruleType)) {
     return link
   }
-  if (ruleType === 'scene') {
-    return `${link}/details?sceneCode=${ruleNo}&type=view`
-  }
+  // if (ruleType === 'scene') {
+  //   return `${link}/detailsView?sceneCode=${ruleNo}&type=view`
+  // }
+  if (!link) return ''
   return `${link}/detailsView?ruleNo=${ruleNo}`
 }
 
@@ -568,13 +568,12 @@ export function convertOfflineKeyToMap(offlineKeyRules) {
 }
 
 //页面是事经谷歌翻译
-export function isGoogleTrans(){
-  var doc=document.getElementById('current_tenant')
-  var font=doc.querySelector('font')
-  if(font){
+export function isGoogleTrans() {
+  var doc = document.getElementById('current_tenant')
+  var font = doc.querySelector('font')
+  if (font) {
     //带了font节点，说明是谷歌翻译过的
     return true
   }
   return false
-
 }

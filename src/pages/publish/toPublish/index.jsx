@@ -119,9 +119,9 @@ class Index extends MyBasePage {
       )
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "publish.toPublish页面componentDidMount方法出错",
-        message: e.message
+        type: 'error',
+        title: 'publish.toPublish页面componentDidMount方法出错',
+        message: e.message,
       })
       console.log(e)
     }
@@ -380,7 +380,7 @@ class Index extends MyBasePage {
   onDataSourceChange = (val) => {
     this.setState({
       selectedBypDataSource: val,
-      selectedBypPass: val == 'AUTONOMOUS_PUSH' ? '7' : '3' //手动推送时默认是7(120分钟),其它是3(60分钟)
+      selectedBypPass: val == 'AUTONOMOUS_PUSH' ? '7' : '3', //手动推送时默认是7(120分钟),其它是3(60分钟)
     })
     //数据来源切换时清空下旁路验证小结
     this['releaseVerifyRemark'] = ''
@@ -543,9 +543,9 @@ class Index extends MyBasePage {
     if (publishType == '1') {
       // 老引擎cartQuery 包含全部数据，直接从中查找
       const { cartQuery } = this.state
-      return selectedRowKeys.map(id =>
-        cartQuery.body.find(item => item.id === id)
-      ).filter(Boolean)
+      return selectedRowKeys
+        .map((id) => cartQuery.body.find((item) => item.id === id))
+        .filter(Boolean)
     } else {
       // 新引擎：需要重新请求全部数据来获取选中项目的完整信息
       const { ruleRootUrl, urlForLink } = qconfigData.common
@@ -561,7 +561,7 @@ class Index extends MyBasePage {
           ...this.state.lastParam,
           pageNo: 1,
           pageSize: 1000,
-          epNos: this.state.lastParam?.epNos ? [this.state.lastParam.epNos] : []
+          epNos: this.state.lastParam?.epNos ? [this.state.lastParam.epNos] : [],
         },
       })
 
@@ -586,9 +586,7 @@ class Index extends MyBasePage {
       })
 
       // 返回选中的项目
-      return selectedRowKeys.map(id =>
-        allItems.find(item => item.id === id)
-      ).filter(Boolean)
+      return selectedRowKeys.map((id) => allItems.find((item) => item.id === id)).filter(Boolean)
     }
   }
 
@@ -937,7 +935,8 @@ class Index extends MyBasePage {
           pagination={{ pageSize: 4 }}
         />
         {/* B00000076   管理平台去掉这项表单 */}
-        {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
+        {/* 产品说离线验证去掉 */}
+        {/* {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">离线验证：</div>
             <Radio.Group
@@ -948,7 +947,7 @@ class Index extends MyBasePage {
               <Radio value={'1'}>离线验证</Radio>
             </Radio.Group>
           </div>
-        )}
+        )} */}
         {this.renderPublishParam()}
       </ModalView>
     )

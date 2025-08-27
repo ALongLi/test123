@@ -15,9 +15,9 @@ export {
   generateUUID,
   getFatEnv,
   convertOfflineKeyToMap,
-  isGoogleTrans
+  isGoogleTrans,
 } from './common'
-export { getEnv,getEnvMap } from './env'
+export { getEnv, getEnvMap } from './env'
 
 export const platformEnum = {
   SC: 'sc',
@@ -99,4 +99,8 @@ export function debounce(func, delayTime) {
       func.apply(this, args)
     }, delayTime)
   }
+}
+
+export function isFullScreen() {
+  return document.fullscreenElement !== null
 }

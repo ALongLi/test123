@@ -254,51 +254,6 @@ export const reportColumns = (req, isNSETarNO) => {
       ...[
         {
           title: (
-            <Tooltip title="区别于default的异常个数(服务查询异常，参数异常等)">
-              <span>
-                异常个数
-                <QuestionCircleOutlined className="ml3" />
-              </span>
-            </Tooltip>
-          ),
-          dataIndex: 'expCount',
-        },
-        {
-          title: (
-            <Tooltip title="异常个数对应的事件数去重">
-              <span>
-                异常事件数
-                <QuestionCircleOutlined className="ml3" />
-              </span>
-            </Tooltip>
-          ),
-          dataIndex: 'expEventCount',
-        },
-        {
-          title: (
-            <Tooltip title="异常事件中一分钟抽样一笔">
-              <span>
-                异常事抽样
-                <QuestionCircleOutlined className="ml3" />
-              </span>
-            </Tooltip>
-          ),
-          key: 'action',
-          render: (record) => (
-            <div className="w40">
-              <Space size="middle">
-                {record?.expEventCount > 0 && (
-                  <Button type="primary" size="small">
-                    <a className="errorEvent">查看</a>
-                  </Button>
-                )}
-              </Space>
-            </div>
-          ),
-        },
-
-        {
-          title: (
             <Tooltip>
               <span>
                 旁路结果校验不通过量
@@ -477,28 +432,33 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '抽样总量',
       dataIndex: 'totalCount',
       render: (text, { totalCount, tripTotalCount, releaseTarNo, ...rest }) => {
-        return releaseTarNo && <span className="fwb cFF0000">{totalCount + tripTotalCount}</span>
+        return releaseTarNo && <span className="fwb cFF0000">{text}</span>
       },
     },
     {
       title: '差异总量',
       dataIndex: 'diffCount',
       render: (text, { diffCount, tripDiffCount, releaseTarNo, ...rest }) => {
-        return releaseTarNo && <span className="fwb cFF0000">{diffCount + tripDiffCount}</span>
+        return releaseTarNo && <span className="fwb cFF0000">{text}</span>
       },
     },
     {
       title: '旁路报告',
       dataIndex: 'releaseTarNo',
       render: (text, { tripTotalCount, totalCount, ...record }) => {
-        if (tripTotalCount + totalCount > 0) {
+        if (totalCount > 0) {
           return (
             <a href={`/publish/report?releaseOrderNo=${text}`} target="blank">
               查看
             </a>
           )
         }
-        return <span>报告生成中</span>
+        return (
+          <span>
+            报告生成中，
+            <span className="font-bold">旁路请求量过少，可能需要增加旁路观察时间</span>
+          </span>
+        )
       },
     },
   ]
