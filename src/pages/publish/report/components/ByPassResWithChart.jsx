@@ -30,14 +30,11 @@ export default function ByPassResWithChart({
   reportData,
   eventPoint,
   radioValue,
-  toggleTotalDiff,
   showChart = true,
 }) {
   const [chartVisible, setChartVisible] = useState(false)
   const [webSiteValue, setWebSiteValue] = useState(radioValue)
-  const [feedback, setFeedback] = useState('')
 
-  const { releaseTarNo } = reportData || {}
   let totalCount,
     diffCount,
     onlineRejectRate,

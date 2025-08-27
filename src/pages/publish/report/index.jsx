@@ -42,7 +42,6 @@ class Index extends MyBasePage {
     feedback: '',
     reportData: {},
     radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
-    toggleTotalDiff: false,
     webSiteList: this.props?.webSite.list || [],
     divideRadioValue: 'TIME',
     relatedTenants: [],
@@ -685,13 +684,6 @@ class Index extends MyBasePage {
     })
   }
 
-  changeToggleTotalDiff = () => {
-    const { toggleTotalDiff } = this.state
-    this.setState({
-      toggleTotalDiff: !toggleTotalDiff,
-    })
-  }
-
   tenantChange = async (val) => {
     // const { body: webSiteList } = await getWebSites(val)
     // await this.queryReportByScene()
@@ -723,7 +715,6 @@ class Index extends MyBasePage {
       relatedTenants,
       tenantId,
       webSiteList,
-      toggleTotalDiff,
       feedback,
     } = this.state
     const ep = this.props.eventPoint.map
@@ -818,7 +809,6 @@ class Index extends MyBasePage {
           webSiteList={webSiteList}
           setRadio={this.setRadio}
           reportData={reportData}
-          toggleTotalDiff={this.changeToggleTotalDiff}
           eventPoint={ep}
           radioValue={radioValue}
         />
