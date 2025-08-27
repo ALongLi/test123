@@ -10,7 +10,11 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { DownDetails } from '@/services/common'
-import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories } from '@/services/cp-manager'
+import {
+  batchAddRelease,
+  getAttributeCategoryEnumTree,
+  getAllCategories,
+} from '@/services/cp-manager'
 import {
   // batchAddRelease,
   applyEnable,
@@ -77,8 +81,8 @@ function TableList(props) {
       const res = await getAttributeCategoryEnumTree()
       const res2 = await getAllCategories()
       if (res.code === '0' && res2.code === '0') {
-        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
-        console.log("🚀 ~ fetchAttributeCategoryEnumTree ~ treeData:", treeData)
+        const treeData = convertCategoriesToTreeData(res.body, res2.body) // 传入枚举数据
+        console.log('🚀 ~ fetchAttributeCategoryEnumTree ~ treeData:', treeData)
         setAttributeCategoryEnumTree(treeData)
       }
     }
@@ -146,9 +150,9 @@ function TableList(props) {
         fieldNames: {
           label: 'title',
           value: 'value',
-          children: 'children'
-        }
-      }
+          children: 'children',
+        },
+      },
     },
     {
       title: '脚本内容',
@@ -201,8 +205,9 @@ function TableList(props) {
           <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
             <LinkButton
               key="view"
-              onClick={()=>{ window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`) }}
-            >
+              onClick={() => {
+                window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`)
+              }}>
               查看
             </LinkButton>
           </AuthWrapper>,
@@ -210,8 +215,11 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                onClick={()=>{ window.open(`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`) }}
-              >
+                onClick={() => {
+                  window.open(
+                    `/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`
+                  )
+                }}>
                 复制
               </LinkButton>
             </Space>
@@ -410,12 +418,12 @@ function TableList(props) {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           const processCategoryCode = (path) => {
-            if (!path) return null;
-            const levels = path.split('/').filter(Boolean);
+            if (!path) return null
+            const levels = path.split('/').filter(Boolean)
             return {
               firstLevel: levels[0] || undefined,
               secondLevel: levels[1] || undefined,
-              thirdLevel: levels[2] || undefined
+              thirdLevel: levels[2] || undefined,
             }
           }
           const relParams = {
@@ -424,7 +432,7 @@ function TableList(props) {
             epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-            multiLevelCategory: processCategoryCode(params?.multiLevelCategory)
+            multiLevelCategory: processCategoryCode(params?.multiLevelCategory),
           }
           delete relParams.current
           setExportPar(relParams)
@@ -458,126 +466,126 @@ function TableList(props) {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          // <AuthWrapper key="handle" auth={['B00000268']}>
-          //   <ModalForm
-          //     title="属性批量补齐"
-          //     layout="horizontal"
-          //     trigger={
-          //       <Button
-          //         key="btnMakeupFeature"
-          //         id="btnMakeupFeature"
-          //         disabled={selectedRowKeys.length === 0}>
-          //         属性批量补齐
-          //       </Button>
-          //     }
-          //     // form={form}
-          //     autoFocusFirstInput
-          //     modalProps={{
-          //       destroyOnClose: true,
-          //       onCancel: () => console.log('run'),
-          //     }}
-          //     submitTimeout={2000}
-          //     onFinish={async (values) => {
-          //       // selectedRowKeys
-          //       const {
-          //         code,
-          //         body,
-          //         message: msg,
-          //       } = await batchSaveAndAddToCart({
-          //         ...values,
-          //         rules: selectedRowKeys.map((ruleNo) => ({
-          //           ruleNo,
-          //           type: 'attribute',
-          //         })),
-          //       })
-          //       if (code == 1) {
-          //         // message.warning(msg)
+          <AuthWrapper key="handle" auth={['B00000268']}>
+            <ModalForm
+              title="属性批量补齐"
+              layout="horizontal"
+              trigger={
+                <Button
+                  key="btnMakeupFeature"
+                  id="btnMakeupFeature"
+                  disabled={selectedRowKeys.length === 0}>
+                  属性批量补齐
+                </Button>
+              }
+              // form={form}
+              autoFocusFirstInput
+              modalProps={{
+                destroyOnClose: true,
+                onCancel: () => console.log('run'),
+              }}
+              submitTimeout={2000}
+              onFinish={async (values) => {
+                // selectedRowKeys
+                const {
+                  code,
+                  body,
+                  message: msg,
+                } = await batchSaveAndAddToCart({
+                  ...values,
+                  rules: selectedRowKeys.map((ruleNo) => ({
+                    ruleNo,
+                    type: 'attribute',
+                  })),
+                })
+                if (code == 1) {
+                  // message.warning(msg)
 
-          //         Modal.info({
-          //           title: msg,
-          //           // okText: '',
-          //           width: 800,
-          //           content: (
-          //             <>
-          //               <Table
-          //                 dataSource={body}
-          //                 columns={[
-          //                   {
-          //                     title: '规则编号',
-          //                     dataIndex: 'ruleNo',
-          //                     key: 'ruleNo',
-          //                     render: (text, record) => {
-          //                       return (
-          //                         <Link
-          //                           to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
-          //                           {record.ruleNo}
-          //                         </Link>
-          //                       )
-          //                     },
-          //                   },
-          //                   {
-          //                     title: '错误描述',
-          //                     dataIndex: 'desc',
-          //                   },
-          //                 ]}
-          //                 style={{ width: '700px' }}
-          //                 scroll={{ y: 300 }}
-          //               />
-          //             </>
-          //           ),
-          //         })
-          //       }
-          //       if (code == '-4') {
-          //         Modal.info({
-          //           title: '补齐校验不通过',
-          //           content: (
-          //             <div>
-          //               <span>{`总条数:${body.totalCnt}，校验成功:${body.successCnt}`}</span>
-          //               <div>
-          //                 查看错误信息:
-          //                 <a
-          //                   onClick={() => {
-          //                     DownDetails({ fileId: body.fileId })
-          //                   }}>
-          //                   下载
-          //                 </a>
-          //               </div>
-          //             </div>
-          //           ),
-          //         })
-          //       }
-          //       if (code === '0') {
-          //         message.success('操作成功')
-          //         return true
-          //       }
-          //     }}>
-          //     <Alert
-          //       message="确认批量添加属性补齐至待发布清单？"
-          //       type="warning"
-          //       showIcon
-          //       className="mb20"
-          //     />
+                  Modal.info({
+                    title: msg,
+                    // okText: '',
+                    width: 800,
+                    content: (
+                      <>
+                        <Table
+                          dataSource={body}
+                          columns={[
+                            {
+                              title: '规则编号',
+                              dataIndex: 'ruleNo',
+                              key: 'ruleNo',
+                              render: (text, record) => {
+                                return (
+                                  <Link
+                                    to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+                                    {record.ruleNo}
+                                  </Link>
+                                )
+                              },
+                            },
+                            {
+                              title: '错误描述',
+                              dataIndex: 'desc',
+                            },
+                          ]}
+                          style={{ width: '700px' }}
+                          scroll={{ y: 300 }}
+                        />
+                      </>
+                    ),
+                  })
+                }
+                if (code == '-4') {
+                  Modal.info({
+                    title: '补齐校验不通过',
+                    content: (
+                      <div>
+                        <span>{`总条数:${body.totalCnt}，校验成功:${body.successCnt}`}</span>
+                        <div>
+                          查看错误信息:
+                          <a
+                            onClick={() => {
+                              DownDetails({ fileId: body.fileId })
+                            }}>
+                            下载
+                          </a>
+                        </div>
+                      </div>
+                    ),
+                  })
+                }
+                if (code === '0') {
+                  message.success('操作成功')
+                  return true
+                }
+              }}>
+              <Alert
+                message="确认批量添加属性补齐至待发布清单？"
+                type="warning"
+                showIcon
+                className="mb20"
+              />
 
-          //     <ProFormSelect
-          //       name="ruleNos"
-          //       // valueEnum={scenes.scenesListEnum}
-          //       allowClear={false}
-          //       label="补齐规则编号"
-          //       mode="multiple"
-          //       fieldProps={{
-          //         showSearch: true,
-          //         onSearch: handleSearch,
-          //         options: completionRules,
-          //         // optionItemRender(item) {
-          //         //   return item.label + ' - ' + item.value;
-          //         // },
-          //         fieldNames: { label: 'ruleNo', value: 'ruleNo' },
-          //       }}
-          //       multiple
-          //       rules={[{ required: true, message: '不能为空' }]}
-          //     />
-          //   </ModalForm>
-          // </AuthWrapper>,
+              <ProFormSelect
+                name="ruleNos"
+                // valueEnum={scenes.scenesListEnum}
+                allowClear={false}
+                label="补齐规则编号"
+                mode="multiple"
+                fieldProps={{
+                  showSearch: true,
+                  onSearch: handleSearch,
+                  options: completionRules,
+                  // optionItemRender(item) {
+                  //   return item.label + ' - ' + item.value;
+                  // },
+                  fieldNames: { label: 'ruleNo', value: 'ruleNo' },
+                }}
+                multiple
+                rules={[{ required: true, message: '不能为空' }]}
+              />
+            </ModalForm>
+          </AuthWrapper>,
           <AuthWrapper key="handle" auth={['standard_attribute:delete', 'B00000021']}>
             <Space>
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>

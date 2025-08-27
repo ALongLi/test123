@@ -262,7 +262,6 @@ const nseRouteList = [
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
-
             ],
           },
           {
@@ -1381,21 +1380,19 @@ const nseRouteList = [
           {
             path: 'basicconfig/token-manage/form',
             label: 'Token表单',
-            role: ['M00000111'], 
+            role: ['M00000111'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/token-manage/detail')),
           },
           {
             path: 'basicconfig/token-manage/view',
             label: '查看Token',
-            role: ['M00000111'], 
+            role: ['M00000111'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/token-manage/detail')),
           },
-
         ],
       },
-
 
       {
         icon: <BankOutlined />,
