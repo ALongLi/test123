@@ -1,4 +1,3 @@
-import AuthWrapper from '@/components/AuthWrapper'
 import { PieChartOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { Card, Col, Popover, Row, Tabs, Tooltip } from 'antd'
 import { useEffect, useState } from 'react'

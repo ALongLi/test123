@@ -1,10 +1,9 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
-import { Button, Input, message, Popconfirm, Radio, Select } from 'antd'
+import { Button, Input, message, Popconfirm, Select } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { renderGanntView } from '@/components/Chart/Gannt'
 import { reportColumns } from '@/model/report/table'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 const env = getEnv()
@@ -12,15 +11,14 @@ const env = getEnv()
 import DiffStat from './components'
 
 import { getConfigInfosec } from '@/config'
+import { byPassFeedBack } from '@/services/bypass'
 import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
+import { FrownOutlined, SmileOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
-import SceneTable from './components/SceneTable'
-import './index.ctc.css'
-import './index.less'
 import ByPassResWithChart from './components/ByPassResWithChart'
 import CurrreleaseTarDiff from './components/CurrreleaseTarDiff'
-import { FrownOutlined, SmileOutlined } from '@ant-design/icons'
-import { byPassFeedBack } from '@/services/bypass'
+import './index.ctc.css'
+import './index.less'
 
 @MyHocPage
 class Index extends MyBasePage {
