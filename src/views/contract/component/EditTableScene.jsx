@@ -171,8 +171,8 @@ function Index(props) {
   }
 
   const treeChange = (value, label, extra, options) => {
+    // 移除 debugger 语句
     let tmpPathArr = value.split('.')
-    console.log(extra, options)
     const isExistParent = () => {
       if (options.record.level == 0) {
         //是一级目录，返回false，直接新增
@@ -293,7 +293,7 @@ function Index(props) {
           return {
             ...item,
             label: item.name,
-            value: item.path,
+            value: item.path, // 使用完整的path而不是name
             required: item.required ? 'Y' : 'N',
             children: newChildren.length > 0 ? newChildren : undefined,
           }
@@ -301,7 +301,7 @@ function Index(props) {
           return {
             ...item,
             label: item.name,
-            value: item.path,
+            value: item.path, // 使用完整的path而不是name
             required: item.required ? 'Y' : 'N',
           }
         }
@@ -309,7 +309,6 @@ function Index(props) {
     }
     if (namelist.code == '0') {
       const data = loopTree(namelist.body)
-      console.log('data---', data)
       setTreeData(data)
     }
   }
@@ -618,7 +617,6 @@ function Index(props) {
         };
 
         const handleChange = (id, selectedConfigNo) => {
-          console.log("🚀 ~ handleChange validator:", { id, selectedConfigNo, currentValidate: value });
           const newValue = value.map(item =>
             item.id === id ? { ...item, configNo: selectedConfigNo } : item
           );
@@ -643,7 +641,6 @@ function Index(props) {
               expressionParams: []
             };
           }
-          console.log("🚀 ~ handleChange newValidatorConfigList:", newValidatorConfigList);
 
           // 直接更新 dataSource 中的对应记录
           const updateDataSource = (data) => {
@@ -737,7 +734,6 @@ function Index(props) {
       width: 300,
       ellipsis: true,
       renderFormItem: (_, { record }) => {
-        console.log("🚀 ~ Index ~ record1:", record)
         // 适配新的校验器数据格式
         const validateList = record.validate || [];
         const result = validateList.map(item => {
@@ -756,7 +752,6 @@ function Index(props) {
           params={result}
           value={record.validatorConfigList}
           onChange={(updatedParams) => {
-            console.log("🚀 ~ EditTableScene ParamsInput onChange:", { recordId: record.id, updatedParams });
             // 直接更新 dataSource 中的对应记录
             const updateDataSource = (data) => {
               return data.map(item => {
@@ -777,7 +772,6 @@ function Index(props) {
             };
 
             const newDataSource = updateDataSource(dataSource);
-            console.log("🚀 ~ EditTableScene newDataSource after params update:", newDataSource);
             setDataSource(newDataSource);
             onChange(newDataSource);
 
@@ -805,7 +799,6 @@ function Index(props) {
           }
         }).filter(item => item.configNo); // 过滤掉空的配置号
 
-        console.log("🚀 ~ Index ~ result2:", result)
         return <ParamsInput
           params={result}
           value={record.validatorConfigList}
@@ -1040,26 +1033,29 @@ function Index(props) {
               if (currentItem.name && currentItem.name !== changeRecord.name) return false
               return true
             }
-
             const mergeData = (data) => {
               return data.map((item) => {
-                // 判断当前行是否匹配变更记录
-                const isCurrentRecord = item.id === record.id
+                const isCurrentRecord = item.id === editableKey
 
                 if (isCurrentRecord && isFirstTimeSelectingName(item, record)) {
                   // 首次选择字段名称时，自动导入mapItem数据
-                  const mapItem = map[record.name] || {}
+                  // record.name 现在包含的是完整的path，可以直接在map中查找
+                  const selectedPath = record.name // 这是完整的path，如 "eventBody.userId"
+                  const mapItem = map[selectedPath] || {}
                   const newId = generateUUID()
                   return {
                     ...item,
                     ...record, // 保持表单中的所有用户输入
-                    ...mapItem, // 自动导入的字段数据
+                    ...mapItem, // 自动导入的字段数据，包含正确的name和path
                     id: newId,
                     content: '',
                     validate: item.validate || null, // 保持用户设置的校验器
                     validatorConfigList: item.validatorConfigList || [], // 保持校验参数
                     level: item.level,
                     disabled: true,
+                    // 确保name显示的是字段名，path存储完整路径
+                    name: mapItem.name || selectedPath.split('.').pop(), // 如果mapItem有name就用，否则取path的最后一段
+                    path: selectedPath, // 存储完整的path
                     ...(item.children !== undefined && { children: item.children })
                   }
                 } else if (isCurrentRecord) {

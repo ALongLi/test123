@@ -1,5 +1,15 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2025-07-17 17:13:27
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2025-08-26 14:22:54
+ * @FilePath: \cloudweb\src\components\CodeEditor\utils.jsx
+ * @Description: 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 import { js_beautify } from 'js-beautify'
 
+// CodeEditor编辑器正则匹配
 export default function beautify(code) {
   let val = js_beautify(code, {
     e4x: false,
@@ -27,14 +37,26 @@ export default function beautify(code) {
   modify by binbinyu: 
   对于缩进和换行的处理
   */
-  // val =  val.replaceAll(/\|\|\s*\n+\s*\*\*/g, '|| **')
-  // val =  val.replaceAll(/\|\|\s*\n+\s*\*\*/g, '||\n**')       // 合并 || 和 ** 的换行
-  // .replaceAll(/\*\*\s*\n+\s*(?=[a-zA-Z])/g, '\n**'); // 合并 ** 后的换行，保留行首
-  val = val
   // 修复条件表达式前的多余换行和空格
-  .replaceAll(/\*\*[\s\n]*/g, '**')
-  // 调整条件间的连接符格式（换行+空格）
-  .replaceAll(/\|\|\s*\*\*/g, ' ||\n     **')
+  .replace(/\*\*[\s\n]*/g, (match, offset, full) => {
+    const lineStart = full.lastIndexOf('\n', offset - 1) + 1;
+    const segment = full.slice(lineStart, offset);
+    if (segment.includes('//')) {
+      return match; // 注释行：保留换行与空白
+    }
+    return '**';
+  })
+  // 调整条件间的连接符格式（不再因 || 换行）
+  .replaceAll(/\|\|\s*\*\*/g, ' || **')
+  // 超过5个*后如果后面还有非空白字符，强制与后续文字换行（保留已有换行）；但若在 // 注释行则不换行
+  .replace(/(\*{6,})[ \t]*(?=\S)/g, (match, stars, offset, full) => {
+    const lineStart = full.lastIndexOf('\n', offset - 1) + 1;
+    const segment = full.slice(lineStart, offset);
+    if (segment.includes('//')) {
+      return match; // 注释行内保持一行
+    }
+    return stars + '\n';
+  })
   // 修复第一行的多余空格
   .replace(/(jbx_income_base)\s+>=/g, '$1 >=');
   return val
