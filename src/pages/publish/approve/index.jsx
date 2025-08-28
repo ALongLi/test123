@@ -218,21 +218,37 @@ class Index extends MyBasePage {
     })
     const {
       selectedRowKeys,
-      currentTar: { releaseTarNo, releaseVerifyRemark, canSecondAudit, reportFiles = [] },
+      currentTar: {
+        releaseTarNo,
+        releaseVerifyRemark,
+        canSkipSecondAudit,
+        canSecondAudit,
+        reportFiles = [],
+      },
       reportData,
     } = this.state
-    const { publishRedux } = this.props
-    let puhlishEvent = getReleaseOrderEvent(status)
-    // puhlishEvent = 'FIRST_PASSED'
 
-    // 判断是否需要二次审批
-    if (getPuhlishEvent(reportData) && 'PENDING' == this.state.currentTar.status) {
-      puhlishEvent = 'FIRST_PASSED'
-    }
-    if (status == 'REJECTED') {
-      // 拒绝时，还用旧的逻辑
-      puhlishEvent = getReleaseOrderEvent(status)
-    }
+    const { publishRedux } = this.props
+    const releaseOrderEvent = getReleaseOrderEvent(status)
+    let puhlishEvent = releaseOrderEvent
+    // // puhlishEvent = 'FIRST_PASSED'
+
+    // // 判断是否需要二次审批
+    // if (
+    //   getPuhlishEvent(reportData) &&
+    //   'PENDING' == this.state.currentTar.status &&
+    //   !canSkipSecondAudit
+    // ) {
+    //   puhlishEvent = 'FIRST_PASSED'
+    // }
+    // if (canSecondAudit) {
+    //   // 能跳过二审，则直接通过
+    //   puhlishEvent = releaseOrderEvent
+    // }
+    // if (status == 'REJECTED') {
+    //   // 拒绝时，还用旧的逻辑
+    //   puhlishEvent = releaseOrderEvent
+    // }
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
@@ -674,6 +690,8 @@ class Index extends MyBasePage {
       recordClickState, //记录点击过的
     } = this.state
     const { publishRedux } = this.props
+
+    const { canSkipSecondAudit } = currentTar
     if (modalViewType != 'edit') {
       return
     }
@@ -681,7 +699,7 @@ class Index extends MyBasePage {
       cancelText = '审核拒绝',
       eventStatus = 'PASSED'
     // if (currentTar.canSecondAudit) {
-    if (getPuhlishEvent(reportData)) {
+    if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
         okText = '初审通过'
