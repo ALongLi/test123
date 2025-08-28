@@ -714,6 +714,8 @@ class Index extends MyBasePage {
       tenantId,
       webSiteList,
       feedback,
+      leftDiff,
+      rightDiff,
     } = this.state
     const ep = this.props.eventPoint.map
     const [reportList = [], subReportList = [], siteReport] = this.genTableData()
@@ -812,12 +814,18 @@ class Index extends MyBasePage {
         />
 
         <div className="">
-          <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
+          <CurrreleaseTarDiff
+            siteReport={siteReport}
+            leftDiff={leftDiff}
+            rightDiff={rightDiff}
+            onRowLikeDiff={this.onRowLikeDiff}></CurrreleaseTarDiff>
         </div>
         <div className="p10 diffBorder">
           {/* 旁路验证报告 */}
-          {divideRadioValue == 'TIME' && (
+          {reportList.length > 0 && (
             <>
+              <div className="diff-item-title">旁路总差异</div>
+
               <ProTableView
                 // headerTitle="旁路验证报告"
                 // isShowHeaderTitle={true}
@@ -827,6 +835,7 @@ class Index extends MyBasePage {
                 dataSource={reportList}
                 pagination={{
                   showSizeChanger: true,
+                  pageSize: 10,
                 }}
                 onRowClick={this.onRowClick}
               />
@@ -851,6 +860,7 @@ class Index extends MyBasePage {
                     dataSource={subReportList}
                     pagination={{
                       showSizeChanger: true,
+                      pageSize: 10,
                     }}
                     onRowClick={this.onRowClick}
                   />
