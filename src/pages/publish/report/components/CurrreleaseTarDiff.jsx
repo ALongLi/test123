@@ -394,19 +394,26 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
     <>
       {(functionContextLossDetails?.length > 0 || reportDetails?.length > 0) && (
         <div className="content px-[10px] pb-0 diffBorder mb-[10px] border-revert">
-          <div className=" fs16 fwb  text-orange-400">当前发布单需关注</div>
+          <div className=" py-[8px] fs16 fwb  text-orange-400">当前发布单需关注</div>
 
           {reportDetails && reportDetails.length > 0 && (
             <>
+              <div className="diff-item-title">
+                配置变更差异抽样
+                <Tooltip title="系统关联到当前发布单引起的差异事件">
+                  <QuestionCircleOutlined />
+                </Tooltip>
+              </div>
+
               <ProTable
-                headerTitle={
-                  <>
-                    配置变更差异抽样
-                    <Tooltip title="系统关联到当前发布单引起的差异事件">
-                      <QuestionCircleOutlined />
-                    </Tooltip>
-                  </>
-                }
+                // headerTitle={
+                //   <>
+                //     配置变更差异抽样
+                //     <Tooltip title="系统关联到当前发布单引起的差异事件">
+                //       <QuestionCircleOutlined />
+                //     </Tooltip>
+                //   </>
+                // }
                 className={'pro_table_wrap'}
                 dataSource={reportDetails}
                 columns={columnsFeatAttr}
@@ -422,17 +429,21 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
             </>
           )}
           {functionContextLossDetails && functionContextLossDetails.length > 0 && (
-            <ProTable
-              headerTitle="函数上下文获取失败"
-              dataSource={functionContextLossDetails}
-              columns={columnsFunc}
-              pagination={false}
-              bordered
-              options={false}
-              search={false}
-              // toolBarRender={false}
-              rowKey={'key'}
-            />
+            <>
+              <div className="diff-item-title">函数上下文获取失败</div>
+
+              <ProTable
+                dataSource={functionContextLossDetails}
+                className={'pro_table_wrap'}
+                columns={columnsFunc}
+                pagination={false}
+                bordered
+                options={false}
+                search={false}
+                // toolBarRender={false}
+                rowKey={'key'}
+              />
+            </>
           )}
         </div>
       )}
