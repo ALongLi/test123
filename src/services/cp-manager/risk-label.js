@@ -76,7 +76,7 @@ export async function deleteById(param) {
 export async function getAtt(param) {
     return request({
         url: 'riskLabel/getAtt',
-        method: 'POST',
+        method: 'GET',
         param,
         showMsg: true,
     })
