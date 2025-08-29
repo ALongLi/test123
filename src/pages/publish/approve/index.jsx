@@ -699,7 +699,8 @@ class Index extends MyBasePage {
       cancelText = '审核拒绝',
       eventStatus = 'PASSED'
     // if (currentTar.canSecondAudit) {
-    if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
+    // if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
+    if (getPuhlishEvent(reportData)) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
         okText = '初审通过'
