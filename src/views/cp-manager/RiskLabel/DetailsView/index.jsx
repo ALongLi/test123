@@ -13,7 +13,7 @@ const DetailsView = ({ goto }) => {
     const [data, setData] = useState({})
     const [cpOptions, setCpOptions] = useState([])
 
-    const configNo = searchParams.get('configNo')
+    const configNo = searchParams.get('ruleNo')
 
     const dataTypeMap = useMemo(() => ({
         STRING: '字符型',

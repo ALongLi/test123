@@ -3,7 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Tag, Space, message, Modal } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import { queryPageList } from '@/services/cp-manager/risk-label'
+import { queryPageList, deleteById } from '@/services/cp-manager/risk-label'
 import { applyEnable } from '@/services/cp-manager/risk-label'
 import CommonStatus from '@/components/CommonStatus'
 import { runtimeStatus } from '@/utils/enum'
@@ -113,6 +113,50 @@ const TableList = ({ goto }) => {
         })
     }
 
+    // 批量删除
+    const handleBatchDelete = async () => {
+        if (!selectedRowKeys.length) {
+            message.warning('请选择需要删除的记录')
+            return
+        }
+        Modal.confirm({
+            title: '确认批量删除选中的风险标签吗？',
+            content: `即将删除 ${selectedRowKeys.length} 条记录，删除后将无法恢复`,
+            okText: '确认删除',
+            cancelText: '取消',
+            okType: 'danger',
+            onOk: async () => {
+                const res = await deleteById({
+                    rlNames: selectedRowKeys
+                })
+                if (res?.code === '0') {
+                    message.success(res?.message || '删除成功')
+                    setSelectedRowKeys([])
+                    setSelectedRows([])
+                    actionRef.current?.reload()
+                } else if (res) {
+                    let detailText = res?.message || '删除失败'
+                    if (res?.body) {
+                        if (typeof res.body === 'string') {
+                            detailText = `${detailText}\n${res.body}`
+                        } else {
+                            try {
+                                detailText = `${detailText}\n${JSON.stringify(res.body, null, 2)}`
+                            } catch (e) {
+                                detailText = `${detailText}\n${String(res.body)}`
+                            }
+                        }
+                    }
+                    Modal.error({
+                        title: '删除结果',
+                        width: 720,
+                        content: (<div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{detailText}</div>),
+                    })
+                }
+            },
+        })
+    }
+
     const columns = [
         {
             title: 'CP点',
@@ -181,8 +225,8 @@ const TableList = ({ goto }) => {
             valueType: 'option',
             render: (_, record) => (
                 <>
-                    <Button type="link" onClick={() => navigate(`/cp-manager/risk-label/detailsView?configNo=${record?.rlName || ''}`)}>查看</Button>
-                    <Button type="link" onClick={() => navigate(`/cp-manager/risk-label/details?configNo=${record?.rlName || ''}`)}>编辑</Button>
+                    <Button type="link" onClick={() => navigate(`/cp-manager/risk-label/detailsView?ruleNo=${record?.rlName || ''}`)}>查看</Button>
+                    <Button type="link" onClick={() => navigate(`/cp-manager/risk-label/details?ruleNo=${record?.rlName || ''}`)}>编辑</Button>
                 </>
             ),
         },
@@ -245,6 +289,9 @@ const TableList = ({ goto }) => {
                     </Button>,
                     <Button key="addRelease" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
                         批量添加到待验证清单
+                    </Button>,
+                    <Button key="delete" danger disabled={selectedRowKeys.length === 0} onClick={handleBatchDelete}>
+                        批量删除
                     </Button>,
                 ]}
             />

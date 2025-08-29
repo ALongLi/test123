@@ -24,7 +24,7 @@ const Details = ({ goto }) => {
 
     const formRef = useRef()
 
-    const configNo = searchParams.get('configNo')
+    const configNo = searchParams.get('ruleNo')
     const isEdit = !!configNo
 
     const dataTypeMap = useMemo(() => ({
@@ -321,55 +321,6 @@ const Details = ({ goto }) => {
         }
     }
 
-    // 兼容保留：批量变化时（不常用）按原逻辑合并
-    const handleOutputChange = async () => {
-        const list = formRef.current?.getFieldValue?.(['outputConfigs']) || []
-        const featureCodes = list.map((it) => it?.featureCode).filter(Boolean)
-        if (!featureCodes?.length) {
-            setInputRows([])
-            setSysAttrOptions([])
-            setSysAttrMap({})
-            formRef.current?.setFieldsValue?.({ inputConfigs: [] })
-            return
-        }
-        try {
-            const results = await Promise.all(
-                featureCodes.map((code) => getOutputFeatureAtt(code))
-            )
-            const allAtts = results
-                .filter((res) => res?.code === '0')
-                .flatMap((res) => res?.body || [])
-            const attrMap = {}
-                ; (allAtts || []).forEach((attr) => { if (attr?.saName) attrMap[attr.saName] = attr })
-            setSysAttrMap(attrMap)
-            const options = Object.values(attrMap).map((attr) => ({
-                label: `${attr?.saName}(${attr?.saDataType})${attr?.desc ? `(${attr?.desc})` : ''}`,
-                value: attr?.saName,
-            }))
-            setSysAttrOptions(options)
-
-            const existedByName = new Map((inputRows || []).map((i) => [i?.name, i]))
-            const mergedMap = new Map(existedByName)
-                ; (allAtts || []).forEach((attr) => {
-                    const name = attr?.saName
-                    if (!name) return
-                    if (!mergedMap.has(name)) {
-                        mergedMap.set(name, {
-                            key: `${name}`,
-                            name: attr?.saName,
-                            dataType: attr?.saDataType,
-                            desc: attr?.desc,
-                        })
-                    }
-                })
-            const merged = Array.from(mergedMap.values())
-            setInputRows(merged)
-            formRef.current?.setFieldsValue?.({ inputConfigs: merged })
-        } catch (e) {
-            // ignore
-        }
-    }
-
     useEffect(() => {
         const fetchAllSystemAttributes = async () => {
             try {
@@ -378,7 +329,7 @@ const Details = ({ goto }) => {
                 const map = {}
                     ; (list || []).forEach((d) => { if (d?.key) map[d.key] = d })
                 setSysAttrMap(map)
-                const options = (list || []).map((d) => ({ label: `${d.key}丨${d.value}${d?.extra?.dataType ? `丨${d.extra.dataType}` : ''}`, value: d.key }))
+                const options = (list || []).map((d) => ({ label: `${d.key}(${d?.extra?.dataType ? `${d.extra.dataType}` : ''})(${d.value})`, value: d.key }))
                 setSysAttrOptions(options)
             } catch (e) {
                 // ignore
@@ -455,7 +406,7 @@ const Details = ({ goto }) => {
                         <Form.Item label="出参设置">
                             <div>
                                 <div style={{ marginBottom: 8 }}>
-                                    <Button type="primary" onClick={addOutputRow}>添加出参</Button>
+                                    <Button type="primary" onClick={addOutputRow}>新增出参</Button>
                                 </div>
                                 <Table
                                     size="small"
