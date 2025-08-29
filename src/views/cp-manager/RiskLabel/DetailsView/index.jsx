@@ -113,7 +113,6 @@ const DetailsView = ({ goto }) => {
                 title="风险标签详情"
                 extra={
                     <Space>
-                        <Button type="primary" onClick={() => navigate(`/cp-manager/risk-label/details?configNo=${configNo || ''}`)}>编辑</Button>
                         <Button onClick={() => navigate('/cp-manager/risk-label')}>返回</Button>
                     </Space>
                 }
