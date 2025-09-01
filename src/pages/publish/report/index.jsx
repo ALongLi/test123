@@ -721,6 +721,10 @@ class Index extends MyBasePage {
     const [reportList = [], subReportList = [], siteReport] = this.genTableData()
 
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
+
+    const flag =
+      siteReport?.summaryReport?.totalDiffCount == 0 &&
+      siteReport?.summaryReport?.resultValidateFailCount == 0
     return (
       <div className="bgcffffff p24">
         <>
@@ -822,7 +826,7 @@ class Index extends MyBasePage {
         </div>
         <div className="p10 diffBorder">
           {/* 旁路验证报告 */}
-          {reportList.length > 0 && (
+          {reportList.length > 0 && !flag && (
             <>
               <div className="diff-item-title">旁路总差异</div>
 

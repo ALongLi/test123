@@ -700,7 +700,7 @@ class Index extends MyBasePage {
       eventStatus = 'PASSED'
     // if (currentTar.canSecondAudit) {
     // if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
-    if (getPuhlishEvent(reportData)) {
+    if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
         okText = '初审通过'
