@@ -136,7 +136,7 @@ const Details = ({ goto }) => {
                         onChange={(v) => updateRowByKey(record.key || record.name, { dataType: v })}
                         allowClear
                         virtual={false}
-                        disabled={isEdit && record?.locked}
+                        disabled
                     />
                 )
             },
@@ -146,7 +146,7 @@ const Details = ({ goto }) => {
             dataIndex: 'desc',
             key: 'desc',
             render: (text, record) => (
-                <Input value={text} onChange={(e) => onDescChange(record.key || record.name, e)} disabled={isEdit && record?.locked} />
+                <Input value={text} onChange={(e) => onDescChange(record.key || record.name, e)} disabled />
             ),
         },
         {
