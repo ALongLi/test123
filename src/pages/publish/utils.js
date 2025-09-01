@@ -65,6 +65,11 @@ export const getPuhlishEvent = (reportData) => {
   const shaReportType = getBypassResTypeByWebSite(reportData, 'CTRIP')
   const sgpReportType = getBypassResTypeByWebSite(reportData, 'TRIP')
 
+  const time = new Date(reportData.verifyEndTime) - new Date(reportData.verifyStartTime)
+  if (time < 1000 * 60 * 10) {
+    // 报告小于10分钟，也需要二次复审
+    return true
+  }
   if (reportData.summaryReport.totalCount > 0) {
     return shaReportType === 'needSecondReview' || sgpReportType === 'needSecondReview'
   }
