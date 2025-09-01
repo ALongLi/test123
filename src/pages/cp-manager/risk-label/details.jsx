@@ -3,7 +3,7 @@ import BasePage, { MyHocPage } from '@/components/BasePage'
 import Details from '@/views/cp-manager/RiskLabel/Details'
 @MyHocPage
 class Index extends BasePage {
-    static menuRule = ['B00000321']
+    static menuRule = ['B00000324']
     render() {
         const { goto } = this.props
         return (

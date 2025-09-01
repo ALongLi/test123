@@ -9,6 +9,8 @@ import CommonStatus from '@/components/CommonStatus'
 import { runtimeStatus } from '@/utils/enum'
 import Apply from '@/components/Apply'
 import { batchAddRelease } from '@/services/cp-manager'
+import AuthWrapper from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
 
 const TableList = ({ goto }) => {
     const internalNavigate = useNavigate()
@@ -224,10 +226,24 @@ const TableList = ({ goto }) => {
             key: 'action',
             valueType: 'option',
             render: (_, record) => (
-                <>
-                    <Button type="link" onClick={() => navigate(`/cp-manager/risk-label/detailsView?ruleNo=${record?.rlName || ''}`)}>查看</Button>
-                    <Button type="link" onClick={() => navigate(`/cp-manager/risk-label/details?ruleNo=${record?.rlName || ''}`)}>编辑</Button>
-                </>
+                <Space>
+                    <AuthWrapper key="handle" auth={['B00000325']}>
+                        <LinkButton
+                            key="view"
+                            onClick={() => window.open(`/cp-manager/risk-label/detailsView?ruleNo=${record?.rlName || ''}`)}
+                        >
+                            查看
+                        </LinkButton>
+                    </AuthWrapper>
+                    <AuthWrapper key="handle" auth={['B00000324']} >
+                        <LinkButton
+                            key="edit"
+                            onClick={() => window.open(`/cp-manager/risk-label/details?ruleNo=${record?.rlName || ''}`)}
+                        >
+                            编辑
+                        </LinkButton>
+                    </AuthWrapper>
+                </Space>
             ),
         },
     ]
@@ -281,18 +297,24 @@ const TableList = ({ goto }) => {
                 options={{ setting: { listsHeight: 400 } }}
                 headerTitle="风险标签管理"
                 toolBarRender={() => [
-                    <Button key="online" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
-                        批量申请上线
-                    </Button>,
-                    <Button key="offline" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
-                        批量申请下线
-                    </Button>,
-                    <Button key="addRelease" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
-                        批量添加到待验证清单
-                    </Button>,
-                    <Button key="delete" danger disabled={selectedRowKeys.length === 0} onClick={handleBatchDelete}>
-                        批量删除
-                    </Button>,
+                    <AuthWrapper key="handle_online_offline" auth={['B00000324']}>
+                        <Button key="online" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                            批量申请上线
+                        </Button>
+                        <Button key="offline" disabled={selectedRowKeys.length === 0} onClick={handleOffline} style={{ marginLeft: 8 }}>
+                            批量申请下线
+                        </Button>
+                    </AuthWrapper>,
+                    <AuthWrapper key="handle_add_release" auth={['shopping_cart:add', 'B00000074']}>
+                        <Button key="addRelease" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
+                            批量添加到待验证清单
+                        </Button>
+                    </AuthWrapper>,
+                    <AuthWrapper key="handle_delete" auth={['B00000324']}>
+                        <Button key="delete" danger disabled={selectedRowKeys.length === 0} onClick={handleBatchDelete}>
+                            批量删除
+                        </Button>
+                    </AuthWrapper>,
                 ]}
             />
 

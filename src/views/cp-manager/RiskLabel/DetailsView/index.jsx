@@ -111,11 +111,6 @@ const DetailsView = ({ goto }) => {
         <div>
             <Card
                 title="风险标签详情"
-                extra={
-                    <Space>
-                        <Button onClick={() => navigate('/cp-manager/risk-label')}>返回</Button>
-                    </Space>
-                }
             >
                 {/* 基础信息 */}
                 <Card title="基础信息" style={{ marginBottom: 16 }}>

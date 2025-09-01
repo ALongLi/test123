@@ -343,11 +343,6 @@ const Details = ({ goto }) => {
         <div>
             <Card
                 title={isEdit ? '编辑风险标签' : '新建风险标签'}
-                extra={
-                    <Space>
-                        <Button onClick={() => navigate('/cp-manager/risk-label')}>返回</Button>
-                    </Space>
-                }
             >
                 <ProForm
                     key={isEdit ? configNo : 'create'}
