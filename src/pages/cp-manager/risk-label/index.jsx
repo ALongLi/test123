@@ -3,7 +3,6 @@ import BasePage, { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/RiskLabel/TableList'
 @MyHocPage
 class Index extends BasePage {
-    static menuRule = ['M00000112']
     render() {
         const { userInfo: { roles }, goto, eventPointRead, eventPointWrite } = this.props
         return (

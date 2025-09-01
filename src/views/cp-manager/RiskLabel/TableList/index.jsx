@@ -285,13 +285,15 @@ const TableList = ({ goto }) => {
                     defaultCollapsed: false,
                     optionRender: (searchConfig, formProps, dom) => [
                         ...dom.reverse(),
-                        <Button
-                            icon={<PlusOutlined />}
-                            key="create"
-                            type="primary"
-                            onClick={() => navigate('/cp-manager/risk-label/details')}>
-                            新建
-                        </Button>,
+                        <AuthWrapper key="handle_add" auth={['B00000324']}>
+                            <Button
+                                icon={<PlusOutlined />}
+                                key="create"
+                                type="primary"
+                                onClick={() => window.open('/cp-manager/risk-label/details')}>
+                                新建
+                            </Button>
+                        </AuthWrapper>
                     ],
                 }}
                 options={{ setting: { listsHeight: 400 } }}
