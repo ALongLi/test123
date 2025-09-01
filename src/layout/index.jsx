@@ -395,6 +395,27 @@ export default function Index() {
     })
     return tenand
   }
+
+  const renderPlatformMenu = () => {
+    return [
+      {
+        key: 'infosec',
+        label: '反欺诈平台',
+      },
+      {
+        key: 'nse',
+        label: '新版决策引擎(NSE)',
+      },
+      {
+        key: 'base',
+        label: '决策引擎管理平台',
+      },
+      {
+        key: 'optimize',
+        label: '策略主动优化平台',
+      },
+    ]
+  }
   const renderContent = () => {
     if (forbidden) return <NoForbidden />
     if (tenantDomain.tenantList?.length > 0) {
@@ -532,26 +553,34 @@ export default function Index() {
             position: 'fixed',
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
-            <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-              {title}
-            </div>
-            <div className="cFFFFFF mr10 fs14 mr20 pt3">{subTitle}</div>
+            {isCanOption(roles, ['system_tools_c:view', 'B00000254']) ? (
+              <Dropdown
+                menu={{ 
+                  items: renderPlatformMenu(), 
+                  onClick: ({ key }) => handleChange(key) 
+                }}
+                trigger={['hover', 'click']}
+                placement="bottomLeft"
+                overlayClassName="platform-switch-dropdown">
+                <div className="platform-title-trigger" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                  <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
+                    {title}
+                    <CaretDownFilled className="ml5 fs12" />
+                  </div>
+                  <div className="cFFFFFF mr10 fs14 mr20 pt3">{subTitle}</div>
+                </div>
+              </Dropdown>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
+                  {title}
+                </div>
+                <div className="cFFFFFF mr10 fs14 mr20 pt3">{subTitle}</div>
+              </div>
+            )}
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
 
-            {isCanOption(roles, ['system_tools_c:view', 'B00000254']) && (
-              <div className="w200 ml20">
-                <Select
-                  placeholder={'决策引擎版本切换'}
-                  style={{ width: '100%' }}
-                  onSelect={(val) => handleChange(val)}>
-                  <Option value="infosec">反欺诈平台</Option>
-                  <Option value="nse">新版决策引擎(NSE)</Option>
-                  <Option value="base">决策引擎管理平台</Option>
-                  <Option value="optimize">策略主动优化平台</Option>
-                </Select>
-              </div>
-            )}
             <div className="pl20">{notice.showTitle == true && notice.title}</div>
 
             <div className="pa df r50 aic jcc">
