@@ -6,6 +6,7 @@ import { getDetail as getRiskLabelDetail, save as saveRiskLabel, edit as editRis
 import { getEventPoint } from '@/services/common'
 import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
 import { queryAllAttributes } from '@/services/cp-manager'
+import styles from './index.module.scss'
 
 const Details = ({ goto }) => {
     const internalNavigate = useNavigate()
@@ -18,9 +19,10 @@ const Details = ({ goto }) => {
     const [featureSearchOptions, setFeatureSearchOptions] = useState({})
     const [inputRows, setInputRows] = useState([])
     const [sysAttrOptions, setSysAttrOptions] = useState([])
+    const [categoryOptions, setCategoryOptions] = useState([])
     const [sysAttrMap, setSysAttrMap] = useState({})
     const [outputVersion, setOutputVersion] = useState(0)
-    const [outputRows, setOutputRows] = useState([])
+    const [outputGroups, setOutputGroups] = useState([])
 
     const formRef = useRef()
 
@@ -38,9 +40,15 @@ const Details = ({ goto }) => {
         const data = (rows || []).map(({ name, dataType, desc }) => ({ name, dataType, desc }))
         formRef.current?.setFieldsValue?.({ inputConfigs: data })
     }
-    const syncOutputConfigsToForm = (rows = []) => {
-        const data = (rows || []).map(({ featureCode }) => ({ featureCode }))
-        formRef.current?.setFieldsValue?.({ outputConfigs: data })
+    const syncOutputConfigsToForm = (groups = []) => {
+        const flat = []
+            ; (groups || []).forEach((g) => {
+                const ftype = g?.ftype
+                    ; (g?.items || []).forEach((it) => {
+                        if (it?.fname && ftype) flat.push({ fname: it.fname, ftype })
+                    })
+            })
+        formRef.current?.setFieldsValue?.({ outputConfigs: flat })
     }
 
     const addRow = () => {
@@ -62,23 +70,54 @@ const Details = ({ goto }) => {
         syncInputConfigsToForm(rows)
     }
 
-    const addOutputRow = () => {
-        const newRow = { key: `${Date.now()}_${Math.random()}`, featureCode: undefined }
-        const rows = [...(outputRows || []), newRow]
-        setOutputRows(rows)
-        syncOutputConfigsToForm(rows)
+    // 出参分组操作
+    const addOutputGroup = () => {
+        const newGroup = { key: `${Date.now()}_${Math.random()}`, ftype: undefined, items: [] }
+        const groups = [...(outputGroups || []), newGroup]
+        setOutputGroups(groups)
+        syncOutputConfigsToForm(groups)
     }
 
-    const removeOutputRow = (rowKey) => {
-        const rows = (outputRows || []).filter((r) => (r.key || r.featureCode) !== rowKey)
-        setOutputRows(rows)
-        syncOutputConfigsToForm(rows)
+    const removeOutputGroup = (groupKey) => {
+        const groups = (outputGroups || []).filter((g) => (g.key || g.ftype) !== groupKey)
+        setOutputGroups(groups)
+        syncOutputConfigsToForm(groups)
     }
 
-    const updateOutputRowByKey = (rowKey, patch) => {
-        const rows = (outputRows || []).map((r) => ((r.key || r.featureCode) === rowKey ? { ...r, ...patch } : r))
-        setOutputRows(rows)
-        syncOutputConfigsToForm(rows)
+    const setGroupType = (groupKey, ftype) => {
+        const groups = (outputGroups || []).map((g) => ((g.key || g.ftype) === groupKey ? { ...g, ftype } : g))
+        setOutputGroups(groups)
+        syncOutputConfigsToForm(groups)
+    }
+
+    const addFeatureRow = (groupKey) => {
+        const groups = (outputGroups || []).map((g) => {
+            if ((g.key || g.ftype) !== groupKey) return g
+            const newItem = { key: `${Date.now()}_${Math.random()}`, fname: undefined }
+            return { ...g, items: [...(g.items || []), newItem] }
+        })
+        setOutputGroups(groups)
+        syncOutputConfigsToForm(groups)
+    }
+
+    const removeFeatureRow = (groupKey, rowKey) => {
+        const groups = (outputGroups || []).map((g) => {
+            if ((g.key || g.ftype) !== groupKey) return g
+            const items = (g.items || []).filter((r) => (r.key || r.fname) !== rowKey)
+            return { ...g, items }
+        })
+        setOutputGroups(groups)
+        syncOutputConfigsToForm(groups)
+    }
+
+    const updateFeatureRowByKey = (groupKey, rowKey, patch) => {
+        const groups = (outputGroups || []).map((g) => {
+            if ((g.key || g.ftype) !== groupKey) return g
+            const items = (g.items || []).map((r) => ((r.key || r.fname) === rowKey ? { ...r, ...patch } : r))
+            return { ...g, items }
+        })
+        setOutputGroups(groups)
+        syncOutputConfigsToForm(groups)
     }
 
     const onNameSelect = (rowKey, value) => {
@@ -159,19 +198,19 @@ const Details = ({ goto }) => {
         },
     ]), [sysAttrOptions, dataTypeMap, inputRows, isEdit])
 
-    const outputColumns = useMemo(() => ([
+    const getFeatureColumns = (group) => ([
         {
             title: '特征',
-            dataIndex: 'featureCode',
-            key: 'featureCode',
+            dataIndex: 'fname',
+            key: 'fname',
             render: (value, record) => (
                 <Select
                     showSearch
                     placeholder="请选择特征"
                     style={{ width: '100%' }}
-                    value={record?.featureCode}
+                    value={record?.fname}
                     filterOption={false}
-                    options={featureSearchOptions[record.key || record.featureCode] || []}
+                    options={featureSearchOptions[record.key || record.fname] || []}
                     onSearch={async (val) => {
                         if (!val) return
                         const res = await getFuzzyFeature({ text: val })
@@ -179,10 +218,10 @@ const Details = ({ goto }) => {
                             label: `${it?.fName}(${it?.dataType})(${it?.desc})`,
                             value: it?.fName,
                         }))
-                        setFeatureSearchOptions((prev) => ({ ...prev, [record.key || record.featureCode]: options }))
+                        setFeatureSearchOptions((prev) => ({ ...prev, [record.key || record.fname]: options }))
                     }}
                     onChange={(v) => {
-                        updateOutputRowByKey(record.key || record.featureCode, { featureCode: v })
+                        updateFeatureRowByKey(group.key || group.ftype, record.key || record.fname, { fname: v })
                         handleFeatureSelected(0, v)
                     }}
                     disabled={isEdit && record?.locked}
@@ -194,10 +233,10 @@ const Details = ({ goto }) => {
             key: 'action',
             width: 80,
             render: (_, record) => (
-                !(isEdit && record?.locked) ? <Button danger type="link" onClick={() => removeOutputRow(record.key || record.featureCode)}>删除</Button> : null
+                !(isEdit && record?.locked) ? <Button danger type="link" onClick={() => removeFeatureRow(group.key || group.ftype, record.key || record.fname)}>删除</Button> : null
             ),
         },
-    ]), [featureSearchOptions, outputRows, isEdit])
+    ])
 
     const fetchDetail = async () => {
         setLoading(true)
@@ -220,10 +259,26 @@ const Details = ({ goto }) => {
                         desc: i?.desc,
                         locked: true,
                     }))
-                    const mappedOutputs = (data?.outputConfigs || []).map((o) => ({
-                        featureCode: o?.fname || o?.name || o?.featureCode,
+                    // 将出参按 ftype 分组
+                    const outList = (data?.outputConfigs || []).map((o, idx) => ({
+                        fname: o?.fname || o?.name,
+                        ftype: o?.ftype,
+                        locked: true,
+                        key: `${o?.fname || 'of'}_${idx}`,
+                    }))
+                    const groupMap = new Map()
+                        ; (outList || []).forEach((it) => {
+                            const type = it?.ftype || '__NA__'
+                            if (!groupMap.has(type)) groupMap.set(type, [])
+                            groupMap.get(type).push({ key: it.key, fname: it.fname, locked: it.locked })
+                        })
+                    const groups = Array.from(groupMap.entries()).map(([ftype, items], gidx) => ({
+                        key: `g_${ftype || 'na'}_${gidx}`,
+                        ftype: ftype === '__NA__' ? undefined : ftype,
+                        items,
                         locked: true,
                     }))
+
                     setInitialValues({
                         epNo: data?.epNo,
                         rlName: data?.rlName,
@@ -231,10 +286,8 @@ const Details = ({ goto }) => {
                         cacheTime: data?.cacheTimeValue || data?.cacheTime,
                         timeout: data?.timeout,
                         remark: data?.remark,
-                        outputConfigs: mappedOutputs,
-                        inputConfigs: mappedInputs,
                     })
-                    // 回填到表单
+                    // 回填
                     formRef.current?.setFieldsValue?.({
                         epNo: data?.epNo,
                         rlName: data?.rlName,
@@ -242,18 +295,16 @@ const Details = ({ goto }) => {
                         cacheTime: data?.cacheTimeValue || data?.cacheTime,
                         timeout: data?.timeout,
                         remark: data?.remark,
-                        outputConfigs: mappedOutputs,
-                        inputConfigs: mappedInputs,
                     })
                     setInputRows(mappedInputs)
-                    setOutputRows((mappedOutputs || []).map((o, idx) => ({ key: `${o?.featureCode || 'of'}_${idx}`, ...o })))
-                    syncOutputConfigsToForm((mappedOutputs || []).map((o, idx) => ({ key: `${o?.featureCode || 'of'}_${idx}`, ...o })))
+                    setOutputGroups(groups)
+                    syncOutputConfigsToForm(groups)
                 } else if (res) {
                     message.error(res?.message || '获取详情失败')
                 }
             } else {
                 setInputRows([])
-                setOutputRows([])
+                setOutputGroups([])
                 setInitialValues((prev) => ({ ...prev, epNo: 'RL0001001' }))
                 formRef.current?.setFieldsValue?.({ epNo: 'RL0001001' })
             }
@@ -274,9 +325,9 @@ const Details = ({ goto }) => {
                 cacheTimeValue: values?.cacheTime,
                 timeout: values?.timeout,
                 remark: values?.remark,
-                outputConfigs: (outputRows || [])
-                    .filter((o) => o && o.featureCode)
-                    .map((o) => ({ fname: o.featureCode })),
+                outputConfigs: (outputGroups || []).flatMap((g) => (
+                    (g?.items || []).filter((o) => o && o.fname && g?.ftype).map((o) => ({ fname: o.fname, ftype: g.ftype }))
+                )),
                 inputConfigs: (inputRows || []).map((i) => ({
                     saName: i?.name,
                     saDataType: i?.dataType,
@@ -337,110 +388,188 @@ const Details = ({ goto }) => {
                 // ignore
             }
         }
+        const fetchCategories = async () => {
+            try {
+                const res = await getCategory({})
+                if (res?.code === '0') {
+                    const options = (res?.body || []).map((d) => ({ label: d?.name, value: d?.code }))
+                    setCategoryOptions(options)
+                }
+            } catch (e) {
+                // ignore
+            }
+        }
         fetchDetail()
         fetchAllSystemAttributes()
+        fetchCategories()
     }, [configNo])
 
     return (
-        <div>
-            <Card
-                title={isEdit ? '编辑风险标签' : '新建风险标签'}
-            >
-                <ProForm
-                    key={isEdit ? configNo : 'create'}
-                    formRef={formRef}
-                    initialValues={initialValues}
-                    onFinish={handleSave}
-                    loading={loading}
-                    layout="horizontal"
-                    labelWrap
-                    labelCol={{ span: 3 }}
-                    wrapperCol={{ span: 9 }}
-                    submitter={{
-                        searchConfig: { submitText: '保存' },
-                        resetButtonProps: false,
-                    }}
+        <div className={styles.fmDetails}>
+            <div className={styles.pageContent}>
+                <Card
+                    title={isEdit ? '编辑风险标签' : '新建风险标签'}
                 >
-                    {/* 基础信息 */}
-                    <Card title="基础信息" style={{ marginBottom: 16 }}>
-                        <ProFormSelect
-                            name="epNo"
-                            label="CP点"
-                            placeholder="请选择CP点"
-                            rules={[{ required: true, message: '请选择CP点' }]}
-                            options={cpOptions}
-                            fieldProps={{ showSearch: true, disabled: true }}
-                        />
-                        <ProFormText
-                            name="rlName"
-                            label="标签名称"
-                            placeholder="请输入标签名称"
-                            rules={[
-                                { required: true, message: '请输入标签名称' },
-                                { pattern: /^[a-z_]+$/, message: '仅支持英文小写及下划线_' },
-                            ]}
-                            fieldProps={{ disabled: isEdit }}
-                        />
-                        <ProFormTextArea name="desc" label="描述" placeholder="请输入描述" rules={[{ required: true, message: '请输入描述' }]} fieldProps={{ rows: 3 }} />
-                        <ProFormDigit
-                            name="cacheTime"
-                            label="缓存时间（秒）"
-                            placeholder="请输入数值"
-                            fieldProps={{ precision: 0, min: 1 }}
-                        />
-                        <ProFormDigit
-                            name="timeout"
-                            label="timeout（毫秒）"
-                            placeholder="请输入数值"
-                            rules={[{ required: true, message: '请输入timeout' }]}
-                            fieldProps={{ precision: 0, min: 1 }}
-                        />
-                        <ProFormTextArea name="remark" label="备注信息" placeholder="请输入备注（选填）" fieldProps={{ rows: 2 }} />
-                    </Card>
+                    <ProForm
+                        key={isEdit ? configNo : 'create'}
+                        formRef={formRef}
+                        initialValues={initialValues}
+                        onFinish={handleSave}
+                        loading={loading}
+                        layout="horizontal"
+                        labelWrap
+                        labelCol={{ span: 3 }}
+                        wrapperCol={{ span: 9 }}
+                        submitter={false}
+                    >
+                        {/* 基础信息 */}
+                        <Card title="基础信息" style={{ marginBottom: 16 }} type="inner">
+                            <ProFormSelect
+                                name="epNo"
+                                label="CP点"
+                                placeholder="请选择CP点"
+                                rules={[{ required: true, message: '请选择CP点' }]}
+                                options={cpOptions}
+                                fieldProps={{ showSearch: true, disabled: true }}
+                            />
+                            <ProFormText
+                                name="rlName"
+                                label="标签名称"
+                                placeholder="请输入标签名称"
+                                rules={[
+                                    { required: true, message: '请输入标签名称' },
+                                    { pattern: /^[a-z_]+$/, message: '仅支持英文小写及下划线_' },
+                                ]}
+                                fieldProps={{ disabled: isEdit }}
+                            />
+                            <ProFormTextArea name="desc" label="描述" placeholder="请输入描述" rules={[{ required: true, message: '请输入描述' }]} fieldProps={{ rows: 3 }} />
+                            <ProFormDigit
+                                name="cacheTime"
+                                label="缓存时间（秒）"
+                                placeholder="请输入数值"
+                                fieldProps={{ precision: 0, min: 1 }}
+                            />
+                            <ProFormDigit
+                                name="timeout"
+                                label="timeout（毫秒）"
+                                placeholder="请输入数值"
+                                rules={[{ required: true, message: '请输入timeout' }]}
+                                fieldProps={{ precision: 0, min: 1 }}
+                            />
+                            <ProFormTextArea name="remark" label="备注信息" placeholder="请输入备注（选填）" fieldProps={{ rows: 2 }} />
+                        </Card>
 
-                    {/* 参数信息 - 出参配置 */}
-                    <Card title="参数信息" style={{ marginBottom: 16 }}>
-                        <Form.Item label="出参设置">
-                            <div>
-                                <div style={{ marginBottom: 8 }}>
-                                    <Button type="primary" onClick={addOutputRow}>新增出参</Button>
+                        {/* 参数信息 - 出参配置 */}
+                        <Card title="参数信息" style={{ marginBottom: 16 }} type="inner">
+                            <Form.Item label="输出标签">
+                                <div>
+                                    <div style={{ marginBottom: 8 }}>
+                                        <Button type="primary" onClick={addOutputGroup}>新增标签组</Button>
+                                    </div>
+                                    {
+                                        (outputGroups || []).map((group, groupIndex) => (
+                                            <Card
+                                                key={group.key || group.ftype}
+                                                size="small"
+                                                style={{
+                                                    marginBottom: 12,
+                                                    boxShadow: `0 1px 2px rgba(0,0,0,0.05)`,
+                                                    transition: 'box-shadow 0.3s ease'
+                                                }}
+                                            >
+                                                <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 8 }}>
+                                                    <div style={{ flex: 1 }}>
+                                                        标签类型：
+                                                        <Select
+                                                            placeholder="请选择类型"
+                                                            style={{ width: '70%' }}
+                                                            value={group?.ftype}
+                                                            options={categoryOptions}
+                                                            onChange={(v) => setGroupType(group.key || group.ftype, v)}
+                                                            disabled={isEdit && group?.locked}
+                                                        />
+                                                    </div>
+                                                    {!(isEdit && group?.locked) ? (
+                                                        <Button danger type="primary" onClick={() => removeOutputGroup(group.key || group.ftype)}>删除该组</Button>
+                                                    ) : null}
+                                                </div>
+                                                <Table
+                                                    size="small"
+                                                    columns={getFeatureColumns(group)}
+                                                    dataSource={group?.items || []}
+                                                    rowKey={(row) => row?.key || row?.fname}
+                                                    pagination={false}
+                                                    footer={() => (
+                                                        <div style={{ textAlign: 'center', padding: '8px 0' }}>
+                                                            <Button
+                                                                type="dashed"
+                                                                onClick={() => addFeatureRow(group.key || group.ftype)}
+                                                                style={{ width: '100%' }}
+                                                                disabled={!group?.ftype}
+                                                            >
+                                                                + 新增特征
+                                                            </Button>
+                                                        </div>
+                                                    )}
+                                                />
+                                            </Card>
+                                        ))
+                                    }
                                 </div>
-                                <Table
-                                    size="small"
-                                    columns={outputColumns}
-                                    dataSource={outputRows}
-                                    rowKey={(row) => row?.key || row?.featureCode}
-                                    pagination={false}
-                                />
-                            </div>
-                            {/* 为了保持表单值同步，隐藏存放一份 */}
-                            <Form.Item name="outputConfigs" style={{ display: 'none' }}>
-                                <input />
+                                {/* 为了保持表单值同步，隐藏存放一份 */}
+                                <Form.Item name="outputConfigs" style={{ display: 'none' }}>
+                                    <input />
+                                </Form.Item>
                             </Form.Item>
-                        </Form.Item>
 
-                        {/* 入参设置 - ProForm样式的可编辑表格 */}
-                        <Form.Item label="入参设置" style={{ marginTop: 12 }}>
-                            <div>
-                                <div style={{ marginBottom: 8 }}>
-                                    <Button type="primary" onClick={addRow}>新增入参</Button>
+                            {/* 入参设置 - ProForm样式的可编辑表格 */}
+                            <Form.Item label="入参设置" style={{ marginTop: 12 }}>
+                                <div>
+                                    <Table
+                                        size="small"
+                                        columns={editableColumns}
+                                        dataSource={inputRows}
+                                        rowKey={(row) => row?.key || row?.name}
+                                        pagination={false}
+                                        footer={() => (
+                                            <div style={{ textAlign: 'center', padding: '8px 0' }}>
+                                                <Button
+                                                    type="dashed"
+                                                    onClick={addRow}
+                                                    style={{ width: '100%' }}
+                                                >
+                                                    + 新增入参
+                                                </Button>
+                                            </div>
+                                        )}
+                                    />
                                 </div>
-                                <Table
-                                    size="small"
-                                    columns={editableColumns}
-                                    dataSource={inputRows}
-                                    rowKey={(row) => row?.key || row?.name}
-                                    pagination={false}
-                                />
-                            </div>
-                            {/* 为了保持表单值同步，隐藏存放一份 */}
-                            <Form.Item name="inputConfigs" style={{ display: 'none' }}>
-                                <input />
+                                {/* 为了保持表单值同步，隐藏存放一份 */}
+                                <Form.Item name="inputConfigs" style={{ display: 'none' }}>
+                                    <input />
+                                </Form.Item>
                             </Form.Item>
-                        </Form.Item>
-                    </Card>
-                </ProForm>
-            </Card>
+                        </Card>
+                    </ProForm>
+                </Card>
+            </div>
+
+            {/* 固定底部按钮 */}
+            <div className={styles.fmDetails_footer}>
+                <div className={styles.fmDetails_footer_left}></div>
+                <Space size="large">
+                    <Button
+                        type="primary"
+                        loading={loading}
+                        onClick={() => formRef.current?.submit?.()}
+                    >
+                        保存
+                    </Button>
+                    <Button onClick={() => navigate('/cp-manager/risk-label')}>
+                        返回列表页
+                    </Button>
+                </Space>
+            </div>
         </div>
     )
 }
