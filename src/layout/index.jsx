@@ -78,6 +78,8 @@ export default function Index() {
   const { roles } = userInfo || {}
   const tenantDomain = useRouteLoaderData('root-layout') || {}
   const { rsk_tenant_id = '' } = tenantDomain
+  const displayTitle = rsk_tenant_id === 'risklabel' ? '' : title
+  const displaySubTitle = rsk_tenant_id === 'risklabel' ? '实时画像标签平台' : subTitle
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -89,7 +91,7 @@ export default function Index() {
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
-  document.title = `${lastRoute?.route?.label || ''} ${subTitle}`
+  document.title = `${lastRoute?.route?.label || ''} ${displaySubTitle}`
   let forbidden = false
   if (lastRoute.route?.role) {
     if (userInfo.userName && !isCanOption(roles, lastRoute.route?.role)) {
@@ -533,9 +535,14 @@ export default function Index() {
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-              {title}
+              {displayTitle}
             </div>
-            <div className="cFFFFFF mr10 fs14 mr20 pt3">{subTitle}</div>
+            {/* risklabel租户展示实时画像标签平台 */}
+            {rsk_tenant_id === 'risklabel' ?
+              <div className="cFFFFFF mr10 fs16 mr20 pt0 fwb">{displaySubTitle}</div>
+              :
+              <div className="cFFFFFF mr10 fs14 mr20 pt3">{displaySubTitle}</div>
+            }
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
 
