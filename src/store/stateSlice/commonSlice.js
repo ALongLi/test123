@@ -7,6 +7,7 @@ import {
   getEventPointRoleMap,
   siteCorps,
   getWebSites,
+  webSiteTrans,
 } from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
@@ -247,9 +248,9 @@ export const getModelInputValueTreeData = createAsyncThunk(
         modelList.inputTypeMap = inputTypeMap
       } catch (e) {
         clogging.custom({
-          type: "error",
-          title: "获取模型输入参数下拉框失败",
-          message: e.message
+          type: 'error',
+          title: '获取模型输入参数下拉框失败',
+          message: e.message,
         })
         console.log(e)
       }
@@ -360,8 +361,8 @@ export const getWebSite = createAsyncThunk('common/webSite', async () => {
     list = []
   if (site.code == '0') {
     const newdata = site.body.forEach((item) => {
-      list.push({ label: item.name, value: item.name, code: item.code })
-      map[item.name] = item.name
+      list.push({ label: webSiteTrans[item.name] || item.name, value: item.name, code: item.code })
+      map[item.name] = webSiteTrans[item.name] || item.name
     })
   }
   return {
@@ -406,7 +407,7 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
   if (cpNo.list.length > 0) {
     eventPoint = { ...cpNo }
   }
-  eventPoint['code']="0"  //加个标识，说明接口已返回结果了，这个字段在layout里renderContent函数用到
+  eventPoint['code'] = '0' //加个标识，说明接口已返回结果了，这个字段在layout里renderContent函数用到
 
   console.log('eventPoint接口返回的', eventPointRisk)
   // 模拟接口返回时间晚

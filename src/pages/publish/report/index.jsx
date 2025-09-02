@@ -1,10 +1,9 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
-import { Button, Radio, Select } from 'antd'
+import { Button, Input, message, Popconfirm, Select } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { renderGanntView } from '@/components/Chart/Gannt'
 import { reportColumns } from '@/model/report/table'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 const env = getEnv()
@@ -12,10 +11,12 @@ const env = getEnv()
 import DiffStat from './components'
 
 import { getConfigInfosec } from '@/config'
+import { byPassFeedBack } from '@/services/bypass'
 import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
+import { FrownOutlined, SmileOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
-import ByPassRes from './components/ByPassRes'
-import SceneTable from './components/SceneTable'
+import ByPassResWithChart from './components/ByPassResWithChart'
+import CurrreleaseTarDiff from './components/CurrreleaseTarDiff'
 import './index.ctc.css'
 import './index.less'
 
@@ -36,6 +37,7 @@ class Index extends MyBasePage {
   associatedReleaseTars = []
   isRenderEchart = false
   state = {
+    feedback: '',
     reportData: {},
     radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
     webSiteList: this.props?.webSite.list || [],
@@ -81,7 +83,16 @@ class Index extends MyBasePage {
         radioValue: webSiteList[0]?.name || 'TRIP',
       })
     }
-    const reportData = (await this.queryReport()) || {}
+
+    let reportData = {}
+    // const reportDataV1 = (await this.queryReport()) || {}
+    const reportDataV2 = (await this.queryReportV2()) || {}
+
+    reportData = {
+      // ...reportDataV1,
+
+      ...reportDataV2,
+    }
     if (reportData.associatedReleaseTars?.length > 0) {
       //这段逻辑是甘特图显示的数据，除了关联发布单，还要把当前发布单信息也加到数组里
       let epNos = []
@@ -103,17 +114,14 @@ class Index extends MyBasePage {
       {
         reportData,
         rpColummns,
-      },
-      () => {
-        this.ganntView()
       }
+      // () => {}
     )
-    await this.queryReportByScene()
+    // await this.queryReportByScene()
   }
   componentDidUpdate = () => {
     this.isRenderEchart
     // if (!this.isRenderEchart) {
-    //   this.ganntView()
     //   this.isRenderEchart = true
     // }
   }
@@ -408,6 +416,44 @@ class Index extends MyBasePage {
     }
     return {}
   }
+
+  queryReportV2 = async () => {
+    let result = {}
+    // if (/^RO\w+/.test(this.releaseTarNo)) {
+    let url =
+      platformEnum.SC == platform
+        ? 'configs/bypass/report/query/' + this.releaseTarNo
+        : // : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
+          'bypass_monitor/configs/bypass/report/queryV2'
+
+    let params = {
+      includeDetail: true,
+      releaseTarNo: this.releaseTarNo,
+    }
+    if (isTeant) {
+      // url = url + '/' + this.state.tenantId
+      params.tenantId = this.state.tenantId
+    }
+    result = await this.fetchData({
+      url: url,
+      method: 'GET',
+      params,
+      // urlType: urlTypeEnum.OLD,
+    })
+    // }
+    // else {
+
+    //   result = await this.fetchData({
+    //     url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
+    //     method: 'GET',
+    //     // urlType: urlTypeEnum.OLD,
+    //   })
+    // }
+    if (result.code == '0') {
+      return result.body
+    }
+    return {}
+  }
   queryReportByScene = async () => {
     let url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
     if (isTeant) {
@@ -504,20 +550,24 @@ class Index extends MyBasePage {
   genTableData = () => {
     const { eventPoint } = this.props
     const { radioValue, reportData } = this.state
-    if (!reportData.reportItems) {
-      return []
-    }
+    // if (!reportData.reportItems) {
+    //   return []
+    // }
     const newReportData = [],
       subNewReportData = []
     //平台是CTRIP则取reportItems中数据，平台是TRIP取 tripReportItems数据
     let datalist = [],
-      subDetailList = []
+      subDetailList = [],
+      siteReport = []
     if (radioValue == 'CTRIP') {
-      datalist = reportData.reportItems
-      subDetailList = reportData.subReportItems
+      datalist = reportData?.shaSiteReport?.reportItems || []
+      subDetailList = reportData?.shaSiteReport?.subReportItems || []
+      siteReport = reportData?.shaSiteReport || []
     } else if (radioValue == 'TRIP') {
-      datalist = reportData.tripReportItems
-      subDetailList = reportData.tripSubReportItems
+      datalist = reportData?.sgpSiteReport?.reportItems || []
+      subDetailList = reportData?.sgpSiteReport?.subReportItems || []
+
+      siteReport = reportData?.sgpSiteReport || {}
     } else if (radioValue == 'TRAVIX') {
       datalist = reportData.travixReportItems
     }
@@ -617,70 +667,21 @@ class Index extends MyBasePage {
 
     // return newReportData
 
-    return [newReportData, subNewReportData]
+    return [newReportData, subNewReportData, siteReport]
   }
-  //甘特图显示
-  ganntView = () => {
-    const {
-      associatedReleaseTars = [],
-      verifyStartTime,
-      verifyEndTime,
-      releaseTarNo,
-    } = this.state.reportData
-    if (associatedReleaseTars.length < 1) return
-    // let epNos = []
-    // associatedReleaseTars.forEach((item) => {
-    //   epNos = epNos.concat(item.epNos)
-    // })
-    // associatedReleaseTars.unshift({
-    //   verifyStartTime,
-    //   verifyEndTime,
-    //   releaseTarNo,
-    //   epNos: uniqueArr(epNos),
-    // })
-    renderGanntView('container', associatedReleaseTars)
-  }
-  ganntHeight = () => {
-    const { associatedReleaseTars } = this.state.reportData
-    let height = '0px'
-    if (associatedReleaseTars.length > 0 && associatedReleaseTars.length < 3) {
-      height = '200px'
-    } else if (associatedReleaseTars.length >= 3) {
-      height = '300px'
-    } else {
-      height = '200px'
-    }
-    return height
-  }
-  renderAssoDesc = () => {
-    const {
-      rpColummns,
-      reportData: { associatedReleaseTars = [] },
-    } = this.state
-    if (associatedReleaseTars.length < 1) return <></>
-    return (
-      <div className="df mb10">
-        <div className="w50b" style={{ height: this.ganntHeight() }} id="container"></div>
-        <div className="w50b h100b">
-          {/* {assodesc} */}
-          <ProTableView
-            rowKey={'releaseTarNo'}
-            search={false}
-            toolBarRender={false}
-            columns={rpColummns?.ganntForDesc}
-            dataSource={associatedReleaseTars}
-            pagination={{ pageSize: 4, showSizeChanger: true }}
-          />
-        </div>
-      </div>
-    )
-  }
+
   radioChange = async (event) => {
     const radioValue = event.target.value
     this.setState({
       radioValue: radioValue,
     })
   }
+  setRadio = (radioValue) => {
+    this.setState({
+      radioValue: radioValue,
+    })
+  }
+
   tenantChange = async (val) => {
     // const { body: webSiteList } = await getWebSites(val)
     // await this.queryReportByScene()
@@ -712,11 +713,12 @@ class Index extends MyBasePage {
       relatedTenants,
       tenantId,
       webSiteList,
+      feedback,
     } = this.state
     const ep = this.props.eventPoint.map
-    const [reportList = [], subReportList = []] = this.genTableData()
-    debugger
-    // const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
+    const [reportList = [], subReportList = [], siteReport] = this.genTableData()
+
+    const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
       <div className="bgcffffff p24">
         <>
@@ -731,7 +733,54 @@ class Index extends MyBasePage {
             </div>
           )}
 
-          <div className="mb10 fs16 fwb">旁路验证报告</div>
+          <div className="mb10 fs16 fwb flex justify-between text-[#1890ff]">
+            旁路验证报告
+            <div className="flex  cursor-pointer  feedback-btn ">
+              内容是否对您有用？
+              <a
+                className="ml-[20px]"
+                onClick={async () => {
+                  const res = await byPassFeedBack({
+                    releaseTarNo: this.releaseTarNo,
+                    feedback: '',
+                    useful: true,
+                  })
+
+                  message.success(res.message)
+                }}>
+                <SmileOutlined />
+                有用
+              </a>
+              <Popconfirm
+                icon={false}
+                title={
+                  <>
+                    <Input.TextArea
+                      onChange={(e) => {
+                        this.setState({ feedback: e.target.value })
+                      }}
+                      rows={4}
+                      placeholder="请输入原因"
+                    />
+                  </>
+                }
+                onConfirm={async () => {
+                  const { code, message: msg } = await byPassFeedBack({
+                    releaseTarNo: this.releaseTarNo,
+                    feedback,
+                    useful: false,
+                  })
+                  message.success(msg)
+
+                  console.log('onConfirm', feedback)
+                }}>
+                <a className="ml-[20px] cursor-pointer">
+                  <FrownOutlined />
+                  无用
+                </a>{' '}
+              </Popconfirm>
+            </div>
+          </div>
           <div className="mt10 mb20 df">
             <div className="mr100">
               <span className="fwb">发布单号：</span>
@@ -746,53 +795,32 @@ class Index extends MyBasePage {
               <span>{reportData.verifyEndTime}</span>
             </div>
           </div>
-          {this.renderAssoDesc()}
+
+          {/* {this.renderAssoDesc()} */}
+          {/* 甘特图之类的不再需要了 */}
         </>
         {this.renderModalView()}
         {this.renderErrorEventModal()}
         {this.renderSceneEventModal()}
         {this.renderResultEventModal()}
-        <ByPassRes reportData={reportData} eventPoint={ep} radioValue={radioValue} />
-        <div className="p10 diffBorder">
-          {
-            //nse站点且是新引擎发布单才有切换按钮
-            <div className="df mb10">
-              <div className="mb10">
-                <span className="fs16 mr10 fwb c1890ff">平台:</span>
-                <Radio.Group
-                  onChange={this.radioChange}
-                  // defaultValue={radioValue}
-                  value={radioValue}
-                  buttonStyle="solid">
-                  {webSiteList.map(({ value, name }) => {
-                    const val = value || name
-                    return (
-                      <Radio.Button value={val} key={val}>
-                        {val}
-                      </Radio.Button>
-                    )
-                  })}
-                  {/* <Radio.Button value="TRIP">TRIP</Radio.Button> */}
-                  {/* <Radio.Button value="TRAVIX">TRAVIX</Radio.Button> */}
-                </Radio.Group>
-              </div>
-              <div className="mb10 ml100">
-                <span className="fs16 mr10 fwb c1890ff">划分依据:</span>
-                <Radio.Group
-                  onChange={this.divideRadioChange}
-                  defaultValue={divideRadioValue}
-                  buttonStyle="solid">
-                  <Radio.Button value="TIME">时间</Radio.Button>
-                  <Radio.Button value="SCENE">场景</Radio.Button>
-                </Radio.Group>
-              </div>
-            </div>
-          }
+        <ByPassResWithChart
+          webSiteList={webSiteList}
+          setRadio={this.setRadio}
+          reportData={reportData}
+          eventPoint={ep}
+          radioValue={radioValue}
+        />
 
+        <div className="">
+          <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
+        </div>
+        <div className="p10 diffBorder">
           {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
               <ProTableView
+                // headerTitle="旁路验证报告"
+                // isShowHeaderTitle={true}
                 toolBarRender={false}
                 bordered
                 columns={rpColummns?.list}
@@ -802,6 +830,14 @@ class Index extends MyBasePage {
                 }}
                 onRowClick={this.onRowClick}
               />
+
+              {/*
+              {
+                <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
+                // <div className="content">
+                //   <div className="mb10  fs16 fwb mt20 text-orange-400">当前发布单关联差异</div>
+                // </div>
+              } */}
 
               {subReportList.length > 0 && (
                 <>
@@ -820,11 +856,11 @@ class Index extends MyBasePage {
                   />
                 </>
               )}
-              {/* {isNSE && <DiffStat platform={radioValue} tenantId={tenantId} />} */}
               {<DiffStat platform={radioValue} tenantId={tenantId} />}
             </>
           )}
-          {divideRadioValue == 'SCENE' && (
+          {/* 场景不需要了 */}
+          {/* {divideRadioValue == 'SCENE' && (
             <>
               <SceneTable
                 sceneData={sceneData}
@@ -854,7 +890,7 @@ class Index extends MyBasePage {
                 </>
               )}
             </>
-          )}
+          )} */}
         </div>
       </div>
     )

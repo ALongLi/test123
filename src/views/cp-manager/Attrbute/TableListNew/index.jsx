@@ -11,7 +11,7 @@ import {
   deleteById,
   getAttributeCategoryEnumTree,
   getAllCategories,
-  getEnum
+  getEnum,
 } from '@/services/cp-manager'
 import { getEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -24,7 +24,7 @@ export const convertCategoriesToTreeData = (data, enumData) => {
   const processNode = (obj, level = 0, parentPath = '', parentNames = []) => {
     return Object.entries(obj).map(([key, value]) => {
       const currentPath = parentPath ? `${parentPath}/${key}` : key
-      const matchedCategory = enumData.find(item => item.categoryCode === key)
+      const matchedCategory = enumData.find((item) => item.categoryCode === key)
       // 构建当前层级名称数组
       const currentNames = [...parentNames]
       if (matchedCategory) {
@@ -33,53 +33,47 @@ export const convertCategoriesToTreeData = (data, enumData) => {
         currentNames.push(key)
       }
       const node = {
-        title: currentNames.join(' - '),  // 用 - 连接所有层级名称
+        title: currentNames.join(' - '), // 用 - 连接所有层级名称
         value: currentPath,
-      };
+      }
       if (value && typeof value === 'object' && !Array.isArray(value)) {
         node.children = processNode(value, level + 1, currentPath, currentNames)
-        node.isLeaf = node.children.length === 0;
+        node.isLeaf = node.children.length === 0
       } else {
-        node.isLeaf = true;
+        node.isLeaf = true
       }
-      return node;
-    });
-  };
-  return processNode(data || {}, 0, '', []);
-};
-
+      return node
+    })
+  }
+  return processNode(data || {}, 0, '', [])
+}
 
 const convertToTreeData = (sourceData, parentPath = '') => {
-  return sourceData.map(item => {
+  return sourceData.map((item) => {
     // 生成当前节点路径（使用label作为路径标识）
-    const currentPath = parentPath ? `${parentPath}/${item.value}` : item.value;
+    const currentPath = parentPath ? `${parentPath}/${item.value}` : item.value
 
     // 构建基础节点
     const node = {
       title: item.label,
       value: currentPath,
       key: item.value,
-    };
+    }
 
     // 递归处理子节点（通过data字段判断）
     if (item.data && Array.isArray(item.data)) {
-      node.children = convertToTreeData(item.data, currentPath);
-      node.isLeaf = false;
+      node.children = convertToTreeData(item.data, currentPath)
+      node.isLeaf = false
     } else {
-      node.isLeaf = true;
+      node.isLeaf = true
     }
 
-    return node;
-  });
-};
+    return node
+  })
+}
 
 function TableList(props) {
-  const {
-    attributeDataTypeSelect,
-    ruleNo,
-    dispatch,
-    roles,
-  } = props
+  const { attributeDataTypeSelect, ruleNo, dispatch, roles } = props
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [approver, setApprover] = useState('')
   const [attrVisible, setAttrVisible] = useState(false)
@@ -100,7 +94,7 @@ function TableList(props) {
       const res4 = await getQConfig('attrbuteApprover')
       setApprover(res4?.data?.approver || '-')
       if (res.code === '0' && res2.code === '0') {
-        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
+        const treeData = convertCategoriesToTreeData(res.body, res2.body) // 传入枚举数据
         setAttributeCategoryEnumTree(treeData)
       }
       if (res3.code === '0') {
@@ -126,9 +120,9 @@ function TableList(props) {
         fieldNames: {
           label: 'title',
           value: 'value',
-          children: 'children'
-        }
-      }
+          children: 'children',
+        },
+      },
     },
     {
       title: '属性类型',
@@ -171,17 +165,17 @@ function TableList(props) {
         options: attributeAuditEnum,
       },
       render: (_, record) => {
-        const status = record?.auditStatus;
-        const matchedEnum = attributeAuditEnum?.find(item => item.value === status);
-        if (!status || !matchedEnum) return '-';
+        const status = record?.auditStatus
+        const matchedEnum = attributeAuditEnum?.find((item) => item.value === status)
+        if (!status || !matchedEnum) return '-'
 
         const statusColors = {
           PROCESSING: '#faad14',
           INTIAL: '#faad14',
           REJECT: '#faad14',
           REFUSE: '#ff4d4f',
-          PASS: '#52c41a'
-        };
+          PASS: '#52c41a',
+        }
 
         const statusIndicator = (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -191,27 +185,23 @@ function TableList(props) {
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                backgroundColor: statusColors[status]
+                backgroundColor: statusColors[status],
               }}
             />
             {matchedEnum.label}
           </div>
-        );
+        )
 
         // 显示审批人气泡
         if (status === 'PROCESSING' || status === 'INTIAL') {
           return (
-            <Popover
-              content={`审批人: ${approver || '未设置'}`}
-              title="审批信息"
-              trigger="hover"
-            >
+            <Popover content={`审批人: ${approver || '未设置'}`} title="审批信息" trigger="hover">
               {statusIndicator}
             </Popover>
-          );
+          )
         }
 
-        return statusIndicator;
+        return statusIndicator
       },
       ellipsis: true,
     },
@@ -245,7 +235,10 @@ function TableList(props) {
           </a>,
         ]
         if (auditStatus !== 'PROCESSING' && auditStatus !== 'INTIAL') {
-          if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit', 'B00000029'])) {
+          if (
+            attributeType == 'Single' &&
+            isCanOption(roles, ['attribute_dict:edit', 'B00000029'])
+          ) {
             // 单属性
             menu = menu.concat([
               <a
@@ -443,21 +436,24 @@ function TableList(props) {
         formRef={formRef}
         request={(params) => {
           const processCategoryCode = (path) => {
-            if (!path) return null;
-            const levels = path.split('/').filter(Boolean);
+            if (!path) return null
+            const levels = path.split('/').filter(Boolean)
             return {
               firstLevel: levels[0] || undefined,
               secondLevel: levels[1] || undefined,
-              thirdLevel: levels[2] || undefined
+              thirdLevel: levels[2] || undefined,
             }
           }
           const relParams = {
             ...params,
             pageNo: params.current,
-            multiLevelCategory: processCategoryCode(params?.multiLevelCategory)
+            multiLevelCategory: processCategoryCode(params?.multiLevelCategory),
           }
           delete relParams.current
           return queryAttributeDictPageListNew(relParams)
+        }}
+        form={{
+          syncToUrl: true,
         }}
         columns={initColumns}
         search={{
@@ -466,7 +462,12 @@ function TableList(props) {
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
             if (
-              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit', 'B00000029', 'FP30607'])
+              isCanOption(roles, [
+                'attribute_dict:edit',
+                'attribute_dict_complex:edit',
+                'B00000029',
+                'FP30607',
+              ])
             ) {
               arr.push(
                 <Button
@@ -486,9 +487,9 @@ function TableList(props) {
           },
         }}
         manualRequest={false}
-      // scroll={{
-      //   x: 1300,
-      // }}
+        // scroll={{
+        //   x: 1300,
+        // }}
       ></ProTable>
       <EditUser
         type={type}

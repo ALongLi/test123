@@ -112,7 +112,7 @@ function Detail(props) {
   const { epNos = [] } = details || {}
   console.log('details--', details)
   const [form] = Form.useForm()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
   const formRef = useRef()
   const drawFormRef = useRef()
   // const actionRef = useRef()
@@ -161,14 +161,14 @@ function Detail(props) {
     blackColumnsList: [], // 录黑内容 columns
     blackTypeList: [], // 录黑类型下拉框
   })
-  const [attrFeature,setAttrFeature]=useState({})
+  const [attrFeature, setAttrFeature] = useState({})
   const decisionChange = async (value) => {
     console.log('value--', value)
     const { body = [] } = await getEpNoByFlowNo({ flowNo: value })
     console.log('bodyCP点--', body)
 
     setSelectNos(body[0])
-    const attrFeature = await getAttrFeatureV2({ masterDecisionFlowNo:value })
+    const attrFeature = await getAttrFeatureV2({ masterDecisionFlowNo: value })
     setAttrFeature(attrFeature)
   }
   const nestedColumns = [
@@ -232,21 +232,20 @@ function Detail(props) {
         setEnableFlow(masterFlow.body)
       }
 
-      if(['edit','copy'].includes(type)){
-        const attrFeature = await getAttrFeatureV2({ masterDecisionFlowNo:details.masterDecisionFlowNo })
+      if (['edit', 'copy'].includes(type)) {
+        const attrFeature = await getAttrFeatureV2({
+          masterDecisionFlowNo: details.masterDecisionFlowNo,
+        })
         setAttrFeature(attrFeature)
       }
-
     })()
-    
 
     // setTimeout(()=>{
     //   initFlow()
     // },0)
-
   }, [])
-  useEffect(()=>{
-    const initFlow=()=>{
+  useEffect(() => {
+    const initFlow = () => {
       const flow = new FlowChart({
         containerId: 'flow-strategy',
         type: FLOW_TYPE.DECISION_TREE,
@@ -270,10 +269,10 @@ function Detail(props) {
       setFlow(flow)
       updateBusiData(flow, nodeDetail)
     }
-    requestAnimationFrame(()=>{
+    requestAnimationFrame(() => {
       initFlow()
     })
-  },[])
+  }, [])
   useEffect(() => {
     ;(async () => {
       if ((details && details?.epNos && details?.epNos?.length > 0) || selectNos) {
@@ -360,11 +359,11 @@ function Detail(props) {
    */
   const submit = async (values) => {
     showLoading()
-    const begin=new Date().getTime()
+    const begin = new Date().getTime()
     let newActions = []
     //先检查下画布中数据是否合法
     let flowData = flowChart.getGraphData()
-    let flowDataMap={}
+    let flowDataMap = {}
     //default节点因不能点击，给它赋予一些默认值
     flowData.nodes.forEach((item, index) => {
       const name = item.data.busiData.name
@@ -380,8 +379,8 @@ function Detail(props) {
     })
     //重新再取下节点数据
     flowData = flowChart.getGraphData()
-    flowData.nodes.forEach((item)=>{
-      flowDataMap[item.id]=item
+    flowData.nodes.forEach((item) => {
+      flowDataMap[item.id] = item
     })
     if (!values.temporaryTag == true) {
       //非暂存状态要检查图中数据
@@ -531,7 +530,8 @@ function Detail(props) {
         name: id,
         // source: source.cell == 'start' ? NODE_TYPE.START : sourceData.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
         // target: targetData.busiData.name,
-        source:source.cell == 'start' ? NODE_TYPE.START :flowDataMap[source.cell].data.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
+        source:
+          source.cell == 'start' ? NODE_TYPE.START : flowDataMap[source.cell].data.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
         target: flowDataMap[target.cell].data.busiData.name,
       })
     })
@@ -550,9 +550,9 @@ function Detail(props) {
     try {
       // 决策子流详情 决策信息编辑保存
       let result = await deciTreeSave(param)
-      const end=new Date().getTime()
+      const end = new Date().getTime()
       //保存时增加耗时监控
-      metric.add({type:"SAVE",pageName:location.pathname},end-begin)
+      metric.add({ type: 'SAVE', pageName: location.pathname }, end - begin)
       warning({
         title: `决策子流变更`,
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
@@ -563,7 +563,6 @@ function Detail(props) {
         },
       })
       hideLoading()
-
     } catch (e) {
       hideLoading()
     }
@@ -581,13 +580,13 @@ function Detail(props) {
   }
   const onClose = async () => {
     //data当前取到的值，originalData节点上次保存的值
-    const begin=new Date().getTime()
+    const begin = new Date().getTime()
     let data = {},
       originalData = cloneDeep(currentNode)
     const param = drawFormRef.current.getFieldValue()
     const nodeDataType = currentNode.data.nodeData.type
     if (NODE_TYPE.ROUTE == nodeDataType) {
-      const result=await andOrRef.current.getData()
+      const result = await andOrRef.current.getData()
       data = {
         desc: param.desc,
         expressionJson: result.graphJSON,
@@ -634,9 +633,9 @@ function Detail(props) {
       })
       return
     }
-    const end=new Date().getTime()
+    const end = new Date().getTime()
     //增加一个耗时监控
-    metric.add({type:"INP",pageName:location.pathname},end-begin)
+    metric.add({ type: 'INP', pageName: location.pathname }, end - begin)
     setVisible(false)
     setDeciVisible(false)
   }
@@ -847,7 +846,7 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     //保存前先检查下参数
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
-      result=await andOrRef.current.getData()
+      result = await andOrRef.current.getData()
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
@@ -1096,13 +1095,14 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          <NewAndOr
-            data={currentNode.data.busiData.expressionJson}
-            masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
-            highlightID={[]}
-            andOrRef={andOrRef}
-            attrFeature={attrFeature}
-          />
+            <NewAndOr
+              data={currentNode.data.busiData.expressionJson}
+              nodeType={currentNode?.data?.nodeData?.type}
+              masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
+              highlightID={[]}
+              andOrRef={andOrRef}
+              attrFeature={attrFeature}
+            />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>

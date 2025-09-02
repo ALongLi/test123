@@ -447,7 +447,7 @@ const Details = (props) => {
             <Button
               type="primary"
               onClick={() => {
-                goto('/business-contract/scene')
+                goto('/validator-configuration')
               }}>
               返回列表页
             </Button>

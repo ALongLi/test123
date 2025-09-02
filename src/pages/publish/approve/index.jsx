@@ -2,20 +2,21 @@ import React from 'react'
 
 import {
   ModalView,
-  ProTableView,
   PageQueryProTableView,
+  ProTableView,
   SelectView,
-  UploadFile,
-  WarningView,
   UploadBatch,
+  WarningView,
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
+import DiffEditor from '@/components/CodeEditor/DiffEditor'
+import { dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import { approvelistColumn, detailColumn, detailForNSEColumn } from '@/model/approve/table'
 import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import { getEnv, isTeant, urlTypeEnum } from '@/utils'
-import { publishTypeOpt, dataSourceSelectArr } from '@/config/bypass'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
@@ -23,16 +24,15 @@ import { querystring } from '@ctrip/nfes-util'
 import { Button, Input, Select, Spin, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
-import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
-import DiffEditor from '@/components/CodeEditor/DiffEditor'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { getQConfig } from '@/services/common'
 const { TextArea } = Input
 
+import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
-import customClog from '@/utils/clogging'
-import * as clogging from '@/utils/clogging'
+import ByPassRes from '../report/components/ByPassRes'
+import { getPuhlishEvent } from '../utils'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -197,8 +197,8 @@ class Index extends MyBasePage {
       )
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "publish.approve页面componentDidMount方法出错",
+        type: 'error',
+        title: 'publish.approve页面componentDidMount方法出错',
         message: e.message,
       })
       console.log(e)
@@ -218,16 +218,21 @@ class Index extends MyBasePage {
     })
     const {
       selectedRowKeys,
-      currentTar: {
-        releaseTarNo,
-        releaseVerifyRemark,
-        canSecondAudit,
-
-        reportFiles = [],
-      },
+      currentTar: { releaseTarNo, releaseVerifyRemark, canSecondAudit, reportFiles = [] },
+      reportData,
     } = this.state
     const { publishRedux } = this.props
-    const puhlishEvent = getReleaseOrderEvent(status)
+    let puhlishEvent = getReleaseOrderEvent(status)
+    // puhlishEvent = 'FIRST_PASSED'
+
+    // 判断是否需要二次审批
+    if (getPuhlishEvent(reportData) && 'PENDING' == this.state.currentTar.status) {
+      puhlishEvent = 'FIRST_PASSED'
+    }
+    if (status == 'REJECTED') {
+      // 拒绝时，还用旧的逻辑
+      puhlishEvent = getReleaseOrderEvent(status)
+    }
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
@@ -262,7 +267,9 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-    if (canSecondAudit) {
+
+    if (getPuhlishEvent(reportData)) {
+      // if (canSecondAudit) {
       if (status == 'FIRST_PASSED') {
         title = '初审通过'
       }
@@ -317,6 +324,29 @@ class Index extends MyBasePage {
       current: 1, //关闭后重新请求，页码更新
     })
   }
+
+  queryReportV2 = async (releaseTarNo) => {
+    let result = {}
+    let url = 'bypass_monitor/configs/bypass/report/queryV2'
+
+    let params = {
+      includeDetail: true,
+      releaseTarNo: releaseTarNo,
+    }
+    if (isTeant) {
+      params.tenantId = this.state.tenantId
+    }
+    result = await this.fetchData({
+      url: url,
+      method: 'GET',
+      params,
+    })
+
+    if (result.code == '0') {
+      return result.body
+    }
+    return {}
+  }
   onRowClick = async (record, event) => {
     const { releaseTarNo, status } = record
     const { publishRedux } = this.props
@@ -325,8 +355,8 @@ class Index extends MyBasePage {
     }
 
     let result = {},
-      report = {},
-      reportContent = {}
+      reportData = {},
+      reportDataV2 = {}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
@@ -334,16 +364,7 @@ class Index extends MyBasePage {
         urlType: urlTypeEnum.OLD,
       })
       try {
-        report = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
-        reportContent = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
+        reportDataV2 = (await this.queryReportV2(releaseTarNo)) || {}
       } catch (error) {
         customClog({
           type: 'error',
@@ -359,16 +380,7 @@ class Index extends MyBasePage {
         param: { releaseTarNo, source: 'approve', status: [status] },
       })
       try {
-        report = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
-        reportContent = await this.fetchData({
-          url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          // urlType: urlTypeEnum.OLD,
-        })
+        reportDataV2 = (await this.queryReportV2(releaseTarNo)) || {}
       } catch (error) {
         customClog({
           type: 'error',
@@ -379,13 +391,16 @@ class Index extends MyBasePage {
 
       result.body = list.body.data
     }
+
+    reportData = {
+      ...reportDataV2,
+    }
     this.setState(
       {
         currentTar: result.body[0],
         modalViewType: 'edit',
-        report: report.body,
-        reportContent: reportContent.body,
-        recordClickState: {}
+        reportData,
+        recordClickState: {},
       },
       () => {
         this.MyModalRef.current.show()
@@ -517,8 +532,8 @@ class Index extends MyBasePage {
       return MapObj.releaseStatusMap[currentTar.status]
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "publish.approve页面renderTitle方法出错",
+        type: 'error',
+        title: 'publish.approve页面renderTitle方法出错',
         message: e.message,
       })
       console.warn(e)
@@ -561,12 +576,13 @@ class Index extends MyBasePage {
     return data
   }
   getReportData = () => {
-    const { diffCount, releaseTarNo, totalCount, verifyEndTime, verifyStartTime } =
-      this.state.report || {}
+    const { releaseTarNo, verifyEndTime, verifyStartTime, summaryReport } =
+      this.state.reportData || {}
+    const { totalCount, totalDiffCount } = summaryReport || {}
     return [
       {
-        ...this.state.report,
-        diffCount,
+        ...this.state.reportData,
+        diffCount: totalDiffCount,
         releaseTarNo,
         totalCount,
         verifyEndTime,
@@ -637,9 +653,9 @@ class Index extends MyBasePage {
                       publishType == '0'
                         ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
                         : getFetchUrlOld(
-                          this.env,
-                          `configs/rule/release-tar/downloadReport/${item.fileId}`
-                        ),
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${item.fileId}`
+                          ),
                   }
                 })}
               />
@@ -653,8 +669,7 @@ class Index extends MyBasePage {
       modalViewType,
       currentTar = {},
       reptColumns,
-      report,
-      reportContent,
+      reportData,
       releaseLimitData,
       recordClickState, //记录点击过的
     } = this.state
@@ -665,7 +680,8 @@ class Index extends MyBasePage {
     let okText = '审核通过',
       cancelText = '审核拒绝',
       eventStatus = 'PASSED'
-    if (currentTar.canSecondAudit) {
+    // if (currentTar.canSecondAudit) {
+    if (getPuhlishEvent(reportData)) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
         okText = '初审通过'
@@ -679,9 +695,9 @@ class Index extends MyBasePage {
       }
     }
     let isDiffCountRate
-    let limitDiffRate = releaseLimitData?.diffCountRate
-    if (report && reportContent) {
-      const { diffCount, totalCount, tripDiffCount, tripTotalCount } = reportContent
+    let limitDiffRate = releaseLimitData.diffCountRate
+    if (reportData) {
+      const { diffCount, totalCount, tripDiffCount, tripTotalCount } = reportData
 
       const diffCountRate = Math.abs(parseFloat(diffCount) / parseFloat(totalCount))
       const tripDiffCountRate = Math.abs(parseFloat(tripDiffCount) / parseFloat(tripTotalCount))
@@ -700,7 +716,9 @@ class Index extends MyBasePage {
         onOk={() => this.onAudit(eventStatus)}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
-          columns={publishRedux.publishType == '0' ? detailForNSEColumn(recordClickState) : detailColumn}
+          columns={
+            publishRedux.publishType == '0' ? detailForNSEColumn(recordClickState) : detailColumn
+          }
           toolBarRender={false}
           dataSource={this.getPublishDetail()}
           pagination={{ hideOnSinglePage: true }}
@@ -716,7 +734,17 @@ class Index extends MyBasePage {
             />
           </div>
         )}
+
+        {reportData?.summaryReport?.totalCount > 0 && (
+          <>
+            <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
+
+            <ByPassRes reportData={reportData} radioValue={'TRIP'} />
+          </>
+        )}
+
         <div className="mb10">
+          {/* 待审核表单 */}
           <span className="fwb fs15 w100 dib">数据来源：</span>
           {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
           {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]?.desc ||
@@ -748,9 +776,10 @@ class Index extends MyBasePage {
         </div>
         {this.renderBtn()}
         {this.renderRemark()}
-        {isDiffCountRate && (
+        {/* 旁路报告结论显示出来了，这个不需要了 */}
+        {/* {isDiffCountRate && (
           <div className="mb10 cFF0000 fwb mt10">旁路验证差异量较大，请谨慎发布！！！</div>
-        )}
+        )} */}
       </ModalView>
     )
     return childElem
@@ -811,8 +840,8 @@ class Index extends MyBasePage {
         }
       } catch (e) {
         clogging.custom({
-          type: "error",
-          title: "publish.approve页面globalSearch方法出错",
+          type: 'error',
+          title: 'publish.approve页面globalSearch方法出错',
           message: e.message,
         })
         console.log(e)
@@ -949,11 +978,11 @@ class Index extends MyBasePage {
                       code: 'PENDING',
                       desc: `待审核`,
                     },
-                    // {
-                    //   key: 'SECOND_PENDING',
-                    //   code: 'SECOND_PENDING',
-                    //   desc: `待复审`,
-                    // },
+                    {
+                      key: 'SECOND_PENDING',
+                      code: 'SECOND_PENDING',
+                      desc: `待复审`,
+                    },
                   ]}
                   onChange={(val) => this.onEnumChange(val, 'status')}
                 />

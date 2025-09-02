@@ -21,16 +21,19 @@ class Index extends BasePage {
       ...this.state,
       nodeTypeSelect,
       graphNodeTypeEnum,
-      bloodConfigData: JSON.parse(data?.allNodeType) || {}
+      bloodConfigData: JSON.parse(data?.allNodeType) || {},
     })
   }
 
   render() {
     const { nodeTypeSelect = [], graphNodeTypeEnum = [], bloodConfigData } = this.state
-
     return (
       <div className="main-con">
-        <BloodGraph nodeTypeSelect={nodeTypeSelect} graphNodeTypeEnum={graphNodeTypeEnum} bloodConfigData={bloodConfigData} />
+        <BloodGraph
+          nodeTypeSelect={nodeTypeSelect}
+          graphNodeTypeEnum={graphNodeTypeEnum}
+          bloodConfigData={bloodConfigData}
+        />
       </div>
     )
   }

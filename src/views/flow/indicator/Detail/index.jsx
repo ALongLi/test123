@@ -23,7 +23,6 @@ const { warning } = Modal
 
 import { connect } from 'react-redux'
 
-
 import { identiRuleV2Save, identiSave, masterFlowIndicator } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
@@ -77,7 +76,7 @@ function Detail(props) {
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [graphVersion, seGraphVersion] = useState(() => nodeDetail?.graphVersion || 2) //路由节点显示的状态标识
@@ -557,9 +556,9 @@ function Detail(props) {
         // Loading.hide()
       } catch (e) {
         clogging.custom({
-          type: "error",
-          title: "保存指标规则失败",
-          message: e.message
+          type: 'error',
+          title: '保存指标规则失败',
+          message: e.message,
         })
         //Loading.hide()
       }
@@ -617,9 +616,9 @@ function Detail(props) {
         // Loading.hide()
       } catch (e) {
         clogging.custom({
-          type: "error",
-          title: "保存指标规则失败",
-          message: e.message
+          type: 'error',
+          title: '保存指标规则失败',
+          message: e.message,
         })
         //Loading.hide()
       }
@@ -635,7 +634,7 @@ function Detail(props) {
     const nodeDataType = currentNode.data.nodeData.type
     let originalNodeData = {}
     if (NODE_TYPE.ROUTE == nodeDataType) {
-      const result=await andOrRef.current.getData()
+      const result = await andOrRef.current.getData()
       data = {
         desc: param.desc,
         expressionJson: result.graphJSON,
@@ -706,7 +705,7 @@ function Detail(props) {
     let result = {}
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       //路由节点的处理
-      result=await andOrRef.current.getData()
+      result = await andOrRef.current.getData()
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
@@ -771,7 +770,7 @@ function Detail(props) {
 
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
-      result=await andOrRef.current.getData()
+      result = await andOrRef.current.getData()
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
@@ -779,7 +778,7 @@ function Detail(props) {
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
-      result=await andOrRef.current.getData()
+      result = await andOrRef.current.getData()
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
@@ -1080,15 +1079,16 @@ function Detail(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          <NewAndOr
-            data={currentNode.data.busiData.expressionJson}
-            masterFlowNo={details.masterDecisionFlowNo}
-            configNo={ruleNo}
-            configVersion={ruleVersion}
-            configType="flowNode"
-            highlightID={[]}
-            andOrRef={andOrRef}
-          />
+            <NewAndOr
+              data={currentNode.data.busiData.expressionJson}
+              nodeType={currentNode?.data?.nodeData?.type}
+              masterFlowNo={details.masterDecisionFlowNo}
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
+              highlightID={[]}
+              andOrRef={andOrRef}
+            />
           </Col>
           <div className="jcfe mt10 df">
             <Button className="mr10" onClick={onClose}>

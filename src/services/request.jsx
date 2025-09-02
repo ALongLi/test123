@@ -29,29 +29,6 @@ function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
 
-// 开发环境调试设置本地接口调用
-const devAppBaseUrl = () => {
-  if (platform == platformEnum.JD) {
-    return 'http://jd.fat78.qa.nt.ctripcorp.com'
-  } else if (platform == platformEnum.NSE) {
-    return 'http://nse.fat78.qa.nt.ctripcorp.com'
-     //return 'http://nse.risk.ctripcorp.com'
-  } else if (platform == platformEnum.TENANT) {
-    return 'http://tenant.fat78.qa.nt.ctripcorp.com'
-  }
-  return ''
-}
-
-// 此函数代码不要动
-const getSLAppUrl = () => {
-  const { env } = getEnvMap()
-  if (env != 'dev'){ 
-    return ''
-  }
-  // 上面的不要动,下面是本地开发使用
-  return devAppBaseUrl()
-}
-
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
@@ -328,9 +305,9 @@ export const draftPreCheck = (historyType, ruleNo) => {
       })
       .catch((error) => {
         clogging.custom({
-          type: "error",
+          type: 'error',
           title: `预检失败: ${error.message}`,
-          message: error.message
+          message: error.message,
         })
         reject(new Error(`预检失败: ${error.message}`))
       })
