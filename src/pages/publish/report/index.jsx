@@ -1,6 +1,6 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
+import { getEnv, isTeant, platform, platformEnum, uniqueArr,generateUUID } from '@/utils'
 import { Button, Input, message, Popconfirm, Select,Table } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
@@ -613,6 +613,7 @@ class Index extends MyBasePage {
           resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
+          key:generateUUID()
         }
         newReportData.push(reportItem)
       })
@@ -660,6 +661,7 @@ class Index extends MyBasePage {
           resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
+          key:generateUUID()
         }
         subNewReportData.push(reportItem)
       })
