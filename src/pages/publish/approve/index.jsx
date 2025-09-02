@@ -18,7 +18,7 @@ import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import { getEnv, isTeant, urlTypeEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
+import { getPublishUrl, getReleaseOrderEvent,releaseNoIsNew } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
 import { Button, Input, Select, Spin, Table } from 'antd'
@@ -32,7 +32,7 @@ import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
 import ByPassRes from '../report/components/ByPassRes'
-import { getPuhlishEvent } from '../utils'
+import { getPuhlishEvent,getPuhlishEventForOld } from '../utils'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -283,8 +283,8 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-
-    if (getPuhlishEvent(reportData)) {
+    const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
+    if (isSecond) {
       // if (canSecondAudit) {
       if (status == 'FIRST_PASSED') {
         title = '初审通过'
@@ -691,7 +691,7 @@ class Index extends MyBasePage {
     } = this.state
     const { publishRedux } = this.props
 
-    const { canSkipSecondAudit } = currentTar
+    const { canSkipSecondAudit,releaseTarNo } = currentTar
     if (modalViewType != 'edit') {
       return
     }
@@ -700,7 +700,8 @@ class Index extends MyBasePage {
       eventStatus = 'PASSED'
     // if (currentTar.canSecondAudit) {
     // if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
-    if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
+     const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
+    if (isSecond && !canSkipSecondAudit) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
         okText = '初审通过'

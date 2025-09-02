@@ -76,3 +76,15 @@ export const getPuhlishEvent = (reportData) => {
   //   报告未生成，返回false不做处理
   return false
 }
+
+//老发布单二审逻辑
+export const getPuhlishEventForOld = (reportData) => {
+  const shaReportType = getBypassResTypeByWebSite(reportData, 'CTRIP')
+  const sgpReportType = getBypassResTypeByWebSite(reportData, 'TRIP')
+
+  if (reportData.summaryReport.totalCount > 0) {
+    return shaReportType === 'needSecondReview' || sgpReportType === 'needSecondReview'
+  }
+  //   报告未生成，返回false不做处理
+  return false
+}

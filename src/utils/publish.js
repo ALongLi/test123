@@ -200,3 +200,11 @@ export function gotoPublishUrl(status, releaseOrderNo) {
   }
   return url
 }
+
+//判断发布单是否是新的，新发布单：ROXXX,老发布单RTXXX
+export function releaseNoIsNew(releaseNo){
+    if(/RT\d+/.test(releaseNo)){
+      return false
+    }
+    return true
+}

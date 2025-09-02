@@ -1,7 +1,7 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
-import { Button, Input, message, Popconfirm, Select } from 'antd'
+import { Button, Input, message, Popconfirm, Select,Table } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { reportColumns } from '@/model/report/table'
@@ -829,6 +829,7 @@ class Index extends MyBasePage {
           {reportList.length > 0 && !flag && (
             <>
               <div className="diff-item-title">旁路总差异</div>
+              
 
               <ProTableView
                 // headerTitle="旁路验证报告"
