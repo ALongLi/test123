@@ -166,11 +166,11 @@ const TableList = ({ goto }) => {
             hideInSearch: true,
         },
         {
-            title: '标签名称',
+            title: '请求编号',
             dataIndex: 'rlName',
         },
         {
-            title: '标签描述',
+            title: '描述',
             dataIndex: 'desc',
             hideInSearch: true,
             ellipsis: true,
@@ -182,7 +182,7 @@ const TableList = ({ goto }) => {
             render: (_, record) => renderParamTags(record?.inputConfigs),
         },
         {
-            title: '出参',
+            title: '输出标签',
             dataIndex: 'outputConfigs',
             hideInSearch: true,
             render: (_, record) => renderParamTags(record?.outputConfigs),
