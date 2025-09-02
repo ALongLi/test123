@@ -81,3 +81,13 @@ export async function getAtt(param) {
         showMsg: true,
     })
 }
+
+// 请求出参分类类别
+export async function getCategory(param) {
+    return request({
+        url: 'riskLabel/getCategory',
+        method: 'GET',
+        param,
+        showMsg: true,
+    })
+}

@@ -53,7 +53,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
     }
     return obj
   }
-
+  const isRiskLabelTenant = window.tenantAndDomain?.rsk_tenant_id === 'risklabel'
   const columnsFeatAttr = [
     {
       title: '差异类型',
@@ -175,7 +175,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
       hideInTable: true,
     },
     {
-      title: '接入点',
+      title: isRiskLabelTenant ? '风险标签' : '接入点',
       dataIndex: 'epNo',
       // render: (text, row, index) => {
       //   const obj = {

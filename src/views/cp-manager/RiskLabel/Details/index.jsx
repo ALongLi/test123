@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit, ProFormList } from '@ant-design/pro-form'
 import { Button, Card, Space, message, Divider, Form, Table, Select, Input } from 'antd'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { getDetail as getRiskLabelDetail, save as saveRiskLabel, edit as editRiskLabel, getAtt as getOutputFeatureAtt } from '@/services/cp-manager/risk-label'
+import { getDetail as getRiskLabelDetail, save as saveRiskLabel, edit as editRiskLabel, getAtt as getOutputFeatureAtt, getCategory } from '@/services/cp-manager/risk-label'
 import { getEventPoint } from '@/services/common'
 import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
 import { queryAllAttributes } from '@/services/cp-manager'
@@ -254,6 +254,8 @@ const Details = ({ goto }) => {
             } else {
                 setInputRows([])
                 setOutputRows([])
+                setInitialValues((prev) => ({ ...prev, epNo: 'RL0001001' }))
+                formRef.current?.setFieldsValue?.({ epNo: 'RL0001001' })
             }
         } catch (e) {
             message.error('获取详情失败')
@@ -351,8 +353,9 @@ const Details = ({ goto }) => {
                     onFinish={handleSave}
                     loading={loading}
                     layout="horizontal"
-                    labelCol={{ span: 2 }}
-                    wrapperCol={{ span: 12 }}
+                    labelWrap
+                    labelCol={{ span: 3 }}
+                    wrapperCol={{ span: 9 }}
                     submitter={{
                         searchConfig: { submitText: '保存' },
                         resetButtonProps: false,
@@ -366,7 +369,7 @@ const Details = ({ goto }) => {
                             placeholder="请选择CP点"
                             rules={[{ required: true, message: '请选择CP点' }]}
                             options={cpOptions}
-                            fieldProps={{ showSearch: true, disabled: isEdit }}
+                            fieldProps={{ showSearch: true, disabled: true }}
                         />
                         <ProFormText
                             name="rlName"
