@@ -832,8 +832,6 @@ class Index extends MyBasePage {
               
 
               <ProTableView
-                // headerTitle="旁路验证报告"
-                // isShowHeaderTitle={true}
                 toolBarRender={false}
                 bordered
                 columns={rpColummns?.list}
