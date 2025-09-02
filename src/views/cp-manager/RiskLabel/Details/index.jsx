@@ -383,7 +383,6 @@ const Details = ({ goto }) => {
                             name="cacheTime"
                             label="缓存时间（秒）"
                             placeholder="请输入数值"
-                            rules={[{ required: true, message: '请输入缓存时间' }]}
                             fieldProps={{ precision: 0, min: 1 }}
                         />
                         <ProFormDigit
