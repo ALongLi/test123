@@ -1,7 +1,7 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, isTeant, platform, platformEnum, uniqueArr,generateUUID } from '@/utils'
-import { Button, Input, message, Popconfirm, Select,Table } from 'antd'
+import { getEnv, isTeant, platform, platformEnum, uniqueArr, generateUUID } from '@/utils'
+import { Button, Input, message, Popconfirm, Select, Table, Radio } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { reportColumns } from '@/model/report/table'
@@ -16,6 +16,7 @@ import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
 import { FrownOutlined, SmileOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 import ByPassResWithChart from './components/ByPassResWithChart'
+import SceneTable from './components/SceneTable'
 import CurrreleaseTarDiff from './components/CurrreleaseTarDiff'
 import './index.ctc.css'
 import './index.less'
@@ -117,7 +118,7 @@ class Index extends MyBasePage {
       }
       // () => {}
     )
-    // await this.queryReportByScene()
+     await this.queryReportByScene()
   }
   componentDidUpdate = () => {
     this.isRenderEchart
@@ -613,7 +614,7 @@ class Index extends MyBasePage {
           resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
-          key:generateUUID()
+          key: generateUUID(),
         }
         newReportData.push(reportItem)
       })
@@ -661,7 +662,7 @@ class Index extends MyBasePage {
           resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
-          key:generateUUID()
+          key: generateUUID(),
         }
         subNewReportData.push(reportItem)
       })
@@ -705,6 +706,70 @@ class Index extends MyBasePage {
       divideRadioValue: radioValue,
     })
   }
+  renderContentByDivide = (reportList, subReportList, siteReport) => {
+    const {
+      divideRadioValue,
+      rpColummns,
+      radioValue,
+      reportData,
+      sceneData,
+      relatedTenants,
+      tenantId,
+    } = this.state
+    const flag =
+      siteReport?.summaryReport?.totalDiffCount == 0 &&
+      siteReport?.summaryReport?.resultValidateFailCount == 0
+    let view
+    if (divideRadioValue=='TIME') {
+      return (
+        <>
+          {reportList.length > 0 && !flag && (
+            <>
+              <div className="diff-item-title">旁路总差异</div>
+              <ProTableView
+                toolBarRender={false}
+                bordered
+                columns={rpColummns?.list}
+                dataSource={reportList}
+                onRowClick={this.onRowClick}
+              />
+            </>
+          )}
+          {subReportList.length > 0 && (
+            <>
+              <div className="diff-item-title">变更详情统计拆分子事件</div>
+              <ProTableView
+                headerTitle="子单报告"
+                toolBarRender={false}
+                bordered
+                columns={rpColummns?.subList}
+                dataSource={subReportList}
+                pagination={{
+                  showSizeChanger: true,
+                  pageSize: 10,
+                }}
+                onRowClick={this.onRowClick}
+              />
+            </>
+          )}
+          {<DiffStat platform={radioValue} tenantId={tenantId} />}
+        </>
+      )
+    }
+    if (divideRadioValue == 'SCENE') {
+      return (
+        <SceneTable
+          sceneData={sceneData}
+          radioValue={radioValue}
+          onErrorSampleClick={this.onErrorSampleClick}
+          onSceneSampleClick={this.onSceneSampleClick}
+          onEventSampleClick={this.onEventSampleClick}
+          onSampleClick={this.onSampleClick}
+          dataSource={reportData.sceneReportData}
+        />
+      )
+    }
+  }
   render() {
     const {
       rpColummns,
@@ -724,9 +789,6 @@ class Index extends MyBasePage {
 
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
 
-    const flag =
-      siteReport?.summaryReport?.totalDiffCount == 0 &&
-      siteReport?.summaryReport?.resultValidateFailCount == 0
     return (
       <div className="bgcffffff p24">
         <>
@@ -827,85 +889,19 @@ class Index extends MyBasePage {
             onRowLikeDiff={this.onRowLikeDiff}></CurrreleaseTarDiff>
         </div>
         <div className="p10 diffBorder">
-          {/* 旁路验证报告 */}
-          {reportList.length > 0 && !flag && (
-            <>
-              <div className="diff-item-title">旁路总差异</div>
-              
+          <div className="mb10">
+            <span className="fs16 mr10 fwb c1890ff">划分依据:</span>
+            <Radio.Group
+              onChange={this.divideRadioChange}
+              defaultValue={divideRadioValue}
+              buttonStyle="solid">
+              <Radio.Button value="TIME">时间</Radio.Button>
+              <Radio.Button value="SCENE">场景</Radio.Button>
+            </Radio.Group>
+          </div>
 
-              <ProTableView
-                toolBarRender={false}
-                bordered
-                columns={rpColummns?.list}
-                dataSource={reportList}
-                pagination={{
-                  showSizeChanger: true,
-                  pageSize: 10,
-                }}
-                onRowClick={this.onRowClick}
-              />
-
-              {/*
-              {
-                <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
-                // <div className="content">
-                //   <div className="mb10  fs16 fwb mt20 text-orange-400">当前发布单关联差异</div>
-                // </div>
-              } */}
-
-              {subReportList.length > 0 && (
-                <>
-                  <div className="diff-item-title">变更详情统计拆分子事件</div>
-
-                  <ProTableView
-                    headerTitle="子单报告"
-                    toolBarRender={false}
-                    bordered
-                    columns={rpColummns?.subList}
-                    dataSource={subReportList}
-                    pagination={{
-                      showSizeChanger: true,
-                      pageSize: 10,
-                    }}
-                    onRowClick={this.onRowClick}
-                  />
-                </>
-              )}
-              {<DiffStat platform={radioValue} tenantId={tenantId} />}
-            </>
-          )}
-          {/* 场景不需要了 */}
-          {/* {divideRadioValue == 'SCENE' && (
-            <>
-              <SceneTable
-                sceneData={sceneData}
-                radioValue={radioValue}
-                onErrorSampleClick={this.onErrorSampleClick}
-                onSceneSampleClick={this.onSceneSampleClick}
-                onEventSampleClick={this.onEventSampleClick}
-                onSampleClick={this.onSampleClick}
-                dataSource={reportData.sceneReportData}
-              />
-
-              {subReportList.length > 0 && (
-                <>
-                  <div className="diff-item-title">变更详情统计拆分子事件</div>
-
-                  <ProTableView
-                    headerTitle="子单报告"
-                    toolBarRender={false}
-                    bordered
-                    columns={rpColummns?.subList}
-                    dataSource={subReportList}
-                    pagination={{
-                      showSizeChanger: true,
-                    }}
-                    onRowClick={this.onRowClick}
-                  />
-                </>
-              )}
-            </>
-          )} */}
+   
+          {this.renderContentByDivide(reportList, subReportList, siteReport)}
         </div>
       </div>
     )

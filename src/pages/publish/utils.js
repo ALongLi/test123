@@ -64,7 +64,10 @@ export default function getBypassResTypeByWebSite(reportData, webSiteValue) {
 export const getPuhlishEvent = (reportData) => {
   const shaReportType = getBypassResTypeByWebSite(reportData, 'CTRIP')
   const sgpReportType = getBypassResTypeByWebSite(reportData, 'TRIP')
-
+  if(reportData.verifyEndTime==null){
+    //跳过旁路，不走复审
+    return false
+  }
   const time = new Date(reportData.verifyEndTime) - new Date(reportData.verifyStartTime)
   if (time < 1000 * 60 * 10) {
     // 报告小于10分钟，也需要二次复审

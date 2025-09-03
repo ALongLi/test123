@@ -284,8 +284,7 @@ class Index extends MyBasePage {
       loading: false,
     })
     const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
-    if (isSecond) {
-      // if (canSecondAudit) {
+    if (isSecond &&  !canSkipSecondAudit) {
       if (status == 'FIRST_PASSED') {
         title = '初审通过'
       }

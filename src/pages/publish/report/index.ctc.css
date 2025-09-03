@@ -2,11 +2,14 @@
 .bgcffffff{background-color:#ffffff}
 .p24{padding:24px}
 .p10{padding:10px}
-.df{display:flex}
-.fwb{font-weight:bold}
-.mr100{margin-right:100px}
 .mb10{margin-bottom:10px}
+.dib{display:inline-block}
 .fs16{font-size:16px}
+.mr10{margin-right:10px}
+.fwb{font-weight:bold}
+.c1890ff{color:#1890ff}
+.df{display:flex}
+.mr100{margin-right:100px}
 .mt20{margin-top:20px}
 .ofa{overflow:auto}
 .mah600{max-height:600px}
