@@ -230,8 +230,6 @@ function Index({ roles, tenantDomain }) {
             //获取场景枚举
             const { code: sceneCode, body: sceneBody, message: msg } = await getAllScenesInCp({ epNo: value })
             sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
-          } else {
-            setShowSceneCol(false)
           }
         },
       },
