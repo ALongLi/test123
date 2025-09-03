@@ -1,6 +1,7 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, isTeant, platform, platformEnum, uniqueArr, generateUUID } from '@/utils'
+import { releaseNoIsNew } from '@/utils/publish'
 import { Button, Input, message, Popconfirm, Select, Table, Radio } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React from 'react'
@@ -465,7 +466,9 @@ class Index extends MyBasePage {
       url: url,
       method: 'GET',
     })
-    this.genSceneTableData(body)
+    if(body){
+      this.genSceneTableData(body)
+    }
     return {}
   }
   listFlat = (datalist) => {
@@ -707,6 +710,30 @@ class Index extends MyBasePage {
       divideRadioValue: radioValue,
     })
   }
+  renderShowDivide = (siteReport) => {
+    const {divideRadioValue}=this.state
+    const flag =
+      siteReport?.summaryReport?.totalDiffCount == 0 &&
+      siteReport?.summaryReport?.resultValidateFailCount == 0
+    if (!releaseNoIsNew(this.releaseTarNo)) {
+      //老引擎不展示
+      return <></>
+    }
+    if (!flag) {
+      return (
+        <div className="mb10">
+          <span className="fs16 mr10 c000000">划分依据:</span>
+          <Radio.Group
+            onChange={this.divideRadioChange}
+            defaultValue={divideRadioValue}
+            buttonStyle="solid">
+            <Radio.Button value="TIME">时间</Radio.Button>
+            <Radio.Button value="SCENE">场景</Radio.Button>
+          </Radio.Group>
+        </div>
+      )
+    }
+  }
   renderContentByDivide = (reportList, subReportList, siteReport) => {
     const {
       divideRadioValue,
@@ -739,8 +766,6 @@ class Index extends MyBasePage {
                 options={false}
                 search={false}
               />
-
-
             </>
           )}
           {subReportList.length > 0 && (
@@ -898,19 +923,7 @@ class Index extends MyBasePage {
         </div>
         <div className="p10 diffBorder">
           {/* 有差异才展示划分依据 */}
-          {!flag && (
-            <div className="mb10">
-              <span className="fs16 mr10 fwb c1890ff">划分依据:</span>
-              <Radio.Group
-                onChange={this.divideRadioChange}
-                defaultValue={divideRadioValue}
-                buttonStyle="solid">
-                <Radio.Button value="TIME">时间</Radio.Button>
-                <Radio.Button value="SCENE">场景</Radio.Button>
-              </Radio.Group>
-            </div>
-          )}
-
+          {this.renderShowDivide(siteReport)}
           {this.renderContentByDivide(reportList, subReportList, siteReport)}
           {<DiffStat platform={radioValue} tenantId={tenantId} />}
         </div>

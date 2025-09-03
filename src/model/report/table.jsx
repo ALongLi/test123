@@ -11,7 +11,7 @@ export const reportColumns = (req, isNSETarNO) => {
     {
       title: '旁路验证时间',
       dataIndex: 'verifyTime',
-      width: 200,
+      width: 350,
       render: (_, record) => {
         return (
           <span>
