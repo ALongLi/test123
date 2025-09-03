@@ -2,6 +2,7 @@ import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, isTeant, platform, platformEnum, uniqueArr, generateUUID } from '@/utils'
 import { Button, Input, message, Popconfirm, Select, Table, Radio } from 'antd'
+import ProTable from '@ant-design/pro-table'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { reportColumns } from '@/model/report/table'
@@ -118,7 +119,7 @@ class Index extends MyBasePage {
       }
       // () => {}
     )
-     await this.queryReportByScene()
+    await this.queryReportByScene()
   }
   componentDidUpdate = () => {
     this.isRenderEchart
@@ -719,11 +720,10 @@ class Index extends MyBasePage {
     const flag =
       siteReport?.summaryReport?.totalDiffCount == 0 &&
       siteReport?.summaryReport?.resultValidateFailCount == 0
-    let view
-    if (divideRadioValue=='TIME') {
+    if (divideRadioValue == 'TIME') {
       return (
         <>
-          {reportList.length > 0 && !flag && (
+          {!flag && (
             <>
               <div className="diff-item-title">旁路总差异</div>
               <ProTableView
@@ -732,7 +732,15 @@ class Index extends MyBasePage {
                 columns={rpColummns?.list}
                 dataSource={reportList}
                 onRowClick={this.onRowClick}
+                pagination={{
+                  showSizeChanger: false,
+                  pageSize: 10,
+                }}
+                options={false}
+                search={false}
               />
+
+
             </>
           )}
           {subReportList.length > 0 && (
@@ -745,14 +753,13 @@ class Index extends MyBasePage {
                 columns={rpColummns?.subList}
                 dataSource={subReportList}
                 pagination={{
-                  showSizeChanger: true,
+                  showSizeChanger: false,
                   pageSize: 10,
                 }}
                 onRowClick={this.onRowClick}
               />
             </>
           )}
-          {<DiffStat platform={radioValue} tenantId={tenantId} />}
         </>
       )
     }
@@ -786,8 +793,9 @@ class Index extends MyBasePage {
     } = this.state
     const ep = this.props.eventPoint.map
     const [reportList = [], subReportList = [], siteReport] = this.genTableData()
-
-    const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
+    const flag =
+      siteReport?.summaryReport?.totalDiffCount == 0 &&
+      siteReport?.summaryReport?.resultValidateFailCount == 0
 
     return (
       <div className="bgcffffff p24">
@@ -847,7 +855,7 @@ class Index extends MyBasePage {
                 <a className="ml-[20px] cursor-pointer">
                   <FrownOutlined />
                   无用
-                </a>{' '}
+                </a>
               </Popconfirm>
             </div>
           </div>
@@ -889,19 +897,22 @@ class Index extends MyBasePage {
             onRowLikeDiff={this.onRowLikeDiff}></CurrreleaseTarDiff>
         </div>
         <div className="p10 diffBorder">
-          <div className="mb10">
-            <span className="fs16 mr10 fwb c1890ff">划分依据:</span>
-            <Radio.Group
-              onChange={this.divideRadioChange}
-              defaultValue={divideRadioValue}
-              buttonStyle="solid">
-              <Radio.Button value="TIME">时间</Radio.Button>
-              <Radio.Button value="SCENE">场景</Radio.Button>
-            </Radio.Group>
-          </div>
+          {/* 有差异才展示划分依据 */}
+          {!flag && (
+            <div className="mb10">
+              <span className="fs16 mr10 fwb c1890ff">划分依据:</span>
+              <Radio.Group
+                onChange={this.divideRadioChange}
+                defaultValue={divideRadioValue}
+                buttonStyle="solid">
+                <Radio.Button value="TIME">时间</Radio.Button>
+                <Radio.Button value="SCENE">场景</Radio.Button>
+              </Radio.Group>
+            </div>
+          )}
 
-   
           {this.renderContentByDivide(reportList, subReportList, siteReport)}
+          {<DiffStat platform={radioValue} tenantId={tenantId} />}
         </div>
       </div>
     )
