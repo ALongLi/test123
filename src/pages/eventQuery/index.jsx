@@ -4,7 +4,7 @@ import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
-import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
+import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum } from '@/utils'
 
 
 import { useLocalStorageState } from 'ahooks'
@@ -17,18 +17,13 @@ import {
   resultCode,
   cloudOrigin,
   verifyOpt,
-  sourcePlatOpt,
-  requestOrigin,
   sourceChannelOrig,
   requestChannelOrig,
 } from '@/components/flow/config'
-// import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
-// import useUrlState from '@ahooksjs/use-url-state';
 import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
-import { cloneDeep } from 'lodash-es'
 
 const quickOptions = [
   {
