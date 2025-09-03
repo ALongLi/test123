@@ -81,12 +81,15 @@ export default function Index(props) {
     // const graphData = filterGraphData(graph.getData())
     await form.validateFields()
     const submitGraphData = testGraphDataRef.current
+    const data = dataSource.map(({ params }) => params)
+    //勿删console.log，便于下次用户出错 定位用户问题，目前复现不了 找不到问题
+    console.log('报文测试表格数据', dataSource, data)  
 
     const { code, body } = await conditionTest({
       configNo,
       configType,
       configVersion,
-      data: dataSource.map(({ params }) => params),
+      data,
       masterFlowNo,
       dataType: testType,
       expr: JSON.stringify(submitGraphData),
@@ -102,7 +105,7 @@ export default function Index(props) {
     }
     const newdatasource = cloneDeep(dataSource)
     setDataSource(newdatasource)
-    // setIsModalOpen(false)
+
   }
 
   const handleCancel = () => {
@@ -386,7 +389,7 @@ export default function Index(props) {
             rowKey="id"
             actionRef={actionRef}
             value={dataSource}
-            onChange={setDataSource}
+            //onChange触发时机：用户通过界面操作（如保存按钮、删除按钮、拖拽排序）导致数据变化时
             recordCreatorProps={{
               newRecordType: 'dataSource',
               record: () => ({
@@ -416,9 +419,9 @@ export default function Index(props) {
                 ]
               },
               onValuesChange: (record, recordList) => {
-                // console.log(recordList, 'recordList')
+                //勿删console.log，保留，便于定位用户问题，目前找不到问题
+                console.log('onValuesChange', recordList)
                 setDataSource(recordList)
-                // onChange(recordList)
               },
               onChange: setEditableRowKeys,
             }}
