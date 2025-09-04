@@ -6,10 +6,10 @@ import { getDetailLink } from '@/utils/common'
 import GraphDiffModal from './GraphDiffModal'
 import './index.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import ReactDiffViewer from 'react-diff-viewer-esm'
 
-export default function CurrreleaseTarDiff({ siteReport }) {
+export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff, rightDiff }) {
   const { reportDetails, functionContextLossDetails } = siteReport
-
   const [ruleType, setRuleType] = useState('')
   const [graphSampleId, setGraphSampleId] = useState('')
   const [sampleDataSource, setSampleDataSource] = useState([])
@@ -17,7 +17,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
   const [tracelogVisible, setTracelogVisible] = useState(false)
   // const [, setRowData] = useState({})
 
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 20 })
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 })
 
   const handleTableChange = (pagination) => {
     setPagination(pagination)
@@ -104,7 +104,7 @@ export default function CurrreleaseTarDiff({ siteReport }) {
           return (
             <div className="flex">
               {/* 为空的未关联发布单做一下区别展示 */}
-              <div className="w-[110px]">配置变更：</div>
+              <div className="w-[70px]">配置变更：</div>
               <div>
                 {reasonConfigs.map((item, index) => {
                   return (
@@ -316,9 +316,33 @@ export default function CurrreleaseTarDiff({ siteReport }) {
     //     </div>
     //   ),
     // },
-
     {
-      title: '差异tracelog',
+      title: '差异明细',
+      dataIndex: 'originEventId',
+      fixed: 'right',
+      width: 150,
+      render: (text, row) => (
+        <a
+          onClick={async () => {
+            const { originEventId, bypassEventId } = row
+            await onRowLikeDiff(
+              {
+                ...row,
+                orginEventId: originEventId,
+              },
+              {
+                target: {
+                  className: 'lookrow',
+                },
+              }
+            )
+          }}>
+          查看
+        </a>
+      ),
+    },
+    {
+      title: '差异分析路径',
       dataIndex: 'originEventId',
       fixed: 'right',
       width: 150,
@@ -369,20 +393,28 @@ export default function CurrreleaseTarDiff({ siteReport }) {
   return (
     <>
       {(functionContextLossDetails?.length > 0 || reportDetails?.length > 0) && (
-        <div className="content p10 diffBorder mb-[10px] border-revert">
-          <div className="mb10  fs16 fwb  text-orange-400">当前发布单需关注</div>
+        <div className="content px-[10px] pb-0 diffBorder mb-[10px] border-revert">
+          <div className=" py-[8px] fs16 fwb  text-orange-400">当前发布单需关注</div>
 
           {reportDetails && reportDetails.length > 0 && (
             <>
+              <div className="diff-item-title">
+                配置变更差异抽样
+                <Tooltip title="系统关联到当前发布单引起的差异事件">
+                  <QuestionCircleOutlined />
+                </Tooltip>
+              </div>
+
               <ProTable
-                headerTitle={
-                  <>
-                    配置变更差异抽样
-                    <Tooltip title="系统关联到当前发布单引起的差异事件">
-                      <QuestionCircleOutlined />
-                    </Tooltip>
-                  </>
-                }
+                // headerTitle={
+                //   <>
+                //     配置变更差异抽样
+                //     <Tooltip title="系统关联到当前发布单引起的差异事件">
+                //       <QuestionCircleOutlined />
+                //     </Tooltip>
+                //   </>
+                // }
+                className={'pro_table_wrap'}
                 dataSource={reportDetails}
                 columns={columnsFeatAttr}
                 // pagination={false}
@@ -397,17 +429,21 @@ export default function CurrreleaseTarDiff({ siteReport }) {
             </>
           )}
           {functionContextLossDetails && functionContextLossDetails.length > 0 && (
-            <ProTable
-              headerTitle="函数上下文获取失败"
-              dataSource={functionContextLossDetails}
-              columns={columnsFunc}
-              pagination={false}
-              bordered
-              options={false}
-              search={false}
-              // toolBarRender={false}
-              rowKey={'key'}
-            />
+            <>
+              <div className="diff-item-title">函数上下文获取失败</div>
+
+              <ProTable
+                dataSource={functionContextLossDetails}
+                className={'pro_table_wrap'}
+                columns={columnsFunc}
+                pagination={false}
+                bordered
+                options={false}
+                search={false}
+                // toolBarRender={false}
+                rowKey={'key'}
+              />
+            </>
           )}
         </div>
       )}
@@ -430,8 +466,20 @@ export default function CurrreleaseTarDiff({ siteReport }) {
           <Table
             dataSource={sampleDataSource}
             columns={columns}
-            pagination={{ pageSize: 10 }}
+            pagination={{ pageSize: 5 }}
             bordered></Table>
+
+          {leftDiff && rightDiff && (
+            <div className="mt20 diffBorder ofa mah600">
+              <ReactDiffViewer
+                showDiffOnly={false}
+                leftTitle={'生产版本'}
+                rightTitle={'旁路版本'}
+                oldValue={JSON.stringify(leftDiff, null, 4)}
+                newValue={JSON.stringify(rightDiff, null, 4)}
+              />
+            </div>
+          )}
         </div>
       </Modal>
 
