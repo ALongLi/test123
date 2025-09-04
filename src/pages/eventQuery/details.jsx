@@ -44,11 +44,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     setTabKey(key)
   }
   // risklabel默认actionKey设置为7
-  const { eventId, actionKey = rsk_tenant_id === 'risklabel' ? '7' : '1' } = query || {}
+  const { eventId, actionKey = '1' } = query || {}
 
   const oldLink = `http://configs.infosec.ctripcorp.com/event/${eventId}`
 
-  const [tabKey, setTabKey] = useState(1)
+  const [tabKey, setTabKey] = useState(rsk_tenant_id === 'risklabel' ? '7' : '1')
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
   const [propertyList, setPropertyList] = useState([])
