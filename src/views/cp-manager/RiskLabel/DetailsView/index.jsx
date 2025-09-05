@@ -9,7 +9,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 
-const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
+
 
 const DetailsView = ({ goto }) => {
     const internalNavigate = useNavigate()
@@ -22,7 +22,7 @@ const DetailsView = ({ goto }) => {
 
     const configNo = searchParams.get('ruleNo')
     const ruleVersion = searchParams.get('ruleVersion') || ''
-
+    const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
     const dataTypeMap = useMemo(() => ({
         STRING: '字符型',
         DOUBLE: '浮点型',
