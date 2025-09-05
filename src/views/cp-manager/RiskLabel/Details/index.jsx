@@ -434,7 +434,7 @@ const Details = ({ goto }) => {
                             />
                             <ProFormText
                                 name="rlName"
-                                label="标签名称"
+                                label="请求编号"
                                 placeholder="请输入标签名称"
                                 rules={[
                                     { required: true, message: '请输入标签名称' },

@@ -71,7 +71,7 @@ const DetailsView = ({ goto }) => {
                 return cpOption ? cpOption.label : value
             }
         },
-        { title: '标签名称', dataIndex: 'rlName', key: 'rlName' },
+        { title: '请求编号', dataIndex: 'rlName', key: 'rlName' },
         { title: '描述', dataIndex: 'desc', key: 'desc', span: 2 },
         {
             title: '缓存时间（秒）', dataIndex: 'cacheTimeValue', key: 'cacheTimeValue',
