@@ -258,13 +258,13 @@ const Details = ({ goto }) => {
                         name: i?.saName || i?.name,
                         dataType: i?.saDataType || i?.dataType,
                         desc: i?.desc,
-                        locked: true,
+                        // locked: true,
                     }))
                     // 将出参按 ftype 分组
                     const outList = (data?.outputConfigs || []).map((o, idx) => ({
                         fname: o?.fname || o?.name,
                         ftype: o?.ftype,
-                        locked: true,
+                        // locked: true,
                         key: `${o?.fname || 'of'}_${idx}`,
                     }))
                     const groupMap = new Map()
@@ -277,7 +277,7 @@ const Details = ({ goto }) => {
                         key: `g_${ftype || 'na'}_${gidx}`,
                         ftype: ftype === '__NA__' ? undefined : ftype,
                         items,
-                        locked: true,
+                        // locked: true,
                     }))
 
                     setInitialValues({
