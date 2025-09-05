@@ -87,7 +87,7 @@ export default function ByPassRes({ reportData, radioValue }) {
       return (
         <div>
           <span>旁路验证无差异：</span>旁路共 {totalCount}
-          笔差异；旁路拒绝率与生产拒绝率一致，无可抽样差异
+          笔事件；旁路拒绝率与生产拒绝率一致，无可抽样差异
         </div>
       )
     }

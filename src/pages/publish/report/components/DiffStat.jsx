@@ -54,7 +54,9 @@ export default function Diffstat(props) {
   const [dataSource, setDataSource] = useState({})
   const [ruleType, setRuleType] = useState('')
   const [sampleDataSource, setSampleDataSource] = useState([])
+  const [sceneDataSource, setSceneDataSource] = useState([])
   const [modalVisible, setModalVisible] = useState(false)
+  const [sceneVisible, setSceneVisible] = useState(false)
   // const [, setRowData] = useState({})
   const [state, setState] = useSetState({
     title: '',
@@ -263,6 +265,33 @@ export default function Diffstat(props) {
     {
       title: '场景差异数量',
       dataIndex: 'sceneDiffCount',
+    },
+    {
+      title: '场景差异抽样',
+      render: (text, row) => {
+        return (
+          <a
+            onClick={async () => {
+              const { epNo, ruleName, ruleType, scenesNo = '', requestSource = '' } = row
+              const releaseTarNo = querystring('releaseOrderNo', location.href)
+
+              const { body } = await byPassSample({
+                epNo,
+                releaseTarNo,
+                ruleNo: ruleName,
+                // ruleNo:"lxy_rule",
+                platform,
+                ruleType: 'scenes',
+                scenesNo,
+                requestSource,
+              })
+              setSceneDataSource(body)
+              setSceneVisible(true)
+            }}>
+            抽样
+          </a>
+        )
+      },
     },
 
     {
@@ -522,6 +551,26 @@ export default function Diffstat(props) {
       ],
     },
   ]
+  const sceneColumns = [
+    {
+      title: '抽样时间',
+      dataIndex: 'requestTime',
+    },
+    {
+      title: '旁路事件ID',
+      dataIndex: 'eventId',
+      render: (_, record) => {
+        return <a target="_blank" href={`/event-query/detailsView?eventId=${record.bypassSample.eventId}`}>{record.bypassSample.eventId}</a>
+      },
+    },
+    {
+      title: '生产事件ID',
+      dataIndex: 'eventId',
+      render: (_, record) => {
+        return <a target="_blank" href={`/event-query/detailsView?eventId=${record.onlineSample.eventId}`}>{record.onlineSample.eventId}</a>
+      },
+    },
+  ]
 
   if (ruleType == 'sceneAttribute') {
     sampleColumns.unshift({
@@ -624,6 +673,28 @@ export default function Diffstat(props) {
           <Table
             dataSource={sampleDataSource}
             columns={sampleColumns}
+            pagination={{ pageSize: 10 }}
+            bordered></Table>
+        </div>
+      </Modal>
+      <Modal
+        width={800}
+        title="场景差异抽样"
+        open={sceneVisible}
+        maskClosable={false}
+        destroyOnClose={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
+        onOk={() => {
+          //
+        }}
+        onCancel={() => {
+          setSceneVisible(false)
+        }}
+        footer={false}
+        zIndex={1001}>
+        <div className="of_auto">
+          <Table
+            dataSource={sceneDataSource}
+            columns={sceneColumns}
             pagination={{ pageSize: 10 }}
             bordered></Table>
         </div>
