@@ -27,6 +27,7 @@ const Details = ({ goto }) => {
     const formRef = useRef()
 
     const configNo = searchParams.get('ruleNo')
+    const ruleVersion = searchParams.get('ruleVersion') || ''
     const isEdit = !!configNo
 
     const dataTypeMap = useMemo(() => ({
@@ -249,7 +250,7 @@ const Details = ({ goto }) => {
             setCpOptions(cpOpts)
 
             if (isEdit) {
-                const res = await getRiskLabelDetail({ configNo })
+                const res = await getRiskLabelDetail({ configNo, ruleVersion })
                 if (res?.code === '0') {
                     const data = res?.body || {}
                     const mappedInputs = (data?.inputConfigs || []).map((i, idx) => ({
@@ -333,6 +334,7 @@ const Details = ({ goto }) => {
                     saDataType: i?.dataType,
                     desc: i?.desc,
                 })),
+                ruleVersion: ruleVersion || undefined,
             }
 
             const res = isEdit ? await editRiskLabel(payload) : await saveRiskLabel(payload)
@@ -402,7 +404,7 @@ const Details = ({ goto }) => {
         fetchDetail()
         fetchAllSystemAttributes()
         fetchCategories()
-    }, [configNo])
+    }, [configNo, ruleVersion])
 
     return (
         <div className={styles.fmDetails}>

@@ -235,14 +235,14 @@ const TableList = ({ goto }) => {
                             查看
                         </LinkButton>
                     </AuthWrapper>
-                    <AuthWrapper key="handle" auth={['B00000324']} >
+                    {/* <AuthWrapper key="handle" auth={['B00000324']} >
                         <LinkButton
                             key="edit"
                             onClick={() => window.open(`/cp-manager/risk-label/details?ruleNo=${record?.rlName || ''}`)}
                         >
                             编辑
                         </LinkButton>
-                    </AuthWrapper>
+                    </AuthWrapper> */}
                 </Space>
             ),
         },

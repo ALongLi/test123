@@ -4,7 +4,12 @@ import { Button, Card, Space, message, Table, Tag } from 'antd'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getDetail as getRiskLabelDetail, getCategory } from '@/services/cp-manager/risk-label'
 import { getEventPoint } from '@/services/common'
+import { useSelector } from 'react-redux'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
+
+const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
 
 const DetailsView = ({ goto }) => {
     const internalNavigate = useNavigate()
@@ -16,6 +21,7 @@ const DetailsView = ({ goto }) => {
     const [categoryOptions, setCategoryOptions] = useState([])
 
     const configNo = searchParams.get('ruleNo')
+    const ruleVersion = searchParams.get('ruleVersion') || ''
 
     const dataTypeMap = useMemo(() => ({
         STRING: '字符型',
@@ -30,7 +36,7 @@ const DetailsView = ({ goto }) => {
         try {
             // 获取CP点选项和分类选项
             const [detailRes, cpRes, categoryRes] = await Promise.all([
-                getRiskLabelDetail({ configNo }),
+                getRiskLabelDetail({ configNo, ruleVersion }),
                 getEventPoint(),
                 getCategory({})
             ])
@@ -58,7 +64,7 @@ const DetailsView = ({ goto }) => {
 
     useEffect(() => {
         fetchDetail()
-    }, [configNo])
+    }, [configNo, ruleVersion])
 
     // 基础信息描述列
     const basicColumns = [
@@ -194,6 +200,12 @@ const DetailsView = ({ goto }) => {
                         </div>
                     </Card>
                 </Card>
+
+                <CommonHistoryList
+                    historyType="RISK_LABEL"
+                    ruleNo={data?.rlName}
+                    editAuth={isCanOption(roles, ['B00000324'])}
+                />
             </div>
 
             {/* 固定底部按钮 */}
