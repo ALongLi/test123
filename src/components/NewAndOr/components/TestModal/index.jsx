@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer } from 'react'
+import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer, useMemo, useCallback } from 'react'
 import { Input, Select, message, Button, Modal, Radio, Form, Table } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
@@ -37,12 +37,54 @@ export default function Index(props) {
   const [isCanTest, setIsCanTest] = useState(true) // 默认可以点击测试
 
 
+  // 自定义添加测试case的函数
+  const handleAddTestCase = () => {
+    const newId = Date.now().toString()
+    const newRecord = {
+      id: newId,
+      params: testType === 1 ? inputParams : '',
+    }
+
+    console.log('添加新的测试case:', newRecord)
+
+    // 手动更新dataSource
+    setDataSource(prevDataSource => {
+      const newDataSource = [...prevDataSource, newRecord]
+      console.log('更新后的dataSource:', newDataSource)
+      return newDataSource
+    })
+
+    // 更新可编辑的行keys
+    setEditableRowKeys(prevKeys => [...prevKeys, newId])
+
+    // 禁用测试按钮，表示数据正在变化
+    // setIsCanTest(false)
+  }
+
+  // 自定义删除测试case的函数
+  const handleDeleteTestCase =(record) => {
+    console.log('删除测试case:', record)
+
+    // 手动更新dataSource，移除指定记录
+    setDataSource(prevDataSource => {
+      const newDataSource = prevDataSource.filter(item => item.id !== record.id)
+      console.log('删除后的dataSource:', newDataSource)
+      return newDataSource
+    })
+
+    // 更新可编辑的行keys，移除对应的key
+    setEditableRowKeys(prevKeys => prevKeys.filter(key => key !== record.id))
+
+   
+  }
 
   useEffect(() => {
     if (testModalData.isOpen) {
       handleTest()
     }
   }, [testModalData.isOpen])
+
+  
 
   const handleTest = async () => {
     const { code, message, graphJSON } = testModalData.data
@@ -130,6 +172,7 @@ export default function Index(props) {
 
     const id = Date.now().toString()
 
+    // 手动控制复制逻辑
     setDataSource(prevDataSource => {
       // 从最新的dataSource中找到对应的行数据，而不是使用传入的row参数
       const targetRow = prevDataSource.find(item => item.id === row.id)
@@ -137,18 +180,24 @@ export default function Index(props) {
       if (!targetRow) {
         console.warn('dataSource未找到目标行数据，使用传入的row参数')
         const cloneRow = cloneDeep(row)
-        return [...prevDataSource, { ...cloneRow, id }]
+        const newData = [...prevDataSource, { ...cloneRow, id }]
+        console.log('复制后的dataSource:', newData)
+        return newData
       }
 
       console.log('复制数据:', targetRow)
       const cloneRow = cloneDeep(targetRow)
       const newData = [...prevDataSource, { ...cloneRow, id }]
-
+      console.log('复制后的dataSource:', newData)
       return newData
     })
 
     setEditableRowKeys(prevKeys => [...prevKeys, id])
+
+    // 禁用测试按钮，表示数据正在变化
+    // setIsCanTest(false)
   }
+  
   const handleTestChange = ({ target: { value } }) => {
     console.log('radio4 checked', value)
     setTestType(value)
@@ -186,9 +235,39 @@ export default function Index(props) {
       tooltip: testType == 1 ? '' : '请粘贴报文',
       valueType: 'code',
       width: '250px',
-      formItemProps: () => {
+      formItemProps: (form, { rowIndex, rowKey }) => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
+          onChange: (e) => {
+            const value = e.target?.value || e
+            console.log('params内容变化:', value, 'rowKey:', rowKey)
+
+            // 当params内容发生变化时，禁用测试按钮
+            setIsCanTest(false)
+
+            // 手动更新dataSource中对应行的数据
+            setDataSource(prevDataSource => {
+              const newDataSource = [...prevDataSource]
+              const targetIndex = newDataSource.findIndex(item => item.id === rowKey[0])
+              if (targetIndex !== -1) {
+                newDataSource[targetIndex] = {
+                  ...newDataSource[targetIndex],
+                  params: value
+                }
+                console.log('更新后的行数据:', newDataSource[targetIndex])
+              } else {
+                console.warn('未找到对应的行数据，rowKey:', rowKey)
+                newDataSource.push({
+                  id: rowKey[0],
+                  params: value
+                })
+              }
+              console.log('更新后的dataSource:', newDataSource)
+              return newDataSource
+            })
+
+            setIsCanTest(true)
+          }
         }
       },
     },
@@ -221,12 +300,11 @@ export default function Index(props) {
                   // setResBodyVisible(true)
                   const { highlightID, testParameters } = item.entry
                   const submitGraphData = testGraphDataRef.current
-                  debugger
                   // const propertiesMap = JSON.parse(originParams)
                   submitGraphData.conditions.forEach((item) => {
                     item.conditions.forEach((item2) => {
                       const { id, leftValue, leftType } = item2
-                      if (highlightID[id]!=undefined) {
+                      if (highlightID[id] != undefined) {
                         // 高亮的id，运行了，找到运行时的值
                         item2.runtimeValue = testParameters?.[leftValue]
                         //
@@ -333,7 +411,7 @@ export default function Index(props) {
               submitGraphData.conditions.forEach((item) => {
                 item.conditions.forEach((item2) => {
                   const { id, leftValue, leftType } = item2
-                  if (conditionResults[id]!=undefined) {
+                  if (conditionResults[id] != undefined) {
                     // 高亮的id，运行了，找到运行时的值
                     item2.runtimeValue = testParameters?.[leftValue]
                     //
@@ -395,6 +473,7 @@ export default function Index(props) {
         okButtonProps={{
           disabled: !isCanTest
         }}
+        confirmLoading={!isCanTest}
         onOk={handleOk}
         onCancel={handleCancel}>
         <div style={{ height: '70vh', overflowY: 'auto' }}>
@@ -414,14 +493,22 @@ export default function Index(props) {
             actionRef={actionRef}
             value={dataSource}
             //onChange触发时机：用户通过界面操作（如保存按钮、删除按钮、拖拽排序）导致数据变化时
-            // onChange={setDataSource}
+            // onChange={setDataSource} // 禁用自动onChange，改为手动控制
             recordCreatorProps={{
               newRecordType: 'dataSource',
-              record: () => ({
-                ...defaultData,
-                id: Date.now().toString(),
-                params: testType === 1 ? inputParams : '',
-              }),
+              record: () => {
+                // 返回新记录的默认结构，实际添加逻辑在onRecord中处理
+                return {
+                  id: Date.now().toString(),
+                  params: testType === 1 ? inputParams : '',
+                }
+              },
+              onRecord: (record) => {
+                // 自定义添加记录的逻辑
+                debugger
+                handleAddTestCase()
+                return false // 返回false阻止默认添加行为
+              },
               creatorButtonText: '添加测试case',
             }}
             rowClassName={(record, index) => {
@@ -441,7 +528,7 @@ export default function Index(props) {
                 // 1.用户粘贴了一个大报文之后，触发 onValuesChange，但状态更新还没完成；
                 // 2.用户立即点击该行的"复制"按钮，此时handleCopy(row) 中的 row 参数还是旧数据（没有大JSON）
                 // => 复制出来的新行数据是空的
-    
+
                 return [
                   <>
                     <a
@@ -455,35 +542,27 @@ export default function Index(props) {
                       复制
                     </a>
                   </>,
-                  defaultDoms.delete,
+                  // 自定义删除按钮，替换默认的删除行为
+                  <a
+                    key="delete"
+                    onClick={() => handleDeleteTestCase(row)}
+                    style={{
+                      color: !isCanTest ? '#ccc' : '#ff4d4f',
+                      cursor: !isCanTest ? 'not-allowed' : 'pointer',
+                      pointerEvents: !isCanTest ? 'none' : 'auto'
+                    }}
+                  >
+                    删除
+                  </a>,
                 ]
               },
-              onValuesChange: (record, recordList) => {
-                //勿删console.log，保留，便于定位用户问题，目前找不到问题
-                console.log('onValuesChange 被触发！', record, recordList)
-
-                // 检测是否为用户编辑params字段（可能包含大JSON数据）
-                const isParamsEditing = record && record.params !== undefined
-
-                // 检测数据源长度变化（删除操作）
-                const isDataLengthChanged = recordList.length !== dataSource.length
-
-                // 如果是用户编辑params或数据长度发生变化，都需要短暂禁用按钮确保状态同步
-                if (isParamsEditing || isDataLengthChanged) {
-                  setIsCanTest(false)
-
-                  // 根据操作类型设置不同的延迟时间
-                  //  为什么操作一次就设置一次延迟？？主要是害怕用户粘贴了一个大报文之后，频繁点击复制
-                  const delay = isParamsEditing ? 200 : 50 // 编辑params需要更长时间，复制删除较快
-
-                  setTimeout(() => {
-                    setIsCanTest(true)
-                  }, delay)
-                }
-
-                setDataSource(recordList)
-              },
-              onChange: setEditableRowKeys,
+              // 禁用默认的onValuesChange，改为手动控制
+              // onValuesChange: (record, recordList) => {
+              //   console.log('onValuesChange 被触发！', record, recordList)
+              //   setDataSource(recordList)
+              //   setIsCanTest(true)
+              // },
+              // onChange: setEditableRowKeys,
             }}
           />
         </div>
