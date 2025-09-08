@@ -144,6 +144,7 @@ const Details = ({ goto }) => {
             title: '显示名称',
             dataIndex: 'name',
             key: 'name',
+            width: 300,
             render: (value, record) => (
                 <Select
                     showSearch
@@ -164,6 +165,7 @@ const Details = ({ goto }) => {
             title: '数据类型',
             dataIndex: 'dataType',
             key: 'dataType',
+            width: 150,
             render: (text, record) => {
                 const baseOptions = Object.keys(dataTypeMap).map((k) => ({ label: dataTypeMap[k], value: k }))
                 const hasCustom = record?.dataType && !Object.prototype.hasOwnProperty.call(dataTypeMap, record.dataType)
@@ -184,10 +186,12 @@ const Details = ({ goto }) => {
         {
             title: '描述',
             dataIndex: 'desc',
+            width: 150,
             key: 'desc',
-            render: (text, record) => (
-                <Input value={text} onChange={(e) => onDescChange(record.key || record.name, e)} disabled />
-            ),
+            render: (text, record) => {
+                console.log("🚀 ~ text:", text)
+                return (<Input value={text} onChange={(e) => onDescChange(record.key || record.name, e)} disabled />);
+            },
         },
         {
             title: '操作',
@@ -253,18 +257,20 @@ const Details = ({ goto }) => {
                 const res = await getRiskLabelDetail({ configNo, ruleVersion })
                 if (res?.code === '0') {
                     const data = res?.body || {}
+                    const onlineInputSet = new Set(data?.onlineInputNames || [])
+                    const onlineOutputSet = new Set(data?.onlineOutputNames || [])
                     const mappedInputs = (data?.inputConfigs || []).map((i, idx) => ({
                         key: `${i?.saName || 'row'}_${idx}`,
                         name: i?.saName || i?.name,
                         dataType: i?.saDataType || i?.dataType,
                         desc: i?.desc,
-                        // locked: true,
+                        locked: onlineInputSet.has(i?.saName || i?.name),
                     }))
                     // 将出参按 ftype 分组
                     const outList = (data?.outputConfigs || []).map((o, idx) => ({
                         fname: o?.fname || o?.name,
                         ftype: o?.ftype,
-                        // locked: true,
+                        locked: onlineOutputSet.has(o?.fname || o?.name),
                         key: `${o?.fname || 'of'}_${idx}`,
                     }))
                     const groupMap = new Map()
@@ -277,7 +283,7 @@ const Details = ({ goto }) => {
                         key: `g_${ftype || 'na'}_${gidx}`,
                         ftype: ftype === '__NA__' ? undefined : ftype,
                         items,
-                        // locked: true,
+                        locked: (items || []).some((it) => it?.locked),
                     }))
 
                     setInitialValues({
@@ -355,7 +361,7 @@ const Details = ({ goto }) => {
     const handleFeatureSelected = async (rowIndex, featureCode) => {
         if (!featureCode) return
         try {
-            const res = await getOutputFeatureAtt({ request: featureCode })
+            const res = await getOutputFeatureAtt({ featureName: featureCode })
             if (res?.code === '0') {
                 const atts = res?.body || []
                 const mergedMap = new Map((inputRows || []).map((i) => [i?.name, i]))
@@ -463,7 +469,7 @@ const Details = ({ goto }) => {
 
                         {/* 参数信息 - 出参配置 */}
                         <Card title="参数信息" style={{ marginBottom: 16 }} type="inner">
-                            <Form.Item label="输出标签">
+                            <Form.Item label="输出标签" labelCol={{ span: 3 }} wrapperCol={{ span: 12 }}>
                                 <div>
                                     <div style={{ marginBottom: 8 }}>
                                         <Button type="primary" onClick={addOutputGroup}>新增标签组</Button>
@@ -501,6 +507,7 @@ const Details = ({ goto }) => {
                                                     dataSource={group?.items || []}
                                                     rowKey={(row) => row?.key || row?.fname}
                                                     pagination={false}
+                                                    scroll={{ x: 'max-content' }}
                                                     footer={() => (
                                                         <div style={{ textAlign: 'center', padding: '8px 0' }}>
                                                             <Button
@@ -525,7 +532,7 @@ const Details = ({ goto }) => {
                             </Form.Item>
 
                             {/* 入参设置 - ProForm样式的可编辑表格 */}
-                            <Form.Item label="入参设置" style={{ marginTop: 12 }}>
+                            <Form.Item label="入参设置" style={{ marginTop: 12 }} labelCol={{ span: 3 }} wrapperCol={{ span: 12 }}>
                                 <div>
                                     <Table
                                         size="small"
@@ -533,6 +540,7 @@ const Details = ({ goto }) => {
                                         dataSource={inputRows}
                                         rowKey={(row) => row?.key || row?.name}
                                         pagination={false}
+                                        scroll={{ x: 'max-content' }}
                                         footer={() => (
                                             <div style={{ textAlign: 'center', padding: '8px 0' }}>
                                                 <Button

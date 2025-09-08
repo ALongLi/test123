@@ -23,7 +23,7 @@ export const reportColumns = (req, isNSETarNO) => {
       },
     },
     {
-      title: isRiskLabelTenant ? '风险标签' : '接入点',
+      title: '接入点',
       dataIndex: 'epNo',
     },
     {
