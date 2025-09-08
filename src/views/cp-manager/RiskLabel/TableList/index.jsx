@@ -164,27 +164,32 @@ const TableList = ({ goto }) => {
             title: 'CP点',
             dataIndex: 'epNo',
             hideInSearch: true,
+            width: 100,
         },
         {
             title: '请求编号',
             dataIndex: 'rlName',
+            width: 150,
         },
         {
             title: '描述',
             dataIndex: 'desc',
             hideInSearch: true,
             ellipsis: true,
+            width: 150,
         },
         {
             title: '入参',
             dataIndex: 'inputConfigs',
             hideInSearch: true,
+            width: 200,
             render: (_, record) => renderParamTags(record?.inputConfigs),
         },
         {
             title: '输出标签',
             dataIndex: 'outputConfigs',
             hideInSearch: true,
+            width: 200,
             render: (_, record) => renderParamTags(record?.outputConfigs),
         },
         {
@@ -197,10 +202,12 @@ const TableList = ({ goto }) => {
             title: '状态',
             key: 'status',
             hideInSearch: true,
+            width: 150,
             render: (_, record) => <CommonStatus record={record} />,
         },
         {
             title: '创建人',
+            width: 100,
             dataIndex: 'createUserName',
         },
         {
@@ -208,23 +215,29 @@ const TableList = ({ goto }) => {
             dataIndex: 'createAt',
             valueType: 'dateTime',
             hideInSearch: true,
+            width: 100,
             render: (_, record) => record?.createAt || record?.createTime || '-',
         },
         {
             title: '更新人',
             dataIndex: 'updateUserName',
+            width: 100,
+
         },
         {
             title: '更新时间',
             dataIndex: 'updateAt',
             valueType: 'dateTime',
             hideInSearch: true,
+            width: 100,
             render: (_, record) => record?.updateAt || record?.updateTime || '-',
         },
         {
             title: '操作',
             key: 'action',
             valueType: 'option',
+            width: 100,
+            fixed: 'right',
             render: (_, record) => (
                 <Space>
                     <AuthWrapper key="handle" auth={['B00000325']}>
@@ -268,6 +281,7 @@ const TableList = ({ goto }) => {
                     }
                     return queryPageList(relParams)
                 }}
+                scroll={{ x: 1500 }}
                 rowKey="rlName"
                 rowSelection={{
                     selectedRowKeys,
