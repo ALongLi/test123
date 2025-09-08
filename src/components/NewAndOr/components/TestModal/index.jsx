@@ -11,7 +11,7 @@ import {
   extractLightOfflineObjs,
   filterGraphData,
 } from '../../util/check'
-import { cloneDeep, rest } from 'lodash-es'
+import { cloneDeep } from 'lodash-es'
 import { useSetState } from 'ahooks'
 import NewAndOr from '@/components/NewAndOr'
 
@@ -34,12 +34,16 @@ export default function Index(props) {
   const dataDef = cloneDeep(defaultData)
   const [editableKeys, setEditableRowKeys] = useState(() => dataDef.map((item) => item.id))
   const [dataSource, setDataSource] = useState(dataDef)
-  //
+  const [isCanTest, setIsCanTest] = useState(true) // 默认可以点击测试
+
+
+
   useEffect(() => {
     if (testModalData.isOpen) {
       handleTest()
     }
   }, [testModalData.isOpen])
+
   const handleTest = async () => {
     const { code, message, graphJSON } = testModalData.data
     if (code === '0') {
@@ -83,7 +87,7 @@ export default function Index(props) {
     const submitGraphData = testGraphDataRef.current
     const data = dataSource.map(({ params }) => params)
     //勿删console.log，便于下次用户出错 定位用户问题，目前复现不了 找不到问题
-    console.log('报文测试表格数据', dataSource, data)  
+    console.log('报文测试表格数据', dataSource, data)
 
     const { code, body } = await conditionTest({
       configNo,
@@ -94,6 +98,7 @@ export default function Index(props) {
       dataType: testType,
       expr: JSON.stringify(submitGraphData),
     })
+
     if (code === '0') {
       dataSource.forEach((item, index) => {
         const resItem = body[index]
@@ -115,18 +120,34 @@ export default function Index(props) {
   }
 
   const handleCopy = (row) => {
+    console.log('复制行，row参数:', row)
+
+    // 如果正在更新状态，提示用户稍等
+    if (!isCanTest) {
+      message.warning('数据正在更新中，请稍候再复制...')
+      return
+    }
+
     const id = Date.now().toString()
-    const cloneRow = cloneDeep(row)
-    const data = [
-      ...dataSource,
-      {
-        ...cloneRow,
-        id,
-      },
-    ]
-    setDataSource(data)
-    setEditableRowKeys([...editableKeys, id])
-    // onChange(data)
+
+    setDataSource(prevDataSource => {
+      // 从最新的dataSource中找到对应的行数据，而不是使用传入的row参数
+      const targetRow = prevDataSource.find(item => item.id === row.id)
+
+      if (!targetRow) {
+        console.warn('dataSource未找到目标行数据，使用传入的row参数')
+        const cloneRow = cloneDeep(row)
+        return [...prevDataSource, { ...cloneRow, id }]
+      }
+
+      console.log('复制数据:', targetRow)
+      const cloneRow = cloneDeep(targetRow)
+      const newData = [...prevDataSource, { ...cloneRow, id }]
+
+      return newData
+    })
+
+    setEditableRowKeys(prevKeys => [...prevKeys, id])
   }
   const handleTestChange = ({ target: { value } }) => {
     console.log('radio4 checked', value)
@@ -148,7 +169,7 @@ export default function Index(props) {
       // setVisible(false)
     }
   }
-  //
+
 
   const columns = [
     {
@@ -371,6 +392,9 @@ export default function Index(props) {
         zIndex={1000}
         open={testModalData.isOpen}
         okText="测试"
+        okButtonProps={{
+          disabled: !isCanTest
+        }}
         onOk={handleOk}
         onCancel={handleCancel}>
         <div style={{ height: '70vh', overflowY: 'auto' }}>
@@ -390,6 +414,7 @@ export default function Index(props) {
             actionRef={actionRef}
             value={dataSource}
             //onChange触发时机：用户通过界面操作（如保存按钮、删除按钮、拖拽排序）导致数据变化时
+            // onChange={setDataSource}
             recordCreatorProps={{
               newRecordType: 'dataSource',
               record: () => ({
@@ -411,16 +436,51 @@ export default function Index(props) {
               editableKeys,
               form,
               actionRender: (row, config, defaultDoms) => {
+                // 复制时 也存在一个竞态问题--
+                // 复制按钮不会去触发表单的onValuesChange,而是直接调用handleCopy(row)
+                // 1.用户粘贴了一个大报文之后，触发 onValuesChange，但状态更新还没完成；
+                // 2.用户立即点击该行的"复制"按钮，此时handleCopy(row) 中的 row 参数还是旧数据（没有大JSON）
+                // => 复制出来的新行数据是空的
+    
                 return [
                   <>
-                    <a onClick={() => handleCopy(row)}>复制</a>
+                    <a
+                      onClick={() => handleCopy(row)}
+                      style={{   // 加了按钮样式，如果isCanTest为false，则按钮颜色变灰，不可点击
+                        color: !isCanTest ? '#ccc' : undefined,
+                        cursor: !isCanTest ? 'not-allowed' : 'pointer',
+                        pointerEvents: !isCanTest ? 'none' : 'auto'
+                      }}
+                    >
+                      复制
+                    </a>
                   </>,
                   defaultDoms.delete,
                 ]
               },
               onValuesChange: (record, recordList) => {
                 //勿删console.log，保留，便于定位用户问题，目前找不到问题
-                console.log('onValuesChange', recordList)
+                console.log('onValuesChange 被触发！', record, recordList)
+
+                // 检测是否为用户编辑params字段（可能包含大JSON数据）
+                const isParamsEditing = record && record.params !== undefined
+
+                // 检测数据源长度变化（删除操作）
+                const isDataLengthChanged = recordList.length !== dataSource.length
+
+                // 如果是用户编辑params或数据长度发生变化，都需要短暂禁用按钮确保状态同步
+                if (isParamsEditing || isDataLengthChanged) {
+                  setIsCanTest(false)
+
+                  // 根据操作类型设置不同的延迟时间
+                  //  为什么操作一次就设置一次延迟？？主要是害怕用户粘贴了一个大报文之后，频繁点击复制
+                  const delay = isParamsEditing ? 200 : 50 // 编辑params需要更长时间，复制删除较快
+
+                  setTimeout(() => {
+                    setIsCanTest(true)
+                  }, delay)
+                }
+
                 setDataSource(recordList)
               },
               onChange: setEditableRowKeys,
@@ -438,11 +498,11 @@ export default function Index(props) {
           setTestHisBody({ visible: false, data: [] })
         }}
         zIndex={1000}
-        // footer={[
-        //   <Button key="back" onClick={cancelTestHis}>
-        //     关闭
-        //   </Button>,
-        // ]}
+      // footer={[
+      //   <Button key="back" onClick={cancelTestHis}>
+      //     关闭
+      //   </Button>,
+      // ]}
       >
         <Table
           headerTitle=""
