@@ -1,10 +1,11 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, isTeant, platform, platformEnum, uniqueArr } from '@/utils'
-import { Button, Input, message, Popconfirm, Radio, Select } from 'antd'
+import { getEnv, isTeant, platform, platformEnum, uniqueArr, generateUUID } from '@/utils'
+import { releaseNoIsNew } from '@/utils/publish'
+import { Button, Input, message, Popconfirm, Select, Table, Radio } from 'antd'
+import ProTable from '@ant-design/pro-table'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { renderGanntView } from '@/components/Chart/Gannt'
 import { reportColumns } from '@/model/report/table'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 const env = getEnv()
@@ -12,15 +13,15 @@ const env = getEnv()
 import DiffStat from './components'
 
 import { getConfigInfosec } from '@/config'
+import { byPassFeedBack } from '@/services/bypass'
 import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
+import { FrownOutlined, SmileOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
+import ByPassResWithChart from './components/ByPassResWithChart'
 import SceneTable from './components/SceneTable'
+import CurrreleaseTarDiff from './components/CurrreleaseTarDiff'
 import './index.ctc.css'
 import './index.less'
-import ByPassResWithChart from './components/ByPassResWithChart'
-import CurrreleaseTarDiff from './components/CurrreleaseTarDiff'
-import { FrownOutlined, SmileOutlined } from '@ant-design/icons'
-import { byPassFeedBack } from '@/services/bypass'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -42,7 +43,6 @@ class Index extends MyBasePage {
     feedback: '',
     reportData: {},
     radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
-    toggleTotalDiff: false,
     webSiteList: this.props?.webSite.list || [],
     divideRadioValue: 'TIME',
     relatedTenants: [],
@@ -120,7 +120,7 @@ class Index extends MyBasePage {
       }
       // () => {}
     )
-    // await this.queryReportByScene()
+    await this.queryReportByScene()
   }
   componentDidUpdate = () => {
     this.isRenderEchart
@@ -466,7 +466,9 @@ class Index extends MyBasePage {
       url: url,
       method: 'GET',
     })
-    this.genSceneTableData(body)
+    if(body){
+      this.genSceneTableData(body)
+    }
     return {}
   }
   listFlat = (datalist) => {
@@ -616,6 +618,7 @@ class Index extends MyBasePage {
           resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
+          key: generateUUID(),
         }
         newReportData.push(reportItem)
       })
@@ -663,6 +666,7 @@ class Index extends MyBasePage {
           resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
+          key: generateUUID(),
         }
         subNewReportData.push(reportItem)
       })
@@ -682,13 +686,6 @@ class Index extends MyBasePage {
   setRadio = (radioValue) => {
     this.setState({
       radioValue: radioValue,
-    })
-  }
-
-  changeToggleTotalDiff = () => {
-    const { toggleTotalDiff } = this.state
-    this.setState({
-      toggleTotalDiff: !toggleTotalDiff,
     })
   }
 
@@ -713,6 +710,98 @@ class Index extends MyBasePage {
       divideRadioValue: radioValue,
     })
   }
+  renderShowDivide = (siteReport) => {
+    const {divideRadioValue}=this.state
+    const flag =
+      siteReport?.summaryReport?.totalDiffCount == 0 &&
+      siteReport?.summaryReport?.resultValidateFailCount == 0
+    if (!releaseNoIsNew(this.releaseTarNo)) {
+      //老引擎不展示
+      return <></>
+    }
+    if (!flag) {
+      return (
+        <div className="mb10">
+          <span className="fs16 mr10 c000000">划分依据:</span>
+          <Radio.Group
+            onChange={this.divideRadioChange}
+            defaultValue={divideRadioValue}
+            buttonStyle="solid">
+            <Radio.Button value="TIME">时间</Radio.Button>
+            <Radio.Button value="SCENE">场景</Radio.Button>
+          </Radio.Group>
+        </div>
+      )
+    }
+  }
+  renderContentByDivide = (reportList, subReportList, siteReport) => {
+    const {
+      divideRadioValue,
+      rpColummns,
+      radioValue,
+      reportData,
+      sceneData,
+      relatedTenants,
+      tenantId,
+    } = this.state
+    const flag =
+      siteReport?.summaryReport?.totalDiffCount == 0 &&
+      siteReport?.summaryReport?.resultValidateFailCount == 0
+    if (divideRadioValue == 'TIME') {
+      return (
+        <>
+          {!flag && (
+            <>
+              <div className="diff-item-title">旁路总差异</div>
+              <ProTableView
+                toolBarRender={false}
+                bordered
+                columns={rpColummns?.list}
+                dataSource={reportList}
+                onRowClick={this.onRowClick}
+                pagination={{
+                  showSizeChanger: false,
+                  pageSize: 10,
+                }}
+                options={false}
+                search={false}
+              />
+            </>
+          )}
+          {subReportList.length > 0 && (
+            <>
+              <div className="diff-item-title">变更详情统计拆分子事件</div>
+              <ProTableView
+                headerTitle="子单报告"
+                toolBarRender={false}
+                bordered
+                columns={rpColummns?.subList}
+                dataSource={subReportList}
+                pagination={{
+                  showSizeChanger: false,
+                  pageSize: 10,
+                }}
+                onRowClick={this.onRowClick}
+              />
+            </>
+          )}
+        </>
+      )
+    }
+    if (divideRadioValue == 'SCENE') {
+      return (
+        <SceneTable
+          sceneData={sceneData}
+          radioValue={radioValue}
+          onErrorSampleClick={this.onErrorSampleClick}
+          onSceneSampleClick={this.onSceneSampleClick}
+          onEventSampleClick={this.onEventSampleClick}
+          onSampleClick={this.onSampleClick}
+          dataSource={reportData.sceneReportData}
+        />
+      )
+    }
+  }
   render() {
     const {
       rpColummns,
@@ -723,13 +812,16 @@ class Index extends MyBasePage {
       relatedTenants,
       tenantId,
       webSiteList,
-      toggleTotalDiff,
       feedback,
+      leftDiff,
+      rightDiff,
     } = this.state
     const ep = this.props.eventPoint.map
     const [reportList = [], subReportList = [], siteReport] = this.genTableData()
+    const flag =
+      siteReport?.summaryReport?.totalDiffCount == 0 &&
+      siteReport?.summaryReport?.resultValidateFailCount == 0
 
-    const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
       <div className="bgcffffff p24">
         <>
@@ -788,7 +880,7 @@ class Index extends MyBasePage {
                 <a className="ml-[20px] cursor-pointer">
                   <FrownOutlined />
                   无用
-                </a>{' '}
+                </a>
               </Popconfirm>
             </div>
           </div>
@@ -818,90 +910,22 @@ class Index extends MyBasePage {
           webSiteList={webSiteList}
           setRadio={this.setRadio}
           reportData={reportData}
-          toggleTotalDiff={this.changeToggleTotalDiff}
           eventPoint={ep}
           radioValue={radioValue}
         />
 
         <div className="">
-          <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
+          <CurrreleaseTarDiff
+            siteReport={siteReport}
+            leftDiff={leftDiff}
+            rightDiff={rightDiff}
+            onRowLikeDiff={this.onRowLikeDiff}></CurrreleaseTarDiff>
         </div>
         <div className="p10 diffBorder">
-          {/* 旁路验证报告 */}
-          {divideRadioValue == 'TIME' && (
-            <>
-              {(!isNSE || toggleTotalDiff) && (
-                <ProTableView
-                  toolBarRender={false}
-                  bordered
-                  columns={rpColummns?.list}
-                  dataSource={reportList}
-                  pagination={{
-                    showSizeChanger: true,
-                  }}
-                  onRowClick={this.onRowClick}
-                />
-              )}
-              {/*
-              {
-                <CurrreleaseTarDiff siteReport={siteReport}></CurrreleaseTarDiff>
-                // <div className="content">
-                //   <div className="mb10  fs16 fwb mt20 text-orange-400">当前发布单关联差异</div>
-                // </div>
-              } */}
-
-              {subReportList.length > 0 && (
-                <>
-                  <div className="diff-item-title">变更详情统计拆分子事件</div>
-
-                  <ProTableView
-                    headerTitle="子单报告"
-                    toolBarRender={false}
-                    bordered
-                    columns={rpColummns?.subList}
-                    dataSource={subReportList}
-                    pagination={{
-                      showSizeChanger: true,
-                    }}
-                    onRowClick={this.onRowClick}
-                  />
-                </>
-              )}
-              {<DiffStat platform={radioValue} tenantId={tenantId} />}
-            </>
-          )}
-          {/* 场景不需要了 */}
-          {/* {divideRadioValue == 'SCENE' && (
-            <>
-              <SceneTable
-                sceneData={sceneData}
-                radioValue={radioValue}
-                onErrorSampleClick={this.onErrorSampleClick}
-                onSceneSampleClick={this.onSceneSampleClick}
-                onEventSampleClick={this.onEventSampleClick}
-                onSampleClick={this.onSampleClick}
-                dataSource={reportData.sceneReportData}
-              />
-
-              {subReportList.length > 0 && (
-                <>
-                  <div className="diff-item-title">变更详情统计拆分子事件</div>
-
-                  <ProTableView
-                    headerTitle="子单报告"
-                    toolBarRender={false}
-                    bordered
-                    columns={rpColummns?.subList}
-                    dataSource={subReportList}
-                    pagination={{
-                      showSizeChanger: true,
-                    }}
-                    onRowClick={this.onRowClick}
-                  />
-                </>
-              )}
-            </>
-          )} */}
+          {/* 有差异才展示划分依据 */}
+          {this.renderShowDivide(siteReport)}
+          {this.renderContentByDivide(reportList, subReportList, siteReport)}
+          {<DiffStat platform={radioValue} tenantId={tenantId} />}
         </div>
       </div>
     )

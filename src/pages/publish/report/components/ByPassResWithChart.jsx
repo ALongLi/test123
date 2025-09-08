@@ -1,4 +1,3 @@
-import AuthWrapper from '@/components/AuthWrapper'
 import { PieChartOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { Card, Col, Popover, Row, Tabs, Tooltip } from 'antd'
 import { useEffect, useState } from 'react'
@@ -30,14 +29,11 @@ export default function ByPassResWithChart({
   reportData,
   eventPoint,
   radioValue,
-  toggleTotalDiff,
   showChart = true,
 }) {
   const [chartVisible, setChartVisible] = useState(false)
   const [webSiteValue, setWebSiteValue] = useState(radioValue)
-  const [feedback, setFeedback] = useState('')
 
-  const { releaseTarNo } = reportData || {}
   let totalCount,
     diffCount,
     onlineRejectRate,
@@ -119,8 +115,8 @@ export default function ByPassResWithChart({
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
-          <span>旁路验证无差异：</span>
-          生产与旁路结果无差异；旁路拒绝率与生产拒绝率一致
+          <span>旁路验证无差异：</span>旁路共{totalCount}
+          笔事件；旁路拒绝率与生产拒绝率一致，无可抽样差异
         </div>
       )
     }
@@ -156,8 +152,17 @@ export default function ByPassResWithChart({
               ， 需增加产品审批
             </div>
             <div>
-              <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
-              {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
+              {relatedDiffCount != 0 ? (
+                <>
+                  <span style={{ color: 'rgb(255,102,0)' }}>当前发布单差异：</span>
+                  {relatedDiffCount} 笔差异需关注，占总量的 {relatedDiffRate}%
+                </>
+              ) : (
+                <>
+                  <span>当前发布单差异：</span>
+                  当前发布单无关联差异
+                </>
+              )}
             </div>
 
             <div>
@@ -179,17 +184,6 @@ export default function ByPassResWithChart({
                 ：
               </span>
               生产与旁路共有 {diffCount} 笔差异， 占总量的 {diffRate}% ;
-              {relatedDiffCount == 0 && (
-                <AuthWrapper auth={['B00000323']}>
-                  <a
-                    className="pl-[20px] cursor-pointer"
-                    onClick={() => {
-                      toggleTotalDiff()
-                    }}>
-                    总差异抽样
-                  </a>
-                </AuthWrapper>
-              )}
             </div>
           </div>
         )
@@ -241,17 +235,6 @@ export default function ByPassResWithChart({
               }>
               <QuestionCircleOutlined />
             </Popover>
-            {relatedDiffCount == 0 && (
-              <AuthWrapper auth={['B00000323']}>
-                <a
-                  className="pl-[20px] cursor-pointer"
-                  onClick={() => {
-                    toggleTotalDiff()
-                  }}>
-                  总差异抽样
-                </a>
-              </AuthWrapper>
-            )}
           </div>
         </div>
       )

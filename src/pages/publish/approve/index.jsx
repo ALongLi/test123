@@ -18,7 +18,7 @@ import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import { getEnv, isTeant, urlTypeEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
+import { getPublishUrl, getReleaseOrderEvent,releaseNoIsNew } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
 import { Button, Input, Select, Spin, Table } from 'antd'
@@ -32,7 +32,7 @@ import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
 import ByPassRes from '../report/components/ByPassRes'
-import { getPuhlishEvent } from '../utils'
+import { getPuhlishEvent,getPuhlishEventForOld } from '../utils'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -218,21 +218,37 @@ class Index extends MyBasePage {
     })
     const {
       selectedRowKeys,
-      currentTar: { releaseTarNo, releaseVerifyRemark, canSecondAudit, reportFiles = [] },
+      currentTar: {
+        releaseTarNo,
+        releaseVerifyRemark,
+        canSkipSecondAudit,
+        canSecondAudit,
+        reportFiles = [],
+      },
       reportData,
     } = this.state
-    const { publishRedux } = this.props
-    let puhlishEvent = getReleaseOrderEvent(status)
-    // puhlishEvent = 'FIRST_PASSED'
 
-    // 判断是否需要二次审批
-    if (getPuhlishEvent(reportData) && 'PENDING' == this.state.currentTar.status) {
-      puhlishEvent = 'FIRST_PASSED'
-    }
-    if (status == 'REJECTED') {
-      // 拒绝时，还用旧的逻辑
-      puhlishEvent = getReleaseOrderEvent(status)
-    }
+    const { publishRedux } = this.props
+    const releaseOrderEvent = getReleaseOrderEvent(status)
+    let puhlishEvent = releaseOrderEvent
+    // // puhlishEvent = 'FIRST_PASSED'
+
+    // // 判断是否需要二次审批
+    // if (
+    //   getPuhlishEvent(reportData) &&
+    //   'PENDING' == this.state.currentTar.status &&
+    //   !canSkipSecondAudit
+    // ) {
+    //   puhlishEvent = 'FIRST_PASSED'
+    // }
+    // if (canSecondAudit) {
+    //   // 能跳过二审，则直接通过
+    //   puhlishEvent = releaseOrderEvent
+    // }
+    // if (status == 'REJECTED') {
+    //   // 拒绝时，还用旧的逻辑
+    //   puhlishEvent = releaseOrderEvent
+    // }
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
@@ -267,9 +283,8 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-
-    if (getPuhlishEvent(reportData)) {
-      // if (canSecondAudit) {
+    const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
+    if (isSecond &&  !canSkipSecondAudit) {
       if (status == 'FIRST_PASSED') {
         title = '初审通过'
       }
@@ -674,6 +689,8 @@ class Index extends MyBasePage {
       recordClickState, //记录点击过的
     } = this.state
     const { publishRedux } = this.props
+
+    const { canSkipSecondAudit,releaseTarNo } = currentTar
     if (modalViewType != 'edit') {
       return
     }
@@ -681,7 +698,9 @@ class Index extends MyBasePage {
       cancelText = '审核拒绝',
       eventStatus = 'PASSED'
     // if (currentTar.canSecondAudit) {
-    if (getPuhlishEvent(reportData)) {
+    // if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
+     const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
+    if (isSecond && !canSkipSecondAudit) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
         okText = '初审通过'
