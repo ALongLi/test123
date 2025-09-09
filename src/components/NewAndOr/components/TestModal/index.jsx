@@ -40,19 +40,18 @@ export default function Index(props) {
   const isUpdatingRef = useRef(false)
 
   // 函数作用：直接操作DOM禁用/启用按钮的函数，立即生效
-  // 为什么不用setState去控制按钮的禁用呢？原因:当粘贴大报文至params输入框时，浏览器主线程被阻塞，即使我用了flushSync这个方法，按钮的禁用功能无法立即生效，会有很明显的延迟
+  // 为什么不用setState去控制按钮的禁用呢？
+  // 原因:当粘贴大报文至params输入框时，浏览器主线程被阻塞，即使我用了flushSync方法，按钮的禁用无法立即生效，存在非常明显的延迟，在这段延迟的时间内，用户是可以点击按钮的
   // setState永远是异步的，且react批量更新状态，导致UI更新进一步延迟
   const operateButtonDisabled = useCallback((disabled) => {
     const buttons = document.querySelectorAll('.ant-modal-footer .ant-btn-primary, .operate-test-button')
     buttons.forEach(btn => {
       if (disabled) {
         btn.disabled = true
-        btn.classList.add('ant-btn-loading')
         btn.style.pointerEvents = 'none'
         btn.style.opacity = '0.6'
       } else {
         btn.disabled = false
-        btn.classList.remove('ant-btn-loading')
         btn.style.pointerEvents = 'auto'
         btn.style.opacity = '1'
       }
@@ -63,7 +62,6 @@ export default function Index(props) {
   // 更新输入框数据
   const debouncedUpdateDataSource = useCallback(
     debounce((rowKey, value) => {
-      // 使用requestIdleCallback在浏览器空闲时更新，避免阻塞UI
       const updateData = () => {
         setDataSource(prevDataSource => {
           const newDataSource = [...prevDataSource]
@@ -86,26 +84,22 @@ export default function Index(props) {
         isUpdatingRef.current = false
         operateButtonDisabled(false)
       }
-
       setTimeout(updateData, 0)
-
-    }, 50), // 50ms防抖延迟
-    [operateButtonDisabled]
-  )
+    }, 50),
+    [operateButtonDisabled])
 
   // 创建一个处理输入变化的函数
-  const handleParamsChange = useCallback((rowKey, value) => {
+  const handleParamsChange = (rowKey, value) => {
     // 立即禁用按钮 - 直接操作DOM，无延迟
     if (!isUpdatingRef.current) {
       isUpdatingRef.current = true
       operateButtonDisabled(true) // 这会立即禁用按钮
     }
-
-    // 使用防抖函数更新数据
+    // 更新数据--防抖
     debouncedUpdateDataSource(rowKey, value)
-  }, [debouncedUpdateDataSource, operateButtonDisabled])
+  }
 
-  // 组件卸载时取消防抖函数
+  // 卸载防抖函数
   useEffect(() => {
     return () => {
       debouncedUpdateDataSource.cancel()
@@ -122,29 +116,22 @@ export default function Index(props) {
       params: testType === 1 ? inputParams : '',
     }
 
-    console.log('添加新的测试case:', newRecord)
-
     // 手动更新dataSource
     setDataSource(prevDataSource => {
       const newDataSource = [...prevDataSource, newRecord]
-      console.log('更新后的dataSource:', newDataSource)
       return newDataSource
     })
-
-    // 更新可编辑的行keys
+    // 更新可编辑的行
     setEditableRowKeys(prevKeys => [...prevKeys, newId])
   }
 
-  // 删除测试case
+  // 删除一行
   const handleDeleteTestCase = (record) => {
-    console.log('删除测试case:', record)
-
     // 手动更新dataSource，移除指定记录
     setDataSource(prevDataSource => {
       const newDataSource = prevDataSource.filter(item => item.id !== record.id)
       return newDataSource
     })
-
     // 更新可编辑的行keys，移除对应的key
     setEditableRowKeys(prevKeys => prevKeys.filter(key => key !== record.id))
   }
@@ -195,11 +182,9 @@ export default function Index(props) {
   }
 
   const handleOk = async () => {
-    // const graphData = filterGraphData(graph.getData())
     await form.validateFields()
     const submitGraphData = testGraphDataRef.current
     const data = dataSource.map(({ params }) => params)
-    //勿删console.log，便于下次用户出错 定位用户问题，目前复现不了 找不到问题
     console.log('报文测试表格数据', dataSource, data)
 
     const { code, body } = await conditionTest({
@@ -234,27 +219,15 @@ export default function Index(props) {
 
   const handleCopy = (row) => {
     console.log('复制行，row参数:', row)
-
     operateButtonDisabled(true)
 
     const id = Date.now().toString()
-
-    // 手动控制复制逻辑
     setDataSource(prevDataSource => {
-      // 从最新的dataSource中找到对应的行数据，而不是使用传入的row参数
-      const targetRow = prevDataSource.find(item => item.id === row.id)
-
-      if (!targetRow) {
-        console.warn('dataSource未找到目标行数据，使用传入的row参数')
-        return [...prevDataSource, { ...row, id }]
-      }
-      const newData = [...prevDataSource, { ...targetRow, id }]
-      return newData
+      return [...prevDataSource, { ...row, id }]
     })
-
     setEditableRowKeys(prevKeys => [...prevKeys, id])
 
-    // 恢复启用
+    // 按钮恢复启用
     operateButtonDisabled(false)
   }
 
@@ -300,9 +273,6 @@ export default function Index(props) {
           rules: [{ required: true, message: '此项为必填项' }],
           onChange: (e) => {
             const value = e.target?.value || e
-            console.log('params内容变化:', value, 'rowKey:', rowKey)
-
-            // 使用优化后的处理函数，内部会立即禁用按钮
             handleParamsChange(rowKey, value)
           }
         }
@@ -549,12 +519,10 @@ export default function Index(props) {
                       复制
                     </a>
                   </>,
-                  // 自定义删除按钮，替换默认的删除行为
                   <a
                     key="delete"
                     className='operate-test-button'
                     onClick={() => handleDeleteTestCase(row)}
-
                     style={{ color: '#ff4d4f' }}
                   >
                     删除
