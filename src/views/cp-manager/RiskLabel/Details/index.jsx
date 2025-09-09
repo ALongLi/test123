@@ -186,7 +186,7 @@ const Details = ({ goto }) => {
         {
             title: '描述',
             dataIndex: 'desc',
-            width: 150,
+            width: 200,
             key: 'desc',
             render: (text, record) => {
                 console.log("🚀 ~ text:", text)
@@ -507,7 +507,7 @@ const Details = ({ goto }) => {
                                                     dataSource={group?.items || []}
                                                     rowKey={(row) => row?.key || row?.fname}
                                                     pagination={false}
-                                                    scroll={{ x: 'max-content' }}
+                                                    scroll={{ x: 1000 }}
                                                     footer={() => (
                                                         <div style={{ textAlign: 'center', padding: '8px 0' }}>
                                                             <Button
@@ -540,7 +540,7 @@ const Details = ({ goto }) => {
                                         dataSource={inputRows}
                                         rowKey={(row) => row?.key || row?.name}
                                         pagination={false}
-                                        scroll={{ x: 'max-content' }}
+                                        scroll={{ x: 1000 }}
                                         footer={() => (
                                             <div style={{ textAlign: 'center', padding: '8px 0' }}>
                                                 <Button

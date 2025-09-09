@@ -1,4 +1,8 @@
 .fmDetails {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
     .fmDetails_footer {
         position: fixed;
         right: 0;
@@ -12,6 +16,7 @@
         background: #fff;
         border-top: 1px solid #f0f0f0;
         transition: width 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+        box-sizing: border-box;
 
         .fmDetails_footer_left {
             flex: 1 1;
@@ -20,6 +25,55 @@
 }
 
 .pageContent {
+    flex: 1;
     padding-bottom: 80px;
-    /* 为固定底部按钮留出空间 */
+    overflow-x: hidden;
+    /* 为固定底部按钮留出空间，防止横向滚动条 */
+
+    // 防止表格内容溢出导致滚动条闪烁
+    .ant-card {
+        overflow: hidden;
+
+        .ant-card-body {
+            overflow-x: auto;
+            overflow-y: visible;
+        }
+    }
+
+    // 优化表格容器样式
+    .ant-table-wrapper {
+        overflow: hidden;
+
+        .ant-table {
+            .ant-table-content {
+                overflow-x: auto;
+                overflow-y: visible;
+            }
+        }
+    }
+
+    // 自定义滚动条样式，保持稳定显示
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+
+        &:hover {
+            background: #a8a8a8;
+        }
+    }
+
+    // 强制显示滚动条，避免闪烁
+    .ant-table-body {
+        scrollbar-gutter: stable;
+    }
 }
