@@ -11,9 +11,10 @@ import {
   extractLightOfflineObjs,
   filterGraphData,
 } from '../../util/check'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import { useSetState } from 'ahooks'
 import NewAndOr from '@/components/NewAndOr'
+
 
 const defaultData = [
   {
@@ -34,11 +35,87 @@ export default function Index(props) {
   const dataDef = cloneDeep(defaultData)
   const [editableKeys, setEditableRowKeys] = useState(() => dataDef.map((item) => item.id))
   const [dataSource, setDataSource] = useState(dataDef)
-  const [isCanTest, setIsCanTest] = useState(true) // 默认可以点击测试
+
+  // 使用useRef来跟踪更新状态和DOM引用
+  const isUpdatingRef = useRef(false)
+
+  // 函数作用：直接操作DOM禁用/启用按钮的函数，立即生效
+  // 为什么不用setState去控制按钮的禁用呢？原因:当粘贴大报文至params输入框时，浏览器主线程被阻塞，即使我用了flushSync这个方法，按钮的禁用功能无法立即生效，会有很明显的延迟
+  // setState永远是异步的，且react批量更新状态，导致UI更新进一步延迟
+  const operateButtonDisabled = useCallback((disabled) => {
+    const buttons = document.querySelectorAll('.ant-modal-footer .ant-btn-primary, .operate-test-button')
+    buttons.forEach(btn => {
+      if (disabled) {
+        btn.disabled = true
+        btn.classList.add('ant-btn-loading')
+        btn.style.pointerEvents = 'none'
+        btn.style.opacity = '0.6'
+      } else {
+        btn.disabled = false
+        btn.classList.remove('ant-btn-loading')
+        btn.style.pointerEvents = 'auto'
+        btn.style.opacity = '1'
+      }
+    })
+
+  }, [])
+
+  // 更新输入框数据
+  const debouncedUpdateDataSource = useCallback(
+    debounce((rowKey, value) => {
+      // 使用requestIdleCallback在浏览器空闲时更新，避免阻塞UI
+      const updateData = () => {
+        setDataSource(prevDataSource => {
+          const newDataSource = [...prevDataSource]
+          const targetIndex = newDataSource.findIndex(item => item.id === rowKey[0])
+          if (targetIndex !== -1) {
+            newDataSource[targetIndex] = {
+              ...newDataSource[targetIndex],
+              params: value
+            }
+          } else {
+            newDataSource.push({
+              id: rowKey[0],
+              params: value
+            })
+          }
+          return newDataSource
+        })
+
+        // 数据更新完成后，重新启用测试按钮
+        isUpdatingRef.current = false
+        operateButtonDisabled(false)
+      }
+
+      setTimeout(updateData, 0)
+
+    }, 50), // 50ms防抖延迟
+    [operateButtonDisabled]
+  )
+
+  // 创建一个处理输入变化的函数
+  const handleParamsChange = useCallback((rowKey, value) => {
+    // 立即禁用按钮 - 直接操作DOM，无延迟
+    if (!isUpdatingRef.current) {
+      isUpdatingRef.current = true
+      operateButtonDisabled(true) // 这会立即禁用按钮
+    }
+
+    // 使用防抖函数更新数据
+    debouncedUpdateDataSource(rowKey, value)
+  }, [debouncedUpdateDataSource, operateButtonDisabled])
+
+  // 组件卸载时取消防抖函数
+  useEffect(() => {
+    return () => {
+      debouncedUpdateDataSource.cancel()
+    }
+  }, [debouncedUpdateDataSource])
 
 
-  // 自定义添加测试case的函数
+  // 添加一行 测试case
   const handleAddTestCase = () => {
+
     const newId = Date.now().toString()
     const newRecord = {
       id: newId,
@@ -56,26 +133,20 @@ export default function Index(props) {
 
     // 更新可编辑的行keys
     setEditableRowKeys(prevKeys => [...prevKeys, newId])
-
-    // 禁用测试按钮，表示数据正在变化
-    // setIsCanTest(false)
   }
 
-  // 自定义删除测试case的函数
-  const handleDeleteTestCase =(record) => {
+  // 删除测试case
+  const handleDeleteTestCase = (record) => {
     console.log('删除测试case:', record)
 
     // 手动更新dataSource，移除指定记录
     setDataSource(prevDataSource => {
       const newDataSource = prevDataSource.filter(item => item.id !== record.id)
-      console.log('删除后的dataSource:', newDataSource)
       return newDataSource
     })
 
     // 更新可编辑的行keys，移除对应的key
     setEditableRowKeys(prevKeys => prevKeys.filter(key => key !== record.id))
-
-   
   }
 
   useEffect(() => {
@@ -84,7 +155,7 @@ export default function Index(props) {
     }
   }, [testModalData.isOpen])
 
-  
+
 
   const handleTest = async () => {
     const { code, message, graphJSON } = testModalData.data
@@ -164,11 +235,7 @@ export default function Index(props) {
   const handleCopy = (row) => {
     console.log('复制行，row参数:', row)
 
-    // 如果正在更新状态，提示用户稍等
-    if (!isCanTest) {
-      message.warning('数据正在更新中，请稍候再复制...')
-      return
-    }
+    operateButtonDisabled(true)
 
     const id = Date.now().toString()
 
@@ -179,25 +246,18 @@ export default function Index(props) {
 
       if (!targetRow) {
         console.warn('dataSource未找到目标行数据，使用传入的row参数')
-        const cloneRow = cloneDeep(row)
-        const newData = [...prevDataSource, { ...cloneRow, id }]
-        console.log('复制后的dataSource:', newData)
-        return newData
+        return [...prevDataSource, { ...row, id }]
       }
-
-      console.log('复制数据:', targetRow)
-      const cloneRow = cloneDeep(targetRow)
-      const newData = [...prevDataSource, { ...cloneRow, id }]
-      console.log('复制后的dataSource:', newData)
+      const newData = [...prevDataSource, { ...targetRow, id }]
       return newData
     })
 
     setEditableRowKeys(prevKeys => [...prevKeys, id])
 
-    // 禁用测试按钮，表示数据正在变化
-    // setIsCanTest(false)
+    // 恢复启用
+    operateButtonDisabled(false)
   }
-  
+
   const handleTestChange = ({ target: { value } }) => {
     console.log('radio4 checked', value)
     setTestType(value)
@@ -242,31 +302,8 @@ export default function Index(props) {
             const value = e.target?.value || e
             console.log('params内容变化:', value, 'rowKey:', rowKey)
 
-            // 当params内容发生变化时，禁用测试按钮
-            setIsCanTest(false)
-
-            // 手动更新dataSource中对应行的数据
-            setDataSource(prevDataSource => {
-              const newDataSource = [...prevDataSource]
-              const targetIndex = newDataSource.findIndex(item => item.id === rowKey[0])
-              if (targetIndex !== -1) {
-                newDataSource[targetIndex] = {
-                  ...newDataSource[targetIndex],
-                  params: value
-                }
-                console.log('更新后的行数据:', newDataSource[targetIndex])
-              } else {
-                console.warn('未找到对应的行数据，rowKey:', rowKey)
-                newDataSource.push({
-                  id: rowKey[0],
-                  params: value
-                })
-              }
-              console.log('更新后的dataSource:', newDataSource)
-              return newDataSource
-            })
-
-            setIsCanTest(true)
+            // 使用优化后的处理函数，内部会立即禁用按钮
+            handleParamsChange(rowKey, value)
           }
         }
       },
@@ -470,10 +507,6 @@ export default function Index(props) {
         zIndex={1000}
         open={testModalData.isOpen}
         okText="测试"
-        okButtonProps={{
-          disabled: !isCanTest
-        }}
-        confirmLoading={!isCanTest}
         onOk={handleOk}
         onCancel={handleCancel}>
         <div style={{ height: '70vh', overflowY: 'auto' }}>
@@ -487,37 +520,16 @@ export default function Index(props) {
             optionType="button"
             buttonStyle="solid"
           />
+          {/* 为避免粘贴一个大报文导致的竟态问题，全部改为手动控制，不用组件自带的onChange、onValuesChange */}
           <EditableProTable
             columns={columns}
             rowKey="id"
             actionRef={actionRef}
             value={dataSource}
-            //onChange触发时机：用户通过界面操作（如保存按钮、删除按钮、拖拽排序）导致数据变化时
-            // onChange={setDataSource} // 禁用自动onChange，改为手动控制
-            recordCreatorProps={{
-              newRecordType: 'dataSource',
-              record: () => {
-                // 返回新记录的默认结构，实际添加逻辑在onRecord中处理
-                return {
-                  id: Date.now().toString(),
-                  params: testType === 1 ? inputParams : '',
-                }
-              },
-              onRecord: (record) => {
-                // 自定义添加记录的逻辑
-                debugger
-                handleAddTestCase()
-                return false // 返回false阻止默认添加行为
-              },
-              creatorButtonText: '添加测试case',
-            }}
+            recordCreatorProps={false}
             rowClassName={(record, index) => {
               return 'scrictTest_Row'
             }}
-            toolBarRender={false}
-            // scroll={{
-            //   x: 1500,
-            // }}
             editable={{
               type: 'multiple',
               editableKeys,
@@ -528,16 +540,11 @@ export default function Index(props) {
                 // 1.用户粘贴了一个大报文之后，触发 onValuesChange，但状态更新还没完成；
                 // 2.用户立即点击该行的"复制"按钮，此时handleCopy(row) 中的 row 参数还是旧数据（没有大JSON）
                 // => 复制出来的新行数据是空的
-
                 return [
                   <>
                     <a
                       onClick={() => handleCopy(row)}
-                      style={{   // 加了按钮样式，如果isCanTest为false，则按钮颜色变灰，不可点击
-                        color: !isCanTest ? '#ccc' : undefined,
-                        cursor: !isCanTest ? 'not-allowed' : 'pointer',
-                        pointerEvents: !isCanTest ? 'none' : 'auto'
-                      }}
+                      className='operate-test-button'
                     >
                       复制
                     </a>
@@ -545,26 +552,29 @@ export default function Index(props) {
                   // 自定义删除按钮，替换默认的删除行为
                   <a
                     key="delete"
+                    className='operate-test-button'
                     onClick={() => handleDeleteTestCase(row)}
-                    style={{
-                      color: !isCanTest ? '#ccc' : '#ff4d4f',
-                      cursor: !isCanTest ? 'not-allowed' : 'pointer',
-                      pointerEvents: !isCanTest ? 'none' : 'auto'
-                    }}
+
+                    style={{ color: '#ff4d4f' }}
                   >
                     删除
                   </a>,
                 ]
               },
-              // 禁用默认的onValuesChange，改为手动控制
-              // onValuesChange: (record, recordList) => {
-              //   console.log('onValuesChange 被触发！', record, recordList)
-              //   setDataSource(recordList)
-              //   setIsCanTest(true)
-              // },
-              // onChange: setEditableRowKeys,
             }}
           />
+          <div style={{ padding: '0px 24px', width: '100%' }}>
+            <Button
+              type="dashed"
+              block
+              className='operate-test-button'
+              onClick={() => {
+                handleAddTestCase()
+              }}
+            >
+              添加测试case
+            </Button>
+          </div>
         </div>
       </Modal>
       <Modal
