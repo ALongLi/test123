@@ -308,7 +308,7 @@ export default function Index(props) {
               const submitGraphData = testGraphDataRef.current
               submitGraphData.conditions.forEach((item) => {
                 item.conditions.forEach((item2) => {
-                  const { id, leftValue } = item2
+                  const { id, leftValue } = item2 
                   if (highlightID && highlightID[id] != undefined) {
                     item2.runtimeValue = testParameters?.[leftValue]
                   }
