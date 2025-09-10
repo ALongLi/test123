@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer, useMemo, useCallback } from 'react'
-import { Input, Select, message, Button, Modal, Radio, Form, Table, Space } from 'antd'
-import { EditableProTable } from '@ant-design/pro-table'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { Input, message, Button, Modal, Radio, Table, Space } from 'antd'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import {
@@ -56,7 +55,7 @@ export default function Index(props) {
 
   }, [])
 
-  // 处理大报文输入时的防抖更新（保留原有逻辑用于兼容）
+  // 处理大报文输入时的更新
   const handleLargeParamsChange = useCallback((rowKey, value) => {
     // 立即禁用按钮 - 直接操作DOM，无延迟
     if (!isUpdatingRef.current) {
@@ -73,7 +72,7 @@ export default function Index(props) {
       })
     }
 
-    // 对于大报文，直接更新dataSource
+    // 更新dataSource
     setDataSource(prevDataSource => {
       const newDataSource = [...prevDataSource]
       const targetIndex = newDataSource.findIndex(item => item.id === rowKey)
@@ -91,7 +90,7 @@ export default function Index(props) {
       isUpdatingRef.current = false
       operateButtonDisabled(false)
     }, 50)
-  }, [validationErrors, operateButtonDisabled])
+  }, [validationErrors])
 
 
 
@@ -186,7 +185,6 @@ export default function Index(props) {
 
     const submitGraphData = testGraphDataRef.current
     const data = dataSource.map(({ params }) => params)
-    console.log('报文测试表格数据', dataSource, data)
 
     const { code, body } = await conditionTest({
       configNo,
@@ -220,7 +218,6 @@ export default function Index(props) {
   }
 
   const handleCopy = (row) => {
-    console.log('复制行，row参数:', row)
     operateButtonDisabled(true)
 
     const id = Date.now().toString()
@@ -233,13 +230,13 @@ export default function Index(props) {
   }
 
   const handleTestChange = ({ target: { value } }) => {
-    console.log('radio4 checked', value)
     setTestType(value)
     // 清空数据源
     setDataSource([])
     // 清除校验错误
     setValidationErrors({})
   }
+  
   const getTestHistory = async () => {
     if (!configNo) {
       message.error('无规则编号，请检查')
@@ -290,7 +287,6 @@ export default function Index(props) {
       dataIndex: 'result',
       width: 100,
       render: (_, record) => {
-        console.log('输出结果', record)
         return <span>{record?.result || '-'}</span>
       },
 
