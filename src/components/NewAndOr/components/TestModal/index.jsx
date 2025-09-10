@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer, useMemo, useCallback } from 'react'
-import { Input, Select, message, Button, Modal, Radio, Form, Table, Space, Popconfirm } from 'antd'
+import { Input, Select, message, Button, Modal, Radio, Form, Table, Space } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
@@ -220,6 +220,7 @@ export default function Index(props) {
   }
 
   const handleCopy = (row) => {
+    console.log('复制行，row参数:', row)
     operateButtonDisabled(true)
 
     const id = Date.now().toString()
@@ -257,7 +258,7 @@ export default function Index(props) {
       title: '序号',
       dataIndex: 'index',
       align: 'center',
-      width: 80,
+      width: 50,
       render: (_, row, index) => index + 1,
     },
     {
@@ -349,16 +350,13 @@ export default function Index(props) {
           >
             复制
           </a>
-          <Popconfirm
-            title="删除此行？"
-            onConfirm={() => handleDeleteTestCase(record)}
-            okText="确认"
-            cancelText="取消"
+          <a
+            onClick={() => handleDeleteTestCase(record)}
+            className="operate-test-button"
+            style={{ color: '#ff4d4f' }}
           >
-            <a className="operate-test-button" style={{ color: '#ff4d4f' }}>
-              删除
-            </a>
-          </Popconfirm>
+            删除
+          </a>
 
         </Space>
       ),
@@ -497,6 +495,7 @@ export default function Index(props) {
             columns={columns}
             rowKey="id"
             dataSource={dataSource}
+            bordered
             size="small"
             pagination={false}
           />
