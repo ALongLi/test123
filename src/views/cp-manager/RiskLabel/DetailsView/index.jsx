@@ -140,13 +140,15 @@ const DetailsView = ({ goto }) => {
                                 const outList = (data?.outputConfigs || []).map((o, idx) => ({
                                     fname: o?.fname || o?.name,
                                     ftype: o?.ftype,
+                                    dataType: o?.dataType,
+                                    desc: o?.desc,
                                     key: `${o?.fname || 'of'}_${idx}`,
                                 }))
                                 const groupMap = new Map()
                                     ; (outList || []).forEach((it) => {
                                         const type = it?.ftype || '__NA__'
                                         if (!groupMap.has(type)) groupMap.set(type, [])
-                                        groupMap.get(type).push({ key: it.key, fname: it.fname, ftype: it.ftype })
+                                        groupMap.get(type).push({ key: it.key, fname: it.fname, ftype: it.ftype, dataType: it.dataType, desc: it.desc })
                                     })
                                 const groups = Array.from(groupMap.entries()).map(([ftype, items], gidx) => ({
                                     key: `g_${ftype || 'na'}_${gidx}`,
@@ -175,6 +177,15 @@ const DetailsView = ({ goto }) => {
                                                 title: '特征代码',
                                                 dataIndex: 'fname',
                                                 key: 'fname',
+                                            }, {
+                                                title: '数据类型',
+                                                dataIndex: 'dataType',
+                                                key: 'dataType',
+                                                render: (text) => text ? (dataTypeMap[text] || text) : '-'
+                                            }, {
+                                                title: '描述',
+                                                dataIndex: 'desc',
+                                                key: 'desc'
                                             }]}
                                             dataSource={group?.items || []}
                                             rowKey={(row) => row?.key || row?.fname}

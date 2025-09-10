@@ -46,7 +46,7 @@ const Details = ({ goto }) => {
             ; (groups || []).forEach((g) => {
                 const ftype = g?.ftype
                     ; (g?.items || []).forEach((it) => {
-                        if (it?.fname && ftype) flat.push({ fname: it.fname, ftype })
+                        if (it?.fname && ftype) flat.push({ fname: it.fname, ftype, dataType: it?.dataType, desc: it?.desc })
                     })
             })
         formRef.current?.setFieldsValue?.({ outputConfigs: flat })
@@ -94,7 +94,7 @@ const Details = ({ goto }) => {
     const addFeatureRow = (groupKey) => {
         const groups = (outputGroups || []).map((g) => {
             if ((g.key || g.ftype) !== groupKey) return g
-            const newItem = { key: `${Date.now()}_${Math.random()}`, fname: undefined }
+            const newItem = { key: `${Date.now()}_${Math.random()}`, fname: undefined, dataType: undefined, desc: '' }
             return { ...g, items: [...(g.items || []), newItem] }
         })
         setOutputGroups(groups)
@@ -145,6 +145,7 @@ const Details = ({ goto }) => {
             dataIndex: 'name',
             key: 'name',
             width: 300,
+            ellipsis: true,
             render: (value, record) => (
                 <Select
                     showSearch
@@ -196,6 +197,7 @@ const Details = ({ goto }) => {
         {
             title: '操作',
             key: 'action',
+            fixed: 'right',
             width: 80,
             render: (_, record) => (
                 !(isEdit && record?.locked) ? <Button danger type="link" onClick={() => removeRow(record.key || record.name)}>删除</Button> : null
@@ -208,6 +210,8 @@ const Details = ({ goto }) => {
             title: '特征',
             dataIndex: 'fname',
             key: 'fname',
+            width: 300,
+            ellipsis: true,
             render: (value, record) => (
                 <Select
                     showSearch
@@ -222,11 +226,18 @@ const Details = ({ goto }) => {
                         const options = (res?.body || []).map((it) => ({
                             label: `${it?.fName}(${it?.dataType})(${it?.desc})`,
                             value: it?.fName,
+                            // 同时保留描述信息与数据类型
+                            desc: it?.value ?? it?.desc ?? '',
+                            dataType: it?.dataType,
                         }))
                         setFeatureSearchOptions((prev) => ({ ...prev, [record.key || record.fname]: options }))
                     }}
-                    onChange={(v) => {
-                        updateFeatureRowByKey(group.key || group.ftype, record.key || record.fname, { fname: v })
+                    onChange={(v, option) => {
+                        updateFeatureRowByKey(
+                            group.key || group.ftype,
+                            record.key || record.fname,
+                            { fname: v, dataType: option?.dataType, desc: option?.desc || '' }
+                        )
                         handleFeatureSelected(0, v)
                     }}
                     disabled={isEdit && record?.locked}
@@ -234,8 +245,38 @@ const Details = ({ goto }) => {
             ),
         },
         {
+            title: '数据类型',
+            dataIndex: 'dataType',
+            key: 'dataType',
+            width: 150,
+            render: (text, record) => {
+                const baseOptions = Object.keys(dataTypeMap).map((k) => ({ label: dataTypeMap[k], value: k }))
+                const hasCustom = record?.dataType && !Object.prototype.hasOwnProperty.call(dataTypeMap, record.dataType)
+                const finalOptions = hasCustom ? [...baseOptions, { label: record.dataType, value: record.dataType }] : baseOptions
+                return (
+                    <Select
+                        style={{ width: '100%' }}
+                        value={record?.dataType}
+                        options={finalOptions}
+                        virtual={false}
+                        disabled
+                    />
+                )
+            },
+        },
+        {
+            title: '描述',
+            dataIndex: 'desc',
+            key: 'desc',
+            width: 200,
+            render: (text, record) => (
+                <Input value={record?.desc} disabled />
+            ),
+        },
+        {
             title: '操作',
             key: 'action',
+            fixed: 'right',
             width: 80,
             render: (_, record) => (
                 !(isEdit && record?.locked) ? <Button danger type="link" onClick={() => removeFeatureRow(group.key || group.ftype, record.key || record.fname)}>删除</Button> : null
@@ -270,6 +311,8 @@ const Details = ({ goto }) => {
                     const outList = (data?.outputConfigs || []).map((o, idx) => ({
                         fname: o?.fname || o?.name,
                         ftype: o?.ftype,
+                        dataType: o?.dataType,
+                        desc: o?.desc,
                         locked: onlineOutputSet.has(o?.fname || o?.name),
                         key: `${o?.fname || 'of'}_${idx}`,
                     }))
@@ -277,7 +320,7 @@ const Details = ({ goto }) => {
                         ; (outList || []).forEach((it) => {
                             const type = it?.ftype || '__NA__'
                             if (!groupMap.has(type)) groupMap.set(type, [])
-                            groupMap.get(type).push({ key: it.key, fname: it.fname, locked: it.locked })
+                            groupMap.get(type).push({ key: it.key, fname: it.fname, locked: it.locked, dataType: it.dataType, desc: it.desc })
                         })
                     const groups = Array.from(groupMap.entries()).map(([ftype, items], gidx) => ({
                         key: `g_${ftype || 'na'}_${gidx}`,
@@ -333,7 +376,7 @@ const Details = ({ goto }) => {
                 timeout: values?.timeout,
                 remark: values?.remark,
                 outputConfigs: (outputGroups || []).flatMap((g) => (
-                    (g?.items || []).filter((o) => o && o.fname && g?.ftype).map((o) => ({ fname: o.fname, ftype: g.ftype }))
+                    (g?.items || []).filter((o) => o && o.fname && g?.ftype).map((o) => ({ fname: o.fname, ftype: g.ftype, dataType: o?.dataType, desc: o?.desc }))
                 )),
                 inputConfigs: (inputRows || []).map((i) => ({
                     saName: i?.name,
@@ -503,11 +546,12 @@ const Details = ({ goto }) => {
                                                 </div>
                                                 <Table
                                                     size="small"
+                                                    tableLayout="fixed"
                                                     columns={getFeatureColumns(group)}
                                                     dataSource={group?.items || []}
                                                     rowKey={(row) => row?.key || row?.fname}
                                                     pagination={false}
-                                                    scroll={{ x: 1000 }}
+                                                    scroll={{ x: '1000' }}
                                                     footer={() => (
                                                         <div style={{ textAlign: 'center', padding: '8px 0' }}>
                                                             <Button
@@ -536,11 +580,12 @@ const Details = ({ goto }) => {
                                 <div>
                                     <Table
                                         size="small"
+                                        tableLayout="fixed"
                                         columns={editableColumns}
                                         dataSource={inputRows}
                                         rowKey={(row) => row?.key || row?.name}
                                         pagination={false}
-                                        scroll={{ x: 1000 }}
+                                        scroll={{ x: '1000' }}
                                         footer={() => (
                                             <div style={{ textAlign: 'center', padding: '8px 0' }}>
                                                 <Button

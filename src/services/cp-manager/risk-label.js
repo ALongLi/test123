@@ -38,7 +38,6 @@ export async function save(param) {
         url: 'riskLabel/save',
         method: 'POST',
         param,
-        showMsg: 'notification',
     })
 }
 
@@ -48,7 +47,6 @@ export async function edit(param) {
         url: 'riskLabel/edit',
         method: 'POST',
         param,
-        showMsg: 'notification',
     })
 }
 
