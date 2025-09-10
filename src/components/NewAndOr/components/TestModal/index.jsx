@@ -45,16 +45,16 @@ export default function Index(props) {
         btn.disabled = true
         btn.style.pointerEvents = 'none'
         btn.style.opacity = '0.6'
+        btn.style.cursor = 'not-allowed'
       } else {
         btn.disabled = false
         btn.style.pointerEvents = 'auto'
         btn.style.opacity = '1'
+        btn.style.cursor = 'pointer'
       }
     })
 
   }, [])
-
-
 
   // 处理大报文输入时的防抖更新（保留原有逻辑用于兼容）
   const handleLargeParamsChange = useCallback((rowKey, value) => {
