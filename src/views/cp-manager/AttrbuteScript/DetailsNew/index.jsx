@@ -184,16 +184,20 @@ const Details = (props) => {
         setDataSource([dataViews, functions, features, attributeDicts])
       }
 
-      const resScenes = await getAllScenesInCp({ epNo: details?.epNo })
-      const { body = [] } = resScenes
-      if (resScenes.code == '0') {
-        let newObj = {}
-        body.forEach((item) => {
-          newObj[item?.key] = item?.key + '-' + item?.value
-        })
-        console.log('newObj1--', newObj)
-        console.log('list1--', body)
-        setScenes({ list: body, map: newObj })
+      //为啥加这个判断？以下情况:在新增页面时，1.进入页面 无epNo,此接口调用了返回的场景枚举为空，2.此时选了cp点之后，返回场景枚举
+      // 有时候会遇到，2先返回，1后返回，此时场景的枚举为空
+      if(details?.epNo){ 
+        const resScenes = await getAllScenesInCp({ epNo: details?.epNo })
+        const { body = [] } = resScenes
+        if (resScenes.code == '0') {
+          let newObj = {}
+          body.forEach((item) => {
+            newObj[item?.key] = item?.key + '-' + item?.value
+          })
+          console.log('newObj1--', newObj)
+          console.log('list1--', body)
+          setScenes({ list: body, map: newObj })
+        }
       }
 
       //  const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
