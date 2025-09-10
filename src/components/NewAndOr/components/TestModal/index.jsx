@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer, useMemo, useCallback } from 'react'
-import { Input, Select, message, Button, Modal, Radio, Form, Table, Space } from 'antd'
+import { Input, Select, message, Button, Modal, Radio, Form, Table, Space, Popconfirm } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
@@ -61,7 +61,7 @@ export default function Index(props) {
     // 立即禁用按钮 - 直接操作DOM，无延迟
     if (!isUpdatingRef.current) {
       isUpdatingRef.current = true
-      operateButtonDisabled(true) // 这会立即禁用按钮
+      operateButtonDisabled(true) // 立即禁用按钮
     }
 
     // 清除该行的校验错误
@@ -220,7 +220,6 @@ export default function Index(props) {
   }
 
   const handleCopy = (row) => {
-    console.log('复制行，row参数:', row)
     operateButtonDisabled(true)
 
     const id = Date.now().toString()
@@ -257,13 +256,14 @@ export default function Index(props) {
     {
       title: '序号',
       dataIndex: 'index',
-      width: 100,
+      align: 'center',
+      width: 80,
       render: (_, row, index) => index + 1,
     },
     {
       title: testType == 1 ? '入参' : '报文参数',
       dataIndex: 'params',
-      width: 300,
+      width: 350,
       render: (text, record) => {
         const hasError = validationErrors[record.id]
         return (
@@ -297,7 +297,6 @@ export default function Index(props) {
     {
       title: 'traceLog',
       dataIndex: 'traceLog',
-      width: 120,
       render: (_, record) => {
         return record.traceLog ? (
           <Button
@@ -336,12 +335,12 @@ export default function Index(props) {
           >
             点击查看
           </Button>
-        ) : null
+        ) : <>-</>
       },
     },
     {
       title: '操作',
-      width: 150,
+      width: 100,
       render: (_, record) => (
         <Space>
           <a
@@ -350,13 +349,16 @@ export default function Index(props) {
           >
             复制
           </a>
-          <a
-            onClick={() => handleDeleteTestCase(record)}
-            className="operate-test-button"
-            style={{ color: '#ff4d4f' }}
+          <Popconfirm
+            title="删除此行？"
+            onConfirm={() => handleDeleteTestCase(record)}
+            okText="确认"
+            cancelText="取消"
           >
-            删除
-          </a>
+            <a className="operate-test-button" style={{ color: '#ff4d4f' }}>
+              删除
+            </a>
+          </Popconfirm>
 
         </Space>
       ),
@@ -495,10 +497,8 @@ export default function Index(props) {
             columns={columns}
             rowKey="id"
             dataSource={dataSource}
-            bordered
             size="small"
             pagination={false}
-            scroll={{ y: 400 }}
           />
           <div style={{ padding: '24px 0px', width: '100%' }}>
             <Button
