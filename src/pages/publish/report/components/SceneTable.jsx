@@ -150,87 +150,6 @@ export default function SceneTable({
     },
     {
       title: (
-        <Tooltip title="旁路验证时间段内生产执行结果同旁路验证执行场景不一致">
-          <span>
-            场景差异量
-            <QuestionCircleOutlined className="ml3" />
-          </span>
-        </Tooltip>
-      ),
-      dataIndex: 'sceneDiffCount',
-    },
-    {
-      title: (
-        <Tooltip title="在场景差异量中一分钟抽样一笔">
-          <span>
-            场景差异抽样
-            <QuestionCircleOutlined className="ml3" />
-          </span>
-        </Tooltip>
-      ),
-      key: 'action',
-      render: (record) => (
-        <div className="w40">
-          <Space size="middle">
-            {record?.sceneDiffCount > 0 && (
-              <Button type="primary" size="small">
-                <a className="errorEvent" onClick={() => onSceneSampleClick(record)}>
-                  查看
-                </a>
-              </Button>
-            )}
-          </Space>
-        </div>
-      ),
-    },
-    {
-      title: (
-        <Tooltip title="区别于default的异常个数(服务查询异常，参数异常等)">
-          <span>
-            异常个数
-            <QuestionCircleOutlined className="ml3" />
-          </span>
-        </Tooltip>
-      ),
-      dataIndex: 'expCount',
-    },
-    {
-      title: (
-        <Tooltip title="异常个数对应的事件数去重">
-          <span>
-            异常事件数
-            <QuestionCircleOutlined className="ml3" />
-          </span>
-        </Tooltip>
-      ),
-      dataIndex: 'expEventCount',
-    },
-    {
-      title: (
-        <Tooltip title="异常事件中一分钟抽样一笔">
-          <span>
-            异常事件抽样
-            <QuestionCircleOutlined className="ml3" />
-          </span>
-        </Tooltip>
-      ),
-      key: 'action',
-      render: (record) => (
-        <div className="w40">
-          <Space size="middle">
-            {record?.expEventCount > 0 && (
-              <Button type="primary" size="small">
-                <a className="errorEvent" onClick={() => onErrorSampleClick(record)}>
-                  查看
-                </a>
-              </Button>
-            )}
-          </Space>
-        </div>
-      ),
-    },
-    {
-      title: (
         <Tooltip>
           <span>
             旁路结果校验不通过量
@@ -291,14 +210,6 @@ export default function SceneTable({
         columns={list}
         dataSource={summaryData}
         rowKey="key"
-        pagination={false}
-        options={false}
-        search={false}></ProTable>
-      <ProTable
-        columns={list}
-        headerTitle="时间分段结果"
-        dataSource={dataSources}
-        rowKey="id"
         pagination={false}
         options={false}
         search={false}></ProTable>
