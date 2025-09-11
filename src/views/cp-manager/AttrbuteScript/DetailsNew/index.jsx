@@ -194,15 +194,9 @@ const Details = (props) => {
           body.forEach((item) => {
             newObj[item?.key] = item?.key + '-' + item?.value
           })
-          console.log('newObj1--', newObj)
-          console.log('list1--', body)
           setScenes({ list: body, map: newObj })
         }
       }
-
-      //  const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
-      // console.log("list--",list,map)
-      // setScenes({list,map})
     })()
   }, [])
 

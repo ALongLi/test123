@@ -6,7 +6,7 @@ import {
   subtrfixGraphData,
   filterGraphData,
 } from '../../util/check'
-import { cloneDeep, debounce } from 'lodash-es'
+import { cloneDeep } from 'lodash-es'
 import { useSetState } from 'ahooks'
 import NewAndOr from '@/components/NewAndOr'
 
