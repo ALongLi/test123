@@ -19,14 +19,13 @@ export default function Index(props) {
   const [inputParams, setInputParams] = useState(`{
    }`)
 
-  const initialData = () => {
+  const [dataSource, setDataSource] = useState(() => {
     const defaultId = Date.now().toString()
     return [{
       id: defaultId,
       params: ``,
     }]
-  }
-  const [dataSource, setDataSource] = useState(initialData)
+  })
 
   // 使用useRef来跟踪更新状态和DOM引用
   const isUpdatingRef = useRef(false)
@@ -38,6 +37,9 @@ export default function Index(props) {
   // 原因:当粘贴大报文至params输入框时，浏览器主线程被阻塞，即使我用了flushSync方法，按钮的禁用无法立即生效，存在非常明显的延迟，在这段延迟的时间内，用户是可以点击按钮的
   // setState永远是异步的，且react批量更新状态，导致UI更新进一步延迟
   const operateButtonDisabled = useCallback((disabled) => {
+
+    if (isUpdatingRef.current === disabled) return; // 避免重复操作
+
     const buttons = document.querySelectorAll('.ant-modal-footer .ant-btn-primary, .operate-test-button')
     buttons.forEach(btn => {
       if (disabled) {
@@ -57,6 +59,7 @@ export default function Index(props) {
 
   // 处理大报文输入时的更新
   const handleLargeParamsChange = useCallback((rowKey, value) => {
+
     // 立即禁用按钮 - 直接操作DOM，无延迟
     if (!isUpdatingRef.current) {
       isUpdatingRef.current = true
@@ -86,10 +89,8 @@ export default function Index(props) {
     })
 
     // 数据更新完成后，重新启用测试按钮
-    setTimeout(() => {
-      isUpdatingRef.current = false
-      operateButtonDisabled(false)
-    }, 50)
+    isUpdatingRef.current = false
+    operateButtonDisabled(false)
   }, [validationErrors])
 
 
@@ -236,7 +237,7 @@ export default function Index(props) {
     // 清除校验错误
     setValidationErrors({})
   }
-  
+
   const getTestHistory = async () => {
     if (!configNo) {
       message.error('无规则编号，请检查')
@@ -304,7 +305,7 @@ export default function Index(props) {
               const submitGraphData = testGraphDataRef.current
               submitGraphData.conditions.forEach((item) => {
                 item.conditions.forEach((item2) => {
-                  const { id, leftValue } = item2 
+                  const { id, leftValue } = item2
                   if (highlightID && highlightID[id] != undefined) {
                     item2.runtimeValue = testParameters?.[leftValue]
                   }
