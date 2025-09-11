@@ -9,6 +9,7 @@ import {
 import { cloneDeep } from 'lodash-es'
 import { useSetState } from 'ahooks'
 import NewAndOr from '@/components/NewAndOr'
+import './index.scss'
 
 
 export default function Index(props) {
@@ -39,17 +40,16 @@ export default function Index(props) {
     buttons.forEach(btn => {
       if (disabled) {
         btn.disabled = true
-        btn.style.pointerEvents = 'none'
-        btn.style.opacity = '0.6'
-        btn.style.cursor = 'not-allowed'
+        // 移除启用类，添加禁用类
+        btn.classList.remove('button-enabled')
+        btn.classList.add('button-disabled')
       } else {
         btn.disabled = false
-        btn.style.pointerEvents = 'auto'
-        btn.style.opacity = '1'
-        btn.style.cursor = 'pointer'
+        // 移除禁用类，添加启用类
+        btn.classList.remove('button-disabled')
+        btn.classList.add('button-enabled')
       }
     })
-
   }
 
   // 处理大报文输入时的更新
@@ -91,6 +91,7 @@ export default function Index(props) {
 
   // 添加一行 测试case
   const handleAddTestCase = () => {
+    
     const newId = Date.now().toString()
     const newRecord = {
       id: newId,
@@ -220,8 +221,10 @@ export default function Index(props) {
       return [...prevDataSource, { ...row, id }]
     })
 
-    // 按钮恢复启用
-    operateButtonDisabled(false)
+     // 使用 setTimeout 确保状态更新完成后再启用按钮
+     setTimeout(() => {
+      operateButtonDisabled(false)
+    }, 50)
   }
 
   const handleTestChange = ({ target: { value } }) => {
@@ -332,22 +335,25 @@ export default function Index(props) {
     },
     {
       title: '操作',
-      width: 100,
+      width: 120,
+      align: 'center',
       render: (_, record) => (
         <Space>
-          <a
+          <Button
+            type="link"
             onClick={() => handleCopy(record)}
             className="operate-test-button"
           >
             复制
-          </a>
-          <a
+          </Button>
+          <Button
+            type="link"
             onClick={() => handleDeleteTestCase(record)}
             className="operate-test-button"
             style={{ color: '#ff4d4f' }}
           >
             删除
-          </a>
+          </Button>
 
         </Space>
       ),
@@ -462,7 +468,7 @@ export default function Index(props) {
           </div>
         }
         //  getContainer={<div id='customer_router_check'></div>}
-        className="testtest"
+        className="test_script_container"
         width={1200}
         zIndex={1000}
         open={testModalData.isOpen}
