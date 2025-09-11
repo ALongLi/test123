@@ -27,19 +27,14 @@ export default function Index(props) {
     }]
   })
 
-  // 使用useRef来跟踪更新状态和DOM引用
-  const isUpdatingRef = useRef(false)
   // 跟踪校验错误
   const [validationErrors, setValidationErrors] = useState({})
 
   // 函数作用：直接操作DOM禁用/启用按钮的函数，立即生效
   // 为什么不用setState去控制按钮的禁用呢？
   // 原因:当粘贴大报文至params输入框时，浏览器主线程被阻塞，即使我用了flushSync方法，按钮的禁用无法立即生效，存在非常明显的延迟，在这段延迟的时间内，用户是可以点击按钮的
-  // setState永远是异步的，且react批量更新状态，导致UI更新进一步延迟
-  const operateButtonDisabled = useCallback((disabled) => {
-
-    if (isUpdatingRef.current === disabled) return; // 避免重复操作
-
+  // setState永远是异步的，且react批量更新状态，导致UI更新进一步延迟，故直接操作Dom了
+  const operateButtonDisabled = (disabled) => {
     const buttons = document.querySelectorAll('.ant-modal-footer .ant-btn-primary, .operate-test-button')
     buttons.forEach(btn => {
       if (disabled) {
@@ -55,16 +50,14 @@ export default function Index(props) {
       }
     })
 
-  }, [])
+  }
 
   // 处理大报文输入时的更新
-  const handleLargeParamsChange = useCallback((rowKey, value) => {
+  const handleLargeParamsChange = (rowKey, value) => {
 
     // 立即禁用按钮 - 直接操作DOM，无延迟
-    if (!isUpdatingRef.current) {
-      isUpdatingRef.current = true
-      operateButtonDisabled(true) // 立即禁用按钮
-    }
+    operateButtonDisabled(true) // 立即禁用按钮
+
 
     // 清除该行的校验错误
     if (validationErrors[rowKey]) {
@@ -88,10 +81,11 @@ export default function Index(props) {
       return newDataSource
     })
 
-    // 数据更新完成后，重新启用测试按钮
-    isUpdatingRef.current = false
-    operateButtonDisabled(false)
-  }, [validationErrors])
+    // 使用 setTimeout 确保状态更新完成后再启用按钮
+    setTimeout(() => {
+      operateButtonDisabled(false)
+    }, 50)
+  }
 
 
 
