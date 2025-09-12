@@ -274,14 +274,22 @@ function CreateForm(props) {
           source: sourceCN,
         })
         if (res?.success) {
-          const enhancedRemark = res?.body?.remark || ''
+          const phrase = '分类差异，请发起审核'
+          const enhancedRemarkRaw = res?.body?.remark || ''
+          const containsPhrase = enhancedRemarkRaw.includes(phrase)
+          const filteredEnhancedRemark = containsPhrase
+            ? enhancedRemarkRaw
+              .split('\n')
+              .filter(line => !line.includes(phrase))
+              .join('\n')
+              .trim()
+            : enhancedRemarkRaw
           const prevRemark = demandForm.getFieldValue('remark') || fieldsValue.remark || ''
-          const nextRemark = enhancedRemark ? (prevRemark ? `${prevRemark}\n${enhancedRemark}` : enhancedRemark) : prevRemark
+          const nextRemark = filteredEnhancedRemark ? (prevRemark ? `${prevRemark}\n${filteredEnhancedRemark}` : filteredEnhancedRemark) : prevRemark
           demandForm.setFieldsValue({ remark: nextRemark })
           message.success('属性备注填充已对齐')
           setHasEnhancedThisModal(true)
-          //以分类差异，请发起审核开头
-          const needSave = enhancedRemark.startsWith('分类差异，请发起审核')
+          const needSave = containsPhrase
           if (needSave) {
             // 需要发起审核：直接记录差异日志(logType=2)并提交
             const latestValues = demandForm.getFieldsValue()
