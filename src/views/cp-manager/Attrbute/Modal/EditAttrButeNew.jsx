@@ -287,7 +287,9 @@ function CreateForm(props) {
           const prevRemark = demandForm.getFieldValue('remark') || fieldsValue.remark || ''
           const nextRemark = filteredEnhancedRemark ? (prevRemark ? `${prevRemark}\n${filteredEnhancedRemark}` : filteredEnhancedRemark) : prevRemark
           demandForm.setFieldsValue({ remark: nextRemark })
-          message.success('属性备注填充已对齐')
+          if (!containsPhrase) {
+            message.success('属性备注填充已对齐')
+          }
           setHasEnhancedThisModal(true)
           const needSave = containsPhrase
           if (needSave) {
