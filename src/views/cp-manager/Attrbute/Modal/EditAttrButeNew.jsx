@@ -190,10 +190,6 @@ function CreateForm(props) {
   const submit = async () => {
     try {
       const fieldsValue = await demandForm.validateFields()
-      const currentManualPath = fieldsValue.manualInputMultiLevel || ''
-      const modelRecommendPath = classificationRecommendations?.englishPath || ''
-      const isDifferent = currentManualPath !== modelRecommendPath
-      const remarkEmpty = !fieldsValue.remark || !String(fieldsValue.remark).trim()
 
       // 在保存前进行备注增强（遇到分歧则处理，可能直接提交）
       const stopHere = await enhanceRemarkIfNeeded(fieldsValue)
@@ -316,11 +312,21 @@ function CreateForm(props) {
   }
 
   // 保存时：如分类仍不一致，则记录差异日志 logType=2，保留人工分类并直接保存
-  const saveWithDiffIfNeeded = async (fieldsValue) => {
+  const saveWithDiffIfNeeded = async (fieldsValue, skipWarningModal = false) => {
     const currentManualPath = fieldsValue.manualInputMultiLevel || ''
     const modelRecommendPath = classificationRecommendations?.englishPath || ''
     const isDifferent = currentManualPath !== modelRecommendPath
     let nextFieldsValue = { ...fieldsValue }
+
+    // 若需要提示且非由弹窗二次确认触发，则先弹出提示框
+    const showWarning = localStorage.getItem('showClassificationWarning') !== 'false'
+    if (isDifferent && !skipWarningModal && showWarning) {
+      setPendingSubmitValues(nextFieldsValue)
+      setShowWarningModal(true)
+      setNoPromptDisabled(false)
+      return
+    }
+
     if (isDifferent) {
       const diffParams = {
         code: fieldsValue.code?.trim() || '',
@@ -807,7 +813,7 @@ function CreateForm(props) {
               type="primary"
               onClick={() => {
                 // 保存前：如仍不一致则记录差异日志(logType=2)并应用模型推荐分类
-                saveWithDiffIfNeeded(pendingSubmitValues);
+                saveWithDiffIfNeeded(pendingSubmitValues, true);
                 setShowWarningModal(false);
               }}
               loading={enhanceLoading}
