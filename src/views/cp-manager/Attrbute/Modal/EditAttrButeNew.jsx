@@ -35,7 +35,6 @@ function CreateForm(props) {
   const [classificationRecommendations, setClassificationRecommendations] = useState(null)
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [pendingSubmitValues, setPendingSubmitValues] = useState(null);
-  const [noPromptDisabled, setNoPromptDisabled] = useState(false);
   const [popoverData, setPopoverData] = useState({})
   const attributeAbortControllerRef = useRef()
   const classificationAbortControllerRef = useRef()
@@ -179,7 +178,6 @@ function CreateForm(props) {
           }
         }
       }
-      return false
     }
     traverse(treeData || [])
     return result
@@ -200,20 +198,12 @@ function CreateForm(props) {
       const latestModelPath = classificationRecommendPathRef.current || classificationRecommendations?.englishPath || ''
       const latestIsDifferent = latestManualPath !== latestModelPath
 
-      const manualPathCN = findChinesePath(latestManualPath, attributeCategoryEnumTree)
-      const modelPathCN = findChinesePath(latestModelPath, attributeCategoryEnumTree)
-      const showWarning = localStorage.getItem('showClassificationWarning') !== 'false'
 
-      if (showWarning && latestIsDifferent) {
+      if (latestIsDifferent) {
         setPendingSubmitValues(latestValues)
         setShowWarningModal(true)
-        setNoPromptDisabled(false)
       } else {
-        if (latestIsDifferent) {
-          await saveWithDiffIfNeeded(latestValues)
-        } else {
-          await performSubmit(latestValues)
-        }
+        await performSubmit(latestValues)
       }
     } catch (error) {
       console.error('表单验证失败:', error)
@@ -319,11 +309,9 @@ function CreateForm(props) {
     let nextFieldsValue = { ...fieldsValue }
 
     // 若需要提示且非由弹窗二次确认触发，则先弹出提示框
-    const showWarning = localStorage.getItem('showClassificationWarning') !== 'false'
-    if (isDifferent && !skipWarningModal && showWarning) {
+    if (isDifferent && !skipWarningModal) {
       setPendingSubmitValues(nextFieldsValue)
       setShowWarningModal(true)
-      setNoPromptDisabled(false)
       return
     }
 
@@ -793,18 +781,6 @@ function CreateForm(props) {
           width={600}
           onCancel={() => setShowWarningModal(false)}
           footer={[
-            <Button
-              key="no-prompt"
-              onClick={() => {
-                localStorage.setItem('showClassificationWarning', 'false');
-                setNoPromptDisabled(true);
-              }}
-              disabled={noPromptDisabled || enhanceLoading}
-              type="link"
-              style={{ float: 'left' }}
-            >
-              {noPromptDisabled ? '已关闭提示' : '不再提示'}
-            </Button>,
             <Button key="cancel" onClick={() => setShowWarningModal(false)} disabled={enhanceLoading}>
               取消
             </Button>,
