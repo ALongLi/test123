@@ -12,10 +12,56 @@ export function getPageList(param) {
 }
 
 //  获取表格列表
+export function getEventList(data) {
+  return post({
+    url: 'events/list ',
+    data,
+    showMsg: true,
+  })
+}
+
+//  下载dump字段
+export function downloadDump(data) {
+  return post({
+    url: 'events/dump',
+    data,
+    showMsg: true,
+  })
+}
+
+//  获取dump字段
+export function getDumpFields(eventId) {
+  return post({
+    url: 'events/dumpFields',
+    params: {
+      eventId,
+    },
+    showMsg: true,
+  })
+}
+
+//  获取表格列表
 export function getCPQuery(epNo) {
   return post({
     url: `eventquery/getCriteriaByEventPoint?eventPoint=${epNo}`,
     param: {},
+  })
+}
+
+//  获取自定义条件
+export function getDynamicCriteria(eventPoint) {
+  return post({
+    url: `events/dynamicCriteria`,
+    params: {
+      eventPoint,
+    },
+  })
+}
+
+//  获取运算符
+export function getOperatorsGroupByDataType() {
+  return get({
+    url: `events/dataTypeOperatorsMapping`,
   })
 }
 
