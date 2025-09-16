@@ -222,7 +222,7 @@ const Details = ({ goto }) => {
                     options={featureSearchOptions[record.key || record.fname] || []}
                     onSearch={async (val) => {
                         if (!val) return
-                        const res = await getFuzzyFeature({ text: val })
+                        const res = await getFuzzyFeature({ text: val, queryOnline: true })
                         const options = (res?.body || []).map((it) => ({
                             label: `${it?.fName}(${it?.dataType})(${it?.desc})`,
                             value: it?.fName,
