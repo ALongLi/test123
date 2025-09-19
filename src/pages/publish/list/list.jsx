@@ -44,6 +44,7 @@ import './list.ctc.css'
 import './list.less'
 import ByPassResWithChart from '../report/components/ByPassResWithChart'
 import ByPassRes from '../report/components/ByPassRes'
+import DiffCompare from './components/DiffCompare'
 
 //是否从发布管理进来的
 
@@ -861,6 +862,8 @@ class List extends MyBasePage {
       loading: false,
       recordClickState: newClickState, //设置规则差异被点击过
     })
+    const { code, message, body } = result
+    const { leftGraphJson, rightGraphJson } = body || {}
     if (result.code == '0') {
       let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
@@ -928,12 +931,32 @@ class List extends MyBasePage {
         )
         diffList.push(table)
       }
-      ModalView.show({
-        title: '版本差异详情',
-        width: '70%',
-        isButtonShow: false,
-        content: diffList,
-      })
+
+      if (leftGraphJson) {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '100%',
+          height: '100%',
+          isButtonShow: false,
+          content: (
+            <div>
+              <DiffCompare
+                details={body}
+                ruleNo={ruleNo}
+                ruleVersion={ruleVersion}
+                ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      } else {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '70%',
+          isButtonShow: false,
+          content: diffList,
+        })
+      }
     } else {
       WarningView({
         title: '差异结果',

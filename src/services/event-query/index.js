@@ -1,7 +1,7 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post, requestNSE } from '@/config/request'
+import { get, post } from '@/config/request'
 
 //  获取表格列表
 export function getPageList(param) {

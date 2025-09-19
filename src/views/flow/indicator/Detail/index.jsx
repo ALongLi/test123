@@ -142,7 +142,7 @@ function Detail(props) {
           })[0] || {}
         graphData = rule.flowGraphJson
         graphData = graphData && JSON.parse(graphData)
-        const { nodes, edges } = graphData
+        // const { nodes, edges } = graphData
 
         // 初始节点为开始节点
         // const ruleNodes = [],
@@ -408,7 +408,6 @@ function Detail(props) {
    */
   const submit = async (values) => {
     let newDetail = JSON.parse(JSON.stringify(details))
-    debugger
 
     //temporaryTag如果是暂存则传true，默认是false
     newDetail.temporaryTag = values.temporaryTag == undefined ? false : values.temporaryTag

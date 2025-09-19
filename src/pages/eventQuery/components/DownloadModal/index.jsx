@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 export default function DownloadModal({ eventId, open, setIsModalOpen, treeData, realParams }) {
   const [selectedKeys, setSelectedKeys] = useState([])
-
+  debugger
   const [checkedVal, setCheckedVal] = useState(false)
   const [inputValue, setInputValue] = useState('')
 
@@ -19,12 +19,16 @@ export default function DownloadModal({ eventId, open, setIsModalOpen, treeData,
     if (inputValue === '') {
       return message.error('请输入导出文件名')
     }
-    const { body } = await downloadDump({
-      ...realParams,
+    const { body, code } = await downloadDump({
+      riskEventsRequest: realParams,
       fields: selectedKeys,
       fileName: inputValue,
       all: checkedVal,
     })
+
+    if (code == 0) {
+      message.success(body)
+    }
   }
 
   const handleCancel = () => {
@@ -33,13 +37,11 @@ export default function DownloadModal({ eventId, open, setIsModalOpen, treeData,
 
   const onSelect = (selectedKeysValue, info) => {
     console.log('onSelect', info)
-    debugger
     setSelectedKeys(selectedKeysValue)
   }
   const handleCheck = (e) => {
     console.log('onCheck', e.target.checked)
     setCheckedVal(e.target.checked)
-    debugger
   }
   const handleInputChange = (e) => {
     console.log('onInputChange', e.target.value)

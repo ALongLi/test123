@@ -14,32 +14,33 @@ import { treePrefixEnum } from '@/config/common'
 import { deepClone } from '@/utils'
 import { EnglishPrefix, LeftType } from '@/config/common'
 import * as clogging from '@/utils/clogging'
-import {PageNameEnum} from '@/config/pageName'
+import { PageNameEnum } from '@/config/pageName'
 import './index.ctc.css'
 import './index.scss'
 import { debounce, filter } from 'lodash-es'
+import { diffColorMap } from '@/components/config'
 
-const screenSize={
-  'large':{
-    left:"400px",
-    right:"300px",
-    dragWidth:"960px"
+const screenSize = {
+  large: {
+    left: '400px',
+    right: '300px',
+    dragWidth: '960px',
   },
-  'large-half':{
-    left:"420px",
-    right:"200px",
-    dragWidth:'850px'
+  'large-half': {
+    left: '420px',
+    right: '200px',
+    dragWidth: '850px',
   },
-  'little':{
-    left:"250px",
-    right:"200px",
-    dragWidth:'720px'
+  little: {
+    left: '250px',
+    right: '200px',
+    dragWidth: '720px',
   },
-  'little-half':{
-    left:"230px",
-    right:"150px",
-    dragWidth:"620px"
-  }
+  'little-half': {
+    left: '230px',
+    right: '150px',
+    dragWidth: '620px',
+  },
 }
 function Index(props) {
   const {
@@ -75,11 +76,11 @@ function Index(props) {
     非大尺寸，有几种：小屏幕、笔记本|pad， 决策流只有1/3屏， 测试阶段的条件表达式一个弹框
   */
   const getSceeenType = () => {
-    let screenType=''
+    let screenType = ''
     const innerWidth = window.innerWidth > 1600 ? true : false //是否是大屏幕
     if (innerWidth == false) {
       //小屏幕
-      if(['flowNode'].includes(configType)){
+      if (['flowNode'].includes(configType)) {
         //是抽屉式半弹层
         return 'little-half'
       }
@@ -89,7 +90,7 @@ function Index(props) {
       //虽然是大屏幕， 但是测试阶段
       return 'little'
     }
-    if(['flowNode'].includes(configType)){
+    if (['flowNode'].includes(configType)) {
       //是大屏幕，但是是抽屉式半弹层
       return 'large-half'
     }
@@ -119,7 +120,7 @@ function Index(props) {
   const [operFilter, setOperFilter] = useState([])
 
   useEffect(() => {
-    if(mode=='exec'){
+    if (mode == 'exec') {
       /*
          执行阶段，运算符全展示， 这个逻辑背景是点快速规则里的快照，拿到的是当前风险域的全量特征属性，
          不一定有这个特征，而运算符跟特征走的，没有特征也就没有运算符
@@ -159,7 +160,7 @@ function Index(props) {
         try {
           return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
         } catch (e) {
-          console.log('111111111',e, item)
+          console.log('111111111', e, item)
           // clogging.custom({
           //   type:"error",
           //   title:"NewAndOr组件左值切换出错",
@@ -237,8 +238,8 @@ function Index(props) {
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "组件NewAndOr.handleCopyInfo方法出错",
+            type: 'error',
+            title: '组件NewAndOr.handleCopyInfo方法出错',
             message: error.message,
           })
           message.error('复制失败', error)
@@ -255,8 +256,15 @@ function Index(props) {
   }
   console.log(treeData)
 
+  const diffColor = diffColorMap[value?._diffType] || 'transparent'
   return (
-    <div className={'conditionItem_default'} style={{width:screenSize[sceeenType].dragWidth}}>
+    <div
+      className={'conditionItem_default'}
+      style={{
+        width: screenSize[sceeenType].dragWidth,
+        border: '1px solid transparent',
+        borderColor: diffColor,
+      }}>
       <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
@@ -280,7 +288,7 @@ function Index(props) {
         <Tooltip placement="top" title={value.leftValue}>
           <TreeSelect
             showSearch
-            style={{ width:screenSize[sceeenType].left, border: styleBorderColor }}
+            style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
             value={value.leftValue}
             dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
             //数据合并显示文案略有差异
@@ -316,7 +324,7 @@ function Index(props) {
         </Tooltip>
       </div>
       <Select
-       className='ml5 mr5'
+        className="ml5 mr5"
         style={{ width: 100, border: styleBorderColor }}
         value={value.operator}
         options={operFilter}
@@ -327,7 +335,7 @@ function Index(props) {
       />
       {['empty', 'notEmpty'].includes(value.operator) ? (
         //为空、不为空，不展示右值
-        <span className="dib" style={{ width:screenSize[sceeenType].right}}></span>
+        <span className="dib" style={{ width: screenSize[sceeenType].right }}></span>
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
@@ -394,7 +402,7 @@ function isEqual(prevProps, nextProps) {
     prevProps.operatorData.list?.length == nextProps.operatorData.list?.length &&
     prevProps.highlightID === nextProps.highlightID &&
     prevProps.isRuleFlag === nextProps.isRuleFlag &&
-    prevProps.group.conditions===nextProps.group.conditions &&
+    prevProps.group.conditions === nextProps.group.conditions &&
     prevProps.groupIndex === nextProps.groupIndex &&
     prevProps.index === nextProps.index
   ) {

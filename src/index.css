@@ -183,19 +183,18 @@ body {
 
 /* scrollBar 样式*/
 :global {
-
-  .ps--active-x>.ps__rail-x,
-  .ps--active-y>.ps__rail-y {
+  .ps--active-x > .ps__rail-x,
+  .ps--active-y > .ps__rail-y {
     background-color: transparent;
   }
 
-  .ps__rail-x:hover>.ps__thumb-x,
-  .ps__rail-x:focus>.ps__thumb-x {
+  .ps__rail-x:hover > .ps__thumb-x,
+  .ps__rail-x:focus > .ps__thumb-x {
     height: 8px;
   }
 
-  .ps__rail-y:hover>.ps__thumb-y,
-  .ps__rail-y:focus>.ps__thumb-y {
+  .ps__rail-y:hover > .ps__thumb-y,
+  .ps__rail-y:focus > .ps__thumb-y {
     width: 8px;
   }
 
@@ -259,7 +258,7 @@ body {
 .ant-input[disabled],
 .ant-input-number-disabled,
 .ant-select-disabled.ant-select:not(.ant-select-customize-input) .ant-select-selector,
-.ant-checkbox-disabled+span {
+.ant-checkbox-disabled + span {
   color: rgba(0, 0, 0, 1) !important;
   background: #fff !important;
 }
@@ -311,8 +310,31 @@ a[disabled] {
 }
 
 .propError {
-  .ant-form-item-control-input-content>div {
+  .ant-form-item-control-input-content > div {
     display: flex;
     flex-wrap: wrap;
+  }
+}
+
+/* export const diffColorMap = {
+  0: '#ff4d4f', //删除
+  1: '#52c41a', //增加
+  2: '#faad14', //修改
+} */
+
+.diffcolor_0 {
+  border: 2px solid #ff4d4f;
+}
+.diffcolor_1 {
+  border: 2px solid #52c41a;
+}
+.diffcolor_2 {
+  border: 2px solid #faad14;
+}
+
+.diff_content {
+  table {
+    width: 100%;
+    border-collapse: collapse;
   }
 }

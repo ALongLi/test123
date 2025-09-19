@@ -1,8 +1,8 @@
 import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum } from '@/utils'
 import { DownOutlined, QuestionCircleTwoTone, UpOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, Checkbox, Input, Modal, Select, Space, Tag, Tooltip, Tree, message } from 'antd'
-import { useCallback, useRef, useState } from 'react'
+import { Button, Input, Select, Space, Tag, Tooltip, message } from 'antd'
+import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import Apply from './components/Apply'
 
@@ -16,13 +16,11 @@ import {
 } from '@/components/flow/config'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import {
-  getCPQuery,
   getDetailByEpNo,
   getDumpFields,
   getDynamicCriteria,
   getEventList,
   getOperatorsGroupByDataType,
-  getPageList,
 } from '@/services/event-query'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
 import moment from 'moment'
@@ -32,8 +30,8 @@ import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
 import { withNavigation } from '@/components/BasePage'
 import { useEffect } from 'react'
-import './index.scss'
 import DownloadModal from './components/DownloadModal'
+import './index.scss'
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -118,6 +116,8 @@ const defaulTreeData = [
     children: [{ title: <span style={{ color: '#1677ff' }}>sss</span>, key: '0-0-1-0' }],
   },
 ]
+
+let globalParams = {}
 function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
   const cpQueryMapRef = useRef()
@@ -135,9 +135,7 @@ function Index({ roles, tenantDomain }) {
     return common?.eventPointRisk
   })
 
-  const [downloadEventId, setDownloadEventId] = useState('')
   const [treeData, setTreeData] = useState(() => defaulTreeData)
-  const [selectedKeys, setSelectedKeys] = useState([])
 
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
@@ -146,7 +144,6 @@ function Index({ roles, tenantDomain }) {
 
   const [conditionCollapsd, setConditionCollapsd] = useState(true)
   const [currentEventPoint, setCurrentEventPoint] = useState('') // 当前选择的事件名称
-  const [customConditionOptions, setCustomConditionOptions] = useState([])
   const [selectedCustomConditions, setSelectedCustomConditions] = useState([]) // 选中的自定义条件
 
   // 批量案件库
@@ -155,7 +152,7 @@ function Index({ roles, tenantDomain }) {
   const [cpQuery, setCPQuery] = useState([])
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
-  const [realParams, setRealParams] = useUrlState({})
+  const [relParams, setRealParams] = useUrlState({})
   const startTime =
     urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
   const endTime = urlState?.dateRange?.[1] || moment().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
@@ -173,17 +170,6 @@ function Index({ roles, tenantDomain }) {
 
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const showModal = () => {
-    setIsModalOpen(true)
-  }
-
-  const handleOk = () => {
-    setIsModalOpen(false)
-  }
-
-  const handleCancel = () => {
-    setIsModalOpen(false)
-  }
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
@@ -357,7 +343,6 @@ function Index({ roles, tenantDomain }) {
           cpQueryList.push(element)
         }
       }
-      debugger
       // setCPQuery(body)
       cpQueryMapRef.current = body || {}
       // 从localStorage恢复该事件名称对应的自定义条件
@@ -404,14 +389,10 @@ function Index({ roles, tenantDomain }) {
       } = await getAllScenesInCp({ epNo: value })
       sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
     } else {
-      setShowSceneCol(false)
+      // setShowSceneCol(false)
     }
   }
 
-  const onSelect = (selectedKeysValue, info) => {
-    console.log('onSelect', info)
-    setSelectedKeys(selectedKeysValue)
-  }
   // 批量上下线 --end
   const staticColumns = [
     {
@@ -1330,9 +1311,6 @@ function Index({ roles, tenantDomain }) {
   // const onSelectChange = (selectedRowKeys) => {
   //   setSelectedRowKeys(selectedRowKeys)
   // }
-  const reload = useCallback(() => {
-    actionRef.current.reload()
-  }, [])
 
   return (
     <>
@@ -1408,9 +1386,14 @@ function Index({ roles, tenantDomain }) {
               delete relParams.risklevel
               relParams.conditions = conditions
               setBypass(params.bypass)
+              globalParams = relParams
+              setRealParams({
+                ...relParams,
+              })
               const { body, code, message: msg } = await getEventList(relParams)
               // setParams(params)
-              setRealParams(relParams)
+
+              debugger
               setUrlState(params)
               // setRiskDomain(params?.riskDomain || '')
               // const newurl= location.origin + location.pathname + '?' +stringify({ ...params });
@@ -1507,7 +1490,7 @@ function Index({ roles, tenantDomain }) {
       />
 
       <DownloadModal
-        realParams={realParams}
+        realParams={relParams}
         open={isModalOpen}
         treeData={treeData}
         setIsModalOpen={setIsModalOpen}
