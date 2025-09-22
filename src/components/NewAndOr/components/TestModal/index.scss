@@ -1,0 +1,25 @@
+// 按钮禁用状态的CSS类
+.test_script_container {
+
+  .button-disabled {
+    pointer-events: none !important;
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+
+    &:hover {
+      opacity: 0.6 !important;
+    }
+  }
+
+  // 按钮启用状态的CSS类
+  .button-enabled {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+  }
+
+  .ant-btn-link{
+    padding: 6px !important;
+  }
+
+}

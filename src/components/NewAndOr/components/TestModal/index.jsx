@@ -1,45 +1,135 @@
-import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer } from 'react'
-import { Input, Select, message, Button, Modal, Radio, Form, Table } from 'antd'
-import { EditableProTable } from '@ant-design/pro-table'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { Input, message, Button, Modal, Radio, Table, Space } from 'antd'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import {
-  checkNotEmpty,
-  checkExpressVal,
-  prefixData,
   subtrfixGraphData,
-  extractLightOfflineObjs,
   filterGraphData,
 } from '../../util/check'
-import { cloneDeep, rest } from 'lodash-es'
+import { cloneDeep } from 'lodash-es'
 import { useSetState } from 'ahooks'
 import NewAndOr from '@/components/NewAndOr'
+import './index.scss'
 
-const defaultData = [
-  {
-    id: Date.now().toString(),
-    params: ``,
-  },
-]
 
 export default function Index(props) {
   const { configNo, configType, configVersion, masterFlowNo, closeCallback, testModalData } = props
   const [testType, setTestType] = useState(2)
   const [testHisBody, setTestHisBody] = useSetState({ visible: false, data: [] })
-  const actionRef = useRef()
   const testGraphDataRef = useRef()
-  const [form] = Form.useForm()
   const [inputParams, setInputParams] = useState(`{
    }`)
-  const dataDef = cloneDeep(defaultData)
-  const [editableKeys, setEditableRowKeys] = useState(() => dataDef.map((item) => item.id))
-  const [dataSource, setDataSource] = useState(dataDef)
-  //
+
+  const [dataSource, setDataSource] = useState(() => {
+    const defaultId = Date.now().toString()
+    return [{
+      id: defaultId,
+      params: ``,
+    }]
+  })
+
+  // 跟踪校验错误
+  const [validationErrors, setValidationErrors] = useState({})
+
+  // 函数作用：直接操作DOM禁用/启用按钮的函数，立即生效
+  // 为什么不用setState去控制按钮的禁用呢？
+  // 原因:当粘贴大报文至params输入框时，浏览器主线程被阻塞，即使我用了flushSync方法，按钮的禁用无法立即生效，存在非常明显的延迟，在这段延迟的时间内，用户是可以点击按钮的
+  // setState永远是异步的，且react批量更新状态，导致UI更新进一步延迟，故直接操作Dom了
+  const operateButtonDisabled = (disabled) => {
+    const buttons = document.querySelectorAll('.ant-modal-footer .ant-btn-primary, .operate-test-button')
+    buttons.forEach(btn => {
+      if (disabled) {
+        btn.disabled = true
+        // 移除启用类，添加禁用类
+        btn.classList.remove('button-enabled')
+        btn.classList.add('button-disabled')
+      } else {
+        btn.disabled = false
+        // 移除禁用类，添加启用类
+        btn.classList.remove('button-disabled')
+        btn.classList.add('button-enabled')
+      }
+    })
+  }
+
+  // 处理大报文输入时的更新
+  const handleLargeParamsChange = (rowKey, value) => {
+
+    // 立即禁用按钮 - 直接操作DOM，无延迟
+    operateButtonDisabled(true) // 立即禁用按钮
+
+
+    // 清除该行的校验错误
+    if (validationErrors[rowKey]) {
+      setValidationErrors(prev => {
+        const newErrors = { ...prev }
+        delete newErrors[rowKey]
+        return newErrors
+      })
+    }
+
+    // 更新dataSource
+    setDataSource(prevDataSource => {
+      const newDataSource = [...prevDataSource]
+      const targetIndex = newDataSource.findIndex(item => item.id === rowKey)
+      if (targetIndex !== -1) {
+        newDataSource[targetIndex] = {
+          ...newDataSource[targetIndex],
+          params: value
+        }
+      }
+      return newDataSource
+    })
+
+    // 使用 setTimeout 确保状态更新完成后再启用按钮
+    setTimeout(() => {
+      operateButtonDisabled(false)
+    }, 50)
+  }
+
+
+
+  // 添加一行 测试case
+  const handleAddTestCase = () => {
+    
+    const newId = Date.now().toString()
+    const newRecord = {
+      id: newId,
+      params: testType === 1 ? inputParams : '',
+    }
+
+    // 手动更新dataSource
+    setDataSource(prevDataSource => {
+      const newDataSource = [...prevDataSource, newRecord]
+      return newDataSource
+    })
+
+  }
+
+  // 删除一行
+  const handleDeleteTestCase = (record) => {
+    // 清除该行的校验错误
+    setValidationErrors(prev => {
+      const newErrors = { ...prev }
+      delete newErrors[record.id]
+      return newErrors
+    })
+
+    // 更新dataSource，移除指定记录
+    setDataSource(prevDataSource => {
+      const newDataSource = prevDataSource.filter(item => item.id !== record.id)
+      return newDataSource
+    })
+  }
+
   useEffect(() => {
     if (testModalData.isOpen) {
       handleTest()
     }
   }, [testModalData.isOpen])
+
+
+
   const handleTest = async () => {
     const { code, message, graphJSON } = testModalData.data
     if (code === '0') {
@@ -63,11 +153,8 @@ export default function Index(props) {
           params: testType === 1 ? JSON.stringify(params, null, 2) : '',
         },
       ]
-      // setTestType(2)
-      setEditableRowKeys(initData.map((item) => item.id))
       setDataSource(initData)
       setInputParams(JSON.stringify(params, null, 2))
-      // setIsModalOpen(true)
     } else {
       Modal.error({
         title: '校验结果',
@@ -78,19 +165,33 @@ export default function Index(props) {
   }
 
   const handleOk = async () => {
-    // const graphData = filterGraphData(graph.getData())
-    await form.validateFields()
+    // 校验params不能为空
+    const errors = {}
+    dataSource.forEach(item => {
+      if (!item.params || item.params.trim() === '') {
+        errors[item.id] = '此项为必填项'
+      }
+    })
+
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors)
+      message.error('请填写所有测试参数，不能为空')
+      return
+    }
+
     const submitGraphData = testGraphDataRef.current
+    const data = dataSource.map(({ params }) => params)
 
     const { code, body } = await conditionTest({
       configNo,
       configType,
       configVersion,
-      data: dataSource.map(({ params }) => params),
+      data,
       masterFlowNo,
       dataType: testType,
       expr: JSON.stringify(submitGraphData),
     })
+
     if (code === '0') {
       dataSource.forEach((item, index) => {
         const resItem = body[index]
@@ -102,38 +203,38 @@ export default function Index(props) {
     }
     const newdatasource = cloneDeep(dataSource)
     setDataSource(newdatasource)
-    // setIsModalOpen(false)
+
   }
 
   const handleCancel = () => {
-    //  setIsModalOpen(false)
     setTestType(2)
+    // 清除校验错误
+    setValidationErrors({})
     closeCallback()
   }
 
   const handleCopy = (row) => {
+    operateButtonDisabled(true)
+
     const id = Date.now().toString()
-    const cloneRow = cloneDeep(row)
-    const data = [
-      ...dataSource,
-      {
-        ...cloneRow,
-        id,
-      },
-    ]
-    setDataSource(data)
-    setEditableRowKeys([...editableKeys, id])
-    // onChange(data)
-  }
-  const handleTestChange = ({ target: { value } }) => {
-    console.log('radio4 checked', value)
-    setTestType(value)
-    const newDataSource = dataSource.map((item) => {
-      item.params = ''
-      return item
+    setDataSource(prevDataSource => {
+      return [...prevDataSource, { ...row, id }]
     })
-    setDataSource([])
+
+     // 使用 setTimeout 确保状态更新完成后再启用按钮
+     setTimeout(() => {
+      operateButtonDisabled(false)
+    }, 50)
   }
+
+  const handleTestChange = ({ target: { value } }) => {
+    setTestType(value)
+    // 清空数据源
+    setDataSource([])
+    // 清除校验错误
+    setValidationErrors({})
+  }
+
   const getTestHistory = async () => {
     if (!configNo) {
       message.error('无规则编号，请检查')
@@ -145,115 +246,120 @@ export default function Index(props) {
       // setVisible(false)
     }
   }
-  //
+
 
   const columns = [
     {
-      title: '序号1',
+      title: '序号',
       dataIndex: 'index',
-      width: '100px',
-      editable: false,
+      align: 'center',
+      width: 50,
       render: (_, row, index) => index + 1,
     },
     {
       title: testType == 1 ? '入参' : '报文参数',
       dataIndex: 'params',
-
-      tooltip: testType == 1 ? '' : '请粘贴报文',
-      valueType: 'code',
-      width: '250px',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
+      width: 350,
+      render: (text, record) => {
+        const hasError = validationErrors[record.id]
+        return (
+          <div>
+            <Input.TextArea
+              value={text}
+              placeholder={testType == 1 ? '请输入入参' : '请粘贴报文'}
+              onChange={(e) => handleLargeParamsChange(record.id, e.target.value)}
+              rows={5}
+              status={hasError ? 'error' : ''}
+            />
+            {hasError && (
+              <div style={{ color: '#ff4d4f', fontSize: '12px', marginTop: '4px' }}>
+                {validationErrors[record.id]}
+              </div>
+            )}
+          </div>
+        )
       },
     },
     {
       title: '输出结果',
       dataIndex: 'result',
-      width: '100px',
-      editable: false,
-      render: (_, row, index) => {
-        return <span>{_}</span>
+      width: 100,
+      render: (_, record) => {
+        return <span>{record?.result || '-'}</span>
       },
+
     },
     {
       title: 'traceLog',
-      dataIndex: 'scriptBody',
-      // valueType: 'jsonCode',
-      // valueType: 'textarea',
-      ellipsis: true,
-      // width: 150,
-      renderFormItem: (item, { defaultRender, recordKey, type }) => {
-        // console.log('item', item)
-        if (type === 'form') {
-          return (
-            item?.entry?.traceLog && (
-              <Button
-                size="small"
-                type="primary"
-                onClick={() => {
-                  // setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
-                  // setResBodyVisible(true)
-                  const { highlightID, testParameters } = item.entry
-                  const submitGraphData = testGraphDataRef.current
-                  debugger
-                  // const propertiesMap = JSON.parse(originParams)
-                  submitGraphData.conditions.forEach((item) => {
-                    item.conditions.forEach((item2) => {
-                      const { id, leftValue, leftType } = item2
-                      if (highlightID[id]!=undefined) {
-                        // 高亮的id，运行了，找到运行时的值
-                        item2.runtimeValue = testParameters?.[leftValue]
-                        //
-                      }
-                    })
-                  })
-                  Modal.info({
-                    width: 1200,
-                    icon: null,
-                    zIndex: 1001,
-                    title: 'traceLog',
-                    content: (
-                      <>
-                        <NewAndOr
-                          data={JSON.stringify(submitGraphData)}
-                          mode="exec"
-                          masterFlowNo={masterFlowNo}
-                          configNo={configNo}
-                          configVersion={configVersion}
-                          configType={configType}
-                          highlightID={highlightID}
-                          isRuleFlag={false}
-                        />
-                      </>
-                    ),
-                  })
-                }}>
-                点击查看
-              </Button>
-            )
-          )
-        }
-        return defaultRender(item)
+      dataIndex: 'traceLog',
+      render: (_, record) => {
+        return record.traceLog ? (
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => {
+              const { highlightID, testParameters } = record
+              const submitGraphData = testGraphDataRef.current
+              submitGraphData.conditions.forEach((item) => {
+                item.conditions.forEach((item2) => {
+                  const { id, leftValue } = item2
+                  if (highlightID && highlightID[id] != undefined) {
+                    item2.runtimeValue = testParameters?.[leftValue]
+                  }
+                })
+              })
+              Modal.info({
+                width: 1200,
+                icon: null,
+                zIndex: 1001,
+                title: 'traceLog',
+                content: (
+                  <NewAndOr
+                    data={JSON.stringify(submitGraphData)}
+                    mode="exec"
+                    masterFlowNo={masterFlowNo}
+                    configNo={configNo}
+                    configVersion={configVersion}
+                    configType={configType}
+                    highlightID={highlightID}
+                    isRuleFlag={false}
+                  />
+                ),
+              })
+            }}
+          >
+            点击查看
+          </Button>
+        ) : <>-</>
       },
     },
     {
       title: '操作',
-      valueType: 'option',
-      width: '120px',
+      width: 120,
+      align: 'center',
+      render: (_, record) => (
+        <Space>
+          <Button
+            type="link"
+            onClick={() => handleCopy(record)}
+            className="operate-test-button"
+          >
+            复制
+          </Button>
+          <Button
+            type="link"
+            onClick={() => handleDeleteTestCase(record)}
+            className="operate-test-button"
+            style={{ color: '#ff4d4f' }}
+          >
+            删除
+          </Button>
 
-      render: (text, record, _, action) => [
-        <a
-          key="editable"
-          onClick={() => {
-            action?.startEditable?.(record.id)
-          }}>
-          编辑
-        </a>,
-      ],
+        </Space>
+      ),
     },
   ]
+
   const testHisColumns = [
     {
       title: '序号',
@@ -281,9 +387,8 @@ export default function Index(props) {
       title: '输出结果',
       dataIndex: 'result',
       width: '100px',
-      editable: false,
-      render: (_, { result }, index) => {
-        return '' + result.finalResult
+      render: (_, { result }) => {
+        return ('' + result?.finalResult) || '-'
       },
     },
     {
@@ -309,7 +414,7 @@ export default function Index(props) {
               submitGraphData.conditions.forEach((item) => {
                 item.conditions.forEach((item2) => {
                   const { id, leftValue, leftType } = item2
-                  if (conditionResults[id]!=undefined) {
+                  if (conditionResults[id] != undefined) {
                     // 高亮的id，运行了，找到运行时的值
                     item2.runtimeValue = testParameters?.[leftValue]
                     //
@@ -363,7 +468,7 @@ export default function Index(props) {
           </div>
         }
         //  getContainer={<div id='customer_router_check'></div>}
-        className="testtest"
+        className="test_script_container"
         width={1200}
         zIndex={1000}
         open={testModalData.isOpen}
@@ -381,48 +486,28 @@ export default function Index(props) {
             optionType="button"
             buttonStyle="solid"
           />
-          <EditableProTable
+          {/* 使用普通Table组件，提升大JSON数据的渲染性能 */}
+          <Table
+            style={{ marginTop: '12px' }}
             columns={columns}
             rowKey="id"
-            actionRef={actionRef}
-            value={dataSource}
-            onChange={setDataSource}
-            recordCreatorProps={{
-              newRecordType: 'dataSource',
-              record: () => ({
-                ...defaultData,
-                id: Date.now().toString(),
-                params: testType === 1 ? inputParams : '',
-              }),
-              creatorButtonText: '添加测试case',
-            }}
-            rowClassName={(record, index) => {
-              return 'scrictTest_Row'
-            }}
-            toolBarRender={false}
-            // scroll={{
-            //   x: 1500,
-            // }}
-            editable={{
-              type: 'multiple',
-              editableKeys,
-              form,
-              actionRender: (row, config, defaultDoms) => {
-                return [
-                  <>
-                    <a onClick={() => handleCopy(row)}>复制</a>
-                  </>,
-                  defaultDoms.delete,
-                ]
-              },
-              onValuesChange: (record, recordList) => {
-                // console.log(recordList, 'recordList')
-                setDataSource(recordList)
-                // onChange(recordList)
-              },
-              onChange: setEditableRowKeys,
-            }}
+            dataSource={dataSource}
+            bordered
+            size="small"
+            pagination={false}
           />
+          <div style={{ padding: '24px 0px', width: '100%' }}>
+            <Button
+              type="dashed"
+              block
+              className='operate-test-button'
+              onClick={() => {
+                handleAddTestCase()
+              }}
+            >
+              添加测试case
+            </Button>
+          </div>
         </div>
       </Modal>
       <Modal
@@ -435,15 +520,10 @@ export default function Index(props) {
           setTestHisBody({ visible: false, data: [] })
         }}
         zIndex={1000}
-        // footer={[
-        //   <Button key="back" onClick={cancelTestHis}>
-        //     关闭
-        //   </Button>,
-        // ]}
       >
         <Table
           headerTitle=""
-          rowKey="indicatorRuleNo"
+          rowKey="updateAt"
           columns={testHisColumns}
           bordered
           dataSource={testHisBody.data}></Table>
