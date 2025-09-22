@@ -21,7 +21,7 @@ class Index extends BasePage {
       ...this.state,
       nodeTypeSelect,
       graphNodeTypeEnum,
-      bloodConfigData: JSON.parse(data?.allNodeType) || {},
+      bloodConfigData: JSON.parse(data?.allNodeType || '{}') || {},
     })
   }
 

@@ -3,7 +3,7 @@ import { QuestionCircleOutlined } from '@ant-design/icons'
 import './table.ctc.css'
 import { getEnv, isTeant } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
-
+const isRiskLabelTenant = window.tenantAndDomain?.rsk_tenant_id === 'risklabel'
 // 旁路验证报告的表格项
 export const reportColumns = (req, isNSETarNO) => {
   const env = getEnv(req)
@@ -269,10 +269,12 @@ export const reportColumns = (req, isNSETarNO) => {
       ]
     )
   }
+
   const detail = [
     {
       title: '抽样时间',
       dataIndex: 'requestTime',
+      width: 150,
     },
     {
       title: '生产事件ID',
@@ -310,43 +312,47 @@ export const reportColumns = (req, isNSETarNO) => {
         )
       },
     },
-    {
-      title: '分值(生产)',
-      dataIndex: '',
-      render: (_, text) => {
-        if (text.originMutiRiskLevel)
-          return (
-            <span>
-              {text.originMutiRiskLevel}/{text.originRiskLevel}
-            </span>
-          )
-        return <span>{text.originRiskLevel}</span>
-      },
-    },
-    {
-      title: '分值(旁路)',
-      dataIndex: '',
-      render: (_, text) => {
-        if (text.bypassMutiRiskLevel)
-          return (
-            <span>
-              {text.bypassMutiRiskLevel}/{text.bypassRiskLevel}
-            </span>
-          )
-        return <span>{text.bypassRiskLevel}</span>
-      },
-    },
-    {
-      title: '差异明细',
-      dataIndex: '',
-      render: (_, text) => {
-        return (
-          <Button type="primary" size="small">
-            <a className="lookrow">查看</a>
-          </Button>
-        )
-      },
-    },
+    ...(!isRiskLabelTenant
+      ? [
+        {
+          title: '分值(生产)',
+          dataIndex: '',
+          render: (_, text) => {
+            if (text.originMutiRiskLevel)
+              return (
+                <span>
+                  {text.originMutiRiskLevel}/{text.originRiskLevel}
+                </span>
+              )
+            return <span>{text.originRiskLevel}</span>
+          },
+        },
+        {
+          title: '分值(旁路)',
+          dataIndex: '',
+          render: (_, text) => {
+            if (text.bypassMutiRiskLevel)
+              return (
+                <span>
+                  {text.bypassMutiRiskLevel}/{text.bypassRiskLevel}
+                </span>
+              )
+            return <span>{text.bypassRiskLevel}</span>
+          },
+        },
+        {
+          title: '差异明细',
+          dataIndex: '',
+          render: (_, text) => {
+            return (
+              <Button type="primary" size="small">
+                <a className="lookrow">查看</a>
+              </Button>
+            )
+          },
+        },
+      ]
+      : []),
   ]
 
   const eventErrDetail = [
