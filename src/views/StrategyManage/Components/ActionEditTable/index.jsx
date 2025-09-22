@@ -64,7 +64,7 @@ const Index = (props) => {
     dataSourceMerchant,
     dataSourceWorkOrder,
   } = dataSource
-  console.log('dataSourceEngine', dataSourceEngine)
+  console.log('dataSourceWIDETABLE', dataSourceWIDETABLE)
   const [state, setState] = useSetState({
     bwList: [], // 所有名单库列表
     bwDescList:[],// 名单库带描述 列表
@@ -290,6 +290,7 @@ const Index = (props) => {
             dataSourceWIDETABLE[rowIndex].inputs = tmpInput
             dataSourceWIDETABLE[rowIndex].outputs = tmpOutput
             dataSourceWIDETABLE[rowIndex].tableName = value
+            console.log('dataSourceWIDETABLE----', tmpInput)
             setTimeout(() => {
               setDataSource({
                 dataSourceWIDETABLE: [...dataSourceWIDETABLE],
@@ -426,30 +427,35 @@ const Index = (props) => {
           if (record.tableName) {
             const newTable = wideTableList?.find(item => item.value === record?.tableName)
             if (newTable) {
+              console.log('newTable', newTable)
               // 保持原有 inputs 数据：若模板中某字段在原数据中存在则保留 columnValue，否则取默认值
               const newInputs = newTable.inputs?.map(templateItem => {
                 const old = record.inputs?.find(i => i.columnName === templateItem.columnName) || {}
+                console.log('old', old)
+                console.log('templateItem', templateItem)
                 return {
-                  columnName: templateItem.columnName,
+                  columnName: old.columnName || templateItem.columnName,
                   columnValue: old.columnValue || templateItem.columnValue,
-                  columnValueType: templateItem.columnValueType,
+                  columnValueType:  old.columnValueType || templateItem.columnValueType,
                 }
               }) || []
               // 同理更新 outputs 数据
               const newOutputs = newTable?.outputs?.map(templateItem => {
                 const old = record.outputs?.find(i => i.columnName === templateItem.columnName) || {}
+                console.log('old222', old)
+                console.log('templateItem222', templateItem)
                 return {
                   columnName: templateItem.columnName,
                   // 若原有数据存在，则保留，否则默认使用模板值
                   columnValue: old.columnValue || templateItem.columnValue,
-            
                   outputType: templateItem.columnValueType === 'RAW' ? 'constant' : 'variable',
-                  columnValueType: '', 
+                  columnValueType: old.columnValueType || templateItem.columnValueType, 
                 }
               }) || []
       
               // 找到当前行在 dataSourceWIDETABLE 中的索引
               const newData = [...dataSourceWIDETABLE]
+              console.log('newData', newData)
               const rowIndex = newData.findIndex(item => item.id === record.id)
               if (rowIndex > -1) {
                 newData[rowIndex] = {
