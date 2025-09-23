@@ -26,7 +26,7 @@ import {
 } from '@/services/cp-manager/attrbute-script'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
 import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
-import { getEnumMap, getNewEnumMap } from '@/utils'
+import { getEnumList, getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
@@ -40,6 +40,7 @@ import { useCallback, useRef, useState, useEffect } from 'react'
 import { connect } from 'react-redux'
 import { Link } from 'react-router-dom'
 import Import from '../Components/ModalImportAttrbute'
+import { getAllScenesInCp } from '@/services/circuit-break'
 // import './index.scss'
 // const LINK_URL =
 //   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
@@ -65,6 +66,9 @@ function TableList(props) {
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
+
+  const [scenarioEnum, setScenarioEnum] = useState([]) //场景枚举
+
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -89,6 +93,28 @@ function TableList(props) {
     fetchAttributeCategoryEnumTree()
   }, [])
 
+  const handleEpChange = async (value) => {
+    // formRef?.current?.resetFields()
+
+    // formRef?.current?.setFieldsValue({
+    //   epNos: value,
+    // })
+
+    formRef?.current?.setFieldValue('scene', undefined)
+
+    //获取决策分结果
+    if (value) {
+      //获取场景枚举
+      const {
+        code: sceneCode,
+        body: sceneBody,
+        message: msg,
+      } = await getAllScenesInCp({ epNo: value })
+      sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
+    } else {
+      // setShowSceneCol(false)
+    }
+  }
   const initColumns = [
     {
       title: 'CP名称',
@@ -99,6 +125,7 @@ function TableList(props) {
         return {
           allowClear: true,
           showSearch: true,
+          onChange: handleEpChange,
         }
       },
       render: (_, record) => {
@@ -194,6 +221,16 @@ function TableList(props) {
       ellipsis: true,
     },
     {
+      title: '场景',
+      dataIndex: 'scene',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        options: scenarioEnum,
+      },
+    },
+    {
       title: '操作',
       key: 'option',
       width: 150,
@@ -239,6 +276,21 @@ function TableList(props) {
     },
   ]
 
+  //根据cp点切换场景
+  async function fetchSelect(value) {
+    form.setFieldValue('scenes', undefined)
+    setSelectedScene([])
+    const res = await getAllScenesInCp({ epNo: value })
+    const { body = [] } = res
+    const newBody = [{ key: 'all', value: '全部场景' }, ...body]
+    if (res.code == '0') {
+      let newObj = {}
+      newBody.forEach((item) => {
+        newObj[item?.key] = { text: item?.value }
+      })
+      setSceneCodeEnum(newObj)
+    }
+  }
   /**
    * 批量添加到待验证清单
    */

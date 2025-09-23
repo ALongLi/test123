@@ -164,6 +164,7 @@ function Index({ roles, tenantDomain }) {
   })
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
+  debugger
   const [scenarioEnum, setScenarioEnum] = useState([]) //场景枚举
   const [timePreRangeOpt, setTimimePreRangeOpt] = useState('today')
   const [pickerOpen, setPickerOpen] = useState(false)
