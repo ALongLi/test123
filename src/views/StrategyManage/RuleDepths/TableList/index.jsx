@@ -17,6 +17,10 @@ import LinkButton from '@/components/LinkButton'
 
 import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
+import { withNavigation } from '@/components/BasePage'
+import { getNewEnumMap } from '@/utils'
+import { useAsyncEffect } from 'ahooks'
+import { getEnableFlowList } from '@/services/flow'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -29,10 +33,14 @@ export const getEnumMap = (enumMap = []) => {
   return newEnumMap
 }
 function TableList(props) {
-  const { goto, roles } = props
+  const { goto, roles, eventPointRead } = props
+
+  const eventPointSelectEnum = getNewEnumMap(eventPointRead?.readList)
+
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [enableFlow, setEnableFlow] = useState([])
   //   const [importVisible, setImportVisible] = useState(false)
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -62,6 +70,34 @@ function TableList(props) {
       width: 140,
     },
     {
+      title: '关联接入点',
+      dataIndex: 'epNos',
+      fieldProps: {
+        mode: 'multiple',
+        showSearch: true,
+        allowClear: true,
+      },
+      render(text, { epNos, epName }) {
+        return epNos?.join('\n\r')
+      },
+
+      valueEnum: eventPointSelectEnum,
+      // hideInSearch: true,
+      // ellipsis: true,
+    },
+    {
+      title: '关联主决策流',
+      dataIndex: 'flowNo',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: enableFlow,
+      },
+      hideInTable: true,
+      // ellipsis: true,
+    },
+    {
       title: '关联主决策流',
       dataIndex: 'relationFlow',
       hideInSearch: true,
@@ -71,7 +107,7 @@ function TableList(props) {
       title: '状态',
       dataIndex: 'draftEnable',
       hideInSearch: true,
-      width:140,
+      width: 140,
       render: (_, record) => {
         return <CommonStatus record={record} />
       },
@@ -87,7 +123,7 @@ function TableList(props) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
-      width:80,
+      width: 80,
       // hideInTable: true,
     },
     {
@@ -95,13 +131,13 @@ function TableList(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      width:100,
+      width: 100,
       // hideInTable: true,
     },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width:80,
+      width: 80,
       // hideInSearch: true,
     },
     {
@@ -109,7 +145,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      width:100,
+      width: 100,
       sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
@@ -137,8 +173,11 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                onClick={()=>{window.open(`/strategy-manage/rule-depths/details?type=copy&ruleNo=${record.ruleSetNo}`)}}
-              >
+                onClick={() => {
+                  window.open(
+                    `/strategy-manage/rule-depths/details?type=copy&ruleNo=${record.ruleSetNo}`
+                  )
+                }}>
                 复制
               </LinkButton>,
             ]
@@ -162,6 +201,15 @@ function TableList(props) {
     },
   ]
 
+  useAsyncEffect(async () => {
+    const masterFlow = await getEnableFlowList()
+    // if (masterFlow.code == '0' && masterFlow.body) {
+    //   masterFlow.body.forEach((item) => {
+    //     item.label = `${item.key}(${item.desc})`
+    //   })
+    setEnableFlow(masterFlow.body)
+    // }
+  }, [])
   /**
    * 批量添加到待验证清单
    */
@@ -362,11 +410,5 @@ function TableList(props) {
     </>
   )
 }
-function mapStateToProps(state) {
-  const {
-    // ruleCategoryList: { treeData },
-    userInfo,
-  } = state.common
-  return { userInfo }
-}
-export default connect(mapStateToProps)(TableList)
+
+export default withNavigation(TableList)

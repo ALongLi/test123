@@ -186,8 +186,33 @@ function TableList(props) {
     },
     {
       title: '关联深度规则集',
-      dataIndex: 'relationData',
+      dataIndex: 'deepRuleSet',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: deepRuleList,
+      },
+      hideInTable: true,
+      // ellipsis: true,
+    },
+    {
+      title: '关联深度规则集',
+      dataIndex: 'relationDeepRuleSet',
       hideInSearch: true,
+      render(text, { relationDeepRuleSet, epName }) {
+        return relationDeepRuleSet?.join('\n\r')
+      },
+      //  width: 150,
+      //  ellipsis: true,
+    },
+    {
+      title: '关联决策流',
+      dataIndex: 'relationMasterDecisionFlow',
+      hideInSearch: true,
+      render(text, { relationMasterDecisionFlow, epName }) {
+        return relationMasterDecisionFlow?.join('\n\r')
+      },
       //  width: 150,
       //  ellipsis: true,
     },
@@ -252,8 +277,11 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                onClick={() => { window.open(`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`) }}
-              >
+                onClick={() => {
+                  window.open(
+                    `/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`
+                  )
+                }}>
                 复制
               </LinkButton>,
             ]
