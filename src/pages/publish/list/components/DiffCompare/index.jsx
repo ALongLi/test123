@@ -3,8 +3,11 @@ import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
+import { ruleCompare } from '@/services/rename'
 import { Button, Col, Drawer, Form, Input, Row, Select, Table } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
+import IndicatorRuleCompare from '../IndicatorRuleCompare'
+import { useSetState } from 'ahooks'
 
 export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType }) {
   const leftFlowObjRef = useRef(null)
@@ -14,12 +17,19 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [ruleSetVisible, setRuleSetVisible] = useState(false) //规则集节点显示的状态标识
   const [indicatorVisible, setIndicatorVisible] = useState(false) //决策指标节点显示的状态标识
+  const [indicatorRuleVisible, setIndicatorRuleVisible] = useState(false) //指标规则抽屉显示的状态标识
+
+  const [indicatorRuleState, setIndicatorRuleState] = useSetState({
+    indicatorRuleVisible: false,
+    details: undefined,
+  })
 
   const [clickNode, setClickNode] = useState({
     nodeId: '',
     leftData: { busiData: { name: '', desc: '', expressionJson: '' } },
     rightData: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  const { diffNodeIds, newNodeIds, deleteNodeIds } = details
 
   const indicatorColumns = [
     {
@@ -31,13 +41,18 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         return (
           <a
             onClick={async () => {
-              // const { graphVersion: version, ruleNode } = await flowNodeDetail({
-              //   nodeId: currentNode.data.busiData.name,
-              //   indicatorRuleNo: id,
-              //   ruleNo,
-              //   ruleVersion,
-              //   type: 'identificationNode',
-              // })
+              const { graphVersion: version, body } = await ruleCompare({
+                indicatorRuleNo: id,
+                ruleNo,
+                ruleVersion,
+                type: ruleCartType,
+              })
+              debugger
+              setIndicatorRuleState({
+                indicatorRuleVisible: true,
+                details: body,
+              })
+              setIndicatorRuleVisible(true)
               // seGraphVersion(version)
               // if (version == 1) {
               //   //决策指标节点，点击了某个具体指标，则把对应数据筛出来
@@ -119,21 +134,30 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         // } else {
         //   setCurrentNode({ nodeId, data })
         // }
-        setClickNode({ nodeId, leftData: rightData, rightData })
+        if (diffNodeIds.includes(nodeId)) {
+          // 说明是变更节点
+          setClickNode({ nodeId, leftData: rightData, rightData })
+          setRuleSetVisible(true)
+        }
 
-        setRuleSetVisible(true)
         break
       case NODE_TYPE.ROUTE:
       case NODE_TYPE.ROUTE_DEFAULT:
-        setClickNode({ nodeId, leftData, rightData })
-        setVisible(true)
+        if (diffNodeIds.includes(nodeId)) {
+          // 说明是变更节点
+          setClickNode({ nodeId, leftData, rightData })
+          setVisible(true)
+        }
+
         break
       case NODE_TYPE.DECISION_METRICS: {
         //重新取接口中的指标信息，塞到节点中
+        if (diffNodeIds.includes(nodeId)) {
+          // 说明是变更节点
+          setClickNode({ nodeId, leftData: rightData, rightData })
+          setIndicatorVisible(true)
+        }
 
-        setClickNode({ nodeId, leftData: rightData, rightData })
-
-        setIndicatorVisible(true)
         // const res = await NodeDetail({
         //   nodeId: data.busiData.name,
         //   ruleNo,
@@ -761,6 +785,19 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
             </Form>
           </Col>
         </Row>
+
+        {indicatorRuleState.details && (
+          <IndicatorRuleCompare
+            // setIndicatorRuleVisible={(val) => {
+            //   setIndicatorRuleState({
+            //     indicatorRuleVisible: val,
+            //   })
+            // }}
+            setIndicatorRuleVisible={setIndicatorRuleVisible}
+            details={indicatorRuleState.details}
+            indicatorRuleVisible={indicatorRuleVisible}
+          />
+        )}
       </Drawer>
     </>
   )

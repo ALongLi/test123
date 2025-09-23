@@ -14,7 +14,7 @@ import {
   Tooltip,
   TreeSelect,
   Button,
-  message
+  message,
 } from 'antd'
 import {
   DeleteOutlined,
@@ -294,9 +294,9 @@ function AssignConfig({
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "复制失败",
-            message: error.message
+            type: 'error',
+            title: '复制失败',
+            message: error.message,
           })
           message.error('复制失败', error)
         })
@@ -311,7 +311,6 @@ function AssignConfig({
     }
   }
 
-
   return (
     <>
       <div span={24}>
@@ -322,9 +321,15 @@ function AssignConfig({
                 ? JSON.parse(item?.rightValue || '{}')
                 : item.rightValue
           }
+
+          const { _diffType } = item
           return (
             <>
-              <div key={item.id} className="mb10 df aic">
+              <div
+                key={item.id}
+                className={'mb-[10px] flex  items-center diffcolor_' + _diffType}
+                // className="mb10 df aic"
+              >
                 <span className="calculate__con_leftassign">
                   {item.leftValue && (
                     <div className="calculate__con_leftassign-div">

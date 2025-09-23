@@ -44,6 +44,7 @@ import { getTenants } from '@/services/common'
 import './index.less'
 import './index.ctc.css'
 import customClog from '@/utils/clogging'
+import DiffCompare from '../list/components/DiffCompare'
 
 @MyHocPage
 class List extends MyBasePage {
@@ -176,24 +177,27 @@ class List extends MyBasePage {
         tenantList: body,
       })
     }
-    this.setState({
-      releaseTar,
-      newRuleGroup,
-      isAnyRule,
-      qconfigData,
-      publishColummns,
-      shoppingColumns,
-      selectParam,
-      statusForSearch,
-      totalCount,
-    }, () => this.immediatePop())
+    this.setState(
+      {
+        releaseTar,
+        newRuleGroup,
+        isAnyRule,
+        qconfigData,
+        publishColummns,
+        shoppingColumns,
+        selectParam,
+        statusForSearch,
+        totalCount,
+      },
+      () => this.immediatePop()
+    )
   }
   async immediatePop() {
     try {
       const isOpen = querystring('isopen', location.href)
       const tarNo = querystring('releaseOrderNo', location.href)
       const record = { releaseTarNo: tarNo }
-      const mockEvent = { target: { className: "lookrow" } }
+      const mockEvent = { target: { className: 'lookrow' } }
       if (isOpen == '1') this.onRowClick(record, mockEvent)
     } catch (error) {
       customClog({
@@ -591,6 +595,8 @@ class List extends MyBasePage {
       loading: false,
     })
     if (result.code == '0') {
+      const { code, message, body } = result
+      const { leftGraphJson, rightGraphJson } = body || {}
       let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
@@ -653,12 +659,30 @@ class List extends MyBasePage {
         )
         diffList.push(table)
       }
-      ModalView.show({
-        title: '版本差异详情',
-        width: '70%',
-        isButtonShow: false,
-        content: diffList,
-      })
+      if (leftGraphJson) {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '100%',
+          isButtonShow: false,
+          content: (
+            <div>
+              <DiffCompare
+                details={body}
+                ruleNo={ruleNo}
+                ruleVersion={ruleVersion}
+                ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      } else {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '70%',
+          isButtonShow: false,
+          content: diffList,
+        })
+      }
     } else {
       WarningView({
         title: '差异结果',
@@ -908,20 +932,20 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFiles && currentTar.reportFiles.length > 0
               ? currentTar?.reportFiles?.map((item) => {
-                return {
-                  key: item.fileId,
-                  uid: item.fileId,
-                  name: item.fileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
-                      : getFetchUrlOld(
-                        this.env,
-                        `configs/rule/release-tar/downloadReport/${item.fileId}`
-                      ),
-                }
-              })
+                  return {
+                    key: item.fileId,
+                    uid: item.fileId,
+                    name: item.fileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${item.fileId}`
+                          ),
+                  }
+                })
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告

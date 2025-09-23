@@ -122,15 +122,17 @@ export default function RuleConfig(props) {
       >
         {(f, index, action, count) => {
           console.log(`第${index}行数据`, action.getCurrentRowData())
-          const { name, collapsed, expressionJson, assignmentNode, ...rest } =
+          const { name, collapsed, expressionJson, assignmentNode, _diffType, ...rest } =
             action.getCurrentRowData()
+          debugger
           const logical = expressionJson?.logical
           return (
             <Card
               style={{
                 border: props.hilightNodes?.includes(name) ? '1px solid #f50' : '1px solid #eee',
                 marginBottom: '10px',
-              }}>
+              }}
+              className={'diffcolor_' + _diffType}>
               <Row>
                 <div>
                   <Tag
@@ -331,7 +333,6 @@ export default function RuleConfig(props) {
                         )}
                       </>
                     )}
-
                     {collapsed ? (
                       <RightCircleOutlined
                         style={{
@@ -388,7 +389,7 @@ export default function RuleConfig(props) {
                 style={{
                   height: collapsed ? '0px' : 'auto',
                   overflow: 'hidden',
-                  paddingTop:'5px',
+                  paddingTop: '5px',
                   transition: 'height 0.3s',
                 }}>
                 {/* <Col span={3}> */}

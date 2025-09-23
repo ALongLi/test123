@@ -323,18 +323,18 @@ a[disabled] {
 } */
 
 .diffcolor_0 {
-  border: 2px solid #ff4d4f;
+  border: 2px solid #ff4d4f !important;
 }
 .diffcolor_1 {
-  border: 2px solid #52c41a;
+  border: 2px solid #52c41a !important;
 }
 .diffcolor_2 {
-  border: 2px solid #faad14;
+  border: 2px solid #faad14 !important;
 }
 
 .diff_content {
   table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: collapse !important;
   }
 }
