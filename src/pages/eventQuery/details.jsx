@@ -43,11 +43,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   function callback(key) {
     setTabKey(key)
   }
-  const { eventId, actionKey = '1' } = query || {}
+  // risklabel默认actionKey设置为7
+  const { eventId, actionKey = rsk_tenant_id === 'risklabel' ? '7' : '1' } = query || {}
 
   const oldLink = `http://configs.infosec.ctripcorp.com/event/${eventId}`
 
-  const [tabKey, setTabKey] = useState(1)
+  const [tabKey, setTabKey] = useState(actionKey)
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
   const [propertyList, setPropertyList] = useState([])
@@ -1648,7 +1649,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       try {
         const { data: allowList } = await getQConfig('attrbuteApprover')
         const aiChatAllowList = allowList.aiChatAllowList
-        const isAiAuth= aiChatAllowList.includes(userInfo.employeeNo)
+        const isAiAuth = aiChatAllowList.includes(userInfo.employeeNo)
         setShowChat(isAiAuth)
       } catch (error) {
         console.error('检查用户权限时出错:', error)

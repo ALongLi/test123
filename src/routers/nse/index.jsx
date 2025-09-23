@@ -34,9 +34,29 @@ const nseRouteList = [
       return res || null
     },
     children: [
+      {
+        path: 'cp-manager/risk-label',
+        label: '风险标签管理',
+        icon: <BlockOutlined />,
+        role: ['M00000112'],
+        element: lazyLoad(() => import('@/pages/cp-manager/risk-label')),
+      },
+      {
+        path: 'cp-manager/risk-label/detailsView',
+        label: '风险标签管理-查看',
+        role: ['B00000325'],
+        hidden: true,
+        element: lazyLoad(() => import('@/pages/cp-manager/risk-label/detailsView')),
+      },
+      {
+        path: 'cp-manager/risk-label/details',
+        label: '风险标签管理-编辑',
+        role: ['B00000324'],
+        hidden: true,
+        element: lazyLoad(() => import('@/pages/cp-manager/risk-label/details')),
+      },
       IndexRouteItem,
       ...EventQueryModule,
-
       {
         path: 'app-list',
         label: '事件聚合查询',
