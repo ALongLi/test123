@@ -1450,7 +1450,7 @@ function Index({ roles, tenantDomain }) {
                       return conditionItem
                     }
                   } else if (paramsLength === 2) {
-                    if (conditionItem.rangeStart && conditionItem.rangeEnd) {
+                    if (conditionItem.rangeStart || conditionItem.rangeEnd) {
                       conditionItem.value = conditionItem.rangeStart + ',' + conditionItem.rangeEnd
                       return conditionItem
                     }

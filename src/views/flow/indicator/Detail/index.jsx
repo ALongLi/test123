@@ -1,4 +1,4 @@
-import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import {
   Button,
@@ -7,15 +7,15 @@ import {
   Drawer,
   Form,
   Input,
+  message,
   Modal,
   Popover,
   Row,
   Select,
   Space,
   TreeSelect,
-  message,
 } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 const { Option } = Select
 
@@ -37,17 +37,15 @@ import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
-import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { treePrefixEnum } from '@/config/common'
+import * as clogging from '@/utils/clogging'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
+import { useAsyncEffect } from 'ahooks'
+import { trim } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import RuleConfig from './RuleConfig'
-import { generateid } from '@/components/AndOr/utility'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
-import { useAsyncEffect } from 'ahooks'
-import ProFormTree from './ProFormTree'
-import { trim } from 'lodash-es'
-import * as clogging from '@/utils/clogging'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {

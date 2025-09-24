@@ -17,7 +17,7 @@ import {
   DeleteOutlined,
   PlusCircleOutlined,
   FileTextOutlined,
-  EyeTwoTone
+  EyeTwoTone,
 } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { TreeNode } from 'antd/lib/tree-select'
@@ -253,9 +253,9 @@ function AndOrConfig({
       return data
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "and|or初始左值特征时出错",
-        message: e.message
+        type: 'error',
+        title: 'and|or初始左值特征时出错',
+        message: e.message,
       })
       console.log('and|or初始左值特征时出错', e)
       return treeSelectData
@@ -309,9 +309,9 @@ function AndOrConfig({
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "复制失败",
-            message: error.message
+            type: 'error',
+            title: '复制失败',
+            message: error.message,
           })
           message.error('复制失败', error)
         })
@@ -499,7 +499,7 @@ function AndOrConfig({
                                   // onChange={handleSelectLeft}
                                   onChange={(val) => handleSelectLeft(val, index, action)}
                                   onSearch={debounce(handleSearch, 1000)}
-                                  // value={leftValue}
+                                  // value={leftV alue}
                                   showSearch
                                   dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
                                   allowClear
@@ -513,29 +513,35 @@ function AndOrConfig({
                               <ProFormDependency key="leftValue" name={['leftValue']}>
                                 {({ leftValue }) => {
                                   return leftValue ? (
-                                    <div className='calculate__con_leftselect-div'>
+                                    <div className="calculate__con_leftselect-div">
                                       <Tooltip placement="top" title="查看">
                                         <Button
                                           icon={
-                                            <EyeTwoTone className='calculate__con_leftselect-btn-icon'  />
+                                            <EyeTwoTone className="calculate__con_leftselect-btn-icon" />
                                           }
                                           className="calculate__con_leftselect-btn"
                                           onClick={() => {
-                                            const newLeftArr=leftValue.indexOf('-')>-1?leftValue.split('-'):[]
-                                            toDetailForType({leftType:newLeftArr[0],leftValue:newLeftArr[1]})
+                                            const newLeftArr =
+                                              leftValue.indexOf('-') > -1
+                                                ? leftValue.split('-')
+                                                : []
+                                            toDetailForType({
+                                              leftType: newLeftArr[0],
+                                              leftValue: newLeftArr[1],
+                                            })
                                           }}></Button>
                                       </Tooltip>
                                       <Tooltip placement="top" title="复制信息">
                                         <Button
                                           icon={
-                                            <FileTextOutlined className='calculate__con_leftselect-btn-icon'  />
+                                            <FileTextOutlined className="calculate__con_leftselect-btn-icon" />
                                           }
                                           className="calculate__con_leftselect-btn"
                                           onClick={() => {
                                             handleCopyInfo(leftValue)
                                           }}></Button>
                                       </Tooltip>
-                                      </div>
+                                    </div>
                                   ) : (
                                     <></>
                                   )

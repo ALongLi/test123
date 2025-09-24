@@ -1,6 +1,19 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import FlowChart from '@/components/FlowChart'
+import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
+import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import NewAndOr from '@/components/NewAndOr'
+import { getExtDimensions, getFuzzyActions, getOfflineBlackTypes } from '@/services/common'
+import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
+import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
+import { debounce, platform, platformEnum } from '@/utils'
+import { updateBusiData } from '@/utils/flow'
+import { isCanOption } from '@/utils/member'
+import FlowDescView from '@/views/flow/component'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProDescriptions from '@ant-design/pro-descriptions'
+import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import {
   Button,
   Card,
@@ -12,44 +25,19 @@ import {
   Popover,
   Radio,
   Row,
+  Select,
   Space,
   TreeSelect,
-  Select,
-  Tooltip,
-  Checkbox,
 } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import { cloneDeep } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-const { Option } = Select
-const { TextArea } = Input
-const { warning } = Modal
-import ProTable from '@ant-design/pro-table'
-import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
-import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import NewAndOr from '@/components/NewAndOr'
-import { ActionContent } from '@/components/TipsDesc/flow'
-import {
-  getAllVariable,
-  getMerchantAction,
-  getAllOnlineWideTables,
-  getSingerWideTable,
-} from '@/services/strategy-manage/action'
-import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-import { getAttrFeature } from '@/services/graph'
-import { isCanOption } from '@/utils/member'
-import { ACTIONS_TYPE, resultCode } from '@/views/config/dataType'
-import FlowDescView from '@/views/flow/component'
-import FlowChart from '@/components/FlowChart'
-import { updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import styles from './index.module.scss'
 import './index.scss'
-import { useAsyncEffect, useSetState } from 'ahooks'
-import { WorksheetTypeEnum } from '@/config/strategyManager'
-import { getExtDimensions, getFuzzyActions, getOfflineBlackTypes } from '@/services/common'
-import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import { platformEnum, platform, debounce } from '@/utils'
-import { cloneDeep } from 'lodash-es'
+const { Option } = Select
+const { TextArea } = Input
+const { warning } = Modal
 
 const customLayout = {
   labelCol: {
@@ -103,7 +91,7 @@ function DetailsView(props) {
     dimensionList: [], // 扩展维度的枚举
     blackTypeList: [], // 录黑类型枚举下拉
   })
-  const [attrFeature,setAttrFeature]=useState({})
+  const [attrFeature, setAttrFeature] = useState({})
   const nestedColumns = [
     {
       title: '决策分',
@@ -388,7 +376,6 @@ function DetailsView(props) {
               data={currentNode.data.busiData.expressionJson}
               masterFlowNo={details.masterDecisionFlowNo}
               nodeType={currentNode?.data?.nodeData?.type}
-
               highlightID={[]}
               mode="view"
               attrFeature={attrFeature}

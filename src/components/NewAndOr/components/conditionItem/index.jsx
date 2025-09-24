@@ -316,6 +316,7 @@ function Index(props) {
               return true
             }}
             onChange={(treeValue, label) => {
+              debugger
               if (!treeData) {
               }
               edit(treeValue, 'leftValue', groupIndex, index)
