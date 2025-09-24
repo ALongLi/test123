@@ -145,6 +145,7 @@ function Index({ roles, tenantDomain }) {
   const [conditionCollapsd, setConditionCollapsd] = useState(true)
   const [currentEventPoint, setCurrentEventPoint] = useState('') // 当前选择的事件名称
   const [selectedCustomConditions, setSelectedCustomConditions] = useState([]) // 选中的自定义条件
+  // const [selectedCustomConditions, setSelectedCustomConditions] = useState([]) // 选中的自定义条件
 
   // 批量案件库
   const [batchVisible, setBatchVisible] = useState(false)
@@ -295,6 +296,8 @@ function Index({ roles, tenantDomain }) {
       `eventQuery_customConditions_opts_${currentEventPoint}`,
       JSON.stringify(cpQueryMapRef.current)
     )
+
+    setSelectedCustomConditions([...selectedCustomConditions])
   }
   // 处理自定义条件删除
   const handleCustomConditionRemove = (id) => {
@@ -331,6 +334,10 @@ function Index({ roles, tenantDomain }) {
     const cpQueryList = []
 
     if (code == '0') {
+      const cacheOpts = JSON.parse(
+        localStorage.getItem(`eventQuery_customConditions_opts_${value}`) || '{}'
+      )
+
       for (const key in body) {
         if (Object.prototype.hasOwnProperty.call(body, key)) {
           const element = body[key]
@@ -340,11 +347,11 @@ function Index({ roles, tenantDomain }) {
             value: '',
             rangeStart: '', // 范围开始值
             rangeEnd: '', // 范围结束值
+            ...cacheOpts[key],
           }
           cpQueryList.push(element)
         }
       }
-      // setCPQuery(body)
       cpQueryMapRef.current = body || {}
       // 从localStorage恢复该事件名称对应的自定义条件
       const savedConditions = localStorage.getItem(`eventQuery_customConditions_${value}`)
@@ -679,7 +686,52 @@ function Index({ roles, tenantDomain }) {
         //   ))
         // },
       },
+      {
+        title: '命中缓存',
+        dataIndex: 'isHitCache',
+        valueType: 'select',
+        initialValue: urlState?.isHitCache,
+        width: 150,
+        hideInTable: true,
+        hideInSearch: conditionCollapsd,
 
+        fieldProps: {
+          allowClear: true,
+          options: [
+            {
+              label: '否',
+              value: false,
+            },
+            {
+              label: '是',
+              value: true,
+            },
+          ],
+        },
+      },
+      {
+        title: '是否超时',
+        dataIndex: 'isTimeout',
+        valueType: 'select',
+        initialValue: urlState?.isTimeout,
+        width: 150,
+        hideInTable: true,
+        hideInSearch: conditionCollapsd,
+
+        fieldProps: {
+          allowClear: true,
+          options: [
+            {
+              label: '否',
+              value: false,
+            },
+            {
+              label: '是',
+              value: true,
+            },
+          ],
+        },
+      },
       {
         title: '运行类型',
         dataIndex: 'bypass',
@@ -821,7 +873,7 @@ function Index({ roles, tenantDomain }) {
               className="custom-conditions-container"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 350px))',
                 gap: '16px',
                 maxWidth: '100%',
               }}>
@@ -832,7 +884,6 @@ function Index({ roles, tenantDomain }) {
                 )
                 const selectedConditionOpts =
                   cacheOpts[condition] || cpQueryMapRef.current?.[condition]
-
                 const {
                   key,
                   props: { dataType },
@@ -1190,7 +1241,7 @@ function Index({ roles, tenantDomain }) {
         dataIndex: key,
         initialValue: urlState?.[key],
         hideInSearch: true,
-        render: (_, record) => record['dataColumn'][value] || '-',
+        render: (_, record) => record['dataColumn'][key] || '-',
       }
     }
   })
@@ -1394,7 +1445,6 @@ function Index({ roles, tenantDomain }) {
               const { body, code, message: msg } = await getEventList(relParams)
               // setParams(params)
 
-              debugger
               setUrlState(params)
               // setRiskDomain(params?.riskDomain || '')
               // const newurl= location.origin + location.pathname + '?' +stringify({ ...params });
