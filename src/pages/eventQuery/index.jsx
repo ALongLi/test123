@@ -16,6 +16,7 @@ import {
 } from '@/components/flow/config'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import {
+  getAllOperators,
   getDetailByEpNo,
   getDumpFields,
   getDynamicCriteria,
@@ -32,6 +33,7 @@ import { withNavigation } from '@/components/BasePage'
 import { useEffect } from 'react'
 import DownloadModal from './components/DownloadModal'
 import './index.scss'
+import { cloneDeep } from 'lodash-es'
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -122,6 +124,7 @@ function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
   const cpQueryMapRef = useRef()
   const dataTypeOperRef = useRef()
+  const allOperMapRef = useRef()
   const downloadEventIdRef = useRef()
   const formRef = useRef()
   const tableRef = useRef()
@@ -153,7 +156,7 @@ function Index({ roles, tenantDomain }) {
   const [cpQuery, setCPQuery] = useState([])
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
-  const [relParams, setRealParams] = useUrlState({})
+  const [realParams, setRealParams] = useUrlState({})
   const startTime =
     urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
   const endTime = urlState?.dateRange?.[1] || moment().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
@@ -165,7 +168,6 @@ function Index({ roles, tenantDomain }) {
   })
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
-  debugger
   const [scenarioEnum, setScenarioEnum] = useState([]) //场景枚举
   const [timePreRangeOpt, setTimimePreRangeOpt] = useState('today')
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -700,11 +702,11 @@ function Index({ roles, tenantDomain }) {
           options: [
             {
               label: '否',
-              value: false,
+              value: 'false',
             },
             {
               label: '是',
-              value: true,
+              value: 'true',
             },
           ],
         },
@@ -723,11 +725,11 @@ function Index({ roles, tenantDomain }) {
           options: [
             {
               label: '否',
-              value: false,
+              value: 'false',
             },
             {
               label: '是',
-              value: true,
+              value: 'true',
             },
           ],
         },
@@ -1280,6 +1282,13 @@ function Index({ roles, tenantDomain }) {
     const { body, code, message: msg } = await getOperatorsGroupByDataType()
     dataTypeOperRef.current = body
   }, [])
+
+  useAsyncEffect(async () => {
+    // 获取条件运算符枚举
+    const { body, code, message: msg } = await getAllOperators()
+    allOperMapRef.current = body
+  }, [])
+
   // useEffect(()=>{
   //   const handleScroll = () => {
   //     const elementRef=document.querySelector('.ant-pro-table-list-toolbar');
@@ -1423,28 +1432,43 @@ function Index({ roles, tenantDomain }) {
                 relParams.switchTest = true
               }
 
-              const conditions = selectedCustomConditions.map((condition) => {
-                const cacheOpts = JSON.parse(
-                  localStorage.getItem(`eventQuery_customConditions_opts_${currentEventPoint}`) ||
-                    '{}'
-                )
-                const selectedConditionOpts =
-                  cacheOpts[condition] || cpQueryMapRef.current[condition]
+              const conditions = selectedCustomConditions
+                .map((condition) => {
+                  const cacheOpts = JSON.parse(
+                    localStorage.getItem(`eventQuery_customConditions_opts_${currentEventPoint}`) ||
+                      '{}'
+                  )
 
-                return selectedConditionOpts
-              })
+                  const conditionItem = cacheOpts[condition]
+                  const paramsLength =
+                    allOperMapRef.current[cacheOpts[condition].operator].paramsLength
+
+                  if (paramsLength === 0) {
+                    return conditionItem
+                  } else if (paramsLength === 1) {
+                    if (conditionItem.value) {
+                      return conditionItem
+                    }
+                  } else if (paramsLength === 2) {
+                    if (conditionItem.rangeStart && conditionItem.rangeEnd) {
+                      conditionItem.value = conditionItem.rangeStart + ',' + conditionItem.rangeEnd
+                      return conditionItem
+                    }
+                  }
+                })
+                .filter(Boolean)
               delete relParams.current
               delete relParams.dateRange
               delete relParams.risklevel
               relParams.conditions = conditions
               setBypass(params.bypass)
               globalParams = relParams
-              setRealParams({
-                ...relParams,
-              })
+              const dowanParams = JSON.stringify(relParams)
               const { body, code, message: msg } = await getEventList(relParams)
               // setParams(params)
+              setRealParams(dowanParams)
 
+              delete params.customCondition
               setUrlState(params)
               // setRiskDomain(params?.riskDomain || '')
               // const newurl= location.origin + location.pathname + '?' +stringify({ ...params });
@@ -1541,7 +1565,7 @@ function Index({ roles, tenantDomain }) {
       />
 
       <DownloadModal
-        realParams={relParams}
+        realParams={globalParams}
         open={isModalOpen}
         treeData={treeData}
         setIsModalOpen={setIsModalOpen}

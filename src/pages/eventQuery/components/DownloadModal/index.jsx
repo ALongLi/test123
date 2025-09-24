@@ -6,10 +6,8 @@ import { useState } from 'react'
 
 export default function DownloadModal({ eventId, open, setIsModalOpen, treeData, realParams }) {
   const [selectedKeys, setSelectedKeys] = useState([])
-  debugger
   const [checkedVal, setCheckedVal] = useState(false)
   const [inputValue, setInputValue] = useState('')
-
   const handleOk = async () => {
     // setIsModalOpen(false)
 

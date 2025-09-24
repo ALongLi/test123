@@ -58,10 +58,17 @@ export function getDynamicCriteria(eventPoint) {
   })
 }
 
-//  获取运算符
+//  获取类型运算符
 export function getOperatorsGroupByDataType() {
   return get({
     url: `events/dataTypeOperatorsMapping`,
+  })
+}
+
+//  获取所有运算符
+export function getAllOperators() {
+  return get({
+    url: `events/allOperators`,
   })
 }
 
