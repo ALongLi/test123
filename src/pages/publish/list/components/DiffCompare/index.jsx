@@ -95,26 +95,26 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
     //     return <span className="wsbs">{record.assignedIndicators.join('\n\r')}</span>
     //   },
     // },
-    {
-      title: '操作',
-      key: 'option',
-      width: 80,
-      render: (_, record, index) => {
-        //const nodeCode = drawFormRef.current?.getFieldValue('name')
-        const nodeCode = clickNode.leftData.busiData.name || clickNode.rightData.busiData.name
-        const indicatorRuleNo = record.indicatorRuleNo
-        return [
-          <>
-            <a
-              href={`/flow/indicator/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}`}
-              target="_blank"
-              rel="noreferrer">
-              查看
-            </a>
-          </>,
-        ]
-      },
-    },
+    // {
+    //   title: '操作',
+    //   key: 'option',
+    //   width: 80,
+    //   render: (_, record, index) => {
+    //     //const nodeCode = drawFormRef.current?.getFieldValue('name')
+    //     const nodeCode = clickNode.leftData.busiData.name || clickNode.rightData.busiData.name
+    //     const indicatorRuleNo = record.indicatorRuleNo
+    //     return [
+    //       <>
+    //         <a
+    //           href={`/flow/indicator/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}`}
+    //           target="_blank"
+    //           rel="noreferrer">
+    //           查看
+    //         </a>
+    //       </>,
+    //     ]
+    //   },
+    // },
   ]
   const nodeDbClick = async (nodeId, leftData, rightData, flow, nodeItemId) => {
     let rulesSetDetail = {}
