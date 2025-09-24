@@ -468,7 +468,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               // ref={drawFormLeftRef}
               // onFinish={onOK}
               initialValues={{
-                ...clickNode.leftData.busiData,
+                ...clickNode.rightData.busiData,
               }}>
               <div className="fwb mb10">基本信息</div>
               <Row gutter={16} className={'borderBottom1'}>
@@ -493,8 +493,8 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24} style={{ overflowY: 'auto' }}>
                 <NewAndOr
-                  data={clickNode.leftData.busiData.expressionJson}
-                  nodeType={clickNode?.leftData?.nodeData?.type}
+                  data={clickNode.rightData.busiData.expressionJson}
+                  nodeType={clickNode?.rightData?.nodeData?.type}
                   masterFlowNo={details.masterDecisionFlowNo}
                   // configNo={ruleNo}
                   // configVersion={ruleVersion}
