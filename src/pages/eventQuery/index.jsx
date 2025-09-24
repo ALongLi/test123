@@ -532,6 +532,14 @@ function Index({ roles, tenantDomain }) {
               localStorage.setItem('riskDecision', value || '')
             },
           },
+          formItemProps: {
+            rules: [
+              {
+                required: true,
+                message: '此项为必选项',
+              },
+            ],
+          },
         },
         {
           title: '请求区域',
@@ -568,7 +576,6 @@ function Index({ roles, tenantDomain }) {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      hideInSearch: conditionCollapsd,
       initialValue:
         urlState?.requestPlatform ||
         localStorage.getItem(rsk_tenant_id + 'requestPlatform') ||
@@ -1426,6 +1433,16 @@ function Index({ roles, tenantDomain }) {
               if (rsk_tenant_id == 'finance') {
                 relParams.sourceChannel = params.sourceChannel
                 relParams.requestChannel = params.requestChannel
+              } else {
+                if ('TRIP' == relParams.requestPlatform) {
+                  relParams.sourceChannel = 'SIN'
+                  relParams.requestChannel = 'TRIP'
+                  relParams.riskDecision = 'SIN'
+                } else if ('CTRIP' == relParams.requestPlatform) {
+                  relParams.sourceChannel = 'CHN'
+                  relParams.requestChannel = 'CTRIP'
+                  relParams.riskDecision = 'CHN'
+                }
               }
               if (params.bypass == '2') {
                 //选了场景切流多传个字段

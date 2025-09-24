@@ -572,6 +572,7 @@ function CreateForm(props) {
 
           <FormItem name="configMark" label="属性使用标记">
             <Select
+              disabled={type === 'view' || type === 'edit'}
               options={[
                 { label: '正常使用', value: 'Normal' },
                 { label: '待下线', value: 'Deprecated' },
