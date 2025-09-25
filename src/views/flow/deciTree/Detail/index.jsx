@@ -850,7 +850,7 @@ function Detail(props) {
 
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION}_${Date.now()}`,
-        desc,
+        desc: desc + '(' + riskLevel + ')',
         result,
         riskLevel,
         codes,

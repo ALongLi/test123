@@ -31,7 +31,6 @@ const originConfigTypeMap = {
 }
 function renderNode(itemNode) {
   const { title, originConfigNo, originConfigType } = itemNode
-  debugger
   const arr = title?.replace(/\)/g, '')?.split('(')
   const node = Array.isArray(arr)
     ? arr?.map((item, i) => (
