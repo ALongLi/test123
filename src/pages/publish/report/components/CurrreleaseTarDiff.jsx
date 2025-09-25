@@ -53,7 +53,7 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
     }
     return obj
   }
-
+  const isRiskLabelTenant = window.tenantAndDomain?.rsk_tenant_id === 'risklabel'
   const columnsFeatAttr = [
     {
       title: '差异类型',
@@ -175,7 +175,7 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
       hideInTable: true,
     },
     {
-      title: '接入点',
+      title: isRiskLabelTenant ? '风险标签' : '接入点',
       dataIndex: 'epNo',
       // render: (text, row, index) => {
       //   const obj = {
@@ -280,67 +280,71 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
         </a>
       ),
     },
-    {
-      title: '分值（生产）',
-      dataIndex: 'onlineLevel',
-      width: 120,
-    },
-    {
-      title: '分值（旁路）',
-      dataIndex: 'bypassLevel',
-      width: 120,
-    },
-    // {
-    //   title: '差异原因',
-    //   dataIndex: 'originEventId',
-    //   render: (text, row) => (
-    //     <div className="flex">
-    //       <div className="w-[80px]">配置变更：</div>
+    // 标签租户不展示
+    ...(!isRiskLabelTenant
+      ? [
+        {
+          title: '分值（生产）',
+          dataIndex: 'onlineLevel',
+          width: 120,
+        },
+        {
+          title: '分值（旁路）',
+          dataIndex: 'bypassLevel',
+          width: 120,
+        },
+        // {
+        //   title: '差异原因',
+        //   dataIndex: 'originEventId',
+        //   render: (text, row) => (
+        //     <div className="flex">
+        //       <div className="w-[80px]">配置变更：</div>
 
-    //       {row.reasonConfigs.map((item, index) => {
-    //         return (
-    //           <>
-    //             <span>
-    //               {item.typeDesc}
-    //               <a
-    //                 key="view"
-    //                 target="_blank"
-    //                 href={getDetailLink(item.configType, item.configName)}
-    //                 rel="noreferrer">
-    //                 {item.configName}
-    //               </a>
-    //             </span>
-    //           </>
-    //         )
-    //       })}
-    //     </div>
-    //   ),
-    // },
-    {
-      title: '差异明细',
-      dataIndex: 'originEventId',
-      fixed: 'right',
-      width: 150,
-      render: (text, row) => (
-        <a
-          onClick={async () => {
-            const { originEventId, bypassEventId } = row
-            await onRowLikeDiff(
-              {
-                ...row,
-                orginEventId: originEventId,
-              },
-              {
-                target: {
-                  className: 'lookrow',
-                },
-              }
-            )
-          }}>
-          查看
-        </a>
-      ),
-    },
+        //       {row.reasonConfigs.map((item, index) => {
+        //         return (
+        //           <>
+        //             <span>
+        //               {item.typeDesc}
+        //               <a
+        //                 key="view"
+        //                 target="_blank"
+        //                 href={getDetailLink(item.configType, item.configName)}
+        //                 rel="noreferrer">
+        //                 {item.configName}
+        //               </a>
+        //             </span>
+        //           </>
+        //         )
+        //       })}
+        //     </div>
+        //   ),
+        // },
+        {
+          title: '差异明细',
+          dataIndex: 'originEventId',
+          fixed: 'right',
+          width: 150,
+          render: (text, row) => (
+            <a
+              onClick={async () => {
+                const { originEventId, bypassEventId } = row
+                await onRowLikeDiff(
+                  {
+                    ...row,
+                    orginEventId: originEventId,
+                  },
+                  {
+                    target: {
+                      className: 'lookrow',
+                    },
+                  }
+                )
+              }}>
+              查看
+            </a>
+          ),
+        }
+      ] : []),
     {
       title: '差异分析路径',
       dataIndex: 'originEventId',

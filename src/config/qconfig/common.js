@@ -34,8 +34,8 @@ export const common = {
     'TRIP_FULL_LINK',
     'BIZ_SCENE_CONTRACT',
     'EVENT_SPLIT_CONFIG',
-
     'VALIDATOR',
+    'RISK_LABEL',
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -84,6 +84,7 @@ export const common = {
     BIZ_SCENE_CONTRACT: 'business-contract/scene/detailsView',
     VALIDATOR: 'validator-configuration/detailsView',
     EVENT_SPLIT_CONFIG: 'tool/event-split/detailsView',
+    RISK_LABEL: 'cp-manager/risk-label/detailsView',
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -135,6 +136,7 @@ export const common = {
     VALIDATOR: 'validator-configuration/detailsView',
     BIZ_SCENE_CONTRACT: 'business-contract/scene/detailsView',
     EVENT_SPLIT_CONFIG: 'tool/event-split/detailsView',
+    RISK_LABEL: 'cp-manager/risk-label/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=
