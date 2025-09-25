@@ -762,6 +762,9 @@ class List extends MyBasePage {
         //     isDiffTime = true
         //   }
         // }
+        if (epNos && epNos?.length > 0 && bypassDiffTime) {
+          isDiffTime = true
+        }
       } catch (error) {
         customClog({
           type: 'error',
@@ -1165,6 +1168,7 @@ class List extends MyBasePage {
             onOk: async () => await this.onByPassOk('VERIFY_FAIL'),
           })
         } else if (verStatus == 'VERIFIED') {
+          // 判断旁路时间是否小于10分钟
           ConfirmView({
             title: '操作提示',
             content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
@@ -1201,7 +1205,9 @@ class List extends MyBasePage {
     if (isDiffTime) {
       content = (
         <>
-          <div className="info-waring cFF0000">旁路时间过短，请确认无问题后再发布！！！</div>
+          <div className="info-waring cFF0000">
+            旁路时间不足十分钟,需要增加复审流程,确认后发布单将流转至待审核状态。
+          </div>
           {'确认后发布单将流转至待审核状态。'}
         </>
       )

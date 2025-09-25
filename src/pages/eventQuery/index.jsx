@@ -323,7 +323,7 @@ function Index({ roles, tenantDomain }) {
         show: false,
       },
     })
-
+    globalParams = {}
     setCurrentEventPoint(value)
     formRef?.current?.setFieldsValue({
       eventPoint: value,

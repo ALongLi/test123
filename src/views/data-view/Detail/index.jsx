@@ -28,7 +28,7 @@ import { cloneDeep, ModalTest } from '@/components/ScriptTest/index'
 import { compile } from '@/services/script'
 import { querystring } from '@ctrip/nfes-util'
 
-import { add, edit, viewDvScopeType, viewDvType } from '@/services/data-view'
+import { add, edit, getViewList, viewDvScopeType, viewDvType } from '@/services/data-view'
 import { uniqueArr } from '@/utils/common'
 import styles from './index.module.scss'
 
@@ -73,6 +73,7 @@ let allDvType = {}
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 import { runModeEnum } from '../operate'
 import { getDataBloodLineType } from '@/services/blood-line/index'
+import { debounce } from '@/utils'
 
 export default function Detail(props) {
   const { details, goto, type } = props
@@ -110,6 +111,8 @@ export default function Detail(props) {
   const [editKeys, setEditKeys] = useState([])
   const [outputIsDisable, setOutputIsDisable] = useState(false)
   const [dvType, setDvType] = useState(details?.dvType)
+
+  const [dataViewList, setDataViewList] = useState([])
 
   const dataTypeOpt = useSelector(({ common }) => common?.featureList?.featureEnum)
 
@@ -154,6 +157,7 @@ export default function Detail(props) {
       }
     })()
   }, [details?.dvName])
+
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'View',
     scriptBody: '',
@@ -941,6 +945,40 @@ export default function Detail(props) {
   }, [])
   // done()
 
+  const handleSearch = debounce(async (v) => {
+    if (v.length >= 3) {
+      const { body } = await getViewList({
+        pageNo: 1,
+        pageSize: 50,
+        dvName: v,
+      })
+
+      setDataViewList(
+        body.data?.map((item) => {
+          return {
+            ...item,
+            label: item.dvName + '（' + item.dvDes + '）',
+          }
+        })
+      )
+    }
+  }, 300)
+
+  useAsyncEffect(async () => {
+    const { body } = await getViewList({
+      pageNo: 1,
+      pageSize: 50,
+      dvName: '',
+    })
+    setDataViewList(
+      body.data?.map((item) => {
+        return {
+          ...item,
+          label: item.dvName + '（' + item.dvDes + '）',
+        }
+      })
+    )
+  }, [])
   useAsyncEffect(async () => {
     const { code, body } = await getDataBloodLineType()
     setDataBloodLineType(body)
@@ -1033,6 +1071,47 @@ export default function Detail(props) {
                 }}
               </ProFormDependency>
             </Col>
+
+            <Col span={24}>
+              <ProForm.Item name="configMark" label="视图使用标记">
+                <Select
+                  // disabled={type === 'view' || type === 'edit'}
+                  options={[
+                    { label: '正常使用', value: 'Normal' },
+                    { label: '待下线', value: 'Deprecated' },
+                    { label: '禁止使用', value: 'Disable' },
+                  ]}></Select>
+              </ProForm.Item>
+            </Col>
+            <ProFormDependency name={['configMark']}>
+              {({ configMark }) => {
+                if (configMark == 'Deprecated') {
+                  return (
+                    <>
+                      <Col span={24}>
+                        <ProFormSelect
+                          // onChange={paidQueryChange}
+                          options={dataViewList}
+                          fieldProps={{
+                            fieldNames: {
+                              value: 'dvName',
+                              label: 'label',
+                            },
+                            onSearch: handleSearch,
+                            optionFilterProp: 'label',
+                            showSearch: true,
+                          }}
+                          name="replaceConfigNo"
+                          label="替代视图推荐"
+                          placeholder="请搜索选择"
+                          rules={[{ required: true, message: '不能为空' }]}
+                        />
+                      </Col>
+                    </>
+                  )
+                }
+              }}
+            </ProFormDependency>
             <Col span={24}>
               <ProFormTextArea
                 label="视图备注:"

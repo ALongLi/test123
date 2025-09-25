@@ -27,6 +27,7 @@ import ProFormBeforeText from '@/components/ProFormBeforeText'
 import { ProFormDependency, ProFormSelect, ProFormTreeSelect } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { getAttrFeature } from '@/services/graph'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 
 const FormItem = Form.Item
 const { Option } = Select
@@ -572,7 +573,7 @@ function CreateForm(props) {
 
           <FormItem name="configMark" label="属性使用标记">
             <Select
-              disabled={type === 'view' || type === 'edit'}
+              // disabled={type === 'view' || type === 'edit'}
               options={[
                 { label: '正常使用', value: 'Normal' },
                 { label: '待下线', value: 'Deprecated' },
@@ -584,24 +585,14 @@ function CreateForm(props) {
               if (configMark == 'Deprecated') {
                 return (
                   <>
-                    <ProFormTreeSelect
+                    <FormItem
                       name="replaceConfigNo"
                       label="替代变量推荐"
-                      fieldProps={{
-                        fieldNames: {
-                          label: 'title',
-                          value: 'code',
-                          children: 'children',
-                        },
-                        // treeTitleRender: labelRender, //5.17版本才支持
-                        showSearch: true,
-                        treeData,
-                        treeNodeFilterProp: 'title',
-
-                        placeholder: '请选择',
-                      }}
-                      rules={[{ required: true, message: '不能为空' }]}
-                    />
+                      rules={[{ required: true, message: '不能为空' }]}>
+                      <AttrFeatTreeSelect
+                        placeholder="请搜索选择"
+                        onlyQueryAttribute></AttrFeatTreeSelect>
+                    </FormItem>
                   </>
                 )
               }

@@ -15,7 +15,6 @@ import {
 } from 'antd'
 import moment from 'moment'
 
-
 import { connect } from 'react-redux'
 import {
   saveFeature,
@@ -35,9 +34,15 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 
 import { querystring } from '@ctrip/nfes-util'
-import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import ProForm, {
+  ProFormDependency,
+  ProFormList,
+  ProFormSelect,
+  ProFormText,
+} from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import AuthWrapper from '@/components/AuthWrapper/index'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -75,7 +80,7 @@ const formItemLayout2 = {
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, goto, treeData, type = 'add',roles, featureEnum, currentDomain, query } = props
+  const { details, goto, treeData, type = 'add', roles, featureEnum, currentDomain, query } = props
   // 辑器所有数据 - 特征、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
@@ -145,6 +150,12 @@ const Details = (props) => {
    */
   const submit = async (values, publish = false) => {
     let res
+
+    if (values.configMark == 'Deprecated') {
+      const [type, configNo] = values.replaceConfigNo.split('-')
+      values.replaceConfigNo = configNo
+      values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
+    }
     if (type === 'edit') {
       res = await updateFeature({
         ...values,
@@ -172,17 +183,18 @@ const Details = (props) => {
         message.success('保存成功')
         goto('/feature-manage/feature')
       }
-    }else if(res.code=='-5'){
+    } else if (res.code == '-5') {
       Modal.info({
-        title:"保存成功",
-        content:<div>
-          <div> {res.message} </div>
-         </div>,
-        onOk:()=>{
+        title: '保存成功',
+        content: (
+          <div>
+            <div> {res.message} </div>
+          </div>
+        ),
+        onOk: () => {
           goto('/feature-manage/feature')
-        }
-
-      })      
+        },
+      })
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -396,6 +408,35 @@ const Details = (props) => {
                 }}
               </FormItem>
             </Col>
+
+            <Col span={24}>
+              <FormItem name="configMark" label="特征使用标记">
+                <Select
+                  // disabled={type === 'view' || type === 'edit'}
+                  options={[
+                    { label: '正常使用', value: 'Normal' },
+                    { label: '待下线', value: 'Deprecated' },
+                  ]}></Select>
+              </FormItem>
+            </Col>
+            <ProFormDependency name={['configMark']}>
+              {({ configMark }) => {
+                if (configMark == 'Deprecated') {
+                  return (
+                    <>
+                      <Col span={24}>
+                        <FormItem
+                          name="replaceConfigNo"
+                          label="替代变量推荐"
+                          rules={[{ required: true, message: '不能为空' }]}>
+                          <AttrFeatTreeSelect placeholder="请搜索选择"></AttrFeatTreeSelect>
+                        </FormItem>
+                      </Col>
+                    </>
+                  )
+                }
+              }}
+            </ProFormDependency>
             {currentDomain?.code == 'consumerLoanCredit' && (
               <Col span={24}>
                 <FormItem label="需求方:" name="demandProposer">
@@ -485,22 +526,21 @@ const Details = (props) => {
           </FormItem>
         </Card>
         {isCanOption(roles, ['M00000020']) && (
-            <Card
-              title="血缘关系 "
-              style={{
-                marginTop: '20px',
-                marginBottom: '20px',
-              }}>
-              <a
-                href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
-                target="_blank"
-                rel="noreferrer">
-                特征血缘关系查询
-              </a>
-            </Card>
-
+          <Card
+            title="血缘关系 "
+            style={{
+              marginTop: '20px',
+              marginBottom: '20px',
+            }}>
+            <a
+              href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
+              target="_blank"
+              rel="noreferrer">
+              特征血缘关系查询
+            </a>
+          </Card>
         )}
-        
+
         {type === 'edit' && (
           <Row gutter={16}>
             <Col span={24}>
