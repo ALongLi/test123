@@ -147,6 +147,7 @@ export default function AttrFeatTreeSelect({
   disabled,
   onlyQueryAttribute = false,
   masterDecisionFlowNo,
+  style = {},
 }) {
   const initTreeDataRef = useRef([])
   const [treeData, setTreeData] = useState([])
@@ -196,6 +197,7 @@ export default function AttrFeatTreeSelect({
     <>
       <TreeSelect
         placeholder={placeholder}
+        style={style}
         // onBlur={this.handleSelectLeftBlur}
         // onFocus={this.handleSelectLeftFocus}
         onChange={onChange}

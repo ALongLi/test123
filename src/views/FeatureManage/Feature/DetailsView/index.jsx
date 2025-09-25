@@ -128,7 +128,7 @@ const DetailsView = (props) => {
               ellipsis: true,
               render: (_, record) => {
                 return <span>{record.desc}</span>
-              }
+              },
             },
             {
               title: '特征分类',
@@ -144,7 +144,22 @@ const DetailsView = (props) => {
               valueType: 'select',
               valueEnum: featureEnumMap,
             },
-
+            {
+              title: '特征使用标记',
+              dataIndex: 'configMark',
+              valueEnum: {
+                Deprecated: '待下线',
+                Normal: '正常使用',
+                Disable: '禁止使用',
+              },
+            },
+            details?.configMark == 'Deprecated' && {
+              title: '特征视图推荐',
+              dataIndex: 'replaceConfigNo',
+              render: (val) => {
+                return <a href={`/feature-manage/feature/detailsView?ruleNo=${val}`}>{val}</a>
+              },
+            },
             {
               title: '默认值',
               dataIndex: 'defaultValue',
@@ -188,22 +203,24 @@ const DetailsView = (props) => {
             // },
           ]}></ProDescriptions>
       </Card>
-      {!details?.warnMsg && <Card
-        title="脚本信息"
-        style={{
-          marginTop: '20px',
-        }}>
-        <CodeEditor
-          side={false}
-          value={details?.scriptBody}
-          onTest={onTest}
-          showFooter={true}
-          originalScript={details?.scriptBody}
-          historyType="FEATURE"
-          ruleNo={details?.fname}
-          onCompile={onCompile}
-        />
-      </Card>}
+      {!details?.warnMsg && (
+        <Card
+          title="脚本信息"
+          style={{
+            marginTop: '20px',
+          }}>
+          <CodeEditor
+            side={false}
+            value={details?.scriptBody}
+            onTest={onTest}
+            showFooter={true}
+            originalScript={details?.scriptBody}
+            historyType="FEATURE"
+            ruleNo={details?.fname}
+            onCompile={onCompile}
+          />
+        </Card>
+      )}
       {isCanOption(roles, ['M00000020']) && (
         <Card
           title="血缘关系 "
@@ -218,7 +235,6 @@ const DetailsView = (props) => {
             特征血缘关系查询
           </a>
         </Card>
-
       )}
       <CommonHistoryList
         historyType="FEATURE"

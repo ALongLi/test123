@@ -371,7 +371,7 @@ function Index({ roles, tenantDomain }) {
           )
         }
       } else {
-        setSelectedCustomConditions([])
+        setSelectedCustomConditions(Object.keys(body))
       }
       setCPQuery(cpQueryList)
     } else {

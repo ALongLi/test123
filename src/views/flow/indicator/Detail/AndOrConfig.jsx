@@ -24,6 +24,7 @@ import { TreeNode } from 'antd/lib/tree-select'
 import { cloneDeep } from 'lodash-es'
 import './AndOrConfig.scss'
 import * as clogging from '@/utils/clogging'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 
 const customLayout = {
   labelCol: {
@@ -487,7 +488,7 @@ function AndOrConfig({
                               <ProForm.Item
                                 name="leftValue"
                                 rules={[{ required: true, message: '不能为空' }]}>
-                                <TreeSelect
+                                {/* <TreeSelect
                                   style={{
                                     width: '300px',
                                     backgroundColor: 'pink',
@@ -508,7 +509,18 @@ function AndOrConfig({
                                   filterTreeNode={filterTreeNode}
                                   treeDefaultExpandAll>
                                   {renderTreeNode(treeData)}
-                                </TreeSelect>
+                                </TreeSelect> */}
+                                <AttrFeatTreeSelect
+                                  style={{
+                                    width: '300px',
+                                    backgroundColor: 'pink',
+                                    position: 'relative',
+                                  }}
+                                  placeholder="请选择左值(特征、属性、指标)"
+                                  onChange={(val) => handleSelectLeft(val, index, action)}
+                                  allowClear
+                                  disabled={mode != 'edit'}
+                                />
                               </ProForm.Item>
                               <ProFormDependency key="leftValue" name={['leftValue']}>
                                 {({ leftValue }) => {

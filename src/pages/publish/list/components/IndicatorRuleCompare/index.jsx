@@ -353,7 +353,7 @@ export default function IndicatorRuleCompare({
     <>
       <Drawer
         title="指标规则差异"
-        width={'100%'}
+        width={'85%'}
         forceRender
         onClose={() => {
           setIndicatorRuleVisible(false)
@@ -458,7 +458,7 @@ export default function IndicatorRuleCompare({
 
         <Drawer
           title="路由节点详情"
-          width={'100%'}
+          width={'85%'}
           destroyOnClose={true}
           onClose={() => {
             setVisible(false)

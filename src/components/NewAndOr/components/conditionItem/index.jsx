@@ -19,6 +19,7 @@ import './index.ctc.css'
 import './index.scss'
 import { debounce, filter } from 'lodash-es'
 import { diffColorMap } from '@/components/config'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 
 const screenSize = {
   large: {
@@ -35,6 +36,11 @@ const screenSize = {
     left: '250px',
     right: '200px',
     dragWidth: '720px',
+  },
+  diff: {
+    left: '200px',
+    right: '100px',
+    dragWidth: 'auto',
   },
   'little-half': {
     left: '230px',
@@ -90,6 +96,11 @@ function Index(props) {
       //虽然是大屏幕， 但是测试阶段
       return 'little'
     }
+    if (mode == 'diff') {
+      //差异对比
+      return 'diff'
+    }
+
     if (['flowNode'].includes(configType)) {
       //是大屏幕，但是是抽屉式半弹层
       return 'large-half'
@@ -254,7 +265,6 @@ function Index(props) {
       message.success('复制成功')
     }
   }
-  console.log(treeData)
 
   const diffColor = diffColorMap[value?._diffType] || 'transparent'
   return (
@@ -286,7 +296,7 @@ function Index(props) {
           <Tooltip></Tooltip>
         </div>
         <Tooltip placement="top" title={value.leftValue}>
-          <TreeSelect
+          {/* <TreeSelect
             showSearch
             style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
             value={value.leftValue}
@@ -307,11 +317,10 @@ function Index(props) {
                 treeExpandedKeys: keys,
               })
             }}
-            /*
-           filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
-           如果搜索框输的是英文，filterTreeNode加不加无所谓，
-           但如果搜索的是中文，虽然treeData里有符合的数据，但因为value不匹配导致无法反显，所以加个这一句让其显示
-          */
+            //  filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
+            //  如果搜索框输的是英文，filterTreeNode加不加无所谓，
+            //  但如果搜索的是中文，虽然treeData里有符合的数据，但因为value不匹配导致无法反显，所以加个这一句让其显示
+
             filterTreeNode={() => {
               return true
             }}
@@ -319,6 +328,21 @@ function Index(props) {
               debugger
               if (!treeData) {
               }
+              edit(treeValue, 'leftValue', groupIndex, index)
+            }}
+          /> */}
+
+          <AttrFeatTreeSelect
+            style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+            value={value.leftValue}
+            masterDecisionFlowNo={masterFlowNo}
+            //数据合并显示文案略有差异
+            placeholder={
+              configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
+            }
+            treeDefaultExpandAll
+            onChange={(treeValue, label) => {
+              debugger
               edit(treeValue, 'leftValue', groupIndex, index)
             }}
           />

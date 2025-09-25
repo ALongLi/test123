@@ -409,7 +409,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Row>
       <Drawer
         title="路由节点详情"
-        width={'100%'}
+        width={'85%'}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}>
@@ -450,10 +450,10 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   masterFlowNo={details.masterDecisionFlowNo}
                   // configNo={ruleNo}
                   // configVersion={ruleVersion}
-                  // configType="flowNode"
+                  configType="flowNode"
                   showTips={false}
                   highlightID={[]}
-                  mode="view"
+                  mode="diff"
                 />
               </Col>
               {/* <div className="jcfe mt10 df">
@@ -498,10 +498,10 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   masterFlowNo={details.masterDecisionFlowNo}
                   // configNo={ruleNo}
                   // configVersion={ruleVersion}
-                  // configType="flowNode"
+                  configType="flowNode"
                   showTips={false}
                   highlightID={[]}
-                  mode="view"
+                  mode="diff"
                 />
               </Col>
               {/* <div className="jcfe mt10 df">

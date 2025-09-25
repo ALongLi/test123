@@ -14,9 +14,7 @@ export default function DownloadModal({ eventId, open, setIsModalOpen, treeData,
     if (selectedKeys.length === 0) {
       return message.error('请选择需要导出的字段')
     }
-    if (inputValue === '') {
-      return message.error('请输入导出文件名')
-    }
+
     const { body, code } = await downloadDump({
       riskEventsRequest: realParams,
       fields: selectedKeys,
@@ -73,20 +71,22 @@ export default function DownloadModal({ eventId, open, setIsModalOpen, treeData,
             确认
           </Button>,
         ]}>
-        <Tree
-          checkable
-          defaultExpandedKeys={['systemFields']}
-          // defaultSelectedKeys={['0-0-1']}
-          // defaultCheckedKeys={['0-0-0', '0-0-1']}
-          // onSelect={onSelect}
-          onCheck={onSelect}
-          // onSelect={onSelect}
-          selectedKeys={selectedKeys}
-          fieldNames={{
-            title: 'value',
-          }}
-          treeData={treeData}
-        />
+        <div style={{ height: '500px', overflow: 'auto' }}>
+          <Tree
+            checkable
+            defaultExpandedKeys={['systemFields', 'propertyFields']}
+            // defaultSelectedKeys={['0-0-1']}
+            // defaultCheckedKeys={['0-0-0', '0-0-1']}
+            // onSelect={onSelect}
+            onCheck={onSelect}
+            // onSelect={onSelect}
+            selectedKeys={selectedKeys}
+            fieldNames={{
+              title: 'value',
+            }}
+            treeData={treeData}
+          />
+        </div>
       </Modal>
     </>
   )

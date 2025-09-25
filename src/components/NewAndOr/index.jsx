@@ -388,9 +388,11 @@ export default function NewAndOr(props) {
     <>
       <div
         className={isFullScreen ? 'fullscreen' : ''}
-        style={{
-          minWidth: '1150px',
-        }}>
+        style={
+          {
+            // minWidth: '1150px',
+          }
+        }>
         <div className="df jcsb">
           <div className="tools">
             <Tooltip placement="bottom" title={'切换全屏'}>
