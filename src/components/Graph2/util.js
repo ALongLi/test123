@@ -28,7 +28,7 @@ export const filterGraphData = (graphData) => {
 }
 export const getData = (graphData, runtimeValueMap = {}, indicators) => {
   if (!graphData) return graphData
-  let newGraphData = graphData ? JSON.parse(graphData) : {}
+  let newGraphData = typeof graphData === 'string' ? JSON.parse(graphData) : graphData || {}
   if (newGraphData.conditions?.length > 0) {
     return prefixGraphData(newGraphData, runtimeValueMap, indicators)
   }
@@ -56,7 +56,6 @@ export const prefixGraphData = function (graphData, runtimeValueMap = {}, indica
           }
           if (leftType == 'DECISION_INDICATOR') {
             // 指标节点
-            debugger
             newRuntimeValue = indicators?.filter((item) => item.name == leftValue)?.[0]?.value
           } else {
             if (Object.keys(runtimeValueMap).length != 0) {

@@ -183,16 +183,16 @@ export default function AttrFeatTreeSelect({
     }
   }, 300)
 
-  useAsyncEffect(async () => {
-    const attrRes = await getAttrFeature({
-      masterDecisionFlowNo: '',
-      queryText: '',
-      onlyQueryAttribute: onlyQueryAttribute,
-    })
+  // useAsyncEffect(async () => {
+  //   const attrRes = await getAttrFeature({
+  //     masterDecisionFlowNo: '',
+  //     queryText: '',
+  //     onlyQueryAttribute: onlyQueryAttribute,
+  //   })
 
-    initTreeDataRef.current = attrRes?.list || []
-    setTreeData(attrRes?.list || [])
-  }, [])
+  //   initTreeDataRef.current = attrRes?.list || []
+  //   setTreeData(attrRes?.list || [])
+  // }, [])
   return (
     <>
       <TreeSelect

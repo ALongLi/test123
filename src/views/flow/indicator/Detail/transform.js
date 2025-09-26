@@ -179,7 +179,8 @@ export function formatBackDomData(rootNode, properties = {}, indicators) {
       ruleNode.collapsed = true
 
       const { name: assignName, expression } = assignmentNode
-      ruleNode.assignmentNode.expression = JSON.parse(expression)?.assignmentStatements || [{}]
+      const parseExpression = typeof expression === 'string' ? JSON.parse(expression) : expression
+      ruleNode.assignmentNode.expression = parseExpression?.assignmentStatements || [{}]
 
       return ruleNode
     }

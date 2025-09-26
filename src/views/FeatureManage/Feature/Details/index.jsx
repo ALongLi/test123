@@ -12,6 +12,7 @@ import {
   notification,
   TreeSelect,
   Modal,
+  Table,
 } from 'antd'
 import moment from 'moment'
 
@@ -80,6 +81,58 @@ const formItemLayout2 = {
 // const { Option } = Select
 const { TextArea } = Input
 
+export const replaceSubmit = (submitFn) => {
+  return async function (...args) {
+    const { body } = await replaceScript({
+      ...args[0],
+      content: args[0].scriptBody,
+    })
+    const { replaceItems, result } = body
+    if (body?.replaceItems?.length > 0) {
+      // 有替换的项
+      Modal.confirm({
+        title: '脚本中存在替换项，是否继续？',
+        icon: <ExclamationCircleOutlined />,
+        width: '800px',
+        content: (
+          <>
+            <Table
+              dataSource={replaceItems}
+              scroll={{ y: 55 * 5 }}
+              columns={[
+                {
+                  title: '待下线',
+                  dataIndex: 'originNo',
+                },
+                {
+                  title: '待下线类型',
+                  dataIndex: 'originType',
+                },
+                {
+                  title: '替代项',
+                  dataIndex: 'replaceNo',
+                },
+                {
+                  title: '替代脚本类型',
+                  dataIndex: 'replaceType',
+                },
+              ]}></Table>
+          </>
+        ),
+        okText: '一键替换',
+        cancelText: '返回修改',
+        onOk: async () => {
+          await submitFn.apply(this, [...args, result])
+        },
+        onCancel: () => {
+          // message.info('已取消')
+        },
+      })
+    } else {
+      submitFn.apply(this, args)
+    }
+  }
+}
 const Details = (props) => {
   const { details, goto, treeData, type = 'add', roles, featureEnum, currentDomain, query } = props
   // 辑器所有数据 - 特征、函数、数据视图,属性
@@ -149,19 +202,20 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
-  const submit = async (values, publish = false) => {
+  const submit = replaceSubmit(async (values, publish = false, replaceScript) => {
     let res
-
+    if (replaceScript) {
+      form.setFieldsValue({
+        scriptBody: replaceScript,
+      })
+      return
+    }
     if (values.configMark == 'Deprecated') {
       const [type, configNo] = values.replaceConfigNo.split('-')
       values.replaceConfigNo = configNo
       values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
     }
 
-    const replaceRes = await replaceScript({
-      ...values,
-    })
-    debugger
     // if (type === 'edit') {
     //   res = await updateFeature({
     //     ...values,
@@ -209,7 +263,7 @@ const Details = (props) => {
     //     key: 'error',
     //   })
     // }
-  }
+  })
   /**
    * 保存并加入待发布清单
    */
