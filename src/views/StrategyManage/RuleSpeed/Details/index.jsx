@@ -37,7 +37,12 @@ import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
-import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
+import {
+  getAllScenesForCPS,
+  getFuzzyActions,
+  replaceCondition,
+  replaceScript,
+} from '@/services/common'
 import { isCanOption } from '@/utils/member'
 import { cloneDeep, debounce } from 'lodash-es'
 import NewAndOr from '@/components/NewAndOr'
@@ -75,6 +80,58 @@ const { TextArea } = Input
 //   </div>
 // )
 
+export const replaceAndOrSubmit = (submitFn) => {
+  return async function (...args) {
+    const { body } = await replaceCondition({
+      ...args[0],
+      content: args[0].conditionExpression,
+    })
+    const { replaceItems, result } = body
+    if (body?.replaceItems?.length > 0) {
+      // 有替换的项
+      Modal.confirm({
+        title: '脚本中存在替换项，是否继续？',
+        icon: <ExclamationCircleOutlined />,
+        width: '800px',
+        content: (
+          <>
+            <Table
+              dataSource={replaceItems}
+              scroll={{ y: 55 * 5 }}
+              columns={[
+                {
+                  title: '待下线',
+                  dataIndex: 'originNo',
+                },
+                {
+                  title: '待下线类型',
+                  dataIndex: 'originType',
+                },
+                {
+                  title: '替代项',
+                  dataIndex: 'replaceNo',
+                },
+                {
+                  title: '替代脚本类型',
+                  dataIndex: 'replaceType',
+                },
+              ]}></Table>
+          </>
+        ),
+        okText: '一键替换',
+        cancelText: '返回修改',
+        onOk: async () => {
+          await submitFn.apply(this, [...args, result])
+        },
+        onCancel: () => {
+          // message.info('已取消')
+        },
+      })
+    } else {
+      submitFn.apply(this, args)
+    }
+  }
+}
 const Details = (props) => {
   const {
     details,
@@ -98,7 +155,7 @@ const Details = (props) => {
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
   // action决策配置
   const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
@@ -162,7 +219,9 @@ const Details = (props) => {
     }
     return arr
   })
-
+  const [state, setState] = useSetState({
+    details: [],
+  })
   const [selectNos, setSelectNos] = useState('')
   const [riskLevelConfigId, setRiskLevelConfigId] = useState('')
   const [sceneOpt, setSceneOpt] = useState([])
@@ -299,17 +358,13 @@ const Details = (props) => {
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
     }
-
-    await handleSubmit(values)
-  }
-  // 快速规则保存 提交接口
-  const handleSubmit = async (values) => {
-    const andOrData=await andOrRef.current.getData()
+    const andOrData = await andOrRef.current.getData()
+    debugger
     if (Array.isArray(values?.epNos)) {
       values.epNos = values?.epNos?.join()
     }
     if (andOrData?.code === '0') {
-      let res = await saveFastRule({
+      await handleSubmit({
         ...values,
         id: type === 'edit' ? details?.id : null,
         // epNos: values?.epNos?.join(),
@@ -319,21 +374,34 @@ const Details = (props) => {
         actions: actionsToParams(dataSource, actionsType),
         riskLevelConfigId: riskLevelConfigId,
       })
-      if (res.code === '0') {
-        message.success('保存成功')
-        goto('/strategy-manage/rule-speed')
-      }
-      return res
     } else {
       warning({
         title: '配置信息错误',
         content: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
     }
+    // await handleSubmit(values)
   }
-  const [state, setState] = useSetState({
-    details: [],
+  // 快速规则保存 提交接口
+  const handleSubmit = replaceAndOrSubmit(async (values, replaceStr) => {
+    if (replaceStr) {
+      debugger
+
+      setState({
+        ...details,
+        conditionExpression: replaceStr,
+      })
+
+      return false
+    }
+    let res = await saveFastRule(values)
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/strategy-manage/rule-speed')
+    }
+    return res
   })
+
   useEffect(() => {
     const { offlineKeyRules = [], conditionExpression = '', epNos = [] } = details || {}
     if (details) {

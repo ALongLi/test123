@@ -194,8 +194,14 @@ function Index(props) {
   /**
    * 提交
    */
-  const onSubmit = replaceSubmit(async () => {
-    let vals = await form.validateFields()
+  const onSubmit = replaceSubmit(async (vals, replaceScript) => {
+    // let vals = await form.validateFields()
+    if (replaceScript) {
+      form.setFieldsValue({
+        scriptContent: replaceScript,
+      })
+      return
+    }
     let res = await save({
       ...details,
       ...vals,

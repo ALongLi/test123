@@ -204,7 +204,13 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
-  const submit = replaceSubmit(async (values) => {
+  const submit = replaceSubmit(async (values, replaceScript) => {
+    if (replaceScript) {
+      form.setFieldsValue({
+        valueScript: replaceScript,
+      })
+      return
+    }
     const processCategoryCode = (path) => {
       if (!path) return null
       const levels = path.split('/').filter(Boolean)

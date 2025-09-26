@@ -138,7 +138,7 @@ export default function Detail(props) {
    * 保存
    * @param {Object} values
    */
-  const submit = replaceSubmit(async (values) => {
+  const submit = replaceSubmit(async (values, replaceScript) => {
     const type = querystring('type', location.href)
 
     if (editTableRef?.current?.isEdit()) {
@@ -146,6 +146,12 @@ export default function Detail(props) {
       return
     }
 
+    if (replaceScript) {
+      form.setFieldsValue({
+        scriptBody: replaceScript,
+      })
+      return
+    }
     let res,
       params = {
         ...values,
