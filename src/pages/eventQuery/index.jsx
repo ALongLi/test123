@@ -148,7 +148,6 @@ function Index({ roles, tenantDomain }) {
   const [conditionCollapsd, setConditionCollapsd] = useState(true)
   const [currentEventPoint, setCurrentEventPoint] = useState('') // 当前选择的事件名称
   const [selectedCustomConditions, setSelectedCustomConditions] = useState([]) // 选中的自定义条件
-  // const [selectedCustomConditions, setSelectedCustomConditions] = useState([]) // 选中的自定义条件
 
   // 批量案件库
   const [batchVisible, setBatchVisible] = useState(false)
@@ -216,58 +215,12 @@ function Index({ roles, tenantDomain }) {
   const handleCustomConditionSelect = (values) => {
     if (!currentEventPoint) return // 如果没有选择接入点，不处理
 
-    // if (!values || values.length === 0) {
-    //   setSelectedCustomConditions([])
-    //   // 保存到localStorage
-    //   localStorage.setItem(`eventQuery_customConditions_${currentEventPoint}`, JSON.stringify([]))
-    //   return
-    // }
-
     setSelectedCustomConditions(values || [])
 
     localStorage.setItem(
       `eventQuery_customConditions_${currentEventPoint}`,
       JSON.stringify(values || [])
     )
-
-    // // 获取当前选中的字段路径
-    // const currentFieldPaths = selectedCustomConditions.map((item) => item.fieldPath)
-    // // 找出被取消选择的字段
-    // const removedFieldPaths = currentFieldPaths.filter((fieldPath) => !values.includes(fieldPath))
-    // // 找出新选择的字段
-    // const newFieldPaths = values.filter((value) => !currentFieldPaths.includes(value))
-    // // 移除被取消选择的字段
-    // let updatedConditions = selectedCustomConditions.filter(
-    //   (item) => !removedFieldPaths.includes(item.fieldPath)
-    // )
-    // // 为每个新选择的字段创建条件对象
-    // const newConditions = newFieldPaths
-    //   .map((fieldPath) => {
-    //     const selectedCondition = customConditionOptions.find(
-    //       (item) => item.accessContractPath === fieldPath
-    //     )
-    //     if (selectedCondition) {
-    //       return {
-    //         id: Date.now() + Math.random(), // 确保ID唯一
-    //         fieldPath: selectedCondition.accessContractPath,
-    //         displayName: selectedCondition.displayName,
-    //         dataType: selectedCondition.dataType,
-    //         operator: 'eq', // 默认选择等于操作符
-    //         value: '',
-    //         rangeStart: '', // 范围开始值
-    //         rangeEnd: '', // 范围结束值
-    //       }
-    //     }
-    //     return null
-    //   })
-    //   .filter(Boolean)
-    // const newSelectedConditions = [...updatedConditions, ...newConditions]
-    // setSelectedCustomConditions(newSelectedConditions)
-    // // 保存到localStorage
-    // localStorage.setItem(
-    //   `eventQuery_customConditions_${currentEventPoint}`,
-    //   JSON.stringify(newSelectedConditions)
-    // )
   }
 
   // 处理自定义条件值变化
@@ -294,10 +247,10 @@ function Index({ roles, tenantDomain }) {
     }
 
     // 保存到localStorage
-    localStorage.setItem(
-      `eventQuery_customConditions_opts_${currentEventPoint}`,
-      JSON.stringify(cpQueryMapRef.current)
-    )
+    // localStorage.setItem(
+    //   `eventQuery_customConditions_opts_${currentEventPoint}`,
+    //   JSON.stringify(cpQueryMapRef.current)
+    // )
 
     setSelectedCustomConditions([...selectedCustomConditions])
   }
