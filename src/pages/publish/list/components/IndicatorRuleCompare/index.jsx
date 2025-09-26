@@ -290,6 +290,35 @@ export default function IndicatorRuleCompare({
                   )
                 }
                 return '决策指标'
+              } else if (NODE_TYPE.RECOGNITION_SET == data.nodeData.type) {
+                if (data.busiData.desc) {
+                  let treeNoDescList = []
+                  data.busiData?.recogniList?.forEach((item) => {
+                    treeNoDescList.push(item.desc)
+                  })
+                  return (
+                    <div className="pt10 pb10">
+                      <div className="mt10 mb10">{data.busiData.desc}</div>
+                      {/* <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
+                      {data.busiData?.recogniList.map((item, index) => {
+                        return (
+                          <a
+                            className="db custom-event"
+                            key={`treeNoDescList_${index}`}
+                            // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                            onClick={() => {
+                              nodeDbClick(nodeId, data, flow, item.treeNo)
+                            }}>
+                            {`${item.treeNo}`}
+                          </a>
+                        )
+                      })}
+                    </div>
+                  )
+                }
+                return '识别集'
+              } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
+                return data.busiData.desc || '决策子流'
               }
             },
           })
@@ -376,6 +405,35 @@ export default function IndicatorRuleCompare({
                 )
               }
               return '决策指标'
+            } else if (NODE_TYPE.RECOGNITION_SET == data.nodeData.type) {
+              if (data.busiData.desc) {
+                let treeNoDescList = []
+                data.busiData?.recogniList?.forEach((item) => {
+                  treeNoDescList.push(item.desc)
+                })
+                return (
+                  <div className="pt10 pb10">
+                    <div className="mt10 mb10">{data.busiData.desc}</div>
+                    {/* <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
+                    {data.busiData?.recogniList.map((item, index) => {
+                      return (
+                        <a
+                          className="db custom-event"
+                          key={`treeNoDescList_${index}`}
+                          // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                          onClick={() => {
+                            nodeDbClick(nodeId, data, flow, item.treeNo)
+                          }}>
+                          {`${item.treeNo}`}
+                        </a>
+                      )
+                    })}
+                  </div>
+                )
+              }
+              return '识别集'
+            } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
+              return data.busiData.desc || '决策子流'
             }
           },
         })

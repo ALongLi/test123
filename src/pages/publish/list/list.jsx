@@ -1509,6 +1509,7 @@ class List extends MyBasePage {
     } = this.state
     console.log('this.state--弹窗打开', this.state)
     const { publishRedux } = this.props
+    debugger
     console.log('this.props---', this.props, publishColummns)
     let childElem = <></>
     switch (modalViewType) {
@@ -1621,7 +1622,7 @@ class List extends MyBasePage {
           // 旁路验证任务详情 查看弹窗
           childElem = (
             <ModalView
-              title={`${this.pageTitle}详情`}
+              title={`${currentTar?.releaseTarNo} ${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
               ref={this.MyModalRef}>
@@ -1712,7 +1713,7 @@ class List extends MyBasePage {
           //旁路验证任务页面进入的
           childElem = (
             <ModalView
-              title={`${this.pageTitle}详情`}
+              title={`${currentTar?.releaseTarNo} ${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
               ref={this.MyModalRef}>
