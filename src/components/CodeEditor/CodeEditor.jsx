@@ -662,6 +662,7 @@ export default function CodeEditor(props) {
   }
 
   const openSideDetail = (item) => {
+    debugger
     // let label = item.label
     let label = labelFormat(item.label)
     if (funcType != 4) {

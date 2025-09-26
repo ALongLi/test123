@@ -95,7 +95,7 @@ export default function IndicatorRuleCompare({
           rightParamdata = Object.assign({}, rightData)
           if (leftData.busiData.expression) {
             //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
-            const assignList = JSON.parse(leftData.busiData.expression).assignmentStatements
+            const assignList = leftData.busiData.expression.assignmentStatements
 
             const list = []
             await assignList.myForEach(async (item) => {
@@ -130,7 +130,7 @@ export default function IndicatorRuleCompare({
 
           if (rightData.busiData.expression) {
             //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
-            const assignList = JSON.parse(rightData.busiData.expression).assignmentStatements
+            const assignList = rightData.busiData.expression.assignmentStatements
 
             const list = []
             await assignList.myForEach(async (item) => {
