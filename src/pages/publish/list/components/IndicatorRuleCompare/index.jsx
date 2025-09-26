@@ -610,7 +610,7 @@ export default function IndicatorRuleCompare({
                 <div className="fwb mb10">配置信息</div>
                 <Col span={24} style={{ overflowY: 'auto' }}>
                   <NewAndOr
-                    data={clickNode.leftData.busiData.expressionJson}
+                    data={JSON.stringify(clickNode.rightData.busiData.expressionJson)}
                     nodeType={clickNode?.leftData?.nodeData?.type}
                     masterFlowNo={details.masterDecisionFlowNo}
                     // configNo={ruleNo}
@@ -653,7 +653,7 @@ export default function IndicatorRuleCompare({
                 <div className="fwb mb10">配置信息</div>
                 <Col span={24} style={{ overflowY: 'auto' }}>
                   <NewAndOr
-                    data={clickNode.leftData.busiData.expressionJson}
+                    data={JSON.stringify(clickNode.rightData.busiData.expressionJson)}
                     nodeType={clickNode?.leftData?.nodeData?.type}
                     masterFlowNo={details.masterDecisionFlowNo}
                     // configNo={ruleNo}

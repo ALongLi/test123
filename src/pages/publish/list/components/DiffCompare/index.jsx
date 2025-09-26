@@ -517,7 +517,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24} style={{ overflowY: 'auto' }}>
                 <NewAndOr
-                  data={clickNode.leftData.busiData.expressionJson}
+                  data={JSON.stringify(clickNode.rightData.busiData.expressionJson)}
                   nodeType={clickNode?.leftData?.nodeData?.type}
                   masterFlowNo={details.masterDecisionFlowNo}
                   // configNo={ruleNo}
@@ -565,7 +565,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24} style={{ overflowY: 'auto' }}>
                 <NewAndOr
-                  data={clickNode.rightData.busiData.expressionJson}
+                  data={JSON.stringify(clickNode.rightData.busiData.expressionJson)}
                   nodeType={clickNode?.rightData?.nodeData?.type}
                   masterFlowNo={details.masterDecisionFlowNo}
                   // configNo={ruleNo}
