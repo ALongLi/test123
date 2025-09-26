@@ -1391,7 +1391,18 @@ const nseRouteList = [
             role: ['M00000032'],
             element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
           },
-
+          {
+            path: 'strategy-manage/decision-point/details',
+            label: '决策分详情',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/details')),
+          },
+          {
+            path: 'strategy-manage/decision-point/detailsView',
+            label: '决策分查看',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/detailsView')),
+          },
           {
             path: 'basicconfig/token-manage',
             label: 'Token管理',

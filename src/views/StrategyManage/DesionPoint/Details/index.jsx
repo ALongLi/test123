@@ -1,0 +1,119 @@
+/*
+ * 决策分管理 - 编辑/新建视图 占位
+ */
+import React, { useRef, useState } from 'react'
+import { Button, Card, Form, Input, Select } from 'antd'
+import { EditableProTable } from '@ant-design/pro-table'
+
+const { TextArea } = Input
+const { Option } = Select
+
+export default function Details(props) {
+    const { type = 'edit', details = {}, goto } = props
+    const [form] = Form.useForm()
+    const [formTable] = Form.useForm()
+    const editorFormRefTP = useRef()
+    const [editableKeys, setEditableKeys] = useState([])
+    const [dataSourceDes, setDataSourceDes] = useState(
+        (details?.descriptions || []).map((d, i) => ({ ...d, id: `00${i + 1}` }))
+    )
+
+    const columnsDesicion = [
+        {
+            title: '决策分',
+            dataIndex: 'levelRange',
+            formItemProps: { rules: [{ required: true, message: '请输入决策分' }] },
+            fieldProps: { placeholder: '[200,+)、100' },
+        },
+        {
+            title: '决策结果名称',
+            dataIndex: 'code',
+            formItemProps: { rules: [{ required: true, message: '请输入结果名称' }] },
+            fieldProps: { placeholder: 'pass、reject、valid' },
+        },
+        {
+            title: '决策结果描述',
+            dataIndex: 'name',
+            formItemProps: { rules: [{ required: true, message: '请输入结果描述' }] },
+            fieldProps: { placeholder: '通过、拒绝' },
+        },
+        {
+            title: '操作',
+            valueType: 'option',
+            render: (text, record, _, action) => [
+                <a key="editable" onClick={() => action?.startEditable?.(record.id)}>
+                    编辑
+                </a>,
+                <a
+                    key="delete"
+                    onClick={() => {
+                        const newData = dataSourceDes.filter((item) => item.id !== record.id)
+                        setDataSourceDes(newData)
+                        form.setFieldsValue({ descriptions: newData })
+                    }}>
+                    删除
+                </a>,
+            ],
+        },
+    ]
+
+    const handleSubmit = async () => {
+        const fieldsValue = await form.validateFields()
+        await formTable.validateFields()
+        const payload = {
+            ...fieldsValue,
+            descriptions: (fieldsValue.descriptions || []).map(({ id, ...rest }) => rest),
+            id: details?.id || '',
+        }
+        // TODO: 调用保存接口 riskLevelSave；发布单流程在页面外触发
+        console.log('占位提交: ', payload)
+    }
+
+    return (
+        <Card bordered={false}>
+            <Form form={form} initialValues={{ ...details, descriptions: dataSourceDes }} layout="vertical">
+                <Form.Item name="epNos" label="接入点">
+                    <Select placeholder="请选择接入点" mode="multiple" allowClear>
+                        {(details?.epNos || []).map((v) => (
+                            <Option key={v} value={v}>
+                                {v}
+                            </Option>
+                        ))}
+                    </Select>
+                </Form.Item>
+                <Form.Item name="remark" label="备注">
+                    <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                </Form.Item>
+                <Form.Item name="descriptions" label="分数说明">
+                    <EditableProTable
+                        rowKey="id"
+                        editableFormRef={editorFormRefTP}
+                        value={dataSourceDes}
+                        onChange={setDataSourceDes}
+                        recordCreatorProps={{
+                            position: 'bottom',
+                            newRecordType: 'dataSource',
+                            record: () => ({ id: `0${Date.now()}` }),
+                            creatorButtonText: '新增分数说明项',
+                        }}
+                        columns={columnsDesicion}
+                        editable={{
+                            type: 'multiple',
+                            form: formTable,
+                            editableKeys,
+                            onChange: setEditableKeys,
+                            actionRender: (row, config, defaultDom) => [defaultDom.delete || defaultDom.cancel],
+                        }}
+                        controlled
+                        bordered
+                    />
+                </Form.Item>
+                <div style={{ textAlign: 'right' }}>
+                    <Button type="primary" onClick={handleSubmit}>
+                        保存（占位）
+                    </Button>
+                </div>
+            </Form>
+        </Card>
+    )
+} 

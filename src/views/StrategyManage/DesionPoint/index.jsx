@@ -18,9 +18,10 @@ import { Button, message, Modal, Tooltip } from 'antd'
 import React, { useRef, useState } from 'react'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
-import EditModal from '../Modal/EditModal'
+// 弹窗改为独立页面，删除旧的 EditModal 引用
 import { useSelector } from 'react-redux'
 import { getEnumMap, getNewEnumMap } from '@/utils'
+import Apply from '@/components/Apply'
 
 function TableList(props) {
   const {
@@ -30,14 +31,17 @@ function TableList(props) {
     eventPoint: { list },
     eventPointRead,
     eventPointWrite,
+    goto,
   } = props
-  const [createModalVisible, setCreateModalVisible] = useState(false)
-  const [demandFormValues, setDemandFormValues] = useState({}) // 新建 编辑弹窗的数据
-  const [type, setType] = useState('') //  弹窗类型
+  // 改为页面跳转，不再使用弹窗
   const [expandedRowKeys, setExpandedRowKeys] = useState([]) // 表格下拉
   const [isExpanded, setisExpanded] = useState(false) //  表格下拉伸缩
   const actionRef = useRef()
   const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('online') // online/offline
+  const onSelectChange = (keys) => setSelectedRowKeys(keys)
   // 接入点枚举值处理
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
@@ -113,7 +117,7 @@ function TableList(props) {
             <a
               key="edit"
               onClick={() => {
-                onEdit(record)
+                goto && goto(`/strategy-manage/decision-point/details?id=${record.id}`)
               }}>
               编辑
             </a>
@@ -139,12 +143,9 @@ function TableList(props) {
    * 编辑
    * @param {object} record
    */
-  const onEdit = async (record) => {
-    setType('edit')
-    setCreateModalVisible(true)
-    setDemandFormValues(record)
-  }
-  const onDelete = (id) => {
+  // 页面跳转后不再需要 onEdit
+  const onDelete = (ids) => {
+    const idList = Array.isArray(ids) ? ids : [ids]
     Modal.confirm({
       title: '确认删除吗？',
       icon: <ExclamationCircleOutlined />,
@@ -153,7 +154,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         let res = await riskLevelDel({
-          ids: [id],
+          ids: idList,
         })
         if (res.code === '0') {
           message.success('删除成功')
@@ -167,20 +168,27 @@ function TableList(props) {
   /**
    * 修改保存
    */
-  const onSubmit = async (values) => {
-    let res
-    if (type === 'edit') {
-      res = await riskLevelSave(values)
-    } else if (type === 'add') {
-      res = await riskLevelSave(values)
-    }
-    if (res.code === '0') {
-      setCreateModalVisible(false)
-      await actionRef.current.reload()
-      await dispatch(getDecisionCode())
-      message.success('保存成功')
-    }
+  // 保存逻辑改为在编辑页处理
+
+  // 批量操作占位实现
+  const handleBatchAddRelease = async () => {
+    // TODO: 替换为真实批量添加到待验证清单接口
+    message.success('已占位：批量添加到待验证清单')
   }
+  const handleOnline = () => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }
+  const handleOffline = () => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }
+  const handleBatchONOFF = async () => {
+    // TODO: 替换为真实批量上线/下线接口
+    setBatchVisible(false)
+    message.success(`已占位：批量${batchType === 'online' ? '上线' : '下线'}提交`)
+  }
+
   const nestedColumns = [
     {
       title: '决策分',
@@ -239,12 +247,6 @@ function TableList(props) {
           }
           delete relParams.current
           return getRiskLevelList(relParams)
-          // const body = await getRiskLevelList(relParams)
-          // return {
-          //   data: body?.data || [],
-          //   success: true,
-          //   total: body?.totalCount || 0,
-          // }
         }}
         columns={initColumns}
         pagination={{
@@ -262,36 +264,60 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['risk_level:edit', 'B00000062'])}
               onClick={() => {
-                setDemandFormValues({})
-                setType('add')
-                setCreateModalVisible(true)
+                goto && goto(`/strategy-manage/decision-point/details?type=add`)
               }}>
               新建
             </Button>,
           ],
         }}
-        manualRequest={false} // 	是否需要手动触发首次请求, 配置为true不能隐藏搜索表单
+        manualRequest={false} //  是否需要手动触发首次请求
         expandable={{
           expandedRowRender,
-
           expandedRowKeys,
-          // onExpand: handleExpand,
           onExpandedRowsChange: (expandedRows) => {
             setExpandedRowKeys(expandedRows)
           },
-        }}></ProTable>
+        }}
+        rowSelection={{ selectedRowKeys, onChange: onSelectChange }}
+        tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = []
+          if (isCanOption(roles, ['risk_level:edit', 'B00000062'])) {
+            arr.push(
+              ...[
+                <Button key="online" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                  批量申请上线
+                </Button>,
+                <Button key="offline" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                  批量申请下线
+                </Button>,
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+            arr.push(
+              <Button key="publish" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
+                批量添加到待验证清单
+              </Button>
+            )
+          }
+          if (isCanOption(roles, ['risk_level:delete', 'B00000063'])) {
+            arr.push(
+              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={() => onDelete(selectedRowKeys)}>
+                批量删除
+              </Button>
+            )
+          }
+          return arr
+        }}
+      ></ProTable>
 
-      <EditModal
-        createModalVisible={createModalVisible}
-        demandFormValues={demandFormValues}
-        setCreateModalVisible={setCreateModalVisible}
-        list={eventPointWrite?.writeList}
-        onSubmit={onSubmit}
-        type={type}
-        onCancel={() => {
-          setDemandFormValues({})
-          setCreateModalVisible(false)
-        }}></EditModal>
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
     </>
   )
 }

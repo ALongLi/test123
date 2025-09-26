@@ -1,7 +1,7 @@
 /**
  * 策略平台相关接口
  */
-import { requestNSE as request,get,post } from '@/config/request'
+import { requestNSE as request, get, post } from '@/config/request'
 //  规则分类-列表
 export async function getRuleCategoryList(param) {
   let res = await request({
@@ -51,7 +51,7 @@ export async function deleteRuleCategoryById(param) {
   })
 }
 // 规则分类-树形下拉框
-export async function getRuleCategoryTreeData(param,ctx) {
+export async function getRuleCategoryTreeData(param, ctx) {
   return request(
     {
       url: `ruleCategory/treeData`,
@@ -111,7 +111,7 @@ export async function deleteDecisionCodeById(param) {
   })
 }
 // 决策码管理-树形下拉框
-export async function getDecisionCodeTreeData(param,ctx) {
+export async function getDecisionCodeTreeData(param, ctx) {
   return request(
     {
       url: `decisionCode/treeData`,
@@ -186,7 +186,7 @@ export async function riskLevelDel(param) {
 }
 
 // 决策分管理 -- 编辑回显详情
-export async function  getRiskLevelDetail(param) {
+export async function getRiskLevelDetail(param) {
   return request({
     url: `riskLevel/detail/${param.id}`,
     method: 'GET',
@@ -206,6 +206,50 @@ export function getDetailByEpNo(epNo) {
     params: {
       epNo,
     },
+    showMsg: true,
+  })
+}
+
+// 决策分管理 - 批量上线 占位
+export async function riskLevelBatchOnline(param) {
+  // TODO: 接口未确定，先占位
+  return request({
+    url: 'riskLevel/batchOnline',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
+// 决策分管理 - 批量下线 占位
+export async function riskLevelBatchOffline(param) {
+  // TODO: 接口未确定，先占位
+  return request({
+    url: 'riskLevel/batchOffline',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
+// 决策分管理 - 历史版本列表 占位
+export async function riskLevelHistoryList(param) {
+  // TODO: 接口未确定，先占位
+  return request({
+    url: 'riskLevel/history/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
+// 决策分管理 - 历史版本回滚 占位
+export async function riskLevelHistoryRollback(param) {
+  // TODO: 接口未确定，先占位
+  return request({
+    url: 'riskLevel/history/rollback',
+    method: 'POST',
+    param,
     showMsg: true,
   })
 }
