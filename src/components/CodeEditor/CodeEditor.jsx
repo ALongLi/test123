@@ -854,7 +854,7 @@ export default function CodeEditor(props) {
                   onClick={() => {
                     changeInsert(item.insertText)
                   }}>
-                  插入
+                  {item.replaceConfigNo ? '插入替代配置' : '插入'}
                 </a>,
               ]}>
               {/* <p className="list_item"> {item.label}</p> */}

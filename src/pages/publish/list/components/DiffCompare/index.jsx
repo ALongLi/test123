@@ -47,7 +47,6 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                 ruleVersion,
                 type: ruleCartType,
               })
-              debugger
               setIndicatorRuleState({
                 indicatorRuleVisible: true,
                 details: body,
@@ -259,6 +258,8 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               )
             }
             return '决策指标'
+          } else if (NODE_TYPE.DECISION_FLOW == data.nodeData.type) {
+            return data.busiData.desc || '主决策流'
           }
         },
       })
@@ -330,6 +331,8 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               )
             }
             return '决策指标'
+          } else if (NODE_TYPE.DECISION_FLOW == data.nodeData.type) {
+            return data.busiData.desc || '主决策流'
           }
         },
       })

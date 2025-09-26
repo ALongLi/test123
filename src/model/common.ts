@@ -1,7 +1,7 @@
 import service, { get } from '@/services/request'
 import { urlTypeEnum } from '@/utils'
 import * as clogging from '@/utils/clogging'
-import {PageNameEnum} from '@/config/pageName'
+import { PageNameEnum } from '@/config/pageName'
 
 interface EventPoint {
   key: string
@@ -11,20 +11,21 @@ interface EventPoint {
 }
 
 async function getEnumOld() {
-  const urlType=urlTypeEnum.OLD
-  let platForm = await get({url: 'configs/common/getPlatform',urlType})
+  const urlType = urlTypeEnum.OLD
+  let platForm = await get({ url: 'configs/common/getPlatform', urlType })
   platForm = formatBaseList(platForm).body
 
-  let cartType = await get({url: 'configs/common/getRuleCartType',urlType}) || {}
+  let cartType = (await get({ url: 'configs/common/getRuleCartType', urlType })) || {}
   cartType = formatBaseList(cartType).body
 
-  let ruleGroup = await get({url: 'configs/common/getRuleGroup',urlType}) || {}
+  let ruleGroup = (await get({ url: 'configs/common/getRuleGroup', urlType })) || {}
   ruleGroup = formatBaseList(ruleGroup).body
 
-  let releaseTarStatus = await get({url: 'configs/common/getRuleReleaseTarStatus',urlType}) || {}
+  let releaseTarStatus =
+    (await get({ url: 'configs/common/getRuleReleaseTarStatus', urlType })) || {}
   releaseTarStatus = formatBaseList(releaseTarStatus).body
 
-  let historyType = await get({url: 'configs/common/getHistoryType',urlType}) || {}
+  let historyType = (await get({ url: 'configs/common/getHistoryType', urlType })) || {}
   historyType = formatBaseList(historyType).body
 
   const cartTypeMap = formatToObj(cartType)
@@ -47,22 +48,23 @@ async function getEnumOld() {
 }
 
 async function getEnumNSE() {
-  let platForm = await get({ url: 'common/platForms'})
+  let platForm = await get({ url: 'common/platForms' })
   platForm = formatBaseList(platForm).body
 
-  let cartType = await service({ url: 'common/ruleCartType'})
+  let cartType = await service({ url: 'common/ruleCartType' })
   cartType = formatBaseList(cartType).body
 
-  let ruleGroup = await service({ url: 'common/ruleGroups'})
+  let ruleGroup = await service({ url: 'common/ruleGroups' })
   ruleGroup = formatBaseList(ruleGroup).body
 
-  let releaseTarStatus = await service({ url: 'common/ruleReleaseTarStatus'})
+  let releaseTarStatus = await service({ url: 'common/ruleReleaseTarStatus' })
   releaseTarStatus = formatBaseList(releaseTarStatus).body
 
-  let historyType = await service({ url: 'common/historyType'})
+  let historyType = await service({ url: 'common/historyType' })
   historyType = formatBaseList(historyType).body
 
   const cartTypeMap = formatToObj(cartType)
+  debugger
   const releaseStatusMap = formatToObj(releaseTarStatus)
   const historyTypeMap = formatToObj(historyType)
   const ruleGroupMap = formatToObj(ruleGroup)
@@ -82,11 +84,11 @@ async function getEnumNSE() {
 }
 
 export async function getCommonData(publishType) {
-  let commEnum={}
+  let commEnum = {}
   if (publishType == '0') {
-    commEnum=await getEnumNSE()
+    commEnum = await getEnumNSE()
   } else {
-    commEnum=await getEnumOld()
+    commEnum = await getEnumOld()
   }
   return commEnum
 }
@@ -125,9 +127,9 @@ export async function getEventPoint() {
     }
   } catch (e) {
     clogging.custom({
-      type:"error",
-      title:"获取eventpoint错误",
-      message:e.message
+      type: 'error',
+      title: '获取eventpoint错误',
+      message: e.message,
     })
     return {
       map: {},

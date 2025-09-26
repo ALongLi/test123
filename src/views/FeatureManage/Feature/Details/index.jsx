@@ -43,6 +43,7 @@ import ProForm, {
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import AuthWrapper from '@/components/AuthWrapper/index'
 import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { replaceScript } from '@/services/common'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -156,53 +157,58 @@ const Details = (props) => {
       values.replaceConfigNo = configNo
       values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
     }
-    if (type === 'edit') {
-      res = await updateFeature({
-        ...values,
-      })
-    } else if (type === 'add' || type === 'copy') {
-      res = await saveFeature({
-        ...values,
-        fname: values?.fname?.toLowerCase(),
-      })
-    }
-    if (res.code === '0') {
-      if (publish) {
-        //加入待发布清单
-        let { code } = await batchAddRelease([
-          {
-            ruleCartType: 'FEATURE',
-            ruleNo: values?.fname,
-          },
-        ])
-        if (code == 0) {
-          message.success('保存并加入发布清单成功')
-          goto('/feature-manage/feature')
-        }
-      } else {
-        message.success('保存成功')
-        goto('/feature-manage/feature')
-      }
-    } else if (res.code == '-5') {
-      Modal.info({
-        title: '保存成功',
-        content: (
-          <div>
-            <div> {res.message} </div>
-          </div>
-        ),
-        onOk: () => {
-          goto('/feature-manage/feature')
-        },
-      })
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
-    }
+
+    const replaceRes = await replaceScript({
+      ...values,
+    })
+    debugger
+    // if (type === 'edit') {
+    //   res = await updateFeature({
+    //     ...values,
+    //   })
+    // } else if (type === 'add' || type === 'copy') {
+    //   res = await saveFeature({
+    //     ...values,
+    //     fname: values?.fname?.toLowerCase(),
+    //   })
+    // }
+    // if (res.code === '0') {
+    //   if (publish) {
+    //     //加入待发布清单
+    //     let { code } = await batchAddRelease([
+    //       {
+    //         ruleCartType: 'FEATURE',
+    //         ruleNo: values?.fname,
+    //       },
+    //     ])
+    //     if (code == 0) {
+    //       message.success('保存并加入发布清单成功')
+    //       goto('/feature-manage/feature')
+    //     }
+    //   } else {
+    //     message.success('保存成功')
+    //     goto('/feature-manage/feature')
+    //   }
+    // } else if (res.code == '-5') {
+    //   Modal.info({
+    //     title: '保存成功',
+    //     content: (
+    //       <div>
+    //         <div> {res.message} </div>
+    //       </div>
+    //     ),
+    //     onOk: () => {
+    //       goto('/feature-manage/feature')
+    //     },
+    //   })
+    // } else {
+    //   notification['error']({
+    //     message: '保存失败!!!',
+    //     description: res.message,
+    //     duration: 5,
+    //     key: 'error',
+    //   })
+    // }
   }
   /**
    * 保存并加入待发布清单
@@ -553,8 +559,7 @@ const Details = (props) => {
             </Col>
           </Row>
         )}
-        <div className={styles.fmDetails_footer}>
-          <div className={styles.fmDetails_footer_left}></div>
+        <div className="details_footer">
           <Space size={'large'}>
             <AuthWrapper auth="B00000074">
               <Button

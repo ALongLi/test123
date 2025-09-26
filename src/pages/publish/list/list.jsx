@@ -1013,6 +1013,7 @@ class List extends MyBasePage {
     const urlForLink = qconfigData.common.urlForLink
     let data = []
     const teamdesc = currentTar.team ? MapObj.ruleGroupMap[currentTar.team] : ''
+    debugger
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
       const ruleCartType = item.historyId.type

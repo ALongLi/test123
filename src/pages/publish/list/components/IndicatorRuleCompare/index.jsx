@@ -262,6 +262,34 @@ export default function IndicatorRuleCompare({
                 return data.busiData.desc || 'default'
               } else if (NODE_TYPE.ASSIGN == data.nodeData.type) {
                 return data.busiData.desc || '赋值'
+              } else if (NODE_TYPE.DECISION_FLOW == data.nodeData.type) {
+                return data.busiData.desc || '主决策流'
+              } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
+                return data.busiData.desc || '深度规则集'
+              } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
+                const decisionIndicatorRules = data.busiData.decisionIndicatorRules || []
+                if (data.busiData.desc) {
+                  return (
+                    <div className="pt10 pb10">
+                      <div className="mt10 mb10">{data.busiData.desc}</div>
+                      <div className="c006705 fwb">指标明细</div>
+                      {decisionIndicatorRules?.map((item, index) => {
+                        return (
+                          <a
+                            className="db custom-event"
+                            key={`indicatorList_${index}`}
+                            // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                            onClick={() => {
+                              nodeDbClick(nodeId, data, flow, item.indicatorRuleNo)
+                            }}>
+                            {`${item.indicatorRuleNo}`}
+                          </a>
+                        )
+                      })}
+                    </div>
+                  )
+                }
+                return '决策指标'
               }
             },
           })
@@ -320,6 +348,34 @@ export default function IndicatorRuleCompare({
               return data.busiData.desc || 'default'
             } else if (NODE_TYPE.ASSIGN == data.nodeData.type) {
               return data.busiData.desc || '赋值'
+            } else if (NODE_TYPE.DECISION_FLOW == data.nodeData.type) {
+              return data.busiData.desc || '主决策流'
+            } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
+              return data.busiData.desc || '深度规则集'
+            } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
+              const decisionIndicatorRules = data.busiData.decisionIndicatorRules || []
+              if (data.busiData.desc) {
+                return (
+                  <div className="pt10 pb10">
+                    <div className="mt10 mb10">{data.busiData.desc}</div>
+                    <div className="c006705 fwb">指标明细</div>
+                    {decisionIndicatorRules?.map((item, index) => {
+                      return (
+                        <a
+                          className="db custom-event"
+                          key={`indicatorList_${index}`}
+                          // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                          onClick={() => {
+                            nodeDbClick(nodeId, data, flow, item.indicatorRuleNo)
+                          }}>
+                          {`${item.indicatorRuleNo}`}
+                        </a>
+                      )
+                    })}
+                  </div>
+                )
+              }
+              return '决策指标'
             }
           },
         })
