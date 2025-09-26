@@ -664,9 +664,9 @@ export default function CodeEditor(props) {
   const openSideDetail = (item) => {
     debugger
     // let label = item.label
-    let label = labelFormat(item.label)
+    // let label = labelFormat(item.label)
     if (funcType != 4) {
-      window.open(`${detailLinks[funcType]}${label}`)
+      window.open(`${detailLinks[funcType]}${item.code}`)
     } else {
       Modal.info({
         title: '描述信息',
@@ -684,7 +684,7 @@ export default function CodeEditor(props) {
             columns={[
               {
                 title: '视图名称',
-                dataIndex: 'label',
+                dataIndex: 'code',
                 copyable: true,
               },
               {

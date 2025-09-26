@@ -20,7 +20,7 @@ import {
   Collapse,
   Tooltip,
   TreeSelect,
-  notification
+  notification,
 } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import {
@@ -42,8 +42,14 @@ import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
-import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories, getEnum } from '@/services/cp-manager'
+import {
+  batchAddRelease,
+  getAttributeCategoryEnumTree,
+  getAllCategories,
+  getEnum,
+} from '@/services/cp-manager'
 import './index.scss'
+import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
 const FormItem = Form.Item
 const { Panel } = Collapse
 const layout = {
@@ -80,11 +86,11 @@ const { Option } = Select
 const { TextArea } = Input
 const attributeType = 'Single'
 const convertCategoryToPath = (categoryObj) => {
-  if (!categoryObj) return '';
+  if (!categoryObj) return ''
   return [categoryObj.firstLevel, categoryObj.secondLevel, categoryObj.thirdLevel]
     .filter(Boolean)
-    .join('/');
-};
+    .join('/')
+}
 
 const Details = (props) => {
   const {
@@ -125,7 +131,7 @@ const Details = (props) => {
       const res = await getAttributeCategoryEnumTree()
       const res2 = await getAllCategories()
       if (res.code === '0' && res2.code === '0') {
-        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
+        const treeData = convertCategoriesToTreeData(res.body, res2.body) // 传入枚举数据
         setAttributeCategoryEnumTree(treeData)
       }
     }
@@ -151,11 +157,7 @@ const Details = (props) => {
     if (Array.isArray(selectObj) && selectObj?.length > 0) {
       const convertCategoryToPath = (categoryObj) => {
         if (!categoryObj) return ''
-        return [
-          categoryObj.firstLevel,
-          categoryObj.secondLevel,
-          categoryObj.thirdLevel
-        ]
+        return [categoryObj.firstLevel, categoryObj.secondLevel, categoryObj.thirdLevel]
           .filter(Boolean)
           .join('/')
       }
@@ -170,11 +172,9 @@ const Details = (props) => {
     }
   }
 
-
-
   // 模糊查询属性字典 --end
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
@@ -186,7 +186,7 @@ const Details = (props) => {
 
       //为啥加这个判断？以下情况:在新增页面时，1.进入页面 无epNo,此接口调用了返回的场景枚举为空，2.此时选了cp点之后，返回场景枚举
       // 有时候会遇到，2先返回，1后返回，此时场景的枚举为空
-      if(details?.epNo){ 
+      if (details?.epNo) {
         const resScenes = await getAllScenesInCp({ epNo: details?.epNo })
         const { body = [] } = resScenes
         if (resScenes.code == '0') {
@@ -204,14 +204,14 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
-  const submit = async (values) => {
+  const submit = replaceSubmit(async (values) => {
     const processCategoryCode = (path) => {
-      if (!path) return null;
-      const levels = path.split('/').filter(Boolean);
+      if (!path) return null
+      const levels = path.split('/').filter(Boolean)
       return {
         firstLevel: levels[0] || undefined,
         secondLevel: levels[1] || undefined,
-        thirdLevel: levels[2] || undefined
+        thirdLevel: levels[2] || undefined,
       }
     }
 
@@ -221,21 +221,23 @@ const Details = (props) => {
       ...values,
       code: type === 'edit' ? details?.code : undefined,
       id: type === 'edit' ? details?.id : undefined,
-      multiLevelCategory
+      multiLevelCategory,
     })
     if (res.code === '0') {
       message.success('保存成功')
       goto(gotoUrl)
-    }else if(res.code=='-5'){
+    } else if (res.code == '-5') {
       Modal.info({
-        title:"保存成功",
-        content:<div>
-          <div> {res.message} </div>
-         </div>,
-        onOk:()=>{
+        title: '保存成功',
+        content: (
+          <div>
+            <div> {res.message} </div>
+          </div>
+        ),
+        onOk: () => {
           goto(gotoUrl)
-        }
-      })      
+        },
+      })
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -244,7 +246,7 @@ const Details = (props) => {
         key: 'error',
       })
     }
-  }
+  })
   /**
    * 暂存
    */
@@ -356,7 +358,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          multiLevelCategory: convertCategoryToPath(details.multiLevelCategory)
+          multiLevelCategory: convertCategoryToPath(details.multiLevelCategory),
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -576,7 +578,7 @@ const Details = (props) => {
               // min={1}
               copyIconProps={false}
               deleteIconProps={false}
-            // deleteIconProps={{tooltipText: '删除' }}
+              // deleteIconProps={{tooltipText: '删除' }}
             >
               {(f, index, action) => {
                 console.log('详情回显', f, index, action)

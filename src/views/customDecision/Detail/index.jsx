@@ -8,7 +8,7 @@ import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-desig
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { check, create, edit, view } from '@/services/custom-decision'
-import {getAllScenesForCPS} from '@/services/common'
+import { getAllScenesForCPS } from '@/services/common'
 import { compile, parse } from '@/services/script'
 import { getNewEnumMap } from '@/utils'
 import { checkQualified } from '@/utils/common'
@@ -18,6 +18,7 @@ import styles from './index.module.scss'
 
 import { getEditorData } from '@/services/feature-manage'
 import { useSetState } from 'ahooks'
+import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
 
 const FormItem = Form.Item
 const layout = {
@@ -41,7 +42,7 @@ const customLayout = {
 }
 
 export default function Detail(props) {
-  const { goto, type,query } = props
+  const { goto, type, query } = props
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const currentDomain = useSelector(({ common }) => common?.userInfo?.currentDomain)
 
@@ -49,7 +50,7 @@ export default function Detail(props) {
 
   const [details, setDetails] = useState({})
   const [detailId, setDetailId] = useState()
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const [scenes, setScenes] = useState({ list: [], map: {} })
 
   const editTableRef = useRef()
 
@@ -99,11 +100,11 @@ export default function Detail(props) {
         setDetails(body || {})
         form.setFieldsValue({
           ...body,
-          sceneCodes:body.sceneCodes || []
+          sceneCodes: body.sceneCodes || [],
         })
         setDetailId(body?.id)
 
-        if (['edit','copy'].includes(type)) {
+        if (['edit', 'copy'].includes(type)) {
           let dvScopeTypes = []
           let res = await getEditorData({
             dvScopeTypes,
@@ -121,8 +122,13 @@ export default function Detail(props) {
             setDataSource([dataViews, functions, features, attributeDicts, decisionIndicators])
           }
 
-          const { list,map} = await getAllScenesForCPS({epNos:[body.epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION',enabled:true})
-          setScenes({list,map})
+          const { list, map } = await getAllScenesForCPS({
+            epNos: [body.epNo],
+            ruleNo: query.ruleNo || '',
+            ruleType: 'CUSTOM_DECISION',
+            enabled: true,
+          })
+          setScenes({ list, map })
         }
       }
     })()
@@ -132,7 +138,7 @@ export default function Detail(props) {
    * 保存
    * @param {Object} values
    */
-  const submit = async (values) => {
+  const submit = replaceSubmit(async (values) => {
     const type = querystring('type', location.href)
 
     if (editTableRef?.current?.isEdit()) {
@@ -160,16 +166,18 @@ export default function Detail(props) {
     if (res.code === '0') {
       message.success('保存成功')
       goto('/strategy-manage/custom-decision')
-    }else if(res.code=='-5'){
+    } else if (res.code == '-5') {
       Modal.info({
-        title:"保存成功",
-        content:<div>
-          <div> {res.message} </div>
-         </div>,
-        onOk:()=>{
+        title: '保存成功',
+        content: (
+          <div>
+            <div> {res.message} </div>
+          </div>
+        ),
+        onOk: () => {
           goto('/strategy-manage/custom-decision')
-        }
-      })      
+        },
+      })
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -178,13 +186,18 @@ export default function Detail(props) {
         key: 'error',
       })
     }
-  }
+  })
 
   const handleCpChange = async (epNo) => {
-    const { list,map} = await getAllScenesForCPS({epNos:[epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION',enabled:true})
-    setScenes({list,map})
+    const { list, map } = await getAllScenesForCPS({
+      epNos: [epNo],
+      ruleNo: query.ruleNo || '',
+      ruleType: 'CUSTOM_DECISION',
+      enabled: true,
+    })
+    setScenes({ list, map })
     formRef?.current?.setFieldsValue({
-      sceneCodes:[],
+      sceneCodes: [],
     })
     const { code } = await check({
       epNo,
@@ -345,7 +358,7 @@ export default function Detail(props) {
                 showSearch
                 onChange={handleCpChange}
                 rules={[{ required: true, message: '不能为空' }]}
-               // disabled={type === 'edit'}
+                // disabled={type === 'edit'}
               />
             </Col>
             <Col span={24}>
