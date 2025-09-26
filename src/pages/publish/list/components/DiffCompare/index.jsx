@@ -15,6 +15,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   const drawFormLeftRef = useRef(null)
   const drawFormRightRef = useRef(null)
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
+  const [decisionFlowVisible, setDecisionFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [ruleSetVisible, setRuleSetVisible] = useState(false) //规则集节点显示的状态标识
   const [indicatorVisible, setIndicatorVisible] = useState(false) //决策指标节点显示的状态标识
   const [indicatorRuleVisible, setIndicatorRuleVisible] = useState(false) //指标规则抽屉显示的状态标识
@@ -122,6 +123,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
     // flow.unHighlight()
     // if (leftData.nodeData.type && rightData.nodeData.type) {
     // 说明是修改接口
+    debugger
     switch (rightData.nodeData.type) {
       case NODE_TYPE.RULE_SET:
         // if (rightData.busiData?.ruleSetNo) {
@@ -146,6 +148,15 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
           // 说明是变更节点
           setClickNode({ nodeId, leftData, rightData })
           setVisible(true)
+        }
+
+        break
+
+      case NODE_TYPE.DECISION_FLOW:
+        if (diffNodeIds.includes(nodeId)) {
+          // 说明是变更节点
+          setClickNode({ nodeId, leftData, rightData })
+          setDecisionFlowVisible(true)
         }
 
         break
@@ -667,7 +678,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               ref={drawFormRightRef}
               // onFinish={onOK}
               initialValues={{
-                ...clickNode.leftData.busiData,
+                ...clickNode.rightData.busiData,
               }}>
               <div className="fwb mb10">基本信息</div>
               {/* <Row gutter={16} className={'borderBottom1'}> */}
@@ -740,6 +751,144 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Drawer>
 
       <Drawer
+        title="主决策流差异对比"
+        width={'70%'}
+        destroyOnClose={true}
+        onClose={() => {
+          setDecisionFlowVisible(false)
+        }}
+        open={decisionFlowVisible}>
+        <Row gutter={24}>
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormLeftRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.leftData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Form.Item
+                  label="主决策流"
+                  validateStatus={
+                    clickNode.leftData.busiData.flowNo != clickNode.rightData.busiData.flowNo
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <div className="df aic">
+                    <Form.Item
+                      name="flowNo"
+                      style={{ width: '90%' }}
+                      validateStatus={
+                        clickNode.leftData.busiData.flowNo != clickNode.rightData.busiData.flowNo
+                          ? 'warning'
+                          : 'success'
+                      }
+                      rules={[{ required: true, message: '请选择深度规则集' }]}>
+                      <Select
+                        showSearch
+                        // options={ruleSetList}
+                        disabled
+                        // onChange={ruleSetListChange}
+                      />
+                    </Form.Item>
+                    {/* <span className="ml10 mb-[24px] w10b">
+                      <a className="mr5" onClick={onLeftView}>
+                        查看
+                      </a>
+                    </span> */}
+                  </div>
+                </Form.Item>
+              </Col>
+            </Form>
+          </Col>
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormRightRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.rightData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Form.Item
+                  label="主决策流
+">
+                  <div className="df aic">
+                    <Form.Item
+                      name="flowNo"
+                      style={{ width: '90%' }}
+                      validateStatus={
+                        clickNode.leftData.busiData.flowNo != clickNode.rightData.busiData.flowNo
+                          ? 'warning'
+                          : 'success'
+                      }
+                      rules={[{ required: true, message: '请选择深度规则集' }]}>
+                      <Select
+                        showSearch
+                        // options={ruleSetList}
+                        disabled
+                      />
+                    </Form.Item>
+                    {/* <span className="ml10 mb-[24px] w10b">
+                      <a className="mr5" onClick={onRightView}>
+                        查看
+                      </a>
+                    </span> */}
+                  </div>
+                </Form.Item>
+              </Col>
+            </Form>
+          </Col>
+        </Row>
+      </Drawer>
+      <Drawer
         title="决策指标节点详情"
         width={'70%'}
         destroyOnClose={true}
@@ -803,7 +952,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               ref={drawFormRightRef}
               // onFinish={onOK}
               initialValues={{
-                ...clickNode.leftData.busiData,
+                ...clickNode.rightData.busiData,
               }}>
               <div className="fwb mb10">基本信息</div>
               {/* <Row gutter={16} className={'borderBottom1'}> */}

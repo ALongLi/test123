@@ -338,3 +338,8 @@ a[disabled] {
     border-collapse: collapse !important;
   }
 }
+
+.ant-select-status-warning {
+  background: #fff;
+  border: 1px solid #faad14 !important;
+}
