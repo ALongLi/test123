@@ -58,6 +58,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import { cloneDeep, debounce } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 const customLayout = {
   labelCol: {
     span: 4,
@@ -801,6 +802,17 @@ function Detail(props) {
     setCurrentNode(newdata)
   }
 
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+  })
   // 点击抽屉弹窗的保存按钮
   const onOK = async () => {
     //验证form表单中项
@@ -831,17 +843,22 @@ function Detail(props) {
     // "{\"listNo\":\"huatest123\",\"dataMap.customer_account\":\"$risk_message\",\"ttl\":\"2d\",\"listHitDetail\":\"4\"}"
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+
+        nodeId,
       })
     } else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理

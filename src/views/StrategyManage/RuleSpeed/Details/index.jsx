@@ -3,49 +3,39 @@
  * strategy-manage/rule-speed/details?type=
  */
 
-import React, { useState, useRef, useEffect } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  message,
-  notification,
-  TreeSelect,
-  Radio,
-  Popover,
-  InputNumber,
-  Modal,
-  Table,
-} from 'antd'
-import { connect } from 'react-redux'
-import ProTable from '@ant-design/pro-table'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveFastRule, getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-import { checkQualified } from '@/utils/common'
-import ActionEditTable from '../../Components/ActionEditTable'
-import ActionPop from '../../Components/ActionPopover'
-import { actions } from '@/views/config/dataType'
-import { useAsyncEffect, useSetState } from 'ahooks'
-import { paramsToActions, actionsToParams } from '../../utils'
-import styles from './index.module.scss'
-import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
-import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
-import {
-  getAllScenesForCPS,
-  getFuzzyActions,
-  replaceCondition,
-  replaceScript,
-} from '@/services/common'
-import { isCanOption } from '@/utils/member'
-import { cloneDeep, debounce } from 'lodash-es'
 import NewAndOr from '@/components/NewAndOr'
+import { getAllScenesForCPS, getFuzzyActions, replaceCondition } from '@/services/common'
+import { getDetailByEpNo, saveFastRule } from '@/services/strategy-manage/rule-speed'
+import { convertOfflineKeyToMap, platform, platformEnum } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import { isCanOption } from '@/utils/member'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  InputNumber,
+  message,
+  Modal,
+  Popover,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Table,
+  TreeSelect,
+} from 'antd'
+import { cloneDeep, debounce } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
+import { connect } from 'react-redux'
+import { actionsToParams, paramsToActions } from '../../utils'
+import './index.ctc.css'
+import styles from './index.module.scss'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -359,7 +349,6 @@ const Details = (props) => {
       await formAutoMatic.validateFields()
     }
     const andOrData = await andOrRef.current.getData()
-    debugger
     if (Array.isArray(values?.epNos)) {
       values.epNos = values?.epNos?.join()
     }
@@ -385,13 +374,7 @@ const Details = (props) => {
   // 快速规则保存 提交接口
   const handleSubmit = replaceAndOrSubmit(async (values, replaceStr) => {
     if (replaceStr) {
-      debugger
-
-      setState({
-        ...details,
-        conditionExpression: replaceStr,
-      })
-
+      andOrRef.current.setData(replaceStr)
       return false
     }
     let res = await saveFastRule(values)

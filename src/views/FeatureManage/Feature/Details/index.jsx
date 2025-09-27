@@ -83,7 +83,6 @@ const { TextArea } = Input
 
 export const replaceSubmit = (submitFn) => {
   return async function (...args) {
-    debugger
     const { body } = await replaceScript({
       ...args[0],
       content: args[0].scriptBody || args[0].scriptContent || args[0].valueScript,

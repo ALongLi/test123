@@ -40,6 +40,7 @@ import { formatBackDomData } from '../../indicator/Detail/transform'
 import { useAsyncEffect } from 'ahooks'
 import { getAttrFeature, getOperators } from '@/services/graph'
 import * as clogging from '@/utils/clogging'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 
 const initColumns = [
   {
@@ -771,6 +772,17 @@ function Detail(props) {
     setMetricSetVisible(false)
     seGraphVersion(3)
   }
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+  })
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -792,17 +804,22 @@ function Detail(props) {
     }
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+
+        nodeId,
       })
     } else if (NODE_TYPE.RULE_SET == nodeData.type) {
       //规则集节点的处理

@@ -46,6 +46,7 @@ import './index.ctc.css'
 import './index.scss'
 import RuleConfig from './RuleConfig'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
@@ -751,6 +752,17 @@ function Detail(props) {
       return true
     }
   }
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+  })
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -768,18 +780,22 @@ function Detail(props) {
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
       result = await andOrRef.current.getData()
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
       result = await andOrRef.current.getData()
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ASSIGN == nodeData.type) {
       currentNode.data.busiData.assignList.forEach((item) => {

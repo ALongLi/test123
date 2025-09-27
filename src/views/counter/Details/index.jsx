@@ -29,6 +29,7 @@ import EditTable from '../Components/EditTable'
 import { useSelector } from 'react-redux'
 // import { QuestionCircleOutlined } from '@ant-design/icons'
 import './index.scss'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 // import { useSetState } from 'ahooks'
 const FormItem = Form.Item
 const FormList = Form.List
@@ -179,6 +180,9 @@ const Details = (props) => {
       ? splitGuestList2
       : splitGuestList1
   )
+
+  const [conditionExpression, setConditionExpression] = useState(() => details?.dataFlowRule)
+
   // 主体拆分选择
 
   /**
@@ -205,84 +209,14 @@ const Details = (props) => {
     }
     const andOrData = await andOrRef.current.getData()
     if (andOrData?.code === '0') {
-      if (type === 'edit') {
-        // 编辑保存
-        res = await updateCounter({
-          ...values,
-          principals: principalList,
-          splitStrategy: splitStrategyVal,
-          dataFlowRule: andOrData?.graphJSON,
-          actionList,
-        })
-      } else if (type === 'add' || type === 'copy') {
-        // 新增与复制保存
-        res = await saveCounter({
-          ...values,
-          principals: principalList,
-          splitStrategy: splitStrategyVal,
-          dataFlowRule: andOrData?.graphJSON,
-          actionList,
-        })
-      }
-      if (res.code === '0') {
-        message.success('保存成功')
-        goto('/counter')
-      } else if (res.code === '1003') {
-        Modal.confirm({
-          title: '确认保存？',
-          icon: <ExclamationCircleOutlined />,
-          content: res?.message || '与当前已有配置相似，确认是否需要强制添加？',
-          okText: '确定',
-          cancelText: '取消',
-          onOk() {
-            if (type === 'edit') {
-              updateCounter({
-                ...values,
-                principals: principalList,
-                splitStrategy: splitStrategyVal,
-                dataFlowRule: andOrData?.graphJSON,
-                actionList,
-                skipCheckSimilarity: true,
-              })
-              goto('/counter')
-            } else if (type === 'add' || type === 'copy') {
-              saveCounter({
-                ...values,
-                principals: principalList,
-                splitStrategy: splitStrategyVal,
-                dataFlowRule: andOrData?.graphJSON,
-                actionList,
-                skipCheckSimilarity: true,
-              })
-              goto('/counter')
-            }
-          },
-          onCancel() {
-            console.log('Cancel')
-          },
-        })
-      } else if (res.code === '1001' && res.message?.indexOf('排序') > -1) {
-        Modal.confirm({
-          title: '保存失败',
-          icon: <ExclamationCircleOutlined />,
-          content: res?.message || '多主体counter流量配置时，需对统计主体进行排序！ ',
-          okText: '点此排序',
-          cancelText: '取消',
-          onOk() {
-            sortPrincipal()
-          },
-          onCancel() {
-            console.log('Cancel')
-          },
-        })
-      } else {
-        notification['error']({
-          message: '保存失败!!!',
-          description: res?.message,
-          duration: 5,
-          key: 'error',
-        })
-      }
+      await handleSubmit({
+        ...values,
+        principals: principalList,
+        splitStrategy: splitStrategyVal,
+        dataFlowRule: andOrData?.graphJSON,
+        conditionExpression: andOrData?.graphJSON,
+        actionList,
+      })
     } else {
       notification['error']({
         message: '流量规则信息错误',
@@ -291,6 +225,75 @@ const Details = (props) => {
       })
     }
   }
+
+  const handleSubmit = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      setConditionExpression(replaceStr)
+      return false
+    }
+
+    let res
+    if (type === 'edit') {
+      // 编辑保存
+      res = await updateCounter(params)
+    } else if (type === 'add' || type === 'copy') {
+      // 新增与复制保存
+      res = await saveCounter(params)
+    }
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/counter')
+    } else if (res.code === '1003') {
+      Modal.confirm({
+        title: '确认保存？',
+        icon: <ExclamationCircleOutlined />,
+        content: res?.message || '与当前已有配置相似，确认是否需要强制添加？',
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          if (type === 'edit') {
+            updateCounter({
+              ...params,
+
+              skipCheckSimilarity: true,
+            })
+            goto('/counter')
+          } else if (type === 'add' || type === 'copy') {
+            saveCounter({
+              ...params,
+
+              skipCheckSimilarity: true,
+            })
+            goto('/counter')
+          }
+        },
+        onCancel() {
+          console.log('Cancel')
+        },
+      })
+    } else if (res.code === '1001' && res.message?.indexOf('排序') > -1) {
+      Modal.confirm({
+        title: '保存失败',
+        icon: <ExclamationCircleOutlined />,
+        content: res?.message || '多主体counter流量配置时，需对统计主体进行排序！ ',
+        okText: '点此排序',
+        cancelText: '取消',
+        onOk() {
+          sortPrincipal()
+        },
+        onCancel() {
+          console.log('Cancel')
+        },
+      })
+    } else {
+      notification['error']({
+        message: '保存失败!!!',
+        description: res?.message,
+        duration: 5,
+        key: 'error',
+      })
+    }
+  })
   // 主体拆分下拉选择
   const handleSplitStrategyChangeMain = (val) => {
     const guestSplit = form.getFieldValue('splitStrategyGuest')
@@ -560,7 +563,7 @@ const Details = (props) => {
             <Col span={24}>
               <NewAndOr
                 andOrRef={andOrRef}
-                data={details?.dataFlowRule || ''}
+                data={conditionExpression || ''}
                 configNo={ruleNo}
                 configVersion={ruleVersion}
                 configType="counter"

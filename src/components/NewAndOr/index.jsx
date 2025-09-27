@@ -105,6 +105,7 @@ export default function NewAndOr(props) {
     }
   }, [attrFeature.list?.length])
   useEffect(() => {
+    debugger
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
@@ -119,6 +120,16 @@ export default function NewAndOr(props) {
       //返回的值
       const result = await getData()
       return result
+    },
+    setData: (data) => {
+      //设置数据
+      if (data) {
+        const tmpCondit = JSON.parse(data)
+        if (tmpCondit.conditions?.length > 0) {
+          const tmpData = prefixData(tmpCondit)
+          setCondition(tmpData)
+        }
+      }
     },
   }))
   //添加一行

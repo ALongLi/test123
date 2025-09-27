@@ -73,8 +73,6 @@ export default function IndicatorRuleCompare({
     },
   ]
   const nodeDbClick = async (nodeId, leftData, rightData, flow, nodeItemId) => {
-    debugger
-
     let rightParamdata = {},
       leftParamdata = {}
     switch (rightData.nodeData.type) {
@@ -171,7 +169,7 @@ export default function IndicatorRuleCompare({
         //重新取接口中的指标信息，塞到节点中
         if (diffNodeIds.includes(nodeId)) {
           // 说明是变更节点
-          setClickNode({ nodeId, leftData: rightData, rightData })
+          setClickNode({ nodeId, leftData, rightData })
           setIndicatorVisible(true)
         }
 
@@ -319,6 +317,8 @@ export default function IndicatorRuleCompare({
                 return '识别集'
               } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
                 return data.busiData.desc || '决策子流'
+              } else {
+                return data.busiData.desc
               }
             },
           })
@@ -434,6 +434,8 @@ export default function IndicatorRuleCompare({
               return '识别集'
             } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
               return data.busiData.desc || '决策子流'
+            } else {
+              return data.busiData.desc
             }
           },
         })

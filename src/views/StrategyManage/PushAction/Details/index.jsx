@@ -2,22 +2,17 @@
  * Action推送管理详情页
  */
 
-import React, { useState, useRef, useEffect } from 'react'
-import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
-import { getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
-import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
-import { checkQualified } from '@/utils/common'
-import NewAndOr from '@/components/NewAndOr'
-import ActionEditTable from '../../Components/ActionEditTable'
-import ActionPop from '../../Components/ActionPopover'
-import { actions } from '@/views/config/dataType'
-import { useSetState } from 'ahooks'
-import { paramsToActions, actionsToParams } from '../../utils'
-import styles from './index.module.scss'
-import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum } from '@/utils'
+import NewAndOr from '@/components/NewAndOr'
+import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
+import { getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
+import { useLockFn, useSetState } from 'ahooks'
+import { Button, Card, Col, Form, Input, message, Modal, Row, Select, Space } from 'antd'
 import { debounce } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
+import { replaceAndOrSubmit } from '../../RuleSpeed/Details'
+import './index.ctc.css'
+import styles from './index.module.scss'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -30,16 +25,7 @@ const layout = {
     sm: { span: 10 },
   },
 }
-const formItemLayout2 = {
-  labelCol: {
-    xs: { span: 8 },
-    sm: { span: 2 },
-  },
-  wrapperCol: {
-    xs: { span: 16 },
-    sm: { span: 18 },
-  },
-}
+
 const { Option } = Select
 const { TextArea } = Input
 
@@ -53,10 +39,13 @@ const Details = (props) => {
   } = props
   const [scenes, setScenes] = useState({ list: [], map: {} })
   const [form] = Form.useForm()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
 
   const [syncExecuteEmun, setSyncExecuteEmun] = useState([])
   const [actionsList, setActionsList] = useState([])
+  const [state, setState] = useSetState({
+    details: [],
+  })
   // 决策信息--决策操作下拉框选择
   // const handleChange = (vals) => {
   //   setActionsType(vals)
@@ -68,15 +57,11 @@ const Details = (props) => {
    * 取消每行数据表单需要点击保存 优化用户体验
    * @param {Object} values
    */
-  const submit = async () => {
-    const values = await form.validateFields()
-    await handleSubmit(values)
-  }
-  // 推送Action保存
-  const handleSubmit = async (values) => {
-    const data=await andOrRef.current.getData()
+  const submit = useLockFn(async (values) => {
+    // const values = await form.validateFields()
+    const data = await andOrRef.current.getData()
     if (data?.code === '0') {
-      let res = await savePushAction({
+      await handleSubmit({
         ...details,
         ...values,
         id: type === 'edit' ? details?.id : undefined,
@@ -85,21 +70,34 @@ const Details = (props) => {
         conditionExpression: data?.graphJSON, // 配置信息条件配置提交
         // actions: actionsToParams(dataSource, actionsType),
       })
-      if (res.code === '0') {
-        message.success('保存成功')
-        goto('/strategy-manage/push-action')
-      }
-      return res
     } else {
       warning({
         title: '配置信息错误',
         content: <div className={styles.notices}>{data?.message.join('\n\r')}</div>,
       })
     }
-  }
-  const [state, setState] = useSetState({
-    details: [],
   })
+  // 推送Action保存
+  const handleSubmit = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      // setState({
+      //   details: {
+      //     ...details,
+      //     conditionExpression: replaceStr,
+      //   },
+      // })
+
+      return false
+    }
+    let res = await savePushAction(params)
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/strategy-manage/push-action')
+    }
+    return res
+  })
+
   useEffect(() => {
     console.log('details--', details)
     const { conditionExpression } = details || {}
@@ -322,11 +320,7 @@ const Details = (props) => {
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
-            <LoadingButton
-              type="primary"
-              onClick={() => {
-                submit()
-              }}>
+            <LoadingButton type="primary" htmlType="submit">
               保存
             </LoadingButton>
             <Button

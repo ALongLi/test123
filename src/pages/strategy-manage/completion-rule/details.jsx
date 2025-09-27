@@ -16,6 +16,7 @@ import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-desig
 import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
 import EditTableContractFeature from './EditTableContractFeature/index'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 // import './index.less'
 const FormItem = Form.Item
 const { Option } = Select
@@ -90,8 +91,7 @@ function Index(props) {
   /**
    * 提交
    */
-  const onSubmit = async () => {
-    let vals = await form.validateFields()
+  const onSubmit = async (vals) => {
     const andOrData = await andOrRef.current.getData()
     if (andOrData?.code !== '0') {
       Modal.error({
@@ -157,26 +157,39 @@ function Index(props) {
               const uniqueKey = `${item.ruleNo}-${item.type}`
               return !duplicateItems.includes(uniqueKey) || seenKeys.get(uniqueKey) === index
             })
-            .map(item =>
-              (isFinanceTenant && item.type === 'attribute')
+            .map((item) =>
+              isFinanceTenant && item.type === 'attribute'
                 ? { ...item, multiLevelCategoryName: item.categoryName }
                 : item
             )
 
           // 更新表格数据
           featureAsyncRef.current.setData(uniqueData)
-        }
+        },
       })
       return
     }
-    // 无重复直接提交
-    let res = await saveCompletionRule({
+
+    await handleSubmit({
       ...details,
       ...vals,
       epNos: [vals.epNo],
       conditionExpression: andOrData?.graphJSON, // 配置信息条件配置提交
       rules: originalData,
     })
+  }
+
+  const handleSubmit = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      setDetails({
+        ...details,
+        conditionExpression: replaceStr,
+      })
+
+      return false
+    }
+    // 无重复直接提交
+    let res = await saveCompletionRule(params)
     if (res.code === '0') {
       message.success('保存成功')
       goto('/strategy-manage/completion/rule')
@@ -204,16 +217,16 @@ function Index(props) {
           // 失败特征/属性集合（ruleNo+type作为唯一标识）
           const failedFeatures = new Set(
             res.body.resultList
-              .filter(item => !item.success)
-              .map(item => `${item.rowData[1]}-${item.rowData[2]}`)
+              .filter((item) => !item.success)
+              .map((item) => `${item.rowData[1]}-${item.rowData[2]}`)
           )
 
           // 处理数据：过滤 + 条件转换
           const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id === 'finance'
           const newList = currentData
-            .filter(item => !failedFeatures.has(`${item.ruleNo}-${item.type}`))
-            .map(item =>
-              (isFinanceTenant && item.type === 'attribute')
+            .filter((item) => !failedFeatures.has(`${item.ruleNo}-${item.type}`))
+            .map((item) =>
+              isFinanceTenant && item.type === 'attribute'
                 ? { ...item, multiLevelCategoryName: item.categoryName }
                 : item
             )
@@ -221,7 +234,7 @@ function Index(props) {
           featureAsyncRef.current.setData(newList)
           message.success('已移除失败的属性/特征')
           Modal.destroyAll()
-        }
+        },
       })
     } else {
       Modal.error({
@@ -229,8 +242,7 @@ function Index(props) {
         content: res.message,
       })
     }
-  }
-
+  })
   const getAllScenesInCpFun = async (epNo) => {
     let res = await getAllScenesInCp({
       epNo,
@@ -289,7 +301,7 @@ function Index(props) {
                     // console.log("list--",list,map)
                     // setScenes({list,map})
                   }}
-                // disabled={epNo}
+                  // disabled={epNo}
                 >
                   {eventPointSelect?.map((v) => {
                     return (
@@ -310,7 +322,7 @@ function Index(props) {
                 mode="multiple"
                 placeholder="不选默认全部"
                 multiple
-              // rules={[{ required: true, message: '不能为空' }]}
+                // rules={[{ required: true, message: '不能为空' }]}
               />
             </Col>
 
@@ -357,7 +369,7 @@ function Index(props) {
           //   },
           // }}
           editableKeys={editableKeys}
-        // features={details.features}
+          // features={details.features}
         />
 
         {type === 'edit' && (

@@ -20,6 +20,8 @@ import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import './index.ctc.css'
 import './index.scss'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
+import customClog from '@/utils/clogging'
 
 //路由节点最多可经过的层级
 const limitForPathConfig = {
@@ -103,7 +105,6 @@ function Detail(props) {
 
   const nodeDbClick = async (nodeId, data, flow) => {
     setCurrentNode({ nodeId, data })
-    debugger
     //去掉高亮
     let res = {}
     flow.unHighlight()
@@ -256,7 +257,7 @@ function Detail(props) {
       })
       // Loading.hide()
     } catch (e) {
-      clogging.custom({
+      customClog({
         type: 'error',
         title: '选择器变更失败',
         message: e.message,
@@ -336,6 +337,18 @@ function Detail(props) {
     setVisible(false)
     setFlowVisible(false)
   }
+
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+  })
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -357,17 +370,21 @@ function Detail(props) {
     }
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.DECISION_FLOW == nodeData.type) {
       //决策流节点的处理

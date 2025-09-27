@@ -17,6 +17,8 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [decisionFlowVisible, setDecisionFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [ruleSetVisible, setRuleSetVisible] = useState(false) //规则集节点显示的状态标识
+  const [decisionChildFlowVisible, setDecisionChildFlowVisible] = useState(false) //决策子流节点显示的状态标识
+  const [recognitionSetVisible, setRecognitionSetVisible] = useState(false) //识别集节点显示的状态标识
   const [indicatorVisible, setIndicatorVisible] = useState(false) //决策指标节点显示的状态标识
   const [indicatorRuleVisible, setIndicatorRuleVisible] = useState(false) //指标规则抽屉显示的状态标识
 
@@ -116,6 +118,47 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
     //   },
     // },
   ]
+
+  const recognitionSetColumns = [
+    {
+      title: '识别子流名称',
+      dataIndex: 'treeNo',
+      ellipsis: true,
+    },
+    {
+      title: '描述',
+      dataIndex: 'desc',
+      ellipsis: true,
+    },
+    // {
+    //   title: '赋值指标',
+    //   dataIndex: 'assignedIndicators',
+    //   ellipsis: true,
+    //   render: (_, record) => {
+    //     return <span className="wsbs">{record.assignedIndicators.join('\n\r')}</span>
+    //   },
+    // },
+    // {
+    //   title: '操作',
+    //   key: 'option',
+    //   width: 80,
+    //   render: (_, record, index) => {
+    //     //const nodeCode = drawFormRef.current?.getFieldValue('name')
+    //     const nodeCode = clickNode.leftData.busiData.name || clickNode.rightData.busiData.name
+    //     const indicatorRuleNo = record.indicatorRuleNo
+    //     return [
+    //       <>
+    //         <a
+    //           href={`/flow/indicator/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}`}
+    //           target="_blank"
+    //           rel="noreferrer">
+    //           查看
+    //         </a>
+    //       </>,
+    //     ]
+    //   },
+    // },
+  ]
   const nodeDbClick = async (nodeId, leftData, rightData, flow, nodeItemId) => {
     let rulesSetDetail = {}
 
@@ -137,7 +180,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         // }
         if (diffNodeIds.includes(nodeId)) {
           // 说明是变更节点
-          setClickNode({ nodeId, leftData: rightData, rightData })
+          setClickNode({ nodeId, leftData, rightData })
           setRuleSetVisible(true)
         }
 
@@ -164,7 +207,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         //重新取接口中的指标信息，塞到节点中
         if (diffNodeIds.includes(nodeId)) {
           // 说明是变更节点
-          setClickNode({ nodeId, leftData: rightData, rightData })
+          setClickNode({ nodeId, leftData, rightData })
           setIndicatorVisible(true)
         }
 
@@ -198,6 +241,27 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         //   setChildFlowData({ type: FLOW_TYPE.DECISION_METRICS, id: '', details: {} })
         // }
         // setMetricSetVisible(true)
+        break
+      }
+
+      case NODE_TYPE.DECISION_TREE: {
+        // 决策子流节点
+        if (diffNodeIds.includes(nodeId)) {
+          // 说明是变更节点
+          setClickNode({ nodeId, leftData, rightData })
+          setDecisionChildFlowVisible(true)
+        }
+
+        break
+      }
+      case NODE_TYPE.RECOGNITION_SET: {
+        // 识别集节点
+        if (diffNodeIds.includes(nodeId)) {
+          // 说明是变更节点
+          setClickNode({ nodeId, leftData, rightData })
+          setRecognitionSetVisible(true)
+        }
+
         break
       }
     }
@@ -300,6 +364,8 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
             return '识别集'
           } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
             return data.busiData.desc || '决策子流'
+          } else {
+            return data.busiData.desc
           }
         },
       })
@@ -334,7 +400,6 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
           const className = event.target.className
           const leftData = leftFlowObjRef.current.getNodeData(nodeId) || data //先模拟两边都有数据
           //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
-
           nodeDbClick(nodeId, leftData, data, flow)
         },
         onNodeEdit: (nodeId, data) => {
@@ -402,6 +467,8 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
             return '识别集'
           } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
             return data.busiData.desc || '决策子流'
+          } else {
+            return data.busiData.desc
           }
         },
       })
@@ -587,7 +654,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Drawer>
 
       <Drawer
-        title="深度规则集节点详情"
+        title="深度规则集节点差异对比"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
@@ -647,27 +714,13 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                         // onChange={ruleSetListChange}
                       />
                     </Form.Item>
-                    <span className="ml10 mb-[24px] w10b">
+                    {/* <span className="ml10 mb-[24px] w10b">
                       <a className="mr5" onClick={onLeftView}>
                         查看
                       </a>
-                    </span>
+                    </span> */}
                   </div>
                 </Form.Item>
-                {/* {currentNode?.data?.busiData?.dataSource?.deepRules?.length > 0 && (
-              <>
-                <div className="mb20">规则集详情</div>
-                <ProTable
-                  headerTitle=""
-                  rowKey="ruleNo"
-                  columns={initColumns}
-                  manualRequest={false}
-                  toolBarRender={false}
-                  bordered
-                  dataSource={currentNode.data.busiData.dataSource.deepRules}
-                  search={false}></ProTable>
-              </>
-            )} */}
               </Col>
             </Form>
           </Col>
@@ -723,33 +776,150 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                         // onChange={ruleSetListChange}
                       />
                     </Form.Item>
-                    <span className="ml10 mb-[24px] w10b">
+                    {/* <span className="ml10 mb-[24px] w10b">
                       <a className="mr5" onClick={onRightView}>
                         查看
                       </a>
-                    </span>
+                    </span> */}
                   </div>
                 </Form.Item>
-                {/* {currentNode?.data?.busiData?.dataSource?.deepRules?.length > 0 && (
-              <>
-                <div className="mb20">规则集详情</div>
-                <ProTable
-                  headerTitle=""
-                  rowKey="ruleNo"
-                  columns={initColumns}
-                  manualRequest={false}
-                  toolBarRender={false}
-                  bordered
-                  dataSource={currentNode.data.busiData.dataSource.deepRules}
-                  search={false}></ProTable>
-              </>
-            )} */}
               </Col>
             </Form>
           </Col>
         </Row>
       </Drawer>
 
+      <Drawer
+        title="决策子流差异对比"
+        width={'70%'}
+        destroyOnClose={true}
+        onClose={() => {
+          setDecisionChildFlowVisible(false)
+        }}
+        open={decisionChildFlowVisible}>
+        <Row gutter={24}>
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormLeftRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.leftData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Form.Item label="决策子流">
+                  <div className="df aic">
+                    <Form.Item
+                      name="treeNo"
+                      style={{ width: '90%' }}
+                      validateStatus={
+                        clickNode.leftData.busiData.treeNo != clickNode.rightData.busiData.treeNo
+                          ? 'warning'
+                          : 'success'
+                      }
+                      rules={[{ required: true, message: '' }]}>
+                      <Select
+                        placeholder=""
+                        showSearch
+                        // options={ruleSetList}
+                        disabled
+                        // onChange={ruleSetListChange}
+                      />
+                    </Form.Item>
+                    {/* <span className="ml10 mb-[24px] w10b">
+                      <a className="mr5" onClick={onLeftView}>
+                        查看
+                      </a>
+                    </span> */}
+                  </div>
+                </Form.Item>
+              </Col>
+            </Form>
+          </Col>
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormRightRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.rightData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Form.Item label="决策子流">
+                  <div className="df aic">
+                    <Form.Item
+                      name="treeNo"
+                      style={{ width: '90%' }}
+                      validateStatus={
+                        clickNode.leftData.busiData.treeNo != clickNode.rightData.busiData.treeNo
+                          ? 'warning'
+                          : 'success'
+                      }>
+                      <Select
+                        showSearch
+                        // options={ruleSetList}
+                        disabled
+                        // onChange={ruleSetListChange}
+                      />
+                    </Form.Item>
+                    {/* <span className="ml10 mb-[24px] w10b">
+                      <a className="mr5" onClick={onRightView}>
+                        查看
+                      </a>
+                    </span> */}
+                  </div>
+                </Form.Item>
+              </Col>
+            </Form>
+          </Col>
+        </Row>
+      </Drawer>
       <Drawer
         title="主决策流差异对比"
         width={'70%'}
@@ -888,6 +1058,115 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
           </Col>
         </Row>
       </Drawer>
+      <Drawer
+        title="识别集节点差异对比"
+        width={'70%'}
+        destroyOnClose={true}
+        onClose={() => {
+          setRecognitionSetVisible(false)
+        }}
+        open={recognitionSetVisible}>
+        <Row gutter={24} className="diff_content">
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormLeftRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.leftData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Table
+                  headerTitle=""
+                  rowKey="ruleNo"
+                  columns={recognitionSetColumns}
+                  manualRequest={false}
+                  toolBarRender={false}
+                  bordered
+                  pagination={{ pageSize: 10 }}
+                  rowClassName={(record, index) => {
+                    const { _diffType } = record
+                    return 'diffcolor_' + _diffType
+                  }}
+                  dataSource={clickNode.leftData.busiData?.recogniList}
+                  search={false}></Table>
+              </Col>
+            </Form>
+          </Col>
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormRightRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.rightData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Table
+                  headerTitle=""
+                  rowKey="ruleNo"
+                  columns={recognitionSetColumns}
+                  manualRequest={false}
+                  toolBarRender={false}
+                  bordered
+                  pagination={{ pageSize: 10 }}
+                  rowClassName={(record, index) => {
+                    const { _diffType } = record
+                    return 'diffcolor_' + _diffType
+                  }}
+                  dataSource={clickNode.rightData.busiData?.recogniList}
+                  search={false}></Table>
+              </Col>
+            </Form>
+          </Col>
+        </Row>
+      </Drawer>
+
       <Drawer
         title="决策指标节点详情"
         width={'70%'}
