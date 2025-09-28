@@ -1013,7 +1013,6 @@ class List extends MyBasePage {
     const urlForLink = qconfigData.common.urlForLink
     let data = []
     const teamdesc = currentTar.team ? MapObj.ruleGroupMap[currentTar.team] : ''
-    debugger
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
       const ruleCartType = item.historyId.type
@@ -1509,7 +1508,6 @@ class List extends MyBasePage {
     } = this.state
     console.log('this.state--弹窗打开', this.state)
     const { publishRedux } = this.props
-    debugger
     console.log('this.props---', this.props, publishColummns)
     let childElem = <></>
     switch (modalViewType) {

@@ -167,7 +167,6 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
     // flow.unHighlight()
     // if (leftData.nodeData.type && rightData.nodeData.type) {
     // 说明是修改接口
-    debugger
     switch (rightData.nodeData.type) {
       case NODE_TYPE.RULE_SET:
         // if (rightData.busiData?.ruleSetNo) {
@@ -268,7 +267,6 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       case NODE_TYPE.DECISION: {
         // 决策节点
         setClickNode({ nodeId, leftData, rightData })
-        debugger
         setDecisionNodeVisible(true)
 
         break
@@ -488,22 +486,24 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       })
 
       const { diffNodeIds, newNodeIds, deleteNodeIds } = details
+      console.log(diffNodeIds, newNodeIds, deleteNodeIds)
       rightFlowObjRef.current = flow
+
+      flow.unHighlight()
+      // 新增节点
+      flow.highlight(newNodeIds, {
+        borderColor: diffColorMap[1],
+      })
 
       // 修改变更
       flow.highlight(diffNodeIds, {
         borderColor: diffColorMap[2],
       })
-
       // 删除节点
       flow.highlight(deleteNodeIds, {
         borderColor: diffColorMap[0],
       })
-
-      // 新增节点
-      flow.highlight(newNodeIds, {
-        borderColor: diffColorMap[1],
-      })
+      debugger
 
       // const nodes = JSON.parse(details.flowGraphJson).nodes
       // nodes.forEach((item) => {
