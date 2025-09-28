@@ -167,6 +167,8 @@ const Details = (props) => {
         ...details,
         comment: '',
         fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname,
+        configMark: type === 'copy' ? 'Normal' : details?.configMark,
+        replaceConfigNo: type === 'copy' ? '' : details?.replaceConfigNo,
       })
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
@@ -476,7 +478,7 @@ const Details = (props) => {
                 placeholder="请选择"
                 rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  disabled={details?.configMark !== 'Normal'}
+                  disabled={details?.configMark !== 'Normal' || type === 'add' || type == 'copy'}
                   onChange={() => {
                     form.setFieldsValue({ replaceConfigNo: undefined })
                   }}

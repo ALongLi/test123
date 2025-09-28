@@ -119,7 +119,11 @@ export default function Detail(props) {
   const formRef = useRef()
   const actionRef = useRef()
   useEffect(() => {
-    form.setFieldsValue({ ...details, comment: '' })
+    if (type == 'copy') {
+      form.setFieldsValue({ ...details, comment: '', configMark: 'Normal', replaceConfigNo: '' })
+    } else {
+      form.setFieldsValue({ ...details, comment: '' })
+    }
     ;(async () => {
       // const datatype = await viewDataType()
       const scopetype = await viewDvScopeType()
@@ -1078,7 +1082,7 @@ export default function Detail(props) {
                 placeholder="请选择"
                 rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  disabled={details?.configMark !== 'Normal'}
+                  disabled={details?.configMark !== 'Normal' || type === 'add' || type == 'copy'}
                   onChange={() => {
                     formRef.current.setFieldsValue({ replaceConfigNo: undefined })
                   }}

@@ -77,7 +77,9 @@ function TableList(props) {
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [approver, setApprover] = useState('')
   const [attrVisible, setAttrVisible] = useState(false)
-  const [demandFormValues, setDemandFormValues] = useState({})
+  const [demandFormValues, setDemandFormValues] = useState({
+    configMark: 'Normal',
+  })
   const [type, setType] = useState('edit')
   const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
   const [attributeAuditEnum, setAttributeAuditEnum] = useState([])
