@@ -31,6 +31,7 @@ const originConfigTypeMap = {
 }
 function renderNode(itemNode) {
   const { title, originConfigNo, originConfigType } = itemNode
+  debugger
   const arr = title?.replace(/\)/g, '')?.split('(')
   const node = Array.isArray(arr)
     ? arr?.map((item, i) => (
@@ -153,6 +154,7 @@ export default function AttrFeatTreeSelect({
   const [treeData, setTreeData] = useState([])
 
   function filterTreeNode(inputValue, treeNode) {
+    return true
     // console.log(inputValue, treeNode)
     if (
       treeNode?.title?.props?.children?.indexOf(inputValue) > -1 ||

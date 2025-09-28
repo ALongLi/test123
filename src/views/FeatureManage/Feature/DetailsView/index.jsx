@@ -154,7 +154,7 @@ const DetailsView = (props) => {
               },
             },
             details?.configMark == 'Deprecated' && {
-              title: '特征视图推荐',
+              title: '替代变量推荐',
               dataIndex: 'replaceConfigNo',
               render: (val) => {
                 return <a href={`/feature-manage/feature/detailsView?ruleNo=${val}`}>{val}</a>
