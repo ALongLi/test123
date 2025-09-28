@@ -265,6 +265,7 @@ const Details = (props) => {
           <NewAndOr
             data={state.details?.conditionExpression || ''}
             highlightID={[]}
+            configType="PUSH_ACTION"
             andOrRef={andOrRef}
           />
           {/* </FormItem> */}
