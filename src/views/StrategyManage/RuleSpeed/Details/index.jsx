@@ -80,7 +80,7 @@ export const replaceAndOrSubmit = (submitFn) => {
     if (body?.replaceItems?.length > 0) {
       // 有替换的项
       Modal.confirm({
-        title: '脚本中存在替换项，是否继续？',
+        title: '当前条件表达式中引用了待下线变量，已有取值相同的规范变量，明细如下',
         icon: <ExclamationCircleOutlined />,
         width: '800px',
         content: (
@@ -90,19 +90,19 @@ export const replaceAndOrSubmit = (submitFn) => {
               scroll={{ y: 55 * 5 }}
               columns={[
                 {
-                  title: '待下线',
+                  title: '待下线变量',
                   dataIndex: 'originNo',
                 },
                 {
-                  title: '待下线类型',
+                  title: '待下线变量类型',
                   dataIndex: 'originType',
                 },
                 {
-                  title: '替代项',
+                  title: '替代变量',
                   dataIndex: 'replaceNo',
                 },
                 {
-                  title: '替代脚本类型',
+                  title: '替代变量类型',
                   dataIndex: 'replaceType',
                 },
               ]}></Table>

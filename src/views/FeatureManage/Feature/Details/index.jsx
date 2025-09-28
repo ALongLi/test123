@@ -91,7 +91,7 @@ export const replaceSubmit = (submitFn) => {
     if (body?.replaceItems?.length > 0) {
       // 有替换的项
       Modal.confirm({
-        title: '脚本中存在替换项，是否继续？',
+        title: '当前脚本引用了待下线变量，已有取值相同的规范变量，明细如下',
         icon: <ExclamationCircleOutlined />,
         width: '800px',
         content: (
@@ -101,19 +101,19 @@ export const replaceSubmit = (submitFn) => {
               scroll={{ y: 55 * 5 }}
               columns={[
                 {
-                  title: '待下线',
+                  title: '待下线变量',
                   dataIndex: 'originNo',
                 },
                 {
-                  title: '待下线类型',
+                  title: '待下线变量类型',
                   dataIndex: 'originType',
                 },
                 {
-                  title: '替代项',
+                  title: '替代变量',
                   dataIndex: 'replaceNo',
                 },
                 {
-                  title: '替代脚本类型',
+                  title: '替代变量类型',
                   dataIndex: 'replaceType',
                 },
               ]}></Table>
@@ -216,53 +216,53 @@ const Details = (props) => {
       values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
     }
 
-    // if (type === 'edit') {
-    //   res = await updateFeature({
-    //     ...values,
-    //   })
-    // } else if (type === 'add' || type === 'copy') {
-    //   res = await saveFeature({
-    //     ...values,
-    //     fname: values?.fname?.toLowerCase(),
-    //   })
-    // }
-    // if (res.code === '0') {
-    //   if (publish) {
-    //     //加入待发布清单
-    //     let { code } = await batchAddRelease([
-    //       {
-    //         ruleCartType: 'FEATURE',
-    //         ruleNo: values?.fname,
-    //       },
-    //     ])
-    //     if (code == 0) {
-    //       message.success('保存并加入发布清单成功')
-    //       goto('/feature-manage/feature')
-    //     }
-    //   } else {
-    //     message.success('保存成功')
-    //     goto('/feature-manage/feature')
-    //   }
-    // } else if (res.code == '-5') {
-    //   Modal.info({
-    //     title: '保存成功',
-    //     content: (
-    //       <div>
-    //         <div> {res.message} </div>
-    //       </div>
-    //     ),
-    //     onOk: () => {
-    //       goto('/feature-manage/feature')
-    //     },
-    //   })
-    // } else {
-    //   notification['error']({
-    //     message: '保存失败!!!',
-    //     description: res.message,
-    //     duration: 5,
-    //     key: 'error',
-    //   })
-    // }
+    if (type === 'edit') {
+      res = await updateFeature({
+        ...values,
+      })
+    } else if (type === 'add' || type === 'copy') {
+      res = await saveFeature({
+        ...values,
+        fname: values?.fname?.toLowerCase(),
+      })
+    }
+    if (res.code === '0') {
+      if (publish) {
+        //加入待发布清单
+        let { code } = await batchAddRelease([
+          {
+            ruleCartType: 'FEATURE',
+            ruleNo: values?.fname,
+          },
+        ])
+        if (code == 0) {
+          message.success('保存并加入发布清单成功')
+          goto('/feature-manage/feature')
+        }
+      } else {
+        message.success('保存成功')
+        goto('/feature-manage/feature')
+      }
+    } else if (res.code == '-5') {
+      Modal.info({
+        title: '保存成功',
+        content: (
+          <div>
+            <div> {res.message} </div>
+          </div>
+        ),
+        onOk: () => {
+          goto('/feature-manage/feature')
+        },
+      })
+    } else {
+      notification['error']({
+        message: '保存失败!!!',
+        description: res.message,
+        duration: 5,
+        key: 'error',
+      })
+    }
   })
   /**
    * 保存并加入待发布清单
