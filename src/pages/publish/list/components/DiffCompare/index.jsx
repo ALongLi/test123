@@ -8,6 +8,7 @@ import { Button, Col, Drawer, Form, Input, Row, Select, Table, TreeSelect } from
 import React, { useEffect, useRef, useState } from 'react'
 import IndicatorRuleCompare from '../IndicatorRuleCompare'
 import { useSetState } from 'ahooks'
+import { isEqual } from 'lodash-es'
 
 export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType }) {
   const leftFlowObjRef = useRef(null)
@@ -400,6 +401,13 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   }, [])
 
   useEffect(() => {
+    const array1 = [1, 2, 3]
+    const array2 = [1, 2, 3]
+    const array3 = [1, 3, 2]
+    const isEqual1 = isEqual(array1.sort(), array2.sort())
+    const isEqual2 = isEqual(array1.sort(), array3.sort())
+    debugger
+    console.log(isEqual) // true
     ;(async () => {
       const flow = new FlowChart({
         containerId: 'flow-strategy-right',
@@ -503,7 +511,6 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       flow.highlight(deleteNodeIds, {
         borderColor: diffColorMap[0],
       })
-      debugger
 
       // const nodes = JSON.parse(details.flowGraphJson).nodes
       // nodes.forEach((item) => {
@@ -1373,8 +1380,19 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   />
                 </Form.Item>
               </Col>
+              {/* isEqual */}
               <Col span={24}>
-                <Form.Item name="codes" label="决策码">
+                <Form.Item
+                  name="codes"
+                  label="决策码"
+                  validateStatus={
+                    isEqual(
+                      clickNode.leftData.busiData.codes?.sort(),
+                      clickNode.rightData.busiData.codes?.sort()
+                    )
+                      ? 'success'
+                      : 'warning'
+                  }>
                   <TreeSelect
                     showSearch
                     treeNodeFilterProp="title"
@@ -1383,17 +1401,29 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                     // treeData={treeData}
                     placeholder="请选择决策码"
                     multiple
+                    disabled
                     treeDefaultExpandAll
                   />
                 </Form.Item>
               </Col>
               <Col span={24}>
-                <Form.Item label="Action配置编号:" name="pushActionCodes">
+                <Form.Item
+                  label="Action配置编号:"
+                  name="pushActionCodes"
+                  validateStatus={
+                    isEqual(
+                      clickNode.leftData.busiData.pushActionCodes?.sort(),
+                      clickNode.rightData.busiData.pushActionCodes?.sort()
+                    )
+                      ? 'success'
+                      : 'warning'
+                  }>
                   <Select
                     placeholder="请输入关键字搜索"
                     showSearch
                     style={{ width: '100%' }}
                     allowClear
+                    disabled
                     // options={actionsList}
                     mode="multiple"></Select>
                 </Form.Item>
@@ -1456,7 +1486,17 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                 </Form.Item>
               </Col>
               <Col span={24}>
-                <Form.Item name="codes" label="决策码">
+                <Form.Item
+                  name="codes"
+                  label="决策码"
+                  validateStatus={
+                    isEqual(
+                      clickNode.leftData.busiData.codes?.sort(),
+                      clickNode.rightData.busiData.codes?.sort()
+                    )
+                      ? 'success'
+                      : 'warning'
+                  }>
                   <TreeSelect
                     showSearch
                     treeNodeFilterProp="title"
@@ -1465,18 +1505,30 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                     // treeData={treeData}
                     placeholder="请选择决策码"
                     multiple
+                    disabled
                     treeDefaultExpandAll
                   />
                 </Form.Item>
               </Col>
 
               <Col span={24}>
-                <Form.Item label="Action配置编号:" name="pushActionCodes">
+                <Form.Item
+                  label="Action配置编号:"
+                  name="pushActionCodes"
+                  validateStatus={
+                    isEqual(
+                      clickNode.leftData.busiData.pushActionCodes?.sort(),
+                      clickNode.rightData.busiData.pushActionCodes?.sort()
+                    )
+                      ? 'success'
+                      : 'warning'
+                  }>
                   <Select
                     placeholder="请输入关键字搜索"
                     showSearch
                     style={{ width: '100%' }}
                     allowClear
+                    disabled
                     // options={actionsList}
                     mode="multiple"></Select>
                 </Form.Item>
