@@ -450,6 +450,7 @@ function AndOrConfig({
                   <ProFormList
                     name="conditions"
                     // initialValue={[]}
+                    className="andor-conditions-list"
                     copyIconProps={false}
                     creatorButtonProps={false}
                     creatorRecord={{
@@ -481,9 +482,11 @@ function AndOrConfig({
                   >
                     {(f, index, action, count) => {
                       // console.log(f, index, action, count)
+                      const { _diffType } = action?.getCurrentRowData()
+                      debugger
                       return (
                         <div>
-                          <div className="df">
+                          <div className={'mb-[10px] flex  diffcolor_' + _diffType}>
                             <div className="calculate__con_leftselect">
                               <ProForm.Item
                                 name="leftValue"
