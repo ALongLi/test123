@@ -272,7 +272,7 @@ function Index(props) {
       className={'conditionItem_default'}
       style={{
         width: screenSize[sceeenType].dragWidth,
-        border: '1px solid transparent',
+        border: '2px solid transparent',
         borderColor: diffColor,
       }}>
       <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
