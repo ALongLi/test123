@@ -4,6 +4,10 @@
 import React, { useRef, useState } from 'react'
 import { Button, Card, Form, Input, Select } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
+import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -19,6 +23,13 @@ export default function Details(props) {
     )
 
     const columnsDesicion = [
+        {
+            title: '优先级',
+            dataIndex: 'priority',
+            width: 80,
+            editable: false,
+            render: (dom, entity, index) => index + 1,
+        },
         {
             title: '决策分',
             dataIndex: 'levelRange',
@@ -69,6 +80,38 @@ export default function Details(props) {
         console.log('占位提交: ', payload)
     }
 
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: { distance: 1 },
+        })
+    )
+
+    const Row = (props) => {
+        const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+            id: props['data-row-key'],
+        })
+        const style = {
+            ...props.style,
+            transform: CSS.Transform.toString(transform),
+            transition,
+            cursor: 'move',
+            ...(isDragging ? { position: 'relative', zIndex: 9999 } : {}),
+        }
+        return <tr {...props} ref={setNodeRef} style={style} {...attributes} {...listeners} />
+    }
+
+    const onDragEnd = ({ active, over }) => {
+        if (active.id !== over?.id) {
+            setDataSourceDes((prev) => {
+                const activeIndex = prev.findIndex((i) => i.id === active.id)
+                const overIndex = prev.findIndex((i) => i.id === over?.id)
+                const newData = arrayMove(prev, activeIndex, overIndex)
+                form.setFieldsValue({ descriptions: newData })
+                return newData
+            })
+        }
+    }
+
     return (
         <Card bordered={false}>
             <Form form={form} initialValues={{ ...details, descriptions: dataSourceDes }} layout="vertical">
@@ -85,28 +128,35 @@ export default function Details(props) {
                     <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
                 </Form.Item>
                 <Form.Item name="descriptions" label="分数说明">
-                    <EditableProTable
-                        rowKey="id"
-                        editableFormRef={editorFormRefTP}
-                        value={dataSourceDes}
-                        onChange={setDataSourceDes}
-                        recordCreatorProps={{
-                            position: 'bottom',
-                            newRecordType: 'dataSource',
-                            record: () => ({ id: `0${Date.now()}` }),
-                            creatorButtonText: '新增分数说明项',
-                        }}
-                        columns={columnsDesicion}
-                        editable={{
-                            type: 'multiple',
-                            form: formTable,
-                            editableKeys,
-                            onChange: setEditableKeys,
-                            actionRender: (row, config, defaultDom) => [defaultDom.delete || defaultDom.cancel],
-                        }}
-                        controlled
-                        bordered
-                    />
+                    <DndContext sensors={sensors} modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
+                        <SortableContext items={dataSourceDes.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+                            <EditableProTable
+                                rowKey="id"
+                                editableFormRef={editorFormRefTP}
+                                value={dataSourceDes}
+                                onChange={setDataSourceDes}
+                                recordCreatorProps={{
+                                    position: 'bottom',
+                                    newRecordType: 'dataSource',
+                                    record: () => ({ id: `0${Date.now()}` }),
+                                    creatorButtonText: '新增分数说明项',
+                                }}
+                                columns={columnsDesicion}
+                                editable={{
+                                    type: 'multiple',
+                                    form: formTable,
+                                    editableKeys,
+                                    onChange: setEditableKeys,
+                                    actionRender: (row, config, defaultDom) => [defaultDom.delete || defaultDom.cancel],
+                                }}
+                                controlled
+                                bordered
+                                components={{
+                                    body: { row: Row },
+                                }}
+                            />
+                        </SortableContext>
+                    </DndContext>
                 </Form.Item>
                 <div style={{ textAlign: 'right' }}>
                     <Button type="primary" onClick={handleSubmit}>
