@@ -4,7 +4,7 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
 import { ruleCompare } from '@/services/rename'
-import { Button, Col, Drawer, Form, Input, Row, Select, Table } from 'antd'
+import { Button, Col, Drawer, Form, Input, Row, Select, Table, TreeSelect } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import IndicatorRuleCompare from '../IndicatorRuleCompare'
 import { useSetState } from 'ahooks'
@@ -1343,20 +1343,60 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               {/* </Row> */}
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
-                <Table
-                  headerTitle=""
-                  rowKey="ruleNo"
-                  columns={recognitionSetColumns}
-                  manualRequest={false}
-                  toolBarRender={false}
-                  bordered
-                  pagination={{ pageSize: 10 }}
-                  rowClassName={(record, index) => {
-                    const { _diffType } = record
-                    return 'diffcolor_' + _diffType
-                  }}
-                  dataSource={clickNode.leftData.busiData?.recogniList}
-                  search={false}></Table>
+                <Form.Item
+                  name="result"
+                  label="决策结果"
+                  validateStatus={
+                    clickNode.leftData.busiData.result != clickNode.rightData.busiData.result
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item
+                  name="riskLevel"
+                  label="决策分"
+                  validateStatus={
+                    clickNode.leftData.busiData.riskLevel != clickNode.rightData.busiData.riskLevel
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <Input
+                    placeholder="请输入决策分"
+                    // addonAfter={
+                    //   <Popover content={riskLevelContent} title="分值说明">
+                    //     <ExclamationCircleOutlined className="ml10" />
+                    //   </Popover>
+                    // }
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item name="codes" label="决策码">
+                  <TreeSelect
+                    showSearch
+                    treeNodeFilterProp="title"
+                    allowClear
+                    dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                    // treeData={treeData}
+                    placeholder="请选择决策码"
+                    multiple
+                    treeDefaultExpandAll
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item label="Action配置编号:" name="pushActionCodes">
+                  <Select
+                    placeholder="请输入关键字搜索"
+                    showSearch
+                    style={{ width: '100%' }}
+                    allowClear
+                    // options={actionsList}
+                    mode="multiple"></Select>
+                </Form.Item>
               </Col>
             </Form>
           </Col>
@@ -1392,20 +1432,54 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               {/* </Row> */}
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
-                <Table
-                  headerTitle=""
-                  rowKey="ruleNo"
-                  columns={recognitionSetColumns}
-                  manualRequest={false}
-                  toolBarRender={false}
-                  bordered
-                  pagination={{ pageSize: 10 }}
-                  rowClassName={(record, index) => {
-                    const { _diffType } = record
-                    return 'diffcolor_' + _diffType
-                  }}
-                  dataSource={clickNode.rightData.busiData?.recogniList}
-                  search={false}></Table>
+                <Form.Item
+                  name="result"
+                  label="决策结果"
+                  validateStatus={
+                    clickNode.leftData.busiData.result != clickNode.rightData.busiData.result
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item
+                  name="riskLevel"
+                  label="决策分"
+                  validateStatus={
+                    clickNode.leftData.busiData.riskLevel != clickNode.rightData.busiData.riskLevel
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <Input placeholder="请输入决策分" />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item name="codes" label="决策码">
+                  <TreeSelect
+                    showSearch
+                    treeNodeFilterProp="title"
+                    allowClear
+                    dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                    // treeData={treeData}
+                    placeholder="请选择决策码"
+                    multiple
+                    treeDefaultExpandAll
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col span={24}>
+                <Form.Item label="Action配置编号:" name="pushActionCodes">
+                  <Select
+                    placeholder="请输入关键字搜索"
+                    showSearch
+                    style={{ width: '100%' }}
+                    allowClear
+                    // options={actionsList}
+                    mode="multiple"></Select>
+                </Form.Item>
               </Col>
             </Form>
           </Col>
