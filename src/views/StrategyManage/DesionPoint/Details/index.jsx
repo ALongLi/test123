@@ -1,7 +1,7 @@
 /*
  * 决策分管理 - 编辑/新建视图 占位
  */
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useMemo } from 'react'
 import { Button, Card, Form, Input, Select } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
@@ -33,19 +33,30 @@ export default function Details(props) {
         {
             title: '决策分',
             dataIndex: 'levelRange',
-            formItemProps: { rules: [{ required: true, message: '请输入决策分' }] },
+            formItemProps: {
+                rules: [
+                    { required: true, message: '此项为必填项;请输入决策分，例如90、[0,100)、[100,200)' }
+                ]
+            },
             fieldProps: { placeholder: '[200,+)、100' },
         },
         {
             title: '决策结果名称',
             dataIndex: 'code',
-            formItemProps: { rules: [{ required: true, message: '请输入结果名称' }] },
+            formItemProps: {
+                rules: [
+                    {
+                        required: true,
+                        message: '此项为必填项;请输入决策结果名称,例如：pass、reject、valid',
+                    },
+                ],
+            },
             fieldProps: { placeholder: 'pass、reject、valid' },
         },
         {
             title: '决策结果描述',
             dataIndex: 'name',
-            formItemProps: { rules: [{ required: true, message: '请输入结果描述' }] },
+            formItemProps: { rules: [{ required: true, message: '此项为必填项;请输入决策结果描述，例如通过、拒绝' }] },
             fieldProps: { placeholder: '通过、拒绝' },
         },
         {
@@ -86,19 +97,21 @@ export default function Details(props) {
         })
     )
 
-    const Row = (props) => {
-        const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-            id: props['data-row-key'],
-        })
-        const style = {
-            ...props.style,
-            transform: CSS.Transform.toString(transform),
-            transition,
-            cursor: 'move',
-            ...(isDragging ? { position: 'relative', zIndex: 9999 } : {}),
+    const Row = useMemo(() => {
+        return (props) => {
+            const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+                id: props['data-row-key'],
+            })
+            const style = {
+                ...props.style,
+                transform: CSS.Transform.toString(transform),
+                transition,
+                cursor: 'move',
+                ...(isDragging ? { position: 'relative', zIndex: 9999 } : {}),
+            }
+            return <tr {...props} ref={setNodeRef} style={style} {...attributes} {...listeners} />
         }
-        return <tr {...props} ref={setNodeRef} style={style} {...attributes} {...listeners} />
-    }
+    }, [])
 
     const onDragEnd = ({ active, over }) => {
         if (active.id !== over?.id) {
@@ -116,7 +129,7 @@ export default function Details(props) {
         <Card bordered={false}>
             <Form form={form} initialValues={{ ...details, descriptions: dataSourceDes }} layout="vertical">
                 <Form.Item name="epNos" label="接入点">
-                    <Select placeholder="请选择接入点" mode="multiple" allowClear>
+                    <Select mode="multiple" allowClear placeholder="请选择接入点，不选择则为所有接入点默认配置">
                         {(details?.epNos || []).map((v) => (
                             <Option key={v} value={v}>
                                 {v}
@@ -134,7 +147,9 @@ export default function Details(props) {
                                 rowKey="id"
                                 editableFormRef={editorFormRefTP}
                                 value={dataSourceDes}
-                                onChange={setDataSourceDes}
+                                onChange={(val) => {
+                                    setDataSourceDes(val)
+                                }}
                                 recordCreatorProps={{
                                     position: 'bottom',
                                     newRecordType: 'dataSource',

@@ -18,7 +18,6 @@ import { Button, message, Modal, Tooltip } from 'antd'
 import React, { useRef, useState } from 'react'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
-// 弹窗改为独立页面，删除旧的 EditModal 引用
 import { useSelector } from 'react-redux'
 import { getEnumMap, getNewEnumMap } from '@/utils'
 import Apply from '@/components/Apply'
