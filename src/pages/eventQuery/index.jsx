@@ -1401,13 +1401,9 @@ function Index({ roles, tenantDomain }) {
                 //选了场景切流多传个字段
                 relParams.switchTest = true
               }
-
               const conditions = selectedCustomConditions
                 .map((condition) => {
-                  const cacheOpts = JSON.parse(
-                    localStorage.getItem(`eventQuery_customConditions_opts_${currentEventPoint}`) ||
-                      '{}'
-                  )
+                  const cacheOpts = cpQueryMapRef.current
 
                   const conditionItem = cacheOpts[condition]
                   const paramsLength =

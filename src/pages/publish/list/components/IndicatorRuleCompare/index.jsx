@@ -248,7 +248,10 @@ export default function IndicatorRuleCompare({
               const rightData = rightFlowObjRef.current.getNodeData(nodeId) || data //先模拟两边都有数据
               //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
 
-              nodeDbClick(nodeId, data, rightData, flow)
+              if (diffNodeIds.includes(nodeId)) {
+                // 说明是变更节点
+                nodeDbClick(nodeId, data, rightData, flow)
+              }
             },
             onNodeEdit: (nodeId, data) => {
               nodeDbClick(nodeId, data, flow)
@@ -343,7 +346,6 @@ export default function IndicatorRuleCompare({
           })
         } else {
           const formatRuleNode = formatBackDomData(details.leftRuleNode || [])
-          debugger
           leftRuleFormRef.current.setFieldsValue({
             ruleNode: formatRuleNode,
           })
@@ -365,7 +367,10 @@ export default function IndicatorRuleCompare({
             const leftData = leftFlowObjRef.current.getNodeData(nodeId) || data //先模拟两边都有数据
             //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
 
-            nodeDbClick(nodeId, leftData, data, flow)
+            if (diffNodeIds.includes(nodeId)) {
+              // 说明是变更节点
+              nodeDbClick(nodeId, leftData, data, flow)
+            }
           },
           onNodeEdit: (nodeId, data) => {
             nodeDbClick(nodeId, data, flow)

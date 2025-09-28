@@ -18,6 +18,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   const [decisionFlowVisible, setDecisionFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [ruleSetVisible, setRuleSetVisible] = useState(false) //规则集节点显示的状态标识
   const [decisionChildFlowVisible, setDecisionChildFlowVisible] = useState(false) //决策子流节点显示的状态标识
+  const [decisionNodeVisible, setDecisionNodeVisible] = useState(false) //决策节点显示的状态标识
   const [recognitionSetVisible, setRecognitionSetVisible] = useState(false) //识别集节点显示的状态标识
   const [indicatorVisible, setIndicatorVisible] = useState(false) //决策指标节点显示的状态标识
   const [indicatorRuleVisible, setIndicatorRuleVisible] = useState(false) //指标规则抽屉显示的状态标识
@@ -264,6 +265,14 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
 
         break
       }
+      case NODE_TYPE.DECISION: {
+        // 决策节点
+        setClickNode({ nodeId, leftData, rightData })
+        debugger
+        setDecisionNodeVisible(true)
+
+        break
+      }
     }
   }
 
@@ -297,7 +306,10 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
           const rightData = rightFlowObjRef.current.getNodeData(nodeId) || data //先模拟两边都有数据
           //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
 
-          nodeDbClick(nodeId, data, rightData, flow)
+          if (diffNodeIds.includes(nodeId)) {
+            // 说明是变更节点
+            nodeDbClick(nodeId, data, rightData, flow)
+          }
         },
         onNodeEdit: (nodeId, data) => {
           nodeDbClick(nodeId, data, flow)
@@ -397,10 +409,12 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         graphData: (details.rightGraphJson && JSON.parse(details.rightGraphJson)) || {},
         mode: 'view',
         onNodeClick: (nodeId, data) => {
-          const className = event.target.className
           const leftData = leftFlowObjRef.current.getNodeData(nodeId) || data //先模拟两边都有数据
           //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
-          nodeDbClick(nodeId, leftData, data, flow)
+          if (diffNodeIds.includes(nodeId)) {
+            // 说明是变更节点
+            nodeDbClick(nodeId, leftData, data, flow)
+          }
         },
         onNodeEdit: (nodeId, data) => {
           nodeDbClick(nodeId, data, flow)
@@ -1287,6 +1301,115 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
             indicatorRuleVisible={indicatorRuleVisible}
           />
         )}
+      </Drawer>
+
+      <Drawer
+        title="决策节点差异对比"
+        width={'70%'}
+        destroyOnClose={true}
+        onClose={() => {
+          setDecisionNodeVisible(false)
+        }}
+        open={decisionNodeVisible}>
+        <Row gutter={24} className="diff_content">
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormLeftRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.leftData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Table
+                  headerTitle=""
+                  rowKey="ruleNo"
+                  columns={recognitionSetColumns}
+                  manualRequest={false}
+                  toolBarRender={false}
+                  bordered
+                  pagination={{ pageSize: 10 }}
+                  rowClassName={(record, index) => {
+                    const { _diffType } = record
+                    return 'diffcolor_' + _diffType
+                  }}
+                  dataSource={clickNode.leftData.busiData?.recogniList}
+                  search={false}></Table>
+              </Col>
+            </Form>
+          </Col>
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormRightRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.rightData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                <Table
+                  headerTitle=""
+                  rowKey="ruleNo"
+                  columns={recognitionSetColumns}
+                  manualRequest={false}
+                  toolBarRender={false}
+                  bordered
+                  pagination={{ pageSize: 10 }}
+                  rowClassName={(record, index) => {
+                    const { _diffType } = record
+                    return 'diffcolor_' + _diffType
+                  }}
+                  dataSource={clickNode.rightData.busiData?.recogniList}
+                  search={false}></Table>
+              </Col>
+            </Form>
+          </Col>
+        </Row>
       </Drawer>
     </>
   )
