@@ -313,6 +313,7 @@ function TableList(props) {
     setCreateModalVisible(true)
     setType('edit')
     setDemandFormValues({
+      configMark: 'Normal',
       ...record,
       manualInputMultiLevel: record?.multiLevelCategory || {},
     })
@@ -475,7 +476,10 @@ function TableList(props) {
                   key="submit2"
                   type="primary"
                   onClick={() => {
-                    setDemandFormValues({})
+                    setDemandFormValues({
+                      configMark: 'Normal',
+                    })
+                    debugger
                     setType('add')
                     setCreateModalVisible(true)
                   }}>

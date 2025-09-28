@@ -401,12 +401,6 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   }, [])
 
   useEffect(() => {
-    const array1 = [1, 2, 3]
-    const array2 = [1, 2, 3]
-    const array3 = [1, 3, 2]
-    const isEqual1 = isEqual(array1.sort(), array2.sort())
-    const isEqual2 = isEqual(array1.sort(), array3.sort())
-    debugger
     console.log(isEqual) // true
     ;(async () => {
       const flow = new FlowChart({

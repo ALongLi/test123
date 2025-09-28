@@ -1071,11 +1071,17 @@ export default function Detail(props) {
                 }}
               </ProFormDependency>
             </Col>
-
             <Col span={24}>
-              <ProForm.Item name="configMark" label="视图使用标记">
+              <ProForm.Item
+                name="configMark"
+                label="视图使用标记"
+                placeholder="请选择"
+                rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  // disabled={type === 'view' || type === 'edit'}
+                  disabled={details?.configMark !== 'Normal'}
+                  onChange={() => {
+                    formRef.current.setFieldsValue({ replaceConfigNo: undefined })
+                  }}
                   options={[
                     { label: '正常使用', value: 'Normal' },
                     { label: '待下线', value: 'Deprecated' },
@@ -1097,6 +1103,7 @@ export default function Detail(props) {
                               value: 'dvName',
                               label: 'label',
                             },
+                            placeholder: '请搜索选择',
                             onSearch: handleSearch,
                             optionFilterProp: 'label',
                             showSearch: true,

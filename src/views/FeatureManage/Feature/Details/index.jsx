@@ -470,9 +470,16 @@ const Details = (props) => {
             </Col>
 
             <Col span={24}>
-              <FormItem name="configMark" label="特征使用标记">
+              <FormItem
+                name="configMark"
+                label="特征使用标记"
+                placeholder="请选择"
+                rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  // disabled={type === 'view' || type === 'edit'}
+                  disabled={details?.configMark !== 'Normal'}
+                  onChange={() => {
+                    form.setFieldsValue({ replaceConfigNo: undefined })
+                  }}
                   options={[
                     { label: '正常使用', value: 'Normal' },
                     { label: '待下线', value: 'Deprecated' },

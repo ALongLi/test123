@@ -75,7 +75,10 @@ function CreateForm(props) {
 
   useEffect(() => {
     if (createModalVisible && (type === 'edit' || type === 'view')) {
-      demandForm.setFieldsValue({ ...demandFormValues })
+      demandForm.setFieldsValue({
+        configMark: 'Normal',
+        ...demandFormValues,
+      })
     }
   }, [demandFormValues, createModalVisible, type])
 
@@ -202,7 +205,6 @@ function CreateForm(props) {
   const submit = async () => {
     try {
       const fieldsValue = await demandForm.validateFields()
-      debugger
       const manualPath = findChinesePath(
         fieldsValue.manualInputMultiLevel,
         attributeCategoryEnumTree
@@ -571,9 +573,16 @@ function CreateForm(props) {
           )}
           {/* } */}
 
-          <FormItem name="configMark" label="属性使用标记">
+          <FormItem
+            name="configMark"
+            label="属性使用标记"
+            placeholder="请选择"
+            rules={[{ required: true, message: '不能为空' }]}>
             <Select
-              // disabled={type === 'view' || type === 'edit'}
+              disabled={demandFormValues.configMark !== 'Normal'}
+              onChange={() => {
+                demandForm.setFieldsValue({ replaceConfigNo: undefined })
+              }}
               options={[
                 { label: '正常使用', value: 'Normal' },
                 { label: '待下线', value: 'Deprecated' },
