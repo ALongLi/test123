@@ -34,52 +34,53 @@ export const checkExpressVal = async (data, operatorData, masterFlowNo, configTy
   const emptyLeftMsg = []
   let expressionParameters = []
   // 待下线暂时阻塞，先注释掉，调试替换接口
-  // //把用到的左值放到数组中，去掉重复，格式如;[{code:xxx,ruleType:xxxxx}]
-  // data.conditions.forEach((item) => {
-  //   item.conditions.forEach((conItem) => {
-  //     const leftval = conItem.leftValue.split('-')[1]
-  //     const leftType = conItem.leftType
-  //     const existsParam = expressionParameters.filter((paramItem) => {
-  //       return paramItem.code == leftval && paramItem.ruleType == leftType
-  //     })
-  //     if (existsParam.length == 0) {
-  //       expressionParameters.push({ code: leftval, ruleType: leftType })
-  //     }
-  //   })
-  // })
-  // //const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
-  // const attrResult = await getAttrFeatureOnlyUse({
-  //   masterDecisionFlowNo: masterFlowNo,
-  //   expressionParameters,
-  // })
-  // data?.conditions?.forEach((item) => {
-  //   item?.conditions?.forEach((childItem) => {
-  //     const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
-  //     const checkLeft = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
-  //     if (!leftValue && !operator && !rightValue) return
-  //     //左值数据类型
-  //     if (configType !== 'counter') {
-  //       if (!attrResult?.map[`${leftValue}`]) {
-  //         isCheck = false
-  //         emptyLeftMsg.push(`左值:${checkLeft}不存在或新建不足5分钟,`)
-  //         return
-  //       }
-  //     }
+  //把用到的左值放到数组中，去掉重复，格式如;[{code:xxx,ruleType:xxxxx}]
+  data.conditions.forEach((item) => {
+    item.conditions.forEach((conItem) => {
+      const leftval = conItem.leftValue.split('-')[1]
+      const leftType = conItem.leftType
+      const existsParam = expressionParameters.filter((paramItem) => {
+        return paramItem.code == leftval && paramItem.ruleType == leftType
+      })
+      if (existsParam.length == 0) {
+        expressionParameters.push({ code: leftval, ruleType: leftType })
+      }
+    })
+  })
+  //const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
+  const attrResult = await getAttrFeatureOnlyUse({
+    masterDecisionFlowNo: masterFlowNo,
+    expressionParameters,
+  })
+  debugger
+  data?.conditions?.forEach((item) => {
+    item?.conditions?.forEach((childItem) => {
+      const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
+      const checkLeft = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
+      if (!leftValue && !operator && !rightValue) return
+      //左值数据类型
+      if (configType !== 'counter') {
+        if (!attrResult?.map[`${leftValue}`]) {
+          isCheck = false
+          emptyLeftMsg.push(`左值:${checkLeft}不存在或新建不足5分钟,`)
+          return
+        }
+      }
 
-  //     const dataType = attrResult?.map[`${leftValue}`].dataType
-  //     const rules = operatorData?.map[operator].rules[dataType]
-  //     rules?.forEach((item) => {
-  //       const reg = new RegExp(item)
-  //       if (!reg.test(rightValue)) {
-  //         isCheck = false
-  //         errMsg.push(`左值:${checkLeft}校验不合法,`)
-  //       }
-  //     })
-  //   })
-  // })
-  // if (emptyLeftMsg.length > 0) {
-  //   emptyLeftMsg.push('请稍后再试。')
-  // }
+      const dataType = attrResult?.map[`${leftValue}`].dataType
+      const rules = operatorData?.map[operator].rules[dataType]
+      rules?.forEach((item) => {
+        const reg = new RegExp(item)
+        if (!reg.test(rightValue)) {
+          isCheck = false
+          errMsg.push(`左值:${checkLeft}校验不合法,`)
+        }
+      })
+    })
+  })
+  if (emptyLeftMsg.length > 0) {
+    emptyLeftMsg.push('请稍后再试。')
+  }
   return { isCheck, valErr: [...errMsg, ...emptyLeftMsg] }
 }
 

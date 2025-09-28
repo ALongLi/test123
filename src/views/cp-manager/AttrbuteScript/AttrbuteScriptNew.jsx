@@ -25,7 +25,11 @@ import {
   queryPageListNew,
 } from '@/services/cp-manager/attrbute-script'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
-import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
+import {
+  batchSaveAndAddToCart,
+  getFuzzyCompletionRules,
+  getFuzzyCompletionRulesByEpNo,
+} from '@/services/rule-completion'
 import { getEnumList, getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
@@ -34,8 +38,8 @@ import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
-import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
-import { debounce } from 'lodash-es'
+import { Alert, Button, message, Modal, Space, Table, Tag, Tooltip } from 'antd'
+import { debounce, uniqBy } from 'lodash-es'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { connect } from 'react-redux'
 import { Link } from 'react-router-dom'
@@ -60,6 +64,7 @@ function TableList(props) {
   const [completionRules, setCompletionRules] = useState([])
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedRowEpNo, setSelectedRowEpNo] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   const [tipTable, setTipsTable] = useState([])
   const [isTipTable, setIsTipTable] = useState(false)
@@ -411,7 +416,9 @@ function TableList(props) {
     }
   }
 
-  const onSelectChange = (selectedRowKeys) => {
+  const onSelectChange = (selectedRowKeys, selectedRows) => {
+    debugger
+    setSelectedRowEpNo(uniqBy(selectedRows, 'epNo').map((item) => item.epNo))
     setSelectedRowKeys(selectedRowKeys)
   }
   const reload = useCallback(() => {
@@ -455,7 +462,7 @@ function TableList(props) {
 
   const handleSearch = debounce(async (value) => {
     if (!value) setCompletionRules([])
-    const { code, body } = await getFuzzyCompletionRules(value)
+    const { code, body } = await getFuzzyCompletionRulesByEpNo(value, selectedRowEpNo[0])
     setCompletionRules(body)
   }, 500)
   return (
@@ -523,12 +530,14 @@ function TableList(props) {
               title="属性批量补齐"
               layout="horizontal"
               trigger={
-                <Button
-                  key="btnMakeupFeature"
-                  id="btnMakeupFeature"
-                  disabled={selectedRowKeys.length === 0}>
-                  属性批量补齐
-                </Button>
+                <Tooltip placement="bottom" title="同一CP点下的属性，才能批量补齐">
+                  <Button
+                    key="btnMakeupFeature"
+                    id="btnMakeupFeature"
+                    disabled={selectedRowKeys.length === 0 || selectedRowEpNo.length != 1}>
+                    属性批量补齐
+                  </Button>
+                </Tooltip>
               }
               // form={form}
               autoFocusFirstInput
@@ -538,6 +547,8 @@ function TableList(props) {
               }}
               submitTimeout={2000}
               onFinish={async (values) => {
+                selectedRowKeys
+                debugger
                 // selectedRowKeys
                 const {
                   code,
