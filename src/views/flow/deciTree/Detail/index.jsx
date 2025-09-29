@@ -812,6 +812,7 @@ function Detail(props) {
     delete params.nodeId
     delete params.conditionExpression
     flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
   })
   // 点击抽屉弹窗的保存按钮
   const onOK = async () => {
@@ -874,8 +875,8 @@ function Detail(props) {
         actions,
         pushActionCodes,
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
 
   const handleActionSearch = debounce(async (value) => {
