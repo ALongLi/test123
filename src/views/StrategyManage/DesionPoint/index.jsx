@@ -263,8 +263,8 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['risk_level:edit', 'B00000062'])}
               onClick={() => {
-                goto && goto(`/strategy-manage/decision-point/details?type=add`)
-              }}>
+                window.open(`/strategy-manage/decision-point/details?type=add`, '_blank')
+              }} >
               新建
             </Button>,
           ],
