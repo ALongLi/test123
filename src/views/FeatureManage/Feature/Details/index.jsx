@@ -163,12 +163,19 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
+      // replaceConfigNo = details?.replaceConfigNo || ''
+      const replaceConfigType = details?.replaceConfigNo
+      const replaceConfigNo =
+        replaceConfigType == 'feature'
+          ? 'feature-' + details?.replaceConfigNo
+          : 'attr-' + details?.replaceConfigNo
+
       form.setFieldsValue({
         ...details,
         comment: '',
         fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname,
         configMark: type === 'copy' ? 'Normal' : details?.configMark,
-        replaceConfigNo: type === 'copy' ? '' : details?.replaceConfigNo,
+        replaceConfigNo: type === 'copy' ? '' : replaceConfigNo,
       })
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],

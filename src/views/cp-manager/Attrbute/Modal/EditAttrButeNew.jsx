@@ -78,6 +78,7 @@ function CreateForm(props) {
       demandForm.setFieldsValue({
         configMark: 'Normal',
         ...demandFormValues,
+        replaceConfigNo: 'attr-' + demandFormValues.replaceConfigNo,
       })
     }
   }, [demandFormValues, createModalVisible, type])
