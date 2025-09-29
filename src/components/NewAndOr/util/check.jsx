@@ -21,7 +21,6 @@ export const checkNotEmpty = (data, operatorData) => {
   })
 
   if (!isNotEmpty) {
-    debugger
     errMsg.push('条件不可部分为空')
     return { isNotEmpty, message: errMsg }
   }
@@ -52,7 +51,6 @@ export const checkExpressVal = async (data, operatorData, masterFlowNo, configTy
     masterDecisionFlowNo: masterFlowNo,
     expressionParameters,
   })
-  debugger
   data?.conditions?.forEach((item) => {
     item?.conditions?.forEach((childItem) => {
       const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem

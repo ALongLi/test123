@@ -36,6 +36,8 @@ export default function DownloadModal({ eventId, open, setIsModalOpen, treeData,
     setSelectedKeys(selectedKeysValue)
   }
   const handleCheck = (e) => {
+    if (e.target.checked) {
+    }
     console.log('onCheck', e.target.checked)
     setCheckedVal(e.target.checked)
   }
