@@ -581,7 +581,7 @@ function CreateForm(props) {
             initialValue={'Normal'}
             rules={[{ required: true, message: '不能为空' }]}>
             <Select
-              disabled={demandFormValues.configMark !== 'Normal' || type === 'add'}
+              // disabled={demandFormValues.configMark !== 'Normal' || type === 'add'}
               onChange={() => {
                 demandForm.setFieldsValue({ replaceConfigNo: undefined })
               }}

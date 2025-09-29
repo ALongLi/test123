@@ -162,7 +162,7 @@ const DetailsView = (props) => {
                   <a
                     href={
                       replaceConfigType == 'ATTRIBUTE'
-                        ? `/cp-manager/attribute?current=1&pageSize=20&code==${val}`
+                        ? `/cp-manager/attribute?current=1&pageSize=20&code=${val}`
                         : `/feature-manage/feature/detailsView?ruleNo=${val}`
                     }
                     target="_blank"

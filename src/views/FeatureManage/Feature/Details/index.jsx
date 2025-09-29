@@ -485,7 +485,7 @@ const Details = (props) => {
                 placeholder="请选择"
                 rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  disabled={details?.configMark !== 'Normal' || type === 'add' || type == 'copy'}
+                  // disabled={details?.configMark !== 'Normal' || type === 'add' || type == 'copy'}
                   onChange={() => {
                     form.setFieldsValue({ replaceConfigNo: undefined })
                   }}
