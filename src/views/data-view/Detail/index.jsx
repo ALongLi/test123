@@ -1082,12 +1082,16 @@ export default function Detail(props) {
                 placeholder="请选择"
                 rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  disabled={details?.configMark !== 'Normal' || type === 'add' || type == 'copy'}
+                  disabled={details?.configMark == 'Disable' || type === 'add' || type == 'copy'}
                   onChange={() => {
                     formRef.current.setFieldsValue({ replaceConfigNo: undefined })
                   }}
                   options={[
-                    { label: '正常使用', value: 'Normal' },
+                    {
+                      label: '正常使用',
+                      value: 'Normal',
+                      disabled: details?.configMark != 'Normal',
+                    },
                     { label: '待下线', value: 'Deprecated' },
                     { label: '禁止使用', value: 'Disable' },
                   ]}></Select>
