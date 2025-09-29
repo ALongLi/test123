@@ -557,6 +557,7 @@ function TableList(props) {
                   message: msg,
                 } = await batchSaveAndAddToCart({
                   ...values,
+                  skipCheckRiskDomain: true,
                   rules: selectedRowKeys.map((ruleNo) => ({
                     ruleNo,
                     type: 'attribute',
