@@ -154,7 +154,14 @@ const DetailsView = (props) => {
               title: '替代视图推荐',
               dataIndex: 'replaceConfigNo',
               render: (val) => {
-                return <a href={`/feature-manage/data-view/detailsView?ruleNo=${val}`}>{val}</a>
+                return (
+                  <a
+                    href={`/feature-manage/data-view/detailsView?ruleNo=${val}`}
+                    target="_blank"
+                    rel="noreferrer">
+                    {val}
+                  </a>
+                )
               },
             },
             {
