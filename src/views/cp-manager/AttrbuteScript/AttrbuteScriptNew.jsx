@@ -525,14 +525,20 @@ function TableList(props) {
               title="属性批量补齐"
               layout="horizontal"
               trigger={
-                <Tooltip placement="bottom" title="同一CP点下的属性，才能批量补齐">
-                  <Button
-                    key="btnMakeupFeature"
-                    id="btnMakeupFeature"
-                    disabled={selectedRowKeys.length === 0 || selectedRowEpNo.length != 1}>
-                    属性批量补齐
-                  </Button>
-                </Tooltip>
+                // <Tooltip
+                //   placement="bottom"
+                //   title="同一CP点下的属性，才能批量补齐"
+                //   onClick={(e) => {
+                //     //
+                //     e.stopPropagation()
+                //   }}>
+                <Button
+                  key="btnMakeupFeature"
+                  id="btnMakeupFeature"
+                  title="同一CP点下的属性，才能批量补齐"
+                  disabled={selectedRowKeys.length === 0 || selectedRowEpNo.length != 1}>
+                  属性批量补齐
+                </Button>
               }
               // form={form}
               autoFocusFirstInput
