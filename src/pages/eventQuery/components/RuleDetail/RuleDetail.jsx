@@ -26,7 +26,6 @@ const asyncColumns = [
  */
 export default function Ruledetail(props) {
   const { dataSource, sync, tabKey, decisionResult } = props
-  debugger
   const syncColumns = [
     {
       title: '执行结果',

@@ -205,7 +205,7 @@ export const generateTree = (
             hilightNodes = element?.ruleSetResults?.[0]?.ruleResults?.filter(
               (item) => item.conditionResult.finalResult
             )
-            debugger
+            // debugger
             // hilightEdgesMap = calcHilightEdgesMap(element?.flowResults?.[0]?.nodeResults)
 
             id = element.ruleSetResults?.[0]?.name
