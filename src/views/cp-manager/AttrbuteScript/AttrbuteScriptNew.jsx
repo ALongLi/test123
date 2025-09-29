@@ -25,11 +25,7 @@ import {
   queryPageListNew,
 } from '@/services/cp-manager/attrbute-script'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
-import {
-  batchSaveAndAddToCart,
-  getFuzzyCompletionRules,
-  getFuzzyCompletionRulesByEpNo,
-} from '@/services/rule-completion'
+import { batchSaveAndAddToCart, getFuzzyCompletionRulesByEpNo } from '@/services/rule-completion'
 import { getEnumList, getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
@@ -282,20 +278,20 @@ function TableList(props) {
   ]
 
   //根据cp点切换场景
-  async function fetchSelect(value) {
-    form.setFieldValue('scenes', undefined)
-    setSelectedScene([])
-    const res = await getAllScenesInCp({ epNo: value })
-    const { body = [] } = res
-    const newBody = [{ key: 'all', value: '全部场景' }, ...body]
-    if (res.code == '0') {
-      let newObj = {}
-      newBody.forEach((item) => {
-        newObj[item?.key] = { text: item?.value }
-      })
-      setSceneCodeEnum(newObj)
-    }
-  }
+  // async function fetchSelect(value) {
+  //   form.setFieldValue('scenes', undefined)
+  //   setSelectedScene([])
+  //   const res = await getAllScenesInCp({ epNo: value })
+  //   const { body = [] } = res
+  //   const newBody = [{ key: 'all', value: '全部场景' }, ...body]
+  //   if (res.code == '0') {
+  //     let newObj = {}
+  //     newBody.forEach((item) => {
+  //       newObj[item?.key] = { text: item?.value }
+  //     })
+  //     setSceneCodeEnum(newObj)
+  //   }
+  // }
   /**
    * 批量添加到待验证清单
    */
@@ -417,7 +413,6 @@ function TableList(props) {
   }
 
   const onSelectChange = (selectedRowKeys, selectedRows) => {
-    debugger
     setSelectedRowEpNo(uniqBy(selectedRows, 'epNo').map((item) => item.epNo))
     setSelectedRowKeys(selectedRowKeys)
   }
