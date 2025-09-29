@@ -955,6 +955,7 @@ export default function Detail(props) {
         pageNo: 1,
         pageSize: 50,
         dvName: v,
+        runtimeStatus: 'ONLINE',
       })
 
       setDataViewList(
@@ -973,6 +974,7 @@ export default function Detail(props) {
       pageNo: 1,
       pageSize: 50,
       dvName: '',
+      runtimeStatus: 'ONLINE',
     })
     setDataViewList(
       body.data?.map((item) => {

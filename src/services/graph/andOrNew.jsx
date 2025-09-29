@@ -94,8 +94,11 @@ export async function getAttrFeatureOnlyUse(param) {
         if (childrenItem.type == 'node') {
           map[childrenItem.code] = childrenItem
           if (childrenItem.originConfigNo) {
-            debugger
-            map[childrenItem.originConfigNo] = childrenItem
+            const prefixKey =
+              childrenItem.originConfigType == 'ATTRIBUTE'
+                ? 'attr-' + childrenItem.originConfigNo
+                : 'feature' + childrenItem.originConfigNo
+            map[prefixKey] = childrenItem
           }
         } else if (childrenItem.type == 'root') {
           childrenItem.selectable = false
@@ -111,15 +114,21 @@ export async function getAttrFeatureOnlyUse(param) {
                 last.value = last.key
                 map[last.code] = last
                 if (last.originConfigNo) {
-                  debugger
-                  map[last.originConfigNo] = last
+                  const prefixKey =
+                    last.originConfigType == 'ATTRIBUTE'
+                      ? 'attr-' + last.originConfigNo
+                      : 'feature' + last.originConfigNo
+                  map[prefixKey] = last
                 }
               })
             } else if (threeItem.type == 'node') {
               map[threeItem.code] = threeItem
               if (threeItem.originConfigNo) {
-                debugger
-                map[threeItem.originConfigNo] = threeItem
+                const prefixKey =
+                  threeItem.originConfigType == 'ATTRIBUTE'
+                    ? 'attr-' + threeItem.originConfigNo
+                    : 'feature' + threeItem.originConfigNo
+                map[prefixKey] = threeItem
               }
             }
           })

@@ -148,6 +148,7 @@ export default function AttrFeatTreeSelect({
   disabled,
   onlyQueryAttribute = false,
   masterDecisionFlowNo,
+  queryDataType = '',
   style = {},
 }) {
   const initTreeDataRef = useRef([])
@@ -187,6 +188,8 @@ export default function AttrFeatTreeSelect({
         masterDecisionFlowNo: masterDecisionFlowNo,
         onlyQueryAttribute: onlyQueryAttribute,
         queryText: v,
+        onlyQueryOnline: true,
+        queryDataType: queryDataType,
       })
 
       setTreeData(attrResult?.list || [])

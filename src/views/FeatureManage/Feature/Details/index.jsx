@@ -505,7 +505,9 @@ const Details = (props) => {
                           name="replaceConfigNo"
                           label="替代变量推荐"
                           rules={[{ required: true, message: '不能为空' }]}>
-                          <AttrFeatTreeSelect placeholder="请搜索选择"></AttrFeatTreeSelect>
+                          <AttrFeatTreeSelect
+                            placeholder="请搜索选择"
+                            queryDataType={details.dataType}></AttrFeatTreeSelect>
                         </FormItem>
                       </Col>
                     </>
