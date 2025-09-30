@@ -1,6 +1,6 @@
 import { platform, platformEnum } from '@/utils'
 import { isMobile } from '@/utils/hooks/useMediaQuery'
-import nseRouteList from './nse'
+import {nseRouteList,isStrategyRouter} from './nse'
 import mobileRouteList from './mobile'
 import scRouteList from './sc'
 import tenantRouteList from './tenant'
@@ -23,4 +23,4 @@ if (platformEnum.SC == platform) {
   }
 }
 
-export { routeList }
+export { routeList,isStrategyRouter }

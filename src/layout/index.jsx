@@ -12,7 +12,7 @@ import {
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
 import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button, Space } from 'antd'
 const { Option } = Select
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Link,
@@ -27,7 +27,8 @@ import {
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import NoForbidden from '@/pages/forbidden'
-import { routeList } from '@/routers'
+import { routeList,isStrategyRouter } from '@/routers'
+import {checkStrategyRouter} from '@/routers/comm-util'
 import {
   filterMenuRoutes,
   getAuthDomainKey,
@@ -42,7 +43,7 @@ import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
-import { setCookie } from '@ctrip/nfes-util'
+import { setCookie,querystring } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
@@ -78,8 +79,6 @@ export default function Index() {
   const { roles } = userInfo || {}
   const tenantDomain = useRouteLoaderData('root-layout') || {}
   const { rsk_tenant_id = '' } = tenantDomain
-  const displayTitle = rsk_tenant_id === 'risklabel' ? '' : title
-  const displaySubTitle = rsk_tenant_id === 'risklabel' ? '实时画像标签平台' : subTitle
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -91,7 +90,6 @@ export default function Index() {
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
-  document.title = `${lastRoute?.route?.label || ''} ${displaySubTitle}`
   let forbidden = false
   if (lastRoute.route?.role) {
     if (userInfo.userName && !isCanOption(roles, lastRoute.route?.role)) {
@@ -112,6 +110,35 @@ export default function Index() {
   }
   const defaultOpenKeys = pathArr
 
+  //左上角系统title逻辑
+  const displaySubTitle=useMemo(()=>{
+    let tmpTitle=subTitle  //默认值
+    const pathname = location.pathname
+    const engine= querystring('engineType', location.href) || ''
+   
+    if(rsk_tenant_id === 'risklabel') {
+      tmpTitle='实时画像标签平台'
+    }
+    if(title!='NSE'){return tmpTitle}  //非nse的用默认值即可
+    if(pathname=='/'){
+      //首页区分下策略平台还是运维平台
+      if(engine=='strategy' || engine==''){
+        tmpTitle='决策引擎策略平台'
+      }else if(engine=='ops'){
+        tmpTitle='决策引擎运维平台'
+      }
+      return tmpTitle
+    }
+    //非首页的检查
+    if(isStrategyRouter){
+      tmpTitle='决策引擎策略平台'
+    }else{
+      tmpTitle='决策引擎运维平台'
+    }
+    return tmpTitle
+
+  },[])
+  document.title = `${lastRoute?.route?.label || ''} ${displaySubTitle}`
   const filetRouteList = filterMenuRoutes(roles, routeList)
   const navOrLink = (sideMenuList) => {
     sideMenuList.forEach((item) => {
@@ -128,6 +155,10 @@ export default function Index() {
             key="edit"
             href={item.key}
             onClick={() => {
+              if (item.key.indexOf('http') > -1) {
+                window.open(item.key)
+                return
+              }
               navigate(item.key)
             }}>
             {labTitle}
@@ -144,6 +175,10 @@ export default function Index() {
                 key={threeItem.key}
                 href={threeItem.key}
                 onClick={() => {
+                  if (threeItem.key.indexOf('http') > -1) {
+                    window.open(threeItem.key)
+                    return
+                  }
                   navigate(threeItem.key)
                 }}>
                 <span className="fwb">{threeItem.label}</span>
@@ -156,6 +191,10 @@ export default function Index() {
               key={childItem.key}
               href={childItem.key}
               onClick={() => {
+                if (childItem.key.indexOf('http') > -1) {
+                  window.open(childItem.key)
+                  return
+                }
                 navigate(childItem.key)
               }}>
               {labTitle}
@@ -292,7 +331,22 @@ export default function Index() {
   }, [])
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
-    window.open(url)
+    const nseurl= getOpenSite('nse', env)
+    switch (value) {
+      case 'nse-strategy':
+        window.open(`${nseurl}?engineType=strategy`)
+        break
+      case 'nse-system':
+        window.open(`${nseurl}?engineType=ops`)
+        break
+      case 'tenant':
+      case 'optimize':
+      case 'infosec':
+        window.open(url)
+        break
+    }
+    // const url = getOpenSite(value, env)
+    // window.open(url)
   }
   const authDomainsChange = ({ key }) => {
     const authDomainKey = getAuthDomainKey()
@@ -396,6 +450,98 @@ export default function Index() {
       }
     })
     return tenand
+  }
+
+  const renderPlatformMenu = () => {
+    let arr = [
+      {
+        key: 'nse-strategy',
+        label: (
+          <div className="platform-card">
+            <div className="platform-card-content">
+              <div className="platform-card-title">决策引擎策略平台</div>
+              <div className="platform-card-desc">新一代智能决策系统</div>
+            </div>
+            <div className="platform-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z" />
+              </svg>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'nse-system',
+        label: (
+          <div className="platform-card">
+            <div className="platform-card-content">
+              <div className="platform-card-title">系统运维平台</div>
+              <div className="platform-card-desc">提供引擎中系统运维相关功能</div>
+            </div>
+            <div className="platform-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z" />
+              </svg>
+            </div>
+          </div>
+        ),
+      },
+    ]
+    if (rsk_tenant_id == 'finance') {
+      arr.push(
+        ...[
+          {
+            key: 'tenant',
+            label: (
+              <div className="platform-card">
+                <div className="platform-card-content">
+                  <div className="platform-card-title">决策引擎管理平台</div>
+                  <div className="platform-card-desc">决策引擎租户管理</div>
+                </div>
+                <div className="platform-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+                  </svg>
+                </div>
+              </div>
+            ),
+          },
+          {
+            key: 'optimize',
+            label: (
+              <div className="platform-card">
+                <div className="platform-card-content">
+                  <div className="platform-card-title">策略主动优化平台</div>
+                  <div className="platform-card-desc">策略主动优化</div>
+                </div>
+                <div className="platform-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6H16Z" />
+                  </svg>
+                </div>
+              </div>
+            ),
+          },
+          {
+            key: 'infosec',
+            label: (
+              <div className="platform-card">
+                <div className="platform-card-content">
+                  <div className="platform-card-title">反欺诈平台(旧引擎)</div>
+                  <div className="platform-card-desc">智能风控与反欺诈检测</div>
+                </div>
+                <div className="platform-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.6 14.8,10V11.5C15.4,11.9 16,12.4 16,13V16C16,17.1 15.1,18 14,18H10C8.9,18 8,17.1 8,16V13C8,12.4 8.4,11.9 9,11.5V10C9,8.6 10.6,7 12,7M12,8.2C11.2,8.2 10.2,9.2 10.2,10V11.5H13.8V10C13.8,9.2 12.8,8.2 12,8.2Z" />
+                  </svg>
+                </div>
+              </div>
+            ),
+          },
+        ]
+      )
+    }
+    return arr
   }
   const renderContent = () => {
     if (forbidden) return <NoForbidden />
@@ -534,31 +680,34 @@ export default function Index() {
             position: 'fixed',
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
-            <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-              {displayTitle}
-            </div>
             {/* risklabel租户展示实时画像标签平台 */}
-            {rsk_tenant_id === 'risklabel' ?
+            {/* {rsk_tenant_id === 'risklabel' ?
               <div className="cFFFFFF mr10 fs16 mr20 pt0 fwb">{displaySubTitle}</div>
               :
               <div className="cFFFFFF mr10 fs14 mr20 pt3">{displaySubTitle}</div>
-            }
+            } */}
+            <Dropdown
+              menu={{
+                items: renderPlatformMenu(),
+                onClick: ({ key }) => handleChange(key),
+              }}
+              trigger={['hover', 'click']}
+              placement="bottomLeft"
+              overlayClassName="platform-switch-dropdown">
+              <div
+                className="platform-title-trigger"
+                style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
+                  {title}
+                </div>
+                <div className="cFFFFFF mr10 fs14 mr5 pt2">{displaySubTitle}</div>
+                <CaretDownFilled className="ml5 fs13" />
+              </div>
+            </Dropdown>
+
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
 
-            {isCanOption(roles, ['system_tools_c:view', 'B00000254']) && (
-              <div className="w200 ml20">
-                <Select
-                  placeholder={'决策引擎版本切换'}
-                  style={{ width: '100%' }}
-                  onSelect={(val) => handleChange(val)}>
-                  <Option value="infosec">反欺诈平台</Option>
-                  <Option value="nse">新版决策引擎(NSE)</Option>
-                  <Option value="base">决策引擎管理平台</Option>
-                  <Option value="optimize">策略主动优化平台</Option>
-                </Select>
-              </div>
-            )}
             <div className="pl20">{notice.showTitle == true && notice.title}</div>
 
             <div className="pa df r50 aic jcc">
