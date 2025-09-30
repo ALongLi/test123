@@ -866,7 +866,7 @@ class List extends MyBasePage {
       recordClickState: newClickState, //设置规则差异被点击过
     })
     const { code, message, body } = result
-    const { leftGraphJson, rightGraphJson } = body || {}
+    const { leftGraphVersion, rightGraphJson } = body || {}
     if (result.code == '0') {
       let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
@@ -935,7 +935,7 @@ class List extends MyBasePage {
         diffList.push(table)
       }
 
-      if (leftGraphJson) {
+      if (leftGraphVersion) {
         ModalView.show({
           title: '版本差异详情',
           width: '100%',

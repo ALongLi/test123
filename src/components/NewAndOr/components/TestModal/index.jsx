@@ -221,7 +221,12 @@ export default function Index(props) {
   const handleTestChange = ({ target: { value } }) => {
     setTestType(value)
     // 清空数据源
-    setDataSource([])
+    setDataSource([
+      {
+        id: Date.now().toString(),
+        params: ``,
+      },
+    ])
     // 清除校验错误
     setValidationErrors({})
   }

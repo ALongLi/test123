@@ -753,9 +753,9 @@ function Detail(props) {
         cancelText: '取消',
         onOk: async () => {
           onOK()
-          setVisible(false)
-          setRuleSetVisible(false)
-          setMetricSetVisible(false)
+          // setVisible(false)
+          // setRuleSetVisible(false)
+          // setMetricSetVisible(false)
         },
         onCancel: () => {
           setVisible(false)
@@ -782,6 +782,7 @@ function Detail(props) {
     delete params.nodeId
     delete params.conditionExpression
     flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
   })
   const onOK = async () => {
     //验证form表单中项
@@ -828,6 +829,7 @@ function Detail(props) {
         desc: param.desc,
         ruleSetNo: param.ruleSetNo,
       })
+      onCloseForOK()
     } else if (NODE_TYPE.DECISION_METRICS == nodeData.type) {
       //决策指标节点处理
       //let indicatorRuleNoList = []
@@ -842,8 +844,8 @@ function Detail(props) {
         // decisionIndicatorRules: currentNode.data.busiData?.decisionIndicatorRules || [],
         //decisionIndicatorRules: indicatorRuleNoList, //最初是把整个指标规则节点所有数据塞进去，发现数据结构太复杂引起图形更新时错乱，改成只存指标规则编号
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
   return (
     <div className={'fmDetails'}>

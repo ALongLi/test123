@@ -678,8 +678,8 @@ function Detail(props) {
           const isCheck = await onOKBeforeCheck()
           if (isCheck) {
             onOK()
-            setVisible(false)
-            setAssignVisible(false)
+            // setVisible(false)
+            // setAssignVisible(false)
           }
         },
         onCancel: () => {
@@ -762,6 +762,7 @@ function Detail(props) {
     delete params.nodeId
     delete params.conditionExpression
     flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
   })
   const onOK = async () => {
     //验证form表单中项
@@ -812,8 +813,8 @@ function Detail(props) {
           ? JSON.stringify({ assignmentStatements: currentNode.data.busiData.assignList })
           : '',
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
   const handleSelectLeft = (v, rowIndex, rowData) => {
     // findItem

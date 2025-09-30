@@ -163,10 +163,19 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
+      // replaceConfigNo = details?.replaceConfigNo || ''
+      const replaceConfigType = details?.replaceConfigNo
+      const replaceConfigNo =
+        replaceConfigType == 'feature'
+          ? 'feature-' + details?.replaceConfigNo
+          : 'attr-' + details?.replaceConfigNo
+
       form.setFieldsValue({
         ...details,
         comment: '',
         fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname,
+        configMark: type === 'copy' ? 'Normal' : details?.configMark,
+        replaceConfigNo: type === 'copy' ? '' : replaceConfigNo,
       })
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
@@ -470,9 +479,16 @@ const Details = (props) => {
             </Col>
 
             <Col span={24}>
-              <FormItem name="configMark" label="特征使用标记">
+              <FormItem
+                name="configMark"
+                label="特征使用标记"
+                placeholder="请选择"
+                rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  // disabled={type === 'view' || type === 'edit'}
+                  // disabled={details?.configMark !== 'Normal' || type === 'add' || type == 'copy'}
+                  onChange={() => {
+                    form.setFieldsValue({ replaceConfigNo: undefined })
+                  }}
                   options={[
                     { label: '正常使用', value: 'Normal' },
                     { label: '待下线', value: 'Deprecated' },
@@ -489,7 +505,9 @@ const Details = (props) => {
                           name="replaceConfigNo"
                           label="替代变量推荐"
                           rules={[{ required: true, message: '不能为空' }]}>
-                          <AttrFeatTreeSelect placeholder="请搜索选择"></AttrFeatTreeSelect>
+                          <AttrFeatTreeSelect
+                            placeholder="请搜索选择"
+                            queryDataType={details.dataType}></AttrFeatTreeSelect>
                         </FormItem>
                       </Col>
                     </>

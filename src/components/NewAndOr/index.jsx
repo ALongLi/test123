@@ -277,7 +277,6 @@ export default function NewAndOr(props) {
   }
   const getData = async () => {
     const newdata = filterGraphData(conditData)
-    debugger
     if (nodeType == 'ROUTE') {
       // 路由节点加非空json校验
       if (newdata.conditions.length == 0) {

@@ -31,7 +31,6 @@ const originConfigTypeMap = {
 }
 function renderNode(itemNode) {
   const { title, originConfigNo, originConfigType } = itemNode
-  debugger
   const arr = title?.replace(/\)/g, '')?.split('(')
   const node = Array.isArray(arr)
     ? arr?.map((item, i) => (
@@ -148,26 +147,39 @@ export default function AttrFeatTreeSelect({
   disabled,
   onlyQueryAttribute = false,
   masterDecisionFlowNo,
+  queryDataType = '',
   style = {},
 }) {
   const initTreeDataRef = useRef([])
   const [treeData, setTreeData] = useState([])
 
+  const [treeExpandedKeys, setTreeExpandedKeys] = useState([])
   function filterTreeNode(inputValue, treeNode) {
+    // 调后端接口模糊搜索，始终返回true就行
     return true
     // console.log(inputValue, treeNode)
-    if (
-      treeNode?.title?.props?.children?.indexOf(inputValue) > -1 ||
-      treeNode?.key?.indexOf(inputValue) > -1 ||
-      treeNode?.title?.key?.indexOf(inputValue) > -1
-    ) {
-      return true
-    }
-    if (treeNode?.children?.length > 0) {
-      for (let i = 0; i < treeNode.children.length; i++) {
-        return treeNode.children[i]?.title?.key?.indexOf(inputValue) > -1
+    // if (
+    //   treeNode?.title?.props?.children?.indexOf(inputValue) > -1 ||
+    //   treeNode?.key?.indexOf(inputValue) > -1 ||
+    //   treeNode?.title?.key?.indexOf(inputValue) > -1
+    // ) {
+    //   return true
+    // }
+    // if (treeNode?.children?.length > 0) {
+    //   for (let i = 0; i < treeNode.children.length; i++) {
+    //     return treeNode.children[i]?.title?.key?.indexOf(inputValue) > -1
+    //   }
+    // }
+  }
+
+  const filterExpandKeys = (data, arr = []) => {
+    data?.forEach((item) => {
+      if (item.children?.length > 0) {
+        arr.push(item.code)
+        filterExpandKeys(item.children, arr)
       }
-    }
+    })
+    return arr
   }
   const handleSearch = debounce(async (v) => {
     if (v.length >= 3) {
@@ -175,13 +187,17 @@ export default function AttrFeatTreeSelect({
         masterDecisionFlowNo: masterDecisionFlowNo,
         onlyQueryAttribute: onlyQueryAttribute,
         queryText: v,
+        onlyQueryOnline: true,
+        queryDataType: queryDataType,
       })
 
       setTreeData(attrResult?.list || [])
+      setTreeExpandedKeys(filterExpandKeys(attrResult?.list || []))
     } else if (v == '') {
       //删除完搜索内容后，用初始值填充
 
       setTreeData(initTreeDataRef.current || [])
+      setTreeExpandedKeys(filterExpandKeys(initTreeDataRef.current || []))
     }
   }, 300)
 
@@ -210,6 +226,8 @@ export default function AttrFeatTreeSelect({
         allowClear
         disabled={disabled}
         // treeNodeFilterProp="title"
+        treeExpandedKeys={treeExpandedKeys}
+        onTreeExpand={setTreeExpandedKeys}
         filterTreeNode={filterTreeNode}
         treeDefaultExpandAll>
         {renderTreeNode(treeData)}

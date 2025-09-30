@@ -322,9 +322,9 @@ function Detail(props) {
         okText: '确认',
         cancelText: '取消',
         onOk: async () => {
-          onOK()
-          setVisible(false)
-          setFlowVisible(false)
+          await onOK()
+          // setVisible(false)
+          // setFlowVisible(false)
         },
         onCancel: () => {
           setVisible(false)
@@ -348,6 +348,7 @@ function Detail(props) {
     delete params.nodeId
     delete params.conditionExpression
     flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
   })
   const onOK = async () => {
     //验证form表单中项
@@ -356,6 +357,7 @@ function Detail(props) {
       data: { busiData, nodeData },
     } = currentNode
     let result = {}
+    debugger
     const param = drawFormRef.current.getFieldValue()
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       //路由节点的处理
@@ -386,6 +388,7 @@ function Detail(props) {
         conditionExpression: result.graphJSON,
         nodeId,
       })
+      // return res
     } else if (NODE_TYPE.DECISION_FLOW == nodeData.type) {
       //决策流节点的处理
       flowChart.updateNodeData(nodeId, {
@@ -393,8 +396,8 @@ function Detail(props) {
         desc: param.desc,
         flowNo: param.flowNo,
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
   return (
     <div className={'fmDetails'}>

@@ -275,7 +275,7 @@ function Index(props) {
         border: '2px solid transparent',
         borderColor: diffColor,
       }}>
-      <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
+      <span className="bgc1162e6 dib br3 w40 cffffff mr-[8px] tac">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
       <div className="calculate__con_leftselect pr">

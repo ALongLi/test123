@@ -36,6 +36,24 @@ export default function DownloadModal({ eventId, open, setIsModalOpen, treeData,
     setSelectedKeys(selectedKeysValue)
   }
   const handleCheck = (e) => {
+    if (e.target.checked) {
+      // 获取treeData所有层级key
+      const allKeys = []
+      const loop = (data) => {
+        data.forEach((item) => {
+          allKeys.push(item.key)
+          if (item.children) {
+            loop(item.children)
+          }
+        })
+      }
+
+      loop(treeData)
+
+      setSelectedKeys(allKeys)
+    } else {
+      setSelectedKeys([])
+    }
     console.log('onCheck', e.target.checked)
     setCheckedVal(e.target.checked)
   }
@@ -80,6 +98,7 @@ export default function DownloadModal({ eventId, open, setIsModalOpen, treeData,
             // onSelect={onSelect}
             onCheck={onSelect}
             // onSelect={onSelect}
+            checkedKeys={selectedKeys}
             selectedKeys={selectedKeys}
             fieldNames={{
               title: 'value',

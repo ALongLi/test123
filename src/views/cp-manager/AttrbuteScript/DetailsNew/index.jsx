@@ -419,12 +419,15 @@ const Details = (props) => {
                   placeholder="请选择"
                   disabled={type === 'edit'}
                   allowClear>
-                  {optionsList.map((item) => (
-                    <Option
-                      key={item.code}
-                      className={
-                        item.nodeType === 'CATEGORY' ? 'item_class' : ''
-                      }>{`${item.code} | ${item?.name}`}</Option>
+                  {optionsList.map(({ code, name, nodeType, originConfigNo }) => (
+                    <Option key={code} className={nodeType === 'CATEGORY' ? 'item_class' : ''}>
+                      {`${code} | ${name}`}
+                      {originConfigNo ? (
+                        <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
+                          待下线属性:{originConfigNo}
+                        </span>
+                      ) : null}
+                    </Option>
                   ))}
                 </Select>
               </FormItem>

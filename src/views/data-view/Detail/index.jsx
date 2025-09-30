@@ -119,7 +119,11 @@ export default function Detail(props) {
   const formRef = useRef()
   const actionRef = useRef()
   useEffect(() => {
-    form.setFieldsValue({ ...details, comment: '' })
+    if (type == 'copy') {
+      form.setFieldsValue({ ...details, comment: '', configMark: 'Normal', replaceConfigNo: '' })
+    } else {
+      form.setFieldsValue({ ...details, comment: '' })
+    }
     ;(async () => {
       // const datatype = await viewDataType()
       const scopetype = await viewDvScopeType()
@@ -951,6 +955,7 @@ export default function Detail(props) {
         pageNo: 1,
         pageSize: 50,
         dvName: v,
+        runtimeStatus: 'ONLINE',
       })
 
       setDataViewList(
@@ -969,6 +974,7 @@ export default function Detail(props) {
       pageNo: 1,
       pageSize: 50,
       dvName: '',
+      runtimeStatus: 'ONLINE',
     })
     setDataViewList(
       body.data?.map((item) => {
@@ -1071,13 +1077,23 @@ export default function Detail(props) {
                 }}
               </ProFormDependency>
             </Col>
-
             <Col span={24}>
-              <ProForm.Item name="configMark" label="视图使用标记">
+              <ProForm.Item
+                name="configMark"
+                label="视图使用标记"
+                placeholder="请选择"
+                rules={[{ required: true, message: '不能为空' }]}>
                 <Select
-                  // disabled={type === 'view' || type === 'edit'}
+                  // disabled={details?.configMark == 'Disable' || type === 'add' || type == 'copy'}
+                  onChange={() => {
+                    formRef.current.setFieldsValue({ replaceConfigNo: undefined })
+                  }}
                   options={[
-                    { label: '正常使用', value: 'Normal' },
+                    {
+                      label: '正常使用',
+                      value: 'Normal',
+                      // disabled: details?.configMark != 'Normal',
+                    },
                     { label: '待下线', value: 'Deprecated' },
                     { label: '禁止使用', value: 'Disable' },
                   ]}></Select>
@@ -1097,6 +1113,7 @@ export default function Detail(props) {
                               value: 'dvName',
                               label: 'label',
                             },
+                            placeholder: '请搜索选择',
                             onSearch: handleSearch,
                             optionFilterProp: 'label',
                             showSearch: true,

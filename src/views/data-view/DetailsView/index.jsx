@@ -135,6 +135,13 @@ const DetailsView = (props) => {
               dataIndex: 'dvTypeDesc',
             },
             {
+              title: '有成本收费',
+              dataIndex: 'runMode',
+              render: (val) => {
+                return runModeEnum?.filter((item) => item?.value === val)?.[0]?.['label']
+              },
+            },
+            {
               title: '视图使用标记',
               dataIndex: 'configMark',
               valueEnum: {
@@ -147,14 +154,14 @@ const DetailsView = (props) => {
               title: '替代视图推荐',
               dataIndex: 'replaceConfigNo',
               render: (val) => {
-                return <a href={`/feature-manage/data-view/detailsView?ruleNo=${val}`}>{val}</a>
-              },
-            },
-            {
-              title: '有成本收费',
-              dataIndex: 'runMode',
-              render: (val) => {
-                return runModeEnum?.filter((item) => item?.value === val)?.[0]?.['label']
+                return (
+                  <a
+                    href={`/feature-manage/data-view/detailsView?ruleNo=${val}`}
+                    target="_blank"
+                    rel="noreferrer">
+                    {val}
+                  </a>
+                )
               },
             },
             {

@@ -15,6 +15,7 @@ import { centerGraph, customizedToolBar } from './ToolBar'
 import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import { isFullScreen } from '@/utils'
+import DiffCompare from '../../list/components/DiffCompare'
 
 const formatDiffValue = (value) => {
   if (value == null) return ''
@@ -239,15 +240,18 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       } = itemData
 
       let compareList = [...compareItems]
+      let body = {}
       if (isVersionDiff) {
         // 有版本差异
-        const { body } = await getNodeVersionCompare({
+        const res = await getNodeVersionCompare({
           eventPoint: eventPointRef.current,
           nodeType,
           nodeName,
           leftVersion: onlineVersion,
           rightVersion: bypassVersion,
         })
+
+        body = res.body
         const { leftValue, rightValue } = body
         const leftScriptBody = leftValue?.scriptBody
         const rightScriptBody = rightValue?.scriptBody
@@ -268,57 +272,67 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           })
         }
       }
-      Modal.info({
-        title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
-        width: '80%',
-        zIndex: 1015,
-        getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
-        forceRender: true,
+      const { leftGraphVersion } = body
 
-        content: (
-          <>
-            {/* <DiffEditor
-              original={JSON.stringify(compareValues.leftValue, null, 2)}
-              modified={JSON.stringify(compareValues.rightValue, null, 2)}></DiffEditor> */}
-            {/* <div className="mb20 diffBorder ofa mah500">
-              <ReactDiffViewer
-                leftTitle={`${diffDesc[key] || key}(线上)`}
-                rightTitle={`${diffDesc[key] || key}(旁路)`}
-                showDiffOnly={false}
-                oldValue={past}
-                newValue={current}
+      if (leftGraphVersion) {
+        Modal.info({
+          title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
+          width: '80%',
+          // zIndex: 91,
+          getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
+          forceRender: true,
+
+          content: (
+            <div>
+              <DiffCompare
+                details={body}
+                // ruleNo={ruleNo}
+                // ruleVersion={ruleVersion}
+                // ruleCartType={ruleCartType}
               />
-            </div> */}
-            {compareList.map((item, i) => {
-              if (item.type === 'code') {
+            </div>
+          ),
+        })
+      } else {
+        Modal.info({
+          title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
+          width: '80%',
+          // zIndex: 1015,
+          getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
+          forceRender: true,
+
+          content: (
+            <>
+              {compareList.map((item, i) => {
+                if (item.type === 'code') {
+                  return (
+                    <div className="overflow-auto max-h-[200px]" key={item.title}>
+                      <DiffEditor
+                        original={formatDiffValue(item.leftValue)}
+                        modified={formatDiffValue(item.rightValue)}></DiffEditor>
+                    </div>
+                  )
+                }
                 return (
                   <div className="overflow-auto max-h-[200px]" key={item.title}>
-                    <DiffEditor
-                      original={formatDiffValue(item.leftValue)}
-                      modified={formatDiffValue(item.rightValue)}></DiffEditor>
-                  </div>
-                )
-              }
-              return (
-                <div className="overflow-auto max-h-[200px]" key={item.title}>
-                  <ReactDiffViewer
-                    leftTitle={item.title + `（生产）`}
-                    rightTitle={item.title + `（旁路）`}
-                    showDiffOnly={false}
-                    styles={{
-                      height: '200px',
-                    }}
-                    oldValue={formatDiffValue(item.leftValue)}
-                    newValue={formatDiffValue(item.rightValue)}
-                  />
+                    <ReactDiffViewer
+                      leftTitle={item.title + `（生产）`}
+                      rightTitle={item.title + `（旁路）`}
+                      showDiffOnly={false}
+                      styles={{
+                        height: '200px',
+                      }}
+                      oldValue={formatDiffValue(item.leftValue)}
+                      newValue={formatDiffValue(item.rightValue)}
+                    />
 
-                  {/* <DiffEditor
+                    {/* <DiffEditor
                     original={formatDiffValue(item.leftValue)}
                     modified={formatDiffValue(item.rightValue)}></DiffEditor> */}
-                </div>
-              )
-            })}
-            {/* <div className="overflow-auto max-h-[200px]">
+                  </div>
+                )
+              })}
+              {/* <div className="overflow-auto max-h-[200px]">
               <ReactDiffViewer
                 leftTitle={`leftValue`}
                 rightTitle={`rightValue`}
@@ -330,9 +344,11 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                 newValue={JSON.stringify(compareValues.rightValue, null, 2)}
               />
             </div> */}
-          </>
-        ),
-      })
+            </>
+          ),
+        })
+      }
+
       // console.log('双击节点', itemData)
       // TODO 对比差异
       // console.log('查询表单里的节点类型', typeEnumRef.current.graphNodeTypeEnum)
@@ -503,7 +519,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           setTracelogVisible(false)
         }}
         footer={false}
-        zIndex={1005}>
+        zIndex={100}>
         <div className="of_auto blood_detail">
           {/* <Card title="血缘详情" className="blood_detail"> */}
           <div className="relative blood-graph-container">
