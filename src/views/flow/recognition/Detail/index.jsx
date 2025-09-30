@@ -753,9 +753,9 @@ function Detail(props) {
         cancelText: '取消',
         onOk: async () => {
           onOK()
-          setVisible(false)
-          setRuleSetVisible(false)
-          setMetricSetVisible(false)
+          // setVisible(false)
+          // setRuleSetVisible(false)
+          // setMetricSetVisible(false)
         },
         onCancel: () => {
           setVisible(false)

@@ -678,8 +678,8 @@ function Detail(props) {
           const isCheck = await onOKBeforeCheck()
           if (isCheck) {
             onOK()
-            setVisible(false)
-            setAssignVisible(false)
+            // setVisible(false)
+            // setAssignVisible(false)
           }
         },
         onCancel: () => {
