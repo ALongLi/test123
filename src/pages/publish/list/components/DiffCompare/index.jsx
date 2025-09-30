@@ -401,7 +401,6 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   }, [])
 
   useEffect(() => {
-    console.log(isEqual) // true
     ;(async () => {
       const flow = new FlowChart({
         containerId: 'flow-strategy-right',
