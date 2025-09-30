@@ -253,7 +253,7 @@ export default function IndicatorRuleCompare({
                 nodeDbClick(nodeId, data, rightData, flow)
               }
             },
-            onNodeEdit: (nodeId, data) => {
+            onNodeEdit: (nodeId) => {
               // nodeDbClick(nodeId, data, flow)
             },
             renderNodeContent: (nodeId, data) => {
