@@ -322,9 +322,9 @@ function Detail(props) {
         okText: '确认',
         cancelText: '取消',
         onOk: async () => {
-          onOK()
-          setVisible(false)
-          setFlowVisible(false)
+          await onOK()
+          // setVisible(false)
+          // setFlowVisible(false)
         },
         onCancel: () => {
           setVisible(false)
