@@ -12,7 +12,7 @@ import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Select, TreeSelect, Table, Popover } from 'antd'
+import { Button, message, Modal, Select, TreeSelect, Table, Popover, Tag } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from '../../RuleSpeed/Modal/Apply'
@@ -103,7 +103,7 @@ function TableList(props) {
       title: '描述',
       dataIndex: 'ruleDesc',
       //  ellipsis: true,
-      width: 250,
+      // width: 250,
     },
     {
       title: 'Action配置编号',
@@ -201,9 +201,8 @@ function TableList(props) {
       dataIndex: 'relationDeepRuleSet',
       hideInSearch: true,
       render(text, { relationDeepRuleSet, epName }) {
-        return relationDeepRuleSet?.join('\n\r')
+        return relationDeepRuleSet?.join(',')
       },
-      //  width: 150,
       //  ellipsis: true,
     },
     {
@@ -211,7 +210,7 @@ function TableList(props) {
       dataIndex: 'relationMasterDecisionFlow',
       hideInSearch: true,
       render(text, { relationMasterDecisionFlow, epName }) {
-        return relationMasterDecisionFlow?.join('\n\r')
+        return relationMasterDecisionFlow?.join(',')
       },
       //  width: 150,
       //  ellipsis: true,
