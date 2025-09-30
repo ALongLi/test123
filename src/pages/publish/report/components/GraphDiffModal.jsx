@@ -278,7 +278,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
           width: '80%',
-          zIndex: 1015,
+          // zIndex: 91,
           getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
           forceRender: true,
 
@@ -297,7 +297,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
           width: '80%',
-          zIndex: 1015,
+          // zIndex: 1015,
           getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
           forceRender: true,
 
@@ -519,7 +519,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           setTracelogVisible(false)
         }}
         footer={false}
-        zIndex={1005}>
+        zIndex={100}>
         <div className="of_auto blood_detail">
           {/* <Card title="血缘详情" className="blood_detail"> */}
           <div className="relative blood-graph-container">
