@@ -227,7 +227,7 @@ function Detail(props) {
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.DECISION == data.nodeData.type) {
-            return data.busiData.desc || '决策'
+            return data.busiData.desc + '(' + data.busiData.riskLevel + ')' || '决策'
           } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
             return data.busiData.desc || '路由'
           } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
@@ -868,7 +868,8 @@ function Detail(props) {
 
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION}_${Date.now()}`,
-        desc: desc + '(' + riskLevel + ')',
+        // desc: desc + '(' + riskLevel + ')',
+        desc,
         result,
         riskLevel,
         codes,
