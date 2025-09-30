@@ -254,7 +254,7 @@ export default function IndicatorRuleCompare({
               }
             },
             onNodeEdit: (nodeId, data) => {
-              nodeDbClick(nodeId, data, flow)
+              // nodeDbClick(nodeId, data, flow)
             },
             renderNodeContent: (nodeId, data) => {
               if (NODE_TYPE.ROUTE == data.nodeData.type) {
@@ -373,7 +373,7 @@ export default function IndicatorRuleCompare({
             }
           },
           onNodeEdit: (nodeId, data) => {
-            nodeDbClick(nodeId, data, flow)
+            // nodeDbClick(nodeId, data, flow)
           },
           renderNodeContent: (nodeId, data) => {
             if (NODE_TYPE.ROUTE == data.nodeData.type) {

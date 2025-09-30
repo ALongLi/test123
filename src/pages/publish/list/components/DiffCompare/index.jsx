@@ -267,6 +267,9 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       }
       case NODE_TYPE.DECISION: {
         // 决策节点
+        leftData.busiData.pushActionCodes = leftData.busiData.pushActionCodes || []
+        rightData.busiData.pushActionCodes = rightData.busiData.pushActionCodes || []
+
         setClickNode({ nodeId, leftData, rightData })
         setDecisionNodeVisible(true)
 
@@ -304,14 +307,13 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         onNodeClick: (nodeId, data) => {
           const rightData = rightFlowObjRef.current.getNodeData(nodeId) || data //先模拟两边都有数据
           //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
-
           if (diffNodeIds.includes(nodeId)) {
             // 说明是变更节点
             nodeDbClick(nodeId, data, rightData, flow)
           }
         },
         onNodeEdit: (nodeId, data) => {
-          nodeDbClick(nodeId, data, flow)
+          // nodeDbClick(nodeId, data, flow)
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.ROUTE == data.nodeData.type) {
@@ -416,7 +418,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
           }
         },
         onNodeEdit: (nodeId, data) => {
-          nodeDbClick(nodeId, data, flow)
+          // nodeDbClick(nodeId, data, flow)
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.ROUTE == data.nodeData.type) {
@@ -1041,9 +1043,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               {/* </Row> */}
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
-                <Form.Item
-                  label="主决策流
-">
+                <Form.Item label="主决策流">
                   <div className="df aic">
                     <Form.Item
                       name="flowNo"
