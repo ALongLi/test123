@@ -52,7 +52,7 @@ function Details({ goto, query }) {
       const { code, message: msg } = ruleNo ? await updateConfig({ ...values, ruleNo }) : await addConfig(values)
       if (code === '0') {
         message.success(msg)
-        goto(`/tool/vertification-rule`)
+        goto(`/vertification-rule`)
       } else {
         message.success(msg)
       }
@@ -160,7 +160,7 @@ function Details({ goto, query }) {
             </Button>}
             <Button
               onClick={() => {
-                goto('/tool/vertification-rule')
+                goto('/vertification-rule')
               }}>
               返回列表页
             </Button>

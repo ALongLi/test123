@@ -83,7 +83,7 @@ const TableList = ({ eventPointRead }) => {
         <a
           key="look"
           onClick={() => {
-            window.open(`/tool/vertification-forward/details?id=${record?.id}&type=view`)
+            window.open(`/vertification-forward/details?id=${record?.id}&type=view`)
           }}>
           查看
         </a>,
@@ -148,7 +148,7 @@ const TableList = ({ eventPointRead }) => {
    * 编辑
    */
   const onEdit = async (record) => {
-    window.open(`/tool/vertification-forward/details?id=${record?.id}`)
+    window.open(`/vertification-forward/details?id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {
@@ -251,7 +251,7 @@ const TableList = ({ eventPointRead }) => {
               key="add"
               type="primary"
               onClick={() => {
-                window.open(`/tool/vertification-forward/details`)
+                window.open(`/vertification-forward/details`)
               }}>
               新建
             </Button>,
