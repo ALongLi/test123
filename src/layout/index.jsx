@@ -27,8 +27,8 @@ import {
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import NoForbidden from '@/pages/forbidden'
-import { routeList,isStrategyRouter } from '@/routers'
-import {checkStrategyRouter} from '@/routers/comm-util'
+import { routeList, isStrategyRouter } from '@/routers'
+import { checkStrategyRouter } from '@/routers/comm-util'
 import {
   filterMenuRoutes,
   getAuthDomainKey,
@@ -43,7 +43,7 @@ import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
-import { setCookie,querystring } from '@ctrip/nfes-util'
+import { setCookie, querystring } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
@@ -111,33 +111,35 @@ export default function Index() {
   const defaultOpenKeys = pathArr
 
   //左上角系统title逻辑
-  const displaySubTitle=useMemo(()=>{
-    let tmpTitle=subTitle  //默认值
+  const displaySubTitle = useMemo(() => {
+    let tmpTitle = subTitle //默认值
     const pathname = location.pathname
-    const engine= querystring('engineType', location.href) || ''
-   
-    if(rsk_tenant_id === 'risklabel') {
-      tmpTitle='实时画像标签平台'
+    const engine = querystring('engineType', location.href) || ''
+
+    if (rsk_tenant_id === 'risklabel') {
+      tmpTitle = '实时画像标签平台'
+      return tmpTitle
     }
-    if(title!='NSE'){return tmpTitle}  //非nse的用默认值即可
-    if(pathname=='/'){
+    if (title != 'NSE') {
+      return tmpTitle
+    } //非nse的用默认值即可
+    if (pathname == '/') {
       //首页区分下策略平台还是运维平台
-      if(engine=='strategy' || engine==''){
-        tmpTitle='决策引擎策略平台'
-      }else if(engine=='ops'){
-        tmpTitle='决策引擎运维平台'
+      if (engine == 'strategy' || engine == '') {
+        tmpTitle = '决策引擎策略平台'
+      } else if (engine == 'ops') {
+        tmpTitle = '决策引擎运维平台'
       }
       return tmpTitle
     }
     //非首页的检查
-    if(isStrategyRouter){
-      tmpTitle='决策引擎策略平台'
-    }else{
-      tmpTitle='决策引擎运维平台'
+    if (isStrategyRouter) {
+      tmpTitle = '决策引擎策略平台'
+    } else {
+      tmpTitle = '决策引擎运维平台'
     }
     return tmpTitle
-
-  },[])
+  }, [])
   document.title = `${lastRoute?.route?.label || ''} ${displaySubTitle}`
   const filetRouteList = filterMenuRoutes(roles, routeList)
   const navOrLink = (sideMenuList) => {
@@ -331,7 +333,7 @@ export default function Index() {
   }, [])
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
-    const nseurl= getOpenSite('nse', env)
+    const nseurl = getOpenSite('nse', env)
     switch (value) {
       case 'nse-strategy':
         window.open(`${nseurl}?engineType=strategy`)
@@ -697,9 +699,14 @@ export default function Index() {
               <div
                 className="platform-title-trigger"
                 style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-                  {title}
-                </div>
+                {rsk_tenant_id === 'risklabel' ? (
+                  <></>
+                ) : (
+                  <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
+                    {title}
+                  </div>
+                )}
+
                 <div className="cFFFFFF mr10 fs14 mr5 pt2">{displaySubTitle}</div>
                 <CaretDownFilled className="ml5 fs13" />
               </div>
