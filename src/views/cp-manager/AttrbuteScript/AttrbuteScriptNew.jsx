@@ -60,6 +60,7 @@ function TableList(props) {
   const [completionRules, setCompletionRules] = useState([])
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedRows, setSelectedRows] = useState([])
   const [selectedRowEpNo, setSelectedRowEpNo] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   const [tipTable, setTipsTable] = useState([])
@@ -414,6 +415,7 @@ function TableList(props) {
 
   const onSelectChange = (selectedRowKeys, selectedRows) => {
     setSelectedRowEpNo(uniqBy(selectedRows, 'epNo').map((item) => item.epNo))
+    setSelectedRows(selectedRows)
     setSelectedRowKeys(selectedRowKeys)
   }
   const reload = useCallback(() => {
@@ -548,8 +550,6 @@ function TableList(props) {
               }}
               submitTimeout={2000}
               onFinish={async (values) => {
-                selectedRowKeys
-                debugger
                 // selectedRowKeys
                 const {
                   code,
@@ -558,8 +558,8 @@ function TableList(props) {
                 } = await batchSaveAndAddToCart({
                   ...values,
                   skipCheckRiskDomain: true,
-                  rules: selectedRowKeys.map((ruleNo) => ({
-                    ruleNo,
+                  rules: selectedRows.map(({ attributeCode }) => ({
+                    ruleNo: attributeCode,
                     type: 'attribute',
                   })),
                 })
