@@ -1,3 +1,4 @@
+import { renderTreeNode } from '@/components/AttrFeatTreeSelect'
 import { diffColorMap } from '@/components/config'
 import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
@@ -80,6 +81,7 @@ export default function IndicatorRuleCompare({
       case NODE_TYPE.ROUTE_DEFAULT:
         if (diffNodeIds.includes(nodeId)) {
           // 说明是变更节点
+          debugger
           setClickNode({ nodeId, leftData, rightData })
           setVisible(true)
         }
@@ -277,7 +279,7 @@ export default function IndicatorRuleCompare({
                       {decisionIndicatorRules?.map((item, index) => {
                         return (
                           <a
-                            className="db custom-event"
+                            className="db custom-event block"
                             key={`indicatorList_${index}`}
                             // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                             onClick={() => {
@@ -304,7 +306,7 @@ export default function IndicatorRuleCompare({
                       {data.busiData?.recogniList.map((item, index) => {
                         return (
                           <a
-                            className="db custom-event"
+                            className="db custom-event block"
                             key={`treeNoDescList_${index}`}
                             // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                             onClick={() => {
@@ -396,7 +398,7 @@ export default function IndicatorRuleCompare({
                     {decisionIndicatorRules?.map((item, index) => {
                       return (
                         <a
-                          className="db custom-event"
+                          className="db custom-event block"
                           key={`indicatorList_${index}`}
                           // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                           onClick={() => {
@@ -423,7 +425,7 @@ export default function IndicatorRuleCompare({
                     {data.busiData?.recogniList.map((item, index) => {
                       return (
                         <a
-                          className="db custom-event"
+                          className="db custom-event block"
                           key={`treeNoDescList_${index}`}
                           // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                           onClick={() => {

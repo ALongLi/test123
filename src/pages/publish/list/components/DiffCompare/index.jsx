@@ -332,7 +332,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   {decisionIndicatorRules?.map((item, index) => {
                     return (
                       <a
-                        className="db custom-event"
+                        className="db custom-event block"
                         key={`indicatorList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
@@ -361,7 +361,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   {data.busiData?.recogniList.map((item, index) => {
                     return (
                       <a
-                        className="db custom-event"
+                        className="db custom-event block"
                         key={`treeNoDescList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
@@ -437,7 +437,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   {decisionIndicatorRules?.map((item, index) => {
                     return (
                       <a
-                        className="db custom-event"
+                        className="db custom-event block"
                         key={`indicatorList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
@@ -466,7 +466,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   {data.busiData?.recogniList.map((item, index) => {
                     return (
                       <a
-                        className="db custom-event"
+                        className="db custom-event block"
                         key={`treeNoDescList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
