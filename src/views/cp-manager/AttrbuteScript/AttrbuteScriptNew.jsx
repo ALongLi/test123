@@ -38,7 +38,7 @@ import { Alert, Button, message, Modal, Space, Table, Tag, Tooltip } from 'antd'
 import { debounce, uniqBy } from 'lodash-es'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { connect } from 'react-redux'
-import { Link } from 'react-router-dom'
+// import { Link } from 'react-router-dom'
 import Import from '../Components/ModalImportAttrbute'
 import { getAllScenesInCp } from '@/services/circuit-break'
 // import './index.scss'
@@ -565,7 +565,7 @@ function TableList(props) {
                 })
                 if (code == 1) {
                   // message.warning(msg)
-
+                  debugger
                   Modal.info({
                     title: msg,
                     // okText: '',
@@ -581,10 +581,13 @@ function TableList(props) {
                               key: 'ruleNo',
                               render: (text, record) => {
                                 return (
-                                  <Link
-                                    to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+                                  <a
+                                    href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}
+                                    to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}
+                                    target="_blank"
+                                    rel="noreferrer">
                                     {record.ruleNo}
-                                  </Link>
+                                  </a>
                                 )
                               },
                             },

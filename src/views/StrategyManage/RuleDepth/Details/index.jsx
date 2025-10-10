@@ -267,7 +267,8 @@ const Details = (props) => {
 
   const handleSave = replaceAndOrSubmit(async (params, replaceStr) => {
     if (replaceStr) {
-      setConditionExpression(replaceStr)
+      andOrRef.current.setData(replaceStr)
+      // setConditionExpression(replaceStr)
 
       return false
     }
@@ -315,7 +316,14 @@ const Details = (props) => {
     }
     // 正常保存流程
     if (andOrData?.code === '0') {
-      await handleSave()
+      await handleSave({
+        ...values,
+        id: type === 'edit' ? details?.id : null,
+        epNos: values?.epNos?.join(),
+        conditionExpression: andOrData?.graphJSON,
+        offlineKeyRules: andOrData?.offlineKeyRules,
+        actions: actionsToParams(dataSource, actionsType),
+      })
     } else {
       showConfigError()
     }
