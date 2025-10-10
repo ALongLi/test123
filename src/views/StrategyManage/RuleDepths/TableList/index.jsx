@@ -78,7 +78,7 @@ function TableList(props) {
         allowClear: true,
       },
       render(text, { epNos, epName }) {
-        return epNos?.join('\n\r')
+        return epNos?.join('，')
       },
 
       valueEnum: eventPointSelectEnum,
