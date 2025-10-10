@@ -93,6 +93,7 @@ function TableList(props) {
         showSearch: true,
         allowClear: true,
         options: enableFlow,
+        filterOption: (input, option) => option?.value?.toLowerCase().includes(input.toLowerCase()),
       },
       hideInTable: true,
       // ellipsis: true,
