@@ -34,6 +34,7 @@ import { useEffect } from 'react'
 import DownloadModal from './components/DownloadModal'
 import './index.scss'
 import { cloneDeep } from 'lodash-es'
+import { field } from '@antv/g2/lib/mark/utils'
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -187,7 +188,7 @@ function Index({ roles, tenantDomain }) {
       // if (isCanOption(roles, 'B00000119')) {
       //   obj['2'] = '场景迁移'
       // }
-
+      obj['sim'] = '仿真'
       return obj
     } else if (platform == platformEnum.JD) {
       bypassInitValue = bypassInitValue || '0' //VL默认0
@@ -702,6 +703,19 @@ function Index({ roles, tenantDomain }) {
         width: 150,
         hideInTable: true,
         valueEnum: byPassType,
+        fieldProps: {
+          onChange: (e) => {
+            setBypass(e.target.value)
+          },
+        },
+      },
+
+      {
+        title: '仿真编号',
+        dataIndex: 'flowNo',
+        width: 150,
+        hideInSearch: byPass != 'sim',
+        hideInTable: true,
       },
     ]
   )
@@ -1400,6 +1414,10 @@ function Index({ roles, tenantDomain }) {
               if (params.bypass == '2') {
                 //选了场景切流多传个字段
                 relParams.switchTest = true
+              }
+              if (params.bypass == 'sim') {
+                //选了仿真
+                relParams.flowType = 'sim'
               }
               const conditions = selectedCustomConditions
                 .map((condition) => {
