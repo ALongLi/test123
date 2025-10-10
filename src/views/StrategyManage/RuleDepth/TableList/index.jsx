@@ -192,7 +192,9 @@ function TableList(props) {
         showSearch: true,
         allowClear: true,
         options: deepRuleList,
+        filterOption: (input, option) => option?.value?.toLowerCase().includes(input.toLowerCase()),
       },
+
       hideInTable: true,
       // ellipsis: true,
     },
