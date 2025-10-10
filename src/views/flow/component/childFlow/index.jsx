@@ -83,7 +83,9 @@ export default function ChildFlowView(props) {
           return '决策指标'
         }
         if (NODE_TYPE.DECISION == data.nodeData.type) {
-          return data.busiData.desc + '(' + data.busiData.riskLevel + ')' || '决策'
+          return data.busiData.desc
+            ? data.busiData.desc + '(' + data.busiData.riskLevel + ')'
+            : '决策'
         } else if (NODE_TYPE.ASSIGN == data.nodeData.type) {
           return data.busiData.desc || '赋值'
         }

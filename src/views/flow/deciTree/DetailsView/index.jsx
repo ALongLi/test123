@@ -176,7 +176,9 @@ function DetailsView(props) {
       },
       renderNodeContent: (nodeId, data) => {
         if (NODE_TYPE.DECISION == data.nodeData.type) {
-          return data.busiData.desc + '(' + data.busiData.riskLevel + ')' || '决策'
+          return data.busiData.desc
+            ? data.busiData.desc + '(' + data.busiData.riskLevel + ')'
+            : '决策'
         } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
           return data.busiData.desc || '路由'
         } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
