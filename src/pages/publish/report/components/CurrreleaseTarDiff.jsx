@@ -7,6 +7,7 @@ import GraphDiffModal from './GraphDiffModal'
 import './index.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import ReactDiffViewer from 'react-diff-viewer-esm'
+import { isTeant } from '@/utils'
 
 export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff, rightDiff }) {
   const { reportDetails, functionContextLossDetails } = siteReport
@@ -259,26 +260,36 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
     {
       title: '生产事件ID',
       dataIndex: 'originEventId',
-      render: (value, row) => (
-        <a
-          href={`/event-query/detailsView?eventId=${row?.originEventId}`}
-          target="_blank"
-          rel="noreferrer">
-          {row.originEventId}
-        </a>
-      ),
+      render: (value, row) => {
+        if (isTeant) {
+          return row.originEventId
+        }
+        return (
+          <a
+            href={`/event-query/detailsView?eventId=${row?.originEventId}`}
+            target="_blank"
+            rel="noreferrer">
+            {row.originEventId}
+          </a>
+        )
+      },
     },
     {
       title: '旁路事件ID',
       dataIndex: 'bypassEventId',
-      render: (value, row) => (
-        <a
-          href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
-          target="_blank"
-          rel="noreferrer">
-          {row.bypassEventId}
-        </a>
-      ),
+      render: (value, row) => {
+        if (isTeant) {
+          return row.bypassEventId
+        }
+        return (
+          <a
+            href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
+            target="_blank"
+            rel="noreferrer">
+            {row.bypassEventId}
+          </a>
+        )
+      },
     },
     // 标签租户不展示
     ...(!isRiskLabelTenant
@@ -379,14 +390,19 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
     {
       title: '旁路事件ID',
       dataIndex: 'bypassEventId',
-      render: (value, row) => (
-        <a
-          href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
-          target="_blank"
-          rel="noreferrer">
-          {row.bypassEventId}
-        </a>
-      ),
+      render: (value, row) => {
+        if (isTeant) {
+          return row.bypassEventId
+        }
+        return (
+          <a
+            href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
+            target="_blank"
+            rel="noreferrer">
+            {row.bypassEventId}
+          </a>
+        )
+      },
     },
   ]
   if (ruleType == '函数错误') {

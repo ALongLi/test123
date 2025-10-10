@@ -7,6 +7,7 @@ import CollapseText from './CollapseText.jsx'
 
 import { useSetState } from 'ahooks'
 import './index.scss'
+import { isTeant } from '@/utils/index.js'
 
 const ruleTypeEnum = {
   fastRule: '规则',
@@ -501,14 +502,17 @@ export default function Diffstat(props) {
               title: '详情',
               dataIndex: 'requestTime',
               width: 78,
-              render: (value, row) => (
-                <a
-                  href={`/event-query/detailsView?eventId=${row?.bypassSample?.eventId}`}
-                  target="_blank"
-                  rel="noreferrer">
-                  详情
-                </a>
-              ),
+              render: (value, row) => {
+                if (isTeant) return
+                return (
+                  <a
+                    href={`/event-query/detailsView?eventId=${row?.bypassSample?.eventId}`}
+                    target="_blank"
+                    rel="noreferrer">
+                    详情
+                  </a>
+                )
+              },
             },
           ],
         },
@@ -537,14 +541,18 @@ export default function Diffstat(props) {
               title: '详情',
               width: 78,
               dataIndex: 'requestTime',
-              render: (value, row) => (
-                <a
-                  href={`/event-query/detailsView?eventId=${row?.onlineSample?.eventId}`}
-                  target="_blank"
-                  rel="noreferrer">
-                  详情
-                </a>
-              ),
+              render: (value, row) => {
+                if (isTeant) return
+
+                return (
+                  <a
+                    href={`/event-query/detailsView?eventId=${row?.onlineSample?.eventId}`}
+                    target="_blank"
+                    rel="noreferrer">
+                    详情
+                  </a>
+                )
+              },
             },
           ],
         },
@@ -560,14 +568,34 @@ export default function Diffstat(props) {
       title: '旁路事件ID',
       dataIndex: 'eventId',
       render: (_, record) => {
-        return <a target="_blank" href={`/event-query/detailsView?eventId=${record.bypassSample.eventId}`}>{record.bypassSample.eventId}</a>
+        if (isTeant) {
+          return record.bypassSample.eventId
+        }
+        return (
+          <a
+            target="_blank"
+            href={`/event-query/detailsView?eventId=${record.bypassSample.eventId}`}
+            rel="noreferrer">
+            {record.bypassSample.eventId}
+          </a>
+        )
       },
     },
     {
       title: '生产事件ID',
       dataIndex: 'eventId',
       render: (_, record) => {
-        return <a target="_blank" href={`/event-query/detailsView?eventId=${record.onlineSample.eventId}`}>{record.onlineSample.eventId}</a>
+        if (isTeant) {
+          return record.onlineSample.eventId
+        }
+        return (
+          <a
+            target="_blank"
+            href={`/event-query/detailsView?eventId=${record.onlineSample.eventId}`}
+            rel="noreferrer">
+            {record.onlineSample.eventId}
+          </a>
+        )
       },
     },
   ]
