@@ -29,6 +29,16 @@ const originConfigTypeMap = {
   FEATURE: '特征',
   ATTRIBUTE: '属性',
 }
+
+export const filterExpandKeys = (data, arr = []) => {
+  data?.forEach((item) => {
+    if (item.children?.length > 0) {
+      arr.push(item.code)
+      filterExpandKeys(item.children, arr)
+    }
+  })
+  return arr
+}
 function renderNode(itemNode) {
   const { title, originConfigNo, originConfigType } = itemNode
   const arr = title?.replace(/\)/g, '')?.split('(')
@@ -172,15 +182,6 @@ export default function AttrFeatTreeSelect({
     // }
   }
 
-  const filterExpandKeys = (data, arr = []) => {
-    data?.forEach((item) => {
-      if (item.children?.length > 0) {
-        arr.push(item.code)
-        filterExpandKeys(item.children, arr)
-      }
-    })
-    return arr
-  }
   const handleSearch = debounce(async (v) => {
     if (v.length >= 3) {
       const attrResult = await getAttrFeature({
