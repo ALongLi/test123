@@ -224,7 +224,7 @@ export default function Index(props) {
     setDataSource([
       {
         id: Date.now().toString(),
-        params: ``,
+        params: value === 1 ? inputParams : '',
       },
     ])
     // 清除校验错误
