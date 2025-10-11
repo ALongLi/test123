@@ -12,6 +12,7 @@ import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
 import ProForm from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import { Card, Col, Drawer, Form, Input, Row, Select, TreeSelect } from 'antd'
+import { cloneDeep } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
 
 export default function IndicatorRuleCompare({
@@ -95,7 +96,7 @@ export default function IndicatorRuleCompare({
           rightParamdata = Object.assign({}, rightData)
           if (leftData.busiData.expression) {
             //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
-            const assignList = leftData.busiData.expression.assignmentStatements
+            const assignList = cloneDeep(leftData.busiData.expression.assignmentStatements)
 
             const list = []
             await assignList.myForEach(async (item) => {
@@ -130,7 +131,7 @@ export default function IndicatorRuleCompare({
 
           if (rightData.busiData.expression) {
             //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
-            const assignList = rightData.busiData.expression.assignmentStatements
+            const assignList = cloneDeep(rightData.busiData.expression.assignmentStatements)
 
             const list = []
             await assignList.myForEach(async (item) => {
