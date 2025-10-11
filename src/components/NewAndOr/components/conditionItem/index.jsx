@@ -342,9 +342,8 @@ function Index(props) {
             }
             treeDefaultExpandAll
             onlyQueryAttribute={configType == 'mergeData' ? true : false}
-            onChange={(treeValue, label) => {
-              debugger
-              edit(treeValue, 'leftValue', groupIndex, index)
+            onChange={(treeValue, itemNode) => {
+              edit(itemNode, 'leftValue', groupIndex, index)
             }}
           />
         </Tooltip>

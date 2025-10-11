@@ -225,8 +225,7 @@ export default function AttrFeatTreeSelect({
         // onFocus={this.handleSelectLeftFocus}
         onChange={(v, t, e) => {
           const item = leftDataMapRef.current[v]
-          debugger
-          onChange(item, t, e)
+          onChange(v, item, t)
         }}
         onSearch={handleSearch}
         value={value}
