@@ -105,7 +105,6 @@ export default function NewAndOr(props) {
     }
   }, [attrFeature.list?.length])
   useEffect(() => {
-    debugger
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
@@ -167,8 +166,7 @@ export default function NewAndOr(props) {
     if (type == 'leftValue') {
       //改了左值，业务处理
       // const leftValue = value ? value.split('-')[1] : ''
-      debugger
-      const { code, ruleType } = value
+      const { code, ruleType } = value || {}
       const newrow = {
         ...newdata.conditions[groupIndex]?.conditions[index],
         leftValue: code,
