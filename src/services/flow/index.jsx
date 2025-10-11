@@ -181,7 +181,7 @@ export function getRuleSetList() {
   return get({
     url: 'deepRuleSet/queryEnableSetByDomain',
     params: {
-      requireOnlineEnabled: true,
+      requireOnlineEnable: true,
     },
   })
 }

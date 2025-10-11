@@ -100,7 +100,7 @@ export async function queryEnableSetByDomain() {
     url: 'deepRuleSet/queryEnableSetByDomain',
     method: 'GET',
     params: {
-      requireOnlineEnabled: true,
+      requireOnlineEnable: true,
     },
     showMsg: true,
   })
