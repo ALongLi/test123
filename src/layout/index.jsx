@@ -44,7 +44,6 @@ import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
 import { setCookie, querystring } from '@ctrip/nfes-util'
-import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
@@ -144,7 +143,7 @@ export default function Index() {
   const filetRouteList = filterMenuRoutes(roles, routeList)
   const navOrLink = (sideMenuList) => {
     sideMenuList.forEach((item) => {
-      item.label = <span className="fwb">{item.label}</span>
+      item.label = <span className="font-bold">{item.label}</span>
       const labTitle = item.label
       if (
         item.key.indexOf('event-query') > -1 ||
@@ -168,7 +167,7 @@ export default function Index() {
         )
       }
       item.children?.forEach((childItem) => {
-        childItem.label = <span className="fwb">{childItem.label}</span>
+        childItem.label = <span className="font-bold">{childItem.label}</span>
         const labTitle = childItem.label
         if (childItem.children) {
           childItem.children.forEach((threeItem) => {
@@ -183,7 +182,7 @@ export default function Index() {
                   }
                   navigate(threeItem.key)
                 }}>
-                <span className="fwb">{threeItem.label}</span>
+                <span className="font-bold">{threeItem.label}</span>
               </LinkButton>
             )
           })
@@ -681,12 +680,12 @@ export default function Index() {
             background: headBackground,
             position: 'fixed',
           }}>
-          <div className="pl20 pr20 df h100b aic ml-4">
+          <div className="pl-[20px] pr-[20px] flex h-full items-center  ml-[-4px]">
             {/* risklabel租户展示实时画像标签平台 */}
             {/* {rsk_tenant_id === 'risklabel' ?
-              <div className="cFFFFFF mr10 fs16 mr20 pt0 fwb">{displaySubTitle}</div>
+              <div className="c-#FFFFFF  mr-[10px] text-[16px] mr-[20px] pt0 font-bold">{displaySubTitle}</div>
               :
-              <div className="cFFFFFF mr10 fs14 mr20 pt3">{displaySubTitle}</div>
+              <div className="c-#FFFFFF  mr-[10px] fs14 mr-[20px] pt3">{displaySubTitle}</div>
             } */}
             <Dropdown
               menu={{
@@ -702,22 +701,30 @@ export default function Index() {
                 {rsk_tenant_id === 'risklabel' ? (
                   <></>
                 ) : (
-                  <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
+                  <div
+                    className="c-#FFFFFF mr-[10px] text-20px  font-bold"
+                    style={{ fontStyle: 'italic' }}>
                     {title}
                   </div>
                 )}
 
-                <div className="cFFFFFF mr10 fs14 mr5 pt2">{displaySubTitle}</div>
-                <CaretDownFilled className="ml5 fs13" />
+                <div className="c-#FFFFFF  text-14px  mr-[5px] pt-[2px]">{displaySubTitle}</div>
+                <CaretDownFilled className="ml-[5px] text-13px" />
               </div>
             </Dropdown>
 
-            <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
-            <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
+            <img
+              className="w-[20px] h-[14px]"
+              src={'/img/sidebar-toggle-light.png'}
+              onClick={toggle}
+            />
+            <div className="flex w-[48px] h-[30px] bg-#f36a5a items-center justify-center c-#FFF ml-[20px]">
+              {env.toUpperCase()}
+            </div>
 
-            <div className="pl20">{notice.showTitle == true && notice.title}</div>
+            <div className="pl-[20px]">{notice.showTitle == true && notice.title}</div>
 
-            <div className="pa df r50 aic jcc">
+            <div className="absolute flex right-[50px] items-center justify-center">
               {platformEnum.TENANT == platform ? null : (
                 <>
                   {tenantDomain && tenantDomain['rsk_tenant_id'] ? (
@@ -726,22 +733,22 @@ export default function Index() {
                         // overlay={renderRiskDomain()}
                         menu={{ items: renderTenand(), onClick: authTenantChange }}
                         placement="bottomRight">
-                        <div className="cFFFFFF mr20 fwb">
-                          <RightCircleTwoTone className="fs16" />
-                          <span className="ml5" id="current_tenant">
+                        <div className="c-#FFFFFF  mr-[20px] font-bold">
+                          <RightCircleTwoTone className=" text-[16px]" />
+                          <span className="ml-[5px]" id="current_tenant">
                             当前租户：
                           </span>
-                          <span className="fwb">{tenantDomain['rsk_tenant_name']}</span>
-                          <CaretDownFilled className="fs11" />
+                          <span className="font-bold">{tenantDomain['rsk_tenant_name']}</span>
+                          <CaretDownFilled className=" text-[11px]" />
                         </div>
                       </Dropdown>
                     </>
                   ) : (
-                    <div className="cFFFFFF mr20 fwb">
-                      <RightCircleTwoTone className="fs16" />
-                      <span className="ml5">切换租户：</span>
-                      <span className="fwb">没有租户</span>
-                      <CaretDownFilled className="fs11" />
+                    <div className="c-#FFFFFF  mr-[20px] font-bold">
+                      <RightCircleTwoTone className="text-[16px]" />
+                      <span className="ml-[5px]">切换租户：</span>
+                      <span className="font-bold">没有租户</span>
+                      <CaretDownFilled className="text-[11px]" />
                     </div>
                   )}
                   {tenantDomain && tenantDomain['rsk_domain_id'] ? (
@@ -752,20 +759,20 @@ export default function Index() {
                         overlayStyle={{ maxHeight: 'calc(100vh - 120px)', overflow: 'auto' }}
                         menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
                         placement="bottomRight">
-                        <div className="cFFFFFF mr20 fwb">
-                          <RightCircleTwoTone className="fs16" />
-                          <span className="ml5">当前风险域：</span>
-                          <span className="fwb">{`${tenantDomain['rsk_domain_name']}`}</span>
-                          <CaretDownFilled className="fs11" />
+                        <div className="c-#FFFFFF  mr-[20px] font-bold">
+                          <RightCircleTwoTone className="text-[16px]" />
+                          <span className="ml-[5px]">当前风险域：</span>
+                          <span className="font-bold">{`${tenantDomain['rsk_domain_name']}`}</span>
+                          <CaretDownFilled className="text-[11px]" />
                         </div>
                       </Dropdown>
                     </>
                   ) : (
-                    <div className="cFFFFFF mr20 fwb">
-                      <RightCircleTwoTone className="fs16" />
-                      <span className="ml5">当前风险域：</span>
-                      <span className="fwb">没有风险域权限</span>
-                      <CaretDownFilled className="fs11" />
+                    <div className="c-#FFFFFF  mr-[20px] font-bold">
+                      <RightCircleTwoTone className="text-[16px]" />
+                      <span className="ml-[5px]">当前风险域：</span>
+                      <span className="font-bold">没有风险域权限</span>
+                      <CaretDownFilled className="text-[11px]" />
                     </div>
                   )}
                 </>
@@ -774,10 +781,10 @@ export default function Index() {
               <Dropdown
                 menu={{ items: platformEnum.TENANT == platform ? [dropMenuItem[1]] : dropMenuItem }}
                 placement="bottomRight">
-                <div className="fs14 cFFFFFF mr10 flex items-center">
+                <div className="text-14px  c-#FFFFFF  mr-[10px] flex items-center">
                   {userInfo?.userName}
                   <img
-                    className="w39 h39 br50b mr10 ml10 ml-3"
+                    className="w-[39px] h-[39px]  rounded-[50%]   mr-10px ml-10px"
                     src={userInfo?.userImg}
                     onError={(event) => getDefaultImg(event)}
                   />
@@ -882,7 +889,7 @@ export default function Index() {
                 items={newLabel}></Menu>
             </ScrollBar>
           </Sider>
-          <Content id="content" className="p-6 relative">
+          <Content id="content" className="p-[-6px] relative">
             {renderContent()}
           </Content>
         </Layout>
