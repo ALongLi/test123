@@ -166,11 +166,13 @@ export default function NewAndOr(props) {
     const newdata = cloneDeep(conditData)
     if (type == 'leftValue') {
       //改了左值，业务处理
-      const leftValue = value ? value.split('-')[1] : ''
+      // const leftValue = value ? value.split('-')[1] : ''
+      debugger
+      const { code, ruleType } = value
       const newrow = {
         ...newdata.conditions[groupIndex]?.conditions[index],
-        leftValue: value,
-        leftType: value ? treeSelectData.map[value]['ruleType'] : '',
+        leftValue: code,
+        leftType: value ? ruleType : '',
         operator: null,
         rightValue: '',
         flagStatus: '',

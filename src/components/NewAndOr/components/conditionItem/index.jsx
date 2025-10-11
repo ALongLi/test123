@@ -343,6 +343,7 @@ function Index(props) {
             treeDefaultExpandAll
             onlyQueryAttribute={configType == 'mergeData' ? true : false}
             onChange={(treeValue, label) => {
+              debugger
               edit(treeValue, 'leftValue', groupIndex, index)
             }}
           />

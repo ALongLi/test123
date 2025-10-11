@@ -161,6 +161,7 @@ export default function AttrFeatTreeSelect({
   style = {},
 }) {
   const initTreeDataRef = useRef([])
+  const leftDataMapRef = useRef([])
   const [treeData, setTreeData] = useState([])
 
   const [treeExpandedKeys, setTreeExpandedKeys] = useState([])
@@ -191,8 +192,11 @@ export default function AttrFeatTreeSelect({
         onlyQueryOnline: true,
         queryDataType: queryDataType,
       })
-
       setTreeData(attrResult?.list || [])
+      leftDataMapRef.current = {
+        ...leftDataMapRef.current,
+        ...(attrResult?.map || {}),
+      }
       setTreeExpandedKeys(filterExpandKeys(attrResult?.list || []))
     } else if (v == '') {
       //删除完搜索内容后，用初始值填充
@@ -219,7 +223,11 @@ export default function AttrFeatTreeSelect({
         style={style}
         // onBlur={this.handleSelectLeftBlur}
         // onFocus={this.handleSelectLeftFocus}
-        onChange={onChange}
+        onChange={(v, t, e) => {
+          const item = leftDataMapRef.current[v]
+          debugger
+          onChange(item, t, e)
+        }}
         onSearch={handleSearch}
         value={value}
         showSearch
