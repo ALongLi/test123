@@ -5,51 +5,50 @@
  * @LastEditors: zhenwangYang
  * @Description: 属性管理
  */
-import React, { useState, useEffect } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  message,
-  Modal,
-  Collapse,
-  Tooltip,
-  TreeSelect,
-  notification,
-} from 'antd'
-import { querystring } from '@ctrip/nfes-util'
-import {
-  PlusOutlined,
-  ExclamationCircleOutlined,
-  RightOutlined,
-  DeleteOutlined,
-} from '@ant-design/icons'
-import { connect } from 'react-redux'
-import { getEnumList } from '@/utils/common'
-import { debounce } from '@/utils'
-import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
-import { useSetState } from 'ahooks'
-import { save, getEditorData, getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
-import { getAllScenesForCPS } from '@/services/common'
-import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
-import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
-import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
+import { replaceScript } from '@/services/common'
 import {
-  batchAddRelease,
-  getAttributeCategoryEnumTree,
+  fuzzyQueryAttribute,
   getAllCategories,
-  getEnum,
+  getAttributeCategoryEnumTree,
 } from '@/services/cp-manager'
+import { getAllScenesInCp, getEditorData, save } from '@/services/cp-manager/attrbute-script'
+import { compile, parse } from '@/services/script'
+import { debounce } from '@/utils'
+import { getEnumList } from '@/utils/common'
+import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
+import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import {
+  DeleteOutlined,
+  ExclamationCircleOutlined,
+  PlusOutlined,
+  RightOutlined,
+} from '@ant-design/icons'
+import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { querystring } from '@ctrip/nfes-util'
+import { useSetState } from 'ahooks'
+import {
+  Button,
+  Card,
+  Col,
+  Collapse,
+  Form,
+  Input,
+  message,
+  Modal,
+  notification,
+  Row,
+  Select,
+  Space,
+  Table,
+  Tooltip,
+  TreeSelect,
+} from 'antd'
+import { useEffect, useState } from 'react'
+import { connect } from 'react-redux'
 import './index.scss'
-import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
+// import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
 const FormItem = Form.Item
 const { Panel } = Collapse
 const layout = {
@@ -92,6 +91,99 @@ const convertCategoryToPath = (categoryObj) => {
     .join('/')
 }
 
+async function* fetchData(valueScriptContent) {
+  for (const valueScriptItem of valueScriptContent) {
+    const { body } = await replaceScript({
+      content: valueScriptItem.valueScript,
+    })
+    const res = {
+      ...valueScriptItem,
+      ...body,
+      valueScript: body.result,
+    }
+    if (body?.replaceItems?.length > 0) {
+      body?.replaceItems.forEach((item) => {
+        item.sceneCodes = valueScriptItem.sceneCodes
+      })
+      res.replace = true
+    }
+    yield res
+  }
+}
+export const replaceSubmit = (submitFn) => {
+  return async function (args) {
+    const valueScriptContent = [
+      {
+        sceneCodes: ['default'],
+        valueScript: args.valueScript,
+      },
+      ...args.scenesGroupConfigures,
+    ]
+    const resData = [],
+      allReplaceItems = []
+    try {
+      for await (const data of fetchData(valueScriptContent)) {
+        console.log(data)
+        const { replace, replaceItems } = data
+        if (replace) {
+          // 是需要替换的项目
+          allReplaceItems.push(...replaceItems)
+        }
+        resData.push(data)
+      }
+
+      if (allReplaceItems?.length > 0) {
+        // 有替换的项
+        Modal.confirm({
+          title: '当前脚本引用了待下线变量，已有取值相同的规范变量，明细如下',
+          icon: <ExclamationCircleOutlined />,
+          width: '800px',
+          content: (
+            <>
+              <Table
+                dataSource={allReplaceItems}
+                scroll={{ y: 55 * 5 }}
+                columns={[
+                  {
+                    title: '所属场景',
+                    dataIndex: 'sceneCodes',
+                  },
+                  {
+                    title: '待下线变量',
+                    dataIndex: 'originNo',
+                  },
+                  {
+                    title: '待下线变量类型',
+                    dataIndex: 'originType',
+                  },
+                  {
+                    title: '替代变量',
+                    dataIndex: 'replaceNo',
+                  },
+                  {
+                    title: '替代变量类型',
+                    dataIndex: 'replaceType',
+                  },
+                ]}></Table>
+            </>
+          ),
+          okText: '一键替换',
+          cancelText: '返回修改',
+          onOk: async () => {
+            await submitFn.apply(this, [args, resData])
+          },
+          onCancel: () => {
+            // message.info('已取消')
+          },
+        })
+      } else {
+        submitFn.apply(this, [args])
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    }
+  }
+}
 const Details = (props) => {
   const {
     details,
@@ -207,10 +299,12 @@ const Details = (props) => {
   const submit = replaceSubmit(async (values, replaceScript) => {
     if (replaceScript) {
       form.setFieldsValue({
-        valueScript: replaceScript,
+        valueScript: replaceScript[0].valueScript,
+        scenesGroupConfigures: replaceScript.splice(1),
       })
       return
     }
+
     const processCategoryCode = (path) => {
       if (!path) return null
       const levels = path.split('/').filter(Boolean)
