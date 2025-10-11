@@ -21,6 +21,7 @@ import './index.scss'
 import {
   batchAddRuleToSet,
   queryAddRuleSetList,
+  queryEnableSetByDomain,
   querySetByDomain,
 } from '@/services/strategy-manage/rule-depths'
 import { useAsyncEffect } from 'ahooks'
@@ -54,6 +55,7 @@ function TableList(props) {
   const [batchType, setBatchType] = useState('')
   const [rulesVisible, setRulesVisible] = useState(false)
   const [deepRuleList, setDeepRuleList] = useState([])
+  const [deepEnableSet, setDeepEnableSet] = useState([])
   const [deepListDetail, setDeepListDetail] = useState([])
   const [deepSelectVal, setDeepSelectVal] = useState([])
   const [transerDomainOpen, setTranserOpen] = useState(false)
@@ -191,7 +193,7 @@ function TableList(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        options: deepRuleList,
+        options: deepEnableSet,
         filterOption: (input, option) => option?.value?.toLowerCase().includes(input.toLowerCase()),
       },
 
@@ -453,6 +455,12 @@ function TableList(props) {
     }
   }, [])
 
+  useAsyncEffect(async () => {
+    const result = await queryEnableSetByDomain()
+    if (result.code == '0') {
+      setDeepEnableSet(result.body)
+    }
+  }, [])
   //迁移风险域
   const ruleTranfser = () => {
     setTranserOpen(true)
