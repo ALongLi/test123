@@ -203,7 +203,9 @@ function TableList(props) {
   ]
 
   useAsyncEffect(async () => {
-    const masterFlow = await getEnableFlowList()
+    const masterFlow = await getEnableFlowList({
+      requireOnlineEnable: true,
+    })
     // if (masterFlow.code == '0' && masterFlow.body) {
     //   masterFlow.body.forEach((item) => {
     //     item.label = `${item.key}(${item.desc})`

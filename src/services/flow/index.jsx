@@ -52,10 +52,10 @@ export function getMasterList(param) {
   })
 }
 //查询当前域下所有启用的决策流（含未发布过）
-export function getEnableFlowList(param) {
+export function getEnableFlowList(params) {
   return get({
     url: 'masterDecisionFlow/queryEnableFlow',
-    param,
+    params,
   })
 }
 //决策流主流详情
@@ -177,10 +177,12 @@ export function identiBatchDelete(param) {
 }
 /*---------------------规则集----------------------------------------*/
 //规则集列表
-export function getRuleSetList(param) {
+export function getRuleSetList() {
   return get({
     url: 'deepRuleSet/queryEnableSetByDomain',
-    param,
+    params: {
+      requireOnlineEnabled: true,
+    },
   })
 }
 //规则集详情
