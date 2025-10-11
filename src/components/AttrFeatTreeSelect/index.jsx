@@ -54,7 +54,7 @@ function renderNode(itemNode) {
       {node}
       {originConfigNo ? (
         <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
-          待下线{originConfigTypeMap[originConfigType]}:{originConfigNo}{' '}
+          替代待下线{originConfigTypeMap[originConfigType]}:{originConfigNo}{' '}
         </span>
       ) : null}
     </p>

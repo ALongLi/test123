@@ -170,7 +170,7 @@ const DimensionInput: React.FC<{
                         {`${code} | ${name}`}
                         {originConfigNo ? (
                           <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
-                            待下线属性:{originConfigNo}
+                            替代待下线属性:{originConfigNo}
                           </span>
                         ) : null}{' '}
                       </Option>
