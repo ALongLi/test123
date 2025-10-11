@@ -341,8 +341,8 @@ function Index(props) {
               configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
             }
             treeDefaultExpandAll
+            onlyQueryAttribute={configType == 'mergeData' ? true : false}
             onChange={(treeValue, label) => {
-              debugger
               edit(treeValue, 'leftValue', groupIndex, index)
             }}
           />
