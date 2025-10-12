@@ -956,7 +956,7 @@ class List extends MyBasePage {
       } else {
         ModalView.show({
           title: '版本差异详情',
-          width: '70%',
+          width: '90%',
           isButtonShow: false,
           // content: diffList,
           content: (

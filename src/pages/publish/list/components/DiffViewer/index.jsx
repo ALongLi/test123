@@ -14,6 +14,7 @@ import ReactDiffViewer from 'react-diff-viewer-esm'
 
 export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, ruleCartType }) {
   let { rightValue, leftValue, scenesScriptDiff } = details
+  leftValue = leftValue || {}
 
   const renderContent = () => {
     const diffList = []
@@ -29,17 +30,19 @@ export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, rul
         diffList.push(
           <Row gutter={24}>
             <Col span={12} style={{ overflowY: 'auto' }}>
-              <NewAndOr
-                data={JSON.stringify(leftValue[key])}
-                // nodeType={clickNode?.leftData?.nodeData?.type}
-                masterFlowNo={details.masterDecisionFlowNo}
-                // configNo={ruleNo}
-                // configVersion={ruleVersion}
-                configType="flowNode"
-                showTips={false}
-                highlightID={[]}
-                mode="diff"
-              />
+              {leftValue[key] && (
+                <NewAndOr
+                  data={JSON.stringify(leftValue[key])}
+                  // nodeType={clickNode?.leftData?.nodeData?.type}
+                  masterFlowNo={details.masterDecisionFlowNo}
+                  // configNo={ruleNo}
+                  // configVersion={ruleVersion}
+                  configType="flowNode"
+                  showTips={false}
+                  highlightID={[]}
+                  mode="diff"
+                />
+              )}
             </Col>
             <Col span={12} style={{ overflowY: 'auto' }}>
               <NewAndOr
