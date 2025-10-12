@@ -45,6 +45,7 @@ import './list.less'
 import ByPassResWithChart from '../report/components/ByPassResWithChart'
 import ByPassRes from '../report/components/ByPassRes'
 import DiffCompare from './components/DiffCompare'
+import DiffViewer from './components/DiffViewer'
 
 //是否从发布管理进来的
 
@@ -957,7 +958,12 @@ class List extends MyBasePage {
           title: '版本差异详情',
           width: '70%',
           isButtonShow: false,
-          content: diffList,
+          // content: diffList,
+          content: (
+            <div>
+              <DiffViewer details={body} diffDesc={diffDesc} />
+            </div>
+          ),
         })
       }
     } else {

@@ -332,18 +332,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                   </div>
                 )
               })}
-              {/* <div className="overflow-auto max-h-[200px]">
-              <ReactDiffViewer
-                leftTitle={`leftValue`}
-                rightTitle={`rightValue`}
-                showDiffOnly={false}
-                styles={{
-                  height: '200px',
-                }}
-                oldValue={JSON.stringify(compareValues.leftValue, null, 2)}
-                newValue={JSON.stringify(compareValues.rightValue, null, 2)}
-              />
-            </div> */}
             </>
           ),
         })
