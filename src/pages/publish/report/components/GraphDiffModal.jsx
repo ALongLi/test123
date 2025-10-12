@@ -1,4 +1,4 @@
-import { Modal, Popconfirm } from 'antd'
+import { Col, Modal, Popconfirm, Row } from 'antd'
 
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { diffGraph, getNodeVersionCompare } from '@/services/bypass'
@@ -16,6 +16,7 @@ import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import { isFullScreen } from '@/utils'
 import DiffCompare from '../../list/components/DiffCompare'
+import NewAndOr from '@/components/NewAndOr'
 
 const formatDiffValue = (value) => {
   if (value == null) return ''
@@ -259,6 +260,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         delete rightValue?.scriptBody
         compareList.push({
           title: '配置差异',
+          type: 'andor',
           leftValue: leftValue,
           rightValue: rightValue,
         })
@@ -273,7 +275,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         }
       }
       const { leftGraphVersion } = body
-
+      debugger
       if (leftGraphVersion) {
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
@@ -296,7 +298,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       } else {
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
-          width: '80%',
+          width: '90%',
           // zIndex: 1015,
           getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
           forceRender: true,
@@ -313,6 +315,38 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                     </div>
                   )
                 }
+                // if (item.type === 'andor') {
+                //   return (
+                //     <Row gutter={24} key={item.title}>
+                //       <Col span={12} style={{ overflowY: 'auto' }}>
+                //         <NewAndOr
+                //           data={item.leftValue}
+                //           // nodeType={clickNode?.leftData?.nodeData?.type}
+                //           // masterFlowNo={details.masterDecisionFlowNo}
+                //           // configNo={ruleNo}
+                //           // configVersion={ruleVersion}
+                //           configType="flowNode"
+                //           showTips={false}
+                //           highlightID={[]}
+                //           mode="diff"
+                //         />
+                //       </Col>
+                //       <Col span={12} style={{ overflowY: 'auto' }}>
+                //         <NewAndOr
+                //           data={item.rightValue}
+                //           // nodeType={clickNode?.leftData?.nodeData?.type}
+                //           // masterFlowNo={details.masterDecisionFlowNo}
+                //           // configNo={ruleNo}
+                //           // configVersion={ruleVersion}
+                //           configType="flowNode"
+                //           showTips={false}
+                //           highlightID={[]}
+                //           mode="diff"
+                //         />
+                //       </Col>
+                //     </Row>
+                //   )
+                // }
                 return (
                   <div className="overflow-auto max-h-[200px]" key={item.title}>
                     <ReactDiffViewer
