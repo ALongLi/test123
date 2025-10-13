@@ -5,6 +5,7 @@
  * @Last Modified time: 2022-04-07 14:59:46
  */
 import { Graph } from '@antv/x6'
+import { Selection } from '@antv/x6-plugin-selection'
 import { ReactNode } from 'react'
 import { FLOW_TYPE, graphConfig, highlightingConfig, INodesRule, Direction } from './config/flows'
 import EdgeManager from './edge'
@@ -184,11 +185,30 @@ export default class FlowChart {
       //点选|框选配置
       selecting: {
         enabled: true, //开启选择交互
+        multiple:true,
+        rubberband:true,
+        movable: true,
+        showNodeSelectionBox: true,
+        className: 'my-selecting',
+        modifiers:['meta','ctrl'],
+        pointerEvents:"none"
       },
 
       keyboard: true, //键盘快截键
       clipboard: true, //剪切版
     })
+
+    // this._graphRef.on('cell:selected', ({ cell,options}) => { 
+    //   // code here
+    //   console.log('cell--',cell)
+    // })
+    this._graphRef.on('selection:changed', ({added,removed, selected }) => {
+      console.log(added)
+      console.log(removed)
+      console.log(selected)
+    })
+
+   this._graphRef.setSelectionDisplayContent("testtest")
   }
   /**
    * 初始化 画布数据
