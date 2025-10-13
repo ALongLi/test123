@@ -458,9 +458,11 @@ export default function Index() {
       {
         key: 'nse-strategy',
         label: (
-          <div className="platform-card">
+          <div className={`platform-card ${isStrategyRouter && 'platform-card-pickon'}`}>
             <div className="platform-card-content">
-              <div className="platform-card-title">决策引擎策略平台</div>
+              <div className="platform-card-title">
+                {rsk_tenant_id === 'risklabel' ? '实时画像标签平台' : '决策引擎策略平台'}{' '}
+              </div>
               <div className="platform-card-desc">新一代智能决策系统</div>
             </div>
             <div className="platform-card-icon">
@@ -471,10 +473,26 @@ export default function Index() {
           </div>
         ),
       },
+      rsk_tenant_id == 'finance' && {
+        key: 'infosec',
+        label: (
+          <div className="platform-card">
+            <div className="platform-card-content">
+              <div className="platform-card-title">反欺诈平台(旧引擎)</div>
+              <div className="platform-card-desc">智能风控与反欺诈检测</div>
+            </div>
+            <div className="platform-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.6 14.8,10V11.5C15.4,11.9 16,12.4 16,13V16C16,17.1 15.1,18 14,18H10C8.9,18 8,17.1 8,16V13C8,12.4 8.4,11.9 9,11.5V10C9,8.6 10.6,7 12,7M12,8.2C11.2,8.2 10.2,9.2 10.2,10V11.5H13.8V10C13.8,9.2 12.8,8.2 12,8.2Z" />
+              </svg>
+            </div>
+          </div>
+        ),
+      },
       {
         key: 'nse-system',
         label: (
-          <div className="platform-card">
+          <div className={`platform-card ${isStrategyRouter==false && 'platform-card-pickon'}`}>
             <div className="platform-card-content">
               <div className="platform-card-title">系统运维平台</div>
               <div className="platform-card-desc">提供引擎中系统运维相关功能</div>
@@ -518,22 +536,6 @@ export default function Index() {
                 <div className="platform-card-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6H16Z" />
-                  </svg>
-                </div>
-              </div>
-            ),
-          },
-          {
-            key: 'infosec',
-            label: (
-              <div className="platform-card">
-                <div className="platform-card-content">
-                  <div className="platform-card-title">反欺诈平台(旧引擎)</div>
-                  <div className="platform-card-desc">智能风控与反欺诈检测</div>
-                </div>
-                <div className="platform-card-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.6 14.8,10V11.5C15.4,11.9 16,12.4 16,13V16C16,17.1 15.1,18 14,18H10C8.9,18 8,17.1 8,16V13C8,12.4 8.4,11.9 9,11.5V10C9,8.6 10.6,7 12,7M12,8.2C11.2,8.2 10.2,9.2 10.2,10V11.5H13.8V10C13.8,9.2 12.8,8.2 12,8.2Z" />
                   </svg>
                 </div>
               </div>
@@ -692,7 +694,7 @@ export default function Index() {
                 items: renderPlatformMenu(),
                 onClick: ({ key }) => handleChange(key),
               }}
-              trigger={['hover', 'click']}
+              trigger={['hover','click']}
               placement="bottomLeft"
               overlayClassName="platform-switch-dropdown">
               <div

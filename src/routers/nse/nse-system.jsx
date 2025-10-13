@@ -54,6 +54,7 @@ const nseRouteList = [
           {
             label: '生产白名单',
             key:`${qatoolsSite}whiteListCheck`,
+            role:['M00000118']
           },
           {
             label: '熔断配置',
@@ -259,6 +260,7 @@ const nseRouteList = [
       {
         icon: <AlignCenterOutlined />,
         label: 'QA工具',
+        role:['M00000118'],
         key:`${qatoolsSite}`
       },
       {

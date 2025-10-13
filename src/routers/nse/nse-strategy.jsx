@@ -142,12 +142,6 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule')),
               },
               {
-                path: 'basicconfig/actionlog',
-                label: '接入配置操作日志',
-                role: ['M00000005'],
-                element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
-              },
-              {
                 path: 'basicconfig/biz',
                 label: '业务线',
                 role: ['M00000077'],
