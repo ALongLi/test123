@@ -188,8 +188,8 @@ export async function riskLevelDel(param) {
 // 决策分管理 -- 编辑回显详情
 export async function getRiskLevelDetail(param) {
   return request({
-    url: `riskLevel/detail/${param.id}`,
-    method: 'GET',
+    url: `riskLevel/detail`,
+    method: 'POST',
     param,
     showMsg: true,
   })

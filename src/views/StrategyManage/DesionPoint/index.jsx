@@ -116,7 +116,9 @@ function TableList(props) {
             <a
               key="edit"
               onClick={() => {
-                goto && goto(`/strategy-manage/decision-point/details?id=${record.id}`)
+                //改成单独开一个窗口
+                window.open(`/strategy-manage/decision-point/details?configNo=${record.ruleNo}`, '_blank')
+                // goto && goto(`/strategy-manage/decision-point/details?ruleNo=${record.ruleNo}`)
               }}>
               编辑
             </a>
@@ -189,6 +191,10 @@ function TableList(props) {
   }
 
   const nestedColumns = [
+    {
+      title: '优先级',
+      dataIndex: 'priority',
+    },
     {
       title: '决策分',
       dataIndex: 'levelRange',

@@ -1,19 +1,20 @@
 /*
  * 决策分管理 - 编辑/新建视图 占位
  */
-import React, { useRef, useState, useMemo } from 'react'
-import { Button, Card, Form, Input, Select } from 'antd'
+import React, { useRef, useState, useMemo, useEffect } from 'react'
+import { Button, Card, Form, Input, Select, message } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { riskLevelSave } from '@/services/strategy-manage'
 
 const { TextArea } = Input
 const { Option } = Select
 
 export default function Details(props) {
-    const { type = 'edit', details = {}, goto } = props
+    const { details = {}, goto } = props
     const [form] = Form.useForm()
     const [formTable] = Form.useForm()
     const editorFormRefTP = useRef()
@@ -21,6 +22,14 @@ export default function Details(props) {
     const [dataSourceDes, setDataSourceDes] = useState(
         (details?.descriptions || []).map((d, i) => ({ ...d, id: `00${i + 1}` }))
     )
+    const [saving, setSaving] = useState(false)
+
+    // 当父组件传入的 details 更新时，同步更新表单与表格数据
+    useEffect(() => {
+        const mapped = (details?.descriptions || []).map((d, i) => ({ ...d, id: `00${i + 1}` }))
+        setDataSourceDes(mapped)
+        form.setFieldsValue({ ...details, descriptions: mapped })
+    }, [details])
 
     const columnsDesicion = [
         {
@@ -80,15 +89,31 @@ export default function Details(props) {
     ]
 
     const handleSubmit = async () => {
-        const fieldsValue = await form.validateFields()
-        await formTable.validateFields()
-        const payload = {
-            ...fieldsValue,
-            descriptions: (fieldsValue.descriptions || []).map(({ id, ...rest }) => rest),
-            id: details?.id || '',
+        try {
+            const fieldsValue = await form.validateFields()
+            await formTable.validateFields()
+            const normalizedDescriptions = (fieldsValue.descriptions || []).map((item, index) => {
+                const { id, ...rest } = item || {}
+                return { ...rest, priority: index + 1 }
+            })
+            const payload = {
+                ...fieldsValue,
+                descriptions: normalizedDescriptions,
+                id: details?.id || '',
+            }
+            setSaving(true)
+            const res = await riskLevelSave(payload)
+            if (res?.code === '0') {
+                message.success('保存成功')
+            } else {
+                message.error(res?.message || '保存失败')
+            }
+        } catch (e) {
+            if (e?.errorFields) return
+            message.error('保存异常')
+        } finally {
+            setSaving(false)
         }
-        // TODO: 调用保存接口 riskLevelSave；发布单流程在页面外触发
-        console.log('占位提交: ', payload)
     }
 
     const sensors = useSensors(
@@ -174,8 +199,8 @@ export default function Details(props) {
                     </DndContext>
                 </Form.Item>
                 <div style={{ textAlign: 'right' }}>
-                    <Button type="primary" onClick={handleSubmit}>
-                        保存（占位）
+                    <Button type="primary" onClick={handleSubmit} loading={saving}>
+                        保存
                     </Button>
                 </div>
             </Form>

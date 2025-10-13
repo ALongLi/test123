@@ -14,10 +14,10 @@ class Index extends BasePage {
         super(props)
     }
     async componentDidMount() {
-        const { type = '', id = '' } = this.props.query || {}
+        const { type = '', configNo = '', ruleVersion = '' } = this.props.query || {}
         let details = {}
-        if (type !== 'add' && id) {
-            const res = await getRiskLevelDetail({ id })
+        if (type !== 'add' && configNo) {
+            const res = await getRiskLevelDetail({ configNo, ruleVersion })
             if (res.code === '0') {
                 details = res.body || {}
             }
