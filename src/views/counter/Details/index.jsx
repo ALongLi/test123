@@ -493,7 +493,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple"
-                  disabled={type === 'edit'}>
+                  >
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
