@@ -19,7 +19,10 @@ import React, { useRef, useState } from 'react'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
 import { useSelector } from 'react-redux'
-import { getEnumMap, getNewEnumMap } from '@/utils'
+import { getNewEnumMap } from '@/utils'
+import { riskLevelBatchEnable } from '@/services/strategy-manage'
+import CommonStatus from '@/components/CommonStatus'
+import { runtimeStatus } from '@/utils/enum'
 import Apply from '@/components/Apply'
 
 function TableList(props) {
@@ -79,7 +82,20 @@ function TableList(props) {
 
       hideInSearch: true,
     },
-
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus,
+    },
+    {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
     {
       title: '创建人',
       dataIndex: 'createUserName',
@@ -184,10 +200,22 @@ function TableList(props) {
     setBatchType('offline')
     setBatchVisible(true)
   }
-  const handleBatchONOFF = async () => {
-    // TODO: 替换为真实批量上线/下线接口
+  const handleBatchONOFF = async (val) => {
+    let res = await riskLevelBatchEnable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      nos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message)
+      setSelectedRowKeys([])
+      actionRef.current.reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      actionRef.current.reload()
+    }
     setBatchVisible(false)
-    message.success(`已占位：批量${batchType === 'online' ? '上线' : '下线'}提交`)
   }
 
   const nestedColumns = [

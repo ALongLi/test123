@@ -210,22 +210,10 @@ export function getDetailByEpNo(epNo) {
   })
 }
 
-// 决策分管理 - 批量上线 占位
-export async function riskLevelBatchOnline(param) {
-  // TODO: 接口未确定，先占位
+// 决策分管理 - 批量上线
+export async function riskLevelBatchEnable(param) {
   return request({
-    url: 'riskLevel/batchOnline',
-    method: 'POST',
-    param,
-    showMsg: true,
-  })
-}
-
-// 决策分管理 - 批量下线 占位
-export async function riskLevelBatchOffline(param) {
-  // TODO: 接口未确定，先占位
-  return request({
-    url: 'riskLevel/batchOffline',
+    url: 'riskLevel/enable',
     method: 'POST',
     param,
     showMsg: true,
