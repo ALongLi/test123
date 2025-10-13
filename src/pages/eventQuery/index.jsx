@@ -802,7 +802,7 @@ function Index({ roles, tenantDomain }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Select
                   placeholder="请选择自定义条件"
-                  style={{ flex: 1, maxWidth: '80%' }}
+                  style={{ flex: 1, maxWidth: '600px' }}
                   options={cpQuery.map((item) => ({
                     label: item.key,
                     value: item.key,
@@ -810,6 +810,7 @@ function Index({ roles, tenantDomain }) {
                   showSearch
                   allowClear
                   mode="multiple"
+                  maxTagCount="responsive"
                   value={selectedCustomConditions}
                   onChange={handleCustomConditionSelect}
                 />
