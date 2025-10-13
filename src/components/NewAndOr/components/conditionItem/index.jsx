@@ -131,7 +131,7 @@ function Index(props) {
   const [operFilter, setOperFilter] = useState([])
 
   useEffect(() => {
-    if (mode == 'exec') {
+    if (mode == 'exec' || mode == 'diff') {
       /*
          执行阶段，运算符全展示， 这个逻辑背景是点快速规则里的快照，拿到的是当前风险域的全量特征属性，
          不一定有这个特征，而运算符跟特征走的，没有特征也就没有运算符
@@ -139,7 +139,6 @@ function Index(props) {
       setOperFilter(operatorData.list)
       return
     }
-    debugger
     if (!value.leftValue) {
       setOperFilter(operatorData.list)
     } else {
