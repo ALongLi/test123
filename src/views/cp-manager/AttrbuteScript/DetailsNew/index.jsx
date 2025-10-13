@@ -147,6 +147,9 @@ export const replaceSubmit = (submitFn) => {
                   {
                     title: '所属场景',
                     dataIndex: 'sceneCodes',
+                    render(row, { sceneCodes }) {
+                      return <div>{sceneCodes.join('，')}</div>
+                    },
                   },
                   {
                     title: '待下线变量',
