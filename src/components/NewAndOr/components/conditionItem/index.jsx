@@ -1,25 +1,20 @@
-import React, { useState, useEffect, memo } from 'react'
-import { Input, Select, TreeSelect, Tooltip, Button, message } from 'antd'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { diffColorMap } from '@/components/config'
+import { EnglishPrefix, LeftType, treePrefixEnum } from '@/config/common'
+import { deepClone } from '@/utils'
+import * as clogging from '@/utils/clogging'
 import {
-  PlusCircleOutlined,
   CopyOutlined,
   DeleteOutlined,
-  FlagOutlined,
-  FlagTwoTone,
   EyeTwoTone,
   FileTwoTone,
+  PlusCircleOutlined,
 } from '@ant-design/icons'
-import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import { treePrefixEnum } from '@/config/common'
-import { deepClone } from '@/utils'
-import { EnglishPrefix, LeftType } from '@/config/common'
-import * as clogging from '@/utils/clogging'
-import { PageNameEnum } from '@/config/pageName'
+import { Button, Input, message, Select, Tooltip } from 'antd'
+import { debounce } from 'lodash-es'
+import { memo, useEffect, useState } from 'react'
 import './index.ctc.css'
 import './index.scss'
-import { debounce, filter } from 'lodash-es'
-import { diffColorMap } from '@/components/config'
-import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 
 const screenSize = {
   large: {
