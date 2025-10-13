@@ -112,13 +112,14 @@ async function* fetchData(valueScriptContent) {
 }
 export const replaceSubmit = (submitFn) => {
   return async function (args) {
+    const scenesGroupConfigures = args.scenesGroupConfigures || []
     const valueScriptContent = [
       {
         sceneCodes: ['default'],
         valueScript: args.valueScript,
       },
-      ...args.scenesGroupConfigures,
-    ]
+      ...scenesGroupConfigures,
+    ].filter(Boolean)
     const resData = [],
       allReplaceItems = []
     try {
@@ -249,6 +250,7 @@ const Details = (props) => {
   }
   const handleSelect = async (val) => {
     let selectObj = optionsList.filter((v) => v.code === val)
+    debugger
     if (Array.isArray(selectObj) && selectObj?.length > 0) {
       const convertCategoryToPath = (categoryObj) => {
         if (!categoryObj) return ''
