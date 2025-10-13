@@ -603,7 +603,8 @@ function CreateForm(props) {
                       <AttrFeatTreeSelect
                         placeholder="请搜索选择"
                         queryDataType={demandFormValues.dataType}
-                        onlyQueryAttribute></AttrFeatTreeSelect>
+                        onlyQueryAttribute
+                        onlyQueryOnline></AttrFeatTreeSelect>
                     </FormItem>
                   </>
                 )

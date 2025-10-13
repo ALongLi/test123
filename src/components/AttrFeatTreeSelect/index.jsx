@@ -156,6 +156,7 @@ export default function AttrFeatTreeSelect({
   placeholder,
   disabled,
   onlyQueryAttribute = false,
+  onlyQueryOnline = false,
   masterDecisionFlowNo,
   queryDataType = '',
   style = {},
@@ -189,7 +190,7 @@ export default function AttrFeatTreeSelect({
         masterDecisionFlowNo: masterDecisionFlowNo,
         onlyQueryAttribute: onlyQueryAttribute,
         queryText: v,
-        onlyQueryOnline: true,
+        onlyQueryOnline: onlyQueryOnline,
         queryDataType: queryDataType,
       })
       setTreeData(attrResult?.list || [])

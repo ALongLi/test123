@@ -507,7 +507,8 @@ const Details = (props) => {
                           rules={[{ required: true, message: '不能为空' }]}>
                           <AttrFeatTreeSelect
                             placeholder="请搜索选择"
-                            queryDataType={details.dataType}></AttrFeatTreeSelect>
+                            queryDataType={details.dataType}
+                            onlyQueryOnline></AttrFeatTreeSelect>
                         </FormItem>
                       </Col>
                     </>

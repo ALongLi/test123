@@ -1499,12 +1499,12 @@ function Index({ roles, tenantDomain }) {
                 }}>
                 {conditionCollapsd ? (
                   <>
-                    {'展开'}
+                    {'展开全部筛选'}
                     <DownOutlined style={{ marginLeft: '4px' }}></DownOutlined>
                   </>
                 ) : (
                   <>
-                    {'收起'}
+                    {'收起全部筛选'}
                     <UpOutlined style={{ marginLeft: '4px' }}></UpOutlined>
                   </>
                 )}
