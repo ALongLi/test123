@@ -4,11 +4,11 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
 import { ruleCompare } from '@/services/rename'
-import { Button, Col, Drawer, Form, Input, Row, Select, Table, TreeSelect } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import IndicatorRuleCompare from '../IndicatorRuleCompare'
 import { useSetState } from 'ahooks'
-import { isEqual } from 'lodash-es'
+import { Col, Drawer, Form, Input, Row, Select, Table, TreeSelect } from 'antd'
+import { cloneDeep, isEqual } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
+import IndicatorRuleCompare from '../IndicatorRuleCompare'
 
 export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType }) {
   const leftFlowObjRef = useRef(null)
@@ -23,6 +23,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
   const [recognitionSetVisible, setRecognitionSetVisible] = useState(false) //识别集节点显示的状态标识
   const [indicatorVisible, setIndicatorVisible] = useState(false) //决策指标节点显示的状态标识
   const [indicatorRuleVisible, setIndicatorRuleVisible] = useState(false) //指标规则抽屉显示的状态标识
+  const [assignVisible, setAssignVisible] = useState(false) //赋值节点显示的状态标识
 
   const [indicatorRuleState, setIndicatorRuleState] = useSetState({
     indicatorRuleVisible: false,
@@ -275,6 +276,39 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
 
         break
       }
+      case NODE_TYPE.ASSIGN:
+        if (diffNodeIds.includes(nodeId)) {
+          // 说明是变更节点
+          let leftParamdata = Object.assign({}, leftData)
+          let rightParamdata = Object.assign({}, rightData)
+          if (leftData.busiData.expression) {
+            //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
+            const assignList = cloneDeep(leftData.busiData.expression.assignmentStatements)
+
+            leftParamdata.busiData.assignList = assignList
+          } else if (!leftData.busiData.assignList) {
+            //如果是一个空的识别树节点时，默认给一个空数组
+            leftParamdata.busiData.assignList = [
+              { id: new Date().getTime(), leftValue: '', rightValue: '' },
+            ]
+          }
+
+          if (rightData.busiData.expression) {
+            //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
+            const assignList = cloneDeep(rightData.busiData.expression.assignmentStatements)
+
+            rightParamdata.busiData.assignList = assignList
+          } else if (!leftData.busiData.assignList) {
+            //如果是一个空的识别树节点时，默认给一个空数组
+            rightParamdata.busiData.assignList = [
+              { id: new Date().getTime(), leftValue: '', rightValue: '' },
+            ]
+          }
+          setClickNode({ nodeId, leftData: leftParamdata, rightData: rightParamdata })
+          setAssignVisible(true)
+        }
+
+        break
     }
   }
 
@@ -1525,6 +1559,208 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                     // options={actionsList}
                     mode="multiple"></Select>
                 </Form.Item>
+              </Col>
+            </Form>
+          </Col>
+        </Row>
+      </Drawer>
+
+      <Drawer
+        title="赋值节点差异"
+        width={'70%'}
+        destroyOnClose={true}
+        onClose={() => {
+          setAssignVisible(false)
+        }}
+        open={assignVisible}>
+        <Row gutter={24} className="diff_content">
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormLeftRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.leftData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }>
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                {clickNode.leftData.busiData?.assignList?.map((item) => {
+                  const { _diffType } = item
+                  return (
+                    <>
+                      {/* <div key={item.id} className="mb10 df aic"> */}
+                      <Row key={item.id} gutter={16} className={'mb-[10px] diffcolor_' + _diffType}>
+                        <Col span={12}>
+                          <span className="inline-block w-[70%]">
+                            <Select
+                              labelInValue
+                              className="w100b"
+                              defaultValue={{ value: item.leftValue }}
+                              placeholder="请选择识别节点"
+                              // options={indicator}
+                              open={false}></Select>
+                          </span>
+                          <span
+                            className="ml-[16px] inline-block  "
+                            style={{ width: 'calc(30% - 16px)' }}>
+                            <Select
+                              defaultValue={item?.rightType || 'script'}
+                              placeholder="请选择赋值格式"
+                              className="w100b"
+                              open={false}>
+                              <Select.Option value="script">脚本</Select.Option>
+                              <Select.Option value="decision_table">决策表</Select.Option>
+                            </Select>
+                          </span>
+                        </Col>
+                        <Col span={8}>
+                          <span className="w100b">
+                            <Input
+                              placeholder="指标赋值"
+                              style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                              defaultValue={item.rightValue}
+                              readOnly
+                            />
+                          </span>
+                        </Col>
+                      </Row>
+
+                      {/* </div> */}
+
+                      {/* {item.rightType == 'decision_table' && item.rightValue.inputs && (
+                                <Row gutter={16} className="mb10">
+                                  <Col span={12}>
+                                    <Card size="small" title="决策表入参">
+                                      <ProTable
+                                        pagination={false}
+                                        style={{ border: '1px solid #E5E5E5' }}
+                                        options={false}
+                                        search={false}
+                                        toolBarRender={false}
+                                        headerTitle=""
+                                        rowKey={'key'}
+                                        scroll={{ y: 500 }}
+                                        columns={decisionTablecols}
+                                        dataSource={item.rightValue.inputs}></ProTable>
+                                    </Card>
+                                  </Col>
+                                  <Col span={8}>
+                                    <Card size="small" title="决策表出参">
+                                      <Select
+                                        // labelInValue
+                                        className="w100b"
+                                        open={false}
+                                        value={item.rightValue?.output}
+                                        placeholder="请选择出参"
+                                        options={item.rightValue?.fields}></Select>
+                                    </Card>
+                                  </Col>
+                                </Row>
+                              )} */}
+                    </>
+                  )
+                })}
+              </Col>
+            </Form>
+          </Col>
+          <Col span={12}>
+            <Form
+              hideRequiredMark
+              // {...layoutLong}
+              ref={drawFormRightRef}
+              // onFinish={onOK}
+              initialValues={{
+                ...clickNode.leftData.busiData,
+              }}>
+              <div className="fwb mb10">基本信息</div>
+              {/* <Row gutter={16} className={'borderBottom1'}> */}
+              <Col span={24}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={24} className={'borderBottom1'}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  validateStatus={
+                    clickNode.leftData.busiData.desc != clickNode.rightData.busiData.desc
+                      ? 'warning'
+                      : 'success'
+                  }
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              {/* </Row> */}
+              <div className="fwb mb10">配置信息</div>
+              <Col span={24}>
+                {clickNode.rightData.busiData?.assignList?.map((item) => {
+                  const { _diffType } = item
+                  return (
+                    <>
+                      {/* <div key={item.id} className="mb10 df aic"> */}
+                      <Row key={item.id} gutter={16} className={'mb-[10px] diffcolor_' + _diffType}>
+                        <Col span={12}>
+                          <span className="inline-block w-[70%]">
+                            <Select
+                              labelInValue
+                              className="w100b"
+                              defaultValue={{ value: item.leftValue }}
+                              placeholder="请选择识别节点"
+                              // options={indicator}
+                              open={false}></Select>
+                          </span>
+                          <span
+                            className="ml-[16px] inline-block  "
+                            style={{ width: 'calc(30% - 16px)' }}>
+                            <Select
+                              defaultValue={item?.rightType || 'script'}
+                              placeholder="请选择赋值格式"
+                              className="w100b"
+                              open={false}>
+                              <Select.Option value="script">脚本</Select.Option>
+                              <Select.Option value="decision_table">决策表</Select.Option>
+                            </Select>
+                          </span>
+                        </Col>
+                        <Col span={8}>
+                          <span className="w100b">
+                            <Input
+                              placeholder="指标赋值"
+                              style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                              defaultValue={item.rightValue}
+                              readOnly
+                            />
+                          </span>
+                        </Col>
+                      </Row>
+
+                      {/* </div> */}
+                    </>
+                  )
+                })}
               </Col>
             </Form>
           </Col>

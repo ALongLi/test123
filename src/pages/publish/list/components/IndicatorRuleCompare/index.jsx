@@ -82,7 +82,6 @@ export default function IndicatorRuleCompare({
       case NODE_TYPE.ROUTE_DEFAULT:
         if (diffNodeIds.includes(nodeId)) {
           // 说明是变更节点
-          debugger
           setClickNode({ nodeId, leftData, rightData })
           setVisible(true)
         }

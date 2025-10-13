@@ -296,7 +296,9 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
             </div>
           ),
         })
-      } else if (leftGraphVersion == 2) {
+      }
+      //
+      else if (leftGraphVersion == 2) {
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
           width: '80%',
@@ -315,7 +317,9 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
             </div>
           ),
         })
-      } else {
+      }
+      //
+      else {
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
           width: '90%',
