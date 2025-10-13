@@ -17,6 +17,7 @@ import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import { isFullScreen } from '@/utils'
 import DiffCompare from '../../list/components/DiffCompare'
 import NewAndOr from '@/components/NewAndOr'
+import BypassIndicatorRuleCompare from '../../list/components/BypassIndicatorRuleCompare'
 
 const formatDiffValue = (value) => {
   if (value == null) return ''
@@ -276,7 +277,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       }
       const { leftGraphVersion } = body
       debugger
-      if (leftGraphVersion) {
+      if (leftGraphVersion == 1) {
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
           width: '80%',
@@ -287,6 +288,25 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           content: (
             <div>
               <DiffCompare
+                details={body}
+                // ruleNo={ruleNo}
+                // ruleVersion={ruleVersion}
+                // ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      } else if (leftGraphVersion == 2) {
+        Modal.info({
+          title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
+          width: '80%',
+          // zIndex: 91,
+          getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
+          forceRender: true,
+
+          content: (
+            <div>
+              <BypassIndicatorRuleCompare
                 details={body}
                 // ruleNo={ruleNo}
                 // ruleVersion={ruleVersion}
