@@ -98,27 +98,27 @@ export default function BypassIndicatorRuleCompare({
             const assignList = cloneDeep(leftData.busiData.expression.assignmentStatements)
 
             const list = []
-            await assignList.myForEach(async (item) => {
-              const { rightType, rightValue } = item
-              if (rightType == 'decision_table') {
-                const valObj = JSON.parse(rightValue)
-                const { tableNo, tableDesc } = valObj
-                const { body } = await detail({
-                  decisionName: tableNo,
-                  version: '',
-                })
-                const { fields } = body
-                valObj.fields = fields.map((item) => ({
-                  ...item,
-                  value: item.name,
-                  label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
-                }))
-                item.rightValue = valObj
-                list.filter((item) => item.value == tableNo).length == 0
-                  ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
-                  : null
-              }
-            })
+            // await assignList.myForEach(async (item) => {
+            //   const { rightType, rightValue } = item
+            //   if (rightType == 'decision_table') {
+            //     const valObj = JSON.parse(rightValue)
+            //     const { tableNo, tableDesc } = valObj
+            //     const { body } = await detail({
+            //       decisionName: tableNo,
+            //       version: '',
+            //     })
+            //     const { fields } = body
+            //     valObj.fields = fields.map((item) => ({
+            //       ...item,
+            //       value: item.name,
+            //       label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
+            //     }))
+            //     item.rightValue = valObj
+            //     list.filter((item) => item.value == tableNo).length == 0
+            //       ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
+            //       : null
+            //   }
+            // })
             leftParamdata.busiData.assignList = assignList
             //   setDecisionTableList(list)
           } else if (!leftData.busiData.assignList) {
@@ -133,27 +133,27 @@ export default function BypassIndicatorRuleCompare({
             const assignList = cloneDeep(rightData.busiData.expression.assignmentStatements)
 
             const list = []
-            await assignList.myForEach(async (item) => {
-              const { rightType, rightValue } = item
-              if (rightType == 'decision_table') {
-                const valObj = JSON.parse(rightValue)
-                const { tableNo, tableDesc } = valObj
-                const { body } = await detail({
-                  decisionName: tableNo,
-                  version: '',
-                })
-                const { fields } = body
-                valObj.fields = fields.map((item) => ({
-                  ...item,
-                  value: item.name,
-                  label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
-                }))
-                item.rightValue = valObj
-                list.filter((item) => item.value == tableNo).length == 0
-                  ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
-                  : null
-              }
-            })
+            // await assignList.myForEach(async (item) => {
+            //   const { rightType, rightValue } = item
+            //   if (rightType == 'decision_table') {
+            //     const valObj = JSON.parse(rightValue)
+            //     const { tableNo, tableDesc } = valObj
+            //     const { body } = await detail({
+            //       decisionName: tableNo,
+            //       version: '',
+            //     })
+            //     const { fields } = body
+            //     valObj.fields = fields.map((item) => ({
+            //       ...item,
+            //       value: item.name,
+            //       label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
+            //     }))
+            //     item.rightValue = valObj
+            //     list.filter((item) => item.value == tableNo).length == 0
+            //       ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
+            //       : null
+            //   }
+            // })
             rightParamdata.busiData.assignList = assignList
             //   setDecisionTableList(list)
           } else if (!leftData.busiData.assignList) {
@@ -740,62 +740,17 @@ export default function BypassIndicatorRuleCompare({
                         </Col>
                         <Col span={8}>
                           <span className="w100b">
-                            {item.rightType != 'decision_table' ? (
-                              <Input
-                                placeholder="指标赋值"
-                                style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
-                                defaultValue={item.rightValue}
-                                readOnly
-                              />
-                            ) : (
-                              // 选择决策表decisionTableList
-                              <Select
-                                // labelInValue
-                                className="w100b"
-                                open={false}
-                                defaultValue={item.rightValue?.tableNo}
-                                // defaultValue={{ value: item.rightValue?.val }}
-                                placeholder="请选择决策表节点"
-                                //   onSearch={handleSearch}
-                                //   options={decisionTableList}
-                              ></Select>
-                            )}
+                            <Input
+                              placeholder=""
+                              style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                              defaultValue={item.rightValue}
+                              readOnly
+                            />
                           </span>
                         </Col>
                       </Row>
 
                       {/* </div> */}
-
-                      {item.rightType == 'decision_table' && item.rightValue.inputs && (
-                        <Row gutter={16} className="mb10">
-                          <Col span={12}>
-                            <Card size="small" title="决策表入参">
-                              <ProTable
-                                pagination={false}
-                                style={{ border: '1px solid #E5E5E5' }}
-                                options={false}
-                                search={false}
-                                toolBarRender={false}
-                                headerTitle=""
-                                rowKey={'key'}
-                                scroll={{ y: 500 }}
-                                columns={decisionTablecols}
-                                dataSource={item.rightValue.inputs}></ProTable>
-                            </Card>
-                          </Col>
-                          <Col span={8}>
-                            <Card size="small" title="决策表出参">
-                              <Select
-                                // labelInValue
-                                className="w100b"
-                                open={false}
-                                value={item.rightValue?.output}
-                                placeholder="请选择出参"
-                                options={item.rightValue?.fields}></Select>
-                            </Card>
-                          </Col>
-                        </Row>
-                      )}
                     </>
                   )
                 })}

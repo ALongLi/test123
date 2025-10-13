@@ -139,6 +139,7 @@ function Index(props) {
       setOperFilter(operatorData.list)
       return
     }
+    debugger
     if (!value.leftValue) {
       setOperFilter(operatorData.list)
     } else {

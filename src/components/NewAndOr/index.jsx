@@ -13,7 +13,7 @@ import {
 import { ReactSortable } from 'react-sortablejs'
 import { EnglishPrefix } from '@/config/common'
 import { generateid } from '@/utils/common'
-import { cloneDeep, rest } from 'lodash-es'
+import { cloneDeep, map, rest } from 'lodash-es'
 import {
   checkNotEmpty,
   checkExpressVal,
@@ -176,6 +176,16 @@ export default function NewAndOr(props) {
         flagStatus: '',
       }
       newdata.conditions[groupIndex].conditions[index] = newrow
+
+      treeSelectData.map[code] = value
+      debugger
+      setTreeData({
+        list: treeSelectData.list,
+        map: {
+          ...treeSelectData.map,
+          code: value,
+        },
+      })
     }
     if (type == 'operator') {
       //改了运算符，业务处理
