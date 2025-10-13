@@ -34,6 +34,7 @@ import './index.less'
 import ByPassRes from '../report/components/ByPassRes'
 import { getPuhlishEvent, getPuhlishEventForOld } from '../utils'
 import DiffViewer from '../list/components/DiffViewer'
+import DiffCompare from '../list/components/DiffCompare'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -466,6 +467,8 @@ class Index extends MyBasePage {
       recordClickState: newClickState, //设置规则差异被点击过
     })
     if (result.code == '0') {
+      const { code, message, body } = result
+      const { leftGraphJson, rightGraphJson } = body || {}
       let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
@@ -526,16 +529,35 @@ class Index extends MyBasePage {
         )
         diffList.push(table)
       }
-      ModalView.show({
-        title: '版本差异详情',
-        width: '90%',
-        isButtonShow: false,
-        content: (
-          <div>
-            <DiffViewer details={result.body} diffDesc={diffDesc} />
-          </div>
-        ),
-      })
+      if (leftGraphJson) {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '100%',
+          isButtonShow: false,
+          content: (
+            <div>
+              <DiffCompare
+                details={body}
+                ruleNo={ruleNo}
+                ruleVersion={ruleVersion}
+                ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      } else {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '80%',
+          isButtonShow: false,
+          // content: diffList,
+          content: (
+            <div>
+              <DiffViewer details={body} diffDesc={diffDesc} />
+            </div>
+          ),
+        })
+      }
     } else {
       WarningView({
         title: '差异结果',

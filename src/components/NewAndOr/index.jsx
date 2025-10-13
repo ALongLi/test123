@@ -81,6 +81,7 @@ export default function NewAndOr(props) {
   const [testModalData, setModalData] = useState({ isOpen: false, data: {} })
 
   useEffect(() => {
+    debugger
     const init = async () => {
       //这里用全量数据
       const operResult = await getOperatorsV2()

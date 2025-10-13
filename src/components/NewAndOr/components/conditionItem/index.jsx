@@ -150,6 +150,7 @@ function Index(props) {
       let operatorList = []
       if (!tmp) {
         //找不到左值
+        // 模糊搜索刚进来没左值，先给个全部的显示
         operatorList = []
       } else {
         operatorList = operatorData.list?.filter((v) => {

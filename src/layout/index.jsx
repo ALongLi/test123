@@ -492,7 +492,7 @@ export default function Index() {
       {
         key: 'nse-system',
         label: (
-          <div className={`platform-card ${isStrategyRouter==false && 'platform-card-pickon'}`}>
+          <div className={`platform-card ${isStrategyRouter == false && 'platform-card-pickon'}`}>
             <div className="platform-card-content">
               <div className="platform-card-title">系统运维平台</div>
               <div className="platform-card-desc">提供引擎中系统运维相关功能</div>
@@ -694,7 +694,7 @@ export default function Index() {
                 items: renderPlatformMenu(),
                 onClick: ({ key }) => handleChange(key),
               }}
-              trigger={['hover','click']}
+              trigger={['hover', 'click']}
               placement="bottomLeft"
               overlayClassName="platform-switch-dropdown">
               <div
@@ -720,7 +720,7 @@ export default function Index() {
               src={'/img/sidebar-toggle-light.png'}
               onClick={toggle}
             />
-            <div className="flex w-[48px] h-[30px] bg-#f36a5a items-center justify-center c-#FFF ml-[20px]">
+            <div className="flex w-[48px] h-[30px] bg-[#f36a5a] items-center justify-center c-#FFF ml-[20px]">
               {env.toUpperCase()}
             </div>
 
@@ -786,7 +786,7 @@ export default function Index() {
                 <div className="text-14px  c-#FFFFFF  mr-[10px] flex items-center">
                   {userInfo?.userName}
                   <img
-                    className="w-[39px] h-[39px]  rounded-[50%]   mr-10px ml-10px"
+                    className="w-[39px] h-[39px]  rounded-[50%]   mr-[10px] ml-[10px]"
                     src={userInfo?.userImg}
                     onError={(event) => getDefaultImg(event)}
                   />

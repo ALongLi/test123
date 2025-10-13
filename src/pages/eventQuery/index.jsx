@@ -802,7 +802,7 @@ function Index({ roles, tenantDomain }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Select
                   placeholder="请选择自定义条件"
-                  style={{ flex: 1, maxWidth: '400px' }}
+                  style={{ flex: 1, maxWidth: '80%' }}
                   options={cpQuery.map((item) => ({
                     label: item.key,
                     value: item.key,
@@ -877,12 +877,12 @@ function Index({ roles, tenantDomain }) {
                   <div
                     key={condition}
                     style={{
-                      padding: '16px',
+                      padding: '6px 16px',
                       border: '1px solid #e8e8e8',
                       borderRadius: '8px',
                       backgroundColor: '#ffffff',
                       position: 'relative',
-                      minHeight: '100px',
+                      minHeight: '80px',
                       boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                       transition: 'all 0.3s ease',
                       borderLeft: '4px solid #1890ff',
