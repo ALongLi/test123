@@ -1,15 +1,6 @@
-import { diffColorMap } from '@/components/config'
-import FlowChart from '@/components/FlowChart'
-import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
-import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import NewAndOr from '@/components/NewAndOr'
-import { ruleCompare } from '@/services/rename'
-import { Button, Col, Drawer, Form, Input, Row, Select, Table, TreeSelect } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import IndicatorRuleCompare from '../IndicatorRuleCompare'
-import { useSetState } from 'ahooks'
-import { isEqual } from 'lodash-es'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
+import NewAndOr from '@/components/NewAndOr'
+import { Col, Row, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 
 export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, ruleCartType }) {

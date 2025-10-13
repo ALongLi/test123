@@ -18,7 +18,7 @@ import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import { getEnv, isTeant, urlTypeEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { getPublishUrl, getReleaseOrderEvent,releaseNoIsNew } from '@/utils/publish'
+import { getPublishUrl, getReleaseOrderEvent, releaseNoIsNew } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
 import { Button, Input, Select, Spin, Table } from 'antd'
@@ -32,7 +32,8 @@ import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
 import ByPassRes from '../report/components/ByPassRes'
-import { getPuhlishEvent,getPuhlishEventForOld } from '../utils'
+import { getPuhlishEvent, getPuhlishEventForOld } from '../utils'
+import DiffViewer from '../list/components/DiffViewer'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -283,8 +284,10 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-    const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
-    if (isSecond &&  !canSkipSecondAudit) {
+    const isSecond = releaseNoIsNew(releaseTarNo)
+      ? getPuhlishEvent(reportData)
+      : getPuhlishEventForOld(reportData)
+    if (isSecond && !canSkipSecondAudit) {
       if (status == 'FIRST_PASSED') {
         title = '初审通过'
       }
@@ -525,9 +528,13 @@ class Index extends MyBasePage {
       }
       ModalView.show({
         title: '版本差异详情',
-        width: '70%',
+        width: '90%',
         isButtonShow: false,
-        content: diffList,
+        content: (
+          <div>
+            <DiffViewer details={result.body} diffDesc={diffDesc} />
+          </div>
+        ),
       })
     } else {
       WarningView({
@@ -690,7 +697,7 @@ class Index extends MyBasePage {
     } = this.state
     const { publishRedux } = this.props
 
-    const { canSkipSecondAudit,releaseTarNo } = currentTar
+    const { canSkipSecondAudit, releaseTarNo } = currentTar
     if (modalViewType != 'edit') {
       return
     }
@@ -699,7 +706,9 @@ class Index extends MyBasePage {
       eventStatus = 'PASSED'
     // if (currentTar.canSecondAudit) {
     // if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
-     const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
+    const isSecond = releaseNoIsNew(releaseTarNo)
+      ? getPuhlishEvent(reportData)
+      : getPuhlishEventForOld(reportData)
     if (isSecond && !canSkipSecondAudit) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
