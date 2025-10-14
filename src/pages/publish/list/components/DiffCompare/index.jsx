@@ -597,7 +597,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         </Col>
       </Row>
       <Drawer
-        title="路由节点详情"
+        title="路由节点差异（左生产，右旁路）"
         width={'85%'}
         destroyOnClose={true}
         onClose={onClose}
@@ -704,7 +704,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Drawer>
 
       <Drawer
-        title="深度规则集节点差异对比"
+        title="深度规则集节点差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
@@ -840,7 +840,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Drawer>
 
       <Drawer
-        title="决策子流差异对比"
+        title="决策子流差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
@@ -971,7 +971,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         </Row>
       </Drawer>
       <Drawer
-        title="主决策流差异对比"
+        title="主决策流差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
@@ -1107,7 +1107,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
         </Row>
       </Drawer>
       <Drawer
-        title="识别集节点差异对比"
+        title="识别集节点差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
@@ -1216,7 +1216,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Drawer>
 
       <Drawer
-        title="决策指标节点详情"
+        title="决策指标节点差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
@@ -1338,7 +1338,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Drawer>
 
       <Drawer
-        title="决策节点差异对比"
+        title="决策节点差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
@@ -1566,7 +1566,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       </Drawer>
 
       <Drawer
-        title="赋值节点差异"
+        title="赋值节点差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {

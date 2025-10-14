@@ -67,7 +67,7 @@ export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, rul
         diffList.push(
           <div className="mb20 diffBorder ofa mah500">
             <ReactDiffViewer
-              leftTitle={`${diffDesc[key] || key}(线上)`}
+              leftTitle={`${diffDesc[key] || key}(生产)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
               showDiffOnly={false}
               oldValue={past}

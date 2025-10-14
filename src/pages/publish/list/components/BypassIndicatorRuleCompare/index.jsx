@@ -5,7 +5,6 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
 import { treePrefixEnum } from '@/config/common'
-import { detail } from '@/services/decision-table'
 import { getAttrFeature } from '@/services/graph'
 import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
 import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
@@ -17,10 +16,7 @@ import { useEffect, useRef, useState } from 'react'
 
 export default function BypassIndicatorRuleCompare({
   details,
-  ruleNo,
-  ruleVersion,
-  ruleCartType,
-  setIndicatorRuleVisible,
+
   indicatorRuleVisible,
 }) {
   const leftFlowObjRef = useRef(null)
@@ -571,7 +567,7 @@ export default function BypassIndicatorRuleCompare({
       </Row>
 
       <Drawer
-        title="路由节点详情"
+        title="路由节点差异（左生产，右旁路）"
         width={'85%'}
         destroyOnClose={true}
         onClose={() => {
@@ -670,7 +666,7 @@ export default function BypassIndicatorRuleCompare({
       </Drawer>
 
       <Drawer
-        title="赋值节点差异"
+        title="赋值节点差异（左生产，右旁路）"
         width={'70%'}
         destroyOnClose={true}
         onClose={() => {
