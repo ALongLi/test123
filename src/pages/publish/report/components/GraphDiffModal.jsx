@@ -1,4 +1,4 @@
-import { Col, Modal, Popconfirm, Row } from 'antd'
+import { Card, Col, Modal, Popconfirm, Row } from 'antd'
 
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { diffGraph, getNodeVersionCompare } from '@/services/bypass'
@@ -350,9 +350,9 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                 }
                 if (item.type === 'fastRule') {
                   return (
-                    <div key={item.title}>
+                    <Card title="配置差异" key={item.title} className="mt-[20px] ">
                       <DiffViewer details={item.details} diffDesc={common.diffDesc} />
-                    </div>
+                    </Card>
                   )
                   // return (
                   //   <Row gutter={24} key={item.title}>
