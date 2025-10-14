@@ -188,7 +188,7 @@ function Index({ roles, tenantDomain }) {
       // if (isCanOption(roles, 'B00000119')) {
       //   obj['2'] = '场景迁移'
       // }
-      // obj['sim'] = '仿真'
+      obj['sim'] = '仿真'
       return obj
     } else if (platform == platformEnum.JD) {
       bypassInitValue = bypassInitValue || '0' //VL默认0
