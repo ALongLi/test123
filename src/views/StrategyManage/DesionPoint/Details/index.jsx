@@ -9,6 +9,8 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { riskLevelSave } from '@/services/strategy-manage'
+import { useSelector } from 'react-redux'
+import { getNewEnumMap } from '@/utils'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -23,7 +25,8 @@ export default function Details(props) {
         (details?.descriptions || []).map((d, i) => ({ ...d, id: `00${i + 1}` }))
     )
     const [saving, setSaving] = useState(false)
-
+    const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
+    const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
     // 当父组件传入的 details 更新时，同步更新表单与表格数据
     useEffect(() => {
         const mapped = (details?.descriptions || []).map((d, i) => ({ ...d, id: `00${i + 1}` }))
@@ -92,7 +95,7 @@ export default function Details(props) {
         try {
             const fieldsValue = await form.validateFields()
             await formTable.validateFields()
-            const normalizedDescriptions = (fieldsValue.descriptions || []).map((item, index) => {
+            const normalizedDescriptions = (dataSourceDes || []).map((item, index) => {
                 const itemCopy = { ...item }
                 delete itemCopy.id
                 return { ...itemCopy, priority: index + 1 }
@@ -156,10 +159,10 @@ export default function Details(props) {
             <Form form={form} initialValues={{ ...details, descriptions: dataSourceDes }} layout="vertical">
                 <Card bordered={false} title="基础信息" style={{ marginBottom: 16 }}>
                     <Form.Item name="epNos" label="接入点">
-                        <Select mode="multiple" allowClear placeholder="请选择接入点，不选择则为所有接入点默认配置">
-                            {(details?.epNos || []).map((v) => (
+                        <Select mode="multiple" allowClear showSearch placeholder="请选择接入点，不选择则为所有接入点默认配置">
+                            {Object.keys(eventPointSelectEnum || {}).map((v) => (
                                 <Option key={v} value={v}>
-                                    {v}
+                                    {eventPointSelectEnum[v]?.text || v}
                                 </Option>
                             ))}
                         </Select>
