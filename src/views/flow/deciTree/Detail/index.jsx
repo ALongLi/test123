@@ -369,6 +369,8 @@ function Detail(props) {
           title: `流组件校验错误`,
           content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
         })
+        hideLoading()
+
         return
       }
     }
