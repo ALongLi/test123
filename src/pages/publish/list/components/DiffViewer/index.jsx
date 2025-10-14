@@ -16,7 +16,7 @@ export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, rul
           <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
         )
         // break
-      } else if (key == 'conditionExpression') {
+      } else if (key == 'conditionExpression' || key == 'condition') {
         // 是表达式
         diffList.push(
           <Row gutter={24}>
