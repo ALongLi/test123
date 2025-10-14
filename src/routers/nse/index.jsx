@@ -264,6 +264,7 @@ const nseRouteList = [
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/business-contract/details')),
               },
+
               {
                 path: 'business-contract/scene',
                 label: '业务契约管理',
@@ -282,7 +283,24 @@ const nseRouteList = [
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
-
+              {
+                path: 'strategy-manage/decision-point',
+                label: '决策分管理',
+                role: ['M00000032'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
+              },
+              {
+                path: 'strategy-manage/decision-point/details',
+                label: '决策分详情',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/details')),
+              },
+              {
+                path: 'strategy-manage/decision-point/detailsView',
+                label: '决策分查看',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/detailsView')),
+              },
             ],
           },
           {
@@ -1384,24 +1402,6 @@ const nseRouteList = [
             label: '风险域管理',
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
             role: ['M00000088'],
-          },
-          {
-            path: 'strategy-manage/decision-point',
-            label: '决策分管理',
-            role: ['M00000032'],
-            element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
-          },
-          {
-            path: 'strategy-manage/decision-point/details',
-            label: '决策分详情',
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/details')),
-          },
-          {
-            path: 'strategy-manage/decision-point/detailsView',
-            label: '决策分查看',
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/detailsView')),
           },
           {
             path: 'basicconfig/token-manage',

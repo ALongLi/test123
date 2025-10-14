@@ -103,7 +103,9 @@ export default function Details(props) {
             const payload = {
                 ...fieldsValue,
                 descriptions: normalizedDescriptions,
-                id: details?.id || '',
+            }
+            if (details?.id) {
+                payload.id = details.id
             }
             setSaving(true)
             const res = await riskLevelSave(payload)
