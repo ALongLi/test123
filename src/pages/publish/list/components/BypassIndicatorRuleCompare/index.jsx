@@ -740,6 +740,7 @@ export default function BypassIndicatorRuleCompare({
                               placeholder=""
                               style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                               defaultValue={item.rightValue}
+                              title={item.rightValue}
                               readOnly
                             />
                           </span>
@@ -821,6 +822,7 @@ export default function BypassIndicatorRuleCompare({
                                 placeholder="指标赋值"
                                 style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                                 defaultValue={item.rightValue}
+                                title={item.rightValue}
                                 readOnly
                               />
                             ) : (
