@@ -112,6 +112,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'EVENT_SPLIT_CONFIG',
       'VALIDATOR',
       'RISK_LABEL',
+      'RISK_LEVEL',
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
@@ -203,9 +204,9 @@ export function gotoPublishUrl(status, releaseOrderNo) {
 }
 
 //判断发布单是否是新的，新发布单：ROXXX,老发布单RTXXX
-export function releaseNoIsNew(releaseNo){
-    if(/RT\d+/.test(releaseNo)){
-      return false
-    }
-    return true
+export function releaseNoIsNew(releaseNo) {
+  if (/RT\d+/.test(releaseNo)) {
+    return false
+  }
+  return true
 }

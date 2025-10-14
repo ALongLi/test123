@@ -14,7 +14,7 @@ const { TextArea } = Input
 const { Option } = Select
 
 export default function Details(props) {
-    const { details = {}, goto } = props
+    const { details = {} } = props
     const [form] = Form.useForm()
     const [formTable] = Form.useForm()
     const editorFormRefTP = useRef()
@@ -33,7 +33,7 @@ export default function Details(props) {
 
     const columnsDesicion = [
         {
-            title: '优先级',
+            title: '优先级(拖动编辑)',
             dataIndex: 'priority',
             width: 80,
             editable: false,
@@ -93,8 +93,9 @@ export default function Details(props) {
             const fieldsValue = await form.validateFields()
             await formTable.validateFields()
             const normalizedDescriptions = (fieldsValue.descriptions || []).map((item, index) => {
-                const { id, ...rest } = item || {}
-                return { ...rest, priority: index + 1 }
+                const itemCopy = { ...item }
+                delete itemCopy.id
+                return { ...itemCopy, priority: index + 1 }
             })
             const payload = {
                 ...fieldsValue,
@@ -151,59 +152,64 @@ export default function Details(props) {
     }
 
     return (
-        <Card bordered={false}>
+        <div className="con-bg">
             <Form form={form} initialValues={{ ...details, descriptions: dataSourceDes }} layout="vertical">
-                <Form.Item name="epNos" label="接入点">
-                    <Select mode="multiple" allowClear placeholder="请选择接入点，不选择则为所有接入点默认配置">
-                        {(details?.epNos || []).map((v) => (
-                            <Option key={v} value={v}>
-                                {v}
-                            </Option>
-                        ))}
-                    </Select>
-                </Form.Item>
-                <Form.Item name="remark" label="备注">
-                    <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
-                </Form.Item>
-                <Form.Item name="descriptions" label="分数说明">
-                    <DndContext sensors={sensors} modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
-                        <SortableContext items={dataSourceDes.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-                            <EditableProTable
-                                rowKey="id"
-                                editableFormRef={editorFormRefTP}
-                                value={dataSourceDes}
-                                onChange={(val) => {
-                                    setDataSourceDes(val)
-                                }}
-                                recordCreatorProps={{
-                                    position: 'bottom',
-                                    newRecordType: 'dataSource',
-                                    record: () => ({ id: `0${Date.now()}` }),
-                                    creatorButtonText: '新增分数说明项',
-                                }}
-                                columns={columnsDesicion}
-                                editable={{
-                                    type: 'multiple',
-                                    form: formTable,
-                                    editableKeys,
-                                    onChange: setEditableKeys,
-                                    actionRender: (row, config, defaultDom) => [defaultDom.delete || defaultDom.cancel],
-                                }}
-                                controlled
-                                bordered
-                                components={{
-                                    body: { row: Row },
-                                }}
-                            />
-                        </SortableContext>
-                    </DndContext>
-                </Form.Item>
-                <div style={{ textAlign: 'right' }}>
-                    <Button type="primary" onClick={handleSubmit} loading={saving}>
-                        保存
-                    </Button>
-                </div>
+                <Card bordered={false} title="基础信息" style={{ marginBottom: 16 }}>
+                    <Form.Item name="epNos" label="接入点">
+                        <Select mode="multiple" allowClear placeholder="请选择接入点，不选择则为所有接入点默认配置">
+                            {(details?.epNos || []).map((v) => (
+                                <Option key={v} value={v}>
+                                    {v}
+                                </Option>
+                            ))}
+                        </Select>
+                    </Form.Item>
+                    <Form.Item name="remark" label="备注">
+                        <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                    </Form.Item>
+                </Card>
+                <Card bordered={false} title="分数说明">
+                    <Form.Item name="descriptions" label={false}>
+                        <DndContext sensors={sensors} modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
+                            <SortableContext items={dataSourceDes.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+                                <EditableProTable
+                                    rowKey="id"
+                                    editableFormRef={editorFormRefTP}
+                                    value={dataSourceDes}
+                                    onChange={(val) => {
+                                        setDataSourceDes(val)
+                                    }}
+                                    recordCreatorProps={{
+                                        position: 'bottom',
+                                        newRecordType: 'dataSource',
+                                        record: () => ({ id: `0${Date.now()}` }),
+                                        creatorButtonText: '新增分数说明项',
+                                    }}
+                                    columns={columnsDesicion}
+                                    editable={{
+                                        type: 'multiple',
+                                        form: formTable,
+                                        editableKeys,
+                                        onChange: setEditableKeys,
+                                        actionRender: (row, config, defaultDom) => [defaultDom.delete || defaultDom.cancel],
+                                    }}
+                                    controlled
+                                    bordered
+                                    components={{
+                                        body: { row: Row },
+                                    }}
+                                />
+                            </SortableContext>
+                        </DndContext>
+                    </Form.Item>
+                    <div style={{ textAlign: 'right' }}>
+                        <Button type="primary" onClick={handleSubmit} loading={saving}>
+                            保存
+                        </Button>
+                    </div>
+                </Card>
             </Form>
-        </Card>
+        </div>
+
     )
 } 

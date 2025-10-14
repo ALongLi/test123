@@ -3,9 +3,11 @@
  */
 import React from 'react'
 import { Card, Descriptions, Table } from 'antd'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { isCanOption } from '@/utils/member'
 
 export default function DetailsView(props) {
-    const { details = {} } = props
+    const { details = {}, roles } = props
     const descriptions = details?.descriptions || []
     const columns = [
         { title: '决策分', dataIndex: 'levelRange', width: 180 },
@@ -13,8 +15,8 @@ export default function DetailsView(props) {
         { title: '结果描述', dataIndex: 'name' },
     ]
     return (
-        <>
-            <Card bordered={false} style={{ marginBottom: 16 }}>
+        <div className="con-bg">
+            <Card bordered={false} title="基础信息" style={{ marginBottom: 16 }}>
                 <Descriptions column={2} size="small">
                     <Descriptions.Item label="接入点">
                         {(details?.epNos || []).join('、') || 'default'}
@@ -26,7 +28,7 @@ export default function DetailsView(props) {
                     <Descriptions.Item label="更新时间">{details?.updateAt || '-'}</Descriptions.Item>
                 </Descriptions>
             </Card>
-            <Card bordered={false} title="决策结果">
+            <Card bordered={false} title="分数说明">
                 <Table
                     rowKey={(r, i) => `${r.levelRange}-${i}`}
                     columns={columns}
@@ -34,10 +36,12 @@ export default function DetailsView(props) {
                     pagination={false}
                 />
             </Card>
-            <Card bordered={false} title="历史版本" style={{ marginTop: 16 }}>
-                {/* TODO: 接入 riskLevelHistoryList 占位 */}
-                暂无数据
-            </Card>
-        </>
+            <CommonHistoryList
+                historyType="RISK_LEVEL"
+                ruleNo={details?.ruleNo || details?.configNo}
+                editAuth={isCanOption(roles, ['risk_level:edit', 'B00000062'])}
+                title="版本信息"
+            />
+        </div>
     )
 } 

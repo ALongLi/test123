@@ -6,16 +6,15 @@
  * @Description: 决策分管理 列表页
  */
 import {
-  riskLevelSave, // 保存
   riskLevelDel, // 删除
   getRiskLevelList, // 列表
-  getRiskLevelDetail, // 详情
 } from '@/services/strategy-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Tooltip } from 'antd'
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useCallback } from 'react'
+import { batchAddRelease } from '@/services/strategy-manage'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
 import { useSelector } from 'react-redux'
@@ -26,18 +25,10 @@ import { runtimeStatus } from '@/utils/enum'
 import Apply from '@/components/Apply'
 
 function TableList(props) {
-  const {
-    roles,
-    dispatch,
-    userInfo: { currentDomain },
-    eventPoint: { list },
-    eventPointRead,
-    eventPointWrite,
-    goto,
-  } = props
+  const { roles, dispatch } = props
   // 改为页面跳转，不再使用弹窗
   const [expandedRowKeys, setExpandedRowKeys] = useState([]) // 表格下拉
-  const [isExpanded, setisExpanded] = useState(false) //  表格下拉伸缩
+  // const [isExpanded, setisExpanded] = useState(false) //  表格下拉伸缩
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -127,19 +118,15 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['risk_level:edit', 'B00000062'])) {
-          arr.push(
-            <a
-              key="edit"
-              onClick={() => {
-                //改成单独开一个窗口
-                window.open(`/strategy-manage/decision-point/details?configNo=${record.ruleNo}`, '_blank')
-                // goto && goto(`/strategy-manage/decision-point/details?ruleNo=${record.ruleNo}`)
-              }}>
-              编辑
-            </a>
-          )
-        }
+        arr.push(
+          <a
+            key="view"
+            onClick={() => {
+              window.open(`/strategy-manage/decision-point/detailsView?ruleNo=${record.ruleNo}`, '_blank')
+            }}>
+            查看
+          </a>
+        )
 
         if (isCanOption(roles, ['risk_level:delete', 'B00000063'])) {
           arr.push(
@@ -182,15 +169,41 @@ function TableList(props) {
       // centered: true,
     })
   }
-  /**
-   * 修改保存
-   */
-  // 保存逻辑改为在编辑页处理
+
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
 
   // 批量操作占位实现
   const handleBatchAddRelease = async () => {
-    // TODO: 替换为真实批量添加到待验证清单接口
-    message.success('已占位：批量添加到待验证清单')
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'RISK_LEVEL',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待验证清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(res?.message || '操作成功')
+          setSelectedRowKeys([])
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
   }
   const handleOnline = () => {
     setBatchType('online')

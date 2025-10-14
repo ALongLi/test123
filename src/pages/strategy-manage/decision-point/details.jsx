@@ -14,10 +14,10 @@ class Index extends BasePage {
         super(props)
     }
     async componentDidMount() {
-        const { type = '', configNo = '', ruleVersion = '' } = this.props.query || {}
+        const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
         let details = {}
-        if (type !== 'add' && configNo) {
-            const res = await getRiskLevelDetail({ configNo, ruleVersion })
+        if (type !== 'add' && ruleNo) {
+            const res = await getRiskLevelDetail({ configNo: ruleNo, ruleVersion })
             if (res.code === '0') {
                 details = res.body || {}
             }
@@ -28,7 +28,6 @@ class Index extends BasePage {
         const { type, details } = this.state || {}
         return (
             <div className="main-con">
-                <h3 className="main-title">{type === 'add' ? '新建决策分' : '编辑决策分'}</h3>
                 <Details {...this.props} type={type} details={details} />
             </div>
         )
