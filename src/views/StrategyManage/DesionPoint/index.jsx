@@ -32,9 +32,13 @@ function TableList(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedIds, setSelectedIds] = useState([])
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('online') // online/offline
-  const onSelectChange = (keys) => setSelectedRowKeys(keys)
+  const onSelectChange = (keys, rows) => {
+    setSelectedRowKeys(keys)
+    setSelectedIds((rows || []).map(item => item.id))
+  }
   // 接入点枚举值处理
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
@@ -174,7 +178,6 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
 
-  // 批量操作占位实现
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
@@ -278,7 +281,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="id"
+        rowKey="ruleNo"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -349,7 +352,7 @@ function TableList(props) {
           }
           if (isCanOption(roles, ['risk_level:delete', 'B00000063'])) {
             arr.push(
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={() => onDelete(selectedRowKeys)}>
+              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={() => onDelete(selectedIds)}>
                 批量删除
               </Button>
             )
