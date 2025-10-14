@@ -1218,7 +1218,7 @@ function Index({ roles, tenantDomain }) {
         dataIndex: key,
         initialValue: urlState?.[key],
         hideInSearch: true,
-        render: (_, record) => record['dataColumn'][key] || '-',
+        render: (_, record) => record['dataColumn']?.[key] || '-',
       }
     }
   })

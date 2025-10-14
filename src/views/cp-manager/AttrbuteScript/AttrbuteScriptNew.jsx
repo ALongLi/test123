@@ -54,6 +54,7 @@ function TableList(props) {
     eventPointRead,
     eventPointWrite,
     attributeDataTypeSelect,
+    isNew,
   } = props
   const actionRef = useRef()
   const formRef = useRef()
@@ -170,6 +171,9 @@ function TableList(props) {
       title: '属性分类',
       dataIndex: 'multiLevelCategory',
       valueType: 'treeSelect',
+      hideInSearch: !isNew,
+      hideInTable: !isNew,
+
       fieldProps: {
         treeData: attributeCategoryEnumTree,
         treeNodeFilterProp: 'title',
@@ -182,6 +186,14 @@ function TableList(props) {
           children: 'children',
         },
       },
+    },
+    {
+      title: '属性分类',
+      dataIndex: 'attributeCategory',
+      valueType: 'select',
+      hideInSearch: isNew,
+      hideInTable: isNew,
+      valueEnum: attributeCategoryEnum,
     },
     {
       title: '脚本内容',
@@ -488,7 +500,11 @@ function TableList(props) {
             epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-            multiLevelCategory: processCategoryCode(params?.multiLevelCategory),
+            // multiLevelCategory: processCategoryCode(params?.multiLevelCategory),
+          }
+
+          if (isNew) {
+            relParams.multiLevelCategory = processCategoryCode(params?.multiLevelCategory)
           }
           delete relParams.current
           setExportPar(relParams)
