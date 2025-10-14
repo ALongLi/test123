@@ -179,7 +179,6 @@ export default function NewAndOr(props) {
       newdata.conditions[groupIndex].conditions[index] = newrow
 
       treeSelectData.map[code] = value
-      debugger
       setTreeData({
         list: treeSelectData.list,
         map: {
