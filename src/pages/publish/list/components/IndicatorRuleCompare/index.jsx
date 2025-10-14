@@ -328,7 +328,6 @@ export default function IndicatorRuleCompare({
             },
           })
 
-          debugger
           const { diffNodeIds, newNodeIds, deleteNodeIds } = details
           leftFlowObjRef.current = flow
 

@@ -276,10 +276,10 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         }
       }
       const { leftGraphVersion } = body
-      debugger
       if (leftGraphVersion == 1) {
         Modal.info({
-          title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
+          title:
+            nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比（左生产，右旁路）',
           width: '80%',
           // zIndex: 91,
           getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
@@ -322,8 +322,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       //
       else {
         Modal.info({
-          title:
-            nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比（左生产，右旁路）',
+          title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
           width: '90%',
           // zIndex: 1015,
           getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',

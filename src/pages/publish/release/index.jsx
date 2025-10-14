@@ -662,7 +662,7 @@ class List extends MyBasePage {
       }
       if (leftGraphJson) {
         ModalView.show({
-          title: '版本差异详情',
+          title: '版本差异详情（左生产，右旁路）',
           width: '100%',
           isButtonShow: false,
           content: (
