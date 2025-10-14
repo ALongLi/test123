@@ -510,6 +510,7 @@ export default function BypassIndicatorRuleCompare({
                 attrList={attrList}
                 //   attrResult={attrResult}
                 //   operResult={operResult}
+                mode="diff"
                 level={1}
                 masterDecisionFlowNo={details?.masterDecisionFlowNo}
                 assignList={clickNode.leftData.busiData?.assignList || []}
@@ -555,6 +556,7 @@ export default function BypassIndicatorRuleCompare({
                 initialProcessConditions={''}
                 // label="配置信息"
                 attrList={attrList}
+                mode="diff"
                 //   attrResult={attrResult}
                 //   operResult={operResult}
                 level={1}

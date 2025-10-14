@@ -523,6 +523,7 @@ export default function IndicatorRuleCompare({
                   //   attrResult={attrResult}
                   //   operResult={operResult}
                   level={1}
+                  mode="diff"
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={clickNode.leftData.busiData?.assignList || []}
                 />
@@ -569,6 +570,7 @@ export default function IndicatorRuleCompare({
                   attrList={attrList}
                   //   attrResult={attrResult}
                   //   operResult={operResult}
+                  mode="diff"
                   level={1}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={clickNode.rightData.busiData?.assignList || []}

@@ -315,7 +315,7 @@ function AssignConfig({
     <>
       <div span={24}>
         {assignList?.map((item, index) => {
-          if (item.rightType == 'decision_table') {
+          if (item.rightType == 'decision_table' && mode != 'diff') {
             item.rightValue =
               typeof item.rightValue == 'string'
                 ? JSON.parse(item?.rightValue || '{}')
@@ -378,13 +378,15 @@ function AssignConfig({
                 </span>
 
                 <span className="w35b ml8 ">
-                  {item.rightType != 'decision_table' ? (
+                  {/* 比对模式决策表也显示文本框 */}
+                  {item.rightType != 'decision_table' || mode == 'diff' ? (
                     <Input
                       placeholder="指标赋值"
                       disabled={mode != 'edit'}
                       style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                       defaultValue={item.rightValue}
                       value={item.rightValue}
+                      title={item.rightValue}
                       onChange={(e) => assignOpt('change', index, '', e.target.value, 'right')}
                     />
                   ) : (
@@ -409,7 +411,7 @@ function AssignConfig({
                     style={{
                       color: 'rgba(0, 0, 0, 0.6)',
                     }}>
-                    {item.rightType == 'decision_table' && (
+                    {item.rightType == 'decision_table' && mode != 'diff' && (
                       <>
                         <a
                           disabled={!item.rightValue?.tableNo}
@@ -472,7 +474,8 @@ function AssignConfig({
                 </span>
               </div>
 
-              {item.rightType == 'decision_table' && item.rightValue.inputs && (
+              {/* 非diffmode下才显示决策表入参 */}
+              {item.rightType == 'decision_table' && item.rightValue.inputs && mode != 'diff' && (
                 <Row gutter={16} className="mb10">
                   <Col span={12}>
                     <Card size="small" title="决策表入参">
