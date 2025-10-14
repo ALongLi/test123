@@ -41,6 +41,7 @@ import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
 import { isCanOption } from '@/utils/member'
 import { cloneDeep, debounce } from 'lodash-es'
 import NewAndOr from '@/components/NewAndOr'
+import { findDecisionCodeByScore } from '@/utils/riskLevel'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -98,7 +99,7 @@ const Details = (props) => {
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
   // action决策配置
   const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
@@ -236,6 +237,15 @@ const Details = (props) => {
     setSceneOpt(list)
   }
 
+  const handleRiskLevelAutoSelect = (val) => {
+    const code = findDecisionCodeByScore(decisionTable, val)
+    if (code) {
+      form.setFieldsValue({ decisionType: code })
+    } else {
+      form.setFieldsValue({ decisionType: undefined })
+    }
+  }
+
   // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {
     setActionsType(vals)
@@ -304,7 +314,7 @@ const Details = (props) => {
   }
   // 快速规则保存 提交接口
   const handleSubmit = async (values) => {
-    const andOrData=await andOrRef.current.getData()
+    const andOrData = await andOrRef.current.getData()
     if (Array.isArray(values?.epNos)) {
       values.epNos = values?.epNos?.join()
     }
@@ -361,7 +371,7 @@ const Details = (props) => {
     })
   }, [])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         getSaveSelectOptionFun(details?.epNos[0])
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
@@ -528,7 +538,7 @@ const Details = (props) => {
                 name="riskLevel"
                 rules={[{ required: true, message: '请输入决策分' }]}
                 noStyle>
-                <InputNumber placeholder="请输入决策分" min={0} />
+                <InputNumber placeholder="请输入决策分" min={0} onChange={handleRiskLevelAutoSelect} />
               </FormItem>
               <Popover content={content} title="分值说明">
                 <ExclamationCircleOutlined />

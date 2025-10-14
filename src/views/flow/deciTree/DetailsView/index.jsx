@@ -50,6 +50,7 @@ import { getExtDimensions, getFuzzyActions, getOfflineBlackTypes } from '@/servi
 import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
 import { platformEnum, platform, debounce } from '@/utils'
 import { cloneDeep } from 'lodash-es'
+import { findDecisionCodeByScore } from '@/utils/riskLevel'
 
 const customLayout = {
   labelCol: {
@@ -103,7 +104,7 @@ function DetailsView(props) {
     dimensionList: [], // 扩展维度的枚举
     blackTypeList: [], // 录黑类型枚举下拉
   })
-  const [attrFeature,setAttrFeature]=useState({})
+  const [attrFeature, setAttrFeature] = useState({})
   const nestedColumns = [
     {
       title: '决策分',
@@ -153,7 +154,7 @@ function DetailsView(props) {
     })
   }, [])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
         const { code, body } = res || { code: '', body: {} }
@@ -168,7 +169,7 @@ function DetailsView(props) {
     })()
   }, [details])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const attrFeature = await getAttrFeatureV2({
         masterDecisionFlowNo: details.masterDecisionFlowNo,
       })
@@ -218,6 +219,18 @@ function DetailsView(props) {
         setCurrentNode({ nodeId, data })
         setDeciVisible(true)
         break
+    }
+  }
+
+  const handleRiskLevelAutoSelect = (val) => {
+    const inputVal = val?.target ? val.target.value : val
+    const code = findDecisionCodeByScore(decisionTable, inputVal)
+    if (drawFormRef.current) {
+      if (code) {
+        drawFormRef.current.setFieldsValue({ result: code })
+      } else {
+        drawFormRef.current.setFieldsValue({ result: undefined })
+      }
     }
   }
 
@@ -356,9 +369,9 @@ function DetailsView(props) {
         destroyOnClose={true}
         onClose={onClose}
         open={visible}
-        // bodyStyle={{ paddingBottom: 80 }}
-        // extra={
-        // }
+      // bodyStyle={{ paddingBottom: 80 }}
+      // extra={
+      // }
       >
         <Form
           ref={drawFormRef}
@@ -473,6 +486,7 @@ function DetailsView(props) {
               rules={[{ required: true, message: '请输入决策分' }]}>
               <Input
                 placeholder="请输入决策分"
+                onChange={handleRiskLevelAutoSelect}
                 addonAfter={
                   <Popover content={riskLevelContent} title="分值说明">
                     <ExclamationCircleOutlined className="ml10" />

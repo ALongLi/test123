@@ -90,6 +90,7 @@ import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
 import { platformEnum, platform } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import * as metric from '@/utils/metric'
+import { findDecisionCodeByScore } from '@/utils/riskLevel'
 const customLayout = {
   labelCol: {
     span: 4,
@@ -214,7 +215,7 @@ function Detail(props) {
       </div>
     )
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       // 选择器
       let select = {}
       const result = await getSelectorList()
@@ -274,7 +275,7 @@ function Detail(props) {
     })
   }, [])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if ((details && details?.epNos && details?.epNos?.length > 0) || selectNos) {
         const res = await getDetailByEpNo({ epNo: details?.epNos?.[0] || selectNos })
         const { code, body, message: msg } = res || { code: '', body: {} }
@@ -638,6 +639,18 @@ function Detail(props) {
     metric.add({ type: 'INP', pageName: location.pathname }, end - begin)
     setVisible(false)
     setDeciVisible(false)
+  }
+
+  const handleRiskLevelAutoSelect = (val) => {
+    const inputVal = val?.target ? val.target.value : val
+    const code = findDecisionCodeByScore(decisionTable, inputVal)
+    if (drawFormRef.current) {
+      if (code) {
+        drawFormRef.current.setFieldsValue({ result: code })
+      } else {
+        drawFormRef.current.setFieldsValue({ result: undefined })
+      }
+    }
   }
 
   const formatTime = (ttl) => {
@@ -1067,9 +1080,9 @@ function Detail(props) {
         destroyOnClose={true}
         onClose={onClose}
         open={visible}
-        // bodyStyle={{ paddingBottom: 80 }}
-        // extra={
-        // }
+      // bodyStyle={{ paddingBottom: 80 }}
+      // extra={
+      // }
       >
         <Form
           ref={drawFormRef}
@@ -1189,6 +1202,7 @@ function Detail(props) {
                 rules={[{ required: true, message: '请输入决策分' }]}>
                 <Input
                   placeholder="请输入决策分"
+                  onChange={handleRiskLevelAutoSelect}
                   addonAfter={
                     <Popover content={riskLevelContent} title="分值说明">
                       <ExclamationCircleOutlined className="ml10" />
