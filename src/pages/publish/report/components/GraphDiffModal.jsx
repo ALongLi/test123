@@ -18,6 +18,8 @@ import { isFullScreen } from '@/utils'
 import DiffCompare from '../../list/components/DiffCompare'
 import NewAndOr from '@/components/NewAndOr'
 import BypassIndicatorRuleCompare from '../../list/components/BypassIndicatorRuleCompare'
+import DiffViewer from '../../list/components/DiffViewer'
+import { common } from '@/config/qconfig/common'
 
 const formatDiffValue = (value) => {
   if (value == null) return ''
@@ -245,6 +247,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       let body = {}
       if (isVersionDiff) {
         // 有版本差异
+        debugger
         const res = await getNodeVersionCompare({
           eventPoint: eventPointRef.current,
           nodeType,
@@ -259,12 +262,17 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         const rightScriptBody = rightValue?.scriptBody
         delete leftValue?.scriptBody
         delete rightValue?.scriptBody
-        compareList.push({
-          title: '配置差异',
-          type: 'andor',
-          leftValue: leftValue,
-          rightValue: rightValue,
-        })
+
+        if (nodeType == 'fastRule') {
+          // 快速规则节点高亮差异了
+          compareList.push({
+            title: '配置差异',
+            type: 'fastRule',
+            details: body,
+            leftValue: leftValue,
+            rightValue: rightValue,
+          })
+        }
 
         if (leftScriptBody || rightScriptBody) {
           compareList.push({
@@ -340,38 +348,43 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                     </div>
                   )
                 }
-                // if (item.type === 'andor') {
-                //   return (
-                //     <Row gutter={24} key={item.title}>
-                //       <Col span={12} style={{ overflowY: 'auto' }}>
-                //         <NewAndOr
-                //           data={item.leftValue}
-                //           // nodeType={clickNode?.leftData?.nodeData?.type}
-                //           // masterFlowNo={details.masterDecisionFlowNo}
-                //           // configNo={ruleNo}
-                //           // configVersion={ruleVersion}
-                //           configType="flowNode"
-                //           showTips={false}
-                //           highlightID={[]}
-                //           mode="diff"
-                //         />
-                //       </Col>
-                //       <Col span={12} style={{ overflowY: 'auto' }}>
-                //         <NewAndOr
-                //           data={item.rightValue}
-                //           // nodeType={clickNode?.leftData?.nodeData?.type}
-                //           // masterFlowNo={details.masterDecisionFlowNo}
-                //           // configNo={ruleNo}
-                //           // configVersion={ruleVersion}
-                //           configType="flowNode"
-                //           showTips={false}
-                //           highlightID={[]}
-                //           mode="diff"
-                //         />
-                //       </Col>
-                //     </Row>
-                //   )
-                // }
+                if (item.type === 'fastRule') {
+                  return (
+                    <div key={item.title}>
+                      <DiffViewer details={item.details} diffDesc={common.diffDesc} />
+                    </div>
+                  )
+                  // return (
+                  //   <Row gutter={24} key={item.title}>
+                  //     <Col span={12} style={{ overflowY: 'auto' }}>
+                  //       <NewAndOr
+                  //         data={item.leftValue}
+                  //         // nodeType={clickNode?.leftData?.nodeData?.type}
+                  //         // masterFlowNo={details.masterDecisionFlowNo}
+                  //         // configNo={ruleNo}
+                  //         // configVersion={ruleVersion}
+                  //         configType="flowNode"
+                  //         showTips={false}
+                  //         highlightID={[]}
+                  //         mode="diff"
+                  //       />
+                  //     </Col>
+                  //     <Col span={12} style={{ overflowY: 'auto' }}>
+                  //       <NewAndOr
+                  //         data={item.rightValue}
+                  //         // nodeType={clickNode?.leftData?.nodeData?.type}
+                  //         // masterFlowNo={details.masterDecisionFlowNo}
+                  //         // configNo={ruleNo}
+                  //         // configVersion={ruleVersion}
+                  //         configType="flowNode"
+                  //         showTips={false}
+                  //         highlightID={[]}
+                  //         mode="diff"
+                  //       />
+                  //     </Col>
+                  //   </Row>
+                  // )
+                }
                 return (
                   <div className="overflow-auto max-h-[200px]" key={item.title}>
                     <ReactDiffViewer
