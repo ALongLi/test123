@@ -212,6 +212,7 @@ function AndOrConfig({
   const actionRef = useRef()
 
   const filterOperator = (dataType) => {
+    if (mode == 'diff') return operResult?.list || []
     const operatorList =
       operResult?.list?.filter((v) => {
         const { dataTypes } = v
@@ -483,7 +484,6 @@ function AndOrConfig({
                     {(f, index, action, count) => {
                       // console.log(f, index, action, count)
                       const { _diffType } = action?.getCurrentRowData()
-                      debugger
                       return (
                         <div>
                           <div className={'mb-[10px] flex  diffcolor_' + _diffType}>

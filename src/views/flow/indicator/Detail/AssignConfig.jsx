@@ -1,10 +1,23 @@
+import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
+import { AssignmentContent } from '@/components/TipsDesc/flow'
 import { treePrefixEnum } from '@/config/common'
 import { detail, getList } from '@/services/decision-table'
-import ProTable from '@ant-design/pro-table'
+import * as clogging from '@/utils/clogging'
 import {
+  DeleteOutlined,
+  EyeTwoTone,
+  FileTextOutlined,
+  PlusCircleOutlined,
+  QuestionCircleOutlined,
+} from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect } from 'ahooks'
+import {
+  Button,
   Card,
   Col,
   Input,
+  message,
   Modal,
   Popconfirm,
   Popover,
@@ -13,27 +26,13 @@ import {
   Space,
   Tooltip,
   TreeSelect,
-  Button,
-  message,
 } from 'antd'
-import {
-  DeleteOutlined,
-  PlusCircleOutlined,
-  QuestionCircleOutlined,
-  EyeTwoTone,
-  FileTextOutlined,
-} from '@ant-design/icons'
-import React, { memo, useState } from 'react'
-import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
-import { useAsyncEffect } from 'ahooks'
-import { masterFlowIndicator } from '@/services/flow'
-import { AssignmentContent } from '@/components/TipsDesc/flow'
+import { memo, useState } from 'react'
+import './AssignConfig.scss'
+import './index.ctc.css'
 
 const { Option } = Select
 const { warning } = Modal
-import './index.ctc.css'
-import './AssignConfig.scss'
-import * as clogging from '@/utils/clogging'
 
 function AssignConfig({
   attrList,
@@ -258,7 +257,7 @@ function AssignConfig({
       setAssignList(value || [])
       await value?.myForEach(async (item) => {
         const { rightType, rightValue } = item
-        if (rightType == 'decision_table') {
+        if (rightType == 'decision_table' && mode != 'diff') {
           const valObj = typeof rightValue == 'string' ? JSON.parse(rightValue || '{}') : rightValue
           // const valObj = rightValue
           const { tableNo, tableDesc } = valObj
