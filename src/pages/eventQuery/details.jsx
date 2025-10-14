@@ -102,6 +102,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const userInfo = useSelector((state) => state.common?.userInfo)
 
   useAsyncEffect(async () => {
+    // qconfig请求日志折叠的上限
+    const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+    setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
+
     const { eventId } = query || {}
     let details = {}
     // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
@@ -193,9 +197,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       callback(actionKey)
     }
 
-    // qconfig请求日志折叠的上限
-    const { code: limitCode, data: limitData } = await getQConfig('logLimit')
-    setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
+
   }, [])
 
   const genRequestInfo = () => {
