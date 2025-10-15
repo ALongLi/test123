@@ -2,7 +2,7 @@
  * 决策分管理 - 编辑/新建视图 占位
  */
 import React, { useRef, useState, useMemo, useEffect } from 'react'
-import { Button, Card, Form, Input, Select, message } from 'antd'
+import { Button, Card, Form, Input, Select, message, Tooltip } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -75,20 +75,43 @@ export default function Details(props) {
         {
             title: '操作',
             valueType: 'option',
-            render: (text, record, _, action) => [
-                <a key="editable" onClick={() => action?.startEditable?.(record.id)}>
-                    编辑
-                </a>,
-                <a
-                    key="delete"
-                    onClick={() => {
-                        const newData = dataSourceDes.filter((item) => item.id !== record.id)
-                        setDataSourceDes(newData)
-                        form.setFieldsValue({ descriptions: newData })
-                    }}>
-                    删除
-                </a>,
-            ],
+            render: (text, record, _, action) => {
+                const disabled = !!record?.using
+                const disabledStyle = disabled ? { color: '#999', cursor: 'not-allowed' } : {}
+                const tip = disabled ? '该分值区间已在使用，无法修改' : ''
+                return [
+                    <Tooltip key="editable-tip" title={tip}>
+                        <a
+                            key="editable"
+                            style={disabledStyle}
+                            onClick={
+                                disabled
+                                    ? undefined
+                                    : () => action?.startEditable?.(record.id)
+                            }
+                        >
+                            编辑
+                        </a>
+                    </Tooltip>,
+                    <Tooltip key="delete-tip" title={tip}>
+                        <a
+                            key="delete"
+                            style={disabledStyle}
+                            onClick={
+                                disabled
+                                    ? undefined
+                                    : () => {
+                                        const newData = dataSourceDes.filter((item) => item.id !== record.id)
+                                        setDataSourceDes(newData)
+                                        form.setFieldsValue({ descriptions: newData })
+                                    }
+                            }
+                        >
+                            删除
+                        </a>
+                    </Tooltip>,
+                ]
+            },
         },
     ]
 
