@@ -10,6 +10,7 @@ export default function DetailsView(props) {
     const { details = {}, roles } = props
     const descriptions = details?.descriptions || []
     const columns = [
+        { title: '优先级', dataIndex: 'priority', width: 180 },
         { title: '决策分', dataIndex: 'levelRange', width: 180 },
         { title: '结果名称', dataIndex: 'code', width: 180 },
         { title: '结果描述', dataIndex: 'name' },

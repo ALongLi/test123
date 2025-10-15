@@ -16,7 +16,7 @@ const { TextArea } = Input
 const { Option } = Select
 
 export default function Details(props) {
-    const { details = {} } = props
+    const { details = {}, goto } = props
     const [form] = Form.useForm()
     const [formTable] = Form.useForm()
     const editorFormRefTP = useRef()
@@ -111,6 +111,7 @@ export default function Details(props) {
             const res = await riskLevelSave(payload)
             if (res?.code === '0') {
                 message.success('保存成功')
+                goto && goto('/strategy-manage/decision-point')
             } else {
                 message.error(res?.message || '保存失败')
             }
