@@ -9,7 +9,7 @@ import { getRiskLevelDetail } from '@/services/strategy-manage'
 
 @MyHocPage
 class Index extends BasePage {
-    static menuRule = ['decision_code:view']
+    static menuRule = ["M00000032", "risk_level:view"]
     constructor(props) {
         super(props)
     }

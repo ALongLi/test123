@@ -11,6 +11,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { riskLevelSave } from '@/services/strategy-manage'
 import { useSelector } from 'react-redux'
 import { getNewEnumMap } from '@/utils'
+import AuthWrapper from '@/components/AuthWrapper'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -209,9 +210,11 @@ export default function Details(props) {
                         </DndContext>
                     </Form.Item>
                     <div style={{ textAlign: 'right' }}>
-                        <Button type="primary" onClick={handleSubmit} loading={saving}>
-                            保存
-                        </Button>
+                        <AuthWrapper auth={['risk_level:edit', 'B00000062']}>
+                            <Button type="primary" onClick={handleSubmit} loading={saving}>
+                                保存
+                            </Button>
+                        </AuthWrapper>
                     </div>
                 </Card>
             </Form>

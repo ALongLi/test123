@@ -11,7 +11,7 @@ import TableList from '@/views/StrategyManage/DesionPoint'
 
 @MyHocPage
 class Index extends BasePage {
-  static menuRule = ['decision_code:view'] //菜单权限所用字段
+  static menuRule = ["M00000032", "risk_level:view"] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
