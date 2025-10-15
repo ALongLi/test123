@@ -122,7 +122,11 @@ export default function Details(props) {
             const normalizedDescriptions = (dataSourceDes || []).map((item, index) => {
                 const itemCopy = { ...item }
                 delete itemCopy.id
-                return { ...itemCopy, priority: index + 1 }
+                const sanitizedLevelRange =
+                    typeof itemCopy.levelRange === 'string'
+                        ? itemCopy.levelRange.replace(/\s+/g, '')
+                        : itemCopy.levelRange
+                return { ...itemCopy, levelRange: sanitizedLevelRange, priority: index + 1 }
             })
             const payload = {
                 ...fieldsValue,
