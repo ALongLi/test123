@@ -172,7 +172,6 @@ export async function riskLevelSave(param) {
     url: 'riskLevel/save',
     method: 'POST',
     param,
-    showMsg: true,
   })
 }
 // 决策分管理 删除
@@ -181,7 +180,6 @@ export async function riskLevelDel(param) {
     url: 'riskLevel/delete',
     method: 'POST',
     param,
-    showMsg: true,
   })
 }
 
@@ -216,7 +214,6 @@ export async function riskLevelBatchEnable(param) {
     url: 'riskLevel/enable',
     method: 'POST',
     param,
-    showMsg: true,
   })
 }
 

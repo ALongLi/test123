@@ -23,10 +23,6 @@ export default function DetailsView(props) {
                         {(details?.epNos || []).join('、') || 'default'}
                     </Descriptions.Item>
                     <Descriptions.Item label="备注">{details?.remark || '-'}</Descriptions.Item>
-                    <Descriptions.Item label="创建人">{details?.createUserName || '-'}</Descriptions.Item>
-                    <Descriptions.Item label="创建时间">{details?.createAt || '-'}</Descriptions.Item>
-                    <Descriptions.Item label="更新人">{details?.updateUserName || '-'}</Descriptions.Item>
-                    <Descriptions.Item label="更新时间">{details?.updateAt || '-'}</Descriptions.Item>
                 </Descriptions>
             </Card>
             <Card bordered={false} title="分数说明">

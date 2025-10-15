@@ -178,10 +178,12 @@ function TableList(props) {
         let res = await riskLevelDel({
           ids: idList,
         })
-        if (res.code === '0') {
+        if (res?.success !== false) {
           message.success('删除成功')
           actionRef.current.reload()
           await dispatch(getDecisionCode())
+        } else if (res?.success === false && res?.message) {
+          message.error(res.message)
         }
       },
       // centered: true,
@@ -236,8 +238,12 @@ function TableList(props) {
       enable: batchType === 'online' ? true : false,
       nos: selectedRowKeys,
     })
-    if (res.code === '0') {
+    if (res?.success !== false) {
       message.success(res.message)
+      setSelectedRowKeys([])
+      actionRef.current.reload()
+    } else if (res?.success === false && res?.message) {
+      message.error(res.message)
       setSelectedRowKeys([])
       actionRef.current.reload()
     } else if (res.code == 1) {
