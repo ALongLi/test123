@@ -15,7 +15,7 @@ import {
   UsergroupAddOutlined,
   WarningOutlined,
   DeploymentUnitOutlined,
-  GatewayOutlined
+  GatewayOutlined,
 } from '@ant-design/icons'
 import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
@@ -1016,23 +1016,24 @@ const nseRouteList = [
       {
         icon: <ToolOutlined />,
         label: '血缘关系',
-        path: 'blood-line',
+        path: '',
+        key: 'blood-line',
         role: ['M00000020', 'M00000021'],
         children: [
           {
-            path: 'blood-line/list',
+            path: 'feature-manage/blood-line/list',
             label: '血缘关系',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/list')),
             role: ['M00000020'],
           },
           {
-            path: 'data-blood/list',
+            path: 'feature-manage/data-blood/list',
             label: '数据血缘',
             element: lazyLoad(() => import('@/pages/feature-manage/data-blood/list')),
             role: ['M00000021'],
           },
           {
-            path: 'blood-line/graph',
+            path: 'feature-manage/blood-line/graph',
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
             role: ['M00000020'], //保持和血缘关系一致
