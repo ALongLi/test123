@@ -247,7 +247,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       let body = {}
       if (isVersionDiff) {
         // 有版本差异
-        debugger
         const res = await getNodeVersionCompare({
           eventPoint: eventPointRef.current,
           nodeType,

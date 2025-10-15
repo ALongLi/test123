@@ -492,8 +492,7 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  mode="multiple"
-                  >
+                  mode="multiple">
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -514,7 +513,14 @@ const Details = (props) => {
                   allowClear
                   disabled={type === 'edit'}>
                   {optionsList.map((item) => (
-                    <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                    <Option key={item.code}>
+                      {`${item.code} | ${item?.name}`}
+                      {item.originConfigNo ? (
+                        <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
+                          替代待下线属性:{item.originConfigNo}
+                        </span>
+                      ) : null}
+                    </Option>
                   ))}
                 </Select>
               </FormItem>
@@ -608,7 +614,14 @@ const Details = (props) => {
                             onSearch={handleSearch}
                             disabled={type === 'edit' && details?.onlineData}>
                             {optionsList.map((item) => (
-                              <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                              <Option key={item.code}>
+                                {`${item.code} | ${item?.name}`}
+                                {item.originConfigNo ? (
+                                  <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
+                                    替代待下线属性:{item.originConfigNo}
+                                  </span>
+                                ) : null}
+                              </Option>
                             ))}
                           </Select>
                         </FormItem>

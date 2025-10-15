@@ -198,7 +198,14 @@ const EditTable = (props) => {
               disabled={val === true}
               allowClear>
               {optionsList.map((item) => (
-                <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                <Option key={item.code}>
+                  {`${item.code} | ${item?.name}`}
+                  {item.originConfigNo ? (
+                    <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
+                      替代待下线属性:{item.originConfigNo}
+                    </span>
+                  ) : null}
+                </Option>
               ))}
             </Select>
           )
@@ -313,7 +320,7 @@ const EditTable = (props) => {
       title: <span className="item-required">统计方式</span>,
       dataIndex: 'statisticType',
       valueEnum: counterTypeEnumMap,
-      formItemProps: (_,{rowKey,entity}) => {
+      formItemProps: (_, { rowKey, entity }) => {
         return {
           rules: [
             { required: 'true', message: '此项为必填项' },
@@ -322,7 +329,7 @@ const EditTable = (props) => {
                 const recordKey = editableKeys?.[0]
                 let dataTypeVal = getFieldValue([recordKey || '', 'dataType'])
                 if (!dataTypeVal) {
-                  dataTypeVal=entity.fieldDataType
+                  dataTypeVal = entity.fieldDataType
                 }
                 const values = ['MAX', 'MIN', 'SUM']
                 const splitStrategys = ['ACTION_FIELD', 'BOTH_WITH_INDEX', 'BOTH_CROSS_JOIN']
@@ -367,7 +374,14 @@ const EditTable = (props) => {
                 !(statisticTypeVal === 'LIST' || statisticTypeVal === 'SUM') || val === true
               }>
               {optionsList.map((item) => (
-                <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                <Option key={item.code}>
+                  {`${item.code} | ${item?.name}`}
+                  {item.originConfigNo ? (
+                    <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
+                      替代待下线属性:{item.originConfigNo}
+                    </span>
+                  ) : null}
+                </Option>
               ))}
             </Select>
           )
