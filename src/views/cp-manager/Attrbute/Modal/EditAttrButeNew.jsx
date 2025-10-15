@@ -4,7 +4,7 @@ import { ExclamationCircleOutlined, RedoOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 // import { ModalCodeEditor } from '@/components/CodeEditor'
 import styles from './EditAttrBute.module.scss'
-import { getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode, saveDiffLog } from '@/services/cp-manager'
+import { getHistoryAttributeRecommend, getDifyClassify, getAttributeByCode, saveDiffLog, remarkEnhance } from '@/services/cp-manager'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 
 const FormItem = Form.Item
@@ -35,10 +35,12 @@ function CreateForm(props) {
   const [classificationRecommendations, setClassificationRecommendations] = useState(null)
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [pendingSubmitValues, setPendingSubmitValues] = useState(null);
-  const [noPromptDisabled, setNoPromptDisabled] = useState(false);
   const [popoverData, setPopoverData] = useState({})
   const attributeAbortControllerRef = useRef()
   const classificationAbortControllerRef = useRef()
+  const classificationRecommendPathRef = useRef('')
+  const [enhanceLoading, setEnhanceLoading] = useState(false)
+  const [hasEnhancedThisModal, setHasEnhancedThisModal] = useState(false)
 
   const convertPathToObject = (path) => {
     const levels = (path || '').split('/')
@@ -52,6 +54,9 @@ function CreateForm(props) {
   useEffect(() => {
     if (createModalVisible && (type === 'edit' || type === 'view')) {
       demandForm.setFieldsValue({ ...demandFormValues })
+    }
+    if (createModalVisible) {
+      setHasEnhancedThisModal(false)
     }
   }, [demandFormValues, createModalVisible, type])
 
@@ -142,6 +147,7 @@ function CreateForm(props) {
 
           const chinesePath = findChinesePath(englishPath, attributeCategoryEnumTree) || ''
           setClassificationRecommendations({ englishPath, chinesePath })
+          classificationRecommendPathRef.current = englishPath
           setConfidenceReason(confidenceReason)
         }
       } else {
@@ -172,7 +178,6 @@ function CreateForm(props) {
           }
         }
       }
-      return false
     }
     traverse(treeData || [])
     return result
@@ -183,15 +188,22 @@ function CreateForm(props) {
   const submit = async () => {
     try {
       const fieldsValue = await demandForm.validateFields()
-      const manualPath = findChinesePath(fieldsValue.manualInputMultiLevel, attributeCategoryEnumTree)
-      const modelPath = findChinesePath(classificationRecommendations?.englishPath, attributeCategoryEnumTree)
-      const showWarning = localStorage.getItem('showClassificationWarning') !== 'false'
-      if (showWarning && manualPath !== modelPath) {
-        setPendingSubmitValues(fieldsValue)
+
+      // 在保存前进行备注增强（遇到分歧则处理，可能直接提交）
+      const stopHere = await enhanceRemarkIfNeeded(fieldsValue)
+      if (stopHere) return
+      const latestValues = demandForm.getFieldsValue()
+
+      const latestManualPath = latestValues.manualInputMultiLevel || ''
+      const latestModelPath = classificationRecommendPathRef.current || classificationRecommendations?.englishPath || ''
+      const latestIsDifferent = latestManualPath !== latestModelPath
+
+
+      if (latestIsDifferent) {
+        setPendingSubmitValues(latestValues)
         setShowWarningModal(true)
-        setNoPromptDisabled(false)
       } else {
-        await performSubmit(fieldsValue)
+        await performSubmit(latestValues)
       }
     } catch (error) {
       console.error('表单验证失败:', error)
@@ -218,6 +230,108 @@ function CreateForm(props) {
     setClassificationRecommendations(null)
   }
 
+  // 在保存前：如果出现分歧，则调用备注增强；若返回需要审核则直接提交，否则仅刷新推荐并等待用户再次提交
+  const enhanceRemarkIfNeeded = async (fieldsValue) => {
+    try {
+      setEnhanceLoading(true)
+      const currentManualPath = fieldsValue.manualInputMultiLevel || ''
+      const modelRecommendPath = classificationRecommendPathRef.current || classificationRecommendations?.englishPath || ''
+      const isDifferent = currentManualPath !== modelRecommendPath
+      if (isDifferent && !hasEnhancedThisModal) {
+        // 计算中文分类
+        const manualCN = findChinesePath(currentManualPath, attributeCategoryEnumTree) || ''
+        const modelCN = classificationRecommendations?.chinesePath || findChinesePath(modelRecommendPath, attributeCategoryEnumTree) || ''
+        // 组装 source 为字符串并转换中文
+        let sourcePath = ''
+        if (typeof fieldsValue.source === 'object' && fieldsValue.source !== null) {
+          sourcePath = [fieldsValue.source.firstLevel, fieldsValue.source.secondLevel, fieldsValue.source.thirdLevel]
+            .filter(Boolean)
+            .join('/')
+        } else {
+          sourcePath = fieldsValue.source || ''
+        }
+        const sourceCN = findChinesePath(sourcePath, attributeSourceEnum) || ''
+        const res = await remarkEnhance({
+          code: fieldsValue.code?.trim() || '',
+          desc: fieldsValue.name || '',
+          manualResult: manualCN,
+          modelResult: modelCN,
+          remark: fieldsValue.remark || '',
+          source: sourceCN,
+        })
+        if (res?.success) {
+          const phrase = '分类差异，请发起审核'
+          const enhancedRemarkRaw = res?.body?.remark || ''
+          const containsPhrase = enhancedRemarkRaw.includes(phrase)
+          const filteredEnhancedRemark = containsPhrase
+            ? enhancedRemarkRaw
+              .split('\n')
+              .filter(line => !line.includes(phrase))
+              .join('\n')
+              .trim()
+            : enhancedRemarkRaw
+          const prevRemark = demandForm.getFieldValue('remark') || fieldsValue.remark || ''
+          const nextRemark = filteredEnhancedRemark ? (prevRemark ? `${prevRemark}\n${filteredEnhancedRemark}` : filteredEnhancedRemark) : prevRemark
+          demandForm.setFieldsValue({ remark: nextRemark })
+          if (!containsPhrase) {
+            message.success('属性备注填充已对齐')
+          }
+          setHasEnhancedThisModal(true)
+          const needSave = containsPhrase
+          if (needSave) {
+            // 需要发起审核：直接记录差异日志(logType=2)并提交
+            const latestValues = demandForm.getFieldsValue()
+            await saveWithDiffIfNeeded(latestValues)
+            return true // 本次流程结束（已提交）
+          }
+          // 不需要审核：仅刷新推荐，让用户再次点提交，本次不继续保存
+          await handleClassificationRecommend({ ...fieldsValue, remark: nextRemark })
+          return true
+        } else {
+          message.error(`备注增强失败，${res?.message || ''}`)
+          return true
+        }
+      }
+      return false
+    } catch (error) {
+      console.log('enhanceRemarkIfNeeded error:', error)
+      return true
+    } finally {
+      setEnhanceLoading(false)
+    }
+  }
+
+  // 保存时：如分类仍不一致，则记录差异日志 logType=2，保留人工分类并直接保存
+  const saveWithDiffIfNeeded = async (fieldsValue, skipWarningModal = false) => {
+    const currentManualPath = fieldsValue.manualInputMultiLevel || ''
+    const modelRecommendPath = classificationRecommendations?.englishPath || ''
+    const isDifferent = currentManualPath !== modelRecommendPath
+    let nextFieldsValue = { ...fieldsValue }
+
+    // 若需要提示且非由弹窗二次确认触发，则先弹出提示框
+    if (isDifferent && !skipWarningModal) {
+      setPendingSubmitValues(nextFieldsValue)
+      setShowWarningModal(true)
+      return
+    }
+
+    if (isDifferent) {
+      const diffParams = {
+        code: fieldsValue.code?.trim() || '',
+        confidenceReason: confidenceReason || '',
+        difyMultiLevel: convertPathToObject(modelRecommendPath),
+        manualInputMultiLevel: convertPathToObject(currentManualPath),
+        name: fieldsValue.name || '',
+        remark: fieldsValue.remark || '',
+        source: convertPathToObject(fieldsValue.source),
+        logType: '2',
+      }
+      await saveDiff(diffParams)
+      // 不再替换人工分类，按人工选择继续保存
+    }
+    await performSubmit(nextFieldsValue)
+  }
+
   const handleFormValuesChange = (changedValues, allValues) => {
     // 判断是否有非分类字段被修改
     const changedFields = Object.keys(changedValues);
@@ -234,6 +348,8 @@ function CreateForm(props) {
       // 取消进行中的请求
       attributeAbortControllerRef.current?.abort()
       classificationAbortControllerRef.current?.abort()
+      // 重置本弹窗备注增强一次性的标记
+      setHasEnhancedThisModal(false)
     }
   }
 
@@ -306,7 +422,8 @@ function CreateForm(props) {
           manualInputMultiLevel: convertPathToObject(currentManualPath),
           name: formValues.name || '',
           remark: formValues.remark || '',
-          source: convertPathToObject(formValues.source)
+          source: convertPathToObject(formValues.source),
+          logType: '1',
         };
         saveDiff(diffParams)
       }
@@ -557,7 +674,8 @@ function CreateForm(props) {
         onClick={() => {
           handleRecommend()
         }}
-        loading={recommendLoading || classificationRecommendLoading}
+        loading={recommendLoading || classificationRecommendLoading || enhanceLoading}
+        disabled={enhanceLoading}
         style={{ marginLeft: 8 }}
       >
         分类校验
@@ -570,7 +688,8 @@ function CreateForm(props) {
           onClick={() => {
             handleRecommend()
           }}
-          loading={recommendLoading || classificationRecommendLoading}
+          loading={recommendLoading || classificationRecommendLoading || enhanceLoading}
+          disabled={enhanceLoading}
           style={{ marginLeft: 8 }}
         >
           属性推荐
@@ -579,7 +698,8 @@ function CreateForm(props) {
           <Button
             type="primary"
             onClick={submit}
-            disabled={!classificationRecommendations || !recommendResult || recommendLoading || classificationRecommendLoading}>
+            loading={enhanceLoading}
+            disabled={!classificationRecommendations || !recommendResult || recommendLoading || classificationRecommendLoading || enhanceLoading}>
             {recommendResult.length > 0 ? ' 不符合需求，继续新建' : '新建'}
           </Button>
         )}
@@ -592,7 +712,8 @@ function CreateForm(props) {
           onClick={() => {
             handleRecommend()
           }}
-          loading={recommendLoading || classificationRecommendLoading}
+          loading={recommendLoading || classificationRecommendLoading || enhanceLoading}
+          disabled={enhanceLoading}
           style={{ marginLeft: 8 }}
         >
           分类校验
@@ -601,7 +722,8 @@ function CreateForm(props) {
           <Button
             type="primary"
             onClick={submit}
-            disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading}>
+            loading={enhanceLoading}
+            disabled={!classificationRecommendations || recommendLoading || classificationRecommendLoading || enhanceLoading}>
             保存修改
           </Button>
         )}
@@ -623,6 +745,7 @@ function CreateForm(props) {
     setShowWarningModal(false)
     setPendingSubmitValues(null)
     setPopoverData({})
+    setHasEnhancedThisModal(false)
     // 关闭弹窗
     onCancel()
   }
@@ -646,7 +769,9 @@ function CreateForm(props) {
         }
         onCancel={handleCancel}
         footer={renderFooter()}>
-        {renderContent()}
+        <Spin spinning={enhanceLoading}>
+          {renderContent()}
+        </Spin>
       </Modal>
       {showWarningModal && (
         <Modal
@@ -656,28 +781,19 @@ function CreateForm(props) {
           width={600}
           onCancel={() => setShowWarningModal(false)}
           footer={[
-            <Button
-              key="no-prompt"
-              onClick={() => {
-                localStorage.setItem('showClassificationWarning', 'false');
-                setNoPromptDisabled(true);
-              }}
-              disabled={noPromptDisabled}
-              type="link"
-              style={{ float: 'left' }}
-            >
-              {noPromptDisabled ? '已关闭提示' : '不再提示'}
-            </Button>,
-            <Button key="cancel" onClick={() => setShowWarningModal(false)}>
+            <Button key="cancel" onClick={() => setShowWarningModal(false)} disabled={enhanceLoading}>
               取消
             </Button>,
             <Button
               key="submit"
               type="primary"
               onClick={() => {
-                performSubmit(pendingSubmitValues);
+                // 保存前：如仍不一致则记录差异日志(logType=2)并应用模型推荐分类
+                saveWithDiffIfNeeded(pendingSubmitValues, true);
                 setShowWarningModal(false);
               }}
+              loading={enhanceLoading}
+              disabled={enhanceLoading}
             >
               确认保存
             </Button>,
