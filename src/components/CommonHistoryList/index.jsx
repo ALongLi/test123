@@ -1,20 +1,20 @@
-import React, { useRef, useEffect, useCallback, useState } from 'react'
+import React, { useRef, useEffect, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { querystring } from '@ctrip/nfes-util'
 import { Link, useNavigate } from 'react-router-dom'
 import { requestNSE as request } from '@/config/request'
 import CommonShoping from '@/components/CommonShoping'
+import { isCanOption } from '../AuthWrapper'
 import { draftPreCheck } from '@/services/request'
 import AuthWrapper from '@/components/AuthWrapper'
 import * as clogging from '@/utils/clogging'
-import { Tooltip } from 'antd'
+import { PageNameEnum } from '@/config/pageName'
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
   console.log('props历史--', props)
   const { ruleNo, historyType, editAuth = true, title = '版本信息' } = props
   const actionRef = useRef()
-  const [hasOnlineVersion, setHasOnlineVersion] = useState(false)
   // const [pagePath, setPagePath] = useState('')
   const navigate = useNavigate()
 
@@ -72,7 +72,6 @@ const CommonHistoryList = (props) => {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        const forbidEdit = historyType === 'RISK_LEVEL' && hasOnlineVersion
         let btns = [
           <Link
             id="view"
@@ -82,40 +81,32 @@ const CommonHistoryList = (props) => {
           </Link>,
         ]
         if (editAuth) {
-          if (!forbidEdit) {
-            btns.push(
-              <Link
-                id="edit"
-                // to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-                onClick={async (e) => {
-                  e.preventDefault()
-                  try {
-                    const canSave = await draftPreCheck(historyType, ruleNo)
-                    if (canSave) {
-                      const to = `${pagePath}/details?ruleNo=${ruleNo}&actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
-                      // window.location.href = to
-                      navigate(to)
-                    }
-                  } catch (error) {
-                    console.error('草稿预检错误:', error)
-                    clogging.custom({
-                      type: "error",
-                      title: "草稿预检错误",
-                      message: error.message,
-                    })
+          btns.push(
+            <Link
+              id="edit"
+              // to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              onClick={async (e) => {
+                e.preventDefault()
+                try {
+                  const canSave = await draftPreCheck(historyType, ruleNo)
+                  if (canSave) {
+                    const to = `${pagePath}/details?ruleNo=${ruleNo}&actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
+                    // window.location.href = to
+                    navigate(to)
                   }
-                }}
-                key="edit">
-                编辑
-              </Link>
-            )
-          } else {
-            btns.push(
-              <Tooltip title="已经上线的决策分配置不能编辑" key="edit-disabled">
-                <span id="edit" style={{ color: 'rgba(0,0,0,0.25)', cursor: 'not-allowed' }}>编辑</span>
-              </Tooltip>
-            )
-          }
+                } catch (error) {
+                  console.error('草稿预检错误:', error)
+                  clogging.custom({
+                    type: "error",
+                    title: "草稿预检错误",
+                    message: error.message,
+                  })
+                }
+              }}
+              key="edit">
+              编辑
+            </Link>
+          )
         }
         if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {
           btns.push(
@@ -187,17 +178,10 @@ const CommonHistoryList = (props) => {
             method: 'GET',
             showMsg: true,
           })
-          const list = data?.body || []
-          if (historyType === 'RISK_LEVEL') {
-            const hasOnline = list.some((item) => item?.status === 'ONLINE')
-            setHasOnlineVersion(hasOnline)
-          } else {
-            setHasOnlineVersion(false)
-          }
           return {
-            data: list,
+            data: data?.body || [],
             success: true,
-            total: list.length,
+            total: data?.body.length,
           }
         }
         return {
