@@ -23,6 +23,7 @@ import { riskLevelBatchEnable } from '@/services/strategy-manage'
 import CommonStatus from '@/components/CommonStatus'
 import { runtimeStatus } from '@/utils/enum'
 import Apply from '@/components/Apply'
+import CommonShoping from '@/components/CommonShoping'
 
 function TableList(props) {
   const { roles, dispatch } = props
@@ -143,6 +144,19 @@ function TableList(props) {
             </a>
           )
         }
+
+        if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+          arr.push(
+            <CommonShoping
+              key="shopping"
+              record={record}
+              ruleCartType={'RISK_LEVEL'}
+              reload={reload}
+              ruleNo={record?.ruleNo}
+            />
+          )
+        }
+
         return arr
       },
     },
