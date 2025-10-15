@@ -286,9 +286,13 @@ function Index({ roles, tenantDomain }) {
     setUrlState({})
     // 获取每个接入点下对应的列表筛选项
     // const { body, code, message: msg } = await getCPQuery(value)
-    const { body, code, message: msg } = await getDynamicCriteria(value)
+    let { body, code, message: msg } = await getDynamicCriteria(value)
     const cpQueryList = []
 
+    if (code != 0) {
+      // 失败了
+      body = {}
+    }
     if (code == '0') {
       const cacheOpts = JSON.parse(
         localStorage.getItem(`eventQuery_customConditions_opts_${value}`) || '{}'
