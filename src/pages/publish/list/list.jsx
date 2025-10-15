@@ -840,6 +840,7 @@ class List extends MyBasePage {
       return
     }
     const { ruleNo, ruleVersion, ruleCartType } = record
+    debugger
     const param = {
       ruleNo,
       ruleVersion,
@@ -961,7 +962,11 @@ class List extends MyBasePage {
           // content: diffList,
           content: (
             <div>
-              <DiffViewer details={body} diffDesc={diffDesc} />
+              <DiffViewer
+                details={body}
+                diffDesc={diffDesc}
+                isNewEgnine={publishRedux.publishType == '0'}
+              />
             </div>
           ),
         })

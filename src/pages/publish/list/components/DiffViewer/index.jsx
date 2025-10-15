@@ -3,7 +3,7 @@ import NewAndOr from '@/components/NewAndOr'
 import { Col, Row, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 
-export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, ruleCartType }) {
+export default function DiffViewer({ details, diffDesc, isNewEgnine, ruleVersion, ruleCartType }) {
   let { rightValue, leftValue, scenesScriptDiff } = details
   leftValue = leftValue || {}
 
@@ -16,7 +16,9 @@ export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, rul
           <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
         )
         // break
-      } else if (key == 'conditionExpression' || key == 'condition') {
+      } else if ((key == 'conditionExpression' || key == 'condition') && isNewEgnine) {
+        // 新引擎才加这个条件表达式显示
+        // debugger
         // 是表达式
         diffList.push(
           <Row gutter={24}>
@@ -36,17 +38,19 @@ export default function DiffViewer({ details, diffDesc, ruleNo, ruleVersion, rul
               )}
             </Col>
             <Col span={12} style={{ overflowY: 'auto' }}>
-              <NewAndOr
-                data={JSON.stringify(rightValue[key])}
-                // nodeType={clickNode?.leftData?.nodeData?.type}
-                masterFlowNo={details.masterDecisionFlowNo}
-                // configNo={ruleNo}
-                // configVersion={ruleVersion}
-                configType="flowNode"
-                showTips={false}
-                highlightID={[]}
-                mode="diff"
-              />
+              {rightValue[key] && (
+                <NewAndOr
+                  data={JSON.stringify(rightValue[key])}
+                  // nodeType={clickNode?.leftData?.nodeData?.type}
+                  masterFlowNo={details.masterDecisionFlowNo}
+                  // configNo={ruleNo}
+                  // configVersion={ruleVersion}
+                  configType="flowNode"
+                  showTips={false}
+                  highlightID={[]}
+                  mode="diff"
+                />
+              )}
             </Col>
           </Row>
         )

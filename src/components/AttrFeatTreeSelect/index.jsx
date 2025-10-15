@@ -184,6 +184,23 @@ export default function AttrFeatTreeSelect({
     // }
   }
 
+  function removeEmptyParents(tree) {
+    // 过滤掉所有 children 为空的节点
+    return tree.filter((node) => {
+      // 如果节点有子节点，递归处理子节点
+      if (node.children && node.children.length > 0 && node.type == 'root') {
+        node.children = removeEmptyParents(node.children)
+      }
+
+      // 保留有子节点的节点
+      if (node.type !== 'root') {
+        return true
+      }
+      return node.children && node.children.length > 0
+    })
+    // .filter((node) => node.children && node.children.length > 0)
+  }
+
   const handleSearch = debounce(async (v) => {
     if (v.length >= 3) {
       const attrResult = await getAttrFeature({
@@ -193,7 +210,12 @@ export default function AttrFeatTreeSelect({
         onlyQueryOnline: onlyQueryOnline,
         queryDataType: queryDataType,
       })
-      setTreeData(attrResult?.list || [])
+
+      const data = removeEmptyParents(attrResult?.list)
+
+      console.log('data', data)
+
+      setTreeData(data || [])
       leftDataMapRef.current = {
         ...leftDataMapRef.current,
         ...(attrResult?.map || {}),
