@@ -370,6 +370,7 @@ const EditTable = (props) => {
               onSearch={handleSearch}
               notFoundContent={null}
               allowClear
+              filterOption={false}
               disabled={
                 !(statisticTypeVal === 'LIST' || statisticTypeVal === 'SUM') || val === true
               }>

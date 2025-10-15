@@ -511,6 +511,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   onSearch={handleSearch}
                   allowClear
+                  filterOption={false}
                   disabled={type === 'edit'}>
                   {optionsList.map((item) => (
                     <Option key={item.code}>
@@ -612,6 +613,7 @@ const Details = (props) => {
                             showSearch
                             style={{ width: '100%' }}
                             onSearch={handleSearch}
+                            filterOption={false}
                             disabled={type === 'edit' && details?.onlineData}>
                             {optionsList.map((item) => (
                               <Option key={item.code}>
