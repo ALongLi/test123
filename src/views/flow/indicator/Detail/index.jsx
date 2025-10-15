@@ -1,4 +1,4 @@
-import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import {
   Button,
@@ -7,15 +7,15 @@ import {
   Drawer,
   Form,
   Input,
+  message,
   Modal,
   Popover,
   Row,
   Select,
   Space,
   TreeSelect,
-  message,
 } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 const { Option } = Select
 
@@ -37,17 +37,16 @@ import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
-import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { treePrefixEnum } from '@/config/common'
+import * as clogging from '@/utils/clogging'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
+import { useAsyncEffect } from 'ahooks'
+import { trim } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import RuleConfig from './RuleConfig'
-import { generateid } from '@/components/AndOr/utility'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
-import { useAsyncEffect } from 'ahooks'
-import ProFormTree from './ProFormTree'
-import { trim } from 'lodash-es'
-import * as clogging from '@/utils/clogging'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
@@ -142,7 +141,7 @@ function Detail(props) {
           })[0] || {}
         graphData = rule.flowGraphJson
         graphData = graphData && JSON.parse(graphData)
-        const { nodes, edges } = graphData
+        // const { nodes, edges } = graphData
 
         // 初始节点为开始节点
         // const ruleNodes = [],
@@ -408,7 +407,6 @@ function Detail(props) {
    */
   const submit = async (values) => {
     let newDetail = JSON.parse(JSON.stringify(details))
-    debugger
 
     //temporaryTag如果是暂存则传true，默认是false
     newDetail.temporaryTag = values.temporaryTag == undefined ? false : values.temporaryTag
@@ -680,8 +678,8 @@ function Detail(props) {
           const isCheck = await onOKBeforeCheck()
           if (isCheck) {
             onOK()
-            setVisible(false)
-            setAssignVisible(false)
+            // setVisible(false)
+            // setAssignVisible(false)
           }
         },
         onCancel: () => {
@@ -754,6 +752,18 @@ function Detail(props) {
       return true
     }
   }
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
+  })
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -771,18 +781,22 @@ function Detail(props) {
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
       result = await andOrRef.current.getData()
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
       result = await andOrRef.current.getData()
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ASSIGN == nodeData.type) {
       currentNode.data.busiData.assignList.forEach((item) => {
@@ -799,8 +813,8 @@ function Detail(props) {
           ? JSON.stringify({ assignmentStatements: currentNode.data.busiData.assignList })
           : '',
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
   const handleSelectLeft = (v, rowIndex, rowData) => {
     // findItem

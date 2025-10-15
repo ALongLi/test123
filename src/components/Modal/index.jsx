@@ -47,7 +47,16 @@ class ModalView extends Component {
     }
   }
   render() {
-    const { title, width, isShow, okText, cancelText, isButtonShow, okButtonProps, cancelButtonProps } = this.props
+    const {
+      title,
+      width,
+      isShow,
+      okText,
+      cancelText,
+      isButtonShow,
+      okButtonProps,
+      cancelButtonProps,
+    } = this.props
     const buttonshow = isButtonShow == undefined ? true : isButtonShow //未传默认显示
     return (
       <>

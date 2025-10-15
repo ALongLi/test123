@@ -12,9 +12,9 @@ import {
   notification,
   TreeSelect,
   Modal,
+  Table,
 } from 'antd'
 import moment from 'moment'
-
 
 import { connect } from 'react-redux'
 import {
@@ -35,9 +35,16 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 
 import { querystring } from '@ctrip/nfes-util'
-import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import ProForm, {
+  ProFormDependency,
+  ProFormList,
+  ProFormSelect,
+  ProFormText,
+} from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import AuthWrapper from '@/components/AuthWrapper/index'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { replaceScript } from '@/services/common'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -74,8 +81,60 @@ const formItemLayout2 = {
 // const { Option } = Select
 const { TextArea } = Input
 
+export const replaceSubmit = (submitFn) => {
+  return async function (...args) {
+    const { body } = await replaceScript({
+      ...args[0],
+      content: args[0].scriptBody || args[0].scriptContent || args[0].valueScript,
+    })
+    const { replaceItems, result } = body
+    if (body?.replaceItems?.length > 0) {
+      // 有替换的项
+      Modal.confirm({
+        title: '当前脚本引用了待下线变量，已有取值相同的规范变量，明细如下',
+        icon: <ExclamationCircleOutlined />,
+        width: '800px',
+        content: (
+          <>
+            <Table
+              dataSource={replaceItems}
+              scroll={{ y: 55 * 5 }}
+              columns={[
+                {
+                  title: '待下线变量',
+                  dataIndex: 'originNo',
+                },
+                {
+                  title: '待下线变量类型',
+                  dataIndex: 'originType',
+                },
+                {
+                  title: '替代变量',
+                  dataIndex: 'replaceNo',
+                },
+                {
+                  title: '替代变量类型',
+                  dataIndex: 'replaceType',
+                },
+              ]}></Table>
+          </>
+        ),
+        okText: '一键替换',
+        cancelText: '返回修改',
+        onOk: async () => {
+          await submitFn.apply(this, [...args, result])
+        },
+        onCancel: () => {
+          // message.info('已取消')
+        },
+      })
+    } else {
+      submitFn.apply(this, args)
+    }
+  }
+}
 const Details = (props) => {
-  const { details, goto, treeData, type = 'add',roles, featureEnum, currentDomain, query } = props
+  const { details, goto, treeData, type = 'add', roles, featureEnum, currentDomain, query } = props
   // 辑器所有数据 - 特征、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
@@ -104,10 +163,19 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
+      // replaceConfigNo = details?.replaceConfigNo || ''
+      const replaceConfigType = details?.replaceConfigNo
+      const replaceConfigNo =
+        replaceConfigType == 'feature'
+          ? 'feature-' + details?.replaceConfigNo
+          : 'attr-' + details?.replaceConfigNo
+
       form.setFieldsValue({
         ...details,
         comment: '',
         fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname,
+        configMark: type === 'copy' ? 'Normal' : details?.configMark,
+        replaceConfigNo: type === 'copy' ? '' : replaceConfigNo,
       })
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
@@ -143,8 +211,20 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
-  const submit = async (values, publish = false) => {
+  const submit = replaceSubmit(async (values, publish = false, replaceScript) => {
     let res
+    if (replaceScript) {
+      form.setFieldsValue({
+        scriptBody: replaceScript,
+      })
+      return
+    }
+    if (values.configMark == 'Deprecated') {
+      const [type, configNo] = values.replaceConfigNo.split('-')
+      values.replaceConfigNo = configNo
+      values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
+    }
+
     if (type === 'edit') {
       res = await updateFeature({
         ...values,
@@ -172,17 +252,18 @@ const Details = (props) => {
         message.success('保存成功')
         goto('/feature-manage/feature')
       }
-    }else if(res.code=='-5'){
+    } else if (res.code == '-5') {
       Modal.info({
-        title:"保存成功",
-        content:<div>
-          <div> {res.message} </div>
-         </div>,
-        onOk:()=>{
+        title: '保存成功',
+        content: (
+          <div>
+            <div> {res.message} </div>
+          </div>
+        ),
+        onOk: () => {
           goto('/feature-manage/feature')
-        }
-
-      })      
+        },
+      })
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -191,7 +272,7 @@ const Details = (props) => {
         key: 'error',
       })
     }
-  }
+  })
   /**
    * 保存并加入待发布清单
    */
@@ -396,6 +477,45 @@ const Details = (props) => {
                 }}
               </FormItem>
             </Col>
+
+            <Col span={24}>
+              <FormItem
+                name="configMark"
+                label="特征使用标记"
+                placeholder="请选择"
+                rules={[{ required: true, message: '不能为空' }]}>
+                <Select
+                  // disabled={details?.configMark !== 'Normal' || type === 'add' || type == 'copy'}
+                  onChange={() => {
+                    form.setFieldsValue({ replaceConfigNo: undefined })
+                  }}
+                  options={[
+                    { label: '正常使用', value: 'Normal' },
+                    { label: '待下线', value: 'Deprecated' },
+                  ]}></Select>
+              </FormItem>
+            </Col>
+            <ProFormDependency name={['configMark']}>
+              {({ configMark }) => {
+                if (configMark == 'Deprecated') {
+                  return (
+                    <>
+                      <Col span={24}>
+                        <FormItem
+                          name="replaceConfigNo"
+                          label="替代变量推荐"
+                          rules={[{ required: true, message: '不能为空' }]}>
+                          <AttrFeatTreeSelect
+                            placeholder="请搜索选择"
+                            queryDataType={details.dataType}
+                            onlyQueryOnline></AttrFeatTreeSelect>
+                        </FormItem>
+                      </Col>
+                    </>
+                  )
+                }
+              }}
+            </ProFormDependency>
             {currentDomain?.code == 'consumerLoanCredit' && (
               <Col span={24}>
                 <FormItem label="需求方:" name="demandProposer">
@@ -485,22 +605,21 @@ const Details = (props) => {
           </FormItem>
         </Card>
         {isCanOption(roles, ['M00000020']) && (
-            <Card
-              title="血缘关系 "
-              style={{
-                marginTop: '20px',
-                marginBottom: '20px',
-              }}>
-              <a
-                href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
-                target="_blank"
-                rel="noreferrer">
-                特征血缘关系查询
-              </a>
-            </Card>
-
+          <Card
+            title="血缘关系 "
+            style={{
+              marginTop: '20px',
+              marginBottom: '20px',
+            }}>
+            <a
+              href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
+              target="_blank"
+              rel="noreferrer">
+              特征血缘关系查询
+            </a>
+          </Card>
         )}
-        
+
         {type === 'edit' && (
           <Row gutter={16}>
             <Col span={24}>
@@ -513,8 +632,7 @@ const Details = (props) => {
             </Col>
           </Row>
         )}
-        <div className={styles.fmDetails_footer}>
-          <div className={styles.fmDetails_footer_left}></div>
+        <div className="details_footer">
           <Space size={'large'}>
             <AuthWrapper auth="B00000074">
               <Button

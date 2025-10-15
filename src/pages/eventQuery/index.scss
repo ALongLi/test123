@@ -1,4 +1,4 @@
-.event-detail .ant-table-tbody>tr>td {
+.event-detail .ant-table-tbody > tr > td {
   word-break: break-all !important;
 }
 
@@ -26,7 +26,7 @@
     .collase_icon {
       position: absolute;
       right: 30px;
-      top: 14px
+      top: 14px;
     }
   }
 
@@ -37,7 +37,6 @@
     border-radius: 4px;
     margin-right: 8px;
     max-height: 600px;
-
 
     .ant-tree-list {
       max-height: 600px;
@@ -51,7 +50,6 @@
     .attribute_collase_icon {
       margin: 10px 10px 0 0;
     }
-
   }
 
   .feature_list_container {
@@ -106,5 +104,25 @@
       float: none;
     }
   }
-
 }
+
+// // 自定义条件容器响应式布局
+// .custom-conditions-container {
+//   // 默认：最少2个，最多6个
+//   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+
+//   // 小屏幕：2列
+//   @media (min-width: 600px) and (max-width: 899px) {
+//     grid-template-columns: repeat(2, 1fr) !important;
+//   }
+
+//   // 中等屏幕：3列
+//   @media (min-width: 900px) and (max-width: 1199px) {
+//     grid-template-columns: repeat(3, 1fr) !important;
+//   }
+
+//   // 大屏幕：4列
+//   @media (min-width: 1200px) {
+//     grid-template-columns: repeat(4, 1fr) !important;
+//   }
+// }

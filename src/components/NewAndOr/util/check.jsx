@@ -1,15 +1,15 @@
 import { treePrefixEnum } from '@/config/common'
-import { getAttrFeatureV2,getAttrFeatureOnlyUse } from '@/services/graph/andOrNew'
+import { getAttrFeatureV2, getAttrFeatureOnlyUse } from '@/services/graph/andOrNew'
 
-export const checkNotEmpty = (data,operatorData) => {
+export const checkNotEmpty = (data, operatorData) => {
   let isNotEmpty = true
   const errMsg = []
   data.conditions?.forEach((item) => {
     item.conditions.forEach((childItem) => {
       const { leftValue = '', operator = '', rightValue = '' } = childItem
-      if(leftValue=='' && operator=='' && rightValue==''){
+      if (leftValue == '' && operator == '' && rightValue == '') {
         //都不填，也是允许的，
-        isNotEmpty=true
+        isNotEmpty = true
         return
       }
       if (!leftValue || !operator) isNotEmpty = false
@@ -21,37 +21,40 @@ export const checkNotEmpty = (data,operatorData) => {
   })
 
   if (!isNotEmpty) {
-    debugger
     errMsg.push('条件不可部分为空')
     return { isNotEmpty, message: errMsg }
   }
   return { isNotEmpty }
 }
 
-export const checkExpressVal = async (data,operatorData,masterFlowNo,configType) => {
+export const checkExpressVal = async (data, operatorData, masterFlowNo, configType) => {
   let isCheck = true
   const errMsg = []
   const emptyLeftMsg = []
-  let expressionParameters=[]
+  let expressionParameters = []
+  // 待下线暂时阻塞，先注释掉，调试替换接口
   //把用到的左值放到数组中，去掉重复，格式如;[{code:xxx,ruleType:xxxxx}]
-  data.conditions.forEach((item)=>{
-    item.conditions.forEach((conItem)=>{
-       const leftval=conItem.leftValue.split('-')[1]
-       const leftType=conItem.leftType
-       const existsParam=expressionParameters.filter((paramItem)=>{
-         return paramItem.code==leftval && paramItem.ruleType==leftType
-       })
-       if(existsParam.length==0){
-        expressionParameters.push({code:leftval,ruleType:leftType})
-       }
+  data.conditions.forEach((item) => {
+    item.conditions.forEach((conItem) => {
+      const leftval = conItem.leftValue.split('-')[1]
+      const leftType = conItem.leftType
+      const existsParam = expressionParameters.filter((paramItem) => {
+        return paramItem.code == leftval && paramItem.ruleType == leftType
+      })
+      if (existsParam.length == 0) {
+        expressionParameters.push({ code: leftval, ruleType: leftType })
+      }
     })
   })
   //const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
-   const attrResult = await getAttrFeatureOnlyUse({ masterDecisionFlowNo: masterFlowNo,expressionParameters })
+  const attrResult = await getAttrFeatureOnlyUse({
+    masterDecisionFlowNo: masterFlowNo,
+    expressionParameters,
+  })
   data?.conditions?.forEach((item) => {
     item?.conditions?.forEach((childItem) => {
       const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
-      const checkLeft=leftValue.indexOf('-')>-1?leftValue.split('-')[1]:leftValue
+      const checkLeft = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
       if (!leftValue && !operator && !rightValue) return
       //左值数据类型
       if (configType !== 'counter') {

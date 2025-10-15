@@ -31,6 +31,7 @@ import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
 import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
 import ProForm from '@ant-design/pro-form'
 import RenderTitle from './RenderTitle'
+import { intersection } from 'lodash-es'
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -468,7 +469,6 @@ export default function Index(props) {
           flowGraphJson,
         } = (await treeNodeHelp?.query(id, nodeId, parentFlowId, parentNode?.version)) || {}
         seGraphVersion(version)
-        debugger
         if (version == 1) {
           //找到当前节点的上游的主决策流
           let { body } = await identiDetail({
@@ -491,7 +491,6 @@ export default function Index(props) {
               curNode.hilightNodes,
               curNode.hilightEdgesMap
             )
-            debugger
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             nodeRef.current = {
               ...nodeRef.current,
@@ -506,7 +505,6 @@ export default function Index(props) {
                 item.flowId == golobalNode.parent ||
                 item.flowId == nodeRef.current.masterDecisionFlow
             )?.[0] || {}
-          debugger
           const formatRuleNode = formatBackDomData(ruleNode, properties, flowIndicators?.indicators)
           setTimeout(() => {
             ruleFormRef?.current?.setFieldsValue({
@@ -579,7 +577,6 @@ export default function Index(props) {
               curNode.hilightNodes,
               curNode.hilightEdgesMap
             )
-            debugger
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             if (curNode.typeCode == 'SF') {
               //找到其识别子流
@@ -876,7 +873,9 @@ export default function Index(props) {
                   return data.busiData.desc || '决策指标'
                 }
                 if (NODE_TYPE.DECISION == data.nodeData.type) {
-                  return data.busiData.desc || '决策'
+                  return data.busiData.desc
+                    ? data.busiData.desc + '(' + data.busiData.riskLevel + ')'
+                    : '决策'
                 } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
                   return data.busiData.desc || '路由'
                 } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
@@ -891,7 +890,6 @@ export default function Index(props) {
               curNode.hilightNodes,
               curNode.hilightEdgesMap
             )
-            debugger
             setFlowObj(flow)
             flow.highlight(hilightIds, {
               borderColor: '#fe941b',
@@ -924,8 +922,11 @@ export default function Index(props) {
     setDomainsTreeData(domainsTreePath)
     // const domainList =  domainsTreePath.map((item) => item.riskDomain)
     const domainList = Array.from(new Set(domainsTreePath.map((item) => item.riskDomain)))
-
     const intersectionArr = domainList.filter((v) => authDomainKeys.includes(v))
+
+    // 有权限的最终分风险域
+    const intersectionFinalRiskDomain = intersection(intersectionArr, finalRiskDomain)
+    debugger
 
     const domainListObj = domainList
       .map((key) => ({
@@ -935,15 +936,20 @@ export default function Index(props) {
       .filter((item) => item.label)
     let curTreeData, initialDomain
     // 逻辑改掉了--改成初始选择出结果的那个风险域；如果出结果的风险域(可能多个风险域的决策分一样)包含当前风险域，则默认选择当前风险域
-    if (domainList.includes(currentDomain?.code) && finalRiskDomain.includes(currentDomain?.code)) {
+    if (
+      intersectionArr.includes(currentDomain?.code) &&
+      finalRiskDomain.includes(currentDomain?.code)
+    ) {
       setDomainVal(currentDomain?.code)
       initialDomain = currentDomain?.code
       curTreeData = domainsTreePath.filter((item) => item.riskDomain === currentDomain?.code)
-    } else if (domainList.includes(finalRiskDomain?.[0])) {
-      //选择出风险域结果的第一个风险域
-      setDomainVal(finalRiskDomain[0])
-      initialDomain = finalRiskDomain[0]
-      curTreeData = domainsTreePath.filter((item) => item.riskDomain === finalRiskDomain[0])
+    } else if (intersectionFinalRiskDomain.length > 0) {
+      //选择出风险域结果的并且有权限的第一个风险域
+      setDomainVal(intersectionFinalRiskDomain[0])
+      initialDomain = intersectionFinalRiskDomain[0]
+      curTreeData = domainsTreePath.filter(
+        (item) => item.riskDomain === intersectionFinalRiskDomain[0]
+      )
     } else if (intersectionArr.length > 0) {
       // 有权限的域，单不在当前域，则默认选择第一个
       setDomainVal(intersectionArr[0])

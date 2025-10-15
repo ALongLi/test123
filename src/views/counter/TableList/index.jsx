@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Space,Tag } from 'antd'
+import { Button, message, Modal, Space, Tag } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
 import { queryCounterList, deleteCounter, applyEnable } from '@/services/counter'
 import CommonShoping from '@/components/CommonShoping'
@@ -79,8 +79,14 @@ function TableList(props) {
       dataIndex: 'principal',
       width: 300,
       render: (_, record) => {
-        return record?.principal?.split(',')?.map((v,index) => {
-          return v && <Tag key={v} color='blue' style={{ marginLeft: '2px' ,marginBottom:'5px'}}>{v}</Tag>
+        return record?.principal?.split(',')?.map((v, index) => {
+          return (
+            v && (
+              <Tag key={v} color="blue" style={{ marginLeft: '2px', marginBottom: '5px' }}>
+                {v}
+              </Tag>
+            )
+          )
         })
       },
       //  ellipsis: true,
@@ -175,15 +181,18 @@ function TableList(props) {
           <AuthWrapper auth={['counter_data_flow:view', 'B00000164']} key="view">
             <LinkButton
               key="view"
-              onClick={()=>{window.open(`/counter/detailsView?ruleNo=${record.flowName}`)}}
-            >
+              onClick={() => {
+                window.open(`/counter/detailsView?ruleNo=${record.flowName}`)
+              }}>
               查看
             </LinkButton>
           </AuthWrapper>,
           <AuthWrapper auth={['counter_data_flow:view', 'B00000164']} key="query">
             <LinkButton
               key="query"
-              onClick={()=>{window.open(`/counter/query?ruleNo=${record.flowName}`)}}
+              onClick={() => {
+                window.open(`/counter/query?ruleNo=${record.flowName}`)
+              }}
               disabled={record?.onlineEnable === null}>
               实时查询
             </LinkButton>
@@ -193,8 +202,9 @@ function TableList(props) {
               <LinkButton
                 key="verify"
                 disabled={!(record?.draftEnable === true)}
-                onClick={()=>{window.open(`/counter/verify?ruleNo=${record.flowName}`)}}
-              >
+                onClick={() => {
+                  window.open(`/counter/verify?ruleNo=${record.flowName}`)
+                }}>
                 验证
               </LinkButton>
             )}
@@ -202,8 +212,10 @@ function TableList(props) {
           <AuthWrapper auth={['counter_data_flow:edit', 'B00000163']} key="copy">
             <LinkButton
               key="copy"
-              onClick={()=>{window.open(`/counter/details?type=copy&ruleNo=${record.flowName}`)}}
-              disabled={!(record?.draftEnable === true)}
+              onClick={() => {
+                window.open(`/counter/details?type=copy&ruleNo=${record.flowName}`)
+              }}
+              // disabled={!(record?.draftEnable === true)}
             >
               复制
             </LinkButton>

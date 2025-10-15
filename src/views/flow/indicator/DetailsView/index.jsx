@@ -140,6 +140,7 @@ function DetailsView(props) {
         },
       })
       setFlow(flow)
+      debugger
       updateBusiData(flow, nodeDetail)
     } else {
       const { flowName, ruleNode, treeNo } = nodeDetail
@@ -174,7 +175,7 @@ function DetailsView(props) {
         if (data.busiData.expression) {
           //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
           const assignList = JSON.parse(data.busiData.expression).assignmentStatements
-
+          debugger
           const list = []
           await assignList.myForEach(async (item) => {
             const { rightType, rightValue } = item

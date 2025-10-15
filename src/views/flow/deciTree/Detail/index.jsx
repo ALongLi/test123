@@ -4,77 +4,36 @@
  *
  *
  */
-import React, { useState, useEffect, useRef } from 'react'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Space,
   Button,
-  Modal,
+  Card,
+  Col,
   Drawer,
+  Form,
   Input,
+  Modal,
+  Popover,
+  Radio,
+  Row,
   // DatePicker,
   Select,
-  Radio,
-  Popover,
+  Space,
   TreeSelect,
-  Tooltip,
-  Checkbox,
-  // Tooltip,
-  // Typography
 } from 'antd'
-import {
-  PlusOutlined,
-  ExclamationCircleOutlined,
-  DeleteTwoTone,
-  PlusCircleTwoTone,
-  InfoCircleOutlined,
-} from '@ant-design/icons'
+import { useEffect, useRef, useState } from 'react'
 const { Option } = Select
 const { TextArea } = Input
 const { warning } = Modal
-import ProForm, {
-  ProFormText,
-  ProFormSelect,
-  ProFormTextArea,
-  // ProFormCheckbox,
-} from '@ant-design/pro-form'
 // import ProTable, { EditableProTable } from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 
-import { getEnableFlowList, deciTreeSave, getSelectorList, getEpNoByFlowNo } from '@/services/flow'
-import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-import {
-  getAllVariable,
-  getMerchantAction,
-  getAllOnlineWideTables,
-  getSingerWideTable,
-} from '@/services/strategy-manage/action'
-import { getAttrFeature } from '@/services/graph'
-import { checkQualified } from '@/utils/common'
-import ProTable from '@ant-design/pro-table'
 import FlowChart from '@/components/FlowChart'
-import NewAndOr from '@/components/NewAndOr'
-import { ActionContent } from '@/components/TipsDesc/flow'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import { showLoading, hideLoading } from '@/components/SpinLoading'
-import {
-  resultCode,
-  actions as actionsList,
-  ACTIONS_TYPE,
-  NODE_NAME_TYPE,
-  layout2,
-  RESULTCODE_TYPE,
-} from '@/views/config/dataType'
-import FlowDescView from '@/views/flow/component'
-import { compareNodeData, updateBusiData } from '@/utils/flow'
-import { cloneDeep, debounce } from 'lodash-es'
-import './index.ctc.css'
-import './index.scss'
-import { useAsyncEffect, useSetState } from 'ahooks'
+import NewAndOr from '@/components/NewAndOr'
+import { hideLoading, showLoading } from '@/components/SpinLoading'
 import {
   getAllBwListNos,
   getDimensionsByNo,
@@ -84,12 +43,22 @@ import {
   getOfflineBlackTypes,
 } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import { deciTreeSave, getEnableFlowList, getEpNoByFlowNo, getSelectorList } from '@/services/flow'
 import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import LeftInput from '@/components/LeftInput'
-import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
-import { platformEnum, platform } from '@/utils'
+import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
+import { platform, platformEnum } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { isCanOption } from '@/utils/member'
 import * as metric from '@/utils/metric'
+import { layout2, NODE_NAME_TYPE, RESULTCODE_TYPE } from '@/views/config/dataType'
+import FlowDescView from '@/views/flow/component'
+import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import { cloneDeep, debounce } from 'lodash-es'
+import './index.ctc.css'
+import './index.scss'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 const customLayout = {
   labelCol: {
     span: 4,
@@ -258,7 +227,9 @@ function Detail(props) {
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.DECISION == data.nodeData.type) {
-            return data.busiData.desc || '决策'
+            return data.busiData.desc
+              ? data.busiData.desc + '(' + data.busiData.riskLevel + ')'
+              : '决策'
           } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
             return data.busiData.desc || '路由'
           } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
@@ -398,6 +369,8 @@ function Detail(props) {
           title: `流组件校验错误`,
           content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
         })
+        hideLoading()
+
         return
       }
     }
@@ -833,6 +806,18 @@ function Detail(props) {
     setCurrentNode(newdata)
   }
 
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
+  })
   // 点击抽屉弹窗的保存按钮
   const onOK = async () => {
     //验证form表单中项
@@ -863,17 +848,22 @@ function Detail(props) {
     // "{\"listNo\":\"huatest123\",\"dataMap.customer_account\":\"$risk_message\",\"ttl\":\"2d\",\"listHitDetail\":\"4\"}"
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+
+        nodeId,
       })
     } else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理
@@ -882,6 +872,7 @@ function Detail(props) {
 
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION}_${Date.now()}`,
+        // desc: desc + '(' + riskLevel + ')',
         desc,
         result,
         riskLevel,
@@ -889,8 +880,8 @@ function Detail(props) {
         actions,
         pushActionCodes,
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
 
   const handleActionSearch = debounce(async (value) => {

@@ -44,6 +44,8 @@ import './list.ctc.css'
 import './list.less'
 import ByPassResWithChart from '../report/components/ByPassResWithChart'
 import ByPassRes from '../report/components/ByPassRes'
+import DiffCompare from './components/DiffCompare'
+import DiffViewer from './components/DiffViewer'
 
 //是否从发布管理进来的
 
@@ -761,6 +763,9 @@ class List extends MyBasePage {
         //     isDiffTime = true
         //   }
         // }
+        if (epNos && epNos?.length > 0 && bypassDiffTime) {
+          isDiffTime = true
+        }
       } catch (error) {
         customClog({
           type: 'error',
@@ -861,6 +866,8 @@ class List extends MyBasePage {
       loading: false,
       recordClickState: newClickState, //设置规则差异被点击过
     })
+    const { code, message, body } = result
+    const { leftGraphVersion, rightGraphJson } = body || {}
     if (result.code == '0') {
       let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
@@ -928,12 +935,37 @@ class List extends MyBasePage {
         )
         diffList.push(table)
       }
-      ModalView.show({
-        title: '版本差异详情',
-        width: '70%',
-        isButtonShow: false,
-        content: diffList,
-      })
+
+      if (leftGraphVersion) {
+        ModalView.show({
+          title: '版本差异详情（左生产，右旁路）',
+          width: '100%',
+          height: '100%',
+          isButtonShow: false,
+          content: (
+            <div>
+              <DiffCompare
+                details={body}
+                ruleNo={ruleNo}
+                ruleVersion={ruleVersion}
+                ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      } else {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '90%',
+          isButtonShow: false,
+          // content: diffList,
+          content: (
+            <div>
+              <DiffViewer details={body} diffDesc={diffDesc} />
+            </div>
+          ),
+        })
+      }
     } else {
       WarningView({
         title: '差异结果',
@@ -1142,6 +1174,7 @@ class List extends MyBasePage {
             onOk: async () => await this.onByPassOk('VERIFY_FAIL'),
           })
         } else if (verStatus == 'VERIFIED') {
+          // 判断旁路时间是否小于10分钟
           ConfirmView({
             title: '操作提示',
             content: <div className="mt20 cFF0000">旁路拒绝率和生产拒绝率差异较大，不允许发布</div>,
@@ -1178,7 +1211,9 @@ class List extends MyBasePage {
     if (isDiffTime) {
       content = (
         <>
-          <div className="info-waring cFF0000">旁路时间过短，请确认无问题后再发布！！！</div>
+          <div className="info-waring cFF0000">
+            旁路时间不足十分钟,需要增加复审流程,确认后发布单将流转至待审核状态。
+          </div>
           {'确认后发布单将流转至待审核状态。'}
         </>
       )
@@ -1591,7 +1626,7 @@ class List extends MyBasePage {
           // 旁路验证任务详情 查看弹窗
           childElem = (
             <ModalView
-              title={`${this.pageTitle}详情`}
+              title={`${currentTar?.releaseTarNo} ${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
               ref={this.MyModalRef}>
@@ -1682,7 +1717,7 @@ class List extends MyBasePage {
           //旁路验证任务页面进入的
           childElem = (
             <ModalView
-              title={`${this.pageTitle}详情`}
+              title={`${currentTar?.releaseTarNo} ${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
               ref={this.MyModalRef}>

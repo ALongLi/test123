@@ -34,12 +34,20 @@ class Index extends BasePage {
     // console.log(this.props)
   }
   render() {
-    const { type, details} = this.state
+    const { type, details } = this.state
     return (
       <div className="main-con">
         {/* <h3 className="main-title">{`视图编辑`}</h3> */}
 
-        {details && <TableList {...this.props} type={type} details={details}></TableList>}
+        {details && (
+          <TableList
+            {...this.props}
+            type={type}
+            details={{
+              configMark: 'Normal',
+              ...details,
+            }}></TableList>
+        )}
       </div>
     )
   }

@@ -15,7 +15,7 @@ import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
 
-function asyncModal({ title, content }) {
+export function asyncModal({ title, content }) {
   return new Promise(function (resolve) {
     Modal.confirm({
       title,
@@ -364,7 +364,12 @@ function TableListNew(props) {
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
             if (
-              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit', 'B00000029', 'FP30607'])
+              isCanOption(roles, [
+                'attribute_dict:edit',
+                'attribute_dict_complex:edit',
+                'B00000029',
+                'FP30607',
+              ])
             ) {
               arr.push(
                 <Button
@@ -384,9 +389,9 @@ function TableListNew(props) {
           },
         }}
         manualRequest={false}
-      // scroll={{
-      //   x: 1300,
-      // }}
+        // scroll={{
+        //   x: 1300,
+        // }}
       ></ProTable>
       <EditUser
         type={type}

@@ -104,3 +104,20 @@ export function debounce(func, delayTime) {
 export function isFullScreen() {
   return document.fullscreenElement !== null
 }
+
+/**
+ * 获取用户信息。
+ * @deprecated 请使用 {@link fetchUser} 替代。
+ * @returns {Object} 用户信息对象。
+ */
+export function getUser() {
+  // 旧实现
+}
+
+/**
+ * 获取用户信息。
+ * @returns {Object} 用户信息对象。
+ */
+function fetchUser() {
+  // 新实现
+}

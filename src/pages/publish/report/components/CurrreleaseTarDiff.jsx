@@ -7,6 +7,7 @@ import GraphDiffModal from './GraphDiffModal'
 import './index.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import ReactDiffViewer from 'react-diff-viewer-esm'
+import { isTeant } from '@/utils'
 
 export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff, rightDiff }) {
   const { reportDetails, functionContextLossDetails } = siteReport
@@ -259,92 +260,103 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
     {
       title: '生产事件ID',
       dataIndex: 'originEventId',
-      render: (value, row) => (
-        <a
-          href={`/event-query/detailsView?eventId=${row?.originEventId}`}
-          target="_blank"
-          rel="noreferrer">
-          {row.originEventId}
-        </a>
-      ),
+      render: (value, row) => {
+        if (isTeant) {
+          return row.originEventId
+        }
+        return (
+          <a
+            href={`/event-query/detailsView?eventId=${row?.originEventId}`}
+            target="_blank"
+            rel="noreferrer">
+            {row.originEventId}
+          </a>
+        )
+      },
     },
     {
       title: '旁路事件ID',
       dataIndex: 'bypassEventId',
-      render: (value, row) => (
-        <a
-          href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
-          target="_blank"
-          rel="noreferrer">
-          {row.bypassEventId}
-        </a>
-      ),
+      render: (value, row) => {
+        if (isTeant) {
+          return row.bypassEventId
+        }
+        return (
+          <a
+            href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
+            target="_blank"
+            rel="noreferrer">
+            {row.bypassEventId}
+          </a>
+        )
+      },
     },
     // 标签租户不展示
     ...(!isRiskLabelTenant
       ? [
-        {
-          title: '分值（生产）',
-          dataIndex: 'onlineLevel',
-          width: 120,
-        },
-        {
-          title: '分值（旁路）',
-          dataIndex: 'bypassLevel',
-          width: 120,
-        },
-        // {
-        //   title: '差异原因',
-        //   dataIndex: 'originEventId',
-        //   render: (text, row) => (
-        //     <div className="flex">
-        //       <div className="w-[80px]">配置变更：</div>
+          {
+            title: '分值（生产）',
+            dataIndex: 'onlineLevel',
+            width: 120,
+          },
+          {
+            title: '分值（旁路）',
+            dataIndex: 'bypassLevel',
+            width: 120,
+          },
+          // {
+          //   title: '差异原因',
+          //   dataIndex: 'originEventId',
+          //   render: (text, row) => (
+          //     <div className="flex">
+          //       <div className="w-[80px]">配置变更：</div>
 
-        //       {row.reasonConfigs.map((item, index) => {
-        //         return (
-        //           <>
-        //             <span>
-        //               {item.typeDesc}
-        //               <a
-        //                 key="view"
-        //                 target="_blank"
-        //                 href={getDetailLink(item.configType, item.configName)}
-        //                 rel="noreferrer">
-        //                 {item.configName}
-        //               </a>
-        //             </span>
-        //           </>
-        //         )
-        //       })}
-        //     </div>
-        //   ),
-        // },
-        {
-          title: '差异明细',
-          dataIndex: 'originEventId',
-          fixed: 'right',
-          width: 150,
-          render: (text, row) => (
-            <a
-              onClick={async () => {
-                const { originEventId, bypassEventId } = row
-                await onRowLikeDiff(
-                  {
-                    ...row,
-                    orginEventId: originEventId,
-                  },
-                  {
-                    target: {
-                      className: 'lookrow',
+          //       {row.reasonConfigs.map((item, index) => {
+          //         return (
+          //           <>
+          //             <span>
+          //               {item.typeDesc}
+          //               <a
+          //                 key="view"
+          //                 target="_blank"
+          //                 href={getDetailLink(item.configType, item.configName)}
+          //                 rel="noreferrer">
+          //                 {item.configName}
+          //               </a>
+          //             </span>
+          //           </>
+          //         )
+          //       })}
+          //     </div>
+          //   ),
+          // },
+          {
+            title: '差异明细',
+            dataIndex: 'originEventId',
+            fixed: 'right',
+            width: 150,
+            render: (text, row) => (
+              <a
+                onClick={async () => {
+                  const { originEventId, bypassEventId } = row
+                  await onRowLikeDiff(
+                    {
+                      ...row,
+                      orginEventId: originEventId,
                     },
-                  }
-                )
-              }}>
-              查看
-            </a>
-          ),
-        }
-      ] : []),
+                    {
+                      target: {
+                        className: 'lookrow',
+                      },
+                    }
+                  )
+                }}>
+                查看
+              </a>
+            ),
+          },
+        ]
+      : []),
     {
       title: '差异分析路径',
       dataIndex: 'originEventId',
@@ -378,14 +390,19 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
     {
       title: '旁路事件ID',
       dataIndex: 'bypassEventId',
-      render: (value, row) => (
-        <a
-          href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
-          target="_blank"
-          rel="noreferrer">
-          {row.bypassEventId}
-        </a>
-      ),
+      render: (value, row) => {
+        if (isTeant) {
+          return row.bypassEventId
+        }
+        return (
+          <a
+            href={`/event-query/detailsView?eventId=${row?.bypassEventId}`}
+            target="_blank"
+            rel="noreferrer">
+            {row.bypassEventId}
+          </a>
+        )
+      },
     },
   ]
   if (ruleType == '函数错误') {
@@ -465,7 +482,7 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
           setModalVisible(false)
         }}
         footer={false}
-        zIndex={1001}>
+        zIndex={90}>
         <div className="of_auto">
           <Table
             dataSource={sampleDataSource}

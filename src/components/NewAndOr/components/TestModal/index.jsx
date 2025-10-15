@@ -2,15 +2,11 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Input, message, Button, Modal, Radio, Table, Space } from 'antd'
 import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
 import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import {
-  subtrfixGraphData,
-  filterGraphData,
-} from '../../util/check'
+import { subtrfixGraphData, filterGraphData } from '../../util/check'
 import { cloneDeep } from 'lodash-es'
 import { useSetState } from 'ahooks'
 import NewAndOr from '@/components/NewAndOr'
 import './index.scss'
-
 
 export default function Index(props) {
   const { configNo, configType, configVersion, masterFlowNo, closeCallback, testModalData } = props
@@ -22,10 +18,12 @@ export default function Index(props) {
 
   const [dataSource, setDataSource] = useState(() => {
     const defaultId = Date.now().toString()
-    return [{
-      id: defaultId,
-      params: ``,
-    }]
+    return [
+      {
+        id: defaultId,
+        params: ``,
+      },
+    ]
   })
 
   // 跟踪校验错误
@@ -36,8 +34,10 @@ export default function Index(props) {
   // 原因:当粘贴大报文至params输入框时，浏览器主线程被阻塞，即使我用了flushSync方法，按钮的禁用无法立即生效，存在非常明显的延迟，在这段延迟的时间内，用户是可以点击按钮的
   // setState永远是异步的，且react批量更新状态，导致UI更新进一步延迟，故直接操作Dom了
   const operateButtonDisabled = (disabled) => {
-    const buttons = document.querySelectorAll('.ant-modal-footer .ant-btn-primary, .operate-test-button')
-    buttons.forEach(btn => {
+    const buttons = document.querySelectorAll(
+      '.ant-modal-footer .ant-btn-primary, .operate-test-button'
+    )
+    buttons.forEach((btn) => {
       if (disabled) {
         btn.disabled = true
         // 移除启用类，添加禁用类
@@ -54,14 +54,12 @@ export default function Index(props) {
 
   // 处理大报文输入时的更新
   const handleLargeParamsChange = (rowKey, value) => {
-
     // 立即禁用按钮 - 直接操作DOM，无延迟
     operateButtonDisabled(true) // 立即禁用按钮
 
-
     // 清除该行的校验错误
     if (validationErrors[rowKey]) {
-      setValidationErrors(prev => {
+      setValidationErrors((prev) => {
         const newErrors = { ...prev }
         delete newErrors[rowKey]
         return newErrors
@@ -69,13 +67,13 @@ export default function Index(props) {
     }
 
     // 更新dataSource
-    setDataSource(prevDataSource => {
+    setDataSource((prevDataSource) => {
       const newDataSource = [...prevDataSource]
-      const targetIndex = newDataSource.findIndex(item => item.id === rowKey)
+      const targetIndex = newDataSource.findIndex((item) => item.id === rowKey)
       if (targetIndex !== -1) {
         newDataSource[targetIndex] = {
           ...newDataSource[targetIndex],
-          params: value
+          params: value,
         }
       }
       return newDataSource
@@ -87,11 +85,8 @@ export default function Index(props) {
     }, 50)
   }
 
-
-
   // 添加一行 测试case
   const handleAddTestCase = () => {
-    
     const newId = Date.now().toString()
     const newRecord = {
       id: newId,
@@ -99,25 +94,24 @@ export default function Index(props) {
     }
 
     // 手动更新dataSource
-    setDataSource(prevDataSource => {
+    setDataSource((prevDataSource) => {
       const newDataSource = [...prevDataSource, newRecord]
       return newDataSource
     })
-
   }
 
   // 删除一行
   const handleDeleteTestCase = (record) => {
     // 清除该行的校验错误
-    setValidationErrors(prev => {
+    setValidationErrors((prev) => {
       const newErrors = { ...prev }
       delete newErrors[record.id]
       return newErrors
     })
 
     // 更新dataSource，移除指定记录
-    setDataSource(prevDataSource => {
-      const newDataSource = prevDataSource.filter(item => item.id !== record.id)
+    setDataSource((prevDataSource) => {
+      const newDataSource = prevDataSource.filter((item) => item.id !== record.id)
       return newDataSource
     })
   }
@@ -127,8 +121,6 @@ export default function Index(props) {
       handleTest()
     }
   }, [testModalData.isOpen])
-
-
 
   const handleTest = async () => {
     const { code, message, graphJSON } = testModalData.data
@@ -167,7 +159,7 @@ export default function Index(props) {
   const handleOk = async () => {
     // 校验params不能为空
     const errors = {}
-    dataSource.forEach(item => {
+    dataSource.forEach((item) => {
       if (!item.params || item.params.trim() === '') {
         errors[item.id] = '此项为必填项'
       }
@@ -203,7 +195,6 @@ export default function Index(props) {
     }
     const newdatasource = cloneDeep(dataSource)
     setDataSource(newdatasource)
-
   }
 
   const handleCancel = () => {
@@ -217,12 +208,12 @@ export default function Index(props) {
     operateButtonDisabled(true)
 
     const id = Date.now().toString()
-    setDataSource(prevDataSource => {
+    setDataSource((prevDataSource) => {
       return [...prevDataSource, { ...row, id }]
     })
 
-     // 使用 setTimeout 确保状态更新完成后再启用按钮
-     setTimeout(() => {
+    // 使用 setTimeout 确保状态更新完成后再启用按钮
+    setTimeout(() => {
       operateButtonDisabled(false)
     }, 50)
   }
@@ -230,7 +221,12 @@ export default function Index(props) {
   const handleTestChange = ({ target: { value } }) => {
     setTestType(value)
     // 清空数据源
-    setDataSource([])
+    setDataSource([
+      {
+        id: Date.now().toString(),
+        params: value === 1 ? inputParams : '',
+      },
+    ])
     // 清除校验错误
     setValidationErrors({})
   }
@@ -246,7 +242,6 @@ export default function Index(props) {
       // setVisible(false)
     }
   }
-
 
   const columns = [
     {
@@ -287,7 +282,6 @@ export default function Index(props) {
       render: (_, record) => {
         return <span>{record?.result || '-'}</span>
       },
-
     },
     {
       title: 'traceLog',
@@ -326,11 +320,12 @@ export default function Index(props) {
                   />
                 ),
               })
-            }}
-          >
+            }}>
             点击查看
           </Button>
-        ) : <>-</>
+        ) : (
+          <>-</>
+        )
       },
     },
     {
@@ -339,22 +334,16 @@ export default function Index(props) {
       align: 'center',
       render: (_, record) => (
         <Space>
-          <Button
-            type="link"
-            onClick={() => handleCopy(record)}
-            className="operate-test-button"
-          >
+          <Button type="link" onClick={() => handleCopy(record)} className="operate-test-button">
             复制
           </Button>
           <Button
             type="link"
             onClick={() => handleDeleteTestCase(record)}
             className="operate-test-button"
-            style={{ color: '#ff4d4f' }}
-          >
+            style={{ color: '#ff4d4f' }}>
             删除
           </Button>
-
         </Space>
       ),
     },
@@ -388,7 +377,7 @@ export default function Index(props) {
       dataIndex: 'result',
       width: '100px',
       render: (_, { result }) => {
-        return ('' + result?.finalResult) || '-'
+        return '' + result?.finalResult || '-'
       },
     },
     {
@@ -500,11 +489,10 @@ export default function Index(props) {
             <Button
               type="dashed"
               block
-              className='operate-test-button'
+              className="operate-test-button"
               onClick={() => {
                 handleAddTestCase()
-              }}
-            >
+              }}>
               添加测试case
             </Button>
           </div>
@@ -519,8 +507,7 @@ export default function Index(props) {
         onCancel={() => {
           setTestHisBody({ visible: false, data: [] })
         }}
-        zIndex={1000}
-      >
+        zIndex={1000}>
         <Table
           headerTitle=""
           rowKey="updateAt"

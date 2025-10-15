@@ -24,4 +24,5 @@ const multiplePlatformText = {
   },
 }
 
+
 export default multiplePlatformText

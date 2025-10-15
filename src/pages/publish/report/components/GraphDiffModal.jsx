@@ -1,4 +1,4 @@
-import { Modal, Popconfirm } from 'antd'
+import { Card, Col, Modal, Popconfirm, Row } from 'antd'
 
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { diffGraph, getNodeVersionCompare } from '@/services/bypass'
@@ -15,6 +15,11 @@ import { centerGraph, customizedToolBar } from './ToolBar'
 import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import { isFullScreen } from '@/utils'
+import DiffCompare from '../../list/components/DiffCompare'
+import NewAndOr from '@/components/NewAndOr'
+import BypassIndicatorRuleCompare from '../../list/components/BypassIndicatorRuleCompare'
+import DiffViewer from '../../list/components/DiffViewer'
+import { common } from '@/config/qconfig/common'
 
 const formatDiffValue = (value) => {
   if (value == null) return ''
@@ -239,25 +244,34 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
       } = itemData
 
       let compareList = [...compareItems]
+      let body = {}
       if (isVersionDiff) {
         // 有版本差异
-        const { body } = await getNodeVersionCompare({
+        const res = await getNodeVersionCompare({
           eventPoint: eventPointRef.current,
           nodeType,
           nodeName,
           leftVersion: onlineVersion,
           rightVersion: bypassVersion,
         })
+
+        body = res.body
         const { leftValue, rightValue } = body
         const leftScriptBody = leftValue?.scriptBody
         const rightScriptBody = rightValue?.scriptBody
         delete leftValue?.scriptBody
         delete rightValue?.scriptBody
-        compareList.push({
-          title: '配置差异',
-          leftValue: leftValue,
-          rightValue: rightValue,
-        })
+
+        if (nodeType == 'fastRule') {
+          // 快速规则节点高亮差异了
+          compareList.push({
+            title: '配置差异',
+            type: 'fastRule',
+            details: body,
+            leftValue: leftValue,
+            rightValue: rightValue,
+          })
+        }
 
         if (leftScriptBody || rightScriptBody) {
           compareList.push({
@@ -268,71 +282,132 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           })
         }
       }
-      Modal.info({
-        title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
-        width: '80%',
-        zIndex: 1015,
-        getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
-        forceRender: true,
+      const { leftGraphVersion } = body
+      if (leftGraphVersion == 1) {
+        Modal.info({
+          title:
+            nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比（左生产，右旁路）',
+          width: '80%',
+          // zIndex: 91,
+          getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
+          forceRender: true,
 
-        content: (
-          <>
-            {/* <DiffEditor
-              original={JSON.stringify(compareValues.leftValue, null, 2)}
-              modified={JSON.stringify(compareValues.rightValue, null, 2)}></DiffEditor> */}
-            {/* <div className="mb20 diffBorder ofa mah500">
-              <ReactDiffViewer
-                leftTitle={`${diffDesc[key] || key}(线上)`}
-                rightTitle={`${diffDesc[key] || key}(旁路)`}
-                showDiffOnly={false}
-                oldValue={past}
-                newValue={current}
+          content: (
+            <div>
+              <DiffCompare
+                details={body}
+                // ruleNo={ruleNo}
+                // ruleVersion={ruleVersion}
+                // ruleCartType={ruleCartType}
               />
-            </div> */}
-            {compareList.map((item, i) => {
-              if (item.type === 'code') {
+            </div>
+          ),
+        })
+      }
+      //
+      else if (leftGraphVersion == 2) {
+        Modal.info({
+          title:
+            nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比（左生产，右旁路）',
+          width: '80%',
+          // zIndex: 91,
+          getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
+          forceRender: true,
+
+          content: (
+            <div>
+              <BypassIndicatorRuleCompare
+                details={body}
+                // ruleNo={ruleNo}
+                // ruleVersion={ruleVersion}
+                // ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      }
+      //
+      else {
+        Modal.info({
+          title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
+          width: '90%',
+          // zIndex: 1015,
+          getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
+          forceRender: true,
+
+          content: (
+            <>
+              {compareList.map((item, i) => {
+                if (item.type === 'code') {
+                  return (
+                    <div className="overflow-auto max-h-[200px]" key={item.title}>
+                      <DiffEditor
+                        original={formatDiffValue(item.leftValue)}
+                        modified={formatDiffValue(item.rightValue)}></DiffEditor>
+                    </div>
+                  )
+                }
+                if (item.type === 'fastRule') {
+                  return (
+                    <Card title="配置差异" key={item.title} className="mt-[20px] ">
+                      <DiffViewer details={item.details} diffDesc={common.diffDesc} />
+                    </Card>
+                  )
+                  // returnmerge (
+                  //   <Row gutter={24} key={item.title}>
+                  //     <Col span={12} style={{ overflowY: 'auto' }}>
+                  //       <NewAndOr
+                  //         data={item.leftValue}
+                  //         // nodeType={clickNode?.leftData?.nodeData?.type}
+                  //         // masterFlowNo={details.masterDecisionFlowNo}
+                  //         // configNo={ruleNo}
+                  //         // configVersion={ruleVersion}
+                  //         configType="flowNode"
+                  //         showTips={false}
+                  //         highlightID={[]}
+                  //         mode="diff"
+                  //       />
+                  //     </Col>
+                  //     <Col span={12} style={{ overflowY: 'auto' }}>
+                  //       <NewAndOr
+                  //         data={item.rightValue}
+                  //         // nodeType={clickNode?.leftData?.nodeData?.type}
+                  //         // masterFlowNo={details.masterDecisionFlowNo}
+                  //         // configNo={ruleNo}
+                  //         // configVersion={ruleVersion}
+                  //         configType="flowNode"
+                  //         showTips={false}
+                  //         highlightID={[]}
+                  //         mode="diff"
+                  //       />
+                  //     </Col>
+                  //   </Row>
+                  // )
+                }
                 return (
                   <div className="overflow-auto max-h-[200px]" key={item.title}>
-                    <DiffEditor
-                      original={formatDiffValue(item.leftValue)}
-                      modified={formatDiffValue(item.rightValue)}></DiffEditor>
-                  </div>
-                )
-              }
-              return (
-                <div className="overflow-auto max-h-[200px]" key={item.title}>
-                  <ReactDiffViewer
-                    leftTitle={item.title + `（生产）`}
-                    rightTitle={item.title + `（旁路）`}
-                    showDiffOnly={false}
-                    styles={{
-                      height: '200px',
-                    }}
-                    oldValue={formatDiffValue(item.leftValue)}
-                    newValue={formatDiffValue(item.rightValue)}
-                  />
+                    <ReactDiffViewer
+                      leftTitle={item.title + `（生产）`}
+                      rightTitle={item.title + `（旁路）`}
+                      showDiffOnly={false}
+                      styles={{
+                        height: '200px',
+                      }}
+                      oldValue={formatDiffValue(item.leftValue)}
+                      newValue={formatDiffValue(item.rightValue)}
+                    />
 
-                  {/* <DiffEditor
+                    {/* <DiffEditor
                     original={formatDiffValue(item.leftValue)}
                     modified={formatDiffValue(item.rightValue)}></DiffEditor> */}
-                </div>
-              )
-            })}
-            {/* <div className="overflow-auto max-h-[200px]">
-              <ReactDiffViewer
-                leftTitle={`leftValue`}
-                rightTitle={`rightValue`}
-                showDiffOnly={false}
-                styles={{
-                  height: '200px',
-                }}
-                oldValue={JSON.stringify(compareValues.leftValue, null, 2)}
-                newValue={JSON.stringify(compareValues.rightValue, null, 2)}
-              />
-            </div> */}
-          </>
-        ),
-      })
+                  </div>
+                )
+              })}
+            </>
+          ),
+        })
+      }
+
       // console.log('双击节点', itemData)
       // TODO 对比差异
       // console.log('查询表单里的节点类型', typeEnumRef.current.graphNodeTypeEnum)
@@ -503,7 +578,7 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           setTracelogVisible(false)
         }}
         footer={false}
-        zIndex={1005}>
+        zIndex={100}>
         <div className="of_auto blood_detail">
           {/* <Card title="血缘详情" className="blood_detail"> */}
           <div className="relative blood-graph-container">

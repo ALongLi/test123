@@ -13,6 +13,7 @@ import { save, getSaveSelectOption } from '@/services/cp-manager/data-merge'
 
 import { useAsyncEffect } from 'ahooks'
 import './index.scss'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -35,7 +36,7 @@ const Details = (props) => {
     props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
   // 缓存-数据合并
   // 数据合并配置保存页面下拉
   const [inputDataSource, setInputDataSource] = useState(defaultOption)
@@ -44,7 +45,7 @@ const Details = (props) => {
    * @param {*} values
    */
   const submit = async (values) => {
-   const andOrData=await andOrRef.current.getData()
+    const andOrData = await andOrRef.current.getData()
     if (andOrData.code === '-1') {
       notification['warning']({
         message: '条件表达式验证错误',
@@ -57,7 +58,12 @@ const Details = (props) => {
       conditionExpression: andOrData.graphJSON,
     })
   }
-  const handleSubmit = async (values) => {
+  const handleSubmit = replaceAndOrSubmit(async (values, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+
+      return false
+    }
     // Loading.show({ content: '正在处理', isShowCancel: true, needMask: true })
     let res = await save({
       ...values,
@@ -76,7 +82,7 @@ const Details = (props) => {
         key: 'error',
       })
     }
-  }
+  })
   /**
    * 接入点变化
    */
