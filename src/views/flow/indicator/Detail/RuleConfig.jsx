@@ -67,13 +67,13 @@ export default function RuleConfig(props) {
   const actionRef = useRef()
   const [operResult, setOperResult] = useState(() => initoperResult)
 
-  useAsyncEffect(async () => {
-    if (!operResult) {
-      const operResult = await getOperators()
+  // useAsyncEffect(async () => {
+  //   if (!operResult) {
+  //     const operResult = await getOperators()
 
-      setOperResult(operResult)
-    }
-  }, [])
+  //     setOperResult(operResult)
+  //   }
+  // }, [])
   return (
     <>
       <ProFormList

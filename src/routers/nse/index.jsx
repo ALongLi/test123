@@ -42,7 +42,7 @@ import systemRouter from './nse-system'
         ],
         children: []
       }
-  权限中配置项说明 
+  权限中配置项说明
   1.path是它的路径，如果有值，则会在地址栏中拼上
     比如父菜单叫user, 子菜单叫id, 则拼出来是  user/id
   2.如果父菜单path是空，则不体现在url上
@@ -70,4 +70,4 @@ if (pathname == '/') {
   nseRouteList = systemRouter
 }
 
-export  {nseRouteList,isStrategyRouter}
+export { nseRouteList, isStrategyRouter }

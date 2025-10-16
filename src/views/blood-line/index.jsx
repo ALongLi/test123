@@ -7,7 +7,7 @@ import { getBloodLine, queryAssociateFlow } from '@/services/blood-line'
 import { getEnumMap, getEnumList } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
-import { Button, Col, Form, Input, Row, Select, Modal, Tree,Tooltip } from 'antd'
+import { Button, Col, Form, Input, Row, Select, Modal, Tree, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { ProFormSelect } from '@ant-design/pro-form'
@@ -126,8 +126,16 @@ export default function Index(props) {
       width: 300,
       render: (_, { epNos }) => {
         const content = epNos?.join(',') || ''
-        return content.length != 0 ? <CollapseText content={content} maxLength={50} style={{ maxWidth: '300px', whiteSpace: 'normal', wordBreak: 'break-all' }} /> : <></>
-      }
+        return content.length != 0 ? (
+          <CollapseText
+            content={content}
+            maxLength={50}
+            style={{ maxWidth: '300px', whiteSpace: 'normal', wordBreak: 'break-all' }}
+          />
+        ) : (
+          <></>
+        )
+      },
     },
     {
       title: '更新人',
@@ -142,31 +150,41 @@ export default function Index(props) {
       width: 300,
       render: (_, record) => {
         let arr = [
-            <a key="view" 
-              target="_blank"  
-              href={getDetailLink(record.type, record.name)}
-              rel="noreferrer">
-              查看
-            </a>,
+          <a
+            key="view"
+            target="_blank"
+            href={getDetailLink(record.type, record.name)}
+            rel="noreferrer">
+            查看
+          </a>,
           <Button
             key="nodeBlood"
             type="text"
             style={{ color: '#1890ff', padding: '0px' }}
             onClick={() => {
               const { type, name, eventPoint } = record.aliasName
-              window.open(`/feature-manage/blood-line/list?nodeType=${type}&ruleNo=${name}&eventPoint=${eventPoint}`)
-            }}
-          >查看节点血缘</Button>,
-
-          ...record?.associateFlow ? [<Button
-            key="open"
-            type="text"
-            style={{ color: '#1890ff', padding: '0px' }}
-            onClick={() => {
-              openBloodModal(record.type, record.name)
+              window.open(
+                `/feature-manage/blood-line/list?nodeType=${type}&ruleNo=${name}&eventPoint=${
+                  eventPoint ? eventPoint : ''
+                }`
+              )
             }}>
-            查看决策流血缘
-          </Button>] : []
+            查看节点血缘
+          </Button>,
+
+          ...(record?.associateFlow
+            ? [
+                <Button
+                  key="open"
+                  type="text"
+                  style={{ color: '#1890ff', padding: '0px' }}
+                  onClick={() => {
+                    openBloodModal(record.type, record.name)
+                  }}>
+                  查看决策流血缘
+                </Button>,
+              ]
+            : []),
         ]
         return arr
       },
@@ -217,22 +235,22 @@ export default function Index(props) {
               <Input />
             </Form.Item>
           </Col>
-          <Col span={8} key="CPNoCol" >
+          <Col span={8} key="CPNoCol">
             <Form.Item noStyle dependencies={['nodeType']}>
               {({ getFieldValue }) => {
-                return getFieldValue('nodeType') === 'attribute' && (
-                  <ProFormSelect
-                    name='eventPoint'
-                    label="接入点"
-                    showSearch
-                    options={eventPointRiskEnum}
-                  />
+                return (
+                  getFieldValue('nodeType') === 'attribute' && (
+                    <ProFormSelect
+                      name="eventPoint"
+                      label="接入点"
+                      showSearch
+                      options={eventPointRiskEnum}
+                    />
+                  )
                 )
               }}
             </Form.Item>
           </Col>
-
-
         </Row>
         <Row>
           <Col span={24} style={{ textAlign: 'center', marginTop: '20px' }}>
