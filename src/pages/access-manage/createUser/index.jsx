@@ -25,7 +25,7 @@ function Detail({ goto, query, roles, userInfo }) {
   const { account, userName } = userInfo
   const tenantDomain = useRouteLoaderData('root-layout') || {}
   const { rsk_tenant_id = '', tenantList } = tenantDomain // 当前token中的租户id
-  const { tenantId } = useParams() // 获取路由参数 当前路由
+  const { tenantId, system } = useParams() // 获取路由参数 当前路由
   const formRef = useRef()
   console.log('rsk_tenant_id', tenantDomain, rsk_tenant_id)
   console.log('tenantId', tenantId)
@@ -34,7 +34,7 @@ function Detail({ goto, query, roles, userInfo }) {
   useAsyncEffect(async () => {
     if (rsk_tenant_id === tenantId) {
       setTimeout(() => {
-        const permissionSite = getOpenSite('permission', getEnv()) + 'nse/finance'
+        const permissionSite = getOpenSite('permission', getEnv()) + system + '/' + tenantId
         window.location.href = permissionSite
       }, 1000)
     } else if (tenantIdList?.includes(tenantId)) {
