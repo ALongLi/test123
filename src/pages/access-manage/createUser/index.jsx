@@ -1,20 +1,14 @@
-import { Button, Card, Checkbox, Col, Form, message, Modal, Row, Space } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import {
-  ExclamationCircleOutlined,
-
-} from '@ant-design/icons'
-import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
-import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import { withNavigation } from '@/components/BasePage'
+import { getOpenSite } from '@/config/website'
+import { getTenantGenerate } from '@/services/tenant/tenAndUser'
 import { saveUserAdd } from '@/services/userGroup'
-import { getTenantUserInfo } from '@/services/common'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { isCanOption } from '@/components/AuthWrapper/index'
-import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
+import { Button, Card, Col, Form, Modal, Row, Space } from 'antd'
+import { useEffect, useRef } from 'react'
+import { useParams, useRouteLoaderData } from 'react-router-dom'
 
-const FormItem = Form.Item
 const layout = {
   labelCol: {
     span: 3,
@@ -23,34 +17,35 @@ const layout = {
     span: 10,
   },
 }
-const customLayout = {
-  labelCol: {
-    span: 3,
-  },
-  wrapperCol: {
-    span: 20,
-  },
-}
+
 function Detail({ goto, query, roles, userInfo }) {
   const [form] = Form.useForm()
 
   const { account, userName } = userInfo
   const tenantDomain = useRouteLoaderData('root-layout') || {}
-  const { rsk_tenant_id = '', tenantList} = tenantDomain // 当前token中的租户id
+  const { rsk_tenant_id = '', tenantList } = tenantDomain // 当前token中的租户id
   const { tenantId } = useParams() // 获取路由参数 当前路由
-  let location = useLocation()
   const formRef = useRef()
-  console.log('rsk_tenant_id',tenantDomain, rsk_tenant_id)
+  console.log('rsk_tenant_id', tenantDomain, rsk_tenant_id)
   console.log('tenantId', tenantId)
-  const tenantIdList =  tenantList?.map(item => item?.tenantId);
+  const tenantIdList = tenantList?.map((item) => item?.tenantId)
 
   useAsyncEffect(async () => {
-    if(rsk_tenant_id === tenantId){
+    if (rsk_tenant_id === tenantId) {
       setTimeout(() => {
-        goto('/approval/permission/application')
+        // goto('/approval/permission/application')
+        const { subEnv, env } = window.SITE_ENV
+        const permissionSite = getOpenSite('permission', env) + 'nse/finance'
+        window.location.href = permissionSite
+        // if (env == 'pro') {
+        //   location.href = 'http://permissions.risk.ctripcorp.com/nse/finance'
+        // } else {
+        //   location.href =
+        //     `http://permissions.${subEnv || 'fat78'}.qa.nt.ctripcorp.com/` + 'nse/finance'
+        // }
       }, 1000)
-    }else if(tenantIdList?.includes(tenantId)){
-      console.log('tenantIdList', tenantIdList,tenantId)
+    } else if (tenantIdList?.includes(tenantId)) {
+      console.log('tenantIdList', tenantIdList, tenantId)
       const tenToken = await getTenantGenerate({ tenantId: tenantId })
       Modal.confirm({
         title: '确认前往角色申请页？',
@@ -65,18 +60,15 @@ function Detail({ goto, query, roles, userInfo }) {
           window.location.href = newOriginUrl + '/approval/permission/application'
           close()
         },
-        onCancel:async (close) => {
+        onCancel: async (close) => {
           const tenToken = await getTenantGenerate({ tenantId: tenantId })
           const newOriginUrl = trimUrl(window.location.href)
           window.location.href = newOriginUrl + '/approval/permission/application'
           close()
         },
       })
-     
-     
-   
     }
-  }, [rsk_tenant_id,tenantId])
+  }, [rsk_tenant_id, tenantId])
   function trimUrl(url) {
     // 使用 URL 对象解析传入的 URL 字符串
     const parsedUrl = new URL(url)
@@ -91,8 +83,6 @@ function Detail({ goto, query, roles, userInfo }) {
     })
   }, [account])
 
-
- 
   /**
    * 保存
    * @param {Object} values
@@ -105,9 +95,8 @@ function Detail({ goto, query, roles, userInfo }) {
       applyReason: applyReason,
       userId,
       userName,
-    
     }
-    const  res = await saveUserAdd(params)
+    const res = await saveUserAdd(params)
     if (res.code === '0') {
       Modal.confirm({
         title: '前往角色申请页',
@@ -121,26 +110,23 @@ function Detail({ goto, query, roles, userInfo }) {
           window.location.href = newOriginUrl + '/approval/permission/application'
           close()
         },
-        onCancel:async (close) => {
+        onCancel: async (close) => {
           const tenToken = await getTenantGenerate({ tenantId: tenantId })
           const newOriginUrl = trimUrl(window.location.href)
           window.location.href = newOriginUrl + '/approval/permission/application'
           close()
         },
       })
-     // message.success('您已提交该租户下用户申请，请等待管理员审批，审核通过后，请刷新页面。')
+      // message.success('您已提交该租户下用户申请，请等待管理员审批，审核通过后，请刷新页面。')
       // setTimeout(() => {
       //   goto('/approval/permission/application')
       // }, 1000)
-     
-    }else{
+    } else {
       Modal.error({
-       
         title: '操作失败',
-        content:<div>{res?.message || '请检查租户码'}</div>,
+        content: <div>{res?.message || '请检查租户码'}</div>,
         zIndex: 1100,
       })
-    
     }
   }
 
@@ -162,40 +148,31 @@ function Detail({ goto, query, roles, userInfo }) {
           title={
             <>
               <div>
-              用户信息
-              <span style={{ fontSize: 14, color: '#000' }}>
-                  ( 系统： nse )
-                </span>
+                用户信息
+                <span style={{ fontSize: 14, color: '#000' }}>( 系统： nse )</span>
                 <span style={{ fontSize: 14, color: '#000', marginLeft: 10 }}>
                   (租户：{tenantId || rsk_tenant_id})
                 </span>
               </div>
-              {((rsk_tenant_id === tenantId) || tenantIdList?.includes(tenantId)) && (
-                  <div
+              {(rsk_tenant_id === tenantId || tenantIdList?.includes(tenantId)) && (
+                <div
                   style={{
                     color: '#999',
                     fontSize: 14,
                     marginTop: 10,
-                  }}
-                >您当前已拥有系统用户权限，如需新增权限，请前往
-                <a
-                 key="view"
-                  onClick={() => {
-                    window.open(`/approval/permission/application`)
                   }}>
-                  权限申请页
-                </a>
-                
+                  您当前已拥有系统用户权限，如需新增权限，请前往
+                  <a
+                    key="view"
+                    onClick={() => {
+                      window.open(`/approval/permission/application`)
+                    }}>
+                    权限申请页
+                  </a>
                 </div>
-                )
-              
-              }
-
-
-              
+              )}
             </>
           }>
-          
           <Row>
             <Col span={24}>
               <ProFormText
@@ -215,10 +192,9 @@ function Detail({ goto, query, roles, userInfo }) {
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
-           
           </Row>
         </Card>
-        {(rsk_tenant_id != tenantId ) && 
+        {rsk_tenant_id != tenantId && (
           <Card title="申请原因">
             <Row>
               <Col span={24}>
@@ -231,15 +207,13 @@ function Detail({ goto, query, roles, userInfo }) {
               </Col>
             </Row>
           </Card>
-        }
-       
+        )}
 
         <div className="details_footer">
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
               {tenantId ? '提交申请' : '保存'}
             </Button>
-           
           </Space>
         </div>
       </ProForm>
