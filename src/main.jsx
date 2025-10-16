@@ -1,7 +1,16 @@
 // React 18
 // import ReactDOM from 'react-dom'
 import ReactDOM from 'react-dom/client'
+import VConsole from 'vconsole'
 
+const vConsole = new VConsole()
+// 或者使用配置参数进行初始化
+
+// 调用 console 方法输出日志
+console.log('Hello world')
+
+// 完成调试后，可销毁 vConsole
+// vConsole.destroy();
 // import { persistStore } from 'redux-persist'
 // import { PersistGate } from 'redux-persist/integration/react'
 // 汉化
