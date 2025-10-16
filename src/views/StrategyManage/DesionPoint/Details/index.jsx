@@ -132,8 +132,13 @@ export default function Details(props) {
                 ...fieldsValue,
                 descriptions: normalizedDescriptions,
             }
-            if (type === 'edit' && details?.id) {
-                payload.id = details.id
+            if (type === 'edit') {
+                if (details?.id) {
+                    payload.id = details.id
+                }
+                if (details?.ruleNo) {
+                    payload.ruleNo = details?.ruleNo
+                }
             }
             setSaving(true)
             const res = await riskLevelSave(payload)
