@@ -133,6 +133,18 @@ function TableList(props) {
           </a>
         )
 
+        if (isCanOption(roles, ['risk_level:edit', 'B00000062'])) {
+          arr.push(
+            <a
+              key="copy"
+              onClick={() => {
+                window.open(`/strategy-manage/decision-point/details?type=copy&ruleNo=${record.ruleNo}`, '_blank')
+              }}>
+              复制
+            </a>
+          )
+        }
+
         if (isCanOption(roles, ['risk_level:delete', 'B00000063'])) {
           arr.push(
             <a

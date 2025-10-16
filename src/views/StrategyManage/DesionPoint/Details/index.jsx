@@ -17,7 +17,7 @@ const { TextArea } = Input
 const { Option } = Select
 
 export default function Details(props) {
-    const { details = {}, goto } = props
+    const { details = {}, goto, type } = props
     const [form] = Form.useForm()
     const [formTable] = Form.useForm()
     const editorFormRefTP = useRef()
@@ -132,7 +132,7 @@ export default function Details(props) {
                 ...fieldsValue,
                 descriptions: normalizedDescriptions,
             }
-            if (details?.id) {
+            if (type === 'edit' && details?.id) {
                 payload.id = details.id
             }
             setSaving(true)
@@ -190,7 +190,7 @@ export default function Details(props) {
             <Form form={form} initialValues={{ ...details, descriptions: dataSourceDes }} layout="vertical">
                 <Card bordered={false} title="基础信息" style={{ marginBottom: 16 }}>
                     <Form.Item name="epNos" label="接入点">
-                        <Select mode="multiple" allowClear showSearch placeholder="请选择接入点，不选择则为所有接入点默认配置">
+                        <Select mode="multiple" allowClear showSearch placeholder="请选择接入点，不选择则为所有接入点默认配置" disabled={type === 'edit'}>
                             {Object.keys(eventPointSelectEnum || {}).map((v) => (
                                 <Option key={v} value={v}>
                                     {eventPointSelectEnum[v]?.text || v}
