@@ -235,7 +235,7 @@ function Details({ goto, query, roles }) {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('/tool/fulllink-cloud')
+              goto('/fulllink-cloud')
             }}>
             返回列表页
           </Button>

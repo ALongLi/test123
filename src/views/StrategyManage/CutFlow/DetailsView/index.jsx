@@ -223,7 +223,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('/tool/cutflow-rules')
+              goto('/cutflow-rules')
             }}>
             返回列表页
           </Button>

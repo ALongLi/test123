@@ -123,24 +123,24 @@ export function getTenantUserInfo(data) {
   })
 }
 // 获取所有引擎名单库编号
-export function getAllBwListNos(param) {
+export function getAllBwListNos(params) {
   return get({
     url: 'common/getNewAllBwListNos',
-    param,
+    params,
   })
 }
 // 获取名单库所有描述
-export async function getAllBwListNoDesc(param) {
+export async function getAllBwListNoDesc(params) {
   return get({
     url: `common/getAllBwListNoDesc`,
-    param,
+    params,
   })
 }
 // 获取引擎名单库维度
 export function getDimensionsByNo(listNo) {
   return get({
     url: 'common/getNewDimensionsByNo',
-    param: { listNo },
+    params: { listNo },
   })
 }
 //  获取所有风险域名(全量)
@@ -198,9 +198,9 @@ export function getNodeTypeSelectList(data) {
 }
 
 //通用下载接口，取了个挫名都挂在了feature下面
-export async function DownDetails(param) {
+export async function DownDetails(params) {
   return requestBlob({
-    url: `feature/importDetails/${param?.fileId}`,
+    url: `feature/importDetails/${params?.fileId}`,
     method: 'get',
     showMsg: true,
   })
@@ -229,12 +229,12 @@ export function getOfflineBlackTypes() {
   })
 }
 
-export async function getAllScenesForCPS(param) {
+export async function getAllScenesForCPS(params) {
   let list = [],
     map = {}
   const res = await post({
     url: 'common/getAllScenesInCps',
-    data: param,
+    data: params,
   })
   if (res.code == '0' && res.body.length > 0) {
     list = res.body
@@ -318,5 +318,23 @@ export function getFuzzyActions(text) {
     params: {
       text,
     },
+  })
+}
+
+// 脚本待下线替换
+export function replaceScript(data) {
+  return post({
+    url: 'common/replaceScript',
+    data,
+    showMsg: true,
+  })
+}
+
+// 表达式待下线替换
+export function replaceCondition(data) {
+  return post({
+    url: 'common/replaceCondition',
+    data,
+    showMsg: true,
   })
 }

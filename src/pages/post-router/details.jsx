@@ -6,7 +6,7 @@
  * @Description: 后置路由-详情
  */
 import { MyHocPage } from '@/components/BasePage'
-import { Button, Card, Col, Form, message, Modal, Row, Select, Space,notification } from 'antd'
+import { Button, Card, Col, Form, message, Modal, Row, Select, Space, notification } from 'antd'
 import { useRef, useState } from 'react'
 
 import { CodeEditor } from '@/components/CodeEditor'
@@ -20,6 +20,7 @@ import { checkQualified } from '@/utils/common'
 import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { useSelector } from 'react-redux'
+import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
 // import './index.less'
 const FormItem = Form.Item
 const { Option } = Select
@@ -193,8 +194,14 @@ function Index(props) {
   /**
    * 提交
    */
-  const onSubmit = async () => {
-    let vals = await form.validateFields()
+  const onSubmit = replaceSubmit(async (vals, replaceScript) => {
+    // let vals = await form.validateFields()
+    if (replaceScript) {
+      form.setFieldsValue({
+        scriptContent: replaceScript,
+      })
+      return
+    }
     let res = await save({
       ...details,
       ...vals,
@@ -202,16 +209,18 @@ function Index(props) {
     if (res.code === '0') {
       message.success('保存成功')
       goto('/post-routing')
-    }else if(res.code=='-5'){
+    } else if (res.code == '-5') {
       Modal.info({
-        title:"保存成功",
-        content:<div>
-          <div> {res.message} </div>
-         </div>,
-        onOk:()=>{
+        title: '保存成功',
+        content: (
+          <div>
+            <div> {res.message} </div>
+          </div>
+        ),
+        onOk: () => {
           goto('/post-routing')
-        }
-      })      
+        },
+      })
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -220,7 +229,7 @@ function Index(props) {
         key: 'error',
       })
     }
-  }
+  })
   return (
     <div>
       <ProForm

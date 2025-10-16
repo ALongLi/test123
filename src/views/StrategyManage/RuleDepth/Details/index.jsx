@@ -1,49 +1,46 @@
-import React, { useEffect, useRef, useState } from 'react'
 import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
   Button,
-  message,
-  notification,
-  Modal,
-  TreeSelect,
-  Popover,
+  Card,
+  Col,
+  Form,
+  Input,
   InputNumber,
+  message,
+  Modal,
+  notification,
+  Popover,
+  Row,
+  Select,
+  Space,
+  TreeSelect,
 } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 
-import { connect } from 'react-redux'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-import {
-  saveDeepRule,
-  getDeepRuleRelationData,
-  computeRuleLabel,
-  checkRuleExists,
-} from '@/services/strategy-manage/rule-depth'
-import { checkQualified } from '@/utils/common'
-import NewAndOr from '@/components/NewAndOr'
-import { paramsToActions, actionsToParams } from '../../utils'
-import ActionEditTable from '../../Components/ActionEditTable'
-import ActionPop from '../../Components/ActionPopover'
-import { actions } from '@/views/config/dataType'
-import { useAsyncEffect, useSetState } from 'ahooks'
-import styles from './index.module.scss'
-import './index.ctc.css'
-import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
-import { cloneDeep, debounce } from 'lodash-es'
-import { getFuzzyActions } from '@/services/common'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import { CodeEditor } from '@/components/CodeEditor'
+import LoadingButton from '@/components/LoadingButton'
+import NewAndOr from '@/components/NewAndOr'
+import { getFuzzyActions } from '@/services/common'
+import {
+  checkRuleExists,
+  computeRuleLabel,
+  getDeepRuleRelationData,
+  saveDeepRule,
+} from '@/services/strategy-manage/rule-depth'
+import { convertOfflineKeyToMap, platform, platformEnum } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import { cloneDeep, debounce } from 'lodash-es'
+import { connect } from 'react-redux'
+import { replaceAndOrSubmit } from '../../RuleSpeed/Details'
+import { actionsToParams, paramsToActions } from '../../utils'
+import './index.ctc.css'
+import styles from './index.module.scss'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
 const FormItem = Form.Item
-const { warning } = Modal
 const layout = {
   labelCol: {
     xs: { span: 9 },
@@ -54,17 +51,7 @@ const layout = {
     lg: { span: 10 },
   },
 }
-const formItemLayout2 = {
-  labelCol: {
-    xs: { span: 8 },
-    sm: { span: 2 },
-  },
-  wrapperCol: {
-    xs: { span: 16 },
-    sm: { span: 18 },
-  },
-}
-const { Option } = Select
+
 const { TextArea } = Input
 const content = (
   <div>
@@ -153,6 +140,8 @@ const Details = (props) => {
 
     return arr
   })
+
+  const [conditionExpression, setConditionExpression] = useState('')
   const handleChange = (vals) => {
     setActionsType(vals)
   }
@@ -178,8 +167,10 @@ const Details = (props) => {
     const expressObj = JSON.stringify(conditionExpressionObj)
     return expressObj
   }
-  const conditionExpression = getConditionExpression()
 
+  useEffect(() => {
+    setConditionExpression(getConditionExpression())
+  }, [])
   // action决策配置 --end
   /**
    * 保存
@@ -273,24 +264,24 @@ const Details = (props) => {
     }
     return res
   }
+
+  const handleSave = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      // setConditionExpression(replaceStr)
+
+      return false
+    }
+    let res = await saveDeepRule(params)
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/strategy-manage/rule-depth')
+    }
+  })
   // 深度规则保存
   const onOk = async (values) => {
     const andOrData = await andOrRef.current.getData()
 
-    const handleSave = async () => {
-      let res = await saveDeepRule({
-        ...values,
-        id: type === 'edit' ? details?.id : null,
-        epNos: values?.epNos?.join(),
-        conditionExpression: andOrData?.graphJSON,
-        offlineKeyRules: andOrData?.offlineKeyRules,
-        actions: actionsToParams(dataSource, actionsType),
-      })
-      if (res.code === '0') {
-        message.success('保存成功')
-        goto('/strategy-manage/rule-depth')
-      }
-    }
     const showConfigError = () => {
       notification['error']({
         message: '配置信息错误',
@@ -308,7 +299,14 @@ const Details = (props) => {
         cancelText: '取消',
         onOk: async () => {
           if (andOrData?.code === '0') {
-            await handleSave()
+            await handleSave({
+              ...values,
+              id: type === 'edit' ? details?.id : null,
+              epNos: values?.epNos?.join(),
+              conditionExpression: andOrData?.graphJSON,
+              offlineKeyRules: andOrData?.offlineKeyRules,
+              actions: actionsToParams(dataSource, actionsType),
+            })
           } else {
             showConfigError()
           }
@@ -318,7 +316,14 @@ const Details = (props) => {
     }
     // 正常保存流程
     if (andOrData?.code === '0') {
-      await handleSave()
+      await handleSave({
+        ...values,
+        id: type === 'edit' ? details?.id : null,
+        epNos: values?.epNos?.join(),
+        conditionExpression: andOrData?.graphJSON,
+        offlineKeyRules: andOrData?.offlineKeyRules,
+        actions: actionsToParams(dataSource, actionsType),
+      })
     } else {
       showConfigError()
     }

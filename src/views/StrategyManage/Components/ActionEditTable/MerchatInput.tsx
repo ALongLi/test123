@@ -1,10 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react'
-import { Col, Row, Select, Tooltip, Input, Form } from 'antd'
-import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
-import { DeleteOutlined } from '@ant-design/icons'
-import { deepClone } from '@/utils'
 import LeftInput from '@/components/LeftInput'
-import { getAttrFeature } from '@/services/graph'
+import { Col, Form, Row, Select } from 'antd'
+import React from 'react'
 import './VarInput.ctc.css'
 
 const { Option } = Select
@@ -15,17 +11,17 @@ interface IVarParam {
   columnValueType?: string
 }
 
-interface IParam{
+interface IParam {
   label: string
-  value:string
+  value: string
 }
 const MerchatInput: React.FC<{
   value?: IVarParam[]
   onChange?: (value: IVarParam[]) => void
   params: IParam[]
-    recordKey: string
-    attrFeature:any
-}> = ({ value, onChange, params, recordKey,attrFeature }) => {
+  recordKey: string
+  attrFeature: any
+}> = ({ value, onChange, params, recordKey, attrFeature }) => {
   const handSelectVal = (obj, index) => {
     value[index].columnValue = obj.value
     value[index].columnValueType = obj.ruleType
@@ -53,9 +49,7 @@ const MerchatInput: React.FC<{
                         showSearch
                         disabled
                         onChange={(val) => handSelectName(val, index)}
-                        options={params}
-                      >
-                      </Select>
+                        options={params}></Select>
                     </Form.Item>
                   </Col>
                   <Col span={11}>
@@ -65,7 +59,7 @@ const MerchatInput: React.FC<{
                       //列表为data_key时必填，其它不必填
                       rules={[
                         {
-                          required:true,
+                          required: true,
                           message: '此项为必填项',
                         },
                       ]}>

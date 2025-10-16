@@ -2,12 +2,12 @@
  * 决策分管理 - 查看视图 占位
  */
 import React from 'react'
-import { Card, Descriptions, Table } from 'antd'
+import { Card, Descriptions, Table, Button, Space } from 'antd'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 
 export default function DetailsView(props) {
-    const { details = {}, roles } = props
+    const { details = {}, roles, goto } = props
     const descriptions = details?.descriptions || []
     const columns = [
         { title: '优先级', dataIndex: 'priority', width: 180 },
@@ -39,6 +39,18 @@ export default function DetailsView(props) {
                 editAuth={isCanOption(roles, ['risk_level:edit', 'B00000062'])}
                 title="版本信息"
             />
+            <div className="details_footer">
+                <div className="details_footer_left"></div>
+                <Space size={'large'}>
+                    <Button
+                        onClick={() => {
+                            goto && goto('/strategy-manage/decision-point')
+                        }}
+                    >
+                        返回列表页
+                    </Button>
+                </Space>
+            </div>
         </div>
     )
 } 

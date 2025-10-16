@@ -7,21 +7,20 @@ import './index.ctc.css'
 import './index.scss'
 export default function ChildFlowView(props) {
   const { type, id, details } = props.childFlowData
-  const { className = '' ,isShow} = props
+  const { className = '', isShow } = props
   const [childFlow, setChildFlow] = useState(null)
 
-
-  useEffect(() => { 
-    if (isShow==false && childFlow) {
+  useEffect(() => {
+    if (isShow == false && childFlow) {
       //隐藏
       childFlow._graphRef?.dispose()
     }
-  },[isShow])
+  }, [isShow])
   useEffect(() => {
     if (!id) {
       return
     }
-    if(childFlow){
+    if (childFlow) {
       childFlow._graphRef?.dispose()
     }
     const flowchart = new FlowChart({
@@ -84,7 +83,9 @@ export default function ChildFlowView(props) {
           return '决策指标'
         }
         if (NODE_TYPE.DECISION == data.nodeData.type) {
-          return data.busiData.desc || '决策'
+          return data.busiData.desc
+            ? data.busiData.desc + '(' + data.busiData.riskLevel + ')'
+            : '决策'
         } else if (NODE_TYPE.ASSIGN == data.nodeData.type) {
           return data.busiData.desc || '赋值'
         }
@@ -116,7 +117,7 @@ export default function ChildFlowView(props) {
       },
     })
     setChildFlow(flowchart)
-  }, [props.childFlowData,id,type])
+  }, [props.childFlowData, id, type])
 
   const view = () => {
     let url = ''
@@ -148,7 +149,7 @@ export default function ChildFlowView(props) {
               查看完整配置
             </a>
           </div>
-          <div className='child-content'>
+          <div className="child-content">
             <div
               style={{
                 width: '100%',
@@ -157,7 +158,7 @@ export default function ChildFlowView(props) {
                 display: 'flex',
                 border: '1px solid #eaeaea',
                 marginTop: '10px',
-                position:'relative'
+                position: 'relative',
               }}>
               <div id="childFlow-strategy" style={{ flex: 1 }}></div>
             </div>

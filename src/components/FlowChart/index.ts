@@ -20,7 +20,6 @@ import toolBar from './Component/ToolBar'
 import { connectingConfig } from './config/edge'
 import { RECTANGLE_NODE, RECTANGLE_NODE_2 } from './Component/RectangleNode'
 
-
 import './index.scss'
 
 export type ICommonCallBack = (nodeId: string, data: INodeData, event: Event) => void
@@ -85,7 +84,9 @@ export default class FlowChart {
     this.graphContainerRef.innerHTML = ''
     //创建一个div容器，用来放toolbar
     const toolbarId =
-      this.containerId == 'childFlow-strategy' ? 'toolbar-cla-children' : 'toolbar-cla'
+      this.containerId == 'childFlow-strategy'
+        ? this.containerId + 'toolbar-cla-children'
+        : this.containerId + 'toolbar-cla'
     // const father = this.graphContainerRef.parentNode.parentNode
     if (document.getElementById(toolbarId)) {
       //节点存在的话，先删掉，防止创建多个
@@ -94,6 +95,7 @@ export default class FlowChart {
     const father = this.graphContainerRef.parentNode
     const toolbarDiv = document.createElement('div')
     toolbarDiv.id = toolbarId
+    toolbarDiv.className = 'flowchart-toolbar-container'
     father.insertBefore(toolbarDiv, father.firstChild)
     this.toolBarContainRef = toolbarDiv
     //toolbar创建结束
@@ -105,34 +107,34 @@ export default class FlowChart {
     this.nodeManager = this.nodeManager
       ? this.nodeManager
       : new NodeManager({
-        flowRef: this,
-      })
+          flowRef: this,
+        })
     this.edgeManager = this.edgeManager
       ? this.edgeManager
       : new EdgeManager({
-        flowRef: this,
-      })
+          flowRef: this,
+        })
     this.eventManager = this.eventManager
       ? this.eventManager
       : new EventManager({
-        flowRef: this,
-        type: this.options?.type,
-      })
+          flowRef: this,
+          type: this.options?.type,
+        })
     this.layout = this.layout
       ? this.layout
       : new Layout({
-        flowRef: this,
-      })
+          flowRef: this,
+        })
     this.verifyManager = this.verifyManager
       ? this.verifyManager
       : new Verify({
-        flowRef: this,
-      })
+          flowRef: this,
+        })
     this.dataManager = this.dataManager
       ? this.dataManager
       : new DataManager({
-        flowRef: this,
-      })
+          flowRef: this,
+        })
   }
   /**
    * 校验初始化参数是否合法
@@ -171,11 +173,11 @@ export default class FlowChart {
       // 连线规则
       connecting: {
         ...connecting,
-        validateEdge:(data)=> {
-           return this.verifyManager.validateConnection(data)
-        }
+        validateEdge: (data) => {
+          return this.verifyManager.validateConnection(data)
+        },
       },
-      
+
       highlighting: {
         ...highlightingConfig,
       },

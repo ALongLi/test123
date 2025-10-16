@@ -142,6 +142,29 @@ const DetailsView = (props) => {
               },
             },
             {
+              title: '视图使用标记',
+              dataIndex: 'configMark',
+              valueEnum: {
+                Deprecated: '待下线',
+                Normal: '正常使用',
+                Disable: '禁止使用',
+              },
+            },
+            details?.configMark == 'Deprecated' && {
+              title: '替代视图推荐',
+              dataIndex: 'replaceConfigNo',
+              render: (val) => {
+                return (
+                  <a
+                    href={`/feature-manage/data-view/detailsView?ruleNo=${val}`}
+                    target="_blank"
+                    rel="noreferrer">
+                    {val}
+                  </a>
+                )
+              },
+            },
+            {
               title: '视图备注',
               dataIndex: 'remark',
             },

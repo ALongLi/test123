@@ -232,7 +232,7 @@ const DetailsView = ({ query }) => {
           <Button
             type="primary"
             onClick={() => {
-              navigate('/tool/event-split')
+              navigate('/event-split')
             }}>
             返回列表页
           </Button>

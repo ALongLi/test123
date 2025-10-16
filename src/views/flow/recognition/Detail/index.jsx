@@ -40,6 +40,7 @@ import { formatBackDomData } from '../../indicator/Detail/transform'
 import { useAsyncEffect } from 'ahooks'
 import { getAttrFeature, getOperators } from '@/services/graph'
 import * as clogging from '@/utils/clogging'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 
 const initColumns = [
   {
@@ -752,9 +753,9 @@ function Detail(props) {
         cancelText: '取消',
         onOk: async () => {
           onOK()
-          setVisible(false)
-          setRuleSetVisible(false)
-          setMetricSetVisible(false)
+          // setVisible(false)
+          // setRuleSetVisible(false)
+          // setMetricSetVisible(false)
         },
         onCancel: () => {
           setVisible(false)
@@ -771,6 +772,18 @@ function Detail(props) {
     setMetricSetVisible(false)
     seGraphVersion(3)
   }
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
+  })
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -792,17 +805,22 @@ function Detail(props) {
     }
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+
+        nodeId,
       })
     } else if (NODE_TYPE.RULE_SET == nodeData.type) {
       //规则集节点的处理
@@ -811,6 +829,7 @@ function Detail(props) {
         desc: param.desc,
         ruleSetNo: param.ruleSetNo,
       })
+      onCloseForOK()
     } else if (NODE_TYPE.DECISION_METRICS == nodeData.type) {
       //决策指标节点处理
       //let indicatorRuleNoList = []
@@ -825,8 +844,8 @@ function Detail(props) {
         // decisionIndicatorRules: currentNode.data.busiData?.decisionIndicatorRules || [],
         //decisionIndicatorRules: indicatorRuleNoList, //最初是把整个指标规则节点所有数据塞进去，发现数据结构太复杂引起图形更新时错乱，改成只存指标规则编号
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
   return (
     <div className={'fmDetails'}>

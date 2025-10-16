@@ -20,6 +20,8 @@ import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import './index.ctc.css'
 import './index.scss'
+import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
+import customClog from '@/utils/clogging'
 
 //路由节点最多可经过的层级
 const limitForPathConfig = {
@@ -103,7 +105,6 @@ function Detail(props) {
 
   const nodeDbClick = async (nodeId, data, flow) => {
     setCurrentNode({ nodeId, data })
-    debugger
     //去掉高亮
     let res = {}
     flow.unHighlight()
@@ -256,7 +257,7 @@ function Detail(props) {
       })
       // Loading.hide()
     } catch (e) {
-      clogging.custom({
+      customClog({
         type: 'error',
         title: '选择器变更失败',
         message: e.message,
@@ -321,9 +322,9 @@ function Detail(props) {
         okText: '确认',
         cancelText: '取消',
         onOk: async () => {
-          onOK()
-          setVisible(false)
-          setFlowVisible(false)
+          await onOK()
+          // setVisible(false)
+          // setFlowVisible(false)
         },
         onCancel: () => {
           setVisible(false)
@@ -336,6 +337,19 @@ function Detail(props) {
     setVisible(false)
     setFlowVisible(false)
   }
+
+  const handleUpdataNodeData = replaceAndOrSubmit(async (params, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    //更新节点中数据
+    const nodeId = params.nodeId
+    delete params.nodeId
+    delete params.conditionExpression
+    flowChart.updateNodeData(nodeId, params)
+    onCloseForOK()
+  })
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -343,6 +357,7 @@ function Detail(props) {
       data: { busiData, nodeData },
     } = currentNode
     let result = {}
+    debugger
     const param = drawFormRef.current.getFieldValue()
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       //路由节点的处理
@@ -357,18 +372,23 @@ function Detail(props) {
     }
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
     } else if (NODE_TYPE.ROUTE == nodeData.type) {
       //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
+      handleUpdataNodeData({
         name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
         desc: param.desc,
         expressionJson: result.graphJSON,
+        conditionExpression: result.graphJSON,
+        nodeId,
       })
+      // return res
     } else if (NODE_TYPE.DECISION_FLOW == nodeData.type) {
       //决策流节点的处理
       flowChart.updateNodeData(nodeId, {
@@ -376,8 +396,8 @@ function Detail(props) {
         desc: param.desc,
         flowNo: param.flowNo,
       })
+      onCloseForOK()
     }
-    onCloseForOK()
   }
   return (
     <div className={'fmDetails'}>

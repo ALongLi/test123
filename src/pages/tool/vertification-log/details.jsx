@@ -102,7 +102,7 @@ function Details({ goto, query }) {
           <Space size={'large'}>
             <Button
               onClick={() => {
-                goto('/tool/vertification-log')
+                goto('/vertification-log')
               }}>
               返回列表页
             </Button>

@@ -5,45 +5,50 @@
  * @LastEditors: zhenwangYang
  * @Description: 属性管理
  */
-import React, { useState, useEffect } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  message,
-  Modal,
-  Collapse,
-  Tooltip,
-  TreeSelect,
-  notification
-} from 'antd'
-import { querystring } from '@ctrip/nfes-util'
-import {
-  PlusOutlined,
-  ExclamationCircleOutlined,
-  RightOutlined,
-  DeleteOutlined,
-} from '@ant-design/icons'
-import { connect } from 'react-redux'
-import { getEnumList } from '@/utils/common'
-import { debounce } from '@/utils'
-import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
-import { useSetState } from 'ahooks'
-import { save, getEditorData, getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
-import { getAllScenesForCPS } from '@/services/common'
-import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
-import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import { replaceScript } from '@/services/common'
+import {
+  fuzzyQueryAttribute,
+  getAllCategories,
+  getAttributeCategoryEnumTree,
+} from '@/services/cp-manager'
+import { getAllScenesInCp, getEditorData, save } from '@/services/cp-manager/attrbute-script'
+import { compile, parse } from '@/services/script'
+import { debounce } from '@/utils'
+import { getEnumList } from '@/utils/common'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
-import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories, getEnum } from '@/services/cp-manager'
+import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import {
+  DeleteOutlined,
+  ExclamationCircleOutlined,
+  PlusOutlined,
+  RightOutlined,
+} from '@ant-design/icons'
+import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { querystring } from '@ctrip/nfes-util'
+import { useSetState } from 'ahooks'
+import {
+  Button,
+  Card,
+  Col,
+  Collapse,
+  Form,
+  Input,
+  message,
+  Modal,
+  notification,
+  Row,
+  Select,
+  Space,
+  Table,
+  Tooltip,
+  TreeSelect,
+} from 'antd'
+import { useEffect, useState } from 'react'
+import { connect } from 'react-redux'
 import './index.scss'
+// import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
 const FormItem = Form.Item
 const { Panel } = Collapse
 const layout = {
@@ -80,12 +85,109 @@ const { Option } = Select
 const { TextArea } = Input
 const attributeType = 'Single'
 const convertCategoryToPath = (categoryObj) => {
-  if (!categoryObj) return '';
+  if (!categoryObj) return ''
   return [categoryObj.firstLevel, categoryObj.secondLevel, categoryObj.thirdLevel]
     .filter(Boolean)
-    .join('/');
-};
+    .join('/')
+}
 
+async function* fetchData(valueScriptContent) {
+  for (const valueScriptItem of valueScriptContent) {
+    const { body } = await replaceScript({
+      content: valueScriptItem.valueScript,
+    })
+    const res = {
+      ...valueScriptItem,
+      ...body,
+      valueScript: body.result,
+    }
+    if (body?.replaceItems?.length > 0) {
+      body?.replaceItems.forEach((item) => {
+        item.sceneCodes = valueScriptItem.sceneCodes
+      })
+      res.replace = true
+    }
+    yield res
+  }
+}
+export const replaceSubmit = (submitFn) => {
+  return async function (args) {
+    const scenesGroupConfigures = args.scenesGroupConfigures || []
+    const valueScriptContent = [
+      {
+        sceneCodes: ['default'],
+        valueScript: args.valueScript,
+      },
+      ...scenesGroupConfigures,
+    ].filter(Boolean)
+    const resData = [],
+      allReplaceItems = []
+    try {
+      for await (const data of fetchData(valueScriptContent)) {
+        console.log(data)
+        const { replace, replaceItems } = data
+        if (replace) {
+          // 是需要替换的项目
+          allReplaceItems.push(...replaceItems)
+        }
+        resData.push(data)
+      }
+
+      if (allReplaceItems?.length > 0) {
+        // 有替换的项
+        Modal.confirm({
+          title: '当前脚本引用了待下线变量，已有取值相同的规范变量，明细如下',
+          icon: <ExclamationCircleOutlined />,
+          width: '800px',
+          content: (
+            <>
+              <Table
+                dataSource={allReplaceItems}
+                scroll={{ y: 55 * 5 }}
+                columns={[
+                  {
+                    title: '所属场景',
+                    dataIndex: 'sceneCodes',
+                    render(row, { sceneCodes }) {
+                      return <div>{sceneCodes.join('，')}</div>
+                    },
+                  },
+                  {
+                    title: '待下线变量',
+                    dataIndex: 'originNo',
+                  },
+                  {
+                    title: '待下线变量类型',
+                    dataIndex: 'originType',
+                  },
+                  {
+                    title: '替代变量',
+                    dataIndex: 'replaceNo',
+                  },
+                  {
+                    title: '替代变量类型',
+                    dataIndex: 'replaceType',
+                  },
+                ]}></Table>
+            </>
+          ),
+          okText: '一键替换',
+          cancelText: '返回修改',
+          onOk: async () => {
+            await submitFn.apply(this, [args, resData])
+          },
+          onCancel: () => {
+            // message.info('已取消')
+          },
+        })
+      } else {
+        submitFn.apply(this, [args])
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    }
+  }
+}
 const Details = (props) => {
   const {
     details,
@@ -125,7 +227,7 @@ const Details = (props) => {
       const res = await getAttributeCategoryEnumTree()
       const res2 = await getAllCategories()
       if (res.code === '0' && res2.code === '0') {
-        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
+        const treeData = convertCategoriesToTreeData(res.body, res2.body) // 传入枚举数据
         setAttributeCategoryEnumTree(treeData)
       }
     }
@@ -148,14 +250,11 @@ const Details = (props) => {
   }
   const handleSelect = async (val) => {
     let selectObj = optionsList.filter((v) => v.code === val)
+    debugger
     if (Array.isArray(selectObj) && selectObj?.length > 0) {
       const convertCategoryToPath = (categoryObj) => {
         if (!categoryObj) return ''
-        return [
-          categoryObj.firstLevel,
-          categoryObj.secondLevel,
-          categoryObj.thirdLevel
-        ]
+        return [categoryObj.firstLevel, categoryObj.secondLevel, categoryObj.thirdLevel]
           .filter(Boolean)
           .join('/')
       }
@@ -170,11 +269,9 @@ const Details = (props) => {
     }
   }
 
-
-
   // 模糊查询属性字典 --end
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
@@ -186,7 +283,7 @@ const Details = (props) => {
 
       //为啥加这个判断？以下情况:在新增页面时，1.进入页面 无epNo,此接口调用了返回的场景枚举为空，2.此时选了cp点之后，返回场景枚举
       // 有时候会遇到，2先返回，1后返回，此时场景的枚举为空
-      if(details?.epNo){ 
+      if (details?.epNo) {
         const resScenes = await getAllScenesInCp({ epNo: details?.epNo })
         const { body = [] } = resScenes
         if (resScenes.code == '0') {
@@ -204,14 +301,22 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
-  const submit = async (values) => {
+  const submit = replaceSubmit(async (values, replaceScript) => {
+    if (replaceScript) {
+      form.setFieldsValue({
+        valueScript: replaceScript[0].valueScript,
+        scenesGroupConfigures: replaceScript.splice(1),
+      })
+      return
+    }
+
     const processCategoryCode = (path) => {
-      if (!path) return null;
-      const levels = path.split('/').filter(Boolean);
+      if (!path) return null
+      const levels = path.split('/').filter(Boolean)
       return {
         firstLevel: levels[0] || undefined,
         secondLevel: levels[1] || undefined,
-        thirdLevel: levels[2] || undefined
+        thirdLevel: levels[2] || undefined,
       }
     }
 
@@ -221,21 +326,23 @@ const Details = (props) => {
       ...values,
       code: type === 'edit' ? details?.code : undefined,
       id: type === 'edit' ? details?.id : undefined,
-      multiLevelCategory
+      multiLevelCategory,
     })
     if (res.code === '0') {
       message.success('保存成功')
       goto(gotoUrl)
-    }else if(res.code=='-5'){
+    } else if (res.code == '-5') {
       Modal.info({
-        title:"保存成功",
-        content:<div>
-          <div> {res.message} </div>
-         </div>,
-        onOk:()=>{
+        title: '保存成功',
+        content: (
+          <div>
+            <div> {res.message} </div>
+          </div>
+        ),
+        onOk: () => {
           goto(gotoUrl)
-        }
-      })      
+        },
+      })
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -244,7 +351,7 @@ const Details = (props) => {
         key: 'error',
       })
     }
-  }
+  })
   /**
    * 暂存
    */
@@ -356,7 +463,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          multiLevelCategory: convertCategoryToPath(details.multiLevelCategory)
+          multiLevelCategory: convertCategoryToPath(details.multiLevelCategory),
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -411,12 +518,15 @@ const Details = (props) => {
                   placeholder="请选择"
                   disabled={type === 'edit'}
                   allowClear>
-                  {optionsList.map((item) => (
-                    <Option
-                      key={item.code}
-                      className={
-                        item.nodeType === 'CATEGORY' ? 'item_class' : ''
-                      }>{`${item.code} | ${item?.name}`}</Option>
+                  {optionsList.map(({ code, name, nodeType, originConfigNo }) => (
+                    <Option key={code} className={nodeType === 'CATEGORY' ? 'item_class' : ''}>
+                      {`${code} | ${name}`}
+                      {originConfigNo ? (
+                        <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
+                          替代待下线属性:{originConfigNo}
+                        </span>
+                      ) : null}
+                    </Option>
                   ))}
                 </Select>
               </FormItem>
@@ -576,7 +686,7 @@ const Details = (props) => {
               // min={1}
               copyIconProps={false}
               deleteIconProps={false}
-            // deleteIconProps={{tooltipText: '删除' }}
+              // deleteIconProps={{tooltipText: '删除' }}
             >
               {(f, index, action) => {
                 console.log('详情回显', f, index, action)

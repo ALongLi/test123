@@ -139,7 +139,7 @@ function Details({ goto, query }) {
 
     if (code == '0') {
       message.success(msg || '保存成功')
-      goto('/tool/fulllink-cloud')
+      goto('/fulllink-cloud')
     }
 
   }
@@ -305,7 +305,7 @@ function Details({ goto, query }) {
             </Button>
             <Button
               onClick={() => {
-                goto('/tool/fulllink-cloud')
+                goto('/fulllink-cloud')
               }}>
               返回列表页
             </Button>

@@ -1,37 +1,40 @@
-.andor_root{
-    padding:0px 20px 20px 20px;
+.andor_root {
+  padding: 0px 20px 20px 20px;
 }
-.expressItem{
-    border:1px solid #fceac7;
-    padding: 5px 5px 0px 5px;
-    margin-bottom: 10px;
-    position: relative;
+.expressItem {
+  border: 1px solid #fceac7;
+  padding: 5px 5px 0px 5px;
+  margin-bottom: 10px;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
 }
 .triangle {
-    width: 0;
-    height: 0;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-top: 10px solid #1890ff;
-    margin-left: 40%;
-    margin-top: 2px;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid #1890ff;
+  margin-left: 40%;
+  margin-top: 2px;
 }
-.fullscreen{
-    position: fixed;
-    background: white;
-    z-index: 100;
-    width: 100%;
-    top: 0px;
-    left: 0px;
-    height: 100%;
-    padding: 20px;
-    overflow: auto;
+.fullscreen {
+  position: fixed;
+  background: white;
+  z-index: 100;
+  width: 100%;
+  top: 0px;
+  left: 0px;
+  height: 100%;
+  padding: 20px;
+  overflow: auto;
 }
-.tools{
-    border: 1px solid #ded8f8;
-    width: 50px;
-    padding-left: 3px;
-    padding-right: 3px;
-    text-align: center;
-    height: 24px;
+.tools {
+  border: 1px solid #ded8f8;
+  width: 50px;
+  padding-left: 3px;
+  padding-right: 3px;
+  text-align: center;
+  height: 24px;
 }

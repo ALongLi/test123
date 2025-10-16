@@ -10,7 +10,7 @@ const LoadingButton = ({ text = '保存', onClick, type = 'primary', ...restProp
   const stateChange = async (...args) => {
     try {
       setSaveLoading(true)
-      const res =await onClick(...args)
+      const res = await onClick(...args)
       setSaveLoading(false)
     } catch (e) {
       setSaveLoading(false)
@@ -19,7 +19,7 @@ const LoadingButton = ({ text = '保存', onClick, type = 'primary', ...restProp
   }
 
   return (
-    <Button loading={saveLoading} type={type} onClick={stateChange}  {...restProps}>
+    <Button loading={saveLoading} type={type} onClick={stateChange} {...restProps}>
       {text}
     </Button>
   )

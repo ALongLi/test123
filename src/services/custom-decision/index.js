@@ -27,10 +27,11 @@ export function edit(param) {
 }
 
 // cp接入点更改，校验 cp点是否可以添加场景
-export function check(param) {
+export function check(params) {
   return get({
     url: 'customDecision/addCheck',
-    param,
+    params,
+    showMsg: true,
   })
 }
 

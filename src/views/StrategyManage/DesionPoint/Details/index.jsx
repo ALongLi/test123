@@ -2,7 +2,7 @@
  * 决策分管理 - 编辑/新建视图 占位
  */
 import React, { useRef, useState, useMemo, useEffect } from 'react'
-import { Button, Card, Form, Input, Select, message, Tooltip } from 'antd'
+import { Button, Card, Form, Input, Select, message, Tooltip, Space } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -244,6 +244,18 @@ export default function Details(props) {
                         </AuthWrapper>
                     </div>
                 </Card>
+                <div className="details_footer">
+                    <div className="details_footer_left"></div>
+                    <Space size={'large'}>
+                        <Button
+                            onClick={() => {
+                                goto && goto('/strategy-manage/decision-point')
+                            }}
+                        >
+                            返回列表页
+                        </Button>
+                    </Space>
+                </div>
             </Form>
         </div>
 
