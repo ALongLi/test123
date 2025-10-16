@@ -1038,15 +1038,14 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
             role: ['M00000020'], //保持和血缘关系一致
           },
-
-          {
-            path: ':system/:tenantId',
-            label: '用户权限申请',
-            hidden: true,
-            // role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/access-manage/createUser')),
-          },
         ],
+      },
+      {
+        path: ':system/:tenantId',
+        label: '用户权限申请',
+        hidden: true,
+        // role: 'nse_auth_mnt:user_mnt',
+        element: lazyLoad(() => import('@/pages/access-manage/createUser')),
       },
       {
         path: '403',

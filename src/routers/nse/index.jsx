@@ -1,27 +1,6 @@
-import LayoutPage from '@/layout'
-import { getQConfig } from '@/services/common'
-import { getTenantAndDomain } from '@/services/tenant/tenAndUser'
-import {
-  AimOutlined,
-  AlignCenterOutlined,
-  BankOutlined,
-  BlockOutlined,
-  BranchesOutlined,
-  FunctionOutlined,
-  MenuOutlined,
-  SendOutlined,
-  TabletOutlined,
-  ToolOutlined,
-  UsergroupAddOutlined,
-  WarningOutlined,
-  DeploymentUnitOutlined,
-  GatewayOutlined,
-} from '@ant-design/icons'
-import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
-import { checkStrategyRouter } from '../comm-util'
 import { querystring } from '@ctrip/nfes-util'
-import { lazyLoad } from '../lazyload'
 
+import { matchRoutes } from 'react-router'
 import strategyRouter from './nse-strategy'
 import systemRouter from './nse-system'
 
@@ -53,7 +32,18 @@ import systemRouter from './nse-system'
 
 let nseRouteList = []
 const pathname = location.pathname
-let isStrategyRouter = checkStrategyRouter(strategyRouter) //检查打开的页面链接是否在策略平台里
+let isStrategyRouter = false //检查打开的页面链接是否在策略平台里，默认false
+const routes = matchRoutes(strategyRouter, pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
+
+const lastRoute = routes[routes.length - 1]
+
+if (lastRoute) {
+  const lastRoutePath = lastRoute.route.path
+  if (lastRoutePath !== '*') {
+    // 匹配到了某个具体的路由
+    isStrategyRouter = true
+  }
+}
 const engine = querystring('engineType', location.href) || ''
 if (pathname == '/') {
   //首页的判断
@@ -70,4 +60,4 @@ if (pathname == '/') {
   nseRouteList = systemRouter
 }
 
-export { nseRouteList, isStrategyRouter }
+export { isStrategyRouter, nseRouteList }
