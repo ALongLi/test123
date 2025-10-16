@@ -236,13 +236,6 @@ export default function Details(props) {
                             </SortableContext>
                         </DndContext>
                     </Form.Item>
-                    <div style={{ textAlign: 'right' }}>
-                        <AuthWrapper auth={['risk_level:edit', 'B00000062']}>
-                            <Button type="primary" onClick={handleSubmit} loading={saving}>
-                                保存
-                            </Button>
-                        </AuthWrapper>
-                    </div>
                 </Card>
                 <div className="details_footer">
                     <div className="details_footer_left"></div>
@@ -254,6 +247,11 @@ export default function Details(props) {
                         >
                             返回列表页
                         </Button>
+                        <AuthWrapper auth={['risk_level:edit', 'B00000062']}>
+                            <Button type="primary" onClick={handleSubmit} loading={saving}>
+                                保存
+                            </Button>
+                        </AuthWrapper>
                     </Space>
                 </div>
             </Form>

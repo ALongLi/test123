@@ -285,7 +285,6 @@ const Details = (props) => {
     const { list, map } = await getAllScenesForCPS({ epNos: [epNo], enabled: true })
     setSceneOpt(list)
   }
-
   const handleRiskLevelAutoSelect = (val) => {
     const code = findDecisionCodeByScore(decisionTable, val)
     if (code) {
@@ -358,11 +357,6 @@ const Details = (props) => {
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
     }
-
-    await handleSubmit(values)
-  }
-  // 快速规则保存 提交接口
-  const handleSubmit = async (values) => {
     const andOrData = await andOrRef.current.getData()
     if (Array.isArray(values?.epNos)) {
       values.epNos = values?.epNos?.join()
