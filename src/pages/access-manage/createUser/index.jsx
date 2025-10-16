@@ -2,6 +2,7 @@ import { withNavigation } from '@/components/BasePage'
 import { getOpenSite } from '@/config/website'
 import { getTenantGenerate } from '@/services/tenant/tenAndUser'
 import { saveUserAdd } from '@/services/userGroup'
+import { getEnv } from '@/utils'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
@@ -33,16 +34,8 @@ function Detail({ goto, query, roles, userInfo }) {
   useAsyncEffect(async () => {
     if (rsk_tenant_id === tenantId) {
       setTimeout(() => {
-        // goto('/approval/permission/application')
-        const { subEnv, env } = window.SITE_ENV
-        const permissionSite = getOpenSite('permission', env) + 'nse/finance'
+        const permissionSite = getOpenSite('permission', getEnv()) + 'nse/finance'
         window.location.href = permissionSite
-        // if (env == 'pro') {
-        //   location.href = 'http://permissions.risk.ctripcorp.com/nse/finance'
-        // } else {
-        //   location.href =
-        //     `http://permissions.${subEnv || 'fat78'}.qa.nt.ctripcorp.com/` + 'nse/finance'
-        // }
       }, 1000)
     } else if (tenantIdList?.includes(tenantId)) {
       console.log('tenantIdList', tenantIdList, tenantId)
