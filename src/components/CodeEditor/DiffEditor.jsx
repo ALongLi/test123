@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import monaco from './customMonaco.js'
+import { isMobile } from '@/utils/hooks/useMediaQuery'
 
 // import monaco from './customMonaco'
 export default function DiffEditor({ original, modified, showTable = 'false' }) {
@@ -8,8 +9,10 @@ export default function DiffEditor({ original, modified, showTable = 'false' }) 
   const editorInstanceRef = useRef(null)
   const originalEditorRef = useRef(null)
   const modifiedEditorRef = useRef(null)
+  const isMobileDevice = isMobile()
 
   useEffect(() => {
+    if (isMobileDevice) return
     const editor = (editorInstanceRef.current = monaco.editor.createDiffEditor(
       editorDomRef.current,
       {
@@ -32,7 +35,7 @@ export default function DiffEditor({ original, modified, showTable = 'false' }) 
       originalEditorRef.current = null
       modifiedEditorRef.current = null
     }
-  }, [])
+  }, [isMobileDevice])
 
   useEffect(() => {
     if (originalEditorRef.current) {
@@ -50,7 +53,22 @@ export default function DiffEditor({ original, modified, showTable = 'false' }) 
       <div
         className={'monaco_editor_container border '}
         style={{ height: showTable ? 'calc(100vh - 450px)' : 'calc(100vh - 200px)' }}>
-        <div style={{ width: '100%', height: '100%' }} ref={editorDomRef}></div>
+        {isMobileDevice ? (
+          <div
+            style={{
+              height: '100%',
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#999',
+            }}
+          >
+            暂不支持手机操作
+          </div>
+        ) : (
+          <div style={{ width: '100%', height: '100%' }} ref={editorDomRef}></div>
+        )}
       </div>
     </>
   )
