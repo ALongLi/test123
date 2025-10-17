@@ -79,6 +79,14 @@ function TableList(props) {
       // ellipsis: true,
     },
     {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+    {
       title: '优先级',
       dataIndex: 'priority',
       hideInSearch: true,
@@ -143,15 +151,6 @@ function TableList(props) {
         false: '停用',
       },
       hideInTable: !isCanOption(roles, 'B00000162'),
-    },
-
-    {
-      title: '状态',
-      dataIndex: 'draftEnable',
-      hideInSearch: true,
-      render: (_, record) => {
-        return <CommonStatus record={record} />
-      },
     },
     {
       title: '创建时间',
