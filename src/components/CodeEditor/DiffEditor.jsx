@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react'
-import monaco from './customMonaco.js'
 import { isMobile } from '@/utils/hooks/useMediaQuery'
 
 // import monaco from './customMonaco'
@@ -13,24 +12,30 @@ export default function DiffEditor({ original, modified, showTable = 'false' }) 
 
   useEffect(() => {
     if (isMobileDevice) return
-    const editor = (editorInstanceRef.current = monaco.editor.createDiffEditor(
-      editorDomRef.current,
-      {
-        language: 'java',
-        theme: 'myCoolTheme',
-        automaticLayout: true,
-        readOnly: true,
-      }
-    ))
-    originalEditorRef.current = monaco.editor.createModel('', 'java')
-    modifiedEditorRef.current = monaco.editor.createModel('', 'java')
-    editor.setModel({
-      original: originalEditorRef.current,
-      modified: modifiedEditorRef.current,
-    })
+    let disposed = false
+      ; (async () => {
+        const { default: monaco } = await import('./customMonaco.js')
+        if (disposed) return
+        const editor = (editorInstanceRef.current = monaco.editor.createDiffEditor(
+          editorDomRef.current,
+          {
+            language: 'java',
+            theme: 'myCoolTheme',
+            automaticLayout: true,
+            readOnly: true,
+          }
+        ))
+        originalEditorRef.current = monaco.editor.createModel('', 'java')
+        modifiedEditorRef.current = monaco.editor.createModel('', 'java')
+        editor.setModel({
+          original: originalEditorRef.current,
+          modified: modifiedEditorRef.current,
+        })
+      })()
 
     return () => {
-      editor?.dispose()
+      disposed = true
+      editorInstanceRef.current?.dispose()
       editorInstanceRef.current = null
       originalEditorRef.current = null
       modifiedEditorRef.current = null
