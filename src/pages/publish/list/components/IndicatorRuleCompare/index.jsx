@@ -1,17 +1,13 @@
-import { renderTreeNode } from '@/components/AttrFeatTreeSelect'
 import { diffColorMap } from '@/components/config'
 import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
-import { treePrefixEnum } from '@/config/common'
-import { detail } from '@/services/decision-table'
 import { getAttrFeature } from '@/services/graph'
 import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
 import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
 import ProForm from '@ant-design/pro-form'
-import ProTable from '@ant-design/pro-table'
-import { Card, Col, Drawer, Form, Input, Row, Select, TreeSelect } from 'antd'
+import { Col, Drawer, Form, Input, Row, Select } from 'antd'
 import { cloneDeep } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
 
@@ -45,35 +41,6 @@ export default function IndicatorRuleCompare({
     rightData: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
 
-  const decisionTablecols = [
-    {
-      title: 'key',
-      dataIndex: 'keyCodeDesc',
-    },
-    {
-      title: 'value',
-      dataIndex: 'valueCode',
-      render: (value, record) => {
-        const type = record['valueType']
-        const valueCode = `${treePrefixEnum[type]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
-        return (
-          <div className="table-select">
-            <TreeSelect
-              placeholder="请选择(特征、属性、指标)"
-              // onChange={(val) => handleSelectLeft(val, rowIndex,record)}
-              value={valueCode}
-              // showSearch
-              style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
-              //open={false}
-              treeDefaultExpandAll>
-              {renderTreeNode(attrList)}
-            </TreeSelect>
-          </div>
-        )
-      },
-    },
-  ]
   const nodeDbClick = async (nodeId, leftData, rightData, flow, nodeItemId) => {
     let rightParamdata = {},
       leftParamdata = {}

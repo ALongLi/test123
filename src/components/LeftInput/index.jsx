@@ -5,7 +5,7 @@ import { DeleteOutlined, CopyOutlined, EyeOutlined } from '@ant-design/icons'
 import { getAttrFeature } from '@/services/graph'
 import { useSelector } from 'react-redux'
 import './index.scss'
-import { filterExpandKeys, renderTreeNode } from '../AttrFeatTreeSelect'
+import { filterExpandKeys, removeEmptyParents, renderTreeNode } from '../AttrFeatTreeSelect'
 
 let timeid = null
 const COLOR_ARR = [
@@ -90,7 +90,9 @@ function Index(props) {
         masterDecisionFlowNo: masterFlowNo,
         queryText: v,
       })
-      setTreeData(attrResult?.list || [])
+
+      const data = removeEmptyParents(attrResult?.list)
+      setTreeData(data || [])
       setTreeExpandedKeys(filterExpandKeys(attrResult?.list || []))
     } else if (v == '') {
       //删除完搜索内容后，用初始值填充
