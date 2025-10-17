@@ -69,7 +69,7 @@ export default function DiffEditor({ original, modified, showTable = 'false' }) 
               color: '#999',
             }}
           >
-            暂不支持手机操作
+            暂不支持移动端展示
           </div>
         ) : (
           <div style={{ width: '100%', height: '100%' }} ref={editorDomRef}></div>
