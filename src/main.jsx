@@ -1,13 +1,7 @@
 // React 18
 // import ReactDOM from 'react-dom'
 import ReactDOM from 'react-dom/client'
-import VConsole from 'vconsole'
-
-const vConsole = new VConsole()
-// 或者使用配置参数进行初始化
-
-// 调用 console 方法输出日志
-console.log('Hello world')
+// 默认不初始化 VConsole，按需在移动端通过手势触发后再动态加载
 
 // 完成调试后，可销毁 vConsole
 // vConsole.destroy();
