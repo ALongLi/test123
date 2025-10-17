@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 // 检测是否为移动设备
 export const isMobile = () => {
     // return true
-    return /android|iphone|Mac|ipad|ipod|blackberry|iemobile|opera mini|mobile|tablet|phone|harmonyos/i.test(
+    return /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile|tablet|phone|harmonyos/i.test(
         navigator.userAgent.toLowerCase()
     )
 }
