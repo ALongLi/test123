@@ -50,6 +50,7 @@ if (`webkitRequestFullScreen` in DOC_EL) {
   TYPE_FULL_SCREEN_ELEMENT = 'mozFullScreenElement'
   TYPE_ON_FULL_SCREEN_CHANGE = 'onmozfullscreenchange'
 } else if (!(`requestFullscreen` in DOC_EL)) {
+  console.error('当前浏览器不支持Fullscreen API !')
   // throw `当前浏览器不支持Fullscreen API !`
 }
 
