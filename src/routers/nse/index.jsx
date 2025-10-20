@@ -43,7 +43,7 @@ if (lastRoute) {
   if (lastRoutePath !== '*') {
     // 匹配到了某个具体的路由
     isStrategyRouter = true
-    if(lastRoute.params.system && lastRoute.params.system!='nse'){
+    if (lastRoute.params.system && lastRoute.params.system != 'nse') {
       isStrategyRouter = false
     }
   }
