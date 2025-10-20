@@ -438,13 +438,30 @@ function DetailsView(props) {
           {/* </Row> */}
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
+            <Form.Item
+              {...customLayout}
+              name="riskLevel"
+              label="决策分"
+              rules={[{ required: true, message: '请输入决策分' }]}>
+              <Input
+                placeholder="请输入决策分"
+                onChange={handleRiskLevelAutoSelect}
+                addonAfter={
+                  <Popover content={riskLevelContent} title="分值说明">
+                    <ExclamationCircleOutlined className="ml10" />
+                  </Popover>
+                }
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24}>
             {decisionTable && decisionTable?.length > 0 ? (
               <Form.Item
                 {...customLayout}
                 name="result"
                 label="决策结果"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
-                <Radio.Group>
+                <Radio.Group disabled>
                   {decisionTable?.map((v) => {
                     return (
                       <Radio value={v.code} key={v.code + v.name}>
@@ -466,23 +483,6 @@ function DetailsView(props) {
                 </span>
               </Form.Item>
             )}
-          </Col>
-          <Col span={24}>
-            <Form.Item
-              {...customLayout}
-              name="riskLevel"
-              label="决策分"
-              rules={[{ required: true, message: '请输入决策分' }]}>
-              <Input
-                placeholder="请输入决策分"
-                onChange={handleRiskLevelAutoSelect}
-                addonAfter={
-                  <Popover content={riskLevelContent} title="分值说明">
-                    <ExclamationCircleOutlined className="ml10" />
-                  </Popover>
-                }
-              />
-            </Form.Item>
           </Col>
           <Col span={24}>
             <Form.Item {...customLayout} name="codes" label="决策码">

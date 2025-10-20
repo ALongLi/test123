@@ -555,12 +555,26 @@ const Details = (props) => {
           />
         </Card>
         <Card title="决策信息">
+          <FormItem label="决策分:">
+            <Space>
+              <FormItem
+                name="riskLevel"
+                rules={[{ required: true, message: '请输入决策分' }]}
+                noStyle>
+                <InputNumber placeholder="请输入决策分" min={0} onChange={handleRiskLevelAutoSelect} />
+              </FormItem>
+              <Popover content={content} title="分值说明">
+                <ExclamationCircleOutlined />
+              </Popover>
+            </Space>
+          </FormItem>
+
           {decisionTable && decisionTable?.length > 0 ? (
             <FormItem
               label="决策结果:"
               name="decisionType"
               rules={[{ required: true, message: '请选择决策结果' }]}>
-              <Radio.Group>
+              <Radio.Group disabled>
                 {decisionTable?.map((v) => {
                   return (
                     <Radio value={v.code} key={v.code + v.name}>
@@ -581,20 +595,6 @@ const Details = (props) => {
               </span>
             </FormItem>
           )}
-
-          <FormItem label="决策分:">
-            <Space>
-              <FormItem
-                name="riskLevel"
-                rules={[{ required: true, message: '请输入决策分' }]}
-                noStyle>
-                <InputNumber placeholder="请输入决策分" min={0} onChange={handleRiskLevelAutoSelect} />
-              </FormItem>
-              <Popover content={content} title="分值说明">
-                <ExclamationCircleOutlined />
-              </Popover>
-            </Space>
-          </FormItem>
 
           <FormItem
             name="decisionCodes"

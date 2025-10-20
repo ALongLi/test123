@@ -1153,41 +1153,6 @@ function Detail(props) {
           <Col span={24}>
             {decisionTable && decisionTable?.length > 0 ? (
               <Form.Item
-                label="决策结果:"
-                name="result"
-                rules={[{ required: true, message: '请选择决策结果' }]}>
-                <Radio.Group>
-                  {decisionTable?.map((v) => {
-                    return (
-                      <Radio value={v.code} key={v.code + v.name}>
-                        {v.name}
-                      </Radio>
-                    )
-                  })}
-                </Radio.Group>
-              </Form.Item>
-            ) : (
-              <Form.Item
-                label="决策结果:"
-                name="result"
-                rules={[{ required: true, message: '请选择决策结果' }]}>
-                <span style={{ color: 'red' }}>
-                  {' '}
-                  {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}
-                </span>
-              </Form.Item>
-            )}
-            {/* <Form.Item
-              name="result"
-              label="决策结果"
-              rules={[{ required: true, message: '请输入决策结果' }]}>
-
-              <Radio.Group options={ resultCode}></Radio.Group>
-            </Form.Item> */}
-          </Col>
-          <Col span={24}>
-            {decisionTable && decisionTable?.length > 0 ? (
-              <Form.Item
                 name="riskLevel"
                 label="决策分"
                 rules={[{ required: true, message: '请输入决策分' }]}>
@@ -1259,6 +1224,41 @@ function Detail(props) {
                 />
               </Form.Item>
             )}
+          </Col>
+          <Col span={24}>
+            {decisionTable && decisionTable?.length > 0 ? (
+              <Form.Item
+                label="决策结果:"
+                name="result"
+                rules={[{ required: true, message: '请选择决策结果' }]}>
+                <Radio.Group disabled>
+                  {decisionTable?.map((v) => {
+                    return (
+                      <Radio value={v.code} key={v.code + v.name}>
+                        {v.name}
+                      </Radio>
+                    )
+                  })}
+                </Radio.Group>
+              </Form.Item>
+            ) : (
+              <Form.Item
+                label="决策结果:"
+                name="result"
+                rules={[{ required: true, message: '请选择决策结果' }]}>
+                <span style={{ color: 'red' }}>
+                  {' '}
+                  {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}
+                </span>
+              </Form.Item>
+            )}
+            {/* <Form.Item
+              name="result"
+              label="决策结果"
+              rules={[{ required: true, message: '请输入决策结果' }]}>
+
+              <Radio.Group options={ resultCode}></Radio.Group>
+            </Form.Item> */}
           </Col>
           <Col span={24}>
             <Form.Item name="codes" label="决策码">
