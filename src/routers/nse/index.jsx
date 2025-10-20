@@ -39,9 +39,13 @@ const lastRoute = routes[routes.length - 1]
 
 if (lastRoute) {
   const lastRoutePath = lastRoute.route.path
+
   if (lastRoutePath !== '*') {
     // 匹配到了某个具体的路由
     isStrategyRouter = true
+    if(lastRoute.params.system && lastRoute.params.system!='nse'){
+      isStrategyRouter = false
+    }
   }
 }
 const engine = querystring('engineType', location.href) || ''
