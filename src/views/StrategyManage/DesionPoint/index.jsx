@@ -71,6 +71,11 @@ function TableList(props) {
 
       valueEnum: eventPointSelectEnum,
     },
+    {
+      title: '规则编号',
+      dataIndex: 'ruleNo',
+      hideInSearch: true,
+    },
 
     {
       title: '备注',
