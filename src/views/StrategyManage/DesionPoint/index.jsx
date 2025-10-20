@@ -117,7 +117,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 180,
+      width: 240,
       valueType: 'option',
       fixed: 'right',
       align: 'center',

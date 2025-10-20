@@ -76,7 +76,7 @@ export default function Details(props) {
             title: '操作',
             valueType: 'option',
             render: (text, record, _, action) => {
-                const disabled = !!record?.using
+                const disabled = !!record?.using && type === 'edit'
                 const disabledStyle = disabled ? { color: '#999', cursor: 'not-allowed' } : {}
                 const tip = disabled ? '该分值区间已在使用，无法修改' : ''
                 return [
