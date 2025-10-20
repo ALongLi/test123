@@ -149,7 +149,22 @@ export function renderTreeNode(attrFeature) {
     )
   })
 }
+export function removeEmptyParents(tree) {
+  // 过滤掉所有 children 为空的节点
+  return tree.filter((node) => {
+    // 如果节点有子节点，递归处理子节点
+    if (node.children && node.children.length > 0 && node.type == 'root') {
+      node.children = removeEmptyParents(node.children)
+    }
 
+    // 保留有子节点的节点
+    if (node.type !== 'root') {
+      return true
+    }
+    return node.children && node.children.length > 0
+  })
+  // .filter((node) => node.children && node.children.length > 0)
+}
 export default function AttrFeatTreeSelect({
   value,
   onChange,
@@ -182,23 +197,6 @@ export default function AttrFeatTreeSelect({
     //     return treeNode.children[i]?.title?.key?.indexOf(inputValue) > -1
     //   }
     // }
-  }
-
-  function removeEmptyParents(tree) {
-    // 过滤掉所有 children 为空的节点
-    return tree.filter((node) => {
-      // 如果节点有子节点，递归处理子节点
-      if (node.children && node.children.length > 0 && node.type == 'root') {
-        node.children = removeEmptyParents(node.children)
-      }
-
-      // 保留有子节点的节点
-      if (node.type !== 'root') {
-        return true
-      }
-      return node.children && node.children.length > 0
-    })
-    // .filter((node) => node.children && node.children.length > 0)
   }
 
   const handleSearch = debounce(async (v) => {

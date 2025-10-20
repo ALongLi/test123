@@ -1053,6 +1053,13 @@ const nseRouteList = [
         ],
       },
       {
+        path: ':system/:tenantId',
+        label: '用户权限申请',
+        hidden: true,
+        // role: 'nse_auth_mnt:user_mnt',
+        element: lazyLoad(() => import('@/pages/access-manage/createUser')),
+      },
+      {
         path: '403',
         name: '无权限',
         hidden: true,

@@ -850,22 +850,14 @@ export default function Index() {
                     key="permission"
                     href={`nse/${rsk_tenant_id}`}
                     onClick={() => {
-                      console.log(window.location)
                       const hostName = window.location.host
-                      navigate(`nse/${rsk_tenant_id}`)
                       handleCopyInfo(hostName + '/nse/' + rsk_tenant_id, 'permission')
+                      //const site=getOpenSite('permission',env)
+                    //  window.open(`${site}nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
                   </LinkButton>
-                  {/* <div
-                    onClick={()=>{
-                      window.open(`http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
-                    }}
-                    style={{ cursor: 'pointer'}}
-                   >
-                    <UsergroupAddOutlined title="租户权限申请" style={{ fontSize: '20px' }} />
-                    </div> */}
                 </Space>
               )}
             </div>
