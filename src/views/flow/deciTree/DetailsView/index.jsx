@@ -461,14 +461,12 @@ function DetailsView(props) {
                 name="result"
                 label="决策结果"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
-                <Radio.Group disabled>
-                  {decisionTable?.map((v) => {
-                    return (
-                      <Radio value={v.code} key={v.code + v.name}>
-                        {v.name}
-                      </Radio>
-                    )
-                  })}
+                <Radio.Group disabled className={styles.decisionRadio}>
+                  {decisionTable?.map((v) => (
+                    <Radio value={v.code} key={v.code + v.name}>
+                      {v.name}
+                    </Radio>
+                  ))}
                 </Radio.Group>
               </Form.Item>
             ) : (
