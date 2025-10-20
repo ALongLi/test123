@@ -255,6 +255,27 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
             role: ['M00000088'],
           },
+          {
+            path: 'basicconfig/token-manage',
+            label: 'Token管理',
+            role: ['M00000111'], // 查询权限
+            element: lazyLoad(() => import('@/pages/token-manage/list')),
+          },
+          {
+            path: 'basicconfig/token-manage/form',
+            label: 'Token表单',
+            role: ['M00000111'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')),
+          },
+          {
+            path: 'basicconfig/token-manage/view',
+            label: '查看Token',
+            role: ['M00000111'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')),
+          },
+
         ],
       },
       {
