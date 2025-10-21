@@ -946,6 +946,7 @@ function Index({ roles, tenantDomain }) {
                               borderRadius: '0 6px 6px 0',
                             }}
                             value={value}
+                            allowClear
                             type="number"
                             step="any"
                             onChange={(e) =>
@@ -995,6 +996,7 @@ function Index({ roles, tenantDomain }) {
                               width: '65%',
                               borderRadius: '0 6px 6px 0',
                             }}
+                            allowClear
                             value={value}
                             onChange={(e) =>
                               handleCustomConditionChange(key, 'value', e.target.value)
@@ -1015,6 +1017,7 @@ function Index({ roles, tenantDomain }) {
                               flex: 1,
                               borderRadius: '6px',
                             }}
+                            allowClear
                             value={rangeStart}
                             type={isNumberType(dataType) ? 'number' : 'text'}
                             step="any"
@@ -1074,6 +1077,7 @@ function Index({ roles, tenantDomain }) {
                               flex: 1,
                               borderRadius: '6px',
                             }}
+                            allowClear
                             value={rangeEnd}
                             type={isNumberType(dataType) ? 'number' : 'text'}
                             step="any"
