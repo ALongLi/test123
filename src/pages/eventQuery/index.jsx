@@ -33,8 +33,6 @@ import { withNavigation } from '@/components/BasePage'
 import { useEffect } from 'react'
 import DownloadModal from './components/DownloadModal'
 import './index.scss'
-import { cloneDeep } from 'lodash-es'
-import { field } from '@antv/g2/lib/mark/utils'
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -965,6 +963,7 @@ function Index({ roles, tenantDomain }) {
                               borderRadius: '0 6px 6px 0',
                             }}
                             value={value}
+                            allowClear
                             type="number"
                             step="any"
                             onChange={(e) =>
@@ -1014,6 +1013,7 @@ function Index({ roles, tenantDomain }) {
                               width: '65%',
                               borderRadius: '0 6px 6px 0',
                             }}
+                            allowClear
                             value={value}
                             onChange={(e) =>
                               handleCustomConditionChange(key, 'value', e.target.value)
@@ -1035,6 +1035,7 @@ function Index({ roles, tenantDomain }) {
                               borderRadius: '6px',
                             }}
                             value={rangeStart}
+                            allowClear
                             type={isNumberType(dataType) ? 'number' : 'text'}
                             step="any"
                             onChange={(e) =>
@@ -1094,6 +1095,7 @@ function Index({ roles, tenantDomain }) {
                               borderRadius: '6px',
                             }}
                             value={rangeEnd}
+                            allowClear
                             type={isNumberType(dataType) ? 'number' : 'text'}
                             step="any"
                             onChange={(e) =>
@@ -1389,6 +1391,8 @@ function Index({ roles, tenantDomain }) {
                   pageNo: params.current,
                   pageSize: params.pageSize,
                 },
+                pageNo: params.current,
+
                 bypass: params.bypass == '1' ? true : false,
                 minLevel: params?.risklevel?.[0] || '',
                 maxLevel: params?.risklevel?.[1] || '',
