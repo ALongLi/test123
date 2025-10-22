@@ -1387,10 +1387,7 @@ function Index({ roles, tenantDomain }) {
             if (params.eventPoint) {
               const relParams = {
                 ...params,
-                pageReq: {
-                  pageNo: params.current,
-                  pageSize: params.pageSize,
-                },
+
                 pageNo: params.current,
 
                 bypass: params.bypass == '1' ? true : false,
