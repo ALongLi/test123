@@ -3,7 +3,7 @@
  *
  */
 import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
-import { Checkbox, Tag,Radio } from 'antd'
+import { Checkbox, Tag, Radio } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
@@ -105,14 +105,14 @@ const Index = (props) => {
   const columnsWidetable = [
     {
       title: '数据更新方式',
-       dataIndex: 'isDelete',
-       width:150,
-       render: (_, record) => (
+      dataIndex: 'isDelete',
+      width: 150,
+      render: (_, record) => (
         console.log('record回显', record),
-          <Tag>{record?.isDelete==='isDelete' ? '删除' :'新增'}</Tag>
-       )
+        <Tag>{record?.isDelete === 'isDelete' ? '删除' : '新增'}</Tag>
+      )
 
-   },
+    },
     {
       title: '变量表名',
       dataIndex: 'tableName',
@@ -123,7 +123,7 @@ const Index = (props) => {
       dataIndex: 'inputs',
       ellipsis: true,
       render(_, { inputs }) {
-        return inputs?.map(({ columnName, columnValue,splitKey },index) => {
+        return inputs?.map(({ columnName, columnValue, splitKey }, index) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
@@ -149,7 +149,7 @@ const Index = (props) => {
       title: '出参',
       dataIndex: 'outputs',
       ellipsis: true,
-      render(_, { outputs,isDelete }) {
+      render(_, { outputs, isDelete }) {
         if (isDelete === 'isDelete') {
           return ''
         }
@@ -159,7 +159,7 @@ const Index = (props) => {
               <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName} </span>
                 <span>值：{columnValue}</span>
-                
+
               </Tag>
               <br />
             </>
@@ -272,7 +272,7 @@ const Index = (props) => {
   ]
   const columnsTP = [
     {
-      title: 'TP账号',
+      title: '飞书账号',
       dataIndex: 'receivers',
       ellipsis: true,
     },
@@ -364,14 +364,14 @@ const Index = (props) => {
   const columnsCounter = [
     {
       title: '数据更新方式',
-       dataIndex: 'isDelete',
-       width:150,
-       render: (_, record) => (
+      dataIndex: 'isDelete',
+      width: 150,
+      render: (_, record) => (
         console.log('record回显', record),
-          <Tag>{record?.isDelete==='isDelete' ? '删除' :'新增'}</Tag>
-       )
+        <Tag>{record?.isDelete === 'isDelete' ? '删除' : '新增'}</Tag>
+      )
 
-   },
+    },
     {
       title: '名单库编号',
       dataIndex: 'listNo',
@@ -384,18 +384,18 @@ const Index = (props) => {
       ellipsis: true,
       render(_, { dataMap }) {
         console.log('record', dataMap)
-        return dataMap.map(({ key, value,splitKey }) => {
+        return dataMap.map(({ key, value, splitKey }) => {
           return (
             <>
               <Tag>
                 {key.replace('dataMap.', '')} : {value.replace('$', '')}
-              
+
                 <Checkbox
                   checked={splitKey}
                   style={{ marginLeft: '5px', marginRight: '5px' }}
                 />
                 <span>拆</span>
-                
+
               </Tag>
               <br />
             </>
@@ -408,7 +408,7 @@ const Index = (props) => {
       dataIndex: 'ttl',
       ellipsis: true,
       width: 100,
-      render(_, { ttl,isDelete }) {
+      render(_, { ttl, isDelete }) {
         const unitMap = {
           mi: '分',
           hh: '时',
@@ -440,10 +440,10 @@ const Index = (props) => {
       title: '描述',
       width: 120,
       dataIndex: 'listHitDetail',
-      render(_, { listHitDetail,isDelete }) {
+      render(_, { listHitDetail, isDelete }) {
         return isDelete === 'isDelete' ? ('') : (
           <>
-           {listHitDetail}
+            {listHitDetail}
           </>
         )
       }
@@ -452,27 +452,27 @@ const Index = (props) => {
       title: '关联名单id',
       width: 120,
       dataIndex: 'relationId',
-      render(_, { relationId,isDelete }) {
+      render(_, { relationId, isDelete }) {
         return isDelete === 'isDelete' ? ('') : (
           <>
-           {relationId}
+            {relationId}
           </>
         )
       }
-      
+
     },
     // 详情展示扩展维度
     {
       title: '扩展维度',
       dataIndex: 'extDataMap',
       ellipsis: true,
-      render(_, { extDataMap,isDelete }) {
+      render(_, { extDataMap, isDelete }) {
         const enumData = state.dimensionList
         const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label
           return result
         }, {})
-        return isDelete === 'isDelete' ? ('') :( extDataMap?.map(({ key, value }) => {
+        return isDelete === 'isDelete' ? ('') : (extDataMap?.map(({ key, value }) => {
           const enumLabel = enumObject[key?.replace('extDataMap.', '')]
           if (enumLabel) {
             return (
@@ -494,7 +494,7 @@ const Index = (props) => {
         <ProTable
           rowKey="id"
           columns={columnsTP}
-          headerTitle="发送TP通知"
+          headerTitle="发送飞书通知"
           dataSource={dataSource?.dataSourceTP}
           search={false}
           options={false}

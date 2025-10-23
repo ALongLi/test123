@@ -20,8 +20,9 @@ import {
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Checkbox, Form, Popover,Radio, Space, Tag, Tooltip } from 'antd'
-import { useEffect, useRef } from 'react'
+import { Checkbox, Form, Popover, Radio, Space, Tag, Tooltip, Select, Input, Button, Modal } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { queryFeiShuGroupList, createFeiShuGroup } from '@/services/fact-monitor/definition'
 import AutoMatic from './AutoMatic'
 import BlackList from './BlackList'
 import DimensionInput from './DimensionInput'
@@ -67,7 +68,7 @@ const Index = (props) => {
   console.log('dataSourceWIDETABLE', dataSourceWIDETABLE)
   const [state, setState] = useSetState({
     bwList: [], // 所有名单库列表
-    bwDescList:[],// 名单库带描述 列表
+    bwDescList: [],// 名单库带描述 列表
     varList: [], // 实时变量表名
     wideTableList: [], //  实时宽表 表名list
     merchantList: [],
@@ -91,7 +92,11 @@ const Index = (props) => {
     generateNotRequiredList: [], //生成工单可选枚举值
     dataSourceAutoMaticModified: [], //  自动定性且录黑 新数组
     blackTypeList: [], // 录黑类型下拉框
+    fsGroupOptions: [], // 飞书群聊下拉
+    tpReceiversNormalized: false, // 是否已按群聊枚举归类
   })
+  const [fsModalOpen, setFsModalOpen] = useState(false)
+  const [fsForm] = Form.useForm()
 
   //新建商户时初始的输入项
   const createMarchatColumns = () => {
@@ -149,6 +154,32 @@ const Index = (props) => {
       ],
     },
   ]
+  // 拉取飞书群聊列表（与业务监控共用配置）
+  useAsyncEffect(async () => {
+    try {
+      const res = await queryFeiShuGroupList()
+      const options = (res?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+      setState({ fsGroupOptions: options })
+      // 拉取完成后，按群聊枚举将 personReceivers 中属于群聊的项归类到 chatGroups
+      if (!state.tpReceiversNormalized && Array.isArray(dataSource?.dataSourceTP)) {
+        const groupIdSet = new Set(options.map((o) => o.value))
+        const normalized = dataSource.dataSourceTP.map((row) => {
+          const raw = (row?.personReceivers || row?.receivers || '')
+            .split(',')
+            .map((s) => (s || '').trim())
+            .filter((s) => !!s)
+          const matchedGroups = raw.filter((t) => groupIdSet.has(t))
+          const others = raw.filter((t) => !groupIdSet.has(t))
+          const mergedGroups = Array.from(new Set([...(row?.chatGroups || []), ...matchedGroups]))
+          return { ...row, personReceivers: others.join(','), chatGroups: mergedGroups }
+        })
+        setDataSource({ dataSourceTP: normalized })
+        setState({ tpReceiversNormalized: true })
+      }
+    } catch (e) {
+      // 忽略下拉加载错误，不影响表单其它功能
+    }
+  }, [])
   const columnsMerchat = [
     {
       title: '服务名称',
@@ -217,36 +248,36 @@ const Index = (props) => {
   // 推送实时宽表
   const columnsWidetable = [
     {
-       title: '数据更新方式',
-        dataIndex: 'isDelete',
-        width:150,
-        renderFormItem: (_, { record, recordKey, ...rest }) => {
-         
-          return (
-            <Radio.Group 
-              options={[
-                { label: '新增', value: 'add' },
-                { label: '删除', value: 'isDelete' }
-              ]}
-              defaultValue={'add'}
-             
-        
-            />
-          )
-        },
-        render: (_, record) => (
-          console.log('record宽表--', record),
-          // 查看状态下的展示
-          <Radio.Group 
+      title: '数据更新方式',
+      dataIndex: 'isDelete',
+      width: 150,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+
+        return (
+          <Radio.Group
             options={[
               { label: '新增', value: 'add' },
               { label: '删除', value: 'isDelete' }
             ]}
-            defaultValue ={record?.isDelete || 'add'}
-            disabled
-         
+            defaultValue={'add'}
+
+
           />
         )
+      },
+      render: (_, record) => (
+        console.log('record宽表--', record),
+        // 查看状态下的展示
+        <Radio.Group
+          options={[
+            { label: '新增', value: 'add' },
+            { label: '删除', value: 'isDelete' }
+          ]}
+          defaultValue={record?.isDelete || 'add'}
+          disabled
+
+        />
+      )
 
     },
 
@@ -256,13 +287,13 @@ const Index = (props) => {
       valueType: 'select',
       width: 300,
       fieldProps: (from, { rowKey, rowIndex }) => {
-       
+
         return {
           showSearch: true,
           allowClear: false,
           options: state.wideTableList,
           onChange: async (value) => {
-           
+
             // 通过表名的value值 筛选出第二列所映射展示的数据
             const table = state.wideTableList.filter((item) => {
               return item.value == value
@@ -300,7 +331,7 @@ const Index = (props) => {
         }
       },
       formItemProps: (from, { rowKey, rowIndex }) => {
-      
+
         return {
           rules: [{ required: true, message: '此项为必填项' }],
           // rules: dataSourceWIDETABLE?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
@@ -336,7 +367,7 @@ const Index = (props) => {
       },
       ellipsis: true,
       render(_, { inputs, action }) {
-        return inputs?.map(({ columnName, columnValue,splitKey },index) => {
+        return inputs?.map(({ columnName, columnValue, splitKey }, index) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
@@ -344,14 +375,14 @@ const Index = (props) => {
                 <span>值：{columnValue}</span>
                 {index === 0 && (
                   <>
-                      <Checkbox
+                    <Checkbox
                       checked={splitKey}
                       style={{ marginLeft: '5px', marginRight: '5px' }}
                     />
                     <span>拆</span>
                   </>
                 )}
-              
+
               </Tag>
               <br />
             </>
@@ -383,7 +414,7 @@ const Index = (props) => {
       },
       ellipsis: true,
       render(_, { outputs, action, isDelete }) {
-        if(isDelete === 'isDelete') {
+        if (isDelete === 'isDelete') {
           return null
         }
         return outputs?.map(({ columnName, columnValue }) => {
@@ -406,71 +437,71 @@ const Index = (props) => {
       valueType: 'option',
       render: (text, record, _, action) => [
         <a
-        key="editable"
-        onClick={async () => {
-          console.log('宽表进入编辑')
-          // 进入编辑状态
-          action?.startEditable?.(record.id)
-      
-          // 重新获取最新的宽表列表
-          const { body: allWideList } = await getAllOnlineWideTables()
-          const wideTableList = allWideList?.map((item) => ({
-            label: item.tableName + '(' + item.desc + ')',
-            value: item.tableName,
-            inputs: item.inputs,
-            outputs: item.outputs,
-          }))
-          // 更新 state 中的 wideTableList
-          setState({ wideTableList })
-      
-          // 如果 record 已选择表名，则根据最新模板更新 inputs 和 outputs 数据
-          if (record.tableName) {
-            const newTable = wideTableList?.find(item => item.value === record?.tableName)
-            if (newTable) {
-              console.log('newTable', newTable)
-              // 保持原有 inputs 数据：若模板中某字段在原数据中存在则保留 columnValue，否则取默认值
-              const newInputs = newTable.inputs?.map(templateItem => {
-                const old = record.inputs?.find(i => i.columnName === templateItem.columnName) || {}
-                console.log('old', old)
-                console.log('templateItem', templateItem)
-                return {
-                  columnName: old.columnName || templateItem.columnName,
-                  columnValue: old.columnValue || templateItem.columnValue,
-                  columnValueType:  old.columnValueType || templateItem.columnValueType,
+          key="editable"
+          onClick={async () => {
+            console.log('宽表进入编辑')
+            // 进入编辑状态
+            action?.startEditable?.(record.id)
+
+            // 重新获取最新的宽表列表
+            const { body: allWideList } = await getAllOnlineWideTables()
+            const wideTableList = allWideList?.map((item) => ({
+              label: item.tableName + '(' + item.desc + ')',
+              value: item.tableName,
+              inputs: item.inputs,
+              outputs: item.outputs,
+            }))
+            // 更新 state 中的 wideTableList
+            setState({ wideTableList })
+
+            // 如果 record 已选择表名，则根据最新模板更新 inputs 和 outputs 数据
+            if (record.tableName) {
+              const newTable = wideTableList?.find(item => item.value === record?.tableName)
+              if (newTable) {
+                console.log('newTable', newTable)
+                // 保持原有 inputs 数据：若模板中某字段在原数据中存在则保留 columnValue，否则取默认值
+                const newInputs = newTable.inputs?.map(templateItem => {
+                  const old = record.inputs?.find(i => i.columnName === templateItem.columnName) || {}
+                  console.log('old', old)
+                  console.log('templateItem', templateItem)
+                  return {
+                    columnName: old.columnName || templateItem.columnName,
+                    columnValue: old.columnValue || templateItem.columnValue,
+                    columnValueType: old.columnValueType || templateItem.columnValueType,
+                  }
+                }) || []
+                // 同理更新 outputs 数据
+                const newOutputs = newTable?.outputs?.map(templateItem => {
+                  const old = record.outputs?.find(i => i.columnName === templateItem.columnName) || {}
+                  console.log('old222', old)
+                  console.log('templateItem222', templateItem)
+                  return {
+                    columnName: templateItem.columnName,
+                    // 若原有数据存在，则保留，否则默认使用模板值
+                    columnValue: old.columnValue || templateItem.columnValue,
+                    outputType: templateItem.columnValueType === 'RAW' ? 'constant' : 'variable',
+                    columnValueType: old.columnValueType || templateItem.columnValueType,
+                  }
+                }) || []
+
+                // 找到当前行在 dataSourceWIDETABLE 中的索引
+                const newData = [...dataSourceWIDETABLE]
+                console.log('newData', newData)
+                const rowIndex = newData.findIndex(item => item.id === record.id)
+                if (rowIndex > -1) {
+                  newData[rowIndex] = {
+                    ...newData[rowIndex],
+                    inputs: newInputs,
+                    outputs: newOutputs,
+                  }
+                  setDataSource({ dataSourceWIDETABLE: newData })
                 }
-              }) || []
-              // 同理更新 outputs 数据
-              const newOutputs = newTable?.outputs?.map(templateItem => {
-                const old = record.outputs?.find(i => i.columnName === templateItem.columnName) || {}
-                console.log('old222', old)
-                console.log('templateItem222', templateItem)
-                return {
-                  columnName: templateItem.columnName,
-                  // 若原有数据存在，则保留，否则默认使用模板值
-                  columnValue: old.columnValue || templateItem.columnValue,
-                  outputType: templateItem.columnValueType === 'RAW' ? 'constant' : 'variable',
-                  columnValueType: old.columnValueType || templateItem.columnValueType, 
-                }
-              }) || []
-      
-              // 找到当前行在 dataSourceWIDETABLE 中的索引
-              const newData = [...dataSourceWIDETABLE]
-              console.log('newData', newData)
-              const rowIndex = newData.findIndex(item => item.id === record.id)
-              if (rowIndex > -1) {
-                newData[rowIndex] = {
-                  ...newData[rowIndex],
-                  inputs: newInputs,
-                  outputs: newOutputs,
-                }
-                setDataSource({ dataSourceWIDETABLE: newData })
               }
             }
-          }
-        }}
-      >
-        编辑
-      </a>,
+          }}
+        >
+          编辑
+        </a>,
         <a
           key="delete"
           onClick={() => {
@@ -776,17 +807,83 @@ const Index = (props) => {
   ]
   const columnsTP = [
     {
-      title: 'TP账号',
-      dataIndex: 'receivers',
-      formItemProps: () => {
+      title: '个人账号',
+      dataIndex: 'personReceivers',
+      formItemProps: (from, { rowKey }) => {
         return {
           rules: [
-            { required: true, message: '此项为必填项;请输入群ID或者工号，多个账号英文逗号隔开' },
+            {
+              validator: (_, value) => {
+                const row = from?.getFieldValue?.([rowKey]) || {}
+                const hasPerson = typeof value === 'string' && value.trim().length > 0
+                const hasGroups = Array.isArray(row?.chatGroups) && row.chatGroups.length > 0
+                return hasPerson || hasGroups
+                  ? Promise.resolve()
+                  : Promise.reject('请输入个人账号或选择群聊')
+              },
+            },
           ],
         }
       },
       fieldProps: {
-        placeholder: '请输入群ID或者工号，多个账号英文逗号隔开',
+        placeholder: '请输入个人账号（工号），多个账号英文逗号隔开',
+      },
+      ellipsis: true,
+    },
+    {
+      title: '群聊',
+      dataIndex: 'chatGroups',
+      renderFormItem: (_, { record, recordKey }) => {
+        const row = formTP?.getFieldValue?.([recordKey]) || {}
+        const onGroupChange = (val) => {
+          const current = formTP?.getFieldValue?.([recordKey]) || {}
+          formTP?.setFieldsValue?.({
+            [recordKey]: { ...current, chatGroups: val },
+          })
+        }
+        return (
+          <div className="df aic" style={{ width: '100%' }}>
+            <Select
+              mode="multiple"
+              style={{ flex: 1, minWidth: 0, marginRight: 8 }}
+              placeholder="请选择群聊"
+              value={row?.chatGroups || []}
+              options={state.fsGroupOptions}
+              onChange={onGroupChange}
+            />
+            <Button type="primary" onClick={() => setFsModalOpen(true)}>
+              新建群聊
+            </Button>
+          </div>
+        )
+      },
+      render: (_, record) => {
+        const map = new Map((state.fsGroupOptions || []).map((o) => [o.value, o.label]))
+        const groups = Array.isArray(record?.chatGroups) ? record.chatGroups : []
+        if (!groups.length) return '-'
+        return (
+          <>
+            {groups.map((id) => (
+              <Tag key={id} style={{ marginBottom: '4px' }}>{map.get(id) || id}</Tag>
+            ))}
+          </>
+        )
+      },
+      formItemProps: (from, { rowKey }) => {
+        return {
+          rules: [
+            {
+              validator: (_, value) => {
+                const row = from?.getFieldValue?.([rowKey]) || {}
+                const hasGroups = Array.isArray(value) && value.length > 0
+                const hasPerson = typeof row?.personReceivers === 'string' && row.personReceivers.trim().length > 0
+                return hasGroups || hasPerson
+                  ? Promise.resolve()
+                  : Promise.reject('请输入个人账号或选择群聊')
+              },
+            },
+          ],
+        }
       },
       ellipsis: true,
     },
@@ -1068,37 +1165,37 @@ const Index = (props) => {
   const columnsEngine = [
     {
       title: '数据更新方式',
-       dataIndex: 'isDelete',
-       width:100,
-     
-       renderFormItem: (_, { record, recordKey, ...rest }) => {
-        
-         return (
-           <Radio.Group 
-             options={[
-               { label: '新增', value: 'add' },
-               { label: '删除', value: 'isDelete' }
-             ]}
-             defaultValue={'add'}
-            
-       
-           />
-         )
-       },
-       render: (_, record) => (
-         // 查看状态下的展示
-         <Radio.Group 
-           options={[
-             { label: '新增', value: 'add' },
-             { label: '删除', value: 'isDelete' }
-           ]}
-           value={record?.isDelete || 'add'}
-           disabled
-        
-         />
-       )
+      dataIndex: 'isDelete',
+      width: 100,
 
-   },
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+
+        return (
+          <Radio.Group
+            options={[
+              { label: '新增', value: 'add' },
+              { label: '删除', value: 'isDelete' }
+            ]}
+            defaultValue={'add'}
+
+
+          />
+        )
+      },
+      render: (_, record) => (
+        // 查看状态下的展示
+        <Radio.Group
+          options={[
+            { label: '新增', value: 'add' },
+            { label: '删除', value: 'isDelete' }
+          ]}
+          value={record?.isDelete || 'add'}
+          disabled
+
+        />
+      )
+
+    },
     {
       title: '名单库编号',
       // 配置表单项（FormItem）的属性 包含了表单项的验证规则和其他属性
@@ -1108,7 +1205,7 @@ const Index = (props) => {
         }
       },
       width: 300,
-     
+
       valueType: 'select',
       // 配置表格列中编辑字段（field）的属性 于设置输入框的特定属性、事件处理程序等
       fieldProps: (from, { rowKey, rowIndex }) => {
@@ -1214,15 +1311,15 @@ const Index = (props) => {
         )
       },
       render(_, record) {
-       
+
         const isMutil = state[record?.listNo + '_multi']
-        return record?.dataMap.map(({ key, value,splitKey },index) => {
+        return record?.dataMap.map(({ key, value, splitKey }, index) => {
           return (
             <>
               <Tag>
                 {key?.replace('dataMap.', '')} : {value?.replace('$', '')}{' '}
                 {!isMutil && (
-                   <>
+                  <>
                     <Checkbox
                       checked={splitKey}
                       style={{ marginLeft: '5px', marginRight: '5px' }}
@@ -1230,7 +1327,7 @@ const Index = (props) => {
                     <span>拆</span>
                   </>
                 )}
-               
+
               </Tag>{' '}
               <br />
             </>
@@ -1243,7 +1340,7 @@ const Index = (props) => {
       title: '录入描述',
       width: 120,
       dataIndex: 'listHitDetail',
-      fieldProps: (from, { rowKey,rowIndex }) => {
+      fieldProps: (from, { rowKey, rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
@@ -1251,12 +1348,12 @@ const Index = (props) => {
             border: isEqualsBegin ? '3px solid #003dbb' : '',
             display: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? 'none' : 'block',
           },
-          disabled:dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? true : false,
+          disabled: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? true : false,
         }
       },
-      formItemProps: (from, { rowKey,rowIndex }) => {
+      formItemProps: (from, { rowKey, rowIndex }) => {
         return {
-          rules: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
+          rules: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false }] : [{ required: true, message: '此项为必填项' }],
         }
       },
       // ellipsis: true,
@@ -1266,12 +1363,12 @@ const Index = (props) => {
       title: '有效期',
       dataIndex: 'ttl',
       width: 140,
-      formItemProps: (from, { rowKey,rowIndex }) => {
+      formItemProps: (from, { rowKey, rowIndex }) => {
         return {
           rules: [
             {
               validator: async (_, val, callback, msg = '此项为必填项') => {
-                if (val?.slice(0, -1) || dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ) {
+                if (val?.slice(0, -1) || dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete') {
                   return Promise.resolve()
                 } else {
                   return Promise.reject(new Error(msg))
@@ -1281,18 +1378,18 @@ const Index = (props) => {
           ],
         }
       },
-      renderFormItem: (_, {record}) => {
+      renderFormItem: (_, { record }) => {
         console.log('record有效期--', record)
-        return record?.isDelete === 'isDelete' ? ('') :(
-          <TimeInput 
-           columns 
-        
-        />)
+        return record?.isDelete === 'isDelete' ? ('') : (
+          <TimeInput
+            columns
+
+          />)
       },
       render(_, record) {
         console.log('record有效期2--', record)
         return record?.isDelete === 'isDelete' ? ('') :
-        (<TimeInput disabled={true} value={record.ttl} />)
+          (<TimeInput disabled={true} value={record.ttl} />)
       },
       valueType: 'digit',
       ellipsis: true,
@@ -1301,23 +1398,23 @@ const Index = (props) => {
       title: '关联名单id',
       width: 120,
       dataIndex: 'relationId',
-      fieldProps: (from, { rowKey,rowIndex }) => {
+      fieldProps: (from, { rowKey, rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
             border: isEqualsBegin ? '3px solid #003dbb' : '',
-             display: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? 'none' : 'block',
+            display: dataSourceEngine?.[rowIndex]?.isDelete === 'isDelete' ? 'none' : 'block',
           },
         }
       },
-      render(_, { relationId, isDelete}) {
+      render(_, { relationId, isDelete }) {
         return isDelete === 'isDelete' ? ('') : (
-         
-            <div>{relationId?.replace('$', '')}</div>
-         
+
+          <div>{relationId?.replace('$', '')}</div>
+
         )
-        
+
       },
       valueType: 'textarea',
     },
@@ -1336,9 +1433,9 @@ const Index = (props) => {
       },
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         const { dataSourceEngine } = dataSource
-        const { extDataMap = [],isDelete } = record
+        const { extDataMap = [], isDelete } = record
         const enumData = state.dimensionList
-        return  isDelete === 'isDelete' ? ('') :(
+        return isDelete === 'isDelete' ? ('') : (
           <MutiInput
             formEngine={formEngine}
             newExtDataMap={extDataMap}
@@ -1348,7 +1445,7 @@ const Index = (props) => {
           />
         )
       },
-      render(_, { extDataMap,isDelete }) {
+      render(_, { extDataMap, isDelete }) {
         const enumData = state.dimensionList
         const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label
@@ -1441,7 +1538,7 @@ const Index = (props) => {
     }))
 
     // 所有名单库带描述
-    const { body:allBwDesc } = await getAllBwListNoDesc()
+    const { body: allBwDesc } = await getAllBwListNoDesc()
     const bwDescList = allBwDesc.map((item) => ({
       label: item.code + '(' + item.name + ')',
       value: item.code,
@@ -1576,11 +1673,11 @@ const Index = (props) => {
             })
             console.log('dataSourceTP', dataSource)
           }}
-          headerTitle="发送TP通知"
+          headerTitle="发送飞书通知"
           recordCreatorProps={{
             position: 'bottom',
             record: () => ({ id: `0${Date.now()}`, action: 'SEND_TRIPPAL' }),
-            creatorButtonText: '新增发送TP通知',
+            creatorButtonText: '新增发送飞书通知',
             newRecordType: 'dataSource',
           }}
           toolBarRender={() => []}
@@ -1603,6 +1700,31 @@ const Index = (props) => {
           bordered
         />
       )}
+      <Modal
+        title="新建飞书群聊"
+        open={fsModalOpen}
+        onCancel={() => setFsModalOpen(false)}
+        onOk={async () => {
+          const values = await fsForm.validateFields()
+          const res = await createFeiShuGroup({ groupId: values.groupId, groupName: values.groupName })
+          if (res?.code === '0') {
+            const refresh = await queryFeiShuGroupList()
+            const feishuGroups = (refresh?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+            setState({ fsGroupOptions: feishuGroups })
+            setFsModalOpen(false)
+            fsForm.resetFields()
+          }
+        }}
+      >
+        <Form form={fsForm} layout="vertical">
+          <Form.Item name="groupId" label="群ID" rules={[{ required: true, message: '请输入群ID' }]}>
+            <Input placeholder="请输入群ID" />
+          </Form.Item>
+          <Form.Item name="groupName" label="群名称" rules={[{ required: true, message: '请输入群名称' }]}>
+            <Input placeholder="请输入群名称" />
+          </Form.Item>
+        </Form>
+      </Modal>
       {actionsType.includes('SEND_QMQ') && (
         <EditableProTable
           rowKey="id"
@@ -1809,7 +1931,7 @@ const Index = (props) => {
           //  editableFormRef={editorFormRefQmq}
           value={dataSourceWIDETABLE}
           onChange={(val) => {
-           
+
             setDataSource({
               dataSourceWIDETABLE: val,
             })
@@ -1868,7 +1990,7 @@ const Index = (props) => {
             form: formPushVar,
             editableKeys: editableKeys?.editableKeysVARIABLE,
             onChange: (val) => {
-              console.log('宽表进入编辑---',val)
+              console.log('宽表进入编辑---', val)
               setEditableRowKeys({
                 editableKeysVARIABLE: val,
               })

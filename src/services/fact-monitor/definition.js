@@ -8,7 +8,6 @@ export async function getMonitorEnums() {
   const result = await get({
     url: 'monitor/biz-monitor/common/getAllBizMonitorEnums',
   })
-  debugger
   if (result.code == '0') {
     let ruleGroupMap = {}
     result.body.allRuleGroup?.forEach((item) => {
@@ -69,5 +68,20 @@ export function getDetail(param) {
   return get({
     url: 'monitor/biz-monitor/definition/detail',
     param,
+  })
+}
+
+export function queryFeiShuGroupList() {
+  return post({
+    url: 'feiShuGroupConfig/queryAll',
+  })
+}
+
+// 新建飞书群聊
+export function createFeiShuGroup(param) {
+  return post({
+    url: 'feiShuGroupConfig/save',
+    param,
+    showMsg: true,
   })
 }
