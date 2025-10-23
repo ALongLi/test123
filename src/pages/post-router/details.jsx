@@ -280,7 +280,7 @@ function Index(props) {
                       setScenes({ list: body, map: newObj })
                     }
                   }}
-                  // disabled={epNo}
+                // disabled={epNo}
                 >
                   {eventPointSelect?.map((v) => {
                     return (
@@ -292,7 +292,6 @@ function Index(props) {
                 </Select>
               </FormItem>
             </Col>
-
             <Col span={24}>
               <ProFormSelect
                 name="sceneCodes"
@@ -304,6 +303,15 @@ function Index(props) {
                   // options: scenes.list,
                   // fieldNames: { label: 'value', value: 'key' },
                 }}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormSelect
+                name="executeType"
+                label="执行方式"
+                placeholder="请选择"
+                rules={[{ required: true, message: '请选择执行方式' }]}
+                valueEnum={{ SYNC: '同步', ASYNC: '异步' }}
               />
             </Col>
           </Row>
