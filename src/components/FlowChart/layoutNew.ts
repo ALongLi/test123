@@ -15,6 +15,7 @@ import './layoutNew.scss'
 import { NODE_TYPE } from './config/nodes'
 import { showLoading, hideLoading } from '@/components/SpinLoading'
 
+
 interface INodeManagerParam {
   flowRef: FlowChart
 }
@@ -451,9 +452,14 @@ export default class Layout {
       edges.push(edge)
     })
     this.isFormating = false
+
     this.graphRef.clearCells()
+
     this.graphRef.fromJSON(graphData)
     this.formatFreeNode()
+    this.formatSelectGroup(graphData)
+
+    
   }
   //沿着X轴重新排列下节点坐标
   formatLayoutForX() {
@@ -470,6 +476,7 @@ export default class Layout {
     this.graphRef.clearCells()
     this.graphRef.fromJSON(graphData)
     this.formatFreeNode()
+    this.formatSelectGroup(graphData)
   }
 
   //格式化之前，把节点都显示出来，隐藏状态的节点拿不到它的尺寸
@@ -715,6 +722,74 @@ export default class Layout {
       //竖上坐标跟内容视口对齐全，它是居中展示
       this.graphRef.positionContent('top', { padding: { top: 20 } })
     }
+  }
+  formatSelectGroup=(graphData)=>{
+    const nodes=graphData.nodes.filter((item)=>{
+      return item.shape==NODE_TYPE.SELECT_GROUP
+    })
+    nodes.forEach((item)=>{
+      const {xNode,yNode,width,height,selected}= this.flowRef.getSelectArea(item.id)
+      const cell=this.graphRef.getCellById(item.id)
+      const selectData=cell.getData()
+      cell.setProp({
+        'size':{width:width+30,height:height+30},
+        'position':{x: xNode.position().x - 20,y:yNode.position().y - 30},
+        'isCollapsed':false
+      })
+      selectData.busiData['originalSize']={width:width+30,height:height+30}
+      cell.setData({
+        ...selectData,
+      })
+      if(this.flowRef.direction==Direction.X){
+        //按X轴排列时不需要再排子节点了，因为框里没有无用节点
+        return
+      }
+ 
+       
+      const selectedId=selected.map((selectItem)=>{
+        return selectItem.id
+      })
+      const tmp=graphData.nodes.filter((tmpItem)=>{
+         
+          if(selectedId.includes(tmpItem.id)){
+            //框选中的子元素不调整
+            return false
+          }
+          if(tmpItem.id==item.id){
+            //过滤掉自身
+            return false
+          }
+          if(tmpItem.position.y<item.position.y){
+            //在框选组件上方的，不处理
+            return false
+          }
+          if( (tmpItem.position.y)< (item.position.y+item.size.height)){
+            //节点Y大于框选组件的，筛出来，这部分要梳一调整高度
+            return true
+          }
+      })
+      tmp.forEach((tmpItem)=>{
+        const node = this.graphRef.getCellById(tmpItem.id)
+        const position=node.getPosition()
+        const size=node.getSize()
+        const sub=(item.position.y+item.size.height)-(position.y+size.height)
+        node.setProp('position',{...position,y:position.y+sub+80})
+
+        const allChildren= this.graphRef.getSuccessors(node)
+        allChildren.forEach((child)=>{
+          const childPosit=child.getPosition()
+          child.setProp('position',{...childPosit,y:childPosit.y+sub+80})
+        })
+      })
+      // arr.forEach((tmpItem)=>{
+      //   const position=tmpItem.getPosition()
+      //   const size=tmpItem.getSize()
+      //   const sub=(item.position.y+item.size.height)-(position.y+size.height)
+      //   tmpItem.setProp('position',{...position,y:position.y+sub+200})
+      // })
+
+    })
+
   }
   toolBarTap = (type: IToolBarType) => {
     switch (type) {

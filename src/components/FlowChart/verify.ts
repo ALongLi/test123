@@ -18,7 +18,7 @@ import {
   INodesRule,
 } from './config/flows'
 import { NODE_TYPE } from './config/nodes'
-import { IEdge, INodeData,INode } from './dataManager'
+import { IEdge, INodeData, INode } from './dataManager'
 import { PORT_TYPE } from './node'
 interface IVerifyParam {
   flowRef: FlowChart
@@ -167,15 +167,9 @@ export default class Verify {
   /**
    * 校验边的优先级是否合法
    */
-  verifyRouteEdgeLevelAllEdges = (
-    currentEdge: IEdge,
-    allEdges: IEdge[]
-  ) => {
+  verifyRouteEdgeLevelAllEdges = (currentEdge: IEdge, allEdges: IEdge[]) => {
     const edges = allEdges.filter((item) => {
-      return (
-        item?.id != currentEdge.id &&
-        item.source?.cell === currentEdge.source.cell
-      )
+      return item?.id != currentEdge.id && item.source?.cell === currentEdge.source.cell
     })
     const sameLevelsEdges = edges?.filter((item) => {
       return item.data.level === currentEdge.data.level
@@ -266,67 +260,68 @@ export default class Verify {
     return verifyResult
   }
 
-    /**
+  /**
    * 指定节点id
    * 校验其与其父节点的关系是否合法
    * 校验逻辑: 该节点的父节点是否可以有某类型的节点，以及其数量是否满足规则
    * */
-    verifyParentV2(curNode:INode,edges:IEdge[]) {
-      const nodeId=curNode.id
-      const { nodesRule } = this.graphTypeConfig?.rule || {}
-     const curNodeType =curNode.data.nodeData.type
-      // 父节点规则
-      const { parentNode: parentNodeRule, connectInMax = Infinity } = nodesRule[curNodeType] || {}
-      // 父节点类型规则
-      const parentNodeTypesRule = parentNodeRule?.map((item) => item.type)
+  verifyParentV2(curNode: INode, edges: IEdge[]) {
+    const nodeId = curNode.id
+    const { nodesRule } = this.graphTypeConfig?.rule || {}
+    const curNodeType = curNode.data.nodeData.type
+    // 父节点规则
+    const { parentNode: parentNodeRule, connectInMax = Infinity } = nodesRule[curNodeType] || {}
+    // 父节点类型规则
+    const parentNodeTypesRule = parentNodeRule?.map((item) => item.type)
 
-      const parentNodeId = edges?.filter((item) => item?.target?.cell === curNode.id)?.map((item) => item?.source?.cell)
-      const parentNodes=parentNodeId?.map((item) =>this.graphRef.getCellById(item))
+    const parentNodeId = edges
+      ?.filter((item) => item?.target?.cell === curNode.id)
+      ?.map((item) => item?.source?.cell)
+    const parentNodes = parentNodeId?.map((item) => this.graphRef.getCellById(item))
 
+    let parentNodesLength = parentNodes?.length
 
-      let parentNodesLength = parentNodes?.length
-
-      if (parentNodesLength > connectInMax) {
-        return [
-          {
-            ...errConfig['012'],
-            errData: {
-              connectInMax,
-            },
-            nodeIds: [nodeId],
+    if (parentNodesLength > connectInMax) {
+      return [
+        {
+          ...errConfig['012'],
+          errData: {
+            connectInMax,
           },
-        ]
-      }
-      // 去重
-      const needVerifyNodeTypes =this.flowRef.dataManager.getAllNodeType(parentNodes)
-      const verifyResult: IVerifyResult[] = []
-      needVerifyNodeTypes?.forEach((needVerifyNodeType) => {
-        const canBeParent = parentNodeTypesRule?.includes(needVerifyNodeType)
-        let isInLimit = false
-        const needVerifyNodes = this.filterNodes(parentNodes, needVerifyNodeType)
-        // 不能当父亲， 没必要往下计算了
-        if (canBeParent) {
-          let length = needVerifyNodes?.length
-          const [min, max] =
-            parentNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
-          isInLimit = length >= min && length <= max
-        }
-        const status = canBeParent && isInLimit
-        // 当前节点的个数 是否满足个数要求
-        !status &&
-          verifyResult.push({
-            ...errConfig['006'],
-            errData: {
-              canBeParent,
-              isInLimit,
-              sourceNodeType: curNodeType,
-            },
-            nodeIds: this.transNode2NodeId(needVerifyNodes),
-            nodeType: needVerifyNodeType,
-          })
-      })
-      return verifyResult
+          nodeIds: [nodeId],
+        },
+      ]
     }
+    // 去重
+    const needVerifyNodeTypes = this.flowRef.dataManager.getAllNodeType(parentNodes)
+    const verifyResult: IVerifyResult[] = []
+    needVerifyNodeTypes?.forEach((needVerifyNodeType) => {
+      const canBeParent = parentNodeTypesRule?.includes(needVerifyNodeType)
+      let isInLimit = false
+      const needVerifyNodes = this.filterNodes(parentNodes, needVerifyNodeType)
+      // 不能当父亲， 没必要往下计算了
+      if (canBeParent) {
+        let length = needVerifyNodes?.length
+        const [min, max] =
+          parentNodeRule?.find((item) => item.type === needVerifyNodeType)?.limit || []
+        isInLimit = length >= min && length <= max
+      }
+      const status = canBeParent && isInLimit
+      // 当前节点的个数 是否满足个数要求
+      !status &&
+        verifyResult.push({
+          ...errConfig['006'],
+          errData: {
+            canBeParent,
+            isInLimit,
+            sourceNodeType: curNodeType,
+          },
+          nodeIds: this.transNode2NodeId(needVerifyNodes),
+          nodeType: needVerifyNodeType,
+        })
+    })
+    return verifyResult
+  }
   /**
    * 指定节点id
    * 校验其与其子节点的关系是否合法
@@ -570,13 +565,15 @@ export default class Verify {
    * 给定节点id
    * 校验其兄弟关系是否合法
    * */
-  verifySibling(nodeId: string, options?: ICommonOption,edges?:IEdge[]): IVerifyResult[] {
-    let parentNodes=[]
-    if(edges){
+  verifySibling(nodeId: string, options?: ICommonOption, edges?: IEdge[]): IVerifyResult[] {
+    let parentNodes = []
+    if (edges) {
       //传了所有边信息，直接从边上取父节点
-      const parentNodeId = edges?.filter((item) => item?.target?.cell ===nodeId)?.map((item) => item?.source?.cell)
-      parentNodes=parentNodeId?.map((item) =>this.graphRef.getCellById(item))
-    }else{
+      const parentNodeId = edges
+        ?.filter((item) => item?.target?.cell === nodeId)
+        ?.map((item) => item?.source?.cell)
+      parentNodes = parentNodeId?.map((item) => this.graphRef.getCellById(item))
+    } else {
       parentNodes = this.flowRef.nodeManager.getParentNode(nodeId)
     }
     const verifyResult: IVerifyResult[] = []
@@ -740,6 +737,13 @@ export default class Verify {
         verifyNodeNumberOnOnePathResult?.length
       return !isError
     }
+    if (
+      sourceCell.data.nodeData.type == NODE_TYPE.SELECT_GROUP ||
+      targetCell.data.nodeData.type == NODE_TYPE.SELECT_GROUP
+    ) {
+      //连接的出度或入度只要是框选节点，则不校验线
+      return true
+    }
     return targetPortId && checkDirection() && checkIsWithoutLoop() && checkRule()
   }
   // !===================== 新增节点时校验 =====================
@@ -893,7 +897,7 @@ export default class Verify {
    * 校验节点的父子、兄弟关系是否合法
    */
   verifyGraphNodes() {
-    const {nodes=[],edges=[]} = this.flowRef.getGraphData()
+    const { nodes = [], edges = [] } = this.flowRef.getGraphData()
     const verifyResult: IVerifyResult[] = []
     // let nodesMap={}
     // nodes.forEach((item)=>{
@@ -901,12 +905,11 @@ export default class Verify {
     // })
     nodes?.forEach((node) => {
       //const verifyParentResult = this.verifyParent(node?.id,{},node)
-      const verifyParentResult = this.verifyParentV2(node,edges)
+      const verifyParentResult = this.verifyParentV2(node, edges)
       const verifyChildResult = this.verifyChild(node?.id)
-      const verifySiblingResult = this.verifySibling(node?.id,{},edges)
-      const result = [...verifyParentResult, ...verifyChildResult,...verifySiblingResult]
+      const verifySiblingResult = this.verifySibling(node?.id, {}, edges)
+      const result = [...verifyParentResult, ...verifyChildResult, ...verifySiblingResult]
       verifyResult.push(...result)
-
     })
     return verifyResult
   }
@@ -920,11 +923,11 @@ export default class Verify {
     const { edges } = this.flowRef.getGraphData()
     let verifyResult: IVerifyResult[] = []
     //只取level有值的，这些边才需要是否有相同层级
-    const newEdges=edges.filter((item)=>{
-      return item.data.level!=undefined
+    const newEdges = edges.filter((item) => {
+      return item.data.level != undefined
     })
     newEdges?.forEach((item) => {
-      const verifyResultItem = this.verifyRouteEdgeLevelAllEdges(item,newEdges)
+      const verifyResultItem = this.verifyRouteEdgeLevelAllEdges(item, newEdges)
       verifyResult = [...verifyResult, ...verifyResultItem]
     })
     return verifyResult

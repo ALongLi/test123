@@ -373,7 +373,7 @@ export const FLOW_CONFIG: IFLOW_CONFIG = {
               type: NODE_TYPE.ROUTE_DEFAULT,
               limit: [0, 1],
               canAddedManually: false
-            },
+            }
           ],
           siblingNode: [],
         },
@@ -417,6 +417,7 @@ export const FLOW_CONFIG: IFLOW_CONFIG = {
               type: NODE_TYPE.RULE_SET,
               limit: [0, 1],
             },
+
           ],
           siblingNode: [
             {

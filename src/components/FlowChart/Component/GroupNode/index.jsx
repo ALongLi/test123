@@ -1,0 +1,157 @@
+import { Node, Cell } from '@antv/x6'
+import React, { useState } from 'react'
+import { Modal } from 'antd'
+import { PlusSquareTwoTone, MinusSquareTwoTone, DeleteTwoTone } from '@ant-design/icons'
+import { generateUUID } from '@/utils/common'
+import './index.scss'
+import './index.ctc.css'
+
+function Index(props) {
+  const { node,positionHandle,flowRef } = props
+  const graphRef=flowRef._graphRef
+  const collapsedVal = node.getProp('isCollapsed') || false
+  const size = node.getProp('size')
+  const {busiData,nodeData} = node.getData()
+  //  const originalSize=size  //原始尺寸，收缩后再展开时，恢复用
+  const [collapsed, setCollapsed] = useState(collapsedVal)
+  const toggleCollapse = () => {
+    debugger
+    console.log(node)
+    setCollapsed(!collapsed)
+    node.setProp('isCollapsed', !collapsed)
+    if (collapsed) {
+      //当前是true，即收缩状态
+     
+      const allEdge=graphRef.getConnectedEdges(node)
+      allEdge.forEach((item)=>{
+        graphRef.removeEdge(item.id) //展开时，把框选上的边删除
+      })
+      //点了按钮成展开，用原始尺寸填充
+      node.setProp('size', { ...busiData.originalSize })
+
+
+    } else {
+      //当前是false，即展开状态，点击后变收缩
+      node.setProp('size', { width:SELECTGROUP_NODE.defaultWidth, height:SELECTGROUP_NODE.defaultHeight })
+     
+      const outInEdge=getAllOutAndInEdges()  //获取节点中元素，输入边和输出边
+      outInEdge.in.forEach((id)=>{
+        const uuid = generateUUID()
+        graphRef.addEdge({
+          id:uuid,
+          source:id,
+          target:node.id
+        })
+      })
+      outInEdge.out.forEach((id)=>{
+        const uuid = generateUUID()
+        graphRef.addEdge({
+          id:uuid,
+          source:node.id,
+          target:id
+        })
+      })
+     
+      //展开时加上边
+      // graphRef.addEdge({
+      //   id:uuid,
+      //   source:'start',
+      //   target:node.id
+      // })
+      //positionHandle && positionHandle()  //收缩后再调整相临节点
+    }
+    const childCells = node.getChildren()
+    if (childCells) {
+      childCells.forEach((cell) => {
+        if (collapsed == false) {
+          cell.hide()
+        } else {
+          cell.show()
+        }
+      })
+    }
+    positionHandle && positionHandle()  //展开时提前将相临节点往下移，腾出空间
+   
+  }
+  const del = () => {
+    console.log(node)
+    Modal.warning({
+      title: '是否删除框选？',
+      content: '删除框后，可重新加入组',
+      onOk: () => {
+        const child = node.getChildren()
+        child.forEach((item) => {
+          node.unembed(item)
+        })
+        node.remove()
+      },
+    })
+  }
+  //获取当前节点中的子节点它的输入和输出边
+  const getAllOutAndInEdges=()=>{
+    const child=node.getChildren()
+    const childMapId=child.map((item)=>{
+      return item.id
+    })
+    let outInEdge={
+      out:[],
+      in:[]
+    }
+
+    child.forEach((item)=>{
+      //获取子节点的输入边，即边的终点为指定节点
+       const incomingEdge=graphRef.getIncomingEdges(item)
+       const inEdge=incomingEdge.filter((inItem)=>{
+        //内部的线排除掉
+          if(childMapId.includes(inItem.source.cell) && childMapId.includes(inItem.target.cell)){
+            return false
+          }  
+          return true
+       })
+
+       //获取子节点的输出边，即边的起点为指定节点
+       const outgoingEdge=graphRef.getOutgoingEdges(item) || []
+       const outEdge=outgoingEdge.filter((outItem)=>{
+         //内部的线排除掉
+        if(childMapId.includes(outItem.source.cell) && childMapId.includes(outItem.target.cell)){
+          return false
+        }  
+        return true
+       })
+       if(inEdge.length>0){
+        const inId=inEdge.map((i)=>{return i.source.cell})
+        outInEdge['in'].push(...inId)
+       }
+       if(outEdge.length>0){
+        const outId=outEdge.map((i)=>{return i.target.cell})
+        outInEdge['out'].push(...outId)
+       }
+       
+    })
+
+    //去重下
+    const inRemoveDup=Array.from(new Set(outInEdge['in']))
+    const outRemoveDup=Array.from(new Set(outInEdge['out']))
+    outInEdge={in:inRemoveDup,out:outRemoveDup}
+    return outInEdge
+  }
+  return (
+    <div className="select_group">
+      <div>
+        {collapsed == false ? (
+          <MinusSquareTwoTone className="fs16" onClick={toggleCollapse} />
+        ) : (
+          <PlusSquareTwoTone className="fs16" onClick={toggleCollapse} />
+        )}
+        <span className="ml5">{busiData.desc}</span>
+      </div>
+      <DeleteTwoTone twoToneColor="#ff0000" className="del" onClick={del} />
+    </div>
+  )
+}
+export const SELECTGROUP_NODE = {
+  name: 'SELECT_GROUP',
+  defaultWidth: 200,
+  defaultHeight: 40,
+}
+export default Index

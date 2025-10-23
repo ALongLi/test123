@@ -332,6 +332,13 @@ export async function updateBusiData(flowRef, nodeDetail) {
           flowNo: serviceData.subFlowIds?.[0] || '',
         }
         break
+      case NODE_TYPE.SELECT_GROUP:
+        //框选组件，用它自身的
+        newBusiData={
+          ...busiData, 
+          ...nodeData
+        }
+        break
       case NODE_TYPE.RECOGNITION_SET: {
         const res = await NodeDetail({
           nodeId: busiData.name,

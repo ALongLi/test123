@@ -11,10 +11,12 @@ import RectangleNode, { RECTANGLE_NODE, RECTANGLE_NODE_2 } from './Component/Rec
 import { NODE_TYPE, NODE_TYPE_CONFIG } from './config/nodes'
 import { FLOW_TYPE, Direction } from './config/flows'
 import FlowChart from '.'
-import { Modal } from 'antd'
-import { GraphData, IBusiData, INodeData, IPosition } from './dataManager'
+import { Modal, message } from 'antd'
+import { GraphData, IBusiData, INode, INodeData, IPosition } from './dataManager'
 import nodeMenu from './Component/NodeMenu'
+import  SelectGroup,{SELECTGROUP_NODE}  from './Component/GroupNode/index'
 import { genBusiDataName } from '@/utils/flow'
+import { generateUUID } from '@/utils/common'
 
 interface INodeManagerParam {
   flowRef: FlowChart
@@ -96,6 +98,7 @@ export default class NodeManager {
   }
   private registerNode() {
     this.registerRectangleNode()
+    this.registerGroupNode()
   }
   private registerRectangleNode() {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
@@ -129,6 +132,43 @@ export default class NodeManager {
         },
         data: {
           nodeData: {},
+          busiData: {},
+        },
+      },
+      true
+    )
+  }
+  private registerGroupNode() {
+    const self = this
+    Graph.registerNode(
+      NODE_TYPE.SELECT_GROUP,
+      {
+        inherit: 'react-shape',
+        component(node: Node) {
+          return (
+            <SelectGroup
+            node={node}
+            flowRef={self.flowRef}
+            positionHandle={()=>self.positionHandle(node)}
+            />
+          )
+        },
+        ports: this.setPortsConfig(),
+        zIndex: -1,
+        attrs: {
+          root: {
+            magnet: false,
+          },
+          body: {
+            fill: '#fff',
+            // stroke: '#000',
+          },
+        },
+        data: {
+          nodeData: {
+            type: NODE_TYPE.SELECT_GROUP,
+            name: '框选',
+          },
           busiData: {},
         },
       },
@@ -211,17 +251,21 @@ export default class NodeManager {
         //   1.深度优先遍历找到当前节点的叶子节点 --叶子节点排序，且保证同一父亲的叶子节点相邻
         const sortedLeafNodes: any = []
         //函数功能:递归找到所点击节点的叶子节点
-        const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => { //level为当前节点距离根节点的层数
-          const directChildNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
+        const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => {
+          //level为当前节点距离根节点的层数
+          const directChildNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(
+            nodeId,
+            graphData
+          )
           if (directChildNodes.length > 0) {
-            directChildNodes.map(childNode => {
+            directChildNodes.map((childNode) => {
               getLeafNodesByRouterLevel(childNode.id, graphData, level + 1)
             })
           } else {
             const nodeitem = this.flowRef._graphRef.getCellById(nodeId)
             sortedLeafNodes.push({
               ...nodeitem,
-              level: level //表示距离根节点的层数
+              level: level, //表示距离根节点的层数
             })
           }
         }
@@ -231,40 +275,39 @@ export default class NodeManager {
           const nodeitem = this.flowRef._graphRef.getCellById(leafNode.id)
           nodeitem.setProp('position', {
             x: nodeitem.getProp().position.x,
-            y: node.getProp().position.y + index * this.layoutMargin.y
+            y: node.getProp().position.y + index * this.layoutMargin.y,
           })
         })
 
         //   3.递归，从叶子节点往前处理，直到所点击的节点
         const dealedChilds = {} //保存已经处理过的节点
-        sortedLeafNodes.map(item => {
+        sortedLeafNodes.map((item) => {
           this.flowRef.nodeManager.dealExpandNodesPosition(item, dealedChilds, node)
         })
 
         // step4: 其余节点整体下移
         first1?.forEach((item) => {
           const { position } = item
-          position.y = position.y + (sortedLeafNodes.length - 1) * (this.layoutMargin.y)
+          position.y = position.y + (sortedLeafNodes.length - 1) * this.layoutMargin.y
           const nodeitem = this.flowRef._graphRef.getCellById(item.id)
           nodeitem.setProp('position', {
             ...position,
           })
         })
-
       }
     }
   }
 
-
   /**递归处理父节点的位置*/
   dealExpandNodesPosition(curnode: any, dealedChilds: any, clickNode: any) {
     const parentNode = this.flowRef.nodeManager.getParentNode(curnode.id)[0]
-    if (!dealedChilds.hasOwnProperty(parentNode.id)) { //dealedChilds需要考虑如果两个孩子都有同一个父亲，那么其实父亲已经处理过了，那么就不处理了
+    if (!dealedChilds.hasOwnProperty(parentNode.id)) {
+      //dealedChilds需要考虑如果两个孩子都有同一个父亲，那么其实父亲已经处理过了，那么就不处理了
       // 设置父亲的Y轴位置和最上面的孩子一样，x坐标不变
       const nodeitem = this.flowRef._graphRef.getCellById(curnode.id)
       parentNode.setProp('position', {
         x: parentNode.getProp().position.x,
-        y: nodeitem.getProp().position.y //y是点击的节点
+        y: nodeitem.getProp().position.y, //y是点击的节点
       })
       // 把处理过的节点加进去
       dealedChilds[parentNode?.id] = parentNode
@@ -474,7 +517,21 @@ export default class NodeManager {
     const currentNode = this.graphRef.getCellById(parentNodeId) as Node
     const data = currentNode?.getData() || {}
     const tmpstr = new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
-    this.updateNodeData(parentNodeId, { ...data.busiData, 'tmpstr': tmpstr })
+    this.updateNodeData(parentNodeId, { ...data.busiData, tmpstr: tmpstr })
+    const parent=currentNode.parent
+    //当前节点外层有框选节点，还要再调整下框选节点位置
+    if(parent && parent.data?.nodeData?.type==NODE_TYPE.SELECT_GROUP){
+      const selectData=parent.getData()
+      const {xNode,yNode,width,height,seletcd}=this.getSelectArea(parent.id)
+      parent.setProp('size', {width:width+30,height:height+30})
+      parent.setProp('position', {x: xNode.position().x - 20,y:yNode.position().y - 30})
+      selectData.busiData['originalSize']={width:width+30,height:height+30}
+      parent.setData({
+        ...selectData,
+      })
+    }
+
+
   }
   deleteNode = (nodeId: string) => {
     // 根节点不可以删除
@@ -501,7 +558,7 @@ export default class NodeManager {
         if (parentNode) {
           const data = parentNode?.getData() || {}
           const tmpstr = new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
-          this.updateNodeData(parentNode.id, { ...data.busiData, 'tmpstr': tmpstr })
+          this.updateNodeData(parentNode.id, { ...data.busiData, tmpstr: tmpstr })
         }
       },
       onCancel: () => {
@@ -548,7 +605,6 @@ export default class NodeManager {
       setTimeout(() => {
         this.transNodeYForUpdate(cell)
       }, 200)
-
     }
   }
   //更新节点时，同步下移节点坐标，防止遮挡
@@ -570,13 +626,11 @@ export default class NodeManager {
           //当前节点的起始Y值加上节点高度，大于它下方的节点，说明有遮挡了，这时下方节点要统一下移一些
           this.updateNodePosition(item.id, {
             x: item.position.x,
-            y: item.position.y + translateY
+            y: item.position.y + translateY,
           })
         }
-
       })
     }
-
   }
   /**
    * 主要是给路由节点 排序用
@@ -596,7 +650,7 @@ export default class NodeManager {
             tagName: 'foreignObject',
             attrs: {
               y: this.flowRef.direction == Direction.X ? 25 : -20, //沿X排布tools往下点，不然会挡住联接桩
-              x: this.flowRef.direction == Direction.X ? 70 : node.getSize()?.width - 40,//x坐标70是试出来的，没什么逻辑，主要是不遮挡tools
+              x: this.flowRef.direction == Direction.X ? 70 : node.getSize()?.width - 40, //x坐标70是试出来的，没什么逻辑，主要是不遮挡tools
               // 随便写的小宽度 下面有 overflow: 'visible'
               // 太大的话hover后 不好离开
               width: 1,
@@ -631,6 +685,10 @@ export default class NodeManager {
   }
   addNodeMenu = (node: Node) => {
     // node-tool-foreign-object-id 这个属性 取自addNodeTool里的nodeToolForeignObjectId
+    if(node.data.nodeData.type=='SELECT_GROUP'){
+      //框选节点不需要菜单
+      return
+    }
     const view = this.graphRef.view.$(`foreignObject[node-tool-foreign-object-id='${node?.id}']`)
     view[0] && view[0]?.setAttribute('overflow', 'visible')
     nodeMenu(node, document.getElementById(node?.id), this.flowRef)
@@ -677,6 +735,153 @@ export default class NodeManager {
     node.setProp('position', {
       ...position,
       ...newPosition,
+    })
+  }
+  getSelectedCells() {
+    const selected = this.graphRef.getSelectedCells()
+    return selected
+  }
+  //获取框选区域
+  //selectGroupId:传了框选ID，根据框选ID取子节点； 没传则根据框选区域取子节点
+  getSelectArea(selectGroupId?:string){
+    let selected:Array<Cell>=[]
+    //传
+    if(selectGroupId){
+      selected=this.graphRef.getCellById(selectGroupId).getChildren()
+    }else{
+      selected=this.graphRef.getSelectedCells()
+    }
+    let Y = []
+    let X = []
+    let width,
+      height = 0
+    selected.sort((a, b) => {
+      const aPos = a.position()
+      const bPos = b.position()
+      return aPos.x - bPos.x
+    })
+    X.push(...selected)
+    selected.sort((a, b) => {
+      const aPos = a.position()
+      const bPos = b.position()
+      return (aPos.y+a.size().height) - (bPos.y+b.size().height)
+    })
+    Y.push(...selected)
+    if (selected.length == 1) {
+      //只框选了一个节点，取该节点的尺寸
+      width = selected[0].getSize().width+20
+      height = selected[0].getSize().height+30
+    }else if(selected.length>1){
+      //这里有多个节点
+      // width= X[0].getSize().width+20
+      // height=Y[0].getSize().height+30
+
+      width=X[X.length-1].position().x-X[0].position().x+X[X.length-1].size().width+20
+      height=Y[Y.length-1].position().y-Y[0].position().y+Y[Y.length-1].size().height+30
+    }
+     else {
+      //这是通过鼠标拖拽框选了多个节点，取框选的尺寸
+      let widget = document.getElementsByClassName('x6-widget-handle-wrap')
+      width = widget[0].clientWidth+20
+      height = widget[0].clientHeight+30
+    }
+    return {
+      xNode:X[0],
+      yNode:Y[0],
+      width,
+      height,
+      selected
+    }
+  }
+  addGroupNode(title: string) {
+    const self=this
+    const {xNode,yNode,width,height,selected} =this.getSelectArea()
+    const uuid = generateUUID()
+
+
+
+    const group = this.graphRef.addNode({
+      id: uuid,
+      shape: 'SELECT_GROUP',
+      x: xNode.position().x - 20, //开始位置留点空间，要放展开收缩按钮
+      y: yNode.position().y - 30,
+      width:width,
+      height:height,
+      zIndex: -1,
+      component(node: Node) {
+        return (
+          <SelectGroup
+            node={node}
+            graphRef={self.graphRef}
+            flowRef={self.flowRef}
+            positionHandle={()=>self.positionHandle(node)}
+          />
+        )
+      },
+      data: {
+        nodeData: {
+          type: NODE_TYPE.SELECT_GROUP,
+          name: '框选',
+        },
+        busiData: {},
+      },
+    })
+
+    const cusData={
+      nodeData: {
+        type: NODE_TYPE.SELECT_GROUP,
+        name: '框选',
+      },
+      busiData: {
+        desc:title,
+        originalSize:{width,height}
+      },
+    }
+    group.setData(cusData)
+    this.graphRef.addNode(group)
+
+    selected.forEach((item) => {
+      group.addChild(item)
+    })
+    this.graphRef.cleanSelection() //清空选区
+  }
+  positionHandle(node:Node){
+    const isCollapsed=node.getProp('isCollapsed')  //收缩
+    const size=node.getProp('size')
+    const position=node.getProp('position')
+    const {busiData,nodeData} = node.getData()
+    const subtractHeight=busiData.originalSize.height-SELECTGROUP_NODE.defaultHeight
+    const subtractWidth=busiData.originalSize.width-SELECTGROUP_NODE.defaultWidth
+    
+    const childrenId=node.getChildren()?.map((item)=>{
+      return item.id
+    })
+    const {nodes}=this.flowRef.getGraphData()
+
+    //过滤过自身，和自己的子节点
+    let tmpNodeList=nodes.filter((item)=>{
+      if(item.shape==NODE_TYPE.SELECT_GROUP){
+        return false
+      }
+      return !childrenId?.includes(item.id)
+    })
+    tmpNodeList=tmpNodeList.filter((item)=>{
+      return (item.position.y>position.y+SELECTGROUP_NODE.defaultHeight
+      )
+    })
+
+    tmpNodeList.forEach((item)=>{
+      const cell=this.flowRef._graphRef.getCellById(item.id)
+      let posti=cell.getProp('position')
+      if(isCollapsed==false){
+        cell.setProp('position',{...posti,y:posti.y+subtractHeight})
+       // posti={...posti,height:posti.y-subtractVal }
+        //item.setProp('position',{width:posti.x,height:posti.y+subtractVal})
+      
+      }else{
+       // posti={width:posti.x,height:posti.y+subtractVal}
+       cell.setProp('position',{...posti,y:posti.y-subtractHeight})
+      }
     })
   }
 }

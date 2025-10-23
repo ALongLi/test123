@@ -82,7 +82,16 @@ export default class EventManager {
           return
         }
       }
-      return this.handleNodeSizeChange(data)
+      const graphData= this.flowRef.getGraphData()
+      const nodes=graphData.nodes.filter((item)=>{
+        return item.shape==NODE_TYPE.SELECT_GROUP
+      })
+      if(nodes.length>0){
+        //带框选组件的，另一套排列计算
+      }else{
+        return this.handleNodeSizeChange(data)
+      }
+      
     })
     // 边 的事件
     this.graphRef.on('edge:mouseenter', ({ edge }) => {
@@ -126,25 +135,6 @@ export default class EventManager {
         this.graphRef.removeCells(cells)
       }
     })
-    // let isCtrlPressed = false
-    // this.graphRef.bindKey(
-    //   ['meta', 'ctrl'],
-    //   (action) => {
-    //     isCtrlPressed = true
-    //     this.graphRef.disablePanning() // 禁用平移
-    //     this.graphRef.enableRubberband() // 启用框选
-    //   },
-    //   'keydown'
-    // )
-    // this.graphRef.bindKey(
-    //   ['meta', 'ctrl'],
-    //   (action) => {
-    //     isCtrlPressed = false
-    //     this.graphRef.disableRubberband() // 禁用框选
-    //     this.graphRef.enablePanning() // 启用平移
-    //   },
-    //   'keyup'
-    // )
   }
   updateEdgeColor(cell: Cell) {
     // 清除之前高亮的样式
@@ -162,9 +152,10 @@ export default class EventManager {
     })
   }
   updateY(node: Node) {
+    const graphData= this.flowRef.getGraphData()
     const formatPositionYData = this.flowRef.layout.getFormatPositionYData(
       node?.id,
-      this.flowRef.getGraphData()
+     graphData
     )
     this.flowRef.layout.updateGraphNodePosition(formatPositionYData?.nodes)
   }

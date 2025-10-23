@@ -64,6 +64,7 @@ class TreeNode extends Component<IProps,IState> {
     this.props.node.setProp('isCollapsed',isCollapsed)
   }
   shouldComponentUpdate(nextProps: Readonly<IProps>,nextData:Readonly<IState>) {
+    //return false
     const nextNodeData = nextProps?.node?.getData<INodeData>()?.nodeData
     const nextBusiData = nextProps?.node?.getData<INodeData>()?.busiData
     if(this.state.collapsed!=nextData.collapsed){

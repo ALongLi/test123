@@ -5,7 +5,7 @@ import ProForm, {
   ProFormTextArea,
 } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
-import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space,message } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
@@ -97,6 +97,7 @@ function Detail(props) {
   const ruleFormRef = useRef()
   const drawFormRef = useRef()
   const andOrRef = useRef()
+  const groupRef=useRef()
   const [flowChart, setFlow] = useState({})
   const [graphVersion, seGraphVersion] = useState(() => 3) //路由节点显示的状态标识,默认是3，都不显示
 
@@ -408,7 +409,6 @@ function Detail(props) {
   }
 
   const createParam = (values) => {
-    //先检查下画布中数据是否合法
     let flowData = flowChart.getGraphData()
     //default节点因不能点击，给它赋予一些默认值
     flowData.nodes.forEach((item, index) => {
@@ -522,6 +522,86 @@ function Detail(props) {
     }
 
     return param
+  }
+  const addGroupNode = () => {
+    const cells=flowChart.nodeManager.getSelectedCells()
+    
+    let errTitle=[]
+    const selectNodeId=cells.map((item)=>{
+      return item.id
+    })
+    cells.forEach((item)=>{
+      const data=item.getData()
+      const isJoinGroup=item.getParent()
+      if(['RULE_SET','START'].includes(data.nodeData.type)){
+        errTitle.push('开始节点、深度规则集节点不可加入组')
+      }
+     
+      if(isJoinGroup){
+        errTitle.push(`节点${data.busiData.desc}已加入组，不可重复加入`)
+      }
+      if(['ROUTE','ROUTE_DEFAULT'].includes(data.nodeData.type)){
+        //路由节点
+        const edges=flowChart.getGraphData().edges  
+        //const upNode=flowChart.nodeManager.getUpPathNodes(item.id,[],0)  //当前节点的上一级节点
+        const upNode=edges.filter((edgeItem)=>{
+          return edgeItem.target.cell==item.id
+        }).map((a)=>{
+          return a.source.cell
+        })
+        //当前节点的同级节点
+        const brotherNode=edges.filter((edgeItem)=>{
+          return edgeItem.source.cell==upNode[0]
+        }).map((a)=>{
+          return a.target.cell
+        })
+        brotherNode.forEach((broItem)=>{
+          if(!selectNodeId.includes(broItem)){
+            //判断当前路由节点，它的兄弟节点有没有框选范围中
+            errTitle.push(`路由节点需框选同层级所有节点`)
+          }
+        })
+
+         const child=flowChart.nodeManager.getSuccessors(item.id)
+         if(child.length==0){
+          errTitle.push('路由节点还未配置出度，不可框选')
+         }
+         if(child.length>0 && !selectNodeId.includes(child[0].id)){
+          errTitle.push(`需将路由节点第一级分支一并选中`)
+         }
+
+      }
+    })
+    
+    if(errTitle.length>0){
+      Modal.warning({
+        title:'框选错误',
+        content:<div>
+          {
+            errTitle.map((errItem)=>{
+              return <div>{errItem}</div>
+            })
+          }
+        </div>
+      })
+      return 
+    }
+    Modal.confirm({
+      title:'给框选组件取个名称',
+      content:<div>
+        <Input ref={groupRef}/>
+      </div>,
+      onOk:()=>{
+        //新增框选节点
+        const title=groupRef.current.input.value
+        if(!title.trim()){
+          message.warning('组名不可为空')
+          return
+        }
+        const selected = flowChart.nodeManager.addGroupNode(title)
+      }
+    })
+ 
   }
 
   //暂存
@@ -942,6 +1022,9 @@ function Detail(props) {
         <div className={'fmDetails_footer'}>
           <div className={'fmDetails_footer_left'}></div>
           <Space>
+            <Button type="primary" onClick={addGroupNode}>
+              添加群组
+            </Button>
             <Button type="primary" onClick={tempSubmit} loading={tempSaveLoading}>
               暂存
             </Button>
