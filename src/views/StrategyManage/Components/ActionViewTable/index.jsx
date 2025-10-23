@@ -4,6 +4,7 @@
  */
 import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
 import { Checkbox, Tag, Radio } from 'antd'
+import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
@@ -19,6 +20,7 @@ const Index = (props) => {
     dataSourceAutoMatic: [],
     judgeType: '',
     blackTypeList: [], // 录黑类型下拉框
+    fsGroupOptions: [], // 飞书群聊下拉
   })
 
   useAsyncEffect(async () => {
@@ -63,6 +65,14 @@ const Index = (props) => {
           ? dataSourceAutoMaticModified[0].judgeType
           : '',
     })
+    // 拉取飞书群聊枚举
+    try {
+      const res = await queryFeiShuGroupList()
+      const options = (res?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+      setState({ fsGroupOptions: options })
+    } catch (e) {
+      console.log('error', e)
+    }
   }, [])
 
   const columnsWorkOrder = [
@@ -270,11 +280,43 @@ const Index = (props) => {
       },
     },
   ]
+  // 基于群聊枚举将 receivers 拆分为个人账号与群聊
+  const splitTpReceivers = (row) => {
+    const groupIdSet = new Set((state.fsGroupOptions || []).map((o) => o.value))
+    const raw = (row?.personReceivers || row?.receivers || '')
+      .split(',')
+      .map((s) => (s || '').trim())
+      .filter((s) => !!s)
+    const groupIds = raw.filter((t) => groupIdSet.has(t))
+    const personals = raw.filter((t) => !groupIdSet.has(t))
+    return { personals, groupIds }
+  }
   const columnsTP = [
     {
-      title: '飞书账号',
+      title: '个人账号',
       dataIndex: 'receivers',
       ellipsis: true,
+      render: (_, record) => {
+        const { personals } = splitTpReceivers(record)
+        return personals.length ? personals.join(',') : '-'
+      },
+    },
+    {
+      title: '群聊',
+      dataIndex: 'chatGroups',
+      ellipsis: true,
+      render: (_, record) => {
+        const { groupIds } = splitTpReceivers(record)
+        if (!groupIds.length) return '-'
+        const map = new Map((state.fsGroupOptions || []).map((o) => [o.value, o.label]))
+        return (
+          <>
+            {groupIds.map((id) => (
+              <Tag key={id} style={{ marginBottom: '4px' }}>{map.get(id) || id}</Tag>
+            ))}
+          </>
+        )
+      },
     },
     {
       title: '通知内容',
