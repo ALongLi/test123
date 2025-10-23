@@ -184,6 +184,7 @@ export function getGraphData(param) {
 export function graphSort(dashboardId, definitionIds) {
   return post({
     url: `monitor/biz-monitor/dashboard/d-sort`,
+    showMsg: true,
     param: {
       dashboardId,
       definitionIds,
