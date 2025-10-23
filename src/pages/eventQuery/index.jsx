@@ -34,6 +34,7 @@ import { useEffect } from 'react'
 import DownloadModal from './components/DownloadModal'
 import './index.scss'
 import { cloneDeep } from 'lodash-es'
+import { field } from '@antv/g2/lib/mark/utils'
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -187,7 +188,7 @@ function Index({ roles, tenantDomain }) {
       // if (isCanOption(roles, 'B00000119')) {
       //   obj['2'] = '场景迁移'
       // }
-
+      // obj['sim'] = '仿真'
       return obj
     } else if (platform == platformEnum.JD) {
       bypassInitValue = bypassInitValue || '0' //VL默认0
@@ -285,9 +286,13 @@ function Index({ roles, tenantDomain }) {
     setUrlState({})
     // 获取每个接入点下对应的列表筛选项
     // const { body, code, message: msg } = await getCPQuery(value)
-    const { body, code, message: msg } = await getDynamicCriteria(value)
+    let { body, code, message: msg } = await getDynamicCriteria(value)
     const cpQueryList = []
 
+    if (code != 0) {
+      // 失败了
+      body = {}
+    }
     if (code == '0') {
       const cacheOpts = JSON.parse(
         localStorage.getItem(`eventQuery_customConditions_opts_${value}`) || '{}'
@@ -702,6 +707,19 @@ function Index({ roles, tenantDomain }) {
         width: 150,
         hideInTable: true,
         valueEnum: byPassType,
+        fieldProps: {
+          onChange: (e) => {
+            setBypass(e.target.value)
+          },
+        },
+      },
+
+      {
+        title: '仿真编号',
+        dataIndex: 'flowNo',
+        width: 150,
+        hideInSearch: byPass != 'sim',
+        hideInTable: true,
       },
     ]
   )
@@ -788,7 +806,7 @@ function Index({ roles, tenantDomain }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Select
                   placeholder="请选择自定义条件"
-                  style={{ flex: 1, maxWidth: '400px' }}
+                  style={{ flex: 1, maxWidth: '600px' }}
                   options={cpQuery.map((item) => ({
                     label: item.key,
                     value: item.key,
@@ -796,6 +814,7 @@ function Index({ roles, tenantDomain }) {
                   showSearch
                   allowClear
                   mode="multiple"
+                  maxTagCount="responsive"
                   value={selectedCustomConditions}
                   onChange={handleCustomConditionSelect}
                 />
@@ -863,12 +882,12 @@ function Index({ roles, tenantDomain }) {
                   <div
                     key={condition}
                     style={{
-                      padding: '16px',
+                      padding: '6px 16px',
                       border: '1px solid #e8e8e8',
                       borderRadius: '8px',
                       backgroundColor: '#ffffff',
                       position: 'relative',
-                      minHeight: '100px',
+                      minHeight: '80px',
                       boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                       transition: 'all 0.3s ease',
                       borderLeft: '4px solid #1890ff',
@@ -1207,7 +1226,7 @@ function Index({ roles, tenantDomain }) {
         dataIndex: key,
         initialValue: urlState?.[key],
         hideInSearch: true,
-        render: (_, record) => record['dataColumn'][key] || '-',
+        render: (_, record) => record['dataColumn']?.[key] || '-',
       }
     }
   })
@@ -1405,6 +1424,10 @@ function Index({ roles, tenantDomain }) {
                 //选了场景切流多传个字段
                 relParams.switchTest = true
               }
+              if (params.bypass == 'sim') {
+                //选了仿真
+                relParams.flowType = 'sim'
+              }
               const conditions = selectedCustomConditions
                 .map((condition) => {
                   const cacheOpts = cpQueryMapRef.current
@@ -1485,12 +1508,12 @@ function Index({ roles, tenantDomain }) {
                 }}>
                 {conditionCollapsd ? (
                   <>
-                    {'展开'}
+                    {'展开全部筛选'}
                     <DownOutlined style={{ marginLeft: '4px' }}></DownOutlined>
                   </>
                 ) : (
                   <>
-                    {'收起'}
+                    {'收起全部筛选'}
                     <UpOutlined style={{ marginLeft: '4px' }}></UpOutlined>
                   </>
                 )}

@@ -86,7 +86,7 @@ function Detail({ goto, query }) {
     // return
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/tool/event-split')
+      goto('/event-split')
     } else {
       notification['error']({
         message: '保存失败!!!',

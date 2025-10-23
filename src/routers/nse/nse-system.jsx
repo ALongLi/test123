@@ -54,6 +54,7 @@ const nseRouteList = [
           {
             label: '生产白名单',
             key:`${qatoolsSite}whiteListCheck`,
+            role:['M00000118']
           },
           {
             label: '熔断配置',
@@ -132,7 +133,7 @@ const nseRouteList = [
       {
         icon: <DeploymentUnitOutlined />,
         path:'',
-        key:'base-config',
+        key:'tool',
         label: '基础配置',
         role: [
           'M00000062',
@@ -145,7 +146,7 @@ const nseRouteList = [
         ],
         children: [
           {
-            path:'Cutting-flow',
+            path:'',
             label: '精细化切流',
             role: ['M00000062', 'M00000084', 'M00000063'],
             children: [
@@ -224,10 +225,17 @@ const nseRouteList = [
             role: ['B00000316'],
           },
           {
-            path: 'app-list',
-            label: '事件聚合查询',
-            role: ['M00000002'],
-            element: lazyLoad(() => import('@/pages/tool/agg-list')),
+            path: 'basicconfig/event/polymers',
+            label: '事件聚合查询-配置',
+            role: ['M00000004'],
+            element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
+          },
+          {
+            path: 'basicconfig/event/polymers/details',
+            label: '事件聚合查询配置-详情',
+            role: ['B00000005'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
             path: 'distributionPolicy/list',
@@ -247,11 +255,33 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
             role: ['M00000088'],
           },
+          {
+            path: 'basicconfig/token-manage',
+            label: 'Token管理',
+            role: ['M00000111'], // 查询权限
+            element: lazyLoad(() => import('@/pages/token-manage/list')),
+          },
+          {
+            path: 'basicconfig/token-manage/form',
+            label: 'Token表单',
+            role: ['M00000111'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')),
+          },
+          {
+            path: 'basicconfig/token-manage/view',
+            label: '查看Token',
+            role: ['M00000111'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/token-manage/detail')),
+          },
+
         ],
       },
       {
         icon: <AlignCenterOutlined />,
         label: 'QA工具',
+        role:['M00000118'],
         key:`${qatoolsSite}`
       },
       {

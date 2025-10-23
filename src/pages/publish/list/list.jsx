@@ -45,6 +45,7 @@ import './list.less'
 import ByPassResWithChart from '../report/components/ByPassResWithChart'
 import ByPassRes from '../report/components/ByPassRes'
 import DiffCompare from './components/DiffCompare'
+import DiffViewer from './components/DiffViewer'
 
 //是否从发布管理进来的
 
@@ -839,6 +840,7 @@ class List extends MyBasePage {
       return
     }
     const { ruleNo, ruleVersion, ruleCartType } = record
+    debugger
     const param = {
       ruleNo,
       ruleVersion,
@@ -937,7 +939,7 @@ class List extends MyBasePage {
 
       if (leftGraphVersion) {
         ModalView.show({
-          title: '版本差异详情',
+          title: '版本差异详情（左生产，右旁路）',
           width: '100%',
           height: '100%',
           isButtonShow: false,
@@ -955,9 +957,18 @@ class List extends MyBasePage {
       } else {
         ModalView.show({
           title: '版本差异详情',
-          width: '70%',
+          width: '90%',
           isButtonShow: false,
-          content: diffList,
+          // content: diffList,
+          content: (
+            <div>
+              <DiffViewer
+                details={body}
+                diffDesc={diffDesc}
+                isNewEgnine={publishRedux.publishType == '0'}
+              />
+            </div>
+          ),
         })
       }
     } else {

@@ -59,7 +59,7 @@ export async function getFuzzyCompletionRules(text) {
 // 补齐规则--模糊搜索
 export async function getFuzzyCompletionRulesByEpNo(text, epNo) {
   return get({
-    url: 'completionRule/fuzzyCompletionRules',
+    url: 'completionRule/fuzzyCompletionRulesByEpNo',
     params: {
       text,
       epNo,

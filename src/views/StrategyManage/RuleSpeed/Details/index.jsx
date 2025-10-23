@@ -36,6 +36,7 @@ import { connect } from 'react-redux'
 import { actionsToParams, paramsToActions } from '../../utils'
 import './index.ctc.css'
 import styles from './index.module.scss'
+import { findDecisionCodeByScore } from '@/utils/riskLevel'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -284,6 +285,14 @@ const Details = (props) => {
     const { list, map } = await getAllScenesForCPS({ epNos: [epNo], enabled: true })
     setSceneOpt(list)
   }
+  const handleRiskLevelAutoSelect = (val) => {
+    const code = findDecisionCodeByScore(decisionTable, val)
+    if (code) {
+      form.setFieldsValue({ decisionType: code })
+    } else {
+      form.setFieldsValue({ decisionType: undefined })
+    }
+  }
 
   // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {
@@ -412,7 +421,7 @@ const Details = (props) => {
     })
   }, [])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         getSaveSelectOptionFun(details?.epNos[0])
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
@@ -546,19 +555,31 @@ const Details = (props) => {
           />
         </Card>
         <Card title="决策信息">
+          <FormItem label="决策分:">
+            <Space>
+              <FormItem
+                name="riskLevel"
+                rules={[{ required: true, message: '请输入决策分' }]}
+                noStyle>
+                <InputNumber placeholder="请输入决策分" min={0} onChange={handleRiskLevelAutoSelect} />
+              </FormItem>
+              <Popover content={content} title="分值说明">
+                <ExclamationCircleOutlined />
+              </Popover>
+            </Space>
+          </FormItem>
+
           {decisionTable && decisionTable?.length > 0 ? (
             <FormItem
               label="决策结果:"
               name="decisionType"
               rules={[{ required: true, message: '请选择决策结果' }]}>
-              <Radio.Group>
-                {decisionTable?.map((v) => {
-                  return (
-                    <Radio value={v.code} key={v.code + v.name}>
-                      {v.name}
-                    </Radio>
-                  )
-                })}
+              <Radio.Group disabled className={styles.decisionRadio}>
+                {decisionTable?.map((v) => (
+                  <Radio value={v.code} key={v.code + v.name}>
+                    {v.name}
+                  </Radio>
+                ))}
               </Radio.Group>
             </FormItem>
           ) : (
@@ -572,20 +593,6 @@ const Details = (props) => {
               </span>
             </FormItem>
           )}
-
-          <FormItem label="决策分:">
-            <Space>
-              <FormItem
-                name="riskLevel"
-                rules={[{ required: true, message: '请输入决策分' }]}
-                noStyle>
-                <InputNumber placeholder="请输入决策分" min={0} />
-              </FormItem>
-              <Popover content={content} title="分值说明">
-                <ExclamationCircleOutlined />
-              </Popover>
-            </Space>
-          </FormItem>
 
           <FormItem
             name="decisionCodes"

@@ -1,4 +1,4 @@
-import { Modal, Popconfirm } from 'antd'
+import { Card, Col, Modal, Popconfirm, Row } from 'antd'
 
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { diffGraph, getNodeVersionCompare } from '@/services/bypass'
@@ -16,6 +16,10 @@ import { customizedEdgeToolTip } from './ToolTip/edgeToolTip'
 import { getToolTipDetail } from './ToolTip/nodeToolTip'
 import { isFullScreen } from '@/utils'
 import DiffCompare from '../../list/components/DiffCompare'
+import NewAndOr from '@/components/NewAndOr'
+import BypassIndicatorRuleCompare from '../../list/components/BypassIndicatorRuleCompare'
+import DiffViewer from '../../list/components/DiffViewer'
+import { common } from '@/config/qconfig/common'
 
 const formatDiffValue = (value) => {
   if (value == null) return ''
@@ -257,11 +261,17 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         const rightScriptBody = rightValue?.scriptBody
         delete leftValue?.scriptBody
         delete rightValue?.scriptBody
-        compareList.push({
-          title: '配置差异',
-          leftValue: leftValue,
-          rightValue: rightValue,
-        })
+
+        if (nodeType == 'fastRule') {
+          // 快速规则节点高亮差异了
+          compareList.push({
+            title: '配置差异',
+            type: 'fastRule',
+            details: body,
+            leftValue: leftValue,
+            rightValue: rightValue,
+          })
+        }
 
         if (leftScriptBody || rightScriptBody) {
           compareList.push({
@@ -273,10 +283,10 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         }
       }
       const { leftGraphVersion } = body
-
-      if (leftGraphVersion) {
+      if (leftGraphVersion == 1) {
         Modal.info({
-          title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
+          title:
+            nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比（左生产，右旁路）',
           width: '80%',
           // zIndex: 91,
           getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
@@ -293,10 +303,34 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
             </div>
           ),
         })
-      } else {
+      }
+      //
+      else if (leftGraphVersion == 2) {
+        Modal.info({
+          title:
+            nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比（左生产，右旁路）',
+          width: '80%',
+          // zIndex: 91,
+          getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
+          forceRender: true,
+
+          content: (
+            <div>
+              <BypassIndicatorRuleCompare
+                details={body}
+                // ruleNo={ruleNo}
+                // ruleVersion={ruleVersion}
+                // ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      }
+      //
+      else {
         Modal.info({
           title: nodeName + (nodeTypeDesc ? `(${nodeTypeDesc})` : '') + '差异对比',
-          width: '80%',
+          width: '90%',
           // zIndex: 1015,
           getContainer: isFullScreen() ? () => document.getElementById('blood_container') : 'root',
           forceRender: true,
@@ -312,6 +346,43 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                         modified={formatDiffValue(item.rightValue)}></DiffEditor>
                     </div>
                   )
+                }
+                if (item.type === 'fastRule') {
+                  return (
+                    <Card title="配置差异" key={item.title} className="mt-[20px] ">
+                      <DiffViewer details={item.details} diffDesc={common.diffDesc} />
+                    </Card>
+                  )
+                  // returnmerge (
+                  //   <Row gutter={24} key={item.title}>
+                  //     <Col span={12} style={{ overflowY: 'auto' }}>
+                  //       <NewAndOr
+                  //         data={item.leftValue}
+                  //         // nodeType={clickNode?.leftData?.nodeData?.type}
+                  //         // masterFlowNo={details.masterDecisionFlowNo}
+                  //         // configNo={ruleNo}
+                  //         // configVersion={ruleVersion}
+                  //         configType="flowNode"
+                  //         showTips={false}
+                  //         highlightID={[]}
+                  //         mode="diff"
+                  //       />
+                  //     </Col>
+                  //     <Col span={12} style={{ overflowY: 'auto' }}>
+                  //       <NewAndOr
+                  //         data={item.rightValue}
+                  //         // nodeType={clickNode?.leftData?.nodeData?.type}
+                  //         // masterFlowNo={details.masterDecisionFlowNo}
+                  //         // configNo={ruleNo}
+                  //         // configVersion={ruleVersion}
+                  //         configType="flowNode"
+                  //         showTips={false}
+                  //         highlightID={[]}
+                  //         mode="diff"
+                  //       />
+                  //     </Col>
+                  //   </Row>
+                  // )
                 }
                 return (
                   <div className="overflow-auto max-h-[200px]" key={item.title}>
@@ -332,18 +403,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
                   </div>
                 )
               })}
-              {/* <div className="overflow-auto max-h-[200px]">
-              <ReactDiffViewer
-                leftTitle={`leftValue`}
-                rightTitle={`rightValue`}
-                showDiffOnly={false}
-                styles={{
-                  height: '200px',
-                }}
-                oldValue={JSON.stringify(compareValues.leftValue, null, 2)}
-                newValue={JSON.stringify(compareValues.rightValue, null, 2)}
-              />
-            </div> */}
             </>
           ),
         })

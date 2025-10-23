@@ -28,7 +28,6 @@ import AuthWrapper from '@/components/AuthWrapper/index'
 import { getAllDomains } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import './index.scss'
-import { asyncModal } from '../../Attrbute/TableList'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -77,16 +76,6 @@ const Details = (props) => {
   }
   const handleSubmit = async (values) => {
     // Loading.show({ content: '正在处理', isShowCancel: true, needMask: true })
-
-    if (values.flowRatio != details.flowRatio || values.tripFlowRatio != details.tripFlowRatio) {
-      // 更改流量比例
-      // Modal.confirm({
-      const flag = await asyncModal({
-        title: '流量比例变更确认',
-        content: '检测到您本次提交的流量比例有变更，请确认此次变更？',
-      })
-      if (!flag) return
-    }
     let res = await saveBasicInfo({
       ...values,
       identifyCondition: convertExpressionToStr(values?.identifyCondition),
@@ -178,42 +167,6 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
-            <AuthWrapper auth="B00000159">
-              <Col span={8}>
-                <FormItem
-                  label="流量比例"
-                  name="flowRatio"
-                  rules={[{ required: true, message: '请输入流量比例' }]}>
-                  <InputNumber
-                    placeholder="请输入流量比例"
-                    min={0}
-                    max={100}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => value.replace('%', '')}
-                    style={{ width: '100%' }}
-                    disabled={type === 'view'}
-                  />
-                </FormItem>
-              </Col>
-            </AuthWrapper>
-            <AuthWrapper auth="B00000160">
-              <Col span={8}>
-                <FormItem
-                  label="Trip流量比例"
-                  name="tripFlowRatio"
-                  rules={[{ required: true, message: '请输入Trip流量比例' }]}>
-                  <InputNumber
-                    placeholder="请输入Trip流量比例"
-                    min={0}
-                    max={100}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => value.replace('%', '')}
-                    style={{ width: '100%' }}
-                    disabled={type === 'view'}
-                  />
-                </FormItem>
-              </Col>
-            </AuthWrapper>
             <AuthWrapper auth="B00000158">
               <Col span={8}>
                 <FormItem

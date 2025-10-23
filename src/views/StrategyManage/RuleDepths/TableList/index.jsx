@@ -78,7 +78,7 @@ function TableList(props) {
         allowClear: true,
       },
       render(text, { epNos, epName }) {
-        return epNos?.join('\n\r')
+        return epNos?.join('，')
       },
 
       valueEnum: eventPointSelectEnum,
@@ -93,6 +93,7 @@ function TableList(props) {
         showSearch: true,
         allowClear: true,
         options: enableFlow,
+        filterOption: (input, option) => option?.value?.toLowerCase().includes(input.toLowerCase()),
       },
       hideInTable: true,
       // ellipsis: true,
@@ -202,7 +203,9 @@ function TableList(props) {
   ]
 
   useAsyncEffect(async () => {
-    const masterFlow = await getEnableFlowList()
+    const masterFlow = await getEnableFlowList({
+      requireOnlineEnable: true,
+    })
     // if (masterFlow.code == '0' && masterFlow.body) {
     //   masterFlow.body.forEach((item) => {
     //     item.label = `${item.key}(${item.desc})`

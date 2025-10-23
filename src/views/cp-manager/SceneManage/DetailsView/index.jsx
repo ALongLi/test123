@@ -129,42 +129,7 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
-            <AuthWrapper auth="B00000159">
-              <Col span={8}>
-                <FormItem
-                  label="流量比例"
-                  name="flowRatio"
-                  rules={[{ required: true, message: '请输入流量比例' }]}>
-                  <InputNumber
-                    placeholder="请输入流量比例"
-                    min={0}
-                    max={100}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => value.replace('%', '')}
-                    style={{ width: '100%' }}
-                    disabled={type === 'view'}
-                  />
-                </FormItem>
-              </Col>
-            </AuthWrapper>
-            <AuthWrapper auth="B00000160">
-              <Col span={8}>
-                <FormItem
-                  label="Trip流量比例"
-                  name="tripFlowRatio"
-                  rules={[{ required: true, message: '请输入Trip流量比例' }]}>
-                  <InputNumber
-                    placeholder="请输入Trip流量比例"
-                    min={0}
-                    max={100}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => value.replace('%', '')}
-                    style={{ width: '100%' }}
-                    disabled={type === 'view'}
-                  />
-                </FormItem>
-              </Col>
-            </AuthWrapper>
+
             <AuthWrapper auth="B00000158">
               <Col span={8}>
                 <FormItem

@@ -59,6 +59,7 @@ import { cloneDeep, debounce } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
+import { findDecisionCodeByScore } from '@/utils/riskLevel'
 const customLayout = {
   labelCol: {
     span: 4,
@@ -183,7 +184,7 @@ function Detail(props) {
       </div>
     )
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       // 选择器
       let select = {}
       const result = await getSelectorList()
@@ -227,7 +228,9 @@ function Detail(props) {
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.DECISION == data.nodeData.type) {
-            return data.busiData.desc + '(' + data.busiData.riskLevel + ')' || '决策'
+            return data.busiData.desc
+              ? data.busiData.desc + '(' + data.busiData.riskLevel + ')'
+              : '决策'
           } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
             return data.busiData.desc || '路由'
           } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
@@ -243,7 +246,7 @@ function Detail(props) {
     })
   }, [])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if ((details && details?.epNos && details?.epNos?.length > 0) || selectNos) {
         const res = await getDetailByEpNo({ epNo: details?.epNos?.[0] || selectNos })
         const { code, body, message: msg } = res || { code: '', body: {} }
@@ -367,6 +370,8 @@ function Detail(props) {
           title: `流组件校验错误`,
           content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
         })
+        hideLoading()
+
         return
       }
     }
@@ -607,6 +612,18 @@ function Detail(props) {
     metric.add({ type: 'INP', pageName: location.pathname }, end - begin)
     setVisible(false)
     setDeciVisible(false)
+  }
+
+  const handleRiskLevelAutoSelect = (val) => {
+    const inputVal = val?.target ? val.target.value : val
+    const code = findDecisionCodeByScore(decisionTable, inputVal)
+    if (drawFormRef.current) {
+      if (code) {
+        drawFormRef.current.setFieldsValue({ result: code })
+      } else {
+        drawFormRef.current.setFieldsValue({ result: undefined })
+      }
+    }
   }
 
   const formatTime = (ttl) => {
@@ -1054,9 +1071,9 @@ function Detail(props) {
         destroyOnClose={true}
         onClose={onClose}
         open={visible}
-        // bodyStyle={{ paddingBottom: 80 }}
-        // extra={
-        // }
+      // bodyStyle={{ paddingBottom: 80 }}
+      // extra={
+      // }
       >
         <Form
           ref={drawFormRef}
@@ -1136,46 +1153,12 @@ function Detail(props) {
           <Col span={24}>
             {decisionTable && decisionTable?.length > 0 ? (
               <Form.Item
-                label="决策结果:"
-                name="result"
-                rules={[{ required: true, message: '请选择决策结果' }]}>
-                <Radio.Group>
-                  {decisionTable?.map((v) => {
-                    return (
-                      <Radio value={v.code} key={v.code + v.name}>
-                        {v.name}
-                      </Radio>
-                    )
-                  })}
-                </Radio.Group>
-              </Form.Item>
-            ) : (
-              <Form.Item
-                label="决策结果:"
-                name="result"
-                rules={[{ required: true, message: '请选择决策结果' }]}>
-                <span style={{ color: 'red' }}>
-                  {' '}
-                  {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}
-                </span>
-              </Form.Item>
-            )}
-            {/* <Form.Item
-              name="result"
-              label="决策结果"
-              rules={[{ required: true, message: '请输入决策结果' }]}>
-
-              <Radio.Group options={ resultCode}></Radio.Group>
-            </Form.Item> */}
-          </Col>
-          <Col span={24}>
-            {decisionTable && decisionTable?.length > 0 ? (
-              <Form.Item
                 name="riskLevel"
                 label="决策分"
                 rules={[{ required: true, message: '请输入决策分' }]}>
                 <Input
                   placeholder="请输入决策分"
+                  onChange={handleRiskLevelAutoSelect}
                   addonAfter={
                     <Popover content={riskLevelContent} title="分值说明">
                       <ExclamationCircleOutlined className="ml10" />
@@ -1241,6 +1224,39 @@ function Detail(props) {
                 />
               </Form.Item>
             )}
+          </Col>
+          <Col span={24}>
+            {decisionTable && decisionTable?.length > 0 ? (
+              <Form.Item
+                label="决策结果:"
+                name="result"
+                rules={[{ required: true, message: '请选择决策结果' }]}>
+                <Radio.Group disabled className={'decisionRadio'}>
+                  {decisionTable?.map((v) => (
+                    <Radio value={v.code} key={v.code + v.name}>
+                      {v.name}
+                    </Radio>
+                  ))}
+                </Radio.Group>
+              </Form.Item>
+            ) : (
+              <Form.Item
+                label="决策结果:"
+                name="result"
+                rules={[{ required: true, message: '请选择决策结果' }]}>
+                <span style={{ color: 'red' }}>
+                  {' '}
+                  {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}
+                </span>
+              </Form.Item>
+            )}
+            {/* <Form.Item
+              name="result"
+              label="决策结果"
+              rules={[{ required: true, message: '请输入决策结果' }]}>
+
+              <Radio.Group options={ resultCode}></Radio.Group>
+            </Form.Item> */}
           </Col>
           <Col span={24}>
             <Form.Item name="codes" label="决策码">

@@ -76,7 +76,7 @@ const Details = (props) => {
     })
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/tool/cutflow-rules')
+      goto('/cutflow-rules')
     }
   }
 
@@ -270,7 +270,7 @@ const Details = (props) => {
             </LoadingButton>
             <Button
               onClick={() => {
-                goto('/tool/cutflow-rules')
+                goto('/cutflow-rules')
               }}>
               返回列表页
             </Button>

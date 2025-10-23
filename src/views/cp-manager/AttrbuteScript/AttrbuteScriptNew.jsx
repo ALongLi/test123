@@ -38,7 +38,7 @@ import { Alert, Button, message, Modal, Space, Table, Tag, Tooltip } from 'antd'
 import { debounce, uniqBy } from 'lodash-es'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { connect } from 'react-redux'
-import { Link } from 'react-router-dom'
+// import { Link } from 'react-router-dom'
 import Import from '../Components/ModalImportAttrbute'
 import { getAllScenesInCp } from '@/services/circuit-break'
 // import './index.scss'
@@ -54,12 +54,14 @@ function TableList(props) {
     eventPointRead,
     eventPointWrite,
     attributeDataTypeSelect,
+    isNew,
   } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [completionRules, setCompletionRules] = useState([])
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedRows, setSelectedRows] = useState([])
   const [selectedRowEpNo, setSelectedRowEpNo] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   const [tipTable, setTipsTable] = useState([])
@@ -169,6 +171,9 @@ function TableList(props) {
       title: '属性分类',
       dataIndex: 'multiLevelCategory',
       valueType: 'treeSelect',
+      hideInSearch: !isNew,
+      hideInTable: !isNew,
+
       fieldProps: {
         treeData: attributeCategoryEnumTree,
         treeNodeFilterProp: 'title',
@@ -181,6 +186,14 @@ function TableList(props) {
           children: 'children',
         },
       },
+    },
+    {
+      title: '属性分类',
+      dataIndex: 'attributeCategory',
+      valueType: 'select',
+      hideInSearch: isNew,
+      hideInTable: isNew,
+      valueEnum: attributeCategoryEnum,
     },
     {
       title: '脚本内容',
@@ -414,6 +427,7 @@ function TableList(props) {
 
   const onSelectChange = (selectedRowKeys, selectedRows) => {
     setSelectedRowEpNo(uniqBy(selectedRows, 'epNo').map((item) => item.epNo))
+    setSelectedRows(selectedRows)
     setSelectedRowKeys(selectedRowKeys)
   }
   const reload = useCallback(() => {
@@ -486,7 +500,11 @@ function TableList(props) {
             epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-            multiLevelCategory: processCategoryCode(params?.multiLevelCategory),
+            // multiLevelCategory: processCategoryCode(params?.multiLevelCategory),
+          }
+
+          if (isNew) {
+            relParams.multiLevelCategory = processCategoryCode(params?.multiLevelCategory)
           }
           delete relParams.current
           setExportPar(relParams)
@@ -548,8 +566,6 @@ function TableList(props) {
               }}
               submitTimeout={2000}
               onFinish={async (values) => {
-                selectedRowKeys
-                debugger
                 // selectedRowKeys
                 const {
                   code,
@@ -558,14 +574,14 @@ function TableList(props) {
                 } = await batchSaveAndAddToCart({
                   ...values,
                   skipCheckRiskDomain: true,
-                  rules: selectedRowKeys.map((ruleNo) => ({
-                    ruleNo,
+                  rules: selectedRows.map(({ attributeCode }) => ({
+                    ruleNo: attributeCode,
                     type: 'attribute',
                   })),
                 })
                 if (code == 1) {
                   // message.warning(msg)
-
+                  debugger
                   Modal.info({
                     title: msg,
                     // okText: '',
@@ -581,10 +597,13 @@ function TableList(props) {
                               key: 'ruleNo',
                               render: (text, record) => {
                                 return (
-                                  <Link
-                                    to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+                                  <a
+                                    href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}
+                                    to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}
+                                    target="_blank"
+                                    rel="noreferrer">
                                     {record.ruleNo}
-                                  </Link>
+                                  </a>
                                 )
                               },
                             },

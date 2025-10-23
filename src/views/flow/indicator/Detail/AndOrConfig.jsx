@@ -10,7 +10,7 @@ import { memo, useRef, useState } from 'react'
 
 import { generateid } from '@/components/AndOr/utility'
 import { findItem } from '@/components/AndOrBus/components/Cascade'
-import { getAttrFeature } from '@/services/graph'
+import { getAttrFeature, getOperators } from '@/services/graph'
 import { getAuthDomainKey } from '@/utils'
 import {
   CopyOutlined,
@@ -25,6 +25,7 @@ import { cloneDeep } from 'lodash-es'
 import './AndOrConfig.scss'
 import * as clogging from '@/utils/clogging'
 import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
 
 const customLayout = {
   labelCol: {
@@ -212,6 +213,7 @@ function AndOrConfig({
   const actionRef = useRef()
 
   const filterOperator = (dataType) => {
+    if (mode == 'diff') return operResult?.list || []
     const operatorList =
       operResult?.list?.filter((v) => {
         const { dataTypes } = v
@@ -225,13 +227,27 @@ function AndOrConfig({
   //     setOperResult(operResult)
   //   }
   // }, [])
-  useAsyncEffect(async () => {
-    setOperResult(initoperResult)
-  }, [initoperResult])
 
   useAsyncEffect(async () => {
-    // setOperResult(initoperResult)
-    setAttrResult(initAttrResult)
+    console.log('initoperResult', initoperResult)
+    if (Array.isArray(initoperResult) && initoperResult.length == 0) {
+      const operResult = await getOperators()
+      setOperResult(operResult)
+    }
+  }, [])
+
+  useAsyncEffect(async () => {
+    let attrResult = { map: {}, list: [] }
+    if (initAttrResult && Object.keys(initAttrResult).length > 0) {
+      //左值业务逻辑取值，如果传了attrFeature则用传入的，否则调接口拿
+      attrResult = initAttrResult
+    } else {
+      attrResult = await getAttrFeatureV2({
+        masterDecisionFlowNo: masterFlowNo,
+        replaceConfigMark: false,
+      })
+    }
+    setAttrResult(attrResult)
 
     setTreeData([])
   }, [initAttrResult])
@@ -483,7 +499,6 @@ function AndOrConfig({
                     {(f, index, action, count) => {
                       // console.log(f, index, action, count)
                       const { _diffType } = action?.getCurrentRowData()
-                      debugger
                       return (
                         <div>
                           <div className={'mb-[10px] flex  diffcolor_' + _diffType}>
@@ -519,6 +534,7 @@ function AndOrConfig({
                                     backgroundColor: 'pink',
                                     position: 'relative',
                                   }}
+                                  masterDecisionFlowNo={masterFlowNo}
                                   placeholder="请选择左值(特征、属性、指标)"
                                   onChange={(val) => handleSelectLeft(val, index, action)}
                                   allowClear
@@ -567,6 +583,7 @@ function AndOrConfig({
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
                                 const dataItem = attrResult?.map?.[leftValue] || {}
+                                // debugger
                                 const filterList = filterOperator(dataItem.dataType) || []
                                 return (
                                   <ProFormSelect

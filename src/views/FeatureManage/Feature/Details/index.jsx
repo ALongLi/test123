@@ -158,15 +158,15 @@ const Details = (props) => {
     let confirmationMessage = '你确定离开此页面吗?'
     e.preventDefault()
     ;(e || window.event).returnValue = confirmationMessage
-    return confirmationMessage //为了在大多数现代浏览器上触发提示
+    return confirmationMessage //为了在大多数现代浏览器触发提示
   }
 
   useEffect(() => {
     ;(async () => {
       // replaceConfigNo = details?.replaceConfigNo || ''
-      const replaceConfigType = details?.replaceConfigNo
+      const replaceConfigType = details?.replaceConfigType
       const replaceConfigNo =
-        replaceConfigType == 'feature'
+        replaceConfigType == 'FEATURE'
           ? 'feature-' + details?.replaceConfigNo
           : 'attr-' + details?.replaceConfigNo
 
@@ -507,7 +507,8 @@ const Details = (props) => {
                           rules={[{ required: true, message: '不能为空' }]}>
                           <AttrFeatTreeSelect
                             placeholder="请搜索选择"
-                            queryDataType={details.dataType}></AttrFeatTreeSelect>
+                            queryDataType={details.dataType}
+                            onlyQueryOnline></AttrFeatTreeSelect>
                         </FormItem>
                       </Col>
                     </>

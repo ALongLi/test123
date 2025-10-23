@@ -8,7 +8,7 @@ import { isCanOption } from '../AuthWrapper'
 import { draftPreCheck } from '@/services/request'
 import AuthWrapper from '@/components/AuthWrapper'
 import * as clogging from '@/utils/clogging'
-import {PageNameEnum} from '@/config/pageName'
+import { PageNameEnum } from '@/config/pageName'
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
@@ -97,9 +97,9 @@ const CommonHistoryList = (props) => {
                 } catch (error) {
                   console.error('草稿预检错误:', error)
                   clogging.custom({
-                    type:"error",
-                    title:"草稿预检错误",
-                    message:error.message,
+                    type: "error",
+                    title: "草稿预检错误",
+                    message: error.message,
                   })
                 }
               }}
@@ -125,9 +125,9 @@ const CommonHistoryList = (props) => {
                 } catch (error) {
                   console.error('草稿预检错误:', error)
                   clogging.custom({
-                    type:"error",
-                    title:"草稿预检错误",
-                    message:error.message,
+                    type: "error",
+                    title: "草稿预检错误",
+                    message: error.message,
                   })
                 }
               }}

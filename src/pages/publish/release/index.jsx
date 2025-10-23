@@ -45,6 +45,7 @@ import './index.less'
 import './index.ctc.css'
 import customClog from '@/utils/clogging'
 import DiffCompare from '../list/components/DiffCompare'
+import DiffViewer from '../list/components/DiffViewer'
 
 @MyHocPage
 class List extends MyBasePage {
@@ -661,7 +662,7 @@ class List extends MyBasePage {
       }
       if (leftGraphJson) {
         ModalView.show({
-          title: '版本差异详情',
+          title: '版本差异详情（左生产，右旁路）',
           width: '100%',
           isButtonShow: false,
           content: (
@@ -678,9 +679,14 @@ class List extends MyBasePage {
       } else {
         ModalView.show({
           title: '版本差异详情',
-          width: '70%',
+          width: '80%',
           isButtonShow: false,
-          content: diffList,
+          // content: diffList,
+          content: (
+            <div>
+              <DiffViewer details={body} diffDesc={diffDesc} />
+            </div>
+          ),
         })
       }
     } else {

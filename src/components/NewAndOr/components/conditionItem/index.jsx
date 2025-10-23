@@ -1,25 +1,20 @@
-import React, { useState, useEffect, memo } from 'react'
-import { Input, Select, TreeSelect, Tooltip, Button, message } from 'antd'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { diffColorMap } from '@/components/config'
+import { EnglishPrefix, LeftType, treePrefixEnum } from '@/config/common'
+import { deepClone } from '@/utils'
+import * as clogging from '@/utils/clogging'
 import {
-  PlusCircleOutlined,
   CopyOutlined,
   DeleteOutlined,
-  FlagOutlined,
-  FlagTwoTone,
   EyeTwoTone,
   FileTwoTone,
+  PlusCircleOutlined,
 } from '@ant-design/icons'
-import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import { treePrefixEnum } from '@/config/common'
-import { deepClone } from '@/utils'
-import { EnglishPrefix, LeftType } from '@/config/common'
-import * as clogging from '@/utils/clogging'
-import { PageNameEnum } from '@/config/pageName'
+import { Button, Input, message, Select, Tooltip } from 'antd'
+import { debounce } from 'lodash-es'
+import { memo, useEffect, useState } from 'react'
 import './index.ctc.css'
 import './index.scss'
-import { debounce, filter } from 'lodash-es'
-import { diffColorMap } from '@/components/config'
-import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 
 const screenSize = {
   large: {
@@ -131,7 +126,7 @@ function Index(props) {
   const [operFilter, setOperFilter] = useState([])
 
   useEffect(() => {
-    if (mode == 'exec') {
+    if (mode == 'exec' || mode == 'diff') {
       /*
          执行阶段，运算符全展示， 这个逻辑背景是点快速规则里的快照，拿到的是当前风险域的全量特征属性，
          不一定有这个特征，而运算符跟特征走的，没有特征也就没有运算符
@@ -150,6 +145,7 @@ function Index(props) {
       let operatorList = []
       if (!tmp) {
         //找不到左值
+        // 模糊搜索刚进来没左值，先给个全部的显示
         operatorList = []
       } else {
         operatorList = operatorData.list?.filter((v) => {
@@ -341,9 +337,10 @@ function Index(props) {
               configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
             }
             treeDefaultExpandAll
-            onChange={(treeValue, label) => {
+            onlyQueryAttribute={configType == 'mergeData' ? true : false}
+            onChange={(treeValue, itemNode) => {
               debugger
-              edit(treeValue, 'leftValue', groupIndex, index)
+              edit(itemNode, 'leftValue', groupIndex, index)
             }}
           />
         </Tooltip>

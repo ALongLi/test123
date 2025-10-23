@@ -11,6 +11,7 @@ export default class ErrorBoundary extends React.Component {
   render() {
     const { error } = this.state
     const { children } = this.props
+    console.error(error)
     if (error) {
       return (
         <div>

@@ -143,7 +143,7 @@ const TableList = () => {
             <a
               key="look"
               onClick={() => {
-                window.open(`/tool/fulllink-cloud/detailsView?ruleNo=${record?.configNo}&type=view`)
+                window.open(`/fulllink-cloud/detailsView?ruleNo=${record?.configNo}&type=view`)
               }}>
               查看
             </a>
@@ -312,7 +312,7 @@ const TableList = () => {
               type="primary"
               disabled={!isCanOption(roles, ['nse_trip_full_link:edit', 'B00000260'])}
               onClick={() => {
-                window.open('/tool/fulllink-cloud/details')
+                window.open('/fulllink-cloud/details')
               }}>
               新建
             </Button>,

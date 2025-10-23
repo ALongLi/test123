@@ -29,6 +29,16 @@ const originConfigTypeMap = {
   FEATURE: '特征',
   ATTRIBUTE: '属性',
 }
+
+export const filterExpandKeys = (data, arr = []) => {
+  data?.forEach((item) => {
+    if (item.children?.length > 0) {
+      arr.push(item.code)
+      filterExpandKeys(item.children, arr)
+    }
+  })
+  return arr
+}
 function renderNode(itemNode) {
   const { title, originConfigNo, originConfigType } = itemNode
   const arr = title?.replace(/\)/g, '')?.split('(')
@@ -44,7 +54,7 @@ function renderNode(itemNode) {
       {node}
       {originConfigNo ? (
         <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
-          待下线{originConfigTypeMap[originConfigType]}:{originConfigNo}{' '}
+          替代待下线{originConfigTypeMap[originConfigType]}:{originConfigNo}{' '}
         </span>
       ) : null}
     </p>
@@ -139,18 +149,35 @@ export function renderTreeNode(attrFeature) {
     )
   })
 }
+export function removeEmptyParents(tree) {
+  // 过滤掉所有 children 为空的节点
+  return tree.filter((node) => {
+    // 如果节点有子节点，递归处理子节点
+    if (node.children && node.children.length > 0 && node.type == 'root') {
+      node.children = removeEmptyParents(node.children)
+    }
 
+    // 保留有子节点的节点
+    if (node.type !== 'root') {
+      return true
+    }
+    return node.children && node.children.length > 0
+  })
+  // .filter((node) => node.children && node.children.length > 0)
+}
 export default function AttrFeatTreeSelect({
   value,
   onChange,
   placeholder,
   disabled,
   onlyQueryAttribute = false,
+  onlyQueryOnline = false,
   masterDecisionFlowNo,
   queryDataType = '',
   style = {},
 }) {
   const initTreeDataRef = useRef([])
+  const leftDataMapRef = useRef([])
   const [treeData, setTreeData] = useState([])
 
   const [treeExpandedKeys, setTreeExpandedKeys] = useState([])
@@ -172,26 +199,25 @@ export default function AttrFeatTreeSelect({
     // }
   }
 
-  const filterExpandKeys = (data, arr = []) => {
-    data?.forEach((item) => {
-      if (item.children?.length > 0) {
-        arr.push(item.code)
-        filterExpandKeys(item.children, arr)
-      }
-    })
-    return arr
-  }
   const handleSearch = debounce(async (v) => {
     if (v.length >= 3) {
       const attrResult = await getAttrFeature({
         masterDecisionFlowNo: masterDecisionFlowNo,
         onlyQueryAttribute: onlyQueryAttribute,
         queryText: v,
-        onlyQueryOnline: true,
+        onlyQueryOnline: onlyQueryOnline,
         queryDataType: queryDataType,
       })
 
-      setTreeData(attrResult?.list || [])
+      const data = removeEmptyParents(attrResult?.list)
+
+      console.log('data', data)
+
+      setTreeData(data || [])
+      leftDataMapRef.current = {
+        ...leftDataMapRef.current,
+        ...(attrResult?.map || {}),
+      }
       setTreeExpandedKeys(filterExpandKeys(attrResult?.list || []))
     } else if (v == '') {
       //删除完搜索内容后，用初始值填充
@@ -218,7 +244,10 @@ export default function AttrFeatTreeSelect({
         style={style}
         // onBlur={this.handleSelectLeftBlur}
         // onFocus={this.handleSelectLeftFocus}
-        onChange={onChange}
+        onChange={(v, t, e) => {
+          const item = leftDataMapRef.current[v]
+          onChange(v, item, t)
+        }}
         onSearch={handleSearch}
         value={value}
         showSearch

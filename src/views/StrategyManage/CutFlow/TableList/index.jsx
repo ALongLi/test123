@@ -230,7 +230,7 @@ function TableList(props) {
             <a
               key="view"
               onClick={() => {
-                window.open(`/tool/cutflow-rules/detailsView?configNo=${record.configNo}`)
+                window.open(`/cutflow-rules/detailsView?configNo=${record.configNo}`)
               }}>
               查看
             </a>
@@ -242,7 +242,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 onClick={() => {
-                  window.open(`/tool/cutflow-rules/details?type=copy&configNo=${record.configNo}`)
+                  window.open(`/cutflow-rules/details?type=copy&configNo=${record.configNo}`)
                 }}
               >
                 复制
@@ -415,7 +415,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['decision_cut_flow:edit', 'B00000149'])}
               onClick={() => {
-                window.open(`/tool/cutflow-rules/details?type=add`)
+                window.open(`/cutflow-rules/details?type=add`)
               }}>
               新建
             </Button>,

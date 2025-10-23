@@ -27,8 +27,8 @@ import {
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import NoForbidden from '@/pages/forbidden'
-import { routeList,isStrategyRouter } from '@/routers'
-import {checkStrategyRouter} from '@/routers/comm-util'
+import { routeList, isStrategyRouter } from '@/routers'
+import { checkStrategyRouter } from '@/routers/comm-util'
 import {
   filterMenuRoutes,
   getAuthDomainKey,
@@ -43,8 +43,7 @@ import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
-import { setCookie,querystring } from '@ctrip/nfes-util'
-import './index.ctc.css'
+import { setCookie, querystring } from '@ctrip/nfes-util'
 import './index.less'
 import { modifyPassword } from '@/services/user'
 import multiplePlatformText from '@/config/multiplePlatformText'
@@ -111,38 +110,40 @@ export default function Index() {
   const defaultOpenKeys = pathArr
 
   //左上角系统title逻辑
-  const displaySubTitle=useMemo(()=>{
-    let tmpTitle=subTitle  //默认值
+  const displaySubTitle = useMemo(() => {
+    let tmpTitle = subTitle //默认值
     const pathname = location.pathname
-    const engine= querystring('engineType', location.href) || ''
-   
-    if(rsk_tenant_id === 'risklabel') {
-      tmpTitle='实时画像标签平台'
+    const engine = querystring('engineType', location.href) || ''
+
+    if (rsk_tenant_id === 'risklabel') {
+      tmpTitle = '实时画像标签平台'
+      return tmpTitle
     }
-    if(title!='NSE'){return tmpTitle}  //非nse的用默认值即可
-    if(pathname=='/'){
+    if (title != 'NSE') {
+      return tmpTitle
+    } //非nse的用默认值即可
+    if (pathname == '/') {
       //首页区分下策略平台还是运维平台
-      if(engine=='strategy' || engine==''){
-        tmpTitle='决策引擎策略平台'
-      }else if(engine=='ops'){
-        tmpTitle='决策引擎运维平台'
+      if (engine == 'strategy' || engine == '') {
+        tmpTitle = '决策引擎策略平台'
+      } else if (engine == 'ops') {
+        tmpTitle = '决策引擎运维平台'
       }
       return tmpTitle
     }
     //非首页的检查
-    if(isStrategyRouter){
-      tmpTitle='决策引擎策略平台'
-    }else{
-      tmpTitle='决策引擎运维平台'
+    if (isStrategyRouter) {
+      tmpTitle = '决策引擎策略平台'
+    } else {
+      tmpTitle = '决策引擎运维平台'
     }
     return tmpTitle
-
-  },[])
+  }, [])
   document.title = `${lastRoute?.route?.label || ''} ${displaySubTitle}`
   const filetRouteList = filterMenuRoutes(roles, routeList)
   const navOrLink = (sideMenuList) => {
     sideMenuList.forEach((item) => {
-      item.label = <span className="fwb">{item.label}</span>
+      item.label = <span className="font-bold">{item.label}</span>
       const labTitle = item.label
       if (
         item.key.indexOf('event-query') > -1 ||
@@ -166,7 +167,7 @@ export default function Index() {
         )
       }
       item.children?.forEach((childItem) => {
-        childItem.label = <span className="fwb">{childItem.label}</span>
+        childItem.label = <span className="font-bold">{childItem.label}</span>
         const labTitle = childItem.label
         if (childItem.children) {
           childItem.children.forEach((threeItem) => {
@@ -181,7 +182,7 @@ export default function Index() {
                   }
                   navigate(threeItem.key)
                 }}>
-                <span className="fwb">{threeItem.label}</span>
+                <span className="font-bold">{threeItem.label}</span>
               </LinkButton>
             )
           })
@@ -331,7 +332,7 @@ export default function Index() {
   }, [])
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
-    const nseurl= getOpenSite('nse', env)
+    const nseurl = getOpenSite('nse', env)
     switch (value) {
       case 'nse-strategy':
         window.open(`${nseurl}?engineType=strategy`)
@@ -457,9 +458,11 @@ export default function Index() {
       {
         key: 'nse-strategy',
         label: (
-          <div className="platform-card">
+          <div className={`platform-card ${isStrategyRouter && 'platform-card-pickon'}`}>
             <div className="platform-card-content">
-              <div className="platform-card-title">决策引擎策略平台</div>
+              <div className="platform-card-title">
+                {rsk_tenant_id === 'risklabel' ? '实时画像标签平台' : '决策引擎策略平台'}{' '}
+              </div>
               <div className="platform-card-desc">新一代智能决策系统</div>
             </div>
             <div className="platform-card-icon">
@@ -470,10 +473,26 @@ export default function Index() {
           </div>
         ),
       },
+      rsk_tenant_id == 'finance' && {
+        key: 'infosec',
+        label: (
+          <div className="platform-card">
+            <div className="platform-card-content">
+              <div className="platform-card-title">反欺诈平台(旧引擎)</div>
+              <div className="platform-card-desc">智能风控与反欺诈检测</div>
+            </div>
+            <div className="platform-card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.6 14.8,10V11.5C15.4,11.9 16,12.4 16,13V16C16,17.1 15.1,18 14,18H10C8.9,18 8,17.1 8,16V13C8,12.4 8.4,11.9 9,11.5V10C9,8.6 10.6,7 12,7M12,8.2C11.2,8.2 10.2,9.2 10.2,10V11.5H13.8V10C13.8,9.2 12.8,8.2 12,8.2Z" />
+              </svg>
+            </div>
+          </div>
+        ),
+      },
       {
         key: 'nse-system',
         label: (
-          <div className="platform-card">
+          <div className={`platform-card ${isStrategyRouter == false && 'platform-card-pickon'}`}>
             <div className="platform-card-content">
               <div className="platform-card-title">系统运维平台</div>
               <div className="platform-card-desc">提供引擎中系统运维相关功能</div>
@@ -517,22 +536,6 @@ export default function Index() {
                 <div className="platform-card-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6H16Z" />
-                  </svg>
-                </div>
-              </div>
-            ),
-          },
-          {
-            key: 'infosec',
-            label: (
-              <div className="platform-card">
-                <div className="platform-card-content">
-                  <div className="platform-card-title">反欺诈平台(旧引擎)</div>
-                  <div className="platform-card-desc">智能风控与反欺诈检测</div>
-                </div>
-                <div className="platform-card-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.6 14.8,10V11.5C15.4,11.9 16,12.4 16,13V16C16,17.1 15.1,18 14,18H10C8.9,18 8,17.1 8,16V13C8,12.4 8.4,11.9 9,11.5V10C9,8.6 10.6,7 12,7M12,8.2C11.2,8.2 10.2,9.2 10.2,10V11.5H13.8V10C13.8,9.2 12.8,8.2 12,8.2Z" />
                   </svg>
                 </div>
               </div>
@@ -679,12 +682,12 @@ export default function Index() {
             background: headBackground,
             position: 'fixed',
           }}>
-          <div className="pl20 pr20 df h100b aic ml-4">
+          <div className="pl-[20px] pr-[20px] flex h-full items-center  ml-[-4px]">
             {/* risklabel租户展示实时画像标签平台 */}
             {/* {rsk_tenant_id === 'risklabel' ?
-              <div className="cFFFFFF mr10 fs16 mr20 pt0 fwb">{displaySubTitle}</div>
+              <div className="c-#FFFFFF  mr-[10px] text-[16px] mr-[20px] pt0 font-bold">{displaySubTitle}</div>
               :
-              <div className="cFFFFFF mr10 fs14 mr20 pt3">{displaySubTitle}</div>
+              <div className="c-#FFFFFF  mr-[10px] fs14 mr-[20px] pt3">{displaySubTitle}</div>
             } */}
             <Dropdown
               menu={{
@@ -697,20 +700,33 @@ export default function Index() {
               <div
                 className="platform-title-trigger"
                 style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-                  {title}
-                </div>
-                <div className="cFFFFFF mr10 fs14 mr5 pt2">{displaySubTitle}</div>
-                <CaretDownFilled className="ml5 fs13" />
+                {rsk_tenant_id === 'risklabel' ? (
+                  <></>
+                ) : (
+                  <div
+                    className="c-#FFFFFF mr-[10px] text-20px  font-bold"
+                    style={{ fontStyle: 'italic' }}>
+                    {title}
+                  </div>
+                )}
+
+                <div className="c-#FFFFFF  text-14px  mr-[5px] pt-[2px]">{displaySubTitle}</div>
+                <CaretDownFilled className="ml-[5px] text-13px" />
               </div>
             </Dropdown>
 
-            <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
-            <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
+            <img
+              className="w-[20px] h-[14px]"
+              src={'/img/sidebar-toggle-light.png'}
+              onClick={toggle}
+            />
+            <div className="flex w-[48px] h-[30px] bg-[#f36a5a] items-center justify-center c-#FFF ml-[20px]">
+              {env.toUpperCase()}
+            </div>
 
-            <div className="pl20">{notice.showTitle == true && notice.title}</div>
+            <div className="pl-[20px]">{notice.showTitle == true && notice.title}</div>
 
-            <div className="pa df r50 aic jcc">
+            <div className="absolute flex right-[50px] items-center justify-center">
               {platformEnum.TENANT == platform ? null : (
                 <>
                   {tenantDomain && tenantDomain['rsk_tenant_id'] ? (
@@ -719,22 +735,22 @@ export default function Index() {
                         // overlay={renderRiskDomain()}
                         menu={{ items: renderTenand(), onClick: authTenantChange }}
                         placement="bottomRight">
-                        <div className="cFFFFFF mr20 fwb">
-                          <RightCircleTwoTone className="fs16" />
-                          <span className="ml5" id="current_tenant">
+                        <div className="c-#FFFFFF  mr-[20px] font-bold">
+                          <RightCircleTwoTone className=" text-[16px]" />
+                          <span className="ml-[5px]" id="current_tenant">
                             当前租户：
                           </span>
-                          <span className="fwb">{tenantDomain['rsk_tenant_name']}</span>
-                          <CaretDownFilled className="fs11" />
+                          <span className="font-bold">{tenantDomain['rsk_tenant_name']}</span>
+                          <CaretDownFilled className=" text-[11px]" />
                         </div>
                       </Dropdown>
                     </>
                   ) : (
-                    <div className="cFFFFFF mr20 fwb">
-                      <RightCircleTwoTone className="fs16" />
-                      <span className="ml5">切换租户：</span>
-                      <span className="fwb">没有租户</span>
-                      <CaretDownFilled className="fs11" />
+                    <div className="c-#FFFFFF  mr-[20px] font-bold">
+                      <RightCircleTwoTone className="text-[16px]" />
+                      <span className="ml-[5px]">切换租户：</span>
+                      <span className="font-bold">没有租户</span>
+                      <CaretDownFilled className="text-[11px]" />
                     </div>
                   )}
                   {tenantDomain && tenantDomain['rsk_domain_id'] ? (
@@ -745,20 +761,20 @@ export default function Index() {
                         overlayStyle={{ maxHeight: 'calc(100vh - 120px)', overflow: 'auto' }}
                         menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
                         placement="bottomRight">
-                        <div className="cFFFFFF mr20 fwb">
-                          <RightCircleTwoTone className="fs16" />
-                          <span className="ml5">当前风险域：</span>
-                          <span className="fwb">{`${tenantDomain['rsk_domain_name']}`}</span>
-                          <CaretDownFilled className="fs11" />
+                        <div className="c-#FFFFFF  mr-[20px] font-bold">
+                          <RightCircleTwoTone className="text-[16px]" />
+                          <span className="ml-[5px]">当前风险域：</span>
+                          <span className="font-bold">{`${tenantDomain['rsk_domain_name']}`}</span>
+                          <CaretDownFilled className="text-[11px]" />
                         </div>
                       </Dropdown>
                     </>
                   ) : (
-                    <div className="cFFFFFF mr20 fwb">
-                      <RightCircleTwoTone className="fs16" />
-                      <span className="ml5">当前风险域：</span>
-                      <span className="fwb">没有风险域权限</span>
-                      <CaretDownFilled className="fs11" />
+                    <div className="c-#FFFFFF  mr-[20px] font-bold">
+                      <RightCircleTwoTone className="text-[16px]" />
+                      <span className="ml-[5px]">当前风险域：</span>
+                      <span className="font-bold">没有风险域权限</span>
+                      <CaretDownFilled className="text-[11px]" />
                     </div>
                   )}
                 </>
@@ -767,10 +783,10 @@ export default function Index() {
               <Dropdown
                 menu={{ items: platformEnum.TENANT == platform ? [dropMenuItem[1]] : dropMenuItem }}
                 placement="bottomRight">
-                <div className="fs14 cFFFFFF mr10 flex items-center">
+                <div className="text-14px  c-#FFFFFF  mr-[10px] flex items-center">
                   {userInfo?.userName}
                   <img
-                    className="w39 h39 br50b mr10 ml10 ml-3"
+                    className="w-[39px] h-[39px]  rounded-[50%]   mr-[10px] ml-[10px]"
                     src={userInfo?.userImg}
                     onError={(event) => getDefaultImg(event)}
                   />
@@ -834,22 +850,14 @@ export default function Index() {
                     key="permission"
                     href={`nse/${rsk_tenant_id}`}
                     onClick={() => {
-                      console.log(window.location)
                       const hostName = window.location.host
-                      navigate(`nse/${rsk_tenant_id}`)
                       handleCopyInfo(hostName + '/nse/' + rsk_tenant_id, 'permission')
+                      //const site=getOpenSite('permission',env)
+                    //  window.open(`${site}nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
                   </LinkButton>
-                  {/* <div
-                    onClick={()=>{
-                      window.open(`http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/nse/${rsk_tenant_id}`)
-                    }}
-                    style={{ cursor: 'pointer'}}
-                   >
-                    <UsergroupAddOutlined title="租户权限申请" style={{ fontSize: '20px' }} />
-                    </div> */}
                 </Space>
               )}
             </div>
@@ -875,7 +883,7 @@ export default function Index() {
                 items={newLabel}></Menu>
             </ScrollBar>
           </Sider>
-          <Content id="content" className="p-6 relative">
+          <Content id="content" className="p-[-6px] relative">
             {renderContent()}
           </Content>
         </Layout>

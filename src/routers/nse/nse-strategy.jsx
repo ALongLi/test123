@@ -15,7 +15,7 @@ import {
   UsergroupAddOutlined,
   WarningOutlined,
   DeploymentUnitOutlined,
-  GatewayOutlined
+  GatewayOutlined,
 } from '@ant-design/icons'
 import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
@@ -142,12 +142,6 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule')),
               },
               {
-                path: 'basicconfig/actionlog',
-                label: '接入配置操作日志',
-                role: ['M00000005'],
-                element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
-              },
-              {
                 path: 'basicconfig/biz',
                 label: '业务线',
                 role: ['M00000077'],
@@ -201,6 +195,18 @@ const nseRouteList = [
                 label: '决策分管理',
                 role: ['M00000032'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
+              },
+              {
+                path: 'strategy-manage/decision-point/details',
+                label: '决策分详情',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/details')),
+              },
+              {
+                path: 'strategy-manage/decision-point/detailsView',
+                label: '决策分查看',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/detailsView')),
               },
             ],
           },
@@ -1022,28 +1028,36 @@ const nseRouteList = [
       {
         icon: <ToolOutlined />,
         label: '血缘关系',
-        path: 'blood-line',
+        path: '',
+        key: 'blood-line',
         role: ['M00000020', 'M00000021'],
         children: [
           {
-            path: 'blood-line/list',
+            path: 'feature-manage/blood-line/list',
             label: '血缘关系',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/list')),
             role: ['M00000020'],
           },
           {
-            path: 'data-blood/list',
+            path: 'feature-manage/data-blood/list',
             label: '数据血缘',
             element: lazyLoad(() => import('@/pages/feature-manage/data-blood/list')),
             role: ['M00000021'],
           },
           {
-            path: 'blood-line/graph',
+            path: 'feature-manage/blood-line/graph',
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
             role: ['M00000020'], //保持和血缘关系一致
           },
         ],
+      },
+      {
+        path: ':system/:tenantId',
+        label: '用户权限申请',
+        hidden: true,
+        // role: 'nse_auth_mnt:user_mnt',
+        element: lazyLoad(() => import('@/pages/access-manage/createUser')),
       },
       {
         path: '403',

@@ -113,7 +113,7 @@ function Index(props) {
           arr.push(
             <a
               id="btnDetail"
-              href={`/tool/event-split/detailsView?ruleNo=${record.configNo}`}
+              href={`/event-split/detailsView?ruleNo=${record.configNo}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -129,7 +129,7 @@ function Index(props) {
                 id="btnCopy"
                 key="copy"
                 onClick={() => {
-                  window.open(`/tool/event-split/details?type=copy&ruleNo=${record.configNo}`)
+                  window.open(`/event-split/details?type=copy&ruleNo=${record.configNo}`)
                 }}>
                 复制
               </LinkButton>,
@@ -295,7 +295,7 @@ function Index(props) {
                     type="primary"
                     disabled={!isCanOption(roles, ['B00000317'])}
                     onClick={() => {
-                      window.open(`/tool/event-split/details?type=add`)
+                      window.open(`/event-split/details?type=add`)
                     }}>
                     新建
                   </Button>,

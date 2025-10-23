@@ -4,8 +4,13 @@
   height: 100vh !important;
   top: 0 !important;
   left: 0 !important;
-  z-index: 1100;
+  z-index: 100;
   background: white;
+}
+.custome-modal {
+  .fullScreenCustom {
+    z-index: 1100;
+  }
 }
 .toolBarScrrenCustom {
   position: fixed;

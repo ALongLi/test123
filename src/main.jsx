@@ -1,7 +1,10 @@
 // React 18
 // import ReactDOM from 'react-dom'
 import ReactDOM from 'react-dom/client'
+// 默认不初始化 VConsole，按需在移动端通过手势触发后再动态加载
 
+// 完成调试后，可销毁 vConsole
+// vConsole.destroy();
 // import { persistStore } from 'redux-persist'
 // import { PersistGate } from 'redux-persist/integration/react'
 // 汉化

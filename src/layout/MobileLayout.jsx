@@ -57,6 +57,7 @@ const MobileLayout = () => {
     const [debugModalVisible, setDebugModalVisible] = useState(false)
     const [nseClickCount, setNseClickCount] = useState(0)
     const [nseClickTimer, setNseClickTimer] = useState(null)
+    const [vconsoleReady, setVconsoleReady] = useState(false)
     const [hoverStates, setHoverStates] = useState({
         tenantButton: false,
         domainButton: false,
@@ -123,7 +124,7 @@ const MobileLayout = () => {
     }, [nseClickTimer])
 
     // 处理NSE图标点击
-    const handleNseClick = () => {
+    const handleNseClick = async () => {
         // 清除之前的定时器
         if (nseClickTimer) {
             clearTimeout(nseClickTimer)
@@ -133,6 +134,18 @@ const MobileLayout = () => {
         setNseClickCount(newCount)
 
         if (newCount >= 5) {
+            // 动态加载 VConsole，仅在移动端触发
+            try {
+                if (!vconsoleReady) {
+                    const mod = await import('vconsole')
+                    // eslint-disable-next-line no-new
+                    new mod.default()
+                    setVconsoleReady(true)
+                    console.log('[debug] vConsole 已启用')
+                }
+            } catch (e) {
+                console.warn('加载 vconsole 失败:', e)
+            }
             setDebugModalVisible(true)
             setNseClickCount(0) // 重置计数
             setNseClickTimer(null) // 清除定时器引用

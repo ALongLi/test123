@@ -3,14 +3,12 @@ import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import NewAndOr from '@/components/NewAndOr'
-import { treePrefixEnum } from '@/config/common'
-import { detail } from '@/services/decision-table'
 import { getAttrFeature } from '@/services/graph'
 import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
 import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
 import ProForm from '@ant-design/pro-form'
-import ProTable from '@ant-design/pro-table'
-import { Card, Col, Drawer, Form, Input, Row, Select, TreeSelect } from 'antd'
+import { Col, Drawer, Form, Input, Row, Select } from 'antd'
+import { cloneDeep } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
 
 export default function IndicatorRuleCompare({
@@ -43,35 +41,6 @@ export default function IndicatorRuleCompare({
     rightData: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
 
-  const decisionTablecols = [
-    {
-      title: 'key',
-      dataIndex: 'keyCodeDesc',
-    },
-    {
-      title: 'value',
-      dataIndex: 'valueCode',
-      render: (value, record) => {
-        const type = record['valueType']
-        const valueCode = `${treePrefixEnum[type]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
-        return (
-          <div className="table-select">
-            <TreeSelect
-              placeholder="请选择(特征、属性、指标)"
-              // onChange={(val) => handleSelectLeft(val, rowIndex,record)}
-              value={valueCode}
-              // showSearch
-              style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
-              //open={false}
-              treeDefaultExpandAll>
-              {renderTreeNode(attrList)}
-            </TreeSelect>
-          </div>
-        )
-      },
-    },
-  ]
   const nodeDbClick = async (nodeId, leftData, rightData, flow, nodeItemId) => {
     let rightParamdata = {},
       leftParamdata = {}
@@ -93,30 +62,30 @@ export default function IndicatorRuleCompare({
           rightParamdata = Object.assign({}, rightData)
           if (leftData.busiData.expression) {
             //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
-            const assignList = leftData.busiData.expression.assignmentStatements
+            const assignList = cloneDeep(leftData.busiData.expression.assignmentStatements)
 
             const list = []
-            await assignList.myForEach(async (item) => {
-              const { rightType, rightValue } = item
-              if (rightType == 'decision_table') {
-                const valObj = JSON.parse(rightValue)
-                const { tableNo, tableDesc } = valObj
-                const { body } = await detail({
-                  decisionName: tableNo,
-                  version: '',
-                })
-                const { fields } = body
-                valObj.fields = fields.map((item) => ({
-                  ...item,
-                  value: item.name,
-                  label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
-                }))
-                item.rightValue = valObj
-                list.filter((item) => item.value == tableNo).length == 0
-                  ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
-                  : null
-              }
-            })
+            // await assignList.myForEach(async (item) => {
+            //   const { rightType, rightValue } = item
+            //   if (rightType == 'decision_table') {
+            //     const valObj = JSON.parse(rightValue)
+            //     const { tableNo, tableDesc } = valObj
+            //     const { body } = await detail({
+            //       decisionName: tableNo,
+            //       version: '',
+            //     })
+            //     const { fields } = body
+            //     valObj.fields = fields.map((item) => ({
+            //       ...item,
+            //       value: item.name,
+            //       label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
+            //     }))
+            //     item.rightValue = valObj
+            //     list.filter((item) => item.value == tableNo).length == 0
+            //       ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
+            //       : null
+            //   }
+            // })
             leftParamdata.busiData.assignList = assignList
             //   setDecisionTableList(list)
           } else if (!leftData.busiData.assignList) {
@@ -128,30 +97,30 @@ export default function IndicatorRuleCompare({
 
           if (rightData.busiData.expression) {
             //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
-            const assignList = rightData.busiData.expression.assignmentStatements
+            const assignList = cloneDeep(rightData.busiData.expression.assignmentStatements)
 
             const list = []
-            await assignList.myForEach(async (item) => {
-              const { rightType, rightValue } = item
-              if (rightType == 'decision_table') {
-                const valObj = JSON.parse(rightValue)
-                const { tableNo, tableDesc } = valObj
-                const { body } = await detail({
-                  decisionName: tableNo,
-                  version: '',
-                })
-                const { fields } = body
-                valObj.fields = fields.map((item) => ({
-                  ...item,
-                  value: item.name,
-                  label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
-                }))
-                item.rightValue = valObj
-                list.filter((item) => item.value == tableNo).length == 0
-                  ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
-                  : null
-              }
-            })
+            // await assignList.myForEach(async (item) => {
+            //   const { rightType, rightValue } = item
+            //   if (rightType == 'decision_table') {
+            //     const valObj = JSON.parse(rightValue)
+            //     const { tableNo, tableDesc } = valObj
+            //     const { body } = await detail({
+            //       decisionName: tableNo,
+            //       version: '',
+            //     })
+            //     const { fields } = body
+            //     valObj.fields = fields.map((item) => ({
+            //       ...item,
+            //       value: item.name,
+            //       label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
+            //     }))
+            //     item.rightValue = valObj
+            //     list.filter((item) => item.value == tableNo).length == 0
+            //       ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
+            //       : null
+            //   }
+            // })
             rightParamdata.busiData.assignList = assignList
             //   setDecisionTableList(list)
           } else if (!leftData.busiData.assignList) {
@@ -277,7 +246,7 @@ export default function IndicatorRuleCompare({
                       {decisionIndicatorRules?.map((item, index) => {
                         return (
                           <a
-                            className="db custom-event"
+                            className="db custom-event block"
                             key={`indicatorList_${index}`}
                             // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                             onClick={() => {
@@ -304,7 +273,7 @@ export default function IndicatorRuleCompare({
                       {data.busiData?.recogniList.map((item, index) => {
                         return (
                           <a
-                            className="db custom-event"
+                            className="db custom-event block"
                             key={`treeNoDescList_${index}`}
                             // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                             onClick={() => {
@@ -326,7 +295,6 @@ export default function IndicatorRuleCompare({
             },
           })
 
-          debugger
           const { diffNodeIds, newNodeIds, deleteNodeIds } = details
           leftFlowObjRef.current = flow
 
@@ -396,7 +364,7 @@ export default function IndicatorRuleCompare({
                     {decisionIndicatorRules?.map((item, index) => {
                       return (
                         <a
-                          className="db custom-event"
+                          className="db custom-event block"
                           key={`indicatorList_${index}`}
                           // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                           onClick={() => {
@@ -423,7 +391,7 @@ export default function IndicatorRuleCompare({
                     {data.busiData?.recogniList.map((item, index) => {
                       return (
                         <a
-                          className="db custom-event"
+                          className="db custom-event block"
                           key={`treeNoDescList_${index}`}
                           // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                           onClick={() => {
@@ -473,7 +441,7 @@ export default function IndicatorRuleCompare({
   return (
     <>
       <Drawer
-        title="指标规则差异"
+        title="指标规则差异（左生产，右旁路）"
         width={'85%'}
         forceRender
         onClose={() => {
@@ -522,6 +490,7 @@ export default function IndicatorRuleCompare({
                   //   attrResult={attrResult}
                   //   operResult={operResult}
                   level={1}
+                  mode="diff"
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={clickNode.leftData.busiData?.assignList || []}
                 />
@@ -568,6 +537,7 @@ export default function IndicatorRuleCompare({
                   attrList={attrList}
                   //   attrResult={attrResult}
                   //   operResult={operResult}
+                  mode="diff"
                   level={1}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={clickNode.rightData.busiData?.assignList || []}
@@ -578,7 +548,7 @@ export default function IndicatorRuleCompare({
         </Row>
 
         <Drawer
-          title="路由节点详情"
+          title="路由节点差异（左生产，右旁路）"
           width={'85%'}
           destroyOnClose={true}
           onClose={() => {
@@ -677,7 +647,7 @@ export default function IndicatorRuleCompare({
         </Drawer>
 
         <Drawer
-          title="赋值节点差异"
+          title="赋值节点差异（左生产，右旁路）"
           width={'70%'}
           destroyOnClose={true}
           onClose={() => {
@@ -750,33 +720,20 @@ export default function IndicatorRuleCompare({
                           </Col>
                           <Col span={8}>
                             <span className="w100b">
-                              {item.rightType != 'decision_table' ? (
-                                <Input
-                                  placeholder="指标赋值"
-                                  style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
-                                  defaultValue={item.rightValue}
-                                  readOnly
-                                />
-                              ) : (
-                                // 选择决策表decisionTableList
-                                <Select
-                                  // labelInValue
-                                  className="w100b"
-                                  open={false}
-                                  defaultValue={item.rightValue?.tableNo}
-                                  // defaultValue={{ value: item.rightValue?.val }}
-                                  placeholder="请选择决策表节点"
-                                  //   onSearch={handleSearch}
-                                  //   options={decisionTableList}
-                                ></Select>
-                              )}
+                              <Input
+                                placeholder="指标赋值"
+                                style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                                defaultValue={item.rightValue}
+                                title={item.rightValue}
+                                readOnly
+                              />
                             </span>
                           </Col>
                         </Row>
 
                         {/* </div> */}
 
-                        {item.rightType == 'decision_table' && item.rightValue.inputs && (
+                        {/* {item.rightType == 'decision_table' && item.rightValue.inputs && (
                           <Row gutter={16} className="mb10">
                             <Col span={12}>
                               <Card size="small" title="决策表入参">
@@ -805,7 +762,7 @@ export default function IndicatorRuleCompare({
                               </Card>
                             </Col>
                           </Row>
-                        )}
+                        )} */}
                       </>
                     )
                   })}
@@ -878,62 +835,18 @@ export default function IndicatorRuleCompare({
                           </Col>
                           <Col span={8}>
                             <span className="w100b">
-                              {item.rightType != 'decision_table' ? (
-                                <Input
-                                  placeholder="指标赋值"
-                                  style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
-                                  defaultValue={item.rightValue}
-                                  readOnly
-                                />
-                              ) : (
-                                // 选择决策表decisionTableList
-                                <Select
-                                  // labelInValue
-                                  className="w100b"
-                                  open={false}
-                                  defaultValue={item.rightValue?.tableNo}
-                                  // defaultValue={{ value: item.rightValue?.val }}
-                                  placeholder="请选择决策表节点"
-                                  //   onSearch={handleSearch}
-                                  //   options={decisionTableList}
-                                ></Select>
-                              )}
+                              <Input
+                                placeholder="指标赋值"
+                                style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                                defaultValue={item.rightValue}
+                                title={item.rightValue}
+                                readOnly
+                              />
                             </span>
                           </Col>
                         </Row>
 
                         {/* </div> */}
-
-                        {item.rightType == 'decision_table' && item.rightValue.inputs && (
-                          <Row gutter={16} className="mb10">
-                            <Col span={12}>
-                              <Card size="small" title="决策表入参">
-                                <ProTable
-                                  pagination={false}
-                                  style={{ border: '1px solid #E5E5E5' }}
-                                  options={false}
-                                  search={false}
-                                  toolBarRender={false}
-                                  headerTitle=""
-                                  rowKey={'key'}
-                                  scroll={{ y: 500 }}
-                                  columns={decisionTablecols}
-                                  dataSource={item.rightValue.inputs}></ProTable>
-                              </Card>
-                            </Col>
-                            <Col span={8}>
-                              <Card size="small" title="决策表出参">
-                                <Select
-                                  // labelInValue
-                                  className="w100b"
-                                  open={false}
-                                  value={item.rightValue?.output}
-                                  placeholder="请选择出参"
-                                  options={item.rightValue?.fields}></Select>
-                              </Card>
-                            </Col>
-                          </Row>
-                        )}
                       </>
                     )
                   })}

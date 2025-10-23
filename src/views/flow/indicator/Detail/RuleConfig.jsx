@@ -4,31 +4,27 @@ import ProForm, {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Button, Col, Popconfirm, Row, Space, Tag, Tooltip, message } from 'antd'
+import { Col, Popconfirm, Row, Space, Tag, Tooltip, message } from 'antd'
 import { useRef, useState } from 'react'
 import './index.scss'
 
+import { generateid } from '@/components/AndOr/utility'
+import { getOperators } from '@/services/graph'
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
   CopyOutlined,
   DeleteOutlined,
   DownCircleOutlined,
-  DownCircleTwoTone,
-  MinusCircleOutlined,
   PlusCircleOutlined,
-  PlusOutlined,
   RightCircleOutlined,
-  RightCircleTwoTone,
 } from '@ant-design/icons'
+import { useAsyncEffect } from 'ahooks'
 import { Card } from 'antd'
+import { cloneDeep } from 'lodash-es'
 import AndOrConfig from './AndOrConfig'
 import AssignConfig from './AssignConfig'
-import { generateid } from '@/components/AndOr/utility'
-import { formatDomData, generateCloneId } from './transform'
-import { useAsyncEffect } from 'ahooks'
-import { getOperators } from '@/services/graph'
-import { cloneDeep } from 'lodash-es'
+import { generateCloneId } from './transform'
 
 const customLayout = {
   labelCol: {
@@ -54,7 +50,7 @@ const colorList = ['#108ee9', '#87d068', '#f50']
 export default function RuleConfig(props) {
   const {
     masterFlowNo,
-    operResult,
+    operResult: initoperResult,
     indicatorList,
     masterDecisionFlowNo,
     assignList,
@@ -69,12 +65,14 @@ export default function RuleConfig(props) {
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
 
   const actionRef = useRef()
-  // const [operResult, setOperResult] = useState([])
+  const [operResult, setOperResult] = useState(() => initoperResult)
 
   // useAsyncEffect(async () => {
-  //   const operResult = await getOperators()
-  //
-  //   setOperResult(operResult)
+  //   if (!operResult) {
+  //     const operResult = await getOperators()
+
+  //     setOperResult(operResult)
+  //   }
   // }, [])
   return (
     <>
