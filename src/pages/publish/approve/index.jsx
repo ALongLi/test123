@@ -553,7 +553,11 @@ class Index extends MyBasePage {
           // content: diffList,
           content: (
             <div>
-              <DiffViewer details={body} diffDesc={diffDesc} />
+              <DiffViewer
+                details={body}
+                diffDesc={diffDesc}
+                isNewEgnine={publishRedux.publishType == '0'}
+              />
             </div>
           ),
         })
