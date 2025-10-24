@@ -217,7 +217,7 @@ function ViewDetail({ goto, query }) {
                         <Button type="primary" htmlType="submit" id="btnSubmit">
                             保存
                         </Button>
-                        <Button onClick={() => goto('/event-point-cache-config')}>返回列表页</Button>
+                        <Button onClick={() => goto('/tool/event-point-cache-config')}>返回列表页</Button>
                     </Space>
                 </div>
             </ProForm>
