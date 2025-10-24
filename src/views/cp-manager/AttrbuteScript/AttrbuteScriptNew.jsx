@@ -19,6 +19,7 @@ import {
   // batchAddRelease,
   applyEnable,
   batchImportScene,
+  batchRemoveScene,
   confirmDisable,
   deleteById,
   exportExcel,
@@ -34,7 +35,7 @@ import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
-import { Alert, Button, message, Modal, Space, Table, Tag, Tooltip } from 'antd'
+import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
 import { debounce, uniqBy } from 'lodash-es'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { connect } from 'react-redux'
@@ -47,7 +48,6 @@ import { getAllScenesInCp } from '@/services/circuit-break'
 const LINK_URL = '/static/standardAttribute.xlsx'
 function TableList(props) {
   const {
-    goto,
     roles,
     attributeCategorySelect,
     eventPointSelect,
@@ -111,7 +111,6 @@ function TableList(props) {
       const {
         code: sceneCode,
         body: sceneBody,
-        message: msg,
       } = await getAllScenesInCp({ epNo: value })
       sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
     } else {
@@ -447,17 +446,24 @@ function TableList(props) {
     setIsTipTable(false)
   }
   /**
-   * 批量添加场景
+   * 场景批量操作提交：批量添加场景/场景一键移除
    */
   const onSubmit = async (values) => {
-    const res = await batchImportScene(values)
-    const { code, body, cusRenderType } = res || {}
+    const { operationType, ...rest } = values || {}
+    let res
+    if (operationType === 'remove') {
+      const params = { epNo: rest?.epNo, scene: rest?.scene }
+      res = await batchRemoveScene(params)
+    } else {
+      res = await batchImportScene(rest)
+    }
+    const { code, body } = res || {}
     const { success = false, tableResults = [] } = body || {}
     if (code === '0') {
       if (success === true) {
         reload()
         setScenesAddVisible(false)
-        message.success('批量添加场景成功')
+        message.success(operationType === 'remove' ? '场景一键移除成功' : '批量添加场景成功')
       } else {
         setScenesAddVisible(false)
         setTipsTable(tableResults)
@@ -465,13 +471,12 @@ function TableList(props) {
       }
     } else {
       reload()
-      // message.error(res?.message || '添加失败')
     }
   }
 
   const handleSearch = debounce(async (value) => {
     if (!value) setCompletionRules([])
-    const { code, body } = await getFuzzyCompletionRulesByEpNo(value, selectedRowEpNo[0])
+    const { body } = await getFuzzyCompletionRulesByEpNo(value, selectedRowEpNo[0])
     setCompletionRules(body)
   }, 500)
   return (
@@ -581,7 +586,7 @@ function TableList(props) {
                 })
                 if (code == 1) {
                   // message.warning(msg)
-                  debugger
+
                   Modal.info({
                     title: msg,
                     // okText: '',
@@ -696,7 +701,7 @@ function TableList(props) {
               </Button>
 
               <Button type="primary" onClick={handleAddScenes}>
-                批量添加场景
+                场景批量操作
               </Button>
             </Space>
           </AuthWrapper>,

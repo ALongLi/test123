@@ -9,31 +9,29 @@ import AuthWrapper from '@/components/AuthWrapper'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { DownDetails } from '@/services/common'
 import { batchAddRelease } from '@/services/cp-manager'
 import {
   // batchAddRelease,
   applyEnable,
   batchImportScene,
+  batchRemoveScene,
   confirmDisable,
   deleteById,
   exportExcel,
   queryPageList,
 } from '@/services/cp-manager/attrbute-script'
-import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
+
 import { getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
-import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
-import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
+import { Button, message, Modal, Space, Table, Tag } from 'antd'
 import { debounce } from 'lodash-es'
 import { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-import { Link } from 'react-router-dom'
 import Import from '../Components/ModalImportAttrbute'
 // import './index.scss'
 // const LINK_URL =
@@ -41,7 +39,6 @@ import Import from '../Components/ModalImportAttrbute'
 const LINK_URL = '/static/standardAttribute.xlsx'
 function TableList(props) {
   const {
-    goto,
     roles,
     attributeCategorySelect,
     eventPointSelect,
@@ -51,7 +48,7 @@ function TableList(props) {
   } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const [completionRules, setCompletionRules] = useState([])
+
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
@@ -175,7 +172,7 @@ function TableList(props) {
           <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
             <LinkButton
               key="view"
-              onClick={()=>{window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`)}}
+              onClick={() => { window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`) }}
             >
               查看
             </LinkButton>
@@ -184,7 +181,7 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                onClick={()=>{window.open(`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`)}}
+                onClick={() => { window.open(`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`) }}
               >
                 复制
               </LinkButton>
@@ -345,17 +342,25 @@ function TableList(props) {
     setIsTipTable(false)
   }
   /**
-   * 批量添加场景
+   * 场景批量操作提交：批量添加场景/场景一键移除
    */
   const onSubmit = async (values) => {
-    const res = await batchImportScene(values)
-    const { code, body, cusRenderType } = res || {}
+    const { operationType, ...rest } = values || {}
+    let res
+    if (operationType === 'remove') {
+      // 仅传后端需要的字段
+      const params = { epNo: rest?.epNo, scene: rest?.scene }
+      res = await batchRemoveScene(params)
+    } else {
+      res = await batchImportScene(rest)
+    }
+    const { code, body } = res || {}
     const { success = false, tableResults = [] } = body || {}
     if (code === '0') {
       if (success === true) {
         reload()
         setScenesAddVisible(false)
-        message.success('批量添加场景成功')
+        message.success(operationType === 'remove' ? '场景一键移除成功' : '批量添加场景成功')
       } else {
         setScenesAddVisible(false)
         setTipsTable(tableResults)
@@ -363,15 +368,10 @@ function TableList(props) {
       }
     } else {
       reload()
-      // message.error(res?.message || '添加失败')
     }
   }
 
-  const handleSearch = debounce(async (value) => {
-    if (!value) setCompletionRules([])
-    const { code, body } = await getFuzzyCompletionRules(value)
-    setCompletionRules(body)
-  }, 500)
+
   return (
     <>
       <ProTable
@@ -568,7 +568,7 @@ function TableList(props) {
               </Button>
 
               <Button type="primary" onClick={handleAddScenes}>
-                批量添加场景
+                场景批量操作
               </Button>
             </Space>
           </AuthWrapper>,
