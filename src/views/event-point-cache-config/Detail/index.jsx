@@ -69,7 +69,7 @@ function ViewDetail({ goto, query }) {
             return
         }
         if (cacheKeyList.every((k) => k?.pushBlank === true)) {
-            notification['error']({ message: '保存失败', description: '缓存主键不能全部勾选“非空仍推送”，至少保留一个未勾选', duration: 5, key: 'error' })
+            notification['error']({ message: '保存失败', description: '缓存主键不能全部勾选“为空仍推送”，至少保留一个未勾选', duration: 5, key: 'error' })
             return
         }
 
@@ -182,7 +182,7 @@ function ViewDetail({ goto, query }) {
                         creatorButtonProps={{ creatorButtonText: '添加Key', style: { width: '200px' }, disabled: type == 'view' }}>
                         <ProFormGroup key="group">
                             <ProFormText name="path" label="路径" placeholder="请填写作为缓存键的路径" rules={[{ required: true, message: '请输入' }]} />
-                            <ProForm.Item label="非空仍推送" name="pushBlank" valuePropName="checked" style={{ marginRight: '20px' }}>
+                            <ProForm.Item label="为空仍推送" name="pushBlank" valuePropName="checked" style={{ marginRight: '20px' }}>
                                 <Checkbox />
                             </ProForm.Item>
                         </ProFormGroup>

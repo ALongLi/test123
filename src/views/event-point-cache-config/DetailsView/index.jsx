@@ -127,7 +127,7 @@ const ViewDetails = ({ query }) => {
                         creatorButtonProps={{ creatorButtonText: '添加Key', style: { width: '200px' }, disabled: true }}>
                         <ProFormGroup key="group">
                             <ProFormText name="path" label="路径" placeholder="请填写作为缓存键的路径" rules={[{ required: true, message: '请输入' }]} />
-                            <ProForm.Item label="非空仍推送" name="pushBlank" valuePropName="checked" style={{ marginRight: '20px' }}>
+                            <ProForm.Item label="为空仍推送" name="pushBlank" valuePropName="checked" style={{ marginRight: '20px' }}>
                                 <Checkbox disabled />
                             </ProForm.Item>
                         </ProFormGroup>
