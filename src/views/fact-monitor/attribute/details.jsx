@@ -11,7 +11,6 @@ import { platform, platformEnum } from '@/utils'
 import DetailPage from './modalDetail/monitorDetail'
 import AlertDetailPage from './modalDetail/alertDetail'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
-import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 const { warning } = Modal
 
 const FormItem = Form.Item
@@ -74,13 +73,7 @@ const Details = (props) => {
   useEffect(() => {
     ; (async () => {
       const monitorEnum = await getMonitorEnum()
-      const enums = monitorEnum.body || {}
-      const groupRes = await queryFeiShuGroupList()
-      const feishuGroups = (groupRes?.body || []).map((g) => ({
-        value: g.groupId,
-        label: g.groupName,
-      }))
-      setEnumData({ ...enums, allFSGroup: feishuGroups })
+      setEnumData(monitorEnum.body || {})
     })()
   }, [])
 
