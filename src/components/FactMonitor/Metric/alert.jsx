@@ -22,7 +22,7 @@ export const AlertCon = (props) => {
             owner: '',
             accounts: [],
             level: '',
-            chatGroups: [],
+            tpGroups: [],
             frequency: 'FIVE_MINUTE',
             timeRange: [],
             attrExpType: ''
@@ -106,7 +106,7 @@ export const AlertCon = (props) => {
         owner: '',
         accounts: [],
         level: '',
-        chatGroups: [],
+        tpGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
         attrExpType: ''
@@ -161,7 +161,7 @@ export const AlertCon = (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, owner, accounts, level, frequency, timeRange, chatGroups, attrExpType } = item
+      const { alertConditions, owner, accounts, level, frequency, timeRange, tpGroups, attrExpType } = item
       const alarmView = (
         <>
           <div className="df mb20 aic">
@@ -304,10 +304,10 @@ export const AlertCon = (props) => {
                 mode="multiple"
                 style={{ width: '100%' }}
                 options={enumData.allTpGroup}
-                defaultValue={chatGroups || []}
+                defaultValue={tpGroups || []}
                 disabled={type === "view"}
                 onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'chatGroups', value)
+                  alarmOpt('change', rowIndex, alertIndex, 'tpGroups', value)
                 }></Select>
             </div>
           </div>
