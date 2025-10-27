@@ -1,4 +1,5 @@
-import { Button, Card, Col, Form, message, notification, Row, Select, Space, Radio, Checkbox, Input } from 'antd'
+import { Button, Card, Col, Form, message, notification, Row, Select, Space, Radio, Checkbox, Input, Tooltip } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import { useRef, useState } from 'react'
 
 import ProForm, { ProFormDigit, ProFormGroup, ProFormList, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
@@ -155,7 +156,10 @@ function ViewDetail({ goto, query }) {
                         </Col>
 
                         <Col span={24}>
-                            <ProForm.Item label="是否执行异步" name="executeAsyncEngine" rules={[{ required: true, message: '请选择' }]}>
+                            <ProForm.Item
+                                label={<span>是否执行异步<Tooltip title="命中缓冲是否执行异步规则"><QuestionCircleOutlined style={{ marginLeft: 4 }} /></Tooltip></span>}
+                                name="executeAsyncEngine"
+                                rules={[{ required: true, message: '请选择' }]}>
                                 <Radio.Group>
                                     <Radio value={true}>是</Radio>
                                     <Radio value={false}>否</Radio>
@@ -189,7 +193,7 @@ function ViewDetail({ goto, query }) {
                     </ProFormList>
                 </Card>
 
-                <Card title="写入条件">
+                <Card title="写缓存条件">
                     <ProForm.Item name="writeCondition" {...formItemLayout}>
                         <Expression title="" name="writeCondition" type={type} />
                     </ProForm.Item>
