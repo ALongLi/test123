@@ -254,7 +254,6 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
           leftVersion: onlineVersion,
           rightVersion: bypassVersion,
         })
-
         body = res.body
         const { leftValue, rightValue } = body
         const leftScriptBody = leftValue?.scriptBody

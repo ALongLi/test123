@@ -33,8 +33,6 @@ import { withNavigation } from '@/components/BasePage'
 import { useEffect } from 'react'
 import DownloadModal from './components/DownloadModal'
 import './index.scss'
-import { cloneDeep } from 'lodash-es'
-import { field } from '@antv/g2/lib/mark/utils'
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -1038,6 +1036,7 @@ function Index({ roles, tenantDomain }) {
                             }}
                             allowClear
                             value={rangeStart}
+                            allowClear
                             type={isNumberType(dataType) ? 'number' : 'text'}
                             step="any"
                             onChange={(e) =>
@@ -1098,6 +1097,7 @@ function Index({ roles, tenantDomain }) {
                             }}
                             allowClear
                             value={rangeEnd}
+                            allowClear
                             type={isNumberType(dataType) ? 'number' : 'text'}
                             step="any"
                             onChange={(e) =>
@@ -1389,10 +1389,9 @@ function Index({ roles, tenantDomain }) {
             if (params.eventPoint) {
               const relParams = {
                 ...params,
-                pageReq: {
-                  pageNo: params.current,
-                  pageSize: params.pageSize,
-                },
+
+                pageNo: params.current,
+
                 bypass: params.bypass == '1' ? true : false,
                 minLevel: params?.risklevel?.[0] || '',
                 maxLevel: params?.risklevel?.[1] || '',
