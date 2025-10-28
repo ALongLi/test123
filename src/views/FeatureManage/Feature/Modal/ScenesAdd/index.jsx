@@ -80,7 +80,7 @@ function CreateForm(props) {
                     const res = await getAllScenesInCp({ epNo })
                     if (res?.code === '0') {
                       const body = res?.body || []
-                      const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: it.value }))
+                      const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: `${it.key}-${it.value}` }))
                       setScenes({ list, map: {} })
                     } else {
                       setScenes({ list: [], map: {} })
@@ -111,7 +111,7 @@ function CreateForm(props) {
                   const res = await getAllScenesInCp({ epNo: value })
                   if (res?.code === '0') {
                     const body = res?.body || []
-                    const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: it.value }))
+                    const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: `${it.key}-${it.value}` }))
                     setScenes({ list, map: {} })
                   } else {
                     setScenes({ list: [], map: {} })
