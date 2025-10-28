@@ -27,16 +27,24 @@ export const paramsToActions = (actions) => {
     actions.forEach((item, i) => {
       const subjectJson = JSON.parse(item?.subjectJson)
       switch (item.action) {
-        case 'SEND_TRIPPAL':
+        case 'SEND_TRIPPAL': {
+          const raw = (subjectJson?.receivers || '')
+            .split(',')
+            .map((s) => (s || '').trim())
+            .filter((s) => !!s)
+          const tpIds = raw.filter((t) => /^\d+$/.test(t))
+          const others = raw.filter((t) => !/^\d+$/.test(t))
           newActions.dataSourceTP.push({
             action: item.action,
             id: `00${i}`,
             ...subjectJson,
-            // 编辑态区分个人与群聊：默认将已存 receivers 作为个人账号回填，群聊留空供选择
-            personReceivers: subjectJson?.receivers || '',
+            // 先把纯数字归为 TP 群，其它暂放个人，飞书群由编辑页按枚举归类
+            personReceivers: others.join(','),
             chatGroups: [],
+            tpGroups: tpIds.join(','),
           })
           break
+        }
         case 'SEND_QMQ':
           newActions.dataSourceQmq.push({
             action: item.action,
@@ -234,7 +242,11 @@ export const actionsToParams = (
         .map((s) => (s || '').trim())
         .filter((s) => !!s)
       const groupList = Array.isArray(item?.chatGroups) ? item.chatGroups : []
-      const mergedReceivers = [...personalList, ...groupList].join(',')
+      const tpList = (item?.tpGroups || '')
+        .split(',')
+        .map((s) => (s || '').trim())
+        .filter((s) => !!s && /^\d+$/.test(s))
+      const mergedReceivers = Array.from(new Set([...personalList, ...groupList, ...tpList])).join(',')
 
       const subjectJson = {
         receivers: mergedReceivers,

@@ -160,21 +160,26 @@ const Index = (props) => {
       const res = await queryFeiShuGroupList()
       const options = (res?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
       setState({ fsGroupOptions: options })
-      // 拉取完成后，按群聊枚举将 personReceivers 中属于群聊的项归类到 chatGroups
-      if (!state.tpReceiversNormalized && Array.isArray(dataSource?.dataSourceTP)) {
+      // 首次加载时，将 personReceivers 中的值基于“飞书群枚举 + 纯数字”做一次归类
+      if (Array.isArray(dataSource?.dataSourceTP) && dataSource?.dataSourceTP?.length > 0) {
         const groupIdSet = new Set(options.map((o) => o.value))
-        const normalized = dataSource.dataSourceTP.map((row) => {
+        const normalizeRow = (row) => {
           const raw = (row?.personReceivers || row?.receivers || '')
             .split(',')
             .map((s) => (s || '').trim())
             .filter((s) => !!s)
-          const matchedGroups = raw.filter((t) => groupIdSet.has(t))
-          const others = raw.filter((t) => !groupIdSet.has(t))
-          const mergedGroups = Array.from(new Set([...(row?.chatGroups || []), ...matchedGroups]))
-          return { ...row, personReceivers: others.join(','), chatGroups: mergedGroups }
-        })
+          const fsGroups = raw.filter((t) => groupIdSet.has(t))
+          const rest = raw.filter((t) => !groupIdSet.has(t))
+          const tpIds = rest.filter((t) => /^\d+$/.test(t))
+          const personals = rest.filter((t) => !/^\d+$/.test(t))
+          const mergedGroups = Array.from(new Set([...(row?.chatGroups || []), ...fsGroups]))
+          const mergedTp = Array.from(
+            new Set([...(typeof row?.tpGroups === 'string' && row.tpGroups ? row.tpGroups.split(',').map((s) => s.trim()).filter(Boolean) : []), ...tpIds])
+          )
+          return { ...row, personReceivers: personals.join(','), chatGroups: mergedGroups, tpGroups: mergedTp.join(',') }
+        }
+        const normalized = dataSource.dataSourceTP.map(normalizeRow)
         setDataSource({ dataSourceTP: normalized })
-        setState({ tpReceiversNormalized: true })
       }
     } catch (e) {
       // 忽略下拉加载错误，不影响表单其它功能
@@ -817,9 +822,10 @@ const Index = (props) => {
                 const row = from?.getFieldValue?.([rowKey]) || {}
                 const hasPerson = typeof value === 'string' && value.trim().length > 0
                 const hasGroups = Array.isArray(row?.chatGroups) && row.chatGroups.length > 0
-                return hasPerson || hasGroups
+                const hasTp = typeof row?.tpGroups === 'string' && row.tpGroups.trim().length > 0
+                return hasPerson || hasGroups || hasTp
                   ? Promise.resolve()
-                  : Promise.reject('请输入个人账号或选择群聊')
+                  : Promise.reject('请输入个人账号/选择飞书群/输入TP群')
               },
             },
           ],
@@ -833,10 +839,8 @@ const Index = (props) => {
     {
       title: (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>群聊</span>
-          <Button type="primary" size="small" onClick={() => setFsModalOpen(true)}>
-            新增群聊
-          </Button>
+          <span>飞书群</span>
+
         </div>
       ),
       dataIndex: 'chatGroups',
@@ -849,14 +853,19 @@ const Index = (props) => {
           })
         }
         return (
-          <Select
-            mode="multiple"
-            style={{ width: '100%' }}
-            placeholder="请选择群聊"
-            value={row?.chatGroups || []}
-            options={state.fsGroupOptions}
-            onChange={onGroupChange}
-          />
+          <Space style={{ width: '100%' }}>
+            <Select
+              mode="multiple"
+              style={{ width: '200px' }}
+              placeholder="请选择群聊"
+              value={row?.chatGroups || []}
+              options={state.fsGroupOptions}
+              onChange={onGroupChange}
+            />
+            <Button type="primary" size="small" onClick={() => setFsModalOpen(true)} style={{ marginTop: 8 }}>
+              新增
+            </Button>
+          </Space>
         )
       },
       render: (_, record) => {
@@ -871,17 +880,47 @@ const Index = (props) => {
           </>
         )
       },
+      ellipsis: true,
+    },
+    {
+      title: 'TP群',
+      dataIndex: 'tpGroups',
+      renderFormItem: (_, { recordKey }) => {
+        const row = formTP?.getFieldValue?.([recordKey]) || {}
+        const onChange = (e) => {
+          const current = formTP?.getFieldValue?.([recordKey]) || {}
+          formTP?.setFieldsValue?.({
+            [recordKey]: { ...current, tpGroups: e?.target?.value },
+          })
+        }
+        return (
+          <Input
+            placeholder="请输入TP群ID，多个用英文逗号隔开"
+            value={row?.tpGroups}
+            onChange={onChange}
+          />
+        )
+      },
+      render: (_, record) => {
+        const val = typeof record?.tpGroups === 'string' ? record.tpGroups : ''
+        const list = val
+          .split(',')
+          .map((s) => (s || '').trim())
+          .filter((s) => !!s && /^\d+$/.test(s))
+        return list.length ? list.join(',') : '-'
+      },
       formItemProps: (from, { rowKey }) => {
         return {
           rules: [
             {
               validator: (_, value) => {
-                const row = from?.getFieldValue?.([rowKey]) || {}
-                const hasGroups = Array.isArray(value) && value.length > 0
-                const hasPerson = typeof row?.personReceivers === 'string' && row.personReceivers.trim().length > 0
-                return hasGroups || hasPerson
-                  ? Promise.resolve()
-                  : Promise.reject('请输入个人账号或选择群聊')
+                if (!value) return Promise.resolve()
+                const tokens = (value || '')
+                  .split(',')
+                  .map((s) => (s || '').trim())
+                  .filter((s) => !!s)
+                const allDigits = tokens.every((t) => /^\d+$/.test(t))
+                return allDigits ? Promise.resolve() : Promise.reject('TP群必须为纯数字，多个用逗号分隔')
               },
             },
           ],
@@ -1675,11 +1714,11 @@ const Index = (props) => {
             })
             console.log('dataSourceTP', dataSource)
           }}
-          headerTitle="发送飞书通知"
+          headerTitle="发送飞书或TP消息"
           recordCreatorProps={{
             position: 'bottom',
-            record: () => ({ id: `0${Date.now()}`, action: 'SEND_TRIPPAL' }),
-            creatorButtonText: '新增发送飞书通知',
+            record: () => ({ id: `0${Date.now()}`, action: 'SEND_TRIPPAL', tpGroups: '' }),
+            creatorButtonText: '新增发送飞书或TP消息',
             newRecordType: 'dataSource',
           }}
           toolBarRender={() => []}

@@ -3,10 +3,10 @@
  *
  */
 import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
-import { Checkbox, Tag, Radio } from 'antd'
+import { Checkbox, Tag } from 'antd'
 import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import ProTable from '@ant-design/pro-table'
-import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
@@ -283,13 +283,17 @@ const Index = (props) => {
   // 基于群聊枚举将 receivers 拆分为个人账号与群聊
   const splitTpReceivers = (row) => {
     const groupIdSet = new Set((state.fsGroupOptions || []).map((o) => o.value))
-    const raw = (row?.personReceivers || row?.receivers || '')
+    // 优先从 receivers 拆分，保持与编辑页一致；若无 receivers 再回退 personReceivers
+    const raw = (row?.receivers || row?.personReceivers || '')
       .split(',')
       .map((s) => (s || '').trim())
       .filter((s) => !!s)
     const groupIds = raw.filter((t) => groupIdSet.has(t))
-    const personals = raw.filter((t) => !groupIdSet.has(t))
-    return { personals, groupIds }
+    const rest = raw.filter((t) => !groupIdSet.has(t))
+    const isDigits = (s) => /^\d+$/.test(s)
+    const tpIds = rest.filter((t) => isDigits(t))
+    const personals = rest.filter((t) => !isDigits(t))
+    return { personals, groupIds, tpIds }
   }
   const columnsTP = [
     {
@@ -302,7 +306,7 @@ const Index = (props) => {
       },
     },
     {
-      title: '群聊',
+      title: '飞书群',
       dataIndex: 'chatGroups',
       ellipsis: true,
       render: (_, record) => {
@@ -316,6 +320,15 @@ const Index = (props) => {
             ))}
           </>
         )
+      },
+    },
+    {
+      title: 'TP群',
+      dataIndex: 'tpGroups',
+      ellipsis: true,
+      render: (_, record) => {
+        const { tpIds } = splitTpReceivers(record)
+        return tpIds.length ? tpIds.join(',') : '-'
       },
     },
     {
@@ -536,7 +549,7 @@ const Index = (props) => {
         <ProTable
           rowKey="id"
           columns={columnsTP}
-          headerTitle="发送飞书通知"
+          headerTitle="发送飞书或TP消息"
           dataSource={dataSource?.dataSourceTP}
           search={false}
           options={false}
