@@ -149,7 +149,7 @@ const ViewDetails = ({ query }) => {
             <CommonHistoryList
                 historyType="EVENT_POINT_CACHE_CONFIG"
                 ruleNo={details?.ruleNo}
-                editAuth={isCanOption(roles, ['cache_config:view', 'B00000336'])}
+                editAuth={isCanOption(roles, ['cache_config: edit', 'B00000335'])}
                 title="版本信息"
             />
             <div className="details_footer">
