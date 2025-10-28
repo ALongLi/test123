@@ -518,7 +518,7 @@ export default class NodeManager {
     const data = currentNode?.getData() || {}
     const tmpstr = new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
     this.updateNodeData(parentNodeId, { ...data.busiData, tmpstr: tmpstr })
-    const parent=currentNode.parent
+    const parent=currentNode?.parent
     //当前节点外层有框选节点，还要再调整下框选节点位置
     if(parent && parent.data?.nodeData?.type==NODE_TYPE.SELECT_GROUP){
       const selectData=parent.getData()
@@ -860,7 +860,7 @@ export default class NodeManager {
 
     //过滤过自身，和自己的子节点
     let tmpNodeList=nodes.filter((item)=>{
-      if(item.shape==NODE_TYPE.SELECT_GROUP){
+      if(item.id==node.id){
         return false
       }
       return !childrenId?.includes(item.id)
