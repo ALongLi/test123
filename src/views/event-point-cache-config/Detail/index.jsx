@@ -157,7 +157,7 @@ function ViewDetail({ goto, query }) {
 
                         <Col span={24}>
                             <ProForm.Item
-                                label={<span>是否执行异步<Tooltip title="命中缓冲是否执行异步规则"><QuestionCircleOutlined style={{ marginLeft: 4 }} /></Tooltip></span>}
+                                label={<span>是否执行异步<Tooltip title="命中缓存是否执行异步规则"><QuestionCircleOutlined style={{ marginLeft: 4 }} /></Tooltip></span>}
                                 name="executeAsyncEngine"
                                 rules={[{ required: true, message: '请选择' }]}>
                                 <Radio.Group>
