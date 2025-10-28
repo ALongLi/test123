@@ -196,8 +196,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       //如果跳过来是其它选项卡，手动触发下切换事件
       callback(actionKey)
     }
-
-
   }, [])
 
   const genRequestInfo = () => {
@@ -421,8 +419,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       (type == 'sync'
         ? details.featureMap?.[0]
         : type == 'all'
-          ? details.featureMap?.[2]
-          : details.featureMap?.[1]) || []
+        ? details.featureMap?.[2]
+        : details.featureMap?.[1]) || []
     let filteredList = ftList
     //step1:特征名称文本匹配
     if (matchText && matchText.length != 0) {
@@ -536,9 +534,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "复制失败",
-            message: error.message
+            type: 'error',
+            title: '复制失败',
+            message: error.message,
           })
           message.error('复制失败', error)
         })
@@ -1527,10 +1525,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {/* 请求校验 */}
-          <Card
-            title="请求校验"
-            bordered={false}
-            style={{ marginBottom: '20px' }}>
+          <Card title="请求校验" bordered={false} style={{ marginBottom: '20px' }}>
             {details?.riskFact?.contractValidationResults?.request?.length > 0 ? (
               details.riskFact.contractValidationResults.request.map((contract, contractIndex) => (
                 <Card
@@ -1550,9 +1545,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         dataIndex: 'path',
                         width: '40%',
                         sorter: (a, b) => a.path.localeCompare(b.path),
-                        render: (text) => (
-                          <span style={{ fontFamily: 'monospace' }}>{text}</span>
-                        ),
+                        render: (text) => <span style={{ fontFamily: 'monospace' }}>{text}</span>,
                       },
                       {
                         title: '校验结果',
@@ -1560,14 +1553,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         width: '20%',
                         sorter: (a, b) => {
                           // false排在true前面（错误在前）
-                          if (a.result === b.result) return a?.path?.localeCompare(b?.path);
-                          return a.result ? 1 : -1;
+                          if (a.result === b.result) return a?.path?.localeCompare(b?.path)
+                          return a.result ? 1 : -1
                         },
                         defaultSortOrder: 'ascend',
                         render: (result) => (
-                          <Tag color={result ? 'green' : 'red'}>
-                            {result ? '通过' : '拒绝'}
-                          </Tag>
+                          <Tag color={result ? 'green' : 'red'}>{result ? '通过' : '拒绝'}</Tag>
                         ),
                       },
                       {
@@ -1586,9 +1577,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </Card>
 
           {/* 结果校验 */}
-          <Card
-            title="结果校验"
-            bordered={false}>
+          <Card title="结果校验" bordered={false}>
             {details?.riskFact?.contractValidationResults?.result?.length > 0 ? (
               details.riskFact.contractValidationResults.result.map((contract, contractIndex) => (
                 <Card
@@ -1608,9 +1597,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         dataIndex: 'path',
                         width: '40%',
                         sorter: (a, b) => a.path.localeCompare(b.path),
-                        render: (text) => (
-                          <span style={{ fontFamily: 'monospace' }}>{text}</span>
-                        ),
+                        render: (text) => <span style={{ fontFamily: 'monospace' }}>{text}</span>,
                       },
                       {
                         title: '校验结果',
@@ -1618,14 +1605,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         width: '20%',
                         sorter: (a, b) => {
                           // false排在true前面（错误在前）
-                          if (a.result === b.result) return a.path.localeCompare(b.path);
-                          return a.result ? 1 : -1;
+                          if (a.result === b.result) return a.path.localeCompare(b.path)
+                          return a.result ? 1 : -1
                         },
                         defaultSortOrder: 'ascend',
                         render: (result) => (
-                          <Tag color={result ? 'green' : 'red'}>
-                            {result ? '通过' : '拒绝'}
-                          </Tag>
+                          <Tag color={result ? 'green' : 'red'}>{result ? '通过' : '拒绝'}</Tag>
                         ),
                       },
                       {
@@ -1656,9 +1641,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       } catch (error) {
         console.error('检查用户权限时出错:', error)
         clogging.custom({
-          type: "error",
-          title: "检查用户权限出错",
-          message: error.message
+          type: 'error',
+          title: '检查用户权限出错',
+          message: error.message,
         })
         return false
       }
@@ -1736,7 +1721,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
       </div>
-      {showChat && <ChatContent />}
+      {/* {showChat && <ChatContent />} */}
     </>
   )
 })

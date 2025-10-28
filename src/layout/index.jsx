@@ -28,7 +28,6 @@ import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import NoForbidden from '@/pages/forbidden'
 import { routeList, isStrategyRouter } from '@/routers'
-import { checkStrategyRouter } from '@/routers/comm-util'
 import {
   filterMenuRoutes,
   getAuthDomainKey,
@@ -51,6 +50,10 @@ import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
 import { getFCP, getLCP } from '@/utils/performance'
 import * as metric from '@/utils/metric'
+import { useAsyncEffect } from 'ahooks'
+import AIChat from '@/pages/eventQuery/components/AI-chat'
+import customClog from '@/utils/clogging'
+import AIHelper from '@/components/AIChat'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -67,6 +70,8 @@ const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
+  const [showChat, setShowChat] = useState(false)
+
   const [notice, setNotice] = useState({})
   const { userInfo, eventPoint } = useSelector(({ common }) => {
     const { userInfo = {}, eventPoint = {} } = common
@@ -220,6 +225,25 @@ export default function Index() {
     dispatch(getWebSite())
     // }
   }, [])
+
+  useAsyncEffect(async () => {
+    if (userInfo.employeeNo) {
+      try {
+        const { data: allowList } = await getQConfig('attrbuteApprover')
+        const aiChatAllowList = allowList.aiChatAllowList
+        const isAiAuth = aiChatAllowList.includes(userInfo.employeeNo)
+        setShowChat(isAiAuth)
+      } catch (error) {
+        console.error('检查用户权限时出错:', error)
+        customClog({
+          type: 'error',
+          title: '检查用户权限出错',
+          message: error.message,
+        })
+        return false
+      }
+    }
+  }, [userInfo.employeeNo])
 
   useEffect(() => {
     try {
@@ -853,7 +877,7 @@ export default function Index() {
                       const hostName = window.location.host
                       handleCopyInfo(hostName + '/nse/' + rsk_tenant_id, 'permission')
                       //const site=getOpenSite('permission',env)
-                    //  window.open(`${site}nse/${rsk_tenant_id}`)
+                      //  window.open(`${site}nse/${rsk_tenant_id}`)
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
@@ -898,6 +922,12 @@ export default function Index() {
             <ArrowUpOutlined />
           </div>
         </BackTop>
+        {showChat && (
+          <>
+            <AIChat />
+            <AIHelper />
+          </>
+        )}
       </section>
       <Modal title="升级通知" open={notice.showModel} footer={null} closable={false}>
         <div>
