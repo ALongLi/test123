@@ -831,7 +831,14 @@ const Index = (props) => {
       ellipsis: true,
     },
     {
-      title: '群聊',
+      title: (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span>群聊</span>
+          <Button type="primary" size="small" onClick={() => setFsModalOpen(true)}>
+            新增群聊
+          </Button>
+        </div>
+      ),
       dataIndex: 'chatGroups',
       renderFormItem: (_, { record, recordKey }) => {
         const row = formTP?.getFieldValue?.([recordKey]) || {}
@@ -842,19 +849,14 @@ const Index = (props) => {
           })
         }
         return (
-          <div className="df aic" style={{ width: '100%' }}>
-            <Select
-              mode="multiple"
-              style={{ flex: 1, minWidth: 0, marginRight: 8 }}
-              placeholder="请选择群聊"
-              value={row?.chatGroups || []}
-              options={state.fsGroupOptions}
-              onChange={onGroupChange}
-            />
-            <Button type="primary" onClick={() => setFsModalOpen(true)}>
-              新建群聊
-            </Button>
-          </div>
+          <Select
+            mode="multiple"
+            style={{ width: '100%' }}
+            placeholder="请选择群聊"
+            value={row?.chatGroups || []}
+            options={state.fsGroupOptions}
+            onChange={onGroupChange}
+          />
         )
       },
       render: (_, record) => {
