@@ -200,7 +200,7 @@ function CreateForm(props) {
     return (
       <>
         <Button id="demandFormSubmit" type="primary" onClick={submit}>
-          确认
+          {operationType === 'remove' ? '确认并生成发布单' : '确认'}
         </Button>
         <Button
           id="demandFormCancel"
