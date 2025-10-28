@@ -66,7 +66,7 @@ export const registerCustomNode = (typeEnumRef) => {
           y: 0,
           width: nodeConfig.width,
           height: dynamicHeight,
-          fill: isVersionDiff ? '#bae0ff' : '#fff',
+          fill: root ? '#bae0ff' : '#fff',
           stroke: '#d9d9d9',
           lineWidth: 1,
           radius: [0, 2, 2, 0],
