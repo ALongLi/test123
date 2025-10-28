@@ -10,7 +10,18 @@ import {
   UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button, Space } from 'antd'
+import {
+  Button,
+  Dropdown,
+  FloatButton,
+  Form,
+  Layout,
+  Menu,
+  message,
+  Modal,
+  Select,
+  Space,
+} from 'antd'
 const { Option } = Select
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -709,10 +720,10 @@ export default function Index() {
           <div className="pl-[20px] pr-[20px] flex h-full items-center  ml-[-4px]">
             {/* risklabel租户展示实时画像标签平台 */}
             {/* {rsk_tenant_id === 'risklabel' ?
-              <div className="c-#FFFFFF  mr-[10px] text-[16px] mr-[20px] pt0 font-bold">{displaySubTitle}</div>
-              :
-              <div className="c-#FFFFFF  mr-[10px] fs14 mr-[20px] pt3">{displaySubTitle}</div>
-            } */}
+            <div className="c-#FFFFFF  mr-[10px] text-[16px] mr-[20px] pt0 font-bold">{displaySubTitle}</div>
+            :
+            <div className="c-#FFFFFF  mr-[10px] fs14 mr-[20px] pt3">{displaySubTitle}</div>
+          } */}
             <Dropdown
               menu={{
                 items: renderPlatformMenu(),
@@ -911,7 +922,7 @@ export default function Index() {
             {renderContent()}
           </Content>
         </Layout>
-        <BackTop
+        <FloatButton.BackTop
           visibilityHeight={400}
           target={() => document.getElementById('content')}
           style={{
@@ -921,7 +932,7 @@ export default function Index() {
           <div style={style}>
             <ArrowUpOutlined />
           </div>
-        </BackTop>
+        </FloatButton.BackTop>
         {showChat && (
           <>
             <AIChat />
