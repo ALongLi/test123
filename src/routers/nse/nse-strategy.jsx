@@ -5,6 +5,7 @@ import {
   AimOutlined,
   AlignCenterOutlined,
   BankOutlined,
+  InteractionOutlined,
   BlockOutlined,
   BranchesOutlined,
   FunctionOutlined,
@@ -60,6 +61,14 @@ const nseRouteList = [
       },
       IndexRouteItem,
       ...EventQueryModule,
+       // 暂时先加在这里
+       {
+        path: 'history-push-query',
+        label: '历史推送查询',
+        // role: ['M00000002'],
+        icon: <InteractionOutlined />,
+        element: lazyLoad(() => import('@/pages/tool/history-push-query')),
+      },
       {
         path: 'app-list',
         label: '事件聚合查询',
