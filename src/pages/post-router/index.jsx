@@ -76,7 +76,7 @@ const TableList = () => {
       title: '执行方式',
       dataIndex: 'executeType',
       hideInSearch: true,
-      valueEnum: { SYNC: '同步', ASYNC: '异步' },
+      valueEnum: { SYNC: '正式', ASYNC: '观察' },
     },
     {
       title: '运行状态',

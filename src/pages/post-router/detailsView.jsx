@@ -317,7 +317,7 @@ function Index(props) {
                 label="执行方式"
                 placeholder="请选择"
                 disabled
-                valueEnum={{ SYNC: '同步', ASYNC: '异步' }}
+                valueEnum={{ SYNC: '正式', ASYNC: '观察' }}
               />
             </Col>
           </Row>

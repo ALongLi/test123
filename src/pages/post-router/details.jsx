@@ -311,7 +311,7 @@ function Index(props) {
                 label="执行方式"
                 placeholder="请选择"
                 rules={[{ required: true, message: '请选择执行方式' }]}
-                valueEnum={{ SYNC: '同步', ASYNC: '异步' }}
+                valueEnum={{ SYNC: '正式', ASYNC: '观察' }}
               />
             </Col>
           </Row>
