@@ -177,12 +177,10 @@ export function identiBatchDelete(param) {
 }
 /*---------------------规则集----------------------------------------*/
 //规则集列表
-export function getRuleSetList() {
+export function getRuleSetList(params) {
   return get({
     url: 'deepRuleSet/queryEnableSetByDomain',
-    params: {
-      requireOnlineEnable: true,
-    },
+    params,
   })
 }
 //规则集详情
