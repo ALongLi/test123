@@ -43,14 +43,14 @@ function ViewDetail({ goto, query }) {
         if (ruleNo) {
             const { body } = await getCacheConfigDetail({ configNo: ruleNo, ruleVersion })
             setDetails(body)
-            const condition = convertStrToExpression(body?.condition)
+            const cacheCondition = convertStrToExpression(body?.cacheCondition)
             const writeCondition = convertStrToExpression(body?.writeCondition)
             const readCondition = convertStrToExpression(body?.readCondition)
             formRef.current?.setFieldsValue({
                 ...body,
-                condition,
-                condition_expr: condition.expr,
-                condition_condition: condition.conditions,
+                cacheCondition,
+                cacheCondition_expr: cacheCondition.expr,
+                cacheCondition_condition: cacheCondition.conditions,
                 writeCondition,
                 writeCondition_expr: writeCondition?.expr,
                 writeCondition_condition: writeCondition?.conditions,
@@ -83,7 +83,7 @@ function ViewDetail({ goto, query }) {
             executeAsyncEngine: values?.executeAsyncEngine,
             remark: values?.remark,
             cacheKey: (values?.cacheKey || []).map((item) => ({ path: item?.path, pushBlank: item?.pushBlank })),
-            condition: convertExpressionToStr(values?.condition),
+            cacheCondition: convertExpressionToStr(values?.cacheCondition),
             writeCondition: convertExpressionToStr(values?.writeCondition),
             readCondition: convertExpressionToStr(values?.readCondition),
         }
@@ -116,7 +116,7 @@ function ViewDetail({ goto, query }) {
                 onFinish={submit}
                 initialValues={{
                     ...details,
-                    condition: { expr: '', conditions: [] },
+                    cacheCondition: { expr: '', conditions: [] },
                     writeCondition: { expr: '', conditions: [] },
                     readCondition: { expr: '', conditions: [] },
                 }}>
@@ -173,8 +173,8 @@ function ViewDetail({ goto, query }) {
                     </Row>
                 </Card>
                 <Card title="缓存条件">
-                    <ProForm.Item name="condition" {...formItemLayout}>
-                        <Expression title="" name="condition" type={type} />
+                    <ProForm.Item name="cacheCondition" {...formItemLayout}>
+                        <Expression title="" name="cacheCondition" type={type} />
                     </ProForm.Item>
                 </Card>
 

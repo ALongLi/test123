@@ -48,14 +48,14 @@ const ViewDetails = ({ query }) => {
         })
 
         setDetails(body)
-        const condition = convertStrToExpression(body?.condition)
+        const cacheCondition = convertStrToExpression(body?.cacheCondition)
         const writeCondition = convertStrToExpression(body?.writeCondition)
         const readCondition = convertStrToExpression(body?.readCondition)
         formRef.current?.setFieldsValue({
             ...body,
-            condition,
-            condition_expr: condition?.expr,
-            condition_condition: condition?.conditions,
+            cacheCondition,
+            cacheCondition_expr: cacheCondition?.expr,
+            cacheCondition_condition: cacheCondition?.conditions,
             writeCondition,
             writeCondition_expr: writeCondition?.expr,
             writeCondition_condition: writeCondition?.conditions,
@@ -114,8 +114,8 @@ const ViewDetails = ({ query }) => {
                     </Row>
                 </Card>
                 <Card title="缓存条件">
-                    <ProForm.Item name="condition" {...formItemLayout}>
-                        <Expression title="" name="condition" type={'view'} layout={formItemLayout} />
+                    <ProForm.Item name="cacheCondition" {...formItemLayout}>
+                        <Expression title="" name="cacheCondition" type={'view'} layout={formItemLayout} />
                     </ProForm.Item>
                 </Card>
 
