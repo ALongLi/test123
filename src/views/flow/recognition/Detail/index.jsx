@@ -1104,9 +1104,9 @@ function Detail(props) {
         layout="horizontal"
         labelAlign="right"
         // onClose={onClose}
-        onVisibleChange={setMetricSetVisible}
+        onOpenChange={setMetricSetVisible}
         formRef={drawFormRef}
-        visible={metricVisible}
+        open={metricVisible}
         drawerProps={{
           destroyOnClose: true,
           onclose: onClose,

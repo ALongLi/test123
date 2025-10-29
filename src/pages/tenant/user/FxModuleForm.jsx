@@ -40,11 +40,9 @@ export default function FxModuleForm(props) {
   }
 
   useAsyncEffect(async () => {
-    const { body } = await getAccessTree(
-      {
-        system:'nse',
-      }
-    )
+    const { body } = await getAccessTree({
+      system: 'nse',
+    })
 
     setTreeData(body)
   }, [])
@@ -56,7 +54,7 @@ export default function FxModuleForm(props) {
           code,
           message: msg,
         } = await getTenantAccess({
-          system:'nse',
+          system: 'nse',
           tenantId: tableRowData.code,
         })
         if (code != 0) {
@@ -82,8 +80,8 @@ export default function FxModuleForm(props) {
     <>
       <ModalForm
         title={`租户(${tableRowData.name || ''})功能权限配置`}
-        visible={props.visible}
-        onVisibleChange={props.onVisibleChange}
+        open={props.visible}
+        onOpenChange={props.onVisibleChange}
         // initialValues={detail}
         formRef={formRef}
         form={modalForm}
@@ -102,7 +100,7 @@ export default function FxModuleForm(props) {
               ...detail,
               ...values,
               tenantId: tableRowData.code,
-              system:'nse',
+              system: 'nse',
             })
 
             if (code == 0) {
@@ -112,9 +110,9 @@ export default function FxModuleForm(props) {
             }
           } catch (errorInfo) {
             clogging.custom({
-              type: "error",
-              title: "保存失败",
-              message: errorInfo.message
+              type: 'error',
+              title: '保存失败',
+              message: errorInfo.message,
             })
             console.log('Failed:', errorInfo)
           }

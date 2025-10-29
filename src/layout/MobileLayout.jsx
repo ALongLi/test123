@@ -1,25 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import { Avatar, Button, Drawer, Dropdown, FloatButton, Layout, Menu, Modal, Select } from 'antd'
-import {
-  MenuOutlined,
-  CaretDownFilled,
-  ExclamationCircleOutlined,
-  ExportOutlined,
-  SettingFilled,
-  ArrowUpOutlined,
-  UsergroupAddOutlined,
-} from '@ant-design/icons'
-import { useDispatch, useSelector } from 'react-redux'
-import {
-  Link,
-  matchRoutes,
-  Outlet,
-  useLocation,
-  useNavigate,
-  useRouteLoaderData,
-} from 'react-router-dom'
-import { getEnumAndEP, getInfo, getWebSite } from '@/store/stateSlice/commonSlice'
+import multiplePlatformText from '@/config/multiplePlatformText'
 import { routeList } from '@/routers'
+import { getQConfig } from '@/services/common'
+import { domainGenerate, getTenantGenerate } from '@/services/tenant/tenAndUser'
+import { getEnumAndEP, getInfo, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
   filterMenuRoutes,
   getAuthDomainKey,
@@ -29,13 +12,30 @@ import {
   platform,
   platformEnum,
 } from '@/utils'
-import { getDefaultImg, logOut } from '@/utils/member'
-import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
-import { setCookie } from '@ctrip/nfes-util'
-import { getQConfig } from '@/services/common'
 import { handleCopyInfo } from '@/utils/expression'
-import multiplePlatformText from '@/config/multiplePlatformText'
 import { getDeviceInfo } from '@/utils/hooks/useMediaQuery'
+import { getDefaultImg, logOut } from '@/utils/member'
+import {
+  ArrowUpOutlined,
+  CaretDownFilled,
+  ExclamationCircleOutlined,
+  ExportOutlined,
+  MenuOutlined,
+  SettingFilled,
+  UsergroupAddOutlined,
+} from '@ant-design/icons'
+import { setCookie } from '@ctrip/nfes-util'
+import { Avatar, BackTop, Button, Drawer, Dropdown, Layout, Menu, Modal } from 'antd'
+import { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import {
+  Link,
+  matchRoutes,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useRouteLoaderData,
+} from 'react-router-dom'
 import './MobileLayout.less'
 
 const { Header, Content } = Layout
@@ -654,11 +654,11 @@ const MobileLayout = () => {
         </div>
       </Drawer>
       <Content className="mobile-content">{renderContent()}</Content>
-      <FloatButton.BackTop visibilityHeight={400} className="mobile-backtop-container">
+      <BackTop visibilityHeight={400} className="mobile-backtop-container">
         <div className="mobile-backtop">
           <ArrowUpOutlined />
         </div>
-      </FloatButton.BackTop>
+      </BackTop>
       {/* 调试信息弹窗 */}
       <Modal
         title="调试信息"

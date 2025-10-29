@@ -37,11 +37,11 @@ export default function Apply(props) {
       title={'加入案件库'}
       formRef={formRef}
       width="500px"
-      visible={batchVisible}
+      open={batchVisible}
       onFinish={async (val) => {
         await handleBatchONOFF(val)
       }}
-      onVisibleChange={handleChange}
+      onOpenChange={handleChange}
       {...layout}
       layout="horizontal"
       labelAlign="left">

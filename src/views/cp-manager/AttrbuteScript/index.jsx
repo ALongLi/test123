@@ -9,7 +9,6 @@ import AuthWrapper from '@/components/AuthWrapper'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { DownDetails } from '@/services/common'
 import { batchAddRelease } from '@/services/cp-manager'
 import {
   // batchAddRelease,
@@ -20,20 +19,18 @@ import {
   exportExcel,
   queryPageList,
 } from '@/services/cp-manager/attrbute-script'
-import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
+import { getFuzzyCompletionRules } from '@/services/rule-completion'
 import { getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
-import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
-import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
+import { Button, message, Modal, Space, Table, Tag } from 'antd'
 import { debounce } from 'lodash-es'
 import { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-import { Link } from 'react-router-dom'
 import Import from '../Components/ModalImportAttrbute'
 // import './index.scss'
 // const LINK_URL =
@@ -175,8 +172,9 @@ function TableList(props) {
           <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
             <LinkButton
               key="view"
-              onClick={()=>{window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`)}}
-            >
+              onClick={() => {
+                window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`)
+              }}>
               查看
             </LinkButton>
           </AuthWrapper>,
@@ -184,8 +182,11 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                onClick={()=>{window.open(`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`)}}
-              >
+                onClick={() => {
+                  window.open(
+                    `/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`
+                  )
+                }}>
                 复制
               </LinkButton>
             </Space>

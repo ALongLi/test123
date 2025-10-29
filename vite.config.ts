@@ -75,29 +75,29 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
 
       splitVendorChunkPlugin(),
 
-      {
-        ...vitePluginImp({
-          libList: [
-            {
-              libName: 'antd',
-              style: (name) => {
-                return `antd/dist/antd.css`
-              },
-            },
-          ],
-        }),
-        apply: 'serve',
-      },
+      // {
+      //   ...vitePluginImp({
+      //     libList: [
+      //       {
+      //         libName: 'antd',
+      //         style: (name) => {
+      //           return `antd/dist/antd.css`
+      //         },
+      //       },
+      //     ],
+      //   }),
+      //   apply: 'serve',
+      // },
       monacoEditorPlugin({
         languageWorkers: ['editorWorkerService', 'json'],
       }),
 
-      {
-        ...styleImport({
-          resolves: [AntdResolve()],
-        }),
-        apply: 'build',
-      },
+      // {
+      //   ...styleImport({
+      //     resolves: [AntdResolve()],
+      //   }),
+      //   apply: 'build',
+      // },
 
       zipPlugin(),
     ],
@@ -164,9 +164,8 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           '.jsx': 'tsx',
         },
       },
-      include: [...antdDeps, 'jquery', 'jquery-mousewheel', 'mousetrap'],
+      include: ['jquery', 'jquery-mousewheel', 'mousetrap'],
       exclude: ['@antv/x6', '@antv/x6-react-shape'],
     },
   }
 }
-

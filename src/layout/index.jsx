@@ -1,70 +1,57 @@
-import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
+  ArrowUpOutlined,
   CaretDownFilled,
   ExclamationCircleOutlined,
   ExportOutlined,
   EyeInvisibleOutlined,
   RightCircleTwoTone,
   SettingFilled,
-  ArrowUpOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import {
-  Button,
-  Dropdown,
-  FloatButton,
-  Form,
-  Layout,
-  Menu,
-  message,
-  Modal,
-  Select,
-  Space,
-} from 'antd'
-const { Option } = Select
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { BackTop, Dropdown, Form, Layout, Menu, message, Modal, Select, Space } from 'antd'
+import { useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Link,
   matchRoutes,
   Outlet,
   useLocation,
-  useMatch,
   useNavigate,
   useRouteLoaderData,
 } from 'react-router-dom'
 
+import AIHelper from '@/components/AIChat'
 import { isCanOption } from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
 import ScrollBar from '@/components/ScrollBar'
+import multiplePlatformText from '@/config/multiplePlatformText'
+import { getOpenSite } from '@/config/website'
+import AIChat from '@/pages/eventQuery/components/AI-chat'
 import NoForbidden from '@/pages/forbidden'
-import { routeList, isStrategyRouter } from '@/routers'
+import { isStrategyRouter, routeList } from '@/routers'
+import { getQConfig } from '@/services/common'
+import { domainGenerate, getTenantGenerate } from '@/services/tenant/tenAndUser'
+import { modifyPassword } from '@/services/user'
 import {
   filterMenuRoutes,
   getAuthDomainKey,
   getEnv,
   getEnvMap,
+  isGoogleTrans,
   isTeant,
   platform,
   platformEnum,
-  isGoogleTrans,
 } from '@/utils'
-import LinkButton from '@/components/LinkButton'
-import { getOpenSite } from '@/config/website'
-import { getDefaultImg, logOut } from '@/utils/member'
-import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
-import { setCookie, querystring } from '@ctrip/nfes-util'
-import './index.less'
-import { modifyPassword } from '@/services/user'
-import multiplePlatformText from '@/config/multiplePlatformText'
-import { getQConfig } from '@/services/common'
-import { handleCopyInfo } from '@/utils/expression'
-import { getFCP, getLCP } from '@/utils/performance'
-import * as metric from '@/utils/metric'
-import { useAsyncEffect } from 'ahooks'
-import AIChat from '@/pages/eventQuery/components/AI-chat'
 import customClog from '@/utils/clogging'
-import AIHelper from '@/components/AIChat'
+import { handleCopyInfo } from '@/utils/expression'
+import { getDefaultImg, logOut } from '@/utils/member'
+import * as metric from '@/utils/metric'
+import { getFCP, getLCP } from '@/utils/performance'
+import { querystring, setCookie } from '@ctrip/nfes-util'
+import { useAsyncEffect } from 'ahooks'
+import './index.less'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -922,7 +909,7 @@ export default function Index() {
             {renderContent()}
           </Content>
         </Layout>
-        <FloatButton.BackTop
+        <BackTop
           visibilityHeight={400}
           target={() => document.getElementById('content')}
           style={{
@@ -932,7 +919,7 @@ export default function Index() {
           <div style={style}>
             <ArrowUpOutlined />
           </div>
-        </FloatButton.BackTop>
+        </BackTop>
         {showChat && (
           <>
             <AIChat />

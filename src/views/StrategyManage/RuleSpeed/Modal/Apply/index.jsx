@@ -30,11 +30,11 @@ function Index(props) {
       title={batchType === 'online' ? '确认提交上线?' : '确认提交下线?'}
       formRef={formRef}
       width="500px"
-      visible={batchVisible}
+      open={batchVisible}
       onFinish={async (val) => {
         await handleBatchONOFF(val)
       }}
-      onVisibleChange={setBatchVisible}
+      onOpenChange={setBatchVisible}
       {...layout}
       layout="horizontal"
       labelAlign="left">

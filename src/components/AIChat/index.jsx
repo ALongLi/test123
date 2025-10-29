@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import './index.scss'
-import { Button, Input, Flex } from 'antd'
+import { Button, Input, Flex, Space, Tag } from 'antd'
 import { Bubble, Sender, useXAgent, useXChat } from '@ant-design/x'
 
 import {
@@ -12,6 +12,7 @@ import {
   MenuOutlined,
   ArrowLeftOutlined,
   UserOutlined,
+  HistoryOutlined,
 } from '@ant-design/icons'
 import Icon from '@ant-design/icons/lib/components/Icon'
 import { useSelector } from 'react-redux'
@@ -21,34 +22,31 @@ import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import rehypeHighlight from 'rehype-highlight' // 代码高亮
 import 'highlight.js/styles/atom-one-dark.css'
-import { throttle } from 'lodash-es'
+import { set, throttle } from 'lodash-es'
 import * as clogging from '@/utils/clogging'
+const API_KEY = 'app-aBDIJe3oTPtKqOSKlgZcGLGZ'
 
 const sleep = () => new Promise((resolve) => setTimeout(resolve, 1000))
 
-const roles = {
-  ai: {
-    placement: 'start',
-    avatar: { icon: <UserOutlined />, style: { background: '#fde3cf' } },
-    typing: { step: 5, interval: 20 },
-    style: {
-      maxWidth: 600,
-    },
-  },
-  local: {
-    placement: 'end',
-    avatar: { icon: <UserOutlined />, style: { background: '#87d068' } },
-  },
-}
-
 let mockSuccess = false
 
+const chatUITypeEnum = {
+  chatting: {
+    title: '决策引擎智能助手',
+  },
+  'chat-topic': {
+    title: '全部分类',
+  },
+  'chat-history': {
+    title: '历史对话',
+  },
+}
 const ChatContent = ({ onClose }) => {
   const [layout, setLayout] = useState({
     isFull: false,
     move: { x: '1%', y: '25%' },
   })
-  const [isChatting, setIsChatting] = useState(true)
+  const [chatUIType, setChatUIType] = useState('chatting')
   const [title, setTitle] = useState('决策引擎智能助手')
   const [chat, setChat] = useState({
     userInput: '',
@@ -66,6 +64,8 @@ const ChatContent = ({ onClose }) => {
   const dragDom = useRef(null)
   const scrollContent = useRef(null)
   const conversationId = useRef('')
+  const abortController = useRef(null)
+
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [content, setContent] = React.useState('')
@@ -75,25 +75,97 @@ const ChatContent = ({ onClose }) => {
   }))
   const userAvatar = useMemo(() => userInfo.userImg, [userInfo.userImg])
   const { userInput } = chat
-
+  const roles = {
+    ai: {
+      placement: 'start',
+      avatar: { icon: <RobotOutlined />, style: { background: '#fde3cf' } },
+      typing: { step: 5, interval: 20 },
+      style: {
+        maxWidth: 600,
+      },
+    },
+    local: {
+      placement: 'end',
+      avatar: {
+        icon: <img className="user-area-img" src={userAvatar}></img>,
+        style: { background: '#87d068' },
+      },
+    },
+  }
   // Agent for request
   const [agent] = useXAgent({
-    request: async ({ message }, { onSuccess, onError }) => {
-      await sleep()
-      mockSuccess = !mockSuccess
-      if (mockSuccess) {
-        onSuccess([`Mock success return. You said: ${message}`])
-      }
+    baseURL: 'https://tdify.ctripcorp.com/v1/chat-messages',
+    key: `Bearer ${API_KEY}`,
+    dangerouslyApiKey: `Bearer ${API_KEY}`,
+    // request: async ({ message }, { onSuccess, onError }) => {
+    //   await sleep()
+    //   mockSuccess = !mockSuccess
+    //   if (mockSuccess) {
+    //     onSuccess([`Mock success return. You said: ${message}`])
+    //   }
 
-      onError(new Error('Mock request failed'))
-    },
+    //   onError(new Error('Mock request failed'))
+    // },
   })
   // Chat messages
   const { onRequest, messages } = useXChat({
     agent,
-    requestPlaceholder: 'Waiting...',
-    requestFallback: 'Mock failed return. Please try again later.',
+    requestFallback: (_, { error }) => {
+      if (error.name === 'AbortError') {
+        return {
+          content: 'Request is aborted',
+          role: 'assistant',
+        }
+      }
+      return {
+        content: 'Request failed, please try again!',
+        role: 'assistant',
+      }
+    },
+    requestPlaceholder: () => {
+      return {
+        content: 'Please wait...',
+        role: 'assistant',
+      }
+    },
+    transformMessage: (info) => {
+      const { originMessage, chunk } = info || {}
+      let currentContent = ''
+      let currentThink = ''
+      try {
+        if (chunk?.data && !chunk?.data.includes('DONE')) {
+          const message = JSON.parse(chunk?.data)
+          currentThink = message?.choices?.[0]?.delta?.reasoning_content || ''
+          currentContent = message?.choices?.[0]?.delta?.content || ''
+        }
+      } catch (error) {
+        console.error(error)
+      }
+
+      let content = ''
+
+      if (!originMessage?.content && currentThink) {
+        content = `<think>${currentThink}`
+      } else if (
+        originMessage?.content?.includes('<think>') &&
+        !originMessage?.content.includes('</think>') &&
+        currentContent
+      ) {
+        content = `${originMessage?.content}</think>${currentContent}`
+      } else {
+        content = `${originMessage?.content || ''}${currentThink}${currentContent}`
+      }
+
+      return {
+        content: content,
+        role: 'assistant',
+      }
+    },
+    resolveAbortController: (controller) => {
+      abortController.current = controller
+    },
   })
+  console.log('message', messages)
   const getOffset = (e) => {
     const rect = dragDom.current.getBoundingClientRect()
     offset.current = {
@@ -143,7 +215,7 @@ const ChatContent = ({ onClose }) => {
     setChat((prev) => ({ ...prev, isLoading: true, userInput: '' }))
     const userMessage = {
       id: `user-${Date.now()}`,
-      role: 'user',
+      role: 'local',
       content: ques,
     }
     const aiMessage = {
@@ -186,7 +258,6 @@ const ChatContent = ({ onClose }) => {
 
   const fetchData = async (userInput) => {
     try {
-      const API_KEY = 'app-aBDIJe3oTPtKqOSKlgZcGLGZ'
       const res = await fetch('https://tdify.ctripcorp.com/v1/chat-messages', {
         method: 'POST',
         headers: {
@@ -330,7 +401,9 @@ const ChatContent = ({ onClose }) => {
   return (
     <div
       ref={dragDom}
-      className="chat-body"
+      className={
+        layout.isFull ? 'chat-help-body chat-hep-body-large' : 'chat-help-body chat-help-body-small'
+      }
       style={{
         position: 'fixed',
         width: layout.isFull ? 800 : 500,
@@ -341,19 +414,18 @@ const ChatContent = ({ onClose }) => {
       <div className="chat-body-head" onMouseDown={getOffset}>
         <div>
           <Icon
-            component={isChatting ? MenuOutlined : ArrowLeftOutlined}
+            component={chatUIType == 'chatting' ? MenuOutlined : ArrowLeftOutlined}
             onClick={() => {
-              if (isChatting) {
-                setTitle('全部分类')
+              if (chatUIType == 'chatting') {
+                setChatUIType('chat-topic')
               } else {
-                setTitle('决策引擎智能助手')
+                setChatUIType('chatting')
               }
-              setIsChatting(!isChatting)
             }}
             className="operation-icon"
           />
         </div>
-        <span className="chat-body-head-title">{title}</span>
+        <span className="chat-body-head-title">{chatUITypeEnum[chatUIType].title}</span>
         <div>
           <Icon
             component={layout.isFull ? FullscreenExitOutlined : FullscreenOutlined}
@@ -369,24 +441,242 @@ const ChatContent = ({ onClose }) => {
         {/* {chat.messages.map((message) => classifyChat(message))}
         <div ref={scrollContent} /> */}
 
+        <div
+          className={
+            chatUIType == 'chat-topic' ? 'chat-body-type active' : 'chat-body-type hidden'
+          }>
+          <div className="doc-item">all</div>
+          <div className="doc-item">ABTM</div>
+          <div className="doc-item">AccountManager</div>
+          <div className="doc-item">AccountUser</div>
+          <div className="doc-item">Alliance</div>
+          <div className="doc-item">AMS_BIZ_Helper</div>
+          <div className="doc-item">AppUITest</div>
+          <div className="doc-item">app_conf</div>
+          <div className="doc-item">aqps</div>
+          <div className="doc-item">ares</div>
+          <div className="doc-item">ARESDOC</div>
+          <div className="doc-item">AREX</div>
+          <div className="doc-item">atom-xtaro</div>
+          <div className="doc-item">BBK_cookbook_conf</div>
+          <div className="doc-item">BBZTS</div>
+          <div className="doc-item">bbz_accounts_myctrip</div>
+          <div className="doc-item">BKBASE</div>
+          <div className="doc-item">BPM</div>
+          <div className="doc-item">brief-reference-template</div>
+          <div className="doc-item">BusinessTravel_HOTEL</div>
+          <div className="doc-item">c-train-fe-info</div>
+          <div className="doc-item">c-train-test-help</div>
+          <div className="doc-item">c-train-test-info</div>
+          <div className="doc-item">Captain</div>
+          <div className="doc-item">CAR</div>
+          <div className="doc-item">CAR-TEST</div>
+          <div className="doc-item">CDMAP</div>
+          <div className="doc-item">cffe</div>
+          <div className="doc-item">Code_vulnerability_guide</div>
+          <div className="doc-item">coffeebean</div>
+          <div className="doc-item">Commander</div>
+          <div className="doc-item">common-qa-on-new-media-management-backend</div>
+          <div className="doc-item">corpdata_aidoc</div>
+          <div className="doc-item">CorpIntegrationGroup</div>
+          <div className="doc-item">CQA</div>
+          <div className="doc-item">CRM-Navigation</div>
+          <div className="doc-item">ct-hack</div>
+          <div className="doc-item">ctrip-account-contact-summary-table</div>
+          <div className="doc-item">Data_retrieval_ool</div>
+          <div className="doc-item">DCS-OpenDistributionService-API-Doc</div>
+          <div className="doc-item">DevBook</div>
+          <div className="doc-item">DeveloperTechSupport</div>
+          <div className="doc-item">didaDoc</div>
+          <div className="doc-item">doraemon</div>
+          <div className="doc-item">DP_DI_DOC</div>
+          <div className="doc-item">ebk-kit</div>
+          <div className="doc-item">ebk-order</div>
+          <div className="doc-item">EBK_HelpCenter</div>
+          <div className="doc-item">espaas</div>
+          <div className="doc-item">flight-campaign</div>
+          <div className="doc-item">flight-reschedule</div>
+          <div className="doc-item">Flight_PostService</div>
+          <div className="doc-item">Flight_Supplier_QA_Dom</div>
+          <div className="doc-item">Flight_Supplier_QA_Intl</div>
+          <div className="doc-item">Flight_Supplier_Useful_QA_Dom</div>
+          <div className="doc-item">Flight_Supplier_Useful_QA_Intl</div>
+          <div className="doc-item">FLIGHT_TRAVELSKY_ISSUETICKET_DOC</div>
+          <div className="doc-item">FlinkDoc</div>
+          <div className="doc-item">FltInsight</div>
+          <div className="doc-item">flt_server_call_zhiluo</div>
+          <div className="doc-item">Flytest</div>
+          <div className="doc-item">framework</div>
+          <div className="doc-item">GEO</div>
+          <div className="doc-item">GlobalTrainFrontend</div>
+          <div className="doc-item">golang</div>
+          <div className="doc-item">gopage</div>
+          <div className="doc-item">gs-docs</div>
+          <div className="doc-item">gs-docs-json</div>
+          <div className="doc-item">gs-docs-ugc-docgpt</div>
+          <div className="doc-item">he-trip-ui</div>
+          <div className="doc-item">HEMicro</div>
+          <div className="doc-item">hickwall</div>
+          <div className="doc-item">HotelProductSearchCacheDoc</div>
+          <div className="doc-item">Hotel_Marketing_Center</div>
+          <div className="doc-item">htl-abg-ebk-ht</div>
+          <div className="doc-item">htl-ebk-promotion-business-docs</div>
+          <div className="doc-item">HTL-mysticmare</div>
+          <div className="doc-item">htl-riskplatform</div>
+          <div className="doc-item">HTL_INVO_VERIFY</div>
+          <div className="doc-item">HTtest</div>
+          <div className="doc-item">IBUHKHTL</div>
+          <div className="doc-item">IBU_component</div>
+          <div className="doc-item">idb</div>
+          <div className="doc-item">iDev</div>
+          <div className="doc-item">IMPlus_Ticket</div>
+          <div className="doc-item">intlflight_creative_conf</div>
+          <div className="doc-item">IT_helpdesk</div>
+          <div className="doc-item">Legao</div>
+          <div className="doc-item">Legao_Config</div>
+          <div className="doc-item">lowcode_doc</div>
+          <div className="doc-item">miniapp</div>
+          <div className="doc-item">mixcode</div>
+          <div className="doc-item">MKTBi20220726test</div>
+          <div className="doc-item">MKTBi20220824</div>
+          <div className="doc-item">mktbimaindoc</div>
+          <div className="doc-item">monitor</div>
+          <div className="doc-item">mpaas</div>
+          <div className="doc-item">Muise</div>
+          <div className="doc-item">new-media-management-backend-permission-application-guide</div>
+          <div className="doc-item">new-media-traffic-monitoring-charging-standards</div>
+          <div className="doc-item">newmedia</div>
+          <div className="doc-item">new_media</div>
+          <div className="doc-item">nfes</div>
+          <div className="doc-item">nodejs</div>
+          <div className="doc-item">OA</div>
+          <div className="doc-item">OA_TrialVersion</div>
+          <div className="doc-item">oms-fx</div>
+          <div className="doc-item">order_status_qmq</div>
+          <div className="doc-item">password-return-delivery-details-and-procedures</div>
+          <div className="doc-item">PaymentOpsDoc</div>
+          <div className="doc-item">PGC_DOC</div>
+          <div className="doc-item">planet_service_doc</div>
+          <div className="doc-item">PRD_ANALYSE</div>
+          <div className="doc-item">Promocode</div>
+          <div className="doc-item">Publish_Doc_Assistant</div>
+          <div className="doc-item">qy_tao</div>
+          <div className="doc-item">resource-manager-extra</div>
+          <div className="doc-item">search-word-return-delivery-process-and-specifications</div>
+          <div className="doc-item">Shark-Doc</div>
+          <div className="doc-item">smartweb</div>
+          <div className="doc-item">SSC</div>
+          <div className="doc-item">Supplier_API</div>
+          <div className="doc-item">Supplier_API_Detail</div>
+          <div className="doc-item">Supplier_API_Plugin</div>
+          <div className="doc-item">Supplier_CZB</div>
+          <div className="doc-item">Supplier_Policy_Not_Displayed_Plugin</div>
+          <div className="doc-item">Supplier_QA</div>
+          <div className="doc-item">SwatMkt</div>
+          <div className="doc-item">Task</div>
+          <div className="doc-item">TestHub</div>
+          <div className="doc-item">ThunderWolf</div>
+          <div className="doc-item">TNT_BOOK_PRD</div>
+          <div className="doc-item">TourProductTestDocs</div>
+          <div className="doc-item">trainqa</div>
+          <div className="doc-item">train_qa</div>
+          <div className="doc-item">TripBizBICrmDocGPT</div>
+          <div className="doc-item">TripPal</div>
+          <div className="doc-item">trip_activity_conf</div>
+          <div className="doc-item">TT</div>
+          <div className="doc-item">TTD_DOC</div>
+          <div className="doc-item">ubtdata</div>
+          <div className="doc-item">VacLiveDocs</div>
+          <div className="doc-item">welfare_offline</div>
+          <div className="doc-item">WOT_DATA_KNOWLEDGE_TEST</div>
+          <div className="doc-item">xiaohongshu-koc</div>
+          <div className="doc-item">xiaohongshu-rules-and-procedures-for-posting-student-KOC</div>
+          <div className="doc-item">xtaro</div>
+          <div className="doc-item">zeus</div>
+          <div className="doc-item">zhidu</div>
+          <div className="doc-item">ztmini</div>
+          <div className="doc-item">ztrip_hotel_knowledge</div>
+          <div className="doc-item">ztrip_urls</div>
+        </div>
+        <div
+          className={
+            chatUIType == 'chat-history' ? 'chat-body-history active' : 'chat-body-history hidden'
+          }>
+          <div className="doc-item">
+            <div className="doc-item-content-title">all</div>
+            <div className="doc-item-content-text">2025-10-28 10:27:14</div>
+          </div>
+          <div className="doc-item">ABTM</div>
+        </div>
         <Flex vertical gap="middle">
           <Bubble.List
             roles={roles}
-            style={{ maxHeight: 300 }}
-            items={messages.map(({ id, message, status }) => ({
-              key: id,
-              loading: status === 'loading',
-              role: status === 'local' ? 'local' : 'ai',
-              content: message,
-            }))}
+            style={{ maxHeight: 358, height: '358px' }}
+            items={chat.messages.map(({ id, message, content, status, role }) => {
+              debugger
+              return {
+                key: id,
+                loading: status === 'loading',
+                role: role === 'local' ? 'local' : 'ai',
+                content:
+                  role === 'local' ? (
+                    content
+                  ) : (
+                    <MarkDown
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+                      {content || '正在思考中'}
+                    </MarkDown>
+                  ),
+              }
+            })}
           />
           <Sender
             loading={agent.isRequesting()}
             value={content}
+            className="sender-container"
+            header={
+              <Sender.Header open={true} closable={false}>
+                <Flex align="center" gap="small">
+                  <Tag.CheckableTag>Tag 1</Tag.CheckableTag>
+                  <Tag.CheckableTag checked> Tag 1</Tag.CheckableTag>
+                  <Tag>
+                    <a
+                      href="https://github.com/ant-design/ant-design/issues/1862"
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      Link
+                    </a>
+                  </Tag>
+                  <Tag closeIcon>Prevent Default</Tag>
+                  <Tag onClose={console.log}>Tag 2</Tag>
+                  <Tag onClose={console.log}>Tag 3</Tag>
+                </Flex>
+              </Sender.Header>
+            }
             onChange={setContent}
+            actions={(_, info) => {
+              const { SendButton, LoadingButton, ClearButton, SpeechButton } = info.components
+
+              return (
+                <Space size={'small'}>
+                  {_}
+                  <Button
+                    shape="circle"
+                    type="primary"
+                    onClick={() => {
+                      setChatUIType('chat-history')
+                    }}>
+                    <HistoryOutlined />
+                  </Button>
+                </Space>
+              )
+            }}
             onSubmit={(nextContent) => {
               onRequest(nextContent)
               setContent('')
+
+              startChat(nextContent)
             }}
           />
         </Flex>
