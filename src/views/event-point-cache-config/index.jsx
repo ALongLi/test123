@@ -29,15 +29,27 @@ function ViewList() {
     const [batchType, setBatchType] = useState('')
     // 批量上下线 --end
     const initColumns = [
+        // 搜索：多选 epNos（列表隐藏）
+        {
+            title: 'CP点名称',
+            dataIndex: 'epNos',
+            hideInTable: true,
+            valueType: 'select',
+            valueEnum: eventPointRead?.selectMap,
+            fieldProps: {
+                showSearch: true,
+                allowClear: true,
+                mode: 'multiple',
+                maxTagCount: 'responsive',
+            },
+        },
+        // 列表：单值 epNo（搜索隐藏）
         {
             title: 'CP点名称',
             dataIndex: 'epNo',
             width: 200,
             valueEnum: eventPointRead?.selectMap,
-            fieldProps: {
-                showSearch: true,
-                allowClear: true,
-            },
+            hideInSearch: true,
             ellipsis: true,
         },
 
@@ -246,9 +258,10 @@ function ViewList() {
                         pageNo: params.current,
                         ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
                         descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-                        epNo: params.epNo,
+                        epNos: params.epNos,
                     }
                     delete relParams.current
+                    delete relParams.epNo
                     const { body } = await getCacheConfigList(relParams)
                     return {
                         data: body?.data || [],
