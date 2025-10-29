@@ -834,13 +834,15 @@ const Index = (props) => {
       fieldProps: {
         placeholder: '请输入个人账号（工号），多个账号英文逗号隔开',
       },
-      ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>飞书群</span>
-
+          <Button type="link" size="small" onClick={() => setFsModalOpen(true)}>
+            新增
+          </Button>
         </div>
       ),
       dataIndex: 'chatGroups',
@@ -853,19 +855,14 @@ const Index = (props) => {
           })
         }
         return (
-          <Space style={{ width: '100%' }}>
-            <Select
-              mode="multiple"
-              style={{ width: '200px' }}
-              placeholder="请选择群聊"
-              value={row?.chatGroups || []}
-              options={state.fsGroupOptions}
-              onChange={onGroupChange}
-            />
-            <Button type="primary" size="small" onClick={() => setFsModalOpen(true)} style={{ marginTop: 8 }}>
-              新增
-            </Button>
-          </Space>
+          <Select
+            mode="multiple"
+            style={{ width: '100%' }}
+            placeholder="请选择群聊"
+            value={row?.chatGroups || []}
+            options={state.fsGroupOptions}
+            onChange={onGroupChange}
+          />
         )
       },
       render: (_, record) => {
@@ -880,7 +877,7 @@ const Index = (props) => {
           </>
         )
       },
-      ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: 'TP群',
@@ -926,7 +923,7 @@ const Index = (props) => {
           ],
         }
       },
-      ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '通知内容',
@@ -945,7 +942,7 @@ const Index = (props) => {
           },
         }
       },
-      ellipsis: true,
+      // ellipsis: true,
       valueType: 'textarea',
     },
     {

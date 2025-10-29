@@ -299,7 +299,7 @@ const Index = (props) => {
     {
       title: '个人账号',
       dataIndex: 'receivers',
-      ellipsis: true,
+      // ellipsis: true,
       render: (_, record) => {
         const { personals } = splitTpReceivers(record)
         return personals.length ? personals.join(',') : '-'
@@ -308,7 +308,7 @@ const Index = (props) => {
     {
       title: '飞书群',
       dataIndex: 'chatGroups',
-      ellipsis: true,
+      // ellipsis: true,
       render: (_, record) => {
         const { groupIds } = splitTpReceivers(record)
         if (!groupIds.length) return '-'
@@ -325,7 +325,7 @@ const Index = (props) => {
     {
       title: 'TP群',
       dataIndex: 'tpGroups',
-      ellipsis: true,
+      // ellipsis: true,
       render: (_, record) => {
         const { tpIds } = splitTpReceivers(record)
         return tpIds.length ? tpIds.join(',') : '-'
@@ -334,7 +334,7 @@ const Index = (props) => {
     {
       title: '通知内容',
       dataIndex: 'content',
-      ellipsis: true,
+      // ellipsis: true,
       valueType: 'textarea',
     },
   ]
