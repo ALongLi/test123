@@ -312,6 +312,7 @@ function Index(props) {
                 placeholder="请选择"
                 rules={[{ required: true, message: '请选择执行方式' }]}
                 valueEnum={{ SYNC: '正式', ASYNC: '观察' }}
+                disabled={type === 'edit' || type === 'view'}
               />
             </Col>
           </Row>
