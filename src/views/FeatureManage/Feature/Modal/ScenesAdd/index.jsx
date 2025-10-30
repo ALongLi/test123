@@ -100,19 +100,30 @@ function CreateForm(props) {
               style={{ width: '100%' }}
               allowClear
               onChange={async (value) => {
+                // 切换 CP 点时清空下方场景选择
                 if (operationType === 'add') {
-                  const { list, map } = await getAllScenesForCPS({
-                    epNos: [value],
-                    ruleNo: '',
-                    ruleType: '',
-                  })
-                  setScenes({ list, map })
+                  form.resetFields(['targetScene', 'sourceScene', 'attributeCodes'])
+                  if (value) {
+                    const { list, map } = await getAllScenesForCPS({
+                      epNos: [value],
+                      ruleNo: '',
+                      ruleType: '',
+                    })
+                    setScenes({ list, map })
+                  } else {
+                    setScenes({ list: [], map: {} })
+                  }
                 } else {
-                  const res = await getAllScenesInCp({ epNo: value })
-                  if (res?.code === '0') {
-                    const body = res?.body || []
-                    const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: `${it.key}-${it.value}` }))
-                    setScenes({ list, map: {} })
+                  form.resetFields(['scene'])
+                  if (value) {
+                    const res = await getAllScenesInCp({ epNo: value })
+                    if (res?.code === '0') {
+                      const body = res?.body || []
+                      const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: `${it.key}-${it.value}` }))
+                      setScenes({ list, map: {} })
+                    } else {
+                      setScenes({ list: [], map: {} })
+                    }
                   } else {
                     setScenes({ list: [], map: {} })
                   }
