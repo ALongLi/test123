@@ -766,7 +766,7 @@ function TableList(props) {
           setScenesAddVisible(false)
         }}
       />
-      <Modal title="场景批量导入结果" open={isTipTable} onCancel={handleTipsModal} footer={null}>
+      <Modal title="场景批量操作结果" open={isTipTable} onCancel={handleTipsModal} footer={null} width={1200}>
         <div
           style={{
             maxHeight: '60vh',
