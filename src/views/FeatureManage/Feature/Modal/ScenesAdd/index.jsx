@@ -6,7 +6,7 @@
  * @Description: 场景批量操作（批量添加场景/场景一键移除）
  */
 import React, { useState, useMemo, useEffect, useRef } from 'react'
-import { Form, Button, Modal, Input, Select, Descriptions, Space, Tag, Popover } from 'antd'
+import { Form, Button, Modal, Input, Select, Descriptions, Space, Tag, Popover, Spin } from 'antd'
 
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { connect } from 'react-redux'
@@ -29,6 +29,7 @@ function CreateForm(props) {
   const [dataSourceDes, setDataSourceDes] = useState([])
   const [scenes, setScenes] = useState({ list: [], map: {} })
   const [operationType, setOperationType] = useState('add') // add: 批量添加场景, remove: 场景一键移除
+  const [submitting, setSubmitting] = useState(false)
   // 详情页回显
   useEffect(() => {
     form.resetFields()
@@ -44,10 +45,15 @@ function CreateForm(props) {
     if (operationType === 'add') {
       values.attributeCodes = attributeCodes.split(',') || []
     }
-    await onSubmit({
-      ...values,
-      operationType,
-    })
+    try {
+      setSubmitting(true)
+      await onSubmit({
+        ...values,
+        operationType,
+      })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const renderContent = () => {
@@ -241,7 +247,9 @@ function CreateForm(props) {
         onCancel()
       }}
       footer={renderFooter()}>
-      {renderContent()}
+      <Spin spinning={submitting} tip={operationType === 'remove' ? '生成发布单中...' : '处理中...'}>
+        {renderContent()}
+      </Spin>
     </Modal>
   )
 }
