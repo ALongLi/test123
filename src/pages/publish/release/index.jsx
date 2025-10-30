@@ -938,20 +938,20 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFiles && currentTar.reportFiles.length > 0
               ? currentTar?.reportFiles?.map((item) => {
-                  return {
-                    key: item.fileId,
-                    uid: item.fileId,
-                    name: item.fileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${item.fileId}`
-                          ),
-                  }
-                })
+                return {
+                  key: item.fileId,
+                  uid: item.fileId,
+                  name: item.fileName,
+                  status: 'done',
+                  downloadUrl:
+                    publishType == '0'
+                      ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
+                      : getFetchUrlOld(
+                        this.env,
+                        `configs/rule/release-tar/downloadReport/${item.fileId}`
+                      ),
+                }
+              })
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -1614,7 +1614,12 @@ class List extends MyBasePage {
               }) ||
               shoppingCart?.every((item) => {
                 return ['COUNTER_FLOW_DATA'].includes(item?.ruleCartType)
-              })
+              }) ||
+              (shoppingCart?.length > 0 &&
+                shoppingCart?.every(
+                  (item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false
+                ))
+
             this.setState({
               shoppingCart,
               isNoopFlow,
