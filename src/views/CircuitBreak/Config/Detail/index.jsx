@@ -26,6 +26,7 @@ import { ruleTypeList } from '@/utils/enum'
 import { useSelector } from 'react-redux'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 import { genTpGroup } from '@/services/circuit-break'
+import { queryFeiShuGroupList, createFeiShuGroup } from '@/services/fact-monitor/definition'
 const { warning } = Modal
 const { Option } = Select
 const FormItem = Form.Item
@@ -82,6 +83,10 @@ function Detail(props) {
   const [selectedScene, setSelectedScene] = useState([])
   const [allUser, setAllUser] = useState([])
   const [allTpGroup, setAllTpGroup] = useState([])
+  const [fsGroupOptions, setFsGroupOptions] = useState([])
+  const [fsModalOpen, setFsModalOpen] = useState(false)
+  const [fsForm] = Form.useForm()
+  const [tpReceiversNormalized, setTpReceiversNormalized] = useState(false)
   useEffect(() => {
     ; (async () => {
       if (type == 'add') {
@@ -117,11 +122,34 @@ function Detail(props) {
     (async () => {
       const monitorEnum = await getMonitorEnum()
       const tpGroupRes = await genTpGroup()
+      const fsRes = await queryFeiShuGroupList()
       setAllUser(monitorEnum.body?.allUser || [])
       setAllTpGroup(tpGroupRes?.body?.map(item => ({
         label: item.groupName,
         value: item.groupId
       })) || [])
+      const feishuGroups = (fsRes?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+      setFsGroupOptions(feishuGroups)
+
+      // 初始化时将 alarmGroups 拆分为 飞书群/TP群
+      if (!tpReceiversNormalized) {
+        const fsSet = new Set(feishuGroups.map(o => o.value))
+        const fastAll = details?.fastRuleConfig?.alarmGroups || []
+        const deepAll = details?.deepRuleConfig?.alarmGroups || []
+        const fastFs = []
+        const fastTp = []
+        const deepFs = []
+        const deepTp = []
+        fastAll.forEach(id => (fsSet.has(id) ? fastFs.push(id) : fastTp.push(id)))
+        deepAll.forEach(id => (fsSet.has(id) ? deepFs.push(id) : deepTp.push(id)))
+        form.setFieldsValue({
+          fastRuleFSGroups: fastFs,
+          fastRuleTPGroups: fastTp,
+          deepRuleFSGroups: deepFs,
+          deepRuleTPGroups: deepTp,
+        })
+        setTpReceiversNormalized(true)
+      }
     })()
   }, [])
   // useEffect(() => {
@@ -188,7 +216,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     console.log(values)
-    const { cacheKeyDeep = [], cacheKeyFast = [], fastRuleAlarmGroups = [], fastRuleAlarmUsers = [], deepRuleAlarmGroups = [], deepRuleAlarmUsers = [] } = values
+    const { cacheKeyDeep = [], cacheKeyFast = [], fastRuleFSGroups = [], fastRuleTPGroups = [], fastRuleAlarmUsers = [], deepRuleFSGroups = [], deepRuleTPGroups = [], deepRuleAlarmUsers = [] } = values
     // 监控条件 分母
     const monitorCondition = convertExpressionToStrEmpty(values?.monitorCondition)
 
@@ -204,13 +232,13 @@ function Detail(props) {
       fastRuleConfig: {
         cacheKey: cacheKeyFast,
         hitCondition: fastHitCondition,
-        alarmGroups: fastRuleAlarmGroups,
+        alarmGroups: [...fastRuleFSGroups, ...fastRuleTPGroups],
         alarmUsers: fastRuleAlarmUsers,
       },
       deepRuleConfig: {
         cacheKey: cacheKeyDeep,
         hitCondition: deepHitCondition,
-        alarmGroups: deepRuleAlarmGroups,
+        alarmGroups: [...deepRuleFSGroups, ...deepRuleTPGroups],
         alarmUsers: deepRuleAlarmUsers,
       },
     }
@@ -242,6 +270,10 @@ function Detail(props) {
     delete params.fastRuleAlarmGroups
     delete params.deepRuleAlarmUsers
     delete params.deepRuleAlarmGroups
+    delete params.fastRuleFSGroups
+    delete params.fastRuleTPGroups
+    delete params.deepRuleFSGroups
+    delete params.deepRuleTPGroups
 
     console.log('params---', params)
 
@@ -568,9 +600,19 @@ function Detail(props) {
             <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
           <FormItem
-            name="fastRuleAlarmGroups"
+            name="fastRuleFSGroups"
+            label="告警飞书群"
+          >
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              {type != 'view' && (
+                <Button type="link" onClick={() => setFsModalOpen(true)}>新增</Button>
+              )}
+            </div>
+          </FormItem>
+          <FormItem
+            name="fastRuleTPGroups"
             label="告警TP群"
-          // {...formItemLayout}
           >
             <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
@@ -650,9 +692,19 @@ function Detail(props) {
             <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
           <FormItem
-            name="deepRuleAlarmGroups"
+            name="deepRuleFSGroups"
+            label="告警飞书群"
+          >
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              {type != 'view' && (
+                <Button type="link" onClick={() => setFsModalOpen(true)}>新增</Button>
+              )}
+            </div>
+          </FormItem>
+          <FormItem
+            name="deepRuleTPGroups"
             label="告警TP群"
-          // {...formItemLayout}
           >
             <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
@@ -674,6 +726,31 @@ function Detail(props) {
           </Space>
         </div>
       </Form>
+      <Modal
+        title="新建飞书群聊"
+        open={fsModalOpen}
+        onCancel={() => setFsModalOpen(false)}
+        onOk={async () => {
+          const values = await fsForm.validateFields()
+          const res = await createFeiShuGroup({ groupId: values.groupId, groupName: values.groupName })
+          if (res?.code === '0') {
+            const refresh = await queryFeiShuGroupList()
+            const feishuGroups = (refresh?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+            setFsGroupOptions(feishuGroups)
+            setFsModalOpen(false)
+            fsForm.resetFields()
+          }
+        }}
+      >
+        <Form form={fsForm} layout="vertical">
+          <Form.Item label="群ID" name="groupId" rules={[{ required: true, message: '请输入群ID' }]}>
+            <Input placeholder="请输入群ID" />
+          </Form.Item>
+          <Form.Item label="群名称" name="groupName" rules={[{ required: true, message: '请输入群名称' }]}>
+            <Input placeholder="请输入群名称" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }
