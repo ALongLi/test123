@@ -10,22 +10,19 @@ import {
   Space,
   Input,
   Select,
-  Checkbox,
 } from 'antd'
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp, saveCircuit, getDetailById, genConfigNo } from '@/services/circuit-break'
+import { getAllScenesInCp, saveCircuit, genConfigNo } from '@/services/circuit-break'
 import {
-  convertExpressionToStr,
   convertExpressionToStrEmpty,
   convertStrToExpression,
 } from '@/utils/expression'
-import { ruleTypeList } from '@/utils/enum'
 import { useSelector } from 'react-redux'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
-import { genTpGroup } from '@/services/circuit-break'
+// TP 群已下掉（仅保留飞书群）
 import { queryFeiShuGroupList, createFeiShuGroup } from '@/services/fact-monitor/definition'
 const { warning } = Modal
 const { Option } = Select
@@ -82,7 +79,6 @@ function Detail(props) {
   const [selectedDomains, setSelectedDomains] = useState([])
   const [selectedScene, setSelectedScene] = useState([])
   const [allUser, setAllUser] = useState([])
-  const [allTpGroup, setAllTpGroup] = useState([])
   const [fsGroupOptions, setFsGroupOptions] = useState([])
   const [fsModalOpen, setFsModalOpen] = useState(false)
   const [fsForm] = Form.useForm()
@@ -121,32 +117,16 @@ function Detail(props) {
   useEffect(() => {
     (async () => {
       const monitorEnum = await getMonitorEnum()
-      const tpGroupRes = await genTpGroup()
       const fsRes = await queryFeiShuGroupList()
       setAllUser(monitorEnum.body?.allUser || [])
-      setAllTpGroup(tpGroupRes?.body?.map(item => ({
-        label: item.groupName,
-        value: item.groupId
-      })) || [])
       const feishuGroups = (fsRes?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
       setFsGroupOptions(feishuGroups)
 
-      // 初始化时将 alarmGroups 拆分为 飞书群/TP群
+      // 不再判断，全部按飞书群处理
       if (!tpReceiversNormalized) {
-        const fsSet = new Set(feishuGroups.map(o => o.value))
-        const fastAll = details?.fastRuleConfig?.alarmGroups || []
-        const deepAll = details?.deepRuleConfig?.alarmGroups || []
-        const fastFs = []
-        const fastTp = []
-        const deepFs = []
-        const deepTp = []
-        fastAll.forEach(id => (fsSet.has(id) ? fastFs.push(id) : fastTp.push(id)))
-        deepAll.forEach(id => (fsSet.has(id) ? deepFs.push(id) : deepTp.push(id)))
         form.setFieldsValue({
-          fastRuleFSGroups: fastFs,
-          fastRuleTPGroups: fastTp,
-          deepRuleFSGroups: deepFs,
-          deepRuleTPGroups: deepTp,
+          fastRuleFSGroups: details?.fastRuleConfig?.alarmGroups || [],
+          deepRuleFSGroups: details?.deepRuleConfig?.alarmGroups || [],
         })
         setTpReceiversNormalized(true)
       }
@@ -216,7 +196,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     console.log(values)
-    const { cacheKeyDeep = [], cacheKeyFast = [], fastRuleFSGroups = [], fastRuleTPGroups = [], fastRuleAlarmUsers = [], deepRuleFSGroups = [], deepRuleTPGroups = [], deepRuleAlarmUsers = [] } = values
+    const { cacheKeyDeep = [], cacheKeyFast = [], fastRuleFSGroups = [], fastRuleAlarmUsers = [], deepRuleFSGroups = [], deepRuleAlarmUsers = [] } = values
     // 监控条件 分母
     const monitorCondition = convertExpressionToStrEmpty(values?.monitorCondition)
 
@@ -232,13 +212,13 @@ function Detail(props) {
       fastRuleConfig: {
         cacheKey: cacheKeyFast,
         hitCondition: fastHitCondition,
-        alarmGroups: [...fastRuleFSGroups, ...fastRuleTPGroups],
+        alarmGroups: [...fastRuleFSGroups],
         alarmUsers: fastRuleAlarmUsers,
       },
       deepRuleConfig: {
         cacheKey: cacheKeyDeep,
         hitCondition: deepHitCondition,
-        alarmGroups: [...deepRuleFSGroups, ...deepRuleTPGroups],
+        alarmGroups: [...deepRuleFSGroups],
         alarmUsers: deepRuleAlarmUsers,
       },
     }
@@ -271,9 +251,7 @@ function Detail(props) {
     delete params.deepRuleAlarmUsers
     delete params.deepRuleAlarmGroups
     delete params.fastRuleFSGroups
-    delete params.fastRuleTPGroups
     delete params.deepRuleFSGroups
-    delete params.deepRuleTPGroups
 
     console.log('params---', params)
 
@@ -609,12 +587,7 @@ function Detail(props) {
               )}
             </div>
           </FormItem>
-          <FormItem
-            name="fastRuleTPGroups"
-            label="告警TP群"
-          >
-            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
-          </FormItem>
+          {/* TP 群已下线，仅保留飞书群 */}
 
           {/* 1023熔断新增类型*/}
           {/* <FormItem
@@ -700,12 +673,7 @@ function Detail(props) {
               )}
             </div>
           </FormItem>
-          <FormItem
-            name="deepRuleTPGroups"
-            label="告警TP群"
-          >
-            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
-          </FormItem>
+          {/* TP 群已下线，仅保留飞书群 */}
         </Card>
         <div className="details_footer">
           <div className="details_footer_left"></div>
