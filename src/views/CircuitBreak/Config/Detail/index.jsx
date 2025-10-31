@@ -599,12 +599,11 @@ function Detail(props) {
           >
             <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
-          <FormItem
-            name="fastRuleFSGroups"
-            label="告警飞书群"
-          >
+          <FormItem label="告警飞书群">
             <div style={{ display: 'flex', gap: 8 }}>
-              <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              <Form.Item name="fastRuleFSGroups" noStyle>
+                <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              </Form.Item>
               {type != 'view' && (
                 <Button type="link" onClick={() => setFsModalOpen(true)}>新增</Button>
               )}
@@ -691,12 +690,11 @@ function Detail(props) {
           >
             <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
-          <FormItem
-            name="deepRuleFSGroups"
-            label="告警飞书群"
-          >
+          <FormItem label="告警飞书群">
             <div style={{ display: 'flex', gap: 8 }}>
-              <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              <Form.Item name="deepRuleFSGroups" noStyle>
+                <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              </Form.Item>
               {type != 'view' && (
                 <Button type="link" onClick={() => setFsModalOpen(true)}>新增</Button>
               )}
