@@ -67,11 +67,13 @@ const Grid = ({ goto, roles }) => {
     }
     const { canEdit, defaultValue } = state
     if (canEdit) {
-      await graphSort(
+      const { code } = await graphSort(
         defaultValue,
         sortedItems.map((item) => item.id)
       )
-      message.success('排序成功')
+      if (code == 0) {
+        message.success('排序成功')
+      }
     }
   }
   const handleChange = (value) => {
@@ -214,14 +216,15 @@ const Grid = ({ goto, roles }) => {
     <>
       <div className="dashboard">
         {!isMobile && <h2></h2>}
-        <div style={{
-          display: 'flex',
-          width: isMobile ? '100%' : 'auto',
-          alignItems: 'flex-end',
-          flexDirection: 'row',
-          gap: '12px',
-          boxSizing: 'border-box'
-        }}>
+        <div
+          style={{
+            display: 'flex',
+            width: isMobile ? '100%' : 'auto',
+            alignItems: 'flex-end',
+            flexDirection: 'row',
+            gap: '12px',
+            boxSizing: 'border-box',
+          }}>
           <Select
             key={now}
             defaultValue={state.defaultValue}
@@ -246,7 +249,7 @@ const Grid = ({ goto, roles }) => {
         sensors={sensors}
         // collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
-      // modifiers={[restrictToFirstScrollableAncestor]}
+        // modifiers={[restrictToFirstScrollableAncestor]}
       >
         <div className="grid-group">
           <SortableContext items={items} strategy={rectSortingStrategy}>

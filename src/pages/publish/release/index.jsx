@@ -660,6 +660,7 @@ class List extends MyBasePage {
         )
         diffList.push(table)
       }
+      debugger
       if (leftGraphJson) {
         ModalView.show({
           title: '版本差异详情（左生产，右旁路）',
@@ -684,7 +685,11 @@ class List extends MyBasePage {
           // content: diffList,
           content: (
             <div>
-              <DiffViewer details={body} diffDesc={diffDesc} />
+              <DiffViewer
+                details={body}
+                diffDesc={diffDesc}
+                isNewEgnine={publishRedux.publishType == '0'}
+              />
             </div>
           ),
         })

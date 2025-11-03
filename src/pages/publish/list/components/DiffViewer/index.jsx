@@ -3,7 +3,13 @@ import NewAndOr from '@/components/NewAndOr'
 import { Col, Row, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 
-export default function DiffViewer({ details, diffDesc, isNewEgnine, ruleVersion, ruleCartType }) {
+export default function DiffViewer({
+  details,
+  diffDesc,
+  isNewEgnine = true,
+  ruleVersion,
+  ruleCartType,
+}) {
   let { rightValue, leftValue, scenesScriptDiff } = details
   leftValue = leftValue || {}
 
