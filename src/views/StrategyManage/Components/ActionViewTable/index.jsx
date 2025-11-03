@@ -3,9 +3,10 @@
  *
  */
 import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
-import { Checkbox, Tag,Radio } from 'antd'
+import { Checkbox, Tag } from 'antd'
+import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import ProTable from '@ant-design/pro-table'
-import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
@@ -19,6 +20,7 @@ const Index = (props) => {
     dataSourceAutoMatic: [],
     judgeType: '',
     blackTypeList: [], // 录黑类型下拉框
+    fsGroupOptions: [], // 飞书群聊下拉
   })
 
   useAsyncEffect(async () => {
@@ -63,6 +65,14 @@ const Index = (props) => {
           ? dataSourceAutoMaticModified[0].judgeType
           : '',
     })
+    // 拉取飞书群聊枚举
+    try {
+      const res = await queryFeiShuGroupList()
+      const options = (res?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+      setState({ fsGroupOptions: options })
+    } catch (e) {
+      console.log('error', e)
+    }
   }, [])
 
   const columnsWorkOrder = [
@@ -105,14 +115,14 @@ const Index = (props) => {
   const columnsWidetable = [
     {
       title: '数据更新方式',
-       dataIndex: 'isDelete',
-       width:150,
-       render: (_, record) => (
+      dataIndex: 'isDelete',
+      width: 150,
+      render: (_, record) => (
         console.log('record回显', record),
-          <Tag>{record?.isDelete==='isDelete' ? '删除' :'新增'}</Tag>
-       )
+        <Tag>{record?.isDelete === 'isDelete' ? '删除' : '新增'}</Tag>
+      )
 
-   },
+    },
     {
       title: '变量表名',
       dataIndex: 'tableName',
@@ -123,7 +133,7 @@ const Index = (props) => {
       dataIndex: 'inputs',
       ellipsis: true,
       render(_, { inputs }) {
-        return inputs?.map(({ columnName, columnValue,splitKey },index) => {
+        return inputs?.map(({ columnName, columnValue, splitKey }, index) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
@@ -149,7 +159,7 @@ const Index = (props) => {
       title: '出参',
       dataIndex: 'outputs',
       ellipsis: true,
-      render(_, { outputs,isDelete }) {
+      render(_, { outputs, isDelete }) {
         if (isDelete === 'isDelete') {
           return ''
         }
@@ -159,7 +169,7 @@ const Index = (props) => {
               <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName} </span>
                 <span>值：{columnValue}</span>
-                
+
               </Tag>
               <br />
             </>
@@ -270,16 +280,61 @@ const Index = (props) => {
       },
     },
   ]
+  // 基于群聊枚举将 receivers 拆分为个人账号与群聊
+  const splitTpReceivers = (row) => {
+    const groupIdSet = new Set((state.fsGroupOptions || []).map((o) => o.value))
+    // 优先从 receivers 拆分，保持与编辑页一致；若无 receivers 再回退 personReceivers
+    const raw = (row?.receivers || row?.personReceivers || '')
+      .split(',')
+      .map((s) => (s || '').trim())
+      .filter((s) => !!s)
+    const groupIds = raw.filter((t) => groupIdSet.has(t))
+    const rest = raw.filter((t) => !groupIdSet.has(t))
+    const isDigits = (s) => /^\d+$/.test(s)
+    const tpIds = rest.filter((t) => isDigits(t))
+    const personals = rest.filter((t) => !isDigits(t))
+    return { personals, groupIds, tpIds }
+  }
   const columnsTP = [
     {
-      title: 'TP账号',
+      title: '个人账号',
       dataIndex: 'receivers',
-      ellipsis: true,
+      // ellipsis: true,
+      render: (_, record) => {
+        const { personals } = splitTpReceivers(record)
+        return personals.length ? personals.join(',') : '-'
+      },
+    },
+    {
+      title: '飞书群',
+      dataIndex: 'chatGroups',
+      // ellipsis: true,
+      render: (_, record) => {
+        const { groupIds } = splitTpReceivers(record)
+        if (!groupIds.length) return '-'
+        const map = new Map((state.fsGroupOptions || []).map((o) => [o.value, o.label]))
+        return (
+          <>
+            {groupIds.map((id) => (
+              <Tag key={id} style={{ marginBottom: '4px' }}>{map.get(id) || id}</Tag>
+            ))}
+          </>
+        )
+      },
+    },
+    {
+      title: 'TP群',
+      dataIndex: 'tpGroups',
+      // ellipsis: true,
+      render: (_, record) => {
+        const { tpIds } = splitTpReceivers(record)
+        return tpIds.length ? tpIds.join(',') : '-'
+      },
     },
     {
       title: '通知内容',
       dataIndex: 'content',
-      ellipsis: true,
+      // ellipsis: true,
       valueType: 'textarea',
     },
   ]
@@ -364,14 +419,14 @@ const Index = (props) => {
   const columnsCounter = [
     {
       title: '数据更新方式',
-       dataIndex: 'isDelete',
-       width:150,
-       render: (_, record) => (
+      dataIndex: 'isDelete',
+      width: 150,
+      render: (_, record) => (
         console.log('record回显', record),
-          <Tag>{record?.isDelete==='isDelete' ? '删除' :'新增'}</Tag>
-       )
+        <Tag>{record?.isDelete === 'isDelete' ? '删除' : '新增'}</Tag>
+      )
 
-   },
+    },
     {
       title: '名单库编号',
       dataIndex: 'listNo',
@@ -384,18 +439,18 @@ const Index = (props) => {
       ellipsis: true,
       render(_, { dataMap }) {
         console.log('record', dataMap)
-        return dataMap.map(({ key, value,splitKey }) => {
+        return dataMap.map(({ key, value, splitKey }) => {
           return (
             <>
               <Tag>
                 {key.replace('dataMap.', '')} : {value.replace('$', '')}
-              
+
                 <Checkbox
                   checked={splitKey}
                   style={{ marginLeft: '5px', marginRight: '5px' }}
                 />
                 <span>拆</span>
-                
+
               </Tag>
               <br />
             </>
@@ -408,7 +463,7 @@ const Index = (props) => {
       dataIndex: 'ttl',
       ellipsis: true,
       width: 100,
-      render(_, { ttl,isDelete }) {
+      render(_, { ttl, isDelete }) {
         const unitMap = {
           mi: '分',
           hh: '时',
@@ -440,10 +495,10 @@ const Index = (props) => {
       title: '描述',
       width: 120,
       dataIndex: 'listHitDetail',
-      render(_, { listHitDetail,isDelete }) {
+      render(_, { listHitDetail, isDelete }) {
         return isDelete === 'isDelete' ? ('') : (
           <>
-           {listHitDetail}
+            {listHitDetail}
           </>
         )
       }
@@ -452,27 +507,27 @@ const Index = (props) => {
       title: '关联名单id',
       width: 120,
       dataIndex: 'relationId',
-      render(_, { relationId,isDelete }) {
+      render(_, { relationId, isDelete }) {
         return isDelete === 'isDelete' ? ('') : (
           <>
-           {relationId}
+            {relationId}
           </>
         )
       }
-      
+
     },
     // 详情展示扩展维度
     {
       title: '扩展维度',
       dataIndex: 'extDataMap',
       ellipsis: true,
-      render(_, { extDataMap,isDelete }) {
+      render(_, { extDataMap, isDelete }) {
         const enumData = state.dimensionList
         const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label
           return result
         }, {})
-        return isDelete === 'isDelete' ? ('') :( extDataMap?.map(({ key, value }) => {
+        return isDelete === 'isDelete' ? ('') : (extDataMap?.map(({ key, value }) => {
           const enumLabel = enumObject[key?.replace('extDataMap.', '')]
           if (enumLabel) {
             return (
@@ -494,7 +549,7 @@ const Index = (props) => {
         <ProTable
           rowKey="id"
           columns={columnsTP}
-          headerTitle="发送TP通知"
+          headerTitle="发送飞书或TP消息"
           dataSource={dataSource?.dataSourceTP}
           search={false}
           options={false}

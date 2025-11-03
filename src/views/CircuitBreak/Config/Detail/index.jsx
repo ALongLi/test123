@@ -10,22 +10,20 @@ import {
   Space,
   Input,
   Select,
-  Checkbox,
 } from 'antd'
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp, saveCircuit, getDetailById, genConfigNo } from '@/services/circuit-break'
+import { getAllScenesInCp, saveCircuit, genConfigNo } from '@/services/circuit-break'
 import {
-  convertExpressionToStr,
   convertExpressionToStrEmpty,
   convertStrToExpression,
 } from '@/utils/expression'
-import { ruleTypeList } from '@/utils/enum'
 import { useSelector } from 'react-redux'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
-import { genTpGroup } from '@/services/circuit-break'
+// TP 群已下掉（仅保留飞书群）
+import { queryFeiShuGroupList, createFeiShuGroup } from '@/services/fact-monitor/definition'
 const { warning } = Modal
 const { Option } = Select
 const FormItem = Form.Item
@@ -81,7 +79,10 @@ function Detail(props) {
   const [selectedDomains, setSelectedDomains] = useState([])
   const [selectedScene, setSelectedScene] = useState([])
   const [allUser, setAllUser] = useState([])
-  const [allTpGroup, setAllTpGroup] = useState([])
+  const [fsGroupOptions, setFsGroupOptions] = useState([])
+  const [fsModalOpen, setFsModalOpen] = useState(false)
+  const [fsForm] = Form.useForm()
+  const [tpReceiversNormalized, setTpReceiversNormalized] = useState(false)
   useEffect(() => {
     ; (async () => {
       if (type == 'add') {
@@ -116,12 +117,19 @@ function Detail(props) {
   useEffect(() => {
     (async () => {
       const monitorEnum = await getMonitorEnum()
-      const tpGroupRes = await genTpGroup()
+      const fsRes = await queryFeiShuGroupList()
       setAllUser(monitorEnum.body?.allUser || [])
-      setAllTpGroup(tpGroupRes?.body?.map(item => ({
-        label: item.groupName,
-        value: item.groupId
-      })) || [])
+      const feishuGroups = (fsRes?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+      setFsGroupOptions(feishuGroups)
+
+      // 不再判断，全部按飞书群处理
+      if (!tpReceiversNormalized) {
+        form.setFieldsValue({
+          fastRuleFSGroups: details?.fastRuleConfig?.alarmGroups || [],
+          deepRuleFSGroups: details?.deepRuleConfig?.alarmGroups || [],
+        })
+        setTpReceiversNormalized(true)
+      }
     })()
   }, [])
   // useEffect(() => {
@@ -188,7 +196,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     console.log(values)
-    const { cacheKeyDeep = [], cacheKeyFast = [], fastRuleAlarmGroups = [], fastRuleAlarmUsers = [], deepRuleAlarmGroups = [], deepRuleAlarmUsers = [] } = values
+    const { cacheKeyDeep = [], cacheKeyFast = [], fastRuleFSGroups = [], fastRuleAlarmUsers = [], deepRuleFSGroups = [], deepRuleAlarmUsers = [] } = values
     // 监控条件 分母
     const monitorCondition = convertExpressionToStrEmpty(values?.monitorCondition)
 
@@ -204,13 +212,13 @@ function Detail(props) {
       fastRuleConfig: {
         cacheKey: cacheKeyFast,
         hitCondition: fastHitCondition,
-        alarmGroups: fastRuleAlarmGroups,
+        alarmGroups: [...fastRuleFSGroups],
         alarmUsers: fastRuleAlarmUsers,
       },
       deepRuleConfig: {
         cacheKey: cacheKeyDeep,
         hitCondition: deepHitCondition,
-        alarmGroups: deepRuleAlarmGroups,
+        alarmGroups: [...deepRuleFSGroups],
         alarmUsers: deepRuleAlarmUsers,
       },
     }
@@ -242,6 +250,8 @@ function Detail(props) {
     delete params.fastRuleAlarmGroups
     delete params.deepRuleAlarmUsers
     delete params.deepRuleAlarmGroups
+    delete params.fastRuleFSGroups
+    delete params.deepRuleFSGroups
 
     console.log('params---', params)
 
@@ -567,13 +577,17 @@ function Detail(props) {
           >
             <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
-          <FormItem
-            name="fastRuleAlarmGroups"
-            label="告警TP群"
-          // {...formItemLayout}
-          >
-            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+          <FormItem label="告警飞书群">
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Form.Item name="fastRuleFSGroups" noStyle>
+                <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              </Form.Item>
+              {type != 'view' && (
+                <Button type="link" onClick={() => setFsModalOpen(true)}>新增</Button>
+              )}
+            </div>
           </FormItem>
+          {/* TP 群已下线，仅保留飞书群 */}
 
           {/* 1023熔断新增类型*/}
           {/* <FormItem
@@ -649,13 +663,17 @@ function Detail(props) {
           >
             <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
-          <FormItem
-            name="deepRuleAlarmGroups"
-            label="告警TP群"
-          // {...formItemLayout}
-          >
-            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+          <FormItem label="告警飞书群">
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Form.Item name="deepRuleFSGroups" noStyle>
+                <Select style={{ flex: 1 }} mode='multiple' options={fsGroupOptions} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
+              </Form.Item>
+              {type != 'view' && (
+                <Button type="link" onClick={() => setFsModalOpen(true)}>新增</Button>
+              )}
+            </div>
           </FormItem>
+          {/* TP 群已下线，仅保留飞书群 */}
         </Card>
         <div className="details_footer">
           <div className="details_footer_left"></div>
@@ -674,6 +692,31 @@ function Detail(props) {
           </Space>
         </div>
       </Form>
+      <Modal
+        title="新建飞书群聊"
+        open={fsModalOpen}
+        onCancel={() => setFsModalOpen(false)}
+        onOk={async () => {
+          const values = await fsForm.validateFields()
+          const res = await createFeiShuGroup({ groupId: values.groupId, groupName: values.groupName })
+          if (res?.code === '0') {
+            const refresh = await queryFeiShuGroupList()
+            const feishuGroups = (refresh?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+            setFsGroupOptions(feishuGroups)
+            setFsModalOpen(false)
+            fsForm.resetFields()
+          }
+        }}
+      >
+        <Form form={fsForm} layout="vertical">
+          <Form.Item label="群ID" name="groupId" rules={[{ required: true, message: '请输入群ID' }]}>
+            <Input placeholder="请输入群ID" />
+          </Form.Item>
+          <Form.Item label="群名称" name="groupName" rules={[{ required: true, message: '请输入群名称' }]}>
+            <Input placeholder="请输入群名称" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }
