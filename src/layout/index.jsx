@@ -10,7 +10,18 @@ import {
   UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { BackTop, Dropdown, Form, Layout, Menu, message, Modal, Select, Space } from 'antd'
+import {
+  BackTop,
+  Dropdown,
+  FloatButton,
+  Form,
+  Layout,
+  Menu,
+  message,
+  Modal,
+  Select,
+  Space,
+} from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
@@ -909,7 +920,7 @@ export default function Index() {
             {renderContent()}
           </Content>
         </Layout>
-        <BackTop
+        <FloatButton.BackTop
           visibilityHeight={400}
           target={() => document.getElementById('content')}
           style={{
@@ -919,7 +930,7 @@ export default function Index() {
           <div style={style}>
             <ArrowUpOutlined />
           </div>
-        </BackTop>
+        </FloatButton.BackTop>
         {showChat && (
           <>
             <AIChat />

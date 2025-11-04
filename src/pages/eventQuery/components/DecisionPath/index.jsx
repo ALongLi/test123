@@ -799,8 +799,10 @@ export default function Index(props) {
                                           placeholder="请选择赋值格式"
                                           className="w100b"
                                           open={false}>
-                                          <Option value="script">脚本</Option>
-                                          <Option value="decision_table">决策表</Option>
+                                          <Select.Option value="script">脚本</Select.Option>
+                                          <Select.Option value="decision_table">
+                                            决策表
+                                          </Select.Option>
                                         </Select>
                                       </span>
                                     </Col>
