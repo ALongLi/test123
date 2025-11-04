@@ -27,13 +27,24 @@ export const paramsToActions = (actions) => {
     actions.forEach((item, i) => {
       const subjectJson = JSON.parse(item?.subjectJson)
       switch (item.action) {
-        case 'SEND_TRIPPAL':
+        case 'SEND_TRIPPAL': {
+          const raw = (subjectJson?.receivers || '')
+            .split(',')
+            .map((s) => (s || '').trim())
+            .filter((s) => !!s)
+          const tpIds = raw.filter((t) => /^\d+$/.test(t))
+          const others = raw.filter((t) => !/^\d+$/.test(t))
           newActions.dataSourceTP.push({
             action: item.action,
             id: `00${i}`,
             ...subjectJson,
+            // 先把纯数字归为 TP 群，其它暂放个人，飞书群由编辑页按枚举归类
+            personReceivers: others.join(','),
+            chatGroups: [],
+            tpGroups: tpIds.join(','),
           })
           break
+        }
         case 'SEND_QMQ':
           newActions.dataSourceQmq.push({
             action: item.action,
@@ -64,24 +75,24 @@ export const paramsToActions = (actions) => {
           }
           const dataMap = []
           const extDataMap = []
-          const  splitKeys = subjectJson?.splitKeys || []
+          const splitKeys = subjectJson?.splitKeys || []
           for (const key in subjectJson) {
             if (Object.hasOwnProperty.call(subjectJson, key)) {
               const element = subjectJson[key]
               if (key.startsWith('dataMap') && !key.endsWith('[script]')) {
-                if(splitKeys?.indexOf(key) !== -1){
+                if (splitKeys?.indexOf(key) !== -1) {
                   dataMap.push({
                     key: key,
                     value: element,
                     splitKey: true,
                   })
-                }else{
+                } else {
                   dataMap.push({
                     key: key,
                     value: element,
                   })
                 }
-               
+
               }
             }
           }
@@ -111,9 +122,9 @@ export const paramsToActions = (actions) => {
         }
         // 推送实时宽表
         case 'WIDE_TABLE': {
-         subjectJson?.inputs.forEach(input => {
+          subjectJson?.inputs.forEach(input => {
             if (input.columnName === subjectJson.splitKey) {
-                input.splitKey = true;
+              input.splitKey = true;
             }
           });
           delete subjectJson.splitKey;
@@ -223,11 +234,22 @@ export const actionsToParams = (
   ]
 ) => {
   let actions = []
-  // 发送TP消息
+  // 发送飞书消息（合并个人账号与群聊ID到 receivers，英文逗号分隔）
   actionsType.includes('SEND_TRIPPAL') &&
     dataSourceTP?.forEach((item) => {
+      const personalList = (item?.personReceivers || '')
+        .split(',')
+        .map((s) => (s || '').trim())
+        .filter((s) => !!s)
+      const groupList = Array.isArray(item?.chatGroups) ? item.chatGroups : []
+      const tpList = (item?.tpGroups || '')
+        .split(',')
+        .map((s) => (s || '').trim())
+        .filter((s) => !!s && /^\d+$/.test(s))
+      const mergedReceivers = Array.from(new Set([...personalList, ...groupList, ...tpList])).join(',')
+
       const subjectJson = {
-        receivers: item?.receivers,
+        receivers: mergedReceivers,
         content: item?.content,
       }
       actions.push({
@@ -275,14 +297,14 @@ export const actionsToParams = (
     })
   }
 
- 
+
   //提交接口时传入参extDataMap 推送引擎名单库
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(
-      ({ listNo, listHitDetail, dataMap, ttl, 
-        action, relationId, extDataMap,isDelete
+      ({ listNo, listHitDetail, dataMap, ttl,
+        action, relationId, extDataMap, isDelete
       }) => {
-        const  splitKeyList = []
+        const splitKeyList = []
         console.log('dataMap', dataMap)
         const formatDataMap = dataMap.reduce((previous, current) => {
           previous[current.key] = current.value
@@ -330,19 +352,19 @@ export const actionsToParams = (
     )
   // 推送实时宽表
   actionsType.includes('WIDE_TABLE') &&
-    dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action,isDelete }) => {
-      const subjectJson = { tableName, inputs, outputs, isDelete:isDelete === 'isDelete' ? true : false }
+    dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action, isDelete }) => {
+      const subjectJson = { tableName, inputs, outputs, isDelete: isDelete === 'isDelete' ? true : false }
       let splitKeyValue = null;
       console.log('inputs宽表提交', inputs)
       subjectJson?.inputs?.forEach(input => {
-          if (input.splitKey === true) {
-              splitKeyValue = input?.columnName;
-              delete input.splitKey; 
-          }
+        if (input.splitKey === true) {
+          splitKeyValue = input?.columnName;
+          delete input.splitKey;
+        }
       });
-      
+
       subjectJson.splitKey = splitKeyValue;
-     console.log('subjectJson宽表', subjectJson)
+      console.log('subjectJson宽表', subjectJson)
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

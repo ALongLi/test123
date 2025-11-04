@@ -9,22 +9,22 @@ import React, { useCallback, useRef, useState } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Tag } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { batchDelete, deleteById, getList, postRouteEnable } from '@/services/post-routing'
-import { useNavigate } from 'react-router-dom'
+import { batchDelete, getList, postRouteEnable } from '@/services/post-routing'
+// import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { getEnumMap, getNewEnumMap } from '@/utils/common'
+import { getNewEnumMap } from '@/utils/common'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import AuthWrapper from '@/components/AuthWrapper'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import { withNavigation } from '@/components/BasePage'
 import { isCanOption } from '@/utils/member'
-import { applyEnable } from '@/services/cp-manager'
+// import { applyEnable } from '@/services/cp-manager'
 import { batchAddRelease } from '@/services/feature-manage'
 import { runtimeStatus } from '@/utils/enum'
 const TableList = () => {
   // const { goto, query } = props
-  const goto = useNavigate()
+  // const goto = useNavigate()
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
@@ -49,7 +49,7 @@ const TableList = () => {
         showSearch: true,
         allowClear: true,
       },
-      render(text, { epNo, epName }) {
+      render(text, { epNo }) {
         return eventPointSelect.selectMap[epNo]
       },
 
@@ -71,6 +71,12 @@ const TableList = () => {
           )
         })
       },
+    },
+    {
+      title: '执行方式',
+      dataIndex: 'executeType',
+      hideInSearch: true,
+      valueEnum: { SYNC: '正式', ASYNC: '观察' },
     },
     {
       title: '运行状态',
@@ -130,7 +136,7 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth={['post_route:edit','B00000056']}>
+        <AuthWrapper key="edit" auth={['post_route:edit', 'B00000056']}>
           <a
             id="btnDetail"
             href={`/post-routing/detailsView?type=see&ruleNo=${record.ruleNo}&epNo=${record.epNo}`}
@@ -140,7 +146,7 @@ const TableList = () => {
           </a>
         </AuthWrapper>,
         <AuthWrapper key="edit" auth={['B00000074']}>
-         
+
           <CommonShoping
             record={record}
             key="shopping"
@@ -149,7 +155,7 @@ const TableList = () => {
             ruleNo={record?.ruleNo}
           />
         </AuthWrapper>,
-        
+
       ],
     },
   ]
@@ -244,9 +250,7 @@ const TableList = () => {
     setBatchType('offline')
     setBatchVisible(true)
   }, [])
-  const onSelectChange = (selectedRowKeys) => {
-    setSelectedRowKeys(selectedRowKeys)
-  }
+  // 
 
   const reload = () => {
     actionRef.current.reload()
@@ -255,7 +259,7 @@ const TableList = () => {
   /**
    * 删除
    */
-  const onDelete = async (record) => {
+  const onDelete = async () => {
     Modal.confirm({
       title: '确认删除吗？',
       icon: <ExclamationCircleOutlined />,
@@ -278,12 +282,7 @@ const TableList = () => {
       },
     })
   }
-  /**
-   * 编辑
-   */
-  const onEdit = async (record) => {
-    goto(`/post-routing/details?epNo=${record?.epNo}`)
-  }
+  // 
   return (
     <>
       <ProTable
@@ -313,7 +312,7 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="add" auth={['post_route:edit','B00000057']}>
+            <AuthWrapper key="add" auth={['post_route:edit', 'B00000057']}>
               <Button
                 type="primary"
                 onClick={() => {
@@ -331,7 +330,7 @@ const TableList = () => {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['post_route:edit','B00000057'])) {
+          if (isCanOption(roles, ['post_route:edit', 'B00000057'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -340,11 +339,11 @@ const TableList = () => {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
-               
+
               ]
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
             arr.push(
               ...[
                 <Button
@@ -356,7 +355,7 @@ const TableList = () => {
               ]
             )
           }
-          if (isCanOption(roles, ['post_route:delete','B00000205'])) {
+          if (isCanOption(roles, ['post_route:delete', 'B00000205'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

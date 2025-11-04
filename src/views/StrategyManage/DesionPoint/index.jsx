@@ -201,6 +201,8 @@ function TableList(props) {
           await dispatch(getDecisionCode())
         } else if (res?.success === false && res?.message) {
           message.error(res.message)
+          // 即使存在不允许删除的记录，仍需要刷新列表以反映已删除的记录
+          actionRef.current.reload()
         }
       },
       // centered: true,

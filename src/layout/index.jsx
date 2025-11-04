@@ -527,7 +527,7 @@ export default function Index() {
         label: (
           <div className={`platform-card ${isStrategyRouter == false && 'platform-card-pickon'}`}>
             <div className="platform-card-content">
-              <div className="platform-card-title">系统运维平台</div>
+              <div className="platform-card-title">决策引擎运维平台</div>
               <div className="platform-card-desc">提供引擎中系统运维相关功能</div>
             </div>
             <div className="platform-card-icon">

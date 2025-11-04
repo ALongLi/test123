@@ -285,7 +285,7 @@ function Index(props) {
                     // console.log("list--",list,map)
                     // setScenes({list,map})
                   }}
-                  // disabled={epNo}
+                // disabled={epNo}
                 >
                   {eventPointSelect?.map((v) => {
                     return (
@@ -297,7 +297,6 @@ function Index(props) {
                 </Select>
               </FormItem>
             </Col>
-
             <Col span={24}>
               <ProFormSelect
                 name="sceneCodes"
@@ -310,6 +309,15 @@ function Index(props) {
                   // options: scenes.list,
                   // fieldNames: { label: 'value', value: 'key' },
                 }}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormSelect
+                name="executeType"
+                label="执行方式"
+                placeholder="请选择"
+                disabled
+                valueEnum={{ SYNC: '正式', ASYNC: '观察' }}
               />
             </Col>
           </Row>
@@ -340,7 +348,7 @@ function Index(props) {
         <CommonHistoryList
           historyType="POST_ROUTE"
           ruleNo={details?.ruleNo}
-          editAuth={isCanOption(roles, ['post_route:edit','B00000057'])}
+          editAuth={isCanOption(roles, ['post_route:edit', 'B00000057'])}
         />
         <div className="details_footer">
           <Space size={'large'}>

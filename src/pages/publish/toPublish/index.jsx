@@ -669,6 +669,7 @@ class Index extends MyBasePage {
     //2024-02-19 1.8.2新增切流规则 默认跳过旁路
     // 2024-11-08 1.11.2 counter发布跳过旁路验证
     // 2024-11-26 宽表发布跳过旁路验证
+    // 2025-10-30 异步后置路由发布跳过旁路验证
     let isNoopFlow =
       newCartList?.every((item) => {
         return [
@@ -681,7 +682,11 @@ class Index extends MyBasePage {
       }) ||
       newCartList?.every((item) => {
         return ['COUNTER_FLOW_DATA', 'WIDE_TABLE', 'COMPLETION_RULE'].includes(item?.ruleCartType)
-      })
+      }) ||
+      (newCartList?.length > 0 &&
+        newCartList?.every(
+          (item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false
+        ))
 
     this.setState({
       shoppingCart: newCartList,
