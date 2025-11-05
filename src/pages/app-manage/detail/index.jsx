@@ -412,14 +412,14 @@ const submitData = {
                 <Form.Item
                 name="appHelpList"
                 label="应用功能帮助列表："
-                tooltip="每行一个功能帮助文档链接，用于用户查看应用使用说明"
-                rules={[{ required: true, message: '请输入应用功能帮助列表' }]}
+                tooltip="每行一个功能帮助文档说明，用于用户了解应用使用说明"
+                rules={[{ required: false, message: '请输入应用功能帮助列表' }]}
                 getValueFromEvent={(e) => {
                     return e.target.value;
                 }}
                 >
                 <Input.TextArea
-                    placeholder="请输入功能帮助文档链接，每行一个URL"
+                    placeholder="请输入功能帮助文档链接说明"
                     rows={5}
                     style={{ fontFamily: 'monospace' }}
                 />
@@ -447,7 +447,7 @@ const submitData = {
             <Form.Item
               name="messageReceiveUrl"
               label="消息接收回调url："
-              rules={[{ required: true, message: '请输入消息接收回调url' }]}
+              rules={[{ required: false, message: '请输入消息接收回调url' }]}
             >
               <Input
                 placeholder="请输入"
@@ -456,7 +456,7 @@ const submitData = {
             <Form.Item
               name="customEventUrl"
               label="自定义事件回调url："
-              rules={[{ required: true, message: '请输入自定义事件回调url' }]}
+              rules={[{ required: false, message: '请输入自定义事件回调url' }]}
             >
               <Input
                 placeholder="请输入"
@@ -465,7 +465,7 @@ const submitData = {
             <Form.Item
               name="cardActionTriggerUrl"
               label="卡片消息事件回调url："
-              rules={[{ required: true, message: '请输入卡片消息事件回调url' }]}
+              rules={[{ required: false, message: '请输入卡片消息事件回调url' }]}
             >
               <Input
                 placeholder="请输入"
@@ -474,7 +474,7 @@ const submitData = {
             <Form.Item
               name="urlPreviewUrl"
               label="url预览回调url："
-              rules={[{ required: true, message: '请输入url预览回调url' }]}
+              rules={[{ required: false, message: '请输入url预览回调url' }]}
             >
               <Input
                 placeholder="请输入"
