@@ -1,11 +1,12 @@
 import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Checkbox, Input, Select, Space } from 'antd'
+import { Button, Checkbox, Input, Select, Space, Modal, Form } from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
 //import { Expression } from '@/components/ExpressionNoForm'
 import { Expression } from '@/components/Expression'
 import { deepClone, generateUUID } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import './index.ctc.css'
+import { createFeiShuGroup, queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import './index.scss'
 
 let tempMetricData = []
@@ -41,6 +42,8 @@ export const Metric = (props) => {
 
   const initIndex = genInitIndex() //行索引，设个初始值，后面增加时累加
   const [countIndex, setCountIndex] = useState(initIndex)
+  const [fsModalOpen, setFsModalOpen] = useState(false)
+  const [fsForm] = Form.useForm()
 
   useImperativeHandle(metricRef, () => ({
     //公开的函数
@@ -121,7 +124,7 @@ export const Metric = (props) => {
         owner: '',
         accounts: [],
         level: '',
-        tpGroups: [],
+        chatGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
       })
@@ -175,7 +178,7 @@ export const Metric = (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, accounts, level, frequency, timeRange, tpGroups, owner } = item
+      const { alertConditions, accounts, level, frequency, timeRange, owner, chatGroups } = item
       const alarmView = (
         <>
           <div className="df mb20 aic">
@@ -280,16 +283,25 @@ export const Metric = (props) => {
             </div>
           </div>
           <div className="df mb20 aic">
-            <div className="w80 tac">TP通知：</div>
+            <div className="w80 tac">群通知：</div>
             <div className="w100b">
-              <Select
-                mode="multiple"
-                style={{ width: '100%' }}
-                options={enumData.allTpGroup}
-                defaultValue={tpGroups || []}
-                onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'tpGroups', value)
-                }></Select>
+              <div className="df aic">
+                <Select
+                  mode="multiple"
+                  style={{ flex: 1, minWidth: 0, marginRight: 8 }}
+                  options={enumData.allFSGroup}
+                  defaultValue={chatGroups || []}
+                  onChange={(value) =>
+                    alarmOpt('change', rowIndex, alertIndex, 'chatGroups', value)
+                  }></Select>
+                <Button
+                  style={{ whiteSpace: 'nowrap' }}
+                  onClick={() => setFsModalOpen(true)}
+                  type='primary'
+                >
+                  新建群聊
+                </Button>
+              </div>
             </div>
           </div>
           <div className="df mb20 aic">
@@ -460,6 +472,31 @@ export const Metric = (props) => {
       <Button className="" type="primary" onClick={() => metricOpt('add')}>
         新增指标
       </Button>
+      <Modal
+        title="新建飞书群聊"
+        open={fsModalOpen}
+        onCancel={() => setFsModalOpen(false)}
+        onOk={async () => {
+          const values = await fsForm.validateFields()
+          const res = await createFeiShuGroup({ groupId: values.groupId, groupName: values.groupName })
+          if (res?.code === '0') {
+            const refresh = await queryFeiShuGroupList()
+            const feishuGroups = (refresh?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+            enumData.allFSGroup = feishuGroups
+            setFsModalOpen(false)
+            fsForm.resetFields()
+          }
+        }}
+      >
+        <Form form={fsForm} layout="vertical">
+          <Form.Item name="groupId" label="群ID" rules={[{ required: true, message: '请输入群ID' }]}>
+            <Input placeholder="请输入群ID" />
+          </Form.Item>
+          <Form.Item name="groupName" label="群名称" rules={[{ required: true, message: '请输入群名称' }]}>
+            <Input placeholder="请输入群名称" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }

@@ -1,14 +1,18 @@
-import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Checkbox, Input, Select, Space } from 'antd'
+import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import { Button, Input, Select, Space, Modal, Form } from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
 import { deepClone, generateUUID } from '@/utils'
 import './index.ctc.css'
 import './index.scss'
 const { Option } = Select
+import { createFeiShuGroup, queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 let tempMetricData = []
 export const AlertCon = (props) => {
   const { value = [], metricRef = {}, enumData, type, attrList = [] } = props
+  console.log("🚀 ~ AlertCon ~ enumData:", enumData)
   const [data, setMetricData] = useState(value)
+  const [fsModalOpen, setFsModalOpen] = useState(false)
+  const [fsForm] = Form.useForm()
   useEffect(() => {
     if (value && value.length > 0) {
       tempMetricData = value
@@ -22,7 +26,7 @@ export const AlertCon = (props) => {
             owner: '',
             accounts: [],
             level: '',
-            tpGroups: [],
+            chatGroups: [],
             frequency: 'FIVE_MINUTE',
             timeRange: [],
             attrExpType: ''
@@ -106,7 +110,7 @@ export const AlertCon = (props) => {
         owner: '',
         accounts: [],
         level: '',
-        tpGroups: [],
+        chatGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
         attrExpType: ''
@@ -161,7 +165,7 @@ export const AlertCon = (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, owner, accounts, level, frequency, timeRange, tpGroups, attrExpType } = item
+      const { alertConditions, owner, accounts, level, frequency, timeRange, attrExpType, chatGroups } = item
       const alarmView = (
         <>
           <div className="df mb20 aic">
@@ -298,17 +302,27 @@ export const AlertCon = (props) => {
             </div>
           </div>
           <div className="df mb20 aic">
-            <div className="w80 tac">TP通知：</div>
+            <div className="w80 tac">群通知：</div>
             <div className="w100b">
-              <Select
-                mode="multiple"
-                style={{ width: '100%' }}
-                options={enumData.allTpGroup}
-                defaultValue={tpGroups || []}
-                disabled={type === "view"}
-                onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'tpGroups', value)
-                }></Select>
+              <div className="df aic">
+                <Select
+                  mode="multiple"
+                  style={{ flex: 1, minWidth: 0, marginRight: 8 }}
+                  options={enumData.allFSGroup}
+                  defaultValue={chatGroups || []}
+                  disabled={type === "view"}
+                  onChange={(value) =>
+                    alarmOpt('change', rowIndex, alertIndex, 'chatGroups', value)
+                  }>
+                </Select>
+                <Button
+                  type='primary'
+                  style={{ whiteSpace: 'nowrap' }}
+                  onClick={() => setFsModalOpen(true)}
+                >
+                  新建群聊
+                </Button>
+              </div>
             </div>
           </div>
           <div className="df mb20 aic">
@@ -405,6 +419,31 @@ export const AlertCon = (props) => {
   return (
     <div className="metric-container">
       {renderMetric()}
+      <Modal
+        title="新建飞书群聊"
+        open={fsModalOpen}
+        onCancel={() => setFsModalOpen(false)}
+        onOk={async () => {
+          const values = await fsForm.validateFields()
+          const res = await createFeiShuGroup({ groupId: values.groupId, groupName: values.groupName })
+          if (res?.code === '0') {
+            const refresh = await queryFeiShuGroupList()
+            const feishuGroups = (refresh?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+            enumData.allFSGroup = feishuGroups
+            setFsModalOpen(false)
+            fsForm.resetFields()
+          }
+        }}
+      >
+        <Form form={fsForm} layout="vertical">
+          <Form.Item name="groupId" label="群ID" rules={[{ required: true, message: '请输入群ID' }]}>
+            <Input placeholder="请输入群ID" />
+          </Form.Item>
+          <Form.Item name="groupName" label="群名称" rules={[{ required: true, message: '请输入群名称' }]}>
+            <Input placeholder="请输入群名称" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import './index.scss'
 import { Tooltip } from 'antd'
+import './index.ctc.css'
 const FlowDescView = ({
   relatedTypes,
   typeEnumRef,
@@ -7,7 +8,6 @@ const FlowDescView = ({
   selectedType,
   hideTypeItem,
 }) => {
-  debugger
   return (
     <div className="df aic">
       <div>节点类型：</div>

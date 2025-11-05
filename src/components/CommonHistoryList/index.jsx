@@ -54,8 +54,11 @@ const CommonHistoryList = (props) => {
     {
       title: '变更描述',
       dataIndex: 'comment',
-      width: '40%',
+      width: 400,
       ellipsis: true,
+      onCell: () => ({
+        style: { wordBreak: 'break-word' },
+      }),
     },
     {
       title: '更新人',
@@ -171,6 +174,7 @@ const CommonHistoryList = (props) => {
       rowKey="ruleVersion"
       columns={initColumns}
       actionRef={actionRef}
+      tableLayout="fixed"
       request={async () => {
         if (ruleNo) {
           const data = await request({

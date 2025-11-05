@@ -139,6 +139,10 @@ export default function Details(props) {
                 if (details?.ruleNo) {
                     payload.ruleNo = details?.ruleNo
                 }
+                // 附带变更描述
+                if (fieldsValue?.comment) {
+                    payload.comment = fieldsValue.comment
+                }
             }
             setSaving(true)
             const res = await riskLevelSave(payload)
@@ -242,6 +246,17 @@ export default function Details(props) {
                         </DndContext>
                     </Form.Item>
                 </Card>
+                {type === 'edit' && (
+                    <Card bordered={false}>
+                        <Form.Item
+                            name="comment"
+                            label="变更描述"
+                            rules={[{ required: true, message: '请输入变更描述' }]}
+                        >
+                            <TextArea placeholder="请输入变更描述" rows={4} maxLength={256} />
+                        </Form.Item>
+                    </Card>
+                )}
                 <div className="details_footer">
                     <div className="details_footer_left"></div>
                     <Space size={'large'}>
