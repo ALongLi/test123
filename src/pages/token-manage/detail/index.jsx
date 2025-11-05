@@ -529,13 +529,14 @@ const TokenManageDetail = () => {
             <Form.Item
               name="qps"
               label="QPS："
+              tooltip="为确保系统在流量波动时保持稳定，建议在此配置项中预留10%的性能余量。例如，若预期峰值QPS为10，则建议配置为11"
               rules={[
                 { required: true, message: '请输入QPS' },
                 { type: 'number', min: 1, message: 'QPS必须大于0' }
               ]}
             >
               <InputNumber
-                placeholder="请输入QPS"
+                placeholder="预期峰值 QPS × 1.1"
                 style={{ width: '200px' }}
                 min={1}
                 precision={0}
