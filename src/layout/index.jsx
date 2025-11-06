@@ -933,7 +933,7 @@ export default function Index() {
         </FloatButton.BackTop>
         {showChat && (
           <>
-            <AIChat />
+            {/* <AIChat /> */}
             <AIHelper />
           </>
         )}

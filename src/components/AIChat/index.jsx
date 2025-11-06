@@ -16,6 +16,7 @@ import {
   AuditOutlined,
   BulbOutlined,
   PlusOutlined,
+  DiscordOutlined,
 } from '@ant-design/icons'
 import Icon from '@ant-design/icons/lib/components/Icon'
 import { useSelector } from 'react-redux'
@@ -25,10 +26,10 @@ import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import rehypeHighlight from 'rehype-highlight' // 代码高亮
 import 'highlight.js/styles/atom-one-dark.css'
-import { set, throttle, unionBy } from 'lodash-es'
+import { rest, set, throttle, unionBy } from 'lodash-es'
 import * as clogging from '@/utils/clogging'
 import { useAsyncEffect } from 'ahooks'
-import { getAiCategory, getAiChatSession } from '@/services/assistant'
+import { getAiCategory, getAiChatSession, getChatHistoryDetail } from '@/services/assistant'
 const API_KEY = 'app-aBDIJe3oTPtKqOSKlgZcGLGZ'
 
 const sleep = () => new Promise((resolve) => setTimeout(resolve, 1000))
@@ -47,16 +48,6 @@ const chatUITypeEnum = {
   },
 }
 
-const mockDptList = [
-  {
-    categoryName: '技术',
-    categoryId: 'tech',
-  },
-  {
-    categoryName: '产品',
-    categoryId: 'product',
-  },
-]
 const AIHelper = () => {
   const [show, setShow] = useState(false)
 
@@ -158,7 +149,7 @@ const AIHelper = () => {
   const roles = {
     ai: {
       placement: 'start',
-      avatar: { icon: <RobotOutlined />, style: { background: '#fde3cf' } },
+      avatar: { icon: <DiscordOutlined />, style: { background: '#87d068' } },
       typing: { step: 5, interval: 20 },
       style: {
         maxWidth: 600,
@@ -214,15 +205,25 @@ const AIHelper = () => {
         }
         if (buffer.startsWith('data:')) {
           const data = buffer.slice(5).trim()
-          const { body } = JSON.parse(data)
+          const { code, body, message } = JSON.parse(data)
 
-          sessionIdRef.current = body.sessionId
-          onSuccess([
-            {
-              ...body,
-              role: 'ai',
-            },
-          ])
+          if (code == 0) {
+            sessionIdRef.current = body.sessionId
+            onSuccess([
+              {
+                ...body,
+                role: 'ai',
+              },
+            ])
+          } else {
+            onSuccess([
+              {
+                answer: message,
+                role: 'ai',
+              },
+            ])
+            // onError(new Error(message))
+          }
         }
       } catch (error) {
         clogging.custom({
@@ -261,22 +262,22 @@ const AIHelper = () => {
   // Chat messages
   const { onRequest, messages, setMessages } = useXChat({
     agent,
-    requestFallback: (_, { error }) => {
+    requestFallback: (_, { error, ...rest }) => {
       if (error.name === 'AbortError') {
         return {
-          content: 'Request is aborted',
-          role: 'assistant',
+          answer: 'Request is aborted',
+          role: 'ai',
         }
       }
       return {
-        content: 'Request failed, please try again!',
-        role: 'assistant',
+        answer: 'Request failed, please try again!',
+        role: 'ai',
       }
     },
     requestPlaceholder: () => {
       return {
-        content: 'Please wait...',
-        role: 'assistant',
+        answer: 'Please wait...',
+        role: 'ai',
       }
     },
     // transformMessage: (info) => {
@@ -557,7 +558,7 @@ const AIHelper = () => {
   }
   return (
     <>
-      <OpenAIOutlined className="chat-flag" onClick={handleTurn} />
+      <DiscordOutlined className="chat-flag" onClick={handleTurn} />
       {show && (
         <>
           <div
@@ -663,9 +664,9 @@ const AIHelper = () => {
                     <div
                       key={sessionId}
                       className="doc-item cursor-pointer"
-                      onClick={() => {
+                      onClick={async () => {
                         // 点击历史记录
-
+                        const { body } = getChatHistoryDetail(sessionId)
                         setChatUIType('chatting')
                       }}>
                       <div className="doc-item-content-title">{title}</div>
@@ -756,7 +757,6 @@ const AIHelper = () => {
                           type="primary"
                           onClick={async () => {
                             const { body } = await getAiChatSession()
-                            debugger
 
                             setChatHistory(body || [])
                             setChatUIType('chat-history')
@@ -775,7 +775,7 @@ const AIHelper = () => {
                     })
                     setContent('')
 
-                    startChat(nextContent)
+                    // startChat(nextContent)
                   }}
                 />
               </div>
