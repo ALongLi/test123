@@ -272,7 +272,7 @@ const reload = useCallback(() => {
         // 编辑权限 草稿和审核驳回状态可以编辑
         if (['draft'].includes(record.status)) {
           arr.push(
-            <AuthWrapper key="edit" auth={['B00000322']}>
+            <AuthWrapper key="edit" auth={['M00000120']}>
               <a onClick={() => handleEdit(record)}>编辑</a>
             </AuthWrapper>
           );
@@ -281,7 +281,7 @@ const reload = useCallback(() => {
         // 上线权限 -待审核状态可以上线
         if (record.status === 'offline') {
           arr.push(
-            <AuthWrapper key="publish" auth={['B00000320']}>
+            <AuthWrapper key="publish" auth={['M00000120']}>
               <a onClick={() => handlePublish(record)}>上线</a>
             </AuthWrapper>
           );
@@ -290,7 +290,7 @@ const reload = useCallback(() => {
         // 下线权限-已上线状态可以下线
         if (record.status === 'online') {
           arr.push(
-            <AuthWrapper key="offline" auth={['B00000321']}>
+            <AuthWrapper key="offline" auth={['M00000120']}>
               <a onClick={() => handleOffline(record)}>下线</a>
             </AuthWrapper>
           );
@@ -424,7 +424,7 @@ const reload = useCallback(() => {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="add" auth={['B00000322']}>
+            <AuthWrapper key="add" auth={['M00000120']}>
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
@@ -451,7 +451,7 @@ const reload = useCallback(() => {
         toolBarRender={() => {
           let arr = [];
           arr.push(
-            <AuthWrapper key="batchOnline" auth={['B00000320']}>
+            <AuthWrapper key="batchOnline" auth={['M00000120']}>
               <Button
                 disabled={selectedRowKeys.length === 0}
                 onClick={handleBatchOnline}
@@ -461,7 +461,7 @@ const reload = useCallback(() => {
             </AuthWrapper>
           );
           arr.push(
-            <AuthWrapper key="batchOffline" auth={['B00000320']}>
+            <AuthWrapper key="batchOffline" auth={['M00000120']}>
               <Button
                 disabled={selectedRowKeys.length === 0}
                 onClick={handleBatchOffline}
