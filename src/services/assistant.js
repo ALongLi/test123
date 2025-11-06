@@ -17,6 +17,24 @@ export function getAiEnum(params) {
   })
 }
 
+export function getAiCategory(params) {
+  return get({
+    url: 'assistant/chat/category',
+    params,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
+export function getAiChatSession(params) {
+  return get({
+    url: 'assistant/chat/session',
+    params,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
 // 编辑
 export function save(data) {
   return post({

@@ -28,6 +28,7 @@ import 'highlight.js/styles/atom-one-dark.css'
 import { set, throttle, unionBy } from 'lodash-es'
 import * as clogging from '@/utils/clogging'
 import { useAsyncEffect } from 'ahooks'
+import { getAiCategory, getAiChatSession } from '@/services/assistant'
 const API_KEY = 'app-aBDIJe3oTPtKqOSKlgZcGLGZ'
 
 const sleep = () => new Promise((resolve) => setTimeout(resolve, 1000))
@@ -48,12 +49,12 @@ const chatUITypeEnum = {
 
 const mockDptList = [
   {
-    name: '技术',
-    value: 'tech',
+    categoryName: '技术',
+    categoryId: 'tech',
   },
   {
-    name: '产品',
-    value: 'product',
+    categoryName: '产品',
+    categoryId: 'product',
   },
 ]
 const AIHelper = () => {
@@ -64,6 +65,8 @@ const AIHelper = () => {
     move: { x: '1%', y: '25%' },
   })
   const [chatUIType, setChatUIType] = useState('chatting')
+  const [chatHistory, setChatHistory] = useState([])
+
   const [chat, setChat] = useState({
     userInput: '',
     messages: [],
@@ -82,6 +85,7 @@ const AIHelper = () => {
   const conversationId = useRef('')
   const abortController = useRef(null)
   const defaultTypeListRef = useRef([])
+  const allTypeObjRef = useRef({})
   const sessionIdRef = useRef('')
 
   const [searchParams, setSearchParams] = useSearchParams()
@@ -149,27 +153,8 @@ const AIHelper = () => {
   const userAvatar = useMemo(() => userInfo.userImg, [userInfo.userImg])
   const { userInput } = chat
 
-  const items = [
-    {
-      key: '6',
-      icon: <BulbOutlined style={{ color: '#FFD700' }} />,
-      description:
-        'How to rest eff测试1”也被筛出来测试1”也被筛出来测试1”也被筛出来ectively after 测试1”也被筛出来 hours of work?',
-      disabled: false,
-    },
-    {
-      key: '7',
-      icon: <BulbOutlined style={{ color: '#FFD700' }} />,
-      description: 'What are the secrets to maintaining a positive mindset?',
-      disabled: false,
-    },
-    {
-      key: '8',
-      icon: <BulbOutlined style={{ color: '#FFD700' }} />,
-      description: 'How to stay calm under immense pressure?',
-      disabled: false,
-    },
-  ]
+  const [promptItems, setPromptItems] = useState([])
+
   const roles = {
     ai: {
       placement: 'start',
@@ -451,39 +436,10 @@ const AIHelper = () => {
     }
   }
 
-  const fetchData2 = async (userInput) => {
-    try {
-      const res = await fetch('http://nse.ai.fat0.qa.nt.ctripcorp.com/assistant/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'text/event-stream',
-        },
-        body: JSON.stringify({
-          sessionId: '',
-          tenantId: 'finance',
-          riskDomain: 'common',
-          userId: 'alli',
-          question: '测试问题',
-          questionType: 'all',
-        }),
-      })
-      return res
-    } catch (error) {
-      clogging.custom({
-        type: 'error',
-        title: 'eventQuery页面fetchData方法出错',
-        message: error.message,
-      })
-    }
-  }
-
   const handleData = useCallback((chunk) => {
-    debugger
     if (chunk.startsWith('data: ')) {
       const data = chunk.slice(6).trim()
       const obj = JSON.parse(data)
-      debugger
       if (obj.event === 'message') {
         setChat((prev) => ({
           ...prev,
@@ -541,9 +497,37 @@ const AIHelper = () => {
   }
 
   useAsyncEffect(async () => {
-    defaultTypeListRef.current = mockDptList
-    setQuickTypeList(mockDptList)
+    const { body } = await getAiCategory()
+
+    const qucikList = []
+
+    const obj = {}
+    body.forEach((item) => {
+      obj[item.categoryId] = item
+      if (item.showshortcut) {
+        qucikList.push(item)
+      }
+    })
+    allTypeObjRef.current = obj
+    defaultTypeListRef.current = qucikList
+    setQuickTypeList(qucikList)
+    setTypeList(body)
   }, [])
+
+  useEffect(() => {
+    if (selectedTypeValue) {
+      const openingQuestions = allTypeObjRef.current[selectedTypeValue]?.openingQuestions || []
+
+      const promptItems = openingQuestions.map((item, index) => ({
+        key: item,
+        icon: <BulbOutlined style={{ color: '#FFD700' }} />,
+        description: item,
+      }))
+
+      setPromptItems(promptItems)
+      debugger
+    }
+  }, [selectedTypeValue])
   useEffect(() => {
     if (interval.current) return
     interval.current = setInterval(() => {
@@ -647,20 +631,20 @@ const AIHelper = () => {
                   {typeList.map((item) => {
                     return (
                       <div
-                        key={item.value}
-                        className={chat.type === item.value ? 'doc-item active' : 'doc-item'}
+                        key={item.categoryId}
+                        className={chat.type === item.categoryId ? 'doc-item active' : 'doc-item'}
                         onClick={() => {
                           setSelectedTypeItem(item)
-                          setSelectedTypeValue(item.value)
+                          setSelectedTypeValue(item.categoryId)
                           setPromptOpen(true)
                           const list = [...defaultTypeListRef.current, item]
 
-                          setQuickTypeList(unionBy(list, 'value'))
+                          setQuickTypeList(unionBy(list, 'categoryId'))
 
                           setChatUIType('chatting')
                           setChat((prev) => ({ ...prev, type: item.value }))
                         }}>
-                        {item.name}
+                        {item.categoryName}
                       </div>
                     )
                   })}
@@ -673,11 +657,22 @@ const AIHelper = () => {
                     ? 'chat-body-history active'
                     : 'chat-body-history hidden'
                 }>
-                <div className="doc-item">
-                  <div className="doc-item-content-title">all</div>
-                  <div className="doc-item-content-text">2025-10-28 10:27:14</div>
-                </div>
-                <div className="doc-item">ABTM</div>
+                {chatHistory.map((item) => {
+                  const { sessionId, createdAt, title } = item
+                  return (
+                    <div
+                      key={sessionId}
+                      className="doc-item cursor-pointer"
+                      onClick={() => {
+                        // 点击历史记录
+
+                        setChatUIType('chatting')
+                      }}>
+                      <div className="doc-item-content-title">{title}</div>
+                      <div className="doc-item-content-text">{createdAt}</div>
+                    </div>
+                  )
+                })}
               </div>
               {/* <Flex vertical gap="middle"> */}
               <Bubble.List
@@ -711,7 +706,7 @@ const AIHelper = () => {
                 {promptOpen && (
                   <Prompts
                     title="🤔 你可能想问:"
-                    items={items}
+                    items={promptItems}
                     className="absolute bottom-0  w-full"
                     vertical
                     onItemClick={(info) => {
@@ -732,14 +727,14 @@ const AIHelper = () => {
                         {quickTypeList.map((item) => {
                           return (
                             <Tag.CheckableTag
-                              key={item.value}
-                              checked={selectedTypeValue === item.value}
+                              key={item.categoryId}
+                              checked={selectedTypeValue === item.categoryId}
                               onClick={() => {
-                                setSelectedTypeValue(item.value)
+                                setSelectedTypeValue(item.categoryId)
                                 setPromptOpen(true)
-                                setChat((prev) => ({ ...prev, type: item.value }))
+                                setChat((prev) => ({ ...prev, type: item.categoryId }))
                               }}>
-                              {item.name}
+                              {item.categoryName}
                             </Tag.CheckableTag>
                           )
                         })}
@@ -759,7 +754,11 @@ const AIHelper = () => {
                         <Button
                           shape="circle"
                           type="primary"
-                          onClick={() => {
+                          onClick={async () => {
+                            const { body } = await getAiChatSession()
+                            debugger
+
+                            setChatHistory(body || [])
                             setChatUIType('chat-history')
                           }}>
                           <HistoryOutlined />
