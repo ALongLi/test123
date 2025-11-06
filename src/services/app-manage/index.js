@@ -6,6 +6,7 @@ export const getAppPlatforms = () => {
     url: '/appClient/statusEnum',
     method: 'GET',
     showMsg: false,
+    platform: 'lark'
   })
 }
 
@@ -16,6 +17,7 @@ export const getAppList = (requestBody) => {
       method: 'POST',
       data:requestBody, 
       showMsg: false,
+      platform: 'lark'
     })
   }
 
@@ -26,6 +28,7 @@ export const updateApp = (appId, requestBody) => {
     method: 'POST',
     data: requestBody,
     showMsg: false,
+    platform: 'lark'
   });
 };
 
@@ -36,6 +39,7 @@ export const getAppDetail = (appId) => {
     method: 'GET',
     params: { appId }, 
     showMsg: false,
+    platform: 'lark'
   })
 }
 //上线应用
@@ -44,6 +48,7 @@ export const onlineApp = (appId) => {
     url: `/appClient/online/${appId}`,
     method: 'POST',
       showMsg: false,
+      platform: 'lark'
   })
 }
 //下线应用
@@ -53,6 +58,7 @@ export const offlineApp = (appId) => {
     method: 'POST',
     showMsg: false,
     skipUrlProcess: true,
+    platform: 'lark'
   })
 }
 //批量上线
@@ -63,6 +69,7 @@ export const batchOnline = (requestBody) => {
     data:requestBody,
       showMsg: false,
     skipUrlProcess: true,
+    platform: 'lark'
   })
 }
 //批量下线
@@ -72,6 +79,7 @@ export const batchOffline = (requestBody) => {
     method: 'POST',
     data:requestBody,
       showMsg: false,
+      platform: 'lark'
   })
 }
 //创建应用客户端配置
@@ -81,5 +89,6 @@ export const createApp = (requestBody) => {
     method: 'POST',
     data:requestBody,
       showMsg: false,
+      platform: 'lark'
   })
 }
