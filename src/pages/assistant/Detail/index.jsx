@@ -5,21 +5,12 @@ import ProForm, {
   ProFormText,
   ProFormSelect,
   ProFormTextArea,
-  ProFormSwitch,
   ProFormDigit,
   ProFormList,
-  ProFormGroup,
   ProFormDependency,
 } from '@ant-design/pro-form'
-// import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
-
-
-
 import { querystring } from '@ctrip/nfes-util'
-import { create, edit, view } from '@/services/func'
-import { compile } from '@/services/script'
 import styles from './index.module.scss'
-
 import { CodeEditor } from '@/components/CodeEditor'
 import { useSelector } from 'react-redux'
 import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
@@ -28,7 +19,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
 import { getAiEnum, saveCategory, updateCategory } from '@/services/assistant'
 
-const FormItem = Form.Item
 const layout = {
   labelCol: {
     span: 2,
@@ -38,23 +28,6 @@ const layout = {
   },
 }
 
-const customLayout = {
-  labelCol: {
-    span: 2,
-  },
-  wrapperCol: {
-    span: 22,
-  },
-}
-
-const scriptLayout = {
-  labelCol: {
-    span: 2,
-  },
-  wrapperCol: {
-    span: 15,
-  },
-}
 
 function Detail(props) {
   const { goto } = props

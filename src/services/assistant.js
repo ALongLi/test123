@@ -1,3 +1,4 @@
+import { getCategory } from './cp-manager/risk-label'
 import { get, post } from './request'
 
 //  获取表格列表
@@ -6,6 +7,16 @@ export function getPageList(data) {
     url: 'assistant/chat',
     data,
     showMsg: true,
+  })
+}
+
+//分类列表
+export function getCategoryList(data){
+return post({
+    url: 'category/search',
+    data,
+    showMsg: true,
+    urlType: 'assistant',
   })
 }
 

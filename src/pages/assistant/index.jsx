@@ -3,6 +3,7 @@ import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
 import { batchAddRelease } from '@/services/feature-manage'
 import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/services/func'
+import { getAiEnum, getCategoryList } from '@/services/assistant'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
@@ -14,6 +15,8 @@ import { isTeant } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
+import { render } from 'react-dom'
+import { hide } from '@antv/g2/lib/utils/style'
 
 function Index(props) {
   const { goto } = props
@@ -30,67 +33,71 @@ function Index(props) {
   // 批量上下线 --end
   const initColumns = [
     {
+      title: 'id',
+      dataIndex: 'categoryId',
+      hideInSearch: true,
+      hideInTable: true
+    },
+    {
       title: '分类编码',
-      dataIndex: 'funcName',
+      dataIndex: 'categoryCode',
+      hideInSearch: true,
     },
     {
       title: '分类名称',
-      dataIndex: 'funcDesc',
+      dataIndex: 'categoryName',
     },
     {
       title: '分类描述',
-      dataIndex: 'funcDesc',
+      dataIndex: 'description',
     },
     {
       title: '开场问题',
-      dataIndex: 'funcDesc',
+      dataIndex: 'openingQuestions',
+      hideInSearch: true,
+      render: (_, record) => {
+        return record?.openingQuestions.join('、')
+      }
     },
     {
       title: '优先级',
-      dataIndex: 'funcDesc',
+      dataIndex: 'priority',
+      hideInSearch: true,
     },
     {
       title: '状态',
-      dataIndex: 'runtimeStatus',
-      hideInTable: true,
-      valueEnum: runtimeStatus,
+      dataIndex: 'status',
     },
     {
       title: '快捷入口',
-      dataIndex: 'funcDesc',
-    },
-    {
-      title: '创建方式',
-      dataIndex: 'funcDesc',
+      dataIndex: 'showShortcut',
+      
     },
     {
       title: '工作流平台',
-      dataIndex: 'funcDesc',
+      dataIndex: 'workflowPlatform',
+      hideInSearch: true,
     },
     {
       title: '创建人',
-      dataIndex: 'createUserName',
+      dataIndex: 'createdBy',
       hideInSearch: true,
-      // hideInTable: true,
     },
     {
       title: '创建时间',
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      // hideInTable: true,
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserName',
+      dataIndex: 'updatedBy',
+      hideInSearch: true,
     },
-
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updatedAt',
       hideInSearch: true,
-      valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
       title: '操作',
@@ -261,26 +268,20 @@ function Index(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="funcName"
+        rowKey="categoryId"
         actionRef={actionRef}
         formRef={formRef}
-        request={async (params, sorter) => {
-          const sorterKey = Object.keys(sorter)[0]
-          const sorterVal = Object.values(sorter)[0]
+        request={async (params) => {
           const relParams = {
             ...params,
             pageNo: params.current,
-            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
-            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body } = await getFuncList(relParams)
-          // setUrlState(params)
-
+          const { body } = await getCategoryList(relParams)
           return {
-            data: body?.data || [],
+            data: body?.rows || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.totalResults || 0,
           }
         }}
         columns={initColumns}
@@ -289,7 +290,9 @@ function Index(props) {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: '100',
+          // labelWidth: '120',
+          labelWidth: 'auto',
+          collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
             if (
