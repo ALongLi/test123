@@ -81,7 +81,13 @@ function CreateForm(props) {
             rules={[{ required: true, message: '请输入分类名称！' }]}>
             <Input placeholder="请输入分类名称"></Input>
           </FormItem>
-          <FormItem name="desc" label={<span style={{whiteSpace:"break-spaces",paddingTop:"10px"}}>描述(风险说明)</span>} labelAlign={'left'} rules={[{ required: true, message: '请输入描述！' }]}>
+          <FormItem
+            name="desc"
+            label={
+              <span style={{ whiteSpace: 'break-spaces', paddingTop: '10px' }}>描述(风险说明)</span>
+            }
+            labelAlign={'left'}
+            rules={[{ required: true, message: '请输入描述！' }]}>
             <TextArea placeholder="请输入描述" rows={4} maxLength={256} />
           </FormItem>
           {/* 22年加的，现在策略和offline都不用这个，你改完我测一下就好，不需要qa */}
@@ -146,7 +152,7 @@ function CreateForm(props) {
       centered={true}
       width={600}
       bodyStyle={{ padding: '32px 20px' }}
-      destroyOnClose={true}
+      destroyOnHidden={true}
       maskClosable={false}
       open={createModalVisible}
       wrapClassName={styles.createModal}

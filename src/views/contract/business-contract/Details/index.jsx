@@ -1,18 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { useSelector } from 'react-redux'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  message,
-  Modal,
-  Upload,
-} from 'antd'
+import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal, Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 const { TextArea } = Input
 import { save, exportContract, jsonParse } from '@/services/business-contract'
@@ -37,12 +25,12 @@ const layout = {
   },
 }
 function processFields(fields, level = 0) {
-  return fields.map(field => {
+  return fields.map((field) => {
     const { configNo, children, ...rest } = field
     const processed = {
       id: uuidv4(),
-      level,  // 添加层级字段
-      ...rest
+      level, // 添加层级字段
+      ...rest,
     }
 
     // 递归处理子字段时层级+1
@@ -52,7 +40,6 @@ function processFields(fields, level = 0) {
     return processed
   })
 }
-
 
 const Details = (props) => {
   const { query, goto } = props
@@ -262,7 +249,7 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
-          desc: type === 'copy' ? `${details.desc || ''}_copy` : details.desc
+          desc: type === 'copy' ? `${details.desc || ''}_copy` : details.desc,
         }}
         onFinish={submit}>
         <Card title="基础信息">
@@ -382,7 +369,7 @@ const Details = (props) => {
         width={'40%'}
         title="报文导入"
         open={isModalOpen}
-        destroyOnClose
+        destroyOnHidden
         onOk={async () => {
           const epNo = form.getFieldValue('epNo')
           if (!epNo) {

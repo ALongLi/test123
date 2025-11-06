@@ -38,7 +38,7 @@ export function getAiChatSession(params) {
 
 export function getChatHistoryDetail(sessionId) {
   return get({
-    url: 'assistant/chat/session',
+    url: 'assistant/chat/session/message',
     params: {
       sessionId,
     },

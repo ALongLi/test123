@@ -109,9 +109,6 @@
     "vite-plugin-monaco-editor": "^1.1.0",
     "vite-plugin-style-import": "1.4.1"
   },
-  "resolutions": {
-    "@ant-design/pro-field": "2.14.2"
-  },
   "engines": {
     "node": ">=14.16.0"
   }

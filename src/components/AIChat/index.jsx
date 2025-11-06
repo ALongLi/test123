@@ -526,7 +526,6 @@ const AIHelper = () => {
       }))
 
       setPromptItems(promptItems)
-      debugger
     }
   }, [selectedTypeValue])
   useEffect(() => {
@@ -666,7 +665,20 @@ const AIHelper = () => {
                       className="doc-item cursor-pointer"
                       onClick={async () => {
                         // 点击历史记录
-                        const { body } = getChatHistoryDetail(sessionId)
+                        const { body } = await getChatHistoryDetail(sessionId)
+                        const list = body.map((item) => {
+                          return {
+                            id: item.messageId,
+                            message: {
+                              ...item,
+                              question: item.message,
+                              answer: item.message,
+                            },
+                          }
+                        })
+                        debugger
+                        setMessages(list)
+
                         setChatUIType('chatting')
                       }}>
                       <div className="doc-item-content-title">{title}</div>
@@ -684,9 +696,9 @@ const AIHelper = () => {
                     : { maxHeight: 358, height: '358px', paddingTop: 10 }
                 }
                 items={messages.map(({ id, message, content, status }) => {
-                  const { answer, role, question } = message || {}
+                  const { answer, role, question, messageId } = message || {}
                   return {
-                    key: id,
+                    key: messageId,
                     loading: status === 'loading',
                     role: role === 'local' ? 'local' : 'ai',
                     content:
