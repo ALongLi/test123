@@ -12,13 +12,12 @@ let getFetchUrl, isOldEngine
  */
 export const genFullURL = (url, prefixURL, syncFatNo) => {
   const appNameMaps = window.DOMAIN_MAP
-  // console.log("url--",url,appNameMaps)
+  console.log("url--",url,appNameMaps)
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
   if (prefixURL) {
     if (syncFatNo && syncFatNo.indexOf('fat') != -1) {
       const urlFetch = appNameMaps[prefixURL]
-      console.log('urlFetch--', urlFetch)
 
       // 使用正则表达式匹配所有fat后跟数字的字段并替换
       const newUrl = urlFetch?.replace(/fat\d+/g, syncFatNo)
