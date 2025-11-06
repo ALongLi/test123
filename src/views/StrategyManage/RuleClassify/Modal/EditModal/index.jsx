@@ -80,7 +80,14 @@ function CreateForm(props) {
             rules={[{ required: true, message: '请选择父级分类！' }]}>
             <TreeSelect
               style={{ width: '100%' }}
-              dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 400,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               treeData={levelTwoList}
               showSearch
               placeholder="请选择父级分类"
@@ -124,7 +131,7 @@ function CreateForm(props) {
       centered={true}
       width={600}
       bodyStyle={{ padding: '32px 20px' }}
-      destroyOnClose={true}
+      destroyOnHidden={true}
       maskClosable={false}
       open={createModalVisible}
       wrapClassName={styles.createModal}

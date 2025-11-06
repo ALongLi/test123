@@ -251,7 +251,14 @@ export default function AttrFeatTreeSelect({
         onSearch={handleSearch}
         value={value}
         showSearch
-        dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+        styles={{
+          popup: {
+            root: {
+              maxHeight: 600,
+              overflow: 'auto',
+            },
+          },
+        }}
         allowClear
         disabled={disabled}
         // treeNodeFilterProp="title"

@@ -521,7 +521,7 @@ const EditTable = (props) => {
         onOk={handleOk}
         onCancel={handleCancel}
         width={600}
-        destroyOnClose>
+        destroyOnHidden>
         <TextArea ref={inputRef} rows={4} />
       </Modal> */}
     </div>

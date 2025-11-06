@@ -172,7 +172,7 @@ function TableList(props) {
       title: '展示其他域共享特征',
       dataIndex: 'isDisplayShared',
       hideInTable: true,
-      initialValue: "true",
+      initialValue: 'true',
       valueEnum: {
         true: {
           text: '是',
@@ -212,8 +212,7 @@ function TableList(props) {
                 id="btnFeatureCopy"
                 onClick={() => {
                   window.open(`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`)
-                }}
-              >
+                }}>
                 复制
               </LinkButton>,
             ]
@@ -499,7 +498,7 @@ function TableList(props) {
                 // form={form}
                 autoFocusFirstInput
                 modalProps={{
-                  destroyOnClose: true,
+                  destroyOnHidden: true,
                   onCancel: () => console.log('run'),
                 }}
                 submitTimeout={2000}

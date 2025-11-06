@@ -285,7 +285,14 @@ function DetailsView(props) {
               value={valueCode}
               // showSearch
               style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 600,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               //open={false}
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}
@@ -365,7 +372,7 @@ function DetailsView(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
@@ -420,7 +427,7 @@ function DetailsView(props) {
       <Drawer
         title={<b>指标赋值节点详情</b>}
         width={'1150px'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={assignVisible}>
         <Form

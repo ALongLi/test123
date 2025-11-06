@@ -73,7 +73,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         },
       }),
 
-      splitVendorChunkPlugin(),
+      // splitVendorChunkPlugin(),
 
       // {
       //   ...vitePluginImp({
@@ -114,9 +114,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           entryFileNames: 'assets/js/[name]-[hash].js',
           assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
           manualChunks(id) {
-            if (id.includes('node_modules/antd') && id.includes('style')) {
-              return 'antd'
-            }
+            // if (id.includes('node_modules/antd') && id.includes('style')) {
+            //   return 'antd'
+            // }
             if (id.includes('node_modules/lodash')) {
               return 'lodash'
             }

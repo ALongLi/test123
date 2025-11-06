@@ -961,7 +961,7 @@ function Detail(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
@@ -1017,7 +1017,7 @@ function Detail(props) {
       <Drawer
         title="深度规则集节点详情"
         width={'40%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={ruleSetVisible}>
         <Form
@@ -1100,7 +1100,7 @@ function Detail(props) {
         title="决策指标节点详情"
         width={'70%'}
         onFinish={onOK}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         layout="horizontal"
         labelAlign="right"
         // onClose={onClose}
@@ -1108,7 +1108,7 @@ function Detail(props) {
         formRef={drawFormRef}
         open={metricVisible}
         drawerProps={{
-          destroyOnClose: true,
+          destroyOnHidden: true,
           onclose: onClose,
         }}
         initialValues={{

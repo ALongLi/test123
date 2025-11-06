@@ -85,7 +85,9 @@ export default function Manager({ goto }) {
       className: 'operation-column',
       render: (_, record) => [
         <AuthWrapper key="edit" auth={['B00000232']}>
-          <LinkButton key="look" onClick={() => window.open(`/fact-monitor/dashboard?id=${record.id}`)}>
+          <LinkButton
+            key="look"
+            onClick={() => window.open(`/fact-monitor/dashboard?id=${record.id}`)}>
             查看
           </LinkButton>
         </AuthWrapper>,
@@ -227,7 +229,7 @@ export default function Manager({ goto }) {
               layout="horizontal"
               autoFocusFirstInput
               modalProps={{
-                destroyOnClose: true,
+                destroyOnHidden: true,
                 onCancel: () => console.log('run'),
               }}
               onFinish={async (values) => {
