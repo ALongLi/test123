@@ -75,6 +75,15 @@
     // DOMAIN_MAP
   </script>
   <script>
+    if (window.DOMAIN_MAP && !window.DOMAIN_MAP.lark) {
+      window.DOMAIN_MAP.lark = "http://nse.lark.platform.fat78.qa.nt.ctripcorp.com";
+    } else if (!window.DOMAIN_MAP) {
+      window.DOMAIN_MAP = {
+        lark: "http://nse.lark.platform.fat78.qa.nt.ctripcorp.com"
+      };
+    }
+  </script>
+  <script>
     var envPro = /envObj=pro/.test(location.search)
     if (envPro) {
       // 调生产环境
