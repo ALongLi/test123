@@ -13,8 +13,7 @@ import ProForm, {
 } from '@ant-design/pro-form'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
-import Params from '@/components/ExServiceMeter/Params'
-import { ModalTest } from '@/components/ScriptTest/index'
+
 
 import { querystring } from '@ctrip/nfes-util'
 import { create, edit, view } from '@/services/func'
@@ -27,7 +26,7 @@ import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
 import { getDetail } from '@/services/feature-manage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
-import ProFormBeforeText from '@/components/ProFormBeforeText'
+import { getAiEnum, saveCategory, updateCategory } from '@/services/assistant'
 
 const FormItem = Form.Item
 const layout = {
@@ -57,12 +56,6 @@ const scriptLayout = {
   },
 }
 
-let typeOpt = {
-  STRING: '字符串',
-  DOUBLE: '浮点数',
-  LONG: '整数',
-  BOOLEAN: '布尔',
-}
 function Detail(props) {
   const { goto } = props
   const [form] = Form.useForm()
@@ -70,23 +63,30 @@ function Detail(props) {
   const formRef = useRef()
 
   const [searchParams] = useSearchParams()
+  const [allEnum, setAllEnum] = useState({})
   const type = searchParams.get('type')
   const [details, setDetails] = useState({
-    useContextClass: false,
-  })
-  const dataTypeOpt = useSelector(({ common, user }) => {
-    return common?.featureList?.featureEnum
+    workflowPlatform: 'DIFY',
   })
 
+  // useAsyncEffect(async () => {
+  //   const ruleNo = searchParams.get('ruleNo')
+  //   if (ruleNo) {
+  //     const { body } = await view({
+  //       ruleNo,
+  //       ruleVersion: searchParams.get('ruleVersion'),
+  //     })
+  //     form.setFieldsValue({ ...body, comment: '', useContextClass: body.useContextClass || false })
+  //   }
+  // }, [])
+
   useAsyncEffect(async () => {
-    const ruleNo = searchParams.get('ruleNo')
-    if (ruleNo) {
-      const { body } = await view({
-        ruleNo,
-        ruleVersion: searchParams.get('ruleVersion'),
-      })
-      form.setFieldsValue({ ...body, comment: '', useContextClass: body.useContextClass || false })
+    // 获取枚举
+    const { code, body } = await getAiEnum()
+    if (code === '0') {
+      setAllEnum(body)
     }
+
   }, [])
 
   /**
@@ -95,21 +95,37 @@ function Detail(props) {
    */
   const submit = useLockFn(async (values) => {
     const type = querystring('type', location.href)
-    values.inputs = values.inputs || []
+    console.log(values)
+    values.openingQuestions = values.openingQuestions.map(item => item.question)
+    const workflowConfig = values.workflowPlatform == 'DIFY' ? {
+      workflowUrl: values.workflowUrl,
+      apiKey: values.apiKey
+    } : {
+      workflowUrl: values.workflowUrl,
+      appId: values.appId,
+      appSecret: values.appSecret
+    } 
+    values.workflowConfig = JSON.stringify(workflowConfig)
+
+    delete values?.workflowUrl
+    delete values?.apiKey
+    delete values?.appId
+    delete values?.appSecret
+    debugger
     let res
     if (type == 'edit') {
-      res = await edit({
+      res = await updateCategory({
         ...values,
       })
     } else {
-      res = await create({
+      res = await saveCategory({
         ...values,
       })
     }
     // return
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/feature-manage/func')
+      goto('/assistant/type')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -133,6 +149,7 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
+
         }}>
         <Card title="基础信息">
           <Row>
@@ -140,8 +157,8 @@ function Detail(props) {
               <ProFormText
                 name="categoryName"
                 label="分类名称"
-                placeholder="请输入函数名称"
-                rules={[{ required: true, message: '请输入函数名称' }]}
+                placeholder="请输入分类名称"
+                rules={[{ required: true, message: '请输入分类名称' }]}
                 disabled={type === 'edit'}
               />
             </Col>
@@ -150,8 +167,8 @@ function Detail(props) {
               <ProFormText
                 name="description"
                 label="分类描述"
-                placeholder="请输入函数描述"
-                rules={[{ required: true, message: '请输入函数描述' }]}
+                placeholder="请输入分类描述"
+                rules={[{ required: true, message: '请输入分类描述' }]}
               />
             </Col>
 
@@ -159,22 +176,40 @@ function Detail(props) {
               <ProFormList
                 name="openingQuestions"
                 label="开场问题"
-                // rules={[{ required: true, message: '这是必填项' }]}
+                max={5}
                 copyIconProps={false}
-                // creatorButtonProps={false}
-                // deleteIconProps={false}
-                // {...layout}
+                itemRender={({ listDom, action }) => {
+                  return (
+                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
+                      <div style={{ flex: 1 }}>{listDom}</div>
+                      {action}
+                    </div>
+                  )
+                }}
               >
                 <ProFormText
-                  name="sourceFieldPath"
-                  className="w-full"
+                  name="question"
                   placeholder="请输入开场问题"
-                  rules={[{ required: true, message: '请输入' }]}
+                  fieldProps={{
+                    style: { width: '100%' }
+                  }}
                 />
               </ProFormList>
             </Col>
             <Col span={24}>
-              <ProFormDigit name="priority" label="优先级" />
+              <ProFormDigit
+                name="priority"
+                label="优先级"
+                placeholder={'整数范围1-100，数字越小优先级越高'}
+                min={1}
+                max={100}
+                fieldProps={{
+                  precision: 0
+                }}
+                rules={[
+                  { required: true, message: '请输入优先级' },
+                ]}
+              />
             </Col>
           </Row>
         </Card>
@@ -185,13 +220,13 @@ function Detail(props) {
                 name="workflowPlatform"
                 label="工作流平台"
                 placeholder="请选择返回类型"
-                options={dataTypeOpt}
+                valueEnum={allEnum.workflowPlatform}
                 rules={[{ required: true, message: '请选择返回类型' }]}
               />
             </Col>
             <Col span={24}>
               <ProFormText
-                name="workflowConfig"
+                name="workflowUrl"
                 label="工作流地址"
                 placeholder="请输入函数描述"
                 rules={[{ required: true, message: '请输入函数描述' }]}
@@ -199,22 +234,14 @@ function Detail(props) {
             </Col>
             <ProFormDependency name={['workflowPlatform']}>
               {({ workflowPlatform }) => {
-                if (workflowPlatform == '1') {
+                if (workflowPlatform == 'DIFY') {
                   return (
                     <>
                       <Col span={24}>
                         <ProFormText
-                          name="domainCategoryName"
-                          label="App ID"
-                          placeholder=""
-                          rules={[{ required: true, message: '不能为空' }]}
-                        />
-                      </Col>
-                      <Col span={24}>
-                        <ProFormText
-                          name="domainCategoryName"
-                          label="App Secret"
-                          placeholder=""
+                          name="apiKey"
+                          label="API密钥"
+                          placeholder="请输入API密钥"
                           rules={[{ required: true, message: '不能为空' }]}
                         />
                       </Col>
@@ -225,9 +252,17 @@ function Detail(props) {
                     <>
                       <Col span={24}>
                         <ProFormText
-                          name="name"
-                          label="API密钥"
-                          placeholder=""
+                          name="appId"
+                          label="AppID"
+                          placeholder="请输入AppID"
+                          rules={[{ required: true, message: '不能为空' }]}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText
+                          name="appSecret"
+                          label="appSecret"
+                          placeholder="请输入appSecret"
                           rules={[{ required: true, message: '不能为空' }]}
                         />
                       </Col>

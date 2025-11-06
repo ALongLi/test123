@@ -11,9 +11,10 @@ export function getPageList(data) {
 
 export function getAiEnum(params) {
   return get({
-    url: 'common/enum',
+    url: 'common/enums',
     params,
     showMsg: true,
+    urlType: 'assistant',
   })
 }
 
@@ -35,21 +36,23 @@ export function getAiChatSession(params) {
   })
 }
 
-// 编辑
-export function save(data) {
+// 分类新增
+export function saveCategory(data) {
   return post({
-    url: 'assistant/save',
+    url: 'category/create',
     data,
     showMsg: 'notification',
+    urlType: 'assistant',
   })
 }
 
-// 更新数据
-export function update(data) {
+// 更新分类
+export function updateCategory(data) {
   return post({
-    url: 'assistant/update',
+    url: 'category/update',
     data,
     showMsg: 'notification',
+    urlType: 'assistant',
   })
 }
 
