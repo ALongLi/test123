@@ -102,10 +102,13 @@ service.interceptors.request.use(
         // Lark平台专用域名
         const { env, fatEnv } = getEnvMap()
         const larkDomain = {
-          dev: `http://nse.lark.platform..${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
-          pro: 'http://nse.lark.platform.risk.ctripcorp.com'
+          dev: `http://nse.lark.platform.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+          pro: 'http://nse.lark.platform.risk.ctripcorp.com',
+          fat: `http://nse.lark.platform.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+          [env]: `http://nse.lark.platform.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+          uat: 'http://nse.lark.platform.uat.ctripcorp.com',
         }
-        config.url = `${larkDomain[env]}/${url}`
+        config.url = `${larkDomain[env]}/${config.url}`
       } else {
         // 默认使用原有逻辑
         config.url = getFetchUrl(url, urlType, syncFatNo)
