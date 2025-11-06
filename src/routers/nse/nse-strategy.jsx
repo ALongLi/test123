@@ -206,7 +206,9 @@ const nseRouteList = [
                 path: 'strategy-manage/decision-point/detailsView',
                 label: '决策分查看',
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/detailsView')),
+                element: lazyLoad(() =>
+                  import('@/pages/strategy-manage/decision-point/detailsView')
+                ),
               },
             ],
           },
@@ -1049,6 +1051,37 @@ const nseRouteList = [
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
             role: ['M00000020'], //保持和血缘关系一致
+          },
+        ],
+      },
+
+      {
+        icon: <ToolOutlined />,
+        label: '小助手管理',
+        path: '',
+        key: 'assistant-manage',
+        children: [
+          {
+            path: 'assistant/type',
+            label: '分类管理',
+            element: lazyLoad(() => import('@/pages/assistant')),
+            role: ['M00000018'],
+          },
+          {
+            path: 'assistant/type/details',
+            label: '分类编辑',
+            // element: <>函数详情</>,
+            element: lazyLoad(() => import('@/pages/assistant/Detail')),
+            hidden: true,
+            role: ['nse_feature_function:view', 'B00000179'],
+          },
+          {
+            path: 'assistant/type/detailsView',
+            label: '分类详情',
+            // element: <>函数详情</>,
+            element: lazyLoad(() => import('@/pages/assistant/DetailsView')),
+            hidden: true,
+            role: ['nse_feature_function:view', 'B00000178'],
           },
         ],
       },

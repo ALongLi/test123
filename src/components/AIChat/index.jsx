@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import './index.scss'
 import { Button, Input, Flex, Space, Tag } from 'antd'
-import { Bubble, Prompts, Sender, useXAgent, useXChat } from '@ant-design/x'
+import { Bubble, Prompts, Sender, useXAgent, useXChat, XRequest } from '@ant-design/x'
 
 import {
   FullscreenOutlined,
@@ -82,6 +82,7 @@ const AIHelper = () => {
   const conversationId = useRef('')
   const abortController = useRef(null)
   const defaultTypeListRef = useRef([])
+  const sessionIdRef = useRef('')
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -186,23 +187,94 @@ const AIHelper = () => {
       },
     },
   }
+  const { rsk_tenant_token, rsk_tenant_id, rsk_domain_token, rsk_domain_id } =
+    window.tenantAndDomain
+
   // Agent for request
   const [agent] = useXAgent({
-    baseURL: 'https://tdify.ctripcorp.com/v1/chat-messages',
-    key: `Bearer ${API_KEY}`,
-    dangerouslyApiKey: `Bearer ${API_KEY}`,
-    // request: async ({ message }, { onSuccess, onError }) => {
-    //   await sleep()
-    //   mockSuccess = !mockSuccess
-    //   if (mockSuccess) {
-    //     onSuccess([`Mock success return. You said: ${message}`])
-    //   }
+    // baseURL: 'https://tdify.ctripcorp.com/v1/chat-messages',
+    // key: `Bearer ${API_KEY}`,
+    // dangerouslyApiKey: `Bearer ${API_KEY}`,
+    request: async ({ message }, { onSuccess, onError }) => {
+      try {
+        const res = await fetch('http://nse.ai.fat0.qa.nt.ctripcorp.com/assistant/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream',
+            //业务接口请求头统一加四个参数
+            rsk_tenant_token,
+            rsk_tenant_id,
+            rsk_domain_token,
+            rsk_domain_id,
+          },
+          credentials: 'include',
 
-    //   onError(new Error('Mock request failed'))
+          body: JSON.stringify(message),
+        })
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder('utf-8')
+        let buffer = ''
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+
+          buffer += decoder.decode(value)
+          // const chunks = buffer.split('\n\n')
+          // buffer = chunks.pop() || ''
+          // for (const chunk of chunks) {
+          //   console.log('chunk', chunk)
+          //   handleData(chunk)
+          // }
+        }
+        if (buffer.startsWith('data:')) {
+          const data = buffer.slice(5).trim()
+          const { body } = JSON.parse(data)
+
+          sessionIdRef.current = body.sessionId
+          onSuccess([
+            {
+              ...body,
+              role: 'ai',
+            },
+          ])
+        }
+      } catch (error) {
+        clogging.custom({
+          type: 'error',
+          title: 'ai chat request error',
+          message: error.message,
+        })
+        onError(new Error('ai chat request error'))
+      }
+    },
+
+    // request: async ({ url, data, signal }) => {
+    //   return fetch('http://nse.ai.fat0.qa.nt.ctripcorp.com/assistant/chat', {
+    //     method: 'POST',
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       Accept: 'text/event-stream',
+    //       //业务接口请求头统一加四个参数
+    //       rsk_tenant_token,
+    //       rsk_tenant_id,
+    //       rsk_domain_token,
+    //       rsk_domain_id,
+    //     },
+    //     credentials: 'include',
+
+    //     // body: JSON.stringify(data),
+    //     body: JSON.stringify({
+    //       sessionId: '',
+    //       question: '测试问题',
+    //       questionType: 'all',
+    //     }),
+    //     signal,
+    //   })
     // },
   })
   // Chat messages
-  const { onRequest, messages } = useXChat({
+  const { onRequest, messages, setMessages } = useXChat({
     agent,
     requestFallback: (_, { error }) => {
       if (error.name === 'AbortError') {
@@ -222,39 +294,40 @@ const AIHelper = () => {
         role: 'assistant',
       }
     },
-    transformMessage: (info) => {
-      const { originMessage, chunk } = info || {}
-      let currentContent = ''
-      let currentThink = ''
-      try {
-        if (chunk?.data && !chunk?.data.includes('DONE')) {
-          const message = JSON.parse(chunk?.data)
-          currentThink = message?.choices?.[0]?.delta?.reasoning_content || ''
-          currentContent = message?.choices?.[0]?.delta?.content || ''
-        }
-      } catch (error) {
-        console.error(error)
-      }
+    // transformMessage: (info) => {
+    //   debugger
+    //   // const { originMessage, chunk } = info || {}
+    //   // let currentContent = ''
+    //   // let currentThink = ''
+    //   // try {
+    //   //   if (chunk?.data && !chunk?.data.includes('DONE')) {
+    //   //     const message = JSON.parse(chunk?.data)
+    //   //     currentThink = message?.choices?.[0]?.delta?.reasoning_content || ''
+    //   //     currentContent = message?.choices?.[0]?.delta?.content || ''
+    //   //   }
+    //   // } catch (error) {
+    //   //   console.error(error)
+    //   // }
 
-      let content = ''
+    //   // let content = ''
 
-      if (!originMessage?.content && currentThink) {
-        content = `<think>${currentThink}`
-      } else if (
-        originMessage?.content?.includes('<think>') &&
-        !originMessage?.content.includes('</think>') &&
-        currentContent
-      ) {
-        content = `${originMessage?.content}</think>${currentContent}`
-      } else {
-        content = `${originMessage?.content || ''}${currentThink}${currentContent}`
-      }
+    //   // if (!originMessage?.content && currentThink) {
+    //   //   content = `<think>${currentThink}`
+    //   // } else if (
+    //   //   originMessage?.content?.includes('<think>') &&
+    //   //   !originMessage?.content.includes('</think>') &&
+    //   //   currentContent
+    //   // ) {
+    //   //   content = `${originMessage?.content}</think>${currentContent}`
+    //   // } else {
+    //   //   content = `${originMessage?.content || ''}${currentThink}${currentContent}`
+    //   // }
 
-      return {
-        content: content,
-        role: 'assistant',
-      }
-    },
+    //   return {
+    //     content: content,
+    //     role: 'assistant',
+    //   }
+    // },
     resolveAbortController: (controller) => {
       abortController.current = controller
     },
@@ -323,6 +396,7 @@ const AIHelper = () => {
     }))
 
     try {
+      // const res = await fetchData(ques)
       const res = await fetchData(ques)
       if (res.body) {
         const reader = res.body.getReader()
@@ -335,7 +409,7 @@ const AIHelper = () => {
           const chunks = buffer.split('\n\n')
           buffer = chunks.pop() || ''
           for (const chunk of chunks) {
-            handleData(chunk)
+            // handleData(chunk)
           }
         }
       }
@@ -377,10 +451,39 @@ const AIHelper = () => {
     }
   }
 
+  const fetchData2 = async (userInput) => {
+    try {
+      const res = await fetch('http://nse.ai.fat0.qa.nt.ctripcorp.com/assistant/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream',
+        },
+        body: JSON.stringify({
+          sessionId: '',
+          tenantId: 'finance',
+          riskDomain: 'common',
+          userId: 'alli',
+          question: '测试问题',
+          questionType: 'all',
+        }),
+      })
+      return res
+    } catch (error) {
+      clogging.custom({
+        type: 'error',
+        title: 'eventQuery页面fetchData方法出错',
+        message: error.message,
+      })
+    }
+  }
+
   const handleData = useCallback((chunk) => {
+    debugger
     if (chunk.startsWith('data: ')) {
       const data = chunk.slice(6).trim()
       const obj = JSON.parse(data)
+      debugger
       if (obj.event === 'message') {
         setChat((prev) => ({
           ...prev,
@@ -428,6 +531,8 @@ const AIHelper = () => {
   }
 
   const handleNewChat = () => {
+    setMessages([])
+    sessionIdRef.current = ''
     // setChat((prev) => ({
     //   ...prev,
     //   messages: [],
@@ -582,19 +687,20 @@ const AIHelper = () => {
                     ? { maxHeight: 600, height: '600px', paddingTop: 10 }
                     : { maxHeight: 358, height: '358px', paddingTop: 10 }
                 }
-                items={chat.messages.map(({ id, message, content, status, role }) => {
+                items={messages.map(({ id, message, content, status }) => {
+                  const { answer, role, question } = message || {}
                   return {
                     key: id,
                     loading: status === 'loading',
                     role: role === 'local' ? 'local' : 'ai',
                     content:
                       role === 'local' ? (
-                        content
+                        question
                       ) : (
                         <MarkDown
                           remarkPlugins={[remarkGfm]}
                           rehypePlugins={[rehypeHighlight, rehypeRaw]}>
-                          {content || '正在思考中'}
+                          {answer || '正在思考中'}
                         </MarkDown>
                       ),
                   }
@@ -662,7 +768,12 @@ const AIHelper = () => {
                     )
                   }}
                   onSubmit={(nextContent) => {
-                    onRequest(nextContent)
+                    onRequest({
+                      role: 'local',
+                      sessionId: sessionIdRef.current,
+                      question: nextContent,
+                      questionType: selectedTypeValue,
+                    })
                     setContent('')
 
                     startChat(nextContent)
