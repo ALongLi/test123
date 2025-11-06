@@ -599,7 +599,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="路由节点差异（左生产，右旁路）"
         width={'85%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={visible}>
         <Row gutter={24}>
@@ -706,7 +706,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="深度规则集节点差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setRuleSetVisible(false)
         }}
@@ -842,7 +842,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="决策子流差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setDecisionChildFlowVisible(false)
         }}
@@ -973,7 +973,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="主决策流差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setDecisionFlowVisible(false)
         }}
@@ -1109,7 +1109,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="识别集节点差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setRecognitionSetVisible(false)
         }}
@@ -1218,7 +1218,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="决策指标节点差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setIndicatorVisible(false)
         }}
@@ -1340,7 +1340,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="决策节点差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setDecisionNodeVisible(false)
         }}
@@ -1568,7 +1568,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
       <Drawer
         title="赋值节点差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setAssignVisible(false)
         }}

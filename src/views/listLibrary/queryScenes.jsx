@@ -443,7 +443,7 @@ function TableList(props) {
         labelAlign="left"
         autoFocusFirstInput
         drawerProps={{
-          // destroyOnClose: true,
+          // destroyOnHidden: true,
           onClose: () => {
             drawFormRef.current.resetFields()
             form.resetFields()

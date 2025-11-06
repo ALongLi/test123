@@ -550,7 +550,7 @@ export default function IndicatorRuleCompare({
         <Drawer
           title="路由节点差异（左生产，右旁路）"
           width={'85%'}
-          destroyOnClose={true}
+          destroyOnHidden={true}
           onClose={() => {
             setVisible(false)
           }}
@@ -649,7 +649,7 @@ export default function IndicatorRuleCompare({
         <Drawer
           title="赋值节点差异（左生产，右旁路）"
           width={'70%'}
-          destroyOnClose={true}
+          destroyOnHidden={true}
           onClose={() => {
             setAssignVisible(false)
           }}

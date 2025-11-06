@@ -225,7 +225,7 @@ function DetailsView(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={visible}>
         <Form
@@ -273,7 +273,7 @@ function DetailsView(props) {
       <Drawer
         title="主决策流节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={flowVisible}>
         <Form

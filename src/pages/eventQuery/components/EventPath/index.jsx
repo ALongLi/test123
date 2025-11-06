@@ -956,9 +956,10 @@ export default function Index(props) {
     })
     const isshow = isCanOption(props.roles, ['risk_event_feature:view'])
     return (
-      <div className="traceLoggerBorder"
-      style={{ display: 'block' }}
-      //  style={{ display: isshow ? 'block' : null }}
+      <div
+        className="traceLoggerBorder"
+        style={{ display: 'block' }}
+        //  style={{ display: isshow ? 'block' : null }}
       >
         {dom}
       </div>
@@ -1112,7 +1113,7 @@ export default function Index(props) {
         mask={true}
         forceRender={true}
         onClose={onClose}
-        destroyOnClose={false}
+        destroyOnHidden={false}
         open={drawerSyncVisible}
         // getContainer={false}
         width={800}>
@@ -1154,7 +1155,7 @@ export default function Index(props) {
         mask={false}
         onClose={onClose}
         open={drawerAsyncVisible}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         // getContainer={false}
         width={1200}>
         <Timeline>{dom}</Timeline>
@@ -1228,7 +1229,7 @@ export default function Index(props) {
             mask={true}
             forceRender={true}
             onClose={onClose}
-            destroyOnClose={false}
+            destroyOnHidden={false}
             open={drawerSyncVisible}
             // getContainer={false}
             width={1200}>

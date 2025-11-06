@@ -16,8 +16,13 @@ function index(props) {
               key={i}
               span={2}
               valueType="text"
-              contentStyle={{
-                maxWidth: '80%',
+              // contentStyle={{
+              //   maxWidth: '80%',
+              // }}
+              styles={{
+                content: {
+                  maxWidth: '80%',
+                },
               }}
               ellipsis
               label={item.key}>
