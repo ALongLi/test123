@@ -58,7 +58,7 @@ export const offlineApp = (appId) => {
 //批量上线
 export const batchOnline = (requestBody) => {
   return request({
-    url: `/ppClient/batch/online`,
+    url: `/appClient/batch/online`,
     method: 'POST',
     data:requestBody,
       showMsg: false,
