@@ -1264,7 +1264,14 @@ function Detail(props) {
                 showSearch
                 treeNodeFilterProp="title"
                 allowClear
-                dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                styles={{
+                  popup: {
+                    root: {
+                      maxHeight: 400,
+                      overflow: 'auto',
+                    },
+                  },
+                }}
                 treeData={treeData}
                 placeholder="请选择决策码"
                 multiple

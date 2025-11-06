@@ -66,7 +66,14 @@ function CreateForm(props) {
             rules={[{ required: true, message: '请选择父级分类！' }]}>
             <TreeSelect
               style={{ width: '100%' }}
-              dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 400,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               treeData={levelTwoList}
               showSearch
               treeNodeFilterProp="title"
