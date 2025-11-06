@@ -23,7 +23,6 @@ import styles from './index.module.scss'
 
 import { CodeEditor } from '@/components/CodeEditor'
 import { useSelector } from 'react-redux'
-// import { query } from '@/services/tagManager'
 import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
 import { getDetail } from '@/services/feature-manage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -79,16 +78,6 @@ function Detail(props) {
     return common?.featureList?.featureEnum
   })
 
-  const [scriptInfo, setScriptInfo] = useSetState({
-    sceneType: 'Function',
-    scriptBody: '',
-    scriptNo: '',
-    scriptType: 'JAVA',
-    ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
-    ruleVersion: querystring('ruleVersion', location.href),
-  })
-  const [inputParams, setInputParams] = useState([])
-
   useAsyncEffect(async () => {
     const ruleNo = searchParams.get('ruleNo')
     if (ruleNo) {
@@ -131,86 +120,6 @@ function Detail(props) {
     }
   })
 
-  /**
-   *
-   * @param {String} editorVal  编辑器输入得内容
-   */
-  const onTest = async (editorVal) => {
-    if (formRef.current) {
-      let validateParams = await formRef.current.validateFields([
-        'fname',
-        'funcDesc',
-        'funcName',
-        'scriptBody',
-        'inputs',
-        'returnType',
-      ])
-      console.log(validateParams)
-      setScriptInfo({ scriptBody: editorVal })
-      setScriptInfo({ valueType: validateParams.returnType })
-      setInputParams(validateParams.inputs || [])
-      let res = await compile({
-        ...scriptInfo,
-        scriptBody: editorVal,
-        paramDtoList: validateParams.inputs,
-        valueType: validateParams.returnType,
-      })
-      if (res.code != '0') {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
-        })
-        return false
-      }
-      setIsModalVisible(true)
-      console.log('test', inputParams)
-    }
-  }
-  /**
-   *编译
-   * @param {String} editorVal  编辑器输入得内容
-   */
-  const onCompile = async (editorVal) => {
-    if (formRef.current) {
-      let validateParams = await formRef.current.validateFields([
-        'fname',
-        'funcDesc',
-        'funcName',
-        'scriptBody',
-        'inputs',
-        'returnType',
-      ])
-
-      let res = await compile({
-        ...scriptInfo,
-        scriptBody: editorVal,
-        paramDtoList: validateParams.inputs,
-        valueType: validateParams.returnType,
-      })
-      if (res.code === '0') {
-        message.success('编译成功')
-
-        console.log('compile', validateParams.inputs)
-      } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
-        })
-        // notification['error']({
-        //   message: '编译!!!',
-        //   description: res.message,
-        //   duration: 6,
-        //   key: 'compileError',
-        // })
-      }
-    }
-  }
-
-  // done()
-
-  const [isModalVisible, setIsModalVisible] = useState(false)
 
   return (
     <div className={styles.fmDetails}>
@@ -224,7 +133,6 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
-          comment: '',
         }}>
         <Card title="基础信息">
           <Row>
