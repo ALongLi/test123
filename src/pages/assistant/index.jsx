@@ -11,6 +11,7 @@ import { withNavigation } from '@/components/BasePage'
 import { isTeant } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
 import { useSelector } from 'react-redux'
+import TemplateListModal from './TemplateListModal'
 
 function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
@@ -20,6 +21,7 @@ function Index() {
   const workDomain = getWorkDomain()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [allEnum, setAllEnum] = useState({})
+  const [templateListModalVisible, setTemplateListModalVisible] = useState(false)
   // 批量上下线 --end
   const initColumns = [
     {
@@ -90,11 +92,8 @@ function Index() {
     {
       title: '工作流平台',
       dataIndex: 'workflowPlatform',
-      hideInSearch: true,
-      fieldProps: {
-        options: allEnum.workflowPlatform,
-      },
-
+      valueType: 'select',
+      valueEnum: allEnum.workflowPlatform,
     },
     {
       title: '创建人',
@@ -126,17 +125,17 @@ function Index() {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature_function:view', 'B00000178', 'FP29178'])) {
-          arr.push(
-            <a
-              id="btnDetail"
-              href={`/assistant/type/detailsView?ruleNo=${record.funcName}`}
-              target="_blank"
-              rel="noreferrer">
-              查看
-            </a>
-          )
-        }
+        // if (isCanOption(roles, ['nse_feature_function:view', 'B00000178', 'FP29178'])) {
+        arr.push(
+          <a
+            id="btnDetail"
+            href={`/assistant/type/details?type=view&categoryId=${record.categoryId}`}
+            target="_blank"
+            rel="noreferrer">
+            查看
+          </a>
+        )
+        // }
         return arr
       },
     },
@@ -167,7 +166,7 @@ function Index() {
       res = await batchEnable(selectedRowKeys, value)
     } else if (type === 'delete') {
       // 批量删除
-      console.log('delete')
+      res = await batchDelete(selectedRowKeys)
     }
 
     if (res.code === '0') {
@@ -228,7 +227,7 @@ function Index() {
                     key="add"
                     type="primary"
                     onClick={() => {
-                      window.open(`/assistant/type/details?type=add`)
+                      setTemplateListModalVisible(true)
                     }}>
                     新建
                   </Button>,
@@ -318,7 +317,13 @@ function Index() {
           fullScreen: true,
           setting: true,
           reload: false,
-        }}></ProTable>
+        }} />
+
+
+      <TemplateListModal
+        templateListModalVisible={templateListModalVisible}
+        setTemplateListModalVisible={setTemplateListModalVisible}
+      />
 
     </>
   )

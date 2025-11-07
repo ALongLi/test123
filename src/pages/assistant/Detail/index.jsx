@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
-
 import ProForm, {
   ProFormText,
   ProFormSelect,
@@ -11,13 +10,10 @@ import ProForm, {
 } from '@ant-design/pro-form'
 import { querystring } from '@ctrip/nfes-util'
 import styles from './index.module.scss'
-import { CodeEditor } from '@/components/CodeEditor'
-import { useSelector } from 'react-redux'
-import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
-import { getDetail } from '@/services/feature-manage'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAsyncEffect, useLockFn } from 'ahooks'
+import { useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
-import { getAiEnum, saveCategory, updateCategory } from '@/services/assistant'
+import { getAiEnum, saveCategory, updateCategory, getCategoryDetail, getCategoryTemplateDetail } from '@/services/assistant'
 
 const layout = {
   labelCol: {
@@ -32,26 +28,16 @@ const layout = {
 function Detail(props) {
   const { goto } = props
   const [form] = Form.useForm()
-
   const formRef = useRef()
-
   const [searchParams] = useSearchParams()
-  const [allEnum, setAllEnum] = useState({})
   const type = searchParams.get('type')
+  const templateId = searchParams.get('templateId') //有模板id，则表示从模板中添加分类
+
+
+  const [allEnum, setAllEnum] = useState({})
   const [details, setDetails] = useState({
     workflowPlatform: 'DIFY',
   })
-
-  // useAsyncEffect(async () => {
-  //   const ruleNo = searchParams.get('ruleNo')
-  //   if (ruleNo) {
-  //     const { body } = await view({
-  //       ruleNo,
-  //       ruleVersion: searchParams.get('ruleVersion'),
-  //     })
-  //     form.setFieldsValue({ ...body, comment: '', useContextClass: body.useContextClass || false })
-  //   }
-  // }, [])
 
   useAsyncEffect(async () => {
     // 获取枚举
@@ -59,7 +45,40 @@ function Detail(props) {
     if (code === '0') {
       setAllEnum(body)
     }
+  }, [])
 
+  useAsyncEffect(async () => {
+    // 表明是从编辑/查看页面进入的
+    const categoryId = searchParams.get('categoryId')
+    if (categoryId) {
+      const { code, body } = await getCategoryDetail(categoryId)
+      if (code === '0') {
+        const { workflowConfig, openingQuestions } = body
+        form.setFieldsValue({
+          ...body,
+          ...JSON.parse(workflowConfig),
+          openingQuestions: openingQuestions.map(item => ({ question: item })),
+        })
+      } else {
+        notification['error']({
+          message: '获取详情失败!!!',
+          description: body.message,
+          duration: 5,
+          key: 'error',
+        })
+      }
+    }
+    //  表明是从模板进入的
+    if (templateId) {
+      const { code, body } = await getCategoryTemplateDetail(templateId)
+      if (code === '0') {
+        form.setFieldsValue({
+          categoryName: body.categoryName,
+          description: body.description,
+          openingQuestions: body.openingQuestions.map(item => ({ question: item })),
+        })
+      }
+    }
   }, [])
 
   /**
@@ -77,7 +96,7 @@ function Detail(props) {
       workflowUrl: values.workflowUrl,
       appId: values.appId,
       appSecret: values.appSecret
-    } 
+    }
     values.workflowConfig = JSON.stringify(workflowConfig)
 
     delete values?.workflowUrl
@@ -116,6 +135,7 @@ function Detail(props) {
         form={form}
         formRef={formRef}
         {...layout}
+        readonly={type === 'view'}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
@@ -153,7 +173,7 @@ function Detail(props) {
                 copyIconProps={false}
                 itemRender={({ listDom, action }) => {
                   return (
-                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
                       <div style={{ flex: 1 }}>{listDom}</div>
                       {action}
                     </div>
@@ -261,12 +281,12 @@ function Detail(props) {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit" id="btnSubmit">
+            {type !== 'view' && <Button type="primary" htmlType="submit" id="btnSubmit">
               保存
-            </Button>
+            </Button>}
             <Button
               onClick={() => {
-                goto('/feature-manage/func')
+                goto('/assistant/type')
               }}>
               返回列表页
             </Button>

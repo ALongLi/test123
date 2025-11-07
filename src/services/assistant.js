@@ -52,6 +52,44 @@ export function batchEnable(data, type) {
   })
 }
 
+//批量删除
+export function batchDelete(data) {
+  return post({
+    url: 'category/batch/delete',
+    data,
+    showMsg: true,
+    urlType: 'assistant',
+  })
+}
+
+//获取分类详情
+export function getCategoryDetail(categoryId) {
+  return get({
+    url: `category/${categoryId}`,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
+//获取分类模板列表
+export function getCategoryTemplateList(params) {
+  return post({
+    url: 'category-template/search',
+    params,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
+//获取模板详情
+export function getCategoryTemplateDetail(templateId) {
+  return get({
+    url: `category-template/${templateId}`,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
 export function getAiCategory(params) {
   return get({
     url: 'assistant/chat/category',
@@ -69,6 +107,7 @@ export function getAiChatSession(params) {
     showMsg: true,
   })
 }
+
 
 export function getChatHistoryDetail(sessionId) {
   return get({
