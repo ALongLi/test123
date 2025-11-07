@@ -11,10 +11,13 @@ export function getPageList(data) {
 }
 
 //分类列表
-export function getCategoryList(data){
-return post({
+export function getCategoryList(params) {
+  // 目前后端这个接口的content-type时application/x-www-form-urlencoded
+  // 意味着所有参数都会被编码成key=value的形式，放在url中
+  // 所以不能直接用data传参，需要用params传参
+  return post({
     url: 'category/search',
-    data,
+    params,
     showMsg: true,
     urlType: 'assistant',
   })
@@ -24,6 +27,26 @@ export function getAiEnum(params) {
   return get({
     url: 'common/enums',
     params,
+    showMsg: true,
+    urlType: 'assistant',
+  })
+}
+
+// 批量快捷/取消快捷
+export function batchShortcut(data, type) {
+  return post({
+    url: type ? 'category/batch/set-shortcut' : 'category/batch/unset-shortcut',
+    data,
+    showMsg: true,
+    urlType: 'assistant',
+  })
+}
+
+// 批量启用/禁用
+export function batchEnable(data, type) {
+  return post({
+    url: type ? 'category/batch/enable' : 'category/batch/disable',
+    data,
     showMsg: true,
     urlType: 'assistant',
   })

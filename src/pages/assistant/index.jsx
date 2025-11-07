@@ -1,22 +1,18 @@
-import Apply from '@/components/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
-import { batchAddRelease } from '@/services/feature-manage'
-import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/services/func'
-import { getAiEnum, getCategoryList } from '@/services/assistant'
-import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Tag, Tooltip } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 import { useAsyncEffect } from 'ahooks'
+import { getAiEnum, getCategoryList, batchShortcut, batchEnable, batchDelete } from '@/services/assistant'
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
 import { isTeant } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
 import { useSelector } from 'react-redux'
 
-function Index(props) {
-  const { goto } = props
+function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const actionRef = useRef()
   const formRef = useRef()
@@ -24,8 +20,6 @@ function Index(props) {
   const workDomain = getWorkDomain()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [allEnum, setAllEnum] = useState({})
-  const [batchVisible, setBatchVisible] = useState(false) // 批量上下线
-  const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
   const initColumns = [
     {
@@ -143,50 +137,6 @@ function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
-          // 租户管理没有风险域
-          if (record.isGlobal) {
-            // 系统函数策略平台不能操作
-          } else {
-            if (workDomain == 'common' || isTeant) {
-              arr.push(
-                ...[
-                  <LinkButton
-                    id="btnCopy"
-                    key="copy"
-                    onClick={() => {
-                      window.open(`/assistant/type/details?type=copy&ruleNo=${record.funcName}`)
-                    }}>
-                    复制
-                  </LinkButton>,
-                ]
-              )
-              if (isCanOption(roles, ['B00000074', 'FP31953'])) {
-                arr.push(
-                  <CommonShoping
-                    record={record}
-                    key="shopping"
-                    ruleCartType={'FUNCTION'}
-                    reload={reload}
-                    ruleNo={record?.funcName}
-                  />
-                )
-              }
-            } else if (isCanOption(roles, ['B00000074', 'FP31953'])) {
-              arr.push(
-                ...[
-                  <CommonShoping
-                    record={record}
-                    key="shopping"
-                    ruleCartType={'FUNCTION'}
-                    reload={reload}
-                    ruleNo={record?.funcName}
-                  />,
-                ]
-              )
-            }
-          }
-        }
         return arr
       },
     },
@@ -199,105 +149,44 @@ function Index(props) {
     if (code === '0') {
       setAllEnum(body)
     }
-
   }, [])
 
-  /**
-   * 批量添加到待验证清单
-   */
-  const handleBatchAddRelease = async () => {
-    const param = selectedRowKeys.map((item) => {
-      return {
-        ruleCartType: 'FUNCTION',
-        ruleNo: item,
-      }
-    })
-    Modal.confirm({
-      title: '确认批量添加到待验证清单吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await batchAddRelease(param)
-        if (res.code === '0') {
-          message.success(`批量添加到待验证清单成功${res.body}`)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else {
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
-  /**
-   * 批量申请上线/下线
-   */
-  const handleBatchONOFF = async (val) => {
-    let res = await enableFeatureFunction({
-      ...val,
-      enable: batchType === 'online' ? true : false,
-      funcNames: selectedRowKeys,
-    })
+
+  // 批量操作 -- 快捷/启用/禁用/删除
+  const handleBatch = async (type, value) => {
+    console.log('selectedRowKeys', selectedRowKeys)
+    console.log('type', type)
+    console.log('value', value)
+    let res
+
+    if (type === 'shortcut') {
+      // 批量快捷/取消快捷
+      res = await batchShortcut(selectedRowKeys, value)
+    } else if (type === 'enable') {
+      // 批量启用/禁用
+      res = await batchEnable(selectedRowKeys, value)
+    } else if (type === 'delete') {
+      // 批量删除
+      console.log('delete')
+    }
+
     if (res.code === '0') {
       message.success(res.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
       reload()
-    } else if (res.code == 1) {
-      message.warning(res?.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
+    } else {
+      message.warning(res.message)
     }
+
   }
-  /**
-   * 删除
-   * @param {string} id
-   */
-  const onDelete = () => {
-    Modal.confirm({
-      title: '确认删除吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await deleteFeatureFunction({
-          funcNames: selectedRowKeys,
-        })
-        if (res.code === '0') {
-          message.success(res.message || '删除成功')
-          actionRef.current.reload()
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-        } else {
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
+
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
   }
   const reload = useCallback(() => {
+    setSelectedRowKeys([])
     actionRef.current.reload()
   }, [])
-  const handleOnline = useCallback(() => {
-    setBatchType('online')
-    setBatchVisible(true)
-  }, [])
-  const handleOffline = useCallback(() => {
-    setBatchType('offline')
-    setBatchVisible(true)
-  }, [])
+
   return (
     <>
       <ProTable
@@ -329,41 +218,30 @@ function Index(props) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (
-              isCanOption(roles, [
-                'nse_feature_function:edit',
-                'nse_feature_function:view',
-                'FP29179',
-                'B00000179',
-              ])
-            ) {
-              if (workDomain == 'common' || isTeant) {
-                arr.push(
-                  ...[
-                    ...dom.reverse(),
-                    <Button
-                      id="btnAdd"
-                      icon={<PlusOutlined />}
-                      key="add"
-                      type="primary"
-                      onClick={() => {
-                        window.open(`/assistant/type/details?type=add`)
-                      }}>
-                      新建
-                    </Button>,
-                  ]
-                )
-              } else {
-                return [...dom.reverse()]
-              }
+            if (workDomain == 'common' || isTeant) {
+              arr.push(
+                ...[
+                  ...dom.reverse(),
+                  <Button
+                    id="btnAdd"
+                    icon={<PlusOutlined />}
+                    key="add"
+                    type="primary"
+                    onClick={() => {
+                      window.open(`/assistant/type/details?type=add`)
+                    }}>
+                    新建
+                  </Button>,
+                ]
+              )
+            } else {
+              return [...dom.reverse()]
             }
+
             return arr
           },
         }}
         manualRequest={false}
-        // scroll={{
-        //   x: 1500,
-        // }}
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
@@ -372,37 +250,24 @@ function Index(props) {
           }),
         }}
         tableAlertRender={false}
-        // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
-        //   <Space size={24}>
-        //     <span>
-        //       已选 {selectedRowKeys.length} 项
-        //       <a style={{ marginLeft: 8 }} onClick={onCleanSelected}>
-        //         取消选择
-        //       </a>
-        //     </span>
-        //   </Space>
-        // )}
         toolBarRender={() => {
           let arr = []
-          if (
-            isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179']) &&
-            (workDomain == 'common' || isTeant)
-          ) {
+          if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179']) && (workDomain == 'common' || isTeant)) {
             arr.push(
               ...[
                 <Button
                   id="btnBatchOnline"
                   key="show"
                   disabled={selectedRowKeys.length === 0}
-                  onClick={handleOnline}>
-                  批量申请上线
+                  onClick={() => handleBatch('shortcut', true)}>
+                  批量快捷
                 </Button>,
                 <Button
                   id="btnBatchOffline"
                   key="out"
                   disabled={selectedRowKeys.length === 0}
-                  onClick={handleOffline}>
-                  批量申请下线
+                  onClick={() => handleBatch('shortcut', false)}>
+                  取消快捷
                 </Button>,
               ]
             )
@@ -417,8 +282,15 @@ function Index(props) {
                   id="btnBatchPulish"
                   key="add"
                   disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待验证清单
+                  onClick={() => handleBatch('enable', true)}>
+                  批量启用
+                </Button>,
+                <Button
+                  id="btnBatchPulish"
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={() => handleBatch('enable', false)}>
+                  批量禁用
                 </Button>,
               ]
             )
@@ -432,7 +304,7 @@ function Index(props) {
                 id="btnBatchDel"
                 key="del"
                 disabled={selectedRowKeys.length === 0}
-                onClick={onDelete}>
+                onClick={() => handleBatch('delete')}>
                 批量删除
               </Button>
             )
@@ -447,13 +319,7 @@ function Index(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* 批量申请上线/下线 */}
-      <Apply
-        batchVisible={batchVisible}
-        batchType={batchType}
-        setBatchVisible={setBatchVisible}
-        handleBatchONOFF={handleBatchONOFF}
-      />
+
     </>
   )
 }
