@@ -1,37 +1,35 @@
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import { Bubble, Prompts, Sender, useXAgent, useXChat } from '@ant-design/x'
+import { Button, Space, Tag, Tooltip } from 'antd'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './index.scss'
-import { Button, Input, Flex, Space, Tag, Tooltip } from 'antd'
-import { Bubble, Prompts, Sender, useXAgent, useXChat, XRequest } from '@ant-design/x'
 
 import {
-  FullscreenOutlined,
-  CloseOutlined,
-  FullscreenExitOutlined,
-  RobotOutlined,
-  OpenAIOutlined,
-  MenuOutlined,
   ArrowLeftOutlined,
-  UserOutlined,
-  HistoryOutlined,
   AuditOutlined,
   BulbOutlined,
-  PlusOutlined,
+  CloseOutlined,
   DiscordOutlined,
+  FullscreenExitOutlined,
+  FullscreenOutlined,
+  HistoryOutlined,
+  MenuOutlined,
+  PlusOutlined,
 } from '@ant-design/icons'
 import { v4 as uuidv4 } from 'uuid'
 
+import { getAiCategory, getAiChatSession, getChatHistoryDetail } from '@/services/assistant'
+import * as clogging from '@/utils/clogging'
 import Icon from '@ant-design/icons/lib/components/Icon'
+import { useAsyncEffect } from 'ahooks'
+import 'highlight.js/styles/atom-one-dark.css'
+import { throttle, unionBy } from 'lodash-es'
+import MarkDown from 'react-markdown'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
-import MarkDown from 'react-markdown'
-import remarkGfm from 'remark-gfm' // 支持表格、任务列表
-import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import rehypeHighlight from 'rehype-highlight' // 代码高亮
-import 'highlight.js/styles/atom-one-dark.css'
-import { rest, set, throttle, unionBy } from 'lodash-es'
-import * as clogging from '@/utils/clogging'
-import { useAsyncEffect } from 'ahooks'
-import { getAiCategory, getAiChatSession, getChatHistoryDetail } from '@/services/assistant'
+import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
+import remarkGfm from 'remark-gfm' // 支持表格、任务列表
+import { genFullURL } from '@/config/serviceUrl'
 const API_KEY = 'app-aBDIJe3oTPtKqOSKlgZcGLGZ'
 
 const sleep = () => new Promise((resolve) => setTimeout(resolve, 1000))
@@ -175,7 +173,7 @@ const AIHelper = () => {
     // dangerouslyApiKey: `Bearer ${API_KEY}`,
     request: async ({ message }, { onSuccess, onError }) => {
       try {
-        const res = await fetch('http://nse.ai.fat0.qa.nt.ctripcorp.com/assistant/chat', {
+        const res = await fetch(genFullURL('assistant/chat', 'assistant'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
