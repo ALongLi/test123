@@ -217,25 +217,23 @@ function Index() {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (workDomain == 'common' || isTeant) {
-              arr.push(
-                ...[
-                  ...dom.reverse(),
-                  <Button
-                    id="btnAdd"
-                    icon={<PlusOutlined />}
-                    key="add"
-                    type="primary"
-                    onClick={() => {
-                      setTemplateListModalVisible(true)
-                    }}>
-                    新建
-                  </Button>,
-                ]
-              )
-            } else {
-              return [...dom.reverse()]
-            }
+
+            arr.push(
+              ...[
+                ...dom.reverse(),
+                <Button
+                  id="btnAdd"
+                  icon={<PlusOutlined />}
+                  key="add"
+                  type="primary"
+                  onClick={() => {
+                    setTemplateListModalVisible(true)
+                  }}>
+                  新建
+                </Button>,
+              ]
+            )
+
 
             return arr
           },
@@ -251,54 +249,40 @@ function Index() {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179']) && (workDomain == 'common' || isTeant)) {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchOnline"
-                  key="show"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={() => handleBatch('shortcut', true)}>
-                  批量快捷
-                </Button>,
-                <Button
-                  id="btnBatchOffline"
-                  key="out"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={() => handleBatch('shortcut', false)}>
-                  取消快捷
-                </Button>,
-              ]
-            )
-          }
-          if (
-            isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953']) &&
-            (workDomain == 'common' || isTeant)
-          ) {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchPulish"
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={() => handleBatch('enable', true)}>
-                  批量启用
-                </Button>,
-                <Button
-                  id="btnBatchPulish"
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={() => handleBatch('enable', false)}>
-                  批量禁用
-                </Button>,
-              ]
-            )
-          }
-          if (
-            isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600']) &&
-            (workDomain == 'common' || isTeant)
-          ) {
-            arr.push(
+          arr.push(
+            ...[
+              <Button
+                id="btnBatchOnline"
+                key="show"
+                disabled={selectedRowKeys.length === 0}
+                onClick={() => handleBatch('shortcut', true)}>
+                批量快捷
+              </Button>,
+              <Button
+                id="btnBatchOffline"
+                key="out"
+                disabled={selectedRowKeys.length === 0}
+                onClick={() => handleBatch('shortcut', false)}>
+                取消快捷
+              </Button>,
+            ]
+          )
+          arr.push(
+            ...[
+              <Button
+                id="btnBatchPulish"
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={() => handleBatch('enable', true)}>
+                批量启用
+              </Button>,
+              <Button
+                id="btnBatchPulish"
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={() => handleBatch('enable', false)}>
+                批量禁用
+              </Button>,
               <Button
                 id="btnBatchDel"
                 key="del"
@@ -306,8 +290,8 @@ function Index() {
                 onClick={() => handleBatch('delete')}>
                 批量删除
               </Button>
-            )
-          }
+            ]
+          )
           return arr
         }}
         options={{
