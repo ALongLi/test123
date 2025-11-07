@@ -24,7 +24,6 @@ const layout = {
   },
 }
 
-
 function Detail(props) {
   const { goto } = props
   const [form] = Form.useForm()
@@ -128,9 +127,8 @@ function Detail(props) {
     }
   })
 
-
   return (
-    <div className={styles.fmDetails}>
+    <div>
       <ProForm
         form={form}
         formRef={formRef}
@@ -142,7 +140,6 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
-
         }}>
         <Card title="基础信息">
           <Row>
@@ -178,13 +175,12 @@ function Detail(props) {
                       {action}
                     </div>
                   )
-                }}
-              >
+                }}>
                 <ProFormText
                   name="question"
                   placeholder="请输入开场问题"
                   fieldProps={{
-                    style: { width: '100%' }
+                    style: { width: '100%' },
                   }}
                 />
               </ProFormList>
@@ -197,11 +193,9 @@ function Detail(props) {
                 min={1}
                 max={100}
                 fieldProps={{
-                  precision: 0
+                  precision: 0,
                 }}
-                rules={[
-                  { required: true, message: '请输入优先级' },
-                ]}
+                rules={[{ required: true, message: '请输入优先级' }]}
               />
             </Col>
           </Row>
@@ -278,8 +272,7 @@ function Detail(props) {
             )}
           </Row>
         </Card>
-        <div className={styles.fmDetails_footer}>
-          <div className={styles.fmDetails_footer_left}></div>
+        <div className="details_footer">
           <Space size={'large'}>
             {type !== 'view' && <Button type="primary" htmlType="submit" id="btnSubmit">
               保存

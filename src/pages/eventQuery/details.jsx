@@ -778,7 +778,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           {featureTypeShow == 'all' && (
             <Card
               title="全部："
-              bordered={false}
+              variant="borderless"
               style={{
                 marginTop: '20px',
               }}
@@ -980,7 +980,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           {featureTypeShow == 'sync' && (
             <Card
               title="正式："
-              bordered={false}
+              variant="borderless"
               style={{
                 marginTop: '20px',
               }}
@@ -1185,7 +1185,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           {featureTypeShow == 'async' && (
             <Card
               title="异步："
-              bordered={false}
+              variant="borderless"
               style={{
                 marginTop: '20px',
               }}
@@ -1396,7 +1396,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               <Card
                 title={item.flowId + '(' + (item.async ? '观察' : '正式') + ')'}
                 key={item.flowId}
-                bordered={false}
+                variant="borderless"
                 style={{
                   marginTop: '20px',
                 }}>
@@ -1525,7 +1525,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {/* 请求校验 */}
-          <Card title="请求校验" bordered={false} style={{ marginBottom: '20px' }}>
+          <Card title="请求校验" variant="borderless" style={{ marginBottom: '20px' }}>
             {details?.riskFact?.contractValidationResults?.request?.length > 0 ? (
               details.riskFact.contractValidationResults.request.map((contract, contractIndex) => (
                 <Card
@@ -1577,7 +1577,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </Card>
 
           {/* 结果校验 */}
-          <Card title="结果校验" bordered={false}>
+          <Card title="结果校验" variant="borderless">
             {details?.riskFact?.contractValidationResults?.result?.length > 0 ? (
               details.riskFact.contractValidationResults.result.map((contract, contractIndex) => (
                 <Card

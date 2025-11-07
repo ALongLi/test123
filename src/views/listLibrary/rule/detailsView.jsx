@@ -5,10 +5,13 @@ import AuthWrapper from '@/components/AuthWrapper'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import { convertListToMap } from '@/utils/common'
-import { getViewDetail, getViewDetailByVersion, auditAndEnable, ruleCompile } from '@/services/bwlist/rule'
 import {
-  ExclamationCircleOutlined,
-} from '@ant-design/icons'
+  getViewDetail,
+  getViewDetailByVersion,
+  auditAndEnable,
+  ruleCompile,
+} from '@/services/bwlist/rule'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
   const { validityUnits, statusList } = allEnumObj
@@ -23,13 +26,13 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
     {
       title: 'id',
       dataIndex: 'id',
-      hideInTable: true
+      hideInTable: true,
     },
     {
       title: '配置编号',
       dataIndex: 'ruleNo',
       sorter: (a, b) => a.ruleNo.localeCompare(b.ruleNo, 'zh-CN'),
-      render: (_, { ruleNo }) => <Tag color='cyan'>{ruleNo}</Tag>
+      render: (_, { ruleNo }) => <Tag color="cyan">{ruleNo}</Tag>,
     },
     {
       title: '版本号',
@@ -42,7 +45,7 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
       valueType: 'select',
       hideInSearch: true,
       sorter: (a, b) => a.status - b.status,
-      valueEnum: statusEnum
+      valueEnum: statusEnum,
     },
     {
       title: '变更',
@@ -54,9 +57,14 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
       dataIndex: 'validity',
       hideInSearch: true,
       render: (_, { validity, validityUnit }) => {
-        return <>{validity != 0 ? validity : null}{validityUnitsEnum?.[validityUnit]}</>
+        return (
+          <>
+            {validity != 0 ? validity : null}
+            {validityUnitsEnum?.[validityUnit]}
+          </>
+        )
       },
-      sorter: (a, b) => a?.validity - b?.validity
+      sorter: (a, b) => a?.validity - b?.validity,
     },
     {
       title: '更新人',
@@ -68,8 +76,7 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
       title: '上线时间',
       dataIndex: 'releaseTime',
       hideInSearch: true,
-      sorter: (a, b) =>
-        new Date(a?.releaseTime).getTime() - new Date(b?.releaseTime).getTime(),
+      sorter: (a, b) => new Date(a?.releaseTime).getTime() - new Date(b?.releaseTime).getTime(),
     },
     {
       title: '更新时间',
@@ -99,35 +106,41 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
           <AuthWrapper auth={['list_rule:edit', 'B00000203']}>
             <a
               key="edit"
-              onClick={() => { goto(`/bwlist/ruleConfig/detail?type=edit&id=${id}`) }}>
+              onClick={() => {
+                goto(`/bwlist/ruleConfig/detail?type=edit&id=${id}`)
+              }}>
               编辑
             </a>
           </AuthWrapper>
-          {status == '1' &&
+          {status == '1' && (
             <AuthWrapper auth={['list_rule:edit', 'B00000203']}>
               <a
-                onClick={() => { reviewAndEnable(id) }}>
+                onClick={() => {
+                  reviewAndEnable(id)
+                }}>
                 审核并启用
               </a>
             </AuthWrapper>
-          }
+          )}
         </Space>
       ),
     },
   ]
 
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       let res
-      if (id) {//从历史版本点进来
+      if (id) {
+        //从历史版本点进来
         res = await getViewDetailByVersion({ id })
-      } else {//从列表页点进来
+      } else {
+        //从列表页点进来
         res = await getViewDetail({ ruleNo })
       }
 
       const { code, body, message: msg } = res
       if (code == '0') {
-        const newHistories = body?.histories?.map(item => {
+        const newHistories = body?.histories?.map((item) => {
           return {
             comment: item?.comment || '',
             scriptBody: item?.ruleContent || '',
@@ -136,17 +149,17 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
             version: item?.ruleVersion || '',
           }
         })
-        setDetails({ //不同接口的字段名不一样,兼容一下
-          ...id ? body?.ruleHistory : body?.ruleConfig,
+        setDetails({
+          //不同接口的字段名不一样,兼容一下
+          ...(id ? body?.ruleHistory : body?.ruleConfig),
           historyList: newHistories,
           scriptBody: id ? body?.ruleHistory?.ruleContent : body?.ruleConfig?.scriptBody,
         })
         setDataSource(body?.histories)
-        !id ? globalData.current = body?.histories : null
+        !id ? (globalData.current = body?.histories) : null
       } else {
         message.info(msg || '请求出错')
       }
-
     })()
   }, [])
 
@@ -184,16 +197,14 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
   const onCompile = async (editorVal) => {
     const { code, message: msg } = await ruleCompile({
       listNo: details?.listNo,
-      scriptBody: editorVal
+      scriptBody: editorVal,
     })
     code == '0' ? message.success(msg || '编译成功') : message.info(msg || '编译失败')
-
   }
-
 
   return (
     <>
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
@@ -207,7 +218,7 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
               title: '配置编号',
               dataIndex: 'ruleNo',
               copyable: true,
-              render: (_, { ruleNo }) => <Tag color='cyan'>{ruleNo}</Tag>
+              render: (_, { ruleNo }) => <Tag color="cyan">{ruleNo}</Tag>,
             },
             {
               title: '配置描述',
@@ -221,23 +232,29 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
               title: '有效期',
               dataIndex: 'validity',
               render: (_, { validity, validityUnit }) => {
-                return <>{validityUnit != 0 ? validity : null}{validityUnitsEnum[validityUnit]}</>
-              }
+                return (
+                  <>
+                    {validityUnit != 0 ? validity : null}
+                    {validityUnitsEnum[validityUnit]}
+                  </>
+                )
+              },
             },
             {
               title: '版本号',
               dataIndex: 'ruleVersion',
             },
-            id ? {
-              title: '变更描述',
-              dataIndex: 'comment',
-            } : null
-          ]}>
-        </ProDescriptions>
+            id
+              ? {
+                  title: '变更描述',
+                  dataIndex: 'comment',
+                }
+              : null,
+          ]}></ProDescriptions>
       </Card>
       <Card
         title="脚本信息"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -251,40 +268,42 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
           isTestBtnShow={false}
         />
       </Card>
-      {!id && <Card title='版本信息'>
-        <ProTable
-          rowKey="id"
-          dataSource={dataSource}
-          columns={initColumns}
-          search={false}
-          options={{
-            show: false,
-            density: false,
-            fullScreen: false,
-            setting: false,
-            reload: false,
-            search: {
-              onSearch: (value) => {
-                if (!value) {
-                  setDataSource(globalData.current)
-                } else {
-                  let globalCartQuery = dataSource.filter((item, index) => {
-                    let isCheck = false
-                    for (let key in item) {
-                      if (String(item[key]).indexOf(value) > -1) {
-                        isCheck = true
+      {!id && (
+        <Card title="版本信息">
+          <ProTable
+            rowKey="id"
+            dataSource={dataSource}
+            columns={initColumns}
+            search={false}
+            options={{
+              show: false,
+              density: false,
+              fullScreen: false,
+              setting: false,
+              reload: false,
+              search: {
+                onSearch: (value) => {
+                  if (!value) {
+                    setDataSource(globalData.current)
+                  } else {
+                    let globalCartQuery = dataSource.filter((item, index) => {
+                      let isCheck = false
+                      for (let key in item) {
+                        if (String(item[key]).indexOf(value) > -1) {
+                          isCheck = true
+                        }
                       }
-                    }
-                    return isCheck
-                  })
+                      return isCheck
+                    })
 
-                  setDataSource(globalCartQuery)
-                }
+                    setDataSource(globalCartQuery)
+                  }
+                },
               },
-            },
-          }}
-        />
-      </Card>}
+            }}
+          />
+        </Card>
+      )}
 
       <div className="details_footer">
         <Space size={'large'}>

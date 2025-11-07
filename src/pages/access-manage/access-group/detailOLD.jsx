@@ -45,7 +45,7 @@ function Detail({ goto, query }) {
   const [showAccessMap, setShowAccessMap] = useState([])
   const [editDetail, setEditDetail] = useState({})
   const param1 = details?.accessGroupMap || {}
-  const {rsk_tenant_id} =  useRouteLoaderData('root-layout') 
+  const {rsk_tenant_id} =  useRouteLoaderData('root-layout')
 
   // 初始化进入页面  获取权限组列表
   useAsyncEffect(async () => {
@@ -69,7 +69,7 @@ function Detail({ goto, query }) {
     form.setFieldsValue({
       ...details,
       ...result,
-      
+
     })
   }, [rsk_tenant_id])
 
@@ -227,7 +227,7 @@ function filterTree(tree, accessIds) {
                   name="accessGroupNum"
                   label="权限组编号"
                   placeholder="请输入"
-                  
+
                   rules={[{ required: true, message: '请输入' }]}
                   disabled={type === 'edit'}
                 />
@@ -247,7 +247,7 @@ function filterTree(tree, accessIds) {
                 name="accessGroupDesc"
                 label="权限组描述"
                 placeholder="请输入"
-               
+
               />
             </Col>
           </Row>
@@ -258,7 +258,7 @@ function filterTree(tree, accessIds) {
               <Card
                 title={
                   <>
-                
+
                   <span style={{
                     fontSize:'20px',fontWeight:600,
                     marginRight:'10px'
@@ -267,15 +267,15 @@ function filterTree(tree, accessIds) {
                   </>
                 }
                 key={groupItem?.code}
-                bordered={false}
-                
-             
+                variant="borderless"
+
+
                 >
                 <FormItem name={groupItem?.code} {...customLayout}>
                   <Checkbox.Group>
                     {groupItem?.children?.map((item, index) => {
                       return (
-                        <Row key={index} gutter={[20,20]} 
+                        <Row key={index} gutter={[20,20]}
                         style={{marginBottom: '20px',borderBottom:'1px solid #ccc'}}>
                           <Col span={24} className="mb-1" key={item.code} data-code={item.code}
                             title={item.code}
@@ -285,7 +285,7 @@ function filterTree(tree, accessIds) {
                             <Checkbox value={item.code}>{item.zhName}</Checkbox>
                             <Tag color='blue'>{groupCheckTypeMap[item?.type]}</Tag>
                             </>
-                            
+
                           </Col>
                           <Col span={2} ></Col>
                           <Col span={20} className="mb-1">

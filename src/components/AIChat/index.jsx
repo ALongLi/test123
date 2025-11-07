@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import './index.scss'
-import { Button, Input, Flex, Space, Tag } from 'antd'
+import { Button, Input, Flex, Space, Tag, Tooltip } from 'antd'
 import { Bubble, Prompts, Sender, useXAgent, useXChat, XRequest } from '@ant-design/x'
 
 import {
@@ -18,6 +18,8 @@ import {
   PlusOutlined,
   DiscordOutlined,
 } from '@ant-design/icons'
+import { v4 as uuidv4 } from 'uuid'
+
 import Icon from '@ant-design/icons/lib/components/Icon'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
@@ -318,7 +320,6 @@ const AIHelper = () => {
       abortController.current = controller
     },
   })
-  console.log('message', messages)
   const getOffset = (e) => {
     const rect = dragDom.current.getBoundingClientRect()
     offset.current = {
@@ -590,7 +591,9 @@ const AIHelper = () => {
                   }
                 />
 
-                <Button type="text" icon={<PlusOutlined />} onClick={handleNewChat} />
+                <Tooltip title="新对话">
+                  <Button type="text" icon={<PlusOutlined />} onClick={handleNewChat} />
+                </Tooltip>
               </div>
               <span className="chat-body-head-title">{chatUITypeEnum[chatUIType].title}</span>
               <div>
@@ -698,7 +701,7 @@ const AIHelper = () => {
                 items={messages.map(({ id, message, content, status }) => {
                   const { answer, role, question, messageId } = message || {}
                   return {
-                    key: messageId,
+                    key: uuidv4(),
                     loading: status === 'loading',
                     role: role === 'local' ? 'local' : 'ai',
                     content:
