@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import './index.scss'
-import { Button, Input, Flex, Space, Tag } from 'antd'
+import { Button, Input, Flex, Space, Tag, Tooltip } from 'antd'
 import { Bubble, Prompts, Sender, useXAgent, useXChat, XRequest } from '@ant-design/x'
 
 import {
@@ -318,7 +318,6 @@ const AIHelper = () => {
       abortController.current = controller
     },
   })
-  console.log('message', messages)
   const getOffset = (e) => {
     const rect = dragDom.current.getBoundingClientRect()
     offset.current = {
@@ -590,7 +589,9 @@ const AIHelper = () => {
                   }
                 />
 
-                <Button type="text" icon={<PlusOutlined />} onClick={handleNewChat} />
+                <Tooltip title="新对话">
+                  <Button type="text" icon={<PlusOutlined />} onClick={handleNewChat} />
+                </Tooltip>
               </div>
               <span className="chat-body-head-title">{chatUITypeEnum[chatUIType].title}</span>
               <div>

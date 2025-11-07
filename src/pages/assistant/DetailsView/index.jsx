@@ -99,7 +99,7 @@ const DetailsView = () => {
 
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
