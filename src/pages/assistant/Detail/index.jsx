@@ -102,7 +102,6 @@ function Detail(props) {
     delete values?.apiKey
     delete values?.appId
     delete values?.appSecret
-    debugger
     let res
     if (type == 'edit') {
       res = await updateCategory({
@@ -113,7 +112,7 @@ function Detail(props) {
         ...values,
       })
     }
-    // return
+
     if (res.code === '0') {
       message.success('保存成功')
       goto('/assistant/type')

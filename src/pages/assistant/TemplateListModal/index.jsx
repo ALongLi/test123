@@ -3,13 +3,16 @@ import { PlusOutlined } from '@ant-design/icons'
 import { useState, useEffect, useRef } from 'react'
 import { getCategoryTemplateList } from '@/services/assistant'
 
-export default function TemplateListModal({ templateListModalVisible, setTemplateListModalVisible }) {
+export default function TemplateListModal({ valueEnum, templateListModalVisible, setTemplateListModalVisible }) {
   const [dataList, setDataList] = useState([])
   const [loading, setLoading] = useState(false)
   const [pageNo, setPageNo] = useState(1)
   const [totalResults, setTotalResults] = useState(0)
   const scrollRef = useRef(null)
   const pageSize = 5
+
+  // 统一使用蓝色主题
+  const primaryColor = '#1890ff'
 
   // 获取模板列表
   const fetchTemplateList = async (page) => {
@@ -61,7 +64,7 @@ export default function TemplateListModal({ templateListModalVisible, setTemplat
 
   return (
     <Modal
-      title="选择模板"
+      title="添加分类"
       width={800}
       open={templateListModalVisible}
       onCancel={() => setTemplateListModalVisible(false)}
@@ -83,10 +86,13 @@ export default function TemplateListModal({ templateListModalVisible, setTemplat
               hoverable
               style={{
                 cursor: 'pointer',
-                height: '250px',
+                height: '200px',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center'
+                justifyContent: 'center',
+                background: 'linear-gradient(135deg,rgba(102, 126, 234, 0.34) 0%,rgb(135, 173, 221) 100%)',
+                border: 'none',
+                transition: 'all 0.3s ease'
               }}
               bodyStyle={{
                 padding: '16px',
@@ -100,9 +106,26 @@ export default function TemplateListModal({ templateListModalVisible, setTemplat
                 window.open(`/assistant/type/details?type=add`)
               }}
             >
-              <PlusOutlined style={{ fontSize: '48px', color: '#1890ff', marginBottom: '16px' }} />
-              <div style={{ fontSize: '16px', fontWeight: 500, color: '#333' }}>
+              <div 
+                style={{ 
+                  width: '80px',
+                  height: '80px',
+                  borderRadius: '50%',
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: '16px',
+                  backdropFilter: 'blur(10px)'
+                }}
+              >
+                <PlusOutlined style={{ fontSize: '36px', color: '#fff' }} />
+              </div>
+              <div style={{ fontSize: '16px', fontWeight: 600, color: '#fff' }}>
                 自定义分类
+              </div>
+              <div style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.8)', marginTop: '8px' }}>
+                创建新的分类模板
               </div>
             </Card>
           </Col>
@@ -114,15 +137,99 @@ export default function TemplateListModal({ templateListModalVisible, setTemplat
                 hoverable
                 style={{
                   cursor: 'pointer',
-                  height: '250px'
+                  height: '200px',
+                  transition: 'all 0.3s ease',
+                  position: 'relative',
+                  overflow: 'hidden'
                 }}
-                bodyStyle={{ padding: '16px' }}
+                bodyStyle={{ 
+                  padding: '20px',
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column'
+                }}
                 onClick={() => {
                   window.open(`/assistant/type/details?type=add&templateId=${item.id}`)
                 }}
               >
-                <div style={{ fontSize: '14px', fontWeight: 500 }}>
-                  {item.categoryName}
+                {/* 背景装饰 */}
+                <div 
+                  style={{ 
+                    position: 'absolute',
+                    top: '-20px',
+                    right: '-20px',
+                    width: '80px',
+                    height: '80px',
+                    borderRadius: '50%',
+                    background: primaryColor,
+                    opacity: 0.08
+                  }}
+                />
+                
+                {/* 分类名称 - 带颜色块 */}
+                <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px' }}>
+                  <div 
+                    style={{ 
+                      width: '4px',
+                      height: '18px',
+                      backgroundColor: primaryColor,
+                      marginRight: '10px',
+                      borderRadius: '2px'
+                    }}
+                  />
+                  <div 
+                    style={{ 
+                      fontSize: '16px', 
+                      fontWeight: 600,
+                      color: '#262626',
+                      flex: 1,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    {item.categoryName}
+                  </div>
+                </div>
+                
+                {/* 描述信息 */}
+                <div 
+                  style={{ 
+                    fontSize: '13px',
+                    color: '#8c8c8c',
+                    lineHeight: '1.6',
+                    flex: 1,
+                    overflow: 'hidden',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 3,
+                    WebkitBoxOrient: 'vertical',
+                    marginBottom: '12px'
+                  }}
+                >
+                  {item.description || '暂无描述'}
+                </div>
+                
+                {/* 底部标签 */}
+                <div 
+                  style={{ 
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    marginTop: 'auto'
+                  }}
+                >
+                  <span 
+                    style={{ 
+                      fontSize: '12px',
+                      color: primaryColor,
+                      backgroundColor: `${primaryColor}15`,
+                      padding: '4px 12px',
+                      borderRadius: '12px',
+                      fontWeight: 500
+                    }}
+                  >
+                    {valueEnum.workflowPlatform?.[item?.workflowPlatform]?.text || item?.workflowPlatform || '未知平台'}
+                  </span>
                 </div>
               </Card>
             </Col>

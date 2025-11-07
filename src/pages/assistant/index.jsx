@@ -323,6 +323,7 @@ function Index() {
       <TemplateListModal
         templateListModalVisible={templateListModalVisible}
         setTemplateListModalVisible={setTemplateListModalVisible}
+        valueEnum={allEnum.workflowPlatform}
       />
 
     </>
