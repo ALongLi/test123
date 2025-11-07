@@ -5,7 +5,7 @@ import {
   ZoomOutOutlined,
 } from '@ant-design/icons'
 import { ToolBar } from '@antv/g6'
-import ReactDOM from 'react-dom'
+import ReactDOM from 'react-dom/client'
 
 export function customizedToolBar(flowContainer) {
   const toolContainer = document.createElement('div')

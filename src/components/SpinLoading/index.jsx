@@ -1,4 +1,4 @@
-import ReactDOM from 'react-dom'
+import ReactDOM from 'react-dom/client'
 import { Spin } from 'antd'
 import './index.scss'
 
@@ -8,9 +8,9 @@ function Loading(props = {}) {
 }
 
 // 显示loading
-function showLoading(param={}) {
-  const {tip='',size=''}=param
-  const spinParam={tip:tip ||'加载中',size:size || 'large'}
+function showLoading(param = {}) {
+  const { tip = '', size = '' } = param
+  const spinParam = { tip: tip || '加载中', size: size || 'large' }
   let dom = document.createElement('div')
   dom.setAttribute('id', 'loading-comp')
   dom.setAttribute('class', 'loading-comp')

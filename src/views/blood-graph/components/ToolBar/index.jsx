@@ -9,7 +9,7 @@ import {
   ColumnHeightOutlined,
   SearchOutlined,
 } from '@ant-design/icons'
-import ReactDOM from 'react-dom'
+import ReactDOM from 'react-dom/client'
 
 export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow) {
   const toolContainer = document.createElement('div')
