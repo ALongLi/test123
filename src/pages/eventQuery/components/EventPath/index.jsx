@@ -1175,7 +1175,7 @@ export default function Index(props) {
           <FastRule {...props} />
           <Card
             title="深度识别"
-            bordered={false}
+            variant="borderless"
             style={{
               marginTop: '20px',
             }}>

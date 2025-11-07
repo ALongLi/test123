@@ -150,7 +150,7 @@ const DetailsView = () => {
       </Card>
       <Card
         title="入参信息"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -210,7 +210,7 @@ const DetailsView = () => {
       {!details.isGlobal && (
         <Card
           title="脚本信息"
-          bordered={false}
+          variant="borderless"
           style={{
             marginTop: '20px',
           }}>

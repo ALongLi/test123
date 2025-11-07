@@ -156,7 +156,7 @@ export default function DetailsView(props) {
       delList,
       ...matrixData,
     })
-    if (code =='0') {
+    if (code == '0') {
       actionRef.current.reload()
       message.success('操作成功')
       goto('/decision-table')
@@ -171,7 +171,7 @@ export default function DetailsView(props) {
 
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           labelStyle={{
             width: '120px',
@@ -216,7 +216,7 @@ export default function DetailsView(props) {
             }
           />
         }
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -363,7 +363,7 @@ export default function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TABLE"
         ruleNo={details.decisionName}
-        editAuth={isCanOption(roles, ['nse_decision_table:edit','B00000102'])}
+        editAuth={isCanOption(roles, ['nse_decision_table:edit', 'B00000102'])}
       />
 
       <Import

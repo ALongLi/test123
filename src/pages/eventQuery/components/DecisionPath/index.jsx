@@ -1059,7 +1059,7 @@ export default function Index(props) {
           )}
 
           {!noDomainAuth && (
-            <Card title="基础信息" bordered={false}>
+            <Card title="基础信息" variant="borderless">
               <ProDescriptions
                 dataSource={descObj}
                 column={node?.typeCode == 'SELECT' ? 4 : 3}
@@ -1120,7 +1120,7 @@ export default function Index(props) {
                   ruleHit={ruleHit}
                 />
               }
-              bordered={false}>
+              variant="borderless">
               {/* {node?.typeCode != 'RL' && node?.typeCode != 'DR' && node?.typeCode != 'DI' && ( */}
 
               <div
@@ -1205,7 +1205,7 @@ export default function Index(props) {
             </Card>
           )}
           {riskObj && node?.typeCode != 'DR' && (
-            <Card title="决策信息" bordered={false}>
+            <Card title="决策信息" variant="borderless">
               <ProDescriptions
                 dataSource={riskObj}
                 column={3}
@@ -1230,7 +1230,7 @@ export default function Index(props) {
             </Card>
           )}
           {riskObj && node?.typeCode == 'DR' && (
-            <Card title="决策信息" bordered={false}>
+            <Card title="决策信息" variant="borderless">
               <ProDescriptions
                 dataSource={riskObj}
                 column={3}

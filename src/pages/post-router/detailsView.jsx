@@ -5,38 +5,23 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 后置路由-详情
  */
-import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  message,
-  Modal,
-  Select,
-  Space,
-  Button,
-  Spin,
-  Switch,
-  Tabs,
-  notification,
-} from 'antd'
-import ProDescriptions from '@ant-design/pro-descriptions'
+import { Button, Card, Col, Form, message, Modal, Row, Select, Space } from 'antd'
+import { useRef, useState } from 'react'
 
-import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { CodeEditor } from '@/components/CodeEditor'
-import { compile, parse } from '@/services/script'
-import { useSelector } from 'react-redux'
-import { save, getDetail } from '@/services/post-routing'
+import CommonHistoryList from '@/components/CommonHistoryList'
 import { ModalTest } from '@/components/ScriptTest/index'
 import TabItem from '@/pages/basicconfig/eventpoint/editNormalizeRule/components/TabItem'
-import { useAsyncEffect, useSetState } from 'ahooks'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
-import CommonHistoryList from '@/components/CommonHistoryList'
+import { getDetail, save } from '@/services/post-routing'
+import { compile, parse } from '@/services/script'
 import { getAuthDomainKey } from '@/utils'
-import { getCookie, querystring } from '@ctrip/nfes-util'
 import { isCanOption } from '@/utils/member'
+import ProForm, { ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { getCookie } from '@ctrip/nfes-util'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import { useSelector } from 'react-redux'
 
 // import './index.less'
 const FormItem = Form.Item
@@ -221,33 +206,6 @@ function Index(props) {
   }
   return (
     <div>
-      {/* <Card title="基本信息" bordered={false}>
-        <ProDescriptions
-          labelStyle={{
-            width: '120px',
-            justifyContent: 'flex-end',
-          }}
-          dataSource={details}
-          column={1}
-          columns={[
-            {
-              title: '名称',
-              dataIndex: 'ruleNo',
-              copyable: true,
-            },
-            {
-              title: '接入点',
-              dataIndex: 'epNo',
-              ellipsis: true,
-              valueEnum: scenes.map,
-            },
-            {
-              title: '场景',
-              dataIndex: 'sceneCodes',
-              valueType: 'select',
-            },
-          ]}></ProDescriptions>
-      </Card> */}
       <ProForm
         form={form}
         formRef={formRef}
@@ -285,7 +243,7 @@ function Index(props) {
                     // console.log("list--",list,map)
                     // setScenes({list,map})
                   }}
-                // disabled={epNo}
+                  // disabled={epNo}
                 >
                   {eventPointSelect?.map((v) => {
                     return (

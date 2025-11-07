@@ -444,7 +444,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息(识别子流)" bordered={false}>
+      <Card title="基本信息(识别子流)" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
