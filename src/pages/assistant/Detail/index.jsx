@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
+import { Form, Card, Row, Col, Space, Button, message, notification, Modal, Tooltip } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormText,
   ProFormSelect,
@@ -199,7 +200,23 @@ function Detail(props) {
             </Col>
           </Row>
         </Card>
-        <Card title="授权配置">
+        <Card
+          title={
+            <span>
+              授权配置
+              <Tooltip title="点击跳转帮助文档">
+                <QuestionCircleOutlined
+                  style={{
+                    marginLeft: '8px',
+                    cursor: 'pointer',
+                    fontSize: '14px'
+                  }}
+                  onClick={() => window.open('https://trip.larkenterprise.com/wiki/CTcbwdGxEiALX3kPCfCcWuC4nhh', '_blank')}
+                />
+              </Tooltip>
+            </span>
+          }
+        >
           <Row>
             <Col span={24}>
               <ProFormSelect
