@@ -90,7 +90,7 @@ export default function TemplateListModal({ valueEnum, templateListModalVisible,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'linear-gradient(135deg,rgba(102, 126, 234, 0.34) 0%,rgb(135, 173, 221) 100%)',
+                background: 'linear-gradient(135deg,rgba(102, 126, 234, 0.34) 0%,rgb(169, 200, 238) 100%)',
                 border: 'none',
                 transition: 'all 0.3s ease'
               }}
@@ -123,9 +123,6 @@ export default function TemplateListModal({ valueEnum, templateListModalVisible,
               </div>
               <div style={{ fontSize: '16px', fontWeight: 600, color: '#fff' }}>
                 自定义分类
-              </div>
-              <div style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.8)', marginTop: '8px' }}>
-                创建新的分类模板
               </div>
             </Card>
           </Col>
