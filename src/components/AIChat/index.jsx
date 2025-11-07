@@ -676,7 +676,7 @@ const AIHelper = () => {
                             },
                           }
                         })
-                        debugger
+                        sessionIdRef.current = sessionId
                         setMessages(list)
 
                         setChatUIType('chatting')
