@@ -6,17 +6,14 @@ import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/ser
 import { getAiEnum, getCategoryList } from '@/services/assistant'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal } from 'antd'
+import { Button, message, Modal, Tag, Tooltip } from 'antd'
 import { useCallback, useRef, useState } from 'react'
-
+import { useAsyncEffect } from 'ahooks'
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
 import { isTeant } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
-import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
-import { render } from 'react-dom'
-import { hide } from '@antv/g2/lib/utils/style'
 
 function Index(props) {
   const { goto } = props
@@ -24,11 +21,10 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
 
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const workDomain = getWorkDomain()
-
-  // 批量上下线
-  const [batchVisible, setBatchVisible] = useState(false)
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [allEnum, setAllEnum] = useState({})
+  const [batchVisible, setBatchVisible] = useState(false) // 批量上下线
   const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
   const initColumns = [
@@ -37,11 +33,6 @@ function Index(props) {
       dataIndex: 'categoryId',
       hideInSearch: true,
       hideInTable: true
-    },
-    {
-      title: '分类编码',
-      dataIndex: 'categoryCode',
-      hideInSearch: true,
     },
     {
       title: '分类名称',
@@ -55,8 +46,27 @@ function Index(props) {
       title: '开场问题',
       dataIndex: 'openingQuestions',
       hideInSearch: true,
+      ellipsis: true,
       render: (_, record) => {
-        return record?.openingQuestions.join('、')
+        const questions = record?.openingQuestions || []
+        return (
+          <Tooltip
+            placement="topLeft"
+            color="green"
+            title={
+              <div style={{ maxWidth: 400 }}>
+                {questions.map((question, index) => (
+                  <div key={index} style={{ marginBottom: index < questions.length - 1 ? 8 : 0 }}>
+                    {index + 1}. {question}
+                  </div>
+                ))}
+              </div>
+            }
+            overlayStyle={{ maxWidth: 500 }}
+          >
+            <span>{questions.join('、')}</span>
+          </Tooltip>
+        )
       }
     },
     {
@@ -67,16 +77,30 @@ function Index(props) {
     {
       title: '状态',
       dataIndex: 'status',
+      valueType: 'select',
+      width: 100,
+      valueEnum: {
+        enabled: { text: '启用', status: 'Success' },
+        disabled: { text: '禁用', status: 'Error' },
+      },
     },
     {
       title: '快捷入口',
       dataIndex: 'showShortcut',
-      
+      width: 100,
+      valueEnum: {
+        true: { text: '是' },
+        false: { text: '否' },
+      },
     },
     {
       title: '工作流平台',
       dataIndex: 'workflowPlatform',
       hideInSearch: true,
+      fieldProps: {
+        options: allEnum.workflowPlatform,
+      },
+
     },
     {
       title: '创建人',
@@ -85,7 +109,7 @@ function Index(props) {
     },
     {
       title: '创建时间',
-      dataIndex: 'createAt',
+      dataIndex: 'createdAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
@@ -167,6 +191,16 @@ function Index(props) {
       },
     },
   ]
+
+  // 获取枚举
+  useAsyncEffect(async () => {
+    // 获取枚举
+    const { code, body } = await getAiEnum()
+    if (code === '0') {
+      setAllEnum(body)
+    }
+
+  }, [])
 
   /**
    * 批量添加到待验证清单
