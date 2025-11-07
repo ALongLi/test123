@@ -47,7 +47,8 @@ export function customizedToolBar(flowContainer) {
 
         // 使用 ReactDOM 渲染图标
         const iconContainer = document.createElement('div')
-        ReactDOM.render(icon, iconContainer)
+        // ReactDOM.render(icon, iconContainer)
+        ReactDOM.createRoot(iconContainer).render(<>{icon}</>)
 
         // 绑定点击事件
         btn.addEventListener('click', () => {

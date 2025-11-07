@@ -18,6 +18,8 @@ import {
   PlusOutlined,
   DiscordOutlined,
 } from '@ant-design/icons'
+import { v4 as uuidv4 } from 'uuid'
+
 import Icon from '@ant-design/icons/lib/components/Icon'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
@@ -699,7 +701,7 @@ const AIHelper = () => {
                 items={messages.map(({ id, message, content, status }) => {
                   const { answer, role, question, messageId } = message || {}
                   return {
-                    key: messageId,
+                    key: uuidv4(),
                     loading: status === 'loading',
                     role: role === 'local' ? 'local' : 'ai',
                     content:
