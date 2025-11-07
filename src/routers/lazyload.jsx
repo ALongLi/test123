@@ -10,7 +10,7 @@ export const lazyLoad = (path) => {
         <>
           <Loading />
           <div className="inline-grid	 justify-items-center items-center	h-full w-full text-center">
-            <Spin size="large">测试问题</Spin>
+            <Spin size="large"></Spin>
           </div>
         </>
       }>
