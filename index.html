@@ -24,18 +24,26 @@
       bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
       slef: 'http://nse.fws.qa.nt.ctripcorp.com',
       clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
-      default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
-      lark: "http://nse.lark.platform.fat78.qa.nt.ctripcorp.com"
+       lark: "http://nse.lark.platform.fat78.qa.nt.ctripcorp.com",
+      default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com'
     }
-  if (subEnv && env === 'fws') {
     for (const key in DOMAIN_MAP_DATA) {
-      DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
-        '.fws.',
-        '.' + subEnv.toLowerCase() + '.'
-      )
+      if (subEnv && env == 'fws') {
+        DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
+          '.fws.',
+          '.' + subEnv.toLocaleLowerCase() + '.'
+        )
+      }
+      for (const key in DOMAIN_MAP_DATA) {
+        if (subEnv && env == 'fws') {
+          DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
+            '.fws.',
+            '.' + subEnv.toLocaleLowerCase() + '.'
+          )
+        }
+      }
+      window.DOMAIN_MAP = DOMAIN_MAP_DATA
     }
-  }
-  window.DOMAIN_MAP = DOMAIN_MAP_DATA
     var port = window.location.port
     // if (/\d+/.test(port)) {
     // // 本地调生产环境
@@ -74,7 +82,6 @@
 
     // DOMAIN_MAP
   </script>
- 
   <script>
     var envPro = /envObj=pro/.test(location.search)
     if (envPro) {
@@ -89,8 +96,8 @@
         bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
         slef: 'http://nse.risk.ctripcorp.com',
         clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-        default: 'http://nseconfig.backend.risk.ctripcorp.com',
-         lark: 'http://nse.lark.platform.risk.ctripcorp.com'
+         lark: "http://nse.lark.platform.risk.ctripcorp.com",
+        default: 'http://nseconfig.backend.risk.ctripcorp.com'
       }
     }
   </script>
