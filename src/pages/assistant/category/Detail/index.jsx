@@ -160,7 +160,7 @@ function Detail(props) {
             </Col>
 
             <Col span={24}>
-              <ProFormText
+              <ProFormTextArea
                 name="description"
                 label="分类描述"
                 placeholder="请输入分类描述"
@@ -228,17 +228,17 @@ function Detail(props) {
               <ProFormSelect
                 name="workflowPlatform"
                 label="工作流平台"
-                placeholder="请选择返回类型"
+                placeholder="请选择工作流平台"
                 valueEnum={allEnum.workflowPlatform}
-                rules={[{ required: true, message: '请选择返回类型' }]}
+                rules={[{ required: true, message: '请选择工作流平台' }]}
               />
             </Col>
             <Col span={24}>
               <ProFormText
                 name="workflowUrl"
                 label="工作流地址"
-                placeholder="请输入函数描述"
-                rules={[{ required: true, message: '请输入函数描述' }]}
+                placeholder="请输入工作流地址"
+                rules={[{ required: true, message: '请输入工作流地址' }]}
               />
             </Col>
             <ProFormDependency name={['workflowPlatform']}>
