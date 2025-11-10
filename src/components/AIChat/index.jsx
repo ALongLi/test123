@@ -504,12 +504,13 @@ const AIHelper = () => {
     const obj = {}
     body.forEach((item) => {
       obj[item.categoryId] = item
-      if (item.showshortcut) {
+      if (item.showShortcut) {
         qucikList.push(item)
       }
     })
     allTypeObjRef.current = obj
     defaultTypeListRef.current = qucikList
+    debugger
     setQuickTypeList(qucikList)
     setTypeList(body)
   }, [])
