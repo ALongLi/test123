@@ -298,17 +298,17 @@ const tenantRouteList = [
         id: 'assistant-manage',
         children: [
           {
-            path: 'assistant/type',
+            path: 'assistant/template',
             label: '模板管理',
-            element: lazyLoad(() => import('@/pages/assistant/category')),
+            element: lazyLoad(() => import('@/pages/assistant/template')),
           },
-          {
-            path: 'assistant/type/details',
-            label: '模板详情',
-            element: lazyLoad(() => import('@/pages/assistant/category/Detail')),
-            hidden: true,
-            role: ['nse_feature_function:view', 'B00000179'],
-          },
+          // {
+          //   path: 'assistant/type/details',
+          //   label: '模板详情',
+          //   element: lazyLoad(() => import('@/pages/assistant/category/Detail')),
+          //   hidden: true,
+          //   role: ['nse_feature_function:view', 'B00000179'],
+          // },
         ],
       },
     ],

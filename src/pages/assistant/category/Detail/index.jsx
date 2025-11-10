@@ -37,7 +37,7 @@ function Detail(props) {
 
   const [allEnum, setAllEnum] = useState({})
   const [details, setDetails] = useState({
-    workflowPlatform: 'DIFY',
+    workflowPlatform: 'dify',
   })
 
   useAsyncEffect(async () => {
@@ -89,7 +89,7 @@ function Detail(props) {
     const type = querystring('type', location.href)
     console.log(values)
     values.openingQuestions = values.openingQuestions.map(item => item.question)
-    const workflowConfig = values.workflowPlatform == 'DIFY' ? {
+    const workflowConfig = values.workflowPlatform == 'dify' ? {
       workflowUrl: values.workflowUrl,
       apiKey: values.apiKey
     } : {
