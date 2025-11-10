@@ -3,6 +3,7 @@ import { getQConfig } from '@/services/common'
 import {
   AlignCenterOutlined,
   CheckSquareOutlined,
+  RobotOutlined,
   FunctionOutlined,
   InteractionOutlined,
   MacCommandOutlined,
@@ -289,6 +290,26 @@ const tenantRouteList = [
         role: ['FP35402'],
         element: lazyLoad(() => import('@/pages/strategy-manage/action')),
         icon: <InteractionOutlined />,
+      },
+      {
+        icon: <RobotOutlined />,
+        label: '小助手管理',
+        key: 'assistant-manage',
+        id: 'assistant-manage',
+        children: [
+          {
+            path: 'assistant/type',
+            label: '模板管理',
+            element: lazyLoad(() => import('@/pages/assistant')),
+          },
+          {
+            path: 'assistant/type/details',
+            label: '模板详情',
+            element: lazyLoad(() => import('@/pages/assistant/Detail')),
+            hidden: true,
+            role: ['nse_feature_function:view', 'B00000179'],
+          },
+        ],
       },
     ],
   },

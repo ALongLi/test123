@@ -243,7 +243,7 @@ function Detail(props) {
             </Col>
             <ProFormDependency name={['workflowPlatform']}>
               {({ workflowPlatform }) => {
-                if (workflowPlatform == 'DIFY') {
+                if (workflowPlatform == 'dify') {
                   return (
                     <>
                       <Col span={24}>
