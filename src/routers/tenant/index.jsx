@@ -300,12 +300,12 @@ const tenantRouteList = [
           {
             path: 'assistant/type',
             label: '模板管理',
-            element: lazyLoad(() => import('@/pages/assistant')),
+            element: lazyLoad(() => import('@/pages/assistant/category')),
           },
           {
             path: 'assistant/type/details',
             label: '模板详情',
-            element: lazyLoad(() => import('@/pages/assistant/Detail')),
+            element: lazyLoad(() => import('@/pages/assistant/category/Detail')),
             hidden: true,
             role: ['nse_feature_function:view', 'B00000179'],
           },

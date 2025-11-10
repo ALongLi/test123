@@ -1065,13 +1065,13 @@ const nseRouteList = [
           {
             path: 'assistant/type',
             label: '分类管理',
-            element: lazyLoad(() => import('@/pages/assistant')),
+            element: lazyLoad(() => import('@/pages/assistant/category')),
             role: ['M00000018'],
           },
           {
             path: 'assistant/type/details',
             label: '分类详情',
-            element: lazyLoad(() => import('@/pages/assistant/Detail')),
+            element: lazyLoad(() => import('@/pages/assistant/category/Detail')),
             hidden: true,
             role: ['nse_feature_function:view', 'B00000179'],
           },
