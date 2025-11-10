@@ -1,28 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Button, Space, Tag, Modal, message } from 'antd';
+import { Button,  Tag, Modal, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { useSelector } from 'react-redux';
 import ProTable from '@ant-design/pro-table';
-import { getNewEnumMap } from '@/utils';
 import useUrlState from '@/hooks/useUrlState';
 import { withNavigation } from '@/components/BasePage';
 import AuthWrapper from '@/components/AuthWrapper';
 import Apply from '@/components/Apply';
-import moment from 'moment';
-import{
-    getAppPlatforms,
-    getAppList,
-    updateApp,
-    getAppDetail,
-    onlineApp,
-    offlineApp,
-    batchOnline,
-    batchOffline,
-    createApp
-
-}from'@/services/app-manage'; 
+import{getAppPlatforms,getAppList,onlineApp,offlineApp,batchOnline,batchOffline,}from'@/services/app-manage'; 
 import clogging from '@/utils/clogging'
-const AppManageList = ({ goto, roles }) => {
+const AppManageList = ({ goto}) => {
   const actionRef = useRef();
   const formRef = useRef();
   const [urlState, setUrlState] = useUrlState({});
@@ -36,9 +22,6 @@ const AppManageList = ({ goto, roles }) => {
 //     return common?.eventPointRisk
 //   });
 //   const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList);
-
-
-
  useEffect(() => {
   loadPlatforms();
 }, []);
@@ -56,8 +39,11 @@ const loadPlatforms = async () => {
       setAppStatus(platformEnum);
     }
   } catch (error) {
-    console.error("获取状态枚举失败", error);
-    message.error("获取状态枚举失败");
+    clogging.custom({
+    type: "error",
+    title: "获取状态枚举失败",
+    message: error.message || "获取状态枚举时发生错误"
+    });
   }
 };
 
@@ -72,8 +58,6 @@ const loadPlatforms = async () => {
   const handleView = (record) => {
     goto(`/basicconfig/app-manage/view?id=${record.appId}`); 
   };
-
-
 
   const handlePublish = (record) => {
     Modal.confirm({
@@ -262,7 +246,6 @@ const reload = useCallback(() => {
       align: 'left',
       render: (_, record) => {
         let arr = [];
-        console.log("record",record);
         arr.push(
           <AuthWrapper key="view" auth={['M00000120']}>
             <a onClick={() => handleView(record)}>查看</a>
@@ -346,7 +329,6 @@ const reload = useCallback(() => {
             // 添加搜索参数时增加日志
              if (cleanParams.appId !== undefined && cleanParams.appId !== '') {
       requestParams.appId = cleanParams.appId;
-      console.log('搜索应用ID:', cleanParams.appId);
     }
 
             if (cleanParams.platform !== undefined) requestParams.platform = cleanParams.platform;
@@ -367,15 +349,8 @@ const reload = useCallback(() => {
             }
             
             const response = await getAppList(requestParams);
-            console.log('API响应结构:', response);
             if (response.code === 200 && response.data) {
             const responseData = response.data;
-            if (requestParams.status && responseData.data) {
-                const statusMismatch = responseData.data.filter(item => item.status !== requestParams.status);
-                if (statusMismatch.length > 0) {
-                console.warn('状态筛选可能有问题，返回了不匹配的数据:', statusMismatch);
-                }
-            }
             
             const filteredData = responseData.data || [];
             const totalCount = responseData.totalCount || 0;
@@ -397,9 +372,6 @@ const reload = useCallback(() => {
                 total: totalCount,
             };
             }
-            
-            // 请求失败或数据格式异常
-            console.warn('接口返回格式异常:', response);
             return {
             data: [],
             success: false,
@@ -407,8 +379,11 @@ const reload = useCallback(() => {
             };
             
         } catch (error) {
-            console.error("获取应用列表失败:", error);
-            message.error('获取应用列表失败');
+            clogging.custom({
+            type: "error",
+            title: "获取应用列表失败",
+            message: error.message || "获取应用列表时发生错误"
+            });
             return {
             data: [],
             success: false,

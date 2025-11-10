@@ -1,32 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Select, DatePicker, InputNumber, Button, Card, message, Space,List,Switch,Tag } from 'antd';
+import { Form, Input, Select, Button, Card, message, Space,Tag } from 'antd';
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowLeftOutlined } from '@ant-design/icons';
-import { useSelector } from 'react-redux';
-import { getNewEnumMap } from '@/utils';
-import { getUserByAccount } from '@/services/userGroup';  
 import AuthWrapper from '@/components/AuthWrapper';
-import { PlusOutlined, MinusOutlined, QuestionCircleOutlined, LinkOutlined } from '@ant-design/icons';
-import{
-    getAppPlatforms,
-    getAppList,
-    updateApp,
-    getAppDetail,
-    onlineApp,
-    offlineApp,
-    batchOnline,
-    batchOffline,
-    createApp
-
-}from'@/services/app-manage'; 
-import moment from 'moment';
-
-import { getAllRoleGroup,getAllAccessGroup} from '@/services/userGroup'
+import{updateApp,getAppDetail,onlineApp,createApp}from'@/services/app-manage'; 
 import * as clogging from '@/utils/clogging'
-
-const { Option } = Select;
-const { TextArea } = Input;
 
 const AppManageDetail = () => {
   const navigate = useNavigate();
@@ -34,11 +12,7 @@ const AppManageDetail = () => {
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [contactList, setContactList] = useState([]);
-  const [contactValue, setContactValue] = useState([]);
-  const [platformOptions, setPlatformOptions] = useState([]);
   const [appData, setAppData] = useState(null);
-  let timeout;
 
   // 判断页面模式
   const isView = location.pathname.includes('/view');
@@ -77,13 +51,15 @@ const AppManageDetail = () => {
           appHelpList: appData.appHelpList.split('\n').filter(item => item.trim())
         })
       });
-      console.log('加载的应用数据:', appData);
     } else {
       message.error(response.message || '获取应用信息失败');
     }
   } catch (error) {
-    message.error('获取应用信息失败');
-    console.error('获取应用详情错误:', error);
+    clogging.custom({
+    type: "error",
+    title: "获取应用信息失败",
+    message: error.message
+  });
   } finally {
     setLoading(false);
   }
@@ -91,9 +67,6 @@ const AppManageDetail = () => {
 
  
 
-  const handleContactChange = (newValue) => {
-    setContactValue(newValue);
-  };
 
   // 处理保存
   const handleSave = async () => {
@@ -145,9 +118,17 @@ const submitData = {
        
         } catch (error) {
         if (error.errorFields) {
-            message.error('请检查表单信息');
+        clogging.custom({
+            type: "warning",
+            title: "表单验证失败",
+            message: "请检查表单填写信息"
+        });
         } else {
-            message.error(isEdit ? '更新失败' : '保存失败');
+        clogging.custom({
+            type: "error", 
+            title: isEdit ? "更新失败" : "保存失败",
+            message: error.message || "操作失败，请重试"
+        });
         }
         } finally {
         setLoading(false);
@@ -219,11 +200,19 @@ const submitData = {
         }
       }
     } catch (error) {
-      if (error.errorFields) {
-        message.error('请检查表单信息');
-      } else {
-        message.error('提交审核失败');
-      }
+        if (error.errorFields) {
+        clogging.custom({
+            type: "warning",
+            title: "表单验证失败", 
+            message: "请检查表单填写信息"
+        });
+        } else {
+        clogging.custom({
+            type: "error",
+            title: "提交审核失败",
+            message: error.message || "审核提交过程中发生错误"
+        });
+        }
     } finally {
       setLoading(false);
     }
