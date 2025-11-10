@@ -90,6 +90,46 @@ export function getCategoryTemplateDetail(templateId) {
   })
 }
 
+//模板-批量启用禁用
+export function batchTemplateEnable(data, type) {
+  return post({
+    url: type ? 'category-template/batch/enable' : 'category-template/batch/disable',
+    data,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
+//模板-批量删除
+export function batchTemplateDelete(data) {
+  return post({
+    url: 'category-template/batch/delete',
+    data,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
+//模板--新增
+export function saveCategoryTemplate(data) {
+  return post({
+    url: 'category-template/create',
+    data,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
+//模板--更新
+export function updateCategoryTemplate(data) {
+  return post({
+    url: 'category-template/update',
+    data,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
 export function getAiCategory(params) {
   return get({
     url: 'assistant/chat/category',

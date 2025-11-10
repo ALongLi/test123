@@ -3,8 +3,8 @@ import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Tag, Tooltip } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 import { useAsyncEffect } from 'ahooks'
-import {  batchEnable, batchDelete } from '@/services/assistant'
-import { getAiEnum, getCategoryTemplateList,batchTemplate } from '@/services/assistant'
+import { batchEnable, batchDelete } from '@/services/assistant'
+import { getAiEnum, getCategoryTemplateList, batchTemplateEnable, batchTemplateDelete } from '@/services/assistant'
 import { withNavigation } from '@/components/BasePage'
 import { useSelector } from 'react-redux'
 
@@ -19,7 +19,7 @@ function Index() {
   const initColumns = [
     {
       title: 'id',
-      dataIndex: 'categoryId',
+      dataIndex: 'id',
       hideInSearch: true,
       hideInTable: true
     },
@@ -59,11 +59,6 @@ function Index() {
       }
     },
     {
-      title: '优先级',
-      dataIndex: 'priority',
-      hideInSearch: true,
-    },
-    {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
@@ -71,15 +66,6 @@ function Index() {
       valueEnum: {
         enabled: { text: '启用', status: 'Success' },
         disabled: { text: '禁用', status: 'Error' },
-      },
-    },
-    {
-      title: '快捷入口',
-      dataIndex: 'showShortcut',
-      width: 100,
-      valueEnum: {
-        true: { text: '是' },
-        false: { text: '否' },
       },
     },
     {
@@ -122,7 +108,7 @@ function Index() {
         arr.push(
           <a
             id="btnDetail"
-            href={`/assistant/type/details?type=view&categoryId=${record.categoryId}`}
+            href={`/assistant/template/details?type=view&id=${record.id}`}
             target="_blank"
             rel="noreferrer">
             查看
@@ -131,7 +117,7 @@ function Index() {
         arr.push(
           <a
             id="btnDetail"
-            href={`/assistant/type/details?type=edit&categoryId=${record.categoryId}&templateId=${record.refTemplateId}`}
+            href={`/assistant/template/details?type=edit&id=${record.id}`}
             target="_blank"
             rel="noreferrer">
             编辑
@@ -155,20 +141,14 @@ function Index() {
 
   // 批量操作 -- 快捷/启用/禁用/删除
   const handleBatch = async (type, value) => {
-    console.log('selectedRowKeys', selectedRowKeys)
-    console.log('type', type)
-    console.log('value', value)
     let res
 
-    if (type === 'shortcut') {
-      // 批量快捷/取消快捷
-      res = await batchShortcut(selectedRowKeys, value)
-    } else if (type === 'enable') {
+    if (type === 'enable') {
       // 批量启用/禁用
-      res = await batchEnable(selectedRowKeys, value)
+      res = await batchTemplateEnable(selectedRowKeys, value)
     } else if (type === 'delete') {
       // 批量删除
-      res = await batchDelete(selectedRowKeys)
+      res = await batchTemplateDelete(selectedRowKeys)
     }
 
     if (res.code === '0') {
@@ -192,7 +172,7 @@ function Index() {
     <>
       <ProTable
         headerTitle=""
-        rowKey="categoryId"
+        rowKey="id"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params) => {
@@ -229,7 +209,7 @@ function Index() {
                   key="add"
                   type="primary"
                   onClick={() => {
-                    console.log('新建')
+                    window.open(`/assistant/template/details?type=add`)
                   }}>
                   新建
                 </Button>,
