@@ -135,6 +135,15 @@ function Index() {
             查看
           </a>
         )
+        arr.push(
+          <a
+            id="btnDetail"
+            href={`/assistant/type/details?type=edit&categoryId=${record.categoryId}&templateId=${record.refTemplateId}`}
+            target="_blank"
+            rel="noreferrer">
+            编辑
+          </a>
+        )
         // }
         return arr
       },
@@ -208,7 +217,7 @@ function Index() {
         }}
         columns={initColumns}
         pagination={{
-          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+          pageSize: 50,
         }}
         search={{
           defaultCollapsed: false,

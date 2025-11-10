@@ -31,6 +31,7 @@ function Detail(props) {
   const formRef = useRef()
   const [searchParams] = useSearchParams()
   const type = searchParams.get('type')
+  const categoryId = searchParams.get('categoryId')
   const templateId = searchParams.get('templateId') //有模板id，则表示从模板中添加分类
 
 
@@ -49,7 +50,6 @@ function Detail(props) {
 
   useAsyncEffect(async () => {
     // 表明是从编辑/查看页面进入的
-    const categoryId = searchParams.get('categoryId')
     if (categoryId) {
       const { code, body } = await getCategoryDetail(categoryId)
       if (code === '0') {
@@ -97,7 +97,12 @@ function Detail(props) {
       appId: values.appId,
       appSecret: values.appSecret
     }
-    values.workflowConfig = JSON.stringify(workflowConfig)
+
+    if (templateId) { //有模板id，则表示从模板中添加分类，不保存工作流配置
+      values.refTemplateId = templateId
+    } else {
+      values.workflowConfig = JSON.stringify(workflowConfig)
+    }
 
     delete values?.workflowUrl
     delete values?.apiKey
@@ -107,6 +112,7 @@ function Detail(props) {
     if (type == 'edit') {
       res = await updateCategory({
         ...values,
+        categoryId: categoryId,
       })
     } else {
       res = await saveCategory({
@@ -200,7 +206,7 @@ function Detail(props) {
             </Col>
           </Row>
         </Card>
-        <Card
+        {!templateId && <Card
           title={
             <span>
               授权配置
@@ -287,7 +293,7 @@ function Detail(props) {
               </Col>
             )}
           </Row>
-        </Card>
+        </Card>}
         <div className="details_footer">
           <Space size={'large'}>
             {type !== 'view' && <Button type="primary" htmlType="submit" id="btnSubmit">

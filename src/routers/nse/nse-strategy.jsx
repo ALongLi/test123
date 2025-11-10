@@ -5,6 +5,7 @@ import {
   AimOutlined,
   AlignCenterOutlined,
   BankOutlined,
+  RobotOutlined,
   BlockOutlined,
   BranchesOutlined,
   FunctionOutlined,
@@ -1056,7 +1057,7 @@ const nseRouteList = [
       },
 
       {
-        icon: <ToolOutlined />,
+        icon: <RobotOutlined />,
         label: '小助手管理',
         path: '',
         key: 'assistant-manage',
