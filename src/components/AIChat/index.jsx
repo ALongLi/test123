@@ -495,6 +495,11 @@ const AIHelper = () => {
     // }))
     // conversationId.current = ''
   }
+  useAsyncEffect(async () => {
+    // 切换分类，新对话
+    setMessages([])
+    sessionIdRef.current = ''
+  }, [selectedTypeValue])
 
   useAsyncEffect(async () => {
     const { body } = await getAiCategory()
@@ -718,7 +723,7 @@ const AIHelper = () => {
               />
 
               <div className="relative ant-prompts-container">
-                {promptOpen && (
+                {promptOpen && promptItems.length > 0 && (
                   <Prompts
                     title="🤔 你可能想问:"
                     items={promptItems}
