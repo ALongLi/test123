@@ -100,7 +100,7 @@ const loadPlatforms = async () => {
   };
 
  // 批量申请上线/下线处理函数
-   const handleBatchONOFF = async (val) => {
+   const handleBatchONOFF = async () => {
      try {
        const requestData = selectedRowKeys
     
@@ -157,6 +157,16 @@ const reload = useCallback(() => {
 
 
   const initColumns = [
+       {
+      title: '应用名称',
+      dataIndex: 'appName',
+      hideInSearch: true,
+      width: 120,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+    },
   {
       title: '应用id',
       dataIndex: 'appId',
@@ -170,26 +180,6 @@ const reload = useCallback(() => {
       search: {
     transform: (value) => ({ appId: value }),
   },
-    },
-      {
-      title: '应用secret编号',
-      dataIndex: 'appSecret',
-      width: 120,
-      hideInSearch: true,
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-    },
-         {
-      title: '应用名称',
-      dataIndex: 'appName',
-      hideInSearch: true,
-      width: 120,
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
     },
     {
   title: '状态',
@@ -253,13 +243,11 @@ const reload = useCallback(() => {
         );
     
         // 编辑权限 草稿和审核驳回状态可以编辑
-        if (['draft'].includes(record.status)) {
           arr.push(
             <AuthWrapper key="edit" auth={['M00000120']}>
               <a onClick={() => handleEdit(record)}>编辑</a>
             </AuthWrapper>
           );
-        }
     
         // 上线权限 -待审核状态可以上线
         if (record.status === 'offline') {
