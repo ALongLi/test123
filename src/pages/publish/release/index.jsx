@@ -1712,8 +1712,6 @@ class List extends MyBasePage {
           
           if (rollbackRes?.success) {
             message.success(`批量回滚成功，共回滚 ${rollbackList.length} 个发布单`);
-            
-            // 5. 可以在这里添加回滚成功后的逻辑，比如刷新列表等
             if (this.refreshTable) {
               this.refreshTable(); // 刷新表格数据
             }
@@ -1723,20 +1721,14 @@ class List extends MyBasePage {
           }
           
         } catch (error) {
-          console.error('批量回滚错误:', error);
           message.error('批量回滚操作异常');
         } finally {
           close();
         }
       },
-      onCancel: () => {
-        // 取消操作
-        console.log('用户取消了批量回滚操作');
-      }
     });
     
   } catch (error) {
-    console.error('获取回滚列表异常:', error);
     message.error('获取回滚列表失败，请稍后重试');
   }
 }
