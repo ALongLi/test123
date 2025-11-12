@@ -1712,9 +1712,9 @@ class List extends MyBasePage {
           
           if (rollbackRes?.success) {
             message.success(`批量回滚成功，共回滚 ${rollbackList.length} 个发布单`);
-            if (this.refreshTable) {
-              this.refreshTable(); // 刷新表格数据
-            }
+            //更新列表
+             this.setState({ current: 1 })
+    await this.search(this.state.selectParam, 1, this.state.pageSize)
             
           } else {
             message.error(rollbackRes?.message || '批量回滚失败');
