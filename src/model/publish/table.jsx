@@ -5,6 +5,7 @@ import { dataSourceSelectArr } from '@/config/bypass'
 import './table.ctc.css'
 import './table.less'
 import { isTeant } from '@/utils/index'
+import AuthWrapper from '@/components/AuthWrapper';
 const publishTtitle = isPublishMenu() ? '发布单' : '旁路验证任务'
 
 const list = (publishType) => {
@@ -174,6 +175,7 @@ const list = (publishType) => {
               </Tooltip>
             )}
             {record?.canRollBack===true&& (
+              <AuthWrapper  auth={['M00000122']}>
               <Tooltip
                 title='回滚当前发布单以及之后发布的所有变更。'
               >
@@ -181,6 +183,7 @@ const list = (publishType) => {
                   <a className="batchRollback">批量回滚</a>
                 </Button>
               </Tooltip>
+              </AuthWrapper>
             )}
           </Space>
         </div>
