@@ -151,6 +151,7 @@ const list = (publishType) => {
     list.push({
       title: '操作',
       key: 'action',
+      width:300,
       render: (text, record) => (
         <div className="w140">
           <Space size="middle">
@@ -162,13 +163,22 @@ const list = (publishType) => {
                 <a className="cancelAudit">终止发布</a>
               </Button>
             )}
-            {record?.status === 'PUBLISHED' && publishType === '0' && (
+            {record?.canRollBack===true&& (
               <Tooltip
-                title='仅线上版本可回滚。默认回滚到上一个版本，若无历史版本，则会禁用当前版本。'
+                title='回滚当前发布单。默认将配置回滚到上一个版本，若无历史版本，则会禁用当前版本。'
 
               >
                 <Button type="primary" size="small">
                   <a className="rollback">回滚</a>
+                </Button>
+              </Tooltip>
+            )}
+            {record?.canRollBack===true&& (
+              <Tooltip
+                title='回滚当前发布单以及之后发布的所有变更。'
+              >
+                <Button type="primary" size="small">
+                  <a className="batchRollback">批量回滚</a>
                 </Button>
               </Tooltip>
             )}

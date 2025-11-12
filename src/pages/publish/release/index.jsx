@@ -28,7 +28,7 @@ import {
   UploadBatch,
 } from '@/components/antdView'
 import { uploadFileWithUrl } from '@/utils/file'
-import { checkBeforeReCreate, reCreateAndAddCart } from '@/services/feature-manage'
+import { checkBeforeReCreate, reCreateAndAddCart,quickRollBackFrom,getRequiredRollbackNos } from '@/services/feature-manage'
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
 import { filterRuleGroup } from '@/model/common'
@@ -475,7 +475,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback'].includes(className)) {
+    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback','batchRollback'].includes(className)) {
       return
     }
     let { releaseTar: result } = await this.getReleaseTarList({ releaseTarNo })
@@ -556,6 +556,11 @@ class List extends MyBasePage {
     if (className == 'rollback') {
       if (publishType === '0') {
         this.onRePublish(result?.body[0]?.releaseTarNo)
+      }
+    }
+    if (className == 'batchRollback') {
+      if (publishType === '0') {
+        this.onBatchRollback(result?.body[0]?.releaseTarNo)
       }
     }
   }
@@ -1647,6 +1652,94 @@ class List extends MyBasePage {
       return
     }
   }
+ onBatchRollback = async (releaseTarNo) => {
+  try {
+    // 获取预计回滚的发布单列表
+    const rollbackListRes = await getRequiredRollbackNos({ 
+      releaseOrderNo: releaseTarNo 
+    });
+    
+    if (!rollbackListRes?.success) {
+      message.error('获取回滚列表失败');
+      return;
+    }
+    
+    const rollbackList = rollbackListRes?.body || [];
+    
+    // 如果没有需要回滚的发布单，给出提示
+    if (!rollbackList || rollbackList.length === 0) {
+      message.info('没有需要回滚的发布单');
+      return;
+    }
+    // 显示确认对话框
+    Modal.confirm({
+      title: '确认批量回滚',
+      width: 600,
+      content: (
+        <>
+          <div style={{ marginBottom: 12 }}>
+            点击确认后，系统将回滚当前发布单以及之后发布的所有变更，并立即在线上生效。
+          </div>
+          <div>预计将回滚以下发布单:</div>
+          <div style={{ 
+            background: '#f5f5f5', 
+            padding: '12px', 
+            marginTop: '8px',
+            borderRadius: '4px',
+            maxHeight: '200px',
+            overflow: 'auto'
+          }}>
+            {rollbackList.map((orderNo, index) => (
+              <div key={index} style={{ margin: '4px 0' }}>
+                {orderNo}
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: '12px', color: '#ff4d4f' }}>
+            注意：此操作将立即生效，请谨慎操作！
+          </div>
+        </>
+      ),
+      okText: '确认',
+      cancelText: '取消',
+      okType: 'danger',
+      onOk: async (close) => {
+        try {
+          // 批量回滚
+          const rollbackRes = await quickRollBackFrom({ 
+            releaseOrderNo: releaseTarNo 
+          });
+          
+          if (rollbackRes?.success) {
+            message.success(`批量回滚成功，共回滚 ${rollbackList.length} 个发布单`);
+            
+            // 5. 可以在这里添加回滚成功后的逻辑，比如刷新列表等
+            if (this.refreshTable) {
+              this.refreshTable(); // 刷新表格数据
+            }
+            
+          } else {
+            message.error(rollbackRes?.message || '批量回滚失败');
+          }
+          
+        } catch (error) {
+          console.error('批量回滚错误:', error);
+          message.error('批量回滚操作异常');
+        } finally {
+          close();
+        }
+      },
+      onCancel: () => {
+        // 取消操作
+        console.log('用户取消了批量回滚操作');
+      }
+    });
+    
+  } catch (error) {
+    console.error('获取回滚列表异常:', error);
+    message.error('获取回滚列表失败，请稍后重试');
+  }
+}
   submitByPass = async () => {
     const {
       publishRedux: { publishType },
