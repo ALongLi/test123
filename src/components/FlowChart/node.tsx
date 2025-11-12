@@ -320,7 +320,12 @@ export default class NodeManager {
   }
   /** 获取根节点 */
   getRootNodes() {
-    return this.graphRef.getRootNodes()
+    const startNode= this.graphRef.getRootNodes()
+    return startNode.filter((item)=>{
+      //过滤掉框选
+      const data=item.getData()
+      return data.nodeData?.type!=NODE_TYPE.SELECT_GROUP
+    })
   }
   /**获取除开始节点以外的其他根节点 */
   getOtherRootNode() {
@@ -343,7 +348,10 @@ export default class NodeManager {
   }
   /** 获取叶子节点 */
   getLeafNodes() {
-    return this.graphRef.getLeafNodes()
+    return this.graphRef.getLeafNodes().filter((item)=>{
+      const data=item.getData()
+      return data.busiData?.type!=NODE_TYPE.SELECT_GROUP
+    })
   }
   /** 获取父节点 */
   getParentNode(nodeId: string): Cell[] {
