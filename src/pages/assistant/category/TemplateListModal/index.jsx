@@ -20,7 +20,8 @@ export default function TemplateListModal({ valueEnum, templateListModalVisible,
     try {
       const { code, body } = await getCategoryTemplateList({
         pageNo: page,
-        pageSize: pageSize
+        pageSize: pageSize,
+        status:'enabled'
       })
       if (code === '0') {
         const { rows = [], totalResults: total = 0 } = body || {}
