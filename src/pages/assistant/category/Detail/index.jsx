@@ -18,7 +18,7 @@ import { getAiEnum, saveCategory, updateCategory, getCategoryDetail, getCategory
 
 const layout = {
   labelCol: {
-    span: 2,
+    flex: '140px',
   },
   wrapperCol: {
     span: 10,
@@ -69,7 +69,7 @@ function Detail(props) {
       }
     }
     //  表明是从模板进入的
-    if (templateId) {
+    if (!categoryId&&templateId) {
       const { code, body } = await getCategoryTemplateDetail(templateId)
       if (code === '0') {
         form.setFieldsValue({
