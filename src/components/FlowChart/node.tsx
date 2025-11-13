@@ -861,24 +861,50 @@ export default class NodeManager {
     const subtractHeight=busiData.originalSize.height-SELECTGROUP_NODE.defaultHeight-20  //减20是留点冗余，防止线打弯
     const subtractWidth=busiData.originalSize.width-SELECTGROUP_NODE.defaultWidth
     
+
     const childrenId=node.getChildren()?.map((item)=>{
       return item.id
     })
-    const {nodes}=this.flowRef.getGraphData()
+
+    const {nodes,edges}=this.flowRef.getGraphData()
+    let tempMoveNode=[]
+    //获取每个框选连线出去的节点
+    node.getChildren()?.forEach((item)=>{
+      console.log(item)
+       const flowup=this.graphRef.getSuccessors(item)
+       const flowup22=flowup.filter((fldata)=>{
+        //本身在框选组件里的跳过
+        return !childrenId?.includes(fldata.id)
+       })
+       if(flowup22.length>0){
+        tempMoveNode.push(
+          ...flowup22
+         )
+       }
+
+    })
+    //去重需要调整的节点
+    const uniqueById = new Map();
+    // 遍历数组，并根据 id 存储唯一对象
+    tempMoveNode.forEach(item => {
+      uniqueById.set(item.id, item);
+    });
+    // 将 Map 的值转换回数组
+    const uniqueArray = Array.from(uniqueById.values());
 
     //过滤过自身，和自己的子节点
-    let tmpNodeList=nodes.filter((item)=>{
-      if(item.id==node.id){
-        return false
-      }
-      return !childrenId?.includes(item.id)
-    })
-    tmpNodeList=tmpNodeList.filter((item)=>{
-      return (item.position.y>position.y+SELECTGROUP_NODE.defaultHeight
-      )
-    })
+    // let tmpNodeList=nodes.filter((item)=>{
+    //   if(item.id==node.id){
+    //     return false
+    //   }
+    //   return !childrenId?.includes(item.id)
+    // })
+    // tmpNodeList=tmpNodeList.filter((item)=>{
+    //   return (item.position.y>position.y+SELECTGROUP_NODE.defaultHeight
+    //   )
+    // })
 
-    tmpNodeList.forEach((item)=>{
+    uniqueArray.forEach((item)=>{
       const cell=this.flowRef._graphRef.getCellById(item.id)
       let posti=cell.getProp('position')
       if(isCollapsed==false){
