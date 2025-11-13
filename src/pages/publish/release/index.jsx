@@ -1652,7 +1652,7 @@ class List extends MyBasePage {
       return
     }
   }
- onBatchRollback = async (releaseTarNo) => {
+onBatchRollback = async (releaseTarNo) => {
   try {
     // 获取预计回滚的发布单列表
     const rollbackListRes = await getRequiredRollbackNos({ 
@@ -1671,10 +1671,11 @@ class List extends MyBasePage {
       message.info('没有需要回滚的发布单');
       return;
     }
+    
     // 显示确认对话框
     Modal.confirm({
       title: '确认批量回滚',
-      width: 600,
+      width: 800, // 增加宽度以适应表格布局
       content: (
         <>
           <div style={{ marginBottom: 12 }}>
@@ -1686,14 +1687,29 @@ class List extends MyBasePage {
             padding: '12px', 
             marginTop: '8px',
             borderRadius: '4px',
-            maxHeight: '200px',
+            maxHeight: '300px',
             overflow: 'auto'
           }}>
-            {rollbackList.map((orderNo, index) => (
-              <div key={index} style={{ margin: '4px 0' }}>
-                {orderNo}
-              </div>
-            ))}
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <thead>
+                <tr style={{ background: '#e8e8e8', fontWeight: 'bold' }}>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '100px' }}>发布单编号</th>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '120px' }}>风险域</th>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '140px' }}>发布时间</th>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '100px' }}>发布人</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rollbackList.map((item, index) => (
+                  <tr key={index} style={{ background: index % 2 === 0 ? '#fff' : '#fafafa' }}>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.releaseTarNo || '-'}</td>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.riskDomain || '-'}</td>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.updateAt || '-'}</td>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.updateUserName || '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
           <div style={{ marginTop: '12px', color: '#ff4d4f' }}>
             注意：此操作将立即生效，请谨慎操作！
@@ -1713,8 +1729,8 @@ class List extends MyBasePage {
           if (rollbackRes?.success) {
             message.success(`批量回滚成功，共回滚 ${rollbackList.length} 个发布单`);
             //更新列表
-             this.setState({ current: 1 })
-    await this.search(this.state.selectParam, 1, this.state.pageSize)
+            this.setState({ current: 1 })
+            await this.search(this.state.selectParam, 1, this.state.pageSize)
             
           } else {
             message.error(rollbackRes?.message || '批量回滚失败');
