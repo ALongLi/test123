@@ -184,9 +184,8 @@ export default function Ruledetail(props) {
               column={1}
               dataSource={baseData.data}
               columns={baseData.columns}
-              labelStyle={{
-                justifyContent: 'flex-end',
-                width: 200,
+              styles={{
+                label: { justifyContent: 'flex-end', width: 200, color: '#000000d9' },
               }}></ProDescriptions>
           </Card>
           <Card
@@ -196,9 +195,8 @@ export default function Ruledetail(props) {
               marginTop: '20px',
             }}>
             <ProDescriptions
-              labelStyle={{
-                width: '120px',
-                justifyContent: 'flex-end',
+              styles={{
+                label: { width: '120px', justifyContent: 'flex-end', color: '#000000d9' },
               }}
               dataSource={dataSource?.decisionInfo?.[sync]}
               columns={[

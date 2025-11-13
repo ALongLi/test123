@@ -1386,56 +1386,58 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-    rsk_tenant_id == 'finance' && {
-      label: '指标列表',
-      key: '4',
-      children: (
-        <>
-          {(details?.decisionFlowIndicators || []).map((item) => {
-            return (
-              <Card
-                title={item.flowId + '(' + (item.async ? '观察' : '正式') + ')'}
-                key={item.flowId}
-                variant="borderless"
-                style={{
-                  marginTop: '20px',
-                }}>
-                <Table
-                  dataSource={item.indicators}
-                  pagination={false}
-                  rowKey="name"
-                  columns={[
-                    {
-                      title: '指标名称',
-                      dataIndex: 'name',
-                      copyable: true,
-                      width: '20%',
-                    },
-                    {
-                      title: '指标描述',
-                      dataIndex: 'desc',
-                      valueType: 'select',
-                      width: '15%',
-                    },
-                    {
-                      title: '指标值',
-                      dataIndex: 'value',
-                      width: '35%',
-                      render: (text) => text.toString(),
-                    },
-                    {
-                      title: '是否为默认值',
-                      dataIndex: 'isDefaultValue',
-                      render: (text) => text.toString(),
-                    },
-                  ]}
-                />
-              </Card>
-            )
-          })}
-        </>
-      ),
-    },
+    rsk_tenant_id == 'finance'
+      ? {
+          label: '指标列表',
+          key: '4',
+          children: (
+            <>
+              {(details?.decisionFlowIndicators || []).map((item) => {
+                return (
+                  <Card
+                    title={item.flowId + '(' + (item.async ? '观察' : '正式') + ')'}
+                    key={item.flowId}
+                    variant="borderless"
+                    style={{
+                      marginTop: '20px',
+                    }}>
+                    <Table
+                      dataSource={item.indicators}
+                      pagination={false}
+                      rowKey="name"
+                      columns={[
+                        {
+                          title: '指标名称',
+                          dataIndex: 'name',
+                          copyable: true,
+                          width: '20%',
+                        },
+                        {
+                          title: '指标描述',
+                          dataIndex: 'desc',
+                          valueType: 'select',
+                          width: '15%',
+                        },
+                        {
+                          title: '指标值',
+                          dataIndex: 'value',
+                          width: '35%',
+                          render: (text) => text.toString(),
+                        },
+                        {
+                          title: '是否为默认值',
+                          dataIndex: 'isDefaultValue',
+                          render: (text) => text.toString(),
+                        },
+                      ]}
+                    />
+                  </Card>
+                )
+              })}
+            </>
+          ),
+        }
+      : null,
     {
       label: '稽核路径',
       key: '5',
@@ -1454,31 +1456,36 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ),
     },
 
-    details.hasSplitEvent && {
-      label: '拆分事件结果',
-      key: 'hasSplitEvent',
-      children: (
-        <>
-          <EventSplit eventId={eventId} />
-        </>
-      ),
-    },
-    isCanOption(roles, ['system_tools_d:view', 'B00000235']) && {
-      label: '稽核路径（开发版）',
-      key: '6',
-      children: (
-        <>
-          <EventPath
-            tabKey={tabKey}
-            oldLink={oldLink}
-            dataSource={details}
-            sync={0}
-            decisionResult={decisionResult}
-            roles={roles}
-          />
-        </>
-      ),
-    },
+    details.hasSplitEvent
+      ? {
+          label: '拆分事件结果',
+          key: 'hasSplitEvent',
+          children: (
+            <>
+              <EventSplit eventId={eventId} />
+            </>
+          ),
+        }
+      : null,
+
+    isCanOption(roles, ['system_tools_d:view', 'B00000235'])
+      ? {
+          label: '稽核路径（开发版）',
+          key: '6',
+          children: (
+            <>
+              <EventPath
+                tabKey={tabKey}
+                oldLink={oldLink}
+                dataSource={details}
+                sync={0}
+                decisionResult={decisionResult}
+                roles={roles}
+              />
+            </>
+          ),
+        }
+      : null,
     {
       label: '同步日志详情',
       key: '7',
@@ -1630,7 +1637,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-  ]
+  ].filter(Boolean)
   useEffect(() => {
     const isAllow = async () => {
       try {
@@ -1718,7 +1725,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </div>
         </h3>
         <div className="con-bg event-detail">
-          <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
+          <Tabs
+            defaultActiveKey={actionKey}
+            onChange={callback}
+            items={items}
+            destroyInactiveTabPane
+            destroyOnHidden></Tabs>
         </div>
       </div>
       {/* {showChat && <ChatContent />} */}

@@ -655,6 +655,13 @@ body {
   background: #fff !important;
 }
 
+.ant-descriptions-item-label {
+  color: #000000d9 !important;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5715;
+  text-align: start;
+}
 /* 全局样式 */
 .con-bg {
   background: #fff;
