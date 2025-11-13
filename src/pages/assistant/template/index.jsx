@@ -1,10 +1,9 @@
-import { PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Tag, Tooltip } from 'antd'
+import { Button, message, Modal, Tooltip } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 import { useAsyncEffect } from 'ahooks'
-import { batchEnable, batchDelete } from '@/services/assistant'
-import { getAiEnum, getCategoryTemplateList, batchTemplateEnable, batchTemplateDelete } from '@/services/assistant'
+import { getAiEnum, getCategoryTemplateList, batchTemplateEnable, batchTemplateDelete, getTemplateUsageCount } from '@/services/assistant'
 import { withNavigation } from '@/components/BasePage'
 import { useSelector } from 'react-redux'
 
@@ -141,22 +140,92 @@ function Index() {
 
   // 批量操作 -- 快捷/启用/禁用/删除
   const handleBatch = async (type, value) => {
-    let res
-
-    if (type === 'enable') {
-      // 批量启用/禁用
-      res = await batchTemplateEnable(selectedRowKeys, value)
-    } else if (type === 'delete') {
-      // 批量删除
-      res = await batchTemplateDelete(selectedRowKeys)
+    //模板的禁用、删除需要先调用后端的一个查询接口category-template/count-usage/{id} 入参是refTemplateId。
+    // 获取到有多少个其他平台正在使用，作为二次确认的提示内容
+    let usageCount = 0
+    if ((type === 'enable' && !value) || type === 'delete') {
+      const { code, body } = await getTemplateUsageCount(selectedRowKeys)
+      if (code === '0') {
+        usageCount = body?.systemCount
+      }
     }
 
-    if (res.code === '0') {
-      message.success(res.message)
-      reload()
-    } else {
-      message.warning(res.message)
-    }
+    Modal.confirm({
+      title: `确认批量操作`,
+      content: (() => {
+        if (type === 'enable' && value) return '确认要批量启用吗？'
+        if ((type === 'enable' && !value) || type === 'delete') {
+          return (
+            <div>
+              <div style={{ marginBottom: 16, fontSize: 14 }}>
+                确认批量{type === 'enable' ? '禁用' : '删除'}吗？
+              </div>
+              <div style={{
+                padding: '12px 16px',
+                background: '#fff7e6',
+                border: '1px solid #ffd591',
+                borderRadius: 4,
+                marginBottom: 12
+              }}>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  color: '#d46b08',
+                  marginBottom: 8
+                }}>
+                  <ExclamationCircleOutlined style={{ marginRight: 6, fontSize: 16 }} />
+                  <span style={{ fontWeight: 500 }}>当前选中 {selectedRowKeys.length} 个模板</span>
+                </div>
+                {usageCount && Object.keys(usageCount).length > 0 && (
+                  <div style={{ fontSize: 13, color: '#595959' }}>
+                    <div style={{ marginBottom: 6, fontWeight: 500 }}>引用情况：</div>
+                    {Object.keys(usageCount).map((item, index) => {
+                      return (
+                        <div
+                          key={index}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: 2,
+                            marginBottom: 4,
+                            fontWeight: 500
+                          }}
+                        >
+                          <span style={{ color: '#262626' }}>{item}</span>
+                          <span style={{
+                            marginLeft: 8,
+                            color: 'red',
+                          }}>
+                            {usageCount[item]} 处引用
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+        }
+        if (type === 'delete') return '确认要批量删除模板吗？'
+        return '确认要执行此操作吗'
+      })(),
+      onOk: async () => {
+        let res
+        if (type === 'enable') {
+          // 批量启用/禁用
+          res = await batchTemplateEnable(selectedRowKeys, value)
+        } else if (type === 'delete') {
+          // 批量删除
+          res = await batchTemplateDelete(selectedRowKeys)
+        }
+        if (res.code === '0') {
+          message.success(res.message)
+          reload()
+        } else {
+          message.warning(res.message)
+        }
+      }
+    })
 
   }
 
@@ -182,6 +251,7 @@ function Index() {
           }
           delete relParams.current
           const { body } = await getCategoryTemplateList(relParams)
+
           return {
             data: body?.rows || [],
             success: true,

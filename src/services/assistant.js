@@ -130,6 +130,16 @@ export function updateCategoryTemplate(data) {
   })
 }
 
+//获取模板使用数量
+export function getTemplateUsageCount(data) {
+  return post({
+    url: 'category-template/count-usage',
+    data,
+    urlType: 'assistant',
+    showMsg: true,
+  })
+}
+
 export function getAiCategory(params) {
   return get({
     url: 'assistant/chat/category',
