@@ -13,12 +13,28 @@ import { getWorkDomain } from '@/utils/common'
 import { useSelector } from 'react-redux'
 import TemplateListModal from './TemplateListModal'
 
+const DifyIcon = () => {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="15" viewBox="0 0 48 22" style={{ fill: 'none' }}>
+      <g id="White=False">
+        <g id="if">
+          <path d="M21.2002 3.73454C22.5633 3.73454 23.0666 2.89917 23.0666 1.86812C23.0666 0.837081 22.5623 0.00170898 21.2002 0.00170898C19.838 0.00170898 19.3337 0.837081 19.3337 1.86812C19.3337 2.89917 19.838 3.73454 21.2002 3.73454Z" style={{ fill: '#0033FF' }} />
+          <path d="M27.7336 4.13435V5.33473H24.6668V8.00171H27.7336V14.6687H22.6668V5.33567H15.9998V8.00265H19.7336V14.6696H15.3337V17.3366H35.3337V14.6696H30.6668V8.00265H35.3337V5.33567H30.6668V2.66869H35.3337V0.00170898H31.8671C29.5877 0.00170898 27.7336 1.8559 27.7336 4.13529V4.13435Z" style={{ fill: '#0033FF' }} />
+        </g>
+        <g id="Dy">
+          <path d="M5.66698 0.000940576H0V17.334H5.66698C12.667 17.334 14.667 13.334 14.667 8.66698C14.667 4 12.667 0 5.66698 0V0.000940576ZM5.73377 14.6679H3.20038V2.66792H5.73377C9.75823 2.66792 11.4666 4.64346 11.4666 8.66792C11.4666 12.6924 9.75823 14.6679 5.73377 14.6679Z" style={{ fill: 'black' }} />
+          <path d="M44.8335 5.3349L42.1665 14.0019L39.4995 5.3349H36.333L40.2013 16.5466C40.604 17.714 39.9229 18.6679 38.6886 18.6679H37.333V21.3349H39.3255C41.063 21.3349 42.6265 20.2361 43.2145 18.6011L48 5.3349H44.8335Z" style={{ fill: 'black' }} />
+        </g>
+      </g>
+    </svg>
+  )
+}
+
 function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const actionRef = useRef()
   const formRef = useRef()
 
-  const workDomain = getWorkDomain()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [allEnum, setAllEnum] = useState({})
   const [templateListModalVisible, setTemplateListModalVisible] = useState(false)
@@ -94,6 +110,27 @@ function Index() {
       dataIndex: 'workflowPlatform',
       valueType: 'select',
       valueEnum: allEnum.workflowPlatform,
+      render: (_, record) => {
+        const platform = record.workflowPlatform
+        const platformText = allEnum.workflowPlatform?.[platform]
+
+        let icon = null
+        if (platform === 'dify') {
+          icon = <DifyIcon />
+        } else if (platform === 'feishu') {
+          icon = <img src={'/src/assets/feishu.png'} alt="feishu" style={{ width: 22, height: 22 }} />
+        } else if (platform === 'icopilot') {
+          icon = <img src={'/src/assets/icopilot.png'} alt="icopilot" style={{ width: 22, height: 22 }} />
+        }
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            {icon}
+            {platform !== 'dify' && <span>{platformText}</span>}
+
+          </div>
+        )
+      }
     },
     {
       title: '创建人',
@@ -129,7 +166,7 @@ function Index() {
         arr.push(
           <a
             id="btnDetail"
-            href={`/assistant/type/details?type=view&categoryId=${record.categoryId}`}
+            href={`/assistant/type/details?type=view&categoryId=${record.categoryId}&templateId=${record.refTemplateId}`}
             target="_blank"
             rel="noreferrer">
             查看
@@ -162,28 +199,43 @@ function Index() {
 
   // 批量操作 -- 快捷/启用/禁用/删除
   const handleBatch = async (type, value) => {
-    console.log('selectedRowKeys', selectedRowKeys)
-    console.log('type', type)
-    console.log('value', value)
+    // console.log('selectedRowKeys', selectedRowKeys)
+    // console.log('type', type)
+    // console.log('value', value)
     let res
 
-    if (type === 'shortcut') {
-      // 批量快捷/取消快捷
-      res = await batchShortcut(selectedRowKeys, value)
-    } else if (type === 'enable') {
-      // 批量启用/禁用
-      res = await batchEnable(selectedRowKeys, value)
-    } else if (type === 'delete') {
-      // 批量删除
-      res = await batchDelete(selectedRowKeys)
-    }
+    Modal.confirm({
+      title: `确认批量操作`,
+      content: (() => {
+        if (type === 'shortcut' && value) return '确认要设置快捷入口吗？'
+        if (type === 'shortcut' && !value) return '确认要取消快捷入口吗？'
+        if (type === 'enable' && value) return '确认要批量启用吗？'
+        if (type === 'enable' && !value) return '请确认要批量禁用吗？'
+        if (type === 'delete') return '确认要批量删除分类吗？'
+        return '确认要执行此操作吗'
+      })(),
+      onOk: async () => {
+        if (type === 'shortcut') {
+          // 批量快捷/取消快捷
+          res = await batchShortcut(selectedRowKeys, value)
+        } else if (type === 'enable') {
+          // 批量启用/禁用
+          res = await batchEnable(selectedRowKeys, value)
+        } else if (type === 'delete') {
+          // 批量删除
+          res = await batchDelete(selectedRowKeys)
+        }
 
-    if (res.code === '0') {
-      message.success(res.message)
-      reload()
-    } else {
-      message.warning(res.message)
-    }
+        if (res.code === '0') {
+          message.success(res.message)
+          reload()
+        } else {
+          message.warning(res.message)
+        }
+      },
+    })
+
+
 
   }
 
@@ -305,14 +357,14 @@ function Index() {
         }}
         columnsState={{
           value: {
-            createdBy:{show:false},
-            updatedBy:{show:false},
-            createdAt:{show:false},
-            updatedAt:{show:false},
+            createdBy: { show: false },
+            updatedBy: { show: false },
+            createdAt: { show: false },
+            updatedAt: { show: false },
           },
-         
+
         }}
-        
+
         options={{
           search: false,
           show: false,
