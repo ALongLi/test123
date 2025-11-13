@@ -1672,14 +1672,16 @@ onBatchRollback = async (releaseTarNo) => {
       return;
     }
     
-    // 显示确认对话框
     Modal.confirm({
       title: '确认批量回滚',
-      width: 800, // 增加宽度以适应表格布局
+      width: 800, 
       content: (
         <>
           <div style={{ marginBottom: 12 }}>
             点击确认后，系统将回滚当前发布单以及之后发布的所有变更，并立即在线上生效。
+          </div>
+            <div style={{ marginTop: '12px', color: '#ff4d4f' }}>
+            注意：此操作将立即生效，请谨慎操作！
           </div>
           <div>预计将回滚以下发布单:</div>
           <div style={{ 
@@ -1711,9 +1713,7 @@ onBatchRollback = async (releaseTarNo) => {
               </tbody>
             </table>
           </div>
-          <div style={{ marginTop: '12px', color: '#ff4d4f' }}>
-            注意：此操作将立即生效，请谨慎操作！
-          </div>
+
         </>
       ),
       okText: '确认',
@@ -1763,7 +1763,7 @@ onBatchRollback = async (releaseTarNo) => {
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
     const selectedRowKeys = []
     if (shoppingCart) {
-      shoppingCart.map((item, index) => {
+      shoppingCart.map((item) => {
         selectedRowKeys.push(item.id)
       })
     }
