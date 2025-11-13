@@ -123,9 +123,9 @@ function Index() {
         if (platform === 'dify') {
           icon = <DifyIcon />
         } else if (platform === 'feishu') {
-          icon = <img src={'/src/assets/feishu.png'} alt="feishu" style={{ width: 20, height: 22 }} />
+          icon = <img src={'/static/feishu.png'} alt="feishu" style={{ width: 20, height: 22 }} />
         } else if (platform === 'icopilot') {
-          icon = <img src={'/src/assets/icopilot.png'} alt="icopilot" style={{ width: 20, height: 22 }} />
+          icon = <img src={'/static/icopilot.png'} alt="icopilot" style={{ width: 20, height: 22 }} />
         }
 
         return (
