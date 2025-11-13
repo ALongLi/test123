@@ -858,7 +858,7 @@ export default class NodeManager {
     const size=node.getProp('size')
     const position=node.getProp('position')
     const {busiData,nodeData} = node.getData()
-    const subtractHeight=busiData.originalSize.height-SELECTGROUP_NODE.defaultHeight
+    const subtractHeight=busiData.originalSize.height-SELECTGROUP_NODE.defaultHeight-20  //减20是留点冗余，防止线打弯
     const subtractWidth=busiData.originalSize.width-SELECTGROUP_NODE.defaultWidth
     
     const childrenId=node.getChildren()?.map((item)=>{

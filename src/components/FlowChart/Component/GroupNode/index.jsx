@@ -75,6 +75,13 @@ function Index(props) {
   }
   const del = () => {
     console.log(node)
+    if(collapsed){
+      Modal.warning({
+        title: '收缩状态不可删除',
+        content: '收缩状态时，子节点会暂时移除，请先展开后再删除',
+      })
+      return 
+    }
     Modal.warning({
       title: '是否删除框选？',
       content: '删除框后，可重新加入组',
