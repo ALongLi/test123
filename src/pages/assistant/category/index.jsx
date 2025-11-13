@@ -265,14 +265,14 @@ function Index() {
                 key="show"
                 disabled={selectedRowKeys.length === 0}
                 onClick={() => handleBatch('shortcut', true)}>
-                批量快捷
+                设置快捷入口
               </Button>,
               <Button
                 id="btnBatchOffline"
                 key="out"
                 disabled={selectedRowKeys.length === 0}
                 onClick={() => handleBatch('shortcut', false)}>
-                取消快捷
+                取消快捷入口
               </Button>,
             ]
           )
@@ -303,6 +303,16 @@ function Index() {
           )
           return arr
         }}
+        columnsState={{
+          value: {
+            createdBy:{show:false},
+            updatedBy:{show:false},
+            createdAt:{show:false},
+            updatedAt:{show:false},
+          },
+         
+        }}
+        
         options={{
           search: false,
           show: false,

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, message, notification, Modal, Tooltip } from 'antd'
+import { Form, Card, Row, Col, Space, Button, message, notification, Modal, Tooltip,Tag } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormText,
@@ -152,7 +152,7 @@ function Detail(props) {
             <Col span={24}>
               <ProFormText
                 name="categoryName"
-                label="分类名称"
+                label={<>分类名称 {templateId ? <Tag color="blue" style={{ marginLeft: 8 }}>模板</Tag> : ''}</>}
                 placeholder="请输入分类名称"
                 rules={[{ required: true, message: '请输入分类名称' }]}
                 disabled={type === 'edit'}
