@@ -171,7 +171,7 @@ const AIHelper = () => {
     // baseURL: 'https://tdify.ctripcorp.com/v1/chat-messages',
     // key: `Bearer ${API_KEY}`,
     // dangerouslyApiKey: `Bearer ${API_KEY}`,
-    request: async ({ message }, { onSuccess, onError }) => {
+    request: async ({ message }, { onSuccess, onError, onUpdate }) => {
       try {
         const res = await fetch(genFullURL('assistant/chat', 'assistant'), {
           method: 'POST',
@@ -190,12 +190,81 @@ const AIHelper = () => {
         })
         const reader = res.body.getReader()
         const decoder = new TextDecoder('utf-8')
-        let buffer = ''
+        let buffer = '',
+          currentContent = '',
+          messageId = '',
+          sessionId = ''
         while (true) {
           const { done, value } = await reader.read()
-          if (done) break
+          if (done) {
+            onSuccess([
+              {
+                // ...body,
+                role: 'ai',
+                answer: currentContent,
+                messageId,
+                sessionId,
+              },
+            ])
+            break
+          }
 
-          buffer += decoder.decode(value)
+          buffer = decoder.decode(value)
+          const chunks = buffer.split('data:')
+          console.log('chunks', chunks)
+          currentContent = chunks.reduce((acc, chunk) => {
+            console.log('acc', acc)
+            if (chunk.startsWith('{')) {
+              const { code, body, message } = JSON.parse(chunk)
+              if (code == 0) {
+                console.log('body', body)
+                messageId = body.sessionId
+                sessionId = body.sessionId
+                acc = acc + body.answer
+                return acc
+              } else {
+                onError(new Error(message))
+              }
+            } else {
+              return acc
+            }
+          }, currentContent)
+
+          sessionIdRef.current = sessionId
+          onUpdate({
+            // ...body,
+            role: 'ai',
+            answer: currentContent,
+            messageId,
+            sessionId,
+          })
+          // if (decodedStr.startsWith('data:')) {
+          //   const data = decodedStr.slice(5).trim()
+          //   const { code, body, message } = JSON.parse(data)
+          //   debugger
+          //   if (code == 0) {
+          //     sessionIdRef.current = body.sessionId
+
+          //     onUpdate({
+          //       ...body,
+          //       role: 'ai',
+          //     })
+          //   } else {
+          //     onError(new Error(message))
+
+          //     // onError(new Error(message))
+          //   }
+          // }
+          // if (decoded.code === 0) {
+          //   const { sessionId, messages } = decoded.body
+          //   conversationId.current = sessionId
+          //   setMessages(messages)
+          //   onSuccess()
+          // } else {
+          //   const { message } = decoded
+          //   onError(new Error(message))
+          // }
+
           // const chunks = buffer.split('\n\n')
           // buffer = chunks.pop() || ''
           // for (const chunk of chunks) {
@@ -203,29 +272,31 @@ const AIHelper = () => {
           //   handleData(chunk)
           // }
         }
-        if (buffer.startsWith('data:')) {
-          const data = buffer.slice(5).trim()
-          const { code, body, message } = JSON.parse(data)
 
-          if (code == 0) {
-            sessionIdRef.current = body.sessionId
-            onSuccess([
-              {
-                ...body,
-                role: 'ai',
-              },
-            ])
-          } else {
-            onSuccess([
-              {
-                answer: message,
-                role: 'ai',
-              },
-            ])
-            // onError(new Error(message))
-          }
-        }
+        // if (buffer.startsWith('data:')) {
+        //   const data = buffer.slice(5).trim()
+        //   const { code, body, message } = JSON.parse(data)
+        //   debugger
+        //   if (code == 0) {
+        //     sessionIdRef.current = body.sessionId
+        //     onSuccess([
+        //       {
+        //         ...body,
+        //         role: 'ai',
+        //       },
+        //     ])
+        //   } else {
+        //     onSuccess([
+        //       {
+        //         answer: message,
+        //         role: 'ai',
+        //       },
+        //     ])
+        //     // onError(new Error(message))
+        //   }
+        // }
       } catch (error) {
+        debugger
         clogging.custom({
           type: 'error',
           title: 'ai chat request error',
@@ -263,6 +334,8 @@ const AIHelper = () => {
   const { onRequest, messages, setMessages } = useXChat({
     agent,
     requestFallback: (_, { error, ...rest }) => {
+      debugger
+
       if (error.name === 'AbortError') {
         return {
           answer: 'Request is aborted',

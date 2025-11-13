@@ -662,6 +662,18 @@ body {
   line-height: 1.5715;
   text-align: start;
 }
+.ant-descriptions-item-content {
+  pre {
+    padding: 16px;
+    overflow: auto;
+    font-size: 85%;
+    line-height: 1.45;
+    background-color: rgb(246, 248, 250) !important;
+    color: inherit !important;
+    border-radius: 3px;
+    width: min-content;
+  }
+}
 /* 全局样式 */
 .con-bg {
   background: #fff;
