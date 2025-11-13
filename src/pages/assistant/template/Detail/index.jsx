@@ -75,7 +75,7 @@ function Detail(props) {
   const submit = useLockFn(async (values) => {
     const type = querystring('type', location.href)
     
-    values.openingQuestions = values.openingQuestions.map(item => item.question)
+    values.openingQuestions = values?.openingQuestions?.map(item => item.question)
     const workflowConfig = values.workflowPlatform == 'dify' ? {
       workflowUrl: values.workflowUrl,
       apiKey: values.apiKey
