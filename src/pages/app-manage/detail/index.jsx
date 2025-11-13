@@ -394,7 +394,7 @@ const removeCardUrlRow = (key) => {
           }}
         >
           <Space size={16}>
-            <AuthWrapper auth={['B00000319']}>
+            <AuthWrapper auth={['M00000120']}>
               <Button
                 type="primary"
                 size="middle"
@@ -608,7 +608,7 @@ const removeCardUrlRow = (key) => {
           <Space size={16}>
             {isAdd ? (
               <>
-                <AuthWrapper auth={['B00000322']}>
+                <AuthWrapper auth={['M00000120']}>
                   <Button
                     type="primary"
                     size="middle"
@@ -618,7 +618,7 @@ const removeCardUrlRow = (key) => {
                     保存草稿
                   </Button>
                 </AuthWrapper>
-                <AuthWrapper auth={['B00000319']}>
+                <AuthWrapper auth={['M00000120']}>
                   <Button
                     type="primary"
                     size="middle"
@@ -637,7 +637,7 @@ const removeCardUrlRow = (key) => {
               </>
             ) : (
               <>
-                <AuthWrapper auth={['B00000322']}>
+                <AuthWrapper auth={['M00000120']}>
                   <Button
                     type="primary"
                     size="middle"
@@ -648,7 +648,7 @@ const removeCardUrlRow = (key) => {
                   </Button>
                 </AuthWrapper>
 
-                <AuthWrapper auth={['B00000319']}>
+                <AuthWrapper auth={['M00000120']}>
                   <Button
                     type="primary"
                     size="middle"
