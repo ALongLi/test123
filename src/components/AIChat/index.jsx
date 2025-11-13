@@ -502,23 +502,22 @@ const AIHelper = () => {
   }, [selectedTypeValue])
 
   useAsyncEffect(async () => {
-    const { body } = await getAiCategory()
-
-    const qucikList = []
-
-    const obj = {}
-    body.forEach((item) => {
-      obj[item.categoryId] = item
-      if (item.showShortcut) {
-        qucikList.push(item)
-      }
-    })
-    allTypeObjRef.current = obj
-    defaultTypeListRef.current = qucikList
-    debugger
-    setQuickTypeList(qucikList)
-    setTypeList(body)
-  }, [])
+    if (show) {
+      const { body } = await getAiCategory()
+      const qucikList = []
+      const obj = {}
+      body.forEach((item) => {
+        obj[item.categoryId] = item
+        if (item.showShortcut) {
+          qucikList.push(item)
+        }
+      })
+      allTypeObjRef.current = obj
+      defaultTypeListRef.current = qucikList
+      setQuickTypeList(qucikList)
+      setTypeList(body)
+    }
+  }, [show])
 
   useEffect(() => {
     if (selectedTypeValue) {
