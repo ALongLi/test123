@@ -13,7 +13,7 @@
   <title></title>
 
   <script>
-    window.SITE_ENV = { subEnv: 'FAT1022', env: 'fws' }
+    window.SITE_ENV = { subEnv: 'FAT1305', env: 'fws' }
     const { subEnv, env } = window.SITE_ENV
     const DOMAIN_MAP_DATA = {
       monitor: 'http://rsk.monitor.fws.qa.nt.ctripcorp.com',
@@ -24,7 +24,8 @@
       bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
       slef: 'http://nse.fws.qa.nt.ctripcorp.com',
       clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
-      default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
+       lark: "http://nse.lark.platform.fat78.qa.nt.ctripcorp.com",
+      default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com'
     }
     for (const key in DOMAIN_MAP_DATA) {
       if (subEnv && env == 'fws') {
@@ -95,7 +96,8 @@
         bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
         slef: 'http://nse.risk.ctripcorp.com',
         clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-        default: 'http://nseconfig.backend.risk.ctripcorp.com',
+         lark: "http://nse.lark.platform.risk.ctripcorp.com",
+        default: 'http://nseconfig.backend.risk.ctripcorp.com'
       }
     }
   </script>

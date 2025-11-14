@@ -18,7 +18,6 @@ export const genFullURL = (url, prefixURL, syncFatNo) => {
   if (prefixURL) {
     if (syncFatNo && syncFatNo.indexOf('fat') != -1) {
       const urlFetch = appNameMaps[prefixURL]
-      console.log('urlFetch--', urlFetch)
 
       // 使用正则表达式匹配所有fat后跟数字的字段并替换
       const newUrl = urlFetch?.replace(/fat\d+/g, syncFatNo)
