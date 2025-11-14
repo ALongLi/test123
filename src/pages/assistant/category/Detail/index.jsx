@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, message, notification, Modal, Tooltip,Tag } from 'antd'
+import { Form, Card, Row, Col, Space, Button, message, notification, Modal, Tooltip, Tag } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormText,
@@ -57,7 +57,7 @@ function Detail(props) {
         form.setFieldsValue({
           ...body,
           ...JSON.parse(workflowConfig),
-          openingQuestions: openingQuestions.map(item => ({ question: item })),
+          openingQuestions: openingQuestions?.map(item => ({ question: item })) || [],
         })
       } else {
         notification['error']({
@@ -69,13 +69,13 @@ function Detail(props) {
       }
     }
     //  表明是从模板进入的
-    if (!categoryId&&templateId) {
+    if (!categoryId && templateId) {
       const { code, body } = await getCategoryTemplateDetail(templateId)
-      if (code === '0') {
+      if (code == '0') {
         form.setFieldsValue({
           categoryName: body.categoryName,
           description: body.description,
-          openingQuestions: body.openingQuestions.map(item => ({ question: item })),
+          openingQuestions: body?.openingQuestions?.map(item => ({ question: item })) || [],
         })
       }
     }
@@ -88,7 +88,7 @@ function Detail(props) {
   const submit = useLockFn(async (values) => {
     const type = querystring('type', location.href)
     console.log(values)
-    values.openingQuestions = values.openingQuestions.map(item => item.question)
+    values.openingQuestions = values?.openingQuestions?.map(item => item.question)
     const workflowConfig = values.workflowPlatform == 'dify' ? {
       workflowUrl: values.workflowUrl,
       apiKey: values.apiKey

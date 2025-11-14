@@ -54,7 +54,7 @@ function Detail(props) {
         form.setFieldsValue({
           ...body,
           ...JSON.parse(workflowConfig),
-          openingQuestions: openingQuestions.map(item => ({ question: item })),
+          openingQuestions: openingQuestions?.map(item => ({ question: item })),
         })
       } else {
         notification['error']({

@@ -290,6 +290,14 @@ function Index() {
             return arr
           },
         }}
+        columnsState={{
+          defaultValue: {// 初始列状态, 隐藏
+            createdBy: { show: false },
+            updatedBy: { show: false },
+            createdAt: { show: false },
+            updatedAt: { show: false },
+          },
+        }}
         manualRequest={false}
         rowSelection={{
           selectedRowKeys,

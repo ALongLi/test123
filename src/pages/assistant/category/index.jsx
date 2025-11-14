@@ -52,6 +52,9 @@ function Index() {
     {
       title: '分类名称',
       dataIndex: 'categoryName',
+      render: (_, record) => {
+        return <>{record.categoryName} {record.refTemplateId ? <Tag color="blue">模板</Tag> : ''}</>
+      }
     },
     {
       title: '分类描述',
@@ -131,7 +134,7 @@ function Index() {
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             {icon}
-           <span style={{ fontWeight: 500, color: '#595959' }}>{platformText}</span>
+            <span style={{ fontWeight: 500, color: '#595959' }}>{platformText}</span>
 
           </div>
         )
@@ -361,15 +364,13 @@ function Index() {
           return arr
         }}
         columnsState={{
-          value: {
+          defaultValue: {// 初始列状态, 隐藏
             createdBy: { show: false },
             updatedBy: { show: false },
             createdAt: { show: false },
             updatedAt: { show: false },
           },
-
         }}
-
         options={{
           search: false,
           show: false,
