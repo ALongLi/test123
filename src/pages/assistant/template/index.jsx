@@ -193,7 +193,7 @@ function Index() {
               <div style={{ marginBottom: 16, fontSize: 14 }}>
                 确认批量{type === 'enable' ? '禁用' : '删除'}吗？
               </div>
-              <div>
+              {referDataSource.length > 0 && <div>
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -204,7 +204,7 @@ function Index() {
                   <span style={{ fontWeight: 500 }}>当前选中 {selectedRowKeys.length} 个模板,引用情况：</span>
                 </div>
                 <Table pagination={false} columns={referenceColumns} bordered dataSource={referDataSource} />
-              </div>
+              </div>}
             </div>
           )
         }
