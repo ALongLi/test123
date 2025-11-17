@@ -1,6 +1,6 @@
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Tooltip } from 'antd'
+import { Button, message, Modal, Tooltip, Table } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 import { useAsyncEffect } from 'ahooks'
 import { getAiEnum, getCategoryTemplateList, batchTemplateEnable, batchTemplateDelete, getTemplateUsageCount } from '@/services/assistant'
@@ -128,6 +128,28 @@ function Index() {
     },
   ]
 
+  const referenceColumns = [
+    {
+      title: '分类模板',
+      dataIndex: 'templateName',
+      onCell: (record) => ({
+        rowSpan: record.rowSpan,
+      }),
+    },
+    {
+      title: '租户',
+      dataIndex: 'tenant',
+    },
+    {
+      title: '引用数量',
+      dataIndex: 'referenceCount',
+    },
+    {
+      title: '分类名称',
+      dataIndex: 'categoryNames',
+    },
+  ]
+
   // 获取枚举
   useAsyncEffect(async () => {
     // 获取枚举
@@ -142,16 +164,27 @@ function Index() {
   const handleBatch = async (type, value) => {
     //模板的禁用、删除需要先调用后端的一个查询接口category-template/count-usage/{id} 入参是refTemplateId。
     // 获取到有多少个其他平台正在使用，作为二次确认的提示内容
-    let usageCount = 0
+    let referDataSource = []
     if ((type === 'enable' && !value) || type === 'delete') {
       const { code, body } = await getTemplateUsageCount(selectedRowKeys)
       if (code === '0') {
-        usageCount = body?.systemCount
+        // 转换为表格数据格式
+        referDataSource = body.flatMap((item) => {
+          const { templateName, usage = [] } = item
+          return usage.map((usageItem, index) => ({
+            templateName,
+            tenant: usageItem.tenant,
+            referenceCount: usageItem.referenceCount,
+            categoryNames: usageItem.categoryNames,
+            rowSpan: index === 0 ? usage.length : 0, // 第一行设置rowSpan，其他行设置为0
+          }))
+        })
       }
     }
 
     Modal.confirm({
       title: `确认批量操作`,
+      width: 800,
       content: (() => {
         if (type === 'enable' && value) return '确认要批量启用吗？'
         if ((type === 'enable' && !value) || type === 'delete') {
@@ -160,48 +193,17 @@ function Index() {
               <div style={{ marginBottom: 16, fontSize: 14 }}>
                 确认批量{type === 'enable' ? '禁用' : '删除'}吗？
               </div>
-              <div style={{
-                padding: '12px 16px',
-                background: '#fff7e6',
-                border: '1px solid #ffd591',
-                borderRadius: 4,
-                marginBottom: 12
-              }}>
+              <div>
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
                   color: '#d46b08',
-                  marginBottom: 8
+                  marginBottom: 12
                 }}>
                   <ExclamationCircleOutlined style={{ marginRight: 6, fontSize: 16 }} />
-                  <span style={{ fontWeight: 500 }}>当前选中 {selectedRowKeys.length} 个模板</span>
+                  <span style={{ fontWeight: 500 }}>当前选中 {selectedRowKeys.length} 个模板,引用情况：</span>
                 </div>
-                {usageCount && Object.keys(usageCount).length > 0 && (
-                  <div style={{ fontSize: 13, color: '#595959' }}>
-                    <div style={{ marginBottom: 6, fontWeight: 500 }}>引用情况：</div>
-                    {Object.keys(usageCount).map((item, index) => {
-                      return (
-                        <div
-                          key={index}
-                          style={{
-                            padding: '4px 8px',
-                            borderRadius: 2,
-                            marginBottom: 4,
-                            fontWeight: 500
-                          }}
-                        >
-                          <span style={{ color: '#262626' }}>{item}</span>
-                          <span style={{
-                            marginLeft: 8,
-                            color: 'red',
-                          }}>
-                            {usageCount[item]} 处引用
-                          </span>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
+                <Table pagination={false} columns={referenceColumns} bordered dataSource={referDataSource} />
               </div>
             </div>
           )

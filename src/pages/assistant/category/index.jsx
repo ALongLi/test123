@@ -52,8 +52,12 @@ function Index() {
     {
       title: '分类名称',
       dataIndex: 'categoryName',
-      render: (_, record) => {
-        return <>{record.categoryName} {record.refTemplateId ? <Tag color="blue">模板</Tag> : ''}</>
+      render: (_, { categoryName, workflowPlatform, refTemplateId }) => {
+        return <>
+          <div>{categoryName}</div>
+          {refTemplateId ? <Tag color="blue">模板</Tag> : ''}
+          <Tag color={workflowPlatform === 'dify' ? 'cyan' : workflowPlatform === 'feishu' ? 'magenta' : 'purple'}>{allEnum.workflowPlatform[workflowPlatform]}</Tag>
+        </>
       }
     },
     {
@@ -118,27 +122,7 @@ function Index() {
       width: 120,
       align: 'center',
       valueEnum: allEnum.workflowPlatform,
-      render: (_, record) => {
-        const platform = record.workflowPlatform
-        const platformText = allEnum.workflowPlatform?.[platform]
-
-        let icon = null
-        if (platform === 'dify') {
-          icon = <DifyIcon />
-        } else if (platform === 'feishu') {
-          icon = <img src={'/static/feishu.png'} alt="feishu" style={{ width: 20, height: 22 }} />
-        } else if (platform === 'icopilot') {
-          icon = <img src={'/static/icopilot.png'} alt="icopilot" style={{ width: 20, height: 22 }} />
-        }
-
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            {icon}
-            <span style={{ fontWeight: 500, color: '#595959' }}>{platformText}</span>
-
-          </div>
-        )
-      }
+      hideInTable: true,
     },
     {
       title: '创建人',
