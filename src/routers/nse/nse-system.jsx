@@ -278,7 +278,7 @@ const nseRouteList = [
           {
 
             path: 'basicconfig/app-manage',
-            label: '应用管理',
+            label: '飞书应用管理',
             role: ['M00000120'], 
             element: lazyLoad(() => import('@/pages/app-manage/list')),
           },
@@ -296,6 +296,7 @@ const nseRouteList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/app-manage/detail')),
           },
+
           {
             path: 'tool/event-point-cache-config',
             label: '接入点缓存配置',
@@ -340,6 +341,11 @@ const nseRouteList = [
           {
             label: '接入点管理EMP',
             key: `${empSite}`
+          },
+          {
+            path: 'basicconfig/config-migration',
+            label: '配置迁移',
+            element: lazyLoad(() => import('@/pages/config-migration')),
           },
           {
             label: '异步风控引擎',
