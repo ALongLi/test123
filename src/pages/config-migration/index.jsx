@@ -625,7 +625,7 @@ const ConfigMigration = () => {
                 <div style={{ padding: '8px 0' }}>
                   <strong style={{ color: '#1890ff' }}>配置导入</strong>
                   <div style={{ fontSize: '13px', color: '#666', marginTop: '4px' }}>
-                    将Excel格式的配置数据导入系统，支持草稿创建
+                    将Json格式的配置数据导入系统
                   </div>
                 </div>
               </Col>
