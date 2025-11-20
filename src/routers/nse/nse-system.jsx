@@ -276,6 +276,27 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/token-manage/detail')),
           },
           {
+
+            path: 'basicconfig/app-manage',
+            label: '应用管理',
+            role: ['M00000120'], 
+            element: lazyLoad(() => import('@/pages/app-manage/list')),
+          },
+                    {
+            path: 'basicconfig/app-manage/form',
+            label: '应用表单',
+            role: ['M00000120'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/app-manage/detail')),
+          },
+          {
+            path: 'basicconfig/app-manage/view',
+            label: '查看应用',
+            role: ['M00000120'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/app-manage/detail')),
+          },
+          {
             path: 'tool/event-point-cache-config',
             label: '接入点缓存配置',
             role: ['cache_config:view', 'B00000336'],
