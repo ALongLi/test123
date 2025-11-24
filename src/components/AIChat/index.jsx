@@ -50,6 +50,7 @@ const chatUITypeEnum = {
 
 const AIHelper = () => {
   const [show, setShow] = useState(false)
+  const controllerRef = useRef(null)
 
   const [layout, setLayout] = useState({
     isFull: false,
@@ -83,7 +84,7 @@ const AIHelper = () => {
 
   const [content, setContent] = useState('')
   const [selectedTypeItem, setSelectedTypeItem] = useState({})
-  const [selectedTypeValue, setSelectedTypeValue] = useState('')
+  const [selectedTypeValue, setSelectedTypeValue] = useState('all')
   const [promptOpen, setPromptOpen] = useState(false)
 
   const [typeList, setTypeList] = useState([
@@ -128,16 +129,7 @@ const AIHelper = () => {
       value: 'other',
     },
   ])
-  const [quickTypeList, setQuickTypeList] = useState([
-    {
-      name: '技术',
-      value: 'tech',
-    },
-    {
-      name: '产品',
-      value: 'product',
-    },
-  ])
+  const [quickTypeList, setQuickTypeList] = useState([])
   const { userInfo } = useSelector(({ common }) => ({
     userInfo: common.userInfo || {},
   }))
@@ -173,8 +165,11 @@ const AIHelper = () => {
     // dangerouslyApiKey: `Bearer ${API_KEY}`,
     request: async ({ message }, { onSuccess, onError, onUpdate }) => {
       try {
+        controllerRef.current = new AbortController()
+        const { signal } = controllerRef.current
         const res = await fetch(genFullURL('assistant/chat', 'assistant'), {
           method: 'POST',
+          signal,
           headers: {
             'Content-Type': 'application/json',
             Accept: 'text/event-stream',
@@ -296,13 +291,12 @@ const AIHelper = () => {
         //   }
         // }
       } catch (error) {
-        debugger
         clogging.custom({
           type: 'error',
           title: 'ai chat request error',
           message: error.message,
         })
-        onError(new Error('ai chat request error'))
+        onError(error)
       }
     },
 
@@ -334,13 +328,8 @@ const AIHelper = () => {
   const { onRequest, messages, setMessages } = useXChat({
     agent,
     requestFallback: (_, { error, ...rest }) => {
-      debugger
-
       if (error.name === 'AbortError') {
-        return {
-          answer: 'Request is aborted',
-          role: 'ai',
-        }
+        return undefined
       }
       return {
         answer: 'Request failed, please try again!',
@@ -422,123 +411,6 @@ const AIHelper = () => {
     document.removeEventListener('mouseup', finishDrag)
   }, [])
 
-  const enterSend = (e) => {
-    if (e.key === 'Enter' && !chat.isComposing) {
-      e.preventDefault()
-      startChat()
-    }
-  }
-
-  const startChat = async (ques = userInput) => {
-    if (chat.isWelcome)
-      setChat((prev) => ({
-        ...prev,
-        isWelcome: false,
-        welcomeCon: '',
-        welQuestion: [],
-      }))
-    setChat((prev) => ({ ...prev, isLoading: true, userInput: '' }))
-    const userMessage = {
-      id: `user-${Date.now()}`,
-      role: 'local',
-      content: ques,
-    }
-    const aiMessage = {
-      id: `ai-${Date.now()}`,
-      role: 'ai',
-      content: '',
-    }
-    setChat((prev) => ({
-      ...prev,
-      messages: [...prev.messages, userMessage, aiMessage],
-    }))
-
-    try {
-      // const res = await fetchData(ques)
-      const res = await fetchData(ques)
-      if (res.body) {
-        const reader = res.body.getReader()
-        const decoder = new TextDecoder('utf-8')
-        let buffer = ''
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          buffer += decoder.decode(value)
-          const chunks = buffer.split('\n\n')
-          buffer = chunks.pop() || ''
-          for (const chunk of chunks) {
-            // handleData(chunk)
-          }
-        }
-      }
-    } catch (error) {
-      clogging.custom({
-        type: 'error',
-        title: 'eventQuery页面startChat方法出错',
-        message: error.message,
-      })
-    } finally {
-      setChat((prev) => ({ ...prev, isLoading: false }))
-    }
-  }
-
-  const fetchData = async (userInput) => {
-    try {
-      const res = await fetch('https://tdify.ctripcorp.com/v1/chat-messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${API_KEY}`,
-        },
-        body: JSON.stringify({
-          inputs: {},
-          query: `${searchParams.get('eventId')} ${userInput}`,
-          response_mode: 'streaming',
-          conversation_id: conversationId.current || '',
-          user: userInfo.userName || '',
-          files: [],
-        }),
-      })
-      return res
-    } catch (error) {
-      clogging.custom({
-        type: 'error',
-        title: 'eventQuery页面fetchData方法出错',
-        message: error.message,
-      })
-    }
-  }
-
-  const handleData = useCallback((chunk) => {
-    if (chunk.startsWith('data: ')) {
-      const data = chunk.slice(6).trim()
-      const obj = JSON.parse(data)
-      if (obj.event === 'message') {
-        setChat((prev) => ({
-          ...prev,
-          chunkVal: prev.chunkVal + obj.answer,
-        }))
-      } else if (obj.event === 'node_started' && conversationId.current === '') {
-        conversationId.current = obj.conversation_id
-      } else if (obj.event === 'error') {
-        const errorMap = {
-          invalid_param: '传入参数异常',
-          app_unavailable: 'App 配置不可用',
-          provider_not_initialize: '无可用模型凭据配置',
-          provider_quota_exceeded: '模型调用额度不足',
-          model_currently_not_support: '当前模型不可用',
-          completion_request_error: '文本生成失败',
-          default: '不好意思出错了',
-        }
-        setChat((prev) => ({
-          ...prev,
-          chunkVal:
-            prev.chunkVal + `错误: ${errorMap[obj.code] + ': ' + obj.message || errorMap.default}`,
-        }))
-      }
-    }
-  }, [])
-
   const addChunk = useCallback((chunk) => {
     setChat((prev) => {
       const newMessages = [...prev.messages]
@@ -560,8 +432,13 @@ const AIHelper = () => {
   }
 
   const handleNewChat = () => {
-    setMessages([])
-    sessionIdRef.current = ''
+    controllerRef.current?.abort()
+
+    setTimeout(() => {
+      setMessages([])
+      sessionIdRef.current = ''
+    }, 0)
+
     // setChat((prev) => ({
     //   ...prev,
     //   messages: [],
@@ -577,7 +454,13 @@ const AIHelper = () => {
   useAsyncEffect(async () => {
     if (show) {
       const { body } = await getAiCategory()
-      const qucikList = []
+      const qucikList = [
+        {
+          categoryId: 'all',
+          categoryName: '全部',
+          showShortcut: true,
+        },
+      ]
       const obj = {}
       body.forEach((item) => {
         obj[item.categoryId] = item
@@ -774,7 +657,7 @@ const AIHelper = () => {
                     ? { maxHeight: 600, height: '600px', paddingTop: 10 }
                     : { maxHeight: 358, height: '358px', paddingTop: 10 }
                 }
-                items={messages.map(({ id, message, content, status }) => {
+                items={messages.filter(Boolean).map(({ id, message, content, status }) => {
                   const { answer, role, question, messageId } = message || {}
                   return {
                     key: uuidv4(),
@@ -824,6 +707,7 @@ const AIHelper = () => {
                               onClick={() => {
                                 setSelectedTypeValue(item.categoryId)
                                 setPromptOpen(true)
+                                handleNewChat()
                                 setChat((prev) => ({ ...prev, type: item.categoryId }))
                               }}>
                               {item.categoryName}
