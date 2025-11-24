@@ -278,7 +278,7 @@ const nseRouteList = [
           {
 
             path: 'basicconfig/app-manage',
-            label: '应用管理',
+            label: '飞书应用管理',
             role: ['M00000120'], 
             element: lazyLoad(() => import('@/pages/app-manage/list')),
           },

@@ -94,6 +94,7 @@ const handleSave = async () => {
         url: item.url
       }));
     const submitData = {
+      appId,
       appSecret: restValues.appSecret,
       appName: restValues.appName,
       appHelpList: restValues.appHelpList || [],
