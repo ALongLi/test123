@@ -38,6 +38,7 @@ const { Option } = Select
 import './index.scss'
 // -- Monaco Editor Imports --
 import * as monaco from 'monaco-editor'
+import useCodeCompletion from './hooks/useCodeCompletion'
 
 import DiffEditor from './DiffEditor'
 
@@ -47,9 +48,10 @@ import { uniqueArr } from '@/utils/common'
 import { requestNSE as request } from '@/config/request'
 import * as clogging from '@/utils/clogging'
 import { PageNameEnum } from '@/config/pageName'
+import CompletionLoading from './components/CompletionLoading'
 
 // import { debounce } from '@/utils/common'
-
+const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id == 'finance'
 // 编辑器的选项
 const defaultOption = {
   automaticLayout: true, // 自适应布局
@@ -66,6 +68,13 @@ const defaultOption = {
   minimap: {
     enabled: false, // 小地图
   },
+  // 启用自动建议（对 monacopilot 很重要）
+  quickSuggestions: {
+    other: true,
+    comments: false,
+    strings: false,
+  },
+  suggestOnTriggerCharacters: true,
 }
 
 const defaultSuggestions = [
@@ -423,6 +432,7 @@ export default function CodeEditor(props) {
   const [isEditorReady, setIsEditorReady] = useState(false)
   const [funcType, setFuncType] = useState('1')
   const [isMaxScreen, setIsMaxScreen] = useState(false)
+  const [isCompletionLoading, setIsCompletionLoading] = useState(false) // 补全加载状态
   const editorRef = useRef(null)
   const rootRef = useRef(null)
   const originalScriptRef = useRef(null)
@@ -508,6 +518,37 @@ export default function CodeEditor(props) {
         column: 1,
       })
     }
+  })
+
+  // 判断是否启用自动补全：金融租户 + 支持的属性特征编辑场景
+  // 支持的类型：标准属性、拼接属性、系统属性、特征
+  const supportedHistoryTypes = [
+    'STANDARD_ATTRIBUTE', // 标准属性
+    'COMPLEX_ATTRIBUTE', // 拼接属性
+    'SYSTEM_ATTRIBUTE', // 系统属性
+    'FEATURE', // 特征
+  ]
+  const isCodeCompletionEnabled =
+    isFinanceTenant && supportedHistoryTypes.includes(historyType)
+
+  // 使用自动补全 hooks
+  useCodeCompletion({
+    editorInstance: editor,
+    enabled: isCodeCompletionEnabled && isEditorReady,
+    language,
+    onError: (error) => {
+      console.error('自动补全错误:', error)
+      clogging.custom({
+        type: 'error',
+        title: '自动补全出错',
+        message: error?.message || '自动补全请求失败',
+      })
+    },
+    maxConcurrent: 1,
+    timeout: 20000,
+    onLoadingChange: (loading) => {
+      setIsCompletionLoading(loading)
+    },
   })
 
   useEffect(() => {
@@ -662,7 +703,6 @@ export default function CodeEditor(props) {
   }
 
   const openSideDetail = (item) => {
-    debugger
     // let label = item.label
     // let label = labelFormat(item.label)
     if (funcType != 4) {
@@ -951,13 +991,13 @@ export default function CodeEditor(props) {
         style={
           isMaxScreen
             ? {
-                position: 'fixed',
-                width: ' 100vw',
-                height: '100vh',
-                left: 0,
-                top: 0,
-                zIndex: 99,
-              }
+              position: 'fixed',
+              width: ' 100vw',
+              height: '100vh',
+              left: 0,
+              top: 0,
+              zIndex: 99,
+            }
             : {}
         }>
         <div>
@@ -1084,11 +1124,13 @@ export default function CodeEditor(props) {
 
         <div
           className={'monaco_editor_container border ' + className}
-          style={{ ...style, height: isMaxScreen ? 'calc(100vh - 100px)' : height + 'px' }}>
+          style={{ ...style, height: isMaxScreen ? 'calc(100vh - 100px)' : height + 'px', position: 'relative' }}>
           <div
             id="monaco_editor"
-            style={{ width: `calc(100% - ${side ? side?.width : 0}px)` }}
-            ref={editorRef}></div>
+            style={{ width: `calc(100% - ${side ? side?.width : 0}px)`, position: 'relative' }}
+            ref={editorRef}>
+            <CompletionLoading visible={isCompletionLoading} />
+          </div>
           {side && renderSide()}
         </div>
 
