@@ -152,7 +152,35 @@ const handleSave = async () => {
 
   const handleSubmit = async () => {
     try {
-      if (isAdd) {
+      if (isView && appData) {
+        const submitData = {
+          appId: appData.appId,
+          appSecret: appData.appSecret,
+          appName: appData.appName,
+          appHelpList: Array.isArray(appData.appHelpList) ? appData.appHelpList : [],
+          needSocket: Boolean(appData.needSocket),
+          messageReceiveUrl: appData.messageReceiveUrl || '',
+          customEventUrl: appData.customEventUrl || '',
+          cardActionTriggerUrl: appData.cardActionTriggerUrl || {},
+          urlPreviewUrl: appData.urlPreviewUrl || ''
+        };
+
+        if (isEdit) {
+          submitData.appId = appId;
+        }
+        setLoading(true);
+        const response = await onlineApp(submitData.appId);
+        const isSuccess = response.code === 200 || response.success === true;
+        const successMessage = response.message || '上线成功';
+        const errorMessage = response.message || '上线失败';
+        if (isSuccess) {
+          message.success(successMessage || '提交上线成功');
+          navigate('/basicconfig/app-manage');
+        } else {
+          message.error(errorMessage || '提交上线失败');
+        }
+      } 
+      else if (isAdd) {
         const values = await form.validateFields();
     setLoading(true);
     const { appId, ...restValues } = values;
@@ -193,7 +221,8 @@ const handleSave = async () => {
         } else {
           message.error(errorMessage || '提交上线失败');
         }
-      } else {
+      }
+        else {
         const values = await form.validateFields();
         setLoading(true);
         const submitData = {
