@@ -25,7 +25,6 @@ import 'highlight.js/styles/atom-one-dark.css'
 import { throttle, unionBy } from 'lodash-es'
 import MarkDown from 'react-markdown'
 import { useSelector } from 'react-redux'
-import { useSearchParams } from 'react-router-dom'
 import rehypeHighlight from 'rehype-highlight' // 代码高亮
 import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import remarkGfm from 'remark-gfm' // 支持表格、任务列表
@@ -59,28 +58,12 @@ const AIHelper = () => {
   const [chatUIType, setChatUIType] = useState('chatting')
   const [chatHistory, setChatHistory] = useState([])
 
-  const [chat, setChat] = useState({
-    userInput: '',
-    messages: [],
-    chunkVal: '',
-    index: 0,
-    isLoading: false,
-    isComposing: false,
-    isWelcome: true,
-    welcomeCon: '',
-    welQuestion: [],
-  })
   const offset = useRef({ x: 0, y: 0 })
-  const interval = useRef(null)
   const dragDom = useRef(null)
-  const scrollContent = useRef(null)
-  const conversationId = useRef('')
   const abortController = useRef(null)
   const defaultTypeListRef = useRef([])
   const allTypeObjRef = useRef({})
   const sessionIdRef = useRef('')
-
-  const [searchParams, setSearchParams] = useSearchParams()
 
   const [content, setContent] = useState('')
   const [selectedTypeItem, setSelectedTypeItem] = useState({})
@@ -92,49 +75,12 @@ const AIHelper = () => {
       name: '全部',
       value: 'all',
     },
-    {
-      name: '技术',
-      value: 'tech',
-    },
-    {
-      name: '产品',
-      value: 'product',
-    },
-    {
-      name: '设计',
-      value: 'design',
-    },
-    {
-      name: '运营',
-      value: 'operation',
-    },
-    {
-      name: '市场',
-      value: 'marketing',
-    },
-    {
-      name: '金融',
-      value: 'finance',
-    },
-    {
-      name: '人力资源',
-      value: 'human',
-    },
-    {
-      name: '行政',
-      value: 'administration',
-    },
-    {
-      name: '其他',
-      value: 'other',
-    },
   ])
   const [quickTypeList, setQuickTypeList] = useState([])
   const { userInfo } = useSelector(({ common }) => ({
     userInfo: common.userInfo || {},
   }))
   const userAvatar = useMemo(() => userInfo.userImg, [userInfo.userImg])
-  const { userInput } = chat
 
   const [promptItems, setPromptItems] = useState([])
 
@@ -411,24 +357,8 @@ const AIHelper = () => {
     document.removeEventListener('mouseup', finishDrag)
   }, [])
 
-  const addChunk = useCallback((chunk) => {
-    setChat((prev) => {
-      const newMessages = [...prev.messages]
-      newMessages[newMessages.length - 1] = {
-        ...newMessages[newMessages.length - 1],
-        content: newMessages[newMessages.length - 1].content + chunk,
-      }
-      return { ...prev, messages: newMessages }
-    })
-  }, [])
-
   const closeChat = () => {
     handleTurn()
-    // setChat((prev) => ({
-    //   ...prev,
-    //   messages: [],
-    // }))
-    // conversationId.current = ''
   }
 
   const handleNewChat = () => {
@@ -438,12 +368,6 @@ const AIHelper = () => {
       setMessages([])
       sessionIdRef.current = ''
     }, 0)
-
-    // setChat((prev) => ({
-    //   ...prev,
-    //   messages: [],
-    // }))
-    // conversationId.current = ''
   }
   useAsyncEffect(async () => {
     // 切换分类，新对话
@@ -488,29 +412,6 @@ const AIHelper = () => {
       setPromptItems(promptItems)
     }
   }, [selectedTypeValue])
-  useEffect(() => {
-    if (interval.current) return
-    interval.current = setInterval(() => {
-      if (chat.index < chat.chunkVal.length) {
-        addChunk(chat.chunkVal[chat.index])
-        setChat((prev) => ({ ...prev, index: prev.index + 1 }))
-      } else if (!chat.isLoading) {
-        setChat((prev) => ({ ...prev, chunkVal: '', index: 0 }))
-        clearInterval(interval.current)
-        interval.current = null
-      }
-    }, 30)
-    return () => {
-      if (interval.current) {
-        clearInterval(interval.current)
-        interval.current = null
-      }
-    }
-  }, [chat.chunkVal, chat.isLoading, chat.index])
-
-  useEffect(() => {
-    scrollContent.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chat.messages])
 
   const handleTurn = () => {
     setShow(!show)
@@ -580,9 +481,6 @@ const AIHelper = () => {
               </div>
             </div>
             <div className="chat-body-content">
-              {/* {chat.messages.map((message) => classifyChat(message))}
-        <div ref={scrollContent} /> */}
-
               <div
                 className={
                   chatUIType == 'chat-topic'
@@ -594,7 +492,9 @@ const AIHelper = () => {
                     return (
                       <div
                         key={item.categoryId}
-                        className={chat.type === item.categoryId ? 'doc-item active' : 'doc-item'}
+                        className={
+                          selectedTypeValue === item.categoryId ? 'doc-item active' : 'doc-item'
+                        }
                         onClick={() => {
                           setSelectedTypeItem(item)
                           setSelectedTypeValue(item.categoryId)
@@ -604,7 +504,6 @@ const AIHelper = () => {
                           setQuickTypeList(unionBy(list, 'categoryId'))
 
                           setChatUIType('chatting')
-                          setChat((prev) => ({ ...prev, type: item.value }))
                         }}>
                         {item.categoryName}
                       </div>
@@ -708,7 +607,6 @@ const AIHelper = () => {
                                 setSelectedTypeValue(item.categoryId)
                                 setPromptOpen(true)
                                 handleNewChat()
-                                setChat((prev) => ({ ...prev, type: item.categoryId }))
                               }}>
                               {item.categoryName}
                             </Tag.CheckableTag>
@@ -749,39 +647,10 @@ const AIHelper = () => {
                       questionType: selectedTypeValue,
                     })
                     setContent('')
-
-                    // startChat(nextContent)
                   }}
                 />
               </div>
-
-              {/* </Flex> */}
             </div>
-            {/* <div className="chat-body-input">
-              <Input
-                style={{ height: 35 }}
-                value={chat.userInput}
-                onChange={(e) => {
-                  setChat((prev) => ({ ...prev, userInput: e.target.value }))
-                }}
-                placeholder="输入你想知道的任何问题"
-                onKeyDown={enterSend}
-                onCompositionStart={() => {
-                  setChat((prev) => ({ ...prev, isComposing: true }))
-                }}
-                onCompositionEnd={() => {
-                  setChat((prev) => ({ ...prev, isComposing: false }))
-                }}
-              />
-              <Button
-                style={{ height: 35 }}
-                type="primary"
-                onClick={() => startChat()}
-                loading={chat.isLoading}
-                disabled={chat.userInput.length === 0}>
-                search
-              </Button>
-            </div> */}
           </div>
         </>
       )}
