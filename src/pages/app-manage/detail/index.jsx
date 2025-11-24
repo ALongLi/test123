@@ -223,23 +223,30 @@ const handleSave = async () => {
         }
       }
         else {
-        const values = await form.validateFields();
-        setLoading(true);
-        const submitData = {
-          appId: values.appId,
-          appSecret: values.appSecret,
-          appName: values.appName,
-          appHelpList: Array.isArray(values.appHelpList) ? values.appHelpList : [],
-          needSocket: Boolean(values.needSocket),
-          messageReceiveUrl: values.messageReceiveUrl || '',
-          customEventUrl: values.customEventUrl || '',
-          cardActionTriggerUrl: tableDataToMap(cardActionUrls),
-          urlPreviewUrl: values.urlPreviewUrl || ''
-        };
-
-        if (isEdit) {
-          submitData.appId = appId;
-        }
+       const values = await form.validateFields();
+    setLoading(true);
+    const { appId, ...restValues } = values;
+    const cardActionTriggerConfig = cardActionUrls
+      .filter(item => item.id && item.url) 
+      .map(item => ({
+        id: item.id,
+        url: item.url
+      }));
+    const submitData = {
+      appId,
+      appSecret: restValues.appSecret,
+      appName: restValues.appName,
+      appHelpList: restValues.appHelpList || [],
+      needSocket: restValues.needSocket !== undefined ? restValues.needSocket : true,
+      messageReceiveUrl: restValues.messageReceiveUrl || '',
+      customEventUrl: restValues.customEventUrl || '',
+      cardActionTriggerConfig: cardActionTriggerConfig, 
+      urlPreviewUrl: restValues.urlPreviewUrl || '',
+      ...(typeof restValues.appHelpList === 'string' && {
+        appHelpList: restValues.appHelpList.split('\n').filter(item => item.trim())
+      })
+    };
+        await updateApp(appId, submitData);
         const response = await onlineApp(submitData.appId);
         const isSuccess = response.code === 200 || response.success === true;
         const successMessage = response.message || '上线成功';
