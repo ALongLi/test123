@@ -152,18 +152,30 @@ const handleSave = async () => {
 
   const handleSubmit = async () => {
     try {
-      if (isView && appData) {
-        const submitData = {
-          appId: appData.appId,
-          appSecret: appData.appSecret,
-          appName: appData.appName,
-          appHelpList: Array.isArray(appData.appHelpList) ? appData.appHelpList : [],
-          needSocket: Boolean(appData.needSocket),
-          messageReceiveUrl: appData.messageReceiveUrl || '',
-          customEventUrl: appData.customEventUrl || '',
-          cardActionTriggerUrl: appData.cardActionTriggerUrl || {},
-          urlPreviewUrl: appData.urlPreviewUrl || ''
-        };
+      if (isAdd) {
+        const values = await form.validateFields();
+    setLoading(true);
+    const { appId, ...restValues } = values;
+    const cardActionTriggerConfig = cardActionUrls
+      .filter(item => item.id && item.url) 
+      .map(item => ({
+        id: item.id,
+        url: item.url
+      }));
+    const submitData = {
+      appId,
+      appSecret: restValues.appSecret,
+      appName: restValues.appName,
+      appHelpList: restValues.appHelpList || [],
+      needSocket: restValues.needSocket !== undefined ? restValues.needSocket : true,
+      messageReceiveUrl: restValues.messageReceiveUrl || '',
+      customEventUrl: restValues.customEventUrl || '',
+      cardActionTriggerConfig: cardActionTriggerConfig, 
+      urlPreviewUrl: restValues.urlPreviewUrl || '',
+      ...(typeof restValues.appHelpList === 'string' && {
+        appHelpList: restValues.appHelpList.split('\n').filter(item => item.trim())
+      })
+    };
 
         if (isEdit) {
           submitData.appId = appId;
