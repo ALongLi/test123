@@ -29,11 +29,8 @@ import rehypeHighlight from 'rehype-highlight' // 代码高亮
 import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import { genFullURL } from '@/config/serviceUrl'
-const API_KEY = 'app-aBDIJe3oTPtKqOSKlgZcGLGZ'
 
 const sleep = () => new Promise((resolve) => setTimeout(resolve, 1000))
-
-let mockSuccess = false
 
 const chatUITypeEnum = {
   chatting: {
@@ -579,7 +576,21 @@ const AIHelper = () => {
               <div className="relative ant-prompts-container">
                 {promptOpen && promptItems.length > 0 && (
                   <Prompts
-                    title="🤔 你可能想问:"
+                    title={
+                      <>
+                        <div className="flex space-around justify-around">
+                          <div className="flex-1">🤔 你可能想问:</div>
+                          <div>
+                            {' '}
+                            <Button
+                              type="text"
+                              icon={<CloseOutlined />}
+                              onClick={() => setPromptOpen(false)}
+                            />
+                          </div>
+                        </div>
+                      </>
+                    }
                     items={promptItems}
                     className="absolute bottom-0  w-full"
                     vertical
