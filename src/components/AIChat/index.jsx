@@ -360,7 +360,7 @@ const AIHelper = () => {
 
   const handleNewChat = () => {
     controllerRef.current?.abort()
-
+    setChatUIType('chatting')
     setTimeout(() => {
       setMessages([])
       sessionIdRef.current = ''
