@@ -34,7 +34,7 @@ import {
 } from 'react-router-dom'
 
 import AIHelper from '@/components/AIChat'
-import { isCanOption } from '@/components/AuthWrapper'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import ScrollBar from '@/components/ScrollBar'
 import multiplePlatformText from '@/config/multiplePlatformText'
@@ -55,13 +55,11 @@ import {
   platform,
   platformEnum,
 } from '@/utils'
-import customClog from '@/utils/clogging'
 import { handleCopyInfo } from '@/utils/expression'
 import { getDefaultImg, logOut } from '@/utils/member'
 import * as metric from '@/utils/metric'
 import { getFCP, getLCP } from '@/utils/performance'
 import { querystring, setCookie } from '@ctrip/nfes-util'
-import { useAsyncEffect } from 'ahooks'
 import './index.less'
 const { Header, Sider, Content } = Layout
 const style = {
@@ -79,7 +77,6 @@ const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
-  const [showChat, setShowChat] = useState(false)
 
   const [notice, setNotice] = useState({})
   const { userInfo, eventPoint } = useSelector(({ common }) => {
@@ -234,25 +231,6 @@ export default function Index() {
     dispatch(getWebSite())
     // }
   }, [])
-
-  useAsyncEffect(async () => {
-    if (userInfo.employeeNo) {
-      try {
-        const { data: allowList } = await getQConfig('attrbuteApprover')
-        const aiChatAllowList = allowList.aiChatAllowList
-        const isAiAuth = aiChatAllowList.includes(userInfo.employeeNo)
-        setShowChat(isAiAuth)
-      } catch (error) {
-        console.error('检查用户权限时出错:', error)
-        customClog({
-          type: 'error',
-          title: '检查用户权限出错',
-          message: error.message,
-        })
-        return false
-      }
-    }
-  }, [userInfo.employeeNo])
 
   useEffect(() => {
     try {
@@ -931,12 +909,10 @@ export default function Index() {
             <ArrowUpOutlined />
           </div>
         </FloatButton.BackTop>
-        {showChat && (
-          <>
-            {/* <AIChat /> */}
-            <AIHelper />
-          </>
-        )}
+
+        <AuthWrapper auth={['B00000352']}>
+          <AIHelper />
+        </AuthWrapper>
       </section>
       <Modal title="升级通知" open={notice.showModel} footer={null} closable={false}>
         <div>
