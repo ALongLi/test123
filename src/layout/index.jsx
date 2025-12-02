@@ -769,8 +769,6 @@ export default function Index() {
                       <Dropdown
                         // overlay={renderRiskDomain()}
                         overlayClassName="testClassname"
-                        // open={true}
-
                         styles={{
                           root: {
                             maxHeight: 'calc(100vh - 120px)',

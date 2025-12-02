@@ -427,6 +427,10 @@ body {
   justify-content: center;
 }
 
+.ant-dropdown-menu-vertical {
+  width: 100%;
+  overflow: hidden;
+}
 .trigger {
   padding: 0 24px;
   font-size: 18px;
