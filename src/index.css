@@ -656,7 +656,6 @@ body {
 }
 .ant-col {
   position: relative;
-  max-width: 100%;
   min-height: auto !important;
 }
 .ant-descriptions-item-label {
