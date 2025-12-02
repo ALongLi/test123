@@ -345,6 +345,7 @@ const nseRouteList = [
           {
             path: 'basicconfig/config-migration',
             label: '配置迁移',
+            role: ['M00000123'],
             element: lazyLoad(() => import('@/pages/config-migration')),
           },
           {
