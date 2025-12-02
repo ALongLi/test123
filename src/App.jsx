@@ -13,7 +13,14 @@ Array.prototype.insert = function (index, item) {
   this.splice(index, 0, item)
 }
 const App = () => {
-  return <RouterProvider router={router} />
+  return (
+    <RouterProvider
+      router={router}
+      future={{
+        v7_startTransition: true,
+      }}
+    />
+  )
 }
 //test2339999999test
 export default App

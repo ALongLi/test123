@@ -7,9 +7,9 @@ import {
   BorderBottomOutlined,
   BorderTopOutlined,
   ColumnHeightOutlined,
-  SearchOutlined
+  SearchOutlined,
 } from '@ant-design/icons'
-import ReactDOM from 'react-dom'
+import ReactDOM from 'react-dom/client'
 
 export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow) {
   const toolContainer = document.createElement('div')
@@ -26,7 +26,7 @@ export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow)
     { icon: <ColumnHeightOutlined />, action: 'showAllDependencies', title: '展示全部依赖关系' },
     { icon: <BorderBottomOutlined />, action: 'showParent', title: '仅展示依赖关系' },
     { icon: <BorderTopOutlined />, action: 'showChild', title: '仅展示被依赖关系' },
-  ];
+  ]
 
   const customizedToolBar = new ToolBar({
     container: toolContainer,
@@ -48,14 +48,16 @@ export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow)
         // 添加悬停效果
         btn.addEventListener('mouseenter', () => {
           btn.style.background = '#f5f5f5'
-        });
+        })
         btn.addEventListener('mouseleave', () => {
           btn.style.background = 'transparent'
-        });
+        })
 
         // 使用 ReactDOM 渲染图标
         const iconContainer = document.createElement('div')
-        ReactDOM.render(icon, iconContainer)
+        // ReactDOM.render(icon, iconContainer)
+
+        ReactDOM.createRoot(iconContainer).render(<>{icon}</>)
 
         // 绑定点击事件
         btn.addEventListener('click', () => {
@@ -64,24 +66,26 @@ export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow)
             switch (action) {
               case 'zoomIn': //
                 currentGraph.zoom(1.2)
-                break;
+                break
               case 'zoomOut':
                 currentGraph.zoom(0.8)
-                break;
+                break
               case 'search':
                 setIsSearchModalShow(true)
-                break;
+                break
               case 'adaptive':
                 // 计算距离、平移 =>效果:左右居中，上方具体top 20px就行了
                 centerGraph(currentGraph)
-                break;
+                break
               case 'fullScreen':
                 const fullEl = document.querySelector('#blood_container')
-                if (document.fullscreenElement) { //缩回原始大小
+                if (document.fullscreenElement) {
+                  //缩回原始大小
                   fullEl.className = fullEl.className.replace('fullScreenCustom', '')
                   document.exitFullscreen()
                   // 改变画布
-                } else { //全屏
+                } else {
+                  //全屏
                   fullEl.className = `${fullEl.className} fullScreenCustom`
                   fullEl.requestFullscreen()
                 }
@@ -104,11 +108,10 @@ export function customizedToolBar(flowContainer, onSubmit, setIsSearchModalShow)
       })
 
       return wrapper
-    }
+    },
   })
 
   return customizedToolBar
-
 }
 
 export const centerGraph = (graph) => {
@@ -117,8 +120,9 @@ export const centerGraph = (graph) => {
   // 获取容器尺寸
   const containerWidth = graph.getWidth()
   // 计算节点坐标范围
-  let minX = Infinity, maxX = -Infinity
-  nodes.forEach(node => {
+  let minX = Infinity,
+    maxX = -Infinity
+  nodes.forEach((node) => {
     const { x } = node.getModel()
     minX = Math.min(minX, x)
     maxX = Math.max(maxX, x)
@@ -127,7 +131,7 @@ export const centerGraph = (graph) => {
   // 计算图形中心点
   const graphWidth = maxX - minX + 150 //这个150是节点的宽度，以上获取的x都是节点的中心，我要获取的是图的最左边和最右边只差
   if (graphWidth > containerWidth) {
-    graph.fitView()//图的宽度超出了容器，就自定义缩放吧
+    graph.fitView() //图的宽度超出了容器，就自定义缩放吧
     const originXTranslate = graph.get('group').getMatrix()?.[4]
     graph.moveTo(originXTranslate, 30)
   } else {

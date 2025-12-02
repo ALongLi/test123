@@ -100,7 +100,7 @@ const DetailsView = (props) => {
   }
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -177,7 +177,7 @@ const DetailsView = (props) => {
 
       <Card
         title="入参信息"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -281,7 +281,7 @@ const DetailsView = (props) => {
       {!details?.isGlobal && (
         <Card
           title="脚本信息"
-          bordered={false}
+          variant="borderless"
           style={{
             marginTop: '20px',
           }}>
@@ -298,12 +298,12 @@ const DetailsView = (props) => {
         </Card>
       )}
 
-      <Card title="视图预览" bordered={false}>
+      <Card title="视图预览" variant="borderless">
         <div>{details?.dvPreview}</div>
       </Card>
       <Card
         title="出参信息"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>

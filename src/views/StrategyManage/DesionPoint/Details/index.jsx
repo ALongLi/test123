@@ -197,7 +197,7 @@ export default function Details(props) {
     return (
         <div className="con-bg">
             <Form form={form} initialValues={{ ...details, descriptions: dataSourceDes }} layout="vertical">
-                <Card bordered={false} title="基础信息" style={{ marginBottom: 16 }}>
+                <Card variant="borderless" title="基础信息" style={{ marginBottom: 16 }}>
                     <Form.Item name="epNos" label="接入点">
                         <Select mode="multiple" allowClear showSearch placeholder="请选择接入点，不选择则为所有接入点默认配置" disabled={type === 'edit'}>
                             {Object.keys(eventPointSelectEnum || {}).map((v) => (
@@ -211,7 +211,7 @@ export default function Details(props) {
                         <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
                     </Form.Item>
                 </Card>
-                <Card bordered={false} title="分数说明">
+                <Card variant="borderless" title="分数说明">
                     <Form.Item name="descriptions" label={false}>
                         <DndContext sensors={sensors} modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
                             <SortableContext items={dataSourceDes.map((i) => i.id)} strategy={verticalListSortingStrategy}>
@@ -247,7 +247,7 @@ export default function Details(props) {
                     </Form.Item>
                 </Card>
                 {type === 'edit' && (
-                    <Card bordered={false}>
+                    <Card variant="borderless">
                         <Form.Item
                             name="comment"
                             label="变更描述"
@@ -278,4 +278,4 @@ export default function Details(props) {
         </div>
 
     )
-} 
+}

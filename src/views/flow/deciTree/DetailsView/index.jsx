@@ -142,7 +142,7 @@ function DetailsView(props) {
     })
   }, [])
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
         const { code, body } = res || { code: '', body: {} }
@@ -157,7 +157,7 @@ function DetailsView(props) {
     })()
   }, [details])
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       const attrFeature = await getAttrFeatureV2({
         masterDecisionFlowNo: details.masterDecisionFlowNo,
       })
@@ -304,7 +304,7 @@ function DetailsView(props) {
   }, [])
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -356,12 +356,12 @@ function DetailsView(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={visible}
-      // bodyStyle={{ paddingBottom: 80 }}
-      // extra={
-      // }
+        // bodyStyle={{ paddingBottom: 80 }}
+        // extra={
+        // }
       >
         <Form
           ref={drawFormRef}
@@ -410,7 +410,7 @@ function DetailsView(props) {
       <Drawer
         title={<b>决策节点详情</b>}
         width={'50%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={deciVisible}>
         <Form
@@ -488,7 +488,14 @@ function DetailsView(props) {
                 showSearch
                 treeNodeFilterProp="title"
                 allowClear
-                dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                styles={{
+                  popup: {
+                    root: {
+                      maxHeight: 400,
+                      overflow: 'auto',
+                    },
+                  },
+                }}
                 treeData={treeData}
                 placeholder="请选择决策码"
                 multiple

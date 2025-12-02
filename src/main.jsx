@@ -14,13 +14,16 @@ import { ConfigProvider } from 'antd'
 import zh_CN from 'antd/es/locale/zh_CN'
 import 'moment/dist/locale/zh-cn'
 moment.locale('zh')
-
+import {
+  defaultTheme, // 默认主题
+  darkTheme, // 暗色主题
+} from '@ant-design/compatible'
 import './index.css'
 // import './style/app.less'
 // import 'antd/dist/antd.css'
-import '@ant-design/pro-form/dist/form.css'
-import '@ant-design/pro-table/dist/table.css'
-import '@ant-design/pro-descriptions/dist/descriptions.css'
+// import '@ant-design/pro-form/dist/form.css'
+// import '@ant-design/pro-table/dist/table.css'
+// import '@ant-design/pro-descriptions/dist/descriptions.css'
 // import '@ant-design/pro-layout/dist/layout.css'
 import App from './App'
 import store from './store'
@@ -31,7 +34,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <>
     <Provider store={store}>
       {/* <PersistGate loading={null} persistor={persistor}> */}
-      <ConfigProvider locale={zh_CN}>
+      <ConfigProvider locale={zh_CN} theme={defaultTheme}>
         <App />
       </ConfigProvider>
       {/* </PersistGate> */}

@@ -1,17 +1,16 @@
-import React, { useState, useRef, useCallback } from 'react'
-import ProTable from '@ant-design/pro-table'
-import ProForm, { ModalForm, ProFormSelect } from '@ant-design/pro-form'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Alert, Button, message, Modal, Select, TreeSelect } from 'antd'
-const { confirm } = Modal;
-import { queryList, offline, online } from '@/services/business-contract'
+import { offline, online, queryList } from '@/services/business-contract'
 import { isCanOption } from '@/utils/member'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal } from 'antd'
+import { useCallback, useRef, useState } from 'react'
+const { confirm } = Modal
 // import BloodLine from '../Modal/BloodLine'
-import { connect, useSelector } from 'react-redux'
-import CommonStatus from '@/components/CommonStatus'
-import './index.scss'
-import './index.ctc.css'
 import AuthWrapper from '@/components/AuthWrapper'
+import CommonStatus from '@/components/CommonStatus'
+import { useSelector } from 'react-redux'
+import './index.ctc.css'
+import './index.scss'
 
 function TableList(props) {
   const { goto, roles, treeData } = props
@@ -119,12 +118,10 @@ function TableList(props) {
                 target="_blank"
                 rel="noreferrer"
                 id="btnFeatureDetail"
-                style={{ marginLeft: '16px' }}
-              >
+                style={{ marginLeft: '16px' }}>
                 复制
               </a>
             </AuthWrapper>,
-
           ]
         }
 

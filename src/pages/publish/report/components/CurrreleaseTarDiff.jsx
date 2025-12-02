@@ -474,7 +474,7 @@ export default function CurrreleaseTarDiff({ siteReport, onRowLikeDiff, leftDiff
         title="差异详情"
         open={modalVisible}
         maskClosable={false}
-        destroyOnClose={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
+        destroyOnHidden={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
         onOk={() => {
           //
         }}

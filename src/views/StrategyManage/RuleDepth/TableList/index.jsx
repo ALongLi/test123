@@ -652,7 +652,7 @@ function TableList(props) {
         width={'60%'}
         open={rulesVisible}
         onOk={addRulesBatch}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onCancel={cancelRules}>
         <div className="df aic">
           <div className="w10b">深度规则集选择</div>

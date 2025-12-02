@@ -179,26 +179,24 @@ export default function Ruledetail(props) {
     <>
       {sync != 1 && (
         <>
-          <Card title="请求信息" bordered={false}>
+          <Card title="请求信息" variant="borderless">
             <ProDescriptions
               column={1}
               dataSource={baseData.data}
               columns={baseData.columns}
-              labelStyle={{
-                justifyContent: 'flex-end',
-                width: 200,
+              styles={{
+                label: { justifyContent: 'flex-end', width: 200, color: '#000000d9' },
               }}></ProDescriptions>
           </Card>
           <Card
             title="决策信息"
-            bordered={false}
+            variant="borderless"
             style={{
               marginTop: '20px',
             }}>
             <ProDescriptions
-              labelStyle={{
-                width: '120px',
-                justifyContent: 'flex-end',
+              styles={{
+                label: { width: '120px', justifyContent: 'flex-end', color: '#000000d9' },
               }}
               dataSource={dataSource?.decisionInfo?.[sync]}
               columns={[
@@ -228,7 +226,7 @@ export default function Ruledetail(props) {
           </Card>
           <Card
             title="自定义决策信息"
-            bordered={false}
+            variant="borderless"
             style={{
               marginTop: '20px',
             }}>
@@ -247,7 +245,7 @@ export default function Ruledetail(props) {
       <FastRule key={tabKey} tabKey={tabKey} {...props} />
       <Card
         title="深度识别"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>

@@ -60,7 +60,14 @@ export default function BypassIndicatorRuleCompare({
               value={valueCode}
               // showSearch
               style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+                styles={{
+          popup: {
+            root: {
+              maxHeight: 600,
+              overflow: 'auto',
+            },
+          },
+        }}
               //open={false}
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}
@@ -571,7 +578,7 @@ export default function BypassIndicatorRuleCompare({
       <Drawer
         title="路由节点差异（左生产，右旁路）"
         width={'85%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setVisible(false)
         }}
@@ -670,7 +677,7 @@ export default function BypassIndicatorRuleCompare({
       <Drawer
         title="赋值节点差异（左生产，右旁路）"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={() => {
           setAssignVisible(false)
         }}

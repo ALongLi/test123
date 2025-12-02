@@ -444,7 +444,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息(识别子流)" bordered={false}>
+      <Card title="基本信息(识别子流)" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -496,7 +496,7 @@ function DetailsView(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
@@ -552,7 +552,7 @@ function DetailsView(props) {
       <Drawer
         title="深度规则集节点详情"
         width={'40%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={ruleSetVisible}>
         <Form
@@ -631,7 +631,7 @@ function DetailsView(props) {
       <Drawer
         title="决策指标节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={metricVisible}>
         <Form

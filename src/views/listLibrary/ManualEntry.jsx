@@ -97,7 +97,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
       trigger={<Button type="primary">人工录入</Button>}
       autoFocusFirstInput
       drawerProps={{
-        destroyOnClose: true,
+        destroyOnHidden: true,
       }}
       submitTimeout={2000}
       initialValues={{

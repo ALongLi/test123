@@ -99,7 +99,7 @@ const DetailsView = () => {
 
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
@@ -150,7 +150,7 @@ const DetailsView = () => {
       </Card>
       <Card
         title="入参信息"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -210,7 +210,7 @@ const DetailsView = () => {
       {!details.isGlobal && (
         <Card
           title="脚本信息"
-          bordered={false}
+          variant="borderless"
           style={{
             marginTop: '20px',
           }}>

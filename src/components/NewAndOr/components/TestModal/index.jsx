@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { Input, message, Button, Modal, Radio, Table, Space } from 'antd'
-import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
-import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import { subtrfixGraphData, filterGraphData } from '../../util/check'
-import { cloneDeep } from 'lodash-es'
-import { useSetState } from 'ahooks'
 import NewAndOr from '@/components/NewAndOr'
+import { conditionTest, conditionTestHis } from '@/services/graph'
+import { useSetState } from 'ahooks'
+import { Button, Input, message, Modal, Radio, Space, Table } from 'antd'
+import { cloneDeep } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
+import { filterGraphData, subtrfixGraphData } from '../../util/check'
 import './index.scss'
 
 export default function Index(props) {

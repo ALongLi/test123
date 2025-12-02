@@ -14,7 +14,7 @@ import {
   Modal,
   Tabs,
   Upload,
-  message
+  message,
 } from 'antd'
 const { Option } = Select
 import ProForm from '@ant-design/pro-form'
@@ -22,11 +22,7 @@ const { TextArea } = Input
 import { Expression } from '@/components/index'
 import { EditTableScene, TestModal } from '../../component'
 import MyEditor from '@/components/MyEditor'
-import {
-  save,
-  allScene,
-  exportSceneField,
-} from '@/services/business-contract/bizScene'
+import { save, allScene, exportSceneField } from '@/services/business-contract/bizScene'
 import { queryFieldListAll } from '@/services/business-contract'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { test } from '@/services/business-contract/bizScene'
@@ -60,12 +56,12 @@ const formItemLayout = {
 
 export const processInputValidators = (processedFields) => {
   if (!processedFields) return processedFields
-  return processedFields.map(field => {
+  return processedFields.map((field) => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validatorConfigList } = field
     const result = { ...field }
     if (validatorConfigList && Object.keys(validatorConfigList).length > 0) {
-      const configNos = validatorConfigList.map(item => item.configNo);
+      const configNos = validatorConfigList.map((item) => item.configNo)
       result.validate = configNos
     }
     if (hasChildren) {
@@ -77,21 +73,21 @@ export const processInputValidators = (processedFields) => {
 
 export const processOutputValidators = (fields) => {
   if (!fields) return []
-  return fields.map(field => {
+  return fields.map((field) => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validate, params, ...restField } = field
 
     // 过滤掉 configNo 为空的校验器配置
-    const filteredValidatorConfigList = (field.validatorConfigList || []).filter(config =>
-      config.configNo && config.configNo.trim() !== ''
+    const filteredValidatorConfigList = (field.validatorConfigList || []).filter(
+      (config) => config.configNo && config.configNo.trim() !== ''
     )
 
     // 同时过滤掉 validate 字段中的空配置
     const filteredValidate = Array.isArray(field.validate)
-      ? field.validate.filter(item => {
-        const configNo = typeof item === 'string' ? item : item.configNo;
-        return configNo && configNo.trim() !== '';
-      })
+      ? field.validate.filter((item) => {
+          const configNo = typeof item === 'string' ? item : item.configNo
+          return configNo && configNo.trim() !== ''
+        })
       : field.validate
 
     const result = {
@@ -101,7 +97,7 @@ export const processOutputValidators = (fields) => {
       // 使用过滤后的校验器列表
       validate: filteredValidate,
       // 强制设置 validatorConfigs 为空对象
-      validatorConfigs: {}
+      validatorConfigs: {},
     }
 
     if (hasChildren) {
@@ -133,14 +129,13 @@ const loopDataSource = (data) => {
   })
 }
 
-
 const Details = (props) => {
   const { query, goto } = props
-  console.log("🚀 ~ Details ~ props:", props)
+  console.log('🚀 ~ Details ~ props:', props)
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
     const requestFields = processInputValidators(props.details.requestFields || [])
-    console.log("🚀 ~ const[details,setDetail]=useState ~ requestFields:", requestFields)
+    console.log('🚀 ~ const[details,setDetail]=useState ~ requestFields:', requestFields)
     const resultFields = processInputValidators(props.details.resultFields || [])
     return {
       ...props.details,
@@ -149,7 +144,7 @@ const Details = (props) => {
       resultFields: loopDataSource(resultFields || []),
     }
   })
-  console.log("🚀 ~ const[details,setDetail]=useState ~ details:", details)
+  console.log('🚀 ~ const[details,setDetail]=useState ~ details:', details)
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
   const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
@@ -157,8 +152,8 @@ const Details = (props) => {
   const [faScene, setFaScene] = useState([])
   const inputTableRef = useRef()
   const outputTableRef = useRef()
-  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
-  const [testDetails, setTestDetails] = useState(null);
+  const [isTestModalOpen, setIsTestModalOpen] = useState(false)
+  const [testDetails, setTestDetails] = useState(null)
 
   useEffect(() => {
     if (!details.epNo) {
@@ -171,7 +166,6 @@ const Details = (props) => {
       excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
     })
   }, [])
-
 
   const getAllScene = async (param) => {
     const result = await allScene({
@@ -236,21 +230,21 @@ const Details = (props) => {
 
   const handleOpenTestModal = () => {
     // 获取当前表单值
-    const formValues = form.getFieldsValue();
+    const formValues = form.getFieldsValue()
     // 处理字段（与submit函数相同的处理逻辑）
-    const requestFields = processOutputValidators(formValues?.requestFields || []);
-    const resultFields = processOutputValidators(formValues?.resultFields || []);
+    const requestFields = processOutputValidators(formValues?.requestFields || [])
+    const resultFields = processOutputValidators(formValues?.resultFields || [])
     // 构建测试参数
     const testDetails = {
       ...formValues,
       path: props.details?.path,
       condition: convertExpressionToStr(formValues.condition || {}),
       requestFields: loopConvertField(requestFields),
-      resultFields: loopConvertField(resultFields)
-    };
+      resultFields: loopConvertField(resultFields),
+    }
     // 直接传递处理后的数据给TestModal
-    setIsTestModalOpen(true);
-    setTestDetails(testDetails); // 新增状态用于存储测试数据
+    setIsTestModalOpen(true)
+    setTestDetails(testDetails) // 新增状态用于存储测试数据
   }
 
   const loopConvertField = (data) => {
@@ -289,7 +283,7 @@ const Details = (props) => {
           ...item,
           id,
           level, // 设置当前层级
-          required: item.required ? 'Y' : 'N'
+          required: item.required ? 'Y' : 'N',
         }
 
         // 处理子节点
@@ -298,13 +292,13 @@ const Details = (props) => {
           expandIds.push(id)
           return {
             ...baseItem,
-            children
+            children,
           }
         } else {
           // 没有子节点时显式设置 children: null
           return {
             ...baseItem,
-            children: null
+            children: null,
           }
         }
       })
@@ -312,7 +306,7 @@ const Details = (props) => {
     return {
       newdata: loopData(data, currentLevel),
       ids,
-      expandIds
+      expandIds,
     }
   }
   const serviceUrl = getNSEFetchUrl(`bizSceneContract/importJson`)
@@ -362,7 +356,7 @@ const Details = (props) => {
       // }
       // // 读取文件为文本
       // reader.readAsText(file)
-      //} 
+      //}
 
       if (info.file.status === 'done') {
         const res = info.file.response
@@ -391,8 +385,7 @@ const Details = (props) => {
             afterClose: {},
           })
         }
-      }
-      else {
+      } else {
         console.log('No file selected')
       }
     },
@@ -411,7 +404,7 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
-          configNo: type === 'copy' ? `${details.configNo || ''}_copy` : details.configNo
+          configNo: type === 'copy' ? `${details.configNo || ''}_copy` : details.configNo,
         }}
         onFinish={submit}>
         <Card title="基础信息">
@@ -444,22 +437,36 @@ const Details = (props) => {
                           if (res.code === '0') {
                             const requestFields = res.body?.requestFieldList || []
                             const resultFields = res.body?.responseFieldList || []
-                            const { newdata: newRequestData, ids: requestIds, expandIds: requestExpandIds } = loopDataForimport(requestFields)
-                            const { newdata: newResultData, ids: resultIds, expandIds: resultExpandIds } = loopDataForimport(resultFields)
+                            const {
+                              newdata: newRequestData,
+                              ids: requestIds,
+                              expandIds: requestExpandIds,
+                            } = loopDataForimport(requestFields)
+                            const {
+                              newdata: newResultData,
+                              ids: resultIds,
+                              expandIds: resultExpandIds,
+                            } = loopDataForimport(resultFields)
                             // 设置表单字段
-                            form.setFieldsValue({ requestFields: newRequestData, resultFields: newResultData })
+                            form.setFieldsValue({
+                              requestFields: newRequestData,
+                              resultFields: newResultData,
+                            })
                             // 更新入参表格
-                            inputTableRef.current.update(newRequestData, requestIds, requestExpandIds)
+                            inputTableRef.current.update(
+                              newRequestData,
+                              requestIds,
+                              requestExpandIds
+                            )
                             // 更新出参表格
                             outputTableRef.current.update(newResultData, resultIds, resultExpandIds)
                           } else {
-                            message.error(res.message || '获取默认字段失败');
+                            message.error(res.message || '获取默认字段失败')
                           }
                         },
                       })
                     }
-                  }
-                  }>
+                  }}>
                   {eventPointRead?.readList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -492,7 +499,14 @@ const Details = (props) => {
                 <TreeSelect
                   showSearch
                   style={{ width: '100%' }}
-                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  styles={{
+                    popup: {
+                      root: {
+                        maxHeight: 400,
+                        overflow: 'auto',
+                      },
+                    },
+                  }}
                   allowClear
                   treeDefaultExpandAll
                   treeData={faScene}
@@ -530,12 +544,15 @@ const Details = (props) => {
             </Button>
           </Upload>
         </Card>
-        <Card title={
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>字段配置</span>
-            <Button type='primary' onClick={handleOpenTestModal}>测试</Button>
-          </div>
-        }>
+        <Card
+          title={
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>字段配置</span>
+              <Button type="primary" onClick={handleOpenTestModal}>
+                测试
+              </Button>
+            </div>
+          }>
           <Tabs
             defaultActiveKey="1"
             type="card"
