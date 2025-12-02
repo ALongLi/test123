@@ -1,56 +1,68 @@
-import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
+  ArrowUpOutlined,
   CaretDownFilled,
   ExclamationCircleOutlined,
   ExportOutlined,
   EyeInvisibleOutlined,
   RightCircleTwoTone,
   SettingFilled,
-  ArrowUpOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button, Space } from 'antd'
-const { Option } = Select
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  BackTop,
+  Dropdown,
+  FloatButton,
+  Form,
+  Layout,
+  Menu,
+  message,
+  Modal,
+  Select,
+  Space,
+} from 'antd'
+import { useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Link,
   matchRoutes,
   Outlet,
   useLocation,
-  useMatch,
   useNavigate,
   useRouteLoaderData,
 } from 'react-router-dom'
 
+import AIHelper from '@/components/AIChat'
 import { isCanOption } from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
 import ScrollBar from '@/components/ScrollBar'
+import multiplePlatformText from '@/config/multiplePlatformText'
+import { getOpenSite } from '@/config/website'
+import AIChat from '@/pages/eventQuery/components/AI-chat'
 import NoForbidden from '@/pages/forbidden'
-import { routeList, isStrategyRouter } from '@/routers'
-import { checkStrategyRouter } from '@/routers/comm-util'
+import { isStrategyRouter, routeList } from '@/routers'
+import { getQConfig } from '@/services/common'
+import { domainGenerate, getTenantGenerate } from '@/services/tenant/tenAndUser'
+import { modifyPassword } from '@/services/user'
 import {
   filterMenuRoutes,
   getAuthDomainKey,
   getEnv,
   getEnvMap,
+  isGoogleTrans,
   isTeant,
   platform,
   platformEnum,
-  isGoogleTrans,
 } from '@/utils'
-import LinkButton from '@/components/LinkButton'
-import { getOpenSite } from '@/config/website'
-import { getDefaultImg, logOut } from '@/utils/member'
-import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
-import { setCookie, querystring } from '@ctrip/nfes-util'
-import './index.less'
-import { modifyPassword } from '@/services/user'
-import multiplePlatformText from '@/config/multiplePlatformText'
-import { getQConfig } from '@/services/common'
+import customClog from '@/utils/clogging'
 import { handleCopyInfo } from '@/utils/expression'
-import { getFCP, getLCP } from '@/utils/performance'
+import { getDefaultImg, logOut } from '@/utils/member'
 import * as metric from '@/utils/metric'
+import { getFCP, getLCP } from '@/utils/performance'
+import { querystring, setCookie } from '@ctrip/nfes-util'
+import { useAsyncEffect } from 'ahooks'
+import './index.less'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -67,6 +79,8 @@ const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
+  const [showChat, setShowChat] = useState(false)
+
   const [notice, setNotice] = useState({})
   const { userInfo, eventPoint } = useSelector(({ common }) => {
     const { userInfo = {}, eventPoint = {} } = common
@@ -220,6 +234,25 @@ export default function Index() {
     dispatch(getWebSite())
     // }
   }, [])
+
+  useAsyncEffect(async () => {
+    if (userInfo.employeeNo) {
+      try {
+        const { data: allowList } = await getQConfig('attrbuteApprover')
+        const aiChatAllowList = allowList.aiChatAllowList
+        const isAiAuth = aiChatAllowList.includes(userInfo.employeeNo)
+        setShowChat(isAiAuth)
+      } catch (error) {
+        console.error('检查用户权限时出错:', error)
+        customClog({
+          type: 'error',
+          title: '检查用户权限出错',
+          message: error.message,
+        })
+        return false
+      }
+    }
+  }, [userInfo.employeeNo])
 
   useEffect(() => {
     try {
@@ -577,7 +610,7 @@ export default function Index() {
               form={form}
               autoFocusFirstInput
               modalProps={{
-                destroyOnClose: true,
+                destroyOnHidden: true,
                 onCancel: () => console.log('run'),
               }}
               submitTimeout={2000}
@@ -685,10 +718,10 @@ export default function Index() {
           <div className="pl-[20px] pr-[20px] flex h-full items-center  ml-[-4px]">
             {/* risklabel租户展示实时画像标签平台 */}
             {/* {rsk_tenant_id === 'risklabel' ?
-              <div className="c-#FFFFFF  mr-[10px] text-[16px] mr-[20px] pt0 font-bold">{displaySubTitle}</div>
-              :
-              <div className="c-#FFFFFF  mr-[10px] fs14 mr-[20px] pt3">{displaySubTitle}</div>
-            } */}
+            <div className="c-#FFFFFF  mr-[10px] text-[16px] mr-[20px] pt0 font-bold">{displaySubTitle}</div>
+            :
+            <div className="c-#FFFFFF  mr-[10px] fs14 mr-[20px] pt3">{displaySubTitle}</div>
+          } */}
             <Dropdown
               menu={{
                 items: renderPlatformMenu(),
@@ -887,7 +920,7 @@ export default function Index() {
             {renderContent()}
           </Content>
         </Layout>
-        <BackTop
+        <FloatButton.BackTop
           visibilityHeight={400}
           target={() => document.getElementById('content')}
           style={{
@@ -897,7 +930,13 @@ export default function Index() {
           <div style={style}>
             <ArrowUpOutlined />
           </div>
-        </BackTop>
+        </FloatButton.BackTop>
+        {showChat && (
+          <>
+            {/* <AIChat /> */}
+            <AIHelper />
+          </>
+        )}
       </section>
       <Modal title="升级通知" open={notice.showModel} footer={null} closable={false}>
         <div>

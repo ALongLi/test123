@@ -196,8 +196,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       //如果跳过来是其它选项卡，手动触发下切换事件
       callback(actionKey)
     }
-
-
   }, [])
 
   const genRequestInfo = () => {
@@ -421,8 +419,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       (type == 'sync'
         ? details.featureMap?.[0]
         : type == 'all'
-          ? details.featureMap?.[2]
-          : details.featureMap?.[1]) || []
+        ? details.featureMap?.[2]
+        : details.featureMap?.[1]) || []
     let filteredList = ftList
     //step1:特征名称文本匹配
     if (matchText && matchText.length != 0) {
@@ -536,9 +534,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "复制失败",
-            message: error.message
+            type: 'error',
+            title: '复制失败',
+            message: error.message,
           })
           message.error('复制失败', error)
         })
@@ -780,7 +778,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           {featureTypeShow == 'all' && (
             <Card
               title="全部："
-              bordered={false}
+              variant="borderless"
               style={{
                 marginTop: '20px',
               }}
@@ -982,7 +980,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           {featureTypeShow == 'sync' && (
             <Card
               title="正式："
-              bordered={false}
+              variant="borderless"
               style={{
                 marginTop: '20px',
               }}
@@ -1187,7 +1185,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           {featureTypeShow == 'async' && (
             <Card
               title="异步："
-              bordered={false}
+              variant="borderless"
               style={{
                 marginTop: '20px',
               }}
@@ -1388,56 +1386,58 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-    rsk_tenant_id == 'finance' && {
-      label: '指标列表',
-      key: '4',
-      children: (
-        <>
-          {(details?.decisionFlowIndicators || []).map((item) => {
-            return (
-              <Card
-                title={item.flowId + '(' + (item.async ? '观察' : '正式') + ')'}
-                key={item.flowId}
-                bordered={false}
-                style={{
-                  marginTop: '20px',
-                }}>
-                <Table
-                  dataSource={item.indicators}
-                  pagination={false}
-                  rowKey="name"
-                  columns={[
-                    {
-                      title: '指标名称',
-                      dataIndex: 'name',
-                      copyable: true,
-                      width: '20%',
-                    },
-                    {
-                      title: '指标描述',
-                      dataIndex: 'desc',
-                      valueType: 'select',
-                      width: '15%',
-                    },
-                    {
-                      title: '指标值',
-                      dataIndex: 'value',
-                      width: '35%',
-                      render: (text) => text.toString(),
-                    },
-                    {
-                      title: '是否为默认值',
-                      dataIndex: 'isDefaultValue',
-                      render: (text) => text.toString(),
-                    },
-                  ]}
-                />
-              </Card>
-            )
-          })}
-        </>
-      ),
-    },
+    rsk_tenant_id == 'finance'
+      ? {
+          label: '指标列表',
+          key: '4',
+          children: (
+            <>
+              {(details?.decisionFlowIndicators || []).map((item) => {
+                return (
+                  <Card
+                    title={item.flowId + '(' + (item.async ? '观察' : '正式') + ')'}
+                    key={item.flowId}
+                    variant="borderless"
+                    style={{
+                      marginTop: '20px',
+                    }}>
+                    <Table
+                      dataSource={item.indicators}
+                      pagination={false}
+                      rowKey="name"
+                      columns={[
+                        {
+                          title: '指标名称',
+                          dataIndex: 'name',
+                          copyable: true,
+                          width: '20%',
+                        },
+                        {
+                          title: '指标描述',
+                          dataIndex: 'desc',
+                          valueType: 'select',
+                          width: '15%',
+                        },
+                        {
+                          title: '指标值',
+                          dataIndex: 'value',
+                          width: '35%',
+                          render: (text) => text.toString(),
+                        },
+                        {
+                          title: '是否为默认值',
+                          dataIndex: 'isDefaultValue',
+                          render: (text) => text.toString(),
+                        },
+                      ]}
+                    />
+                  </Card>
+                )
+              })}
+            </>
+          ),
+        }
+      : null,
     {
       label: '稽核路径',
       key: '5',
@@ -1456,31 +1456,36 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ),
     },
 
-    details.hasSplitEvent && {
-      label: '拆分事件结果',
-      key: 'hasSplitEvent',
-      children: (
-        <>
-          <EventSplit eventId={eventId} />
-        </>
-      ),
-    },
-    isCanOption(roles, ['system_tools_d:view', 'B00000235']) && {
-      label: '稽核路径（开发版）',
-      key: '6',
-      children: (
-        <>
-          <EventPath
-            tabKey={tabKey}
-            oldLink={oldLink}
-            dataSource={details}
-            sync={0}
-            decisionResult={decisionResult}
-            roles={roles}
-          />
-        </>
-      ),
-    },
+    details.hasSplitEvent
+      ? {
+          label: '拆分事件结果',
+          key: 'hasSplitEvent',
+          children: (
+            <>
+              <EventSplit eventId={eventId} />
+            </>
+          ),
+        }
+      : null,
+
+    isCanOption(roles, ['system_tools_d:view', 'B00000235'])
+      ? {
+          label: '稽核路径（开发版）',
+          key: '6',
+          children: (
+            <>
+              <EventPath
+                tabKey={tabKey}
+                oldLink={oldLink}
+                dataSource={details}
+                sync={0}
+                decisionResult={decisionResult}
+                roles={roles}
+              />
+            </>
+          ),
+        }
+      : null,
     {
       label: '同步日志详情',
       key: '7',
@@ -1527,10 +1532,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {/* 请求校验 */}
-          <Card
-            title="请求校验"
-            bordered={false}
-            style={{ marginBottom: '20px' }}>
+          <Card title="请求校验" variant="borderless" style={{ marginBottom: '20px' }}>
             {details?.riskFact?.contractValidationResults?.request?.length > 0 ? (
               details.riskFact.contractValidationResults.request.map((contract, contractIndex) => (
                 <Card
@@ -1550,9 +1552,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         dataIndex: 'path',
                         width: '40%',
                         sorter: (a, b) => a.path.localeCompare(b.path),
-                        render: (text) => (
-                          <span style={{ fontFamily: 'monospace' }}>{text}</span>
-                        ),
+                        render: (text) => <span style={{ fontFamily: 'monospace' }}>{text}</span>,
                       },
                       {
                         title: '校验结果',
@@ -1560,14 +1560,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         width: '20%',
                         sorter: (a, b) => {
                           // false排在true前面（错误在前）
-                          if (a.result === b.result) return a?.path?.localeCompare(b?.path);
-                          return a.result ? 1 : -1;
+                          if (a.result === b.result) return a?.path?.localeCompare(b?.path)
+                          return a.result ? 1 : -1
                         },
                         defaultSortOrder: 'ascend',
                         render: (result) => (
-                          <Tag color={result ? 'green' : 'red'}>
-                            {result ? '通过' : '拒绝'}
-                          </Tag>
+                          <Tag color={result ? 'green' : 'red'}>{result ? '通过' : '拒绝'}</Tag>
                         ),
                       },
                       {
@@ -1586,9 +1584,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </Card>
 
           {/* 结果校验 */}
-          <Card
-            title="结果校验"
-            bordered={false}>
+          <Card title="结果校验" variant="borderless">
             {details?.riskFact?.contractValidationResults?.result?.length > 0 ? (
               details.riskFact.contractValidationResults.result.map((contract, contractIndex) => (
                 <Card
@@ -1608,9 +1604,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         dataIndex: 'path',
                         width: '40%',
                         sorter: (a, b) => a.path.localeCompare(b.path),
-                        render: (text) => (
-                          <span style={{ fontFamily: 'monospace' }}>{text}</span>
-                        ),
+                        render: (text) => <span style={{ fontFamily: 'monospace' }}>{text}</span>,
                       },
                       {
                         title: '校验结果',
@@ -1618,14 +1612,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                         width: '20%',
                         sorter: (a, b) => {
                           // false排在true前面（错误在前）
-                          if (a.result === b.result) return a.path.localeCompare(b.path);
-                          return a.result ? 1 : -1;
+                          if (a.result === b.result) return a.path.localeCompare(b.path)
+                          return a.result ? 1 : -1
                         },
                         defaultSortOrder: 'ascend',
                         render: (result) => (
-                          <Tag color={result ? 'green' : 'red'}>
-                            {result ? '通过' : '拒绝'}
-                          </Tag>
+                          <Tag color={result ? 'green' : 'red'}>{result ? '通过' : '拒绝'}</Tag>
                         ),
                       },
                       {
@@ -1645,7 +1637,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-  ]
+  ].filter(Boolean)
   useEffect(() => {
     const isAllow = async () => {
       try {
@@ -1656,9 +1648,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       } catch (error) {
         console.error('检查用户权限时出错:', error)
         clogging.custom({
-          type: "error",
-          title: "检查用户权限出错",
-          message: error.message
+          type: 'error',
+          title: '检查用户权限出错',
+          message: error.message,
         })
         return false
       }
@@ -1733,10 +1725,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </div>
         </h3>
         <div className="con-bg event-detail">
-          <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
+          <Tabs
+            defaultActiveKey={actionKey}
+            onChange={callback}
+            items={items}
+            destroyInactiveTabPane
+            destroyOnHidden></Tabs>
         </div>
       </div>
-      {showChat && <ChatContent />}
+      {/* {showChat && <ChatContent />} */}
     </>
   )
 })

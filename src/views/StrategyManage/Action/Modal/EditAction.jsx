@@ -204,7 +204,7 @@ function CreateForm(props) {
       width={800}
       centered={true}
       bodyStyle={{ padding: '32px 20px' }}
-      destroyOnClose={true}
+      destroyOnHidden={true}
       maskClosable={true}
       open={createModalVisible}
       wrapClassName={styles.createModal}

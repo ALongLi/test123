@@ -41,11 +41,11 @@ function Apply(props) {
       title={batchType === 'online' ? '确认提交上线?' : '确认提交下线?'}
       formRef={formRef}
       width="700px"
-      visible={batchVisible}
+      open={batchVisible}
       onFinish={async (val) => {
         await handleBatchONOFF(val)
       }}
-      onVisibleChange={handleChange}
+      onOpenChange={handleChange}
       {...layout}
       layout="horizontal"
       labelAlign="left">

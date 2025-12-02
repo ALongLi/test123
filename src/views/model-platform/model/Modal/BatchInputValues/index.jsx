@@ -41,10 +41,10 @@ const BatchInputValues = (props) => {
 
   return (
     <ModalForm
-    formRef={modalForm}
+      formRef={modalForm}
       title="批量入参添加"
       width={1000}
-      visible={modalVisible}
+      open={modalVisible}
       onFinish={submit}
       modalProps={{
         onCancel: () => setModalVisible(false),

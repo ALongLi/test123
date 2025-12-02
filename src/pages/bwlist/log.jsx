@@ -67,7 +67,7 @@ function TableList({ goto, query }) {
 
   return (
     <>
-      <Card title="基本信息" bordered={false} style={{marginBottom:"30px"}}>
+      <Card title="基本信息" variant="borderless" style={{ marginBottom: '30px' }}>
         <ProDescriptions
           dataSource={bwlistLog}
           column={2}
@@ -117,9 +117,9 @@ function TableList({ goto, query }) {
               dataIndex: 'endTime',
             },
           ]}></ProDescriptions>
-          </Card>
-          <Card title="查询结果" bordered={false}>
-          <ProTable
+      </Card>
+      <Card title="查询结果" variant="borderless">
+        <ProTable
           headerTitle=""
           columns={initColumns}
           dataSource={bwlistLog.entityList || []}
@@ -132,8 +132,7 @@ function TableList({ goto, query }) {
           }}
           tableAlertRender={false}
           search={false}></ProTable>
-            </Card>
- 
+      </Card>
     </>
   )
 }

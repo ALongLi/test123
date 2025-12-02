@@ -9,17 +9,17 @@ export default function DetailsView(props) {
   const { goto, details, roles, ruleVersion } = props
   const actionRef = useRef()
   const validTypeEnum = {
-    'NEVER': '永久有效',
-    'CUSTOMIZE': '自定义有效期',
+    NEVER: '永久有效',
+    CUSTOMIZE: '自定义有效期',
   }
-  
+
   const validFieldEnum = {
-    'SYSTEM': '默认',
-    'CUSTOMIZE': '自定义',
+    SYSTEM: '默认',
+    CUSTOMIZE: '自定义',
   }
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
@@ -44,7 +44,6 @@ export default function DetailsView(props) {
               title: '备注信息',
               dataIndex: 'remark',
             },
-           
           ]}
         />
       </Card>
@@ -55,16 +54,12 @@ export default function DetailsView(props) {
             text="查看数据"
             goto={goto}
             link={
-              '/wide-table/data-config?ruleNo=' +
-              details?.name +
-              '&ruleVersion=' +
-              details?.version
+              '/wide-table/data-config?ruleNo=' + details?.name + '&ruleVersion=' + details?.version
             }
           />
         }
-        bordered={false}
-      >
-        <Card title="入参信息" bordered={false}>
+        variant="borderless">
+        <Card title="入参信息" variant="borderless">
           <Table
             dataSource={details?.inputParams}
             pagination={{
@@ -88,7 +83,7 @@ export default function DetailsView(props) {
           />
         </Card>
 
-        <Card title="出参信息" bordered={false}>
+        <Card title="出参信息" variant="borderless">
           <Table
             dataSource={details?.outputParams}
             pagination={{
@@ -116,75 +111,73 @@ export default function DetailsView(props) {
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
-            
             justifyContent: 'flex-start',
           }}
           dataSource={details}
           column={1}
-          columns={details?.evictionPolicy === 'NEVER' ?  [
-            {
-              title: '有效期类型',
-              dataIndex: 'evictionPolicy',
-              render: (val, record) => {
-                return <span>{validTypeEnum[val]}</span>
-              },
-             
-            },
-            
-          ] : details?.validField === 'CUSTOMIZE' ? [
-            {
-              title: '有效期类型',
-              dataIndex: 'evictionPolicy',
-              render: (val, record) => {
-                return <span>{validTypeEnum[val]}</span>
-              },
-             
-            },
-            {
-              title: '有效期（天数）',
-              dataIndex: 'validPeriods',
-            
-            },
+          columns={
+            details?.evictionPolicy === 'NEVER'
+              ? [
+                  {
+                    title: '有效期类型',
+                    dataIndex: 'evictionPolicy',
+                    render: (val, record) => {
+                      return <span>{validTypeEnum[val]}</span>
+                    },
+                  },
+                ]
+              : details?.validField === 'CUSTOMIZE'
+              ? [
+                  {
+                    title: '有效期类型',
+                    dataIndex: 'evictionPolicy',
+                    render: (val, record) => {
+                      return <span>{validTypeEnum[val]}</span>
+                    },
+                  },
+                  {
+                    title: '有效期（天数）',
+                    dataIndex: 'validPeriods',
+                  },
 
-            {
-              title: '有效期计算字段',
-              dataIndex: 'validField',
-              render: (val, record) => {
-                return <span>{validFieldEnum[val]}</span>
-              },
-            },
-            {
-              title: '表定义字段',
-              dataIndex: 'customField',
-            },
-          ] :[
-            {
-              title: '有效期类型',
-              dataIndex: 'evictionPolicy',
-              render: (val, record) => {
-                return <span>{validTypeEnum[val]}</span>
-              },
-             
-            },
-            {
-              title: '有效期（天数）',
-              dataIndex: 'validPeriods',
-            
-            },
+                  {
+                    title: '有效期计算字段',
+                    dataIndex: 'validField',
+                    render: (val, record) => {
+                      return <span>{validFieldEnum[val]}</span>
+                    },
+                  },
+                  {
+                    title: '表定义字段',
+                    dataIndex: 'customField',
+                  },
+                ]
+              : [
+                  {
+                    title: '有效期类型',
+                    dataIndex: 'evictionPolicy',
+                    render: (val, record) => {
+                      return <span>{validTypeEnum[val]}</span>
+                    },
+                  },
+                  {
+                    title: '有效期（天数）',
+                    dataIndex: 'validPeriods',
+                  },
 
-            {
-              title: '有效期计算字段',
-              dataIndex: 'validField',
-              render: (val, record) => {
-                return <span>{validFieldEnum[val]}</span>
-              },
-            },
-          ]}
+                  {
+                    title: '有效期计算字段',
+                    dataIndex: 'validField',
+                    render: (val, record) => {
+                      return <span>{validFieldEnum[val]}</span>
+                    },
+                  },
+                ]
+          }
         />
-
       </Card>
       <CommonHistoryList
-        historyType='WIDE_TABLE'
+        historyType="WIDE_TABLE"
         ruleNo={details.name}
         editAuth={isCanOption(roles, ['B00000262'])}
       />

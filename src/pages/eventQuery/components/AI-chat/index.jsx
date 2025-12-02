@@ -127,9 +127,9 @@ const ChatContent = ({ onClose }) => {
       }
     } catch (error) {
       clogging.custom({
-        type: "error",
-        title: "eventQuery页面startChat方法出错",
-        message: error.message
+        type: 'error',
+        title: 'eventQuery页面startChat方法出错',
+        message: error.message,
       })
     } finally {
       setChat((prev) => ({ ...prev, isLoading: false }))
@@ -157,9 +157,9 @@ const ChatContent = ({ onClose }) => {
       return res
     } catch (error) {
       clogging.custom({
-        type: "error",
-        title: "eventQuery页面fetchData方法出错",
-        message: error.message
+        type: 'error',
+        title: 'eventQuery页面fetchData方法出错',
+        message: error.message,
       })
     }
   }
@@ -364,19 +364,16 @@ const ChatContent = ({ onClose }) => {
     </div>
   )
 }
-const Index = ({}) => {
+const AIChat = () => {
   const [show, setShow] = useState(false)
   const handleTurn = () => {
     setShow(!show)
   }
   return (
     <>
-      <RobotOutlined
-        className="chat-icon"
-        onClick={handleTurn}
-      />
+      <RobotOutlined className="chat-icon" onClick={handleTurn} />
       {show && <ChatContent onClose={handleTurn} />}
     </>
   )
 }
-export default Index
+export default AIChat

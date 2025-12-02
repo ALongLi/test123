@@ -329,7 +329,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息(主决策流)" bordered={false}>
+      <Card title="基本信息(主决策流)" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -402,7 +402,7 @@ function DetailsView(props) {
       <Drawer
         title="决策子流节点详情"
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={visible}>
         <Form
@@ -482,7 +482,7 @@ function DetailsView(props) {
       <Drawer
         title={<b>识别集节点详情</b>}
         width={'70%'}
-        destroyOnClose={true}
+        destroyOnHidden={true}
         onClose={onClose}
         open={recogniVisible}>
         <Form
@@ -560,7 +560,7 @@ function DetailsView(props) {
       <CommonHistoryList
         historyType="MASTER_DECISION_FLOW"
         ruleNo={details.flowNo}
-        editAuth={isCanOption(roles, ['nse_master_flow:edit','B00000115'])}
+        editAuth={isCanOption(roles, ['nse_master_flow:edit', 'B00000115'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
