@@ -527,6 +527,7 @@ const MobileLayout = () => {
                       menu={{ items: renderTenand(), onClick: authTenantChange }}
                       placement="topLeft"
                       getPopupContainer={(triggerNode) => triggerNode.parentNode}
+                      overlayStyle={{ maxHeight: '60vh', overflow: 'auto' }}
                       styles={{
                         root: {
                           maxHeight: '60vh',
@@ -564,6 +565,7 @@ const MobileLayout = () => {
                       menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
                       placement="topLeft"
                       getPopupContainer={(triggerNode) => triggerNode.parentNode}
+                      overlayStyle={{ maxHeight: '60vh', overflow: 'auto' }}
                       styles={{
                         root: {
                           maxHeight: '60vh',
