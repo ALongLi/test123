@@ -654,7 +654,11 @@ body {
 .ant-input-number-disabled {
   background: #fff !important;
 }
-
+.ant-col {
+  position: relative;
+  max-width: 100%;
+  min-height: auto !important;
+}
 .ant-descriptions-item-label {
   color: #000000d9 !important;
   font-weight: 400;
