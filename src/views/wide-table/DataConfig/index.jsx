@@ -23,7 +23,7 @@ import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
@@ -294,7 +294,7 @@ export default function DetailsView(props) {
       hideInTable: true,
       fieldProps: {
         showTime: {
-          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+          defaultValue: [dayjs('00:00:00', 'HH:mm:ss'), dayjs('23:59:59', 'HH:mm:ss')],
         },
       },
     },

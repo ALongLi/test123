@@ -11,7 +11,6 @@ import { Input, Form, Button, Typography, Divider } from 'antd'
 // import { SelectBox } from '@/components/SelectBox'
 import { MinusCircleOutlined, PlusOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { getDefaultLayout, getDefaultLayoutWithOutLabel } from './service'
-// import moment from 'moment'
 
 import './index.scss'
 import './index.ctc.css'

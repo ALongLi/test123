@@ -14,7 +14,7 @@ import {
   Modal,
   Table,
 } from 'antd'
-import moment from 'moment'
+import dayjs from 'dayjs'
 
 import { connect } from 'react-redux'
 import {
@@ -278,8 +278,8 @@ const Details = (props) => {
    */
   const submitAndPublish = async (publish = false) => {
     const values = await form.validateFields()
-    const endAt = moment().format('YYYY-MM-DD HH:mm:ss')
-    const startAt = moment(endAt).subtract(1, 'days').format('YYYY-MM-DD HH:mm:ss')
+    const endAt = dayjs().format('YYYY-MM-DD HH:mm:ss')
+    const startAt = dayjs(endAt).subtract(1, 'days').format('YYYY-MM-DD HH:mm:ss')
     const { body } = await testHis({
       configNo: values.fname,
       sceneType: 'Feature',

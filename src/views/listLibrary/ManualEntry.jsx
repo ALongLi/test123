@@ -11,7 +11,7 @@ import ProForm, {
 import { useSetState } from 'ahooks'
 import { Button, Card, Col, DatePicker, Form, message, Row, Tag, Modal } from 'antd'
 import { useSelector } from 'react-redux'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { useEffect, useRef, useState } from 'react'
 import { enctyType } from './define/Enum'
 
@@ -101,13 +101,13 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
       }}
       submitTimeout={2000}
       initialValues={{
-        startValidDate: moment(),
+        startValidDate: dayjs(),
       }}
       onFinish={async (values) => {
         // await waitTime(2000)
         console.log(values)
-        if (values.startValidDate == moment().format('YYYY-MM-DD')) {
-          values.startValidDate = moment().format('YYYY-MM-DD HH:mm:ss')
+        if (values.startValidDate == dayjs().format('YYYY-MM-DD')) {
+          values.startValidDate = dayjs().format('YYYY-MM-DD HH:mm:ss')
         }
         values.corps = values.corps.join(',')
         values.endValidDate = `${values.endValidDate} 23:59:59`
@@ -256,7 +256,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
           format: 'YYYY-MM-DD',
           disabledDate: (currentDate) => {
             // 小于今天
-            return currentDate && currentDate < moment().startOf('day')
+            return currentDate && currentDate < dayjs().startOf('day')
           },
         }}
       />
@@ -272,7 +272,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
               color="blue"
               onClick={() => {
                 form?.setFieldsValue({
-                  endValidDate: moment().add(1, 'days'),
+                  endValidDate: dayjs().add(1, 'days'),
                 })
               }}>
               一天
@@ -282,7 +282,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
               color="blue"
               onClick={() => {
                 form?.setFieldsValue({
-                  endValidDate: moment().add(1, 'months'),
+                  endValidDate: dayjs().add(1, 'months'),
                 })
               }}>
               一月
@@ -292,7 +292,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
               color="blue"
               onClick={() => {
                 form?.setFieldsValue({
-                  endValidDate: moment().add(1, 'quarters'),
+                  endValidDate: dayjs().add(1, 'quarters'),
                 })
               }}>
               一季
@@ -302,7 +302,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
               color="blue"
               onClick={() => {
                 form?.setFieldsValue({
-                  endValidDate: moment().add(1, 'years'),
+                  endValidDate: dayjs().add(1, 'years'),
                 })
               }}>
               一年

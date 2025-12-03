@@ -2,19 +2,19 @@ import { getAttrGraphData, getAttrBasicInfo } from '@/services/fact-monitor/dash
 import { Card, DatePicker, Input, Select, Space, Button } from 'antd'
 import { RollbackOutlined } from '@ant-design/icons'
 import { chunk } from 'lodash-es'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { useEffect, useRef, useState } from 'react'
 import LineChart from './attrLineChart'
 import { useAsyncEffect } from 'ahooks'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
 import { getDeviceType } from '@/utils/hooks/useMediaQuery'
 function disabledDate(current) {
-  return current && current > moment().endOf('day')
+  return current && current > dayjs().endOf('day')
 }
 
 export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
-  const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
+  const [date, setDate] = useState(dayjs(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
   const [sceneCode, setSceneCode] = useState('')
   const [sceneList, setScenesList] = useState([])
@@ -42,9 +42,9 @@ export default function Graph(props) {
     const { body } = await getAttrGraphData(params)
     body?.forEach((graphItem) => {
       // 时间轴
-      const numberData = graphItem.data.map(item => [Number(item[0]), Number(item[1])]);
+      const numberData = graphItem.data.map((item) => [Number(item[0]), Number(item[1])])
       graphItem?.sample?.forEach((item) => {
-        item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
+        item[0] = dayjs(item[0]).format('YYYY-MM-DD HH:mm:ss')
       })
       graphItem.data = numberData
     })
@@ -106,11 +106,17 @@ export default function Graph(props) {
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column'
+            flexDirection: 'column',
           }}>
           <Space>
             <Input.Group compact>
-              <Input style={{ width: '70px' }} readOnly disabled defaultValue="预测线" size={isMobile ? 'small' : 'middle'} />
+              <Input
+                style={{ width: '70px' }}
+                readOnly
+                disabled
+                defaultValue="预测线"
+                size={isMobile ? 'small' : 'middle'}
+              />
               <Select
                 defaultValue="basic"
                 options={[
@@ -134,7 +140,7 @@ export default function Graph(props) {
 
             <DatePicker
               allowClear={false}
-              defaultValue={moment(Date.now())}
+              defaultValue={dayjs(Date.now())}
               disabledDate={disabledDate}
               onChange={(date, dateString) => {
                 setDate(dateString)
@@ -142,11 +148,15 @@ export default function Graph(props) {
               size={isMobile ? 'small' : 'middle'}
               style={{ width: isMobile ? '120px' : 'auto' }}
             />
-
-
           </Space>
           <Input.Group compact style={{ marginTop: '10px' }}>
-            <Input style={{ width: '70px' }} readOnly disabled defaultValue="场景" size={isMobile ? 'small' : 'middle'} />
+            <Input
+              style={{ width: '70px' }}
+              readOnly
+              disabled
+              defaultValue="场景"
+              size={isMobile ? 'small' : 'middle'}
+            />
             <Select
               placeholder="全部"
               minWidth={200}
