@@ -450,7 +450,7 @@ const ConfigMigration = () => {
   // 下载导入明细
   const handleDownloadImportDetail = () => {
     if (importDetail) {
-      downloadFile(importDetail, `导入明细_${new Date().getTime()}.xlsx`);
+      downloadFile(importDetail, `导入明细_${new Date().getTime()}.xls`);
     }
   };
 
