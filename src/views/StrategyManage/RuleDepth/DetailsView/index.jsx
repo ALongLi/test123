@@ -129,8 +129,8 @@ const DetailsView = (props) => {
             {
               title: '风险码',
               dataIndex: 'decisionCodePaths',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { decisionCodePaths = [] }) => {
+                return decisionCodePaths?.map((v) => {
                   return v && <Tag key={v}>{v}</Tag>
                 })
               },
@@ -149,15 +149,15 @@ const DetailsView = (props) => {
             //     },
             //   },
             platform == platformEnum.NSE &&
-            isCanOption(roles, ['B00000253']) && {
-              title: 'Action配置编号',
-              dataIndex: 'pushActionCodes',
-              render: (item) => {
-                return item?.map((v) => {
-                  return <Tag key={v}>{v}</Tag>
-                })
+              isCanOption(roles, ['B00000253']) && {
+                title: 'Action配置编号',
+                dataIndex: 'pushActionCodes',
+                render: (item, { pushActionCodes = [] }) => {
+                  return pushActionCodes?.map((v) => {
+                    return <Tag key={v}>{v}</Tag>
+                  })
+                },
               },
-            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
@@ -166,7 +166,7 @@ const DetailsView = (props) => {
         editAuth={isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])}
       />
       <Card title="规则命中历史" style={{ marginBottom: '20px' }}>
-        <RuleHitChart ruleNo={ruleNo} type='depth' />
+        <RuleHitChart ruleNo={ruleNo} type="depth" />
       </Card>
 
       <div className="details_footer">

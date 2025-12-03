@@ -90,8 +90,8 @@ const DetailsView = (props) => {
             {
               title: '接入点',
               dataIndex: 'epNos',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { epNos = [] }) => {
+                return epNos?.map((v) => {
                   return <Tag key={v}>{v}</Tag>
                 })
               },
@@ -99,8 +99,8 @@ const DetailsView = (props) => {
             {
               title: '场景',
               dataIndex: 'scenes',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { scenes = [] }) => {
+                return scenes?.map((v) => {
                   return <Tag key={v}>{v}</Tag>
                 })
               },
@@ -170,8 +170,8 @@ const DetailsView = (props) => {
             {
               title: '决策码',
               dataIndex: 'decisionCodePaths',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { decisionCodePaths = [] }) => {
+                return decisionCodePaths?.map((v) => {
                   return v && <Tag key={v}>{v}</Tag>
                 })
               },
