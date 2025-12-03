@@ -346,8 +346,8 @@ function DetailsView(props) {
             {
               title: 'CP点',
               dataIndex: 'epNos',
-              render: (text) => {
-                return text?.map((item) => (
+              render: (text, { epNos }) => {
+                return epNos?.map((item) => (
                   <>
                     <Tag key={item}>{eventPoint?.selectMap?.[item]}</Tag>
                   </>
@@ -357,8 +357,8 @@ function DetailsView(props) {
             {
               title: '选择器名称',
               dataIndex: 'selectorNos',
-              render: (text) => {
-                return text?.map((item) => (
+              render: (text, { selectorNos = [] }) => {
+                return selectorNos?.map((item) => (
                   <>
                     <Tag key={item}>{item}</Tag>
                   </>
