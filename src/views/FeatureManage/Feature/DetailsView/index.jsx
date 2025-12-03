@@ -157,7 +157,6 @@ const DetailsView = (props) => {
               title: '替代变量推荐',
               dataIndex: 'replaceConfigNo',
               render: (val, { replaceConfigType }) => {
-                debugger
                 return (
                   <a
                     href={

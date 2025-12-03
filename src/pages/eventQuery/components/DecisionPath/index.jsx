@@ -1301,8 +1301,8 @@ export default function Index(props) {
               {
                 title: '决策码',
                 dataIndex: 'codes',
-                render: (item) => {
-                  return item?.map((v) => {
+                render: (item, { codes = [] }) => {
+                  return codes?.map((v) => {
                     return v && <Tag key={v}>{v}</Tag>
                   })
                 },

@@ -159,8 +159,8 @@ const DetailsView = (props) => {
             {
               title: '场景',
               dataIndex: 'sceneCodes',
-              render: (value) => {
-                return <span>{value?.join(',')}</span>
+              render: (value, { sceneCodes = [] }) => {
+                return <span>{sceneCodes?.join(',')}</span>
               },
             },
             {
