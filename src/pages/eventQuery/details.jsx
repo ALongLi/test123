@@ -37,12 +37,18 @@ import EventSplit from './components/EventSplit'
 import * as clogging from '@/utils/clogging'
 import ChatContent from './components/AI-chat/index'
 import { useSelector } from 'react-redux'
-
+export const frontSiteType=()=>{
+  const hostname=location.hostname.split('.')
+  return hostname[0]
+}
+export const frontSite=frontSiteType()
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const { rsk_tenant_id } = tenantDomain
   function callback(key) {
     setTabKey(key)
   }
+
+
   // risklabel默认actionKey设置为7
   const { eventId, actionKey = rsk_tenant_id === 'risklabel' ? '7' : '1' } = query || {}
 
@@ -1705,6 +1711,26 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
             {platformEnum.NSE == platform && rsk_tenant_id == 'finance' && (
               <>
+                {details.originEventId && (
+              <Button
+                type="primary"
+                size="small"
+                onClick={() => {
+                  if (frontSite === platformEnum.AML) {
+                    window.parent.postMessage({
+                      type: 'openPage',
+                      url: `event-query/detailsView?eventId=${details.originEventId}&label=${details.originEventId}`
+                    }, '*');
+                  } else {
+                    window.open(`event-query/detailsView?eventId=${details.originEventId}`);
+                  }
+                }}
+              >
+                    {/* 原始事件 */}
+                  原始事件
+              </Button>
+            )}
+
                 <Button
                   type="primary"
                   size="small"

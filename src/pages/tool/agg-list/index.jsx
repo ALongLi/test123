@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 // import { message } from 'antd'
 import { getEnumMap } from '@/utils/common'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { useSelector } from 'react-redux'
 
 import { isCanOption } from '@/components/AuthWrapper'
@@ -27,47 +27,47 @@ const quickOptions = [
   {
     key: '24h',
     label: '24小时',
-    getRange: () => [moment().subtract(24, 'hours'), moment()],
+    getRange: () => [dayjs().subtract(24, 'hours'), dayjs()],
   },
   {
     key: '7d',
     label: '7天',
-    getRange: () => [moment().subtract(7, 'days').startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().subtract(7, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '30d',
     label: '30天',
-    getRange: () => [moment().subtract(30, 'days').startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().subtract(30, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '90d',
     label: '90天',
-    getRange: () => [moment().subtract(90, 'days').startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().subtract(90, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'today',
     label: '今天',
-    getRange: () => [moment().startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'yesterday',
     label: '昨天',
     getRange: () => [
-      moment().subtract(1, 'days').startOf('day'),
-      moment().subtract(1, 'days').endOf('day'),
+      dayjs().subtract(1, 'days').startOf('day'),
+      dayjs().subtract(1, 'days').endOf('day'),
     ],
   },
   {
     key: 'currentMonth',
     label: '本月',
-    getRange: () => [moment().startOf('month'), moment().endOf('month')],
+    getRange: () => [dayjs().startOf('month'), dayjs().endOf('month')],
   },
   {
     key: 'lastMonth',
     label: '上月',
     getRange: () => [
-      moment().subtract(1, 'months').startOf('month'),
-      moment().subtract(1, 'months').endOf('month'),
+      dayjs().subtract(1, 'months').startOf('month'),
+      dayjs().subtract(1, 'months').endOf('month'),
     ],
   },
 ]
@@ -101,8 +101,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   })
   const [urlState, setUrlState] = useUrlState({})
-  const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
-  const endTime = urlState?.date?.[1] || moment()
+  const startTime = urlState?.date?.[0] || dayjs().add(-1, 'days')
+  const endTime = urlState?.date?.[1] || dayjs()
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode)
     setCurrentCpOptions(result.body || [])
@@ -224,7 +224,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       sorter: true,
       width: 200,
       render: (_, record) => {
-        return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
+        return record?.date ? dayjs(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
     },
     {
@@ -277,7 +277,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         },
       },
       render: (_, record) => {
-        return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
+        return record?.date ? dayjs(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
       hideInTable: true,
     },

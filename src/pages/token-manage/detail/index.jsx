@@ -1,24 +1,15 @@
-import React, { useState, useEffect } from 'react'
-import { Form, Input, Select, DatePicker, InputNumber, Button, Card, message, Space } from 'antd'
-import ProDescriptions from '@ant-design/pro-descriptions'
-import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowLeftOutlined } from '@ant-design/icons'
-import { useSelector } from 'react-redux'
-import { getNewEnumMap } from '@/utils'
-import { getUserByAccount } from '@/services/userGroup'
 import AuthWrapper from '@/components/AuthWrapper'
-import {
-  getTokenPlatforms,
-  getTokenDetail,
-  saveToken,
-  submitToken,
-  publishToken,
-  offlineToken,
-} from '@/services/token-manage'
+import { getTokenDetail, getTokenPlatforms, saveToken, submitToken } from '@/services/token-manage'
+import { getUserByAccount } from '@/services/userGroup'
+import { getNewEnumMap } from '@/utils'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import { Button, Card, DatePicker, Form, Input, InputNumber, message, Select, Space } from 'antd'
+import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
-import moment from 'moment'
+import dayjs from 'dayjs'
 
-import { getAllRoleGroup, getAllAccessGroup } from '@/services/userGroup'
 import * as clogging from '@/utils/clogging'
 
 const { Option } = Select
@@ -90,7 +81,7 @@ const TokenManageDetail = () => {
           accessPoint: body.epNo,
           totalLimit: body.amount,
           qps: body.qps,
-          expireTime: body.expireAt ? moment(body.expireAt) : null,
+          expireTime: body.expireAt ? dayjs(body.expireAt) : null,
           desc: body.desc,
         })
         if (body.tokenContacts && Array.isArray(body.tokenContacts)) {
@@ -211,7 +202,7 @@ const TokenManageDetail = () => {
           amount: tokenData.amount,
           qps: tokenData.qps,
           expireAt: tokenData.expireAt
-            ? moment(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss')
+            ? dayjs(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss')
             : null,
           desc: tokenData.desc,
           tokenContacts: tokenData.tokenContacts || [],
@@ -320,7 +311,7 @@ const TokenManageDetail = () => {
       {
         title: '过期时间',
         dataIndex: 'expireAt',
-        render: (expireAt) => (expireAt ? moment(expireAt).format('YYYY-MM-DD HH:mm:ss') : '-'),
+        render: (expireAt) => (expireAt ? dayjs(expireAt).format('YYYY-MM-DD HH:mm:ss') : '-'),
       },
       {
         title: 'Token联系人',
@@ -518,7 +509,7 @@ const TokenManageDetail = () => {
                 format="YYYY-MM-DD HH:mm:ss"
                 placeholder="请选择过期时间"
                 style={{ width: '100%' }}
-                disabledDate={(current) => current && current < moment().startOf('day')}
+                disabledDate={(current) => current && current < dayjs().startOf('day')}
               />
             </Form.Item>
 
