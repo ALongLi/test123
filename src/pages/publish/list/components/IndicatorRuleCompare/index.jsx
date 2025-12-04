@@ -551,6 +551,7 @@ export default function IndicatorRuleCompare({
           title="路由节点差异（左生产，右旁路）"
           width={'85%'}
           destroyOnHidden={true}
+          destroyOnClose={true}
           onClose={() => {
             setVisible(false)
           }}
@@ -650,6 +651,7 @@ export default function IndicatorRuleCompare({
           title="赋值节点差异（左生产，右旁路）"
           width={'70%'}
           destroyOnHidden={true}
+          destroyOnClose={true}
           onClose={() => {
             setAssignVisible(false)
           }}

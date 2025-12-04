@@ -497,6 +497,7 @@ function DetailsView(props) {
         title="路由节点详情"
         width={'70%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
@@ -553,6 +554,7 @@ function DetailsView(props) {
         title="深度规则集节点详情"
         width={'40%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={ruleSetVisible}>
         <Form
@@ -632,6 +634,7 @@ function DetailsView(props) {
         title="决策指标节点详情"
         width={'70%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={metricVisible}>
         <Form
