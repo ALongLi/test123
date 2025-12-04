@@ -1,11 +1,15 @@
-import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
+import { useEffect, useImperativeHandle, useReducer, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal, message, Radio, Popover, Table } from 'antd'
+import { Button, Col, message, Modal, Popover, Radio, Table } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
-import { platformEnum, platform } from '@/utils'
+import { testHis, testWithLog } from '@/services/script'
+import { platform, platformEnum } from '@/utils'
+import { Input } from 'antd'
 import { useSelector } from 'react-redux'
+import ParamList from './ParamList'
+import './ScriptTest.scss'
 /**
  * This is just a simple version of deep copy
  * Has a lot of edge cases bug
@@ -27,11 +31,7 @@ export function cloneDeep(source) {
   })
   return targetObj
 }
-import ParamList from './ParamList'
-import { Input } from 'antd'
 const { TextArea } = Input
-import { test, testWithLog, testHis } from '@/services/script'
-import './ScriptTest.scss'
 {
   /**
    *
