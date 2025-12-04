@@ -430,7 +430,7 @@ export default function ModalTest(props) {
     const paramGroupList = dataSource.map((item, index) => ({
       paramDtoList:
         testType === 1
-          ? rowdata[index].paramDtoList
+          ? item.paramDtoList
           : item.paramDtoList?.map((item) => ({
               ...item,
               value: '',
@@ -630,7 +630,6 @@ export default function ModalTest(props) {
               onValuesChange: (record, recordList) => {
                 // console.log(recordList, 'recordList')
                 setDataSource(recordList)
-                debugger
                 // onChange(recordList)
               },
               onChange: setEditableRowKeys,
