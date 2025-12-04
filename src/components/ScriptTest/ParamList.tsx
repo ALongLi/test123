@@ -20,6 +20,7 @@ const ParamList: React.FC<{
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>, index: number) => {
     inputValue[index].value = e.target.value
     setInputValue(inputValue)
+    debugger
     onChange?.(inputValue)
   }
 

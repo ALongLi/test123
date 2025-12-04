@@ -59,8 +59,8 @@ import './ScriptTest.scss'
 }
 export default function ModalTest(props) {
   const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
-  console.log("🚀 ~ ModalTest ~ scriptInfo:", scriptInfo)
-  console.log("🚀 ~ ModalTest ~ inputParams:", inputParams)
+  console.log('🚀 ~ ModalTest ~ scriptInfo:', scriptInfo)
+  console.log('🚀 ~ ModalTest ~ inputParams:', inputParams)
   const { visible, setVisible } = props
   const [testType, setTestType] = useState(2)
   const { webSite } = useSelector(({ common }) => {
@@ -158,24 +158,9 @@ export default function ModalTest(props) {
       dataIndex: 'paramDtoList',
       width: '240px',
       renderFormItem: () => {
-        return <ParamList inputParams={cloneDeep(inputParams)} />
+        return <ParamList key={'paramDtoList'} inputParams={cloneDeep(inputParams)} />
       },
-      render: (_) => {
-        return (
-          <>
-            {Array.isArray(_)
-              ? (_ || []).map((item) => (
-                <>
-                  <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
-                    <span style={{ width: '100%' }}>{item.paramName}:</span>
-                    <span style={{ width: '100%' }}>{item.value}</span>
-                  </Col>
-                </>
-              ))
-              : _}
-          </>
-        )
-      },
+
       hideInTable: testType === 2,
     },
 
@@ -440,14 +425,16 @@ export default function ModalTest(props) {
   const handleTest = async () => {
     forceUpdate()
     const { ruleNo, ruleVersion } = scriptInfo
-    const paramGroupList = dataSource.map((item) => ({
+
+    const rowdata = actionRef.current.getRowsData()
+    const paramGroupList = dataSource.map((item, index) => ({
       paramDtoList:
         testType === 1
-          ? item.paramDtoList
+          ? rowdata[index].paramDtoList
           : item.paramDtoList?.map((item) => ({
-            ...item,
-            value: '',
-          })),
+              ...item,
+              value: '',
+            })),
       contextParams: item.contextParams,
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
@@ -458,7 +445,6 @@ export default function ModalTest(props) {
       paramGroupList,
       ...scriptInfo,
     }
-
     // TODO 在这里发请求然后比对结果,给dataSource 赋值执行结果
     // Loading.show({ content: '正在测试', isShowCancel: false, needMask: false })
 
@@ -611,7 +597,7 @@ export default function ModalTest(props) {
           <EditableProTable
             columns={columns}
             rowKey="id"
-            actionRef={actionRef}
+            editableFormRef={actionRef}
             value={dataSource}
             onChange={setDataSource}
             recordCreatorProps={{
@@ -644,6 +630,7 @@ export default function ModalTest(props) {
               onValuesChange: (record, recordList) => {
                 // console.log(recordList, 'recordList')
                 setDataSource(recordList)
+                debugger
                 // onChange(recordList)
               },
               onChange: setEditableRowKeys,
