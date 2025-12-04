@@ -1705,6 +1705,26 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
             {platformEnum.NSE == platform && rsk_tenant_id == 'finance' && (
               <>
+                {details.originEventId && (
+              <Button
+                type="primary"
+                size="small"
+                onClick={() => {
+                  if (frontSite === platformEnum.AML) {
+                    window.parent.postMessage({
+                      type: 'openPage',
+                      url: `event-query/detailsView?eventId=${details.originEventId}&label=${details.originEventId}`
+                    }, '*');
+                  } else {
+                    window.open(`event-query/detailsView?eventId=${details.originEventId}`);
+                  }
+                }}
+              >
+                    {/* 原始事件 */}
+                  {i18n['key.nse.databoard.originalEvent']}
+              </Button>
+            )}
+
                 <Button
                   type="primary"
                   size="small"
