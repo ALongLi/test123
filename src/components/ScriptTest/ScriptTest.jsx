@@ -160,7 +160,22 @@ export default function ModalTest(props) {
       renderFormItem: () => {
         return <ParamList key={'paramDtoList'} inputParams={cloneDeep(inputParams)} />
       },
-
+      render: (_) => {
+        return (
+          <>
+            {Array.isArray(_)
+              ? (_ || []).map((item) => (
+                  <>
+                    <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
+                      <span style={{ width: '100%' }}>{item.paramName}:</span>
+                      <span style={{ width: '100%' }}>{item.value}</span>
+                    </Col>
+                  </>
+                ))
+              : _}
+          </>
+        )
+      },
       hideInTable: testType === 2,
     },
 
@@ -426,8 +441,7 @@ export default function ModalTest(props) {
     forceUpdate()
     const { ruleNo, ruleVersion } = scriptInfo
 
-    const rowdata = actionRef.current.getRowsData()
-    const paramGroupList = dataSource.map((item, index) => ({
+    const paramGroupList = dataSource.map((item) => ({
       paramDtoList:
         testType === 1
           ? item.paramDtoList
@@ -597,7 +611,7 @@ export default function ModalTest(props) {
           <EditableProTable
             columns={columns}
             rowKey="id"
-            editableFormRef={actionRef}
+            actionRef={actionRef}
             value={dataSource}
             onChange={setDataSource}
             recordCreatorProps={{
@@ -628,9 +642,7 @@ export default function ModalTest(props) {
                 ]
               },
               onValuesChange: (record, recordList) => {
-                // console.log(recordList, 'recordList')
                 setDataSource(recordList)
-                // onChange(recordList)
               },
               onChange: setEditableRowKeys,
             }}
