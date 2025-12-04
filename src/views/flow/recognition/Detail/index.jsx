@@ -962,6 +962,7 @@ function Detail(props) {
         title="路由节点详情"
         width={'70%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
@@ -1018,6 +1019,7 @@ function Detail(props) {
         title="深度规则集节点详情"
         width={'40%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={ruleSetVisible}>
         <Form
@@ -1101,6 +1103,7 @@ function Detail(props) {
         width={'70%'}
         onFinish={onOK}
         destroyOnHidden={true}
+        destroyOnClose={true}
         layout="horizontal"
         labelAlign="right"
         // onClose={onClose}

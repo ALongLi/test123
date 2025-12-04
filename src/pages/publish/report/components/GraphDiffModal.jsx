@@ -568,7 +568,8 @@ export default function GraphDiffModal({ tracelogVisible, setTracelogVisible, gr
         open={tracelogVisible}
         maskClosable={false}
         forceRender
-        destroyOnHidden={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
+        destroyOnHidden={true}
+        destroyOnClose={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
         onOk={() => {
           //
         }}

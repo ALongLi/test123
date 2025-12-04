@@ -1156,6 +1156,7 @@ export default function Index(props) {
         onClose={onClose}
         open={drawerAsyncVisible}
         destroyOnHidden={true}
+        destroyOnClose={true}
         // getContainer={false}
         width={1200}>
         <Timeline>{dom}</Timeline>

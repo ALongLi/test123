@@ -576,6 +576,7 @@ function Detail(props) {
         title="路由节点详情"
         width={'70%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={visible}>
         <Form
@@ -627,6 +628,7 @@ function Detail(props) {
         title="主决策流节点详情"
         width={'70%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={flowVisible}>
         <Form

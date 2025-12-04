@@ -780,6 +780,7 @@ function Detail(props) {
         title="决策子流节点详情"
         width={'70%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={visible}>
         <Form
@@ -844,6 +845,7 @@ function Detail(props) {
         title={<b>识别集节点详情</b>}
         width={'70%'}
         destroyOnHidden={true}
+        destroyOnClose={true}
         onClose={onClose}
         open={recogniVisible}>
         <Form
