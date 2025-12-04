@@ -8,8 +8,9 @@ import {
   urlTypeEnum,
   isTeant,
 } from '@/utils'
+import ReactDiffViewer from 'react-diff-viewer-esm'
 
-import { Button, Input, Radio, Select } from 'antd'
+import { Button, Input, Radio, Select, Table } from 'antd'
 const { TextArea } = Input
 import {
   ConfirmView,
@@ -46,6 +47,9 @@ import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
 import { getTenants } from '@/services/common'
 import * as clogging from '@/utils/clogging'
+import DiffEditor from '@/components/CodeEditor/DiffEditor'
+import DiffCompare from '../list/components/DiffCompare'
+import DiffViewer from '../list/components/DiffViewer'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
@@ -133,6 +137,7 @@ class Index extends MyBasePage {
     }
     this.setState({
       cartQuery: shoppingCart,
+      qconfigData,
       newRuleGroup,
       totalCount,
     })
@@ -501,9 +506,154 @@ class Index extends MyBasePage {
       this.destroy()
     }
   }
-  onRowClick = (record, event) => {
+
+  onRowClick = async (record, event) => {
     if (event.target.className == 'delrow') {
       this.sigleDel([record.id])
+    }
+    if (event.target.className == 'diff') {
+      const { common } = this.state.qconfigData
+      const { publishRedux } = this.props
+      const diffDesc = common.diffDesc
+      const { ruleNo, ruleVersion, ruleCartType } = record
+
+      const param = {
+        ruleNo,
+        ruleVersion,
+        type: ruleCartType,
+      }
+
+      this.setState({
+        loading: true,
+      })
+      let result = {}
+      if (publishRedux.publishType == '0') {
+        result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
+      } else {
+        result = await this.fetchData({
+          url: `configs/diff/ruleVersionCompare`,
+          param,
+          urlType: urlTypeEnum.OLD,
+        })
+      }
+      this.setState({
+        loading: false,
+      })
+      let diffList = []
+
+      const { code, message, body } = result
+      const { leftGraphVersion, rightGraphJson } = body || {}
+      if (result.code == '0') {
+        let { rightValue, leftValue, scenesScriptDiff } = result.body
+        leftValue = leftValue || {}
+        for (let key in rightValue) {
+          if (['ruleContent', 'content', 'valueScript', 'scriptBody'].includes(key)) {
+            //scriptBody要走codeEdit组件
+            diffList.push(
+              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+            )
+            // break
+          } else {
+            let past = ''
+            let current =
+              typeof rightValue[key] == 'object'
+                ? JSON.stringify(rightValue[key], null, 4)
+                : String(rightValue[key])
+            if (typeof leftValue[key] == 'object') {
+              past = JSON.stringify(leftValue[key], null, 4)
+            } else if (leftValue[key] != undefined) {
+              past = String(leftValue[key])
+            }
+
+            //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
+            //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
+            diffList.push(
+              <div className="mb20 diffBorder ofa mah500">
+                <ReactDiffViewer
+                  leftTitle={`${diffDesc[key] || key}(线上)`}
+                  rightTitle={`${diffDesc[key] || key}(旁路)`}
+                  showDiffOnly={false}
+                  oldValue={past}
+                  newValue={current}
+                />
+              </div>
+            )
+          }
+        }
+
+        if (scenesScriptDiff && scenesScriptDiff.length > 0) {
+          //只有场景下有多个脚本框，庆安搞出来的玩意，V1.8
+          const colums = [
+            {
+              title: 'sceneCodes',
+              dataIndex: 'sceneCodes',
+            },
+            {
+              title: 'value',
+              dataIndex: 'age',
+              render: (value, record) => {
+                return (
+                  <ReactDiffViewer
+                    leftTitle={`left`}
+                    rightTitle={`right`}
+                    oldValue={record.left || ''}
+                    newValue={record.right || ''}
+                  />
+                )
+              },
+            },
+          ]
+          const table = (
+            <div className="mt20">
+              <Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} />
+            </div>
+          )
+          diffList.push(table)
+        }
+
+        if (leftGraphVersion) {
+          ModalView.show({
+            title: '版本差异详情（左生产，右旁路）',
+            width: '100%',
+            height: '100%',
+            isButtonShow: false,
+            content: (
+              <div>
+                <DiffCompare
+                  details={body}
+                  ruleNo={ruleNo}
+                  ruleVersion={ruleVersion}
+                  ruleCartType={ruleCartType}
+                />
+              </div>
+            ),
+          })
+        } else {
+          ModalView.show({
+            title: '版本差异详情',
+            width: '90%',
+            isButtonShow: false,
+            // content: diffList,
+            content: (
+              <div>
+                <DiffViewer
+                  details={body}
+                  diffDesc={diffDesc}
+                  isNewEgnine={publishRedux.publishType == '0'}
+                />
+              </div>
+            ),
+          })
+        }
+      } else {
+        WarningView({
+          title: '差异结果',
+          content: <div className="mt20">{result.message}</div>,
+        })
+      }
+      // this.sigleDel([record.id])
+
+      return false
     }
   }
   onEnumChange = (value, type) => {
@@ -684,9 +834,7 @@ class Index extends MyBasePage {
         return ['COUNTER_FLOW_DATA', 'WIDE_TABLE', 'COMPLETION_RULE'].includes(item?.ruleCartType)
       }) ||
       (newCartList?.length > 0 &&
-        newCartList?.every(
-          (item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false
-        ))
+        newCartList?.every((item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false))
 
     this.setState({
       shoppingCart: newCartList,
