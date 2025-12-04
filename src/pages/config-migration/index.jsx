@@ -13,7 +13,8 @@ import {
   Tooltip,
   Divider,
   Row,
-  Col
+  Col,
+  Tag
 } from 'antd';
 import { 
   DownloadOutlined, 
@@ -108,23 +109,15 @@ const ConfigMigration = () => {
   // 解析multipart响应
   const parseMultipartResponse = async (response) => {
     try {
-      console.log('=== 开始解析响应 ===');
-      
       const arrayBuffer = await response.arrayBuffer();
-      console.log('原始响应大小:', arrayBuffer.byteLength, 'bytes');
-      
       // 将前1000个字节转换为文本查看内容
       const uint8Array = new Uint8Array(arrayBuffer);
       const responsePreview = new TextDecoder('utf-8').decode(uint8Array.slice(0, 1000));
-      console.log('响应前1000字节文本:', responsePreview);
-      
       // 从响应内容中提取实际的boundary（第一行）
       const firstLineEnd = responsePreview.indexOf('\r\n');
       const actualBoundary = responsePreview.substring(0, firstLineEnd);
-      console.log('实际Boundary:', actualBoundary);
       
       const boundaryBytes = new TextEncoder().encode(actualBoundary);
-      console.log('Boundary字节长度:', boundaryBytes.length);
       
       const dataView = new DataView(arrayBuffer);
       const files = [];
@@ -133,7 +126,6 @@ const ConfigMigration = () => {
       
       // 查找第一个边界
       let boundaryPos = findBoundaryPosition(dataView, boundaryBytes, position);
-      console.log('第一个边界位置:', boundaryPos);
       
       if (boundaryPos === -1) {
         throw new Error('找不到boundary，响应格式可能不正确');
@@ -143,7 +135,6 @@ const ConfigMigration = () => {
       
       while (boundaryPos !== -1 && position < dataView.byteLength) {
         partCount++;
-        console.log(`\n=== 解析第${partCount}个part ===`);
         
         // 移动到part内容开始位置（跳过boundary和CRLF）
         position = boundaryPos + boundaryBytes.length;
@@ -157,14 +148,11 @@ const ConfigMigration = () => {
         
         // 查找下一个边界（当前part的结束位置）
         const nextBoundaryPos = findBoundaryPosition(dataView, boundaryBytes, position);
-        console.log('下一个边界位置:', nextBoundaryPos);
-        
         if (nextBoundaryPos === -1) break;
         
         // 提取当前part的数据
         const partData = arrayBuffer.slice(position, nextBoundaryPos);
         const partText = new TextDecoder('utf-8').decode(partData);
-        console.log('Part头部内容:', partText.substring(0, 300));
         
         // 解析part头部
         const headerEnd = partText.indexOf('\r\n\r\n');
@@ -176,9 +164,6 @@ const ConfigMigration = () => {
           const bodyData = partData.slice(bodyStart);
           const bodyText = new TextDecoder('utf-8').decode(bodyData);
           
-          console.log('解析到的头部:', headers);
-          console.log('Part内容类型:', headers['content-type']);
-          
           // 检查是否是JSON统计信息
           if (headers['content-type']?.includes('application/json') || 
               headers.name === 'stats' || 
@@ -187,14 +172,12 @@ const ConfigMigration = () => {
             try {
               // 尝试解析JSON
               const jsonData = JSON.parse(bodyText.trim());
-              console.log('解析到JSON数据:', jsonData);
               
               // 检查是否包含需要的统计字段
               if (jsonData.totalRequested !== undefined || 
                   jsonData.totalExported !== undefined || 
                   jsonData.totalFailed !== undefined) {
                 stats = jsonData;
-                console.log('找到导出统计信息:', stats);
               }
             } catch (jsonError) {
               console.log('JSON解析失败，可能不是统计信息:', jsonError);
@@ -207,8 +190,6 @@ const ConfigMigration = () => {
             // 检查这个part是否包含嵌套的multipart
             const bodyPreview = new TextDecoder('utf-8').decode(bodyData.slice(0, 200));
             if (bodyPreview.includes('multipart/mixed')) {
-              console.log('检测到嵌套的multipart，递归解析...');
-              
               // 创建嵌套的响应对象进行递归解析
               const nestedResponse = {
                 headers: {
@@ -233,7 +214,6 @@ const ConfigMigration = () => {
                 size: bodyData.byteLength,
                 isBinary: true
               });
-              console.log(`找到文件: ${headers.filename}, 大小: ${bodyData.byteLength} bytes`);
             }
           }
         }
@@ -242,9 +222,6 @@ const ConfigMigration = () => {
         position = nextBoundaryPos;
         boundaryPos = findBoundaryPosition(dataView, boundaryBytes, position);
       }
-      
-      console.log('解析完成，文件数量:', files.length);
-      console.log('导出统计信息:', stats);
       
       return {
         files: files,
@@ -345,7 +322,9 @@ const ConfigMigration = () => {
         stats: result.stats || {
           totalRequested: 408,
           totalExported: 391,
-          totalFailed: 17
+          totalFailed: 17,
+          relatedRiskDomains: [],
+          relatedEpNos: []
         },
         files: enhancedFiles
       });
@@ -800,8 +779,67 @@ const ConfigMigration = () => {
               style={{ marginBottom: 16 }}
             />
             
-            <div style={{ marginBottom: 16 }}>
-              <strong>导出文件：</strong>
+            {/* 新增：展示关联信息 */}
+            {(exportResult.stats.relatedRiskDomains?.length > 0 || exportResult.stats.relatedEpNos?.length > 0) && (
+              <div style={{ 
+                marginBottom: 16, 
+                padding: '12px',
+                border: '1px solid #d9d9d9',
+                borderRadius: '6px',
+                backgroundColor: '#fafafa'
+              }}>
+                {exportResult.stats.relatedRiskDomains?.length > 0 && (
+                  <div style={{ marginBottom: 8 }}>
+                    <div style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '4px', color: '#333' }}>
+                      关联风险域：
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      {exportResult.stats.relatedRiskDomains.map((domain, index) => (
+                        <Tag 
+                          key={index} 
+                          color="blue" 
+                          style={{ 
+                            margin: 0,
+                            borderRadius: '4px',
+                            fontSize: '12px',
+                            padding: '2px 8px'
+                          }}
+                        >
+                          {domain}
+                        </Tag>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {exportResult.stats.relatedEpNos?.length > 0 && (
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '4px', color: '#333' }}>
+                      关联接入点：
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      {exportResult.stats.relatedEpNos.map((epNo, index) => (
+                        <Tag 
+                          key={index} 
+                          color="green" 
+                          style={{ 
+                            margin: 0,
+                            borderRadius: '4px',
+                            fontSize: '12px',
+                            padding: '2px 8px'
+                          }}
+                        >
+                          {epNo}
+                        </Tag>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            
+            <div style={{ marginBottom: 8 }}>
+              <strong style={{ fontSize: '16px' }}>导出文件：</strong>
             </div>
             
             <Space direction="vertical" style={{ width: '100%' }}>
