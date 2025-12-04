@@ -40,7 +40,7 @@
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-react": "^1.0.6",
     "ahooks": "3.7.0",
-    "antd": "5.20.0",
+    "antd": "5.23.1",
     "axios": "^0.27.2",
     "copy-to-clipboard": "^3.3.3",
     "dayjs": "^1.11.19",
