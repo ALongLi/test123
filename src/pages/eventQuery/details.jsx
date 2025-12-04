@@ -1719,14 +1719,13 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   if (frontSite === platformEnum.AML) {
                     window.parent.postMessage({
                       type: 'openPage',
-                      url: `event-query/detailsView?eventId=${details.originEventId}&label=${details.originEventId}`
+                      url: `detailsView?eventId=${details.originEventId}&label=${details.originEventId}`
                     }, '*');
                   } else {
-                    window.open(`event-query/detailsView?eventId=${details.originEventId}`);
+                    window.open(`detailsView?eventId=${details.originEventId}`);
                   }
                 }}
               >
-                    {/* 原始事件 */}
                   原始事件
               </Button>
             )}
