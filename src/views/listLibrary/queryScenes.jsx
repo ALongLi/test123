@@ -444,7 +444,7 @@ function TableList(props) {
         autoFocusFirstInput
         drawerProps={{
           //    destroyOnHidden: true,
-          destroyOnClose: true,
+          // destroyOnClose: true,
           onClose: () => {
             drawFormRef.current.resetFields()
             form.resetFields()
