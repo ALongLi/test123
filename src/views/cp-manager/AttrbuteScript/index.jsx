@@ -437,7 +437,8 @@ function TableList(props) {
           //     // form={form}
           //     autoFocusFirstInput
           //     modalProps={{
-          //       destroyOnHidden: true,
+          //          destroyOnHidden: true,
+          destroyOnClose: true,
           //       onCancel: () => console.log('run'),
           //     }}
           //     submitTimeout={2000}
