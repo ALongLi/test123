@@ -98,6 +98,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
       autoFocusFirstInput
       drawerProps={{
         destroyOnHidden: true,
+        destroyOnClose: true,
       }}
       submitTimeout={2000}
       initialValues={{

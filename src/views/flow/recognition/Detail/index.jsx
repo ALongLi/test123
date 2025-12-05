@@ -1112,6 +1112,7 @@ function Detail(props) {
         open={metricVisible}
         drawerProps={{
           destroyOnHidden: true,
+          destroyOnClose: true,
           onclose: onClose,
         }}
         initialValues={{

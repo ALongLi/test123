@@ -1114,6 +1114,7 @@ export default function Index(props) {
         forceRender={true}
         onClose={onClose}
         destroyOnHidden={false}
+        destroyOnClose={false}
         open={drawerSyncVisible}
         // getContainer={false}
         width={800}>
@@ -1231,6 +1232,7 @@ export default function Index(props) {
             forceRender={true}
             onClose={onClose}
             destroyOnHidden={false}
+            destroyOnClose={false}
             open={drawerSyncVisible}
             // getContainer={false}
             width={1200}>

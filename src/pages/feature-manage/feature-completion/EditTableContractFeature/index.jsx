@@ -514,15 +514,6 @@ const EditTable = (props) => {
           />
         }
       </Card>
-      {/* <Modal
-        title="特征批量导入"
-        open={isModalOpen}
-        onOk={handleOk}
-        onCancel={handleCancel}
-        width={600}
-        destroyOnHidden>
-        <TextArea ref={inputRef} rows={4} />
-      </Modal> */}
     </div>
   )
 }

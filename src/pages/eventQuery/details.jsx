@@ -1755,7 +1755,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             onChange={callback}
             items={items}
             destroyInactiveTabPane
-            destroyOnHidden></Tabs>
+             destroyOnHidden={true}
+          destroyOnClose={true}
+            ></Tabs>
         </div>
       </div>
       {/* {showChat && <ChatContent />} */}

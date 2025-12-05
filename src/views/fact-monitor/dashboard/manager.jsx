@@ -230,6 +230,7 @@ export default function Manager({ goto }) {
               autoFocusFirstInput
               modalProps={{
                 destroyOnHidden: true,
+                destroyOnClose: true,
                 onCancel: () => console.log('run'),
               }}
               onFinish={async (values) => {

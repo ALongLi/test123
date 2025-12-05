@@ -589,6 +589,7 @@ export default function Index() {
               autoFocusFirstInput
               modalProps={{
                 destroyOnHidden: true,
+                destroyOnClose: true,
                 onCancel: () => console.log('run'),
               }}
               submitTimeout={2000}

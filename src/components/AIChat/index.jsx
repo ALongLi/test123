@@ -431,6 +431,8 @@ const AIHelper = () => {
               height: layout.isFull ? 700 : 500,
               right: layout.move.x,
               top: layout.move.y,
+              zIndex: 9999,
+              // transition: 'all 0.3s ease',
             }}>
             <div className="chat-body-head" onMouseDown={getOffset}>
               <div>
