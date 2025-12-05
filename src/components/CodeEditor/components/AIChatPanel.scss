@@ -90,27 +90,28 @@
                 align-items: flex-start;
             }
 
-            // .message-text {
-            //     background: white;
-            //     color: #333;
+            .message-text {
+                background: white;
+                color: #333;
 
-            //     // 行内代码样式
-            //     code {
-            //         background: #f0f0f0;
-            //         color: #e83e8c;
-            //     }
+                // // 行内代码样式（覆盖通用样式）
+                // code {
+                //     // background: #f0f0f0;
+                //     // color: #476582;
+                //     // border: 1px solid #e0e0e0;
+                // }
 
-            //     // 表格在白色背景下的样式
-            //     table {
-            //         th {
-            //             background: #fafafa;
-            //         }
+                // 表格在白色背景下的样式
+                table {
+                    th {
+                        background: #fafafa;
+                    }
 
-            //         tr:nth-child(even) {
-            //             background: #fafafa;
-            //         }
-            //     }
-            // }
+                    tr:nth-child(even) {
+                        background: #fafafa;
+                    }
+                }
+            }
         }
     }
 
@@ -151,14 +152,14 @@
         }
 
         // 行内代码样式（代码块由 CodeBlock 组件处理）
-        // code {
-        //     background: #f6f8fa;
-        //     padding: 2px 6px;
-        //     border-radius: 3px;
-        //     font-size: 12px;
-        //     font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
-        //     border: 1px solid #e1e4e8;
-        // }
+        code {
+            // 移除背景和边框，只保留字体样式
+            background: transparent;
+            padding: 0;
+            border: none;
+            font-size: 13px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+        }
 
         // 标题样式
         h1,

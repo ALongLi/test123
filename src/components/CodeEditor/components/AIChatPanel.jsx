@@ -231,7 +231,11 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
                                             rehypePlugins={[rehypeHighlight, rehypeRaw]}
                                             components={{
                                                 code({ inline, className, children, ...props }) {
-                                                    if (inline) {
+                                                    // 强制检查：如果没有 className (通常代码块会有 language-xxx) 且内容没有换行，视为行内代码
+                                                    const match = /language-(\w+)/.exec(className || '')
+                                                    const isInline = inline || (!match && !String(children).includes('\n'))
+
+                                                    if (isInline) {
                                                         return (
                                                             <code className={className} {...props}>
                                                                 {children}
