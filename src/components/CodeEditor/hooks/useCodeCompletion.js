@@ -11,8 +11,13 @@ import * as clogging from '@/utils/clogging'
  * @param {boolean} options.enabled - 是否启用自动补全
  * @param {string} options.language - 语言类型，默认为 'java'
  * @param {Function} options.onError - 错误回调函数
- * @param {number} options.timeout - 请求超时时间（毫秒），默认为 20000
+ * @param {number} options.timeout - 请求超时时间（毫秒），默认为 120000
  * @param {Function} options.onLoadingChange - 加载状态变化回调 (loading: boolean) => void
+ * @param {string} options.configName - 配置名
+ * @param {string} options.configDesc - 配置描述
+ * @param {string} options.configRemark - 配置备注
+ * @param {string} options.eventPoint - CP点
+ * @param {string} options.userSceneConfigType - 当前脚本编写配置类型
  * @returns {Function} 清理函数
  */
 export default function useCodeCompletion({
@@ -20,13 +25,42 @@ export default function useCodeCompletion({
     enabled = false,
     language = 'java',
     onError = null,
-    timeout = 20000,
+    timeout = 120000, // 默认2分钟超时
     onLoadingChange = null,
+    configName = '',
+    configDesc = '',
+    configRemark = '',
+    eventPoint = '',
+    userSceneConfigType = '',
 }) {
     const cleanupRef = useRef(null)
     const inflightAbortControllerRef = useRef(null)
     const latestRequestIdRef = useRef(0)
     const registeredRef = useRef(false) // 标记是否已注册
+    const debounceTimerRef = useRef(null) // 防抖定时器
+    const completionRef = useRef(null) // 保存 completion 对象引用
+    const isApplyingCompletionRef = useRef(false) // 标记是否正在应用补全
+    const canTriggerRef = useRef(false) // 标记是否允许触发补全（防抖定时器到期后才允许）
+
+    // 使用 useRef 保存配置参数，避免因为配置变化导致重复注册
+    const configRef = useRef({
+        configName,
+        configDesc,
+        configRemark,
+        eventPoint,
+        userSceneConfigType,
+    })
+
+    // 更新配置值的引用，但不触发重新注册
+    useEffect(() => {
+        configRef.current = {
+            configName,
+            configDesc,
+            configRemark,
+            eventPoint,
+            userSceneConfigType,
+        }
+    }, [configName, configDesc, configRemark, eventPoint, userSceneConfigType])
 
     useEffect(() => {
         // 如果已经注册过，先清理
@@ -55,11 +89,11 @@ export default function useCodeCompletion({
                 return false
             }
 
-            // 注册补全服务，返回清理函数
-            const unregister = registerCompletion(monaco, editorInstance, {
+            // 注册补全服务，使用 onDemand 模式手动控制触发时机
+            const completion = registerCompletion(monaco, editorInstance, {
                 language,
-                trigger: 'onIdle', // 在空闲时触发
-                allowFollowUpCompletions: true, // 允许在接受补全后继续触发补全
+                trigger: 'onDemand', // 手动触发模式，由我们控制触发时机
+                allowFollowUpCompletions: false, // 禁止在接受补全后自动触发补全，由防抖机制控制
                 enableCaching: false, // 禁用缓存，每次都发送新的请求
                 onError: (error) => {
                     console.error('MonacoPilot 自动补全错误:', error)
@@ -72,6 +106,14 @@ export default function useCodeCompletion({
                     }
                 },
                 requestHandler: async (params) => {
+                    // 检查是否允许触发补全（只有防抖定时器到期后才允许）
+                    if (!canTriggerRef.current) {
+                        console.log('补全被阻止：防抖定时器未到期')
+                        return { completion: '' }
+                    }
+
+                    // 立即将标志设为 false，防止重复触发
+                    canTriggerRef.current = false
 
                     // 显示加载状态
                     if (typeof onLoadingChange === 'function') {
@@ -122,7 +164,17 @@ export default function useCodeCompletion({
                     try {
                         // 检查是否已取消
                         const canceledEarly = ifCanceledReturn(state, combinedSignal)
-                        if (canceledEarly) return { completion: '' }
+                        if (canceledEarly) {
+                            // 隐藏加载状态
+                            if (typeof onLoadingChange === 'function') {
+                                try {
+                                    onLoadingChange(false)
+                                } catch (e) {
+                                    console.error('调用 onLoadingChange 失败:', e)
+                                }
+                            }
+                            return { completion: '' }
+                        }
 
                         // 构建请求参数
                         // 获取当前代码内容和光标位置
@@ -144,14 +196,43 @@ export default function useCodeCompletion({
                         lines[currentPosition.lineNumber - 1] = lineWithMarker
                         const codeWithMarker = lines.join('\n')
 
-                        // 构建请求参数 - 只发送包含 !start! 标记的代码
+                        // 构建请求参数 - 发送包含 !start! 标记的代码
                         const requestParams = {
-                            code: codeWithMarker,
+                            codeSegment: codeWithMarker, // 当前代码片段（包含 !start! 标记）
+                            codeType: 'java', // 固定为 java
+                        }
+
+                        // 可选参数，如果存在则添加（从 ref 中读取最新值）
+                        const currentConfig = configRef.current
+                        if (currentConfig.configDesc) {
+                            requestParams.configDesc = currentConfig.configDesc
+                        }
+                        if (currentConfig.configName) {
+                            requestParams.configName = currentConfig.configName
+                        }
+                        if (currentConfig.configRemark) {
+                            requestParams.configRemark = currentConfig.configRemark
+                        }
+                        if (currentConfig.eventPoint) {
+                            requestParams.eventPoint = currentConfig.eventPoint
+                        }
+                        if (currentConfig.userSceneConfigType) {
+                            requestParams.userSceneConfigType = currentConfig.userSceneConfigType
                         }
 
                         // 检查是否在请求前被取消
                         const canceledBeforeRequest = ifCanceledReturn(state, combinedSignal)
-                        if (canceledBeforeRequest) return { completion: '' }
+                        if (canceledBeforeRequest) {
+                            // 隐藏加载状态
+                            if (typeof onLoadingChange === 'function') {
+                                try {
+                                    onLoadingChange(false)
+                                } catch (e) {
+                                    console.error('调用 onLoadingChange 失败:', e)
+                                }
+                            }
+                            return { completion: '' }
+                        }
 
                         let result
 
@@ -168,10 +249,30 @@ export default function useCodeCompletion({
                         }, timeout)
 
                         try {
-                            // 发送补全请求
-                            result = await getCodeCompletion(requestParams)
+                            // 发送补全请求，传递 signal 用于取消请求
+                            result = await getCodeCompletion(requestParams, combinedSignal)
                         } catch (error) {
                             if (!state.active || combinedSignal.aborted) {
+                                // 隐藏加载状态
+                                if (typeof onLoadingChange === 'function') {
+                                    try {
+                                        onLoadingChange(false)
+                                    } catch (e) {
+                                        console.error('调用 onLoadingChange 失败:', e)
+                                    }
+                                }
+                                return { completion: '' }
+                            }
+                            // 如果是取消请求的错误，直接返回空补全
+                            if (error?.isCanceled) {
+                                // 隐藏加载状态
+                                if (typeof onLoadingChange === 'function') {
+                                    try {
+                                        onLoadingChange(false)
+                                    } catch (e) {
+                                        console.error('调用 onLoadingChange 失败:', e)
+                                    }
+                                }
                                 return { completion: '' }
                             }
                             throw error
@@ -181,17 +282,35 @@ export default function useCodeCompletion({
 
                         // 检查请求后是否被取消
                         const canceledAfterRequest = ifCanceledReturn(state, combinedSignal)
-                        if (canceledAfterRequest) return { completion: '' }
+                        if (canceledAfterRequest) {
+                            // 隐藏加载状态
+                            if (typeof onLoadingChange === 'function') {
+                                try {
+                                    onLoadingChange(false)
+                                } catch (e) {
+                                    console.error('调用 onLoadingChange 失败:', e)
+                                }
+                            }
+                            return { completion: '' }
+                        }
 
                         // 竞态保护：仅当当前结果是最新请求时才返回
                         if (requestId !== latestRequestIdRef.current) {
+                            // 隐藏加载状态
+                            if (typeof onLoadingChange === 'function') {
+                                try {
+                                    onLoadingChange(false)
+                                } catch (e) {
+                                    console.error('调用 onLoadingChange 失败:', e)
+                                }
+                            }
                             return { completion: '' }
                         }
 
                         // 处理响应
                         // 兼容 code 为数字 0 或字符串 "0" 的情况
                         const isSuccess = result && (result.code === '0' || result.code === 0)
-                        const completionText = result?.body?.text
+                        const completionText = result?.body?.content // 从 body.content 中获取补全内容
 
                         // 隐藏加载状态
                         if (typeof onLoadingChange === 'function') {
@@ -203,6 +322,12 @@ export default function useCodeCompletion({
                         }
 
                         if (isSuccess && completionText) {
+                            // 标记正在应用补全，防止补全插入时触发防抖
+                            isApplyingCompletionRef.current = true
+                            // 100ms 后重置标志（给补全插入留出足够时间）
+                            setTimeout(() => {
+                                isApplyingCompletionRef.current = false
+                            }, 100)
                             return { completion: completionText }
                         }
 
@@ -230,27 +355,105 @@ export default function useCodeCompletion({
                 },
             })
 
+            // 保存 completion 对象引用
+            completionRef.current = completion
+
+            // 监听编辑器内容变化，实现5秒防抖
+            const contentChangeDisposable = editorInstance.onDidChangeModelContent(() => {
+                // 0. 如果是补全插入导致的内容变化，忽略此次事件
+                if (isApplyingCompletionRef.current) {
+                    return
+                }
+
+                // 1. 禁止触发补全（直到防抖定时器到期）
+                canTriggerRef.current = false
+
+                // 2. 立即取消当前正在进行的请求，并重置加载状态
+                if (inflightAbortControllerRef.current) {
+                    try {
+                        inflightAbortControllerRef.current.abort()
+                        inflightAbortControllerRef.current = null
+                        // 取消请求时，隐藏加载状态
+                        if (typeof onLoadingChange === 'function') {
+                            try {
+                                onLoadingChange(false)
+                            } catch (e) {
+                                console.error('调用 onLoadingChange 失败:', e)
+                            }
+                        }
+                    } catch (e) {
+                        // 忽略取消错误
+                    }
+                }
+
+                // 3. 清除之前的防抖定时器
+                if (debounceTimerRef.current) {
+                    clearTimeout(debounceTimerRef.current)
+                }
+
+                // 4. 设置新的防抖定时器：5秒后触发补全
+                debounceTimerRef.current = setTimeout(() => {
+                    if (completionRef.current && completionRef.current.trigger) {
+                        try {
+                            // 设置允许触发标志
+                            canTriggerRef.current = true
+                            // 手动触发补全
+                            completionRef.current.trigger()
+                        } catch (error) {
+                            console.error('手动触发补全失败:', error)
+                            // 发生错误时重置标志
+                            canTriggerRef.current = false
+                        }
+                    }
+                }, 5000) // 5秒防抖
+            })
+
             // 返回清理函数
             cleanupRef.current = () => {
                 try {
+                    // 清除防抖定时器
+                    if (debounceTimerRef.current) {
+                        clearTimeout(debounceTimerRef.current)
+                        debounceTimerRef.current = null
+                    }
+
+                    // 清除编辑器内容变化监听
+                    if (contentChangeDisposable) {
+                        contentChangeDisposable.dispose()
+                    }
+
                     // 取消注册补全服务
-                    if (unregister && typeof unregister === 'function') {
+                    if (completion && typeof completion.deregister === 'function') {
                         try {
-                            unregister()
+                            completion.deregister()
                         } catch (e) {
                             console.error('取消注册失败:', e)
                         }
                     }
-                    // 清理在飞请求
+
+                    // 清理在飞请求并重置加载状态
                     if (inflightAbortControllerRef.current) {
                         try {
                             inflightAbortControllerRef.current.abort()
+                            // 重置加载状态
+                            if (typeof onLoadingChange === 'function') {
+                                try {
+                                    onLoadingChange(false)
+                                } catch (e) {
+                                    console.error('调用 onLoadingChange 失败:', e)
+                                }
+                            }
                         } catch (e) {
                             // 忽略取消错误
                         }
                         inflightAbortControllerRef.current = null
                     }
+
+                    // 清理引用和标志
+                    completionRef.current = null
                     registeredRef.current = false
+                    canTriggerRef.current = false
+                    isApplyingCompletionRef.current = false
                 } catch (error) {
                     console.error('清理自动补全时出错:', error)
                 }
@@ -270,7 +473,7 @@ export default function useCodeCompletion({
                 // 空清理函数
             }
         }
-    }, [enabled, editorInstance, language]) // 移除 onError, maxConcurrent, timeout 避免重复注册
+    }, [enabled, editorInstance, language]) // 只依赖必要的参数，配置参数通过 ref 读取，避免重复注册
 
     // 返回清理函数引用
     return cleanupRef.current

@@ -1,10 +1,11 @@
 import { requestNSE as request } from '@/config/request'
 
-export async function getCodeCompletion(param) {
+export async function getCodeCompletion(param, signal) {
   return request({
-    url: 'http://127.0.0.1:4523/m1/7432846-7166456-default/ai/codeCompletion',
+    url: 'nseHelper/codeComplete',
     method: 'POST',
     param,
     showMsg: false,
+    signal, // 传递 AbortController 的 signal 用于取消请求
   })
 }

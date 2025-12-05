@@ -157,12 +157,12 @@ const Details = (props) => {
   const beforeunload = (e) => {
     let confirmationMessage = '你确定离开此页面吗?'
     e.preventDefault()
-    ;(e || window.event).returnValue = confirmationMessage
+      ; (e || window.event).returnValue = confirmationMessage
     return confirmationMessage //为了在大多数现代浏览器触发提示
   }
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       // replaceConfigNo = details?.replaceConfigNo || ''
       const replaceConfigType = details?.replaceConfigType
       const replaceConfigNo =
@@ -590,18 +590,37 @@ const Details = (props) => {
         </Card>
         <Card title="脚本信息" name="scriptBody">
           <FormItem
-            label=""
-            name="scriptBody"
-            {...formItemLayout2}
-            rules={[{ required: true, message: '请输入脚本信息' }]}>
-            <CodeEditor
-              side={{ dataSource: dataSource, width: 404 }}
-              onCompile={onCompile}
-              historyType="FEATURE"
-              originalScript={details?.scriptBody}
-              ruleNo={details?.fname}
-              onTest={onTest}
-            />
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.fname !== currentValues.fname ||
+              prevValues.desc !== currentValues.desc ||
+              prevValues.remark !== currentValues.remark
+            }
+            noStyle>
+            {({ getFieldValue }) => {
+              const fname = getFieldValue('fname')
+              const desc = getFieldValue('desc')
+              const remark = getFieldValue('remark')
+
+              return (
+                <FormItem
+                  label=""
+                  name="scriptBody"
+                  {...formItemLayout2}
+                  rules={[{ required: true, message: '请输入脚本信息' }]}>
+                  <CodeEditor
+                    side={{ dataSource: dataSource, width: 404 }}
+                    onCompile={onCompile}
+                    historyType="FEATURE"
+                    originalScript={details?.scriptBody}
+                    ruleNo={details?.fname}
+                    onTest={onTest}
+                    configName={fname}
+                    configDesc={desc}
+                    configRemark={remark}
+                  />
+                </FormItem>
+              )
+            }}
           </FormItem>
         </Card>
         {isCanOption(roles, ['M00000020']) && (

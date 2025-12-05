@@ -28,6 +28,7 @@ import {
   Col,
   Table,
   message,
+  Switch,
 } from 'antd'
 import ProDescriptions from '@ant-design/pro-descriptions'
 
@@ -421,6 +422,11 @@ export default function CodeEditor(props) {
     ruleNo = '', // 规则号如果存在就发起请求，否则用 historyList
     sceneNos = [], // 场景码  标准属性场景脚本使用
     isTestBtnShow = true, //是否显示测试按钮--名单库规则配置中不需要
+    // 代码补全相关配置
+    configName = '', // 配置名
+    configDesc = '', // 配置描述
+    configRemark = '', // 配置备注
+    eventPoint = '', // CP点
   } = props
   console.log('props', props)
   const { dataSource } = side
@@ -433,6 +439,8 @@ export default function CodeEditor(props) {
   const [funcType, setFuncType] = useState('1')
   const [isMaxScreen, setIsMaxScreen] = useState(false)
   const [isCompletionLoading, setIsCompletionLoading] = useState(false) // 补全加载状态
+  // AI 代码补全开关状态，默认关闭，不需要持久化设置
+  const [isAICompletionEnabled, setIsAICompletionEnabled] = useState(false)
   const editorRef = useRef(null)
   const rootRef = useRef(null)
   const originalScriptRef = useRef(null)
@@ -510,7 +518,7 @@ export default function CodeEditor(props) {
 
   editor?.onMouseDown((e) => {
     const { lineNumber } = editor.getPosition()
-    const { startColumn, endColumn } = e?.target?.range
+    const { startColumn, endColumn } = e?.target?.range || {}
     if (startColumn == 1 && endColumn == 2) {
       // 表明处于第一个字符范围
       editor.setPosition({
@@ -531,10 +539,19 @@ export default function CodeEditor(props) {
   const isCodeCompletionEnabled =
     isFinanceTenant && supportedHistoryTypes.includes(historyType)
 
+  // 将 historyType 映射到 userSceneConfigType
+  const historyTypeMap = {
+    'STANDARD_ATTRIBUTE': 'standard_attribute',
+    'COMPLEX_ATTRIBUTE': 'complex_attribute',
+    'SYSTEM_ATTRIBUTE': 'system_attribute',
+    'FEATURE': 'feature',
+  }
+  const userSceneConfigType = historyTypeMap[historyType] || ''
+
   // 使用自动补全 hooks
   useCodeCompletion({
     editorInstance: editor,
-    enabled: isCodeCompletionEnabled && isEditorReady,
+    enabled: isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled, // 需要同时满足：金融租户、编辑器就绪、用户开启开关
     language,
     onError: (error) => {
       console.error('自动补全错误:', error)
@@ -544,11 +561,16 @@ export default function CodeEditor(props) {
         message: error?.message || '自动补全请求失败',
       })
     },
-    maxConcurrent: 1,
-    timeout: 20000,
+    timeout: 120000, // 2分钟超时
     onLoadingChange: (loading) => {
       setIsCompletionLoading(loading)
     },
+    // 传递配置信息
+    configName,
+    configDesc,
+    configRemark,
+    eventPoint,
+    userSceneConfigType,
   })
 
   useEffect(() => {
@@ -1055,6 +1077,20 @@ export default function CodeEditor(props) {
                     <Option value="myCoolTheme">vs-dark</Option>
                   </Select>
                 </div>
+
+                {/* AI 代码补全开关 - 仅在金融租户且支持的编辑场景显示 */}
+                {isCodeCompletionEnabled && (
+                  <div className="btn-group ml8">
+                    <Tooltip title="AI 代码补全（实验性功能）">
+                      <Switch
+                        checked={isAICompletionEnabled}
+                        onChange={setIsAICompletionEnabled}
+                        checkedChildren="AI补全"
+                        unCheckedChildren="AI补全"
+                      />
+                    </Tooltip>
+                  </div>
+                )}
 
                 {/* <div className="btn-group ml8">
                 <Button icon={<FullscreenOutlined />} onClick={fullScreen}></Button>
