@@ -11,6 +11,7 @@ import {
   ForkOutlined,
   HistoryOutlined,
   CopyOutlined,
+  CommentOutlined,
 } from '@ant-design/icons'
 
 import copy from 'copy-to-clipboard'
@@ -50,6 +51,7 @@ import { requestNSE as request } from '@/config/request'
 import * as clogging from '@/utils/clogging'
 import { PageNameEnum } from '@/config/pageName'
 import CompletionLoading from './components/CompletionLoading'
+import AIChatPanel from './components/AIChatPanel'
 
 // import { debounce } from '@/utils/common'
 const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id == 'finance'
@@ -441,6 +443,11 @@ export default function CodeEditor(props) {
   const [isCompletionLoading, setIsCompletionLoading] = useState(false) // 补全加载状态
   // AI 代码补全开关状态，默认关闭，不需要持久化设置
   const [isAICompletionEnabled, setIsAICompletionEnabled] = useState(false)
+  // AI 对话面板状态
+  const [isAIChatPanelOpen, setIsAIChatPanelOpen] = useState(false)
+  // AI 对话面板宽度
+  const [chatPanelWidth, setChatPanelWidth] = useState(400)
+  const [isDragging, setIsDragging] = useState(false)
   const editorRef = useRef(null)
   const rootRef = useRef(null)
   const originalScriptRef = useRef(null)
@@ -1078,10 +1085,24 @@ export default function CodeEditor(props) {
                   </Select>
                 </div>
 
+                {/* AI 对话助手 - 仅在金融租户且支持的编辑场景显示 */}
+                {isCodeCompletionEnabled && (
+                  <div className="btn-group ml8">
+                    <Tooltip title={isAIChatPanelOpen ? '关闭AI对话（实验性功能）' : '打开AI对话（实验性功能）'} placement="bottom">
+                      <Button
+                        icon={<CommentOutlined />}
+                        type={isAIChatPanelOpen ? 'primary' : 'default'}
+                        onClick={() => setIsAIChatPanelOpen(!isAIChatPanelOpen)}>
+                        AI对话
+                      </Button>
+                    </Tooltip>
+                  </div>
+                )}
+
                 {/* AI 代码补全开关 - 仅在金融租户且支持的编辑场景显示 */}
                 {isCodeCompletionEnabled && (
                   <div className="btn-group ml8">
-                    <Tooltip title="AI 代码补全（实验性功能）">
+                    <Tooltip title="AI 代码补全（实验性功能）" placement="bottom">
                       <Switch
                         checked={isAICompletionEnabled}
                         onChange={setIsAICompletionEnabled}
@@ -1163,11 +1184,62 @@ export default function CodeEditor(props) {
           style={{ ...style, height: isMaxScreen ? 'calc(100vh - 100px)' : height + 'px', position: 'relative' }}>
           <div
             id="monaco_editor"
-            style={{ width: `calc(100% - ${side ? side?.width : 0}px)`, position: 'relative' }}
+            style={{
+              width: `calc(100% - ${side ? side?.width : 0}px - ${isAIChatPanelOpen ? chatPanelWidth : 0}px)`,
+              position: 'relative'
+            }}
             ref={editorRef}>
             <CompletionLoading visible={isCompletionLoading} />
           </div>
           {side && renderSide()}
+
+          {/* AI 对话面板 */}
+          {isCodeCompletionEnabled && isAIChatPanelOpen && (
+            <>
+              {/* 拖动分隔条 */}
+              <div
+                className={`chat-panel-resizer ${isDragging ? 'dragging' : ''}`}
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  setIsDragging(true)
+                  const startX = e.clientX
+                  const startWidth = chatPanelWidth
+
+                  const handleMouseMove = (moveEvent) => {
+                    const deltaX = startX - moveEvent.clientX
+                    const newWidth = Math.max(300, Math.min(800, startWidth + deltaX))
+                    setChatPanelWidth(newWidth)
+                  }
+
+                  const handleMouseUp = () => {
+                    setIsDragging(false)
+                    document.removeEventListener('mousemove', handleMouseMove)
+                    document.removeEventListener('mouseup', handleMouseUp)
+                  }
+
+                  document.addEventListener('mousemove', handleMouseMove)
+                  document.addEventListener('mouseup', handleMouseUp)
+                }}
+                style={{
+                  right: chatPanelWidth,
+                }}
+              />
+
+              <div style={{
+                position: 'absolute',
+                right: 0,
+                top: 0,
+                width: chatPanelWidth + 'px',
+                height: '100%',
+              }}>
+                <AIChatPanel
+                  visible={isAIChatPanelOpen}
+                  onClose={() => setIsAIChatPanelOpen(false)}
+                  editorInstance={editor}
+                />
+              </div>
+            </>
+          )}
         </div>
 
         {showFooter && (
