@@ -1114,6 +1114,7 @@ export default function Index(props) {
         forceRender={true}
         onClose={onClose}
         destroyOnHidden={false}
+        destroyOnClose={false}
         open={drawerSyncVisible}
         // getContainer={false}
         width={800}>
@@ -1156,6 +1157,7 @@ export default function Index(props) {
         onClose={onClose}
         open={drawerAsyncVisible}
         destroyOnHidden={true}
+        destroyOnClose={true}
         // getContainer={false}
         width={1200}>
         <Timeline>{dom}</Timeline>
@@ -1230,6 +1232,7 @@ export default function Index(props) {
             forceRender={true}
             onClose={onClose}
             destroyOnHidden={false}
+            destroyOnClose={false}
             open={drawerSyncVisible}
             // getContainer={false}
             width={1200}>

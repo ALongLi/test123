@@ -1251,7 +1251,8 @@ export default function Index(props) {
         <Modal
           title="路由节点"
           open={graphNodeObj.visible}
-          destroyOnHidden
+          destroyOnHidden={true}
+          destroyOnClose={true}
           onOk={() => {
             // setIsModalVisible(false)
             setGraphNodeObj({ visible: false })

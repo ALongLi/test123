@@ -25,7 +25,6 @@ import {
   onExprChange,
 } from './service'
 import { checkOneCondition, checkExpr } from './check'
-// import moment from 'moment'
 
 import './index.scss'
 import './index.ctc.css'
@@ -70,7 +69,9 @@ export const Expression = (props) => {
                     <Condition
                       disabled={type === 'view'}
                       className="fww"
-                      onChange={(val) => onConditionChange(val, index, value, onChange)}></Condition>
+                      onChange={(val) =>
+                        onConditionChange(val, index, value, onChange)
+                      }></Condition>
                   </Form.Item>
 
                   {type !== 'view' && (

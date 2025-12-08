@@ -2,12 +2,8 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined, downloadMultFiles } from '@ant-design/icons'
 import { Button, message, Modal, TreeSelect } from 'antd'
-import moment from 'moment'
-import {
-  getAutoModelList,
-  downloadFile,
-  downloadNewModel
-} from '@/services/model-platform'
+import dayjs from 'dayjs'
+import { getAutoModelList, downloadFile, downloadNewModel } from '@/services/model-platform'
 import { isCanOption } from '@/utils/member'
 import LinkButton from '@/components/LinkButton'
 
@@ -20,37 +16,37 @@ function TableList(props) {
     {
       title: '模型名',
       dataIndex: 'modelName',
-      initialValue: query.modelName
+      initialValue: query.modelName,
     },
     {
       title: '模型版本',
       dataIndex: 'ruleVersion',
-      hideInSearch: true
+      hideInSearch: true,
     },
     {
       title: '模型文件名',
       dataIndex: 'fileName',
-      hideInSearch: true
+      hideInSearch: true,
     },
     {
       title: '模型文件版本',
       dataIndex: 'fileVersion',
-      hideInSearch: true
+      hideInSearch: true,
     },
     {
       title: '来源',
       dataIndex: 'sourceDesc',
-      hideInSearch: true
+      hideInSearch: true,
     },
     {
       title: '时间',
       dataIndex: 'dateRange',
       valueType: 'dateTimeRange',
-      //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
+      //initialValue:[dayjs('00:00:00', 'HH:mm:ss'), dayjs('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
       fieldProps: {
         showTime: {
-          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+          defaultValue: [dayjs('00:00:00', 'HH:mm:ss'), dayjs('23:59:59', 'HH:mm:ss')],
         },
       },
     },

@@ -688,7 +688,8 @@ export default function Diffstat(props) {
         title="抽样"
         open={modalVisible}
         maskClosable={false}
-        destroyOnHidden={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
+        destroyOnHidden={true}
+        destroyOnClose={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
         onOk={() => {
           //
         }}
@@ -710,7 +711,8 @@ export default function Diffstat(props) {
         title="场景差异抽样"
         open={sceneVisible}
         maskClosable={false}
-        destroyOnHidden={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
+        destroyOnHidden={true}
+        destroyOnClose={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
         onOk={() => {
           //
         }}

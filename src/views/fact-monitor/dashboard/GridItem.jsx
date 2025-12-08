@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { getGraphData, removeWidgets } from '@/services/fact-monitor/dashboard'
 import { DeleteOutlined, EditOutlined, FullscreenOutlined } from '@ant-design/icons'
 import { useSortable } from '@dnd-kit/sortable'
@@ -34,7 +34,7 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
         flowType: bypass,
       })
       body.forEach((graphItem) => {
-        const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
+        const xData = graphItem.data.map((item) => dayjs(item[0]).format('YYYY-MM-DD HH:mm:ss'))
         const yData = graphItem.data.map((item) => item[1])
         graphItem.xData = xData
         graphItem.yData = yData

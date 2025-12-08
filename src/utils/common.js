@@ -2,7 +2,6 @@ import { message } from 'antd'
 import cloneDeep from 'lodash/cloneDeep'
 import { getCookie } from '@ctrip/nfes-util'
 
-// import moment from 'moment'
 import { getEnv } from './env'
 import { FlowNodeType } from '@/config/ruleTypeEnum'
 

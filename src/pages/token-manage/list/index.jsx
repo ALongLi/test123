@@ -12,10 +12,10 @@ import {
   publishToken,
   offlineToken,
   getTokenPlatforms,
-  batchEnable  
+  batchEnable
 } from '@/services/token-manage';
 import Apply from '@/components/Apply';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import * as clogging from '@/utils/clogging'
 
 const TokenManageList = ({ goto, roles }) => {
@@ -39,8 +39,8 @@ const TokenManageList = ({ goto, roles }) => {
     'PENDING_REVIEW': { text: '待审核', status: 'Processing' },
     'ONLINE': { text: '已上线', status: 'Success' },
     'DISABLED': { text: '已下线', status: 'Error' },
-    // 'APPROVED': { text: '审核通过', status: 'Success' }, 
-    // 'REJECTED': { text: '审核驳回', status: 'Error' },   
+    // 'APPROVED': { text: '审核通过', status: 'Success' },
+    // 'REJECTED': { text: '审核驳回', status: 'Error' },
   };
 
   useEffect(() => {
@@ -67,15 +67,15 @@ const TokenManageList = ({ goto, roles }) => {
   };
 
   const handleCreate = () => {
-    goto('/basicconfig/token-manage/form'); 
+    goto('/basicconfig/token-manage/form');
   };
-  
+
   const handleEdit = (record) => {
-    goto(`/basicconfig/token-manage/form?id=${record.token}`); 
+    goto(`/basicconfig/token-manage/form?id=${record.token}`);
   };
-  
+
   const handleView = (record) => {
-    goto(`/basicconfig/token-manage/view?id=${record.token}`); 
+    goto(`/basicconfig/token-manage/view?id=${record.token}`);
   };
 
 
@@ -128,7 +128,7 @@ const TokenManageList = ({ goto, roles }) => {
         enable: batchType === 'online',
         nos: selectedRowKeys,
       };
-      
+
       const res = await batchEnable(requestData);
 
       if (res.code === '0') {
@@ -193,7 +193,7 @@ const TokenManageList = ({ goto, roles }) => {
         allowClear: true,
       },
     },
-    
+
     {
       title: 'Token',
       dataIndex: 'token',
@@ -265,7 +265,7 @@ const TokenManageList = ({ goto, roles }) => {
         return `${record.pushed}/${record.amount || 0}`;
       },
     },
-    
+
     {
       title: 'QPS',
       dataIndex: 'qps',
@@ -277,7 +277,7 @@ const TokenManageList = ({ goto, roles }) => {
       dataIndex: 'expireAt',
       width: 100,
       hideInSearch: true,
-      render: (time) => time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
+      render: (time) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
     },
 
     {
@@ -285,7 +285,7 @@ const TokenManageList = ({ goto, roles }) => {
         dataIndex: 'createAt',
         width: 90,
         hideInSearch: true,
-        render: (time) => time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
+        render: (time) => time ? dayjs(time).format('YYYY-MM-DD HH:mm:ss') : '-', // 精确到秒
       },
 
 
@@ -311,7 +311,7 @@ const TokenManageList = ({ goto, roles }) => {
             <a onClick={() => handleView(record)}>查看</a>
           </AuthWrapper>
         );
-    
+
         // 编辑权限 草稿和审核驳回状态可以编辑
         if (['DRAFT', 'REJECTED'].includes(record.status)) {
           arr.push(
@@ -320,7 +320,7 @@ const TokenManageList = ({ goto, roles }) => {
             </AuthWrapper>
           );
         }
-    
+
         // 上线权限 -待审核状态可以上线
         if (record.status === 'PENDING_REVIEW') {
           arr.push(
@@ -329,7 +329,7 @@ const TokenManageList = ({ goto, roles }) => {
             </AuthWrapper>
           );
         }
-        
+
         // 下线权限-已上线状态可以下线
         if (record.status === 'ONLINE') {
           arr.push(
@@ -353,8 +353,8 @@ const TokenManageList = ({ goto, roles }) => {
 
         form={{
             ignoreRules: false,
-            syncToUrl: true, 
-            syncToInitialValues: true, 
+            syncToUrl: true,
+            syncToInitialValues: true,
             onFinish: async (values) => {
               actionRef.current?.reload();
             },
@@ -381,10 +381,10 @@ const TokenManageList = ({ goto, roles }) => {
           setUrlState(cleanParams);
           try {
             const requestParams = {
-              pageNo: cleanParams.current || 1,  
+              pageNo: cleanParams.current || 1,
               pageSize: cleanParams.pageSize || 10,
             };
-            
+
             // 添加搜索参数时增加日志
             if (cleanParams.token !== undefined) requestParams.token = cleanParams.token;
             if (cleanParams.epNo !== undefined) requestParams.epNo = cleanParams.epNo;
@@ -394,7 +394,7 @@ const TokenManageList = ({ goto, roles }) => {
             }
             if (cleanParams.tokenContact !== undefined) requestParams.tokenContact = cleanParams.tokenContact;
             if (cleanParams.updateUserName !== undefined) requestParams.updateUserName = cleanParams.updateUserName;
-            
+
             // 处理排序参数
             if (cleanParams.sorter) {
               Object.entries(cleanParams.sorter).forEach(([sortField, sortOrder]) => {
@@ -413,18 +413,18 @@ const TokenManageList = ({ goto, roles }) => {
                   console.warn('状态筛选可能有问题，返回了不匹配的数据:', statusMismatch);
                 }
               }
-            }       
+            }
             if (success && body) {
               let filteredData = body.data || [];
               let totalCount = body.totalCount || 0;
-                       
+
               return {
                 data: filteredData,
                 success: true,
                 total: totalCount,
               };
             }
-        
+
             return {
               data: [],
               success: false,
@@ -444,7 +444,7 @@ const TokenManageList = ({ goto, roles }) => {
             };
           }
         }}
-          
+
         columns={initColumns}
 
         search={{
