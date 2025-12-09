@@ -1,8 +1,28 @@
-import { useState } from 'react'
+import { useState, isValidElement } from 'react'
 import { Button, message, Tooltip } from 'antd'
 import { CopyOutlined, FileAddOutlined } from '@ant-design/icons'
 import copy from 'copy-to-clipboard'
 import './CodeBlock.scss'
+
+const extractText = (node) => {
+  if (node === null || node === undefined) return ''
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+
+  if (Array.isArray(node)) {
+    return node.map(extractText).join('')
+  }
+
+  if (isValidElement(node)) {
+    return extractText(node.props.children)
+  }
+
+  // 处理可能存在的其他对象结构，避免 [object Object]
+  if (typeof node === 'object') {
+    return extractText(node.props?.children)
+  }
+
+  return ''
+}
 
 const CodeBlock = ({ children, className, onInsert }) => {
   const [copied, setCopied] = useState(false)
@@ -11,7 +31,7 @@ const CodeBlock = ({ children, className, onInsert }) => {
   const language = className ? className.replace('language-', '') : ''
 
   // 获取代码内容
-  const code = String(children).replace(/\n$/, '')
+  const code = extractText(children).replace(/\n$/, '')
 
   // 复制代码
   const handleCopy = () => {
