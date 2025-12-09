@@ -62,7 +62,9 @@ const CodeBlock = ({ children, className, onInsert }) => {
                 icon={<FileAddOutlined />}
                 onClick={handleInsert}
                 className="code-action-btn"
-              />
+              >
+                插入
+              </Button>
             </Tooltip>
           )}
           <Tooltip title={copied ? '已复制' : '复制代码'}>
@@ -72,7 +74,9 @@ const CodeBlock = ({ children, className, onInsert }) => {
               icon={<CopyOutlined />}
               onClick={handleCopy}
               className="code-action-btn"
-            />
+            >
+              {copied ? '已复制' : '复制'}
+            </Button>
           </Tooltip>
         </div>
       </div>
