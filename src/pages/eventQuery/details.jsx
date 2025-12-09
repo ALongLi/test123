@@ -1711,10 +1711,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
             {platformEnum.NSE == platform && rsk_tenant_id == 'finance' && (
               <>
-                {details.originEventId && (
+            {details.originEventId && (
               <Button
                 type="primary"
                 size="small"
+                style={{
+                  marginRight: '12px', 
+                  backgroundColor: 'rgb(195,57,1)',
+                  borderColor: 'rgb(195,57,1)'
+                }}
                 onClick={() => {
                   if (frontSite === platformEnum.AML) {
                     window.parent.postMessage({
@@ -1726,7 +1731,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   }
                 }}
               >
-                  原始事件
+                命中缓存
               </Button>
             )}
 
