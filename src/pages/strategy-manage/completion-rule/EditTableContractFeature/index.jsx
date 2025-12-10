@@ -694,12 +694,12 @@ const EditTable = (props) => {
                   }
                   return item
                 })
-                const sortedData = sortData(data)
+                // const sortedData = sortData(data)
                 // 同步更新 ref
-                dataSourceRef.current = sortedData
+                dataSourceRef.current = data
                 // 更新 state
-                setDataSource(sortedData)
-                setAllDataSource(sortedData)
+                setDataSource(data)
+                setAllDataSource(data)
               },
               actionRender: (row, config, defaultDom) => {
                 return [defaultDom.delete || defaultDom.cancel]
