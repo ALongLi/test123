@@ -588,35 +588,44 @@ const Details = (props) => {
 
                     <Collapse className="mb20">
                       <Panel header="场景脚本信息" key="1">
-                        <ProFormText name="valueScript" shouldUpdate>
-                          {(fieldProps, formInstance) => {
+                        <FormItem
+                          noStyle
+                          shouldUpdate={(prevValues, currentValues) =>
+                            prevValues.attributeCode !== currentValues.attributeCode ||
+                            prevValues.attributeName !== currentValues.attributeName ||
+                            prevValues.remark !== currentValues.remark ||
+                            prevValues.epNo !== currentValues.epNo
+                          }>
+                          {(formInstance) => {
                             const attributeCode = formInstance.getFieldValue('attributeCode')
                             const attributeName = formInstance.getFieldValue('attributeName')
                             const remark = formInstance.getFieldValue('remark')
                             const epNo = formInstance.getFieldValue('epNo')
 
                             return (
-                              <CodeEditor
-                                side={{
-                                  dataSource: dataSource,
-                                  width: 404,
-                                  showTags: [true, true, false, true, false],
-                                }}
-                                style={{ width: '100%' }}
-                                onCompile={onCompile}
-                                onTest={onTest}
-                                historyType="STANDARD_ATTRIBUTE"
-                                sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
-                                originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
-                                ruleNo={details?.code}
-                                configName={attributeCode}
-                                configDesc={attributeName}
-                                configRemark={remark}
-                                eventPoint={epNo}
-                              />
+                              <FormItem name={[f.name, 'valueScript']}>
+                                <CodeEditor
+                                  side={{
+                                    dataSource: dataSource,
+                                    width: 404,
+                                    showTags: [true, true, false, true, false],
+                                  }}
+                                  style={{ width: '100%' }}
+                                  onCompile={onCompile}
+                                  onTest={onTest}
+                                  historyType="STANDARD_ATTRIBUTE"
+                                  sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
+                                  originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
+                                  ruleNo={details?.code}
+                                  configName={attributeCode}
+                                  configDesc={attributeName}
+                                  configRemark={remark}
+                                  eventPoint={epNo}
+                                />
+                              </FormItem>
                             )
                           }}
-                        </ProFormText>
+                        </FormItem>
                       </Panel>
                     </Collapse>
                   </>

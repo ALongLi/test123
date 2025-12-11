@@ -250,7 +250,6 @@ const Details = (props) => {
   }
   const handleSelect = async (val) => {
     let selectObj = optionsList.filter((v) => v.code === val)
-    debugger
     if (Array.isArray(selectObj) && selectObj?.length > 0) {
       const convertCategoryToPath = (categoryObj) => {
         if (!categoryObj) return ''
@@ -271,7 +270,7 @@ const Details = (props) => {
 
   // 模糊查询属性字典 --end
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
@@ -708,7 +707,7 @@ const Details = (props) => {
               // min={1}
               copyIconProps={false}
               deleteIconProps={false}
-              // deleteIconProps={{tooltipText: '删除' }}
+            // deleteIconProps={{tooltipText: '删除' }}
             >
               {(f, index, action) => {
                 console.log('详情回显', f, index, action)
@@ -748,35 +747,44 @@ const Details = (props) => {
 
                     <Collapse className="mb20">
                       <Panel header="场景脚本信息" key="1">
-                        <ProFormText name="valueScript" shouldUpdate>
-                          {(fieldProps, formInstance) => {
+                        <FormItem
+                          noStyle
+                          shouldUpdate={(prevValues, currentValues) =>
+                            prevValues.attributeCode !== currentValues.attributeCode ||
+                            prevValues.attributeName !== currentValues.attributeName ||
+                            prevValues.remark !== currentValues.remark ||
+                            prevValues.epNo !== currentValues.epNo
+                          }>
+                          {(formInstance) => {
                             const attributeCode = formInstance.getFieldValue('attributeCode')
                             const attributeName = formInstance.getFieldValue('attributeName')
                             const remark = formInstance.getFieldValue('remark')
                             const epNo = formInstance.getFieldValue('epNo')
 
                             return (
-                              <CodeEditor
-                                side={{
-                                  dataSource: dataSource,
-                                  width: 404,
-                                  showTags: [true, true, false, true, false],
-                                }}
-                                style={{ width: '100%' }}
-                                onCompile={onCompile}
-                                onTest={onTest}
-                                historyType="STANDARD_ATTRIBUTE"
-                                sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
-                                originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
-                                ruleNo={details?.code}
-                                configName={attributeCode}
-                                configDesc={attributeName}
-                                configRemark={remark}
-                                eventPoint={epNo}
-                              />
+                              <FormItem name={[f.name, 'valueScript']}>
+                                <CodeEditor
+                                  side={{
+                                    dataSource: dataSource,
+                                    width: 404,
+                                    showTags: [true, true, false, true, false],
+                                  }}
+                                  style={{ width: '100%' }}
+                                  onCompile={onCompile}
+                                  onTest={onTest}
+                                  historyType="STANDARD_ATTRIBUTE"
+                                  sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
+                                  originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
+                                  ruleNo={details?.code}
+                                  configName={attributeCode}
+                                  configDesc={attributeName}
+                                  configRemark={remark}
+                                  eventPoint={epNo}
+                                />
+                              </FormItem>
                             )
                           }}
-                        </ProFormText>
+                        </FormItem>
                       </Panel>
                     </Collapse>
                   </>
