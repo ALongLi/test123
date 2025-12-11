@@ -467,9 +467,9 @@ function Index({ roles, tenantDomain }) {
             ))}
           </div>
         ),
-        onCalendarChange: (dates) => {
-          setTimimePreRangeOpt(null) //预设范围高亮清空
-        },
+        // onCalendarChange: (dates) => {
+        //   // setTimimePreRangeOpt(null) //预设范围高亮清空
+        // },
       },
       formItemProps: {
         rules: [
@@ -629,7 +629,7 @@ function Index({ roles, tenantDomain }) {
     Boolean
   ) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (urlState?.eventPoint) {
         const res = await getDetailByEpNo(urlState?.eventPoint)
         if (res.code == '0') {
@@ -738,6 +738,11 @@ function Index({ roles, tenantDomain }) {
           formRef={formRef}
           form={{
             ignoreRules: false,
+            onValuesChange: (changedValues) => {
+              if (changedValues.dateRange) {
+                setTimimePreRangeOpt(null)
+              }
+            },
           }}
           beforeSearchSubmit={(params) => {
             //统一去除空格
