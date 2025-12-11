@@ -190,25 +190,25 @@ export default function logDetail(props) {
               const innerAttributesHtmlArr =
                 attributes.length != 0
                   ? attributes?.map((item) => {
-                      let returnValue = attributeAndFeature?.[item]?.value
-                      return returnValue
-                        ? `<div>
+                    let returnValue = attributeAndFeature?.[item]?.value
+                    return returnValue
+                      ? `<div>
               属性[${item}]: ${returnValue}
               </div>`
-                        : ''
-                    })
+                      : ''
+                  })
                   : []
 
               const innerFeaturesHtmlArr =
                 features.length != 0
                   ? features?.map((item) => {
-                      let returnValue = attributeAndFeature?.[item]?.value
-                      return returnValue
-                        ? `<div>
+                    let returnValue = attributeAndFeature?.[item]?.value
+                    return returnValue
+                      ? `<div>
               特征[${item}]: ${attributeAndFeature?.[item]?.value}
               </div>`
-                        : ''
-                    })
+                      : ''
+                  })
                   : []
 
               innerHtml =
@@ -523,7 +523,7 @@ export default function logDetail(props) {
       return (
         <div
           key={index + logPrefix}
-          style={{ wordBreak: 'break-all', padding: '0px 4px', wordWrap: 'break-word' }}>
+          style={{ wordBreak: 'break-all', padding: '0px 4px', wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}>
           {item}
         </div>
       )

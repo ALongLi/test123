@@ -12,7 +12,8 @@
 
   .ant-tree .ant-tree-treenode {
     width: 100%;
-    .ant-tree-switcher-icon{
+
+    .ant-tree-switcher-icon {
       height: 24px;
     }
   }
@@ -52,12 +53,12 @@
     background-color: #fff;
     width: 350px; // 格式化时候宽度为350,后续用户拖拽会变
     overflow: hidden; // 隐藏超出部分
-    
+
     // 拖拽手柄悬停效果
     .resize-handle:hover {
       background-color: #1890ff !important;
     }
-    
+
     // 拖拽时的样式
     &.resizing {
       user-select: none;
@@ -97,7 +98,8 @@
       overflow-y: auto; // 纵向滚动
       padding: 0 20px 50px 0;
 
-      .ant-tree, .ant-tree-list {
+      .ant-tree,
+      .ant-tree-list {
         min-width: 100%; // 最小宽度100%
         width: max-content; // 根据内容自适应宽度
       }
@@ -228,14 +230,14 @@
   }
 
   .timeLineCon {
-     // 隔离渲染上下文-类似创建了"渲染孤岛"，避免局部更新影响整个页面
+    // 隔离渲染上下文-类似创建了"渲染孤岛"，避免局部更新影响整个页面
     // layout 隔离布局计算，内部布局变化不影响外部元素；
     // style 隔离样式计算，内部样式变化不影响外部元素；
     // paint隔离绘制区域，内部重绘不会触发外部重绘
 
-    contain: layout style; 
+    contain: layout style;
     will-change: auto;
-    
+
     margin: 0;
     margin-top: 8px;
     padding-top: 6px;
@@ -252,11 +254,11 @@
       margin-left: -6px;
       position: relative;
       display: flex;
-      
+
       // 方案3: 使用transform代替负margin（如果contain: paint必须保留）
       // margin-left: 0;
       // transform: translateX(-6px);
-      
+
       // justify-content: space-between;
       .collapseIcon {
         position: absolute;
@@ -311,6 +313,7 @@
         background: #ccc;
         font-size: 14px;
         color: #000;
+        white-space: pre-wrap;
 
 
       }
@@ -345,6 +348,7 @@
         background: #ccc;
         font-size: 14px;
         color: #000;
+        white-space: pre-wrap;
         text-align: center;
         padding: 0 10px;
         line-height: 30px;
@@ -369,7 +373,7 @@
 
 .treeBox {
   &::-webkit-scrollbar {
-    width: 6px;      // 垂直滚动条宽度
+    width: 6px; // 垂直滚动条宽度
     background: #f5f5f5;
     border-radius: 4px;
   }
