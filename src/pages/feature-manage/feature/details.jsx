@@ -41,7 +41,12 @@ class Index extends BasePage {
     const { type, details } = this.state
     return (
       <div className="main-con">
-        <TableList {...this.props} details={details}></TableList>
+        <TableList
+          {...this.props}
+          details={{
+            configMark: 'Normal',
+            ...details,
+          }}></TableList>
       </div>
     )
   }

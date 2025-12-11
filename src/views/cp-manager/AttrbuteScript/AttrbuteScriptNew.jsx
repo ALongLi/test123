@@ -10,19 +10,24 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { DownDetails } from '@/services/common'
-import { batchAddRelease, getAttributeCategoryEnumTree, getAllCategories } from '@/services/cp-manager'
+import {
+  batchAddRelease,
+  getAttributeCategoryEnumTree,
+  getAllCategories,
+} from '@/services/cp-manager'
 import {
   // batchAddRelease,
   applyEnable,
   batchImportScene,
+  batchRemoveScene,
   confirmDisable,
   deleteById,
   exportExcel,
   queryPageListNew,
 } from '@/services/cp-manager/attrbute-script'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
-import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
-import { getEnumMap, getNewEnumMap } from '@/utils'
+import { batchSaveAndAddToCart, getFuzzyCompletionRulesByEpNo } from '@/services/rule-completion'
+import { getEnumList, getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
@@ -31,36 +36,42 @@ import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
-import { debounce } from 'lodash-es'
+import { debounce, uniqBy } from 'lodash-es'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { connect } from 'react-redux'
-import { Link } from 'react-router-dom'
+// import { Link } from 'react-router-dom'
 import Import from '../Components/ModalImportAttrbute'
+import { getAllScenesInCp } from '@/services/circuit-break'
 // import './index.scss'
 // const LINK_URL =
 //   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
 const LINK_URL = '/static/standardAttribute.xlsx'
 function TableList(props) {
   const {
-    goto,
     roles,
     attributeCategorySelect,
     eventPointSelect,
     eventPointRead,
     eventPointWrite,
     attributeDataTypeSelect,
+    isNew,
   } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [completionRules, setCompletionRules] = useState([])
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedRows, setSelectedRows] = useState([])
+  const [selectedRowEpNo, setSelectedRowEpNo] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   const [tipTable, setTipsTable] = useState([])
   const [isTipTable, setIsTipTable] = useState(false)
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
+
+  const [scenarioEnum, setScenarioEnum] = useState([]) //场景枚举
+
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -77,14 +88,32 @@ function TableList(props) {
       const res = await getAttributeCategoryEnumTree()
       const res2 = await getAllCategories()
       if (res.code === '0' && res2.code === '0') {
-        const treeData = convertCategoriesToTreeData(res.body, res2.body); // 传入枚举数据
-        console.log("🚀 ~ fetchAttributeCategoryEnumTree ~ treeData:", treeData)
+        const treeData = convertCategoriesToTreeData(res.body, res2.body) // 传入枚举数据
+        console.log('🚀 ~ fetchAttributeCategoryEnumTree ~ treeData:', treeData)
         setAttributeCategoryEnumTree(treeData)
       }
     }
     fetchAttributeCategoryEnumTree()
   }, [])
 
+  const handleEpChange = async (value) => {
+    // formRef?.current?.resetFields()
+
+    // formRef?.current?.setFieldsValue({
+    //   epNos: value,
+    // })
+
+    formRef?.current?.setFieldValue('scene', undefined)
+
+    //获取决策分结果
+    if (value) {
+      //获取场景枚举
+      const { code: sceneCode, body: sceneBody } = await getAllScenesInCp({ epNo: value })
+      sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
+    } else {
+      // setShowSceneCol(false)
+    }
+  }
   const initColumns = [
     {
       title: 'CP名称',
@@ -95,6 +124,7 @@ function TableList(props) {
         return {
           allowClear: true,
           showSearch: true,
+          onChange: handleEpChange,
         }
       },
       render: (_, record) => {
@@ -137,6 +167,9 @@ function TableList(props) {
       title: '属性分类',
       dataIndex: 'multiLevelCategory',
       valueType: 'treeSelect',
+      hideInSearch: !isNew,
+      hideInTable: !isNew,
+
       fieldProps: {
         treeData: attributeCategoryEnumTree,
         treeNodeFilterProp: 'title',
@@ -146,9 +179,17 @@ function TableList(props) {
         fieldNames: {
           label: 'title',
           value: 'value',
-          children: 'children'
-        }
-      }
+          children: 'children',
+        },
+      },
+    },
+    {
+      title: '属性分类',
+      dataIndex: 'attributeCategory',
+      valueType: 'select',
+      hideInSearch: isNew,
+      hideInTable: isNew,
+      valueEnum: attributeCategoryEnum,
     },
     {
       title: '脚本内容',
@@ -190,6 +231,16 @@ function TableList(props) {
       ellipsis: true,
     },
     {
+      title: '场景',
+      dataIndex: 'scene',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        options: scenarioEnum,
+      },
+    },
+    {
       title: '操作',
       key: 'option',
       width: 150,
@@ -201,8 +252,9 @@ function TableList(props) {
           <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
             <LinkButton
               key="view"
-              onClick={()=>{ window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`) }}
-            >
+              onClick={() => {
+                window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`)
+              }}>
               查看
             </LinkButton>
           </AuthWrapper>,
@@ -210,8 +262,11 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                onClick={()=>{ window.open(`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`) }}
-              >
+                onClick={() => {
+                  window.open(
+                    `/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`
+                  )
+                }}>
                 复制
               </LinkButton>
             </Space>
@@ -231,6 +286,21 @@ function TableList(props) {
     },
   ]
 
+  //根据cp点切换场景
+  // async function fetchSelect(value) {
+  //   form.setFieldValue('scenes', undefined)
+  //   setSelectedScene([])
+  //   const res = await getAllScenesInCp({ epNo: value })
+  //   const { body = [] } = res
+  //   const newBody = [{ key: 'all', value: '全部场景' }, ...body]
+  //   if (res.code == '0') {
+  //     let newObj = {}
+  //     newBody.forEach((item) => {
+  //       newObj[item?.key] = { text: item?.value }
+  //     })
+  //     setSceneCodeEnum(newObj)
+  //   }
+  // }
   /**
    * 批量添加到待验证清单
    */
@@ -351,7 +421,9 @@ function TableList(props) {
     }
   }
 
-  const onSelectChange = (selectedRowKeys) => {
+  const onSelectChange = (selectedRowKeys, selectedRows) => {
+    setSelectedRowEpNo(uniqBy(selectedRows, 'epNo').map((item) => item.epNo))
+    setSelectedRows(selectedRows)
     setSelectedRowKeys(selectedRowKeys)
   }
   const reload = useCallback(() => {
@@ -371,17 +443,24 @@ function TableList(props) {
     setIsTipTable(false)
   }
   /**
-   * 批量添加场景
+   * 场景批量操作提交：批量添加场景/场景一键移除
    */
   const onSubmit = async (values) => {
-    const res = await batchImportScene(values)
-    const { code, body, cusRenderType } = res || {}
+    const { operationType, ...rest } = values || {}
+    let res
+    if (operationType === 'remove') {
+      const params = { epNo: rest?.epNo, scene: rest?.scene }
+      res = await batchRemoveScene(params)
+    } else {
+      res = await batchImportScene(rest)
+    }
+    const { code, body } = res || {}
     const { success = false, tableResults = [] } = body || {}
     if (code === '0') {
       if (success === true) {
         reload()
         setScenesAddVisible(false)
-        message.success('批量添加场景成功')
+        message.success(operationType === 'remove' ? '场景一键移除成功' : '批量添加场景成功')
       } else {
         setScenesAddVisible(false)
         setTipsTable(tableResults)
@@ -389,13 +468,12 @@ function TableList(props) {
       }
     } else {
       reload()
-      // message.error(res?.message || '添加失败')
     }
   }
 
   const handleSearch = debounce(async (value) => {
     if (!value) setCompletionRules([])
-    const { code, body } = await getFuzzyCompletionRules(value)
+    const { body } = await getFuzzyCompletionRulesByEpNo(value, selectedRowEpNo[0])
     setCompletionRules(body)
   }, 500)
   return (
@@ -410,12 +488,12 @@ function TableList(props) {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           const processCategoryCode = (path) => {
-            if (!path) return null;
-            const levels = path.split('/').filter(Boolean);
+            if (!path) return null
+            const levels = path.split('/').filter(Boolean)
             return {
               firstLevel: levels[0] || undefined,
               secondLevel: levels[1] || undefined,
-              thirdLevel: levels[2] || undefined
+              thirdLevel: levels[2] || undefined,
             }
           }
           const relParams = {
@@ -424,7 +502,11 @@ function TableList(props) {
             epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-            multiLevelCategory: processCategoryCode(params?.multiLevelCategory)
+            // multiLevelCategory: processCategoryCode(params?.multiLevelCategory),
+          }
+
+          if (isNew) {
+            relParams.multiLevelCategory = processCategoryCode(params?.multiLevelCategory)
           }
           delete relParams.current
           setExportPar(relParams)
@@ -458,126 +540,139 @@ function TableList(props) {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          // <AuthWrapper key="handle" auth={['B00000268']}>
-          //   <ModalForm
-          //     title="属性批量补齐"
-          //     layout="horizontal"
-          //     trigger={
-          //       <Button
-          //         key="btnMakeupFeature"
-          //         id="btnMakeupFeature"
-          //         disabled={selectedRowKeys.length === 0}>
-          //         属性批量补齐
-          //       </Button>
-          //     }
-          //     // form={form}
-          //     autoFocusFirstInput
-          //     modalProps={{
-          //       destroyOnClose: true,
-          //       onCancel: () => console.log('run'),
-          //     }}
-          //     submitTimeout={2000}
-          //     onFinish={async (values) => {
-          //       // selectedRowKeys
-          //       const {
-          //         code,
-          //         body,
-          //         message: msg,
-          //       } = await batchSaveAndAddToCart({
-          //         ...values,
-          //         rules: selectedRowKeys.map((ruleNo) => ({
-          //           ruleNo,
-          //           type: 'attribute',
-          //         })),
-          //       })
-          //       if (code == 1) {
-          //         // message.warning(msg)
+          <AuthWrapper key="handle" auth={['B00000268']}>
+            <ModalForm
+              title="属性批量补齐"
+              layout="horizontal"
+              trigger={
+                // <Tooltip
+                //   placement="bottom"
+                //   title="同一CP点下的属性，才能批量补齐"
+                //   onClick={(e) => {
+                //     //
+                //     e.stopPropagation()
+                //   }}>
+                <Button
+                  key="btnMakeupFeature"
+                  id="btnMakeupFeature"
+                  title="同一CP点下的属性，才能批量补齐"
+                  disabled={selectedRowKeys.length === 0 || selectedRowEpNo.length != 1}>
+                  属性批量补齐
+                </Button>
+              }
+              // form={form}
+              autoFocusFirstInput
+              modalProps={{
+                destroyOnHidden: true,
+                destroyOnClose: true,
+                onCancel: () => console.log('run'),
+              }}
+              submitTimeout={2000}
+              onFinish={async (values) => {
+                // selectedRowKeys
+                const {
+                  code,
+                  body,
+                  message: msg,
+                } = await batchSaveAndAddToCart({
+                  ...values,
+                  skipCheckRiskDomain: true,
+                  rules: selectedRows.map(({ attributeCode }) => ({
+                    ruleNo: attributeCode,
+                    type: 'attribute',
+                  })),
+                })
+                if (code == 1) {
+                  // message.warning(msg)
 
-          //         Modal.info({
-          //           title: msg,
-          //           // okText: '',
-          //           width: 800,
-          //           content: (
-          //             <>
-          //               <Table
-          //                 dataSource={body}
-          //                 columns={[
-          //                   {
-          //                     title: '规则编号',
-          //                     dataIndex: 'ruleNo',
-          //                     key: 'ruleNo',
-          //                     render: (text, record) => {
-          //                       return (
-          //                         <Link
-          //                           to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
-          //                           {record.ruleNo}
-          //                         </Link>
-          //                       )
-          //                     },
-          //                   },
-          //                   {
-          //                     title: '错误描述',
-          //                     dataIndex: 'desc',
-          //                   },
-          //                 ]}
-          //                 style={{ width: '700px' }}
-          //                 scroll={{ y: 300 }}
-          //               />
-          //             </>
-          //           ),
-          //         })
-          //       }
-          //       if (code == '-4') {
-          //         Modal.info({
-          //           title: '补齐校验不通过',
-          //           content: (
-          //             <div>
-          //               <span>{`总条数:${body.totalCnt}，校验成功:${body.successCnt}`}</span>
-          //               <div>
-          //                 查看错误信息:
-          //                 <a
-          //                   onClick={() => {
-          //                     DownDetails({ fileId: body.fileId })
-          //                   }}>
-          //                   下载
-          //                 </a>
-          //               </div>
-          //             </div>
-          //           ),
-          //         })
-          //       }
-          //       if (code === '0') {
-          //         message.success('操作成功')
-          //         return true
-          //       }
-          //     }}>
-          //     <Alert
-          //       message="确认批量添加属性补齐至待发布清单？"
-          //       type="warning"
-          //       showIcon
-          //       className="mb20"
-          //     />
+                  Modal.info({
+                    title: msg,
+                    // okText: '',
+                    width: 800,
+                    content: (
+                      <>
+                        <Table
+                          dataSource={body}
+                          columns={[
+                            {
+                              title: '规则编号',
+                              dataIndex: 'ruleNo',
+                              key: 'ruleNo',
+                              render: (text, record) => {
+                                return (
+                                  <a
+                                    href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}
+                                    to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}
+                                    target="_blank"
+                                    rel="noreferrer">
+                                    {record.ruleNo}
+                                  </a>
+                                )
+                              },
+                            },
+                            {
+                              title: '错误描述',
+                              dataIndex: 'desc',
+                            },
+                          ]}
+                          style={{ width: '700px' }}
+                          scroll={{ y: 300 }}
+                        />
+                      </>
+                    ),
+                  })
+                }
+                if (code == '-4') {
+                  Modal.info({
+                    title: '补齐校验不通过',
+                    content: (
+                      <div>
+                        <span>{`总条数:${body.totalCnt}，校验成功:${body.successCnt}`}</span>
+                        <div>
+                          查看错误信息:
+                          <a
+                            onClick={() => {
+                              DownDetails({ fileId: body.fileId })
+                            }}>
+                            下载
+                          </a>
+                        </div>
+                      </div>
+                    ),
+                  })
+                }
+                if (code === '0') {
+                  message.success('操作成功')
+                  return true
+                }
+              }}>
+              <Alert
+                message="确认批量添加属性补齐至待发布清单？"
+                type="warning"
+                showIcon
+                className="mb20"
+              />
 
-          //     <ProFormSelect
-          //       name="ruleNos"
-          //       // valueEnum={scenes.scenesListEnum}
-          //       allowClear={false}
-          //       label="补齐规则编号"
-          //       mode="multiple"
-          //       fieldProps={{
-          //         showSearch: true,
-          //         onSearch: handleSearch,
-          //         options: completionRules,
-          //         // optionItemRender(item) {
-          //         //   return item.label + ' - ' + item.value;
-          //         // },
-          //         fieldNames: { label: 'ruleNo', value: 'ruleNo' },
-          //       }}
-          //       multiple
-          //       rules={[{ required: true, message: '不能为空' }]}
-          //     />
-          //   </ModalForm>
-          // </AuthWrapper>,
+              <ProFormSelect
+                name="ruleNos"
+                // valueEnum={scenes.scenesListEnum}
+                allowClear={false}
+                label="补齐规则编号"
+                mode="multiple"
+                fieldProps={{
+                  showSearch: true,
+                  onSearch: handleSearch,
+                  options: completionRules,
+                  // optionItemRender(item) {
+                  //   return item.label + ' - ' + item.value;
+                  // },
+                  fieldNames: { label: 'ruleNo', value: 'ruleNo' },
+                }}
+                multiple
+                rules={[{ required: true, message: '不能为空' }]}
+              />
+            </ModalForm>
+          </AuthWrapper>,
           <AuthWrapper key="handle" auth={['standard_attribute:delete', 'B00000021']}>
             <Space>
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
@@ -604,7 +699,7 @@ function TableList(props) {
               </Button>
 
               <Button type="primary" onClick={handleAddScenes}>
-                批量添加场景
+                场景批量操作
               </Button>
             </Space>
           </AuthWrapper>,
@@ -669,7 +764,12 @@ function TableList(props) {
           setScenesAddVisible(false)
         }}
       />
-      <Modal title="场景批量导入结果" open={isTipTable} onCancel={handleTipsModal} footer={null}>
+      <Modal
+        title="场景批量操作结果"
+        open={isTipTable}
+        onCancel={handleTipsModal}
+        footer={null}
+        width={1200}>
         <div
           style={{
             maxHeight: '60vh',

@@ -134,7 +134,7 @@ const DetailsView = (props) => {
 
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -159,9 +159,9 @@ const DetailsView = (props) => {
             {
               title: '场景',
               dataIndex: 'sceneCodes',
-              render:(value)=>{
-                return <span>{value?.join(',')}</span>
-              }
+              render: (value, { sceneCodes = [] }) => {
+                return <span>{sceneCodes?.join(',')}</span>
+              },
             },
             {
               title: '备注信息',
@@ -176,7 +176,7 @@ const DetailsView = (props) => {
 
       {/* <Card
         title="场景信息"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -209,7 +209,7 @@ const DetailsView = (props) => {
         <CommonHistoryList
           historyType="CUSTOM_DECISION"
           ruleNo={details.code}
-          editAuth={isCanOption(roles, ['custom_decision:edit','B00000054'])}
+          editAuth={isCanOption(roles, ['custom_decision:edit', 'B00000054'])}
         />
       )}
       <div className={styles.fmDetails_footer}>

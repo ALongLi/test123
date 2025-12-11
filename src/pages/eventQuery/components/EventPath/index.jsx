@@ -956,9 +956,10 @@ export default function Index(props) {
     })
     const isshow = isCanOption(props.roles, ['risk_event_feature:view'])
     return (
-      <div className="traceLoggerBorder"
-      style={{ display: 'block' }}
-      //  style={{ display: isshow ? 'block' : null }}
+      <div
+        className="traceLoggerBorder"
+        style={{ display: 'block' }}
+        //  style={{ display: isshow ? 'block' : null }}
       >
         {dom}
       </div>
@@ -1112,6 +1113,7 @@ export default function Index(props) {
         mask={true}
         forceRender={true}
         onClose={onClose}
+        destroyOnHidden={false}
         destroyOnClose={false}
         open={drawerSyncVisible}
         // getContainer={false}
@@ -1154,6 +1156,7 @@ export default function Index(props) {
         mask={false}
         onClose={onClose}
         open={drawerAsyncVisible}
+        destroyOnHidden={true}
         destroyOnClose={true}
         // getContainer={false}
         width={1200}>
@@ -1174,7 +1177,7 @@ export default function Index(props) {
           <FastRule {...props} />
           <Card
             title="深度识别"
-            bordered={false}
+            variant="borderless"
             style={{
               marginTop: '20px',
             }}>
@@ -1228,6 +1231,7 @@ export default function Index(props) {
             mask={true}
             forceRender={true}
             onClose={onClose}
+            destroyOnHidden={false}
             destroyOnClose={false}
             open={drawerSyncVisible}
             // getContainer={false}

@@ -1,6 +1,19 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import FlowChart from '@/components/FlowChart'
+import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
+import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import NewAndOr from '@/components/NewAndOr'
+import { getExtDimensions, getFuzzyActions, getOfflineBlackTypes } from '@/services/common'
+import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
+import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
+import { debounce, platform, platformEnum } from '@/utils'
+import { updateBusiData } from '@/utils/flow'
+import { isCanOption } from '@/utils/member'
+import FlowDescView from '@/views/flow/component'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProDescriptions from '@ant-design/pro-descriptions'
+import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import {
   Button,
   Card,
@@ -12,44 +25,20 @@ import {
   Popover,
   Radio,
   Row,
+  Select,
   Space,
   TreeSelect,
-  Select,
-  Tooltip,
-  Checkbox,
 } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import { cloneDeep } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-const { Option } = Select
-const { TextArea } = Input
-const { warning } = Modal
-import ProTable from '@ant-design/pro-table'
-import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
-import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import NewAndOr from '@/components/NewAndOr'
-import { ActionContent } from '@/components/TipsDesc/flow'
-import {
-  getAllVariable,
-  getMerchantAction,
-  getAllOnlineWideTables,
-  getSingerWideTable,
-} from '@/services/strategy-manage/action'
-import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-import { getAttrFeature } from '@/services/graph'
-import { isCanOption } from '@/utils/member'
-import { ACTIONS_TYPE, resultCode } from '@/views/config/dataType'
-import FlowDescView from '@/views/flow/component'
-import FlowChart from '@/components/FlowChart'
-import { updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import styles from './index.module.scss'
 import './index.scss'
-import { useAsyncEffect, useSetState } from 'ahooks'
-import { WorksheetTypeEnum } from '@/config/strategyManager'
-import { getExtDimensions, getFuzzyActions, getOfflineBlackTypes } from '@/services/common'
-import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import { platformEnum, platform, debounce } from '@/utils'
-import { cloneDeep } from 'lodash-es'
+const { Option } = Select
+const { TextArea } = Input
+const { warning } = Modal
+import { findDecisionCodeByScore } from '@/utils/riskLevel'
 
 const customLayout = {
   labelCol: {
@@ -103,7 +92,7 @@ function DetailsView(props) {
     dimensionList: [], // 扩展维度的枚举
     blackTypeList: [], // 录黑类型枚举下拉
   })
-  const [attrFeature,setAttrFeature]=useState({})
+  const [attrFeature, setAttrFeature] = useState({})
   const nestedColumns = [
     {
       title: '决策分',
@@ -188,7 +177,9 @@ function DetailsView(props) {
       },
       renderNodeContent: (nodeId, data) => {
         if (NODE_TYPE.DECISION == data.nodeData.type) {
-          return data.busiData.desc || '决策'
+          return data.busiData.desc
+            ? data.busiData.desc + '(' + data.busiData.riskLevel + ')'
+            : '决策'
         } else if (NODE_TYPE.ROUTE == data.nodeData.type) {
           return data.busiData.desc || '路由'
         } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
@@ -218,6 +209,18 @@ function DetailsView(props) {
         setCurrentNode({ nodeId, data })
         setDeciVisible(true)
         break
+    }
+  }
+
+  const handleRiskLevelAutoSelect = (val) => {
+    const inputVal = val?.target ? val.target.value : val
+    const code = findDecisionCodeByScore(decisionTable, inputVal)
+    if (drawFormRef.current) {
+      if (code) {
+        drawFormRef.current.setFieldsValue({ result: code })
+      } else {
+        drawFormRef.current.setFieldsValue({ result: undefined })
+      }
     }
   }
 
@@ -301,7 +304,7 @@ function DetailsView(props) {
   }, [])
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -353,6 +356,7 @@ function DetailsView(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}
@@ -388,7 +392,6 @@ function DetailsView(props) {
               data={currentNode.data.busiData.expressionJson}
               masterFlowNo={details.masterDecisionFlowNo}
               nodeType={currentNode?.data?.nodeData?.type}
-
               highlightID={[]}
               mode="view"
               attrFeature={attrFeature}
@@ -408,6 +411,7 @@ function DetailsView(props) {
       <Drawer
         title={<b>决策节点详情</b>}
         width={'50%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={deciVisible}>
@@ -436,20 +440,35 @@ function DetailsView(props) {
           {/* </Row> */}
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
+            <Form.Item
+              {...customLayout}
+              name="riskLevel"
+              label="决策分"
+              rules={[{ required: true, message: '请输入决策分' }]}>
+              <Input
+                placeholder="请输入决策分"
+                onChange={handleRiskLevelAutoSelect}
+                addonAfter={
+                  <Popover content={riskLevelContent} title="分值说明">
+                    <ExclamationCircleOutlined className="ml10" />
+                  </Popover>
+                }
+              />
+            </Form.Item>
+          </Col>
+          <Col span={24}>
             {decisionTable && decisionTable?.length > 0 ? (
               <Form.Item
                 {...customLayout}
                 name="result"
                 label="决策结果"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
-                <Radio.Group>
-                  {decisionTable?.map((v) => {
-                    return (
-                      <Radio value={v.code} key={v.code + v.name}>
-                        {v.name}
-                      </Radio>
-                    )
-                  })}
+                <Radio.Group disabled className={styles.decisionRadio}>
+                  {decisionTable?.map((v) => (
+                    <Radio value={v.code} key={v.code + v.name}>
+                      {v.name}
+                    </Radio>
+                  ))}
                 </Radio.Group>
               </Form.Item>
             ) : (
@@ -466,28 +485,19 @@ function DetailsView(props) {
             )}
           </Col>
           <Col span={24}>
-            <Form.Item
-              {...customLayout}
-              name="riskLevel"
-              label="决策分"
-              rules={[{ required: true, message: '请输入决策分' }]}>
-              <Input
-                placeholder="请输入决策分"
-                addonAfter={
-                  <Popover content={riskLevelContent} title="分值说明">
-                    <ExclamationCircleOutlined className="ml10" />
-                  </Popover>
-                }
-              />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
             <Form.Item {...customLayout} name="codes" label="决策码">
               <TreeSelect
                 showSearch
                 treeNodeFilterProp="title"
                 allowClear
-                dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                styles={{
+                  popup: {
+                    root: {
+                      maxHeight: 400,
+                      overflow: 'auto',
+                    },
+                  },
+                }}
                 treeData={treeData}
                 placeholder="请选择决策码"
                 multiple

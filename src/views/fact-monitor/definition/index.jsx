@@ -118,39 +118,48 @@ function Index(props) {
                       <AuthWrapper auth={['biz_monitor:view', 'B00000104']}>
                         <LinkButton
                           key="look"
-                          onClick={() => window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=formal`)}
-                        >
+                          onClick={() =>
+                            window.open(
+                              `/fact-monitor/dashboard/graph?id=${record.id}&bypass=formal`
+                            )
+                          }>
                           图表(正式)
                         </LinkButton>
                       </AuthWrapper>
                     ),
-                    key: '0',
+                    key: 'formal',
                   },
                   {
                     label: (
                       <AuthWrapper auth={['biz_monitor_bypass:view', 'B00000173']}>
                         <LinkButton
                           key="look"
-                          onClick={() => window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=verify`)}
-                        >
+                          onClick={() =>
+                            window.open(
+                              `/fact-monitor/dashboard/graph?id=${record.id}&bypass=verify`
+                            )
+                          }>
                           图表(验证)
                         </LinkButton>
                       </AuthWrapper>
                     ),
-                    key: '0',
+                    key: 'verify',
                   },
                   {
                     label: (
                       <AuthWrapper auth={['biz_monitor_bypass:view', 'B00000174']}>
                         <LinkButton
                           key="look"
-                          onClick={() => window.open(`/fact-monitor/dashboard/graph?id=${record.id}&bypass=bypass`)}
-                        >
+                          onClick={() =>
+                            window.open(
+                              `/fact-monitor/dashboard/graph?id=${record.id}&bypass=bypass`
+                            )
+                          }>
                           图表(旁路)
                         </LinkButton>
                       </AuthWrapper>
                     ),
-                    key: '0',
+                    key: 'bypass',
                   },
                 ],
               }}>
@@ -164,21 +173,26 @@ function Index(props) {
             <AuthWrapper auth={['biz_monitor:edit', 'B00000105']}>
               <LinkButton
                 key="copy"
-                onClick={() => window.open(`/fact-monitor/definition/details?type=copy&id=${record.id}`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/definition/details?type=copy&id=${record.id}`)
+                }>
                 拷贝
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['biz_monitor:edit', 'B00000105']}>
               <LinkButton
                 key="edit"
-                onClick={() => window.open(`/fact-monitor/definition/details?type=edit&id=${record.id}`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/definition/details?type=edit&id=${record.id}`)
+                }>
                 修改
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['biz_monitor:delete', 'B00000106']}>
-              <LinkButton key="del" className="cFF005A" onClick={() => onDelete('single', record.id)}>
+              <LinkButton
+                key="del"
+                className="cFF005A"
+                onClick={() => onDelete('single', record.id)}>
                 删除
               </LinkButton>
             </AuthWrapper>
@@ -368,7 +382,7 @@ function Index(props) {
                 ...[
                   <Button
                     icon={<PlusOutlined />}
-                    key="submit"
+                    key="Add"
                     type="primary"
                     onClick={() => {
                       // goto(`/fact-monitor/definition/details?type=add`)
@@ -430,7 +444,7 @@ function Index(props) {
             )
           }
           return arr
-        }}></ProTable >
+        }}></ProTable>
       <Apply batchVisible={isVisible} setBatchVisible={setIsVisible} handle={handleSubmit} />
     </>
   )

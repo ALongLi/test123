@@ -50,7 +50,8 @@ if (`webkitRequestFullScreen` in DOC_EL) {
   TYPE_FULL_SCREEN_ELEMENT = 'mozFullScreenElement'
   TYPE_ON_FULL_SCREEN_CHANGE = 'onmozfullscreenchange'
 } else if (!(`requestFullscreen` in DOC_EL)) {
-  throw `当前浏览器不支持Fullscreen API !`
+  console.error('当前浏览器不支持Fullscreen API !')
+  // throw `当前浏览器不支持Fullscreen API !`
 }
 
 /**
@@ -88,7 +89,7 @@ export function exitFull(): Promise<void> {
  * @param 目标元素
  */
 export function isFull(el?: HTMLElement): boolean {
-  return   el.className.indexOf('fullScreenCustom')>-1
+  return el.className.indexOf('fullScreenCustom') > -1
 }
 
 /**

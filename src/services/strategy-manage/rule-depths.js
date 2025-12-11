@@ -94,6 +94,17 @@ export async function querySetByDomain() {
   })
 }
 
+//查询当前域下所有启用的规则集
+export async function queryEnableSetByDomain() {
+  return request({
+    url: 'deepRuleSet/queryEnableSetByDomain',
+    method: 'GET',
+    params: {
+      requireOnlineEnable: true,
+    },
+    showMsg: true,
+  })
+}
 // 深批量添加规则到规则集弹窗页深度规则集的列表
 export async function batchAddRuleToSet(param) {
   return request({

@@ -77,7 +77,7 @@ const DetailsView = (props) => {
             platform == platformEnum.NSE && {
               title: '决策操作',
               dataIndex: 'actions',
-              render: (item = []) => {
+              render: (item = [], { actions = [] }) => {
                 const dataSource = paramsToActions(item)
                 return (
                   <div>

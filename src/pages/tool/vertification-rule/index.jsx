@@ -101,7 +101,7 @@ export default withNavigation(({ goto,query, roles }) => {
             <a
               key="view"
               onClick={() => {
-                window.open(`/tool/vertification-rule/details?ruleNo=${record.ruleNo}&type=view`)
+                window.open(`/vertification-rule/details?ruleNo=${record.ruleNo}&type=view`)
               }}>
               查看
             </a>
@@ -113,7 +113,7 @@ export default withNavigation(({ goto,query, roles }) => {
             <a
               key="edit"
               onClick={() => {
-                window.open(`/tool/vertification-rule/details?ruleNo=${record.ruleNo}&type=edit`)
+                window.open(`/vertification-rule/details?ruleNo=${record.ruleNo}&type=edit`)
               }}>
               编辑
             </a>
@@ -271,7 +271,7 @@ export default withNavigation(({ goto,query, roles }) => {
               type="primary"
               disabled={!roles.includes('nse_dynamic_config_script:edit')}
               onClick={() => {
-                window.open('/tool/vertification-rule/details')
+                window.open('/vertification-rule/details')
               }}>
               新增配置
             </Button>,

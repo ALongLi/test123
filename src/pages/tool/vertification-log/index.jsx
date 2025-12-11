@@ -105,7 +105,7 @@ export default withNavigation(({ roles, goto }) => {
             <a
               key="view"
               onClick={() => {
-                window.open(`/tool/vertification-log/details?id=${record.id}`)
+                window.open(`/vertification-log/details?id=${record.id}`)
               }}>
               查看
             </a>

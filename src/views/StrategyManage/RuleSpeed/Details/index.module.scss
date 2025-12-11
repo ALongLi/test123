@@ -2,6 +2,17 @@
   background: #fff;
   padding: 0 0 20px 0;
 }
-.notices{
-  white-space:break-spaces
+
+.notices {
+  white-space: break-spaces
+}
+
+.decisionRadio {
+  :global(.ant-radio-wrapper) {
+    margin-right: 16px;
+  }
+
+  :global(.ant-radio-wrapper-checked .ant-radio + span) {
+    color: #1890ff;
+  }
 }

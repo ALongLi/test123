@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 // import { message } from 'antd'
 import { getEnumMap } from '@/utils/common'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { useSelector } from 'react-redux'
 
 import { isCanOption } from '@/components/AuthWrapper'
@@ -27,67 +27,49 @@ const quickOptions = [
   {
     key: '24h',
     label: '24小时',
-    getRange: () => [
-      moment().subtract(24, 'hours'),
-      moment()
-    ]
+    getRange: () => [dayjs().subtract(24, 'hours'), dayjs()],
   },
   {
     key: '7d',
     label: '7天',
-    getRange: () => [
-      moment().subtract(7, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().subtract(7, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '30d',
     label: '30天',
-    getRange: () => [
-      moment().subtract(30, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().subtract(30, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '90d',
     label: '90天',
-    getRange: () => [
-      moment().subtract(90, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().subtract(90, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'today',
     label: '今天',
-    getRange: () => [
-      moment().startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'yesterday',
     label: '昨天',
     getRange: () => [
-      moment().subtract(1, 'days').startOf('day'),
-      moment().subtract(1, 'days').endOf('day')
-    ]
+      dayjs().subtract(1, 'days').startOf('day'),
+      dayjs().subtract(1, 'days').endOf('day'),
+    ],
   },
   {
     key: 'currentMonth',
     label: '本月',
-    getRange: () => [
-      moment().startOf('month'),
-      moment().endOf('month')
-    ]
+    getRange: () => [dayjs().startOf('month'), dayjs().endOf('month')],
   },
   {
     key: 'lastMonth',
     label: '上月',
     getRange: () => [
-      moment().subtract(1, 'months').startOf('month'),
-      moment().subtract(1, 'months').endOf('month')
-    ]
-  }
+      dayjs().subtract(1, 'months').startOf('month'),
+      dayjs().subtract(1, 'months').endOf('month'),
+    ],
+  },
 ]
 export default withNavigation(({ query, roles, tenantDomain }) => {
   const [open, setOpen] = useState(false)
@@ -105,7 +87,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const webSite = useSelector(({ common }) => common?.webSite)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
-  const [expandedDataMap, setExpandedDataMap] = useState({});
+  const [expandedDataMap, setExpandedDataMap] = useState({})
   const [cpQuery, setCPQuery] = useState([])
   const [currentCpOptions, setCurrentCpOptions] = useState([])
   // 聚合查询配置
@@ -119,8 +101,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   })
   const [urlState, setUrlState] = useUrlState({})
-  const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
-  const endTime = urlState?.date?.[1] || moment()
+  const startTime = urlState?.date?.[0] || dayjs().add(-1, 'days')
+  const endTime = urlState?.date?.[1] || dayjs()
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode)
     setCurrentCpOptions(result.body || [])
@@ -147,13 +129,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         if (record?.isNewEngine && record?.isVerify) {
           return (
             <div>
-              {
-                record.isExpandable ? (
-                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
-                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
-                  </a>
-                ) : null
-              }
+              {record.isExpandable ? (
+                <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                  {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                </a>
+              ) : null}
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
@@ -166,13 +146,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         } else if (record?.isNewEngine || record?.isVerify) {
           return record?.isNewEngine ? (
             <div>
-              {
-                record.isExpandable ? (
-                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
-                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
-                  </a>
-                ) : null
-              }
+              {record.isExpandable ? (
+                <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                  {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                </a>
+              ) : null}
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
@@ -189,13 +167,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         } else {
           return (
             <div style={{ display: 'flex' }}>
-              {
-                record.isExpandable ? (
-                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
-                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
-                  </a>
-                ) : null
-              }
+              {record.isExpandable ? (
+                <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                  {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                </a>
+              ) : null}
               {text}
             </div>
           )
@@ -248,7 +224,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       sorter: true,
       width: 200,
       render: (_, record) => {
-        return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
+        return record?.date ? dayjs(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
     },
     {
@@ -272,8 +248,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
-          <div style={{ padding: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px'}}>
-            {quickOptions.map(opt => (
+          <div style={{ padding: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            {quickOptions.map((opt) => (
               <Tag.CheckableTag
                 key={opt.key}
                 checked={timePreRangeOpt === opt.key}
@@ -289,20 +265,19 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                   cursor: 'pointer',
                   border: '1px solid #d9d9d9',
                   padding: '4px 8px',
-                  borderRadius: 4
-                }}
-              >
+                  borderRadius: 4,
+                }}>
                 {opt.label}
               </Tag.CheckableTag>
             ))}
           </div>
         ),
-        onCalendarChange: (dates) => {
-          setTimimePreRangeOpt(null) //预设范围高亮清空
-        }
+        // onCalendarChange: (dates) => {
+        //   // setTimimePreRangeOpt(null) //预设范围高亮清空
+        // },
       },
       render: (_, record) => {
-        return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
+        return record?.date ? dayjs(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
       hideInTable: true,
     },
@@ -421,9 +396,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       dataIndex: item,
       // hideInTable: true,
       initialValue: urlState?.[item],
-      render: (_, record) => [
-        record?.customFields?.[item]
-      ],
+      render: (_, record) => [record?.customFields?.[item]],
     }
   })
   const initColumns = [...staticColumns, ...queryColumns, ...lastColumns]
@@ -472,8 +445,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       return `http://configs.infosec.ctripcorp.com/event/${record?.eventId}`
     }
   }
-
-
 
   useEffect(() => {
     updateAdvancedFilterActive()
@@ -551,94 +522,96 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   // expandedDataMap 存储的展开行与第一行的eventId映射
   // isExpanded 当前行是否展开
   const handleFolding = (data, minConsecutiveRows = 2) => {
-    let consecutiveEpNos = [];
-    let currentGroup = [];
-    let lastEpNo = null;
-    let expandedDataMap = {};
+    let consecutiveEpNos = []
+    let currentGroup = []
+    let lastEpNo = null
+    let expandedDataMap = {}
     data?.forEach((row) => {
-      const currentEpNo = row.epNo;
+      const currentEpNo = row.epNo
       if (currentGroup.length === 0 || currentEpNo === lastEpNo) {
         // 如果当前组为空，或者当前行的 epNo 与上一行的 epNo 相同，则添加到当前组
-        currentGroup.push(row);
+        currentGroup.push(row)
       } else {
         // 如果当前行的 epNo 与上一行的 epNo 不同，则检查当前组是否满足最小连续行数条件
         if (currentGroup.length >= minConsecutiveRows) {
           // 只保留每个满足条件的数据段的第一条数据，并添加展开标志
-          const firstItem = { ...currentGroup[0] };
-          const firstItemId = currentGroup[0].eventId;
-          expandedDataMap[firstItemId] = currentGroup;
-          firstItem.isExpandable = true;
-          consecutiveEpNos.push(firstItem);
+          const firstItem = { ...currentGroup[0] }
+          const firstItemId = currentGroup[0].eventId
+          expandedDataMap[firstItemId] = currentGroup
+          firstItem.isExpandable = true
+          consecutiveEpNos.push(firstItem)
         } else {
-          consecutiveEpNos.push(...currentGroup);
+          consecutiveEpNos.push(...currentGroup)
         }
         // 不满足条件的数据段（如果有的话）将被忽略
         // 开始新的数据段
-        currentGroup = [row];
+        currentGroup = [row]
       }
       // 更新 lastEpNo 以供下次迭代使用
-      lastEpNo = currentEpNo;
-    });
+      lastEpNo = currentEpNo
+    })
     // 检查循环结束后 currentGroup 是否还有数据
     if (currentGroup.length > 0) {
       if (currentGroup.length >= minConsecutiveRows) {
-        const firstItem = { ...currentGroup[0] };
-        const firstItemId = currentGroup[0].eventId;
-        expandedDataMap[firstItemId] = currentGroup;
-        firstItem.isExpandable = true;
-        consecutiveEpNos.push(firstItem);
+        const firstItem = { ...currentGroup[0] }
+        const firstItemId = currentGroup[0].eventId
+        expandedDataMap[firstItemId] = currentGroup
+        firstItem.isExpandable = true
+        consecutiveEpNos.push(firstItem)
       } else {
-        consecutiveEpNos.push(...currentGroup);
+        consecutiveEpNos.push(...currentGroup)
       }
     }
-    setMirrorData(consecutiveEpNos.map(item => ({
-      ...item,
-      isExpanded: false, // 默认不展开
-    })))
-    setExpandedDataMap(expandedDataMap);
+    setMirrorData(
+      consecutiveEpNos.map((item) => ({
+        ...item,
+        isExpanded: false, // 默认不展开
+      }))
+    )
+    setExpandedDataMap(expandedDataMap)
   }
   const handleExpand = (record) => {
     const recordId = record?.eventId || ''
-    let itemsToExpandOrCollapse = expandedDataMap[recordId]?.slice(1) || [];
-    itemsToExpandOrCollapse = itemsToExpandOrCollapse.map(item => ({
+    let itemsToExpandOrCollapse = expandedDataMap[recordId]?.slice(1) || []
+    itemsToExpandOrCollapse = itemsToExpandOrCollapse.map((item) => ({
       ...item,
       isExpandedItem: true, // 添加展开项的类型
     }))
-    let insertIndex = -1;
+    let insertIndex = -1
     const updatedData = mirrorData.map((item, index) => {
       if (item.eventId === recordId) {
         insertIndex = index
         return {
           ...item,
           isExpanded: !item.isExpanded,
-        };
+        }
       }
-      return item;
-    });
+      return item
+    })
 
     if (!record?.isExpanded) {
       if (insertIndex !== -1) {
-        updatedData.splice(insertIndex + 1, 0, ...itemsToExpandOrCollapse);
+        updatedData.splice(insertIndex + 1, 0, ...itemsToExpandOrCollapse)
       }
       setMirrorData(updatedData)
     } else {
       const remainingData = updatedData.filter((item, index) => {
-        if (!itemsToExpandOrCollapse.some(subItem => subItem.eventId === item.eventId)) {
-          return true;
+        if (!itemsToExpandOrCollapse.some((subItem) => subItem.eventId === item.eventId)) {
+          return true
         }
-        return false;
-      });
+        return false
+      })
       setMirrorData(remainingData)
     }
-  };
+  }
 
   const rowClassName = (record, index) => {
     if (record?.isExpandedItem || record.isExpandable) {
-      return 'isExpand'; // 返回 CSS 类名
+      return 'isExpand' // 返回 CSS 类名
     } else {
       return '' // 返回另一个 CSS 类名
     }
-  };
+  }
   return (
     <>
       <>
@@ -675,23 +648,25 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 onChange={(value) => {
                   setFilterCp(value)
                 }}
-                dropdownRender={(menu) => (
-
+                popupRender={(menu) => (
                   <div>
                     {menu}
                     <Divider style={{ margin: '8px 0' }} />
-                    <Space style={{ padding: '0 8px 4px', display: 'flex', justifyContent: 'flex-end' }}>
-                      <Button type="primary" onClick={() => setFilterCp(currentCpOptions.map(option => option))} disabled={filterCp.length === currentCpOptions.length}>
+                    <Space
+                      style={{ padding: '0 8px 4px', display: 'flex', justifyContent: 'flex-end' }}>
+                      <Button
+                        type="primary"
+                        onClick={() => setFilterCp(currentCpOptions.map((option) => option))}
+                        disabled={filterCp.length === currentCpOptions.length}>
                         全选
                       </Button>
                     </Space>
                   </div>
-                )}
-              >
+                )}>
                 {currentCpOptions.map((option, index) => (
-                  <Option key={option} value={option} showSearch showArrow>
+                  <Select.Option key={option} value={option} showSearch showArrow>
                     {eventPointSelectEnum[option]?.text}
-                  </Option>
+                  </Select.Option>
                 ))}
               </Select>
             </Space>
@@ -705,13 +680,13 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 onChange={(value) => {
                   setFilterEngine(value)
                 }}>
-                <Option value="true">NSE</Option>
-                <Option value="false">
+                <Select.Option value="true">NSE</Select.Option>
+                <Select.Option value="false">
                   反欺诈
                   <Tag color="green" style={{ marginLeft: '5px' }}>
                     旧版事件
                   </Tag>
-                </Option>
+                </Select.Option>
               </Select>
             </Space>
           </Card>
@@ -772,6 +747,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           ignoreRules: false,
           // syncToUrl: true,
           // isKeyPressSubmit: true,
+          onValuesChange: (changedValues) => {
+            if (changedValues.date) {
+              setTimimePreRangeOpt(null) //预设范围高亮清空
+            }
+          },
         }}
         request={async (params, sort, filter) => {
           if (params.processCode) {
@@ -820,10 +800,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               })
               setKeys(localKeys)
             }
-            if (sort?.date === "descend") {
+            if (sort?.date === 'descend') {
               body.sort((a, b) => {
-                return new Date(b.date) - new Date(a.date);
-              });
+                return new Date(b.date) - new Date(a.date)
+              })
             }
             setData(body)
             const clone = body.map((item) => ({ ...item }))

@@ -95,7 +95,7 @@ const Details = (props) => {
               title: '场景',
               dataIndex: 'sceneCodes',
               render: (value) => {
-                return <span>{value?.join(',')}</span>
+                return <span>{Array.isArray(value) ? value.join(',') : value || ''}</span>
               },
             },
             {

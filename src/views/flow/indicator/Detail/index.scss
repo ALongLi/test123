@@ -74,6 +74,11 @@
   .ant-pro-form-list-container {
     display: flex;
   }
+  .andor-conditions-list {
+    .ant-form-item {
+      margin-bottom: 0 !important;
+    }
+  }
 }
 .sc-filter-relation {
   display: flex;

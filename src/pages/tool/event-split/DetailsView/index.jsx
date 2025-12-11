@@ -78,7 +78,7 @@ const DetailsView = ({ query }) => {
           comment: '',
           condition: convertStrToExpression(details?.condition),
         }}>
-        <Card title="基本信息" bordered={false}>
+        <Card title="基本信息" variant="borderless">
           <ProDescriptions
             actionRef={actionRef}
             labelStyle={{
@@ -232,7 +232,7 @@ const DetailsView = ({ query }) => {
           <Button
             type="primary"
             onClick={() => {
-              navigate('/tool/event-split')
+              navigate('/event-split')
             }}>
             返回列表页
           </Button>

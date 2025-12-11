@@ -427,7 +427,7 @@ class Index extends MyBasePage {
       platformEnum.SC == platform
         ? 'configs/bypass/report/query/' + this.releaseTarNo
         : // : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
-          'bypass_monitor/configs/bypass/report/queryV2'
+        'bypass_monitor/configs/bypass/report/queryV2'
 
     let params = {
       includeDetail: true,
@@ -555,6 +555,7 @@ class Index extends MyBasePage {
   genTableData = () => {
     const { eventPoint } = this.props
     const { radioValue, reportData } = this.state
+    const isRiskLabelTenant = window.tenantAndDomain?.rsk_tenant_id === 'risklabel'
     // if (!reportData.reportItems) {
     //   return []
     // }
@@ -607,7 +608,7 @@ class Index extends MyBasePage {
             index: epNoIndex,
           },
           version: item.version,
-          epNo: `${epNo}-${eventPoint.map[epNo]}`,
+          epNo: isRiskLabelTenant ? `${epNo}` : `${epNo}-${eventPoint.map[epNo]}`,
           totalCount,
           diffCount,
           diffItems,

@@ -16,6 +16,12 @@ const formLayout = {
   wrapperCol: { span: 18 },
 }
 const { TextArea } = Input
+
+// 获取当前租户名称
+const getCurrentTenantName = () => {
+  console.log('🚀 ~ getCurrentTenantName ~ window.tenantAndDomain:', window.tenantAndDomain)
+  return window.tenantAndDomain?.rsk_tenant_id || ''
+}
 function CreateForm(props) {
   const {
     createModalVisible,
@@ -185,28 +191,38 @@ function CreateForm(props) {
               options={
                 platform == platformEnum.TENANT
                   ? [
-                    {
-                      label: '系统属性',
-                      value: 'System',
-                    },
-                  ]
-                  : [
-                    {
-                      label: '单属性',
-                      value: 'Single',
-                      // disabled: !roles?.includes('B00000020'),
-                    },
-                    // {
-                    //   label: '拼接属性',
-                    //   value: 'Complex',
-                    //   // disabled: !roles?.includes('B00000023'),
-                    // },
-                    // {
-                    //   label: '系统属性',
-                    //   value: 'System',
-                    //   disabled: !roles?.includes('attribute_dict_complex:edit'),
-                    // },
-                  ].filter(Boolean)
+                      {
+                        label: '系统属性',
+                        value: 'System',
+                      },
+                    ]
+                  : (() => {
+                      const currentTenant = getCurrentTenantName()
+                      console.log('🚀 ~ currentTenant:', currentTenant)
+                      const options = [
+                        {
+                          label: '单属性',
+                          value: 'Single',
+                          // disabled: !roles?.includes('B00000020'),
+                        },
+                        // {
+                        //   label: '拼接属性',
+                        //   value: 'Complex',
+                        //   // disabled: !roles?.includes('B00000023'),
+                        // },
+                      ]
+
+                      // 如果当前租户是 risklabel，则添加系统属性选项
+                      if (currentTenant === 'risklabel') {
+                        options.push({
+                          label: '系统属性',
+                          value: 'System',
+                          // disabled: !roles?.includes('attribute_dict_complex:edit'),
+                        })
+                      }
+
+                      return options.filter(Boolean)
+                    })()
               }></Select>
           </FormItem>
 
@@ -317,6 +333,7 @@ function CreateForm(props) {
         centered={true}
         width={600}
         bodyStyle={{ padding: '32px 20px' }}
+        destroyOnHidden={true}
         destroyOnClose={true}
         maskClosable={false}
         open={createModalVisible}

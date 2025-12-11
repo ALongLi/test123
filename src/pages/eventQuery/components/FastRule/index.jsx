@@ -23,7 +23,8 @@ export default function Index(props) {
     .filter((item) => item.label)
 
   let initialDomian = riskDomainList?.[0]?.value || ''
-  if (riskDomainList.length > 1) { //有多个风险域，默认展示有决策结果的风险yu
+  if (riskDomainList.length > 1) {
+    //有多个风险域，默认展示有决策结果的风险yu
     let found = false
     for (const domain of Object.keys(fastRule)) {
       if (found) break
@@ -50,7 +51,7 @@ export default function Index(props) {
     conditionObj.conditions.forEach((item) => {
       item.conditions.forEach((item2) => {
         const { id, leftValue } = item2
-        if(highlightID[id]!=undefined){
+        if (highlightID[id] != undefined) {
           // 高亮的id，运行了，找到运行时的值，快速规则
           item2.runtimeValue = dataSource?.riskFact?.properties[leftValue]
         }
@@ -80,7 +81,7 @@ export default function Index(props) {
     <>
       <Card
         title="快速规则"
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -110,9 +111,14 @@ export default function Index(props) {
             }}>
             <Segmented
               value={fastRuleHit}
-              options={[{ label: '全部', value: 'all' }, { label: '命中', value: 'hit' }]}
+              options={[
+                { label: '全部', value: 'all' },
+                { label: '命中', value: 'hit' },
+              ]}
               className="segmented_content"
-              onChange={(value) => { setFastRuleHit(value) }}
+              onChange={(value) => {
+                setFastRuleHit(value)
+              }}
             />
           </Col>
 
@@ -125,7 +131,14 @@ export default function Index(props) {
                 title: '规则编号',
                 dataIndex: 'paramName',
                 render: (text, record) => {
-                  return <a href={`/strategy-manage/rule-speed/detailsView?ruleNo=${record?.rule?.ruleNo}`} target="_blank">{record?.rule?.ruleNo}</a>
+                  return (
+                    <a
+                      href={`/strategy-manage/rule-speed/detailsView?ruleNo=${record?.rule?.ruleNo}`}
+                      target="_blank"
+                      rel="noreferrer">
+                      {record?.rule?.ruleNo}
+                    </a>
+                  )
                 },
               },
               {
@@ -160,10 +173,10 @@ export default function Index(props) {
                     <>
                       {Array.isArray(_)
                         ? _.map((item) => (
-                          <div color="blue" key={item}>
-                            {item}
-                          </div>
-                        ))
+                            <div color="blue" key={item}>
+                              {item}
+                            </div>
+                          ))
                         : _}
                     </>
                   )
@@ -174,7 +187,7 @@ export default function Index(props) {
                 dataIndex: 'dataType',
                 ellipsis: true,
                 render: (text, record) => (
-                  // 快速规则查看权限 
+                  // 快速规则查看权限
                   <AuthWrapper auth={['B00000183']}>
                     <a
                       onClick={() => {

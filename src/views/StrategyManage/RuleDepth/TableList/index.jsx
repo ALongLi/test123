@@ -12,7 +12,7 @@ import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Select, TreeSelect, Table, Popover } from 'antd'
+import { Button, message, Modal, Select, TreeSelect, Table, Popover, Tag } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from '../../RuleSpeed/Modal/Apply'
@@ -21,6 +21,7 @@ import './index.scss'
 import {
   batchAddRuleToSet,
   queryAddRuleSetList,
+  queryEnableSetByDomain,
   querySetByDomain,
 } from '@/services/strategy-manage/rule-depths'
 import { useAsyncEffect } from 'ahooks'
@@ -54,6 +55,7 @@ function TableList(props) {
   const [batchType, setBatchType] = useState('')
   const [rulesVisible, setRulesVisible] = useState(false)
   const [deepRuleList, setDeepRuleList] = useState([])
+  const [deepEnableSet, setDeepEnableSet] = useState([])
   const [deepListDetail, setDeepListDetail] = useState([])
   const [deepSelectVal, setDeepSelectVal] = useState([])
   const [transerDomainOpen, setTranserOpen] = useState(false)
@@ -103,7 +105,7 @@ function TableList(props) {
       title: '描述',
       dataIndex: 'ruleDesc',
       //  ellipsis: true,
-      width: 250,
+      // width: 250,
     },
     {
       title: 'Action配置编号',
@@ -186,8 +188,34 @@ function TableList(props) {
     },
     {
       title: '关联深度规则集',
-      dataIndex: 'relationData',
+      dataIndex: 'deepRuleSet',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: deepEnableSet,
+        filterOption: (input, option) => option?.value?.toLowerCase().includes(input.toLowerCase()),
+      },
+
+      hideInTable: true,
+      // ellipsis: true,
+    },
+    {
+      title: '关联深度规则集',
+      dataIndex: 'relationDeepRuleSet',
       hideInSearch: true,
+      render(text, { relationDeepRuleSet, epName }) {
+        return relationDeepRuleSet?.join(',')
+      },
+      //  ellipsis: true,
+    },
+    {
+      title: '关联决策流',
+      dataIndex: 'relationMasterDecisionFlow',
+      hideInSearch: true,
+      render(text, { relationMasterDecisionFlow, epName }) {
+        return relationMasterDecisionFlow?.join(',')
+      },
       //  width: 150,
       //  ellipsis: true,
     },
@@ -252,8 +280,11 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
-                onClick={() => { window.open(`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`) }}
-              >
+                onClick={() => {
+                  window.open(
+                    `/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`
+                  )
+                }}>
                 复制
               </LinkButton>,
             ]
@@ -424,6 +455,12 @@ function TableList(props) {
     }
   }, [])
 
+  useAsyncEffect(async () => {
+    const result = await queryEnableSetByDomain()
+    if (result.code == '0') {
+      setDeepEnableSet(result.body)
+    }
+  }, [])
   //迁移风险域
   const ruleTranfser = () => {
     setTranserOpen(true)
@@ -520,7 +557,8 @@ function TableList(props) {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: '100',
+          labelWidth: '120',
+          labelWrap: true,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
@@ -614,6 +652,7 @@ function TableList(props) {
         width={'60%'}
         open={rulesVisible}
         onOk={addRulesBatch}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onCancel={cancelRules}>
         <div className="df aic">

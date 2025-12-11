@@ -2,10 +2,10 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-09-04 16:11:28
+ * @LastEditTime: 2025-12-11 19:57:55
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
- * @Description: 
- * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ * @Description:
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
  */
 
 import React, { useEffect, useRef, useState } from 'react'
@@ -23,7 +23,7 @@ import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
@@ -55,7 +55,7 @@ export default function DetailsView(props) {
       title: param?.fieldName,
       dataIndex: param?.fieldName,
       width:120,
-     
+
       formItemProps: (form, { rowIndex }) => {
         return {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
@@ -70,7 +70,7 @@ export default function DetailsView(props) {
 
         }
       },
-     // editable: (record) => record?.key === undefined, 
+     // editable: (record) => record?.key === undefined,
       render: (text) => (
         <Tooltip title={`${text}`}>
           <span>{text.toString()}</span>
@@ -89,7 +89,7 @@ export default function DetailsView(props) {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
-    
+
       render: (text) => (
         <Tooltip title={`${text}`}>
           <div>{text.toString()}</div>
@@ -97,13 +97,13 @@ export default function DetailsView(props) {
       ),
     }
   })
-  
+
   const columns = [
     {
       title: '站点',
       dataIndex: 'platform',
       valueType: 'select',
-      
+
       hideInTable: true,
       fieldProps: () => ({
         options: webSite.list,
@@ -112,7 +112,7 @@ export default function DetailsView(props) {
         }
       }),
 
-     
+
     },
     ...inputColumns,
     ...outputColumns,
@@ -129,7 +129,7 @@ export default function DetailsView(props) {
       render: (text,{createAt}) => (
         <span>{createAt}</span>
       ),
-    
+
     },
     {
       title: '更新时间',
@@ -178,7 +178,7 @@ export default function DetailsView(props) {
               }}>
               编辑
             </a>,
-              
+
           )
         }
         if(isPublishOnline && isCanOption(roles, ['B00000266'])){
@@ -203,21 +203,21 @@ export default function DetailsView(props) {
                       })
                     },
                   })
-                
+
                 }
-              
+
               }}>
               删除
             </a>
-              
+
           )
         }
         return arr
       }
-    
+
     }
   ]
- 
+
 
   /**
    * 删除
@@ -245,8 +245,8 @@ export default function DetailsView(props) {
         })
       },
     })
-    
-    
+
+
   }
 
   // 批量导入
@@ -256,7 +256,7 @@ export default function DetailsView(props) {
   }
 
 
- 
+
   const handleCancel = (key, row, originRow) => {
     const { field } = originRow
     if (!field) {
@@ -268,7 +268,7 @@ export default function DetailsView(props) {
       title: '站点',
       dataIndex: 'platform',
       valueType: 'select',
-     
+
       hideInTable: true,
       fieldProps: () => ({
         options: webSite.list,
@@ -278,7 +278,7 @@ export default function DetailsView(props) {
         }
       }),
 
-     
+
     },
     {
       title: '操作人id',
@@ -287,11 +287,11 @@ export default function DetailsView(props) {
       fieldProps: {
         showSearch: true,
         allowClear: false,
-        
+
       },
-     
+
       hideInTable: true,
- 
+
     },
     {
       title: '操作时间',
@@ -300,7 +300,7 @@ export default function DetailsView(props) {
       hideInTable: true,
       fieldProps: {
         showTime: {
-          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+          defaultValue: [dayjs('00:00:00', 'HH:mm:ss'), dayjs('23:59:59', 'HH:mm:ss')],
         },
       },
     },
@@ -323,25 +323,25 @@ export default function DetailsView(props) {
       title: '操作类型',
       dataIndex: 'optType',
       hideInSearch: true,
-    
+
     },
     {
       title: '操作时间',
       dataIndex: 'optTime',
       hideInSearch: true,
-    
+
     },
     {
       title: '操作人',
       dataIndex: 'optUserId',
       hideInSearch: true,
-    
+
     },
     {
       title: '操作内容',
       dataIndex: 'detail',
       hideInSearch: true,
-    
+
     },
   ]
 
@@ -349,12 +349,12 @@ export default function DetailsView(props) {
   function classifyParams(dataParam, detail) {
     const inputs = {};
     const fields = {};
-   
+
     // Helper function to find if a fieldName exists in a given param array
     function existsInParams(fieldName, params) {
       return params.some(param => param.fieldName === fieldName);
     }
-   
+
     // Iterate over the keys in dataParam
     for (const key in dataParam) {
       if (dataParam.hasOwnProperty(key)) {
@@ -365,7 +365,7 @@ export default function DetailsView(props) {
         }
       }
     }
-   
+
     return {
       inputs,
       fields
@@ -380,23 +380,23 @@ export default function DetailsView(props) {
       }}
       >上一页</div>;
     } else if (type === 'next') {
-     
+
       return <div style={{marginLeft:'10px'}} className='pageChangeBtn'
       onClick={(e) => {
         actionRef.current.reload()
       }}
       >下一页</div>;
     }
-    
+
     else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
-      
+
       return <div style={{ color: '#ccc', cursor: 'not-allowed',pointerEvents: 'none' }}
         onClick={(e) => {
           e.preventDefault();
         }}
       >{}</div>
     }
-   
+
     return null;
   };
 
@@ -406,7 +406,7 @@ export default function DetailsView(props) {
   //   setDataSource([
   //     {
   //       wideTable$Id: uuidv4() // 使用count生成唯一的key
-        
+
   //       // 可以添加其他需要的初始字段
   //     },
   //     ...dataSource, // 将现有数据放在新记录之后（实际上实现了放在顶部的效果，因为后续会重新排序）
@@ -415,7 +415,7 @@ export default function DetailsView(props) {
   // };
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           labelStyle={{
             width: '120px',
@@ -439,7 +439,7 @@ export default function DetailsView(props) {
               title: '备注信息',
               dataIndex: 'remark',
             },
-            
+
           ]}
         />
       </Card>
@@ -451,11 +451,11 @@ export default function DetailsView(props) {
             goto={goto}
             link={
               '/wide-table/detailsView?ruleNo=' +
-              details.name 
+              details.name
             }
           />
         }
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
@@ -469,16 +469,16 @@ export default function DetailsView(props) {
               actionRef={actionRef}
               request={async (params, sorter) => {
               console.log(params,'params')
-                const {platform, current,pageSize,...inputParams } = params || {} 
-               
+                const {platform, current,pageSize,...inputParams } = params || {}
+
                 const relParams = {
-                  
+
                   platform:platform,
                   inputParams: inputParams,
                   pageNo: params.current,
                   pageSize: 20,
                   name: details?.name,
-                 
+
                 }
                 setCurrentPage(current)
                 delete relParams.current
@@ -488,7 +488,7 @@ export default function DetailsView(props) {
                   wideTable$Id: item.id,
                   ...Object.assign({}, item.inputs, item.fields),
                 }))
-               
+
                 setDataSource(formatData);
                 console.log(formatData,'dataSource')
                 return {
@@ -510,7 +510,7 @@ export default function DetailsView(props) {
                         }}>
                         批量录入
                       </Button>,
-                      
+
                       ]
                     )
                   }
@@ -525,23 +525,23 @@ export default function DetailsView(props) {
                           }}>
                           批量删除
                         </Button>
-                      
+
                       ]
                     )
                   }
                   return arr
               }}
-             
+
               recordCreatorProps={
-                
+
                 (isPublishOnline && (isCanOption(roles, ['B00000265']))) && currentPage == 1 ?
                 {
                   position: 'top',
                   newRecordType: 'dataSource',
                   record: () => (
-                    
-                    { 
-                    
+
+                    {
+
                     wideTable$Id: uuidv4()
                    }),
                    newRecord: () => ({
@@ -560,7 +560,7 @@ export default function DetailsView(props) {
               pagination={{
                 pageSize: 20,
                 itemRender: customPaginationItemRender,
-               
+
                 showTotal:false,
                 showQuickJumper: false,
                 showSizeChanger: false,
@@ -585,19 +585,19 @@ export default function DetailsView(props) {
                 type: 'multiple',
                 editableKeys,
                 onSave: async (rowKey, data, row) => {
-                 
+
                   const updatedParam = classifyParams(data, details);
-                 
+
                   if(data && data?.id) {
                     updatedParam.id = data?.id
                   }
-                  
+
                   const {
                     res,
                     code,
                     message: msg,
                   } = await saveData({
-                 
+
                   name: details?.name, // 表名
                   platform:checkPlatform, // 站点
                   updateList:[
@@ -617,13 +617,13 @@ export default function DetailsView(props) {
                     message.error(msg || '保存失败')
                      actionRef.current.reload()
                   }
-                 
+
                 },
                 onCancel: (rowKey, data, row) => {
-                  
+
                   actionRef.current.reload()
                 },
-               
+
                 onChange: setEditableRowKeys,
                 onValuesChange: (record, recordList) => {
                   console.log('record--', record,recordList)
@@ -646,13 +646,13 @@ export default function DetailsView(props) {
             />
       </Card>
 
-      <Card title="日志记录" bordered={false}>
+      <Card title="日志记录" variant="borderless">
         <ProTable
           headerTitle=""
           rowKey={(record) => record?.optTime+uuidv4()}
           actionRef={logTableRef}
           formRef={formRef}
-         
+
           form={{
             ignoreRules: false,
             initialValues: {
@@ -669,16 +669,16 @@ export default function DetailsView(props) {
               pageSize: params.pageSize,
               timeStart:params?.dateRange ? params?.dateRange?.[0] : undefined,
               timeEnd:params?.dateRange ? params?.dateRange?.[1] : undefined,
-            
+
             }
             delete relParams.current
             delete relParams.dateRange
             const { body } = await queryWideTableLog(relParams)
-          
+
             return {
               data: body?.data || [],
               success: true,
-            
+
               total:  body?.data?.length < pageSize ? (pageSize * current) : (pageSize * current) +1 ,
             }
           }}
@@ -688,14 +688,14 @@ export default function DetailsView(props) {
             labelWidth: 'auto',
             optionRender: (searchConfig, formProps, dom) => {
               let arr = [...dom.reverse()]
-             
+
               return arr
             },
           }}
           manualRequest={false}
-         
+
           tableAlertRender={false}
-        
+
           toolBarRender={() => {}}
           pagination={{
             pageSize: 20,
@@ -712,7 +712,7 @@ export default function DetailsView(props) {
             setting: true,
             reload: false,
           }}>
-          
+
           </ProTable>
       </Card>
       <Import
@@ -726,7 +726,7 @@ export default function DetailsView(props) {
         params = {{
           name: details.name,
           platform : checkPlatform,
-         
+
         }}
       />
 

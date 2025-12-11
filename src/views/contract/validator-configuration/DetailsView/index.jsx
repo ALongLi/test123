@@ -272,6 +272,8 @@ const Details = (props) => {
                 <Alert
                   message={
                     <span>
+                      <span style={{ color: 'red' }}>&#123;path&#125;</span>
+                      表示校验字段的路径，
                       <span style={{ color: 'red' }}>&#123;value&#125;</span>
                       表示校验值，
                       <span style={{ color: 'red' }}>&#123;constant0&#125;</span>
@@ -362,7 +364,7 @@ const Details = (props) => {
                   <span style={{ color: 'red' }}>$constant[0]</span>
                   表示第一个固定值参数，
                   <span style={{ color: 'red' }}>$expressionValue[1]</span>
-                  表示第一个参数，
+                  表示第一个表达式参数，对应的值，
                   <span style={{ color: 'red' }}>$validatorResult</span>
                   表示结果是否通过(true/false)
                 </span>

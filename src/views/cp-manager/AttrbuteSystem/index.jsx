@@ -26,6 +26,11 @@ import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { confirmDisable } from '@/services/cp-manager/attrbute-system'
+
+// 获取当前租户名称
+const getCurrentTenantName = () => {
+  return window.tenantAndDomain?.rsk_tenant_id || ''
+}
 // import './index.scss'
 // const LINK_URL =
 //   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
@@ -301,12 +306,13 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            isTeant ? (
+            //标签租户展示新建按钮
+            (isTeant || getCurrentTenantName() === 'risklabel') ? (
               <Button
                 icon={<PlusOutlined />}
                 key="submit"
                 type="primary"
-                disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207'])}
+                disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610', 'B00000207'])}
                 onClick={() => {
                   goto(`/cp-manager/attrbute-system/details?type=add`)
                 }}>

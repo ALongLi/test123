@@ -55,7 +55,7 @@ const DetailsView = (props) => {
     }
   }, [])
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
         const { code, body, message } = res || { code: '', body: {} }
@@ -90,8 +90,8 @@ const DetailsView = (props) => {
             {
               title: '接入点',
               dataIndex: 'epNos',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { epNos = [] }) => {
+                return epNos?.map((v) => {
                   return <Tag key={v}>{v}</Tag>
                 })
               },
@@ -99,8 +99,8 @@ const DetailsView = (props) => {
             {
               title: '场景',
               dataIndex: 'scenes',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { scenes = [] }) => {
+                return scenes?.map((v) => {
                   return <Tag key={v}>{v}</Tag>
                 })
               },
@@ -170,8 +170,8 @@ const DetailsView = (props) => {
             {
               title: '决策码',
               dataIndex: 'decisionCodePaths',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { decisionCodePaths = [] }) => {
+                return decisionCodePaths?.map((v) => {
                   return v && <Tag key={v}>{v}</Tag>
                 })
               },
@@ -190,15 +190,15 @@ const DetailsView = (props) => {
             //     },
             //   },
             platform == platformEnum.NSE &&
-            isCanOption(roles, ['B00000251']) && {
-              title: 'Action配置编号',
-              dataIndex: 'pushActionCodes',
-              render: (item) => {
-                return item?.map((v) => {
-                  return <Tag key={v}>{v}</Tag>
-                })
+              isCanOption(roles, ['B00000251']) && {
+                title: 'Action配置编号',
+                dataIndex: 'pushActionCodes',
+                render: (item, { pushActionCodes = [] }) => {
+                  return pushActionCodes?.map((v) => {
+                    return <Tag key={v}>{v}</Tag>
+                  })
+                },
               },
-            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
@@ -207,7 +207,7 @@ const DetailsView = (props) => {
         editAuth={isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])}
       />
       <Card title="规则命中历史" style={{ marginBottom: '20px' }}>
-        <RuleHitChart ruleNo={ruleNo} type='fast' />
+        <RuleHitChart ruleNo={ruleNo} type="fast" />
       </Card>
       <div className="details_footer">
         <Space size={'large'}>

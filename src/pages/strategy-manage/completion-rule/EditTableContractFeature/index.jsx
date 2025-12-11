@@ -81,7 +81,6 @@ const normFile = (e) => {
 }
 const EditTable = (props) => {
   const { title, featureInfos, type, tableRef } = props
-
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
@@ -101,6 +100,13 @@ const EditTable = (props) => {
     return sortData(getFeatureAsync(featureInfos))
   })
 
+  // 使用 ref 保存最新的 dataSource，解决 setState 异步导致的闭包问题
+  const dataSourceRef = useRef(dataSource)
+
+  // 每次 dataSource 更新时，同步更新 ref
+  useEffect(() => {
+    dataSourceRef.current = dataSource
+  }, [dataSource])
 
   // 分类列渲染合并逻辑
   const categoryColumnRender = (value, record, recordIndex) => {
@@ -184,6 +190,7 @@ const EditTable = (props) => {
   useEffect(() => {
     const newData = getFeatureAsync(featureInfos)
     const sortedData = sortData(newData)
+    dataSourceRef.current = sortedData
     setDataSource(sortedData)
     setAllDataSource(sortedData)
   }, [featureInfos])
@@ -288,13 +295,15 @@ const EditTable = (props) => {
                   }
                 })
                 const options = [...attributeOptions, ...featureOptions]
-                const newData = deepClone(dataSource)
+                const newData = deepClone(dataSourceRef.current)
                 newData[rowIndex]['options'] = options
                 newData.forEach((item) => {
                   if (item.id === entry.id) {
                     item.options = options
                   }
                 })
+                // 同步更新 ref
+                dataSourceRef.current = newData
                 setDataSource(newData)
                 setAllDataSource(newData)
               }
@@ -302,7 +311,7 @@ const EditTable = (props) => {
             run(value)
           },
           onChange: (value, option) => {
-            const newData = deepClone(dataSource)
+            const newData = deepClone(dataSourceRef.current)
             let type = ''
             let categoryName = ''
             newData.forEach((item) => {
@@ -312,11 +321,11 @@ const EditTable = (props) => {
                 item.type = option.type
                 type = option.type
                 categoryName = option.categoryName
-                // item.featureCode = option.value
-                // item.featureName = option.featureName
-                // item.featureDataType = option.featureDataType
               }
             })
+            // 立即更新 ref，确保后续的 onValuesChange 能拿到最新值
+            dataSourceRef.current = newData
+            // 更新表单的 disabled 字段
             form?.setFieldsValue({
               [rowKey || '']: {
                 type: type,
@@ -398,11 +407,12 @@ const EditTable = (props) => {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let data = deepClone(dataSource)
+        let data = deepClone(dataSourceRef.current)
         selectedRowKeys.forEach((rowKey) => {
           const feat = data?.filter((item) => item.id !== rowKey)
           data = feat
         })
+        dataSourceRef.current = data
         setDataSource(data)
         setAllDataSource(data)
         setSelectedRowKeys([])
@@ -430,7 +440,7 @@ const EditTable = (props) => {
     //let importVal = importFeatVal.split('\n')
     if (type == '1') {
       // 导入
-      const data = deepClone(dataSource)
+      const data = deepClone(dataSourceRef.current)
       const record = excelData.map((item, index) => {
         return { id: item.decisionTable$Id, type: item['类型'], ruleNo: item['名称'] }
       })
@@ -446,11 +456,12 @@ const EditTable = (props) => {
         }
       })
       data.unshift(...record)
+      dataSourceRef.current = data
       setDataSource(data)
       setAllDataSource(data)
     } else {
       //删除，选中的场景改为false
-      const data = deepClone(dataSource)
+      const data = deepClone(dataSourceRef.current)
 
       const newData = data.filter((item) => {
         return (
@@ -459,6 +470,7 @@ const EditTable = (props) => {
         )
       })
 
+      dataSourceRef.current = newData
       setDataSource(newData)
       setAllDataSource(newData)
     }
@@ -483,8 +495,10 @@ const EditTable = (props) => {
       return dataSource
     },
     setData: (newData) => {
-      setDataSource(sortData(getFeatureAsync(newData)));
-      setAllDataSource(sortData(getFeatureAsync(newData)));
+      const sortedData = sortData(getFeatureAsync(newData))
+      dataSourceRef.current = sortedData
+      setDataSource(sortedData);
+      setAllDataSource(sortedData);
     }
   }))
   const checkFeature = () => {
@@ -640,6 +654,7 @@ const EditTable = (props) => {
                       onClick={() => {
                         const searchParams = form.getFieldsValue();
                         const filteredData = filterDataSource(allDataSource, searchParams);
+                        dataSourceRef.current = filteredData
                         setDataSource(filteredData);
 
                       }}
@@ -661,7 +676,28 @@ const EditTable = (props) => {
               onChange: setEditableRowKeys,
               //实时保存
               onValuesChange: (record, recordList) => {
-                const data = deepClone(recordList)
+                // 使用 ref 获取最新的数据源，避免闭包陷阱
+                const currentDataSource = dataSourceRef.current
+                // 以 recordList 为基准，合并现有数据中的额外字段
+                const data = recordList.map(item => {
+                  const existingItem = currentDataSource.find(d => d.id === item.id)
+                  if (existingItem) {
+                    // 保留 options、categoryName、type 等字段
+                    return {
+                      ...existingItem,
+                      ...item,
+                      // 确保这些字段不会被 recordList 覆盖为 undefined
+                      categoryName: item.categoryName ?? existingItem.categoryName,
+                      type: item.type ?? existingItem.type,
+                      options: item.options ?? existingItem.options
+                    }
+                  }
+                  return item
+                })
+                // const sortedData = sortData(data)
+                // 同步更新 ref
+                dataSourceRef.current = data
+                // 更新 state
                 setDataSource(data)
                 setAllDataSource(data)
               },

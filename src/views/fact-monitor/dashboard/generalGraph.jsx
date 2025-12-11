@@ -1,7 +1,7 @@
 import { getGraphData, getDefInfo } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space, Button, Segmented } from 'antd'
 import { chunk } from 'lodash-es'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import LineChart from './LineChart'
 import './Graph.ctc.css'
@@ -9,12 +9,12 @@ import { platform, platformEnum } from '@/utils'
 import isEqual from 'lodash/isEqual'
 import { getDeviceType } from '@/utils/hooks/useMediaQuery'
 function disabledDate(current) {
-  return current && current > moment().endOf('day')
+  return current && current > dayjs().endOf('day')
 }
 
 export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
-  const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
+  const [date, setDate] = useState(dayjs(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
   const [bypass, setByPass] = useState(props.query?.bypass || 'formal')
   const graphDataRef = useRef()
@@ -25,46 +25,51 @@ export default function Graph(props) {
   // 检测设备类型
   const deviceType = getDeviceType()
   const isMobile = deviceType === 'mobile'
-  const handleGraphData = useCallback(async (bypass) => {
-    const { body: basicInfo } = await getDefInfo({ id })
-    const label = searchParams.get('label') || basicInfo?.name || ''
-    nameRef.current = label
-    const { body } = await getGraphData({
-      id: id,
-      date,
-      flowType: bypass,
-    })
-    body.forEach((graphItem) => {
-      const { data, sample } = graphItem
-      const xData = []
-      const yData = []
-      const numberData = data.map(([x, y]) => {
-        const formattedX = moment(x).format('YYYY-MM-DD HH:mm:ss')
-        xData.push(formattedX)
-        yData.push(y)
-        return [Number(x), Number(y)]
+  const handleGraphData = useCallback(
+    async (bypass) => {
+      const { body: basicInfo } = await getDefInfo({ id })
+      const label = searchParams.get('label') || basicInfo?.name || ''
+      nameRef.current = label
+      const { body } = await getGraphData({
+        id: id,
+        date,
+        flowType: bypass,
       })
-      // 格式化 sample 数据
-      if (sample) {
-        sample.forEach((item) => {
-          item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
+      body.forEach((graphItem) => {
+        const { data, sample } = graphItem
+        const xData = []
+        const yData = []
+        const numberData = data.map(([x, y]) => {
+          const formattedX = dayjs(x).format('YYYY-MM-DD HH:mm:ss')
+          xData.push(formattedX)
+          yData.push(y)
+          return [Number(x), Number(y)]
         })
-        graphItem.samplObj = Object.fromEntries(sample)
-      } else {
-        graphItem.samplObj = {}
+        // 格式化 sample 数据
+        if (sample) {
+          sample.forEach((item) => {
+            item[0] = dayjs(item[0]).format('YYYY-MM-DD HH:mm:ss')
+          })
+          graphItem.samplObj = Object.fromEntries(sample)
+        } else {
+          graphItem.samplObj = {}
+        }
+        // 更新 graphItem 属性
+        graphItem.xData = xData
+        graphItem.yData = yData
+        graphItem.data = numberData
+        graphItem.yDataChunk = chunk(yData, 60)
+      })
+      const newFilteredData = body?.filter(
+        (item) => item.dataType == 'basic' || item.dataType == type
+      )
+      if (!isEqual(graphDataRef.current, newFilteredData)) {
+        graphDataRef.current = newFilteredData
+        setGraphData(newFilteredData)
       }
-      // 更新 graphItem 属性
-      graphItem.xData = xData
-      graphItem.yData = yData
-      graphItem.data = numberData
-      graphItem.yDataChunk = chunk(yData, 60)
-    })
-    const newFilteredData = body?.filter((item) => item.dataType == 'basic' || item.dataType == type)
-    if (!isEqual(graphDataRef.current, newFilteredData)) {
-      graphDataRef.current = newFilteredData
-      setGraphData(newFilteredData)
-    }
-  }, [id, date, type])
+    },
+    [id, date, type]
+  )
 
   useEffect(() => {
     let timer
@@ -123,7 +128,7 @@ export default function Graph(props) {
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column'
+            flexDirection: 'column',
           }}>
           <Space>
             <Input.Group compact>
@@ -132,7 +137,8 @@ export default function Graph(props) {
                 readOnly
                 size={isMobile ? 'small' : 'middle'}
                 disabled
-                defaultValue="预测线" />
+                defaultValue="预测线"
+              />
               <Select
                 size={isMobile ? 'small' : 'middle'}
                 defaultValue="basic"
@@ -159,7 +165,7 @@ export default function Graph(props) {
               size={isMobile ? 'small' : 'middle'}
               style={{ width: isMobile ? '120px' : 'auto' }}
               allowClear={false}
-              defaultValue={moment(Date.now())}
+              defaultValue={dayjs(Date.now())}
               disabledDate={disabledDate}
               onChange={(date, dateString) => {
                 setDate(dateString)

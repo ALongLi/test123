@@ -62,6 +62,7 @@ export default function LogButton({ record, ...props }) {
     {
       title: '值',
       dataIndex: 'keyValue',
+      render: (text) => <span style={{ whiteSpace: 'pre-wrap' }}>{text}</span>,
     },
     {
       title: '名单库编号',

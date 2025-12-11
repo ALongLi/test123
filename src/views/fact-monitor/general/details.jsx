@@ -10,6 +10,7 @@ import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
+import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import { useRouteLoaderData } from 'react-router-dom'
 
 const { warning } = Modal
@@ -55,7 +56,13 @@ const Details = (props) => {
   useEffect(() => {
     ; (async () => {
       const monitorEnum = await getMonitorEnum()
-      setEnumData(monitorEnum.body || {})
+      const enums = monitorEnum.body || {}
+      const groupRes = await queryFeiShuGroupList()
+      const feishuGroups = (groupRes?.body || []).map((g) => ({
+        value: g.groupId,
+        label: g.groupName,
+      }))
+      setEnumData({ ...enums, allFSGroup: feishuGroups })
     })()
   }, [])
   /**

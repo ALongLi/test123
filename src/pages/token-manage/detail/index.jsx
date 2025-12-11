@@ -1,173 +1,161 @@
-import React, { useState, useEffect } from 'react';
-import { Form, Input, Select, DatePicker, InputNumber, Button, Card, message, Space } from 'antd';
+import AuthWrapper from '@/components/AuthWrapper'
+import { getTokenDetail, getTokenPlatforms, saveToken, submitToken } from '@/services/token-manage'
+import { getUserByAccount } from '@/services/userGroup'
+import { getNewEnumMap } from '@/utils'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowLeftOutlined } from '@ant-design/icons';
-import { useSelector } from 'react-redux';
-import { getNewEnumMap } from '@/utils';
-import { getUserByAccount } from '@/services/userGroup';  
-import AuthWrapper from '@/components/AuthWrapper';
-import {
-  getTokenPlatforms,
-  getTokenDetail,
-  saveToken,
-  submitToken,
-  publishToken,
-  offlineToken 
-} from '@/services/token-manage';
+import { Button, Card, DatePicker, Form, Input, InputNumber, message, Select, Space } from 'antd'
+import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
-import moment from 'moment';
+import dayjs from 'dayjs'
 
-import { getAllRoleGroup,getAllAccessGroup} from '@/services/userGroup'
 import * as clogging from '@/utils/clogging'
 
-const { Option } = Select;
-const { TextArea } = Input;
+const { Option } = Select
+const { TextArea } = Input
 
 const TokenManageDetail = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
-  const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
-  const [contactList, setContactList] = useState([]);
-  const [contactValue, setContactValue] = useState([]);
-  const [platformOptions, setPlatformOptions] = useState([]);
-  const [tokenData, setTokenData] = useState(null);
-  let timeout;
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const [form] = Form.useForm()
+  const [loading, setLoading] = useState(false)
+  const [contactList, setContactList] = useState([])
+  const [contactValue, setContactValue] = useState([])
+  const [platformOptions, setPlatformOptions] = useState([])
+  const [tokenData, setTokenData] = useState(null)
+  let timeout
 
   // 从store获取接入点数据
   const eventPointRiskSelect = useSelector(({ common }) => {
     return common?.eventPointRisk
-  });
-  const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList);
-  const accessPointOptions = Object.keys(eventPointRiskEnum || {}).map(key => ({
+  })
+  const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList)
+  const accessPointOptions = Object.keys(eventPointRiskEnum || {}).map((key) => ({
     value: key,
     label: eventPointRiskEnum[key]?.text || key,
-  }));
+  }))
 
   // 判断页面模式
-  const isView = location.pathname.includes('/view');
-  const tokenId = searchParams.get('id');
-  const isEdit = tokenId && !isView; // 有id且不是view就是编辑
-  const isAdd = !tokenId; // 没有id就是新建
-
+  const isView = location.pathname.includes('/view')
+  const tokenId = searchParams.get('id')
+  const isEdit = tokenId && !isView // 有id且不是view就是编辑
+  const isAdd = !tokenId // 没有id就是新建
 
   useEffect(() => {
-    loadPlatforms();
+    loadPlatforms()
     if (tokenId) {
-      loadTokenData(tokenId);
+      loadTokenData(tokenId)
     }
-  }, [tokenId]);
+  }, [tokenId])
 
   const loadPlatforms = async () => {
     try {
-      const { body, success } = await getTokenPlatforms();
+      const { body, success } = await getTokenPlatforms()
       if (success && body) {
-        const options = body.map(platform => ({
+        const options = body.map((platform) => ({
           value: platform,
-          label: platform
-        }));
-        setPlatformOptions(options);
+          label: platform,
+        }))
+        setPlatformOptions(options)
       }
     } catch (error) {
       clogging.custom({
-        type: "error",
-        title: "获取平台枚举失败",
-        message: error.message
+        type: 'error',
+        title: '获取平台枚举失败',
+        message: error.message,
       })
     }
-  };
+  }
 
   const loadTokenData = async (id) => {
-    setLoading(true);
+    setLoading(true)
     try {
-      const { body, success } = await getTokenDetail({ tokenId: id });
+      const { body, success } = await getTokenDetail({ tokenId: id })
       if (success && body) {
-        setTokenData(body);
+        setTokenData(body)
         form.setFieldsValue({
           token: body.token,
           platform: body.platform,
           accessPoint: body.epNo,
           totalLimit: body.amount,
           qps: body.qps,
-          expireTime: body.expireAt ? moment(body.expireAt) : null,
+          expireTime: body.expireAt ? dayjs(body.expireAt) : null,
           desc: body.desc,
-        });
+        })
         if (body.tokenContacts && Array.isArray(body.tokenContacts)) {
-          form.setFieldValue('contactsVal', body.tokenContacts);
-          setContactValue(body.tokenContacts);
+          form.setFieldValue('contactsVal', body.tokenContacts)
+          setContactValue(body.tokenContacts)
         }
       }
     } catch (error) {
-      message.error('获取Token信息失败');
+      message.error('获取Token信息失败')
       clogging.custom({
-        type: "error",
-        title: "日期解析错误",
-        message: error.message
+        type: 'error',
+        title: '日期解析错误',
+        message: error.message,
       })
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const fetchContact = (value, callback) => {
     if (timeout) {
-      clearTimeout(timeout);
-      timeout = null;
+      clearTimeout(timeout)
+      timeout = null
     }
-  
+
     const getContactInfo = async () => {
       try {
-        const { body: accountInfo } = await getUserByAccount(value);
-        const { name, account, empCode } = accountInfo;
+        const { body: accountInfo } = await getUserByAccount(value)
+        const { name, account, empCode } = accountInfo
         if (name && account && empCode) {
           const data = [
             {
               value: `${empCode}-${account}(${name})`,
-              text: `${empCode}-${account}(${name})`
-            }
-          ];
-          callback(data);
+              text: `${empCode}-${account}(${name})`,
+            },
+          ]
+          callback(data)
         } else {
-          callback([]);
+          callback([])
         }
       } catch (error) {
         clogging.custom({
-          type: "error",
-          title: "搜索联系人失败",
-          message: error.message
+          type: 'error',
+          title: '搜索联系人失败',
+          message: error.message,
         })
-        callback([]);
+        callback([])
       }
-    };
-  
+    }
+
     if (value) {
-      timeout = setTimeout(getContactInfo, 300);
+      timeout = setTimeout(getContactInfo, 300)
     } else {
-      callback([]);
+      callback([])
     }
-  };
+  }
 
-  
   const handleContactSearch = (newValue) => {
-
     if (newValue) {
-      fetchContact(newValue, setContactList);
+      fetchContact(newValue, setContactList)
     } else {
-      setContactList([]);
+      setContactList([])
     }
-  };
+  }
 
   const handleContactChange = (newValue) => {
-    setContactValue(newValue);
-  };
+    setContactValue(newValue)
+  }
 
   // 处理保存
   const handleSave = async () => {
     try {
-      const values = await form.validateFields();
-      setLoading(true);
+      const values = await form.validateFields()
+      setLoading(true)
       const submitData = {
         token: values.token,
         platform: values.platform,
@@ -176,31 +164,31 @@ const TokenManageDetail = () => {
         qps: values.qps,
         expireAt: values.expireTime?.format('YYYY-MM-DD HH:mm:ss'),
         desc: values.desc,
-        tokenContacts: values.contactsVal || []
-      };
+        tokenContacts: values.contactsVal || [],
+      }
 
       // 如果是编辑模式，需要传入tokenId
       if (isEdit) {
-        submitData.tokenId = tokenId;
+        submitData.tokenId = tokenId
       }
 
-      const { success, message: msg } = await saveToken(submitData);
+      const { success, message: msg } = await saveToken(submitData)
       if (success) {
-        message.success(isEdit ? '更新成功' : '保存成功');
-        navigate('/basicconfig/token-manage');
+        message.success(isEdit ? '更新成功' : '保存成功')
+        navigate('/basicconfig/token-manage')
       } else {
-        message.error(msg || (isEdit ? '更新失败' : '保存失败'));
+        message.error(msg || (isEdit ? '更新失败' : '保存失败'))
       }
     } catch (error) {
       if (error.errorFields) {
-        message.error('请检查表单信息');
+        message.error('请检查表单信息')
       } else {
-        message.error(isEdit ? '更新失败' : '保存失败');
+        message.error(isEdit ? '更新失败' : '保存失败')
       }
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   // 处理提交审核
   const handleSubmit = async () => {
@@ -213,27 +201,28 @@ const TokenManageDetail = () => {
           epNo: tokenData.epNo,
           amount: tokenData.amount,
           qps: tokenData.qps,
-          expireAt: tokenData.expireAt ? moment(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss') : null,
+          expireAt: tokenData.expireAt
+            ? dayjs(tokenData.expireAt).format('YYYY-MM-DD HH:mm:ss')
+            : null,
           desc: tokenData.desc,
-          tokenContacts: tokenData.tokenContacts || []
-        };
-  
-        if (isEdit) {
-          submitData.tokenId = tokenId;
+          tokenContacts: tokenData.tokenContacts || [],
         }
-  
-        setLoading(true);
-        const { success, message: msg } = await submitToken(submitData);
+
+        if (isEdit) {
+          submitData.tokenId = tokenId
+        }
+
+        setLoading(true)
+        const { success, message: msg } = await submitToken(submitData)
         if (success) {
-          message.success('提交审核成功');
-          navigate('/basicconfig/token-manage');
+          message.success('提交审核成功')
+          navigate('/basicconfig/token-manage')
         } else {
-          message.error(msg || '提交审核失败');
+          message.error(msg || '提交审核失败')
         }
       } else {
-
-        const values = await form.validateFields();
-        setLoading(true);
+        const values = await form.validateFields()
+        setLoading(true)
         const submitData = {
           token: values.token,
           platform: values.platform,
@@ -242,67 +231,63 @@ const TokenManageDetail = () => {
           qps: values.qps,
           expireAt: values.expireTime?.format('YYYY-MM-DD HH:mm:ss'),
           desc: values.desc,
-          tokenContacts: values.contactsVal || []
-        };
-  
-        if (isEdit) {
-          submitData.tokenId = tokenId;
+          tokenContacts: values.contactsVal || [],
         }
-  
-        const { success, message: msg } = await submitToken(submitData);
+
+        if (isEdit) {
+          submitData.tokenId = tokenId
+        }
+
+        const { success, message: msg } = await submitToken(submitData)
         if (success) {
-          message.success('提交审核成功');
-          navigate('/basicconfig/token-manage');
+          message.success('提交审核成功')
+          navigate('/basicconfig/token-manage')
         } else {
-          message.error(msg || '提交审核失败');
+          message.error(msg || '提交审核失败')
         }
       }
     } catch (error) {
       if (error.errorFields) {
-        message.error('请检查表单信息');
+        message.error('请检查表单信息')
       } else {
-        message.error('提交审核失败');
+        message.error('提交审核失败')
       }
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
-
+  }
 
   const handleBack = () => {
-    navigate('/basicconfig/token-manage'); 
-  };
+    navigate('/basicconfig/token-manage')
+  }
 
   // 获取接入点显示名称
 
   const getAccessPointLabel = (epNo) => {
-    const foundOption = eventPointRiskEnum?.[epNo];
-    return foundOption ? foundOption.text : epNo;
-  };
+    const foundOption = eventPointRiskEnum?.[epNo]
+    return foundOption ? foundOption.text : epNo
+  }
 
-  
   // 添加状态转换函数
   const getStatusText = (status) => {
     const statusMap = {
-      'DRAFT': '草稿',
-      'PENDING_REVIEW': '待审核',
-      'APPROVED': '审核通过',    
-      'REJECTED': '审核驳回', 
-      'ONLINE': '已上线',
-      'DISABLED': '已下线'
-       
-    };
-    return statusMap[status] || status || '未知状态';
-  };
+      DRAFT: '草稿',
+      PENDING_REVIEW: '待审核',
+      APPROVED: '审核通过',
+      REJECTED: '审核驳回',
+      ONLINE: '已上线',
+      DISABLED: '已下线',
+    }
+    return statusMap[status] || status || '未知状态'
+  }
 
   const renderViewPage = () => {
-
     const descriptionColumns = [
       {
         title: 'Token',
         dataIndex: 'token',
-        span: 2, 
-        copyable: true, 
+        span: 2,
+        copyable: true,
       },
       {
         title: '平台',
@@ -326,17 +311,17 @@ const TokenManageDetail = () => {
       {
         title: '过期时间',
         dataIndex: 'expireAt',
-        render: (expireAt) => expireAt ? moment(expireAt).format('YYYY-MM-DD HH:mm:ss') : '-',
+        render: (expireAt) => (expireAt ? dayjs(expireAt).format('YYYY-MM-DD HH:mm:ss') : '-'),
       },
       {
         title: 'Token联系人',
         dataIndex: 'tokenContacts',
         span: 2,
-        render: (tokenContacts) => {
+        render: (_, { tokenContacts }) => {
           if (tokenContacts && tokenContacts.length > 0) {
-            return tokenContacts.join(', ');
+            return tokenContacts.join(', ')
           }
-          return '-';
+          return '-'
         },
       },
       {
@@ -350,12 +335,12 @@ const TokenManageDetail = () => {
         title: '是否有效',
         dataIndex: 'isValid',
         render: (_, record) => {
-          const isValid = record.isValid;
+          const isValid = record.isValid
           return (
             <span style={{ color: isValid ? '#52c41a' : '#ff4d4f' }}>
               {isValid ? '有效' : '无效'}
             </span>
-          );
+          )
         },
       },
 
@@ -364,13 +349,13 @@ const TokenManageDetail = () => {
         dataIndex: 'pushed',
         render: (_, record) => {
           if (record.pushed === null || record.pushed === undefined) {
-            return `无推送/${record.amount || 0}`;
+            return `无推送/${record.amount || 0}`
           }
-          return `${record.pushed}/${record.amount || 0}`;
+          return `${record.pushed}/${record.amount || 0}`
         },
       },
-    ];
-  
+    ]
+
     return (
       <div style={{ minHeight: '100vh', position: 'relative', paddingBottom: '100px' }}>
         <div className="p-1">
@@ -397,8 +382,7 @@ const TokenManageDetail = () => {
             padding: '7px 24px',
             zIndex: 1000,
             boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.09)',
-          }}
-        >
+          }}>
           <div
             style={{
               maxWidth: '1200px',
@@ -406,63 +390,45 @@ const TokenManageDetail = () => {
               display: 'flex',
               justifyContent: 'flex-end',
               alignItems: 'center',
-            }}
-          >
+            }}>
             <Space size={16}>
               <AuthWrapper auth={['B00000319']}>
-                <Button
-                  type="primary"
-                  size="middle"
-                  onClick={handleSubmit}
-                  loading={loading}
-                >
+                <Button type="primary" size="middle" onClick={handleSubmit} loading={loading}>
                   提交审核
                 </Button>
               </AuthWrapper>
-              <Button
-                size="middle"
-                onClick={handleBack}
-              >
+              <Button size="middle" onClick={handleBack}>
                 返回
               </Button>
             </Space>
           </div>
         </div>
       </div>
-    );
-   
-  };
-  
-
+    )
+  }
 
   // 表单页面渲染
   const renderFormPage = () => (
     <div style={{ minHeight: '100vh', position: 'relative', paddingBottom: '100px' }}>
       <div className="p-1">
         <Card>
-          {!isAdd && (
-            <div className="mb-4 flex items-center">
-
-            </div>
-          )}
+          {!isAdd && <div className="mb-4 flex items-center"></div>}
 
           <Form
             form={form}
             layout="horizontal"
             labelCol={{ span: 4 }}
             wrapperCol={{ span: 20 }}
-            className="max-w-4xl"
-          >
+            className="max-w-4xl">
             <Form.Item
               name="token"
               label="Token："
-              rules={[{ required: !isAdd, message: '请输入Token' }]}
-            >
+              rules={[{ required: !isAdd, message: '请输入Token' }]}>
               <Input
                 placeholder="Token自动生成"
                 disabled={isAdd}
                 style={{
-                  color: isAdd ? '#00000040' : undefined
+                  color: isAdd ? '#00000040' : undefined,
                 }}
               />
             </Form.Item>
@@ -470,39 +436,32 @@ const TokenManageDetail = () => {
             <Form.Item
               name="platform"
               label="平台："
-              rules={[{ required: true, message: '请选择平台' }]}
-            >
-
+              rules={[{ required: true, message: '请选择平台' }]}>
               <Select
                 placeholder="请选择平台"
                 showSearch
                 filterOption={(input, option) =>
-                    option?.label?.toLowerCase().includes(input.toLowerCase())
-                }
-              >
-                {platformOptions.map(platform => (
+                  option?.label?.toLowerCase().includes(input.toLowerCase())
+                }>
+                {platformOptions.map((platform) => (
                   <Option key={platform.value} value={platform.value} label={platform.label}>
                     {platform.label}
                   </Option>
                 ))}
               </Select>
-
-              
             </Form.Item>
 
             <Form.Item
               name="accessPoint"
               label="接入点："
-              rules={[{ required: true, message: '请选择接入点' }]}
-            >
+              rules={[{ required: true, message: '请选择接入点' }]}>
               <Select
                 placeholder="请选择接入点"
                 showSearch
                 filterOption={(input, option) =>
                   option?.label?.toLowerCase().includes(input.toLowerCase())
-                }
-              >
-                {accessPointOptions.map(point => (
+                }>
+                {accessPointOptions.map((point) => (
                   <Option key={point.value} value={point.value} label={point.label}>
                     {point.label}
                   </Option>
@@ -515,9 +474,8 @@ const TokenManageDetail = () => {
               label="总量："
               rules={[
                 { required: true, message: '请输入总量' },
-                { type: 'number', min: 1, message: '总量必须大于0' }
-              ]}
-            >
+                { type: 'number', min: 1, message: '总量必须大于0' },
+              ]}>
               <InputNumber
                 placeholder="请输入大于0的整数"
                 style={{ width: '200px' }}
@@ -529,13 +487,13 @@ const TokenManageDetail = () => {
             <Form.Item
               name="qps"
               label="QPS："
+              tooltip="为确保系统在流量波动时保持稳定，建议在此配置项中预留10%的性能余量。例如，若预期峰值QPS为10，则建议配置为11"
               rules={[
                 { required: true, message: '请输入QPS' },
-                { type: 'number', min: 1, message: 'QPS必须大于0' }
-              ]}
-            >
+                { type: 'number', min: 1, message: 'QPS必须大于0' },
+              ]}>
               <InputNumber
-                placeholder="请输入QPS"
+                placeholder="预期峰值 QPS × 1.1"
                 style={{ width: '200px' }}
                 min={1}
                 precision={0}
@@ -545,22 +503,20 @@ const TokenManageDetail = () => {
             <Form.Item
               name="expireTime"
               label="过期时间："
-              rules={[{ required: true, message: '请选择过期时间' }]}
-            >
+              rules={[{ required: true, message: '请选择过期时间' }]}>
               <DatePicker
                 showTime={{ format: 'HH:mm:ss' }}
                 format="YYYY-MM-DD HH:mm:ss"
                 placeholder="请选择过期时间"
                 style={{ width: '100%' }}
-                disabledDate={(current) => current && current < moment().startOf('day')}
+                disabledDate={(current) => current && current < dayjs().startOf('day')}
               />
             </Form.Item>
 
             <Form.Item
               name="contactsVal"
               label="Token联系人："
-              rules={[{ required: true, message: '请选择Token联系人' }]}
-            >
+              rules={[{ required: true, message: '请选择Token联系人' }]}>
               <Select
                 placeholder="请输入域账户名搜索"
                 showSearch
@@ -584,14 +540,8 @@ const TokenManageDetail = () => {
             <Form.Item
               name="desc"
               label="描述："
-              rules={[{ required: true, message: '请输入描述' }]}
-            >
-              <TextArea
-                placeholder="请输入Token描述信息"
-                rows={2}
-                maxLength={500}
-                showCount
-              />
+              rules={[{ required: true, message: '请输入描述' }]}>
+              <TextArea placeholder="请输入Token描述信息" rows={2} maxLength={500} showCount />
             </Form.Item>
           </Form>
         </Card>
@@ -609,8 +559,7 @@ const TokenManageDetail = () => {
           padding: '7px 24px',
           zIndex: 1000,
           boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.09)',
-        }}
-      >
+        }}>
         <div
           style={{
             maxWidth: '1200px',
@@ -618,82 +567,53 @@ const TokenManageDetail = () => {
             display: 'flex',
             justifyContent: 'flex-end',
             alignItems: 'center',
-          }}
-        >
-
+          }}>
           <Space size={16}>
             {isAdd ? (
               <>
                 <AuthWrapper auth={['B00000322']}>
-                  <Button
-                    type="primary"
-                    size="middle"
-                    onClick={handleSave}
-                    loading={loading}
-                  >
+                  <Button type="primary" size="middle" onClick={handleSave} loading={loading}>
                     保存草稿
                   </Button>
                 </AuthWrapper>
                 <AuthWrapper auth={['B00000319']}>
-                  <Button
-                    type="primary"
-                    size="middle"
-                    onClick={handleSubmit}
-                    loading={loading}
-                  >
+                  <Button type="primary" size="middle" onClick={handleSubmit} loading={loading}>
                     提交审核
                   </Button>
                 </AuthWrapper>
-                <Button
-                  size="middle"
-                  onClick={handleBack}
-                >
+                <Button size="middle" onClick={handleBack}>
                   返回
                 </Button>
               </>
             ) : (
               <>
                 <AuthWrapper auth={['B00000322']}>
-                  <Button
-                    type="primary"
-                    size="middle"
-                    onClick={handleSave}
-                    loading={loading}
-                  >
+                  <Button type="primary" size="middle" onClick={handleSave} loading={loading}>
                     保存
                   </Button>
                 </AuthWrapper>
 
                 <AuthWrapper auth={['B00000319']}>
-                  <Button
-                    type="primary"
-                    size="middle"
-                    onClick={handleSubmit}
-                    loading={loading}
-                  >
+                  <Button type="primary" size="middle" onClick={handleSubmit} loading={loading}>
                     提交审核
                   </Button>
                 </AuthWrapper>
-                <Button
-                  size="middle"
-                  onClick={handleBack}
-                >
+                <Button size="middle" onClick={handleBack}>
                   返回
                 </Button>
               </>
             )}
           </Space>
-
         </div>
       </div>
     </div>
-  );
+  )
 
   if (isView) {
-    return renderViewPage();
+    return renderViewPage()
   } else {
-    return renderFormPage();
+    return renderFormPage()
   }
-};
+}
 
-export default TokenManageDetail;
+export default TokenManageDetail

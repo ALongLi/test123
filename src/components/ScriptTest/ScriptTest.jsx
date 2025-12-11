@@ -1,11 +1,15 @@
-import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
+import { useEffect, useImperativeHandle, useReducer, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal, message, Radio, Popover, Table } from 'antd'
+import { Button, Col, message, Modal, Popover, Radio, Table } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
-import { platformEnum, platform } from '@/utils'
+import { testHis, testWithLog } from '@/services/script'
+import { platform, platformEnum } from '@/utils'
+import { Input } from 'antd'
 import { useSelector } from 'react-redux'
+import ParamList from './ParamList'
+import './ScriptTest.scss'
 /**
  * This is just a simple version of deep copy
  * Has a lot of edge cases bug
@@ -27,11 +31,7 @@ export function cloneDeep(source) {
   })
   return targetObj
 }
-import ParamList from './ParamList'
-import { Input } from 'antd'
 const { TextArea } = Input
-import { test, testWithLog, testHis } from '@/services/script'
-import './ScriptTest.scss'
 {
   /**
    *
@@ -59,8 +59,8 @@ import './ScriptTest.scss'
 }
 export default function ModalTest(props) {
   const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
-  console.log("🚀 ~ ModalTest ~ scriptInfo:", scriptInfo)
-  console.log("🚀 ~ ModalTest ~ inputParams:", inputParams)
+  console.log('🚀 ~ ModalTest ~ scriptInfo:', scriptInfo)
+  console.log('🚀 ~ ModalTest ~ inputParams:', inputParams)
   const { visible, setVisible } = props
   const [testType, setTestType] = useState(2)
   const { webSite } = useSelector(({ common }) => {
@@ -158,20 +158,20 @@ export default function ModalTest(props) {
       dataIndex: 'paramDtoList',
       width: '240px',
       renderFormItem: () => {
-        return <ParamList inputParams={cloneDeep(inputParams)} />
+        return <ParamList key={'paramDtoList'} inputParams={cloneDeep(inputParams)} />
       },
       render: (_) => {
         return (
           <>
             {Array.isArray(_)
               ? (_ || []).map((item) => (
-                <>
-                  <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
-                    <span style={{ width: '100%' }}>{item.paramName}:</span>
-                    <span style={{ width: '100%' }}>{item.value}</span>
-                  </Col>
-                </>
-              ))
+                  <>
+                    <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
+                      <span style={{ width: '100%' }}>{item.paramName}:</span>
+                      <span style={{ width: '100%' }}>{item.value}</span>
+                    </Col>
+                  </>
+                ))
               : _}
           </>
         )
@@ -440,14 +440,15 @@ export default function ModalTest(props) {
   const handleTest = async () => {
     forceUpdate()
     const { ruleNo, ruleVersion } = scriptInfo
+
     const paramGroupList = dataSource.map((item) => ({
       paramDtoList:
         testType === 1
           ? item.paramDtoList
           : item.paramDtoList?.map((item) => ({
-            ...item,
-            value: '',
-          })),
+              ...item,
+              value: '',
+            })),
       contextParams: item.contextParams,
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
@@ -458,7 +459,6 @@ export default function ModalTest(props) {
       paramGroupList,
       ...scriptInfo,
     }
-
     // TODO 在这里发请求然后比对结果,给dataSource 赋值执行结果
     // Loading.show({ content: '正在测试', isShowCancel: false, needMask: false })
 
@@ -642,9 +642,7 @@ export default function ModalTest(props) {
                 ]
               },
               onValuesChange: (record, recordList) => {
-                // console.log(recordList, 'recordList')
                 setDataSource(recordList)
-                // onChange(recordList)
               },
               onChange: setEditableRowKeys,
             }}

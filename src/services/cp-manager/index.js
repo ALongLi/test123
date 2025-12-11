@@ -175,6 +175,14 @@ export async function saveDiffLog(param) {
   })
 }
 
+export async function remarkEnhance(param) {
+  return request({
+    url: 'attributeCategory/remarkEnhance',
+    method: 'POST',
+    param,
+  })
+}
+
 
 // 场景锲约-列表查询
 export async function querySceneContractPageList(param) {

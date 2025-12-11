@@ -6,38 +6,40 @@
  * @Description: 决策分管理 列表页
  */
 import {
-  riskLevelSave, // 保存
   riskLevelDel, // 删除
   getRiskLevelList, // 列表
-  getRiskLevelDetail, // 详情
 } from '@/services/strategy-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Tooltip } from 'antd'
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useCallback } from 'react'
+import { batchAddRelease } from '@/services/strategy-manage'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
-import EditModal from '../Modal/EditModal'
 import { useSelector } from 'react-redux'
-import { getEnumMap, getNewEnumMap } from '@/utils'
+import { getNewEnumMap } from '@/utils'
+import { riskLevelBatchEnable } from '@/services/strategy-manage'
+import CommonStatus from '@/components/CommonStatus'
+import { runtimeStatus } from '@/utils/enum'
+import Apply from '@/components/Apply'
+import CommonShoping from '@/components/CommonShoping'
 
 function TableList(props) {
-  const {
-    roles,
-    dispatch,
-    userInfo: { currentDomain },
-    eventPoint: { list },
-    eventPointRead,
-    eventPointWrite,
-  } = props
-  const [createModalVisible, setCreateModalVisible] = useState(false)
-  const [demandFormValues, setDemandFormValues] = useState({}) // 新建 编辑弹窗的数据
-  const [type, setType] = useState('') //  弹窗类型
+  const { roles, dispatch } = props
+  // 改为页面跳转，不再使用弹窗
   const [expandedRowKeys, setExpandedRowKeys] = useState([]) // 表格下拉
-  const [isExpanded, setisExpanded] = useState(false) //  表格下拉伸缩
+  // const [isExpanded, setisExpanded] = useState(false) //  表格下拉伸缩
   const actionRef = useRef()
   const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedIds, setSelectedIds] = useState([])
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('online') // online/offline
+  const onSelectChange = (keys, rows) => {
+    setSelectedRowKeys(keys)
+    setSelectedIds((rows || []).map(item => item.id))
+  }
   // 接入点枚举值处理
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
@@ -69,6 +71,11 @@ function TableList(props) {
 
       valueEnum: eventPointSelectEnum,
     },
+    {
+      title: '规则编号',
+      dataIndex: 'ruleNo',
+      hideInSearch: true,
+    },
 
     {
       title: '备注',
@@ -76,7 +83,20 @@ function TableList(props) {
 
       hideInSearch: true,
     },
-
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus,
+    },
+    {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
     {
       title: '创建人',
       dataIndex: 'createUserName',
@@ -102,20 +122,30 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 140,
+      width: 240,
       valueType: 'option',
       fixed: 'right',
       align: 'center',
       render: (_, record) => {
         let arr = []
+        arr.push(
+          <a
+            key="view"
+            onClick={() => {
+              window.open(`/strategy-manage/decision-point/detailsView?ruleNo=${record.ruleNo}`, '_blank')
+            }}>
+            查看
+          </a>
+        )
+
         if (isCanOption(roles, ['risk_level:edit', 'B00000062'])) {
           arr.push(
             <a
-              key="edit"
+              key="copy"
               onClick={() => {
-                onEdit(record)
+                window.open(`/strategy-manage/decision-point/details?type=copy&ruleNo=${record.ruleNo}`, '_blank')
               }}>
-              编辑
+              复制
             </a>
           )
         }
@@ -131,6 +161,19 @@ function TableList(props) {
             </a>
           )
         }
+
+        if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+          arr.push(
+            <CommonShoping
+              key="shopping"
+              record={record}
+              ruleCartType={'RISK_LEVEL'}
+              reload={reload}
+              ruleNo={record?.ruleNo}
+            />
+          )
+        }
+
         return arr
       },
     },
@@ -139,12 +182,9 @@ function TableList(props) {
    * 编辑
    * @param {object} record
    */
-  const onEdit = async (record) => {
-    setType('edit')
-    setCreateModalVisible(true)
-    setDemandFormValues(record)
-  }
-  const onDelete = (id) => {
+  // 页面跳转后不再需要 onEdit
+  const onDelete = (ids) => {
+    const idList = Array.isArray(ids) ? ids : [ids]
     Modal.confirm({
       title: '确认删除吗？',
       icon: <ExclamationCircleOutlined />,
@@ -153,35 +193,91 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         let res = await riskLevelDel({
-          ids: [id],
+          ids: idList,
         })
-        if (res.code === '0') {
+        if (res?.success !== false) {
           message.success('删除成功')
           actionRef.current.reload()
           await dispatch(getDecisionCode())
+        } else if (res?.success === false && res?.message) {
+          message.error(res.message)
+          // 即使存在不允许删除的记录，仍需要刷新列表以反映已删除的记录
+          actionRef.current.reload()
         }
       },
       // centered: true,
     })
   }
-  /**
-   * 修改保存
-   */
-  const onSubmit = async (values) => {
-    let res
-    if (type === 'edit') {
-      res = await riskLevelSave(values)
-    } else if (type === 'add') {
-      res = await riskLevelSave(values)
-    }
-    if (res.code === '0') {
-      setCreateModalVisible(false)
-      await actionRef.current.reload()
-      await dispatch(getDecisionCode())
-      message.success('保存成功')
-    }
+
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
+
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'RISK_LEVEL',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待验证清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(res?.message || '操作成功')
+          setSelectedRowKeys([])
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
   }
+  const handleOnline = () => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }
+  const handleOffline = () => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }
+  const handleBatchONOFF = async (val) => {
+    let res = await riskLevelBatchEnable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      nos: selectedRowKeys,
+    })
+    if (res?.success !== false) {
+      message.success(res.message)
+      setSelectedRowKeys([])
+      actionRef.current.reload()
+    } else if (res?.success === false && res?.message) {
+      message.error(res.message)
+      setSelectedRowKeys([])
+      actionRef.current.reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      actionRef.current.reload()
+    }
+    setBatchVisible(false)
+  }
+
   const nestedColumns = [
+    {
+      title: '优先级',
+      dataIndex: 'priority',
+    },
     {
       title: '决策分',
       dataIndex: 'levelRange',
@@ -224,7 +320,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="id"
+        rowKey="ruleNo"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -239,12 +335,6 @@ function TableList(props) {
           }
           delete relParams.current
           return getRiskLevelList(relParams)
-          // const body = await getRiskLevelList(relParams)
-          // return {
-          //   data: body?.data || [],
-          //   success: true,
-          //   total: body?.totalCount || 0,
-          // }
         }}
         columns={initColumns}
         pagination={{
@@ -262,36 +352,60 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['risk_level:edit', 'B00000062'])}
               onClick={() => {
-                setDemandFormValues({})
-                setType('add')
-                setCreateModalVisible(true)
-              }}>
+                window.open(`/strategy-manage/decision-point/details?type=add`, '_blank')
+              }} >
               新建
             </Button>,
           ],
         }}
-        manualRequest={false} // 	是否需要手动触发首次请求, 配置为true不能隐藏搜索表单
+        manualRequest={false} //  是否需要手动触发首次请求
         expandable={{
           expandedRowRender,
-
           expandedRowKeys,
-          // onExpand: handleExpand,
           onExpandedRowsChange: (expandedRows) => {
             setExpandedRowKeys(expandedRows)
           },
-        }}></ProTable>
+        }}
+        rowSelection={{ selectedRowKeys, onChange: onSelectChange }}
+        tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = []
+          if (isCanOption(roles, ['risk_level:edit', 'B00000062'])) {
+            arr.push(
+              ...[
+                <Button key="online" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                  批量申请上线
+                </Button>,
+                <Button key="offline" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                  批量申请下线
+                </Button>,
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+            arr.push(
+              <Button key="publish" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
+                批量添加到待验证清单
+              </Button>
+            )
+          }
+          if (isCanOption(roles, ['risk_level:delete', 'B00000063'])) {
+            arr.push(
+              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={() => onDelete(selectedIds)}>
+                批量删除
+              </Button>
+            )
+          }
+          return arr
+        }}
+      ></ProTable>
 
-      <EditModal
-        createModalVisible={createModalVisible}
-        demandFormValues={demandFormValues}
-        setCreateModalVisible={setCreateModalVisible}
-        list={eventPointWrite?.writeList}
-        onSubmit={onSubmit}
-        type={type}
-        onCancel={() => {
-          setDemandFormValues({})
-          setCreateModalVisible(false)
-        }}></EditModal>
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
     </>
   )
 }

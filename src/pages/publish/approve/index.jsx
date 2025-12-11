@@ -18,21 +18,26 @@ import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import { getEnv, isTeant, urlTypeEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { getPublishUrl, getReleaseOrderEvent,releaseNoIsNew } from '@/utils/publish'
+import { getPublishUrl, getReleaseOrderEvent, releaseNoIsNew } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, Select, Spin, Table } from 'antd'
+import { Button, Card, Input, Select, Spin, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { getQConfig } from '@/services/common'
 const { TextArea } = Input
-
+import MarkDown from 'react-markdown'
+import rehypeHighlight from 'rehype-highlight' // 代码高亮
+import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
+import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
 import ByPassRes from '../report/components/ByPassRes'
-import { getPuhlishEvent,getPuhlishEventForOld } from '../utils'
+import { getPuhlishEvent, getPuhlishEventForOld } from '../utils'
+import DiffViewer from '../list/components/DiffViewer'
+import DiffCompare from '../list/components/DiffCompare'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -283,8 +288,10 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-    const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
-    if (isSecond &&  !canSkipSecondAudit) {
+    const isSecond = releaseNoIsNew(releaseTarNo)
+      ? getPuhlishEvent(reportData)
+      : getPuhlishEventForOld(reportData)
+    if (isSecond && !canSkipSecondAudit) {
       if (status == 'FIRST_PASSED') {
         title = '初审通过'
       }
@@ -463,6 +470,8 @@ class Index extends MyBasePage {
       recordClickState: newClickState, //设置规则差异被点击过
     })
     if (result.code == '0') {
+      const { code, message, body } = result
+      const { leftGraphJson, rightGraphJson } = body || {}
       let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
@@ -523,12 +532,39 @@ class Index extends MyBasePage {
         )
         diffList.push(table)
       }
-      ModalView.show({
-        title: '版本差异详情',
-        width: '70%',
-        isButtonShow: false,
-        content: diffList,
-      })
+      if (leftGraphJson) {
+        ModalView.show({
+          title: '版本差异详情（左生产，右旁路）',
+          width: '100%',
+          isButtonShow: false,
+          content: (
+            <div>
+              <DiffCompare
+                details={body}
+                ruleNo={ruleNo}
+                ruleVersion={ruleVersion}
+                ruleCartType={ruleCartType}
+              />
+            </div>
+          ),
+        })
+      } else {
+        ModalView.show({
+          title: '版本差异详情',
+          width: '80%',
+          isButtonShow: false,
+          // content: diffList,
+          content: (
+            <div>
+              <DiffViewer
+                details={body}
+                diffDesc={diffDesc}
+                isNewEgnine={publishRedux.publishType == '0'}
+              />
+            </div>
+          ),
+        })
+      }
     } else {
       WarningView({
         title: '差异结果',
@@ -690,7 +726,7 @@ class Index extends MyBasePage {
     } = this.state
     const { publishRedux } = this.props
 
-    const { canSkipSecondAudit,releaseTarNo } = currentTar
+    const { canSkipSecondAudit, releaseTarNo } = currentTar
     if (modalViewType != 'edit') {
       return
     }
@@ -699,7 +735,9 @@ class Index extends MyBasePage {
       eventStatus = 'PASSED'
     // if (currentTar.canSecondAudit) {
     // if (getPuhlishEvent(reportData) && !canSkipSecondAudit) {
-     const isSecond=releaseNoIsNew(releaseTarNo)?getPuhlishEvent(reportData):getPuhlishEventForOld(reportData)
+    const isSecond = releaseNoIsNew(releaseTarNo)
+      ? getPuhlishEvent(reportData)
+      : getPuhlishEventForOld(reportData)
     if (isSecond && !canSkipSecondAudit) {
       //需要复审的
       if (currentTar.status == 'PENDING') {
@@ -756,9 +794,20 @@ class Index extends MyBasePage {
 
         {reportData?.summaryReport?.totalCount > 0 && (
           <>
-            <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
+            {/* <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
 
-            <ByPassRes reportData={reportData} radioValue={'TRIP'} />
+            <ByPassRes reportData={reportData} radioValue={'TRIP'} /> */}
+
+            <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
+              <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+                {reportData.shaSiteReport.richText}
+              </MarkDown>
+            </Card>
+            <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
+              <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+                {reportData.sgpSiteReport.richText}
+              </MarkDown>
+            </Card>
           </>
         )}
 

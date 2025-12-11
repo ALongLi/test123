@@ -44,8 +44,8 @@ export default (props) => {
     <>
       <ModalForm
         title={'风险域管理'}
-        visible={props.visible}
-        onVisibleChange={props.onVisibleChange}
+        open={props.visible}
+        onOpenChange={props.onVisibleChange}
         // initialValues={detail}
         formRef={formRef}
         form={modalForm}
@@ -76,8 +76,8 @@ export default (props) => {
             }
           } catch (errorInfo) {
             clogging.custom({
-              type: "error",
-              title: "提交失败",
+              type: 'error',
+              title: '提交失败',
               message: errorInfo.message,
             })
             console.log('Failed:', errorInfo)

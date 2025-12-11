@@ -39,7 +39,7 @@ function Details({ goto, query, eventPointWrite }) {
 
     if (code === '0') {
       message.success(msg)
-      goto(`/tool/vertification-forward`)
+      goto(`/vertification-forward`)
     }
   }
   useAsyncEffect(async () => {
@@ -150,7 +150,7 @@ function Details({ goto, query, eventPointWrite }) {
             )}
             <Button
               onClick={() => {
-                goto('/tool/vertification-forward')
+                goto('/vertification-forward')
               }}>
               返回列表页
             </Button>

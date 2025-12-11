@@ -589,7 +589,7 @@ export default function Detail(props) {
           title={'批量添加出入参'}
           formRef={modalRef}
           width="500px"
-          visible={batchVisible}
+          open={batchVisible}
           onFinish={async (val) => {
             const inputList = parseInputParams(val?.inputParamsList)
             const outputList = parseInputParams(val?.outputParamsList)
@@ -609,7 +609,7 @@ export default function Detail(props) {
             })
             setBatchVisible(false)
           }}
-          onVisibleChange={handleChange}
+          onOpenChange={handleChange}
           layout="horizontal"
           labelAlign="left">
           <ProFormTextArea

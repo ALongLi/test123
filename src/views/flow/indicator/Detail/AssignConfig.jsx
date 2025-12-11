@@ -1,10 +1,23 @@
+import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
+import { AssignmentContent } from '@/components/TipsDesc/flow'
 import { treePrefixEnum } from '@/config/common'
 import { detail, getList } from '@/services/decision-table'
-import ProTable from '@ant-design/pro-table'
+import * as clogging from '@/utils/clogging'
 import {
+  DeleteOutlined,
+  EyeTwoTone,
+  FileTextOutlined,
+  PlusCircleOutlined,
+  QuestionCircleOutlined,
+} from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect } from 'ahooks'
+import {
+  Button,
   Card,
   Col,
   Input,
+  message,
   Modal,
   Popconfirm,
   Popover,
@@ -13,27 +26,13 @@ import {
   Space,
   Tooltip,
   TreeSelect,
-  Button,
-  message
 } from 'antd'
-import {
-  DeleteOutlined,
-  PlusCircleOutlined,
-  QuestionCircleOutlined,
-  EyeTwoTone,
-  FileTextOutlined,
-} from '@ant-design/icons'
-import React, { memo, useState } from 'react'
-import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
-import { useAsyncEffect } from 'ahooks'
-import { masterFlowIndicator } from '@/services/flow'
-import { AssignmentContent } from '@/components/TipsDesc/flow'
+import { memo, useState } from 'react'
+import './AssignConfig.scss'
+import './index.ctc.css'
 
 const { Option } = Select
 const { warning } = Modal
-import './index.ctc.css'
-import './AssignConfig.scss'
-import * as clogging from '@/utils/clogging'
 
 function AssignConfig({
   attrList,
@@ -208,7 +207,14 @@ function AssignConfig({
               value={val}
               showSearch
               style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 600,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               allowClear
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}
@@ -258,7 +264,7 @@ function AssignConfig({
       setAssignList(value || [])
       await value?.myForEach(async (item) => {
         const { rightType, rightValue } = item
-        if (rightType == 'decision_table') {
+        if (rightType == 'decision_table' && mode != 'diff') {
           const valObj = typeof rightValue == 'string' ? JSON.parse(rightValue || '{}') : rightValue
           // const valObj = rightValue
           const { tableNo, tableDesc } = valObj
@@ -294,9 +300,9 @@ function AssignConfig({
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "复制失败",
-            message: error.message
+            type: 'error',
+            title: '复制失败',
+            message: error.message,
           })
           message.error('复制失败', error)
         })
@@ -311,20 +317,25 @@ function AssignConfig({
     }
   }
 
-
   return (
     <>
       <div span={24}>
         {assignList?.map((item, index) => {
-          if (item.rightType == 'decision_table') {
+          if (item.rightType == 'decision_table' && mode != 'diff') {
             item.rightValue =
               typeof item.rightValue == 'string'
                 ? JSON.parse(item?.rightValue || '{}')
                 : item.rightValue
           }
+
+          const { _diffType } = item
           return (
             <>
-              <div key={item.id} className="mb10 df aic">
+              <div
+                key={item.id}
+                className={'mb-[10px] flex  items-center diffcolor_' + _diffType}
+                // className="mb10 df aic"
+              >
                 <span className="calculate__con_leftassign">
                   {item.leftValue && (
                     <div className="calculate__con_leftassign-div">
@@ -373,13 +384,15 @@ function AssignConfig({
                 </span>
 
                 <span className="w35b ml8 ">
-                  {item.rightType != 'decision_table' ? (
+                  {/* 比对模式决策表也显示文本框 */}
+                  {item.rightType != 'decision_table' || mode == 'diff' ? (
                     <Input
                       placeholder="指标赋值"
                       disabled={mode != 'edit'}
                       style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                       defaultValue={item.rightValue}
                       value={item.rightValue}
+                      title={item.rightValue}
                       onChange={(e) => assignOpt('change', index, '', e.target.value, 'right')}
                     />
                   ) : (
@@ -404,7 +417,7 @@ function AssignConfig({
                     style={{
                       color: 'rgba(0, 0, 0, 0.6)',
                     }}>
-                    {item.rightType == 'decision_table' && (
+                    {item.rightType == 'decision_table' && mode != 'diff' && (
                       <>
                         <a
                           disabled={!item.rightValue?.tableNo}
@@ -467,7 +480,8 @@ function AssignConfig({
                 </span>
               </div>
 
-              {item.rightType == 'decision_table' && item.rightValue.inputs && (
+              {/* 非diffmode下才显示决策表入参 */}
+              {item.rightType == 'decision_table' && item.rightValue.inputs && mode != 'diff' && (
                 <Row gutter={16} className="mb10">
                   <Col span={12}>
                     <Card size="small" title="决策表入参">

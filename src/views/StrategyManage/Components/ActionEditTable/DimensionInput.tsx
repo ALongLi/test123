@@ -1,7 +1,7 @@
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormList } from '@ant-design/pro-form'
-import { Col, Checkbox,Row, Select, Tooltip } from 'antd'
-import { DeleteOutlined,QuestionCircleOutlined } from '@ant-design/icons'
+import { Col, Checkbox, Row, Select, Tooltip } from 'antd'
+import { DeleteOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import React, { useRef, useState, useEffect } from 'react'
 import './index.scss'
 import { deepClone } from '@/utils'
@@ -78,13 +78,12 @@ const DimensionInput: React.FC<{
     // }
     onChange?.(inputValue)
   }
-  const checkBoxChange = (val:object, index: number) =>{
-    const { target } = val || {};
-    const { checked } = target || {};
+  const checkBoxChange = (val: object, index: number) => {
+    const { target } = val || {}
+    const { checked } = target || {}
     inputValue[index].splitKey = checked
     onChange?.(inputValue)
- 
-}
+  }
   useEffect(() => {
     console.log('进入页面的value')
     setInputValue(value)
@@ -152,55 +151,61 @@ const DimensionInput: React.FC<{
                 </ProForm.Item>
               </Col>
               <Col span={10} offset={1}>
-                <ProForm.Item 
-                    name="value" 
-                    rules={[{ required: true, message: '此项为必填项' }]}>
+                <ProForm.Item name="value" rules={[{ required: true, message: '此项为必填项' }]}>
                   <Select
                     placeholder="请选择"
                     showSearch
                     style={{ width: '100%' }}
                     onSearch={handleSearch}
                     onChange={(val) => handSelect(val, index, 'value')}
+                    filterOption={false}
+
                     // allowClear
                   >
-                    {optionsList.map((item) => (
-                      <Option key={item.code} value={'$' + item.code}>{`${item.code || ''} | ${
-                        item?.name || ''
-                      }`}</Option>
+                    {optionsList.map(({ code, name, nodeType, originConfigNo }) => (
+                      <Option
+                        key={code}
+                        value={'$' + code}
+                        className={nodeType === 'CATEGORY' ? 'item_class' : ''}>
+                        {`${code} | ${name}`}
+                        {originConfigNo ? (
+                          <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
+                            替代待下线属性:{originConfigNo}
+                          </span>
+                        ) : null}{' '}
+                      </Option>
                     ))}
                   </Select>
                 </ProForm.Item>
               </Col>
-              { !formValue?.multi && !isMutil && (
-                    <>
-                     <Col span={1}>
-                      <ProForm.Item
-                          
-                          name='splitKey'
-                          >
-                        <Checkbox 
-                          defaultChecked={value?.[index].splitKey}
-                          style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
-                          onChange={(val) =>  handSelect(val?.target?.checked, index, 'splitKey')}>
-                          
-                          </Checkbox>
-                        </ProForm.Item>
-                      </Col>
-                      <Col  >
-                        <Tooltip title="勾选后将按照list格式拆分为多条">
-                        <div 
-                          style={{marginLeft:'2px',marginTop:"5px",verticalAlign:'middle',cursor:'pointer'}}
-                        
-                          
-                          >
-                            <span style={{marginRight:'2px'}}>拆</span>
-                            <QuestionCircleOutlined />
-                        </div>
-                        </Tooltip>
-                      </Col>
-                     
-                      </>
-                  )} 
+              {!formValue?.multi && !isMutil && (
+                <>
+                  <Col span={1}>
+                    <ProForm.Item name="splitKey">
+                      <Checkbox
+                        defaultChecked={value?.[index].splitKey}
+                        style={{ marginLeft: '10px', marginTop: '2px', verticalAlign: 'middle' }}
+                        onChange={(val) =>
+                          handSelect(val?.target?.checked, index, 'splitKey')
+                        }></Checkbox>
+                    </ProForm.Item>
+                  </Col>
+                  <Col>
+                    <Tooltip title="勾选后将按照list格式拆分为多条">
+                      <div
+                        style={{
+                          marginLeft: '2px',
+                          marginTop: '5px',
+                          verticalAlign: 'middle',
+                          cursor: 'pointer',
+                        }}>
+                        <span style={{ marginRight: '2px' }}>拆</span>
+                        <QuestionCircleOutlined />
+                      </div>
+                    </Tooltip>
+                  </Col>
+                </>
+              )}
               {!formValue?.multi && !isMutil && (
                 <Col span={1}>
                   <Tooltip title="删除维度">

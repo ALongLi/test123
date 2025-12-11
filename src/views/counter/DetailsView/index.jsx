@@ -303,7 +303,7 @@ const DetailsView = (props) => {
           ]}></ProDescriptions>
         <Card
           title="流量规则"
-          bordered={false}
+          variant="borderless"
           style={{
             marginTop: '20px',
           }}>
@@ -313,7 +313,7 @@ const DetailsView = (props) => {
             configVersion={ruleVersion}
             configType="counter"
             highlightID={[]}
-            mode='view'
+            mode="view"
           />
         </Card>
 

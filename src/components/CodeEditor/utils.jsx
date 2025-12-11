@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-07-17 17:13:27
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-08-26 14:22:54
+ * @LastEditTime: 2025-09-18 11:49:00
  * @FilePath: \cloudweb\src\components\CodeEditor\utils.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -49,7 +49,7 @@ export default function beautify(code) {
   // 调整条件间的连接符格式（不再因 || 换行）
   .replaceAll(/\|\|\s*\*\*/g, ' || **')
   // 超过5个*后如果后面还有非空白字符，强制与后续文字换行（保留已有换行）；但若在 // 注释行则不换行
-  .replace(/(\*{6,})[ \t]*(?=\S)/g, (match, stars, offset, full) => {
+  .replace(/(\*{10,})[ \t]*(?=\S)/g, (match, stars, offset, full) => {
     const lineStart = full.lastIndexOf('\n', offset - 1) + 1;
     const segment = full.slice(lineStart, offset);
     if (segment.includes('//')) {

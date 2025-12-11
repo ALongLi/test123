@@ -24,10 +24,18 @@ class Index extends Component {
     const isNew = platform === 'nse' && rsk_tenant_id === 'finance'
     return (
       <div className="main-con">
-        {isNew ? (
+        <TableListNew
+          goto={goto}
+          roles={roles}
+          isNew={isNew} //nse 金融租户
+          eventPointRead={eventPointRead}
+          eventPointWrite={eventPointWrite}
+        />
+        {/* {isNew ? (
           <TableListNew
             goto={goto}
             roles={roles}
+            isNew={isNew} //nse 金融租户
             eventPointRead={eventPointRead}
             eventPointWrite={eventPointWrite}
           />
@@ -38,7 +46,7 @@ class Index extends Component {
             eventPointRead={eventPointRead}
             eventPointWrite={eventPointWrite}
           />
-        )}
+        )} */}
       </div>
     )
   }

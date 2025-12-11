@@ -77,7 +77,9 @@ function TableList(props) {
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [approver, setApprover] = useState('')
   const [attrVisible, setAttrVisible] = useState(false)
-  const [demandFormValues, setDemandFormValues] = useState({})
+  const [demandFormValues, setDemandFormValues] = useState({
+    configMark: 'Normal',
+  })
   const [type, setType] = useState('edit')
   const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
   const [attributeAuditEnum, setAttributeAuditEnum] = useState([])
@@ -313,6 +315,7 @@ function TableList(props) {
     setCreateModalVisible(true)
     setType('edit')
     setDemandFormValues({
+      configMark: 'Normal',
       ...record,
       manualInputMultiLevel: record?.multiLevelCategory || {},
     })
@@ -475,7 +478,10 @@ function TableList(props) {
                   key="submit2"
                   type="primary"
                   onClick={() => {
-                    setDemandFormValues({})
+                    setDemandFormValues({
+                      configMark: 'Normal',
+                    })
+                    debugger
                     setType('add')
                     setCreateModalVisible(true)
                   }}>

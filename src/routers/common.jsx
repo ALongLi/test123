@@ -16,6 +16,15 @@ export const EventQueryModule = [
     element: lazyLoad(() => import('@/pages/eventQuery')),
   },
   {
+    path: 'event-query-old',
+    label: '事件查询(旧)',
+    role: ['risk_event:view', 'risk_event_bypass:view', 'M00000001'],
+    icon: <MacCommandOutlined />,
+    hidden: true,
+
+    element: lazyLoad(() => import('@/pages/eventQuery/index_bak')),
+  },
+  {
     path: 'event-query/detailsView',
     label: '事件查询详情',
     role: ['risk_event:view', 'risk_event_bypass:view', 'B00000001'],
@@ -28,10 +37,7 @@ export const FactMonitorModule = {
   key: 'fact-monitor',
   icon: <MonitorOutlined />,
   label: '业务监控',
-  role: ['biz_monitor:view',
-    'biz_monitor_bypass:view', 'generic_monitor:view',
-    'P00000023'
-  ],
+  role: ['biz_monitor:view', 'biz_monitor_bypass:view', 'generic_monitor:view', 'P00000023'],
   path: '',
   children: [
     {
@@ -115,3 +121,4 @@ export const FactMonitorModule = {
     },
   ],
 }
+

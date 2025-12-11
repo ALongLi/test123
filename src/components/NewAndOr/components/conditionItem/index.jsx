@@ -1,45 +1,47 @@
-import React, { useState, useEffect, memo } from 'react'
-import { Input, Select, TreeSelect, Tooltip, Button, message } from 'antd'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { diffColorMap } from '@/components/config'
+import { EnglishPrefix, LeftType, treePrefixEnum } from '@/config/common'
+import { deepClone } from '@/utils'
+import * as clogging from '@/utils/clogging'
 import {
-  PlusCircleOutlined,
   CopyOutlined,
   DeleteOutlined,
-  FlagOutlined,
-  FlagTwoTone,
   EyeTwoTone,
   FileTwoTone,
+  PlusCircleOutlined,
 } from '@ant-design/icons'
-import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
-import { treePrefixEnum } from '@/config/common'
-import { deepClone } from '@/utils'
-import { EnglishPrefix, LeftType } from '@/config/common'
-import * as clogging from '@/utils/clogging'
-import {PageNameEnum} from '@/config/pageName'
+import { Button, Input, message, Select, Tooltip } from 'antd'
+import { debounce } from 'lodash-es'
+import { memo, useEffect, useState } from 'react'
 import './index.ctc.css'
 import './index.scss'
-import { debounce, filter } from 'lodash-es'
 
-const screenSize={
-  'large':{
-    left:"400px",
-    right:"300px",
-    dragWidth:"960px"
+const screenSize = {
+  large: {
+    left: '400px',
+    right: '300px',
+    dragWidth: '960px',
   },
-  'large-half':{
-    left:"420px",
-    right:"200px",
-    dragWidth:'850px'
+  'large-half': {
+    left: '420px',
+    right: '200px',
+    dragWidth: '850px',
   },
-  'little':{
-    left:"250px",
-    right:"200px",
-    dragWidth:'720px'
+  little: {
+    left: '250px',
+    right: '200px',
+    dragWidth: '720px',
   },
-  'little-half':{
-    left:"230px",
-    right:"150px",
-    dragWidth:"620px"
-  }
+  diff: {
+    left: '200px',
+    right: '100px',
+    dragWidth: 'auto',
+  },
+  'little-half': {
+    left: '230px',
+    right: '150px',
+    dragWidth: '620px',
+  },
 }
 function Index(props) {
   const {
@@ -75,11 +77,11 @@ function Index(props) {
     非大尺寸，有几种：小屏幕、笔记本|pad， 决策流只有1/3屏， 测试阶段的条件表达式一个弹框
   */
   const getSceeenType = () => {
-    let screenType=''
+    let screenType = ''
     const innerWidth = window.innerWidth > 1600 ? true : false //是否是大屏幕
     if (innerWidth == false) {
       //小屏幕
-      if(['flowNode'].includes(configType)){
+      if (['flowNode'].includes(configType)) {
         //是抽屉式半弹层
         return 'little-half'
       }
@@ -89,7 +91,12 @@ function Index(props) {
       //虽然是大屏幕， 但是测试阶段
       return 'little'
     }
-    if(['flowNode'].includes(configType)){
+    if (mode == 'diff') {
+      //差异对比
+      return 'diff'
+    }
+
+    if (['flowNode'].includes(configType)) {
       //是大屏幕，但是是抽屉式半弹层
       return 'large-half'
     }
@@ -119,7 +126,7 @@ function Index(props) {
   const [operFilter, setOperFilter] = useState([])
 
   useEffect(() => {
-    if(mode=='exec'){
+    if (mode == 'exec' || mode == 'diff') {
       /*
          执行阶段，运算符全展示， 这个逻辑背景是点快速规则里的快照，拿到的是当前风险域的全量特征属性，
          不一定有这个特征，而运算符跟特征走的，没有特征也就没有运算符
@@ -138,6 +145,7 @@ function Index(props) {
       let operatorList = []
       if (!tmp) {
         //找不到左值
+        // 模糊搜索刚进来没左值，先给个全部的显示
         operatorList = []
       } else {
         operatorList = operatorData.list?.filter((v) => {
@@ -159,7 +167,7 @@ function Index(props) {
         try {
           return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
         } catch (e) {
-          console.log('111111111',e, item)
+          console.log('111111111', e, item)
           // clogging.custom({
           //   type:"error",
           //   title:"NewAndOr组件左值切换出错",
@@ -237,8 +245,8 @@ function Index(props) {
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "组件NewAndOr.handleCopyInfo方法出错",
+            type: 'error',
+            title: '组件NewAndOr.handleCopyInfo方法出错',
             message: error.message,
           })
           message.error('复制失败', error)
@@ -253,11 +261,17 @@ function Index(props) {
       message.success('复制成功')
     }
   }
-  console.log(treeData)
 
+  const diffColor = diffColorMap[value?._diffType] || 'transparent'
   return (
-    <div className={'conditionItem_default'} style={{width:screenSize[sceeenType].dragWidth}}>
-      <span className="bgc1162e6 dib br3 w40 cffffff mr10 tac">{`${EnglishPrefix[groupIndex]}${
+    <div
+      className={'conditionItem_default'}
+      style={{
+        width: screenSize[sceeenType].dragWidth,
+        border: '2px solid transparent',
+        borderColor: diffColor,
+      }}>
+      <span className="bgc1162e6 dib br3 w40 cffffff mr-[8px] tac">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
       <div className="calculate__con_leftselect pr">
@@ -278,9 +292,9 @@ function Index(props) {
           <Tooltip></Tooltip>
         </div>
         <Tooltip placement="top" title={value.leftValue}>
-          <TreeSelect
+          {/* <TreeSelect
             showSearch
-            style={{ width:screenSize[sceeenType].left, border: styleBorderColor }}
+            style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
             value={value.leftValue}
             dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
             //数据合并显示文案略有差异
@@ -299,24 +313,40 @@ function Index(props) {
                 treeExpandedKeys: keys,
               })
             }}
-            /*
-           filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
-           如果搜索框输的是英文，filterTreeNode加不加无所谓，
-           但如果搜索的是中文，虽然treeData里有符合的数据，但因为value不匹配导致无法反显，所以加个这一句让其显示
-          */
+            //  filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
+            //  如果搜索框输的是英文，filterTreeNode加不加无所谓，
+            //  但如果搜索的是中文，虽然treeData里有符合的数据，但因为value不匹配导致无法反显，所以加个这一句让其显示
+
             filterTreeNode={() => {
               return true
             }}
             onChange={(treeValue, label) => {
+              debugger
               if (!treeData) {
               }
               edit(treeValue, 'leftValue', groupIndex, index)
+            }}
+          /> */}
+
+          <AttrFeatTreeSelect
+            style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+            value={value.leftValue}
+            masterDecisionFlowNo={masterFlowNo}
+            //数据合并显示文案略有差异
+            placeholder={
+              configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
+            }
+            treeDefaultExpandAll
+            onlyQueryAttribute={configType == 'mergeData' ? true : false}
+            onChange={(treeValue, itemNode) => {
+              debugger
+              edit(itemNode, 'leftValue', groupIndex, index)
             }}
           />
         </Tooltip>
       </div>
       <Select
-       className='ml5 mr5'
+        className="ml5 mr5"
         style={{ width: 100, border: styleBorderColor }}
         value={value.operator}
         options={operFilter}
@@ -327,7 +357,7 @@ function Index(props) {
       />
       {['empty', 'notEmpty'].includes(value.operator) ? (
         //为空、不为空，不展示右值
-        <span className="dib" style={{ width:screenSize[sceeenType].right}}></span>
+        <span className="dib" style={{ width: screenSize[sceeenType].right }}></span>
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
@@ -394,7 +424,7 @@ function isEqual(prevProps, nextProps) {
     prevProps.operatorData.list?.length == nextProps.operatorData.list?.length &&
     prevProps.highlightID === nextProps.highlightID &&
     prevProps.isRuleFlag === nextProps.isRuleFlag &&
-    prevProps.group.conditions===nextProps.group.conditions &&
+    prevProps.group.conditions === nextProps.group.conditions &&
     prevProps.groupIndex === nextProps.groupIndex &&
     prevProps.index === nextProps.index
   ) {

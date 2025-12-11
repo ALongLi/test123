@@ -3,44 +3,40 @@
  * strategy-manage/rule-speed/details?type=
  */
 
-import React, { useState, useRef, useEffect } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  message,
-  notification,
-  TreeSelect,
-  Radio,
-  Popover,
-  InputNumber,
-  Modal,
-  Table,
-} from 'antd'
-import { connect } from 'react-redux'
-import ProTable from '@ant-design/pro-table'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveFastRule, getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-import { checkQualified } from '@/utils/common'
-import ActionEditTable from '../../Components/ActionEditTable'
-import ActionPop from '../../Components/ActionPopover'
-import { actions } from '@/views/config/dataType'
-import { useAsyncEffect, useSetState } from 'ahooks'
-import { paramsToActions, actionsToParams } from '../../utils'
-import styles from './index.module.scss'
-import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import { platform, platformEnum, convertOfflineKeyToMap } from '@/utils'
-import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
-import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
-import { isCanOption } from '@/utils/member'
-import { cloneDeep, debounce } from 'lodash-es'
 import NewAndOr from '@/components/NewAndOr'
+import { getAllScenesForCPS, getFuzzyActions, replaceCondition } from '@/services/common'
+import { getDetailByEpNo, saveFastRule } from '@/services/strategy-manage/rule-speed'
+import { convertOfflineKeyToMap, platform, platformEnum } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import { isCanOption } from '@/utils/member'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  InputNumber,
+  message,
+  Modal,
+  Popover,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Table,
+  TreeSelect,
+} from 'antd'
+import { cloneDeep, debounce } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
+import { connect } from 'react-redux'
+import { actionsToParams, paramsToActions } from '../../utils'
+import './index.ctc.css'
+import styles from './index.module.scss'
+import { findDecisionCodeByScore } from '@/utils/riskLevel'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -75,6 +71,58 @@ const { TextArea } = Input
 //   </div>
 // )
 
+export const replaceAndOrSubmit = (submitFn) => {
+  return async function (...args) {
+    const { body } = await replaceCondition({
+      ...args[0],
+      content: args[0].conditionExpression,
+    })
+    const { replaceItems, result } = body
+    if (body?.replaceItems?.length > 0) {
+      // 有替换的项
+      Modal.confirm({
+        title: '当前条件表达式中引用了待下线变量，已有取值相同的规范变量，明细如下',
+        icon: <ExclamationCircleOutlined />,
+        width: '800px',
+        content: (
+          <>
+            <Table
+              dataSource={replaceItems}
+              scroll={{ y: 55 * 5 }}
+              columns={[
+                {
+                  title: '待下线变量',
+                  dataIndex: 'originNo',
+                },
+                {
+                  title: '待下线变量类型',
+                  dataIndex: 'originType',
+                },
+                {
+                  title: '替代变量',
+                  dataIndex: 'replaceNo',
+                },
+                {
+                  title: '替代变量类型',
+                  dataIndex: 'replaceType',
+                },
+              ]}></Table>
+          </>
+        ),
+        okText: '一键替换',
+        cancelText: '返回修改',
+        onOk: async () => {
+          await submitFn.apply(this, [...args, result])
+        },
+        onCancel: () => {
+          // message.info('已取消')
+        },
+      })
+    } else {
+      submitFn.apply(this, args)
+    }
+  }
+}
 const Details = (props) => {
   const {
     details,
@@ -98,7 +146,7 @@ const Details = (props) => {
   const [actionsList, setActionsList] = useState([])
 
   const [form] = Form.useForm()
-  const andOrRef=useRef()
+  const andOrRef = useRef()
   // action决策配置
   const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
@@ -162,7 +210,9 @@ const Details = (props) => {
     }
     return arr
   })
-
+  const [state, setState] = useSetState({
+    details: [],
+  })
   const [selectNos, setSelectNos] = useState('')
   const [riskLevelConfigId, setRiskLevelConfigId] = useState('')
   const [sceneOpt, setSceneOpt] = useState([])
@@ -235,6 +285,14 @@ const Details = (props) => {
     const { list, map } = await getAllScenesForCPS({ epNos: [epNo], enabled: true })
     setSceneOpt(list)
   }
+  const handleRiskLevelAutoSelect = (val) => {
+    const code = findDecisionCodeByScore(decisionTable, val)
+    if (code) {
+      form.setFieldsValue({ decisionType: code })
+    } else {
+      form.setFieldsValue({ decisionType: undefined })
+    }
+  }
 
   // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {
@@ -299,17 +357,12 @@ const Details = (props) => {
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
     }
-
-    await handleSubmit(values)
-  }
-  // 快速规则保存 提交接口
-  const handleSubmit = async (values) => {
-    const andOrData=await andOrRef.current.getData()
+    const andOrData = await andOrRef.current.getData()
     if (Array.isArray(values?.epNos)) {
       values.epNos = values?.epNos?.join()
     }
     if (andOrData?.code === '0') {
-      let res = await saveFastRule({
+      await handleSubmit({
         ...values,
         id: type === 'edit' ? details?.id : null,
         // epNos: values?.epNos?.join(),
@@ -319,21 +372,28 @@ const Details = (props) => {
         actions: actionsToParams(dataSource, actionsType),
         riskLevelConfigId: riskLevelConfigId,
       })
-      if (res.code === '0') {
-        message.success('保存成功')
-        goto('/strategy-manage/rule-speed')
-      }
-      return res
     } else {
       warning({
         title: '配置信息错误',
         content: <div className={styles.notices}>{andOrData?.message.join('\n\r')}</div>,
       })
     }
+    // await handleSubmit(values)
   }
-  const [state, setState] = useSetState({
-    details: [],
+  // 快速规则保存 提交接口
+  const handleSubmit = replaceAndOrSubmit(async (values, replaceStr) => {
+    if (replaceStr) {
+      andOrRef.current.setData(replaceStr)
+      return false
+    }
+    let res = await saveFastRule(values)
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/strategy-manage/rule-speed')
+    }
+    return res
   })
+
   useEffect(() => {
     const { offlineKeyRules = [], conditionExpression = '', epNos = [] } = details || {}
     if (details) {
@@ -469,7 +529,14 @@ const Details = (props) => {
                   showSearch
                   treeNodeFilterProp="title"
                   allowClear
-                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  styles={{
+                    popup: {
+                      root: {
+                        maxHeight: 400,
+                        overflow: 'auto',
+                      },
+                    },
+                  }}
                   treeData={treeData}
                   placeholder="请选择规则分类"
                   treeDefaultExpandAll
@@ -495,19 +562,35 @@ const Details = (props) => {
           />
         </Card>
         <Card title="决策信息">
+          <FormItem label="决策分:">
+            <Space>
+              <FormItem
+                name="riskLevel"
+                rules={[{ required: true, message: '请输入决策分' }]}
+                noStyle>
+                <InputNumber
+                  placeholder="请输入决策分"
+                  min={0}
+                  onChange={handleRiskLevelAutoSelect}
+                />
+              </FormItem>
+              <Popover content={content} title="分值说明">
+                <ExclamationCircleOutlined />
+              </Popover>
+            </Space>
+          </FormItem>
+
           {decisionTable && decisionTable?.length > 0 ? (
             <FormItem
               label="决策结果:"
               name="decisionType"
               rules={[{ required: true, message: '请选择决策结果' }]}>
-              <Radio.Group>
-                {decisionTable?.map((v) => {
-                  return (
-                    <Radio value={v.code} key={v.code + v.name}>
-                      {v.name}
-                    </Radio>
-                  )
-                })}
+              <Radio.Group disabled className={styles.decisionRadio}>
+                {decisionTable?.map((v) => (
+                  <Radio value={v.code} key={v.code + v.name}>
+                    {v.name}
+                  </Radio>
+                ))}
               </Radio.Group>
             </FormItem>
           ) : (
@@ -522,20 +605,6 @@ const Details = (props) => {
             </FormItem>
           )}
 
-          <FormItem label="决策分:">
-            <Space>
-              <FormItem
-                name="riskLevel"
-                rules={[{ required: true, message: '请输入决策分' }]}
-                noStyle>
-                <InputNumber placeholder="请输入决策分" min={0} />
-              </FormItem>
-              <Popover content={content} title="分值说明">
-                <ExclamationCircleOutlined />
-              </Popover>
-            </Space>
-          </FormItem>
-
           <FormItem
             name="decisionCodes"
             rules={[{ required: false, message: '请选择决策码' }]}
@@ -545,7 +614,14 @@ const Details = (props) => {
               showSearch
               treeNodeFilterProp="title"
               allowClear
-              dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 400,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               treeData={treeDataDecision}
               placeholder="请选择决策码"
               multiple

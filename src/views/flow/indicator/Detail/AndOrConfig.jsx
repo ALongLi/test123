@@ -10,20 +10,22 @@ import { memo, useRef, useState } from 'react'
 
 import { generateid } from '@/components/AndOr/utility'
 import { findItem } from '@/components/AndOrBus/components/Cascade'
-import { getAttrFeature } from '@/services/graph'
+import { getAttrFeature, getOperators } from '@/services/graph'
 import { getAuthDomainKey } from '@/utils'
 import {
   CopyOutlined,
   DeleteOutlined,
   PlusCircleOutlined,
   FileTextOutlined,
-  EyeTwoTone
+  EyeTwoTone,
 } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { TreeNode } from 'antd/lib/tree-select'
 import { cloneDeep } from 'lodash-es'
 import './AndOrConfig.scss'
 import * as clogging from '@/utils/clogging'
+import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { getAttrFeatureV2 } from '@/services/graph/andOrNew'
 
 const customLayout = {
   labelCol: {
@@ -211,6 +213,7 @@ function AndOrConfig({
   const actionRef = useRef()
 
   const filterOperator = (dataType) => {
+    if (mode == 'diff') return operResult?.list || []
     const operatorList =
       operResult?.list?.filter((v) => {
         const { dataTypes } = v
@@ -224,13 +227,27 @@ function AndOrConfig({
   //     setOperResult(operResult)
   //   }
   // }, [])
-  useAsyncEffect(async () => {
-    setOperResult(initoperResult)
-  }, [initoperResult])
 
   useAsyncEffect(async () => {
-    // setOperResult(initoperResult)
-    setAttrResult(initAttrResult)
+    console.log('initoperResult', initoperResult)
+    if (Array.isArray(initoperResult) && initoperResult.length == 0) {
+      const operResult = await getOperators()
+      setOperResult(operResult)
+    }
+  }, [])
+
+  useAsyncEffect(async () => {
+    let attrResult = { map: {}, list: [] }
+    if (initAttrResult && Object.keys(initAttrResult).length > 0) {
+      //左值业务逻辑取值，如果传了attrFeature则用传入的，否则调接口拿
+      attrResult = initAttrResult
+    } else {
+      attrResult = await getAttrFeatureV2({
+        masterDecisionFlowNo: masterFlowNo,
+        replaceConfigMark: false,
+      })
+    }
+    setAttrResult(attrResult)
 
     setTreeData([])
   }, [initAttrResult])
@@ -253,9 +270,9 @@ function AndOrConfig({
       return data
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "and|or初始左值特征时出错",
-        message: e.message
+        type: 'error',
+        title: 'and|or初始左值特征时出错',
+        message: e.message,
       })
       console.log('and|or初始左值特征时出错', e)
       return treeSelectData
@@ -309,9 +326,9 @@ function AndOrConfig({
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "复制失败",
-            message: error.message
+            type: 'error',
+            title: '复制失败',
+            message: error.message,
           })
           message.error('复制失败', error)
         })
@@ -449,6 +466,7 @@ function AndOrConfig({
                   <ProFormList
                     name="conditions"
                     // initialValue={[]}
+                    className="andor-conditions-list"
                     copyIconProps={false}
                     creatorButtonProps={false}
                     creatorRecord={{
@@ -480,14 +498,15 @@ function AndOrConfig({
                   >
                     {(f, index, action, count) => {
                       // console.log(f, index, action, count)
+                      const { _diffType } = action?.getCurrentRowData()
                       return (
                         <div>
-                          <div className="df">
+                          <div className={'mb-[10px] flex  diffcolor_' + _diffType}>
                             <div className="calculate__con_leftselect">
                               <ProForm.Item
                                 name="leftValue"
                                 rules={[{ required: true, message: '不能为空' }]}>
-                                <TreeSelect
+                                {/* <TreeSelect
                                   style={{
                                     width: '300px',
                                     backgroundColor: 'pink',
@@ -499,7 +518,7 @@ function AndOrConfig({
                                   // onChange={handleSelectLeft}
                                   onChange={(val) => handleSelectLeft(val, index, action)}
                                   onSearch={debounce(handleSearch, 1000)}
-                                  // value={leftValue}
+                                  // value={leftV alue}
                                   showSearch
                                   dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
                                   allowClear
@@ -508,34 +527,52 @@ function AndOrConfig({
                                   filterTreeNode={filterTreeNode}
                                   treeDefaultExpandAll>
                                   {renderTreeNode(treeData)}
-                                </TreeSelect>
+                                </TreeSelect> */}
+                                <AttrFeatTreeSelect
+                                  style={{
+                                    width: '300px',
+                                    backgroundColor: 'pink',
+                                    position: 'relative',
+                                  }}
+                                  masterDecisionFlowNo={masterFlowNo}
+                                  placeholder="请选择左值(特征、属性、指标)"
+                                  onChange={(val) => handleSelectLeft(val, index, action)}
+                                  allowClear
+                                  disabled={mode != 'edit'}
+                                />
                               </ProForm.Item>
                               <ProFormDependency key="leftValue" name={['leftValue']}>
                                 {({ leftValue }) => {
                                   return leftValue ? (
-                                    <div className='calculate__con_leftselect-div'>
+                                    <div className="calculate__con_leftselect-div">
                                       <Tooltip placement="top" title="查看">
                                         <Button
                                           icon={
-                                            <EyeTwoTone className='calculate__con_leftselect-btn-icon'  />
+                                            <EyeTwoTone className="calculate__con_leftselect-btn-icon" />
                                           }
                                           className="calculate__con_leftselect-btn"
                                           onClick={() => {
-                                            const newLeftArr=leftValue.indexOf('-')>-1?leftValue.split('-'):[]
-                                            toDetailForType({leftType:newLeftArr[0],leftValue:newLeftArr[1]})
+                                            const newLeftArr =
+                                              leftValue.indexOf('-') > -1
+                                                ? leftValue.split('-')
+                                                : []
+                                            toDetailForType({
+                                              leftType: newLeftArr[0],
+                                              leftValue: newLeftArr[1],
+                                            })
                                           }}></Button>
                                       </Tooltip>
                                       <Tooltip placement="top" title="复制信息">
                                         <Button
                                           icon={
-                                            <FileTextOutlined className='calculate__con_leftselect-btn-icon'  />
+                                            <FileTextOutlined className="calculate__con_leftselect-btn-icon" />
                                           }
                                           className="calculate__con_leftselect-btn"
                                           onClick={() => {
                                             handleCopyInfo(leftValue)
                                           }}></Button>
                                       </Tooltip>
-                                      </div>
+                                    </div>
                                   ) : (
                                     <></>
                                   )
@@ -546,6 +583,7 @@ function AndOrConfig({
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
                                 const dataItem = attrResult?.map?.[leftValue] || {}
+                                // debugger
                                 const filterList = filterOperator(dataItem.dataType) || []
                                 return (
                                   <ProFormSelect

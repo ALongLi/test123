@@ -176,7 +176,7 @@ const Details = (props) => {
                 </FormItem>
               </Col>
             </AuthWrapper>
-            <AuthWrapper auth="B00000255">
+            {/* <AuthWrapper auth="B00000255">
               <Col span={8}>
                 <FormItem label="补齐全量属性" name="isCompleteAllAttributes">
                   <Checkbox
@@ -187,7 +187,7 @@ const Details = (props) => {
                   </Checkbox>
                 </FormItem>
               </Col>
-            </AuthWrapper>
+            </AuthWrapper> */}
 
             <Col span={8}>
               <ProFormSwitch

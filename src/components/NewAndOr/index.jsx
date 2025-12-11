@@ -1,34 +1,33 @@
-import React, { useState, useEffect, useImperativeHandle, memo, useRef } from 'react'
-import { Input, Select, message, Button, Modal, Radio, Popover, Tooltip } from 'antd'
-import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
-import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
+import { EnglishPrefix } from '@/config/common'
+import { expressionCheck } from '@/services/graph'
+import { getAttrFeatureV2, getOperatorsV2 } from '@/services/graph/andOrNew'
+import { generateid } from '@/utils/common'
 import {
-  PlusCircleOutlined,
   CopyOutlined,
   DeleteOutlined,
-  SafetyOutlined,
-  PlusOutlined,
   FullscreenOutlined,
+  PlusOutlined,
+  SafetyOutlined,
 } from '@ant-design/icons'
+import { getCookie, setCookie } from '@ctrip/nfes-util'
+import { Button, Input, Modal, Tooltip, message } from 'antd'
+import { cloneDeep } from 'lodash-es'
+import { useEffect, useImperativeHandle, useState } from 'react'
 import { ReactSortable } from 'react-sortablejs'
-import { EnglishPrefix } from '@/config/common'
-import { generateid } from '@/utils/common'
-import { cloneDeep, rest } from 'lodash-es'
-import {
-  checkNotEmpty,
-  checkExpressVal,
-  prefixData,
-  subtrfixGraphData,
-  extractLightOfflineObjs,
-  filterGraphData,
-} from './util/check'
 import ConditionItem from './components/conditionItem'
 import TestModal from './components/TestModal'
-import { setCookie, getCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.scss'
+import {
+  checkExpressVal,
+  checkNotEmpty,
+  extractLightOfflineObjs,
+  filterGraphData,
+  prefixData,
+  subtrfixGraphData,
+} from './util/check'
 
-export default function Index(props) {
+export default function NewAndOr(props) {
   const {
     andOrRef,
     data,
@@ -41,6 +40,7 @@ export default function Index(props) {
     configVersion = '',
     configType = '',
     nodeType = '',
+    showTips = true,
   } = props
   const isShowTip = getCookie('rsk-nse-andor')
   const datalength = data ? String(data.length) : 0
@@ -90,6 +90,7 @@ export default function Index(props) {
       } else {
         attrResult = await getAttrFeatureV2({
           masterDecisionFlowNo: masterFlowNo,
+          replaceConfigMark: false,
         })
       }
       setOperator(operResult)
@@ -118,6 +119,16 @@ export default function Index(props) {
       //返回的值
       const result = await getData()
       return result
+    },
+    setData: (data) => {
+      //设置数据
+      if (data) {
+        const tmpCondit = JSON.parse(data)
+        if (tmpCondit.conditions?.length > 0) {
+          const tmpData = prefixData(tmpCondit)
+          setCondition(tmpData)
+        }
+      }
     },
   }))
   //添加一行
@@ -151,19 +162,30 @@ export default function Index(props) {
   }
   //编辑行
   const editCondit = (value, type, groupIndex, index) => {
+    debugger
     const newdata = cloneDeep(conditData)
     if (type == 'leftValue') {
       //改了左值，业务处理
-      const leftValue = value ? value.split('-')[1] : ''
+      // const leftValue = value ? value.split('-')[1] : ''
+      const { code, ruleType } = value || {}
       const newrow = {
         ...newdata.conditions[groupIndex]?.conditions[index],
-        leftValue: value,
-        leftType: value ? treeSelectData.map[value]['ruleType'] : '',
+        leftValue: code,
+        leftType: value ? ruleType : '',
         operator: null,
         rightValue: '',
         flagStatus: '',
       }
       newdata.conditions[groupIndex].conditions[index] = newrow
+
+      treeSelectData.map[code] = value
+      setTreeData({
+        list: treeSelectData.list,
+        map: {
+          ...treeSelectData.map,
+          code: value,
+        },
+      })
     }
     if (type == 'operator') {
       //改了运算符，业务处理
@@ -265,7 +287,6 @@ export default function Index(props) {
   }
   const getData = async () => {
     const newdata = filterGraphData(conditData)
-
     if (nodeType == 'ROUTE') {
       // 路由节点加非空json校验
       if (newdata.conditions.length == 0) {
@@ -385,7 +406,13 @@ export default function Index(props) {
 
   return (
     <>
-      <div className={isFullScreen ? 'fullscreen' : ''}>
+      <div
+        className={isFullScreen ? 'fullscreen' : ''}
+        style={
+          {
+            // minWidth: '1150px',
+          }
+        }>
         <div className="df jcsb">
           <div className="tools">
             <Tooltip placement="bottom" title={'切换全屏'}>
@@ -400,7 +427,7 @@ export default function Index(props) {
           <div className="fs16 fwb w90b tar">{calculateCondition()}</div>
         </div>
         <div className="andor_root pr">
-          {renderTips()}
+          {showTips && renderTips()}
           <div className="pl20 mb10 pr">
             {mode == 'exec' && (
               <>
@@ -426,7 +453,21 @@ export default function Index(props) {
                 {conditData.conditions.map((item, index) => {
                   return (
                     <div className="expressItem" key={item.id}>
-                      <div className="df aic pa t5 r0">
+                      {/* 这里是左侧且标识,子元素超过1显示且 */}
+                      {item.conditions.length > 1 && (
+                        <div
+                          className="pa w20  bgcfceac7 h30 pa t17b l-10 cefa907 tac lh30 fwb"
+                          style={{ top: calculateOrHeight(conditData.conditions[index]) }}>
+                          或
+                        </div>
+                      )}
+
+                      <div className="df ml25">
+                        {/* 这里是每行的条件 */}
+                        <div className="w100b">{renderConditItem(item, index)}</div>
+                      </div>
+
+                      <div className="df aic  ">
                         <Input
                           style={{ width: '120px' }}
                           defaultValue={item.alias}
@@ -447,19 +488,6 @@ export default function Index(props) {
                             </a>
                           </div>
                         )}
-                      </div>
-                      {/* 这里是左侧且标识,子元素超过1显示且 */}
-                      {item.conditions.length > 1 && (
-                        <div
-                          className="pa w20  bgcfceac7 h30 pa t17b l-10 cefa907 tac lh30 fwb"
-                          style={{ top: calculateOrHeight(conditData.conditions[index]) }}>
-                          或
-                        </div>
-                      )}
-
-                      <div className="df ml25">
-                        {/* 这里是每行的条件 */}
-                        <div className="w100b">{renderConditItem(item, index)}</div>
                       </div>
                     </div>
                   )

@@ -129,6 +129,7 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
+
             <AuthWrapper auth="B00000158">
               <Col span={8}>
                 <FormItem

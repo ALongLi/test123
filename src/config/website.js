@@ -54,6 +54,37 @@ export const getFraudBaseSite = (env) => {
   }
   return `${site[env]}`
 }
+//qatools
+export const qaToolsSite = (env) => {
+  let site = {
+    dev: `http://qatools.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    fat: `http://qatools.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    uat: `http://qatools.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    pro: 'http://risk.tools.ctripcorp.com/',
+  }
+  return `${site[env]}`
+}
+//权限管理相关
+export const permissionsSite = (env) => {
+  let site = {
+    dev: `http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    fat: `http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    uat: `http://permissions.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    pro: 'http://permissions.risk.ctripcorp.com/',
+  }
+  return `${site[env]}`
+}
+//租户管理相关
+export const tencentSite = (env) => {
+  let site = {
+    dev: `http://tenant.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    fat: `http://tenant.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    uat: `http://tenant.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
+    pro: 'http://tenant.risk.ctripcorp.com/',
+  }
+  return `${site[env]}`
+}
+
 //获取新站点链接
 export const getOpenSite = (type, env) => {
   let url = ''
@@ -65,6 +96,12 @@ export const getOpenSite = (type, env) => {
     url = getConfigInfosec(env)
   } else if (type == 'optimize') {
     url = getOptimizeSite(env)
+  }else if(type=='qatools'){
+    url=qaToolsSite(env)
+  }else if(type=='permission'){
+    url=permissionsSite(env)
+  }else if (type=='tenant'){
+    url=tencentSite(env)
   }
   return url
 }
