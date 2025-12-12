@@ -149,6 +149,7 @@ const Details = (props) => {
     ruleNo: type == 'edit' ? query.ruleNo : '',
     ruleVersion: query.ruleVersion,
   })
+  const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   const [allUserOpt, setAllUserOpt] = useState([])
 
@@ -228,10 +229,12 @@ const Details = (props) => {
     if (type === 'edit') {
       res = await updateFeature({
         ...values,
+        needDSLConvert,
       })
     } else if (type === 'add' || type === 'copy') {
       res = await saveFeature({
         ...values,
+        needDSLConvert,
         fname: values?.fname?.toLowerCase(),
       })
     }
@@ -311,20 +314,27 @@ const Details = (props) => {
    */
   const onCompile = async (value) => {
     const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.fname || form.getFieldValue('fname')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -349,25 +359,35 @@ const Details = (props) => {
    */
   const onTest = async (value) => {
     const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.fname || form.getFieldValue('fname')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
+      needDSLConvert,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          scriptNo: currentScriptNo,
+          needDSLConvert,
         })
         setIsModalVisible(true)
       } else {
@@ -624,6 +644,8 @@ const Details = (props) => {
                     configName={fname}
                     configDesc={desc}
                     configRemark={remark}
+                    needDSLConvert={needDSLConvert}
+                    onDSLConvertChange={setNeedDSLConvert}
                   />
                 </FormItem>
               )

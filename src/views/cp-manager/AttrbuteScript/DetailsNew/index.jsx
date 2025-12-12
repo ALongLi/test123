@@ -217,6 +217,7 @@ const Details = (props) => {
     ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
     ruleVersion: querystring('ruleVersion', location.href),
   })
+  const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
   // 模糊查询属性字典--start
@@ -323,6 +324,7 @@ const Details = (props) => {
 
     let res = await save({
       ...values,
+      needDSLConvert,
       code: type === 'edit' ? details?.code : undefined,
       id: type === 'edit' ? details?.id : undefined,
       multiLevelCategory,
@@ -362,25 +364,65 @@ const Details = (props) => {
     })
   }
   /**
+   * 获取编译参数（用于一键转DSL）
+   * @param {String} scriptBody 编辑器内容
+   * @returns {Promise<Object>} 编译参数
+   */
+  const onGetCompileParams = async (scriptBody) => {
+    const valueType = await form.getFieldValue('attributeDataType')
+    const currentCode = details?.code || form.getFieldValue('attributeCode')
+    const currentScriptNo = currentCode || undefined
+
+    // 先调用 parse 获取 paramDtoList
+    const res = await parse({
+      ...scriptInfo,
+      scriptNo: currentScriptNo,
+      scriptBody,
+      valueType: valueType || null,
+    })
+
+    if (res.code === '0') {
+      // 返回完整的编译参数，和 compile 调用时完全一致
+      return {
+        ...scriptInfo,
+        scriptNo: currentScriptNo,
+        scriptBody,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+        needDSLConvert,
+      }
+    } else {
+      throw new Error(res.message || '解析脚本失败')
+    }
+  }
+
+  /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
   const onCompile = async (value) => {
     const valueType = await form.getFieldValue('attributeDataType')
+    const currentCode = details?.code || form.getFieldValue('attributeCode')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -405,26 +447,36 @@ const Details = (props) => {
    */
   const onTest = async (value) => {
     const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.code || form.getFieldValue('attributeCode')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
+      needDSLConvert,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         // message.success('编译成功!')
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          scriptNo: currentScriptNo,
+          needDSLConvert,
         })
         setIsModalVisible(true)
       } else {
@@ -686,6 +738,9 @@ const Details = (props) => {
                         configDesc={attributeName}
                         configRemark={remark}
                         eventPoint={epNo}
+                        needDSLConvert={needDSLConvert}
+                        onDSLConvertChange={setNeedDSLConvert}
+                        onGetCompileParams={onGetCompileParams}
                       />
                     </FormItem>
                   )
@@ -780,6 +835,9 @@ const Details = (props) => {
                                   configDesc={attributeName}
                                   configRemark={remark}
                                   eventPoint={epNo}
+                                  needDSLConvert={needDSLConvert}
+                                  onDSLConvertChange={setNeedDSLConvert}
+                                  onGetCompileParams={onGetCompileParams}
                                 />
                               </FormItem>
                             )

@@ -30,6 +30,7 @@ import {
   Table,
   message,
   Switch,
+  Checkbox,
 } from 'antd'
 import ProDescriptions from '@ant-design/pro-descriptions'
 
@@ -52,6 +53,7 @@ import * as clogging from '@/utils/clogging'
 import { PageNameEnum } from '@/config/pageName'
 import CompletionLoading from './components/CompletionLoading'
 import AIChatPanel from './components/AIChatPanel'
+import { allSceneNeedDSLConvert, dslReverseConvert } from '@/services/script'
 
 // import { debounce } from '@/utils/common'
 const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id == 'finance'
@@ -429,6 +431,9 @@ export default function CodeEditor(props) {
     configDesc = '', // 配置描述
     configRemark = '', // 配置备注
     eventPoint = '', // CP点
+    needDSLConvert = false,
+    onDSLConvertChange,
+    onGetCompileParams, // 获取编译参数的函数，用于一键转DSL
   } = props
   console.log('props', props)
   const { dataSource } = side
@@ -451,6 +456,8 @@ export default function CodeEditor(props) {
   const editorRef = useRef(null)
   const rootRef = useRef(null)
   const originalScriptRef = useRef(null)
+
+  const [showDSLCheckbox, setShowDSLCheckbox] = useState(false)
 
   const [diffState, setDiffState] = useSetState({
     original: '',
@@ -590,6 +597,32 @@ export default function CodeEditor(props) {
       console.log('卸载')
     }
   }, [])
+
+  useAsyncEffect(async () => {
+    try {
+      // DSL功能仅对金融租户开放
+      if (!isFinanceTenant) {
+        setShowDSLCheckbox(false)
+        return
+      }
+      const res = await allSceneNeedDSLConvert()
+      if (res.code === '0' && res.body && Array.isArray(res.body)) {
+        // 兼容大小写
+        const supportedScenes = res.body.map((s) => s.toLowerCase())
+        if (supportedScenes.includes(historyType?.toLowerCase())) {
+          setShowDSLCheckbox(true)
+        } else {
+          setShowDSLCheckbox(false)
+        }
+      } else {
+        setShowDSLCheckbox(false)
+      }
+    } catch (error) {
+      console.error('Failed to check DSL convert support', error)
+      setShowDSLCheckbox(false)
+    }
+  }, [historyType])
+
   useAsyncEffect(async () => {
     if (ruleNo) {
       const { body } = await request({
@@ -813,6 +846,43 @@ export default function CodeEditor(props) {
   // }
   const handleTest = () => {
     props?.onTest && props?.onTest(editor.getValue())
+  }
+
+  // 一键转DSL
+  const handleDSLReverseConvert = async () => {
+    if (!onGetCompileParams) {
+      message.warning('未配置编译参数，无法执行一键转DSL')
+      return
+    }
+
+    try {
+      const scriptBody = editor.getValue()
+      const compileParams = await onGetCompileParams(scriptBody)
+      if (!compileParams) {
+        message.warning('获取编译参数失败')
+        return
+      }
+
+      const res = await dslReverseConvert(compileParams)
+      if (res.code === '0' && res.body) {
+        // 替换编辑器内容
+        editor.setValue(res.body)
+        message.success('转换成功')
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '转换失败',
+          content: <pre className="code">{res.message || 'DSL转换失败'}</pre>,
+        })
+      }
+    } catch (error) {
+      console.error('DSL转换错误:', error)
+      Modal.error({
+        width: '50%',
+        title: '转换失败',
+        content: <pre className="code">{error?.message || 'DSL转换失败'}</pre>,
+      })
+    }
   }
   const handleFontSize = (fontSize) => {
     if (editor) {
@@ -1113,6 +1183,20 @@ export default function CodeEditor(props) {
                   </div>
                 )}
 
+                {/* 风控DSL开关 - showDSLCheckbox已包含金融租户判断 */}
+                {showDSLCheckbox && (
+                  <div className="btn-group ml8">
+                    <Tooltip title="风控DSL（实验性功能）" placement="bottom">
+                      <Switch
+                        checked={needDSLConvert}
+                        onChange={(checked) => onDSLConvertChange && onDSLConvertChange(checked)}
+                        checkedChildren="风控DSL"
+                        unCheckedChildren="风控DSL"
+                      />
+                    </Tooltip>
+                  </div>
+                )}
+
                 {/* <div className="btn-group ml8">
                 <Button icon={<FullscreenOutlined />} onClick={fullScreen}></Button>
               </div> */}
@@ -1244,6 +1328,15 @@ export default function CodeEditor(props) {
 
         {showFooter && (
           <div className="text-right operate-container">
+            {/* 一键转DSL按钮 - 仅在showDSLCheckbox为true时显示 */}
+            {showDSLCheckbox && (
+              <Button
+                onClick={handleDSLReverseConvert}
+                id="btnDSLReverseConvert"
+                style={{ marginRight: '10px' }}>
+                一键转DSL
+              </Button>
+            )}
             <Button
               icon={<SettingOutlined />}
               onClick={handleCompile}
