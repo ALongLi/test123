@@ -145,6 +145,7 @@
         // Markdown 样式
         p {
             margin: 0 0 8px 0;
+            white-space: pre-wrap;
 
             &:last-child {
                 margin-bottom: 0;

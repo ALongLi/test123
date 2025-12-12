@@ -18,6 +18,8 @@ const getDefaultImg = (event) => {
     event.target.src = '/img/default-user.jpg'
 }
 
+import { getQConfig } from '@/services/common'
+
 const AIChatPanel = ({ visible, onClose, editorInstance }) => {
     const [messages, setMessages] = useState([])
     const [inputValue, setInputValue] = useState('')
@@ -38,13 +40,46 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
             const savedMessages = sessionStorage.getItem('ai_chat_messages')
             const savedConversationId = sessionStorage.getItem('ai_chat_conversation_id')
 
-            if (savedMessages) {
+            const initChat = async () => {
+                let history = []
                 try {
-                    setMessages(JSON.parse(savedMessages))
+                    if (savedMessages) {
+                        history = JSON.parse(savedMessages)
+                    }
                 } catch (e) {
                     console.error('解析对话历史失败:', e)
                 }
+
+                if (history && history.length > 0) {
+                    setMessages(history)
+                } else {
+                    try {
+                        const res = await getQConfig('ai_welcome', 'json')
+                        // 兼容 code 为数字 0 或字符串 '0'
+                        if (res && (res.code === 0 || res.code === '0') && res.data && res.data.description) {
+                            setMessages([{
+                                role: 'assistant',
+                                content: res.data.description,
+                                timestamp: Date.now()
+                            }])
+                            return
+                        }
+                    } catch (e) {
+                        console.error('获取欢迎语失败:', e)
+                    }
+
+                    // 如果获取失败，则显示默认欢迎语
+                    const defaultWelcomeContent = `# 风控策略小助手使用指南\n\n您好！我是风控策略小助手，我能帮您完成以下任务：\n\n## 🔍 检索已有配置\n例如，您可以问我：\n“查找与‘同卡不同入住人’相关的特征”\n“搜索‘手机号对应国家码属性’的属性”\n\n## 📝 生成策略脚本或特征代码\n例如，您可以对我说：\n“帮我生成一个‘用户7天内登录次数’的特征脚本”\n\n## 🛠 调试与纠正脚本错误\n请粘贴您的代码片段和报错信息，例如：\n“下面代码编译报错了，请帮我修正：\n【粘贴代码】\n报错信息：\n【粘贴错误】”\n\n“这段脚本运行不对，帮我看看哪里有问题：\n【粘贴代码】”`
+
+                    setMessages([{
+                        role: 'assistant',
+                        content: defaultWelcomeContent,
+                        timestamp: Date.now()
+                    }])
+                }
             }
+
+            initChat()
 
             if (savedConversationId) {
                 setConversationId(savedConversationId)
