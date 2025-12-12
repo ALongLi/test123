@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-28 10:29:49
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-12-12 10:31:17
+ * @LastEditTime: 2025-12-12 13:59:44
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideInput.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -18,7 +18,7 @@ const { Option } = Select
 const WideInput = ({ value, onChange, tableObj, recordKey, attrFeature, columnsData }) => {
   const handSelectVal = (obj, index) => {
     console.log('obj选择特征----', obj)
-    console.log('value选择特征----', obj.value, obj.ruleType)
+    console.log('obj选择特征值----', obj.value, obj.ruleType)
     
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
