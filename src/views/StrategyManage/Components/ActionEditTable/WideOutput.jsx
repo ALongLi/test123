@@ -2,16 +2,7 @@
  * @Author: binbinyu
  * @Date: 2025-07-17 17:13:27
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-12-12 10:33:26
- * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.jsx
- * @Description: 
- * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
- */
-/*
- * @Author: binbinyu
- * @Date: 2025-04-03 17:08:12
- * @LastEditors: binbinyu
- * @LastEditTime: 2025-12-12 10:28:46
+ * @LastEditTime: 2025-12-12 13:58:48
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
