@@ -1,13 +1,22 @@
 /*
  * @Author: binbinyu
- * @Date: 2025-04-03 17:08:12
+ * @Date: 2025-07-17 17:13:27
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-05-28 15:40:31
- * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.tsx
+ * @LastEditTime: 2025-12-12 10:33:26
+ * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.jsx
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
  */
-import React, { useRef, useState, useEffect } from 'react'
+/*
+ * @Author: binbinyu
+ * @Date: 2025-04-03 17:08:12
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2025-12-12 10:28:46
+ * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideOutput.jsx
+ * @Description: 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
+import React from 'react'
 import { Col, Row, Select, Form, Input } from 'antd'
 import LeftInput from '@/components/LeftInput'
 import './VarInput.ctc.css'
@@ -15,55 +24,73 @@ import { ProFormDependency } from '@ant-design/pro-form'
 
 const { Option } = Select
 
-interface IVarParam {
-  columnName?: string
-  columnValue?: string
-  columnValueType?: string
-  splitKey?: boolean
-}
-
-const WideOutput: React.FC<{
-  value?: IVarParam[]
-  onChange?: (value: IVarParam[]) => void
-  tableObj: any
-  recordKey: string
-  attrFeature: any
-  columnsData: any
-  isDelete:string
-}> = ({ value, onChange, tableObj, recordKey, attrFeature, columnsData,isDelete }) => {
-  const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
-    value[index].columnValue = obj.value
-    value[index].columnValueType = obj.ruleType
-    onChange(value)
-  }
-  const handSelectName = (val: string, index: number) => {
-    value[index].columnName = val
-    onChange(value)
-  }
-
-  const handSelectType = (val: string, index: number) => {
-    value[index].outputType = val
-    if (val == 'constant') {
-      value[index].columnValueType = 'RAW'
+const WideOutput = ({ value, onChange, tableObj, recordKey, attrFeature, isDelete }) => {
+  const handSelectVal = (obj, index) => {
+    console.log('obj选择特征出参----', obj)
+    
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
+    // 创建新对象，避免直接修改原对象
+    newValue[index] = {
+      ...newValue[index],
+      columnValue: obj.value,
+      columnValueType: obj.ruleType
     }
-    value[index].columnValue = ''
-
-    onChange(value)
+    
+    onChange(newValue)
   }
 
-  const handInputVal = ({ target: { value: val }, index: number }) => {
-    value[index].columnValue = val
-    value[index].columnValueType = 'RAW'
-    onChange(value)
+  const handSelectName = (val, index) => {
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
+    // 创建新对象，避免直接修改原对象
+    newValue[index] = {
+      ...newValue[index],
+      columnName: val
+    }
+    
+    onChange(newValue)
   }
+
+  const handSelectType = (val, index) => {
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
+    // 创建新对象，避免直接修改原对象
+    newValue[index] = {
+      ...newValue[index],
+      outputType: val,
+      columnValueType: val === 'constant' ? 'RAW' : newValue[index].columnValueType,
+      columnValue: ''
+    }
+
+    onChange(newValue)
+  }
+
+  const handInputVal = (e, index) => {
+    const val = e.target.value
+    
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
+    // 创建新对象，避免直接修改原对象
+    newValue[index] = {
+      ...newValue[index],
+      columnValue: val,
+      columnValueType: 'RAW'
+    }
+    
+    onChange(newValue)
+  }
+
   const tableView = () => {
     const { outputs = [] } = tableObj
     return (
       <Form.List name={[recordKey, 'outputs']}>
-        {(fields, { add, remove }, { errors }) => {
-          
-          return  isDelete != 'isDelete'? (
-           
+        {(fields) => {
+          return isDelete !== 'isDelete' ? (
             <>
               {fields?.map((field, index) => (
                 <Row key={field.key}>
@@ -77,7 +104,7 @@ const WideOutput: React.FC<{
                         showSearch
                         disabled={isDelete === 'isDelete'}
                         onChange={(val) => handSelectName(val, index)}>
-                        {outputs?.map((colItem: { columnName: React.Key; desc: any }) => (
+                        {outputs?.map((colItem) => (
                           <Option key={colItem.columnName} value={colItem.columnName}>
                             {colItem.columnName + '(' + colItem.desc + ')'}
                           </Option>
@@ -89,11 +116,10 @@ const WideOutput: React.FC<{
                     <Form.Item
                       {...field}
                       name={[field.name, 'outputType']}
-                      rules={isDelete === 'isDelete'? [{ required: false}] : [{ required: true, message: '此项为必填项' }]}>
+                      rules={isDelete === 'isDelete' ? [{ required: false }] : [{ required: true, message: '此项为必填项' }]}>
                       <Select
                         placeholder="请选择"
                         showSearch
-                        // disabled
                         options={[
                           {
                             label: '变量',
@@ -105,8 +131,8 @@ const WideOutput: React.FC<{
                           },
                         ]}
                         onChange={(val) => handSelectType(val, index)}
-                        disabled={isDelete === 'isDelete'}
-                        ></Select>
+                        disabled={isDelete === 'isDelete'}>
+                      </Select>
                     </Form.Item>
                   </Col>
 
@@ -114,16 +140,14 @@ const WideOutput: React.FC<{
                     <ProFormDependency name={[[recordKey, 'outputs', field.name]]}>
                       {({ ...rest }) => {
                         const type = rest[recordKey]['outputs'][field.name]['outputType']
-                        if (type == 'variable') {
+                        if (type === 'variable') {
                           return (
                             <Form.Item
                               {...field}
-                              name={[field.name, 'columnValue']}
-                              
-                              >
+                              name={[field.name, 'columnValue']}>
                               <LeftInput
                                 attrFeature={attrFeature}
-                                onChange={(val: any) => handSelectVal(val, index)}
+                                onChange={(val) => handSelectVal(val, index)}
                                 disabled={isDelete === 'isDelete'}
                               />
                             </Form.Item>
@@ -132,12 +156,10 @@ const WideOutput: React.FC<{
                           return (
                             <Form.Item
                               {...field}
-                              name={[field.name, 'columnValue']}
-                             
-                              >
+                              name={[field.name, 'columnValue']}>
                               <Input
                                 placeholder="请输入常量值"
-                                onChange={(val: any) => handInputVal(val, index)}
+                                onChange={(e) => handInputVal(e, index)}
                                 disabled={isDelete === 'isDelete'}
                               />
                             </Form.Item>
@@ -146,11 +168,10 @@ const WideOutput: React.FC<{
                       }}
                     </ProFormDependency>
                   </Col>
-                
                 </Row>
               ))}
             </>
-          ) :('')
+          ) : ('')
         }}
       </Form.List>
     )
@@ -160,3 +181,4 @@ const WideOutput: React.FC<{
 }
 
 export default WideOutput
+
