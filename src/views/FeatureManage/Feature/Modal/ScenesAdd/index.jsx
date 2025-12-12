@@ -67,7 +67,11 @@ function CreateForm(props) {
           //   ...demandFormValues,
           // }}
           {...formLayout}>
-          <FormItem label="操作类型:" name="operationType" initialValue={operationType} rules={[{ required: true, message: '请选择操作类型' }]}>
+          <FormItem
+            label="操作类型:"
+            name="operationType"
+            initialValue={operationType}
+            rules={[{ required: true, message: '请选择操作类型' }]}>
             <Select
               placeholder="请选择操作类型"
               onChange={async (val) => {
@@ -86,15 +90,18 @@ function CreateForm(props) {
                     const res = await getAllScenesInCp({ epNo })
                     if (res?.code === '0') {
                       const body = res?.body || []
-                      const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: `${it.key}-${it.value}` }))
+                      const list = (body || []).map((it) => ({
+                        key: it.key,
+                        value: it.key,
+                        label: `${it.key}-${it.value}`,
+                      }))
                       setScenes({ list, map: {} })
                     } else {
                       setScenes({ list: [], map: {} })
                     }
                   }
                 }
-              }}
-            >
+              }}>
               <Select.Option value="add">批量添加场景</Select.Option>
               <Select.Option value="remove">场景一键移除</Select.Option>
             </Select>
@@ -125,7 +132,11 @@ function CreateForm(props) {
                     const res = await getAllScenesInCp({ epNo: value })
                     if (res?.code === '0') {
                       const body = res?.body || []
-                      const list = (body || []).map((it) => ({ key: it.key, value: it.key, label: `${it.key}-${it.value}` }))
+                      const list = (body || []).map((it) => ({
+                        key: it.key,
+                        value: it.key,
+                        label: `${it.key}-${it.value}`,
+                      }))
                       setScenes({ list, map: {} })
                     } else {
                       setScenes({ list: [], map: {} })
@@ -149,9 +160,12 @@ function CreateForm(props) {
               <FormItem
                 label="新增场景:"
                 name="targetScene"
-                rules={[{ required: true, message: '请选择新增场景' }]}
-              >
-                <Select placeholder="请选择新增场景" showSearch style={{ width: '100%' }} allowClear>
+                rules={[{ required: true, message: '请选择新增场景' }]}>
+                <Select
+                  placeholder="请选择新增场景"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear>
                   {scenes?.list?.map((v) => {
                     return (
                       <Option key={v.key} value={v.value}>
@@ -164,14 +178,12 @@ function CreateForm(props) {
               <FormItem
                 label="合入场景:"
                 name="sourceScene"
-                rules={[{ required: true, message: '请选择合入场景' }]}
-              >
+                rules={[{ required: true, message: '请选择合入场景' }]}>
                 <Select
                   placeholder="请选择合入场景"
                   showSearch
                   style={{ width: '100%' }}
-                  allowClear
-                >
+                  allowClear>
                   {scenes?.list?.map((v) => {
                     return (
                       <Option key={v.key} value={v.value}>
@@ -184,8 +196,7 @@ function CreateForm(props) {
               <FormItem
                 name="attributeCodes"
                 label="导入属性"
-                rules={[{ required: true, message: '输入要添加的属性名，英文逗号分割' }]}
-              >
+                rules={[{ required: true, message: '输入要添加的属性名，英文逗号分割' }]}>
                 <TextArea placeholder="输入要添加的属性名,英文逗号分割" rows={4} />
               </FormItem>
             </>
@@ -195,8 +206,7 @@ function CreateForm(props) {
               <FormItem
                 label="选择场景:"
                 name="scene"
-                rules={[{ required: true, message: '请选择要移除的场景' }]}
-              >
+                rules={[{ required: true, message: '请选择要移除的场景' }]}>
                 <Select placeholder="请选择场景" showSearch style={{ width: '100%' }} allowClear>
                   {scenes?.list?.map((v) => {
                     return (
@@ -235,6 +245,7 @@ function CreateForm(props) {
       centered={true}
       width={600}
       bodyStyle={{ padding: '10px 10px' }}
+      destroyOnHidden={true}
       destroyOnClose={true}
       maskClosable={false}
       open={scenesAddVisible}
@@ -247,7 +258,9 @@ function CreateForm(props) {
         onCancel()
       }}
       footer={renderFooter()}>
-      <Spin spinning={submitting} tip={operationType === 'remove' ? '生成发布单中...' : '处理中...'}>
+      <Spin
+        spinning={submitting}
+        tip={operationType === 'remove' ? '生成发布单中...' : '处理中...'}>
         {renderContent()}
       </Spin>
     </Modal>

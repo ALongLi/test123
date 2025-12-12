@@ -3,11 +3,16 @@ import { Form, Button, Select, DatePicker, message, Space, Input, Tag } from 'an
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import ModalTable from '../../Modal/VerityTable'
-import { mark, valid, getVerifyActionKeyOptions, getValidList,
-  getDimensionsList,skip
+import {
+  mark,
+  valid,
+  getVerifyActionKeyOptions,
+  getValidList,
+  getDimensionsList,
+  skip,
 } from '@/services/counter'
 import { useSelector } from 'react-redux'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { useSetState } from 'ahooks'
 import './index.scss'
 const formItemLayout = {
@@ -28,10 +33,10 @@ const { Option } = Select
 
 function disabledDate(current) {
   // Can not select days after today and today
-  return current && current > moment().endOf('day')
+  return current && current > dayjs().endOf('day')
 }
 const Index = (props) => {
-  const { details,ruleNo, ruleVersion } = props
+  const { details, ruleNo, ruleVersion } = props
   const actionRef = useRef()
   const [form] = Form.useForm()
   const [table, setTable] = useSetState({
@@ -44,7 +49,7 @@ const Index = (props) => {
   })
   const [list, setList] = useState({ columns: [], dataSource: [] })
   const [isModalVisible, setIsModalVisible] = useState(false)
-  const  [dimensionsList, setDimensionsList] = useState([])
+  const [dimensionsList, setDimensionsList] = useState([])
   useEffect(() => {
     ;(async () => {
       if (!details?.flowName) return
@@ -60,17 +65,15 @@ const Index = (props) => {
           actionKeyOptions: res.body,
         })
       }
-      if(dimensionsRes.code === '0'){
+      if (dimensionsRes.code === '0') {
         setDimensionsList(dimensionsRes.body)
       }
     })()
-    
   }, [details?.flowName])
   useEffect(() => {
     queryValidList()
-    
   }, [])
-  const  principalOptions = dimensionsList?.map((item,index) => {
+  const principalOptions = dimensionsList?.map((item, index) => {
     return {
       dataIndex: item,
       title: item,
@@ -99,7 +102,7 @@ const Index = (props) => {
       title: '操作人',
       ellipsis: true,
     },
- 
+
     ...principalOptions,
     {
       dataIndex: 'timeEnd',
@@ -186,30 +189,30 @@ const Index = (props) => {
       await queryValidList()
     }
   }
-  const onSkip=async()=>{
+  const onSkip = async () => {
     let res = await skip({
-      flowName:ruleNo,
-      ruleVersion
+      flowName: ruleNo,
+      ruleVersion,
     })
     if (res.code === '0') {
       message.success('验证成功')
       await queryValidList()
-    }else{
+    } else {
       message.error(res.message)
     }
   }
   // 查询
   const onFinish = async (values) => {
-    console.log('values--',values)
-    const {actionKey,platform,endTime,...params} = values || {}
-  
+    console.log('values--', values)
+    const { actionKey, platform, endTime, ...params } = values || {}
+
     const hide = message.loading('正在查询')
 
     let res = await valid({
-      actionKey:actionKey,
+      actionKey: actionKey,
       platform: platform,
       params: params,
-      endTime: values?.endTime ? moment(values?.endTime).format('YYYY-MM-DD HH:mm:ss') : '',
+      endTime: values?.endTime ? dayjs(values?.endTime).format('YYYY-MM-DD HH:mm:ss') : '',
       flowName: details?.flowName,
       flowDesc: details?.flowDesc,
     })
@@ -229,15 +232,17 @@ const Index = (props) => {
       ruleVersion,
     })
     if (res.code === '0') {
-      const result = res?.body?.map(item => {
-       
-        const principalObj = item?.principal ? JSON.parse(item.principal) : {};
-       
-        return Object.keys(principalObj)?.reduce((acc, key) => {
-            acc[key] = principalObj?.[key] || '';
-            return acc;
-        }, { ...item }); 
-      });
+      const result = res?.body?.map((item) => {
+        const principalObj = item?.principal ? JSON.parse(item.principal) : {}
+
+        return Object.keys(principalObj)?.reduce(
+          (acc, key) => {
+            acc[key] = principalObj?.[key] || ''
+            return acc
+          },
+          { ...item }
+        )
+      })
       setTable({
         data: result || [],
         loading: false,
@@ -303,17 +308,16 @@ const Index = (props) => {
           rules={[{ required: false, message: '请输入' }]}>
           <Input placeholder="多个用逗号隔开,为空查询最近200条" />
         </Form.Item> */}
-        {dimensionsList?.map((item,index) => {
+        {dimensionsList?.map((item, index) => {
           return (
             <Form.Item
               key={index}
               label={item}
               name={item}
               rules={[{ required: false, message: '请输入' }]}>
-              <Input placeholder="多个用逗号隔开,为空查询最近200条"/>
+              <Input placeholder="多个用逗号隔开,为空查询最近200条" />
             </Form.Item>
           )
-
         })}
         <Form.Item
           label="统计截止时间"

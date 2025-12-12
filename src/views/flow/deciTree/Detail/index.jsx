@@ -184,7 +184,7 @@ function Detail(props) {
       </div>
     )
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       // 选择器
       let select = {}
       const result = await getSelectorList()
@@ -246,7 +246,7 @@ function Detail(props) {
     })
   }, [])
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if ((details && details?.epNos && details?.epNos?.length > 0) || selectNos) {
         const res = await getDetailByEpNo({ epNo: details?.epNos?.[0] || selectNos })
         const { code, body, message: msg } = res || { code: '', body: {} }
@@ -1068,12 +1068,13 @@ function Detail(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}
-      // bodyStyle={{ paddingBottom: 80 }}
-      // extra={
-      // }
+        // bodyStyle={{ paddingBottom: 80 }}
+        // extra={
+        // }
       >
         <Form
           ref={drawFormRef}
@@ -1122,6 +1123,7 @@ function Detail(props) {
       <Drawer
         title={<b>决策节点详情</b>}
         width={'50%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={deciVisible}>
@@ -1264,7 +1266,14 @@ function Detail(props) {
                 showSearch
                 treeNodeFilterProp="title"
                 allowClear
-                dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                styles={{
+                  popup: {
+                    root: {
+                      maxHeight: 400,
+                      overflow: 'auto',
+                    },
+                  },
+                }}
                 treeData={treeData}
                 placeholder="请选择决策码"
                 multiple

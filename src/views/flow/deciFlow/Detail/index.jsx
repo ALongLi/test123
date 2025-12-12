@@ -34,7 +34,7 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import { dataTypeMap, NODE_NAME_TYPE, layout2, customLayout } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import { compareNodeData,updateBusiData } from '@/utils/flow'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
 import IndicatorImport from './IndicatorImport/importIndex'
 import { getNewEnumMap } from '@/utils'
 import './index.ctc.css'
@@ -209,7 +209,7 @@ function Detail(props) {
         },
       })
       setFlow(flow)
-      updateBusiData(flow,nodeDetail)
+      updateBusiData(flow, nodeDetail)
     })()
   }, [])
 
@@ -423,7 +423,7 @@ function Detail(props) {
     })
     const param = {
       ...values,
-      epNos:values?.epNos ? [values?.epNos] : [],
+      epNos: values?.epNos ? [values?.epNos] : [],
       ...flowParam,
       flowGraphJson: JSON.stringify(flowData),
       decisionIndicators: indiList,
@@ -466,7 +466,7 @@ function Detail(props) {
     window.open(`/flow/deciTree/details?ruleNo=${param.treeNo}&type=edit`)
   }
   const deciFlowChange = async (value) => {
-    console.log("1111",value)
+    console.log('1111', value)
     const res = await deciTreeDetail({
       treeNo: value,
       ruleVersion: '',
@@ -611,7 +611,7 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
-          epNos:details?.epNos ? details?.epNos?.join() : undefined,
+          epNos: details?.epNos ? details?.epNos?.join() : undefined,
           comment: '',
         }}>
         <Card title="基础信息(主决策流)">
@@ -779,6 +779,7 @@ function Detail(props) {
       <Drawer
         title="决策子流节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}>
@@ -843,6 +844,7 @@ function Detail(props) {
       <Drawer
         title={<b>识别集节点详情</b>}
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={recogniVisible}>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Input, Row, Button, InputNumber } from 'antd'
+import { Input, Row, Button, InputNumber, Space } from 'antd'
 
 // const arr:number[] = []
 const DecisionScore: React.FC<{
@@ -20,7 +20,7 @@ const DecisionScore: React.FC<{
   }, [value])
   return (
     <Row>
-      <Input.Group compact>
+      <Space.Compact>
         {/* {inputValue?.[0]} */}
         <InputNumber
           style={{ width: '30%' }}
@@ -36,7 +36,7 @@ const DecisionScore: React.FC<{
           value={inputValue?.[1]}
           onChange={(val) => handleInputChange(val, 1)}
         />
-      </Input.Group>
+      </Space.Compact>
     </Row>
   )
 }

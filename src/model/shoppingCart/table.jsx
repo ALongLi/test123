@@ -69,6 +69,12 @@ const columns = [
                 </a>
               </Button>
             </AuthWrapper>
+
+            <Button type="primary" size="small">
+              <a className="diff" name="diff" rel="noreferrer">
+                差异比较
+              </a>
+            </Button>
           </Space>
         </div>
       )
@@ -128,6 +134,8 @@ const columnsNSE = [
   {
     title: '操作',
     key: 'action',
+    width: 200,
+
     render: (text, record) => {
       return (
         <div className="w120">
@@ -144,6 +152,12 @@ const columnsNSE = [
                 </a>
               </Button>
             </AuthWrapper>
+
+            <Button type="primary" size="small">
+              <a className="diff" name="diff" rel="noreferrer">
+                差异比较
+              </a>
+            </Button>
           </Space>
         </div>
       )

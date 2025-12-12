@@ -6,9 +6,8 @@ import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
 import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
 
-
 import { useLocalStorageState } from 'ahooks'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
@@ -34,67 +33,49 @@ const quickOptions = [
   {
     key: '24h',
     label: '24小时',
-    getRange: () => [
-      moment().subtract(24, 'hours'),
-      moment()
-    ]
+    getRange: () => [dayjs().subtract(24, 'hours'), dayjs()],
   },
   {
     key: '7d',
     label: '7天',
-    getRange: () => [
-      moment().subtract(7, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().subtract(7, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '30d',
     label: '30天',
-    getRange: () => [
-      moment().subtract(30, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().subtract(30, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '90d',
     label: '90天',
-    getRange: () => [
-      moment().subtract(90, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().subtract(90, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'today',
     label: '今天',
-    getRange: () => [
-      moment().subtract(0, 'days').startOf('day'),
-      moment().endOf('day')
-    ]
+    getRange: () => [dayjs().subtract(0, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'yesterday',
     label: '昨天',
     getRange: () => [
-      moment().subtract(1, 'days').startOf('day'),
-      moment().subtract(1, 'days').endOf('day')
-    ]
+      dayjs().subtract(1, 'days').startOf('day'),
+      dayjs().subtract(1, 'days').endOf('day'),
+    ],
   },
   {
     key: 'currentMonth',
     label: '本月',
-    getRange: () => [
-      moment().startOf('month'),
-      moment().endOf('month')
-    ]
+    getRange: () => [dayjs().startOf('month'), dayjs().endOf('month')],
   },
   {
     key: 'lastMonth',
     label: '上月',
     getRange: () => [
-      moment().subtract(1, 'months').startOf('month'),
-      moment().subtract(1, 'months').endOf('month')
-    ]
-  }
+      dayjs().subtract(1, 'months').startOf('month'),
+      dayjs().subtract(1, 'months').endOf('month'),
+    ],
+  },
 ]
 
 function Index({ roles, tenantDomain }) {
@@ -134,9 +115,8 @@ function Index({ roles, tenantDomain }) {
   const [cpQuery, setCPQuery] = useState([])
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
-  const startTime =
-    urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
-  const endTime = urlState?.dateRange?.[1] || moment().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
+  const startTime = urlState?.dateRange?.[0] || dayjs().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
+  const endTime = urlState?.dateRange?.[1] || dayjs().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
   const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
@@ -145,10 +125,9 @@ function Index({ roles, tenantDomain }) {
   })
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
-  const [scenarioEnum, setScenarioEnum] = useState([])//场景枚举
+  const [scenarioEnum, setScenarioEnum] = useState([]) //场景枚举
   const [timePreRangeOpt, setTimimePreRangeOpt] = useState('today')
   const [pickerOpen, setPickerOpen] = useState(false)
-
 
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
@@ -199,10 +178,12 @@ function Index({ roles, tenantDomain }) {
         onChange: async (value) => {
           formRef?.current?.resetFields()
           //切换时清除下columnsState, 我们这版本不支持方法：actionRef.current.resetColumnsState(); 直接清除localstroage
-          localStorage.removeItem('customDecisionColumnsState');
-          setColumnsStateMap( {name: {
-            show: false,
-          }})
+          localStorage.removeItem('customDecisionColumnsState')
+          setColumnsStateMap({
+            name: {
+              show: false,
+            },
+          })
           formRef?.current?.setFieldsValue({
             eventPoint: value,
           })
@@ -228,7 +209,11 @@ function Index({ roles, tenantDomain }) {
             }
 
             //获取场景枚举
-            const { code: sceneCode, body: sceneBody, message: msg } = await getAllScenesInCp({ epNo: value })
+            const {
+              code: sceneCode,
+              body: sceneBody,
+              message: msg,
+            } = await getAllScenesInCp({ epNo: value })
             sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
           } else {
             setShowSceneCol(false)
@@ -445,19 +430,19 @@ function Index({ roles, tenantDomain }) {
       title: '时间',
       dataIndex: 'dateRange',
       valueType: 'dateTimeRange',
-      //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
+      //initialValue:[dayjs('00:00:00', 'HH:mm:ss'), dayjs('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
 
       fieldProps: {
         showTime: {
-          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+          defaultValue: [dayjs('00:00:00', 'HH:mm:ss'), dayjs('23:59:59', 'HH:mm:ss')],
         },
-        allowClear:true,
+        allowClear: true,
         open: pickerOpen,
         onOpenChange: (open) => setPickerOpen(open),
         renderExtraFooter: () => (
           <div style={{ padding: '8px', display: 'flex', flexWrap: 'wrap', maxWidth: '250px' }}>
-            {quickOptions.map(opt => (
+            {quickOptions.map((opt) => (
               <Tag.CheckableTag
                 key={opt.key}
                 checked={timePreRangeOpt === opt.key}
@@ -475,18 +460,16 @@ function Index({ roles, tenantDomain }) {
                   padding: '4px 8px',
                   borderRadius: 4,
                   marginBottom: '6px',
-                  marginRight: '8px'
-                }}
-              >
+                  marginRight: '8px',
+                }}>
                 {opt.label}
               </Tag.CheckableTag>
             ))}
           </div>
         ),
-        onCalendarChange: (dates) => {
-          setTimimePreRangeOpt(null) //预设范围高亮清空
-        }
-
+        // onCalendarChange: (dates) => {
+        //   // setTimimePreRangeOpt(null) //预设范围高亮清空
+        // },
       },
       formItemProps: {
         rules: [
@@ -499,7 +482,6 @@ function Index({ roles, tenantDomain }) {
       initialValue: [startTime, endTime],
     },
   ]
-
 
   if (platform == platformEnum.NSE) {
     staticColumns.push(
@@ -665,7 +647,9 @@ function Index({ roles, tenantDomain }) {
           setCPQuery([])
         }
         //如果url中有cp点值，那么获取场景枚举
-        const { code: sceneCode, body: sceneBody } = await getAllScenesInCp({ epNo: urlState?.eventPoint })
+        const { code: sceneCode, body: sceneBody } = await getAllScenesInCp({
+          epNo: urlState?.eventPoint,
+        })
         sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody)) : null
       }
     })()
@@ -754,6 +738,11 @@ function Index({ roles, tenantDomain }) {
           formRef={formRef}
           form={{
             ignoreRules: false,
+            onValuesChange: (changedValues) => {
+              if (changedValues.dateRange) {
+                setTimimePreRangeOpt(null)
+              }
+            },
           }}
           beforeSearchSubmit={(params) => {
             //统一去除空格

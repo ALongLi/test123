@@ -63,7 +63,8 @@ function Import(props) {
       open={importVisible}
       onOk={handleSubmit}
       width={900}
-      destroyOnClose
+      destroyOnHidden={true}
+      destroyOnClose={true}
       onCancel={() => {
         setImportVisible(false)
       }}>

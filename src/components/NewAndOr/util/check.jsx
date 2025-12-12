@@ -1,5 +1,5 @@
 import { treePrefixEnum } from '@/config/common'
-import { getAttrFeatureV2, getAttrFeatureOnlyUse } from '@/services/graph/andOrNew'
+import { getAttrFeatureOnlyUse } from '@/services/graph/andOrNew'
 
 export const checkNotEmpty = (data, operatorData) => {
   let isNotEmpty = true

@@ -108,10 +108,7 @@ function TableList(props) {
     //获取决策分结果
     if (value) {
       //获取场景枚举
-      const {
-        code: sceneCode,
-        body: sceneBody,
-      } = await getAllScenesInCp({ epNo: value })
+      const { code: sceneCode, body: sceneBody } = await getAllScenesInCp({ epNo: value })
       sceneCode == '0' ? setScenarioEnum(getEnumList(sceneBody, 'key')) : null
     } else {
       // setShowSceneCol(false)
@@ -566,6 +563,7 @@ function TableList(props) {
               // form={form}
               autoFocusFirstInput
               modalProps={{
+                destroyOnHidden: true,
                 destroyOnClose: true,
                 onCancel: () => console.log('run'),
               }}
@@ -766,7 +764,12 @@ function TableList(props) {
           setScenesAddVisible(false)
         }}
       />
-      <Modal title="场景批量操作结果" open={isTipTable} onCancel={handleTipsModal} footer={null} width={1200}>
+      <Modal
+        title="场景批量操作结果"
+        open={isTipTable}
+        onCancel={handleTipsModal}
+        footer={null}
+        width={1200}>
         <div
           style={{
             maxHeight: '60vh',

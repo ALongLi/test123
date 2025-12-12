@@ -166,7 +166,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息(选择器)" bordered={false}>
+      <Card title="基本信息(选择器)" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -183,8 +183,8 @@ function DetailsView(props) {
             {
               title: '场景',
               dataIndex: 'sceneCodes',
-              render: (value) => {
-                return <span>{value?.join(',')}</span>
+              render: (value, { sceneCodes = [] }) => {
+                return <span>{sceneCodes?.join(',')}</span>
               },
             },
             {
@@ -225,6 +225,7 @@ function DetailsView(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}>
@@ -273,6 +274,7 @@ function DetailsView(props) {
       <Drawer
         title="主决策流节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={flowVisible}>

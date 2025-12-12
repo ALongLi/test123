@@ -575,6 +575,7 @@ function Detail(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}>
@@ -626,6 +627,7 @@ function Detail(props) {
       <Drawer
         title="主决策流节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={flowVisible}>

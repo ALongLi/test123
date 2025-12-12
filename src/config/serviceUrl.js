@@ -2,7 +2,6 @@ import * as nse from './serviceUrl-nse'
 import * as vl from './serviceUrl-vl'
 import { platform, platformEnum } from '@/utils'
 import { getEnvMap } from '@/utils/env'
-import { querystring } from '@ctrip/nfes-util'
 let getFetchUrl, isOldEngine
 
 /**

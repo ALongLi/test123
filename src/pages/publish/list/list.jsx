@@ -25,9 +25,12 @@ import {
 import { batchUploadFile } from '@/utils/file'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, Radio, Select, Spin, Table } from 'antd'
+import { Button, Card, Input, Radio, Select, Spin, Table } from 'antd'
 const { TextArea } = Input
-
+import MarkDown from 'react-markdown'
+import rehypeHighlight from 'rehype-highlight' // 代码高亮
+import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
+import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import AuthWrapper from '@/components/AuthWrapper'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
@@ -1740,9 +1743,22 @@ class List extends MyBasePage {
 
               {reportContent?.summaryReport?.totalCount > 0 && (
                 <>
-                  <ByPassRes reportData={reportContent} radioValue={'CTRIP'} />
-
-                  <ByPassRes reportData={reportContent} radioValue={'TRIP'} />
+                  {/* <ByPassRes reportData={reportContent} radioValue={'CTRIP'} /> */}
+                  <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
+                    <MarkDown
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+                      {reportContent.shaSiteReport.richText}
+                    </MarkDown>
+                  </Card>
+                  <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
+                    <MarkDown
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+                      {reportContent.sgpSiteReport.richText}
+                    </MarkDown>
+                  </Card>
+                  {/* <ByPassRes reportData={reportContent} radioValue={'TRIP'} /> */}
                 </>
               )}
 

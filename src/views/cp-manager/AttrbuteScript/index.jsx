@@ -20,7 +20,6 @@ import {
   exportExcel,
   queryPageList,
 } from '@/services/cp-manager/attrbute-script'
-
 import { getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
@@ -29,7 +28,6 @@ import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Space, Table, Tag } from 'antd'
-import { debounce } from 'lodash-es'
 import { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Import from '../Components/ModalImportAttrbute'
@@ -48,7 +46,6 @@ function TableList(props) {
   } = props
   const actionRef = useRef()
   const formRef = useRef()
-
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
@@ -172,8 +169,9 @@ function TableList(props) {
           <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
             <LinkButton
               key="view"
-              onClick={() => { window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`) }}
-            >
+              onClick={() => {
+                window.open(`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`)
+              }}>
               查看
             </LinkButton>
           </AuthWrapper>,
@@ -181,8 +179,11 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                onClick={() => { window.open(`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`) }}
-              >
+                onClick={() => {
+                  window.open(
+                    `/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`
+                  )
+                }}>
                 复制
               </LinkButton>
             </Space>
@@ -371,7 +372,6 @@ function TableList(props) {
     }
   }
 
-
   return (
     <>
       <ProTable
@@ -437,7 +437,8 @@ function TableList(props) {
           //     // form={form}
           //     autoFocusFirstInput
           //     modalProps={{
-          //       destroyOnClose: true,
+          //          destroyOnHidden: true,
+          // destroyOnClose: true,
           //       onCancel: () => console.log('run'),
           //     }}
           //     submitTimeout={2000}
@@ -633,7 +634,12 @@ function TableList(props) {
           setScenesAddVisible(false)
         }}
       />
-      <Modal title="场景批量操作结果" open={isTipTable} onCancel={handleTipsModal} footer={null} width={1200}>
+      <Modal
+        title="场景批量操作结果"
+        open={isTipTable}
+        onCancel={handleTipsModal}
+        footer={null}
+        width={1200}>
         <div
           style={{
             maxHeight: '60vh',

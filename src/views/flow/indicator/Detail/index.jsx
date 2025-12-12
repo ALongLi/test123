@@ -861,7 +861,14 @@ function Detail(props) {
               value={val}
               showSearch
               style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 600,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               allowClear
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}
@@ -1062,6 +1069,7 @@ function Detail(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}
@@ -1118,6 +1126,7 @@ function Detail(props) {
       <Drawer
         title={<b>指标赋值节点详情</b>}
         width={'1150px'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={assignVisible}>

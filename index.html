@@ -1,38 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/img/BU_01.png" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta content="telephone=no" name="format-detection" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    <meta charset="utf-8" />
+    <title></title>
 
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/img/BU_01.png" />
-  <meta name="viewport"
-    content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta content="telephone=no" name="format-detection" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="referrer" content="no-referrer-when-downgrade" />
-  <meta charset="utf-8" />
-  <title></title>
-
-  <script>
-    window.SITE_ENV = { subEnv: 'FAT1305', env: 'fws' }
-    const { subEnv, env } = window.SITE_ENV
-    const DOMAIN_MAP_DATA = {
-      monitor: 'http://rsk.monitor.fws.qa.nt.ctripcorp.com',
-      'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
-      'circuit-breaker': 'http://circuit.break.fws.qa.nt.ctripcorp.com',
-      old: 'http://configs.background.fws.qa.nt.ctripcorp.com',
-      'rsk-bwlist': 'http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com',
-      bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
-      slef: 'http://nse.fws.qa.nt.ctripcorp.com',
-      clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
-       lark: "http://nse.lark.platform.fat78.qa.nt.ctripcorp.com",
-      default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com'
-    }
-    for (const key in DOMAIN_MAP_DATA) {
-      if (subEnv && env == 'fws') {
-        DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
-          '.fws.',
-          '.' + subEnv.toLocaleLowerCase() + '.'
-        )
+    <script>
+      window.SITE_ENV = { subEnv: 'FAT2059', env: 'fws' }
+      const { subEnv, env } = window.SITE_ENV
+      const DOMAIN_MAP_DATA = {
+        monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
+        'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
+        'circuit-breaker': 'http://circuit.break.fws.qa.nt.ctripcorp.com',
+        old: 'http://configs.background.fws.qa.nt.ctripcorp.com',
+        'rsk-bwlist': 'http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com',
+        bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
+        bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
+        assistant: 'http://nse.ai.fat0.qa.nt.ctripcorp.com',
+        slef: 'http://nse.fws.qa.nt.ctripcorp.com',
+        clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
+        default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
       }
       for (const key in DOMAIN_MAP_DATA) {
         if (subEnv && env == 'fws') {
@@ -41,291 +36,297 @@
             '.' + subEnv.toLocaleLowerCase() + '.'
           )
         }
+        for (const key in DOMAIN_MAP_DATA) {
+          if (subEnv && env == 'fws') {
+            DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
+              '.fws.',
+              '.' + subEnv.toLocaleLowerCase() + '.'
+            )
+          }
+        }
+        window.DOMAIN_MAP = DOMAIN_MAP_DATA
       }
-      window.DOMAIN_MAP = DOMAIN_MAP_DATA
-    }
-    var port = window.location.port
-    // if (/\d+/.test(port)) {
-    // // 本地调生产环境
-    // window.SITE_ENV = { env: 'pro', AppID: '100040417' }
-    // window.DOMAIN_MAP = {
-    //   monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
-    //   'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
-    //   'access-manage': 'http://tac.web.risk.ctripcorp.com',
-    //   old: 'http://configs.background.risk.ctripcorp.com',
-    //   'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
-    //   bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
-    //   slef: 'http://nse.risk.ctripcorp.com',
-    //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-    //   default: 'http://nseconfig.backend.risk.ctripcorp.com',
-    // }
-    // 本地调租户环境
-    //  window.DOMAIN_MAP = {
-    //   monitor: 'http://rsk.monitor.fat4058.qa.nt.ctripcorp.com',
-    //   'circuit-breaker': 'http://circuit.break.fat4058.qa.nt.ctripcorp.com',
-    //   auth: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/auth',
-    //   bypass_monitor:
-    //     'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/bypass_monitor/manage/platform',
-    //   'access-manage': 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
-    //   tacWeb: 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
-    //   'data-proxy': 'http://tenantdataproxy.fat4058.qa.nt.ctripcorp.com',
-    //   slef: 'http://tenant.fws.qa.nt.ctripcorp.com',
-    //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-    //   default: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/manage/platform',
-    // }
-    // }
-  </script>
-
-  <script>
-    // 覆盖默认配置serverless自动注入到这里，不能删除此脚本
-    // SITE_ENV
-
-    // DOMAIN_MAP
-  </script>
-  <script>
-    var envPro = /envObj=pro/.test(location.search)
-    if (envPro) {
-      // 调生产环境
-      window.SITE_ENV = { env: 'pro', AppID: '100040417' }
-      window.DOMAIN_MAP = {
-        monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
-        'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
-        'access-manage': 'http://tac.web.risk.ctripcorp.com',
-        old: 'http://configs.background.risk.ctripcorp.com',
-        'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
-        bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
-        slef: 'http://nse.risk.ctripcorp.com',
-        clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-         lark: "http://nse.lark.platform.risk.ctripcorp.com",
-        default: 'http://nseconfig.backend.risk.ctripcorp.com'
+      var port = window.location.port
+      if (/\d+/.test(port)) {
+        // 本地调生产环境
+        // window.SITE_ENV = { env: 'pro', AppID: '100040417' }
+        // window.DOMAIN_MAP = {
+        //   monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
+        //   'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
+        //   'access-manage': 'http://tac.web.risk.ctripcorp.com',
+        //   old: 'http://configs.background.risk.ctripcorp.com',
+        //   'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
+        //   bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
+        //   slef: 'http://nse.risk.ctripcorp.com',
+        //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+        //   default: 'http://nseconfig.backend.risk.ctripcorp.com',
+        // }
+        // // 本地调租户环境
+        // window.DOMAIN_MAP = {
+        //   monitor: 'http://rsk.monitor.fat4058.qa.nt.ctripcorp.com',
+        //   'circuit-breaker': 'http://circuit.break.fat4058.qa.nt.ctripcorp.com',
+        //   auth: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/auth',
+        //   bypass_monitor:
+        //     'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/bypass_monitor/manage/platform',
+        //   'access-manage': 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
+        //   tacWeb: 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
+        //   'data-proxy': 'http://tenantdataproxy.fat4058.qa.nt.ctripcorp.com',
+        //   slef: 'http://tenant.fws.qa.nt.ctripcorp.com',
+        //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+        //   default: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/manage/platform',
+        // }
       }
-    }
-  </script>
-</head>
+    </script>
 
-<body class="bg-gray-300">
-  <noscript>
-    <div class="noscript-container">
-      Hi there! Please
-      <div class="noscript-enableJS">
-        <a href="https://www.enablejavascript.io/en" target="_blank" rel="noopener noreferrer">
-          <b>enable Javascript</b>
-        </a>
+    <script>
+      // 覆盖默认配置serverless自动注入到这里，不能删除此脚本
+      // SITE_ENV
+
+      // DOMAIN_MAP
+    </script>
+    <script>
+      var envPro = /envObj=pro/.test(location.search)
+      if (envPro) {
+        // 调生产环境
+        window.SITE_ENV = { env: 'pro', AppID: '100040417' }
+        window.DOMAIN_MAP = {
+          monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
+          'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
+          'access-manage': 'http://tac.web.risk.ctripcorp.com',
+          old: 'http://configs.background.risk.ctripcorp.com',
+          'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
+          bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
+          slef: 'http://nse.risk.ctripcorp.com',
+          clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+          default: 'http://nseconfig.backend.risk.ctripcorp.com',
+        }
+      }
+    </script>
+  </head>
+
+  <body class="bg-gray-300">
+    <noscript>
+      <div class="noscript-container">
+        Hi there! Please
+        <div class="noscript-enableJS">
+          <a href="https://www.enablejavascript.io/en" target="_blank" rel="noopener noreferrer">
+            <b>enable Javascript</b>
+          </a>
+        </div>
+        in your browser to use Ant Design, Out-of-the-box mid-stage front/design solution!
       </div>
-      in your browser to use Ant Design, Out-of-the-box mid-stage front/design solution!
-    </div>
-  </noscript>
-  <div id="root">
-    <style>
-      html,
-      body,
-      #root {
-        height: 100%;
-        margin: 0;
-        padding: 0;
-      }
-
-      #root {
-        background-repeat: no-repeat;
-        background-size: 100% auto;
-      }
-
-      .noscript-container {
-        display: flex;
-        align-content: center;
-        justify-content: center;
-        margin-top: 90px;
-        font-size: 20px;
-        font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode',
-          Geneva, Verdana, sans-serif;
-      }
-
-      .noscript-enableJS {
-        padding-right: 3px;
-        padding-left: 3px;
-      }
-
-      .page-loading-warp {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 98px;
-      }
-
-      .ant-spin {
-        position: absolute;
-        display: none;
-        -webkit-box-sizing: border-box;
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        color: rgba(0, 0, 0, 0.65);
-        color: #1890ff;
-        font-size: 14px;
-        font-variant: tabular-nums;
-        line-height: 1.5;
-        text-align: center;
-        list-style: none;
-        opacity: 0;
-        -webkit-transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-        transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-        transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-        transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-          -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-        -webkit-font-feature-settings: 'tnum';
-        font-feature-settings: 'tnum';
-      }
-
-      .ant-spin-spinning {
-        position: static;
-        display: inline-block;
-        opacity: 1;
-      }
-
-      .ant-spin-dot {
-        position: relative;
-        display: inline-block;
-        width: 20px;
-        height: 20px;
-        font-size: 20px;
-      }
-
-      .ant-spin-dot-item {
-        position: absolute;
-        display: block;
-        width: 9px;
-        height: 9px;
-        background-color: #1890ff;
-        border-radius: 100%;
-        -webkit-transform: scale(0.75);
-        -ms-transform: scale(0.75);
-        transform: scale(0.75);
-        -webkit-transform-origin: 50% 50%;
-        -ms-transform-origin: 50% 50%;
-        transform-origin: 50% 50%;
-        opacity: 0.3;
-        -webkit-animation: antspinmove 1s infinite linear alternate;
-        animation: antSpinMove 1s infinite linear alternate;
-      }
-
-      .ant-spin-dot-item:nth-child(1) {
-        top: 0;
-        left: 0;
-      }
-
-      .ant-spin-dot-item:nth-child(2) {
-        top: 0;
-        right: 0;
-        -webkit-animation-delay: 0.4s;
-        animation-delay: 0.4s;
-      }
-
-      .ant-spin-dot-item:nth-child(3) {
-        right: 0;
-        bottom: 0;
-        -webkit-animation-delay: 0.8s;
-        animation-delay: 0.8s;
-      }
-
-      .ant-spin-dot-item:nth-child(4) {
-        bottom: 0;
-        left: 0;
-        -webkit-animation-delay: 1.2s;
-        animation-delay: 1.2s;
-      }
-
-      .ant-spin-dot-spin {
-        -webkit-transform: rotate(45deg);
-        -ms-transform: rotate(45deg);
-        transform: rotate(45deg);
-        -webkit-animation: antrotate 1.2s infinite linear;
-        animation: antRotate 1.2s infinite linear;
-      }
-
-      .ant-spin-lg .ant-spin-dot {
-        width: 32px;
-        height: 32px;
-        font-size: 32px;
-      }
-
-      .ant-spin-lg .ant-spin-dot i {
-        width: 14px;
-        height: 14px;
-      }
-
-      @media all and (-ms-high-contrast: none),
-      (-ms-high-contrast: active) {
-        .ant-spin-blur {
-          background: #fff;
-          opacity: 0.5;
+    </noscript>
+    <div id="root">
+      <style>
+        html,
+        body,
+        #root {
+          height: 100%;
+          margin: 0;
+          padding: 0;
         }
-      }
 
-      @-webkit-keyframes antSpinMove {
-        to {
+        #root {
+          background-repeat: no-repeat;
+          background-size: 100% auto;
+        }
+
+        .noscript-container {
+          display: flex;
+          align-content: center;
+          justify-content: center;
+          margin-top: 90px;
+          font-size: 20px;
+          font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode',
+            Geneva, Verdana, sans-serif;
+        }
+
+        .noscript-enableJS {
+          padding-right: 3px;
+          padding-left: 3px;
+        }
+
+        .page-loading-warp {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 98px;
+        }
+
+        .ant-spin {
+          position: absolute;
+          display: none;
+          -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+          color: rgba(0, 0, 0, 0.65);
+          color: #1890ff;
+          font-size: 14px;
+          font-variant: tabular-nums;
+          line-height: 1.5;
+          text-align: center;
+          list-style: none;
+          opacity: 0;
+          -webkit-transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+          transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+          transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+          transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
+            -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
+          -webkit-font-feature-settings: 'tnum';
+          font-feature-settings: 'tnum';
+        }
+
+        .ant-spin-spinning {
+          position: static;
+          display: inline-block;
           opacity: 1;
         }
-      }
 
-      @keyframes antSpinMove {
-        to {
-          opacity: 1;
+        .ant-spin-dot {
+          position: relative;
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          font-size: 20px;
         }
-      }
 
-      @-webkit-keyframes antRotate {
-        to {
-          -webkit-transform: rotate(405deg);
-          transform: rotate(405deg);
+        .ant-spin-dot-item {
+          position: absolute;
+          display: block;
+          width: 9px;
+          height: 9px;
+          background-color: #1890ff;
+          border-radius: 100%;
+          -webkit-transform: scale(0.75);
+          -ms-transform: scale(0.75);
+          transform: scale(0.75);
+          -webkit-transform-origin: 50% 50%;
+          -ms-transform-origin: 50% 50%;
+          transform-origin: 50% 50%;
+          opacity: 0.3;
+          -webkit-animation: antspinmove 1s infinite linear alternate;
+          animation: antSpinMove 1s infinite linear alternate;
         }
-      }
 
-      @keyframes antRotate {
-        to {
-          -webkit-transform: rotate(405deg);
-          transform: rotate(405deg);
+        .ant-spin-dot-item:nth-child(1) {
+          top: 0;
+          left: 0;
         }
-      }
-    </style>
 
-    <div style="
+        .ant-spin-dot-item:nth-child(2) {
+          top: 0;
+          right: 0;
+          -webkit-animation-delay: 0.4s;
+          animation-delay: 0.4s;
+        }
+
+        .ant-spin-dot-item:nth-child(3) {
+          right: 0;
+          bottom: 0;
+          -webkit-animation-delay: 0.8s;
+          animation-delay: 0.8s;
+        }
+
+        .ant-spin-dot-item:nth-child(4) {
+          bottom: 0;
+          left: 0;
+          -webkit-animation-delay: 1.2s;
+          animation-delay: 1.2s;
+        }
+
+        .ant-spin-dot-spin {
+          -webkit-transform: rotate(45deg);
+          -ms-transform: rotate(45deg);
+          transform: rotate(45deg);
+          -webkit-animation: antrotate 1.2s infinite linear;
+          animation: antRotate 1.2s infinite linear;
+        }
+
+        .ant-spin-lg .ant-spin-dot {
+          width: 32px;
+          height: 32px;
+          font-size: 32px;
+        }
+
+        .ant-spin-lg .ant-spin-dot i {
+          width: 14px;
+          height: 14px;
+        }
+
+        @media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+          .ant-spin-blur {
+            background: #fff;
+            opacity: 0.5;
+          }
+        }
+
+        @-webkit-keyframes antSpinMove {
+          to {
+            opacity: 1;
+          }
+        }
+
+        @keyframes antSpinMove {
+          to {
+            opacity: 1;
+          }
+        }
+
+        @-webkit-keyframes antRotate {
+          to {
+            -webkit-transform: rotate(405deg);
+            transform: rotate(405deg);
+          }
+        }
+
+        @keyframes antRotate {
+          to {
+            -webkit-transform: rotate(405deg);
+            transform: rotate(405deg);
+          }
+        }
+      </style>
+
+      <div
+        style="
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
           height: 100%;
           min-height: 420px;
-        ">
-      <div class="page-loading-warp">
-        <div class="ant-spin ant-spin-lg ant-spin-spinning">
-          <span class="ant-spin-dot ant-spin-dot-spin">
-            <i class="ant-spin-dot-item"></i>
-            <i class="ant-spin-dot-item"></i>
-            <i class="ant-spin-dot-item"></i>
-            <i class="ant-spin-dot-item"></i>
-          </span>
+        "
+      >
+        <div class="page-loading-warp">
+          <div class="ant-spin ant-spin-lg ant-spin-spinning">
+            <span class="ant-spin-dot ant-spin-dot-spin">
+              <i class="ant-spin-dot-item"></i>
+              <i class="ant-spin-dot-item"></i>
+              <i class="ant-spin-dot-item"></i>
+              <i class="ant-spin-dot-item"></i>
+            </span>
+          </div>
         </div>
+        <div style="display: flex; align-items: center; justify-content: center">新版决策引擎</div>
       </div>
-      <div style="display: flex; align-items: center; justify-content: center">新版决策引擎</div>
     </div>
-  </div>
-  <script type="module" src="/src/main.jsx"></script>
-  <script src="//webresource.c-ctrip.com/code/ubt/_bfa.min.js"></script>
-  <!-- lab.min.js勿删，水印用的 -->
-  <script src="//webresint.ctripcorp.com/ares2/infosec/ifs/*/default/lab.min.js?expires=1s"></script>
-  <!-- <script src="https://static.tripcdn.com/packages/ubt/websdk/1.1.64/ubt.minh.js"></script> -->
+    <script type="module" src="/src/main.jsx"></script>
+    <script src="//webresource.c-ctrip.com/code/ubt/_bfa.min.js"></script>
+    <!-- lab.min.js勿删，水印用的 -->
+    <script src="//webresint.ctripcorp.com/ares2/infosec/ifs/*/default/lab.min.js?expires=1s"></script>
+    <!-- <script src="https://static.tripcdn.com/packages/ubt/websdk/1.1.64/ubt.minh.js"></script> -->
+    <script>
+      window.__bfi = window.__bfi || []
+      window.__bfi.push(['_config', 'markting', false]) //是否开启加载营销的脚本,默认为true加载营销脚本
+      window.__bfi.push(['_config', 'rms', false])
+    </script>
+    <!-- <script src="//webresource.fws.qa.nt.ctripcorp.com/ares2/risk/ubtrms/2.1.61/default/rms.js"></script> -->
+  </body>
+  <!-- antd-ui-style -->
   <script>
-    window.__bfi = window.__bfi || []
-    window.__bfi.push(['_config', 'markting', false]) //是否开启加载营销的脚本,默认为true加载营销脚本
-    window.__bfi.push(['_config', 'rms', false])
+    // env
+    // SITE_ENV
+    // window.SITE_ENV = 'prod'
   </script>
-  <!-- <script src="//webresource.fws.qa.nt.ctripcorp.com/ares2/risk/ubtrms/2.1.61/default/rms.js"></script> -->
-</body>
-<!-- antd-ui-style -->
-<script>
-  // env
-  // SITE_ENV
-  // window.SITE_ENV = 'prod'
-</script>
-
 </html>
