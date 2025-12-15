@@ -904,7 +904,7 @@ export default function Index() {
                 items={newLabel}></Menu>
             </ScrollBar>
           </Sider>
-          <Content id="content" className="p-[-6px] relative">
+          <Content id="content" className="p-[30px] relative">
             {renderContent()}
           </Content>
         </Layout>
