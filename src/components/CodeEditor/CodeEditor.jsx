@@ -1250,7 +1250,7 @@ export default function CodeEditor(props) {
                 {/* 风控DSL开关 - showDSLCheckbox已包含金融租户判断 */}
                 {showDSLCheckbox && (
                   <AuthWrapper auth={['B00000354']}>
-                    <div className="btn-group ml8" style={{ display: 'flex', alignItems: 'center' }}>
+                    <div className="btn-group ml8">
                       <Tooltip title="风控DSL（实验性功能）" placement="bottom">
                         <Switch
                           checked={needDSLConvert}
