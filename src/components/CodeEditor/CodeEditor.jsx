@@ -1,5 +1,6 @@
 /* eslint-disable no-useless-escape */
 import { useEffect, useRef, useState } from 'react'
+import AuthWrapper from '@/components/AuthWrapper'
 import {
   RedoOutlined,
   UndoOutlined,
@@ -8,6 +9,7 @@ import {
   CodeOutlined,
   FullscreenOutlined,
   QuestionOutlined,
+  QuestionCircleOutlined,
   ForkOutlined,
   HistoryOutlined,
   CopyOutlined,
@@ -53,7 +55,7 @@ import * as clogging from '@/utils/clogging'
 import { PageNameEnum } from '@/config/pageName'
 import CompletionLoading from './components/CompletionLoading'
 import AIChatPanel from './components/AIChatPanel'
-import { allSceneNeedDSLConvert, dslReverseConvert } from '@/services/script'
+import { allSceneNeedDSLConvert, dslReverseConvert, dslParseConvert } from '@/services/script'
 
 // import { debounce } from '@/utils/common'
 const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id == 'finance'
@@ -459,6 +461,11 @@ export default function CodeEditor(props) {
 
   const [showDSLCheckbox, setShowDSLCheckbox] = useState(false)
 
+  const [dslReverseLoading, setDslReverseLoading] = useState(false)
+  const [dslParseLoading, setDslParseLoading] = useState(false)
+  const [compileLoading, setCompileLoading] = useState(false)
+  const [testLoading, setTestLoading] = useState(false)
+
   const [diffState, setDiffState] = useSetState({
     original: '',
     modified: '',
@@ -829,8 +836,13 @@ export default function CodeEditor(props) {
   //     editor.getAction('editor.action.startFindReplaceAction').run()
   //   }
   // }
-  const handleCompile = () => {
-    props?.onCompile && props.onCompile(editor.getValue())
+  const handleCompile = async () => {
+    try {
+      setCompileLoading(true)
+      props?.onCompile && (await props.onCompile(editor.getValue()))
+    } finally {
+      setCompileLoading(false)
+    }
   }
 
   const handleFormat = () => {
@@ -844,8 +856,13 @@ export default function CodeEditor(props) {
   //     editor.trigger('keyboard', 'editor.action.triggerSuggest', {})
   //   }
   // }
-  const handleTest = () => {
-    props?.onTest && props?.onTest(editor.getValue())
+  const handleTest = async () => {
+    try {
+      setTestLoading(true)
+      props?.onTest && (await props?.onTest(editor.getValue()))
+    } finally {
+      setTestLoading(false)
+    }
   }
 
   // 一键转DSL
@@ -856,6 +873,7 @@ export default function CodeEditor(props) {
     }
 
     try {
+      setDslReverseLoading(true)
       const scriptBody = editor.getValue()
       const compileParams = await onGetCompileParams(scriptBody)
       if (!compileParams) {
@@ -882,8 +900,50 @@ export default function CodeEditor(props) {
         title: '转换失败',
         content: <pre className="code">{error?.message || 'DSL转换失败'}</pre>,
       })
+    } finally {
+      setDslReverseLoading(false)
     }
   }
+  // 一键转Java
+  const handleDSLParseConvert = async () => {
+    if (!onGetCompileParams) {
+      message.warning('未配置编译参数，无法执行一键转Java')
+      return
+    }
+
+    try {
+      setDslParseLoading(true)
+      const scriptBody = editor.getValue()
+      const compileParams = await onGetCompileParams(scriptBody)
+      if (!compileParams) {
+        message.warning('获取编译参数失败')
+        return
+      }
+
+      const res = await dslParseConvert(compileParams)
+      if (res.code === '0' && res.body) {
+        // 替换编辑器内容
+        editor.setValue(res.body)
+        message.success('转换成功')
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '转换失败',
+          content: <pre className="code">{res.message || 'Java转换失败'}</pre>,
+        })
+      }
+    } catch (error) {
+      console.error('Java转换错误:', error)
+      Modal.error({
+        width: '50%',
+        title: '转换失败',
+        content: <pre className="code">{error?.message || 'Java转换失败'}</pre>,
+      })
+    } finally {
+      setDslParseLoading(false)
+    }
+  }
+
   const handleFontSize = (fontSize) => {
     if (editor) {
       setEditorOpt({ ...editorOpt, fontSize })
@@ -1157,44 +1217,56 @@ export default function CodeEditor(props) {
 
                 {/* AI 对话助手 - 仅在金融租户且支持的编辑场景显示 */}
                 {isCodeCompletionEnabled && (
-                  <div className="btn-group ml8">
-                    <Tooltip title={isAIChatPanelOpen ? '关闭AI对话（实验性功能）' : '打开AI对话（实验性功能）'} placement="bottom">
-                      <Button
-                        icon={<CommentOutlined />}
-                        type={isAIChatPanelOpen ? 'primary' : 'default'}
-                        onClick={() => setIsAIChatPanelOpen(!isAIChatPanelOpen)}>
-                        AI对话
-                      </Button>
-                    </Tooltip>
-                  </div>
+                  <AuthWrapper auth={['B000000348']}>
+                    <div className="btn-group ml8">
+                      <Tooltip title={isAIChatPanelOpen ? '关闭AI对话（实验性功能）' : '打开AI对话（实验性功能）'} placement="bottom">
+                        <Button
+                          icon={<CommentOutlined />}
+                          type={isAIChatPanelOpen ? 'primary' : 'default'}
+                          onClick={() => setIsAIChatPanelOpen(!isAIChatPanelOpen)}>
+                          AI对话
+                        </Button>
+                      </Tooltip>
+                    </div>
+                  </AuthWrapper>
                 )}
 
                 {/* AI 代码补全开关 - 仅在金融租户且支持的编辑场景显示 */}
                 {isCodeCompletionEnabled && (
-                  <div className="btn-group ml8">
-                    <Tooltip title="AI 代码补全（实验性功能）" placement="bottom">
-                      <Switch
-                        checked={isAICompletionEnabled}
-                        onChange={setIsAICompletionEnabled}
-                        checkedChildren="AI补全"
-                        unCheckedChildren="AI补全"
-                      />
-                    </Tooltip>
-                  </div>
+                  <AuthWrapper auth={['B000000348']}>
+                    <div className="btn-group ml8">
+                      <Tooltip title="AI 代码补全（实验性功能）" placement="bottom">
+                        <Switch
+                          checked={isAICompletionEnabled}
+                          onChange={setIsAICompletionEnabled}
+                          checkedChildren="AI补全"
+                          unCheckedChildren="AI补全"
+                        />
+                      </Tooltip>
+                    </div>
+                  </AuthWrapper>
                 )}
 
                 {/* 风控DSL开关 - showDSLCheckbox已包含金融租户判断 */}
                 {showDSLCheckbox && (
-                  <div className="btn-group ml8">
-                    <Tooltip title="风控DSL（实验性功能）" placement="bottom">
-                      <Switch
-                        checked={needDSLConvert}
-                        onChange={(checked) => onDSLConvertChange && onDSLConvertChange(checked)}
-                        checkedChildren="风控DSL"
-                        unCheckedChildren="风控DSL"
-                      />
-                    </Tooltip>
-                  </div>
+                  <AuthWrapper auth={['B000000354']}>
+                    <div className="btn-group ml8" style={{ display: 'flex', alignItems: 'center' }}>
+                      <Tooltip title="风控DSL（实验性功能）" placement="bottom">
+                        <Switch
+                          checked={needDSLConvert}
+                          onChange={(checked) => onDSLConvertChange && onDSLConvertChange(checked)}
+                          checkedChildren="风控DSL"
+                          unCheckedChildren="风控DSL"
+                        />
+                      </Tooltip>
+                      <Tooltip title="查看风控DSL说明文档">
+                        <QuestionCircleOutlined
+                          style={{ marginLeft: 5, cursor: 'pointer', color: '#1890ff' }}
+                          onClick={() => window.open('https://trip.larkenterprise.com/wiki/CjQnwhXGeixsDKkM2jqcNlZJnOH')}
+                        />
+                      </Tooltip>
+                    </div>
+                  </AuthWrapper>
                 )}
 
                 {/* <div className="btn-group ml8">
@@ -1327,17 +1399,28 @@ export default function CodeEditor(props) {
         </div>
 
         {showFooter && (
-          <div className="text-right operate-container">
+          <div className="text-right operate-container" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
             {/* 一键转DSL按钮 - 仅在showDSLCheckbox为true时显示 */}
             {showDSLCheckbox && (
-              <Button
-                onClick={handleDSLReverseConvert}
-                id="btnDSLReverseConvert"
-                style={{ marginRight: '10px' }}>
-                一键转DSL
-              </Button>
+              <AuthWrapper auth={['B000000355']}>
+                <Button
+                  loading={dslReverseLoading}
+                  onClick={handleDSLReverseConvert}
+                  id="btnDSLReverseConvert"
+                  style={{ marginRight: '10px' }}>
+                  一键转DSL
+                </Button>
+                <Button
+                  loading={dslParseLoading}
+                  onClick={handleDSLParseConvert}
+                  id="btnDSLParseConvert"
+                  style={{ marginRight: '10px' }}>
+                  一键转Java
+                </Button>
+              </AuthWrapper>
             )}
             <Button
+              loading={compileLoading}
               icon={<SettingOutlined />}
               onClick={handleCompile}
               id="btnCompile"
@@ -1345,7 +1428,7 @@ export default function CodeEditor(props) {
               编译
             </Button>
             {isTestBtnShow && (
-              <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+              <Button loading={testLoading} id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
                 测试
               </Button>
             )}

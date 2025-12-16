@@ -75,3 +75,13 @@ export function dslReverseConvert(param) {
     param,
   })
 }
+
+// DSL转换（一键转Java）
+export function dslParseConvert(param) {
+  return requestNSE({
+    url: 'script/dslParseConvert',
+    method: 'POST',
+    showMsg: false,
+    param,
+  })
+}

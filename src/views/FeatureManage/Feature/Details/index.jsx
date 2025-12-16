@@ -309,6 +309,39 @@ const Details = (props) => {
   }
 
   /**
+   * 获取编译参数（用于一键转DSL）
+   * @param {String} scriptBody 编辑器内容
+   * @returns {Promise<Object>} 编译参数
+   */
+  const onGetCompileParams = async (scriptBody) => {
+    const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.fname || form.getFieldValue('fname')
+    const currentScriptNo = currentCode || undefined
+
+    // 先调用 parse 获取 paramDtoList
+    const res = await parse({
+      ...scriptInfo,
+      scriptNo: currentScriptNo,
+      scriptBody,
+      valueType: valueType || null,
+    })
+
+    if (res.code === '0') {
+      // 返回完整的编译参数，和 compile 调用时完全一致
+      return {
+        ...scriptInfo,
+        scriptNo: currentScriptNo,
+        scriptBody,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+        needDSLConvert,
+      }
+    } else {
+      throw new Error(res.message || '解析脚本失败')
+    }
+  }
+
+  /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
@@ -646,6 +679,7 @@ const Details = (props) => {
                     configRemark={remark}
                     needDSLConvert={needDSLConvert}
                     onDSLConvertChange={setNeedDSLConvert}
+                    onGetCompileParams={onGetCompileParams}
                   />
                 </FormItem>
               )
