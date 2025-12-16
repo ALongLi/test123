@@ -7,7 +7,7 @@ import {
   RightCircleOutlined,
   RobotOutlined,
   MenuFoldOutlined,
-  DoubleLeftOutlined
+  DoubleLeftOutlined,
 } from '@ant-design/icons'
 import { Switch, Tooltip, Tree, message } from 'antd'
 import { debounce, throttle } from 'lodash-es'
@@ -39,7 +39,7 @@ export default function logDetail(props) {
   const dragStateRef = useRef({
     startX: 0,
     startWidth: 0,
-    throttledSetWidth: null
+    throttledSetWidth: null,
   })
 
   useEffect(() => {
@@ -61,11 +61,8 @@ export default function logDetail(props) {
         tooltipContainerRef.current = null
       }
       isHoverTooltipRef.current = null
-
     }
   }, [])
-
-
 
   const calculateDelayTime = (createdAt, committedAt) => {
     return new Date(committedAt).getTime() - new Date(createdAt).getTime() || 0
@@ -526,7 +523,7 @@ export default function logDetail(props) {
       return (
         <div
           key={index + logPrefix}
-          style={{ wordBreak: 'break-all', padding: '0px 4px', wordWrap: 'break-word' }}>
+          style={{ wordBreak: 'break-all', padding: '0px 4px', wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}>
           {item}
         </div>
       )
@@ -561,10 +558,13 @@ export default function logDetail(props) {
   }, [logDetail]) // 修复依赖项，确保logDetail变化时重新计算
 
   // 简化的样式计算，避免依赖leftSiderWidth
-  const rightConStyle = useMemo(() => ({
-    marginLeft: isCollapsed ? '50px' : '360px', // 使用固定值，避免动态计算
-    width: isCollapsed ? 'calc(100% - 50px)' : 'calc(100% - 370px)',
-  }), [isCollapsed])
+  const rightConStyle = useMemo(
+    () => ({
+      marginLeft: isCollapsed ? '50px' : '360px', // 使用固定值，避免动态计算
+      width: isCollapsed ? 'calc(100% - 50px)' : 'calc(100% - 370px)',
+    }),
+    [isCollapsed]
+  )
 
   const handleCollapse = () => {
     setIsCollapsed(!isCollapsed)
@@ -641,7 +641,7 @@ export default function logDetail(props) {
             })}
           </div>
         </div>
-        {showChat && <ChatContent />}
+        {/* {showChat && <ChatContent />} */}
       </>
     )
   })
@@ -659,7 +659,7 @@ export default function logDetail(props) {
     const dragStateRef = useRef({
       startX: 0,
       startWidth: 0,
-      throttledSetWidth: null
+      throttledSetWidth: null,
     })
 
     // 当treeData变化时，更新expandedKeys--初始只展开第一层key
@@ -669,7 +669,7 @@ export default function logDetail(props) {
       }
     }, [treeData])
 
-    // 导航部分拖拽---鼠标移动事件处理 
+    // 导航部分拖拽---鼠标移动事件处理
     const handleMouseMove = useCallback((e) => {
       const { startX, startWidth, throttledSetWidth } = dragStateRef.current
       const newWidth = startWidth + (e.clientX - startX)
@@ -689,47 +689,53 @@ export default function logDetail(props) {
     }, [handleMouseMove])
 
     // div绑定的鼠标按下事件
-    const handleMouseDown = useCallback((e) => {
-      if (isCollapsed) return // 收缩状态下不允许拖拽
-      e.preventDefault()
-      // setIsResizing(true)
+    const handleMouseDown = useCallback(
+      (e) => {
+        if (isCollapsed) return // 收缩状态下不允许拖拽
+        e.preventDefault()
+        // setIsResizing(true)
 
-      // 设置拖拽初始状态
-      dragStateRef.current.startX = e.clientX
-      dragStateRef.current.startWidth = leftSiderWidth
+        // 设置拖拽初始状态
+        dragStateRef.current.startX = e.clientX
+        dragStateRef.current.startWidth = leftSiderWidth
 
-      // 创建节流函数，注意这里不会影响expandedKeys状态
-      dragStateRef.current.throttledSetWidth = throttle((newWidth) => {
-        // 限制最小和最大宽度
-        const minWidth = 350
-        const clampedWidth = Math.max(minWidth,  newWidth)
-        setLeftSiderWidth(clampedWidth)
-      }, 16)
+        // 创建节流函数，注意这里不会影响expandedKeys状态
+        dragStateRef.current.throttledSetWidth = throttle((newWidth) => {
+          // 限制最小和最大宽度
+          const minWidth = 350
+          const clampedWidth = Math.max(minWidth, newWidth)
+          setLeftSiderWidth(clampedWidth)
+        }, 16)
 
-      // 监听鼠标移动事件
-      document.addEventListener('mousemove', handleMouseMove)
-      document.addEventListener('mouseup', handleMouseUp)
-      // 确保鼠标按下时，在拖拽过程中的样式
-      document.body.style.cursor = 'col-resize' //左右双向箭头的样式
-      document.body.style.userSelect = 'none' //禁用了页面上的文本选择功能
-
-    }, [isCollapsed, leftSiderWidth, handleMouseMove, handleMouseUp, expandedKeys])
+        // 监听鼠标移动事件
+        document.addEventListener('mousemove', handleMouseMove)
+        document.addEventListener('mouseup', handleMouseUp)
+        // 确保鼠标按下时，在拖拽过程中的样式
+        document.body.style.cursor = 'col-resize' //左右双向箭头的样式
+        document.body.style.userSelect = 'none' //禁用了页面上的文本选择功能
+      },
+      [isCollapsed, leftSiderWidth, handleMouseMove, handleMouseUp, expandedKeys]
+    )
 
     // 暴露方法给父组件 ,让右侧的日志部分能够获取/设置 左侧Tree的展开/高亮
-    useImperativeHandle(leftTreeRef, () => ({
-      updateTreeState: (selectedKey, parentKeys = []) => {
-        setSelectedKeys([selectedKey]) //设置高亮
-        setExpandedKeys((prev) => [...new Set([...prev, ...parentKeys])]) //设置展开
-      },
-      expandTreeByGivenKeys: (keys = []) => {
-        setExpandedKeys(keys)
-      },
-      getExpandedKeys: () => expandedKeys,
-    }), [expandedKeys])
+    useImperativeHandle(
+      leftTreeRef,
+      () => ({
+        updateTreeState: (selectedKey, parentKeys = []) => {
+          setSelectedKeys([selectedKey]) //设置高亮
+          setExpandedKeys((prev) => [...new Set([...prev, ...parentKeys])]) //设置展开
+        },
+        expandTreeByGivenKeys: (keys = []) => {
+          setExpandedKeys(keys)
+        },
+        getExpandedKeys: () => expandedKeys,
+      }),
+      [expandedKeys]
+    )
 
     const leftSiderStyle = {
       width: isCollapsed ? '30px' : `${leftSiderWidth}px`,
-      zIndex: 1000
+      zIndex: 1000,
     }
 
     return (
@@ -742,14 +748,17 @@ export default function logDetail(props) {
                 <RightCircleOutlined title="展开" />
               ) : (
                 <div>
-                {leftSiderWidth>350&&<DoubleLeftOutlined  
-                title='导航栏宽度格式化'
-                style={{marginRight:'8px'}} 
-                onClick={(e)=>{
-                  e.stopPropagation() // 阻止事件冒泡
-                  setLeftSiderWidth(350) // 还原导航栏宽度为初始值
-                }}/>}
-                <LeftCircleOutlined title="收起" />
+                  {leftSiderWidth > 350 && (
+                    <DoubleLeftOutlined
+                      title="导航栏宽度格式化"
+                      style={{ marginRight: '8px' }}
+                      onClick={(e) => {
+                        e.stopPropagation() // 阻止事件冒泡
+                        setLeftSiderWidth(350) // 还原导航栏宽度为初始值
+                      }}
+                    />
+                  )}
+                  <LeftCircleOutlined title="收起" />
                 </div>
               )}
             </div>
@@ -816,9 +825,8 @@ export default function logDetail(props) {
         =>设置了一个占位节点，让右侧日志div的marginLeft起作用 */}
         {/* {
           !isCollapsed && ( */}
-            <div className="placeDiv" style={{ width: '0px', height: '600px' }}>
-            </div>
-          {/* )
+        <div className="placeDiv" style={{ width: '0px', height: '600px' }}></div>
+        {/* )
         } */}
         {/* 右侧内容区 */}
         <div className="rightCon" style={rightConStyle} ref={marginElementRef}>

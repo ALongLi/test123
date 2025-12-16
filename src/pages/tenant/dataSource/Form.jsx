@@ -61,8 +61,8 @@ export default (props) => {
     <>
       <ModalForm
         title={modalType == 'edit' ? '编辑租户' : '新增租户'}
-        visible={props.visible}
-        onVisibleChange={props.onVisibleChange}
+        open={props.visible}
+        onOpenChange={props.onVisibleChange}
         // initialValues={detail}
         formRef={formRef}
         form={modalForm}
@@ -86,9 +86,9 @@ export default (props) => {
             }
           } catch (errorInfo) {
             clogging.custom({
-              type: "error",
-              title: "编辑|新增租户失败",
-              message: errorInfo.message
+              type: 'error',
+              title: '编辑|新增租户失败',
+              message: errorInfo.message,
             })
             console.log('Failed:', errorInfo)
           }

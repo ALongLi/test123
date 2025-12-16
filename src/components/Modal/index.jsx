@@ -65,6 +65,7 @@ class ModalView extends Component {
           width={width}
           wrapClassName="custome-modal"
           open={this.state.isShow}
+          destroyOnHidden={true}
           destroyOnClose={true}
           onCancel={this.onClose}
           onOk={this.onOk}

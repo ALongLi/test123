@@ -285,7 +285,14 @@ function DetailsView(props) {
               value={valueCode}
               // showSearch
               style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 600,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               //open={false}
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}
@@ -297,7 +304,7 @@ function DetailsView(props) {
   ]
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息(指标规则)" bordered={false}>
+      <Card title="基本信息(指标规则)" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={indicRule}
@@ -365,6 +372,7 @@ function DetailsView(props) {
       <Drawer
         title="路由节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}
@@ -420,6 +428,7 @@ function DetailsView(props) {
       <Drawer
         title={<b>指标赋值节点详情</b>}
         width={'1150px'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={assignVisible}>

@@ -18,14 +18,14 @@ import {
   GatewayOutlined,
 } from '@ant-design/icons'
 import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
-import {getOpenSite} from '@/config/website'
-import {getEnv} from '@/utils'
+import { getOpenSite } from '@/config/website'
+import { getEnv } from '@/utils'
 import { lazyLoad } from '../lazyload'
 
-const env=getEnv()
-const qatoolsSite=getOpenSite('qatools',env)
-const empSite=getOpenSite('base',env)
-const permissionSite=getOpenSite('permission',env)
+const env = getEnv()
+const qatoolsSite = getOpenSite('qatools', env)
+const empSite = getOpenSite('base', env)
+const permissionSite = getOpenSite('permission', env)
 // NSE菜单(系统运维平台)
 const nseRouteList = [
   {
@@ -48,13 +48,13 @@ const nseRouteList = [
         icon: <BlockOutlined />,
         label: '安全生产',
         role: [],
-        path:'',
-        key:'safety-prod',
+        path: '',
+        key: 'safety-prod',
         children: [
           {
             label: '生产白名单',
-            key:`${qatoolsSite}whiteListCheck`,
-            role:['M00000118']
+            key: `${qatoolsSite}whiteListCheck`,
+            role: ['M00000118']
           },
           {
             label: '熔断配置',
@@ -132,8 +132,8 @@ const nseRouteList = [
       },
       {
         icon: <DeploymentUnitOutlined />,
-        path:'',
-        key:'tool',
+        path: '',
+        key: 'tool',
         label: '基础配置',
         role: [
           'M00000062',
@@ -146,7 +146,7 @@ const nseRouteList = [
         ],
         children: [
           {
-            path:'',
+            path: '',
             label: '精细化切流',
             role: ['M00000062', 'M00000084', 'M00000063'],
             children: [
@@ -275,20 +275,61 @@ const nseRouteList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/token-manage/detail')),
           },
+          {
 
+            path: 'basicconfig/app-manage',
+            label: '飞书应用管理',
+            role: ['M00000120'], 
+            element: lazyLoad(() => import('@/pages/app-manage/list')),
+          },
+                    {
+            path: 'basicconfig/app-manage/form',
+            label: '应用表单',
+            role: ['M00000120'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/app-manage/detail')),
+          },
+          {
+            path: 'basicconfig/app-manage/view',
+            label: '查看应用',
+            role: ['M00000120'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/app-manage/detail')),
+          },
+
+          {
+            path: 'tool/event-point-cache-config',
+            label: '接入点缓存配置',
+            role: ['cache_config:view', 'B00000336'],
+            element: lazyLoad(() => import('@/pages/tool/event-point-cache-config')),
+          },
+          {
+            path: 'tool/event-point-cache-config/details',
+            label: '接入点缓存配置编辑',
+            element: lazyLoad(() => import('@/pages/tool/event-point-cache-config/Detail')),
+            hidden: true,
+            role: ['cache_config:edit', 'B00000335'],
+          },
+          {
+            path: 'tool/event-point-cache-config/detailsView',
+            label: '接入点缓存配置详情',
+            element: lazyLoad(() => import('@/pages/tool/event-point-cache-config/DetailsView')),
+            hidden: true,
+            role: ['cache_config:view', 'B00000336'],
+          },
         ],
       },
       {
         icon: <AlignCenterOutlined />,
         label: 'QA工具',
-        role:['M00000118'],
-        key:`${qatoolsSite}`
+        role: ['M00000118'],
+        key: `${qatoolsSite}`
       },
       {
         icon: <GatewayOutlined />,
         path: '',
         label: '排查工具',
-        key:'check-util',
+        key: 'check-util',
         role: ['M00000005'],
         children: [
           {
@@ -299,12 +340,18 @@ const nseRouteList = [
           },
           {
             label: '接入点管理EMP',
-            key:`${empSite}`
+            key: `${empSite}`
+          },
+          {
+            path: 'basicconfig/config-migration',
+            label: '配置迁移',
+            role: ['M00000123'],
+            element: lazyLoad(() => import('@/pages/config-migration')),
           },
           {
             label: '异步风控引擎',
             path: '',
-            key:'asyncrisk',
+            key: 'asyncrisk',
             role: ['P00000028'],
             children: [
               {
@@ -351,12 +398,12 @@ const nseRouteList = [
       {
         icon: <UsergroupAddOutlined />,
         label: '权限管理',
-        key:`${permissionSite}accessManage/accessGroup`
+        key: `${permissionSite}accessManage/accessGroup`
       },
       {
         icon: <FunctionOutlined />,
         label: '审批中心',
-        key:`${permissionSite}approval/personal/approvals`
+        key: `${permissionSite}approval/personal/approvals`
       },
 
       {

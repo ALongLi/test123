@@ -13,7 +13,7 @@ import { getAttrFeature } from '@/services/graph'
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import * as clogging from '@/utils/clogging'
-import {PageNameEnum} from '@/config/pageName'
+import { PageNameEnum } from '@/config/pageName'
 import './index.scss'
 
 interface IProp {
@@ -226,9 +226,9 @@ class Calculate extends React.Component<IProp, IState> {
       return data
     } catch (e) {
       clogging.custom({
-        type:"error",
-        title:"and|or初始左值特征时出错",
-        message:e.message
+        type: 'error',
+        title: 'and|or初始左值特征时出错',
+        message: e.message,
       })
       return treeSelectData
     }
@@ -394,8 +394,8 @@ class Calculate extends React.Component<IProp, IState> {
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "组件AndOrBus.handleCopyInfo方法出错",
+            type: 'error',
+            title: '组件AndOrBus.handleCopyInfo方法出错',
             message: error.message,
           })
           message.error('复制失败', error)
@@ -480,7 +480,14 @@ class Calculate extends React.Component<IProp, IState> {
               }}
               value={leftValue}
               showSearch
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 600,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               allowClear
               disabled={mode != 'edit'}
               // treeNodeFilterProp="title"

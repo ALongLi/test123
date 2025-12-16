@@ -49,8 +49,8 @@ const DetailsView = (props) => {
             {
               title: '接入点',
               dataIndex: 'epNos',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { epNos = [] }) => {
+                return epNos?.map((v) => {
                   return <Tag key={v}>{v}</Tag>
                 })
               },
@@ -68,8 +68,8 @@ const DetailsView = (props) => {
             {
               title: 'Action配置编号',
               dataIndex: 'pushActionCodes',
-              render: (item) => {
-                return item?.map((v) => {
+              render: (item, { pushActionCodes = [] }) => {
+                return pushActionCodes?.map((v) => {
                   return <Tag key={v}>{v}</Tag>
                 })
               },

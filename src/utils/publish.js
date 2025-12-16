@@ -113,6 +113,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'VALIDATOR',
       'RISK_LABEL',
       'RISK_LEVEL',
+      'EVENT_POINT_CACHE_CONFIG',
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`

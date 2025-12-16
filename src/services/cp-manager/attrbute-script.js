@@ -134,6 +134,15 @@ export async function batchImportScene(param) {
     showMsg: 'notification',
   })
 }
+// 场景一键移除
+export async function batchRemoveScene(param) {
+  return request({
+    url: 'standardAttribute/batchRemoveScene',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+  })
+}
 // 获取Cp点下的场景  不包括被禁用的场景
 export async function getAllScenesInCp(param) {
   return request({

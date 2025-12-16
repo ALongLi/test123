@@ -207,7 +207,14 @@ function AssignConfig({
               value={val}
               showSearch
               style={{ width: '100%', marginBottom: 0 }}
-              dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 600,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               allowClear
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}

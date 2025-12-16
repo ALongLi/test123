@@ -1,20 +1,19 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react'
-import ProTable from '@ant-design/pro-table'
-import ProForm, { ModalForm, ProFormSelect } from '@ant-design/pro-form'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import CommonShoping from '@/components/CommonShoping'
-import { Alert, Button, message, Modal, Select, TreeSelect, Space } from 'antd'
-const { confirm } = Modal
-import { batchAddRelease } from '@/services/cp-manager'
-import { queryList, batchDel, enable } from '@/services/business-contract/bizScene'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
+import CommonShoping from '@/components/CommonShoping'
+import { batchDel, enable, queryList } from '@/services/business-contract/bizScene'
+import { batchAddRelease } from '@/services/cp-manager'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, Space } from 'antd'
+import { useCallback, useRef, useState } from 'react'
+const { confirm } = Modal
 // import BloodLine from '../Modal/BloodLine'
-import { connect, useSelector } from 'react-redux'
+import Apply from '@/components/Apply'
 import CommonStatus from '@/components/CommonStatus'
 import ContractTest from '@/components/ContractTest'
-import Apply from '@/components/Apply'
-import './index.scss'
+import { useSelector } from 'react-redux'
 import './index.ctc.css'
+import './index.scss'
 
 function TableList(props) {
   const { goto, roles, query } = props
@@ -28,7 +27,7 @@ function TableList(props) {
   const [batchType, setBatchType] = useState('')
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
-  const [testModalOpen, setTestModalOpen] = useState(false);
+  const [testModalOpen, setTestModalOpen] = useState(false)
   const initColumns = [
     {
       title: '契约编码',
@@ -122,11 +121,10 @@ function TableList(props) {
                 href={`/business-contract/scene/details?ruleNo=${record.configNo}&type=copy`}
                 target="_blank"
                 rel="noreferrer"
-                id="btnFeatureDetail"
-              >
+                id="btnFeatureDetail">
                 复制
               </a>
-            </AuthWrapper>
+            </AuthWrapper>,
           ]
           if (record.hasChild && !record.isExpand) {
             //有子节点，具没有展开过，显示展开按钮
@@ -190,8 +188,8 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
   const onTest = () => {
-    setTestModalOpen(true);
-  };
+    setTestModalOpen(true)
+  }
   const getParentKeys = (data) => {
     return data.reduce((keys, item) => {
       if (item.children && item.children.length > 0) {
@@ -203,18 +201,18 @@ function TableList(props) {
   }
 
   const removeEmptyChildren = (data) => {
-    return data.map(item => {
-      const newItem = { ...item };
+    return data.map((item) => {
+      const newItem = { ...item }
       if (newItem.children && Array.isArray(newItem.children)) {
         if (newItem.children.length === 0) {
-          delete newItem.children;
+          delete newItem.children
         } else {
-          newItem.children = removeEmptyChildren(newItem.children);
+          newItem.children = removeEmptyChildren(newItem.children)
         }
       }
-      return newItem;
-    });
-  };
+      return newItem
+    })
+  }
 
   const getList = async (param) => {
     const result = await queryList(param)
@@ -402,7 +400,7 @@ function TableList(props) {
                 <Button
                   key="show"
                   id="btnBatchOnline"
-                  className='mr10'
+                  className="mr10"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleOnline}>
                   批量申请上线
@@ -410,7 +408,7 @@ function TableList(props) {
                 <Button
                   key="out"
                   id="btnBatchOffline"
-                  className='mr10'
+                  className="mr10"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleOffline}>
                   批量申请下线
@@ -421,7 +419,7 @@ function TableList(props) {
                   onClick={handleBatchAddRelease}>
                   批量添加到待验证清单
                 </Button>
-              </AuthWrapper>
+              </AuthWrapper>,
             ]
           )
           return arr

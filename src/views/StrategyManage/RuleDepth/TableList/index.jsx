@@ -652,6 +652,7 @@ function TableList(props) {
         width={'60%'}
         open={rulesVisible}
         onOk={addRulesBatch}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onCancel={cancelRules}>
         <div className="df aic">

@@ -5,29 +5,23 @@
  * @LastEditTime: 2024-11-27 17:19:31
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
- * Copyright (c) 2024 by trip finance, All Rights Reserved. 
+ * Copyright (c) 2024 by trip finance, All Rights Reserved.
  */
 
-import ProTable from '@ant-design/pro-table'
-import { ModalForm, ProFormTextArea } from '@ant-design/pro-form'
-import { Button, Card, Checkbox, Col, 
-  Form,Descriptions , message, Modal, Row, Space,Tabs,Tag } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
-import { 
-  getAllDomains,
+import {
+  approveApplication,
   getAllRoleGroup,
   getApproveEnums,
   getApproveList,
-  approveApplication
-
 } from '@/services/userGroup'
-import moment from 'moment'
+import { ModalForm, ProFormTextArea } from '@ant-design/pro-form'
+import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect } from 'ahooks'
-import { isCanOption } from '@/components/AuthWrapper/index'
-
-
+import { Button, Form, message, Modal, Tag } from 'antd'
+import dayjs from 'dayjs'
+import { useEffect, useRef, useState } from 'react'
+import { useParams, useRouteLoaderData } from 'react-router-dom'
 
 const modalLayout = {
   labelCol: {
@@ -44,7 +38,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   const { tenantId } = useParams()
   const actionRef = useRef()
   const formRef = useRef()
-  const  modalRef = useRef()
+  const modalRef = useRef()
   console.log('userInfo', userInfo)
   // 角色下拉
   const [roleGroupList, setRoleGroupList] = useState([])
@@ -52,23 +46,19 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   // 选中申请的角色
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
 
+  const [applyStatusList, setApplyStatusList] = useState([])
+  const [applyStatusMap, setApplyStatusMap] = useState({})
+  // 审批弹窗
+  const [applyModalVisible, setApplyModalVisible] = useState(false)
 
-  const [applyStatusList, setApplyStatusList] = useState([
-  ])
-  const [applyStatusMap, setApplyStatusMap] = useState({
-   
-})
-    // 审批弹窗
-    const  [applyModalVisible,setApplyModalVisible] = useState(false)
+  // 审批权限 数据
+  const [applyData, setApplyData] = useState({})
 
-    // 审批权限 数据
-    const [applyData,setApplyData] = useState({})
+  //审批详情 弹窗
 
-    //审批详情 弹窗
-      
-  const [approveDetailVisible,setApproveDetailVisible] = useState(false)
-  const [approveDetailData,setApproveDetailData] = useState({})
-    // 申请角色弹窗
+  const [approveDetailVisible, setApproveDetailVisible] = useState(false)
+  const [approveDetailData, setApproveDetailData] = useState({})
+  // 申请角色弹窗
   useAsyncEffect(async () => {
     // 获取所有角色下拉
     const { body: roleGroup } = await getAllRoleGroup({
@@ -80,29 +70,27 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     }))
     setRoleGroupList(idMapObjects)
 
-      // 获取所有枚举
-      const { body: allEnum } = await getApproveEnums()
-      const applyStatusList = allEnum?.ApplyStatus.map(({ code, desc }) => ({
-        value: code,
-        label: desc,
-      }))
-      
-      setApplyStatusList(applyStatusList)
-      const mapObj = applyStatusList.reduce((obj, item) => {
-        obj[item.value] = item.label;
-        return obj;
-    }, {});
-      setApplyStatusMap(mapObj)
+    // 获取所有枚举
+    const { body: allEnum } = await getApproveEnums()
+    const applyStatusList = allEnum?.ApplyStatus.map(({ code, desc }) => ({
+      value: code,
+      label: desc,
+    }))
+
+    setApplyStatusList(applyStatusList)
+    const mapObj = applyStatusList.reduce((obj, item) => {
+      obj[item.value] = item.label
+      return obj
+    }, {})
+    setApplyStatusMap(mapObj)
   }, [])
 
   // 选中多个角色
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
   }
-  
-  useEffect(() => {
-   
-  }, [])
+
+  useEffect(() => {}, [])
   const initColumns = [
     {
       title: '审批角色',
@@ -115,7 +103,6 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         showSearch: true,
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
-      
     },
     {
       title: '申请时间',
@@ -124,7 +111,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       hideInTable: true,
       fieldProps: {
         showTime: {
-          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+          defaultValue: [dayjs('00:00:00', 'HH:mm:ss'), dayjs('23:59:59', 'HH:mm:ss')],
         },
       },
     },
@@ -141,10 +128,9 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       valueType: 'select',
       fieldProps: {
         options: applyStatusList,
-        
+
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
-      
     },
     {
       title: '审批单编号',
@@ -158,23 +144,20 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       hideInSearch: true,
       width: 200,
       render: (text, record) => {
-       
         return (
           <>
-              <div>
-                {record.roleId + '-'+ record.roleName}
-              </div>
+            <div>{record.roleId + '-' + record.roleName}</div>
           </>
         )
-     }
+      },
     },
-     {
+    {
       title: '申请人',
       dataIndex: 'applicantUserName',
       hideInSearch: true,
       width: 200,
     },
-    
+
     {
       title: '申请理由',
       dataIndex: 'applyReason',
@@ -191,17 +174,22 @@ function ApprovePer({ goto, query, roles, userInfo }) {
           <>
             <span>
               {text == 'WAIT_APPROVE' ? (
-                 <Tag style={{ marginLeft: '8px' }} color="blue">
-                 {applyStatusMap[text]}
-               </Tag>
-              ) : text == 'APPROVED' ? ( <Tag style={{ marginLeft: '8px' }} color="green">
-               {applyStatusMap[text]}
-            </Tag>) : ( <Tag style={{ marginLeft: '8px' }} color="red"> {applyStatusMap[text]}</Tag>)}
+                <Tag style={{ marginLeft: '8px' }} color="blue">
+                  {applyStatusMap[text]}
+                </Tag>
+              ) : text == 'APPROVED' ? (
+                <Tag style={{ marginLeft: '8px' }} color="green">
+                  {applyStatusMap[text]}
+                </Tag>
+              ) : (
+                <Tag style={{ marginLeft: '8px' }} color="red">
+                  {' '}
+                  {applyStatusMap[text]}
+                </Tag>
+              )}
             </span>
           </>
         )
-       
-       
       },
     },
     {
@@ -210,11 +198,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       hideInSearch: true,
       width: 200,
       render: (text, record) => {
-        const idMapArray = Object.entries(record?.reviewerEmployees);  
-        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+        const idMapArray = Object.entries(record?.reviewerEmployees)
+        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }))
         return (
           <>
-             {Array.isArray(idMapObjects) ? (
+            {Array.isArray(idMapObjects) ? (
               <div>
                 {idMapObjects.map((item) => (
                   <div key={item.key}>
@@ -228,7 +216,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
             )}
           </>
         )
-     }
+      },
     },
     {
       title: '申请时间',
@@ -250,10 +238,8 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        let arr = [
-          
-        ]
-        if(record?.status === 'WAIT_APPROVE'){
+        let arr = []
+        if (record?.status === 'WAIT_APPROVE') {
           arr.push(
             <a
               key="apply"
@@ -264,22 +250,22 @@ function ApprovePer({ goto, query, roles, userInfo }) {
               审批
             </a>
           )
-        }else {
-          arr.push(<a
+        } else {
+          arr.push(
+            <a
               key="detail"
               onClick={() => {
                 setApproveDetailData(record)
                 setApproveDetailVisible(true)
               }}>
               详情
-            </a>)
+            </a>
+          )
         }
-       
-       
-        
+
         return arr
       },
-    }    
+    },
   ]
   const handleApplyChange = (visible) => {
     if (visible) {
@@ -289,19 +275,18 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   }
   const handleApply = async () => {
     // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
-    const values = await modalRef.current?.validateFields();
-    console.log('values', values,applyData)
+    const values = await modalRef.current?.validateFields()
+    console.log('values', values, applyData)
     const { approveId } = applyData || {}
-    const {comment } = values || {}
+    const { comment } = values || {}
     const params = {
       approveId,
-      action:1,
-      comment:comment ? comment : undefined,
-      
+      action: 1,
+      comment: comment ? comment : undefined,
     }
     let res = await approveApplication(params)
-    
-    if(res?.code == '0'){
+
+    if (res?.code == '0') {
       message.success('角色权限申请已审批通过' || res?.message)
       setApplyModalVisible(false)
       await getApproveList({
@@ -310,27 +295,26 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       })
       actionRef.current.reload()
       formRef.current.resetFields()
-    }else{
+    } else {
       message.error(res?.message)
       actionRef.current.reload()
       formRef.current.reload()
     }
   }
   const handleConfuse = async () => {
-     // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
-     const values = await modalRef.current?.validateFields();
-    console.log('values', values,applyData)
+    // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
+    const values = await modalRef.current?.validateFields()
+    console.log('values', values, applyData)
     const { approveId } = applyData || {}
-    const {comment } = values || {}
+    const { comment } = values || {}
     const params = {
       approveId,
-      action:-1,
-      comment:comment ? comment : undefined,
-      
+      action: -1,
+      comment: comment ? comment : undefined,
     }
-    let res  = await approveApplication(params)
+    let res = await approveApplication(params)
     setApplyModalVisible(false)
-    if(res?.code == '0'){
+    if (res?.code == '0') {
       message.success('角色权限申请已审批拒绝' || res?.message)
       setApplyModalVisible(false)
       await getApproveList({
@@ -339,7 +323,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       })
       actionRef.current.reload()
       formRef.current.reload()
-    }else{
+    } else {
       message.error(res?.message)
       actionRef.current.reload()
       formRef.current.reload()
@@ -347,110 +331,87 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   }
   return (
     <div>
-     
-        
-           <ProTable
-              columns={initColumns} 
-              actionRef={actionRef}
-              formRef={formRef}
-              form={{
-                labelWidth: 120,
-                ignoreRules: false,
-              }}
-              rowKey="id"
-              search={{
-                defaultCollapsed: false,
-                // labelWidth: '120',
-                labelWidth: 'auto',
-                collapseRender: false,
-                optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
-              }}
-              
-              scroll={{
-                x: 1500,
-              }}
-              request={async (params) => {
-                const relParams = {
-                  ...params,
-                 
-                  pageNo: params.current || 1,
-                  pageSize: params.pageSize || 20,
-                  createTimeStart: params?.dateTimeRange?.[0] ? params?.dateTimeRange?.[0] :undefined,
-                  createTimeEnd: params?.dateTimeRange?.[1] ? params?.dateTimeRange?.[1] :undefined,
-                
-                }
-                delete relParams.current
-                delete relParams.dateTimeRange
-                const { body } = await getApproveList(relParams)
-                return {
-                  data: body?.data || [],
-                  success: true,
-                  total: body?.totalCount || 0,
-                }
+      <ProTable
+        columns={initColumns}
+        actionRef={actionRef}
+        formRef={formRef}
+        form={{
+          labelWidth: 120,
+          ignoreRules: false,
+        }}
+        rowKey="id"
+        search={{
+          defaultCollapsed: false,
+          // labelWidth: '120',
+          labelWidth: 'auto',
+          collapseRender: false,
+          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
+        }}
+        scroll={{
+          x: 1500,
+        }}
+        request={async (params) => {
+          const relParams = {
+            ...params,
 
-              }}
-              manualRequest={false}
-              tableAlertRender={false}
-             
-             
-            />
-       
-       <ModalForm
-          title={'权限审批'}
-          formRef={modalRef}
-          width="500px"
-          okText="提交"
-          visible={applyModalVisible}
-          onFinish={handleApply}
-          onVisibleChange={handleApplyChange}
-          {...modalLayout}
-          layout="horizontal"
-          labelAlign="left"
-          submitter={{
-            render: (_, dom) => [
-               // 自定义取消/重置按钮（如果需要）
-               <Button key="cancel" onClick={handleConfuse}>
-               拒绝
-             </Button>,
-              // 自定义提交按钮
-              <Button type="primary" key="submit"onClick={handleApply}>
-                通过
-              </Button>,
-             
-            ],
-          }}
-          >
-          <ProFormTextArea
-            width="xl"
-            label="审批备注"
-            name="comment"
-           
-          />
-        </ModalForm>
-         <Modal
-          title={'权限审批详情'}
-          open={approveDetailVisible}
-          maskClosable={false}
-          onOk={() => {
-           
-            setApproveDetailVisible(false)
-          }}
-          onCancel={()=>{
-            
-            setApproveDetailVisible(false)
-          }}
-          
+            pageNo: params.current || 1,
+            pageSize: params.pageSize || 20,
+            createTimeStart: params?.dateTimeRange?.[0] ? params?.dateTimeRange?.[0] : undefined,
+            createTimeEnd: params?.dateTimeRange?.[1] ? params?.dateTimeRange?.[1] : undefined,
+          }
+          delete relParams.current
+          delete relParams.dateTimeRange
+          const { body } = await getApproveList(relParams)
+          return {
+            data: body?.data || [],
+            success: true,
+            total: body?.totalCount || 0,
+          }
+        }}
+        manualRequest={false}
+        tableAlertRender={false}
+      />
 
-          >
-            <div>
-              <span>审批备注:</span>
-              <span>{approveDetailData?.comment}</span>
-            </div>
-
-         </Modal>
-      
-        
-    
+      <ModalForm
+        title={'权限审批'}
+        formRef={modalRef}
+        width="500px"
+        okText="提交"
+        open={applyModalVisible}
+        onFinish={handleApply}
+        onOpenChange={handleApplyChange}
+        {...modalLayout}
+        layout="horizontal"
+        labelAlign="left"
+        submitter={{
+          render: (_, dom) => [
+            // 自定义取消/重置按钮（如果需要）
+            <Button key="cancel" onClick={handleConfuse}>
+              拒绝
+            </Button>,
+            // 自定义提交按钮
+            <Button type="primary" key="submit" onClick={handleApply}>
+              通过
+            </Button>,
+          ],
+        }}>
+        <ProFormTextArea width="xl" label="审批备注" name="comment" />
+      </ModalForm>
+      <Modal
+        title={'权限审批详情'}
+        open={approveDetailVisible}
+        maskClosable={false}
+        onOk={() => {
+          setApproveDetailVisible(false)
+        }}
+        onCancel={() => {
+          setApproveDetailVisible(false)
+        }}>
+        <div>
+          <span>审批备注:</span>
+          <span>{approveDetailData?.comment}</span>
+        </div>
+      </Modal>
     </div>
   )
 }

@@ -24,7 +24,7 @@ import {
   getOperatorsGroupByDataType,
 } from '@/services/event-query'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import DecisionScore from './components/DecisionScore'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
@@ -43,47 +43,47 @@ const quickOptions = [
   {
     key: '24h',
     label: '24小时',
-    getRange: () => [moment().subtract(24, 'hours'), moment()],
+    getRange: () => [dayjs().subtract(24, 'hours'), dayjs()],
   },
   {
     key: '7d',
     label: '7天',
-    getRange: () => [moment().subtract(7, 'days').startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().subtract(7, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '30d',
     label: '30天',
-    getRange: () => [moment().subtract(30, 'days').startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().subtract(30, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: '90d',
     label: '90天',
-    getRange: () => [moment().subtract(90, 'days').startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().subtract(90, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'today',
     label: '今天',
-    getRange: () => [moment().subtract(0, 'days').startOf('day'), moment().endOf('day')],
+    getRange: () => [dayjs().subtract(0, 'days').startOf('day'), dayjs().endOf('day')],
   },
   {
     key: 'yesterday',
     label: '昨天',
     getRange: () => [
-      moment().subtract(1, 'days').startOf('day'),
-      moment().subtract(1, 'days').endOf('day'),
+      dayjs().subtract(1, 'days').startOf('day'),
+      dayjs().subtract(1, 'days').endOf('day'),
     ],
   },
   {
     key: 'currentMonth',
     label: '本月',
-    getRange: () => [moment().startOf('month'), moment().endOf('month')],
+    getRange: () => [dayjs().startOf('month'), dayjs().endOf('month')],
   },
   {
     key: 'lastMonth',
     label: '上月',
     getRange: () => [
-      moment().subtract(1, 'months').startOf('month'),
-      moment().subtract(1, 'months').endOf('month'),
+      dayjs().subtract(1, 'months').startOf('month'),
+      dayjs().subtract(1, 'months').endOf('month'),
     ],
   },
 ]
@@ -155,9 +155,8 @@ function Index({ roles, tenantDomain }) {
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
   const [realParams, setRealParams] = useUrlState({})
-  const startTime =
-    urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
-  const endTime = urlState?.dateRange?.[1] || moment().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
+  const startTime = urlState?.dateRange?.[0] || dayjs().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
+  const endTime = urlState?.dateRange?.[1] || dayjs().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
   const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
@@ -386,12 +385,12 @@ function Index({ roles, tenantDomain }) {
       title: '时间',
       dataIndex: 'dateRange',
       valueType: 'dateTimeRange',
-      //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
+      //initialValue:[dayjs('00:00:00', 'HH:mm:ss'), dayjs('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
 
       fieldProps: {
         showTime: {
-          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+          defaultValue: [dayjs('00:00:00', 'HH:mm:ss'), dayjs('23:59:59', 'HH:mm:ss')],
         },
         allowClear: true,
         open: pickerOpen,
@@ -423,9 +422,6 @@ function Index({ roles, tenantDomain }) {
             ))}
           </div>
         ),
-        onCalendarChange: (dates) => {
-          setTimimePreRangeOpt(null) //预设范围高亮清空
-        },
       },
       formItemProps: {
         rules: [
@@ -859,7 +855,7 @@ function Index({ roles, tenantDomain }) {
               {selectedCustomConditions.map((condition) => {
                 const cacheOpts = JSON.parse(
                   localStorage.getItem(`eventQuery_customConditions_opts_${currentEventPoint}`) ||
-                    '{}'
+                  '{}'
                 )
                 const selectedConditionOpts =
                   cacheOpts[condition] || cpQueryMapRef.current?.[condition]
@@ -1045,38 +1041,38 @@ function Index({ roles, tenantDomain }) {
                             onKeyPress={
                               isNumberType(dataType)
                                 ? (e) => {
-                                    const allowedKeys = [
-                                      '0',
-                                      '1',
-                                      '2',
-                                      '3',
-                                      '4',
-                                      '5',
-                                      '6',
-                                      '7',
-                                      '8',
-                                      '9',
-                                      '.',
-                                      '-',
-                                      'Backspace',
-                                      'Delete',
-                                      'Tab',
-                                      'Enter',
-                                      'ArrowLeft',
-                                      'ArrowRight',
-                                      'ArrowUp',
-                                      'ArrowDown',
-                                    ]
-                                    if (!allowedKeys.includes(e.key)) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '.' && e.target.value.includes('.')) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '-' && e.target.value.includes('-')) {
-                                      e.preventDefault()
-                                    }
+                                  const allowedKeys = [
+                                    '0',
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                    '.',
+                                    '-',
+                                    'Backspace',
+                                    'Delete',
+                                    'Tab',
+                                    'Enter',
+                                    'ArrowLeft',
+                                    'ArrowRight',
+                                    'ArrowUp',
+                                    'ArrowDown',
+                                  ]
+                                  if (!allowedKeys.includes(e.key)) {
+                                    e.preventDefault()
                                   }
+                                  if (e.key === '.' && e.target.value.includes('.')) {
+                                    e.preventDefault()
+                                  }
+                                  if (e.key === '-' && e.target.value.includes('-')) {
+                                    e.preventDefault()
+                                  }
+                                }
                                 : undefined
                             }
                           />
@@ -1106,38 +1102,38 @@ function Index({ roles, tenantDomain }) {
                             onKeyPress={
                               isNumberType(dataType)
                                 ? (e) => {
-                                    const allowedKeys = [
-                                      '0',
-                                      '1',
-                                      '2',
-                                      '3',
-                                      '4',
-                                      '5',
-                                      '6',
-                                      '7',
-                                      '8',
-                                      '9',
-                                      '.',
-                                      '-',
-                                      'Backspace',
-                                      'Delete',
-                                      'Tab',
-                                      'Enter',
-                                      'ArrowLeft',
-                                      'ArrowRight',
-                                      'ArrowUp',
-                                      'ArrowDown',
-                                    ]
-                                    if (!allowedKeys.includes(e.key)) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '.' && e.target.value.includes('.')) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '-' && e.target.value.includes('-')) {
-                                      e.preventDefault()
-                                    }
+                                  const allowedKeys = [
+                                    '0',
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                    '.',
+                                    '-',
+                                    'Backspace',
+                                    'Delete',
+                                    'Tab',
+                                    'Enter',
+                                    'ArrowLeft',
+                                    'ArrowRight',
+                                    'ArrowUp',
+                                    'ArrowDown',
+                                  ]
+                                  if (!allowedKeys.includes(e.key)) {
+                                    e.preventDefault()
                                   }
+                                  if (e.key === '.' && e.target.value.includes('.')) {
+                                    e.preventDefault()
+                                  }
+                                  if (e.key === '-' && e.target.value.includes('-')) {
+                                    e.preventDefault()
+                                  }
+                                }
                                 : undefined
                             }
                           />
@@ -1232,7 +1228,7 @@ function Index({ roles, tenantDomain }) {
   })
   let initColumns = [...staticColumns, ...tableColumns, ...lastColumns].filter(Boolean) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (urlState?.eventPoint) {
         handleEpChange(urlState?.eventPoint)
         // const res = await getDetailByEpNo(urlState?.eventPoint)
@@ -1367,6 +1363,12 @@ function Index({ roles, tenantDomain }) {
           formRef={formRef}
           form={{
             ignoreRules: false,
+            onValuesChange: (changedValues) => {
+              //预设范围高亮清空移动到onValuesChange
+              if (changedValues.dateRange) {
+                setTimimePreRangeOpt(null)
+              }
+            },
           }}
           beforeSearchSubmit={(params) => {
             //统一去除空格
