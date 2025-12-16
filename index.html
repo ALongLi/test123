@@ -333,11 +333,33 @@
   <script>
     window.rskChatbotConfig = {
       token: 'gxeCEQeBJld4aKIJ',
-      baseUrl: 'https://tdify.ctripcorp.com',
+      baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
       mode: 'light',
       dynamicScript: !0,
-      inputs: {},
       draggable: true,
+      defaultWidth: 300,
+      defaultHeight: 400,
+      maxHeight: 600,
+      maxWidth: 800,
+
+      defaultStyle: {
+        width: '500px',
+        height: '560px',
+      },
+      expandedStyle: {
+        width: '800px',
+        height: '800px',
+      },
+      headers: {
+        //业务接口请求头统一加四个参数
+        rsk_tenant_token:
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzeXN0ZW0iOiJuc2UiLCJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJhbGxpIiwidGltZXN0YW1wIjoxNzQ2Njk3NTY1MTc5fQ.55P5sx7cknrePYaRMUFxSjtT5sNQFeBD7uSXs80Ers8',
+        rsk_tenant_id: 'finance',
+        rsk_domain_token:
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJhbGxpIiwiZG9tYWluSWQiOiJjb21tb24iLCJ0aW1lc3RhbXAiOjE3NDY2OTc1NjU1NDZ9.1-FTpHpZk0N7frcqKTZZ6AGR0DgomBbBOTM_b8LpUmE',
+        rsk_domain_id: 'common',
+      },
+
       systemVariables: {
         user_id: 'TR015737',
       },
