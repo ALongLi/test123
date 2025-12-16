@@ -14,7 +14,7 @@ import FlowChart from '.'
 import { Modal, message } from 'antd'
 import { GraphData, IBusiData, INode, INodeData, IPosition } from './dataManager'
 import nodeMenu from './Component/NodeMenu'
-import  SelectGroup,{SELECTGROUP_NODE}  from './Component/GroupNode/index'
+import SelectGroup, { SELECTGROUP_NODE } from './Component/GroupNode/index'
 import { genBusiDataName } from '@/utils/flow'
 import { generateUUID } from '@/utils/common'
 
@@ -147,9 +147,9 @@ export default class NodeManager {
         component(node: Node) {
           return (
             <SelectGroup
-            node={node}
-            flowRef={self.flowRef}
-            positionHandle={()=>self.positionHandle(node)}
+              node={node}
+              flowRef={self.flowRef}
+              positionHandle={() => self.positionHandle(node)}
             />
           )
         },
@@ -320,11 +320,11 @@ export default class NodeManager {
   }
   /** 获取根节点 */
   getRootNodes() {
-    const startNode= this.graphRef.getRootNodes()
-    return startNode.filter((item)=>{
+    const startNode = this.graphRef.getRootNodes()
+    return startNode.filter((item) => {
       //过滤掉框选
-      const data=item.getData()
-      return data.nodeData?.type!=NODE_TYPE.SELECT_GROUP
+      const data = item.getData()
+      return data.nodeData?.type != NODE_TYPE.SELECT_GROUP
     })
   }
   /**获取除开始节点以外的其他根节点 */
@@ -348,9 +348,9 @@ export default class NodeManager {
   }
   /** 获取叶子节点 */
   getLeafNodes() {
-    return this.graphRef.getLeafNodes().filter((item)=>{
-      const data=item.getData()
-      return data.busiData?.type!=NODE_TYPE.SELECT_GROUP
+    return this.graphRef.getLeafNodes().filter((item) => {
+      const data = item.getData()
+      return data.nodeData?.type != NODE_TYPE.SELECT_GROUP
     })
   }
   /** 获取父节点 */
@@ -526,20 +526,18 @@ export default class NodeManager {
     const data = currentNode?.getData() || {}
     const tmpstr = new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
     this.updateNodeData(parentNodeId, { ...data.busiData, tmpstr: tmpstr })
-    const parent=currentNode?.parent
+    const parent = currentNode?.parent
     //当前节点外层有框选节点，还要再调整下框选节点位置
-    if(parent && parent.data?.nodeData?.type==NODE_TYPE.SELECT_GROUP){
-      const selectData=parent.getData()
-      const {xNode,yNode,width,height,seletcd}=this.getSelectArea(parent.id)
-      parent.setProp('size', {width:width+30,height:height+30})
-      parent.setProp('position', {x: xNode.position().x - 20,y:yNode.position().y - 30})
-      selectData.busiData['originalSize']={width:width+30,height:height+30}
+    if (parent && parent.data?.nodeData?.type == NODE_TYPE.SELECT_GROUP) {
+      const selectData = parent.getData()
+      const { xNode, yNode, width, height, seletcd } = this.getSelectArea(parent.id)
+      parent.setProp('size', { width: width + 30, height: height + 30 })
+      parent.setProp('position', { x: xNode.position().x - 20, y: yNode.position().y - 30 })
+      selectData.busiData['originalSize'] = { width: width + 30, height: height + 30 }
       parent.setData({
         ...selectData,
       })
     }
-
-
   }
   deleteNode = (nodeId: string) => {
     // 根节点不可以删除
@@ -693,7 +691,7 @@ export default class NodeManager {
   }
   addNodeMenu = (node: Node) => {
     // node-tool-foreign-object-id 这个属性 取自addNodeTool里的nodeToolForeignObjectId
-    if(node.data.nodeData.type=='SELECT_GROUP'){
+    if (node.data.nodeData.type == 'SELECT_GROUP') {
       //框选节点不需要菜单
       return
     }
@@ -751,13 +749,13 @@ export default class NodeManager {
   }
   //获取框选区域
   //selectGroupId:传了框选ID，根据框选ID取子节点； 没传则根据框选区域取子节点
-  getSelectArea(selectGroupId?:string){
-    let selected:Array<Cell>=[]
+  getSelectArea(selectGroupId?: string) {
+    let selected: Array<Cell> = []
     //传
-    if(selectGroupId){
-      selected=this.graphRef.getCellById(selectGroupId).getChildren()
-    }else{
-      selected=this.graphRef.getSelectedCells()
+    if (selectGroupId) {
+      selected = this.graphRef.getCellById(selectGroupId).getChildren()
+    } else {
+      selected = this.graphRef.getSelectedCells()
     }
     let Y = []
     let X = []
@@ -772,49 +770,46 @@ export default class NodeManager {
     selected.sort((a, b) => {
       const aPos = a.position()
       const bPos = b.position()
-      return (aPos.y+a.size().height) - (bPos.y+b.size().height)
+      return aPos.y + a.size().height - (bPos.y + b.size().height)
     })
     Y.push(...selected)
     if (selected.length == 1) {
       //只框选了一个节点，取该节点的尺寸
-      width = selected[0].getSize().width+20
-      height = selected[0].getSize().height+30
-    }else if(selected.length>1){
+      width = selected[0].getSize().width + 20
+      height = selected[0].getSize().height + 30
+    } else if (selected.length > 1) {
       //这里有多个节点
       // width= X[0].getSize().width+20
       // height=Y[0].getSize().height+30
 
-      width=X[X.length-1].position().x-X[0].position().x+X[X.length-1].size().width+20
-      height=Y[Y.length-1].position().y-Y[0].position().y+Y[Y.length-1].size().height+30
-    }
-     else {
+      width = X[X.length - 1].position().x - X[0].position().x + X[X.length - 1].size().width + 20
+      height = Y[Y.length - 1].position().y - Y[0].position().y + Y[Y.length - 1].size().height + 30
+    } else {
       //这是通过鼠标拖拽框选了多个节点，取框选的尺寸
       let widget = document.getElementsByClassName('x6-widget-handle-wrap')
-      width = widget[0].clientWidth+20
-      height = widget[0].clientHeight+30
+      width = widget[0].clientWidth + 20
+      height = widget[0].clientHeight + 30
     }
     return {
-      xNode:X[0],
-      yNode:Y[0],
+      xNode: X[0],
+      yNode: Y[0],
       width,
       height,
-      selected
+      selected,
     }
   }
   addGroupNode(title: string) {
-    const self=this
-    const {xNode,yNode,width,height,selected} =this.getSelectArea()
+    const self = this
+    const { xNode, yNode, width, height, selected } = this.getSelectArea()
     const uuid = generateUUID()
-
-
 
     const group = this.graphRef.addNode({
       id: uuid,
       shape: 'SELECT_GROUP',
       x: xNode.position().x - 20, //开始位置留点空间，要放展开收缩按钮
       y: yNode.position().y - 30,
-      width:width,
-      height:height,
+      width: width,
+      height: height,
       zIndex: -1,
       component(node: Node) {
         return (
@@ -822,7 +817,7 @@ export default class NodeManager {
             node={node}
             graphRef={self.graphRef}
             flowRef={self.flowRef}
-            positionHandle={()=>self.positionHandle(node)}
+            positionHandle={() => self.positionHandle(node)}
           />
         )
       },
@@ -835,14 +830,14 @@ export default class NodeManager {
       },
     })
 
-    const cusData={
+    const cusData = {
       nodeData: {
         type: NODE_TYPE.SELECT_GROUP,
         name: '框选',
       },
       busiData: {
-        desc:title,
-        originalSize:{width,height}
+        desc: title,
+        originalSize: { width, height },
       },
     }
     group.setData(cusData)
@@ -853,44 +848,67 @@ export default class NodeManager {
     })
     this.graphRef.cleanSelection() //清空选区
   }
-  positionHandle(node:Node){
-    const isCollapsed=node.getProp('isCollapsed')  //收缩
-    const size=node.getProp('size')
-    const position=node.getProp('position')
-    const {busiData,nodeData} = node.getData()
-    const subtractHeight=busiData.originalSize.height-SELECTGROUP_NODE.defaultHeight-20  //减20是留点冗余，防止线打弯
-    const subtractWidth=busiData.originalSize.width-SELECTGROUP_NODE.defaultWidth
-    
+  positionHandle(node: Node) {
+    const isCollapsed = node.getProp('isCollapsed') //收缩
+    const size = node.getProp('size')
+    const position = node.getProp('position')
+    const { busiData, nodeData } = node.getData()
+    const subtractHeight = busiData.originalSize.height - SELECTGROUP_NODE.defaultHeight - 20 //减20是留点冗余，防止线打弯
+    let tempMoveNode = []
 
-    const childrenId=node.getChildren()?.map((item)=>{
+    const childrenId = node.getChildren()?.map((item) => {
       return item.id
     })
+    const { nodes, edges } = this.flowRef.getGraphData()
+    if (this.flowRef.direction == Direction.X) {
+      //x轴排列时
+      //过滤过自身，和自己的子节点
+      let tmpNodeList=nodes.filter((item)=>{
+        if(item.id==node.id){
+          return false
+        }
+        return !childrenId?.includes(item.id)
+      })
+      tmpNodeList=tmpNodeList.filter((item)=>{
+        return (item.position.y>position.y+SELECTGROUP_NODE.defaultHeight
+        )
+      })
+      tempMoveNode.push(...tmpNodeList)
+    }else{
+      //Y轴排列时
+      //获取每个框选连线出去的节点
+      let tmpnode=[]
+      node.getChildren()?.forEach((item) => {
+        console.log(item)
+        const flowup = this.graphRef.getSuccessors(item)
+        const flowup22 = flowup.filter((fldata) => {
+          //本身在框选组件里的跳过
+          return !childrenId?.includes(fldata.id)
+        })
+        if (flowup22.length > 0) {
+          tmpnode.push(...flowup22)
+        }
+      })
+      //去重需要调整的节点
+      const uniqueById = new Map()
+      // 遍历数组，并根据 id 存储唯一对象
+      tmpnode.forEach((item) => {
+        uniqueById.set(item.id, item)
+      })
+      // 将 Map 的值转换回数组
+      const uniqueArray = Array.from(uniqueById.values())
 
-    const {nodes,edges}=this.flowRef.getGraphData()
-    let tempMoveNode=[]
-    //获取每个框选连线出去的节点
-    node.getChildren()?.forEach((item)=>{
-      console.log(item)
-       const flowup=this.graphRef.getSuccessors(item)
-       const flowup22=flowup.filter((fldata)=>{
-        //本身在框选组件里的跳过
-        return !childrenId?.includes(fldata.id)
-       })
-       if(flowup22.length>0){
-        tempMoveNode.push(
-          ...flowup22
-         )
-       }
+      //这一步把其它节点上的框选组加上
+      const tmpNodeList = nodes.filter((item) => {
+        if (item.data.nodeData?.type != NODE_TYPE.SELECT_GROUP) {
+          return false
+        }
+        return item.position.y > position.y + SELECTGROUP_NODE.defaultHeight
+      })
 
-    })
-    //去重需要调整的节点
-    const uniqueById = new Map();
-    // 遍历数组，并根据 id 存储唯一对象
-    tempMoveNode.forEach(item => {
-      uniqueById.set(item.id, item);
-    });
-    // 将 Map 的值转换回数组
-    const uniqueArray = Array.from(uniqueById.values());
+      tempMoveNode.push(...uniqueArray,tmpNodeList)
+
+    }
 
     //过滤过自身，和自己的子节点
     // let tmpNodeList=nodes.filter((item)=>{
@@ -904,17 +922,16 @@ export default class NodeManager {
     //   )
     // })
 
-    uniqueArray.forEach((item)=>{
-      const cell=this.flowRef._graphRef.getCellById(item.id)
-      let posti=cell.getProp('position')
-      if(isCollapsed==false){
-        cell.setProp('position',{...posti,y:posti.y+subtractHeight})
-       // posti={...posti,height:posti.y-subtractVal }
+    tempMoveNode.forEach((item) => {
+      const cell = this.flowRef._graphRef.getCellById(item.id)
+      let posti = cell.getProp('position')
+      if (isCollapsed == false) {
+        cell.setProp('position', { ...posti, y: posti.y + subtractHeight })
+        // posti={...posti,height:posti.y-subtractVal }
         //item.setProp('position',{width:posti.x,height:posti.y+subtractVal})
-      
-      }else{
-       // posti={width:posti.x,height:posti.y+subtractVal}
-       cell.setProp('position',{...posti,y:posti.y-subtractHeight})
+      } else {
+        // posti={width:posti.x,height:posti.y+subtractVal}
+        cell.setProp('position', { ...posti, y: posti.y - subtractHeight })
       }
     })
   }
