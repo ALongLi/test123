@@ -1217,7 +1217,7 @@ export default function CodeEditor(props) {
 
                 {/* AI 对话助手 - 仅在金融租户且支持的编辑场景显示 */}
                 {isCodeCompletionEnabled && (
-                  <AuthWrapper auth={['B000000348']}>
+                  <AuthWrapper auth={['B00000348']}>
                     <div className="btn-group ml8">
                       <Tooltip title={isAIChatPanelOpen ? '关闭AI对话（实验性功能）' : '打开AI对话（实验性功能）'} placement="bottom">
                         <Button
@@ -1233,7 +1233,7 @@ export default function CodeEditor(props) {
 
                 {/* AI 代码补全开关 - 仅在金融租户且支持的编辑场景显示 */}
                 {isCodeCompletionEnabled && (
-                  <AuthWrapper auth={['B000000348']}>
+                  <AuthWrapper auth={['B00000348']}>
                     <div className="btn-group ml8">
                       <Tooltip title="AI 代码补全（实验性功能）" placement="bottom">
                         <Switch
@@ -1249,7 +1249,7 @@ export default function CodeEditor(props) {
 
                 {/* 风控DSL开关 - showDSLCheckbox已包含金融租户判断 */}
                 {showDSLCheckbox && (
-                  <AuthWrapper auth={['B000000354']}>
+                  <AuthWrapper auth={['B00000354']}>
                     <div className="btn-group ml8" style={{ display: 'flex', alignItems: 'center' }}>
                       <Tooltip title="风控DSL（实验性功能）" placement="bottom">
                         <Switch
@@ -1402,7 +1402,7 @@ export default function CodeEditor(props) {
           <div className="text-right operate-container" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
             {/* 一键转DSL按钮 - 仅在showDSLCheckbox为true时显示 */}
             {showDSLCheckbox && (
-              <AuthWrapper auth={['B000000355']}>
+              <AuthWrapper auth={['B00000355']}>
                 <Button
                   loading={dslReverseLoading}
                   onClick={handleDSLReverseConvert}
