@@ -870,6 +870,7 @@ export default class NodeManager {
         return !childrenId?.includes(item.id)
       })
       tmpNodeList=tmpNodeList.filter((item)=>{
+        //把要调整的节点筛选出来
         return (item.position.y>position.y+SELECTGROUP_NODE.defaultHeight
         )
       })
@@ -898,7 +899,7 @@ export default class NodeManager {
       // 将 Map 的值转换回数组
       const uniqueArray = Array.from(uniqueById.values())
 
-      //这一步把其它节点上的框选组加上
+      //这一步把其它节点上的框选组加上，框选组是游离节点展开状态时没有线相联的
       const tmpNodeList = nodes.filter((item) => {
         if (item.data.nodeData?.type != NODE_TYPE.SELECT_GROUP) {
           return false
@@ -906,7 +907,7 @@ export default class NodeManager {
         return item.position.y > position.y + SELECTGROUP_NODE.defaultHeight
       })
 
-      tempMoveNode.push(...uniqueArray,tmpNodeList)
+      tempMoveNode.push(...uniqueArray,...tmpNodeList)
 
     }
 
