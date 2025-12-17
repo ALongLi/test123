@@ -885,6 +885,7 @@ export default function CodeEditor(props) {
       if (res.code === '0' && res.body) {
         // 替换编辑器内容
         editor.setValue(res.body)
+        handleFormat()
         message.success('转换成功')
       } else {
         Modal.error({
@@ -924,6 +925,7 @@ export default function CodeEditor(props) {
       if (res.code === '0' && res.body) {
         // 替换编辑器内容
         editor.setValue(res.body)
+        handleFormat()
         message.success('转换成功')
       } else {
         Modal.error({
