@@ -882,7 +882,7 @@ export default function CodeEditor(props) {
       }
 
       const res = await dslReverseConvert(compileParams)
-      if (res.code === '0' && res.body) {
+      if (res.code === '0') {
         // 替换编辑器内容
         editor.setValue(res.body)
         // 自动格式化 - 延迟执行以确保内容已更新
@@ -925,7 +925,7 @@ export default function CodeEditor(props) {
       }
 
       const res = await dslParseConvert(compileParams)
-      if (res.code === '0' && res.body) {
+      if (res.code === '0') {
         // 替换编辑器内容
         editor.setValue(res.body)
         // 自动格式化 - 延迟执行以确保内容已更新
