@@ -152,6 +152,7 @@ const Details = (props) => {
   const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   const [allUserOpt, setAllUserOpt] = useState([])
+  const [saveLoading, setSaveLoading] = useState(false)
 
   // 脚本测试 --end
 
@@ -213,67 +214,72 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = replaceSubmit(async (values, publish = false, replaceScript) => {
-    let res
-    if (replaceScript) {
-      form.setFieldsValue({
-        scriptBody: replaceScript,
-      })
-      return
-    }
-    if (values.configMark == 'Deprecated') {
-      const [type, configNo] = values.replaceConfigNo.split('-')
-      values.replaceConfigNo = configNo
-      values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
-    }
+    setSaveLoading(true)
+    try {
+      let res
+      if (replaceScript) {
+        form.setFieldsValue({
+          scriptBody: replaceScript,
+        })
+        return
+      }
+      if (values.configMark == 'Deprecated') {
+        const [type, configNo] = values.replaceConfigNo.split('-')
+        values.replaceConfigNo = configNo
+        values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
+      }
 
-    if (type === 'edit') {
-      res = await updateFeature({
-        ...values,
-        needDSLConvert,
-      })
-    } else if (type === 'add' || type === 'copy') {
-      res = await saveFeature({
-        ...values,
-        needDSLConvert,
-        fname: values?.fname?.toLowerCase(),
-      })
-    }
-    if (res.code === '0') {
-      if (publish) {
-        //加入待发布清单
-        let { code } = await batchAddRelease([
-          {
-            ruleCartType: 'FEATURE',
-            ruleNo: values?.fname,
-          },
-        ])
-        if (code == 0) {
-          message.success('保存并加入发布清单成功')
+      if (type === 'edit') {
+        res = await updateFeature({
+          ...values,
+          needDSLConvert,
+        })
+      } else if (type === 'add' || type === 'copy') {
+        res = await saveFeature({
+          ...values,
+          needDSLConvert,
+          fname: values?.fname?.toLowerCase(),
+        })
+      }
+      if (res.code === '0') {
+        if (publish) {
+          //加入待发布清单
+          let { code } = await batchAddRelease([
+            {
+              ruleCartType: 'FEATURE',
+              ruleNo: values?.fname,
+            },
+          ])
+          if (code == 0) {
+            message.success('保存并加入发布清单成功')
+            goto('/feature-manage/feature')
+          }
+        } else {
+          message.success('保存成功')
           goto('/feature-manage/feature')
         }
+      } else if (res.code == '-5') {
+        Modal.info({
+          title: '保存成功',
+          content: (
+            <div>
+              <div> {res.message} </div>
+            </div>
+          ),
+          onOk: () => {
+            goto('/feature-manage/feature')
+          },
+        })
       } else {
-        message.success('保存成功')
-        goto('/feature-manage/feature')
+        notification['error']({
+          message: '保存失败!!!',
+          description: res.message,
+          duration: 5,
+          key: 'error',
+        })
       }
-    } else if (res.code == '-5') {
-      Modal.info({
-        title: '保存成功',
-        content: (
-          <div>
-            <div> {res.message} </div>
-          </div>
-        ),
-        onOk: () => {
-          goto('/feature-manage/feature')
-        },
-      })
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
+    } finally {
+      setSaveLoading(false)
     }
   })
   /**
@@ -719,13 +725,14 @@ const Details = (props) => {
             <AuthWrapper auth="B00000074">
               <Button
                 type="primary"
+                loading={saveLoading}
                 onClick={() => {
                   submitAndPublish(true)
                 }}>
                 保存并加入待发布清单
               </Button>
             </AuthWrapper>
-            <Button type="primary" htmlType="submit" id="btnSubmit">
+            <Button type="primary" htmlType="submit" id="btnSubmit" loading={saveLoading}>
               保存
             </Button>
             <Button

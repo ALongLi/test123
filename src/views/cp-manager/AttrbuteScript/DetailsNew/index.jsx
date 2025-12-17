@@ -219,6 +219,7 @@ const Details = (props) => {
   })
   const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
+  const [saveLoading, setSaveLoading] = useState(false)
   // 脚本测试 --end
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
@@ -302,55 +303,60 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = replaceSubmit(async (values, replaceScript) => {
-    if (replaceScript) {
-      form.setFieldsValue({
-        valueScript: replaceScript[0].valueScript,
-        scenesGroupConfigures: replaceScript.splice(1),
-      })
-      return
-    }
-
-    const processCategoryCode = (path) => {
-      if (!path) return null
-      const levels = path.split('/').filter(Boolean)
-      return {
-        firstLevel: levels[0] || undefined,
-        secondLevel: levels[1] || undefined,
-        thirdLevel: levels[2] || undefined,
+    setSaveLoading(true)
+    try {
+      if (replaceScript) {
+        form.setFieldsValue({
+          valueScript: replaceScript[0].valueScript,
+          scenesGroupConfigures: replaceScript.splice(1),
+        })
+        return
       }
-    }
 
-    const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+      const processCategoryCode = (path) => {
+        if (!path) return null
+        const levels = path.split('/').filter(Boolean)
+        return {
+          firstLevel: levels[0] || undefined,
+          secondLevel: levels[1] || undefined,
+          thirdLevel: levels[2] || undefined,
+        }
+      }
 
-    let res = await save({
-      ...values,
-      needDSLConvert,
-      code: type === 'edit' ? details?.code : undefined,
-      id: type === 'edit' ? details?.id : undefined,
-      multiLevelCategory,
-    })
-    if (res.code === '0') {
-      message.success('保存成功')
-      goto(gotoUrl)
-    } else if (res.code == '-5') {
-      Modal.info({
-        title: '保存成功',
-        content: (
-          <div>
-            <div> {res.message} </div>
-          </div>
-        ),
-        onOk: () => {
-          goto(gotoUrl)
-        },
+      const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+
+      let res = await save({
+        ...values,
+        needDSLConvert,
+        code: type === 'edit' ? details?.code : undefined,
+        id: type === 'edit' ? details?.id : undefined,
+        multiLevelCategory,
       })
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
+      if (res.code === '0') {
+        message.success('保存成功')
+        goto(gotoUrl)
+      } else if (res.code == '-5') {
+        Modal.info({
+          title: '保存成功',
+          content: (
+            <div>
+              <div> {res.message} </div>
+            </div>
+          ),
+          onOk: () => {
+            goto(gotoUrl)
+          },
+        })
+      } else {
+        notification['error']({
+          message: '保存失败!!!',
+          description: res.message,
+          duration: 5,
+          key: 'error',
+        })
+      }
+    } finally {
+      setSaveLoading(false)
     }
   })
   /**
@@ -868,10 +874,10 @@ const Details = (props) => {
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={saveLoading}>
               保存
             </Button>
-            <Button onClick={holdSubmit}>暂存</Button>
+            <Button onClick={holdSubmit} loading={saveLoading}>暂存</Button>
             <Button
               onClick={() => {
                 goto(gotoUrl)

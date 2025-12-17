@@ -885,7 +885,10 @@ export default function CodeEditor(props) {
       if (res.code === '0' && res.body) {
         // 替换编辑器内容
         editor.setValue(res.body)
-        handleFormat()
+        // 自动格式化 - 延迟执行以确保内容已更新
+        setTimeout(() => {
+          handleFormat()
+        }, 300)
         message.success('转换成功')
       } else {
         Modal.error({
@@ -925,7 +928,10 @@ export default function CodeEditor(props) {
       if (res.code === '0' && res.body) {
         // 替换编辑器内容
         editor.setValue(res.body)
-        handleFormat()
+        // 自动格式化 - 延迟执行以确保内容已更新
+        setTimeout(() => {
+          handleFormat()
+        }, 300)
         message.success('转换成功')
       } else {
         Modal.error({
@@ -1261,9 +1267,11 @@ export default function CodeEditor(props) {
                           unCheckedChildren="风控DSL"
                         />
                       </Tooltip>
+                    </div>
+                    <div className="btn-group ml8" style={{ height: '22px' }}>
                       <Tooltip title="查看风控DSL说明文档">
                         <QuestionCircleOutlined
-                          style={{ marginLeft: 5, cursor: 'pointer', color: '#1890ff' }}
+                          style={{ cursor: 'pointer', color: '#1890ff', fontSize: '22px' }}
                           onClick={() => window.open('https://trip.larkenterprise.com/wiki/CjQnwhXGeixsDKkM2jqcNlZJnOH')}
                         />
                       </Tooltip>
