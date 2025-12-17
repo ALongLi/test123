@@ -853,6 +853,7 @@ export default class NodeManager {
     const size = node.getProp('size')
     const position = node.getProp('position')
     const { busiData, nodeData } = node.getData()
+    //const subtractHeight=isCollapsed==true?position.y+size?.height :position.y+SELECTGROUP_NODE.defaultHeight
     const subtractHeight = busiData.originalSize.height - SELECTGROUP_NODE.defaultHeight - 20 //减20是留点冗余，防止线打弯
     let tempMoveNode = []
 
@@ -887,30 +888,37 @@ export default class NodeManager {
           return !childrenId?.includes(fldata.id)
         })
         if (flowup22.length > 0) {
-          tmpnode.push(...flowup22)
+          tempMoveNode.push(...flowup22)
         }
       })
-      //去重需要调整的节点
-      const uniqueById = new Map()
-      // 遍历数组，并根据 id 存储唯一对象
-      tmpnode.forEach((item) => {
-        uniqueById.set(item.id, item)
-      })
-      // 将 Map 的值转换回数组
-      const uniqueArray = Array.from(uniqueById.values())
+
 
       //这一步把其它节点上的框选组加上，框选组是游离节点展开状态时没有线相联的
       const tmpNodeList = nodes.filter((item) => {
         if (item.data.nodeData?.type != NODE_TYPE.SELECT_GROUP) {
           return false
         }
-        return item.position.y > position.y + SELECTGROUP_NODE.defaultHeight
+        if(item.id==node.id){
+          //跳过自身节点，自身节点的不调整位置
+          return false
+        }
+        //收缩状态： 以Y点位置+默认高度， 展开状态以Y点位置+实际高度
+        const baseHeight=isCollapsed==true?position.y+size?.height :position.y+SELECTGROUP_NODE.defaultHeight
+        return  item.position.y>baseHeight
       })
 
-      tempMoveNode.push(...uniqueArray,...tmpNodeList)
-
+      tempMoveNode.push(...tmpNodeList)
+      //去重需要调整的节点
+      const uniqueById = new Map()
+      // 遍历数组，并根据 id 存储唯一对象
+      tempMoveNode.forEach((item) => {
+        uniqueById.set(item.id, item)
+      })
+      // 将 Map 的值转换回数组
+      tempMoveNode = Array.from(uniqueById.values())
     }
 
+    //{x: 765.5, y: 86} ,40
     //过滤过自身，和自己的子节点
     // let tmpNodeList=nodes.filter((item)=>{
     //   if(item.id==node.id){
