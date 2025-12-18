@@ -28,7 +28,7 @@ import {
   UploadBatch,
 } from '@/components/antdView'
 import { uploadFileWithUrl } from '@/utils/file'
-import { checkBeforeReCreate, reCreateAndAddCart } from '@/services/feature-manage'
+import { checkBeforeReCreate, reCreateAndAddCart,quickRollBackFrom,getRequiredRollbackNos } from '@/services/feature-manage'
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
 import { filterRuleGroup } from '@/model/common'
@@ -475,7 +475,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback'].includes(className)) {
+    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback','batchRollback'].includes(className)) {
       return
     }
     let { releaseTar: result } = await this.getReleaseTarList({ releaseTarNo })
@@ -556,6 +556,11 @@ class List extends MyBasePage {
     if (className == 'rollback') {
       if (publishType === '0') {
         this.onRePublish(result?.body[0]?.releaseTarNo)
+      }
+    }
+    if (className == 'batchRollback') {
+      if (publishType === '0') {
+        this.onBatchRollback(result?.body[0]?.releaseTarNo)
       }
     }
   }
@@ -943,20 +948,20 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFiles && currentTar.reportFiles.length > 0
               ? currentTar?.reportFiles?.map((item) => {
-                  return {
-                    key: item.fileId,
-                    uid: item.fileId,
-                    name: item.fileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${item.fileId}`
-                          ),
-                  }
-                })
+                return {
+                  key: item.fileId,
+                  uid: item.fileId,
+                  name: item.fileName,
+                  status: 'done',
+                  downloadUrl:
+                    publishType == '0'
+                      ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
+                      : getFetchUrlOld(
+                        this.env,
+                        `configs/rule/release-tar/downloadReport/${item.fileId}`
+                      ),
+                }
+              })
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -1619,7 +1624,12 @@ class List extends MyBasePage {
               }) ||
               shoppingCart?.every((item) => {
                 return ['COUNTER_FLOW_DATA'].includes(item?.ruleCartType)
-              })
+              }) ||
+              (shoppingCart?.length > 0 &&
+                shoppingCart?.every(
+                  (item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false
+                ))
+
             this.setState({
               shoppingCart,
               isNoopFlow,
@@ -1642,6 +1652,102 @@ class List extends MyBasePage {
       return
     }
   }
+onBatchRollback = async (releaseTarNo) => {
+  try {
+    // 获取预计回滚的发布单列表
+    const rollbackListRes = await getRequiredRollbackNos({ 
+      releaseOrderNo: releaseTarNo 
+    });
+    
+    if (!rollbackListRes?.success) {
+      message.error('获取回滚列表失败');
+      return;
+    }
+    
+    const rollbackList = rollbackListRes?.body || [];
+    
+    // 如果没有需要回滚的发布单，给出提示
+    if (!rollbackList || rollbackList.length === 0) {
+      message.info('没有需要回滚的发布单');
+      return;
+    }
+    
+    Modal.confirm({
+      title: '确认批量回滚',
+      width: 800, 
+      content: (
+        <>
+          <div style={{ marginBottom: 12 }}>
+            点击确认后，系统将回滚当前发布单以及之后发布的所有变更，并立即在线上生效。
+          </div>
+            <div style={{ marginTop: '12px', color: '#ff4d4f' }}>
+            注意：此操作将立即生效，请谨慎操作！
+          </div>
+          <div>预计将回滚以下发布单:</div>
+          <div style={{ 
+            background: '#f5f5f5', 
+            padding: '12px', 
+            marginTop: '8px',
+            borderRadius: '4px',
+            maxHeight: '300px',
+            overflow: 'auto'
+          }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <thead>
+                <tr style={{ background: '#e8e8e8', fontWeight: 'bold' }}>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '100px' }}>发布单编号</th>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '120px' }}>风险域</th>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '140px' }}>发布时间</th>
+                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '100px' }}>发布人</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rollbackList.map((item, index) => (
+                  <tr key={index} style={{ background: index % 2 === 0 ? '#fff' : '#fafafa' }}>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.releaseTarNo || '-'}</td>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.riskDomain || '-'}</td>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.updateAt || '-'}</td>
+                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.updateUserName || '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+        </>
+      ),
+      okText: '确认',
+      cancelText: '取消',
+      okType: 'danger',
+      onOk: async (close) => {
+        try {
+          // 批量回滚
+          const rollbackRes = await quickRollBackFrom({ 
+            releaseOrderNo: releaseTarNo 
+          });
+          
+          if (rollbackRes?.success) {
+            message.success(`批量回滚成功，共回滚 ${rollbackList.length} 个发布单`);
+            //更新列表
+            this.setState({ current: 1 })
+            await this.search(this.state.selectParam, 1, this.state.pageSize)
+            
+          } else {
+            message.error(rollbackRes?.message || '批量回滚失败');
+          }
+          
+        } catch (error) {
+          message.error('批量回滚操作异常');
+        } finally {
+          close();
+        }
+      },
+    });
+    
+  } catch (error) {
+    message.error('获取回滚列表失败，请稍后重试');
+  }
+}
   submitByPass = async () => {
     const {
       publishRedux: { publishType },
@@ -1657,7 +1763,7 @@ class List extends MyBasePage {
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
     const selectedRowKeys = []
     if (shoppingCart) {
-      shoppingCart.map((item, index) => {
+      shoppingCart.map((item) => {
         selectedRowKeys.push(item.id)
       })
     }

@@ -799,8 +799,10 @@ export default function Index(props) {
                                           placeholder="请选择赋值格式"
                                           className="w100b"
                                           open={false}>
-                                          <Option value="script">脚本</Option>
-                                          <Option value="decision_table">决策表</Option>
+                                          <Select.Option value="script">脚本</Select.Option>
+                                          <Select.Option value="decision_table">
+                                            决策表
+                                          </Select.Option>
                                         </Select>
                                       </span>
                                     </Col>
@@ -1057,7 +1059,7 @@ export default function Index(props) {
           )}
 
           {!noDomainAuth && (
-            <Card title="基础信息" bordered={false}>
+            <Card title="基础信息" variant="borderless">
               <ProDescriptions
                 dataSource={descObj}
                 column={node?.typeCode == 'SELECT' ? 4 : 3}
@@ -1118,7 +1120,7 @@ export default function Index(props) {
                   ruleHit={ruleHit}
                 />
               }
-              bordered={false}>
+              variant="borderless">
               {/* {node?.typeCode != 'RL' && node?.typeCode != 'DR' && node?.typeCode != 'DI' && ( */}
 
               <div
@@ -1203,7 +1205,7 @@ export default function Index(props) {
             </Card>
           )}
           {riskObj && node?.typeCode != 'DR' && (
-            <Card title="决策信息" bordered={false}>
+            <Card title="决策信息" variant="borderless">
               <ProDescriptions
                 dataSource={riskObj}
                 column={3}
@@ -1228,7 +1230,7 @@ export default function Index(props) {
             </Card>
           )}
           {riskObj && node?.typeCode == 'DR' && (
-            <Card title="决策信息" bordered={false}>
+            <Card title="决策信息" variant="borderless">
               <ProDescriptions
                 dataSource={riskObj}
                 column={3}
@@ -1249,7 +1251,8 @@ export default function Index(props) {
         <Modal
           title="路由节点"
           open={graphNodeObj.visible}
-          destroyOnClose
+          destroyOnHidden={true}
+          destroyOnClose={true}
           onOk={() => {
             // setIsModalVisible(false)
             setGraphNodeObj({ visible: false })
@@ -1299,8 +1302,8 @@ export default function Index(props) {
               {
                 title: '决策码',
                 dataIndex: 'codes',
-                render: (item) => {
-                  return item?.map((v) => {
+                render: (item, { codes = [] }) => {
+                  return codes?.map((v) => {
                     return v && <Tag key={v}>{v}</Tag>
                   })
                 },

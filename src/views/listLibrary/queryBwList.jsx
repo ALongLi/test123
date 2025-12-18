@@ -168,11 +168,11 @@ function TableList(props) {
                   marginBottom: '5px',
                   maxWidth: '100%',
                   textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
+                  whiteSpace: 'pre-wrap',
                   overflow: 'hidden',
                 }}>
                 <span>{key}</span>
-                <span>{'    :      '}</span>
+                <span>{' : '}</span>
                 <span style={{ color: 'blue' }} title={value}>
                   {value}
                 </span>
@@ -443,9 +443,8 @@ function TableList(props) {
                     target="_blank"
                     href={`/bwgraph?id=${id}&listNo=${bwNo}&type=${encodeURIComponent(
                       type
-                    )}&value=${encodeURIComponent(value)}&disable=${status}&corp=${
-                      params.corp || 0
-                    }`}
+                    )}&value=${encodeURIComponent(value)}&disable=${status}&corp=${params.corp || 0
+                      }`}
                     rel="noreferrer">
                     名单图谱
                   </a>
@@ -845,7 +844,7 @@ function TableList(props) {
                     bwEnumObj={bwEnumObj}
                     resetDataSource={resetDataSource}
                     key="add"
-                    // corps={[corpRef.current]}
+                  // corps={[corpRef.current]}
                   />
                 </AuthWrapper>
               )

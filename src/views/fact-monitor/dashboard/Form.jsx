@@ -42,7 +42,7 @@ export default ({ rowData, visible, type, onCancel, reload, riskDomainEnum }) =>
     <>
       <ModalForm
         title={type == 'edit' ? '编辑' : '新增'}
-        visible={visible}
+        open={visible}
         initialValues={detail}
         formRef={formRef}
         form={modalForm}
@@ -72,9 +72,9 @@ export default ({ rowData, visible, type, onCancel, reload, riskDomainEnum }) =>
             return true
           } catch (errorInfo) {
             clogging.custom({
-              type: "error",
-              title: "编辑|新增失败",
-              message: errorInfo.message
+              type: 'error',
+              title: '编辑|新增失败',
+              message: errorInfo.message,
             })
             console.log('Failed:', errorInfo)
           }

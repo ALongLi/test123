@@ -1,32 +1,31 @@
-import React, { useState, useEffect, useImperativeHandle, memo, useRef } from 'react'
-import { Input, Select, message, Button, Modal, Radio, Popover, Tooltip } from 'antd'
-import { expressionCheck, conditionTest, conditionTestHis } from '@/services/graph'
-import { getOperatorsV2, getAttrFeatureV2 } from '@/services/graph/andOrNew'
+import { EnglishPrefix } from '@/config/common'
+import { expressionCheck } from '@/services/graph'
+import { getAttrFeatureV2, getOperatorsV2 } from '@/services/graph/andOrNew'
+import { generateid } from '@/utils/common'
 import {
-  PlusCircleOutlined,
   CopyOutlined,
   DeleteOutlined,
-  SafetyOutlined,
-  PlusOutlined,
   FullscreenOutlined,
+  PlusOutlined,
+  SafetyOutlined,
 } from '@ant-design/icons'
+import { getCookie, setCookie } from '@ctrip/nfes-util'
+import { Button, Input, Modal, Tooltip, message } from 'antd'
+import { cloneDeep } from 'lodash-es'
+import { useEffect, useImperativeHandle, useState } from 'react'
 import { ReactSortable } from 'react-sortablejs'
-import { EnglishPrefix } from '@/config/common'
-import { generateid } from '@/utils/common'
-import { cloneDeep, map, rest } from 'lodash-es'
-import {
-  checkNotEmpty,
-  checkExpressVal,
-  prefixData,
-  subtrfixGraphData,
-  extractLightOfflineObjs,
-  filterGraphData,
-} from './util/check'
 import ConditionItem from './components/conditionItem'
 import TestModal from './components/TestModal'
-import { setCookie, getCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.scss'
+import {
+  checkExpressVal,
+  checkNotEmpty,
+  extractLightOfflineObjs,
+  filterGraphData,
+  prefixData,
+  subtrfixGraphData,
+} from './util/check'
 
 export default function NewAndOr(props) {
   const {
@@ -163,6 +162,7 @@ export default function NewAndOr(props) {
   }
   //编辑行
   const editCondit = (value, type, groupIndex, index) => {
+    debugger
     const newdata = cloneDeep(conditData)
     if (type == 'leftValue') {
       //改了左值，业务处理

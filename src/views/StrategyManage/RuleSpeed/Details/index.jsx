@@ -421,7 +421,7 @@ const Details = (props) => {
     })
   }, [])
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         getSaveSelectOptionFun(details?.epNos[0])
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
@@ -529,7 +529,14 @@ const Details = (props) => {
                   showSearch
                   treeNodeFilterProp="title"
                   allowClear
-                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  styles={{
+                    popup: {
+                      root: {
+                        maxHeight: 400,
+                        overflow: 'auto',
+                      },
+                    },
+                  }}
                   treeData={treeData}
                   placeholder="请选择规则分类"
                   treeDefaultExpandAll
@@ -561,7 +568,11 @@ const Details = (props) => {
                 name="riskLevel"
                 rules={[{ required: true, message: '请输入决策分' }]}
                 noStyle>
-                <InputNumber placeholder="请输入决策分" min={0} onChange={handleRiskLevelAutoSelect} />
+                <InputNumber
+                  placeholder="请输入决策分"
+                  min={0}
+                  onChange={handleRiskLevelAutoSelect}
+                />
               </FormItem>
               <Popover content={content} title="分值说明">
                 <ExclamationCircleOutlined />
@@ -603,7 +614,14 @@ const Details = (props) => {
               showSearch
               treeNodeFilterProp="title"
               allowClear
-              dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+              styles={{
+                popup: {
+                  root: {
+                    maxHeight: 400,
+                    overflow: 'auto',
+                  },
+                },
+              }}
               treeData={treeDataDecision}
               placeholder="请选择决策码"
               multiple

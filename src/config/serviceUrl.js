@@ -2,7 +2,6 @@ import * as nse from './serviceUrl-nse'
 import * as vl from './serviceUrl-vl'
 import { platform, platformEnum } from '@/utils'
 import { getEnvMap } from '@/utils/env'
-import { querystring } from '@ctrip/nfes-util'
 let getFetchUrl, isOldEngine
 
 /**
@@ -18,7 +17,6 @@ export const genFullURL = (url, prefixURL, syncFatNo) => {
   if (prefixURL) {
     if (syncFatNo && syncFatNo.indexOf('fat') != -1) {
       const urlFetch = appNameMaps[prefixURL]
-      console.log('urlFetch--', urlFetch)
 
       // 使用正则表达式匹配所有fat后跟数字的字段并替换
       const newUrl = urlFetch?.replace(/fat\d+/g, syncFatNo)

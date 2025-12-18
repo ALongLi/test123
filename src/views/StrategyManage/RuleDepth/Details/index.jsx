@@ -422,8 +422,14 @@ const Details = (props) => {
                   showSearch
                   treeNodeFilterProp="title"
                   allowClear
-                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
-                  treeData={treeData}
+  styles={{
+                popup: {
+                  root: {
+                    maxHeight: 400,
+                    overflow: 'auto',
+                  },
+                },
+              }}                  treeData={treeData}
                   placeholder="请选择规则分类"
                   treeDefaultExpandAll
                 />
@@ -481,8 +487,14 @@ const Details = (props) => {
               showSearch
               treeNodeFilterProp="title"
               allowClear
-              dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
-              treeData={treeDataDecision}
+  styles={{
+                popup: {
+                  root: {
+                    maxHeight: 400,
+                    overflow: 'auto',
+                  },
+                },
+              }}              treeData={treeDataDecision}
               placeholder="请选择风险码"
               multiple
               treeDefaultExpandAll

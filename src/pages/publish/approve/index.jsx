@@ -21,13 +21,16 @@ import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent, releaseNoIsNew } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, Select, Spin, Table } from 'antd'
+import { Button, Card, Input, Select, Spin, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { getQConfig } from '@/services/common'
 const { TextArea } = Input
-
+import MarkDown from 'react-markdown'
+import rehypeHighlight from 'rehype-highlight' // 代码高亮
+import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
+import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import customClog, * as clogging from '@/utils/clogging'
 import './index.ctc.css'
 import './index.less'
@@ -791,9 +794,20 @@ class Index extends MyBasePage {
 
         {reportData?.summaryReport?.totalCount > 0 && (
           <>
-            <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
+            {/* <ByPassRes reportData={reportData} radioValue={'CTRIP'} />
 
-            <ByPassRes reportData={reportData} radioValue={'TRIP'} />
+            <ByPassRes reportData={reportData} radioValue={'TRIP'} /> */}
+
+            <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
+              <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+                {reportData.shaSiteReport.richText}
+              </MarkDown>
+            </Card>
+            <Card className="card-wrap bypass-res-card mb-[10px] border-revert">
+              <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+                {reportData.sgpSiteReport.richText}
+              </MarkDown>
+            </Card>
           </>
         )}
 

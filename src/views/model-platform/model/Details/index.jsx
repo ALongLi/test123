@@ -1,53 +1,43 @@
-import React, { useState, useEffect, useRef } from 'react'
-import {
-  Card,
-  Row,
-  Col,
-  Button,
-  Space,
-  Modal,
-  message,
-  Cascader,
-  notification,
-  Tooltip,
-  Popover,
-  Collapse,
-} from 'antd'
-const { Panel } = Collapse
-import { connect } from 'react-redux'
+import { getNSEFetchUrl } from '@/config'
 import { saveModel, updateModel } from '@/services/model-platform'
-import styles from './index.module.scss'
+import * as clogging from '@/utils/clogging'
+import { checkQualified, deepClone } from '@/utils/common'
+import { downloadNSEFFileWithUrl } from '@/utils/file'
+import {
+  CopyTwoTone,
+  DeleteTwoTone,
+  QuestionCircleOutlined
+} from '@ant-design/icons'
 import ProForm, {
-  ModalForm,
   ProFormList,
   ProFormSelect,
-  ProFormDependency,
   ProFormText,
   ProFormTextArea,
-  ProFormUploadButton,
+  ProFormUploadButton
 } from '@ant-design/pro-form'
 import {
-  DeleteTwoTone,
-  QuestionCircleOutlined,
-  EyeOutlined,
-  FileTextOutlined,
-  CopyTwoTone,
-  InfoCircleOutlined
-} from '@ant-design/icons'
-import { downloadNSEFFileWithUrl } from '@/utils/file'
-import { getNSEFetchUrl } from '@/config'
-import { getEnv } from '@/utils'
-import { checkQualified, deepClone } from '@/utils/common'
-import BatchInputValues from '../Modal/BatchInputValues'
+  Button,
+  Card,
+  Cascader,
+  Col,
+  Collapse,
+  message,
+  Modal,
+  notification,
+  Row,
+  Space,
+  Tooltip
+} from 'antd'
+import { debounce } from 'lodash-es'
+import { useEffect, useRef, useState } from 'react'
+import { connect } from 'react-redux'
 import BatchInputModal from '../Modal/BatchInputModal'
+import BatchInputValues from '../Modal/BatchInputValues'
 import TestModal from '../Modal/TestModal'
 import UniformModal from '../Modal/UniformModal'
 import './index.ctc.css'
-import { CopySelect } from '@/components/CopySelect'
-import { debounce } from 'lodash-es'
-import { async } from '@antv/x6/lib/registry/marker/async'
-import { draftPreCheck } from '@/services/request'
-import * as clogging from '@/utils/clogging'
+import styles from './index.module.scss'
+const { Panel } = Collapse
 
 const { confirm, warning, info, error, success } = Modal
 

@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
-import { saveDefinition } from '@/services/fact-monitor/definition'
+import { saveDefinition, queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
@@ -12,7 +12,6 @@ import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
-import { useSelector } from 'react-redux'
 import { useRouteLoaderData } from 'react-router-dom'
 
 const { warning } = Modal
@@ -52,12 +51,22 @@ const Details = (props) => {
   const { domainList } = useRouteLoaderData('root-layout')
 
   const [enumData, setEnumData] = useState({})
+  console.log("🚀 ~ Details ~ enumData:", enumData)
   const [form] = Form.useForm()
   const metricRef = useRef(null)
   useEffect(() => {
     ; (async () => {
       const monitorEnum = await getMonitorEnum()
-      setEnumData(monitorEnum.body || {})
+      const enums = monitorEnum.body || {}
+      // 拉取飞书群列表，映射为下拉 options：value=groupId,label=groupName
+      const groupRes = await queryFeiShuGroupList()
+      const feishuGroups = (groupRes?.body || []).map((g) => ({
+        value: g.groupId,
+        label: g.groupName,
+      }))
+      console.log("🚀 ~ Details ~ feishuGroups:", feishuGroups)
+      // 使用 allFSGroup 承载群列表（页面仅展示群ID-群名）
+      setEnumData({ ...enums, allFSGroup: feishuGroups })
     })()
   }, [])
   /**

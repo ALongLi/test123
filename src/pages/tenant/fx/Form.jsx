@@ -34,11 +34,9 @@ export default (props) => {
 
   useAsyncEffect(async () => {
     if (visible) {
-      const { body } = await getAccessTree(
-        {
-           system:'nse'
-        }
-      )
+      const { body } = await getAccessTree({
+        system: 'nse',
+      })
       setTreeData(body || [])
       if (modalType == 'edit') {
         // const { body, code, message: msg } = await tenantDetail(tableRowData.code)
@@ -64,8 +62,8 @@ export default (props) => {
     <>
       <ModalForm
         title={modalType == 'edit' ? '编辑功能权限' : '新增功能权限'}
-        visible={props.visible}
-        onVisibleChange={props.onVisibleChange}
+        open={props.visible}
+        onOpenChange={props.onVisibleChange}
         // initialValues={detail}
         formRef={formRef}
         form={modalForm}
@@ -116,7 +114,7 @@ export default (props) => {
               //   ...body,
               // })
               // 生产环境配置完成后  需要自动同步到FWS环境  调一个接口 域名为fuw环境的 自动同步
-              if (getEnv() == 'pro'){
+              if (getEnv() == 'pro') {
                 const { code } = await saveSyncAccess({
                   ...body,
                 })
@@ -136,9 +134,9 @@ export default (props) => {
             }
           } catch (errorInfo) {
             clogging.custom({
-              type: "error",
-              title: "编辑|新增功能权限失败",
-              message: errorInfo.message
+              type: 'error',
+              title: '编辑|新增功能权限失败',
+              message: errorInfo.message,
             })
             console.log('Failed:', errorInfo)
           }

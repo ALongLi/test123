@@ -9,7 +9,6 @@ import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { Button, Input, DatePicker, Space, Spin } from 'antd'
 // import zh_CN from 'antd/lib/locale-provider/zh_CN'
-// import 'moment/locale/zh-cn'
 import { SearchOutlined } from '@ant-design/icons'
 import { ProTableView } from '@/components/index'
 

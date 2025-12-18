@@ -4,7 +4,7 @@ import { getGraphSample } from '@/services/fact-monitor/dashboard'
 import { List, message, Modal, Table, Typography } from 'antd'
 import * as echarts from 'echarts'
 // import { getFatEnv } from '@/utils/common'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import './LineChart.css'
 
 export default function LineChart({
@@ -37,21 +37,21 @@ export default function LineChart({
       newSelected[seriesName] = !newSelected[seriesName]
     } else {
       // 清除其他选中状态
-      Object.keys(newSelected).forEach(key => {
+      Object.keys(newSelected).forEach((key) => {
         newSelected[key] = false
-      });
+      })
       newSelected[seriesName] = true
     }
 
     // 更新图表
     chartInstance.setOption({
-      legend: { selected: newSelected }
-    });
+      legend: { selected: newSelected },
+    })
 
     // 更新选中系列状态
     const newSeries = isCtrlPressed
       ? selectedSeries.includes(seriesName)
-        ? selectedSeries.filter(name => name !== seriesName)
+        ? selectedSeries.filter((name) => name !== seriesName)
         : [...selectedSeries, seriesName]
       : [seriesName]
     setSelectedSeries(newSeries)
@@ -113,7 +113,6 @@ export default function LineChart({
     setIsModalOpen(false)
   }
 
-
   useEffect(() => {
     if (graphData?.length > 0) {
       if (dataRef.current?.length > 0 && chartInstanceRef.current) {
@@ -143,8 +142,8 @@ export default function LineChart({
   useEffect(() => {
     if (graphData?.length > 0) {
       if (chartInstanceRef.current) {
-        chartInstanceRef.current.dispose();
-        chartInstanceRef.current = null;
+        chartInstanceRef.current.dispose()
+        chartInstanceRef.current = null
       }
       renderChart()
       dataRef.current = graphData
@@ -152,11 +151,7 @@ export default function LineChart({
   }, [dataType])
 
   useEffect(() => {
-    setSelectedSeries(prev =>
-      prev.filter(name =>
-        graphData.some(item => item.name === name)
-      )
-    )
+    setSelectedSeries((prev) => prev.filter((name) => graphData.some((item) => item.name === name)))
   }, [graphData])
 
   // useEffect(() => {
@@ -183,9 +178,9 @@ export default function LineChart({
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUpp)
     return () => {
-      chartInstanceRef.current && chartInstanceRef.current.off()  // 移除所有监听器
-      chartInstanceRef.current && chartInstanceRef.current.dispose()  // 销毁实例
-      chartInstanceRef.current = null  // 清除引用
+      chartInstanceRef.current && chartInstanceRef.current.off() // 移除所有监听器
+      chartInstanceRef.current && chartInstanceRef.current.dispose() // 销毁实例
+      chartInstanceRef.current = null // 清除引用
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUpp)
     }
@@ -199,14 +194,14 @@ export default function LineChart({
 
   // 清理函数
   const cleanupChartEvents = () => {
-    const chart = chartInstanceRef.current;
+    const chart = chartInstanceRef.current
     if (chart) {
       chart.off('click')
       chart.off('legendselectchanged')
       chart.off('dataZoom')
       chart.off('restore')
     }
-  };
+  }
   const renderChart = () => {
     // 在每次渲染前调用清理
     cleanupChartEvents()
@@ -226,35 +221,35 @@ export default function LineChart({
         ...(isMobile && {
           textStyle: {
             fontSize: 10,
-            lineHeight: 14
+            lineHeight: 14,
           },
           padding: [6, 8],
           extraCssText: 'width: 320px; max-height: 320px; overflow-y: auto; overflow-x: hidden;',
           // 移动端使用智能位置判断，确保不超出屏幕
           position: function (point, params, dom, rect, size) {
             // 获取视口尺寸
-            const viewportWidth = document.documentElement.clientWidth;
-            const viewportHeight = document.documentElement.clientHeight;
+            const viewportWidth = document.documentElement.clientWidth
+            const viewportHeight = document.documentElement.clientHeight
 
             // 获取图表容器的位置信息
-            const chartContainer = chartRef.current;
-            const chartRect = chartContainer.getBoundingClientRect();
+            const chartContainer = chartRef.current
+            const chartRect = chartContainer.getBoundingClientRect()
 
             // tooltip尺寸（移动端固定尺寸）
-            const tooltipWidth = 320;
-            const tooltipHeight = Math.min(320, size.contentSize[1] || 200);
+            const tooltipWidth = 320
+            const tooltipHeight = Math.min(320, size.contentSize[1] || 200)
 
             // 安全边距和偏移距离
-            const margin = 10; // 移动端使用更小的边距
-            const offsetDistance = 15; // 与触摸点的偏移距离
+            const margin = 10 // 移动端使用更小的边距
+            const offsetDistance = 15 // 与触摸点的偏移距离
 
             // 计算相对于图表容器的位置
-            let x = point[0];
-            let y = point[1];
+            let x = point[0]
+            let y = point[1]
 
             // 转换为相对于视口的位置
-            const touchViewportX = chartRect.left + x;
-            const touchViewportY = chartRect.top + y;
+            const touchViewportX = chartRect.left + x
+            const touchViewportY = chartRect.top + y
 
             // 移动端优先级：上方 -> 下方 -> 左上 -> 右上 -> 左下 -> 右下
             const positions = [
@@ -262,42 +257,42 @@ export default function LineChart({
               {
                 x: touchViewportX - tooltipWidth / 2,
                 y: touchViewportY - tooltipHeight - offsetDistance,
-                label: 'top-center'
+                label: 'top-center',
               },
               // 下方居中
               {
                 x: touchViewportX - tooltipWidth / 2,
                 y: touchViewportY + offsetDistance,
-                label: 'bottom-center'
+                label: 'bottom-center',
               },
               // 左上
               {
                 x: touchViewportX - tooltipWidth - offsetDistance,
                 y: touchViewportY - tooltipHeight - offsetDistance,
-                label: 'left-top'
+                label: 'left-top',
               },
               // 右上
               {
                 x: touchViewportX + offsetDistance,
                 y: touchViewportY - tooltipHeight - offsetDistance,
-                label: 'right-top'
+                label: 'right-top',
               },
               // 左下
               {
                 x: touchViewportX - tooltipWidth - offsetDistance,
                 y: touchViewportY + offsetDistance,
-                label: 'left-bottom'
+                label: 'left-bottom',
               },
               // 右下
               {
                 x: touchViewportX + offsetDistance,
                 y: touchViewportY + offsetDistance,
-                label: 'right-bottom'
-              }
-            ];
+                label: 'right-bottom',
+              },
+            ]
 
             // 选择第一个完全在视口内的位置
-            let finalPosition = null;
+            let finalPosition = null
             for (const pos of positions) {
               if (
                 pos.x >= margin &&
@@ -305,39 +300,39 @@ export default function LineChart({
                 pos.x + tooltipWidth <= viewportWidth - margin &&
                 pos.y + tooltipHeight <= viewportHeight - margin
               ) {
-                finalPosition = pos;
-                break;
+                finalPosition = pos
+                break
               }
             }
 
             // 如果没有找到完全合适的位置，使用约束调整策略
             if (!finalPosition) {
-              let adjustedX = touchViewportX - tooltipWidth / 2; // 默认居中
-              let adjustedY = touchViewportY - tooltipHeight - offsetDistance; // 默认上方
+              let adjustedX = touchViewportX - tooltipWidth / 2 // 默认居中
+              let adjustedY = touchViewportY - tooltipHeight - offsetDistance // 默认上方
 
               // 水平边界检查和调整
               if (adjustedX + tooltipWidth > viewportWidth - margin) {
-                adjustedX = viewportWidth - tooltipWidth - margin;
+                adjustedX = viewportWidth - tooltipWidth - margin
               }
               if (adjustedX < margin) {
-                adjustedX = margin;
+                adjustedX = margin
               }
 
               // 垂直边界检查和调整
               if (adjustedY < margin) {
-                adjustedY = touchViewportY + offsetDistance; // 切换到下方
+                adjustedY = touchViewportY + offsetDistance // 切换到下方
               }
               if (adjustedY + tooltipHeight > viewportHeight - margin) {
-                adjustedY = viewportHeight - tooltipHeight - margin;
+                adjustedY = viewportHeight - tooltipHeight - margin
               }
 
-              finalPosition = { x: adjustedX, y: adjustedY };
+              finalPosition = { x: adjustedX, y: adjustedY }
             }
 
             // 转换回相对于图表容器的位置
-            return [finalPosition.x - chartRect.left, finalPosition.y - chartRect.top];
-          }
-        })
+            return [finalPosition.x - chartRect.left, finalPosition.y - chartRect.top]
+          },
+        }),
       },
       legend: {
         data: graphData?.map((item) => item.name),
@@ -382,10 +377,10 @@ export default function LineChart({
           axisLabel: {
             show: type === 'large',
             interval: 'auto',
-            rotate: isMobile ? 45 : 0,          // 移动端旋转标签避免重叠
+            rotate: isMobile ? 45 : 0, // 移动端旋转标签避免重叠
             formatter: (value) => {
-              return echarts.time.format(value, '{HH}:{mm}', false);
-            }
+              return echarts.time.format(value, '{HH}:{mm}', false)
+            },
           },
         },
       ],
@@ -394,18 +389,18 @@ export default function LineChart({
         {
           type: 'value',
           axisLabel: {
-            formatter: (value) => value
-          }
+            formatter: (value) => value,
+          },
         },
         // 右侧百分比坐标轴
         {
           type: 'value',
           position: 'right', // 显示在右侧
           axisLabel: {
-            formatter: (value) => `${(value * 100).toFixed(0)}%` // 转换为百分比
+            formatter: (value) => `${(value * 100).toFixed(0)}%`, // 转换为百分比
           },
-          splitLine: { show: false }
-        }
+          splitLine: { show: false },
+        },
       ],
       dataZoom: [
         {
@@ -413,12 +408,16 @@ export default function LineChart({
           xAxisIndex: [0],
         },
         // 移动端添加页面缩放滚动条
-        ...((isMobile && type === 'large') ? [{
-          type: 'slider',
-          xAxisIndex: [0],
-          bottom: 36, // 放在图例上方
-          height: 16,
-        }] : []),
+        ...(isMobile && type === 'large'
+          ? [
+              {
+                type: 'slider',
+                xAxisIndex: [0],
+                bottom: 36, // 放在图例上方
+                height: 16,
+              },
+            ]
+          : []),
       ],
 
       series: graphData?.map((item) => ({
@@ -433,14 +432,12 @@ export default function LineChart({
 
     options && chartInstance.setOption(options)
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
-      const isCtrlPressed = ctrlDownRef.current;
-      const currentSelected = selected[name];
+      const isCtrlPressed = ctrlDownRef.current
+      const currentSelected = selected[name]
       // 更新React状态
-      setSelectedSeries(prev => {
+      setSelectedSeries((prev) => {
         if (isCtrlPressed) {
-          return currentSelected
-            ? [...prev, name]
-            : prev.filter(n => n !== name)
+          return currentSelected ? [...prev, name] : prev.filter((n) => n !== name)
         }
         return currentSelected ? [name] : []
       })
@@ -452,7 +449,7 @@ export default function LineChart({
           return acc
         }, {})
         chartInstance.setOption({
-          legend: { selected: newSelected }
+          legend: { selected: newSelected },
         })
         return
       }
@@ -465,10 +462,10 @@ export default function LineChart({
             axisLabel: {
               show: type === 'large' || isMobile,
               interval: 'auto',
-              rotate: isMobile ? 45 : 0,       // 移动端旋转标签避免重叠
+              rotate: isMobile ? 45 : 0, // 移动端旋转标签避免重叠
               formatter: (value) => {
-                return echarts.time.format(value, '{HH}:{mm}', false);
-              }
+                return echarts.time.format(value, '{HH}:{mm}', false)
+              },
             },
           },
         })
@@ -478,10 +475,10 @@ export default function LineChart({
             axisLabel: {
               show: type === 'large' || isMobile,
               interval: 'auto',
-              rotate: isMobile ? 45 : 0,       // 移动端旋转标签避免重叠
+              rotate: isMobile ? 45 : 0, // 移动端旋转标签避免重叠
               formatter: (value) => {
-                return echarts.time.format(value, '{HH}:{mm}', false);
-              }
+                return echarts.time.format(value, '{HH}:{mm}', false)
+              },
             },
           },
         })
@@ -508,8 +505,8 @@ export default function LineChart({
           })),
         })
         const initialSelected = dataRef?.current
-          ?.filter(item => item.visible)
-          ?.map(item => item.name)
+          ?.filter((item) => item.visible)
+          ?.map((item) => item.name)
         setSelectedSeries(initialSelected)
       }
     })
@@ -518,7 +515,7 @@ export default function LineChart({
       chartInstance.on('click', async function (params) {
         // 移动端添加短暂延迟，避免与tooltip事件冲突
         if (isMobile) {
-          await new Promise(resolve => setTimeout(resolve, 100));
+          await new Promise((resolve) => setTimeout(resolve, 100))
         }
 
         //获得图表中我们想要的数据
@@ -527,7 +524,7 @@ export default function LineChart({
         // params.seriesIndex 就是点击的点所在的线的索引
         const currentSeries = chartInstance.getOption().series
         const clickedSeries = currentSeries[params.seriesIndex]
-        const selectedItem = dataRef.current.find(item => item.name === clickedSeries.name)
+        const selectedItem = dataRef.current.find((item) => item.name === clickedSeries.name)
         const { seriesName, dataType } = selectedItem
         if (dataType != 'basic') {
           message.error('此图表类型不支持抽样')
@@ -536,7 +533,7 @@ export default function LineChart({
         const { code, body } = await getGraphSample({
           id,
           flowType: bypassRef.current,
-          sampleTime: moment(params.data[0]).format('YYYY-MM-DD HH:mm:ss'),
+          sampleTime: dayjs(params.data[0]).format('YYYY-MM-DD HH:mm:ss'),
           seriesName,
         })
         if (code == 0) {
@@ -544,10 +541,10 @@ export default function LineChart({
           // 移动端确保Modal状态稳定后再显示
           if (isMobile) {
             setTimeout(() => {
-              setIsModalOpen(true);
-            }, 50);
+              setIsModalOpen(true)
+            }, 50)
           } else {
-            showModal();
+            showModal()
           }
         }
       })
@@ -559,9 +556,7 @@ export default function LineChart({
       }, {})
       options.legend.selected = legendSelected
     }
-    const initialSelected = graphData
-      .filter(item => item.visible)
-      .map(item => item.name)
+    const initialSelected = graphData.filter((item) => item.visible).map((item) => item.name)
     setSelectedSeries(initialSelected)
 
     // 移动端不自动激活区域缩放，避免与滚动条冲突
@@ -574,14 +569,12 @@ export default function LineChart({
     }
   }
 
-
   return (
     <>
       <div
         ref={chartRef}
         className={`chart ${isMobile ? 'line-chart-container' : ''}`}
-        style={{ width: '100%', height: height }}
-      ></div>
+        style={{ width: '100%', height: height }}></div>
       {showTable && (
         <Table
           dataSource={graphData.filter((item) => item.dataType == 'basic')}
@@ -591,20 +584,14 @@ export default function LineChart({
           columns={columns}
           onRow={(record) => ({
             onClick: (e) => handleTableRowClick(record, e),
-            style: { cursor: 'pointer' }
+            style: { cursor: 'pointer' },
           })}
           rowClassName={(record) =>
             selectedSeries.includes(record.name) ? 'selected-highlight-row' : ''
-          }
-        ></Table>
+          }></Table>
       )}
 
-      <Modal
-        title="抽样"
-        open={isModalOpen}
-        onOk={handleOk}
-        onCancel={handleCancel}
-      >
+      <Modal title="抽样" open={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
         <List
           header={<div>事件</div>}
           dataSource={samplData}

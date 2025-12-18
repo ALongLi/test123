@@ -108,7 +108,7 @@ function TableList(props) {
           return <Tag color={item == 'CTRIP' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
         })
       },
-      
+
       // initialValue: '0',
     },
     {
@@ -215,7 +215,7 @@ function TableList(props) {
                 form.setFieldsValue({
                   ...record,
                   status: record.status == '启用' ? '1' : '0',
-                  corps:record.corp.split(',')
+                  corps: record.corp.split(','),
                 })
                 setState({
                   type: 'edit',
@@ -287,7 +287,7 @@ function TableList(props) {
       })
     }
     if (corps && libraryType && enType) {
-      const { body } = await getBWListNoByParams({ corps:corps.join(','), libraryType, enType })
+      const { body } = await getBWListNoByParams({ corps: corps.join(','), libraryType, enType })
 
       for (const key in body || {}) {
         if (Object.hasOwnProperty.call(body, key)) {
@@ -323,10 +323,10 @@ function TableList(props) {
           requestDataSource()
         } catch (error) {
           clogging.custom({
-            type: "error",
-            title: "启用|禁用失败",
-            message: error.message
-          })   
+            type: 'error',
+            title: '启用|禁用失败',
+            message: error.message,
+          })
           console.log(error)
         }
       },
@@ -436,13 +436,14 @@ function TableList(props) {
         form={form}
         formRef={drawFormRef}
         {...layout}
-        visible={visible}
-        onVisibleChange={setVisible}
+        open={visible}
+        onOpenChange={setVisible}
         // width="750px"
         layout="horizontal"
         labelAlign="left"
         autoFocusFirstInput
         drawerProps={{
+          //    destroyOnHidden: true,
           // destroyOnClose: true,
           onClose: () => {
             drawFormRef.current.resetFields()
@@ -460,7 +461,7 @@ function TableList(props) {
             const { code } = await editScenesConfig({
               id,
               ...values,
-              scenesNo:values.scenesNo || state.scenesNo   //非金融租户不展示场景编号，from表单中拿不到，取该行上的
+              scenesNo: values.scenesNo || state.scenesNo, //非金融租户不展示场景编号，from表单中拿不到，取该行上的
             })
             if (code == 0) {
               message.success('操作成功')

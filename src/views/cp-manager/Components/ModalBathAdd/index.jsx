@@ -54,6 +54,7 @@ function Index(props) {
       centered={true}
       width={600}
       bodyStyle={{ padding: '32px 20px' }}
+      destroyOnHidden={true}
       destroyOnClose={true}
       maskClosable={false}
       open={addModalVisible}

@@ -2,7 +2,10 @@ import { PieChartOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { Card, Col, Popover, Row, Tabs, Tooltip } from 'antd'
 import { useEffect, useState } from 'react'
 import PieChart from './PieChart'
-
+import MarkDown from 'react-markdown'
+import rehypeHighlight from 'rehype-highlight' // 代码高亮
+import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
+import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 export const reportTypeDesc = {
   noDiff: {
     label: '无差异',
@@ -260,6 +263,7 @@ export default function ByPassResWithChart({
     }
   }, [reportData])
   const handleChange = (radioValue) => {
+    debugger
     // radioValue = e.target.value
     setWebSiteValue(radioValue)
     if (setRadio) {
@@ -281,34 +285,33 @@ export default function ByPassResWithChart({
           })}
           onChange={handleChange}
         />
-        <h1
+        {/* <h1
           className="font-size-24 "
           style={{
             fontSize: '16px',
           }}>
           旁路结论：
-          {/* {needSecondReview ? (
-            <span className="text-red-500">请谨慎发布</span>
-          ) : (
-            <span className="text-orange-400">需关注</span>
-          )} */}
           <span style={{ color: reportTypeDesc[reportType].color }}>
             {reportTypeDesc[reportType].label}
           </span>
         </h1>
         <div className="flex">{renderFunError()}</div>
-        <div className="flex">{renderResult()}</div>
+        <div className="flex">{renderResult()}</div> */}
 
-        {/* <div className="flex">
-          {parseFloat(resultValidateFailRate) > 0 && (
-            <div
-              style={{
-                color: '#ff0015',
-                fontWeight: 600,
-              }}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
-          )}
-        </div> */}
-
+        <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
+          {webSiteValue == 'CTRIP'
+            ? reportData?.shaSiteReport?.richText
+            : reportData?.sgpSiteReport?.richText}
+        </MarkDown>
+        {scoreDistributions?.length > 0 && (
+          <span
+            className=" cursor-pointer "
+            onClick={() => {
+              setChartVisible(!chartVisible)
+            }}>
+            点击icon查看结果差异分布： <PieChartOutlined className="text-blue-500" />
+          </span>
+        )}
         {diffCount > 0 &&
           chartVisible &&
           showChart &&

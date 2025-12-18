@@ -63,5 +63,5 @@ if (pathname == '/') {
 } else {
   nseRouteList = systemRouter
 }
-
+// nseRouteList = systemRouter
 export { isStrategyRouter, nseRouteList }

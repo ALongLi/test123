@@ -6,6 +6,7 @@ import {
   AlignCenterOutlined,
   BankOutlined,
   InteractionOutlined,
+  RobotOutlined,
   BlockOutlined,
   BranchesOutlined,
   FunctionOutlined,
@@ -61,8 +62,8 @@ const nseRouteList = [
       },
       IndexRouteItem,
       ...EventQueryModule,
-       // 暂时先加在这里
-       {
+      // 暂时先加在这里
+      {
         path: 'history-push-query',
         label: '历史推送查询',
         // role: ['M00000002'],
@@ -215,7 +216,9 @@ const nseRouteList = [
                 path: 'strategy-manage/decision-point/detailsView',
                 label: '决策分查看',
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point/detailsView')),
+                element: lazyLoad(() =>
+                  import('@/pages/strategy-manage/decision-point/detailsView')
+                ),
               },
             ],
           },
@@ -1058,6 +1061,30 @@ const nseRouteList = [
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
             role: ['M00000020'], //保持和血缘关系一致
+          },
+        ],
+      },
+
+      {
+        icon: <RobotOutlined />,
+        label: '小助手管理',
+        path: '',
+        key: 'assistant-manage',
+        role: ['M00000124'],
+
+        children: [
+          {
+            path: 'assistant/type',
+            label: '分类管理',
+            element: lazyLoad(() => import('@/pages/assistant/category')),
+            role: ['M00000124'],
+          },
+          {
+            path: 'assistant/type/details',
+            label: '分类详情',
+            element: lazyLoad(() => import('@/pages/assistant/category/Detail')),
+            hidden: true,
+            role: ['B00000347', 'B00000346'],
           },
         ],
       },

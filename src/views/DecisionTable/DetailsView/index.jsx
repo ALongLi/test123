@@ -16,7 +16,7 @@ export default function DetailsView(props) {
 
   return (
     <div className="con-bg">
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
@@ -62,11 +62,11 @@ export default function DetailsView(props) {
             }
           />
         }
-        bordered={false}
+        variant="borderless"
         style={{
           marginTop: '20px',
         }}>
-        <Card title="入参信息" bordered={false}>
+        <Card title="入参信息" variant="borderless">
           <Table
             dataSource={details?.params}
             pagination={false}
@@ -88,7 +88,7 @@ export default function DetailsView(props) {
                     title = '单值'
                   } else if (text == 'REGION') {
                     title = '区间'
-                  } else if ((text = 'REGEX')) {
+                  } else if (text == 'REGEX') {
                     title = '正则'
                   }
                   return title
@@ -99,7 +99,7 @@ export default function DetailsView(props) {
           />
         </Card>
 
-        <Card title="出参信息" bordered={false}>
+        <Card title="出参信息" variant="borderless">
           <Table
             dataSource={details?.fields}
             pagination={false}
@@ -125,7 +125,7 @@ export default function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TABLE"
         ruleNo={details.decisionName}
-        editAuth={isCanOption(roles, ['nse_decision_table:edit','B00000102'])}
+        editAuth={isCanOption(roles, ['nse_decision_table:edit', 'B00000102'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

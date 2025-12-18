@@ -329,7 +329,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息(主决策流)" bordered={false}>
+      <Card title="基本信息(主决策流)" variant="borderless">
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -346,8 +346,8 @@ function DetailsView(props) {
             {
               title: 'CP点',
               dataIndex: 'epNos',
-              render: (text) => {
-                return text?.map((item) => (
+              render: (text, { epNos }) => {
+                return epNos?.map((item) => (
                   <>
                     <Tag key={item}>{eventPoint?.selectMap?.[item]}</Tag>
                   </>
@@ -357,8 +357,8 @@ function DetailsView(props) {
             {
               title: '选择器名称',
               dataIndex: 'selectorNos',
-              render: (text) => {
-                return text?.map((item) => (
+              render: (text, { selectorNos = [] }) => {
+                return selectorNos?.map((item) => (
                   <>
                     <Tag key={item}>{item}</Tag>
                   </>
@@ -402,6 +402,7 @@ function DetailsView(props) {
       <Drawer
         title="决策子流节点详情"
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={visible}>
@@ -482,6 +483,7 @@ function DetailsView(props) {
       <Drawer
         title={<b>识别集节点详情</b>}
         width={'70%'}
+        destroyOnHidden={true}
         destroyOnClose={true}
         onClose={onClose}
         open={recogniVisible}>
@@ -560,7 +562,7 @@ function DetailsView(props) {
       <CommonHistoryList
         historyType="MASTER_DECISION_FLOW"
         ruleNo={details.flowNo}
-        editAuth={isCanOption(roles, ['nse_master_flow:edit','B00000115'])}
+        editAuth={isCanOption(roles, ['nse_master_flow:edit', 'B00000115'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

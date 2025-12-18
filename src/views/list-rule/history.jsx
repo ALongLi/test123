@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
-import moment from 'moment'
+import dayjs from 'dayjs'
 import { Button, message, Modal, Tag, Tooltip } from 'antd'
 import { hisList } from '@/services/list-rule'
 import LinkButton from '@/components/LinkButton'
@@ -16,7 +16,7 @@ function Index(props) {
       render: (val, record) => {
         return (
           <LinkButton goto={goto} href={`/list-rule/detailsView?ruleNo=${record.ruleNo}`}>
-            { val}
+            {val}
           </LinkButton>
         )
       },
@@ -53,7 +53,7 @@ function Index(props) {
       dataIndex: 'time',
       // width: 120,
       valueType: 'dateRange',
-      initialValue: [moment().add(-1, 'days'), moment()],
+      initialValue: [dayjs().add(-1, 'days'), dayjs()],
       render: (val, record) => {
         return <span>{record.time}</span>
       },

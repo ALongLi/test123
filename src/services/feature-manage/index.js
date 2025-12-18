@@ -218,3 +218,23 @@ export async function reCreateAndAddCart(param) {
     showMsg: true,
   })
 }
+
+//批量回滚发布单
+export async function quickRollBackFrom(param) {
+  return request({
+    url: 'release/rollback/releaseOrder/quickRollBackFrom',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+
+//获取预计回滚的发布单
+export async function getRequiredRollbackNos(param) {
+  return request({
+    url: 'release/rollback/releaseOrder/getRequiredRollbackNos',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}

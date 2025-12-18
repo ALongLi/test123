@@ -116,13 +116,16 @@ export const sourcePlatOpt = [
   {
     label: 'Ctrip',
     name: 'Ctrip',
+    value: 'Ctrip',
   },
   {
     label: 'Trip',
     name: 'Trip',
+    value: 'Trip',
   },
   {
     label: 'Travix',
     name: 'Travix',
+    value: 'Travix',
   },
 ]
