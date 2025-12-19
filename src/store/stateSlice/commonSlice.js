@@ -352,7 +352,21 @@ export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async 
 export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_token) => {
   const userData = await getUserInfo(rsk_tenant_token)
 
-  enableRskChatbot()
+  const {
+    rsk_tenant_token: rsk_token,
+    rsk_tenant_id,
+    rsk_domain_token,
+    rsk_domain_id,
+  } = window.tenantAndDomain
+
+  enableRskChatbot({
+    headers: {
+      rsk_tenant_token: rsk_token,
+      rsk_tenant_id,
+      rsk_domain_token,
+      rsk_domain_id,
+    },
+  })
   return userData
 })
 // 获取站点信息
