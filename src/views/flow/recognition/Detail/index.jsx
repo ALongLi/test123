@@ -521,7 +521,7 @@ function Detail(props) {
       param.id = details.id
     }
 
-    return param
+    return {param,flowData}
   }
   const addGroupNode = () => {
     const cells=flowChart.nodeManager.getSelectedCells()
@@ -619,7 +619,7 @@ function Detail(props) {
     if (!values.temporaryTag == true) {
       setSaveLoading(true)
     }
-    const param = createParam(values)
+    const {param,flowData} = createParam(values)
     if (!param) return
     try {
       let result = await identiSave(param)
@@ -707,8 +707,16 @@ function Detail(props) {
       desc: nodedata.desc,
       decisionIndicatorRules: currentNode.data.busiData?.decisionIndicatorRules || [],
     })
-    const param = createParam({ ...baseFields, temporaryTag: true })
-    const isCheck = compareFlow(param, details)
+    const {param,flowData} = createParam({ ...baseFields, temporaryTag: true })
+    let isCheck = compareFlow(param, details)
+    const selectGroup=flowData.nodes.filter((item)=>{
+      return item.data.nodeData.type==NODE_TYPE.SELECT_GROUP
+    })
+    if(selectGroup.length>0){
+      //带了选择框节点，无脑保存
+      isCheck=false
+    }
+    
     if (['add', 'copy'].includes(type) || isCheck == false) {
       confirm({
         title: `保存识别子流`,
