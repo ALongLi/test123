@@ -8,7 +8,7 @@ function enableRskChatbot(config) {
   const defaultConfig = {
     token: 'gxeCEQeBJld4aKIJ',
     baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
-    // baseUrl: '',
+    baseUrl: '',
     draggable: true,
     dynamicScript: !0,
     isDev: true,
@@ -260,6 +260,7 @@ function enableRskChatbot(config) {
       isExpanded = !isExpanded
       const targetIframe = document.getElementById(iframeContainerId)
       if (!targetIframe) return
+      debugger
       if (isExpanded) {
         targetIframe.style.cssText = expandedIframeStyleText
       } else {
