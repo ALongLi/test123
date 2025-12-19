@@ -5,6 +5,7 @@ import { PlusSquareTwoTone, MinusSquareTwoTone, DeleteTwoTone } from '@ant-desig
 import { generateUUID } from '@/utils/common'
 import './index.scss'
 import './index.ctc.css'
+import { NODE_TYPE } from '../../config/nodes'
 
 function Index(props) {
   const { node,positionHandle,flowRef } = props
@@ -17,23 +18,66 @@ function Index(props) {
   const toggleCollapse = () => {
     debugger
     console.log(node)
-    setCollapsed(!collapsed)
     node.setProp('isCollapsed', !collapsed)
+    setCollapsed(!collapsed)
     if (collapsed) {
       //当前是true，即收缩状态
      
+      const selectInAndOut={source:[],target:[]}
       const allEdge=graphRef.getConnectedEdges(node)
       allEdge.forEach((item)=>{
+        const source=graphRef.getCellById(item.source.cell) 
+        const target=graphRef.getCellById(item.target.cell) 
+        if(source.data.nodeData.type==NODE_TYPE.SELECT_GROUP && source.getProp('isCollapsed')==true){
+          //收缩状态入度节点，先临时保存
+          selectInAndOut.source.push(source)
+        }
+        if(target.data.nodeData.type==NODE_TYPE.SELECT_GROUP && target.getProp('isCollapsed')==true){
+          //收缩状态的出度节点，先临时保存
+          selectInAndOut.target.push(target)
+        }
         graphRef.removeEdge(item.id) //展开时，把框选上的边删除
+      })
+      const edges=flowRef._graphRef.getEdges()
+      const outInEdge=getAllOutAndInEdges()
+      selectInAndOut.source.forEach((item)=>{
+        //判断是否有入度线
+        const isCheckLenth=edges.filter((edgItem)=>{
+          return edgItem.source.cell==item.id && edgItem.target.cell==node.id
+        })
+        //没有给其加上
+        if(isCheckLenth.length==0){
+          const uuid = generateUUID()
+          graphRef.addEdge({
+            id:uuid,
+            source:item.id,
+            target:node.id
+          })
+        }
+      })
+      selectInAndOut.target.forEach((item)=>{
+        //判断是否有出度线
+        const isCheckLenth=edges.filter((edgItem)=>{
+          return edgItem.source.cell==node.id && edgItem.target.cell==item.id
+        })
+        //没有给其加上
+        if(isCheckLenth.length==0){
+          const uuid = generateUUID()
+          graphRef.addEdge({
+            id:uuid,
+            source:node.id,
+            target:item.id
+          })
+        }
       })
       //点了按钮成展开，用原始尺寸填充
       node.setProp('size', { ...busiData.originalSize })
-
+      
 
     } else {
       //当前是false，即展开状态，点击后变收缩
       node.setProp('size', { width:SELECTGROUP_NODE.defaultWidth, height:SELECTGROUP_NODE.defaultHeight })
-     
+
       const outInEdge=getAllOutAndInEdges()  //获取节点中元素，输入边和输出边
       outInEdge.in.forEach((id)=>{
         const uuid = generateUUID()
@@ -70,6 +114,7 @@ function Index(props) {
         }
       })
     }
+
     positionHandle && positionHandle()  //展开时提前将相临节点往下移，腾出空间
    
   }
