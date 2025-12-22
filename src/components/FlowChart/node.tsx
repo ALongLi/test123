@@ -868,18 +868,18 @@ export default class NodeManager {
     if (this.flowRef.direction == Direction.X) {
       //x轴排列时
       //过滤过自身，和自己的子节点
-      let tmpNodeList=nodes.filter((item)=>{
-        if(item.id==node.id){
-          return false
-        }
-        return !childrenId?.includes(item.id)
-      })
-      tmpNodeList=tmpNodeList.filter((item)=>{
-        //把要调整的节点筛选出来
-        return (item.position.y>position.y+SELECTGROUP_NODE.defaultHeight
-        )
-      })
-      tempMoveNode.push(...tmpNodeList)
+      // let tmpNodeList=nodes.filter((item)=>{
+      //   if(item.id==node.id){
+      //     return false
+      //   }
+      //   return !childrenId?.includes(item.id)
+      // })
+      // tmpNodeList=tmpNodeList.filter((item)=>{
+      //   //把要调整的节点筛选出来
+      //   return (item.position.y>position.y+SELECTGROUP_NODE.defaultHeight
+      //   )
+      // })
+      // tempMoveNode.push(...tmpNodeList)
     }else{
       //Y轴排列时
       //获取每个框选连线出去的节点
