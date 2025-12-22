@@ -9,6 +9,7 @@ import ProForm, {
   ProFormTextArea,
 } from '@ant-design/pro-form'
 import { Expression } from '@/components/Expression'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Form, message, Space } from 'antd'
 import { useRef, useState } from 'react'
@@ -35,10 +36,13 @@ function Details({ goto, query, eventPointWrite }) {
   const submit = async (values) => {
     let customCondition = null;
     if (values.customConditionEnable) {
-        customCondition = JSON.stringify({
-            conditions: values.customCondition_condition,
-            expr: values.customCondition_expr
-        });
+        // 使用工具函数转换格式
+        // convertExpressionToStr 需要的对象结构是 { expr: ..., conditions: ... }
+        const expressionObj = {
+            expr: values.customCondition_expr,
+            conditions: values.customCondition_condition
+        };
+        customCondition = convertExpressionToStr(expressionObj);
     }
     const submitValues = { ...values };
     delete submitValues.customCondition_condition;
@@ -59,16 +63,9 @@ function Details({ goto, query, eventPointWrite }) {
     if (query?.id) {
       let res = await getDetail(id)
       if (res.code === '0') {
-        // form.resetFields()
-        let customConditionObj = null
-        try {
-          customConditionObj = res?.body?.customCondition
-            ? JSON.parse(res.body.customCondition)
-            : {}
-        } catch (error) {
-          console.error('JSON parse error', error)
-          customConditionObj = {}
-        }
+        // 使用工具函数解析后端返回的字符串
+        const customConditionObj = convertStrToExpression(res?.body?.customCondition);
+        
         setExpressionValue(customConditionObj);
         form.setFieldsValue({
           ...res?.body,
@@ -173,6 +170,10 @@ function Details({ goto, query, eventPointWrite }) {
                     type={type} 
                     value={expressionValue} 
                     onChange={setExpressionValue} 
+                    layout={{
+                      labelCol: { xs: { span: 3 }, sm: { span: 3 } },
+                      wrapperCol: { xs: { span: 21 }, sm: { span: 21 } }
+                    }}
                   />
                 )
               }
