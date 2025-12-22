@@ -608,6 +608,10 @@ export default class NodeManager {
     if (Direction.X == this.flowRef.direction) {
       //横向坐标系下，更新了节点，还要同步处理它下方的节点
       //为什么要加下200毫秒延迟，发现上方cell.setData执行完之后，立即取的时候没拿到最新的，
+      if(curData.nodeData.type==NODE_TYPE.SELECT_GROUP){
+        //框选节点不调整位置， 没啥好调整的
+        return 
+      }
       setTimeout(() => {
         this.transNodeYForUpdate(cell)
       }, 200)
