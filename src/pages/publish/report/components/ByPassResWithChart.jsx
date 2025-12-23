@@ -303,7 +303,15 @@ export default function ByPassResWithChart({
             ? reportData?.shaSiteReport?.richText
             : reportData?.sgpSiteReport?.richText}
         </MarkDown>
-
+        {scoreDistributions?.length > 0 && (
+          <span
+            className=" cursor-pointer "
+            onClick={() => {
+              setChartVisible(!chartVisible)
+            }}>
+            点击icon查看结果差异分布： <PieChartOutlined className="text-blue-500" />
+          </span>
+        )}
         {diffCount > 0 &&
           chartVisible &&
           showChart &&
