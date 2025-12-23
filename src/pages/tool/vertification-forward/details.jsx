@@ -170,6 +170,7 @@ function Details({ goto, query, eventPointWrite }) {
                     type={type} 
                     value={expressionValue} 
                     onChange={setExpressionValue} 
+                    required={true}
                     layout={{
                       labelCol: { xs: { span: 3 }, sm: { span: 3 } },
                       wrapperCol: { xs: { span: 21 }, sm: { span: 21 } }
