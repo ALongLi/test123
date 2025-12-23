@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
-import { Input, Button, message, Spin, Empty, Avatar, Space } from 'antd'
-import { SendOutlined, DeleteOutlined, CloseOutlined, StopOutlined } from '@ant-design/icons'
+import { Input, Button, message, Spin, Empty, Avatar, Space, Tooltip } from 'antd'
+import { SendOutlined, DeleteOutlined, CloseOutlined, StopOutlined, LikeOutlined, DislikeOutlined, CopyOutlined } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
-import { chatHelper } from '@/services/auto-completion/index'
+import copy from 'copy-to-clipboard'
+import { chatHelper, aiLog } from '@/services/auto-completion/index'
 import CodeBlock from './CodeBlock'
 import 'highlight.js/styles/atom-one-dark.css'
 import './AIChatPanel.scss'
@@ -27,6 +28,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
     const [conversationId, setConversationId] = useState('')
     const messagesEndRef = useRef(null)
     const abortControllerRef = useRef(null)
+    const prevMessagesLenRef = useRef(0)
 
     // 从 Redux 获取用户信息
     const { userInfo } = useSelector(({ common }) => {
@@ -103,12 +105,64 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
 
     // 自动滚动到底部
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+        // 使用 setTimeout 确保 DOM 已经更新
+        setTimeout(() => {
+            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+        }, 100)
     }
 
     useEffect(() => {
-        scrollToBottom()
+        if (messages.length > prevMessagesLenRef.current) {
+            scrollToBottom()
+        }
+        prevMessagesLenRef.current = messages.length
     }, [messages])
+
+    useEffect(() => {
+        if (loading) {
+            scrollToBottom()
+        }
+    }, [loading])
+
+    // 复制消息
+    const handleCopyMessage = (msg) => {
+        copy(msg.content)
+        message.success('复制成功')
+        if (msg.logId) {
+            aiLog({
+                logId: msg.logId,
+                status: 'accept',
+            }).catch((e) => console.error('AI log copy failed:', e))
+        }
+    }
+
+    // 点赞
+    const handleLike = (index, msg) => {
+        const newMessages = [...messages]
+        newMessages[index] = { ...msg, liked: !msg.liked, disliked: false }
+        setMessages(newMessages)
+
+        if (msg.logId && !msg.liked) {
+            aiLog({
+                logId: msg.logId,
+                status: 'accept',
+            }).catch((e) => console.error('AI log like failed:', e))
+        }
+    }
+
+    // 点踩
+    const handleDislike = (index, msg) => {
+        const newMessages = [...messages]
+        newMessages[index] = { ...msg, disliked: !msg.disliked, liked: false }
+        setMessages(newMessages)
+
+        if (msg.logId && !msg.disliked) {
+            aiLog({
+                logId: msg.logId,
+                status: 'reject',
+            }).catch((e) => console.error('AI log dislike failed:', e))
+        }
+    }
 
     // 发送消息
     const handleSend = async () => {
@@ -151,6 +205,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
                     role: 'assistant',
                     content: response.body?.answer || '抱歉，没有收到回复',
                     timestamp: Date.now(),
+                    logId: response.body?.logId,
                 }
 
                 setMessages(prev => [...prev, aiMessage])
@@ -282,7 +337,21 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
                                                     return (
                                                         <CodeBlock
                                                             className={className}
+                                                            onCopy={() => {
+                                                                if (msg.logId) {
+                                                                    aiLog({
+                                                                        logId: msg.logId,
+                                                                        status: 'accept',
+                                                                    }).catch((e) => console.error('AI log copy failed:', e))
+                                                                }
+                                                            }}
                                                             onInsert={(code) => {
+                                                                if (msg.logId) {
+                                                                    aiLog({
+                                                                        logId: msg.logId,
+                                                                        status: 'accept',
+                                                                    }).catch((e) => console.error('AI log insert failed:', e))
+                                                                }
                                                                 if (editorInstance) {
                                                                     const selection = editorInstance.getSelection()
                                                                     const id = { major: 1, minor: 1 }
@@ -307,6 +376,21 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
                                         msg.content
                                     )}
                                 </div>
+                                {msg.role === 'assistant' && (
+                                    <div className="message-actions">
+                                        <Space size={8}>
+                                            <Tooltip title="复制全文">
+                                                <CopyOutlined className="action-icon" onClick={() => handleCopyMessage(msg)} />
+                                            </Tooltip>
+                                            <Tooltip title="点赞">
+                                                <LikeOutlined className={`action-icon ${msg.liked ? 'active' : ''}`} onClick={() => handleLike(index, msg)} />
+                                            </Tooltip>
+                                            <Tooltip title="点踩">
+                                                <DislikeOutlined className={`action-icon ${msg.disliked ? 'active' : ''}`} onClick={() => handleDislike(index, msg)} />
+                                            </Tooltip>
+                                        </Space>
+                                    </div>
+                                )}
                                 <div className="message-time">
                                     {new Date(msg.timestamp).toLocaleTimeString()}
                                 </div>
@@ -385,4 +469,3 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
 }
 
 export default AIChatPanel
-

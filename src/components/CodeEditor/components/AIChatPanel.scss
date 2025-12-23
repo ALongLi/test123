@@ -290,10 +290,50 @@
         }
     }
 
+    .message-actions {
+        margin-top: 4px;
+        display: flex;
+        justify-content: flex-start;
+        opacity: 0.6;
+        transition: opacity 0.2s;
+
+        &:hover {
+            opacity: 1;
+        }
+
+        .action-icon {
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+
+            &:hover {
+                background-color: rgba(0, 0, 0, 0.05);
+                color: #1890ff;
+            }
+
+            &.active {
+                color: #1890ff;
+                
+                // 点赞激活样式
+                &.anticon-like {
+                    color: #52c41a;
+                }
+                
+                // 点踩激活样式
+                &.anticon-dislike {
+                    color: #ff4d4f;
+                }
+            }
+        }
+    }
+
     .message-time {
         font-size: 11px;
         color: #999;
-        margin-top: 4px;
+        margin-top: 2px;
         padding: 0 4px;
     }
 

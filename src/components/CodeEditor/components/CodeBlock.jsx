@@ -24,7 +24,7 @@ const extractText = (node) => {
   return ''
 }
 
-const CodeBlock = ({ children, className, onInsert }) => {
+const CodeBlock = ({ children, className, onInsert, onCopy }) => {
   const [copied, setCopied] = useState(false)
 
   // 提取语言类型
@@ -39,6 +39,9 @@ const CodeBlock = ({ children, className, onInsert }) => {
     setCopied(true)
     message.success('代码已复制')
     setTimeout(() => setCopied(false), 2000)
+    if (onCopy) {
+      onCopy(code)
+    }
   }
 
   // 插入代码到编辑器
@@ -88,4 +91,3 @@ const CodeBlock = ({ children, className, onInsert }) => {
 }
 
 export default CodeBlock
-

@@ -19,3 +19,12 @@ export async function chatHelper(param, signal) {
     signal, // 传递 AbortController 的 signal 用于取消请求
   })
 }
+
+export async function aiLog(param) {
+  return request({
+    url: 'nseHelper/aiLog',
+    method: 'GET',
+    param,
+    showMsg: false,
+  })
+}

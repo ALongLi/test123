@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { registerCompletion } from 'monacopilot'
 import * as monaco from 'monaco-editor'
-import { getCodeCompletion } from '@/services/auto-completion/index'
+import { getCodeCompletion, aiLog } from '@/services/auto-completion/index'
 import * as clogging from '@/utils/clogging'
 
 /**
@@ -41,6 +41,7 @@ export default function useCodeCompletion({
     const completionRef = useRef(null) // 保存 completion 对象引用
     const isApplyingCompletionRef = useRef(false) // 标记是否正在应用补全
     const canTriggerRef = useRef(false) // 标记是否允许触发补全（防抖定时器到期后才允许）
+    const lastLogIdRef = useRef(null) // 保存最近一次的 logId
 
     // 使用 useRef 保存配置参数，避免因为配置变化导致重复注册
     const configRef = useRef({
@@ -95,6 +96,24 @@ export default function useCodeCompletion({
                 trigger: 'onDemand', // 手动触发模式，由我们控制触发时机
                 allowFollowUpCompletions: false, // 禁止在接受补全后自动触发补全，由防抖机制控制
                 enableCaching: false, // 禁用缓存，每次都发送新的请求
+                onCompletionAccepted: () => {
+                    console.log('Completion accepted')
+                    if (lastLogIdRef.current) {
+                        aiLog({
+                            logId: lastLogIdRef.current,
+                            status: 'accept',
+                        }).catch((e) => console.error('AI log accept failed:', e))
+                    }
+                },
+                onCompletionRejected: () => {
+                    console.log('Completion rejected')
+                    if (lastLogIdRef.current) {
+                        aiLog({
+                            logId: lastLogIdRef.current,
+                            status: 'reject',
+                        }).catch((e) => console.error('AI log reject failed:', e))
+                    }
+                },
                 onError: (error) => {
                     console.error('MonacoPilot 自动补全错误:', error)
                     if (typeof onError === 'function') {
@@ -311,6 +330,9 @@ export default function useCodeCompletion({
                         // 兼容 code 为数字 0 或字符串 "0" 的情况
                         const isSuccess = result && (result.code === '0' || result.code === 0)
                         const completionText = result?.body?.content // 从 body.content 中获取补全内容
+                        
+                        // 保存 logId
+                        lastLogIdRef.current = result?.body?.logId || null
 
                         // 隐藏加载状态
                         if (typeof onLoadingChange === 'function') {
@@ -454,6 +476,7 @@ export default function useCodeCompletion({
                     registeredRef.current = false
                     canTriggerRef.current = false
                     isApplyingCompletionRef.current = false
+                    lastLogIdRef.current = null
                 } catch (error) {
                     console.error('清理自动补全时出错:', error)
                 }
@@ -478,4 +501,3 @@ export default function useCodeCompletion({
     // 返回清理函数引用
     return cleanupRef.current
 }
-
