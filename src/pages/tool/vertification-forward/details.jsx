@@ -160,6 +160,7 @@ function Details({ goto, query, eventPointWrite }) {
             disabled={type == 'view'}
             // initialValue={id ? '' : true}
           />
+          <ProFormSwitch name="udlForward" label="udl转发" disabled={type == 'view'} />
           <ProFormSwitch name="customConditionEnable" label="自定义转发条件" disabled={type == 'view'} />
           <ProFormDependency name={['customConditionEnable']}>
             {({ customConditionEnable }) => {
