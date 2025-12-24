@@ -1,0 +1,303 @@
+.flow-node-editor {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f0f2f5;
+  overflow: hidden;
+
+  .toolbar {
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 1px solid #e8e8e8;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .tips {
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      color: #666;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  }
+
+  .main-container {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+
+    .stencil-container {
+      width: 220px;
+      background: #fff;
+      border-right: 1px solid #e8e8e8;
+      overflow-y: auto;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+      z-index: 5;
+
+      // X6 Stencil 样式定制
+      :global {
+        .x6-widget-stencil {
+          background: #fff;
+        }
+
+        .x6-widget-stencil-title {
+          background: #fafafa;
+          border-bottom: 1px solid #e8e8e8;
+          padding: 12px 16px;
+          font-weight: 600;
+          font-size: 14px;
+          color: #262626;
+        }
+
+        .x6-widget-stencil-group-title {
+          background: #f5f5f5;
+          padding: 10px 16px;
+          font-size: 13px;
+          color: #595959;
+          border-bottom: 1px solid #e8e8e8;
+          cursor: pointer;
+          user-select: none;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+
+          &:hover {
+            background: #ececec;
+          }
+
+          &::after {
+            content: '−';
+            font-size: 18px;
+            font-weight: bold;
+          }
+
+          &.collapsed::after {
+            content: '+';
+          }
+        }
+
+        .x6-widget-stencil-group {
+          padding: 12px 8px;
+        }
+
+        .x6-graph {
+          background: transparent !important;
+        }
+      }
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+
+      .canvas-container {
+        width: 100%;
+        height: 100%;
+        background: #fafafa;
+        
+        // X6 画布样式
+        :global {
+          .x6-graph-background {
+            background-color: #fafafa;
+          }
+
+          // 节点样式增强
+          .x6-node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover {
+              filter: brightness(1.05);
+              transform: scale(1.02);
+            }
+
+            text {
+              pointer-events: none;
+              user-select: none;
+            }
+          }
+
+          // 边样式增强
+          .x6-edge {
+            cursor: pointer;
+
+            &:hover {
+              .x6-edge-line {
+                stroke-width: 3 !important;
+              }
+            }
+
+            .x6-edge-label {
+              cursor: pointer;
+
+              text {
+                font-size: 12px;
+                fill: #666;
+              }
+            }
+          }
+
+          // 连接桩样式
+          .x6-port {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+          }
+
+          .x6-node:hover .x6-port,
+          .x6-node.x6-node-selected .x6-port {
+            opacity: 1;
+          }
+
+          .x6-port-body {
+            cursor: crosshair;
+
+            &:hover {
+              stroke-width: 3 !important;
+              r: 6 !important;
+            }
+          }
+
+          // 选中状态
+          .x6-node-selected {
+            .x6-node-body {
+              filter: drop-shadow(0 0 8px rgba(24, 144, 255, 0.4));
+            }
+          }
+
+          .x6-edge-selected {
+            .x6-edge-line {
+              stroke: #1890ff !important;
+              stroke-width: 3 !important;
+            }
+          }
+        }
+      }
+
+      // 图例
+      .legend {
+        position: absolute;
+        right: 20px;
+        bottom: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 16px;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(10px);
+        min-width: 200px;
+        z-index: 100;
+
+        .legend-title {
+          font-weight: 600;
+          font-size: 14px;
+          color: #262626;
+          margin-bottom: 12px;
+          padding-bottom: 8px;
+          border-bottom: 2px solid #f0f0f0;
+        }
+
+        .legend-item {
+          display: flex;
+          align-items: center;
+          font-size: 13px;
+          color: #595959;
+          line-height: 1.8;
+
+          .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            flex-shrink: 0;
+            box-sizing: border-box;
+          }
+        }
+      }
+    }
+  }
+
+  // 响应式设计
+  @media (max-width: 1200px) {
+    .main-container {
+      .stencil-container {
+        width: 180px;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .toolbar {
+      padding: 12px 16px;
+
+      .tips {
+        display: none;
+      }
+    }
+
+    .main-container {
+      .stencil-container {
+        position: absolute;
+        left: -220px;
+        transition: left 0.3s ease;
+        z-index: 100;
+
+        &.mobile-open {
+          left: 0;
+        }
+      }
+
+      .legend {
+        right: 10px;
+        bottom: 10px;
+        padding: 12px;
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+// 自定义滚动条
+.flow-node-editor {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+}
+
+// 动画效果
+@keyframes nodeAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.x6-node {
+  animation: nodeAppear 0.3s ease;
+}
