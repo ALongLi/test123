@@ -405,6 +405,14 @@ const nseRouteList = [
         label: '审批中心',
         key: `${permissionSite}approval/personal/approvals`
       },
+      {
+        icon: <BranchesOutlined />,
+        label: '流程图编辑器',
+        path: 'flow-editor',
+        key: 'flow-editor',
+        role: [],
+        element: lazyLoad(() => import('@/pages/flow-editor')),
+      },
 
       {
         path: '403',

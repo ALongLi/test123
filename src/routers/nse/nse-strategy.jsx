@@ -856,6 +856,14 @@ const nseRouteList = [
         role: ['P00000026'],
         children: [
           {
+            icon: <BranchesOutlined />,
+            label: '流程图编辑器',
+            path: 'flow-editor',
+            key: 'flow-editor',
+            // role: [],
+            element: lazyLoad(() => import('@/pages/flow-editor')),
+          },
+          {
             path: 'decision-table',
             label: '决策表管理',
             role: ['M00000050'],

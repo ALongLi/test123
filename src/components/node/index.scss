@@ -218,6 +218,10 @@
             margin-right: 8px;
             flex-shrink: 0;
             box-sizing: border-box;
+
+            &.legend-rect {
+              border-radius: 4px; // 圆角矩形
+            }
           }
         }
       }

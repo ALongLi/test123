@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Graph, Shape } from '@antv/x6'
 import { Addon } from '@antv/x6'
-import { Button, Modal, Input, Select, message, Space, Tooltip, Tag, Form, InputNumber } from 'antd'
+import { Button, Modal, Input, Select, message, Space, Tooltip, Tag, Form, InputNumber, Typography } from 'antd'
+
+const { Text } = Typography
 import {
   PlusOutlined,
   EditOutlined,
@@ -33,6 +35,7 @@ const FlowNodeEditor = () => {
   const [currentNode, setCurrentNode] = useState(null)
   const [nodeForm] = Form.useForm()
   const [collapsedNodes, setCollapsedNodes] = useState(new Set())
+  const highlightTimerRef = useRef(null) // 高亮定时器
 
   // 初始化画布
   useEffect(() => {
@@ -64,9 +67,12 @@ const FlowNodeEditor = () => {
         enabled: true,
         modifiers: ['ctrl', 'meta'],
       },
-      // 节点可移动
+      // 节点可移动（通过函数动态判断）
       interacting: {
-        nodeMovable: true,
+        nodeMovable(view) {
+          const node = view.cell
+          return !node.getData()?.locked // 锁定的节点不可移动
+        },
       },
       // 连线规则
       connecting: {
@@ -234,21 +240,24 @@ const FlowNodeEditor = () => {
 
   // 注册自定义节点样式
   const registerCustomNodes = () => {
-    // 基础节点配置
-    const baseNodeConfig = {
-      inherit: 'circle',
-      width: 80,
-      height: 80,
+    // 基础椭圆节点配置
+    const baseEllipseConfig = {
+      inherit: 'ellipse',
+      width: 90,
+      height: 60,
       attrs: {
         body: {
           strokeWidth: 2,
+          rx: 45,
+          ry: 30,
         },
         text: {
           fontSize: 12,
           fill: '#262626',
+          fontFamily: 'Arial, sans-serif',
           textWrap: {
-            width: 70,
-            height: 60,
+            width: 80,
+            height: 50,
             ellipsis: true,
           },
         },
@@ -287,21 +296,78 @@ const FlowNodeEditor = () => {
       },
     }
 
-    // Boot 节点 (红色)
+    // 基础圆角矩形配置（用于sbid等节点）
+    const baseRectConfig = {
+      inherit: 'rect',
+      width: 90,
+      height: 50,
+      attrs: {
+        body: {
+          strokeWidth: 2,
+          rx: 20,
+          ry: 20,
+        },
+        text: {
+          fontSize: 12,
+          fill: '#262626',
+          fontFamily: 'Arial, sans-serif',
+          textWrap: {
+            width: 80,
+            height: 40,
+            ellipsis: true,
+          },
+        },
+      },
+      ports: {
+        groups: {
+          top: {
+            position: 'top',
+            attrs: {
+              circle: {
+                r: 4,
+                magnet: true,
+                stroke: '#31d0c6',
+                strokeWidth: 2,
+                fill: '#fff',
+              },
+            },
+          },
+          bottom: {
+            position: 'bottom',
+            attrs: {
+              circle: {
+                r: 4,
+                magnet: true,
+                stroke: '#31d0c6',
+                strokeWidth: 2,
+                fill: '#fff',
+              },
+            },
+          },
+        },
+        items: [
+          { group: 'top' },
+          { group: 'bottom' },
+        ],
+      },
+    }
+
+    // Boot 节点 (红色椭圆) - 对应图片中的 bootId 节点
     Graph.registerNode(
       'boot-node',
       {
-        ...baseNodeConfig,
+        ...baseEllipseConfig,
         attrs: {
-          ...baseNodeConfig.attrs,
+          ...baseEllipseConfig.attrs,
           body: {
-            ...baseNodeConfig.attrs.body,
-            stroke: '#ff4d4f',
-            fill: '#fff1f0',
+            ...baseEllipseConfig.attrs.body,
+            stroke: '#ff6b6b',
+            strokeWidth: 2,
+            fill: '#ffe0e0',
           },
           text: {
-            ...baseNodeConfig.attrs.text,
-            fill: '#cf1322',
+            ...baseEllipseConfig.attrs.text,
+            fill: '#d63031',
             fontWeight: 'bold',
           },
         },
@@ -309,85 +375,112 @@ const FlowNodeEditor = () => {
       true
     )
 
-    // Event 节点 (紫色)
+    // Event 节点 (紫色椭圆) - 对应图片中的 eventId 节点
     Graph.registerNode(
       'event-node',
       {
-        ...baseNodeConfig,
+        ...baseEllipseConfig,
         attrs: {
-          ...baseNodeConfig.attrs,
+          ...baseEllipseConfig.attrs,
           body: {
-            ...baseNodeConfig.attrs.body,
-            stroke: '#722ed1',
-            fill: '#f9f0ff',
+            ...baseEllipseConfig.attrs.body,
+            stroke: '#a29bfe',
+            strokeWidth: 2,
+            fill: '#e8e4ff',
           },
           text: {
-            ...baseNodeConfig.attrs.text,
-            fill: '#531dab',
+            ...baseEllipseConfig.attrs.text,
+            fill: '#6c5ce7',
           },
         },
       },
       true
     )
 
-    // 待定节点 (绿色虚线)
+    // Client 节点 (红色椭圆高亮) - 对应图片中高亮的节点
     Graph.registerNode(
-      'pending-node',
+      'client-node',
       {
-        ...baseNodeConfig,
+        ...baseEllipseConfig,
         attrs: {
-          ...baseNodeConfig.attrs,
+          ...baseEllipseConfig.attrs,
           body: {
-            ...baseNodeConfig.attrs.body,
+            ...baseEllipseConfig.attrs.body,
+            stroke: '#ff6b6b',
+            strokeWidth: 3,
+            fill: '#ff7675',
+          },
+          text: {
+            ...baseEllipseConfig.attrs.text,
+            fill: '#fff',
+            fontWeight: 'bold',
+          },
+        },
+      },
+      true
+    )
+
+    // SBID 节点 (橙色圆角矩形) - 对应图片中的 sbid 节点
+    Graph.registerNode(
+      'sbid-node',
+      {
+        ...baseRectConfig,
+        attrs: {
+          ...baseRectConfig.attrs,
+          body: {
+            ...baseRectConfig.attrs.body,
+            stroke: '#fdcb6e',
+            strokeWidth: 2,
+            fill: '#ffeaa7',
+          },
+          text: {
+            ...baseRectConfig.attrs.text,
+            fill: '#e17055',
+          },
+        },
+      },
+      true
+    )
+
+    // OAID 节点 (灰色虚线椭圆) - 对应图片中的 oaid 节点
+    Graph.registerNode(
+      'oaid-node',
+      {
+        ...baseEllipseConfig,
+        attrs: {
+          ...baseEllipseConfig.attrs,
+          body: {
+            ...baseEllipseConfig.attrs.body,
             strokeDasharray: '5 5',
-            stroke: '#52c41a',
-            fill: '#f6ffed',
+            stroke: '#b2bec3',
+            strokeWidth: 2,
+            fill: '#f5f6fa',
           },
           text: {
-            ...baseNodeConfig.attrs.text,
-            fill: '#389e0d',
+            ...baseEllipseConfig.attrs.text,
+            fill: '#636e72',
           },
         },
       },
       true
     )
 
-    // Action 节点 (黄色)
-    Graph.registerNode(
-      'action-node',
-      {
-        ...baseNodeConfig,
-        attrs: {
-          ...baseNodeConfig.attrs,
-          body: {
-            ...baseNodeConfig.attrs.body,
-            stroke: '#faad14',
-            fill: '#fffbe6',
-          },
-          text: {
-            ...baseNodeConfig.attrs.text,
-            fill: '#d48806',
-          },
-        },
-      },
-      true
-    )
-
-    // 普通节点 (蓝色)
+    // Normal 节点 (蓝色椭圆)
     Graph.registerNode(
       'normal-node',
       {
-        ...baseNodeConfig,
+        ...baseEllipseConfig,
         attrs: {
-          ...baseNodeConfig.attrs,
+          ...baseEllipseConfig.attrs,
           body: {
-            ...baseNodeConfig.attrs.body,
-            stroke: '#1890ff',
-            fill: '#e6f7ff',
+            ...baseEllipseConfig.attrs.body,
+            stroke: '#74b9ff',
+            strokeWidth: 2,
+            fill: '#dfe6e9',
           },
           text: {
-            ...baseNodeConfig.attrs.text,
-            fill: '#0050b3',
+            ...baseEllipseConfig.attrs.text,
+            fill: '#0984e3',
           },
         },
       },
@@ -427,26 +520,32 @@ const FlowNodeEditor = () => {
     // 创建节点模板
     const bootNode = graph.createNode({
       shape: 'boot-node',
-      label: 'Boot节点',
+      label: 'bootId',
       data: { type: 'boot', bootId: '' },
     })
 
     const eventNode = graph.createNode({
       shape: 'event-node',
-      label: 'Event节点',
+      label: 'eventId',
       data: { type: 'event', eventId: '' },
     })
 
-    const pendingNode = graph.createNode({
-      shape: 'pending-node',
-      label: '待定节点',
-      data: { type: 'pending' },
+    const clientNode = graph.createNode({
+      shape: 'client-node',
+      label: 'clientId',
+      data: { type: 'client', clientId: '' },
     })
 
-    const actionNode = graph.createNode({
-      shape: 'action-node',
-      label: 'Action节点',
-      data: { type: 'action' },
+    const sbidNode = graph.createNode({
+      shape: 'sbid-node',
+      label: 'sbid',
+      data: { type: 'sbid' },
+    })
+
+    const oaidNode = graph.createNode({
+      shape: 'oaid-node',
+      label: 'oaid',
+      data: { type: 'oaid' },
     })
 
     const normalNode = graph.createNode({
@@ -456,90 +555,168 @@ const FlowNodeEditor = () => {
     })
 
     // 将节点添加到分组
-    stencil.load([bootNode, eventNode, normalNode], 'basic')
-    stencil.load([pendingNode, actionNode], 'business')
+    stencil.load([bootNode, eventNode, clientNode], 'basic')
+    stencil.load([sbidNode, oaidNode, normalNode], 'business')
 
     stencilRef.current = stencil
   }
 
-  // 初始化示例数据 - 模拟图片中的结构
+  // 初始化示例数据 - 模拟参考图片中的结构
   const initDemoData = (graph) => {
-    // 创建 Boot 根节点
-    const bootNode = graph.addNode({
+    // 第一个流程：eventId03 流程
+    const event03 = graph.addNode({
+      shape: 'event-node',
+      x: 300,
+      y: 100,
+      label: 'eventId03',
+      data: { type: 'event', eventId: '03' },
+    })
+
+    const sbid01 = graph.addNode({
+      shape: 'sbid-node',
+      x: 300,
+      y: 200,
+      label: 'sbid01',
+      data: { type: 'sbid', parentId: event03.id },
+    })
+
+    const event01 = graph.addNode({
+      shape: 'event-node',
+      x: 300,
+      y: 300,
+      label: 'eventId01',
+      data: { type: 'event', parentId: sbid01.id },
+    })
+
+    // eventId01 的三个子节点
+    const oaid01_1 = graph.addNode({
+      shape: 'oaid-node',
+      x: 150,
+      y: 400,
+      label: 'oaid01',
+      data: { type: 'oaid', parentId: event01.id },
+    })
+
+    const boot01 = graph.addNode({
       shape: 'boot-node',
-      x: 500,
-      y: 50,
-      label: 'bootId=1',
-      data: { type: 'boot', bootId: '1', collapsed: false },
+      x: 300,
+      y: 400,
+      label: 'bootId01',
+      data: { type: 'boot', bootId: '01', parentId: event01.id },
     })
 
-    // 第一层 Event 节点
-    const event1 = graph.addNode({
-      shape: 'event-node',
-      x: 250,
-      y: 180,
-      label: 'event-id:01',
-      data: { type: 'event', eventId: '01', parentId: bootNode.id },
-    })
-
-    const event2 = graph.addNode({
-      shape: 'event-node',
+    const client01 = graph.addNode({
+      shape: 'client-node',
       x: 450,
-      y: 180,
-      label: 'event-id:02',
-      data: { type: 'event', eventId: '02', parentId: bootNode.id },
+      y: 400,
+      label: 'clientId01',
+      data: { type: 'client', clientId: '01', parentId: event01.id },
     })
 
-    const event3 = graph.addNode({
+    // 同时 eventId03 还有三个顶层 oaid 子节点
+    const oaid01_top1 = graph.addNode({
+      shape: 'oaid-node',
+      x: 100,
+      y: 200,
+      label: 'oaid01',
+      data: { type: 'oaid', parentId: event03.id },
+    })
+
+    const oaid01_top2 = graph.addNode({
+      shape: 'oaid-node',
+      x: 200,
+      y: 200,
+      label: 'oaid01',
+      data: { type: 'oaid', parentId: event03.id },
+    })
+
+    const oaid01_top3 = graph.addNode({
+      shape: 'oaid-node',
+      x: 400,
+      y: 200,
+      label: 'oaid01',
+      data: { type: 'oaid', parentId: event03.id },
+    })
+
+    // 第二个流程：eventId05 流程（右侧）
+    const event05 = graph.addNode({
       shape: 'event-node',
-      x: 650,
-      y: 180,
-      label: 'event-id:03',
-      data: { type: 'event', eventId: '03', parentId: bootNode.id },
+      x: 700,
+      y: 100,
+      label: 'eventId05',
+      data: { type: 'event', eventId: '05' },
     })
 
-    const event4 = graph.addNode({
+    const client05 = graph.addNode({
+      shape: 'client-node',
+      x: 700,
+      y: 200,
+      label: 'clientId05',
+      data: { type: 'client', clientId: '05', parentId: event05.id },
+    })
+
+    // 第三个流程：sbid02 流程（右下）
+    const sbid02 = graph.addNode({
+      shape: 'sbid-node',
+      x: 700,
+      y: 320,
+      label: 'sbid02',
+      data: { type: 'sbid' },
+    })
+
+    const event03_2 = graph.addNode({
       shape: 'event-node',
-      x: 850,
-      y: 180,
-      label: 'event-id:04',
-      data: { type: 'event', eventId: '04', parentId: bootNode.id },
+      x: 700,
+      y: 420,
+      label: 'eventId03',
+      data: { type: 'event', eventId: '03', parentId: sbid02.id },
     })
 
-    // 第二层节点（event2的子节点）
-    const action1 = graph.addNode({
-      shape: 'action-node',
-      x: 350,
-      y: 310,
-      label: 'config-01',
-      data: { type: 'action', parentId: event2.id },
-    })
-
-    const pending1 = graph.addNode({
-      shape: 'pending-node',
-      x: 450,
-      y: 310,
-      label: '待定',
-      data: { type: 'pending', parentId: event2.id },
-    })
-
-    const normal1 = graph.addNode({
-      shape: 'normal-node',
+    // eventId03_2 的三个子节点
+    const oaid02 = graph.addNode({
+      shape: 'oaid-node',
       x: 550,
-      y: 310,
-      label: '处理节点',
-      data: { type: 'normal', parentId: event2.id },
+      y: 520,
+      label: 'oaid02',
+      data: { type: 'oaid', parentId: event03_2.id },
+    })
+
+    const boot02 = graph.addNode({
+      shape: 'boot-node',
+      x: 700,
+      y: 520,
+      label: 'bootId02',
+      data: { type: 'boot', bootId: '02', parentId: event03_2.id },
+    })
+
+    const client02 = graph.addNode({
+      shape: 'oaid-node',
+      x: 850,
+      y: 520,
+      label: 'clientId02',
+      data: { type: 'oaid', parentId: event03_2.id },
     })
 
     // 创建连接线
     const edges = [
-      { source: bootNode, target: event1, label: 'type=contains' },
-      { source: bootNode, target: event2, label: 'type=contains' },
-      { source: bootNode, target: event3, label: 'type=contains' },
-      { source: bootNode, target: event4, label: 'type=contains' },
-      { source: event2, target: action1 },
-      { source: event2, target: pending1 },
-      { source: event2, target: normal1 },
+      // 第一个流程的边
+      { source: event03, target: oaid01_top1 },
+      { source: event03, target: oaid01_top2 },
+      { source: event03, target: oaid01_top3 },
+      { source: event03, target: sbid01 },
+      { source: sbid01, target: event01 },
+      { source: event01, target: oaid01_1 },
+      { source: event01, target: boot01 },
+      { source: event01, target: client01 },
+      
+      // 第二个流程的边
+      { source: event05, target: client05 },
+      
+      // 第三个流程的边
+      { source: sbid02, target: event03_2 },
+      { source: event03_2, target: oaid02 },
+      { source: event03_2, target: boot02 },
+      { source: event03_2, target: client02 },
     ]
 
     edges.forEach(({ source, target, label }) => {
@@ -563,7 +740,7 @@ const FlowNodeEditor = () => {
                   label: {
                     text: label,
                     fill: '#666',
-                    fontSize: 12,
+                    fontSize: 11,
                   },
                   body: {
                     fill: '#ffeaa7',
@@ -579,9 +756,9 @@ const FlowNodeEditor = () => {
       })
     })
 
-    // 自动布局
+    // 稍微调整布局
     setTimeout(() => {
-      autoLayout(graph)
+      graph.centerContent()
     }, 100)
   }
 
@@ -590,18 +767,31 @@ const FlowNodeEditor = () => {
     // 节点点击事件
     graph.on('node:click', ({ node }) => {
       console.log('节点被点击:', node.id, node.getData())
-      message.info(`点击了节点: ${node.label}`)
+      // 清除之前的高亮
+      clearHighlight()
     })
 
     // 节点双击编辑
     graph.on('node:dblclick', ({ node }) => {
+      const isLocked = node.getData()?.locked
+      if (isLocked) {
+        message.warning('节点已锁定，无法编辑')
+        return
+      }
       handleEditNode(node)
     })
 
     // 节点右键菜单
     graph.on('node:contextmenu', ({ e, node }) => {
       e.preventDefault()
+      // 高亮显示与该节点关联的边
+      highlightRelatedEdges(node)
       showContextMenu(e, node)
+    })
+
+    // 画布点击 - 清除高亮
+    graph.on('blank:click', () => {
+      clearHighlight()
     })
 
     // 连接完成事件
@@ -614,16 +804,111 @@ const FlowNodeEditor = () => {
     graph.on('node:moved', ({ node }) => {
       console.log('节点移动:', node.id, node.position())
     })
+
+    // 节点移动开始 - 检查是否锁定
+    graph.on('node:move', ({ node }) => {
+      const isLocked = node.getData()?.locked
+      if (isLocked) {
+        message.warning('节点已锁定，无法移动')
+        return false
+      }
+    })
+  }
+
+  // 高亮显示与节点关联的边
+  const highlightRelatedEdges = (node) => {
+    if (!graphRef.current || !node) return
+
+    // 清除之前的高亮
+    clearHighlight()
+
+    const graph = graphRef.current
+
+    // 获取所有与该节点相关的边
+    const relatedEdges = graph.getConnectedEdges(node)
+
+    if (relatedEdges && relatedEdges.length > 0) {
+      // 高亮显示相关的边
+      relatedEdges.forEach((edge) => {
+        edge.setAttrs({
+          line: {
+            stroke: '#ff4d4f', // 红色高亮
+            strokeWidth: 3,
+            targetMarker: {
+              name: 'classic',
+              size: 10,
+              fill: '#ff4d4f',
+            },
+          },
+        })
+        // 标记为已高亮
+        edge.setData({ ...edge.getData(), highlighted: true })
+      })
+
+      message.success(`已高亮 ${relatedEdges.length} 条关联的边`)
+
+      // 3秒后自动取消高亮
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current)
+      }
+      highlightTimerRef.current = setTimeout(() => {
+        clearHighlight()
+      }, 3000)
+    } else {
+      message.info('该节点没有关联的边')
+    }
+  }
+
+  // 清除高亮
+  const clearHighlight = () => {
+    if (!graphRef.current) return
+
+    const graph = graphRef.current
+    const edges = graph.getEdges()
+
+    edges.forEach((edge) => {
+      if (edge.getData()?.highlighted) {
+        edge.setAttrs({
+          line: {
+            stroke: '#a0a0a0', // 恢复默认颜色
+            strokeWidth: 2,
+            targetMarker: {
+              name: 'classic',
+              size: 8,
+              fill: '#a0a0a0',
+            },
+          },
+        })
+        // 移除高亮标记
+        edge.setData({ ...edge.getData(), highlighted: false })
+      }
+    })
+
+    // 清除定时器
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current)
+      highlightTimerRef.current = null
+    }
   }
 
   // 显示右键菜单
   const showContextMenu = (e, node) => {
     const isCollapsed = collapsedNodes.has(node.id)
+    const isLocked = node.getData()?.locked || false
     const hasChildren =
       graphRef.current?.getOutgoingEdges(node)?.filter(Boolean).length > 0
 
     Modal.confirm({
-      title: '节点操作',
+      title: (
+        <div>
+          节点操作
+          {isLocked && (
+            <Tag color="orange" style={{ marginLeft: 8 }}>
+              已锁定
+            </Tag>
+          )}
+        </div>
+      ),
       content: (
         <Space direction="vertical" style={{ width: '100%' }}>
           <Button
@@ -633,6 +918,7 @@ const FlowNodeEditor = () => {
               handleEditNode(node)
             }}
             block
+            disabled={isLocked}
           >
             编辑节点
           </Button>
@@ -643,6 +929,7 @@ const FlowNodeEditor = () => {
               handleAddChildNode(node)
             }}
             block
+            disabled={isLocked}
           >
             添加子节点
           </Button>
@@ -659,6 +946,17 @@ const FlowNodeEditor = () => {
             </Button>
           )}
           <Button
+            icon={isLocked ? <i className="anticon">🔓</i> : <i className="anticon">🔒</i>}
+            onClick={() => {
+              Modal.destroyAll()
+              handleToggleLock(node)
+            }}
+            block
+            type={isLocked ? 'default' : 'dashed'}
+          >
+            {isLocked ? '解锁节点' : '锁定节点'}
+          </Button>
+          <Button
             icon={<DeleteOutlined />}
             danger
             onClick={() => {
@@ -666,6 +964,7 @@ const FlowNodeEditor = () => {
               handleDeleteNode(node)
             }}
             block
+            disabled={isLocked}
           >
             删除节点
           </Button>
@@ -739,8 +1038,9 @@ const FlowNodeEditor = () => {
         const shapeMap = {
           boot: 'boot-node',
           event: 'event-node',
-          pending: 'pending-node',
-          action: 'action-node',
+          client: 'client-node',
+          sbid: 'sbid-node',
+          oaid: 'oaid-node',
           normal: 'normal-node',
         }
 
@@ -805,6 +1105,50 @@ const FlowNodeEditor = () => {
     message.success('子节点添加成功')
   }
 
+  // 锁定/解锁节点
+  const handleToggleLock = (node) => {
+    if (!graphRef.current || !node) return
+
+    const nodeData = node.getData() || {}
+    const isLocked = nodeData.locked
+
+    // 切换锁定状态
+    node.setData({
+      ...nodeData,
+      locked: !isLocked,
+    })
+
+    // 显示消息
+    if (isLocked) {
+      message.success('节点已解锁，可以编辑和移动')
+    } else {
+      message.success('节点已锁定，无法编辑和移动')
+    }
+
+    // 更新节点样式（添加锁定标识）
+    if (!isLocked) {
+      // 锁定时添加边框
+      const currentAttrs = node.getAttrs()
+      node.setAttrs({
+        body: {
+          ...currentAttrs.body,
+          strokeDasharray: '5 5', // 虚线边框表示锁定
+          strokeWidth: 3,
+        },
+      })
+    } else {
+      // 解锁时恢复边框
+      const currentAttrs = node.getAttrs()
+      node.setAttrs({
+        body: {
+          ...currentAttrs.body,
+          strokeDasharray: node.shape === 'pending-node' ? '5 5' : 'none',
+          strokeWidth: 2,
+        },
+      })
+    }
+  }
+
   // 展开/折叠节点
   const handleToggleCollapse = (node) => {
     if (!graphRef.current || !node) return
@@ -866,9 +1210,19 @@ const FlowNodeEditor = () => {
   const handleDeleteNode = (node) => {
     if (!graphRef.current) return
 
+    // 检查节点是否锁定
+    const isLocked = node.getData()?.locked
+    if (isLocked) {
+      message.warning('节点已锁定，无法删除。请先解锁节点。')
+      return
+    }
+
     Modal.confirm({
       title: '确认删除',
-      content: `确定要删除节点 "${node.label}" 吗？`,
+      content: `确定要删除节点 "${node.getAttrs()?.text?.text || node.label}" 吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      okType: 'danger',
       onOk: () => {
         graphRef.current.removeNode(node)
         message.success('节点删除成功')
@@ -995,26 +1349,35 @@ const FlowNodeEditor = () => {
             <div className="legend-title">节点类型</div>
             <Space direction="vertical" size="small">
               <div className="legend-item">
-                <span className="legend-dot" style={{ background: '#ff4d4f' }} />
-                <span>Boot节点 - 启动节点</span>
+                <span className="legend-dot" style={{ background: '#ffe0e0', border: '2px solid #ff6b6b' }} />
+                <span>Boot节点 - bootId</span>
               </div>
               <div className="legend-item">
-                <span className="legend-dot" style={{ background: '#722ed1' }} />
-                <span>Event节点 - 事件节点</span>
+                <span className="legend-dot" style={{ background: '#e8e4ff', border: '2px solid #a29bfe' }} />
+                <span>Event节点 - eventId</span>
               </div>
               <div className="legend-item">
-                <span className="legend-dot" style={{ background: '#faad14' }} />
-                <span>Action节点 - 操作节点</span>
+                <span className="legend-dot" style={{ background: '#ff7675', border: '2px solid #ff6b6b' }} />
+                <span>Client节点 - clientId</span>
               </div>
               <div className="legend-item">
-                <span className="legend-dot" style={{ background: '#52c41a', border: '2px dashed #52c41a' }} />
-                <span>Pending节点 - 待定节点</span>
+                <span className="legend-dot legend-rect" style={{ background: '#ffeaa7', border: '2px solid #fdcb6e' }} />
+                <span>SBID节点 - sbid</span>
               </div>
               <div className="legend-item">
-                <span className="legend-dot" style={{ background: '#1890ff' }} />
-                <span>Normal节点 - 普通节点</span>
+                <span className="legend-dot" style={{ background: '#f5f6fa', border: '2px dashed #b2bec3' }} />
+                <span>OAID节点 - oaid</span>
+              </div>
+              <div className="legend-item">
+                <span className="legend-dot" style={{ background: '#dfe6e9', border: '2px solid #74b9ff' }} />
+                <span>Normal节点 - 普通</span>
               </div>
             </Space>
+            <div style={{ marginTop: 12, paddingTop: 8, borderTop: '1px solid #f0f0f0' }}>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                💡 右键节点可锁定/解锁
+              </Text>
+            </div>
           </div>
         </div>
       </div>
@@ -1048,16 +1411,19 @@ const FlowNodeEditor = () => {
           >
             <Select placeholder="请选择节点类型">
               <Select.Option value="boot">
-                <Tag color="red">Boot节点</Tag> - 启动节点
+                <Tag color="red">Boot节点</Tag> - bootId 节点
               </Select.Option>
               <Select.Option value="event">
-                <Tag color="purple">Event节点</Tag> - 事件节点
+                <Tag color="purple">Event节点</Tag> - eventId 节点
               </Select.Option>
-              <Select.Option value="action">
-                <Tag color="orange">Action节点</Tag> - 操作节点
+              <Select.Option value="client">
+                <Tag color="volcano">Client节点</Tag> - clientId 节点
               </Select.Option>
-              <Select.Option value="pending">
-                <Tag color="green">Pending节点</Tag> - 待定节点
+              <Select.Option value="sbid">
+                <Tag color="orange">SBID节点</Tag> - sbid 节点
+              </Select.Option>
+              <Select.Option value="oaid">
+                <Tag color="default">OAID节点</Tag> - oaid 节点（虚线）
               </Select.Option>
               <Select.Option value="normal">
                 <Tag color="blue">Normal节点</Tag> - 普通节点
