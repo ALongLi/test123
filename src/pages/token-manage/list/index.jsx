@@ -290,10 +290,10 @@ const TokenManageList = ({ goto, roles }) => {
 
 
     {
-      title: '更新人',
-      dataIndex: 'updateUserName',
+      title: '创建人',
+      dataIndex: 'createUserName',
       width: 80,
-      initialValue: urlState?.updateUserName,
+      initialValue: urlState?.createUserName,
     },
 
     {
