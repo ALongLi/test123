@@ -67,10 +67,10 @@ function Index(props) {
     const getEmulationData = async () => {
       const { code, body } = await getSimReport({ simId: simId, eventId: eventId })
       if (code == '0') {
-        const filAttr = body.calculatedAttributes.filter((item) => {
+        const filAttr = body.calculatedAttributes?.filter((item) => {
           return !!item.value && item.defaultValue == false //属性默认不看空值，不看默认值
         })
-        const filAttrHistory = body.historicalAttributes.filter((item) => {
+        const filAttrHistory = body.historicalAttributes?.filter((item) => {
           return !!item.value && item.defaultValue == false //属性历史默认不看空值，不看默认值
         })
         setSimReport({
@@ -148,7 +148,7 @@ function Index(props) {
         return categoryMatch && valueCondition
       }) || []
 
-    const attr = simReport.source.calculatedAttributes.filter((item) => {
+    const attr = simReport.source.calculatedAttributes?.filter((item) => {
       let isCheck = true
       if (checked) {
         if (switchVal['isDefault']) {
@@ -169,7 +169,7 @@ function Index(props) {
       }
       return isCheck
     })
-    const attrHis = simReport.source.historicalAttributes.filter((item) => {
+    const attrHis = simReport.source.historicalAttributes?.filter((item) => {
       let isCheck = true
       if (checked) {
         if (switchVal['isDefault']) {
@@ -242,7 +242,7 @@ function Index(props) {
       return categoryMatch && valueCondition
     })
 
-    const attr = simReport.source.calculatedAttributes.filter((item) => {
+    const attr = simReport.source.calculatedAttributes?.filter((item) => {
       let isCheck = true
       if (checked) {
         if (isOnlyDefalut === 'onlyDefault') {
@@ -267,7 +267,7 @@ function Index(props) {
       }
       return isCheck
     })
-    const attrHis = simReport.source.historicalAttributes.filter((item) => {
+    const attrHis = simReport.source.historicalAttributes?.filter((item) => {
       let isCheck = true
       if (checked) {
         if (isOnlyDefalut === 'onlyDefault') {

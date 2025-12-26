@@ -127,7 +127,7 @@ function Index(props) {
     //     onlyDefault: checked,
     //     isDefault: checked ? false : newSyncSwitchVal.isDefault,
     //   }
-    const feature=simReport.source.calculatedFeatures.filter((item)=>{
+    const feature=simReport.source.calculatedFeatures?.filter((item)=>{
         let isCheck=true
         if(switchValMap.onlyDefault && switchValMap.isEmpty){
             //勾选只看默认值、勾选不看空值
@@ -152,7 +152,7 @@ function Index(props) {
         return isCheck
        
     })
-    const featureHis=simReport.source.historicalFeatures.filter((item)=>{
+    const featureHis=simReport.source.historicalFeatures?.filter((item)=>{
         let isCheck=true
         if(switchValMap.onlyDefault && switchValMap.isEmpty){
             //勾选只看默认值、勾选不看空值
@@ -305,10 +305,10 @@ function Index(props) {
     const getEmulationData = async () => {
       const { code, body } = await getSimReport({ simId: simId, eventId: eventId })
       if (code == '0') {
-        const filFeature = body.calculatedFeatures.filter((item) => {
+        const filFeature = body.calculatedFeatures?.filter((item) => {
           return !!item.value && item.defaultValue == false //特征默认不看空值，不看默认值
         })
-        const filFeatureHistory = body.historicalAttributes.filter((item) => {
+        const filFeatureHistory = body.historicalAttributes?.filter((item) => {
           return !!item.value && item.defaultValue == false //特征历史默认不看空值，不看默认值
         })
         setSimReport({
