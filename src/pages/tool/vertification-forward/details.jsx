@@ -8,9 +8,11 @@ import ProForm, {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-form'
+import { Expression } from '@/components/Expression'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Form, message, Space } from 'antd'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 
 const layout = {
   labelCol: {
@@ -25,16 +27,31 @@ function Details({ goto, query, eventPointWrite }) {
   const [form] = Form.useForm()
   const formRef = useRef()
   const { id, type } = query
+  const [expressionValue, setExpressionValue] = useState({})
 
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
+    let customCondition = null;
+    if (values.customConditionEnable) {
+        // 使用工具函数转换格式
+        // convertExpressionToStr 需要的对象结构是 { expr: ..., conditions: ... }
+        const expressionObj = {
+            expr: values.customCondition_expr,
+            conditions: values.customCondition_condition
+        };
+        customCondition = convertExpressionToStr(expressionObj);
+    }
+    const submitValues = { ...values };
+    delete submitValues.customCondition_condition;
+    delete submitValues.customCondition_expr;
     const { code, message: msg } = await forwardSave({
-      ...values,
+      ...submitValues,
       id,
       uidPaths: values?.uidPaths?.map((item) => item.name) || null,
+      customCondition,
     })
 
     if (code === '0') {
@@ -46,10 +63,15 @@ function Details({ goto, query, eventPointWrite }) {
     if (query?.id) {
       let res = await getDetail(id)
       if (res.code === '0') {
-        // form.resetFields()
+        // 使用工具函数解析后端返回的字符串
+        const customConditionObj = convertStrToExpression(res?.body?.customCondition);
+        
+        setExpressionValue(customConditionObj);
         form.setFieldsValue({
           ...res?.body,
           uidPaths: res?.body?.uidPaths?.map((item) => ({ name: item })) || null,
+          customCondition_condition: customConditionObj?.conditions || [],
+          customCondition_expr: customConditionObj?.expr || '',
         })
       }
     }
@@ -139,6 +161,26 @@ function Details({ goto, query, eventPointWrite }) {
             // initialValue={id ? '' : true}
           />
           <ProFormSwitch name="udlForward" label="udl转发" disabled={type == 'view'} />
+          <ProFormSwitch name="customConditionEnable" label="自定义转发条件" disabled={type == 'view'} />
+          <ProFormDependency name={['customConditionEnable']}>
+            {({ customConditionEnable }) => {
+              if (customConditionEnable) {
+                return (
+                  <Expression 
+                    name="customCondition" 
+                    type={type} 
+                    value={expressionValue} 
+                    onChange={setExpressionValue} 
+                    required={true}
+                    layout={{
+                      labelCol: { xs: { span: 3 }, sm: { span: 3 } },
+                      wrapperCol: { xs: { span: 21 }, sm: { span: 21 } }
+                    }}
+                  />
+                )
+              }
+            }}
+          </ProFormDependency>
           <ProFormTextArea label="描述" name="desc" />
         </Card>
         <div className="details_footer">

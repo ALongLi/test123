@@ -93,11 +93,13 @@ const EditTable = (props) => {
     total: 0,
   })
   const [dataSource, setDataSource] = useState(() => {
-    return sortData(getFeatureAsync(featureInfos))
+    const data = sortData(getFeatureAsync(featureInfos))
+    return data.map(item => ({ ...item, isShow: true }))
   })
 
   const [allDataSource, setAllDataSource] = useState(() => {
-    return sortData(getFeatureAsync(featureInfos))
+    const data = sortData(getFeatureAsync(featureInfos))
+    return data.map(item => ({ ...item, isShow: true }))
   })
 
   // 使用 ref 保存最新的 dataSource，解决 setState 异步导致的闭包问题
@@ -110,8 +112,10 @@ const EditTable = (props) => {
 
   // 分类列渲染合并逻辑
   const categoryColumnRender = (value, record, recordIndex) => {
+    // 只处理 isShow 为 true 的数据
+    const visibleData = dataSource.filter(item => item.isShow);
     const pageStart = (pagination.current - 1) * pagination.pageSize;
-    const pageData = dataSource.slice(pageStart, pageStart + pagination.pageSize);
+    const pageData = visibleData.slice(pageStart, pageStart + pagination.pageSize);
     const isEditing = editableKeys.includes(record.id);
 
     if (isEditing) {
@@ -144,7 +148,7 @@ const EditTable = (props) => {
     setPagination({
       current,
       pageSize,
-      total: dataSource.length,
+      total: dataSource?.filter(item => item.isShow).length || 0,
     });
   };
 
@@ -190,9 +194,10 @@ const EditTable = (props) => {
   useEffect(() => {
     const newData = getFeatureAsync(featureInfos)
     const sortedData = sortData(newData)
-    dataSourceRef.current = sortedData
-    setDataSource(sortedData)
-    setAllDataSource(sortedData)
+    const dataWithShow = sortedData.map(item => ({ ...item, isShow: true }))
+    dataSourceRef.current = dataWithShow
+    setDataSource(dataWithShow)
+    setAllDataSource(dataWithShow)
   }, [featureInfos])
 
   const columns2 = [
@@ -201,7 +206,7 @@ const EditTable = (props) => {
       title: '特征/属性名称',
       dataIndex: 'searchName',
       hideInTable: true,
-      hideInSearch: type != 'look',
+      hideInSearch: false,
       fieldProps: () => ({
         allowClear: true,
       })
@@ -210,7 +215,7 @@ const EditTable = (props) => {
       title: '类型',
       dataIndex: 'searchType',
       valueType: 'select',
-      hideInSearch: type != 'look',
+      hideInSearch: false,
       valueEnum: {
         'all': { text: '全部' },
         'feature': { text: '特征' },
@@ -300,6 +305,8 @@ const EditTable = (props) => {
                 newData.forEach((item) => {
                   if (item.id === entry.id) {
                     item.options = options
+                    // 确保保留 isShow 字段
+                    item.isShow = item.isShow ?? true
                   }
                 })
                 // 同步更新 ref
@@ -319,6 +326,7 @@ const EditTable = (props) => {
                 item.ruleNo = option.value
                 item.categoryName = option.categoryName
                 item.type = option.type
+                item.isShow = item.isShow ?? true
                 type = option.type
                 categoryName = option.categoryName
               }
@@ -391,6 +399,7 @@ const EditTable = (props) => {
     actionRef.current?.addEditRecord?.(
       {
         id,
+        isShow: true,
       },
       { newRecordType: 'dataSource', position: 'top' }
     )
@@ -442,7 +451,7 @@ const EditTable = (props) => {
       // 导入
       const data = deepClone(dataSourceRef.current)
       const record = excelData.map((item, index) => {
-        return { id: item.decisionTable$Id, type: item['类型'], ruleNo: item['名称'] }
+        return { id: item.decisionTable$Id, type: item['类型'], ruleNo: item['名称'], isShow: true }
       })
       const transformedData = transformData(record)
       const res = await getCategoryName(transformedData)
@@ -492,13 +501,15 @@ const EditTable = (props) => {
         return result
       }
 
-      return dataSource
+      // 返回时移除isShow标记位，只返回原始数据
+      return dataSource.map(({ isShow, ...item }) => item)
     },
     setData: (newData) => {
       const sortedData = sortData(getFeatureAsync(newData))
-      dataSourceRef.current = sortedData
-      setDataSource(sortedData);
-      setAllDataSource(sortedData);
+      const dataWithShow = sortedData.map(item => ({ ...item, isShow: true }))
+      dataSourceRef.current = dataWithShow
+      setDataSource(dataWithShow);
+      setAllDataSource(dataWithShow);
     }
   }))
   const checkFeature = () => {
@@ -524,20 +535,21 @@ const EditTable = (props) => {
     // 处理 searchType 为 'all' 的特殊情况
     const effectiveSearchType = searchParams.searchType === 'all' ? '' : searchParams.searchType;
 
-    return dataSource.filter(item => {
-      // 当两个条件都为空时（包括 searchType 为 all 的情况），不过滤任何数据
+    return dataSource.map(item => {
+      // 当两个条件都为空时（包括 searchType 为 all 的情况），显示所有数据
       if (!searchParams.searchName?.trim() && !effectiveSearchType) {
-        return true;
+        return { ...item, isShow: true };
       }
 
       // 构建匹配条件（支持模糊匹配）
       const matchesSearchName = !searchParams.searchName?.trim() ||
-        item.ruleNo.includes(searchParams.searchName.trim());
+        item.ruleNo?.includes(searchParams.searchName.trim());
 
       const matchesSearchType = !effectiveSearchType || item.type === effectiveSearchType;
 
-      // 返回同时满足条件的项（当任一条件为空时，自动满足该条件）
-      return matchesSearchName && matchesSearchType;
+      // 设置 isShow 标记位
+      const isShow = matchesSearchName && matchesSearchType;
+      return { ...item, isShow };
     });
   }
   return (
@@ -638,7 +650,7 @@ const EditTable = (props) => {
             bordered
             actionRef={actionRef}
             // editableFormRef={formRef}
-            value={dataSource || []}
+            value={dataSource?.filter(item => item.isShow) || []}
             search={
               {
                 defaultCollapsed: false,
@@ -647,20 +659,29 @@ const EditTable = (props) => {
                   searchType: 'all', //设置类型默认值
                 },
                 optionRender: ({ search, reset }, { form }) => [
-                  type === 'look' ?
-                    <Button
-                      type="primary"
-                      key='search'
-                      onClick={() => {
-                        const searchParams = form.getFieldsValue();
-                        const filteredData = filterDataSource(allDataSource, searchParams);
-                        dataSourceRef.current = filteredData
-                        setDataSource(filteredData);
-
-                      }}
-                    >
-                      查询
-                    </Button> : null,
+                  <Button
+                    type="primary"
+                    key='search'
+                    onClick={() => {
+                      const searchParams = form.getFieldsValue();
+                      const filteredData = filterDataSource(dataSourceRef.current, searchParams);
+                      dataSourceRef.current = filteredData
+                      setDataSource(filteredData);
+                    }}
+                  >
+                    查询
+                  </Button>,
+                  <Button
+                    key='reset'
+                    onClick={() => {
+                      form.resetFields();
+                      const resetData = dataSourceRef.current.map(item => ({ ...item, isShow: true }));
+                      dataSourceRef.current = resetData
+                      setDataSource(resetData);
+                    }}
+                  >
+                    重置
+                  </Button>,
                 ],
               }
             }
@@ -678,23 +699,40 @@ const EditTable = (props) => {
               onValuesChange: (record, recordList) => {
                 // 使用 ref 获取最新的数据源，避免闭包陷阱
                 const currentDataSource = dataSourceRef.current
-                // 以 recordList 为基准，合并现有数据中的额外字段
-                const data = recordList.map(item => {
-                  const existingItem = currentDataSource.find(d => d.id === item.id)
-                  if (existingItem) {
-                    // 保留 options、categoryName、type 等字段
+                // 将 recordList 转换为 Map 方便查找
+                const recordMap = new Map(recordList.map(item => [item.id, item]))
+                
+                // 遍历完整的数据源，只更新在 recordList 中存在的项
+                const data = currentDataSource.map(item => {
+                  const updatedRecord = recordMap.get(item.id)
+                  if (updatedRecord) {
+                    // 如果这条数据在 recordList 中，更新它
                     return {
-                      ...existingItem,
                       ...item,
-                      // 确保这些字段不会被 recordList 覆盖为 undefined
-                      categoryName: item.categoryName ?? existingItem.categoryName,
-                      type: item.type ?? existingItem.type,
-                      options: item.options ?? existingItem.options
+                      ...updatedRecord,
+                      // 确保这些字段不会被覆盖为 undefined
+                      categoryName: updatedRecord.categoryName ?? item.categoryName,
+                      type: updatedRecord.type ?? item.type,
+                      options: updatedRecord.options ?? item.options,
+                      isShow: item.isShow ?? true
                     }
                   }
-                  return item
+                  // 如果不在 recordList 中，需要判断：
+                  // 1. 如果 isShow 为 false，说明是被过滤隐藏的，应该保留
+                  // 2. 如果 isShow 为 true，说明原本可见但被删除了，应该删除
+                  if (item.isShow === false) {
+                    return item  // 保留隐藏的数据
+                  }
+                  return null  // 标记为删除
+                }).filter(item => item !== null)  // 过滤掉被删除的项
+                
+                // 检查是否有新增的数据（在 recordList 中但不在 currentDataSource 中）
+                recordList.forEach(recordItem => {
+                  if (!currentDataSource.find(d => d.id === recordItem.id)) {
+                    data.unshift({ ...recordItem, isShow: true })
+                  }
                 })
-                // const sortedData = sortData(data)
+                
                 // 同步更新 ref
                 dataSourceRef.current = data
                 // 更新 state
@@ -708,7 +746,7 @@ const EditTable = (props) => {
             pagination={{
               current: pagination.current,
               pageSize: pagination.pageSize,
-              total: dataSource.length,
+              total: dataSource?.filter(item => item.isShow).length || 0,
               onChange: handlePaginationChange,
               onShowSizeChange: handlePaginationChange,
               showSizeChanger: true,
@@ -729,3 +767,4 @@ function mapStateToProps(state) {
   return { attributeDataTypeSelect, contractDataType, currentDomain }
 }
 export default connect(mapStateToProps)(EditTable)
+

@@ -1,0 +1,111 @@
+.completion-loading {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 1000;
+    pointer-events: none;
+    animation: fadeInDown 0.3s ease-out;
+
+    .completion-loading-content {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+        backdrop-filter: blur(10px);
+        color: white;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .completion-loading-emoji {
+        font-size: 14px;
+        animation: sparkle 1.5s ease-in-out infinite;
+        display: inline-block;
+        line-height: 1;
+    }
+
+    .completion-loading-text {
+        white-space: nowrap;
+        font-size: 11px;
+        line-height: 1;
+    }
+
+    .completion-loading-dots {
+        display: inline-flex;
+        gap: 2px;
+        margin-left: 4px;
+
+        .dot {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: white;
+            animation: bounce 1.4s ease-in-out infinite;
+
+            &.dot-1 {
+                animation-delay: 0s;
+            }
+
+            &.dot-2 {
+                animation-delay: 0.2s;
+            }
+
+            &.dot-3 {
+                animation-delay: 0.4s;
+            }
+        }
+    }
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sparkle {
+
+    0%,
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.2) rotate(180deg);
+        opacity: 0.8;
+    }
+}
+
+@keyframes bounce {
+
+    0%,
+    80%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.7;
+    }
+
+    40% {
+        transform: translateY(-8px);
+        opacity: 1;
+    }
+}
+
+// 暗色主题适配
+.monaco_editor_container[data-theme='myCoolTheme'] {
+    .completion-loading-content {
+        background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+}

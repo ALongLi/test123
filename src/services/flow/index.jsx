@@ -26,6 +26,7 @@ export function detail(param) {
     url: 'selector/detail',
     param,
     loading: true,
+    showMsg: true,
   })
 }
 //选择器删除
@@ -63,6 +64,7 @@ export function masterFlowDetail(param) {
   return get({
     url: 'masterDecisionFlow/detail',
     param,
+    showMsg: true,
   })
 }
 //保存决策流主流

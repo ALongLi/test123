@@ -149,20 +149,22 @@ const Details = (props) => {
     ruleNo: type == 'edit' ? query.ruleNo : '',
     ruleVersion: query.ruleVersion,
   })
+  const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   const [allUserOpt, setAllUserOpt] = useState([])
+  const [saveLoading, setSaveLoading] = useState(false)
 
   // 脚本测试 --end
 
   const beforeunload = (e) => {
     let confirmationMessage = '你确定离开此页面吗?'
     e.preventDefault()
-    ;(e || window.event).returnValue = confirmationMessage
+      ; (e || window.event).returnValue = confirmationMessage
     return confirmationMessage //为了在大多数现代浏览器触发提示
   }
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       // replaceConfigNo = details?.replaceConfigNo || ''
       const replaceConfigType = details?.replaceConfigType
       const replaceConfigNo =
@@ -212,65 +214,72 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = replaceSubmit(async (values, publish = false, replaceScript) => {
-    let res
-    if (replaceScript) {
-      form.setFieldsValue({
-        scriptBody: replaceScript,
-      })
-      return
-    }
-    if (values.configMark == 'Deprecated') {
-      const [type, configNo] = values.replaceConfigNo.split('-')
-      values.replaceConfigNo = configNo
-      values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
-    }
+    setSaveLoading(true)
+    try {
+      let res
+      if (replaceScript) {
+        form.setFieldsValue({
+          scriptBody: replaceScript,
+        })
+        return
+      }
+      if (values.configMark == 'Deprecated') {
+        const [type, configNo] = values.replaceConfigNo.split('-')
+        values.replaceConfigNo = configNo
+        values.replaceConfigType = type == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
+      }
 
-    if (type === 'edit') {
-      res = await updateFeature({
-        ...values,
-      })
-    } else if (type === 'add' || type === 'copy') {
-      res = await saveFeature({
-        ...values,
-        fname: values?.fname?.toLowerCase(),
-      })
-    }
-    if (res.code === '0') {
-      if (publish) {
-        //加入待发布清单
-        let { code } = await batchAddRelease([
-          {
-            ruleCartType: 'FEATURE',
-            ruleNo: values?.fname,
-          },
-        ])
-        if (code == 0) {
-          message.success('保存并加入发布清单成功')
+      if (type === 'edit') {
+        res = await updateFeature({
+          ...values,
+          needDSLConvert,
+        })
+      } else if (type === 'add' || type === 'copy') {
+        res = await saveFeature({
+          ...values,
+          needDSLConvert,
+          fname: values?.fname?.toLowerCase(),
+        })
+      }
+      if (res.code === '0') {
+        if (publish) {
+          //加入待发布清单
+          let { code } = await batchAddRelease([
+            {
+              ruleCartType: 'FEATURE',
+              ruleNo: values?.fname,
+            },
+          ])
+          if (code == 0) {
+            message.success('保存并加入发布清单成功')
+            goto('/feature-manage/feature')
+          }
+        } else {
+          message.success('保存成功')
           goto('/feature-manage/feature')
         }
+      } else if (res.code == '-5') {
+        Modal.info({
+          title: '保存成功',
+          content: (
+            <div>
+              <div> {res.message} </div>
+            </div>
+          ),
+          onOk: () => {
+            goto('/feature-manage/feature')
+          },
+        })
       } else {
-        message.success('保存成功')
-        goto('/feature-manage/feature')
+        notification['error']({
+          message: '保存失败!!!',
+          description: res.message,
+          duration: 5,
+          key: 'error',
+        })
       }
-    } else if (res.code == '-5') {
-      Modal.info({
-        title: '保存成功',
-        content: (
-          <div>
-            <div> {res.message} </div>
-          </div>
-        ),
-        onOk: () => {
-          goto('/feature-manage/feature')
-        },
-      })
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
+    } finally {
+      setSaveLoading(false)
     }
   })
   /**
@@ -306,25 +315,65 @@ const Details = (props) => {
   }
 
   /**
+   * 获取编译参数（用于一键转DSL）
+   * @param {String} scriptBody 编辑器内容
+   * @returns {Promise<Object>} 编译参数
+   */
+  const onGetCompileParams = async (scriptBody) => {
+    const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.fname || form.getFieldValue('fname')
+    const currentScriptNo = currentCode || undefined
+
+    // 先调用 parse 获取 paramDtoList
+    const res = await parse({
+      ...scriptInfo,
+      scriptNo: currentScriptNo,
+      scriptBody,
+      valueType: valueType || null,
+    })
+
+    if (res.code === '0') {
+      // 返回完整的编译参数，和 compile 调用时完全一致
+      return {
+        ...scriptInfo,
+        scriptNo: currentScriptNo,
+        scriptBody,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+        needDSLConvert,
+      }
+    } else {
+      throw new Error(res.message || '解析脚本失败')
+    }
+  }
+
+  /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
   const onCompile = async (value) => {
     const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.fname || form.getFieldValue('fname')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -349,25 +398,35 @@ const Details = (props) => {
    */
   const onTest = async (value) => {
     const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.fname || form.getFieldValue('fname')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
+      needDSLConvert,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          scriptNo: currentScriptNo,
+          needDSLConvert,
         })
         setIsModalVisible(true)
       } else {
@@ -597,18 +656,40 @@ const Details = (props) => {
         </Card>
         <Card title="脚本信息" name="scriptBody">
           <FormItem
-            label=""
-            name="scriptBody"
-            {...formItemLayout2}
-            rules={[{ required: true, message: '请输入脚本信息' }]}>
-            <CodeEditor
-              side={{ dataSource: dataSource, width: 404 }}
-              onCompile={onCompile}
-              historyType="FEATURE"
-              originalScript={details?.scriptBody}
-              ruleNo={details?.fname}
-              onTest={onTest}
-            />
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.fname !== currentValues.fname ||
+              prevValues.desc !== currentValues.desc ||
+              prevValues.remark !== currentValues.remark
+            }
+            noStyle>
+            {({ getFieldValue }) => {
+              const fname = getFieldValue('fname')
+              const desc = getFieldValue('desc')
+              const remark = getFieldValue('remark')
+
+              return (
+                <FormItem
+                  label=""
+                  name="scriptBody"
+                  {...formItemLayout2}
+                  rules={[{ required: true, message: '请输入脚本信息' }]}>
+                  <CodeEditor
+                    side={{ dataSource: dataSource, width: 404 }}
+                    onCompile={onCompile}
+                    historyType="FEATURE"
+                    originalScript={details?.scriptBody}
+                    ruleNo={details?.fname}
+                    onTest={onTest}
+                    configName={fname}
+                    configDesc={desc}
+                    configRemark={remark}
+                    needDSLConvert={needDSLConvert}
+                    onDSLConvertChange={setNeedDSLConvert}
+                    onGetCompileParams={onGetCompileParams}
+                  />
+                </FormItem>
+              )
+            }}
           </FormItem>
         </Card>
         {isCanOption(roles, ['M00000020']) && (
@@ -644,13 +725,14 @@ const Details = (props) => {
             <AuthWrapper auth="B00000074">
               <Button
                 type="primary"
+                loading={saveLoading}
                 onClick={() => {
                   submitAndPublish(true)
                 }}>
                 保存并加入待发布清单
               </Button>
             </AuthWrapper>
-            <Button type="primary" htmlType="submit" id="btnSubmit">
+            <Button type="primary" htmlType="submit" id="btnSubmit" loading={saveLoading}>
               保存
             </Button>
             <Button
