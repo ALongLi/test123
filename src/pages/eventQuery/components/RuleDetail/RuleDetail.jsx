@@ -4,6 +4,8 @@ import { Card, Table } from 'antd'
 import DecisionPath from '../DecisionPath'
 import { resultCode } from '@/views/config/dataType'
 import FastRule from '../FastRule'
+import DeepRule from '../DeepRule'
+
 import './index.scss'
 import { platform, platformEnum } from '@/utils'
 
@@ -175,6 +177,7 @@ export default function Ruledetail(props) {
     setBaseData({ columns: baseColumns, data })
   }, [])
 
+
   return (
     <>
       {sync != 1 && (
@@ -243,6 +246,7 @@ export default function Ruledetail(props) {
       )}
 
       <FastRule key={tabKey} tabKey={tabKey} {...props} />
+      <DeepRule/>
       <Card
         title="深度识别"
         variant="borderless"
