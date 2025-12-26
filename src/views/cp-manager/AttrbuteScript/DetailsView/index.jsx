@@ -5,9 +5,9 @@
  * @LastEditors: zhenwangYang
  * @Description: 属性管理
  */
-import React, { useRef, useState,useEffect } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table,Tag, Tooltip,Collapse } from 'antd'
+import { Button, Space, Card, Modal, message, Table, Tag, Tooltip, Collapse } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -39,14 +39,15 @@ const DetailsView = (props) => {
     ruleNo: querystring('ruleNo', location.href),
     ruleVersion: querystring('ruleVersion', location.href),
   })
+  const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const [scenes, setScenes] = useState({ list: [], map: {} })
   useEffect(() => {
-    ;(async () => {
-     
-      const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
-      console.log("list--",list,map)
-      setScenes({list,map})
+    ; (async () => {
+
+      const { list, map } = await getAllScenesForCPS({ epNos: [details?.epNo], ruleNo: '', ruleType: '' })
+      console.log("list--", list, map)
+      setScenes({ list, map })
     })()
   }, [])
   // 脚本测试 --end
@@ -54,20 +55,31 @@ const DetailsView = (props) => {
    *测试脚本
    */
   const onTest = async (value) => {
+    // 修复 scriptNo 传参
+    const currentScriptNo = details?.code || undefined
+    setScriptInfo({
+      scriptNo: currentScriptNo,
+      needDSLConvert,
+    })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          scriptNo: currentScriptNo,
+          needDSLConvert,
         })
         setIsModalVisible(true)
       } else {
@@ -86,19 +98,56 @@ const DetailsView = (props) => {
     }
   }
   /**
+   * 获取编译参数（用于一键转DSL）
+   * @param {String} scriptBody 编辑器内容
+   * @returns {Promise<Object>} 编译参数
+   */
+  const onGetCompileParams = async (scriptBody) => {
+    const currentScriptNo = details?.code || undefined
+
+    // 先调用 parse 获取 paramDtoList
+    const res = await parse({
+      ...scriptInfo,
+      scriptNo: currentScriptNo,
+      scriptBody,
+    })
+
+    if (res.code === '0') {
+      // 返回完整的编译参数，和 compile 调用时完全一致
+      return {
+        ...scriptInfo,
+        scriptNo: currentScriptNo,
+        scriptBody,
+        paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
+      }
+    } else {
+      throw new Error(res.message || '解析脚本失败')
+    }
+  }
+
+  /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
   const onCompile = async (value) => {
+    // 修复 scriptNo 传参
+    const currentScriptNo = details?.code || undefined
+    setScriptInfo({
+      scriptNo: currentScriptNo,
+    })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -197,66 +246,71 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <Collapse  className='mb20'  defaultActiveKey='1' style={{ marginBottom: '20px' }}>
-            <Panel header="default脚本" key="1">
-                <CodeEditor
-                  side={false}
-                  value={details?.valueScript}
-                  onTest={onTest}
-                  showFooter={true}
-                  onCompile={onCompile}
-                  historyType="STANDARD_ATTRIBUTE"
-                  originalScript={details?.valueScript}
-                  ruleNo={details?.code}
-                />
-            </Panel>
+        <Collapse className='mb20' defaultActiveKey='1' style={{ marginBottom: '20px' }}>
+          <Panel header="default脚本" key="1">
+            <CodeEditor
+              side={false}
+              value={details?.valueScript}
+              onTest={onTest}
+              showFooter={true}
+              onCompile={onCompile}
+              historyType="STANDARD_ATTRIBUTE"
+              originalScript={details?.valueScript}
+              ruleNo={details?.code}
+              needDSLConvert={needDSLConvert}
+              onDSLConvertChange={setNeedDSLConvert}
+              onGetCompileParams={onGetCompileParams}
+            />
+          </Panel>
         </Collapse>
-     
-      {details?.scenesGroupConfigures?.map((item,index) => {
-        return (
-          <>
-          <div  style={{margin:'20px',lineHeight:'20px'}}>
-             <div style={{marginRight:'20px',marginBottom:'10px'}}>场景：</div>
-             {item?.sceneCodes?.map((code,index)=>{
-              return (
-                <Tag  style={{
-                    marginTop:'10px',
-                  
-                    maxWidth:'100%',textOverflow:'ellipsis',
-                    whiteSpace:'nowrap',overflow:'hidden',
 
-                  }}
-                  >
-                   <div>{scenes?.map[code]}</div>
-                </Tag>
-              )
-             })}
-          </div>
-          <Collapse  className='mb20'  style={{ marginBottom: '20px'}}>
-            <Panel header="场景脚本信息" key="1">
-              <CodeEditor
-                side={false}
-                value={item?.valueScript}
-                onTest={onTest}
-                showFooter={true}
-                onCompile={onCompile}
-                historyType="STANDARD_ATTRIBUTE"
-                originalScript={item?.valueScript}
-                ruleNo={details?.code}
-                sceneNos={item?.sceneCodes}
-                
-              />
-           </Panel>
-          </Collapse>
-          </>
-        )
-         
-      })}
-       </Card>
+        {details?.scenesGroupConfigures?.map((item, index) => {
+          return (
+            <>
+              <div style={{ margin: '20px', lineHeight: '20px' }}>
+                <div style={{ marginRight: '20px', marginBottom: '10px' }}>场景：</div>
+                {item?.sceneCodes?.map((code, index) => {
+                  return (
+                    <Tag style={{
+                      marginTop: '10px',
+
+                      maxWidth: '100%', textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap', overflow: 'hidden',
+
+                    }}
+                    >
+                      <div>{scenes?.map[code]}</div>
+                    </Tag>
+                  )
+                })}
+              </div>
+              <Collapse className='mb20' style={{ marginBottom: '20px' }}>
+                <Panel header="场景脚本信息" key="1">
+                  <CodeEditor
+                    side={false}
+                    value={item?.valueScript}
+                    onTest={onTest}
+                    showFooter={true}
+                    onCompile={onCompile}
+                    historyType="STANDARD_ATTRIBUTE"
+                    originalScript={item?.valueScript}
+                    ruleNo={details?.code}
+                    sceneNos={item?.sceneCodes}
+                    needDSLConvert={needDSLConvert}
+                    onDSLConvertChange={setNeedDSLConvert}
+                    onGetCompileParams={onGetCompileParams}
+                  />
+                </Panel>
+              </Collapse>
+            </>
+          )
+
+        })}
+      </Card>
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}
-        editAuth={isCanOption(roles, ['standard_attribute:edit','B00000020'])}
+        editAuth={isCanOption(roles, ['standard_attribute:edit', 'B00000020'])}
       />
 
       <div className="details_footer">
