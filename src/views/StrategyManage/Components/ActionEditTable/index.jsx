@@ -1544,7 +1544,7 @@ const Index = (props) => {
     {
       title: '基本信息',
       dataIndex: 'skillGroup',
-      width: 400,
+      width: 350,
       renderFormItem: (_, { recordKey }) => (
         <IvrBasicInfo
           recordKey={recordKey}
@@ -1565,7 +1565,7 @@ const Index = (props) => {
     {
       title: '外呼策略',
       dataIndex: 'retryStrategy',
-      width: 300,
+      width: 450,
       renderFormItem: (_, { recordKey }) => <IvrStrategy recordKey={recordKey} />,
       render: (_, record) => (
         <div>
@@ -1588,7 +1588,7 @@ const Index = (props) => {
     {
       title: '扩展字段',
       dataIndex: 'uui',
-      width: 300,
+      width: 500,
       renderFormItem: (_, { recordKey }) => (
         <IvrExtended
           recordKey={recordKey}

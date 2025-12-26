@@ -1,26 +1,18 @@
 import React from 'react'
-import { Form, Input, Button, Space } from 'antd'
+import { Form, Input, Button } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import LeftInput from '@/components/LeftInput'
+import FeatureSingleSelect from './FeatureSingleSelect'
 
-const LeftInputWrapper = ({ value, onChange, form, typePath, attrFeature }) => {
-  const handleChange = (val) => {
-    if (val && typeof val === 'object') {
-      if (val.ruleType) {
-        form.setFieldValue(typePath, val.ruleType)
-      }
-      onChange(val.value)
-    } else {
-      onChange(val)
-    }
+const IvrBasicInfo = ({ recordKey, attrFeature }) => {
+  const formItemLayout = {
+    labelCol: { span: 8, style: { textAlign: 'center' } },
+    wrapperCol: { span: 16 },
   }
-  return <LeftInput value={value} onChange={handleChange} attrFeature={attrFeature} />
-}
 
-const IvrBasicInfo = ({ recordKey, attrFeature, form }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       <Form.Item
+        {...formItemLayout}
         label="外呼技能组"
         name={[recordKey, 'skillGroup']}
         rules={[{ required: true, message: '请输入外呼技能组' }]}
@@ -30,6 +22,7 @@ const IvrBasicInfo = ({ recordKey, attrFeature, form }) => {
       </Form.Item>
 
       <Form.Item
+        {...formItemLayout}
         label="ivr流程号"
         name={[recordKey, 'ivrFlow']}
         rules={[{ required: true, message: '请输入ivr流程号' }]}
@@ -38,27 +31,26 @@ const IvrBasicInfo = ({ recordKey, attrFeature, form }) => {
         <Input placeholder="请输入ivr流程号" />
       </Form.Item>
 
-      <div style={{ marginTop: 8 }}>
-        <div style={{ marginBottom: 4 }}>外呼号码:</div>
+      <Form.Item
+        {...formItemLayout}
+        label="外呼号码"
+        style={{ marginBottom: 0 }}
+      >
         <Form.List name={[recordKey, 'dnis']}>
           {(fields, { add, remove }) => (
             <>
               {fields.map(({ key, name, ...restField }) => (
-                <Space key={key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                <div key={key} style={{ display: 'flex', width: '100%', marginBottom: 8, gap: 8, alignItems: 'center' }}>
                   <Form.Item
                     {...restField}
-                    name={[name, 'columnValue']}
+                    name={[name]}
                     rules={[{ required: true, message: '请选择外呼号码' }]}
-                    style={{ width: 200, marginBottom: 0 }}
+                    style={{ flex: 1, width: 0, marginBottom: 0 }}
                   >
-                    <LeftInputWrapper
-                      form={form}
-                      typePath={[recordKey, 'dnis', name, 'columnValueType']}
-                      attrFeature={attrFeature}
-                    />
+                    <FeatureSingleSelect attrFeature={attrFeature} />
                   </Form.Item>
-                  <DeleteOutlined onClick={() => remove(name)} />
-                </Space>
+                  <DeleteOutlined onClick={() => remove(name)} style={{ flexShrink: 0 }} />
+                </div>
               ))}
               <Form.Item style={{ marginBottom: 0 }}>
                 <Button type="dashed" onClick={() => add()} block icon={<PlusOutlined />}>
@@ -68,7 +60,7 @@ const IvrBasicInfo = ({ recordKey, attrFeature, form }) => {
             </>
           )}
         </Form.List>
-      </div>
+      </Form.Item>
     </div>
   )
 }
