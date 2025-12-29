@@ -44,6 +44,17 @@ function Index() {
   // 表格列定义
   const columns = [
     {
+      title: '合并key',
+      dataIndex: 'mergeKey',
+      hideInTable: true,
+      renderFormItem: () => (
+        <Input placeholder="请输入合并key" allowClear />
+      ),
+      colProps: {
+        span: 8,
+      },
+    },
+    {
       title: '事件Id',
       dataIndex: 'eventId',
       hideInSearch: true,
@@ -57,7 +68,20 @@ function Index() {
         style: { width: '100%' },
       },
       formItemProps: {
-        rules: [{ required: true, message: '此项为必选项' }],
+        dependencies: ['mergeKey'],
+        rules: [
+          ({ getFieldValue }) => ({
+            validator(_, value) {
+              if (getFieldValue('mergeKey')) {
+                return Promise.resolve()
+              }
+              if (!value) {
+                return Promise.reject(new Error('此项为必选项'))
+              }
+              return Promise.resolve()
+            },
+          }),
+        ],
       },
       colProps: {
         span: 8,
@@ -75,7 +99,20 @@ function Index() {
         />
       ),
       formItemProps: {
-        rules: [{ required: true, message: '此项为必选项' }],
+        dependencies: ['mergeKey'],
+        rules: [
+          ({ getFieldValue }) => ({
+            validator(_, value) {
+              if (getFieldValue('mergeKey')) {
+                return Promise.resolve()
+              }
+              if (!value) {
+                return Promise.reject(new Error('此项为必选项'))
+              }
+              return Promise.resolve()
+            },
+          }),
+        ],
       },
     },
     {
@@ -86,7 +123,20 @@ function Index() {
         <Input placeholder="请输入缓存字段" style={{ width: '100%' }} />
       ),
       formItemProps: {
-        rules: [{ required: true, message: '此项为必选项' }],
+        dependencies: ['mergeKey'],
+        rules: [
+          ({ getFieldValue }) => ({
+            validator(_, value) {
+              if (getFieldValue('mergeKey')) {
+                return Promise.resolve()
+              }
+              if (!value) {
+                return Promise.reject(new Error('此项为必选项'))
+              }
+              return Promise.resolve()
+            },
+          }),
+        ],
       },
     },
     {
@@ -94,7 +144,7 @@ function Index() {
       dataIndex: 'relationFields',
       hideInTable: true,
       renderFormItem: () => (
-        <Form.Item noStyle shouldUpdate={(prevValues, currentValues) => prevValues.relationFields !== currentValues.relationFields || relationFieldOptions}>
+        <Form.Item noStyle shouldUpdate={(prevValues, currentValues) => prevValues.relationFields !== currentValues.relationFields || relationFieldOptions || prevValues.mergeKey !== currentValues.mergeKey}>
           {() => (
             <Form.List name="relationFields" initialValue={[{}]}>
               {(fields, { add, remove }) => (
@@ -106,7 +156,20 @@ function Index() {
                           {...field}
                           name={[field.name, 'field']}
                           fieldKey={[field.fieldKey, 'field']}
-                          rules={[{ required: true, message: '请选择字段' }]}
+                          dependencies={['mergeKey']}
+                          rules={[
+                            ({ getFieldValue }) => ({
+                              validator(_, value) {
+                                if (getFieldValue('mergeKey')) {
+                                  return Promise.resolve()
+                                }
+                                if (!value) {
+                                  return Promise.reject(new Error('请选择字段'))
+                                }
+                                return Promise.resolve()
+                              },
+                            }),
+                          ]}
                           style={{ marginBottom: 0 }}
                         >
                           <Select placeholder={relationFieldOptions.length > 0 ? "请选择字段" : "请输入关联行为"} allowClear style={{ width: '100%' }} >
@@ -123,7 +186,20 @@ function Index() {
                           {...field}
                           name={[field.name, 'value']}
                           fieldKey={[field.fieldKey, 'value']}
-                          rules={[{ required: true, message: '请输入值' }]}
+                          dependencies={['mergeKey']}
+                          rules={[
+                            ({ getFieldValue }) => ({
+                              validator(_, value) {
+                                if (getFieldValue('mergeKey')) {
+                                  return Promise.resolve()
+                                }
+                                if (!value) {
+                                  return Promise.reject(new Error('请输入值'))
+                                }
+                                return Promise.resolve()
+                              },
+                            }),
+                          ]}
                           style={{ marginBottom: 0 }}
                         >
                           <Input placeholder="输入值" style={{ width: '100%' }} />
@@ -170,7 +246,18 @@ function Index() {
         </Form.Item>
       ),
       formItemProps: {
-        rules: [{ required: true, message: '此项为必选项' }],
+        dependencies: ['mergeKey'],
+        rules: [
+          ({ getFieldValue }) => ({
+            validator() {
+              if (getFieldValue('mergeKey')) {
+                return Promise.resolve()
+              }
+              // 外层校验不做严格限制，依赖内层校验，因为initialValue是[{}]
+              return Promise.resolve()
+            },
+          }),
+        ],
       },
     },
     {
