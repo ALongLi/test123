@@ -6,8 +6,8 @@ import { filterExpandKeys, removeEmptyParents, renderTreeNode } from '@/componen
 
 let timeid = null
 
-const FeatureSingleSelect = (props) => {
-  const { masterFlowNo = '', attrFeature = {}, onChange, value, style = {} } = props
+const AttrFeatureSelect = (props) => {
+  const { masterFlowNo = '', attrFeature = {}, onChange, value, style = {}, ...rest } = props
   const [featureVal, setAttrFeature] = useState({})
   const [treeData, setTreeData] = useState([])
   const [treeExpandedKeys, setTreeExpandedKeys] = useState([])
@@ -106,6 +106,14 @@ const FeatureSingleSelect = (props) => {
       columnValueType: item?.ruleType || item?.dataType || (value?.columnValue === newValue ? value?.columnValueType : undefined)
     }
     
+    // 如果是扩展字段选择，需要特殊的返回格式或者仅仅columnName不同，但根据原ExtDataSingleSelect逻辑，
+    // 它其实构造的是同样的结构，只是columnName注释掉了。
+    // 为了兼容所有用法，我们这里保持 FeatureSingleSelect 的逻辑，
+    // 如果外部需要不同的结构，可以在 onChange 外面再包一层处理，
+    // 或者通过 props 传入 formatStrategy。
+    // 观察 ExtDataSingleSelect 发现它其实返回的对象和这里是一样的（除了注释掉的 columnName）。
+    // 所以直接透传即可。
+
     onChange(newObject)
   }
 
@@ -133,11 +141,12 @@ const FeatureSingleSelect = (props) => {
       treeExpandedKeys={treeExpandedKeys}
       onTreeExpand={setTreeExpandedKeys}
       treeDefaultExpandAll
+      {...rest}
     >
       {renderTreeNode(treeData)}
     </TreeSelect>
   )
 }
 
-export default FeatureSingleSelect
+export default AttrFeatureSelect
 

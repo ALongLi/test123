@@ -114,16 +114,6 @@ const Index = (props) => {
     return columns
   }
 
-  //新增
-  const paramLayout = {
-    labelCol: {
-      span: 6,
-    },
-    wrapperCol: {
-      span: 14,
-    },
-  }
-
   const columnsWorkOrder = [
     {
       title: '工单类型',
@@ -1553,42 +1543,43 @@ const Index = (props) => {
         />
       ),
       render: (_, record) => (
-        <div>
-          <Tag>技能组: {record.skillGroup}</Tag>
-          <br />
-          <Tag>流程号: {record.ivrFlow}</Tag>
-          <br />
-          <Tag>外呼号码: {record.dnis?.length || 0}个</Tag>
-        </div>
+        <IvrBasicInfo
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
       ),
     },
     {
       title: '外呼策略',
       dataIndex: 'retryStrategy',
-      width: 450,
+      width: 300,
       renderFormItem: (_, { recordKey }) => <IvrStrategy recordKey={recordKey} />,
       render: (_, record) => (
-        <div>
-          <Tag>策略: {record.retryStrategy === 'SEQ' ? '顺呼' : '轮呼'}</Tag>
-          <Tag>语言: {record.languageCode}</Tag>
-          <br />
-          <Tag>过期: {record.ttlDays ? `${record.ttlDays}天` : '永不过期'}</Tag>
-        </div>
+        <IvrStrategy
+          recordKey=""
+          disabled={true}
+          value={record}
+        />
       ),
     },
     {
       title: '自定义外呼话术',
       dataIndex: 'tts1',
       valueType: 'textarea',
-      width: 200,
+      width: 220,
       formItemProps: {
         placeholder: '自定义外呼话术',
       },
+      render: (_, record) => (
+        <Input.TextArea value={record.tts1} disabled autoSize={{ minRows: 3, maxRows: 6 }} />
+      ),
     },
     {
       title: '扩展字段',
       dataIndex: 'uui',
-      width: 500,
+      width: 550,
       renderFormItem: (_, { recordKey }) => (
         <IvrExtended
           recordKey={recordKey}
@@ -1598,10 +1589,13 @@ const Index = (props) => {
         />
       ),
       render: (_, record) => (
-        <div>
-          <Tag>UUI: {record.uui?.length || 0}个</Tag>
-          <Tag>Ext: {record.extData?.length || 0}个</Tag>
-        </div>
+        <IvrExtended
+          recordKey=""
+          attrFeature={state.attrFeature}
+          ivrUuiKeys={state.ivrUuiKeys}
+          disabled={true}
+          value={record}
+        />
       ),
     },
     {

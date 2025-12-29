@@ -1,10 +1,10 @@
 import React from 'react'
-import { Form, InputNumber, Select } from 'antd'
+import { Form, InputNumber, Radio } from 'antd'
 
-const IvrStrategy = ({ recordKey }) => {
+const IvrStrategy = ({ recordKey, disabled, value }) => {
   const formItemLayout = {
-    labelCol: { span: 8, style: { textAlign: 'center' } },
-    wrapperCol: { span: 16 },
+    labelCol: { span: 10, style: { textAlign: 'center' } },
+    wrapperCol: { span: 14 },
   }
 
   return (
@@ -12,57 +12,76 @@ const IvrStrategy = ({ recordKey }) => {
       <Form.Item
         {...formItemLayout}
         label="重试规则"
-        name={[recordKey, 'retryStrategy']}
+        name={!disabled ? [recordKey, 'retryStrategy'] : undefined}
         initialValue="round"
         style={{ marginBottom: 0 }}
       >
-        <Select>
-          <Select.Option value="round">轮呼</Select.Option>
-          <Select.Option value="seq">顺呼</Select.Option>
-        </Select>
+        <Radio.Group value={disabled ? value?.retryStrategy : undefined} disabled={disabled}>
+          <Radio value="round">轮呼</Radio>
+          <Radio value="seq">顺呼</Radio>
+        </Radio.Group>
       </Form.Item>
 
       <Form.Item
         {...formItemLayout}
         label="语言"
-        name={[recordKey, 'languageCode']}
+        name={!disabled ? [recordKey, 'languageCode'] : undefined}
         initialValue="ZH"
         style={{ marginBottom: 0 }}
       >
-        <Select>
-          <Select.Option value="ZH">中文</Select.Option>
-          <Select.Option value="EN">英文</Select.Option>
-        </Select>
+        <Radio.Group value={disabled ? value?.languageCode : undefined} disabled={disabled}>
+          <Radio value="ZH">中文</Radio>
+          <Radio value="EN">英文</Radio>
+        </Radio.Group>
       </Form.Item>
 
       <Form.Item
         {...formItemLayout}
-        label="外呼过期时间(天)"
-        name={[recordKey, 'ttlDays']}
+        label="外呼过期时间"
+        name={!disabled ? [recordKey, 'ttlDays'] : undefined}
         tooltip="不填表示不过期"
         style={{ marginBottom: 0 }}
       >
-        <InputNumber placeholder="请输入天数" min={1} style={{ width: '100%' }} />
+        <InputNumber 
+          placeholder="请输入天数" 
+          min={1} 
+          style={{ width: '100%' }} 
+          suffix="天" 
+          value={disabled ? value?.ttlDays : undefined}
+          disabled={disabled}
+        />
       </Form.Item>
 
       <Form.Item
         {...formItemLayout}
         label="最大允许外呼次数"
-        name={[recordKey, 'maxRetryCount']}
+        name={!disabled ? [recordKey, 'maxRetryCount'] : undefined}
         initialValue={3}
         style={{ marginBottom: 0 }}
       >
-        <InputNumber min={1} style={{ width: '100%' }} />
+        <InputNumber 
+          min={1} 
+          style={{ width: '100%' }} 
+          suffix="次" 
+          value={disabled ? value?.maxRetryCount : undefined}
+          disabled={disabled}
+        />
       </Form.Item>
 
       <Form.Item
         {...formItemLayout}
-        label="外呼尝试间隔(秒)"
-        name={[recordKey, 'retryInterval']}
+        label="外呼尝试间隔"
+        name={!disabled ? [recordKey, 'retryInterval'] : undefined}
         initialValue={60}
         style={{ marginBottom: 0 }}
       >
-        <InputNumber min={0} style={{ width: '100%' }} />
+        <InputNumber 
+          min={0} 
+          style={{ width: '100%' }} 
+          suffix="秒" 
+          value={disabled ? value?.retryInterval : undefined}
+          disabled={disabled}
+        />
       </Form.Item>
     </div>
   )
