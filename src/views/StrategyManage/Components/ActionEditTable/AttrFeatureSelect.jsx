@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react'
-import { TreeSelect } from 'antd'
+import { TreeSelect, Tooltip } from 'antd'
 import { getAttrFeature } from '@/services/graph'
 import { useSelector } from 'react-redux'
 import { filterExpandKeys, removeEmptyParents, renderTreeNode } from '@/components/AttrFeatTreeSelect'
@@ -68,6 +68,22 @@ const AttrFeatureSelect = (props) => {
     return flatDataMap.get(String(code))
   }
 
+  // 将 value 转换为 columnValue 的字符串（TreeSelect 需要的格式）
+  const selectedValue = useMemo(() => {
+    // 如果 value 是对象，取 columnValue
+    if (value && typeof value === 'object') {
+      return value.columnValue
+    }
+    return value
+  }, [value])
+
+  // 获取当前选中项的完整标题（用于Tooltip显示）
+  const selectedTitle = useMemo(() => {
+    if (!selectedValue) return ''
+    const item = findItem(selectedValue)
+    return item ? item.title : selectedValue
+  }, [selectedValue, flatDataMap])
+
   const handleSearch = async (v) => {
     if (v.length >= 3) {
       const attrResult = await getAttrFeature({
@@ -83,15 +99,6 @@ const AttrFeatureSelect = (props) => {
       setTreeExpandedKeys(filterExpandKeys(featureVal.list || []))
     }
   }
-
-  // 将 value 转换为 columnValue 的字符串（TreeSelect 需要的格式）
-  const selectedValue = useMemo(() => {
-    // 如果 value 是对象，取 columnValue
-    if (value && typeof value === 'object') {
-      return value.columnValue
-    }
-    return value
-  }, [value])
 
   const handleSelectChange = (newValue) => {
     // newValue 是选中的 code (字符串)
@@ -118,33 +125,35 @@ const AttrFeatureSelect = (props) => {
   }
 
   return (
-    <TreeSelect
-      placeholder="请选择特征/属性"
-      onChange={handleSelectChange}
-      onSearch={(value) => {
-        const run = debounce(handleSearch, 600, value)
-        run()
-      }}
-      value={selectedValue}
-      showSearch
-      styles={{
-        popup: {
-          root: {
-            maxHeight: 600,
-            overflow: 'auto',
+    <Tooltip title={selectedTitle} placement="right">
+      <TreeSelect
+        placeholder="请选择特征/属性"
+        onChange={handleSelectChange}
+        onSearch={(value) => {
+          const run = debounce(handleSearch, 600, value)
+          run()
+        }}
+        value={selectedValue}
+        showSearch
+        styles={{
+          popup: {
+            root: {
+              maxHeight: 600,
+              overflow: 'auto',
+            },
           },
-        },
-      }}
-      allowClear
-      filterTreeNode={() => true}
-      style={{ width: '100%', minWidth: 200, ...style }}
-      treeExpandedKeys={treeExpandedKeys}
-      onTreeExpand={setTreeExpandedKeys}
-      treeDefaultExpandAll
-      {...rest}
-    >
-      {renderTreeNode(treeData)}
-    </TreeSelect>
+        }}
+        allowClear
+        filterTreeNode={() => true}
+        style={{ width: '100%', minWidth: 200, ...style }}
+        treeExpandedKeys={treeExpandedKeys}
+        onTreeExpand={setTreeExpandedKeys}
+        treeDefaultExpandAll
+        {...rest}
+      >
+        {renderTreeNode(treeData)}
+      </TreeSelect>
+    </Tooltip>
   )
 }
 
