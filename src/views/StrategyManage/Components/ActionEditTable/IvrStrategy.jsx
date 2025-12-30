@@ -31,7 +31,7 @@ const IvrStrategy = ({ recordKey, disabled, value }) => {
       >
         <Radio.Group value={disabled ? value?.languageCode : undefined} disabled={disabled}>
           <Radio value="ZH">中文</Radio>
-          <Radio value="EN">英文</Radio>
+          {/* <Radio value="EN">英文</Radio> */}
         </Radio.Group>
       </Form.Item>
 
@@ -42,11 +42,11 @@ const IvrStrategy = ({ recordKey, disabled, value }) => {
         tooltip="不填表示不过期"
         style={{ marginBottom: 0 }}
       >
-        <InputNumber 
-          placeholder="请输入天数" 
-          min={1} 
-          style={{ width: '100%' }} 
-          suffix="天" 
+        <InputNumber
+          placeholder="请输入天数"
+          min={1}
+          style={{ width: '100%' }}
+          suffix="天"
           value={disabled ? value?.ttlDays : undefined}
           disabled={disabled}
         />
@@ -59,10 +59,10 @@ const IvrStrategy = ({ recordKey, disabled, value }) => {
         initialValue={3}
         style={{ marginBottom: 0 }}
       >
-        <InputNumber 
-          min={1} 
-          style={{ width: '100%' }} 
-          suffix="次" 
+        <InputNumber
+          min={1}
+          style={{ width: '100%' }}
+          suffix="次"
           value={disabled ? value?.maxRetryCount : undefined}
           disabled={disabled}
         />
@@ -75,10 +75,10 @@ const IvrStrategy = ({ recordKey, disabled, value }) => {
         initialValue={60}
         style={{ marginBottom: 0 }}
       >
-        <InputNumber 
-          min={0} 
-          style={{ width: '100%' }} 
-          suffix="秒" 
+        <InputNumber
+          min={0}
+          style={{ width: '100%' }}
+          suffix="秒"
           value={disabled ? value?.retryInterval : undefined}
           disabled={disabled}
         />
