@@ -336,7 +336,12 @@ export default class Verify {
     const { childNode: childNodeRule, connectOutMax = Infinity } = nodesRule[curNodeType] || {}
     // 子节点类型规则
     const childNodeTypesRule = childNodeRule?.map((item) => item.type)
-    const childNodes = this.flowRef.nodeManager.getChildNode(nodeId)
+    let childNodes = this.flowRef.nodeManager.getChildNode(nodeId)
+     childNodes=childNodes.filter((item)=>{
+      //把选择框组件过滤掉
+      const { nodeData } = item.getData<INodeData>() || {}
+      return nodeData.type!=NODE_TYPE.SELECT_GROUP
+    })
     let childNodesLength = 0
     if (isNew) {
       if (newType == 'connection') {
@@ -424,7 +429,12 @@ export default class Verify {
     if (!parentNodeId) return defaultVerifyResult
     const { nodesRule } = this.graphTypeConfig?.rule || {}
     // 获取当前所有兄弟节点
-    const allSiblingNodes = this.flowRef.nodeManager.getChildNode(parentNodeId)
+    let allSiblingNodes = this.flowRef.nodeManager.getChildNode(parentNodeId)
+    allSiblingNodes=allSiblingNodes.filter((item)=>{
+      //把选择框组件过滤掉
+      const { nodeData } = item.getData<INodeData>() || {}
+      return nodeData.type!=NODE_TYPE.SELECT_GROUP
+    })
     // 获取当前所有的节点类型
     const allSiblingNodeType = this.flowRef.dataManager.getAllNodeType(allSiblingNodes)
     const { isNew, newType, addNodeType } = options || {}
@@ -898,16 +908,34 @@ export default class Verify {
    */
   verifyGraphNodes() {
     const { nodes = [], edges = [] } = this.flowRef.getGraphData()
+    
     const verifyResult: IVerifyResult[] = []
+    const selectgroup_nodeid=[]
+    const newnodes=nodes.filter((item)=>{
+       if(item.data.nodeData.type!=NODE_TYPE.SELECT_GROUP){
+        return true
+       }else{
+        selectgroup_nodeid.push(item.id)
+        return false
+       }
+    })
+    const newedges=edges.filter((item)=>{
+      if(selectgroup_nodeid.includes(item.source.cell) ||  selectgroup_nodeid.includes(item.target.cell)){
+        //入度或出度是选择框的，这条线去掉，不需要判断
+        return false
+      }
+      return true
+    })
+
     // let nodesMap={}
     // nodes.forEach((item)=>{
     //   nodesMap[item.id]=item
     // })
-    nodes?.forEach((node) => {
+    newnodes?.forEach((node) => {
       //const verifyParentResult = this.verifyParent(node?.id,{},node)
-      const verifyParentResult = this.verifyParentV2(node, edges)
+      const verifyParentResult = this.verifyParentV2(node, newedges)
       const verifyChildResult = this.verifyChild(node?.id)
-      const verifySiblingResult = this.verifySibling(node?.id, {}, edges)
+      const verifySiblingResult = this.verifySibling(node?.id, {}, newedges)
       const result = [...verifyParentResult, ...verifyChildResult, ...verifySiblingResult]
       verifyResult.push(...result)
     })

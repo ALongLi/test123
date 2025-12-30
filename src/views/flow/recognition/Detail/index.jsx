@@ -411,9 +411,14 @@ function Detail(props) {
   const createParam = (values) => {
     let flowData = flowChart.getGraphData()
     //default节点因不能点击，给它赋予一些默认值
+    let selectGroupNodeId=[]
     flowData.nodes.forEach((item, index) => {
+      
       const name = item.data.busiData.name
       const type = item.data.nodeData.type
+      if(type==NODE_TYPE.SELECT_GROUP){
+        selectGroupNodeId.push(item.id)
+      }
       if (NODE_TYPE.ROUTE_DEFAULT == type) {
         //路由节点保存时给默认数据
         flowChart.updateNodeData(item.id, {
@@ -507,6 +512,10 @@ function Detail(props) {
       const { id, data, source, target } = item
       const sourceData = flowChart.getNodeData(source.cell)
       const targetData = flowChart.getNodeData(target.cell)
+      if(selectGroupNodeId.includes(source.cell) || selectGroupNodeId.includes(target.cell)){
+        //线连接的是选择框节点，这种线丢弃，用不到
+        return 
+      }
       flowParam['flowEdges'].push({
         desc: id,
         instruct: data.level || '',
