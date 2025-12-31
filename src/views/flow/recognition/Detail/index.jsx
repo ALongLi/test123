@@ -934,7 +934,7 @@ function Detail(props) {
       //   const { indicatorRuleDesc, indicatorRuleNo } = item
       //   indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
       // })
-      flowChart.updateNodeData(nodeId, {
+      flowChart.updateNodeDataForRecogn(nodeId, {
         ...currentNode.data.busiData,
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION_METRICS}_${Date.now()}`,
         desc: param.desc,

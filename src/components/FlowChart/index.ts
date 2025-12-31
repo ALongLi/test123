@@ -259,6 +259,34 @@ export default class FlowChart {
   updateNodeData = (nodeId: string, busiData: IBusiData) => {
     this.nodeManager.updateNodeData(nodeId, busiData)
   }
+  updateNodeDataForRecogn = (nodeId: string, busiData: IBusiData) => {
+    this.nodeManager.updateNodeData(nodeId, busiData)
+    const cell =  this._graphRef.getCellById(nodeId)
+    const parentCell=cell.getParent()
+    const parentCellprop=parentCell?.getProp()
+    if(parentCellprop?.data.nodeData.type==NODE_TYPE.SELECT_GROUP){
+      //如果父级是选择框组件
+      //1.取它的所有子元素，并按元素高度位置排序
+      const childForSelectGroup=parentCell.getChildren()
+      const childSort=childForSelectGroup?.sort((a,b)=>{
+        const aPos = a.position()
+        const bPos = b.position()
+        return aPos.y + a.size().height - (bPos.y + b.size().height)
+      })
+      console.log(childSort)
+      //2.取排在最后面的那个元素
+      const maxCell=childSort[childSort.length-1].getProp() 
+      //3.判断选择框是否都能包住子元素
+      const height=maxCell.position.y-parentCellprop.position.y+maxCell.size.height
+      if(height>parentCellprop.position.y+parentCellprop.size.height){
+        //如果没包住，用最大的那个子元素高度+20
+        parentCell?.setProp('size',{
+          width:parentCellprop.size.width,
+          height:height+20
+        })
+      }
+    }
+  }
   /** 获取某节点的数据 */
   getNodeData = (nodeId: string): INodeData => {
     const { data } = (this.dataManager.getCellById(nodeId) as unknown as INode) || {}
