@@ -278,7 +278,7 @@ export default class FlowChart {
       const maxCell=childSort[childSort.length-1].getProp() 
       //3.判断选择框是否都能包住子元素
       const height=maxCell.position.y-parentCellprop.position.y+maxCell.size.height
-      if(height>parentCellprop.position.y+parentCellprop.size.height){
+      if(height>parentCellprop.size.height){
         //如果没包住，用最大的那个子元素高度+20
         parentCell?.setProp('size',{
           width:parentCellprop.size.width,
