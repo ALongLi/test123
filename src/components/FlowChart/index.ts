@@ -287,7 +287,7 @@ export default class FlowChart {
       }
     }
   }
-  /** 获取某节点的数据 */
+  /** 获取某节点的数据  */
   getNodeData = (nodeId: string): INodeData => {
     const { data } = (this.dataManager.getCellById(nodeId) as unknown as INode) || {}
     return data
