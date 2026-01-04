@@ -711,7 +711,7 @@ function Detail(props) {
     nodedata.name = nodedata.name
       ? nodedata.name
       : `${NODE_NAME_TYPE.DECISION_METRICS}_${Date.now()}`
-    flowChart.updateNodeData(nodeId, {
+    flowChart.updateNodeDataForRecogn(nodeId, {
       name: nodedata.name,
       desc: nodedata.desc,
       decisionIndicatorRules: currentNode.data.busiData?.decisionIndicatorRules || [],
