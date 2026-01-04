@@ -37,6 +37,7 @@ import TimeInput from './TimeInput'
 import VarInput from './VarInput'
 import WideInput from './WideInput'
 import WideOutput from './WideOutput'
+import ActionPop from '../ActionPopover'
 
 const Index = (props) => {
   const {
@@ -1565,7 +1566,12 @@ const Index = (props) => {
       ),
     },
     {
-      title: '自定义外呼话术',
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          自定义外呼话术
+          <ActionPop />
+        </div>
+      ),
       dataIndex: 'tts1',
       valueType: 'textarea',
       width: 220,
