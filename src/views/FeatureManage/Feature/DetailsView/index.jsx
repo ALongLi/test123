@@ -29,6 +29,7 @@ const DetailsView = (props) => {
     ruleNo: querystring('ruleNo', location.href),
     ruleVersion: querystring('ruleVersion', location.href),
   })
+  const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
 
   useEffect(() => {
@@ -50,11 +51,13 @@ const DetailsView = (props) => {
         ...scriptInfo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          needDSLConvert,
         })
         setIsModalVisible(true)
       } else {
@@ -73,6 +76,31 @@ const DetailsView = (props) => {
     }
   }
   /**
+   * 获取编译参数（用于一键转DSL）
+   * @param {String} scriptBody 编辑器内容
+   * @returns {Promise<Object>} 编译参数
+   */
+  const onGetCompileParams = async (scriptBody) => {
+    // 先调用 parse 获取 paramDtoList
+    const res = await parse({
+      ...scriptInfo,
+      scriptBody,
+    })
+
+    if (res.code === '0') {
+      // 返回完整的编译参数，和 compile 调用时完全一致
+      return {
+        ...scriptInfo,
+        scriptBody,
+        paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
+      }
+    } else {
+      throw new Error(res.message || '解析脚本失败')
+    }
+  }
+
+  /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
@@ -86,6 +114,7 @@ const DetailsView = (props) => {
         ...scriptInfo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -229,6 +258,9 @@ const DetailsView = (props) => {
             historyType="FEATURE"
             ruleNo={details?.fname}
             onCompile={onCompile}
+            needDSLConvert={needDSLConvert}
+            onDSLConvertChange={setNeedDSLConvert}
+            onGetCompileParams={onGetCompileParams}
           />
         </Card>
       )}
