@@ -30,7 +30,7 @@ const AttrFeatureSelect = (props) => {
       setAttrFeature(attrFeature)
       setTreeData(data)
     }
-  }, [attrFeature, userInfo])
+  }, [attrFeature])
 
   const debounce = (func, wait, param) => {
     return function () {
