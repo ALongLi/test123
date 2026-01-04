@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react'
 import { Form, Button, Modal, Input, Select } from 'antd'
-import { actionDefinition } from '@/services/strategy-manage/action'
+import { actionDefinition, getActions } from '@/services/strategy-manage/action'
 import { EditableProTable } from '@ant-design/pro-table'
 import styles from './EditAction.module.scss'
-import { actions } from '@/views/config/dataType'
 import { ProFormSelect } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { getTenants } from '@/services/common'
@@ -23,6 +22,7 @@ function CreateForm(props) {
   const { createModalVisible, onSubmit, onCancel, type, actionsList, demandFormValues } = props
 
   const [tenantList, setTenantList] = React.useState([])
+  const [actionOptions, setActionOptions] = React.useState([])
   // const  filerActions = actionsList.filter(function(v){ return .indexOf(v.key) > -1 })
 
   const [demandForm] = Form.useForm()
@@ -68,6 +68,14 @@ function CreateForm(props) {
   useAsyncEffect(async () => {
     const { body } = await getTenants()
     setTenantList(body.map((item) => ({ label: item.value, value: item.key })))
+    const actionRes = await getActions()
+    if (actionRes.code === '0' && actionRes.body) {
+      const options = Object.keys(actionRes.body).map((key) => ({
+        value: key,
+        label: actionRes.body[key],
+      }))
+      setActionOptions(options)
+    }
   }, [])
   useEffect(() => {
     if (createModalVisible) {
@@ -130,7 +138,7 @@ function CreateForm(props) {
             placeholder="请选择"
             disabled={type === 'edit'}
             onSelect={handelSelect}
-            options={actions}
+            options={actionOptions}
             fieldNames={{ label: 'value', value: 'value' }}
             style={{
               width: '100%',
