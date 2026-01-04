@@ -1,3 +1,0 @@
-subjectJson
-:
-"{\"skillGroup\":\"123\",\"ivrFlow\":\"123\",\"dnis\":[{\"columnValue\":\"feature-test_tz_long_auto_test_indicator\",\"columnValueType\":\"FEATURE\"}],\"retryStrategy\":\"round\",\"languageCode\":\"ZH\",\"ttlDays\":1,\"maxRetryCount\":1,\"retryInterval\":1,\"tts1\":\"123456\",\"uui\":[{\"columnName\":\"orderid\",\"columnValue\":\"feature-feature_feature_view\",\"columnValueType\":\"FEATURE\"}],\"extData\":[{\"columnValue\":\"feature-cp10011\",\"columnValueType\":\"FEATURE\"}]}"
