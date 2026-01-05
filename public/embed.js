@@ -1,3 +1,26 @@
+/**
+ * 默认配置对象
+ * @typedef {Object} config
+ * @property {string} token - 聊天机器人访问令牌，用于身份验证
+ * @property {string} baseUrl - 聊天机器人服务的基础URL地址
+ * @property {boolean} draggable - 是否允许拖拽聊天按钮，true表示可拖拽
+ * @property {boolean} dynamicScript - 是否动态加载脚本，true表示立即加载
+ * @property {boolean} isDev - 是否为开发环境，true表示开发环境，会影响baseUrl的默认值
+ * @property {Object} defaultStyle - 聊天窗口默认样式配置
+ * @property {string} defaultStyle.width - 默认窗口宽度，例如 '500px'
+ * @property {string} defaultStyle.height - 默认窗口高度，例如 '560px'
+ * @property {Object} expandedStyle - 聊天窗口展开后的样式配置
+ * @property {string} expandedStyle.width - 展开后的窗口宽度，例如 '800px'
+ * @property {string} expandedStyle.height - 展开后的窗口高度，例如 '800px'
+ * @property {Object} headers - 业务接口请求头配置，统一添加四个参数
+ * @property {string} headers.rsk_system_id - 系统ID，用于区分不同系统 、nse｜maxx
+ * @property {string} headers.rsk_tenant_token - 租户令牌，JWT格式的认证token
+ * @property {string} headers.rsk_tenant_id - 租户ID，标识当前租户
+ * @property {string} headers.rsk_domain_token - 域令牌，JWT格式的域认证token
+ * @property {string} headers.rsk_domain_id - 域ID，标识当前域
+ * @property {Object} systemVariables - 系统变量配置，用于传递给聊天机器人
+ * @property {string} systemVariables.user_id - 用户ID，系统级别的用户标识
+ */
 function enableRskChatbot(config) {
   const configKey = 'rskChatbotConfig'
   const buttonId = 'rsk-chatbot-bubble-button'
@@ -6,31 +29,48 @@ function enableRskChatbot(config) {
 
   // 默认配置
   const defaultConfig = {
+    /** @type {string} 聊天机器人访问令牌 */
     token: 'gxeCEQeBJld4aKIJ',
-    baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
-    baseUrl: '',
+    /** @type {string} 聊天机器人服务的基础URL地址 */
+    baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5174',
+    // baseUrl: '',
+    /** @type {boolean} 是否允许拖拽聊天按钮 */
     draggable: true,
+    /** @type {boolean} 是否动态加载脚本，true表示立即加载 */
     dynamicScript: !0,
+    /** @type {boolean} 是否为开发环境 */
     isDev: true,
+    /** @type {Object} 聊天窗口默认样式配置 */
     defaultStyle: {
+      /** @type {string} 默认窗口宽度 */
       width: '500px',
+      /** @type {string} 默认窗口高度 */
       height: '560px',
     },
+    /** @type {Object} 聊天窗口展开后的样式配置 */
     expandedStyle: {
+      /** @type {string} 展开后的窗口宽度 */
       width: '800px',
+      /** @type {string} 展开后的窗口高度 */
       height: '800px',
     },
+    /** @type {Object} 业务接口请求头配置，统一添加四个参数 */
     headers: {
       //业务接口请求头统一加四个参数
+      /** @type {string} 租户令牌，JWT格式的认证token */
       rsk_tenant_token:
         'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzeXN0ZW0iOiJuc2UiLCJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJhbGxpIiwidGltZXN0YW1wIjoxNzQ2Njk3NTY1MTc5fQ.55P5sx7cknrePYaRMUFxSjtT5sNQFeBD7uSXs80Ers8',
+      /** @type {string} 租户ID，标识当前租户 */
       rsk_tenant_id: 'finance',
+      /** @type {string} 域令牌，JWT格式的域认证token */
       rsk_domain_token:
         'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJhbGxpIiwiZG9tYWluSWQiOiJjb21tb24iLCJ0aW1lc3RhbXAiOjE3NDY2OTc1NjU1NDZ9.1-FTpHpZk0N7frcqKTZZ6AGR0DgomBbBOTM_b8LpUmE',
+      /** @type {string} 域ID，标识当前域 */
       rsk_domain_id: 'common',
     },
-
+    /** @type {Object} 系统变量配置，用于传递给聊天机器人 */
     systemVariables: {
+      /** @type {string} 用户ID，系统级别的用户标识 */
       user_id: 'TR015737',
     },
   }
