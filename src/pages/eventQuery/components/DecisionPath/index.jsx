@@ -34,6 +34,7 @@ import RenderTitle from './RenderTitle'
 import { intersection } from 'lodash-es'
 import queryString from 'query-string'
 
+
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
   { label: '观察', value: 'async' },
@@ -987,7 +988,8 @@ export default function Index(props) {
       async: aSyncdata[0]?.key,
     })
     //end
-    setNode(syncdata[0])
+    const nodedata=execEngine=='sync'?syncdata[0]:aSyncdata[0] 
+    setNode(nodedata)
     nodeRef.current = {
       nodeData: syncdata[0],
       currentSelectDomain: initialDomain, //记录当前节点所在的风险域和正式/观察
