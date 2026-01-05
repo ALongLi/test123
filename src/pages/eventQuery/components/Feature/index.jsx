@@ -308,7 +308,7 @@ function Index(props) {
         const filFeature = body.calculatedFeatures?.filter((item) => {
           return !!item.value && item.defaultValue == false //特征默认不看空值，不看默认值
         })
-        const filFeatureHistory = body.historicalAttributes?.filter((item) => {
+        const filFeatureHistory = body.historicalFeatures?.filter((item) => {
           return !!item.value && item.defaultValue == false //特征历史默认不看空值，不看默认值
         })
         setSimReport({
