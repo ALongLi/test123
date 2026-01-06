@@ -2,12 +2,16 @@
  * 查看决策详情页
  *
  */
-import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
-import { Checkbox, Tag } from 'antd'
+import { getExtDimensions, getOfflineBlackTypes, getIvrUuis } from '@/services/common'
+import { Checkbox, Tag, Input } from 'antd'
 import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
+import { getAttrFeature } from '@/services/graph'
+import IvrBasicInfo from '../ActionEditTable/IvrBasicInfo'
+import IvrStrategy from '../ActionEditTable/IvrStrategy'
+import IvrExtended from '../ActionEditTable/IvrExtended'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
 import './index.ctc.css'
@@ -21,9 +25,18 @@ const Index = (props) => {
     judgeType: '',
     blackTypeList: [], // 录黑类型下拉框
     fsGroupOptions: [], // 飞书群聊下拉
+    attrFeature: {}, // 特征 属性
+    ivrUuiKeys: [], // IVR UUI Keys
   })
 
   useAsyncEffect(async () => {
+    // 变量表用到的指标特征数据 特征、属性、指标 下拉框
+    const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
+    
+    // 获取IVR UUI Keys
+    const ivrUuisRes = await getIvrUuis()
+    const ivrUuiKeys = ivrUuisRes.body || []
+
     // 推送引擎名单 扩展维度枚举值
     const { body: dimensionList } = await getExtDimensions()
     const { body: blackTypeList } = await getOfflineBlackTypes()
@@ -58,6 +71,8 @@ const Index = (props) => {
       dimensionList,
       dataSourceAutoMatic: dataSourceAutoMaticModified,
       blackTypeList,
+      attrFeature,
+      ivrUuiKeys,
     })
     setState({
       judgeType:
@@ -543,6 +558,56 @@ const Index = (props) => {
       },
     },
   ]
+  // IVR外呼
+  const columnsIvr = [
+    {
+      title: '基本信息',
+      dataIndex: 'skillGroup',
+      width: 350,
+      render: (_, record) => (
+        <IvrBasicInfo
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '外呼策略',
+      dataIndex: 'retryStrategy',
+      width: 300,
+      render: (_, record) => (
+        <IvrStrategy
+          recordKey=""
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '自定义外呼话术',
+      dataIndex: 'tts1',
+      width: 220,
+      render: (_, record) => (
+        <Input.TextArea value={record.tts1} disabled autoSize={{ minRows: 3, maxRows: 6 }} />
+      ),
+    },
+    {
+      title: '扩展字段',
+      dataIndex: 'uui',
+      width: 560,
+      render: (_, record) => (
+        <IvrExtended
+          recordKey=""
+          attrFeature={state.attrFeature}
+          ivrUuiKeys={state.ivrUuiKeys}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+  ]
   return (
     <div className="action-table mt10">
       {dataSource?.dataSourceTP?.length > 0 && (
@@ -660,6 +725,18 @@ const Index = (props) => {
           columns={columnsWorkOrder}
           headerTitle="创建工单"
           dataSource={dataSource?.dataSourceWorkOrder}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceIvr?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsIvr}
+          headerTitle="IVR外呼"
+          dataSource={dataSource?.dataSourceIvr}
           search={false}
           options={false}
           pagination={false}

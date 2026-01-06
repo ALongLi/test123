@@ -22,6 +22,7 @@ export const paramsToActions = (actions) => {
     dataSourceWorkOrder: [],
     dataSourceAutoMatic: [], // 自动定性且录黑服务
     dataSourceHandlerTip: [], // 自动定性且录黑服务
+    dataSourceIvr: [], // IVR外呼
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -192,7 +193,13 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
-
+        case 'IVR_OUTBOUND_CALL':
+          newActions.dataSourceIvr.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         default:
           break
       }
@@ -219,6 +226,7 @@ export const actionsToParams = (
     dataSourceWorkOrder = [],
     dataSourceAutoMatic = [], // 自动定性且录黑服务
     dataSourceHandlerTip = [], // 自动定性且录黑服务
+    dataSourceIvr = [], // IVR外呼
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -231,6 +239,7 @@ export const actionsToParams = (
     'CREATE_WORKSHEET',
     'OFFLINE_AUTO_WORKSHEET', // 自动定性且录黑服务
     'PROCESS_TIPS', // 处理提示
+    'IVR_OUTBOUND_CALL', // IVR外呼
   ]
 ) => {
   let actions = []
@@ -433,6 +442,26 @@ export const actionsToParams = (
       const subjectJson = { worksheetType }
       actions.push({
         action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  actionsType.includes('IVR_OUTBOUND_CALL') &&
+    dataSourceIvr?.forEach((item) => {
+      const subjectJson = {
+        skillGroup: item.skillGroup,
+        ivrFlow: item.ivrFlow,
+        dnis: item.dnis,
+        retryStrategy: item.retryStrategy,
+        languageCode: item.languageCode,
+        ttlDays: item.ttlDays,
+        maxRetryCount: item.maxRetryCount,
+        retryInterval: item.retryInterval,
+        tts1: item.tts1,
+        uui: item.uui,
+        extData: item.extData,
+      }
+      actions.push({
+        action: item.action,
         subjectJson: JSON.stringify(subjectJson),
       })
     })
