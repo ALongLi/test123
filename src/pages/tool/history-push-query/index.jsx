@@ -23,7 +23,7 @@ function Index() {
       })
       return
     }
-    
+
     try {
       // 每次获取新选项前，先清空已选值，防止 key 不匹配
       formRef.current?.setFieldsValue({
@@ -58,6 +58,14 @@ function Index() {
       title: '事件Id',
       dataIndex: 'eventId',
       hideInSearch: true,
+      render: (text) => {
+        if (!text) return '-'
+        return (
+          <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
+            {text}
+          </a>
+        )
+      }
     },
     {
       title: '事件时间',
@@ -92,9 +100,9 @@ function Index() {
       dataIndex: 'relatedAction',
       hideInTable: true,
       renderFormItem: () => (
-        <Input 
-          placeholder="请输入关联行为" 
-          style={{ width: '100%' }} 
+        <Input
+          placeholder="请输入关联行为"
+          style={{ width: '100%' }}
           onBlur={handleActionBlur}
         />
       ),
@@ -277,7 +285,7 @@ function Index() {
   // 数据请求
   const request = async (params) => {
     console.log('查询参数:', params)
-    const { relationFields,...rest  } = params
+    const { relationFields, ...rest } = params
 
     const relatedKeyValue = {}
     if (relationFields && Array.isArray(relationFields)) {
@@ -317,7 +325,7 @@ function Index() {
         search={{
           defaultCollapsed: false,
           labelWidth: 120,
-          span: 8, 
+          span: 8,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
           ],
