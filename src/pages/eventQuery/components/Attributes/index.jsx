@@ -1,24 +1,11 @@
-import React, { useState, useEffect } from 'react'
-import {
-  Card,
-  Table,
-  Tabs,
-  Button,
-  Tag,
-  Switch,
-  Typography,
-  message,
-  Radio,
-  Input,
-  Tree,
-  Empty,
-} from 'antd'
-import { RightOutlined, LeftOutlined } from '@ant-design/icons'
-import { useAsyncEffect } from 'ahooks'
-import { getSimReport } from '@/services/emulation'
-import { platformEnum, platform, getFatEnv } from '@/utils'
 import CollapseText from '@/components/CollapseText'
+import { getSimReport } from '@/services/emulation'
+import { platform, platformEnum } from '@/utils'
 import { getDetailLink } from '@/utils/common'
+import { LeftOutlined, RightOutlined } from '@ant-design/icons'
+import { useAsyncEffect } from 'ahooks'
+import { Switch, Table, Tree } from 'antd'
+import { useState } from 'react'
 import './index.scss'
 
 function Index(props) {
@@ -59,10 +46,9 @@ function Index(props) {
         (item) => item.value + '' != '' && item.value + '' != 'null' && item.isDefaultValue == false
       )
       setPropertyList(filteredPropertyList)
-       
-      const celldata = cellMergeOpt(filteredPropertyList, {}, 'all')
-      setMergeCell({ ...celldata })
     }
+    const celldata = cellMergeOpt(filteredPropertyList, {}, 'property')
+    setMergeCell({ ...celldata })
 
     const getEmulationData = async () => {
       const { code, body } = await getSimReport({ simId: simId, eventId: eventId })
@@ -89,7 +75,7 @@ function Index(props) {
     if (simId) {
       getEmulationData()
     }
-  }, [])
+  }, [Object.keys(details).length])
 
   const handleAttributeCollapse = (type) => {
     const newCollapsed = {

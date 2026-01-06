@@ -1,45 +1,26 @@
 import { withNavigation } from '@/components/BasePage'
-import React, { useState, useEffect } from 'react'
-import { view } from '@/services/event-query'
-import { getQConfig } from '@/services/common'
-import { useAsyncEffect } from 'ahooks'
-import {
-  Card,
-  Table,
-  Tabs,
-  Button,
-  Tag,
-  Switch,
-  Typography,
-  message,
-  Radio,
-  Input,
-  Tree,
-  Empty,
-} from 'antd'
-import { RightOutlined, LeftOutlined } from '@ant-design/icons'
-const { Paragraph } = Typography
-import EventPath from './components/EventPath'
-import RuleDetail from './components/RuleDetail'
-import SynclogDetails from './components/RunlogDetails/sync'
-import AsynclogDetails from './components/RunlogDetails/async'
-import Attribute from './components/Attributes'
-import Feature from './components/Feature'
-import { isCanOption } from '@/utils/member'
-import { platformEnum, platform, getFatEnv } from '@/utils'
-import ReactJson from 'react-json-view'
-import { getDetailByEpNo } from '@/services/event-query'
-import { getSimReport } from '@/services/emulation'
 import { resultCode } from '@/components/flow/config'
+import { getQConfig } from '@/services/common'
+import { getDetailByEpNo, view } from '@/services/event-query'
+import { getFatEnv, platform, platformEnum } from '@/utils'
+import { isCanOption } from '@/utils/member'
+import { useAsyncEffect } from 'ahooks'
+import { Button, Card, Empty, Table, Tabs, Tag, Typography } from 'antd'
+import { useEffect, useState } from 'react'
+import ReactJson from 'react-json-view'
+import Attribute from './components/Attributes'
+import EventPath from './components/EventPath'
+import Feature from './components/Feature'
+import RuleDetail from './components/RuleDetail'
+import AsynclogDetails from './components/RunlogDetails/async'
+import SynclogDetails from './components/RunlogDetails/sync'
+const { Paragraph } = Typography
 // const { TabPane } = Tabs
-import { getDetailLink } from '@/utils/common'
-import CollapseText from '../publish/report/components/CollapseText'
-import './index.scss'
-import './details.ctc.css'
-import EventSplit from './components/EventSplit'
 import * as clogging from '@/utils/clogging'
-import ChatContent from './components/AI-chat/index'
 import { useSelector } from 'react-redux'
+import EventSplit from './components/EventSplit'
+import './details.ctc.css'
+import './index.scss'
 
 export const frontSiteType = () => {
   const hostname = location.hostname.split('.')
@@ -60,12 +41,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [tabKey, setTabKey] = useState(actionKey)
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
-  const [propertyList, setPropertyList] = useState([])
-  const [mergeCell, setMergeCell] = useState({})
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [showChat, setShowChat] = useState(false)
-  const [simReport, setSimReport] = useState({ source: {}, filter: {} })
-
 
   //日志大文件上限
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
@@ -138,84 +115,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return data
   }
 
-  //合并单元格用的函数
-  const cellMergeOpt = (propertyArr, featureArr, type) => {
-    function propOpt() {
-      let property = {}
-      propertyArr?.forEach((item, index) => {
-        if (!property[item.categoryName]) {
-          property[item.categoryName] = {
-            index,
-            length: propertyArr.filter((fil) => {
-              return fil.categoryName == item.categoryName
-            }).length,
-          }
-        }
-      })
-      return property
-    }
-    function featureOpt() {
-      let sync = {},
-        async = {},
-        all = {}
-      featureArr.sync.forEach((item, index) => {
-        if (!sync[item.categoryName]) {
-          sync[item.categoryName] = {
-            index,
-            length: featureArr.sync.filter((fil) => {
-              return fil.categoryName == item.categoryName
-            }).length,
-          }
-        }
-      })
-      featureArr.async.forEach((item, index) => {
-        if (!async[item.categoryName]) {
-          async[item.categoryName] = {
-            index,
-            length: featureArr.async.filter((fil) => {
-              return fil.categoryName == item.categoryName
-            }).length,
-          }
-        }
-      })
-      featureArr.all.forEach((item, index) => {
-        if (!all[item.categoryName]) {
-          all[item.categoryName] = {
-            index,
-            length: featureArr.all.filter((fil) => {
-              return fil.categoryName == item.categoryName
-            }).length,
-          }
-        }
-      })
-      return { sync, async, all }
-    }
-    if (type == 'all') {
-      const prop = propOpt()
-      const { sync, async, all } = featureOpt()
-      return {
-        ...mergeCell,
-        property: prop,
-        sync,
-        async,
-        all,
-      }
-    } else if (type == 'property') {
-      const prop = propOpt()
-      return {
-        ...mergeCell,
-        property: prop,
-      }
-    } else if (type == 'feature') {
-      const { sync, async, all } = featureOpt()
-      return {
-        ...mergeCell,
-        sync,
-        async,
-        all,
-      }
-    }
-  }
   const genRequestAndProp = () => {
     const { riskFact = {} } = details
     const data = {
@@ -231,45 +130,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
     return data
   }
-
-
-  // 修改reactjson组件中默认的复制的逻辑--改成不带引号
-  const handleCopy = (copyitem) => {
-    const copyContent = copyitem['src']
-    handleCopyInfo(copyContent)
-  }
-
-  // 复制功能
-  const handleCopyInfo = (leftValue) => {
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(leftValue) //https下才能用
-        .then(() => {
-          message.success('复制成功')
-        })
-        .catch((error) => {
-          clogging.custom({
-            type: 'error',
-            title: '复制失败',
-            message: error.message,
-          })
-          message.error('复制失败', error)
-        })
-    } else {
-      const textarea = document.createElement('textarea')
-      textarea.value = leftValue
-      document.body.appendChild(textarea)
-      textarea.select()
-      document.execCommand('copy')
-      document.body.removeChild(textarea)
-      message.success('复制成功')
-    }
-  }
-
-
-
-
-
 
   const items = [
     {
@@ -300,11 +160,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       key: '2',
       children: (
         <>
-          <Attribute 
-           tenantDomain={tenantDomain}
-           query={query}
-           details={details}
-          />
+          <Attribute tenantDomain={tenantDomain} query={query} details={details} />
         </>
       ),
     },
@@ -315,11 +171,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       key: '3',
       children: (
         <>
-          <Feature 
-          query={query}
-          tenantDomain={tenantDomain}
-          details={details}
-          />
+          <Feature query={query} tenantDomain={tenantDomain} details={details} />
         </>
       ),
     },
@@ -361,7 +213,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                           dataIndex: 'value',
                           width: '35%',
                           render: (text) => {
-                            return text?text.toString():""
+                            return text ? text.toString() : ''
                           },
                         },
                         {
