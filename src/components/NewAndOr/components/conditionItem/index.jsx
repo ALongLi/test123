@@ -30,7 +30,7 @@ const screenSize = {
   little: {
     left: '250px',
     right: '200px',
-    dragWidth: '720px',
+    dragWidth: '725px',
   },
   diff: {
     left: '200px',
