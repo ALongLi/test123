@@ -67,6 +67,8 @@ const nseRouteList = [
         path: 'history-push-query',
         label: '历史推送查询',
         role: ['M00000013'],
+        //先隐藏，线上测试
+        hidden: true,
         icon: <InteractionOutlined />,
         element: lazyLoad(() => import('@/pages/tool/history-push-query')),
       },
