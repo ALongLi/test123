@@ -83,6 +83,7 @@ export default function DetailsView(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
+      fixed: 'right',
       render: (text, record, _, action) => [
         <a
           key="editable"
