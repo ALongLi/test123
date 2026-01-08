@@ -158,11 +158,13 @@ function Index({ roles, tenantDomain }) {
   const startTime = urlState?.dateRange?.[0] || dayjs().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
   const endTime = urlState?.dateRange?.[1] || dayjs().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
   const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
-  const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
-    name: {
-      show: false,
-    },
-  })
+
+  // const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState' + currentEventPoint, {
+  //   name: {
+  //     show: false,
+  //   },
+  // })
+
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [recordClickState, setRecordClickState] = useState({})
   const [scenarioEnum, setScenarioEnum] = useState([]) //场景枚举
@@ -267,13 +269,14 @@ function Index({ roles, tenantDomain }) {
   }
   const handleEpChange = async (value) => {
     formRef?.current?.resetFields()
+    // console.log('>>>>>>>>')
     //切换时清除下columnsState, 我们这版本不支持方法：actionRef.current.resetColumnsState(); 直接清除localstroage
-    localStorage.removeItem('customDecisionColumnsState')
-    setColumnsStateMap({
-      name: {
-        show: false,
-      },
-    })
+    // localStorage.removeItem('customDecisionColumnsState')
+    // setColumnsStateMap({
+    //   name: {
+    //     show: false,
+    //   },
+    // })
     globalParams = {}
     setCurrentEventPoint(value)
     formRef?.current?.setFieldsValue({
@@ -438,6 +441,7 @@ function Index({ roles, tenantDomain }) {
       dataIndex: 'risklevel',
       initialValue: urlState?.risklevel,
       renderFormItem: () => {
+        // 这里应该是改后
         return <DecisionScore key="risklevel" />
       },
     },
@@ -1359,6 +1363,11 @@ function Index({ roles, tenantDomain }) {
           rowKey="code"
           actionRef={actionRef}
           formRef={formRef}
+          columnsState={{
+            persistenceKey: 'eventQuery' + currentEventPoint,
+            persistenceType: 'localStorage'
+          }}
+          
           form={{
             ignoreRules: false,
             onValuesChange: (changedValues) => {
@@ -1519,10 +1528,11 @@ function Index({ roles, tenantDomain }) {
               </a>,
             ],
           }}
-          columnsState={{
-            value: columnsStateMap,
-            onChange: setColumnsStateMap,
-          }}
+
+          // columnsState={{
+          //   value: columnsStateMap,
+          //   onChange: setColumnsStateMap,
+          // }}
           manualRequest={true}
           scroll={{
             x: 2000,

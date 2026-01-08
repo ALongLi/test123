@@ -736,6 +736,10 @@ function Index({ roles, tenantDomain }) {
           rowKey="code"
           actionRef={actionRef}
           formRef={formRef}
+          columnsState={{
+            persistenceKey: 'event2Table',
+            persistenceType: 'localStorage'
+          }}
           form={{
             ignoreRules: false,
             onValuesChange: (changedValues) => {
