@@ -4,6 +4,9 @@ import { Card, Table } from 'antd'
 import DecisionPath from '../DecisionPath'
 import { resultCode } from '@/views/config/dataType'
 import FastRule from '../FastRule'
+import DeepRule from '../DeepRule'
+import queryString from 'query-string'
+
 import './index.scss'
 import { platform, platformEnum } from '@/utils'
 
@@ -25,6 +28,7 @@ const asyncColumns = [
  * @returns
  */
 export default function Ruledetail(props) {
+  const query=queryString.parse(location.search)
   const { dataSource, sync, tabKey, decisionResult } = props
   const syncColumns = [
     {
@@ -175,6 +179,7 @@ export default function Ruledetail(props) {
     setBaseData({ columns: baseColumns, data })
   }, [])
 
+
   return (
     <>
       {sync != 1 && (
@@ -243,6 +248,9 @@ export default function Ruledetail(props) {
       )}
 
       <FastRule key={tabKey} tabKey={tabKey} {...props} />
+      {
+        query.simId && <DeepRule/>
+      }
       <Card
         title="深度识别"
         variant="borderless"

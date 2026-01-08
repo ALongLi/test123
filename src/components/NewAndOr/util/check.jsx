@@ -13,7 +13,7 @@ export const checkNotEmpty = (data, operatorData) => {
         return
       }
       if (!leftValue || !operator) isNotEmpty = false
-      if (operator && operatorData.map[operator].paramsLength > 0 && !rightValue) {
+      if (operator && operatorData?.map?.[operator]?.paramsLength > 0 && !rightValue) {
         //如果表达式中需要右值(paramsLength>0)，但右值为空，则检查失败
         isNotEmpty = false
       }
@@ -66,7 +66,7 @@ export const checkExpressVal = async (data, operatorData, masterFlowNo, configTy
       }
 
       const dataType = attrResult?.map[`${leftValue}`].dataType
-      const rules = operatorData?.map[operator].rules[dataType]
+      const rules = operatorData?.map?.[operator]?.rules?.[dataType]
       rules?.forEach((item) => {
         const reg = new RegExp(item)
         if (!reg.test(rightValue)) {

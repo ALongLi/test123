@@ -338,3 +338,10 @@ export function replaceCondition(data) {
     showMsg: true,
   })
 }
+
+// 获取IVR UUI关联字段
+export function getIvrUuis() {
+  return get({
+    url: 'common/ivrUuis',
+  })
+}

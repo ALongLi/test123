@@ -5,6 +5,7 @@ import {
   AimOutlined,
   AlignCenterOutlined,
   BankOutlined,
+  InteractionOutlined,
   RobotOutlined,
   BlockOutlined,
   BranchesOutlined,
@@ -1006,6 +1007,12 @@ const nseRouteList = [
             role: ['nse_merge_data:edit', 'B00000026'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
+          },
+          {
+            path: 'history-push-query',
+            label: '数据合并明细查询',
+            role: ['M00000129', 'B00000357'],
+            element: lazyLoad(() => import('@/pages/tool/history-push-query')),
           },
           {
             path: 'wide-table',

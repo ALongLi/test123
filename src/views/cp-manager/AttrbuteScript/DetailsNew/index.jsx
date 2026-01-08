@@ -217,7 +217,9 @@ const Details = (props) => {
     ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
     ruleVersion: querystring('ruleVersion', location.href),
   })
+  const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
+  const [saveLoading, setSaveLoading] = useState(false)
   // 脚本测试 --end
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
@@ -250,7 +252,6 @@ const Details = (props) => {
   }
   const handleSelect = async (val) => {
     let selectObj = optionsList.filter((v) => v.code === val)
-    debugger
     if (Array.isArray(selectObj) && selectObj?.length > 0) {
       const convertCategoryToPath = (categoryObj) => {
         if (!categoryObj) return ''
@@ -271,7 +272,7 @@ const Details = (props) => {
 
   // 模糊查询属性字典 --end
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
@@ -302,54 +303,60 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = replaceSubmit(async (values, replaceScript) => {
-    if (replaceScript) {
-      form.setFieldsValue({
-        valueScript: replaceScript[0].valueScript,
-        scenesGroupConfigures: replaceScript.splice(1),
-      })
-      return
-    }
-
-    const processCategoryCode = (path) => {
-      if (!path) return null
-      const levels = path.split('/').filter(Boolean)
-      return {
-        firstLevel: levels[0] || undefined,
-        secondLevel: levels[1] || undefined,
-        thirdLevel: levels[2] || undefined,
+    setSaveLoading(true)
+    try {
+      if (replaceScript) {
+        form.setFieldsValue({
+          valueScript: replaceScript[0].valueScript,
+          scenesGroupConfigures: replaceScript.splice(1),
+        })
+        return
       }
-    }
 
-    const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+      const processCategoryCode = (path) => {
+        if (!path) return null
+        const levels = path.split('/').filter(Boolean)
+        return {
+          firstLevel: levels[0] || undefined,
+          secondLevel: levels[1] || undefined,
+          thirdLevel: levels[2] || undefined,
+        }
+      }
 
-    let res = await save({
-      ...values,
-      code: type === 'edit' ? details?.code : undefined,
-      id: type === 'edit' ? details?.id : undefined,
-      multiLevelCategory,
-    })
-    if (res.code === '0') {
-      message.success('保存成功')
-      goto(gotoUrl)
-    } else if (res.code == '-5') {
-      Modal.info({
-        title: '保存成功',
-        content: (
-          <div>
-            <div> {res.message} </div>
-          </div>
-        ),
-        onOk: () => {
-          goto(gotoUrl)
-        },
+      const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+
+      let res = await save({
+        ...values,
+        needDSLConvert,
+        code: type === 'edit' ? details?.code : undefined,
+        id: type === 'edit' ? details?.id : undefined,
+        multiLevelCategory,
       })
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
+      if (res.code === '0') {
+        message.success('保存成功')
+        goto(gotoUrl)
+      } else if (res.code == '-5') {
+        Modal.info({
+          title: '保存成功',
+          content: (
+            <div>
+              <div> {res.message} </div>
+            </div>
+          ),
+          onOk: () => {
+            goto(gotoUrl)
+          },
+        })
+      } else {
+        notification['error']({
+          message: '保存失败!!!',
+          description: res.message,
+          duration: 5,
+          key: 'error',
+        })
+      }
+    } finally {
+      setSaveLoading(false)
     }
   })
   /**
@@ -363,25 +370,65 @@ const Details = (props) => {
     })
   }
   /**
+   * 获取编译参数（用于一键转DSL）
+   * @param {String} scriptBody 编辑器内容
+   * @returns {Promise<Object>} 编译参数
+   */
+  const onGetCompileParams = async (scriptBody) => {
+    const valueType = await form.getFieldValue('attributeDataType')
+    const currentCode = details?.code || form.getFieldValue('attributeCode')
+    const currentScriptNo = currentCode || undefined
+
+    // 先调用 parse 获取 paramDtoList
+    const res = await parse({
+      ...scriptInfo,
+      scriptNo: currentScriptNo,
+      scriptBody,
+      valueType: valueType || null,
+    })
+
+    if (res.code === '0') {
+      // 返回完整的编译参数，和 compile 调用时完全一致
+      return {
+        ...scriptInfo,
+        scriptNo: currentScriptNo,
+        scriptBody,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+        needDSLConvert,
+      }
+    } else {
+      throw new Error(res.message || '解析脚本失败')
+    }
+  }
+
+  /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
   const onCompile = async (value) => {
     const valueType = await form.getFieldValue('attributeDataType')
+    const currentCode = details?.code || form.getFieldValue('attributeCode')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -406,26 +453,36 @@ const Details = (props) => {
    */
   const onTest = async (value) => {
     const valueType = await form.getFieldValue('dataType')
+    const currentCode = details?.code || form.getFieldValue('attributeCode')
+    const currentScriptNo = currentCode || undefined
+
     setScriptInfo({
       valueType: valueType || null,
+      scriptNo: currentScriptNo,
+      needDSLConvert,
     })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         // message.success('编译成功!')
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          scriptNo: currentScriptNo,
+          needDSLConvert,
         })
         setIsModalVisible(true)
       } else {
@@ -653,22 +710,47 @@ const Details = (props) => {
           <Collapse className="mb20" defaultActiveKey="1" style={{ marginBottom: '20px' }}>
             <Panel header="default脚本" key="1">
               <FormItem
-                label=""
-                name="valueScript"
-                {...formItemLayout2}
-                rules={[{ required: true, message: '请输入脚本信息' }]}>
-                <CodeEditor
-                  side={{
-                    dataSource: dataSource,
-                    width: 404,
-                    showTags: [true, true, false, true, false],
-                  }}
-                  onCompile={onCompile}
-                  onTest={onTest}
-                  historyType="STANDARD_ATTRIBUTE"
-                  originalScript={details?.valueScript}
-                  ruleNo={details?.code}
-                />
+                shouldUpdate={(prevValues, currentValues) =>
+                  prevValues.attributeCode !== currentValues.attributeCode ||
+                  prevValues.attributeName !== currentValues.attributeName ||
+                  prevValues.remark !== currentValues.remark ||
+                  prevValues.epNo !== currentValues.epNo
+                }
+                noStyle>
+                {({ getFieldValue }) => {
+                  const attributeCode = getFieldValue('attributeCode')
+                  const attributeName = getFieldValue('attributeName')
+                  const remark = getFieldValue('remark')
+                  const epNo = getFieldValue('epNo')
+
+                  return (
+                    <FormItem
+                      label=""
+                      name="valueScript"
+                      {...formItemLayout2}
+                      rules={[{ required: true, message: '请输入脚本信息' }]}>
+                      <CodeEditor
+                        side={{
+                          dataSource: dataSource,
+                          width: 404,
+                          showTags: [true, true, false, true, false],
+                        }}
+                        onCompile={onCompile}
+                        onTest={onTest}
+                        historyType="STANDARD_ATTRIBUTE"
+                        originalScript={details?.valueScript}
+                        ruleNo={details?.code}
+                        configName={attributeCode}
+                        configDesc={attributeName}
+                        configRemark={remark}
+                        eventPoint={epNo}
+                        needDSLConvert={needDSLConvert}
+                        onDSLConvertChange={setNeedDSLConvert}
+                        onGetCompileParams={onGetCompileParams}
+                      />
+                    </FormItem>
+                  )
+                }}
               </FormItem>
             </Panel>
           </Collapse>
@@ -686,7 +768,7 @@ const Details = (props) => {
               // min={1}
               copyIconProps={false}
               deleteIconProps={false}
-              // deleteIconProps={{tooltipText: '删除' }}
+            // deleteIconProps={{tooltipText: '删除' }}
             >
               {(f, index, action) => {
                 console.log('详情回显', f, index, action)
@@ -726,22 +808,47 @@ const Details = (props) => {
 
                     <Collapse className="mb20">
                       <Panel header="场景脚本信息" key="1">
-                        <ProFormText name="valueScript">
-                          <CodeEditor
-                            side={{
-                              dataSource: dataSource,
-                              width: 404,
-                              showTags: [true, true, false, true, false],
-                            }}
-                            style={{ width: '100%' }}
-                            onCompile={onCompile}
-                            onTest={onTest}
-                            historyType="STANDARD_ATTRIBUTE"
-                            sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
-                            originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
-                            ruleNo={details?.code}
-                          />
-                        </ProFormText>
+                        <FormItem
+                          noStyle
+                          shouldUpdate={(prevValues, currentValues) =>
+                            prevValues.attributeCode !== currentValues.attributeCode ||
+                            prevValues.attributeName !== currentValues.attributeName ||
+                            prevValues.remark !== currentValues.remark ||
+                            prevValues.epNo !== currentValues.epNo
+                          }>
+                          {(formInstance) => {
+                            const attributeCode = formInstance.getFieldValue('attributeCode')
+                            const attributeName = formInstance.getFieldValue('attributeName')
+                            const remark = formInstance.getFieldValue('remark')
+                            const epNo = formInstance.getFieldValue('epNo')
+
+                            return (
+                              <FormItem name={[f.name, 'valueScript']}>
+                                <CodeEditor
+                                  side={{
+                                    dataSource: dataSource,
+                                    width: 404,
+                                    showTags: [true, true, false, true, false],
+                                  }}
+                                  style={{ width: '100%' }}
+                                  onCompile={onCompile}
+                                  onTest={onTest}
+                                  historyType="STANDARD_ATTRIBUTE"
+                                  sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
+                                  originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
+                                  ruleNo={details?.code}
+                                  configName={attributeCode}
+                                  configDesc={attributeName}
+                                  configRemark={remark}
+                                  eventPoint={epNo}
+                                  needDSLConvert={needDSLConvert}
+                                  onDSLConvertChange={setNeedDSLConvert}
+                                  onGetCompileParams={onGetCompileParams}
+                                />
+                              </FormItem>
+                            )
+                          }}
+                        </FormItem>
                       </Panel>
                     </Collapse>
                   </>
@@ -767,10 +874,10 @@ const Details = (props) => {
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={saveLoading}>
               保存
             </Button>
-            <Button onClick={holdSubmit}>暂存</Button>
+            <Button onClick={holdSubmit} loading={saveLoading}>暂存</Button>
             <Button
               onClick={() => {
                 goto(gotoUrl)

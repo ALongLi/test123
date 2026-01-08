@@ -47,6 +47,7 @@ const DetailsView = (props) => {
     ruleNo: querystring('ruleNo', location.href),
     ruleVersion: querystring('ruleVersion', location.href),
   })
+  const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   const [scenes, setScenes] = useState({ list: [], map: {} })
   const [attributeCategoryEnumTree, setAttributeCategoryEnumTree] = useState([])
@@ -73,20 +74,31 @@ const DetailsView = (props) => {
    *测试脚本
    */
   const onTest = async (value) => {
+    // 修复 scriptNo 传参
+    const currentScriptNo = details?.code || undefined
+    setScriptInfo({
+      scriptNo: currentScriptNo,
+      needDSLConvert,
+    })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          scriptNo: currentScriptNo,
+          needDSLConvert,
         })
         setIsModalVisible(true)
       } else {
@@ -105,19 +117,56 @@ const DetailsView = (props) => {
     }
   }
   /**
+   * 获取编译参数（用于一键转DSL）
+   * @param {String} scriptBody 编辑器内容
+   * @returns {Promise<Object>} 编译参数
+   */
+  const onGetCompileParams = async (scriptBody) => {
+    const currentScriptNo = details?.code || undefined
+
+    // 先调用 parse 获取 paramDtoList
+    const res = await parse({
+      ...scriptInfo,
+      scriptNo: currentScriptNo,
+      scriptBody,
+    })
+
+    if (res.code === '0') {
+      // 返回完整的编译参数，和 compile 调用时完全一致
+      return {
+        ...scriptInfo,
+        scriptNo: currentScriptNo,
+        scriptBody,
+        paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
+      }
+    } else {
+      throw new Error(res.message || '解析脚本失败')
+    }
+  }
+
+  /**
    * 编译
    * @param {String} value  编辑器输入得内容
    */
   const onCompile = async (value) => {
+    // 修复 scriptNo 传参
+    const currentScriptNo = details?.code || undefined
+    setScriptInfo({
+      scriptNo: currentScriptNo,
+    })
     let res = await parse({
       ...scriptInfo,
+      scriptNo: currentScriptNo,
       scriptBody: value,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        scriptNo: currentScriptNo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
+        needDSLConvert,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -242,6 +291,9 @@ const DetailsView = (props) => {
               historyType="STANDARD_ATTRIBUTE"
               originalScript={details?.valueScript}
               ruleNo={details?.code}
+              needDSLConvert={needDSLConvert}
+              onDSLConvertChange={setNeedDSLConvert}
+              onGetCompileParams={onGetCompileParams}
             />
           </Panel>
         </Collapse>
@@ -278,7 +330,9 @@ const DetailsView = (props) => {
                     originalScript={item?.valueScript}
                     ruleNo={details?.code}
                     sceneNos={item?.sceneCodes}
-
+                    needDSLConvert={needDSLConvert}
+                    onDSLConvertChange={setNeedDSLConvert}
+                    onGetCompileParams={onGetCompileParams}
                   />
                 </Panel>
               </Collapse>
