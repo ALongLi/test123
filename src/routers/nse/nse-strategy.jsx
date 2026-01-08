@@ -1055,13 +1055,13 @@ const nseRouteList = [
             path: 'graph-config-service/definition',
             label: '图配置服务定义',
             // role: ['M00000050'],
-            element: lazyLoad(() => import('@/pages/decision-table')),
+            element: lazyLoad(() => import('@/pages/graphConfig-definition')),
           },
           {
             path: 'graph-config-service/query',
             label: '图配置服务查询',
             // role: ['M00000050'],
-            element: lazyLoad(() => import('@/pages/decision-table')),
+            element: lazyLoad(() => import('@/pages/graphConfig-query')),
           },
           {
             path: 'graph-config-service/log',
