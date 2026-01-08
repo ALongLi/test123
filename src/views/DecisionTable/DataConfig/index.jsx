@@ -41,6 +41,7 @@ export default function DetailsView(props) {
     return {
       title: param.name,
       dataIndex: param.name,
+      width: 120,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
@@ -55,6 +56,7 @@ export default function DetailsView(props) {
       title: param.name,
       dataIndex: param.name,
       hideInSearch: true,
+      width: 120,
       render: (text) => text.toString(),
 
       // formItemProps: (form, { rowIndex }) => {
