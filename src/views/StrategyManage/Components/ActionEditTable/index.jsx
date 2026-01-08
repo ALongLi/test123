@@ -26,6 +26,10 @@ import { queryFeiShuGroupList, createFeiShuGroup } from '@/services/fact-monitor
 import AutoMatic from './AutoMatic'
 import BlackList from './BlackList'
 import DimensionInput from './DimensionInput'
+import IvrBasicInfo from './IvrBasicInfo'
+import IvrStrategy from './IvrStrategy'
+import IvrExtended from './IvrExtended'
+import { getIvrUuis } from '@/services/common'
 import './index.scss'
 import MerchatInput from './MerchatInput'
 import MutiInput from './MutiInput'
@@ -33,6 +37,7 @@ import TimeInput from './TimeInput'
 import VarInput from './VarInput'
 import WideInput from './WideInput'
 import WideOutput from './WideOutput'
+import ActionPop from '../ActionPopover'
 
 const Index = (props) => {
   const {
@@ -51,6 +56,7 @@ const Index = (props) => {
     formMerchat,
     formWorkOrder,
     formHandlerTip,
+    formIvr,
   } = props
   const [extForm] = Form.useForm()
   const editorFormRefTP = useRef()
@@ -64,6 +70,7 @@ const Index = (props) => {
     dataSourceAutoMatic, //自动定性且录黑
     dataSourceMerchant,
     dataSourceWorkOrder,
+    dataSourceIvr,
   } = dataSource
   console.log('dataSourceWIDETABLE', dataSourceWIDETABLE)
   const [state, setState] = useSetState({
@@ -94,6 +101,7 @@ const Index = (props) => {
     blackTypeList: [], // 录黑类型下拉框
     fsGroupOptions: [], // 飞书群聊下拉
     tpReceiversNormalized: false, // 是否已按群聊枚举归类
+    ivrUuiKeys: [],
   })
   const [fsModalOpen, setFsModalOpen] = useState(false)
   const [fsForm] = Form.useForm()
@@ -105,16 +113,6 @@ const Index = (props) => {
       columns.push({ columnName: item.value, columnValue: '', columnValueType: '' })
     })
     return columns
-  }
-
-  //新增
-  const paramLayout = {
-    labelCol: {
-      span: 6,
-    },
-    wrapperCol: {
-      span: 14,
-    },
   }
 
   const columnsWorkOrder = [
@@ -1532,9 +1530,112 @@ const Index = (props) => {
       ],
     },
   ]
+  // IVR外呼
+  const columnsIvr = [
+    {
+      title: '基本信息',
+      dataIndex: 'skillGroup',
+      width: 350,
+      renderFormItem: (_, { recordKey }) => (
+        <IvrBasicInfo
+          recordKey={recordKey}
+          attrFeature={state.attrFeature}
+          form={formIvr}
+        />
+      ),
+      render: (_, record) => (
+        <IvrBasicInfo
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '外呼策略',
+      dataIndex: 'retryStrategy',
+      width: 300,
+      renderFormItem: (_, { recordKey }) => <IvrStrategy recordKey={recordKey} />,
+      render: (_, record) => (
+        <IvrStrategy
+          recordKey=""
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          自定义外呼话术
+          <ActionPop />
+        </div>
+      ),
+      dataIndex: 'tts1',
+      valueType: 'textarea',
+      width: 220,
+      formItemProps: {
+        placeholder: '自定义外呼话术',
+      },
+      render: (_, record) => (
+        <Input.TextArea value={record.tts1} disabled autoSize={{ minRows: 3, maxRows: 6 }} />
+      ),
+    },
+    {
+      title: '扩展字段',
+      dataIndex: 'uui',
+      width: 550,
+      renderFormItem: (_, { recordKey }) => (
+        <IvrExtended
+          recordKey={recordKey}
+          attrFeature={state.attrFeature}
+          ivrUuiKeys={state.ivrUuiKeys}
+          form={formIvr}
+        />
+      ),
+      render: (_, record) => (
+        <IvrExtended
+          recordKey=""
+          attrFeature={state.attrFeature}
+          ivrUuiKeys={state.ivrUuiKeys}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 100,
+      fixed: 'right',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}
+        >
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceIvr } = dataSource
+            setDataSource({
+              dataSourceIvr: dataSourceIvr.filter((item) => item.id !== record.id),
+            })
+          }}
+        >
+          删除
+        </a>,
+      ],
+    },
+  ]
+
   // 存储编辑的key值
   useUpdateEffect(() => {
-    const { dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, dataSourceAutoMatic } =
+    const { dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, dataSourceAutoMatic, dataSourceIvr } =
       dataSource
     setEditableRowKeys({
       editableKeysTP: dataSourceTP.map((item) => item.id),
@@ -1565,6 +1666,9 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysWorkOrder: dataSourceWorkOrder?.map((item) => item.id),
     })
+    setEditableRowKeys({
+      editableKeysIvr: dataSourceIvr?.map((item) => item.id),
+    })
   }, [actionsType])
 
   useAsyncEffect(async () => {
@@ -1574,6 +1678,10 @@ const Index = (props) => {
       label: value,
       value,
     }))
+
+    // 获取IVR UUI Keys
+    const ivrUuisRes = await getIvrUuis()
+    const ivrUuiKeys = ivrUuisRes.body || []
 
     // 所有名单库带描述
     const { body: allBwDesc } = await getAllBwListNoDesc()
@@ -1626,6 +1734,7 @@ const Index = (props) => {
       generateRequiredList: allAutoWork?.generateRequired, // 生成工单必填枚举值
       generateNotRequiredList: allAutoWork?.generateNotRequired, //生成工单可选枚举值
       blackTypeList, // 录黑类型下拉框
+      ivrUuiKeys,
     })
 
     await dataSourceEngine.myForEach(async ({ listNo }) => {
@@ -2168,6 +2277,56 @@ const Index = (props) => {
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysWorkOrder: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
+      {/* IVR外呼 */}
+      {actionsType.includes('IVR_OUTBOUND_CALL') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSource?.dataSourceIvr}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceIvr: val,
+            })
+          }}
+          headerTitle="IVR外呼"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'IVR_OUTBOUND_CALL',
+              skillGroup: '',
+              ivrFlow: '',
+              dnis: [],
+              retryStrategy: 'round',
+              languageCode: 'ZH',
+              maxRetryCount: 3,
+              retryInterval: 60,
+              tts1: '',
+              uui: [],
+              extData: [],
+            }),
+            creatorButtonText: '新增IVR外呼',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsIvr}
+          editable={{
+            type: 'multiple',
+            form: formIvr,
+            editableKeys: editableKeys?.editableKeysIvr,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysIvr: val,
               })
             },
             actionRender: (row, config, defaultDom) => {

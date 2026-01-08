@@ -394,20 +394,42 @@ const Details = (props) => {
         </Card>
         <Card title="脚本信息">
           <FormItem
-            label=""
-            name="valueScript"
-            {...formItemLayout2}
-            rules={[{ required: true, message: '请输入脚本信息' }]}>
-            <CodeEditor
-              side={false}
-              onCompile={onCompile}
-              onTest={onTest}
-              showFooter={false}
-              // showHead={false}
-              historyType="COMPLEX_ATTRIBUTE"
-              originalScript={details?.valueScript}
-              ruleNo={details?.configKey}
-            />
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.code !== currentValues.code ||
+              prevValues.name !== currentValues.name ||
+              prevValues.remark !== currentValues.remark ||
+              prevValues.epNo !== currentValues.epNo
+            }
+            noStyle>
+            {({ getFieldValue }) => {
+              const code = getFieldValue('code')
+              const name = getFieldValue('name')
+              const remark = getFieldValue('remark')
+              const epNo = getFieldValue('epNo')
+
+              return (
+                <FormItem
+                  label=""
+                  name="valueScript"
+                  {...formItemLayout2}
+                  rules={[{ required: true, message: '请输入脚本信息' }]}>
+                  <CodeEditor
+                    side={false}
+                    onCompile={onCompile}
+                    onTest={onTest}
+                    showFooter={false}
+                    // showHead={false}
+                    historyType="COMPLEX_ATTRIBUTE"
+                    originalScript={details?.valueScript}
+                    ruleNo={details?.configKey}
+                    configName={code}
+                    configDesc={name}
+                    configRemark={remark}
+                    eventPoint={epNo}
+                  />
+                </FormItem>
+              )
+            }}
           </FormItem>
           {type === 'edit' && (
             <Row gutter={16}>

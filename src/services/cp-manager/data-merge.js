@@ -87,3 +87,35 @@ export async function saveNseMergeDataRelatedAction(data) {
     showMsg: 'notification',
   })
 }
+
+// 根据关联行为获取关联字段下拉列表
+export async function getRelatedKeyByAction(param) {
+  return request({
+    url: 'nseMergeData/getRelatedKeyByAction',
+    method: 'GET',
+    param,
+    showMsg: false, // 下拉数据获取一般不需要成功提示，除非出错
+  })
+}
+
+// 查询数据合并明细数据
+export async function queryDataDetail(param) {
+  let res = await request({
+    url: 'nseMergeData/queryDataDetail',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body || [],
+      success: true,
+      total: (res.body || []).length,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}

@@ -272,9 +272,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             ))}
           </div>
         ),
-        onCalendarChange: (dates) => {
-          setTimimePreRangeOpt(null) //预设范围高亮清空
-        },
+        // onCalendarChange: (dates) => {
+        //   // setTimimePreRangeOpt(null) //预设范围高亮清空
+        // },
       },
       render: (_, record) => {
         return record?.date ? dayjs(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
@@ -410,7 +410,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   }, [])
   useEffect(() => {
     if (query?.processCode) {
-      ;(async () => {
+      ; (async () => {
         const { body, code } = await getQuery(query?.processCode)
         if (code === '0') {
           setCPQuery(body || [])
@@ -747,6 +747,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           ignoreRules: false,
           // syncToUrl: true,
           // isKeyPressSubmit: true,
+          onValuesChange: (changedValues) => {
+            if (changedValues.date) {
+              setTimimePreRangeOpt(null) //预设范围高亮清空
+            }
+          },
         }}
         request={async (params, sort, filter) => {
           if (params.processCode) {

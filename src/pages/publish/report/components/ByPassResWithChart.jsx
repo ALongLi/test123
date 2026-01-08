@@ -309,11 +309,7 @@ export default function ByPassResWithChart({
             onClick={() => {
               setChartVisible(!chartVisible)
             }}>
-            {/* {chartVisible ? '隐藏' : '查看'}结果差异分布 */}
-
-            <Tooltip title="点击查看结果差异分布">
-              点击icon查看结果差异分布： <PieChartOutlined className="text-blue-500" />
-            </Tooltip>
+            点击icon查看结果差异分布： <PieChartOutlined className="text-blue-500" />
           </span>
         )}
         {diffCount > 0 &&

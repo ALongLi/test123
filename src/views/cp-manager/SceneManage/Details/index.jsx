@@ -214,12 +214,7 @@ const Details = (props) => {
             </Col>
             <Col span={8}>
               <FormItem label="备注:" name="remark">
-                <TextArea
-                  placeholder="请输入"
-                  disabled={type === 'view'}
-                  rows={4}
-                  maxLength={256}
-                />
+                <TextArea placeholder="请输入" disabled={type === 'view'} rows={4} />
               </FormItem>
             </Col>
           </Row>

@@ -1,5 +1,7 @@
-.event-detail .ant-table-tbody > tr > td {
+.event-detail .ant-table-tbody>tr>td {
   word-break: break-all !important;
+  // 保留多个空格的显示
+  white-space: pre-wrap;
 }
 
 .event-detail {
@@ -76,6 +78,19 @@
       padding-bottom: 6px !important;
     }
   }
+
+  // 接入请求中的 ReactJson 组件保留多个空格
+  .react-json-view {
+    white-space: pre-wrap !important;
+    word-break: break-word;
+
+    // ReactJson 内部的文本节点也需要保留空格
+    span,
+    div,
+    pre {
+      white-space: pre-wrap !important;
+    }
+  }
 }
 
 .main-con {
@@ -102,6 +117,14 @@
       right: 15px;
       bottom: 40px;
       float: none;
+    }
+  }
+
+  // 保留多个空格的显示
+  .ant-table-tbody {
+    .ant-table-cell {
+      white-space: pre-wrap;
+      word-break: break-word;
     }
   }
 }

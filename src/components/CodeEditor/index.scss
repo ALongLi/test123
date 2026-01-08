@@ -188,3 +188,49 @@
     background-color: #dadada;
   }
 }
+
+// AI 对话面板拖动分隔条
+.chat-panel-resizer {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 11;
+  user-select: none;
+  background-color: transparent;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: #d9d9d9;
+  }
+  
+  &.dragging {
+    background-color: #1890ff;
+    transition: none;
+  }
+  
+  // 添加一个中间的拖动指示器
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 2px;
+    height: 40px;
+    background-color: #bfbfbf;
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  
+  &:hover::before {
+    opacity: 1;
+  }
+  
+  &.dragging::before {
+    background-color: #fff;
+    opacity: 1;
+  }
+}

@@ -5,6 +5,7 @@ import {
   AimOutlined,
   AlignCenterOutlined,
   BankOutlined,
+  InteractionOutlined,
   RobotOutlined,
   BlockOutlined,
   BranchesOutlined,
@@ -1000,6 +1001,12 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
           },
           {
+            path: 'history-push-query',
+            label: '数据合并明细查询',
+            role: ['M00000129', 'B00000357'],
+            element: lazyLoad(() => import('@/pages/tool/history-push-query')),
+          },
+          {
             path: 'wide-table',
             label: '实时宽表',
             role: ['M00000085'],
@@ -1061,19 +1068,21 @@ const nseRouteList = [
         label: '小助手管理',
         path: '',
         key: 'assistant-manage',
+        role: ['M00000124'],
+
         children: [
           {
             path: 'assistant/type',
             label: '分类管理',
             element: lazyLoad(() => import('@/pages/assistant/category')),
-            role: ['M00000018'],
+            role: ['M00000124'],
           },
           {
             path: 'assistant/type/details',
             label: '分类详情',
             element: lazyLoad(() => import('@/pages/assistant/category/Detail')),
             hidden: true,
-            role: ['nse_feature_function:view', 'B00000179'],
+            role: ['B00000347', 'B00000346'],
           },
         ],
       },

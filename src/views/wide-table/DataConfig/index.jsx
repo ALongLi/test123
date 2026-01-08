@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-01-15 16:33:28
+ * @LastEditTime: 2025-12-11 19:57:55
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description:
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
@@ -186,11 +186,13 @@ export default function DetailsView(props) {
             <a
               key="delete"
               onClick={() => {
-                if(record.id){
+                if(record.inputs){
+                  console.log(record,'record删除')
                   Modal.confirm({
                     title: '确定删除该数据？',
                     onOk() {
-                      deleteData({ids:[record?.id],
+                      deleteData({
+                        inputs:[record?.inputs],  
                         name:details?.name,
                         platform: checkPlatform}).then(res=>{
                         if(res.code=='0'){
@@ -222,12 +224,16 @@ export default function DetailsView(props) {
    * @param {string} id
    */
   const onDelete = (idList) => {
-
+   console.log(dataSource,idList,'idList删除')
+   const fitInputs = idList
+    .map(id => dataSource.find(item => item.id === id)?.inputs)
+    .filter(Boolean);
+    console.log(fitInputs,'fitInputs删除')
     Modal.confirm({
       title: '确定批量删除数据？',
       onOk() {
         deleteData({
-          ids:idList,
+          inputs:fitInputs,
           name:details?.name,
           platform: checkPlatform
       }).then(res=>{
