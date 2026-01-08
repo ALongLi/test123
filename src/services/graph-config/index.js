@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2026-01-08 17:35:59
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2026-01-08 20:20:58
+ * @FilePath: \cloudweb\src\services\graph-config\index.js
+ * @Description: 
+ * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
+ */
 /**
  * 图配置服务相关接口
  */
@@ -6,7 +15,7 @@ import { get, post } from '@/config/request'
 // 图配置服务列表
 export function getList(param) {
   return post({
-    url: 'graphConfig/list',
+    url: 'graphAdmin/config/list',
     param,
   })
 }
