@@ -360,7 +360,7 @@ export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_toke
   } = window.tenantAndDomain
 
   enableRskChatbot({
-    title: '决策引擎智能小助手 title',
+    title: '决策引擎智能小助手',
     headers: {
       rsk_system_id: 'nse',
       rsk_tenant_token: rsk_token,
