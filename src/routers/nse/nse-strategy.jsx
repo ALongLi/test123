@@ -856,14 +856,7 @@ const nseRouteList = [
         key: 'data-product',
         role: ['P00000026'],
         children: [
-          {
-            icon: <BranchesOutlined />,
-            label: '流程图编辑器',
-            path: 'flow-editor',
-            key: 'flow-editor',
-            // role: [],
-            element: lazyLoad(() => import('@/pages/flow-editor')),
-          },
+         
           {
             path: 'decision-table',
             label: '决策表管理',
@@ -1041,6 +1034,42 @@ const nseRouteList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/wide-table/data-config.jsx')),
           },
+        ],
+      },
+      {
+        icon: <TabletOutlined />,
+        label: '图配置服务',
+        path: '',
+        key: 'graph-config-service',
+        // role: ['P00000026'],
+        children: [
+          {
+            icon: <BranchesOutlined />,
+            label: '流程图编辑器',
+            path: 'flow-editor',
+            key: 'flow-editor',
+            // role: [],
+            element: lazyLoad(() => import('@/pages/flow-editor')),
+          },
+          {
+            path: 'graph-config-service/definition',
+            label: '图配置服务定义',
+            // role: ['M00000050'],
+            element: lazyLoad(() => import('@/pages/decision-table')),
+          },
+          {
+            path: 'graph-config-service/query',
+            label: '图配置服务查询',
+            // role: ['M00000050'],
+            element: lazyLoad(() => import('@/pages/decision-table')),
+          },
+          {
+            path: 'graph-config-service/log',
+            label: '操作日志',
+            // role: ['M00000050'],
+            element: lazyLoad(() => import('@/pages/decision-table')),
+          },
+         
         ],
       },
       {
