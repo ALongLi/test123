@@ -1,9 +1,9 @@
 /*
  * @Author: binbinyu
  * @Date: 2026-01-08
- * @LastEditTime: 2026-01-08 14:17:04
+ * @LastEditTime: 2026-01-08 14:53:12
  * @LastEditors: binbinyu
- * @Description: 图配置服务
+ * @Description: 图配置服务定义
  */
 
 import React from 'react'
