@@ -998,7 +998,8 @@ function Detail(props) {
                 showSearch
                 options={enableFlowList}
                 name="masterDecisionFlowNo"
-                //disabled={type == 'edit' ? true : false}
+                disabled={type == 'edit' ? true : false}
+                // 策略反应改了，更新时间无效，后端不支持更改这个字段，前端禁用了
                 onChange={decisionChange}
                 rules={[{ required: true, message: '不能为空' }]}
               />
