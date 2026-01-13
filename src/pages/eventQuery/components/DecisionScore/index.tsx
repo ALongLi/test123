@@ -6,17 +6,20 @@ const DecisionScore: React.FC<{
   value: number[] | string[]
   onChange?: (value: number[] | string[]) => void
 }> = ({ value, onChange }) => {
-  const [inputValue, setInputValue] = useState<number[] | string[]>(
-    value?.length > 0 && value?.length == 2 ? value : ['', '']
-  )
+  const [inputValue, setInputValue] = useState<number[] | string[]>(()=>{
+    const newValue = value?.length > 0 && value?.length == 2 ? value : ['', '']
+    return newValue
+  })
   const handleInputChange = (value: number | string, index: number) => {
-    inputValue[index] = typeof value === 'number' ? value.toString() : value || ''
-    setInputValue(inputValue)
-    onChange?.(inputValue)
+    const newInputValue: any = [...inputValue];
+    newInputValue[index] = typeof value === 'number' ? value.toString() : value || ''
+    setInputValue(newInputValue)
+    onChange?.(newInputValue)
   }
   useEffect(() => {
-    const formatVal = value?.length > 0 && value?.length == 2 ? value : ['', '']
-    setInputValue(formatVal)
+    const formatVal: any[] = value?.length > 0 && value?.length == 2 ? value : ['', '']
+
+    setInputValue([...formatVal])
   }, [value])
   return (
     <Row>
