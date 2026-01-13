@@ -24,6 +24,7 @@ export default function useCodeCompletion({
     editorInstance,
     enabled = false,
     language = 'java',
+    codeType = 'java',
     onError = null,
     timeout = 120000, // 默认2分钟超时
     onLoadingChange = null,
@@ -50,6 +51,7 @@ export default function useCodeCompletion({
         configRemark,
         eventPoint,
         userSceneConfigType,
+        codeType,
     })
 
     // 更新配置值的引用，但不触发重新注册
@@ -60,8 +62,9 @@ export default function useCodeCompletion({
             configRemark,
             eventPoint,
             userSceneConfigType,
+            codeType,
         }
-    }, [configName, configDesc, configRemark, eventPoint, userSceneConfigType])
+    }, [configName, configDesc, configRemark, eventPoint, userSceneConfigType, codeType])
 
     useEffect(() => {
         // 如果已经注册过，先清理
@@ -218,7 +221,7 @@ export default function useCodeCompletion({
                         // 构建请求参数 - 发送包含 !start! 标记的代码
                         const requestParams = {
                             codeSegment: codeWithMarker, // 当前代码片段（包含 !start! 标记）
-                            codeType: 'java', // 固定为 java
+                            codeType: configRef.current.codeType || 'java',
                         }
 
                         // 可选参数，如果存在则添加（从 ref 中读取最新值）
@@ -330,7 +333,7 @@ export default function useCodeCompletion({
                         // 兼容 code 为数字 0 或字符串 "0" 的情况
                         const isSuccess = result && (result.code === '0' || result.code === 0)
                         const completionText = result?.body?.content // 从 body.content 中获取补全内容
-                        
+
                         // 保存 logId
                         lastLogIdRef.current = result?.body?.logId || null
 
