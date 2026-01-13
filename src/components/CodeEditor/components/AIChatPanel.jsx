@@ -20,7 +20,7 @@ const getDefaultImg = (event) => {
 
 import { getQConfig } from '@/services/common'
 
-const AIChatPanel = ({ visible, onClose, editorInstance }) => {
+const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSendPrompt = '' }) => {
     const [messages, setMessages] = useState([])
     const [inputValue, setInputValue] = useState('')
     const [loading, setLoading] = useState(false)
@@ -102,6 +102,36 @@ const AIChatPanel = ({ visible, onClose, editorInstance }) => {
             sessionStorage.setItem('ai_chat_conversation_id', conversationId)
         }
     }, [conversationId])
+
+    // 自动发送：用于“编译失败 -> AI分析”这种场景
+    // 触发方式：外部通过 props 传入 autoSendId/autoSendPrompt（即使面板已打开也能触发）
+    const pendingAutoSendRef = useRef('')
+    useEffect(() => {
+        if (!autoSendId || !autoSendPrompt) return
+        pendingAutoSendRef.current = String(autoSendPrompt || '')
+        // 面板已打开且不在 loading：立刻发；否则等 loading 结束后再发
+        if (visible && !loading) {
+            const text = pendingAutoSendRef.current
+            pendingAutoSendRef.current = ''
+            try {
+                handleSend(text)
+            } catch (e) {
+                console.error('自动发送失败:', e)
+            }
+        }
+    }, [autoSendId])
+
+    useEffect(() => {
+        if (!visible || loading) return
+        const text = pendingAutoSendRef.current
+        if (!text) return
+        pendingAutoSendRef.current = ''
+        try {
+            handleSend(text)
+        } catch (e) {
+            console.error('自动发送失败:', e)
+        }
+    }, [visible, loading])
 
     // 自动滚动到底部
     const scrollToBottom = () => {

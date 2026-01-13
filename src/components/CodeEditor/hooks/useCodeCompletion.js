@@ -32,6 +32,7 @@ export default function useCodeCompletion({
     configRemark = '',
     eventPoint = '',
     userSceneConfigType = '',
+    userId = '',
 }) {
     const cleanupRef = useRef(null)
     const inflightAbortControllerRef = useRef(null)
@@ -50,6 +51,7 @@ export default function useCodeCompletion({
         configRemark,
         eventPoint,
         userSceneConfigType,
+        userId,
     })
 
     // 更新配置值的引用，但不触发重新注册
@@ -60,8 +62,9 @@ export default function useCodeCompletion({
             configRemark,
             eventPoint,
             userSceneConfigType,
+            userId,
         }
-    }, [configName, configDesc, configRemark, eventPoint, userSceneConfigType])
+    }, [configName, configDesc, configRemark, eventPoint, userSceneConfigType, userId])
 
     useEffect(() => {
         // 如果已经注册过，先清理
@@ -238,6 +241,9 @@ export default function useCodeCompletion({
                         if (currentConfig.userSceneConfigType) {
                             requestParams.userSceneConfigType = currentConfig.userSceneConfigType
                         }
+                        if (currentConfig.userId) {
+                            requestParams.userId = currentConfig.userId
+                        }
 
                         // 检查是否在请求前被取消
                         const canceledBeforeRequest = ifCanceledReturn(state, combinedSignal)
@@ -262,6 +268,7 @@ export default function useCodeCompletion({
                                 try {
                                     abortController.abort()
                                 } catch (e) {
+                                    getCodeCompletion
                                     // 忽略取消错误
                                 }
                             }
@@ -330,7 +337,7 @@ export default function useCodeCompletion({
                         // 兼容 code 为数字 0 或字符串 "0" 的情况
                         const isSuccess = result && (result.code === '0' || result.code === 0)
                         const completionText = result?.body?.content // 从 body.content 中获取补全内容
-                        
+
                         // 保存 logId
                         lastLogIdRef.current = result?.body?.logId || null
 

@@ -146,6 +146,8 @@
         padding: 8px 12px;
         border-radius: 8px;
         word-break: break-word;
+        // 让用户输入/自动生成的 prompt 中的换行能够保留展示（否则会被折叠成空格）
+        white-space: pre-wrap;
         line-height: 1.6;
         font-size: 13px;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
