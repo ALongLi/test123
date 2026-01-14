@@ -47,6 +47,21 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                 try {
                     if (savedMessages) {
                         history = JSON.parse(savedMessages)
+                        // 过滤掉未完成的消息（streaming: true 或 done: false），避免刷新后一直显示"AI 正在思考..."
+                        history = history.filter((msg) => {
+                            // 如果是 assistant 消息且未完成，则过滤掉
+                            if (msg.role === 'assistant') {
+                                // 如果 streaming 为 true，说明正在流式传输，未完成
+                                if (msg.streaming === true) {
+                                    return false
+                                }
+                                // 如果 done 为 false 且没有 messageId，说明未完成
+                                if (msg.done === false && !msg.messageId) {
+                                    return false
+                                }
+                            }
+                            return true
+                        })
                     }
                 } catch (e) {
                     console.error('解析对话历史失败:', e)
