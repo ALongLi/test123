@@ -7,7 +7,7 @@
  */
 import React, { useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table } from 'antd'
+import { Button, Space, Card, message, Table } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -16,10 +16,12 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import { compile, parse } from '@/services/script'
 import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
-import { getEnumMap,isTeant } from '@/utils'
+import { getEnumMap } from '@/utils'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
+  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
   const actionRef = useRef()
   const historyType = 'SYSTEM_ATTRIBUTE'
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
@@ -58,17 +60,24 @@ const DetailsView = (props) => {
         })
         setIsModalVisible(true)
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -90,17 +99,24 @@ const DetailsView = (props) => {
       if (res2.code === '0') {
         message.success('编译成功!')
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -178,7 +194,7 @@ const DetailsView = (props) => {
             },
           ]}></ProDescriptions>
       </Card>
-      {(!details?.isGlobal ) && (
+      {(!details?.isGlobal) && (
         <Card
           title="脚本信息"
           style={{
@@ -193,16 +209,19 @@ const DetailsView = (props) => {
             historyType={historyType}
             originalScript={details?.valueScript}
             ruleNo={details?.code}
+            configName={details?.attributeCode}
+            configDesc={details?.attributeName}
+            configRemark={details?.remark}
           />
         </Card>
 
       )}
-      
+
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}
         // editAuth={isCanOption(roles, ['FP30610']) && !details?.isGlobal}
-        editAuth={isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207']) && !details?.isGlobal }
+        editAuth={isCanOption(roles, ['system_attribute:edit', 'FP30610', 'B00000207']) && !details?.isGlobal}
       />
 
       <div className="details_footer">

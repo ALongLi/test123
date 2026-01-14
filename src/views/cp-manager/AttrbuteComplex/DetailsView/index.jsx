@@ -18,9 +18,11 @@ import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
 import { getEnumMap } from '@/utils'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 const attributeType = 'Complex'
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
+  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
   const actionRef = useRef()
   const historyType = attributeType === 'Complex' ? 'COMPLEX_ATTRIBUTE' : 'STANDARD_ATTRIBUTE'
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
@@ -59,17 +61,24 @@ const DetailsView = (props) => {
         })
         setIsModalVisible(true)
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -91,17 +100,24 @@ const DetailsView = (props) => {
       if (res2.code === '0') {
         message.success('编译成功!')
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -193,12 +209,16 @@ const DetailsView = (props) => {
           historyType="COMPLEX_ATTRIBUTE"
           originalScript={details?.valueScript}
           ruleNo={details?.configKey}
+          configName={details?.code}
+          configDesc={details?.name}
+          configRemark={details?.remark}
+          eventPoint={details?.epNo}
         />
       </Card>
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.configKey}
-        editAuth={isCanOption(roles, ['complex_attribute:edit','B00000023'])}
+        editAuth={isCanOption(roles, ['complex_attribute:edit', 'B00000023'])}
       />
 
       <div className="details_footer">

@@ -315,6 +315,10 @@ const DetailsView = (props) => {
               historyType="STANDARD_ATTRIBUTE"
               originalScript={details?.valueScript}
               ruleNo={details?.code}
+              configName={details?.attributeCode}
+              configDesc={details?.attributeName}
+              configRemark={details?.remark}
+              eventPoint={details?.epNo}
               needDSLConvert={needDSLConvert}
               onDSLConvertChange={setNeedDSLConvert}
               onGetCompileParams={onGetCompileParams}
@@ -354,6 +358,10 @@ const DetailsView = (props) => {
                     originalScript={item?.valueScript}
                     ruleNo={details?.code}
                     sceneNos={item?.sceneCodes}
+                    configName={details?.attributeCode}
+                    configDesc={details?.attributeName}
+                    configRemark={details?.remark}
+                    eventPoint={details?.epNo}
                     needDSLConvert={needDSLConvert}
                     onDSLConvertChange={setNeedDSLConvert}
                     onGetCompileParams={onGetCompileParams}

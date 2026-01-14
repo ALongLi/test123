@@ -6,7 +6,7 @@
  * @Description: 属性管理
  */
 import React, { useState, useEffect } from 'react'
-import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
+import { Form, Card, Row, Col, Select, Input, Space, Button, message } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { checkQualified, getEnumList } from '@/utils/common'
@@ -20,6 +20,8 @@ import { save } from '@/services/cp-manager/attrbute-system'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import { isCanOption } from '@/utils/member'
+import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {
@@ -64,7 +66,9 @@ const Details = (props) => {
     attributeDataTypeSelect,
     eventPointSelect,
     attributeCategorySelect,
+    roles,
   } = props
+  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
   const gotoUrl = '/cp-manager/attrbute-system'
   // 辑器所有数据 - 属性、函数、数据视图,属性
@@ -175,17 +179,26 @@ const Details = (props) => {
       if (res2.code === '0') {
         message.success('编译成功!')
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            valueType: valueType || null,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+          valueType: valueType || null,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -218,17 +231,26 @@ const Details = (props) => {
         })
         setIsModalVisible(true)
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            valueType: valueType || null,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+          valueType: valueType || null,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -477,6 +499,7 @@ function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, attributeDataTypeSelect, attributeCategorySelect },
   } = state.common
-  return { attributeDataTypeSelect, eventPointSelect, attributeCategorySelect }
+  const roles = state.common?.userInfo?.roles || []
+  return { attributeDataTypeSelect, eventPointSelect, attributeCategorySelect, roles }
 }
 export default connect(mapStateToProps)(Details)

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table } from 'antd'
+import { Button, Space, Card, message, Table } from 'antd'
 import { connect } from 'react-redux'
 import { getEnumMap } from '../../FeatureClassify/TableList'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -278,6 +278,9 @@ const DetailsView = (props) => {
             historyType="FEATURE"
             ruleNo={details?.fname}
             onCompile={onCompile}
+            configName={details?.fname}
+            configDesc={details?.desc}
+            configRemark={details?.remark}
             needDSLConvert={needDSLConvert}
             onDSLConvertChange={setNeedDSLConvert}
             onGetCompileParams={onGetCompileParams}
