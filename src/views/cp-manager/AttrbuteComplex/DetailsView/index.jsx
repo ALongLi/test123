@@ -213,6 +213,7 @@ const DetailsView = (props) => {
           configDesc={details?.name}
           configRemark={details?.remark}
           eventPoint={details?.epNo}
+          configDataType={details?.dataType}
         />
       </Card>
       <CommonHistoryList

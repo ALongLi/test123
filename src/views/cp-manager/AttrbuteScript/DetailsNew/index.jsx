@@ -744,7 +744,8 @@ const Details = (props) => {
                   prevValues.attributeCode !== currentValues.attributeCode ||
                   prevValues.attributeName !== currentValues.attributeName ||
                   prevValues.remark !== currentValues.remark ||
-                  prevValues.epNo !== currentValues.epNo
+                  prevValues.epNo !== currentValues.epNo ||
+                  prevValues.attributeDataType !== currentValues.attributeDataType
                 }
                 noStyle>
                 {({ getFieldValue }) => {
@@ -752,6 +753,7 @@ const Details = (props) => {
                   const attributeName = getFieldValue('attributeName')
                   const remark = getFieldValue('remark')
                   const epNo = getFieldValue('epNo')
+                  const attributeDataType = getFieldValue('attributeDataType')
 
                   return (
                     <FormItem
@@ -774,6 +776,7 @@ const Details = (props) => {
                         configDesc={attributeName}
                         configRemark={remark}
                         eventPoint={epNo}
+                        configDataType={attributeDataType}
                         needDSLConvert={needDSLConvert}
                         onDSLConvertChange={setNeedDSLConvert}
                         onGetCompileParams={onGetCompileParams}
@@ -844,13 +847,15 @@ const Details = (props) => {
                             prevValues.attributeCode !== currentValues.attributeCode ||
                             prevValues.attributeName !== currentValues.attributeName ||
                             prevValues.remark !== currentValues.remark ||
-                            prevValues.epNo !== currentValues.epNo
+                            prevValues.epNo !== currentValues.epNo ||
+                            prevValues.attributeDataType !== currentValues.attributeDataType
                           }>
                           {(formInstance) => {
                             const attributeCode = formInstance.getFieldValue('attributeCode')
                             const attributeName = formInstance.getFieldValue('attributeName')
                             const remark = formInstance.getFieldValue('remark')
                             const epNo = formInstance.getFieldValue('epNo')
+                            const attributeDataType = formInstance.getFieldValue('attributeDataType')
 
                             return (
                               <FormItem name={[f.name, 'valueScript']}>
@@ -871,6 +876,7 @@ const Details = (props) => {
                                   configDesc={attributeName}
                                   configRemark={remark}
                                   eventPoint={epNo}
+                                  configDataType={attributeDataType}
                                   needDSLConvert={needDSLConvert}
                                   onDSLConvertChange={setNeedDSLConvert}
                                   onGetCompileParams={onGetCompileParams}

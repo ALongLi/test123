@@ -687,13 +687,15 @@ const Details = (props) => {
             shouldUpdate={(prevValues, currentValues) =>
               prevValues.fname !== currentValues.fname ||
               prevValues.desc !== currentValues.desc ||
-              prevValues.remark !== currentValues.remark
+              prevValues.remark !== currentValues.remark ||
+              prevValues.dataType !== currentValues.dataType
             }
             noStyle>
             {({ getFieldValue }) => {
               const fname = getFieldValue('fname')
               const desc = getFieldValue('desc')
               const remark = getFieldValue('remark')
+              const dataType = getFieldValue('dataType')
 
               return (
                 <FormItem
@@ -711,6 +713,7 @@ const Details = (props) => {
                     configName={fname}
                     configDesc={desc}
                     configRemark={remark}
+                    configDataType={dataType}
                     needDSLConvert={needDSLConvert}
                     onDSLConvertChange={setNeedDSLConvert}
                     onGetCompileParams={onGetCompileParams}

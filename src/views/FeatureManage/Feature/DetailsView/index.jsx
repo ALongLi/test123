@@ -281,6 +281,7 @@ const DetailsView = (props) => {
             configName={details?.fname}
             configDesc={details?.desc}
             configRemark={details?.remark}
+            configDataType={details?.dataType}
             needDSLConvert={needDSLConvert}
             onDSLConvertChange={setNeedDSLConvert}
             onGetCompileParams={onGetCompileParams}

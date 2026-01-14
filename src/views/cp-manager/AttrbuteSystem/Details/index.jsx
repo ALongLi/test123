@@ -423,13 +423,15 @@ const Details = (props) => {
             shouldUpdate={(prevValues, currentValues) =>
               prevValues.attributeCode !== currentValues.attributeCode ||
               prevValues.attributeName !== currentValues.attributeName ||
-              prevValues.remark !== currentValues.remark
+              prevValues.remark !== currentValues.remark ||
+              prevValues.attributeDataType !== currentValues.attributeDataType
             }
             noStyle>
             {({ getFieldValue }) => {
               const attributeCode = getFieldValue('attributeCode')
               const attributeName = getFieldValue('attributeName')
               const remark = getFieldValue('remark')
+              const attributeDataType = getFieldValue('attributeDataType')
 
               return (
                 <FormItem
@@ -453,6 +455,7 @@ const Details = (props) => {
                     configName={attributeCode}
                     configDesc={attributeName}
                     configRemark={remark}
+                    configDataType={attributeDataType}
                   />
                 </FormItem>
               )

@@ -436,6 +436,7 @@ export default function CodeEditor(props) {
     configDesc = '', // 配置描述
     configRemark = '', // 配置备注
     eventPoint = '', // CP点
+    configDataType = '', // 配置数据类型
     needDSLConvert = false,
     onDSLConvertChange,
     onGetCompileParams, // 获取编译参数的函数，用于一键转DSL
@@ -603,6 +604,7 @@ export default function CodeEditor(props) {
     configRemark,
     eventPoint,
     userSceneConfigType,
+    configDataType,
     userId: currentUserId,
   })
 

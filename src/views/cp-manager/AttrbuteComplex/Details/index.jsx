@@ -420,7 +420,8 @@ const Details = (props) => {
               prevValues.code !== currentValues.code ||
               prevValues.name !== currentValues.name ||
               prevValues.remark !== currentValues.remark ||
-              prevValues.epNo !== currentValues.epNo
+              prevValues.epNo !== currentValues.epNo ||
+              prevValues.dataType !== currentValues.dataType
             }
             noStyle>
             {({ getFieldValue }) => {
@@ -428,6 +429,7 @@ const Details = (props) => {
               const name = getFieldValue('name')
               const remark = getFieldValue('remark')
               const epNo = getFieldValue('epNo')
+              const dataType = getFieldValue('dataType')
 
               return (
                 <FormItem
@@ -448,6 +450,7 @@ const Details = (props) => {
                     configDesc={name}
                     configRemark={remark}
                     eventPoint={epNo}
+                    configDataType={dataType}
                   />
                 </FormItem>
               )

@@ -212,6 +212,7 @@ const DetailsView = (props) => {
             configName={details?.attributeCode}
             configDesc={details?.attributeName}
             configRemark={details?.remark}
+            configDataType={details?.attributeDataType}
           />
         </Card>
 
