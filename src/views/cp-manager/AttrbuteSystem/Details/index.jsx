@@ -114,7 +114,7 @@ const Details = (props) => {
   }
   // 模糊查询属性字典 --end
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
@@ -398,24 +398,43 @@ const Details = (props) => {
         </Card>
         <Card title="脚本信息">
           <FormItem
-            label=""
-            name="valueScript"
-            {...formItemLayout2}
-            rules={[{ required: true, message: '请输入脚本信息' }]}>
-            <CodeEditor
-              side={{
-                dataSource: dataSource,
-                width: 404,
-                showTags: isTeant
-                  ? [false, true, false, false, false]
-                  : [true, true, false, true, false], //系统属性不能调系统属性，去掉这两列
-              }}
-              onCompile={onCompile}
-              onTest={onTest}
-              historyType="STANDARD_ATTRIBUTE"
-              originalScript={details?.valueScript}
-              ruleNo={details?.code}
-            />
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.attributeCode !== currentValues.attributeCode ||
+              prevValues.attributeName !== currentValues.attributeName ||
+              prevValues.remark !== currentValues.remark
+            }
+            noStyle>
+            {({ getFieldValue }) => {
+              const attributeCode = getFieldValue('attributeCode')
+              const attributeName = getFieldValue('attributeName')
+              const remark = getFieldValue('remark')
+
+              return (
+                <FormItem
+                  label=""
+                  name="valueScript"
+                  {...formItemLayout2}
+                  rules={[{ required: true, message: '请输入脚本信息' }]}>
+                  <CodeEditor
+                    side={{
+                      dataSource: dataSource,
+                      width: 404,
+                      showTags: isTeant
+                        ? [false, true, false, false, false]
+                        : [true, true, false, true, false], //系统属性不能调系统属性，去掉这两列
+                    }}
+                    onCompile={onCompile}
+                    onTest={onTest}
+                    historyType="SYSTEM_ATTRIBUTE"
+                    originalScript={details?.valueScript}
+                    ruleNo={details?.code}
+                    configName={attributeCode}
+                    configDesc={attributeName}
+                    configRemark={remark}
+                  />
+                </FormItem>
+              )
+            }}
           </FormItem>
           {type === 'edit' && (
             <Row gutter={16}>

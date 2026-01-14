@@ -32,6 +32,8 @@ import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
 import ProForm from '@ant-design/pro-form'
 import RenderTitle from './RenderTitle'
 import { intersection } from 'lodash-es'
+import queryString from 'query-string'
+
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -175,7 +177,7 @@ export default function Index(props) {
     finalRiskDomain,
   } = props
   // const [details, setDetail] = useState(props.details)
-
+  const querystr=queryString.parse(location.search)
   propertiesMap = properties
   const ruleFormRef = useRef()
   const treeDataRef = useRef()
@@ -208,7 +210,7 @@ export default function Index(props) {
   const [treeData, setTreeData] = useState({ sync: [], async: [] })
   const [domainsTreeData, setDomainsTreeData] = useState([])
   const [noDomainAuth, setNoDomainAuth] = useState(false)
-  const [execEngine, setExecEngine] = useState('sync') //切换正式sync、观察async标识, 默认正式
+  const [execEngine, setExecEngine] = useState(querystr.simId?'async':'sync') //切换正式sync、观察async标识, 仿真过来的默认async,其它默认正式
   const [ruleHit, setRuleHit] = useState('hit') //切换全部all、选中标识hit, 默认命中
   // const [isModalVisible, setIsModalVisible] = useState(false)
   const [graphNodeObj, setGraphNodeObj] = useSetState({
@@ -986,7 +988,8 @@ export default function Index(props) {
       async: aSyncdata[0]?.key,
     })
     //end
-    setNode(syncdata[0])
+    const nodedata=execEngine=='sync'?syncdata[0]:aSyncdata[0] 
+    setNode(nodedata)
     nodeRef.current = {
       nodeData: syncdata[0],
       currentSelectDomain: initialDomain, //记录当前节点所在的风险域和正式/观察
@@ -1007,6 +1010,7 @@ export default function Index(props) {
           <Segmented
             options={segmentedOpt}
             className="segmented_content"
+            defaultValue={execEngine}
             onChange={(value) => {
               if (dtKey[value]) {
                 const curNode = findTreeNode(

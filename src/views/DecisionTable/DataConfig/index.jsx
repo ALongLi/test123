@@ -32,6 +32,7 @@ export default function DetailsView(props) {
   const [editableKeys, setEditableRowKeys] = useState([])
   const [delList, setDelList] = useState([])
   const [dataSource, setDataSource] = useState(() => [])
+  const [allDataSource, setAllDataSource] = useState(() => []) // 完整数据源，用于提交
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
 
   const [checkOutput, setCheckOutput] = useState(fields[0].name)
@@ -40,6 +41,7 @@ export default function DetailsView(props) {
     return {
       title: param.name,
       dataIndex: param.name,
+      width: 120,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
@@ -54,6 +56,7 @@ export default function DetailsView(props) {
       title: param.name,
       dataIndex: param.name,
       hideInSearch: true,
+      width: 120,
       render: (text) => text.toString(),
 
       // formItemProps: (form, { rowIndex }) => {
@@ -80,6 +83,7 @@ export default function DetailsView(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
+      fixed: 'right',
       render: (text, record, _, action) => [
         <a
           key="editable"
@@ -92,10 +96,13 @@ export default function DetailsView(props) {
           key="delete"
           onClick={() => {
             if (record.dataId) {
-              setDelList([...delList, record.dataId])
+              setDelList((prev) => [...prev, record.dataId])
             }
-            setDataSource(
-              dataSource.filter((item) => item.decisionTable$Id !== record.decisionTable$Id)
+            setDataSource((prev) =>
+              prev.filter((item) => item.decisionTable$Id !== record.decisionTable$Id)
+            )
+            setAllDataSource((prev) =>
+              prev.filter((item) => item.decisionTable$Id !== record.decisionTable$Id)
             )
           }}>
           删除
@@ -108,14 +115,16 @@ export default function DetailsView(props) {
    * @param {string} id
    */
   const onDelete = (idList) => {
-    setDelList([...delList, ...idList])
-    setDataSource(dataSource.filter((item) => !idList.includes(item.decisionTable$Id)))
+    setDelList((prev) => [...prev, ...idList])
+    setDataSource((prev) => prev.filter((item) => !idList.includes(item.decisionTable$Id)))
+    setAllDataSource((prev) => prev.filter((item) => !idList.includes(item.decisionTable$Id)))
 
     // submit(delList)
   }
 
   const handleFileChange = (data) => {
-    setDataSource([...dataSource, ...data])
+    setDataSource((prev) => [...prev, ...data])
+    setAllDataSource((prev) => [...prev, ...data])
     setImportVisible(false)
   }
 
@@ -124,7 +133,7 @@ export default function DetailsView(props) {
    * @param {Object} values
    */
   const submit = async (delList = []) => {
-    const data = dataSource.map((item) => {
+    const data = allDataSource.map((item) => {
       params.map(({ name }) => ({ [name]: item[name] }))
       return {
         dataId: item.dataId,
@@ -138,7 +147,7 @@ export default function DetailsView(props) {
         }, {}),
       }
     })
-    console.log({ dataSource, data })
+    console.log({ allDataSource, data })
 
     let matrixData = {}
     if (tabKey == 2) {
@@ -246,18 +255,42 @@ export default function DetailsView(props) {
                   version: ruleVersion,
                 }
                 delete relParams.current
-                const { body } = await queryData(relParams)
-                const formatData = body?.map((item) => ({
-                  ...item,
-                  decisionTable$Id: item.dataId,
-                  ...Object.assign({}, item.params, item.outputs),
-                }))
-
-                setDataSource(formatData)
-                return {
-                  data: formatData || [],
-                  success: true,
-                  total: 0,
+                
+                // 检查是否有搜索条件
+                const hasSearchParams = Object.keys(formatParam).length > 0
+                
+                if (!hasSearchParams) {
+                  // 无搜索条件，重新加载完整数据
+                  const { body } = await queryData(relParams)
+                  const formatData = body?.map((item) => ({
+                    ...item,
+                    decisionTable$Id: item.dataId,
+                    ...Object.assign({}, item.params, item.outputs),
+                  }))
+                  
+                  setDataSource(formatData)
+                  setAllDataSource(formatData) // 保存完整数据
+                  return {
+                    data: formatData || [],
+                    success: true,
+                    total: 0,
+                  }
+                } else {
+                  // 有搜索条件，从完整数据源中过滤
+                  const filteredData = allDataSource.filter((item) => {
+                    return Object.keys(formatParam).every((key) => {
+                      const itemValue = item[key]?.toString() || ''
+                      const searchValue = formatParam[key]?.toString() || ''
+                      return itemValue.includes(searchValue)
+                    })
+                  })
+                  
+                  setDataSource(filteredData)
+                  return {
+                    data: filteredData || [],
+                    success: true,
+                    total: 0,
+                  }
                 }
               }}
               tableAlertRender={false}
@@ -311,19 +344,29 @@ export default function DetailsView(props) {
                     }
                   : false
               }
-              search={
-                type == 'edit'
-                  ? false
-                  : {
-                      defaultCollapsed: false,
-                      labelWidth: 'auto',
-                      optionRender: (searchConfig, formProps, dom) => {
-                        return dom
-                      },
-                    }
-              }
+              search={{
+                defaultCollapsed: false,
+                labelWidth: 'auto',
+                optionRender: (searchConfig, formProps, dom) => {
+                  return dom
+                },
+              }}
               value={dataSource}
-              onChange={setDataSource}
+              onChange={(newDataSource) => {
+                setDataSource((prevDataSource) => {
+                  // 同步更新完整数据源（新增行的情况）
+                  const newIds = newDataSource.map(item => item.decisionTable$Id)
+                  const oldIds = prevDataSource.map(item => item.decisionTable$Id)
+                  const addedIds = newIds.filter(id => !oldIds.includes(id))
+                  
+                  if (addedIds.length > 0) {
+                    const addedItems = newDataSource.filter(item => addedIds.includes(item.decisionTable$Id))
+                    setAllDataSource((prev) => [...prev, ...addedItems])
+                  }
+                  
+                  return newDataSource
+                })
+              }}
               editable={{
                 type: 'multiple',
                 editableKeys,
@@ -335,6 +378,25 @@ export default function DetailsView(props) {
                 // onCancel: handleCancel,
                 onValuesChange: (record, recordList) => {
                   setDataSource(recordList)
+                  // 同步更新完整数据源（编辑和新增行的情况）
+                  setAllDataSource((prevAllDataSource) => {
+                    const allIds = prevAllDataSource.map(item => item.decisionTable$Id)
+                    const updatedAll = prevAllDataSource.map(item => {
+                      const updatedItem = recordList.find(r => r.decisionTable$Id === item.decisionTable$Id)
+                      return updatedItem || item
+                    })
+                    
+                    // 添加新增的行（不在 allDataSource 中的）
+                    const newItems = recordList.filter(item => !allIds.includes(item.decisionTable$Id))
+                    return [...updatedAll, ...newItems]
+                  })
+                },
+                onDelete: (key, row) => {
+                  // 编辑态中的删除操作也要同步到完整数据源
+                  if (row.dataId) {
+                    setDelList((prev) => [...prev, row.dataId])
+                  }
+                  setAllDataSource((prev) => prev.filter((item) => item.decisionTable$Id !== key))
                 },
                 actionRender: (row, config, defaultDoms) => {
                   return [defaultDoms.delete]
@@ -346,7 +408,7 @@ export default function DetailsView(props) {
             <TabPane tab="矩阵模式" key="2">
               {tabKey == 2 && (
                 <MatrixTable
-                  dataSource={dataSource.filter((item) => item?.params)}
+                  dataSource={allDataSource.filter((item) => item?.params)}
                   params={params}
                   fields={fields}
                   onRef={onRef}

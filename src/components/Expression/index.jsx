@@ -32,7 +32,7 @@ import './index.ctc.css'
 // const { Option } = Select
 const { Title } = Typography
 export const Expression = (props) => {
-  let { title, name, layout, value, onChange, type = 'edit' } = props
+  let { title, name, layout, value, onChange, type = 'edit', required = false } = props
 
   const formItemLayout = getDefaultLayout(layout)
   const formItemLayoutWithOutLabel = getDefaultLayoutWithOutLabel(formItemLayout)
@@ -46,13 +46,25 @@ export const Expression = (props) => {
         </>
       )}
 
-      <Form.List name={`${name}_condition`} initialValue={value?.conditions || []}>
+      <Form.List
+        name={`${name}_condition`}
+        initialValue={value?.conditions || []}
+        rules={[
+          {
+            validator: async (_, names) => {
+              if (required && (!names || names.length < 1)) {
+                return Promise.reject(new Error('请至少添加一个自定义转发条件'))
+              }
+            },
+          },
+        ]}>
         {(fields, { add, remove }, { errors }) => (
           <>
             {fields.map((field, index) => (
               <Form.Item
                 key={field.key}
                 label={index === 0 ? '条件' : ''}
+                required={required && index === 0}
                 style={{ marginBottom: '10px' }}
                 {...formItemLayoutWithOutLabel}
                 {...(index === 0 ? formItemLayout : formItemLayoutWithOutLabel)}>
@@ -105,13 +117,17 @@ export const Expression = (props) => {
         )}
       </Form.List>
 
-      <Form.Item label="运算" {...formItemLayout}>
+      <Form.Item label="运算" required={required} {...formItemLayout}>
         <div className="operation-row">
           <Form.Item
             name={`${name}_expr`}
             validateTrigger={['onChange', 'onBlur']}
             initialValue={value?.expr || ''}
             rules={[
+              {
+                required: required,
+                message: '请输入运算表达式',
+              },
               {
                 validator: (rule, val, callback) => checkExpr(rule, val, callback, value),
               },

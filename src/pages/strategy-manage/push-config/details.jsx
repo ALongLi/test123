@@ -56,6 +56,7 @@ const Details = (props) => {
   const [formHandlerTip] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formWideTable] = Form.useForm() // 实时宽表
+  const [formIvr] = Form.useForm() // IVR外呼
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -63,6 +64,7 @@ const Details = (props) => {
     editableKeysEmail: [],
     editableKeysCounter: [],
     editableKeysHandlerTip: [],
+    editableKeysIvr: [],
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
@@ -77,6 +79,7 @@ const Details = (props) => {
       dataSourceWIDETABLE = [],
       dataSourceAutoMatic = [],
       dataSourceHandlerTip = [],
+      dataSourceIvr = [],
     } = dataSource
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
@@ -110,6 +113,9 @@ const Details = (props) => {
 
     if (dataSourceHandlerTip.length > 0) {
       arr.push('PROCESS_TIPS')
+    }
+    if (dataSourceIvr.length > 0) {
+      arr.push('IVR_OUTBOUND_CALL')
     }
     return arr
   })
@@ -155,6 +161,7 @@ const Details = (props) => {
           dataSourceWorkOrder,
           dataSourceAutoMatic = [],
           dataSourceHandlerTip = [],
+          dataSourceIvr = [],
         } = dataSource
         // 推送实时宽表
         if (dataSourceWIDETABLE.length > 0) {
@@ -188,6 +195,9 @@ const Details = (props) => {
         }
         if (dataSourceHandlerTip.length > 0) {
           arr.push('PROCESS_TIPS')
+        }
+        if (dataSourceIvr.length > 0) {
+          arr.push('IVR_OUTBOUND_CALL')
         }
         setActionsType(arr)
       }
@@ -260,6 +270,9 @@ const Details = (props) => {
     // 处理提示
     if (actionsType.includes('PROCESS_TIPS')) {
       await formHandlerTip.validateFields()
+    }
+    if (actionsType.includes('IVR_OUTBOUND_CALL')) {
+      await formIvr.validateFields()
     }
 
     await handleSubmit(values)
@@ -366,6 +379,7 @@ const Details = (props) => {
                     formWideTable={formWideTable}
                     formWorkOrder={formWorkOrder}
                     formHandlerTip={formHandlerTip}
+                    formIvr={formIvr}
                   />
                 </FormItem>
               )}

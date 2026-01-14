@@ -541,9 +541,9 @@ export default class Verify {
         }
         // 主要是给路由、default类型节点做的
         const checkMustHaveSibling = () => {
-          const leftNodeType_mustHave_siblingNodeRuleTypes = leftNodeType_siblingNodeRule
-            ?.filter((item) => item.limit[0] > 0)
-            ?.map((item) => item.type)
+        const leftNodeType_mustHave_siblingNodeRuleTypes = leftNodeType_siblingNodeRule
+          ?.filter((item) => item.limit?.[0] > 0)
+          ?.map((item) => item.type)
           const notHasNodeType = leftNodeType_mustHave_siblingNodeRuleTypes?.filter(
             (item) => !leftNodeTypes.includes(item)
           )
