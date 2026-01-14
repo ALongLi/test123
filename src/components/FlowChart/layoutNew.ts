@@ -652,6 +652,7 @@ export default class Layout {
       if (ieEdge) {
         cell.setData({
           lineStroke: cell.getAttrs()?.line.stroke,
+          isHighLight: true,
         })
         cell.attr('line/stroke', borderColor || 'red')
       } else {
@@ -672,6 +673,10 @@ export default class Layout {
       const ieEdge = this.graphRef.isEdge(cell)
       if (ieEdge) {
         const { lineStroke } = cell.getData<IEdgeData>()
+        cell.setData({
+          lineStroke: lineStroke,
+          isHighLight: false,
+        })
         cell.attr('line/stroke', lineStroke)
         return
       }

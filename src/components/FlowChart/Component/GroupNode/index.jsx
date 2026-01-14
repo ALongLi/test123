@@ -15,8 +15,22 @@ function Index(props) {
   const {busiData,nodeData} = node.getData()
   //  const originalSize=size  //原始尺寸，收缩后再展开时，恢复用
   const [collapsed, setCollapsed] = useState(collapsedVal)
+  const edges=flowRef._graphRef.getEdges()
+  //这些是高亮的ID
+  const getHilightIds=()=>{
+    let ids=[]
+    const edgeHight=edges.filter((item)=>{ 
+      const data=item.getData()
+      if(data.isHighLight==true){
+        return true
+      }
+      return false
+    }).map((item)=>{ return item.id })
+    ids=[...edgeHight]
+    return Array.from(new Set(ids))
+  }
+  const hilightIds=getHilightIds()
   const toggleCollapse = () => {
-    debugger
     console.log(node)
     node.setProp('isCollapsed', !collapsed)
     setCollapsed(!collapsed)
@@ -38,7 +52,6 @@ function Index(props) {
         }
         graphRef.removeEdge(item.id) //展开时，把框选上的边删除
       })
-      const edges=flowRef._graphRef.getEdges()
       const outInEdge=getAllOutAndInEdges()
       selectInAndOut.source.forEach((item)=>{
         //判断是否有入度线
@@ -72,7 +85,13 @@ function Index(props) {
       })
       //点了按钮成展开，用原始尺寸填充
       node.setProp('size', { ...busiData.originalSize })
-      
+      if(hilightIds.length>0){
+        //展开时，把高亮的节点再高亮下
+        flowRef.highlight(hilightIds, {
+          borderColor: '#fe941b',
+        })
+      }
+
 
     } else {
       //当前是false，即展开状态，点击后变收缩
