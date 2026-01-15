@@ -1,7 +1,7 @@
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { deleteConfigById, enableConfig, getList } from '@/services/graph-config'
+import { deleteConfigById, enableConfig, getList,batchDeleteConfig } from '@/services/graph-config'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -152,7 +152,7 @@ export default function Index(props) {
 
 
   /**
-   * 删除
+   * 批量删除
    */
   const onDelete = () => {
     Modal.confirm({
@@ -162,7 +162,9 @@ export default function Index(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let res = await deleteConfigById(selectedRowKeys)
+        let res = await batchDeleteConfig({
+          configIds: selectedRowKeys
+        })
         if (res.code === '0') {
           message.success(res.message || '删除成功')
           actionRef.current.reload()
