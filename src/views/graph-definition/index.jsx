@@ -1,7 +1,7 @@
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { del, enable, getList } from '@/services/graph-config'
+import { deleteConfigById, enableConfig, getList } from '@/services/graph-config'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -168,7 +168,7 @@ export default function Index(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = async (val) => {
-    let res = await enable({
+    let res = await enableConfig({
       ...val,
       enable: batchType === 'online' ? true : false,
       graphServiceNos: selectedRowKeys,
@@ -197,7 +197,7 @@ export default function Index(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let res = await del(selectedRowKeys)
+        let res = await deleteConfigById(selectedRowKeys)
         if (res.code === '0') {
           message.success(res.message || '删除成功')
           actionRef.current.reload()

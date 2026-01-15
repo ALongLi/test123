@@ -1,7 +1,7 @@
 /*
  * @Author: binbinyu
  * @Date: 2026-01-08
- * @LastEditTime: 2026-01-08 14:17:04
+ * @LastEditTime: 2026-01-15 11:47:22
  * @LastEditors: binbinyu
  * @Description: 图配置服务
  */
@@ -9,7 +9,7 @@
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 // import { connect } from 'react-redux'
-import TableList from '@/views/DecisionTable'
+import TableList from '@/views/graph-query'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = [''] //菜单权限所用字段
