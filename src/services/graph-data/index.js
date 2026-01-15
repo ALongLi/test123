@@ -2,82 +2,117 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-09 15:05:42
- * @FilePath: \cloudweb\src\services\graph-config\index.js
+ * @LastEditTime: 2026-01-15 15:30:00
+ * @FilePath: \cloudweb\src\services\graph-data\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
  */
 /**
- * 图配置服务相关接口
+ * 图数据服务相关接口
  */
 import { get, post } from '@/config/request'
 
-// 图配置服务列表
-export function getList(param) {
+// 查询图数据提列表
+export function queryData(param) {
   return post({
-    url: 'graphAdmin/config/list',
+    url: 'graphAdmin/data/query',
     param,
   })
 }
 
-// 图配置服务保存
-export function saveConfig(param) {
+// 查询此类型此值的点，关联的根节点列表
+export function queryRootNodes(param) {
   return post({
-    url: 'graphAdmin/config/save',
-    param,
-    showMsg: false,
-    loading: true,
-  })
-}
-// 发布图配置
-export function publishConfig(param) {
-  return post({
-    url: 'graphAdmin/config/publish',
-    param,
-  })
-}
-// 图配置历史列表
-export function historyList(param) {
-  return post({
-    url: 'graphAdmin/config/history/list',
-    param,
-  })
-}
-// 图配置服务启用/禁用
-export function enableConfig(param) {
-  return post({
-    url: 'graphAdmin/config/enable',
+    url: 'graphAdmin/data/query/root-nodes',
     param,
   })
 }
 
-// 图配置服务批量删除
-export function batchDeleteConfig(param) {
+// 标记样本节点
+export function markSample(param) {
   return post({
-    url: 'graphAdmin/config/delete/batch',
+    url: 'graphAdmin/data/mark/sample',
     param,
   })
 }
-// 图配置 单个删除
-export function deleteConfigById(param) {
+
+// 人工录入图数据
+export function importData(param) {
+  return post({
+    url: 'graphAdmin/data/import',
+    param,
+  })
+}
+
+// Excel批量录入图数据
+export function importExcel(param) {
+  return post({
+    url: 'graphAdmin/data/import/excel',
+    param,
+  })
+}
+
+// 批量录入图数据
+export function importBatch(param) {
+  return post({
+    url: 'graphAdmin/data/import/batch',
+    param,
+  })
+}
+
+// 删除根节点及其下所有叶子节点
+export function deleteRoot(param) {
+  return post({
+    url: 'graphAdmin/data/delete/root',
+    param,
+  })
+}
+
+// 删除叶子节点及其关联关系
+export function deleteLeaf(param) {
+  return post({
+    url: 'graphAdmin/data/delete/leaf',
+    param,
+  })
+}
+
+// 查询此根节点下，所有叶子节点的个数
+export function queryLeafCount(param) {
   return get({
-    url: `graphAdmin/config/delete`,
+    url: 'graphAdmin/data/query/leaf-count',
     param,
   })
 }
 
-// 获取图配置
-export function getConfigById(configId) {
+// 查询此根节点下，各类型叶子节点及对应个数及详情
+export function queryLeafCountByType(param) {
   return get({
-    url: `graphAdmin/config/get/${configId}`,
-    showMsg: true,
+    url: 'graphAdmin/data/query/leaf-count-by-type',
+    param,
   })
 }
 
-// 获取图历史配置
-export function getConfigHistoryById(configId, version) {
+// 查询此configId下，所有标签数据
+export function queryLabelData(param) {
   return get({
-    url: `graphAdmin/config/get/${configId}/${version}`,
+    url: 'graphAdmin/data/query/label-data',
+    param,
+  })
+}
+
+// 下载模板
+export function exportTemplate(param) {
+  return get({
+    url: 'graphAdmin/data/export',
+    param,
+  })
+}
+
+// 查询图数据详情
+export function getDataDetail(param) {
+  return get({
+    url: 'graphAdmin/data/detail',
+    param,
   })
 }
 

@@ -2,6 +2,7 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { deleteConfigById, enableConfig, getList } from '@/services/graph-config'
+import { queryData, queryRootNodes, markSample, importData, importExcel, importBatch, deleteData, queryLeafCount, queryLeafCountByType, queryLabelData } from '@/services/graph-data'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -9,6 +10,8 @@ import { Button, message, Modal } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState } from 'react'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
+import { field } from '@antv/g2/lib/mark/utils'
+import { field_types } from '@/components/Condition/service'
 
 export default function Index(props) {
   const { goto, roles } = props
@@ -27,6 +30,7 @@ export default function Index(props) {
       title: '图配置服务编号',
       dataIndex: 'graphServiceNo',
       width: 200,
+      
     },
     {
       title: '图配置服务描述',
@@ -43,12 +47,20 @@ export default function Index(props) {
       },
     },
     {
-      title: '状态',
-      dataIndex: 'draftEnable',
+      title: '团ID',
+      dataIndex: 'configId',
       hideInSearch: true,
-      render: (_, record) => {
-        return <CommonStatus record={record} />
-      },
+    },
+    
+    {
+      title: '介质名称',
+      dataIndex: 'rootNodeValue',
+      hideInSearch: true,
+    },
+    {
+      title: '介质值',
+      dataIndex: 'sampleLabel',
+      hideInSearch: true,
     },
     {
       title: '创建人',
@@ -131,60 +143,7 @@ export default function Index(props) {
     },
   ]
 
-  /**
-   * 批量添加到待验证清单
-   */
-  const handleBatchAddRelease = async () => {
-    const param = selectedRowKeys.map((item) => {
-      return {
-        ruleCartType: 'GRAPH_CONFIG',
-        ruleNo: item,
-      }
-    })
-    Modal.confirm({
-      title: '确认批量添加到待验证清单吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await batchAddRelease(param)
-        if (res.code === '0') {
-          message.success(`批量添加到待验证清单成功${res.body}`)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else {
-          close()
-        }
-      },
-    })
-  }
 
-  /**
-   * 批量申请上线/下线
-   */
-  const handleBatchONOFF = async (val) => {
-    let res = await enableConfig({
-      ...val,
-      enable: batchType === 'online' ? true : false,
-      graphServiceNos: selectedRowKeys,
-    })
-    if (res.code === '0') {
-      message.success(res.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    } else if (res.code == 1) {
-      message.warning(res?.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    }
-  }
 
   /**
    * 删除
@@ -221,15 +180,7 @@ export default function Index(props) {
     actionRef.current.reload()
   }, [])
 
-  const handleOnline = useCallback(() => {
-    setBatchType('online')
-    setBatchVisible(true)
-  }, [])
 
-  const handleOffline = useCallback(() => {
-    setBatchType('offline')
-    setBatchVisible(true)
-  }, [])
 
   return (
     <>
@@ -248,7 +199,7 @@ export default function Index(props) {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body } = await getList(relParams)
+          const { body } = await queryData(relParams)
 
           return {
             data: body?.data || [],
@@ -286,16 +237,7 @@ export default function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
-            arr.push(
-              <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
-                启用
-              </Button>,
-              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
-                禁用
-              </Button>
-            )
-          }
+         
           if (isCanOption(roles, ['nse_graph_config:delete', 'B00000103'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
@@ -303,16 +245,7 @@ export default function Index(props) {
               </Button>
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
-            arr.push(
-              <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待验证清单
-              </Button>
-            )
-          }
+         
           return arr
         }}
         options={{
@@ -323,13 +256,7 @@ export default function Index(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* 批量申请上线/下线 */}
-      <Apply
-        batchVisible={batchVisible}
-        batchType={batchType}
-        setBatchVisible={setBatchVisible}
-        handleBatchONOFF={handleBatchONOFF}
-      />
+    
     </>
   )
 }
