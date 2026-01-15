@@ -574,6 +574,7 @@ export default function CodeEditor(props) {
     editorInstance: editor,
     enabled: isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled, // 需要同时满足：金融租户、编辑器就绪、用户开启开关
     language,
+    codeType: needDSLConvert ? 'dsl' : 'java',
     onError: (error) => {
       console.error('自动补全错误:', error)
       clogging.custom({

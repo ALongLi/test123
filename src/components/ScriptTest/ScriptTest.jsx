@@ -72,7 +72,7 @@ export default function ModalTest(props) {
       expectResult: ``,
       result: '',
       isExpect: false,
-      testPlatform: 'CN',
+      testPlatform: 'CTRIP',
       contextParams:
         scriptInfo.dvType === 'MODEL'
           ? `{
@@ -113,7 +113,7 @@ export default function ModalTest(props) {
           expectResult: ``,
           result: '',
           isExpect: false,
-          testPlatform: 'CN',
+          testPlatform: 'CTRIP',
           contextParams:
             scriptInfo.dvType === 'MODEL'
               ? `{
@@ -147,7 +147,7 @@ export default function ModalTest(props) {
       dataIndex: 'testPlatform',
       width: '150px',
       renderFormItem: (item) => {
-        return <Radio.Group defaultValue={item.testPlatform} options={webSite.list} />
+        return <Radio.Group options={webSite.list} />
       },
     })
   }
