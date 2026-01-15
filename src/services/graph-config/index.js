@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-09 15:05:42
+ * @LastEditTime: 2026-01-15 17:10:28
  * @FilePath: \cloudweb\src\services\graph-config\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -78,6 +78,14 @@ export function getConfigById(configId) {
 export function getConfigHistoryById(configId, version) {
   return get({
     url: `graphAdmin/config/get/${configId}/${version}`,
+  })
+}
+
+// 获取介质列表
+export function getVertices(param) {
+  return get({
+    url: 'graphAdmin/config/getVertices',
+    param,
   })
 }
 
