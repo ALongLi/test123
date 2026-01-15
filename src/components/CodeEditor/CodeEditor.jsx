@@ -440,6 +440,7 @@ export default function CodeEditor(props) {
     needDSLConvert = false,
     onDSLConvertChange,
     onGetCompileParams, // 获取编译参数的函数，用于一键转DSL
+    showAICompletionButton = true, // 是否显示 AI 补全按钮
   } = props
   console.log('props', props)
   const { dataSource } = side
@@ -1264,7 +1265,7 @@ export default function CodeEditor(props) {
                 )}
 
                 {/* AI 代码补全开关 - 仅在金融租户且支持的编辑场景显示 */}
-                {isCodeCompletionEnabled && (
+                {isCodeCompletionEnabled && showAICompletionButton && (
                   <AuthWrapper auth={['B00000348']}>
                     <div className="btn-group ml8">
                       <Tooltip title="AI 代码补全（实验性功能）" placement="bottom">

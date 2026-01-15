@@ -214,6 +214,7 @@ const DetailsView = (props) => {
           configRemark={details?.remark}
           eventPoint={details?.epNo}
           configDataType={details?.dataType}
+          showAICompletionButton={false}
         />
       </Card>
       <CommonHistoryList

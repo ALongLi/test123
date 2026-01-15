@@ -320,6 +320,7 @@ const DetailsView = (props) => {
               configRemark={details?.remark}
               eventPoint={details?.epNo}
               configDataType={details?.attributeDataType}
+              showAICompletionButton={false}
               needDSLConvert={needDSLConvert}
               onDSLConvertChange={setNeedDSLConvert}
               onGetCompileParams={onGetCompileParams}
@@ -364,6 +365,7 @@ const DetailsView = (props) => {
                     configRemark={details?.remark}
                     eventPoint={details?.epNo}
                     configDataType={details?.attributeDataType}
+                    showAICompletionButton={false}
                     needDSLConvert={needDSLConvert}
                     onDSLConvertChange={setNeedDSLConvert}
                     onGetCompileParams={onGetCompileParams}

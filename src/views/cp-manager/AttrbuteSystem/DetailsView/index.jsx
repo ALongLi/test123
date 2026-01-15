@@ -213,6 +213,7 @@ const DetailsView = (props) => {
             configDesc={details?.attributeName}
             configRemark={details?.remark}
             configDataType={details?.attributeDataType}
+            showAICompletionButton={false}
           />
         </Card>
 
