@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-15 17:10:28
+ * @LastEditTime: 2026-01-15 20:22:36
  * @FilePath: \cloudweb\src\services\graph-config\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -20,6 +20,18 @@ export function getList(param) {
   })
 }
 
+//  获取所有运算符
+export function getAllOperators() {
+  return get({
+    url: `events/allOperators`,
+  })
+}
+//  获取类型运算符
+export function getOperatorsGroupByDataType() {
+  return get({
+    url: `events/dataTypeOperatorsMapping`,
+  })
+}
 // 图配置服务保存
 export function saveConfig(param) {
   return post({

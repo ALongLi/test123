@@ -2,6 +2,7 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { deleteConfigById, enableConfig, getList,batchDeleteConfig,getVertices } from '@/services/graph-config'
+import { getOperatorsGroupByDataType } from '@/services/graph-data'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -16,8 +17,24 @@ export default function Index(props) {
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [verticesList, setVerticesList] = useState([]) // 介质列表
-  const [customConditions, setCustomConditions] = useState([{ field: '', operator: '等于', value: '' }]) // 自定义条件列表
+  const [customConditions, setCustomConditions] = useState([{ field: '', operator: '', value: '' }]) // 自定义条件列表
   const [currentConfigId, setCurrentConfigId] = useState('') // 当前输入的configId
+  const [dataTypeOperatorsMap, setDataTypeOperatorsMap] = useState({}) // 按数据类型分组的运算符映射
+
+  // 获取运算符列表(按数据类型分组)
+  useEffect(() => {
+    const fetchOperators = async () => {
+      try {
+        const res = await getOperatorsGroupByDataType()
+        if (res.code === '0' && res.body) {
+          setDataTypeOperatorsMap(res.body)
+        }
+      } catch (error) {
+        console.error('获取运算符列表失败:', error)
+      }
+    }
+    fetchOperators()
+  }, [])
 
   // 监听configId变化,获取介质列表
   useEffect(() => {
@@ -25,7 +42,7 @@ export default function Index(props) {
       fetchVerticesList(currentConfigId)
     } else {
       setVerticesList([])
-      setCustomConditions([{ field: '', operator: '等于', value: '' }])
+      setCustomConditions([{ field: '', operator: '', value: '' }])
     }
   }, [currentConfigId])
 
@@ -56,9 +73,13 @@ export default function Index(props) {
   // 全选所有介质
   const handleSelectAll = () => {
     if (verticesList.length > 0) {
+      // 默认使用 STRING 类型的第一个运算符
+      console.log('dataTypeOperatorsMap',dataTypeOperatorsMap)
+      const stringOperators = dataTypeOperatorsMap.string || []
+      const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
       const allConditions = verticesList.map(vertex => ({
         field: vertex,
-        operator: '等于',
+        operator: defaultOperator,
         value: ''
       }))
       setCustomConditions(allConditions)
@@ -67,7 +88,7 @@ export default function Index(props) {
 
   // 清空所有条件
   const handleClearAll = () => {
-    setCustomConditions([{ field: '', operator: '等于', value: '' }])
+    setCustomConditions([{ field: '', operator: '', value: '' }])
   }
 
   const initColumns = [
@@ -129,11 +150,14 @@ export default function Index(props) {
                   value={customConditions.filter(c => c.field).map(c => c.field)}
                   onChange={(values) => {
                     if (values.length === 0) {
-                      setCustomConditions([{ field: '', operator: '等于', value: '' }])
+                      setCustomConditions([{ field: '', operator: '', value: '' }])
                     } else {
+                      // 默认使用 STRING 类型的第一个运算符
+                      const stringOperators = dataTypeOperatorsMap.STRING || []
+                      const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
                       const newConditions = values.map(value => {
                         const existing = customConditions.find(c => c.field === value)
-                        return existing || { field: value, operator: '等于', value: '' }
+                        return existing || { field: value, operator: defaultOperator, value: '' }
                       })
                       setCustomConditions(newConditions)
                     }
@@ -227,7 +251,7 @@ export default function Index(props) {
                     }}
                     onClick={() => {
                       const newConditions = customConditions.filter((_, i) => i !== index)
-                      setCustomConditions(newConditions.length > 0 ? newConditions : [{ field: '', operator: '等于', value: '' }])
+                      setCustomConditions(newConditions.length > 0 ? newConditions : [{ field: '', operator: '', value: '' }])
                     }}>
                     ×
                   </div>
@@ -251,12 +275,8 @@ export default function Index(props) {
                       }}
                       value={condition.operator}
                       onChange={(value) => handleConditionChange(index, 'operator', value)}
-                      options={[
-                        { label: '等于', value: '等于' },
-                        { label: '不等于', value: '不等于' },
-                        { label: '包含', value: '包含' },
-                        { label: '不包含', value: '不包含' }
-                      ]}
+                      options={dataTypeOperatorsMap.string || []}
+                      fieldNames={{ label: 'name', value: 'code' }}
                     />
                     <Input
                       placeholder="值"

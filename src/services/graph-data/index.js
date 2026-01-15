@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-15 15:30:00
+ * @LastEditTime: 2026-01-15 20:25:14
  * @FilePath: \cloudweb\src\services\graph-data\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -19,7 +19,18 @@ export function queryData(param) {
     param,
   })
 }
-
+//  获取所有运算符
+export function getAllOperators() {
+  return get({
+    url: `events/allOperators`,
+  })
+}
+//  获取类型运算符
+export function getOperatorsGroupByDataType() {
+  return get({
+    url: `events/dataTypeOperatorsMapping`,
+  })
+}
 // 查询此类型此值的点，关联的根节点列表
 export function queryRootNodes(param) {
   return post({
