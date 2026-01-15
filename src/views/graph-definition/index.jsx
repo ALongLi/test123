@@ -73,7 +73,7 @@ export default function Index(props) {
   // 全选所有介质
   const handleSelectAll = () => {
     if (verticesList.length > 0) {
-      // 默认使用 STRING 类型的第一个运算符
+      // 默认使用 string 类型的第一个运算符
       console.log('dataTypeOperatorsMap',dataTypeOperatorsMap)
       const stringOperators = dataTypeOperatorsMap.string || []
       const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
@@ -152,8 +152,8 @@ export default function Index(props) {
                     if (values.length === 0) {
                       setCustomConditions([{ field: '', operator: '', value: '' }])
                     } else {
-                      // 默认使用 STRING 类型的第一个运算符
-                      const stringOperators = dataTypeOperatorsMap.STRING || []
+                      // 默认使用 string 类型的第一个运算符
+                      const stringOperators = dataTypeOperatorsMap.string || []
                       const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
                       const newConditions = values.map(value => {
                         const existing = customConditions.find(c => c.field === value)
