@@ -4,7 +4,7 @@ import LinkButton from '@/components/LinkButton'
 import { deleteConfigById, enableConfig, getList,batchDeleteConfig,getVertices } from '@/services/graph-config'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
-import { ExclamationCircleOutlined, PlusOutlined, CloseOutlined } from '@ant-design/icons'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Input, Select, Space, Tag, Tooltip, message, Modal} from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
@@ -44,17 +44,6 @@ export default function Index(props) {
       console.error('获取介质列表失败:', error)
       setVerticesList([])
     }
-  }
-
-  // 添加自定义条件
-  const handleAddCondition = () => {
-    setCustomConditions([...customConditions, { field: '', operator: '等于', value: '' }])
-  }
-
-  // 删除自定义条件
-  const handleRemoveCondition = (index) => {
-    const newConditions = customConditions.filter((_, i) => i !== index)
-    setCustomConditions(newConditions.length > 0 ? newConditions : [{ field: '', operator: '等于', value: '' }])
   }
 
   // 更新自定义条件
@@ -120,71 +109,146 @@ export default function Index(props) {
           return <div style={{ color: '#999', fontSize: '12px' }}>暂无介质数据</div>
         }
 
-        // 渲染自定义条件
+        // 渲染介质列表
         return (
           <div style={{ width: '100%' }}>
-            <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              
-              <Space>
-                <a onClick={handleAddCondition}>+ 1 ...</a>
-                <a onClick={handleSelectAll}>全选</a>
-                <a onClick={handleClearAll}>清空</a>
-                <span style={{ color: '#999' }}>{customConditions.filter(c => c.field).length}/{verticesList.length}</span>
-              </Space>
-            </div>
-            <div style={{ 
-              display: 'grid', 
-              gridTemplateColumns: 'repeat(2, 1fr)', 
-              gap: '16px',
-              maxHeight: '400px',
-              overflowY: 'auto',
-              padding: '8px'
-            }}>
-              {customConditions.map((condition, index) => (
-                <div 
-                  key={index} 
-                  style={{ 
-                    border: '1px solid #d9d9d9', 
-                    borderRadius: '4px', 
-                    padding: '12px',
-                    position: 'relative',
-                    backgroundColor: '#fafafa'
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Select
+                  placeholder="请选择介质字段"
+                  style={{ flex: 1, maxWidth: '600px' }}
+                  options={verticesList.map((vertex, idx) => ({
+                    label: vertex,
+                    value: vertex,
+                    key: `${vertex}-${idx}`
+                  }))}
+                  showSearch
+                  allowClear
+                  mode="multiple"
+                  maxTagCount="responsive"
+                  value={customConditions.filter(c => c.field).map(c => c.field)}
+                  onChange={(values) => {
+                    if (values.length === 0) {
+                      setCustomConditions([{ field: '', operator: '等于', value: '' }])
+                    } else {
+                      const newConditions = values.map(value => {
+                        const existing = customConditions.find(c => c.field === value)
+                        return existing || { field: value, operator: '等于', value: '' }
+                      })
+                      setCustomConditions(newConditions)
+                    }
                   }}
-                >
-                  {customConditions.length > 1 && (
-                    <CloseOutlined 
-                      style={{ 
-                        position: 'absolute', 
-                        top: '8px', 
-                        right: '8px', 
-                        cursor: 'pointer',
-                        color: '#999'
-                      }} 
-                      onClick={() => handleRemoveCondition(index)}
-                    />
-                  )}
-                  <div style={{ marginBottom: 8 }}>
-                    <Select
-                      placeholder="请选择字段"
-                      style={{ width: '100%' }}
-                      value={condition.field || undefined}
-                      onChange={(value) => handleConditionChange(index, 'field', value)}
-                      showSearch
-                      allowClear
-                      filterOption={(input, option) =>
-                        (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                      }
-                      options={verticesList.map((vertex, idx) => ({
-                        label: vertex,
-                        value: vertex,
-                        key: `${vertex}-${idx}`
-                      }))}
-                    />
+                />
+                <Button
+                  type="link"
+                  size="small"
+                  onClick={handleSelectAll}
+                  style={{
+                    padding: '4px 8px',
+                    height: 'auto',
+                    fontSize: '12px',
+                    whiteSpace: 'nowrap',
+                  }}>
+                  全选
+                </Button>
+                <Button
+                  type="link"
+                  size="small"
+                  onClick={handleClearAll}
+                  style={{
+                    padding: '4px 8px',
+                    height: 'auto',
+                    fontSize: '12px',
+                    whiteSpace: 'nowrap',
+                  }}>
+                  清空
+                </Button>
+                <span style={{ fontSize: '12px', color: '#8c8c8c', whiteSpace: 'nowrap' }}>
+                  {customConditions.filter(c => c.field).length}/{verticesList.length}
+                </span>
+              </div>
+            </div>
+            <div
+              className="custom-conditions-container"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 350px))',
+                gap: '16px',
+                maxWidth: '100%',
+              }}>
+              {customConditions.filter(c => c.field).map((condition, index) => (
+                <div
+                  key={condition.field}
+                  style={{
+                    padding: '6px 16px',
+                    border: '1px solid #e8e8e8',
+                    borderRadius: '8px',
+                    backgroundColor: '#ffffff',
+                    position: 'relative',
+                    minHeight: '80px',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                    transition: 'all 0.3s ease',
+                    borderLeft: '4px solid #1890ff',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.12)'
+                    e.currentTarget.style.transform = 'translateY(-2px)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.06)'
+                    e.currentTarget.style.transform = 'translateY(0)'
+                  }}>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '8px',
+                      right: '8px',
+                      cursor: 'pointer',
+                      fontSize: '14px',
+                      color: '#bfbfbf',
+                      width: '24px',
+                      height: '24px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: '50%',
+                      transition: 'all 0.2s ease',
+                      backgroundColor: '#f5f5f5',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.target.style.backgroundColor = '#ff4d4f'
+                      e.target.style.color = '#fff'
+                      e.target.style.transform = 'scale(1.1)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.backgroundColor = '#f5f5f5'
+                      e.target.style.color = '#bfbfbf'
+                      e.target.style.transform = 'scale(1)'
+                    }}
+                    onClick={() => {
+                      const newConditions = customConditions.filter((_, i) => i !== index)
+                      setCustomConditions(newConditions.length > 0 ? newConditions : [{ field: '', operator: '等于', value: '' }])
+                    }}>
+                    ×
                   </div>
-                  <div style={{ marginBottom: 8 }}>
+                  <div
+                    style={{
+                      marginBottom: '12px',
+                      fontWeight: '600',
+                      paddingRight: '32px',
+                      fontSize: '14px',
+                      color: '#262626',
+                      lineHeight: '1.4',
+                    }}>
+                    {condition.field}
+                  </div>
+                  <Space.Compact style={{ width: '100%' }}>
                     <Select
-                      placeholder="请选择操作符"
-                      style={{ width: '100%' }}
+                      placeholder="操作符"
+                      style={{
+                        width: '35%',
+                        borderRadius: '6px 0 0 6px',
+                      }}
                       value={condition.operator}
                       onChange={(value) => handleConditionChange(index, 'operator', value)}
                       options={[
@@ -194,14 +258,17 @@ export default function Index(props) {
                         { label: '不包含', value: '不包含' }
                       ]}
                     />
-                  </div>
-                  <div>
                     <Input
-                      placeholder="请输入值"
+                      placeholder="值"
+                      style={{
+                        width: '65%',
+                        borderRadius: '0 6px 6px 0',
+                      }}
+                      allowClear
                       value={condition.value}
                       onChange={(e) => handleConditionChange(index, 'value', e.target.value)}
                     />
-                  </div>
+                  </Space.Compact>
                 </div>
               ))}
             </div>
