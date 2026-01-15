@@ -8,7 +8,6 @@ import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, message, Modal } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState } from 'react'
-import Apply from '../FeatureManage/Feature/Modal/Apply'
 
 export default function Index(props) {
   const { goto, roles } = props
@@ -16,11 +15,6 @@ export default function Index(props) {
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-
-  // 批量上下线
-  const [batchVisible, setBatchVisible] = useState(false)
-  const [batchType, setBatchType] = useState('')
-  // 批量上下线 --end
 
   const initColumns = [
     {
@@ -156,27 +150,6 @@ export default function Index(props) {
     })
   }
 
-  /**
-   * 批量申请上线/下线
-   */
-  const handleBatchONOFF = async (val) => {
-    let res = await enableConfig({
-      ...val,
-      enable: batchType === 'online' ? true : false,
-      configIds: selectedRowKeys,
-    })
-    if (res.code === '0') {
-      message.success(res.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    } else if (res.code == 1) {
-      message.warning(res?.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    }
-  }
 
   /**
    * 删除
@@ -213,15 +186,59 @@ export default function Index(props) {
     actionRef.current.reload()
   }, [])
 
-  const handleOnline = useCallback(() => {
-    setBatchType('online')
-    setBatchVisible(true)
-  }, [])
+  const handleOnline = useCallback(async () => {
+    Modal.confirm({
+      title: '确认启用吗?',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await enableConfig({
+          configIds: selectedRowKeys,
+          status: true,
+        })
+        if (res.code === '0') {
+          message.success(res.message || '启用成功')
+          actionRef.current.reload()
+          setSelectedRowKeys([])
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          actionRef.current.reload()
+          setSelectedRowKeys([])
+        } else {
+          close()
+        }
+      },
+    })
+  }, [selectedRowKeys])
 
-  const handleOffline = useCallback(() => {
-    setBatchType('offline')
-    setBatchVisible(true)
-  }, [])
+  const handleOffline = useCallback(async () => {
+    Modal.confirm({
+      title: '确认禁用吗?',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await enableConfig({
+          configIds: selectedRowKeys,
+          status: false,
+        })
+        if (res.code === '0') {
+          message.success(res.message || '禁用成功')
+          actionRef.current.reload()
+          setSelectedRowKeys([])
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          actionRef.current.reload()
+          setSelectedRowKeys([])
+        } else {
+          close()
+        }
+      },
+    })
+  }, [selectedRowKeys])
 
   return (
     <>
@@ -280,17 +297,31 @@ export default function Index(props) {
           let arr = []
           if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
             arr.push(
-              <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+              <Button key="show" 
+                disabled={selectedRowKeys.length === 0} 
+                onClick={handleOnline}
+                type="primary"
+                >
                 启用
               </Button>,
-              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+              <Button 
+                key="out" 
+                disabled={selectedRowKeys.length === 0} 
+                onClick={handleOffline}
+                style={{ backgroundColor: '#ff4d4f', color: '#fff', borderColor: '#ff4d4f' }}
+                >
                 禁用
               </Button>
             )
           }
           if (isCanOption(roles, ['nse_graph_config:delete', 'B00000103'])) {
             arr.push(
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button 
+                key="del" 
+                disabled={selectedRowKeys.length === 0} 
+                onClick={onDelete}
+                style={{ backgroundColor: '#fff', color: '#ff4d4f', borderColor: '#ff4d4f' }}
+                >
                 批量删除
               </Button>
             )
@@ -315,13 +346,6 @@ export default function Index(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* 批量申请上线/下线 */}
-      <Apply
-        batchVisible={batchVisible}
-        batchType={batchType}
-        setBatchVisible={setBatchVisible}
-        handleBatchONOFF={handleBatchONOFF}
-      />
     </>
   )
 }
