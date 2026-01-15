@@ -25,29 +25,21 @@ export default function Index(props) {
   const initColumns = [
     {
       title: '图配置服务编号',
-      dataIndex: 'graphServiceNo',
+      dataIndex: 'configId',
       width: 200,
     },
     {
       title: '图配置服务描述',
-      dataIndex: 'description',
+      dataIndex: 'desc',
       width: 200,
       ellipsis: true,
     },
     {
-      title: '介质',
-      dataIndex: 'clientId',
-      width: 150,
-      render: (text) => {
-        return text || 'clientId'
-      },
-    },
-    {
       title: '状态',
-      dataIndex: 'draftEnable',
+      dataIndex: 'status',
       hideInSearch: true,
-      render: (_, record) => {
-        return <CommonStatus record={record} />
+      render: (text) => {
+        return text || '-'
       },
     },
     {
@@ -57,7 +49,7 @@ export default function Index(props) {
     },
     {
       title: '创建时间',
-      dataIndex: 'createAt',
+      dataIndex: 'createTime',
       hideInSearch: true,
       valueType: 'dateTime',
     },
@@ -68,10 +60,10 @@ export default function Index(props) {
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updateTime',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: (a, b) => new Date(a.updateTime).getTime() - new Date(b.updateTime).getTime(),
     },
     {
       title: '操作',
@@ -86,7 +78,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/definition/detailsView?graphServiceNo=${record.graphServiceNo}`}
+              href={`/graph-config-service/definition/detailsView?graphServiceNo=${record.configId}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -99,7 +91,7 @@ export default function Index(props) {
               key="edit"
               onClick={() => {
                 window.open(
-                  `/graph-config-service/definition/details?type=edit&graphServiceNo=${record.graphServiceNo}`
+                  `/graph-config-service/definition/details?type=edit&graphServiceNo=${record.configId}`
                 )
               }}>
               编辑
@@ -108,7 +100,7 @@ export default function Index(props) {
               key="copy"
               onClick={() => {
                 window.open(
-                  `/graph-config-service/definition/details?type=copy&graphServiceNo=${record.graphServiceNo}`
+                  `/graph-config-service/definition/details?type=copy&graphServiceNo=${record.configId}`
                 )
               }}>
               复制
@@ -122,7 +114,7 @@ export default function Index(props) {
               key="shopping"
               ruleCartType={'GRAPH_CONFIG'}
               reload={reload}
-              ruleNo={record?.graphServiceNo}
+              ruleNo={record?.configId}
             />
           )
         }
@@ -171,7 +163,7 @@ export default function Index(props) {
     let res = await enableConfig({
       ...val,
       enable: batchType === 'online' ? true : false,
-      graphServiceNos: selectedRowKeys,
+      configIds: selectedRowKeys,
     })
     if (res.code === '0') {
       message.success(res.message)
@@ -235,7 +227,7 @@ export default function Index(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="graphServiceNo"
+        rowKey="configId"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -251,9 +243,9 @@ export default function Index(props) {
           const { body } = await getList(relParams)
 
           return {
-            data: body?.data || [],
+            data: body?.rows || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.totalResults || 0,
           }
         }}
         columns={initColumns}
