@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Button, message, Spin, Empty, Avatar, Space, Tooltip } from 'antd'
 import { DeleteOutlined, CloseOutlined, LikeOutlined, DislikeOutlined, CopyOutlined, RobotOutlined } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
@@ -9,6 +9,7 @@ import rehypeRaw from 'rehype-raw'
 import copy from 'copy-to-clipboard'
 import { chatHelperStreamSSE, aiLog } from '@/services/auto-completion/index'
 import { Sender } from '@ant-design/x'
+import { getQConfig } from '@/services/common'
 import CodeBlock from './CodeBlock'
 import 'highlight.js/styles/atom-one-dark.css'
 import './AIChatPanel.scss'
@@ -17,8 +18,6 @@ import './AIChatPanel.scss'
 const getDefaultImg = (event) => {
     event.target.src = '/img/default-user.jpg'
 }
-
-import { getQConfig } from '@/services/common'
 
 const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSendPrompt = '' }) => {
     const [messages, setMessages] = useState([])
@@ -118,59 +117,29 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
         }
     }, [conversationId])
 
-    // 自动发送：用于“编译失败 -> AI分析”这种场景
-    // 触发方式：外部通过 props 传入 autoSendId/autoSendPrompt（即使面板已打开也能触发）
-    const pendingAutoSendRef = useRef('')
-    useEffect(() => {
-        if (!autoSendId || !autoSendPrompt) return
-        pendingAutoSendRef.current = String(autoSendPrompt || '')
-        // 面板已打开且不在 loading：立刻发；否则等 loading 结束后再发
-        if (visible && !loading) {
-            const text = pendingAutoSendRef.current
-            pendingAutoSendRef.current = ''
-            try {
-                handleSend(text)
-            } catch (e) {
-                console.error('自动发送失败:', e)
-            }
-        }
-    }, [autoSendId])
-
-    useEffect(() => {
-        if (!visible || loading) return
-        const text = pendingAutoSendRef.current
-        if (!text) return
-        pendingAutoSendRef.current = ''
-        try {
-            handleSend(text)
-        } catch (e) {
-            console.error('自动发送失败:', e)
-        }
-    }, [visible, loading])
-
     // 自动滚动到底部
-    const scrollToBottom = () => {
+    const scrollToBottom = useCallback(() => {
         // 使用 setTimeout 确保 DOM 已经更新
         setTimeout(() => {
             messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
         }, 100)
-    }
+    }, [])
 
     useEffect(() => {
         if (messages.length > prevMessagesLenRef.current) {
             scrollToBottom()
         }
         prevMessagesLenRef.current = messages.length
-    }, [messages])
+    }, [messages, scrollToBottom])
 
     useEffect(() => {
         if (loading) {
             scrollToBottom()
         }
-    }, [loading])
+    }, [loading, scrollToBottom])
 
     // 复制消息
-    const handleCopyMessage = (msg) => {
+    const handleCopyMessage = useCallback((msg) => {
         copy(msg.content)
         message.success('复制成功')
         if (msg.messageId) {
@@ -179,13 +148,15 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                 status: 'accept',
             }).catch((e) => console.error('AI log copy failed:', e))
         }
-    }
+    }, [])
 
     // 喜欢
-    const handleLike = (index, msg) => {
-        const newMessages = [...messages]
-        newMessages[index] = { ...msg, liked: !msg.liked, disliked: false }
-        setMessages(newMessages)
+    const handleLike = useCallback((index, msg) => {
+        setMessages((prev) => {
+            const next = [...prev]
+            next[index] = { ...msg, liked: !msg.liked, disliked: false }
+            return next
+        })
 
         if (msg.messageId && !msg.liked) {
             aiLog({
@@ -193,13 +164,15 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                 status: 'accept',
             }).catch((e) => console.error('AI log like failed:', e))
         }
-    }
+    }, [])
 
     // 不喜欢
-    const handleDislike = (index, msg) => {
-        const newMessages = [...messages]
-        newMessages[index] = { ...msg, disliked: !msg.disliked, liked: false }
-        setMessages(newMessages)
+    const handleDislike = useCallback((index, msg) => {
+        setMessages((prev) => {
+            const next = [...prev]
+            next[index] = { ...msg, disliked: !msg.disliked, liked: false }
+            return next
+        })
 
         if (msg.messageId && !msg.disliked) {
             aiLog({
@@ -207,24 +180,26 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                 status: 'reject',
             }).catch((e) => console.error('AI log dislike failed:', e))
         }
-    }
+    }, [])
 
     // 发送消息
-    const handleSend = async (nextContent) => {
+    const handleSend = useCallback(async (nextContent) => {
         const finalContent = (typeof nextContent === 'string' ? nextContent : inputValue).trim()
         if (!finalContent) {
             message.warning('请输入消息内容')
             return
         }
 
+        // 为用户消息和 assistant 回复生成唯一 id
+        const userMessageId = `${Date.now()}_${Math.random().toString(16).slice(2)}`
+        const clientMessageId = `${Date.now()}_${Math.random().toString(16).slice(2)}`
+
         const userMessage = {
             role: 'user',
             content: finalContent,
             timestamp: Date.now(),
+            clientMessageId: userMessageId,
         }
-
-        // 为本次 assistant 回复生成一个本地 id，便于在流式过程中精准更新
-        const clientMessageId = `${Date.now()}_${Math.random().toString(16).slice(2)}`
         const assistantMessage = {
             role: 'assistant',
             content: '',
@@ -371,7 +346,36 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
             setLoading(false)
             abortControllerRef.current = null
         }
-    }
+    }, [conversationId, userInfo, inputValue])
+
+    // 自动发送：用于"编译失败 -> AI分析"这种场景
+    const pendingAutoSendRef = useRef('')
+    useEffect(() => {
+        if (!autoSendId || !autoSendPrompt) return
+        pendingAutoSendRef.current = String(autoSendPrompt || '')
+        // 面板已打开且不在 loading：立刻发；否则等 loading 结束后再发
+        if (visible && !loading) {
+            const text = pendingAutoSendRef.current
+            pendingAutoSendRef.current = ''
+            try {
+                handleSend(text)
+            } catch (e) {
+                console.error('自动发送失败:', e)
+            }
+        }
+    }, [autoSendId, visible, loading, handleSend])
+
+    useEffect(() => {
+        if (!visible || loading) return
+        const text = pendingAutoSendRef.current
+        if (!text) return
+        pendingAutoSendRef.current = ''
+        try {
+            handleSend(text)
+        } catch (e) {
+            console.error('自动发送失败:', e)
+        }
+    }, [visible, loading, handleSend])
 
     // 停止对话
     const handleStop = () => {
@@ -458,7 +462,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                     />
                 ) : (
                     messages.map((msg, index) => (
-                        <div key={index} className={`message-item ${msg.role}`}>
+                        <div key={msg.clientMessageId || `${msg.timestamp}_${index}`} className={`message-item ${msg.role}`}>
                             {msg.role === 'user' ? (
                                 <Avatar
                                     size={32}
@@ -508,7 +512,6 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                                                                 onCopy={() => {
                                                                     if (msg.messageId) {
                                                                         aiLog({
-                                                                            messageId: msg.messageId,
                                                                             logId: msg.messageId,
                                                                             status: 'accept',
                                                                         }).catch((e) => console.error('AI log copy failed:', e))
@@ -517,7 +520,6 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                                                                 onInsert={(code) => {
                                                                     if (msg.messageId) {
                                                                         aiLog({
-                                                                            messageId: msg.messageId,
                                                                             logId: msg.messageId,
                                                                             status: 'accept',
                                                                         }).catch((e) => console.error('AI log insert failed:', e))
