@@ -100,12 +100,22 @@ export default function Index(props) {
       title: '图配置服务编号',
       dataIndex: 'configId',
       width: 200,
-      renderFormItem: () => {
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '请输入图配置服务编号',
+          },
+        ],
+      },
+      renderFormItem: (_, { type, defaultRender, ...rest }, form) => {
         return (
           <Input
             placeholder="请输入图配置服务编号"
             onChange={(e) => {
-              setCurrentConfigId(e.target.value.trim())
+              const trimmedValue = e.target.value.trim()
+              setCurrentConfigId(trimmedValue)
+              form.setFieldsValue({ configId: e.target.value })
             }}
           />
         )
@@ -116,6 +126,7 @@ export default function Index(props) {
       dataIndex: 'desc',
       width: 200,
       ellipsis: true,
+      hideInSearch: false,
     },
     {
       title: '介质',
@@ -447,6 +458,8 @@ export default function Index(props) {
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+            configId: params.configId?.trim(),
+            desc: params.desc?.trim(),
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
