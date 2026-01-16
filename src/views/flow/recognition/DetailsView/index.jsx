@@ -228,6 +228,10 @@ function DetailsView(props) {
         },
         mode: 'view',
         onNodeClick: (nodeId, data) => {
+          if(data.nodeData.type=="SELECT_GROUP"){
+            //框选组件不处理点击
+            return
+          }
           const className = event.target.className
           //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
           if (className.indexOf('custom-event') > -1) {
