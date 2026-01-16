@@ -41,15 +41,20 @@ export function compareFlow(currentFlow: any, originalFlow: any) {
   })
   //节点数量校验
   try {
-    if (
-      newCurrentFlow.routeNodes.length != newOriginalFlow.routeNodes.length ||
-      newCurrentFlow.defaultNodes.length != newOriginalFlow.defaultNodes.length ||
-      newCurrentFlow.ruleSetNodes.length != newOriginalFlow.ruleSetNodes.length ||
-      newCurrentFlow.decisionIndicatorNodes.length != newOriginalFlow.decisionIndicatorNodes.length
-    ) {
+    if(JSON.parse(currentFlow.flowGraphJson).nodes.length!=JSON.parse(originalFlow.flowGraphJson).nodes.length){
+      //判断节点有没增减
       isCheck = false
       return isCheck
     }
+    // if (
+    //   newCurrentFlow.routeNodes.length != newOriginalFlow.routeNodes.length ||
+    //   newCurrentFlow.defaultNodes.length != newOriginalFlow.defaultNodes.length ||
+    //   newCurrentFlow.ruleSetNodes.length != newOriginalFlow.ruleSetNodes.length ||
+    //   newCurrentFlow.decisionIndicatorNodes.length != newOriginalFlow.decisionIndicatorNodes.length
+    // ) {
+    //   isCheck = false
+    //   return isCheck
+    // }
     //路由节点内容比较
     for (let i = 0; i < newCurrentFlow.routeNodes.length; i++) {
       if (
@@ -330,6 +335,13 @@ export async function updateBusiData(flowRef, nodeDetail) {
         newBusiData = {
           ...serviceData,
           flowNo: serviceData.subFlowIds?.[0] || '',
+        }
+        break
+      case NODE_TYPE.SELECT_GROUP:
+        //框选组件，用它自身的
+        newBusiData={
+          ...busiData, 
+          ...nodeData
         }
         break
       case NODE_TYPE.RECOGNITION_SET: {
