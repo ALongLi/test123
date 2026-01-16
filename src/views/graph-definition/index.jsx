@@ -101,7 +101,7 @@ export default function Index(props) {
           <Input
             placeholder="请输入图配置服务编号"
             onChange={(e) => {
-              setCurrentConfigId(e.target.value)
+              setCurrentConfigId(e.target.value.trim())
             }}
           />
         )
