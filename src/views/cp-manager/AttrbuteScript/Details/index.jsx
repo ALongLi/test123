@@ -582,10 +582,6 @@ const Details = (props) => {
                         historyType="STANDARD_ATTRIBUTE"
                         originalScript={details?.valueScript}
                         ruleNo={details?.code}
-                        configName={attributeCode}
-                        configDesc={attributeName}
-                        configRemark={remark}
-                        eventPoint={epNo}
                         needDSLConvert={needDSLConvert}
                         onDSLConvertChange={setNeedDSLConvert}
                         onGetCompileParams={onGetCompileParams}
@@ -679,10 +675,6 @@ const Details = (props) => {
                                   sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
                                   originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
                                   ruleNo={details?.code}
-                                  configName={attributeCode}
-                                  configDesc={attributeName}
-                                  configRemark={remark}
-                                  eventPoint={epNo}
                                   needDSLConvert={needDSLConvert}
                                   onDSLConvertChange={setNeedDSLConvert}
                                   onGetCompileParams={onGetCompileParams}

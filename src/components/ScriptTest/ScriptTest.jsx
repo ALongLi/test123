@@ -94,6 +94,8 @@ export default function ModalTest(props) {
 
   const [resBodyVisible, setResBodyVisible] = useState(false)
   const [resBody, setResBody] = useState({})
+  const [localVariablesData, setLocalVariablesData] = useState([])
+  const [filterKeyword, setFilterKeyword] = useState('')
   const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
 
   useImperativeHandle(props.onRef, () => {
@@ -165,13 +167,13 @@ export default function ModalTest(props) {
           <>
             {Array.isArray(_)
               ? (_ || []).map((item) => (
-                  <>
-                    <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
-                      <span style={{ width: '100%' }}>{item.paramName}:</span>
-                      <span style={{ width: '100%' }}>{item.value}</span>
-                    </Col>
-                  </>
-                ))
+                <>
+                  <Col span={8} key={item.paramName} style={{ marginBottom: '10px' }}>
+                    <span style={{ width: '100%' }}>{item.paramName}:</span>
+                    <span style={{ width: '100%' }}>{item.value}</span>
+                  </Col>
+                </>
+              ))
               : _}
           </>
         )
@@ -240,7 +242,7 @@ export default function ModalTest(props) {
       ellipsis: true,
 
       // width: 150,
-      renderFormItem: (item, { defaultRender, recordKey, type }) => {
+      renderFormItem: (item, { defaultRender, type }) => {
         // console.log('item', item)
         if (type === 'form') {
           return (
@@ -250,6 +252,8 @@ export default function ModalTest(props) {
                 type="primary"
                 onClick={() => {
                   setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
+                  setLocalVariablesData(item?.entry?.localVariables || [])
+                  setFilterKeyword('') // Reset filter when opening
                   setResBodyVisible(true)
                 }}>
                 点击查看
@@ -382,6 +386,8 @@ export default function ModalTest(props) {
               type="primary"
               onClick={() => {
                 setResBody(JSON.stringify(traceLog, null, 2))
+                setLocalVariablesData(record.localVariables || [])
+                setFilterKeyword('') // Reset filter when opening
                 setResBodyVisible(true)
               }}>
               点击查看
@@ -409,15 +415,18 @@ export default function ModalTest(props) {
       title: '操作',
       valueType: 'option',
       width: '50px',
-      render: (text, record, _, action) => [
-        <a
-          key="editable"
-          onClick={() => {
-            handleRetry(record)
-          }}>
-          重试
-        </a>,
-      ],
+      render: (text, record) => {
+        void text
+        return [
+          <a
+            key="editable"
+            onClick={() => {
+              handleRetry(record)
+            }}>
+            重试
+          </a>,
+        ]
+      },
     },
   ]
 
@@ -446,9 +455,9 @@ export default function ModalTest(props) {
         testType === 1
           ? item.paramDtoList
           : item.paramDtoList?.map((item) => ({
-              ...item,
-              value: '',
-            })),
+            ...item,
+            value: '',
+          })),
       contextParams: item.contextParams,
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
@@ -457,6 +466,7 @@ export default function ModalTest(props) {
       configNo: ruleNo,
       configVersion: ruleVersion,
       paramGroupList,
+      needScriptDebug: true,
       ...scriptInfo,
     }
     // TODO 在这里发请求然后比对结果,给dataSource 赋值执行结果
@@ -483,6 +493,7 @@ export default function ModalTest(props) {
       ...item,
       result: body[index]?.resultVal,
       traceLog: body[index]?.traceLog,
+      localVariables: body[index]?.localVariables,
     }))
     setDataSource(testDataSource)
   }
@@ -560,10 +571,6 @@ export default function ModalTest(props) {
   const handleTestChange = ({ target: { value } }) => {
     console.log('radio4 checked', value)
     setTestType(value)
-    const newDataSource = dataSource.map((item) => {
-      item.params = ''
-      return item
-    })
     setDataSource([])
     forceUpdate()
   }
@@ -623,9 +630,7 @@ export default function ModalTest(props) {
               }),
               creatorButtonText: '添加测试case',
             }}
-            rowClassName={(record, index) => {
-              return 'scrictTest_Row'
-            }}
+            rowClassName={() => 'scrictTest_Row'}
             toolBarRender={false}
             scroll={{
               x: 1500,
@@ -651,25 +656,120 @@ export default function ModalTest(props) {
       </Modal>
 
       <Modal
-        width={width}
+        width={1200}
         title="响应详情"
         open={resBodyVisible}
         // onOk={handleOk}
         onCancel={handleResCancel}
         zIndex={1100}
+        styles={{ body: { height: 780, overflow: 'hidden' } }}
         footer={[
           <Button key="back" onClick={handleResCancel}>
             取消
           </Button>,
         ]}>
-        <div style={{ height: '430px', overflowY: 'auto' }}>
-          <CodeEditor
-            side={false}
-            value={resBody}
-            showFooter={false}
-            showHead={false}
-            language="json"
-          />
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: '0 0 auto', height: 320, marginBottom: 12, overflow: 'auto' }}>
+            <CodeEditor
+              side={false}
+              value={resBody}
+              showFooter={false}
+              showHead={false}
+              language="json"
+              height={300}
+            />
+          </div>
+          <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+            <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0 }}>本地变量</h3>
+              <Input
+                placeholder="搜索变量名、类型或值"
+                style={{ width: 250 }}
+                allowClear
+                onChange={(e) => {
+                  const value = e.target.value
+                  setFilterKeyword(value)
+                }}
+              />
+            </div>
+            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <Table
+                dataSource={(() => {
+                  let tableData = []
+                    ; (localVariablesData || []).forEach((scope, index) => {
+                      if (scope && typeof scope === 'object') {
+                        Object.keys(scope).forEach((key) => {
+                          const info = scope[key]
+                          tableData.push({
+                            key: `${index}_${key}`,
+                            name: key,
+                            type: info?.typeName,
+                            value:
+                              typeof info?.value === 'object'
+                                ? JSON.stringify(info?.value)
+                                : String(info?.value),
+                          })
+                        })
+                      }
+                    })
+
+                  // 过滤逻辑 (模糊搜索：支持变量名、类型、值)
+                  if (filterKeyword) {
+                    const lowerKeyword = filterKeyword.toLowerCase()
+                    tableData = tableData.filter((item) =>
+                      (item.name && item.name.toLowerCase().includes(lowerKeyword)) ||
+                      (item.type && item.type.toLowerCase().includes(lowerKeyword)) ||
+                      (item.value && item.value.toLowerCase().includes(lowerKeyword))
+                    )
+                  }
+
+                  return tableData
+                })()}
+                columns={[
+                  {
+                    title: '变量名',
+                    dataIndex: 'name',
+                    key: 'name',
+                    width: 150,
+                    sorter: (a, b) => a.name.localeCompare(b.name),
+                  },
+                  {
+                    title: '类型',
+                    dataIndex: 'type',
+                    key: 'type',
+                    width: 150,
+                    sorter: (a, b) => (a.type || '').localeCompare(b.type || ''),
+                    filters: Array.from(
+                      new Set(
+                        (localVariablesData || []).flatMap((scope) =>
+                          Object.values(scope || {})
+                            .map((info) => info?.typeName)
+                            .filter(Boolean)
+                        )
+                      )
+                    ).map((type) => ({ text: type, value: type })),
+                    filterSearch: true, // 支持在筛选菜单中搜索
+                    onFilter: (value, record) => record.type === value,
+                  },
+                  {
+                    title: '值',
+                    dataIndex: 'value',
+                    key: 'value',
+                    sorter: (a, b) => (a.value || '').localeCompare(b.value || ''),
+                    render: (text) => (
+                      <div style={{ maxHeight: 100, overflow: 'auto', wordBreak: 'break-all' }}>
+                        {text}
+                      </div>
+                    ),
+                  },
+                ]}
+                pagination={false}
+                size="small"
+                bordered
+                scroll={{ y: 360 }}
+              />
+            </div>
+          </div>
         </div>
       </Modal>
 

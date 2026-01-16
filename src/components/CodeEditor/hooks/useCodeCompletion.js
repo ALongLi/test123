@@ -18,6 +18,7 @@ import * as clogging from '@/utils/clogging'
  * @param {string} options.configRemark - 配置备注
  * @param {string} options.eventPoint - CP点
  * @param {string} options.userSceneConfigType - 当前脚本编写配置类型
+ * @param {string} options.configDataType - 配置数据类型
  * @returns {Function} 清理函数
  */
 export default function useCodeCompletion({
@@ -33,6 +34,8 @@ export default function useCodeCompletion({
     configRemark = '',
     eventPoint = '',
     userSceneConfigType = '',
+    userId = '',
+    configDataType = '',
 }) {
     const cleanupRef = useRef(null)
     const inflightAbortControllerRef = useRef(null)
@@ -52,6 +55,8 @@ export default function useCodeCompletion({
         eventPoint,
         userSceneConfigType,
         codeType,
+        userId,
+        configDataType,
     })
 
     // 更新配置值的引用，但不触发重新注册
@@ -63,8 +68,10 @@ export default function useCodeCompletion({
             eventPoint,
             userSceneConfigType,
             codeType,
+            userId,
+            configDataType,
         }
-    }, [configName, configDesc, configRemark, eventPoint, userSceneConfigType, codeType])
+    }, [configName, configDesc, configRemark, eventPoint, userSceneConfigType, codeType, userId, configDataType])
 
     useEffect(() => {
         // 如果已经注册过，先清理
@@ -240,6 +247,12 @@ export default function useCodeCompletion({
                         }
                         if (currentConfig.userSceneConfigType) {
                             requestParams.userSceneConfigType = currentConfig.userSceneConfigType
+                        }
+                        if (currentConfig.userId) {
+                            requestParams.userId = currentConfig.userId
+                        }
+                        if (currentConfig.configDataType) {
+                            requestParams.configDataType = currentConfig.configDataType
                         }
 
                         // 检查是否在请求前被取消

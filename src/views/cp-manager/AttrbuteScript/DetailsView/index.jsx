@@ -265,11 +265,12 @@ const DetailsView = (props) => {
         </Collapse>
 
         {details?.scenesGroupConfigures?.map((item, index) => {
+          const groupKey = item?.sceneCodes?.join(',') || String(index)
           return (
-            <>
+            <React.Fragment key={groupKey}>
               <div style={{ margin: '20px', lineHeight: '20px' }}>
                 <div style={{ marginRight: '20px', marginBottom: '10px' }}>场景：</div>
-                {item?.sceneCodes?.map((code, index) => {
+                {item?.sceneCodes?.map((code) => {
                   return (
                     <Tag style={{
                       marginTop: '10px',
@@ -278,6 +279,7 @@ const DetailsView = (props) => {
                       whiteSpace: 'nowrap', overflow: 'hidden',
 
                     }}
+                      key={code}
                     >
                       <div>{scenes?.map[code]}</div>
                     </Tag>
@@ -302,7 +304,7 @@ const DetailsView = (props) => {
                   />
                 </Panel>
               </Collapse>
-            </>
+            </React.Fragment>
           )
 
         })}
