@@ -1067,7 +1067,7 @@ const nseRouteList = [
             path: 'graph-config-service/log',
             label: '操作日志',
             // role: ['M00000050'],
-            element: lazyLoad(() => import('@/pages/decision-table')),
+            element: lazyLoad(() => import('@/pages/graphConfig-log')),
           },
          
         ],
