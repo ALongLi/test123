@@ -1,7 +1,7 @@
 import { Button, Card, Col, Form, message, Row, Space, Input } from 'antd'
 import React, { useRef, useState, useEffect } from 'react'
 
-import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 
 import { saveConfig, getConfigById, getVertices } from '@/services/graph-config'
@@ -48,6 +48,23 @@ function Detail({ goto, query }) {
   const [sampleDataSource, setSampleDataSource] = useState([])
   const [sampleEditableKeys, setSampleEditableRowKeys] = useState([])
 
+  // 有效期设置相关状态
+  const [isShowValidDay, setIsShowValidDay] = useState(false)
+  const [isShowCode, setIsShowCode] = useState(false)
+  const [checkCustomField, setCheckCustomField] = useState('')
+
+  // 有效期类型枚举
+  const validTypeEnum = {
+    NEVER: '永久有效',
+    CUSTOMIZE: '自定义有效期',
+  }
+
+  // 有效期计算字段枚举
+  const validFieldEnum = {
+    SYSTEM: '默认',
+    CUSTOMIZE: '自定义',
+  }
+
   // 初始化加载数据
   useEffect(() => {
     loadInitData()
@@ -76,6 +93,11 @@ function Detail({ goto, query }) {
         // 处理样本信息数据
         const sampleData = detail.samples?.map((item) => ({ ...item, id: uuidv4() })) || []
         setSampleDataSource(sampleData)
+
+        // 初始化有效期设置状态
+        setIsShowValidDay(detail.evictionPolicy === 'CUSTOMIZE')
+        setIsShowCode(detail.validField === 'CUSTOMIZE')
+        setCheckCustomField(detail.customField || '')
 
         setDetails(detail)
         form.setFieldsValue({
@@ -234,6 +256,12 @@ function Detail({ goto, query }) {
         <a
           key="editable"
           onClick={() => {
+            // 如果编辑的是当前选中的自定义字段，清空表单中的customField值
+            if (record?.sampleValue === checkCustomField) {
+              form.setFieldsValue({
+                customField: '',
+              })
+            }
             action?.startEditable?.(record.id)
           }}>
           编辑
@@ -246,6 +274,12 @@ function Detail({ goto, query }) {
             form.setFieldsValue({
               samples: filterData,
             })
+            // 如果删除的是当前选中的自定义字段，清空表单中的customField值
+            if (record?.sampleValue === checkCustomField) {
+              form.setFieldsValue({
+                customField: '',
+              })
+            }
           }}>
           删除
         </a>,
@@ -413,9 +447,20 @@ function Detail({ goto, query }) {
                     onCancel: handleSampleCancel,
                     onValuesChange: (record, recordList) => {
                       setSampleDataSource(recordList)
+                      // 检查当前选中的自定义字段是否还存在于样本列表中
+                      const isFieldPresent = recordList?.some(
+                        (item) => item?.sampleValue === checkCustomField
+                      )
                       form.setFieldsValue({
                         samples: recordList,
                       })
+                      // 如果字段不存在，清空customField值
+                      if (!isFieldPresent && checkCustomField) {
+                        form.setFieldsValue({
+                          customField: '',
+                        })
+                        setCheckCustomField('')
+                      }
                     },
                     actionRender: (row, config, defaultDoms) => {
                       return [defaultDoms.save, defaultDoms.cancel]
@@ -426,7 +471,69 @@ function Detail({ goto, query }) {
             </Col>
           </Row>
         </Card>
-
+        <Card title="有效期设置">
+          <Row>
+            <Col span={24}>
+              <ProFormSelect
+                name="evictionPolicy"
+                label="有效期类型"
+                placeholder="请选择"
+                valueEnum={validTypeEnum}
+                fieldProps={{
+                  onChange: (value) => {
+                    setIsShowValidDay(value === 'CUSTOMIZE')
+                  },
+                }}
+                rules={[{ required: true, message: '请选择有效期类型' }]}
+              />
+            </Col>
+            {isShowValidDay && (
+              <>
+                <Col span={24}>
+                  <ProFormDigit
+                    name="validPeriods"
+                    label="有效期（天数）"
+                    placeholder="请输入天数"
+                    min={0}
+                    max={10000}
+                    rules={[{ required: true, message: '请输入有效期天数' }]}
+                  />
+                </Col>
+                <Col span={24}>
+                  <ProFormSelect
+                    name="validField"
+                    label="有效期计算字段"
+                    placeholder="请选择"
+                    valueEnum={validFieldEnum}
+                    fieldProps={{
+                      onChange: (value) => {
+                        setIsShowCode(value === 'CUSTOMIZE')
+                      },
+                    }}
+                    rules={[{ required: true, message: '请选择有效期计算字段' }]}
+                  />
+                </Col>
+                {isShowCode && (
+                  <Col span={24}>
+                    <ProFormSelect
+                      name="customField"
+                      label="表定义字段"
+                      placeholder="请选择"
+                      fieldProps={{
+                        options: sampleDataSource,
+                        fieldNames: { label: 'sampleValue', value: 'sampleValue' },
+                        onChange: (value) => {
+                          setCheckCustomField(value)
+                        },
+                      }}
+                      rules={[{ required: true, message: '请选择表定义字段' }]}
+                    />
+                  </Col>
+                )}
+              </>
+            )}
+          </Row>
+        </Card>
         {type === 'edit' && (
           <Card>
             <Row>
