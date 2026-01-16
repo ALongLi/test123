@@ -582,10 +582,18 @@ export default function Index(props) {
           let arr = []
           if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
             arr.push(
+              <Button
+                key="add"
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => {
+                  window.open('/graph-config-service/definition/details?type=add')
+                }}>
+                新增
+              </Button>,
               <Button key="show" 
                 disabled={selectedRowKeys.length === 0} 
                 onClick={handleOnline}
-                type="primary"
                 >
                 启用
               </Button>,
