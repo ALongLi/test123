@@ -25,6 +25,8 @@ export enum NODE_TYPE {
   ASSIGN = 'ASSIGN',
   /** 决策 */
   DECISION = 'DECISION',
+  /* 框选节点,不参与具体业务 */
+  SELECT_GROUP='SELECT_GROUP'
 }
 
 export const NODE_TYPE_CONFIG = {

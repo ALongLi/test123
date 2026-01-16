@@ -349,6 +349,7 @@ export const FLOW_CONFIG: IFLOW_CONFIG = {
         NODE_TYPE.ROUTE_DEFAULT,
         NODE_TYPE.RULE_SET,
         NODE_TYPE.DECISION_METRICS,
+        NODE_TYPE.SELECT_GROUP
       ],
       leafNode: [NODE_TYPE.RULE_SET, NODE_TYPE.DECISION_METRICS],
       nodesRule: {
@@ -373,7 +374,7 @@ export const FLOW_CONFIG: IFLOW_CONFIG = {
               type: NODE_TYPE.ROUTE_DEFAULT,
               limit: [0, 1],
               canAddedManually: false
-            },
+            }
           ],
           siblingNode: [],
         },
@@ -417,6 +418,7 @@ export const FLOW_CONFIG: IFLOW_CONFIG = {
               type: NODE_TYPE.RULE_SET,
               limit: [0, 1],
             },
+
           ],
           siblingNode: [
             {
@@ -542,7 +544,7 @@ export const FLOW_CONFIG: IFLOW_CONFIG = {
             },
           ],
           siblingNode: [],
-        },
+        }
       },
     },
   },

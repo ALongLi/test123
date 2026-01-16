@@ -1034,6 +1034,7 @@ function Index({ roles, tenantDomain }) {
                               flex: 1,
                               borderRadius: '6px',
                             }}
+                            allowClear
                             value={rangeStart}
                             allowClear
                             type={isNumberType(dataType) ? 'number' : 'text'}
@@ -1094,6 +1095,7 @@ function Index({ roles, tenantDomain }) {
                               flex: 1,
                               borderRadius: '6px',
                             }}
+                            allowClear
                             value={rangeEnd}
                             allowClear
                             type={isNumberType(dataType) ? 'number' : 'text'}
