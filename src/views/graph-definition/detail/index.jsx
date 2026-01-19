@@ -1,10 +1,10 @@
-import { Button, Card, Col, Form, message, Row, Space, Input, Table } from 'antd'
+import { Button, Card, Col, Form, message, Row, Space, Input, Table, Checkbox } from 'antd'
 import React, { useRef, useState, useEffect } from 'react'
 
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 
-import { saveConfig, getConfigById, getVertices } from '@/services/graph-config'
+import { saveConfig, getConfigById } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 import { v4 as uuidv4 } from 'uuid'
 import debounce from 'lodash/debounce'
@@ -38,7 +38,6 @@ function Detail({ goto, query }) {
   const { type, graphServiceNo } = query
   const configId = graphServiceNo
   const [details, setDetails] = useState({})
-  const [verticesList, setVerticesList] = useState([]) // 介质列表
 
   // 配置信息数据源
   const [dataSource, setDataSource] = useState([])
@@ -77,16 +76,6 @@ function Detail({ goto, query }) {
   }, [graphServiceNo])
 
   const loadInitData = async () => {
-    // 加载介质列表
-    const verticesRes = await getVertices()
-    if (verticesRes.code === '0') {
-      const options = verticesRes.body?.map(item => ({
-        label: item.vertexNameZh,
-        value: item.vertexType,
-      })) || []
-      setVerticesList(options)
-    }
-
     // 如果是编辑模式，加载详情
     if (configId && type === 'edit') {
       const res = await getConfigById(configId)
@@ -123,21 +112,7 @@ function Detail({ goto, query }) {
 
   // 配置信息列的定义
   const columns = [
-    {
-      title: '介质类型',
-      dataIndex: 'vertexType',
-      valueType: 'select',
-      width: 150,
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '请选择介质类型' }],
-        }
-      },
-      fieldProps: () => ({
-        options: verticesList,
-        placeholder: '请选择',
-      }),
-    },
+    
     {
       title: '介质名称',
       dataIndex: 'vertexName',
@@ -159,52 +134,85 @@ function Detail({ goto, query }) {
       },
     },
     {
-      title: '关系描述',
-      dataIndex: 'edgeDesc',
-      width: 200,
+      title: '是否置为顶点',
+      dataIndex: 'isVertex',
+      width: 150,
       formItemProps: () => {
         return {
-          rules: [{ required: false }],
+          valuePropName: 'checked',
         }
       },
-    },
-    {
-      title: '属性信息',
-      dataIndex: 'properties',
-      valueType: 'text',
-      formItemProps: () => {
-        return {
-          rules: [{ required: false }],
-        }
+      renderFormItem: (_, { record }) => {
+        return (
+          <Checkbox
+            checked={record?.isVertex === 'Y'}
+            onChange={(e) => {
+              const checked = e.target.checked
+              // 如果勾选，需要取消其他行的勾选,确保只有一行被选中
+              if (checked) {
+                const updatedDataSource = dataSource.map(item => ({
+                  ...item,
+                  isVertex: item.id === record.id ? 'Y' : 'N'
+                }))
+                setDataSource(updatedDataSource)
+                // 同步更新editableForm中的数据
+                editableForm.setFieldsValue(
+                  updatedDataSource.reduce((acc, item) => {
+                    acc[item.id] = item
+                    return acc
+                  }, {})
+                )
+                form.setFieldsValue({
+                  vertices: updatedDataSource,
+                })
+              } else {
+                // 取消当前行的勾选
+                const updatedDataSource = dataSource.map(item => ({
+                  ...item,
+                  isVertex: item.id === record.id ? 'N' : item.isVertex
+                }))
+                setDataSource(updatedDataSource)
+                // 同步更新editableForm中的数据
+                editableForm.setFieldsValue(
+                  updatedDataSource.reduce((acc, item) => {
+                    acc[item.id] = item
+                    return acc
+                  }, {})
+                )
+                form.setFieldsValue({
+                  vertices: updatedDataSource,
+                })
+              }
+            }}
+          />
+        )
       },
-      renderFormItem: () => {
-        return <Input placeholder="请输入属性信息，多个用逗号分隔" />
+      render: (_, record) => {
+        return <Checkbox checked={record?.isVertex === 'Y'} disabled />
       },
     },
     {
       title: '操作',
       valueType: 'option',
       width: 150,
-      render: (text, record, _, action) => [
-        <a
-          key="editable"
-          onClick={() => {
-            action?.startEditable?.(record.id)
-          }}>
-          编辑
-        </a>,
-        <a
-          key="delete"
-          onClick={() => {
-            const filterData = dataSource.filter((item) => item.id !== record.id)
-            setDataSource(filterData)
-            form.setFieldsValue({
-              vertices: filterData,
-            })
-          }}>
-          删除
-        </a>,
-      ],
+      render: (text, record, _, action) => {
+        // 判断当前行是否处于编辑状态
+        const isEditing = editableKeys.includes(record.id)
+
+        // 编辑态：操作列按钮交给 editable.actionRender 处理，这里不渲染，避免冲突
+        if (isEditing) return null
+
+        // 非编辑态：只显示“编辑”
+        return [
+          <a
+            key="editable"
+            onClick={() => {
+              action?.startEditable?.(record.id)
+            }}>
+            编辑
+          </a>,
+        ]
+      },
     },
   ]
 
@@ -266,38 +274,24 @@ function Detail({ goto, query }) {
       title: '操作',
       valueType: 'option',
       width: 150,
-      render: (text, record, _, action) => [
-        <a
-          key="editable"
-          onClick={() => {
-            // // 如果编辑的是当前选中的自定义字段，清空表单中的customField值
-            // if (record?.sampleValue === checkCustomField) {
-            //   form.setFieldsValue({
-            //     customField: '',
-            //   })
-            // }
-            action?.startEditable?.(record.id)
-          }}>
-          编辑
-        </a>,
-        <a
-          key="delete"
-          onClick={() => {
-            const filterData = sampleDataSource.filter((item) => item.id !== record.id)
-            setSampleDataSource(filterData)
-            form.setFieldsValue({
-              samples: filterData,
-            })
-            // 如果删除的是当前选中的自定义字段，清空表单中的customField值
-            if (record?.sampleValue === checkCustomField) {
-              form.setFieldsValue({
-                customField: '',
-              })
-            }
-          }}>
-          删除
-        </a>,
-      ],
+      render: (text, record, _, action) => {
+        // 判断当前行是否处于编辑状态
+        const isEditing = sampleEditableKeys.includes(record.id)
+
+        // 编辑态：操作列按钮交给 editable.actionRender 处理，这里不渲染，避免冲突
+        if (isEditing) return null
+
+        // 非编辑态：只显示“编辑”
+        return [
+          <a
+            key="editable"
+            onClick={() => {
+              action?.startEditable?.(record.id)
+            }}>
+            编辑
+          </a>,
+        ]
+      },
     },
   ]
 
@@ -411,6 +405,7 @@ function Detail({ goto, query }) {
                   recordCreatorProps={{
                     position: 'bottom',
                     newRecordType: 'dataSource',
+                    // 新增行：默认进入编辑态（EditableProTable 默认行为）
                     record: () => ({ id: uuidv4() }),
                     creatorButtonText: '添加一行配置',
                   }}
@@ -426,8 +421,22 @@ function Detail({ goto, query }) {
                         vertices: recordList,
                       })
                     },
-                    actionRender: (row, config, defaultDoms) => {
-                      return [defaultDoms.save, defaultDoms.cancel]
+                    actionRender: (row) => {
+                      // 编辑态：只显示“删除”，不显示保存/取消
+                      return [
+                        <a
+                          key="delete"
+                          onClick={() => {
+                            const filterData = dataSource.filter((item) => item.id !== row.id)
+                            setDataSource(filterData)
+                            form.setFieldsValue({
+                              vertices: filterData,
+                            })
+                            setEditableRowKeys(editableKeys.filter((key) => key !== row.id))
+                          }}>
+                          删除
+                        </a>,
+                      ]
                     },
                   }}
                 />
@@ -472,6 +481,7 @@ function Detail({ goto, query }) {
                   recordCreatorProps={{
                     position: 'bottom',
                     newRecordType: 'dataSource',
+                    // 新增行：默认进入编辑态（EditableProTable 默认行为）
                     record: () => ({ id: uuidv4(), enabled: true }),
                     creatorButtonText: '添加一行样本',
                   }}
@@ -498,8 +508,30 @@ function Detail({ goto, query }) {
                         setCheckCustomField('')
                       }
                     },
-                    actionRender: (row, config, defaultDoms) => {
-                      return [defaultDoms.save, defaultDoms.cancel]
+                    actionRender: (row) => {
+                      // 编辑态：只显示“删除”，不显示保存/取消
+                      return [
+                        <a
+                          key="delete"
+                          onClick={() => {
+                            const filterData = sampleDataSource.filter((item) => item.id !== row.id)
+                            setSampleDataSource(filterData)
+                            form.setFieldsValue({
+                              samples: filterData,
+                            })
+                            if (row?.sampleValue === checkCustomField) {
+                              form.setFieldsValue({
+                                customField: '',
+                              })
+                              setCheckCustomField('')
+                            }
+                            setSampleEditableRowKeys(
+                              sampleEditableKeys.filter((key) => key !== row.id)
+                            )
+                          }}>
+                          删除
+                        </a>,
+                      ]
                     },
                   }}
                 />
