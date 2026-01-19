@@ -1,11 +1,12 @@
 import React, { useState, useRef, useMemo } from 'react'
 import { useAsyncEffect } from 'ahooks'
 import { withNavigation } from '@/components/BasePage'
-import { Card, Space, Button, message } from 'antd'
+import { Card, Space, Button, message, TreeSelect } from 'antd'
 import { useSelector } from 'react-redux'
 import ProForm, { ProFormTextArea, ProFormText, ProFormSelect } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 import { getDataSourceDetail, saveDataSourceConfig } from '@/services/profile/data-source-manage'
+import { getDimensionList } from '@/services/profile/dimension'
 import './index.ctc.css'
 
 const layout = {
@@ -26,6 +27,26 @@ function Index({ goto, query }) {
   const [dimensionConfigData, setDimensionConfigData] = useState([]) //维度配置表格数据--根据选择的离线表动态请求
   const [details, setDetails] = useState({})
   const [editableKeys, setEditableKeys] = useState([]) // 正在编辑的行的keys
+  const [dimensionTreeData, setDimensionTreeData] = useState([]) // 维度树形数据
+
+  // 处理树形数据，添加 label 字段
+  const processTreeData = (nodes) => {
+    return nodes.map(node => ({
+      ...node,
+      label: node.desc ? `${node.name}(${node.desc})` : node.name,
+      value: node.name,
+      children: node.children && node.children.length > 0 ? processTreeData(node.children) : undefined
+    }))
+  }
+
+  // 获取维度列表
+  useAsyncEffect(async () => {
+    const { code, data } = await getDimensionList({})
+    if (code === '0' && data) {
+      const treeData = processTreeData(data)
+      setDimensionTreeData(treeData)
+    }
+  }, [])
 
   useAsyncEffect(async () => {
     if (name) {
@@ -52,6 +73,7 @@ function Index({ goto, query }) {
       {
         title: '离线表字段',
         dataIndex: 'fieldName',
+        width: 300,
         // valueType: 'select',
         // valueEnum: {
         //   pvid: { text: '全部' },
@@ -61,9 +83,28 @@ function Index({ goto, query }) {
       {
         title: '维度名称',
         dataIndex: 'dimension',
-        // valueEnum: {
-        //   pvid: { text: 'pvid' },
-        // }
+        width: 300,
+        renderFormItem: (dom, { defaultRender, type: formType }) => {
+          if (formType === 'form') {
+            return (
+              <TreeSelect
+                placeholder="请选择维度名称"
+                showSearch
+                treeData={dimensionTreeData}
+                treeDefaultExpandAll
+                fieldNames={{ label: 'label', value: 'name' }}
+                filterTreeNode={(inputValue, treeNode) => {
+                  const name = treeNode.name || ''
+                  const desc = treeNode.desc || ''
+                  return name.toLowerCase().includes(inputValue.toLowerCase()) ||
+                    desc.toLowerCase().includes(inputValue.toLowerCase())
+                }}
+                allowClear
+              />
+            )
+          }
+          return defaultRender(dom)
+        },
       },
     ]
 
@@ -73,6 +114,7 @@ function Index({ goto, query }) {
         title: '操作',
         valueType: 'option',
         width: 200,
+        fixed: 'right',
         render: (text, record, _, action) => {
           return [
             <a
@@ -97,7 +139,7 @@ function Index({ goto, query }) {
     }
 
     return baseColumns
-  }, [type, dimensionConfigData, setDimensionConfigData])
+  }, [type, dimensionConfigData, setDimensionConfigData, dimensionTreeData])
 
   const submit = async (values) => {
     // 检查是否有正在编辑的行
@@ -184,6 +226,7 @@ function Index({ goto, query }) {
             rowKey="id"
             value={dimensionConfigData}
             onChange={setDimensionConfigData}
+            tableLayout="fixed"
             editable={{
               type: 'multiple',
               editableKeys,
