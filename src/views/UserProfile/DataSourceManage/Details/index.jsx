@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useMemo } from 'react'
 import { useAsyncEffect } from 'ahooks'
 import { withNavigation } from '@/components/BasePage'
 import { Card, Space, Button, message } from 'antd'
@@ -46,47 +46,58 @@ function Index({ goto, query }) {
     }
   }, [])
 
-  const dimensionColumns = [
-    {
-      title: '离线表字段',
-      dataIndex: 'fieldName',
-      // valueType: 'select',
-      // valueEnum: {
-      //   pvid: { text: '全部' },
-      //   vid: { text: 'vid' }
-      // }
-    },
-    {
-      title: '维度名称',
-      dataIndex: 'dimension',
-      // valueEnum: {
-      //   pvid: { text: 'pvid' },
-      // }
-    },
-    {
-      title: '操作',
-      valueType: 'option',
-      width: 200,
-      render: (text, record, _, action) => [
-        <a
-          key="editable"
-          onClick={() => {
-            action?.startEditable?.(record.id);
-          }}
-        >
-          编辑
-        </a>,
-        <a
-          key="delete"
-          onClick={() => {
-            setDimensionConfigData(dimensionConfigData.filter((item) => item.id !== record.id));
-          }}
-        >
-          删除
-        </a>,
-      ],
-    },
-  ]
+  // 根据查看模式动态生成列配置
+  const dimensionColumns = useMemo(() => {
+    const baseColumns = [
+      {
+        title: '离线表字段',
+        dataIndex: 'fieldName',
+        // valueType: 'select',
+        // valueEnum: {
+        //   pvid: { text: '全部' },
+        //   vid: { text: 'vid' }
+        // }
+      },
+      {
+        title: '维度名称',
+        dataIndex: 'dimension',
+        // valueEnum: {
+        //   pvid: { text: 'pvid' },
+        // }
+      },
+    ]
+
+    // 查看模式下不显示操作列
+    if (type !== 'view') {
+      baseColumns.push({
+        title: '操作',
+        valueType: 'option',
+        width: 200,
+        render: (text, record, _, action) => {
+          return [
+            <a
+              key="editable"
+              onClick={() => {
+                action?.startEditable?.(record.id);
+              }}
+            >
+              编辑
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                setDimensionConfigData(dimensionConfigData.filter((item) => item.id !== record.id));
+              }}
+            >
+              删除
+            </a>,
+          ]
+        },
+      })
+    }
+
+    return baseColumns
+  }, [type, dimensionConfigData, setDimensionConfigData])
 
   const submit = async (values) => {
     // 检查是否有正在编辑的行
@@ -193,7 +204,7 @@ function Index({ goto, query }) {
                 return [defaultDom.save, defaultDom.cancel]
               },
             }}
-            recordCreatorProps={{
+            recordCreatorProps={type === 'view' ? false : {
               record: () => ({
                 id: `${Date.now()}`,
               }),
