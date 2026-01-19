@@ -42,6 +42,7 @@ const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, statis
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
               rules={[{ required: true }]}
+              allowClear
             />
           )
         }
@@ -109,6 +110,7 @@ const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, statis
             <Space.Compact style={{ display: 'flex', width: '100%' }}>
               <Select
                 placeholder="请选择统计方式"
+                allowClear
                 style={{ flex: 1 }}
                 value={currentValue}
                 onChange={(value) => {
@@ -176,6 +178,7 @@ const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, statis
               filterOption={(input, option) =>
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
+              allowClear
             />
           )
         }
