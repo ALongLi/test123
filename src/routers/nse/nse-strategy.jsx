@@ -1033,6 +1033,53 @@ const nseRouteList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/wide-table/data-config.jsx')),
           },
+          {
+            label: 'profile管理',
+            path: '',
+            key: 'profile',
+            // role: ['P00000027'],
+            children: [
+              {
+                path: 'profile/tag-manage',
+                label: 'Tag管理',
+                // role: ['M00000074'],
+                element: lazyLoad(() => import('@/pages/user-profile/tag-manage')),
+              },
+              {
+                path: 'profile/tag-manage/details',
+                label: 'Tag管理详情',
+                // role: ['M00000074'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/user-profile/tag-manage/details')),
+              },
+              {
+                path: 'profile/tag-manage/real-time-query',
+                label: 'Tag实时查询',
+                // role: ['M00000074'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/user-profile/tag-manage/real-time-query')),
+              },
+              {
+                path: 'profile/dataSource',
+                label: '数据源管理',
+                // role: ['M00000074'],
+                element: lazyLoad(() => import('@/pages/user-profile/data-source-manage')),
+              },
+              {
+                path: 'profile/dataSource/details',
+                label: '数据源管理详情',
+                // role: ['M00000074'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/user-profile/data-source-manage/details')),
+              },
+              {
+                path: 'profile/dimension',
+                label: '维度信息',
+                // role: ['M00000074'],
+                element: lazyLoad(() => import('@/pages/user-profile/dimension')),
+              },
+            ]
+          }
         ],
       },
       {

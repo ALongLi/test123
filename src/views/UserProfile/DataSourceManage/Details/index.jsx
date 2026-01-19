@@ -1,0 +1,225 @@
+import React, { useState, useRef } from 'react'
+import { useAsyncEffect } from 'ahooks'
+import { withNavigation } from '@/components/BasePage'
+import { Card, Space, Button, message } from 'antd'
+import { useSelector } from 'react-redux'
+import ProForm, { ProFormTextArea, ProFormText, ProFormSelect } from '@ant-design/pro-form'
+import { EditableProTable } from '@ant-design/pro-table'
+import { getDataSourceDetail, saveDataSourceConfig } from '@/services/profile/data-source-manage'
+import './index.ctc.css'
+
+const layout = {
+  labelCol: {
+    flex: '125px',
+  },
+  wrapperCol: {
+    span: 10,
+  },
+}
+function Index({ goto, query }) {
+  const { name, type } = query
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
+  const formRef = useRef()
+  const editableActionRef = useRef() // 用于获取可编辑表格的操作引用
+  const [dimensionConfigData, setDimensionConfigData] = useState([]) //维度配置表格数据--根据选择的离线表动态请求
+  const [details, setDetails] = useState({})
+  const [editableKeys, setEditableKeys] = useState([]) // 正在编辑的行的keys
+
+  useAsyncEffect(async () => {
+    if (name) {
+      const { code, data, message: msg } = await getDataSourceDetail({ name })
+      if (code === '0') {
+        setDetails(data)
+        formRef.current.setFieldsValue({ ...data })
+        // 转换成维度配置所需数据格式
+        const dimensionConfigData = data.fields.map((item) => ({
+          id: `${Date.now()}_${item.fieldName}`,
+          fieldName: item.fieldName,
+          dimension: item.dimension,
+        }))
+        setDimensionConfigData(dimensionConfigData)
+      } else {
+        message.error(msg)
+      }
+    }
+  }, [])
+
+  const dimensionColumns = [
+    {
+      title: '离线表字段',
+      dataIndex: 'fieldName',
+      // valueType: 'select',
+      // valueEnum: {
+      //   pvid: { text: '全部' },
+      //   vid: { text: 'vid' }
+      // }
+    },
+    {
+      title: '维度名称',
+      dataIndex: 'dimension',
+      // valueEnum: {
+      //   pvid: { text: 'pvid' },
+      // }
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 200,
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id);
+          }}
+        >
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            setDimensionConfigData(dimensionConfigData.filter((item) => item.id !== record.id));
+          }}
+        >
+          删除
+        </a>,
+      ],
+    },
+  ]
+
+  const submit = async (values) => {
+    // 检查是否有正在编辑的行
+    if (editableKeys && editableKeys.length > 0) {
+      message.warning('请先保存或取消正在编辑的内容')
+      return
+    }
+
+    console.log(values)
+    console.log(dimensionConfigData)
+    const fields = dimensionConfigData.map((item) => ({
+      fieldName: item.fieldName,
+      dimension: item.dimension,
+    }))
+
+    const { code, message: msg } = await saveDataSourceConfig({
+      ...values,
+      tenantId: 'finance',
+      fields,
+    })
+    if (code === '0') {
+      message.success(msg || '保存成功')
+      goto('/profile/dataSource')
+    } else {
+      message.error(msg)
+    }
+
+  }
+
+  return (
+    <div className='data-source-details-container'>
+
+      <ProForm
+        formRef={formRef}
+        {...layout}
+        readonly={type == 'view' ? true : false}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
+        onFinish={submit}
+        onValuesChange={(changedValues, allValues) => {
+          // 监听离线表字段变化
+          if (changedValues.offlineTable !== undefined) {
+            if (changedValues.offlineTable) {
+              // 请求维度配置表格数据 (这里可以换成真实的API调用)
+              setDimensionConfigData([
+                {
+                  id: `0${Date.now()}_1`,
+                  field: 'offlineTable1',
+                  dimensionName: '维度1',
+                },
+                {
+                  id: `0${Date.now()}_2`,
+                  field: 'offlineTable2',
+                  dimensionName: '维度2',
+                },
+              ])
+            } else {
+              // 清空维度配置数据
+              setDimensionConfigData([])
+            }
+          }
+        }}
+      >
+        {/* <div className='fs16 pb12 ml10'>基础信息</div> */}
+        <Card title='基础信息'>
+          <ProFormText name="sourceName" label="数据源名称" placeholder="请输入名称" disabled={type == 'edit' ? true : false} rules={[{ required: true, message: '请输入' }]} />
+          <ProFormText name="desc" label="数据源描述" placeholder="请输入数据源描述" rules={[{ required: true, message: '请输入' }]} />
+          <ProFormTextArea name="remark" label="数据源备注" placeholder="请输入数据源备注" rules={[{ required: true, message: '请输入' }]} />
+        </Card>
+
+        <Card title='数据来源'>
+          <ProFormSelect name="platform" label="站点" placeholder="请选择" mode="multiple" valueEnum={webSite.map} rules={[{ required: true, message: '请选择' }]} />
+          {/* <ProFormSelect name="sourceFrom" label="数据来源" placeholder="请选择" rules={[{ required: true, message: '请选择' }]} /> */}
+          <ProFormText name="sourceFrom" label="数据来源" placeholder="请输入数据来源" rules={[{ required: true, message: '请输入' }]} />
+          <ProFormText name="topic" label="实时topic" placeholder="请输入" rules={[{ required: true, message: '请输入' }]} />
+          <ProFormText name="hiveTable" label="离线表" placeholder="请选择" rules={[{ required: true, message: '请选择' }]} />
+        </Card>
+
+        <Card title='维度配置'>
+          <EditableProTable
+            actionRef={editableActionRef}
+            columns={dimensionColumns}
+            rowKey="id"
+            value={dimensionConfigData}
+            onChange={setDimensionConfigData}
+            editable={{
+              type: 'multiple',
+              editableKeys,
+              onChange: setEditableKeys,
+              onSave: async (rowKey, data, row) => {
+                // 校验离线表字段和维度名称是否为空
+                if (!data.fieldName || data.fieldName.trim() === '') {
+                  message.error('离线表字段不能为空')
+                  return Promise.reject()
+                }
+                if (!data.dimension || data.dimension.trim() === '') {
+                  message.error('维度名称不能为空')
+                  return Promise.reject()
+                }
+                return Promise.resolve()
+              },
+              actionRender: (row, config, defaultDom) => {
+                return [defaultDom.save, defaultDom.cancel]
+              },
+            }}
+            recordCreatorProps={{
+              record: () => ({
+                id: `${Date.now()}`,
+              }),
+              newRecordType: 'dataSource',
+              position: 'end',
+              creatorButtonText: '添加一行数据',
+            }}
+          />
+        </Card>
+
+        <div className="details_footer">
+          <Space size={'large'}>
+            {type != 'view' && <Button type="primary" htmlType="submit">
+              保存
+            </Button>}
+            <Button
+              onClick={() => {
+                goto('/profile/dataSource')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+
+      </ProForm>
+    </div>
+  )
+}
+export default withNavigation(Index)
