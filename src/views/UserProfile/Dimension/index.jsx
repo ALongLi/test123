@@ -21,6 +21,7 @@ export default function Index({ goto, roles }) {
   const [isAddModalShow, setIsAddModalShow] = useState(false)
   const [isExpanded, setisExpanded] = useState(false)
   const [dimensionTreeData, setDimensionTreeData] = useState([])
+  const [rawDimensionData, setRawDimensionData] = useState([]) // 保存原始维度数据（未处理禁用状态）
 
   const initColumns = [
     {
@@ -91,24 +92,31 @@ export default function Index({ goto, roles }) {
       setIsAddModalShow(true)
       setAddType('edit')
 
-      debugger
       form.setFieldsValue({
         name: data.name,
         desc: data.desc,
         parentName: data.parentName || '',
       })
+
+      // 重新处理树形数据，禁用当前维度及其子维度
+      if (rawDimensionData && rawDimensionData.length > 0) {
+        const processedData = processTreeDataWithDisabled(rawDimensionData, name)
+        setDimensionTreeData(processedData)
+      }
     } else {
       message.error(msg)
     }
-
-
-
   }
 
   const handleAdd = (type) => {
     console.log(type)
     setAddType(type)
     setIsAddModalShow(true)
+    // 新建时恢复树形数据，不禁用任何节点
+    if (rawDimensionData && rawDimensionData.length > 0) {
+      const processedData = processTreeData(rawDimensionData)
+      setDimensionTreeData(processedData)
+    }
   }
 
   const handleModalOk = async () => {
@@ -131,16 +139,16 @@ export default function Index({ goto, roles }) {
       message.error(msg)
     }
 
-    message.success('保存成功')
-    setIsAddModalShow(false)
-    form.resetFields()
-    actionRef.current?.reload() // 刷新表格数据
-
   }
 
   const handleModalCancel = () => {
     setIsAddModalShow(false)
     form.resetFields()
+    // 恢复树形数据，不禁用任何节点
+    if (rawDimensionData && rawDimensionData.length > 0) {
+      const processedData = processTreeData(rawDimensionData)
+      setDimensionTreeData(processedData)
+    }
   }
 
   const deleteChildren = (data) => {
@@ -154,12 +162,28 @@ export default function Index({ goto, roles }) {
     return data
   }
 
+  // 处理树形数据，添加 label
   const processTreeData = (nodes) => {
     return nodes.map(node => ({
       ...node,
       label: node.desc ? `${node.name}(${node.desc})` : node.name,
       children: node.children && node.children.length > 0 ? processTreeData(node.children) : undefined
     }))
+  }
+
+  // 处理树形数据并禁用指定维度及其子维度（维度名称唯一，直接查找）
+  const processTreeDataWithDisabled = (nodes, disabledName, parentDisabled = false) => {
+    return nodes.map(node => {
+      const isDisabled = node.name === disabledName || parentDisabled
+      return {
+        ...node,
+        label: node.desc ? `${node.name}(${node.desc})` : node.name,
+        disabled: isDisabled, // 禁用当前维度及其子维度
+        children: node.children && node.children.length > 0
+          ? processTreeDataWithDisabled(node.children, disabledName, isDisabled)
+          : undefined
+      }
+    })
   }
 
   return (
@@ -173,7 +197,11 @@ export default function Index({ goto, roles }) {
           delete params.current
           delete params.pageSize
           const { data } = await getDimensionList(params)
-          setDimensionTreeData(processTreeData(data))
+          // 保存原始数据（未处理禁用状态）
+          setRawDimensionData(data || [])
+          // 处理树形数据（添加 label）
+          const processedData = processTreeData(data || [])
+          setDimensionTreeData(processedData)
           return {
             data: data || [],
             success: true,
