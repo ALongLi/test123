@@ -1,4 +1,4 @@
-import { Button, Card, Col, Form, message, Row, Space, Input } from 'antd'
+import { Button, Card, Col, Form, message, Row, Space, Input, Table } from 'antd'
 import React, { useRef, useState, useEffect } from 'react'
 
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } from '@ant-design/pro-form'
@@ -48,6 +48,12 @@ function Detail({ goto, query }) {
   const [sampleDataSource, setSampleDataSource] = useState([])
   const [sampleEditableKeys, setSampleEditableRowKeys] = useState([])
 
+  // 团id数据源
+  const [clusterData, setClusterData] = useState({
+    clusterName: '溯源id',
+    clusterDesc: 'cluster_id'
+  })
+
   // 有效期设置相关状态
   const [isShowValidDay, setIsShowValidDay] = useState(false)
   const [isShowCode, setIsShowCode] = useState(false)
@@ -93,6 +99,14 @@ function Detail({ goto, query }) {
         // 处理样本信息数据
         const sampleData = detail.samples?.map((item) => ({ ...item, id: uuidv4() })) || []
         setSampleDataSource(sampleData)
+
+        // 处理团id数据
+        if (detail.cluster) {
+          setClusterData({ 
+            clusterName: '溯源id', 
+            clusterDesc: detail.cluster.clusterDesc || 'cluster_id' 
+          })
+        }
 
         // 初始化有效期设置状态
         setIsShowValidDay(detail.evictionPolicy === 'CUSTOMIZE')
@@ -194,36 +208,44 @@ function Detail({ goto, query }) {
     },
   ]
 
+  // 团id列的定义
+  const clusterColumns = [
+    {
+      title: '团id名称',
+      dataIndex: 'clusterName',
+      width: '40%',
+    },
+    {
+      title: '团id描述',
+      dataIndex: 'clusterDesc',
+      width: '60%',
+      render: (text) => (
+        <Input
+          value={text}
+          placeholder="请输入团id描述"
+          onChange={(e) => {
+            const newValue = e.target.value
+            setClusterData({
+              ...clusterData,
+              clusterDesc: newValue
+            })
+            form.setFieldsValue({
+              cluster: {
+                ...clusterData,
+                clusterDesc: newValue
+              }
+            })
+          }}
+        />
+      ),
+    },
+  ]
+
   // 样本信息列的定义
   const sampleColumns = [
     {
-      title: '样本类型',
-      dataIndex: 'sampleType',
-      valueType: 'select',
-      width: 150,
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '请选择样本类型' }],
-        }
-      },
-      valueEnum: {
-        POSITIVE: '正样本',
-        NEGATIVE: '负样本',
-      },
-    },
-    {
-      title: '样本值',
+      title: '样本标签名称',
       dataIndex: 'sampleValue',
-      width: 200,
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '请输入样本值' }],
-        }
-      },
-    },
-    {
-      title: '样本描述',
-      dataIndex: 'sampleDesc',
       formItemProps: () => {
         return {
           rules: [{ required: false }],
@@ -231,23 +253,15 @@ function Detail({ goto, query }) {
       },
     },
     {
-      title: '是否启用',
-      dataIndex: 'enabled',
-      valueType: 'select',
-      width: 120,
+      title: '样本标签描述',
+      dataIndex: 'sampleDesc',
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '请选择' }],
+          rules: [{ required: false }],
         }
       },
-      valueEnum: {
-        true: '启用',
-        false: '禁用',
-      },
-      render: (_, record) => {
-        return record.enabled ? '启用' : '禁用'
-      },
     },
+   
     {
       title: '操作',
       valueType: 'option',
@@ -256,12 +270,12 @@ function Detail({ goto, query }) {
         <a
           key="editable"
           onClick={() => {
-            // 如果编辑的是当前选中的自定义字段，清空表单中的customField值
-            if (record?.sampleValue === checkCustomField) {
-              form.setFieldsValue({
-                customField: '',
-              })
-            }
+            // // 如果编辑的是当前选中的自定义字段，清空表单中的customField值
+            // if (record?.sampleValue === checkCustomField) {
+            //   form.setFieldsValue({
+            //     customField: '',
+            //   })
+            // }
             action?.startEditable?.(record.id)
           }}>
           编辑
@@ -314,6 +328,10 @@ function Detail({ goto, query }) {
       id: type === 'edit' ? details?.id : undefined,
       vertices: dataSource,
       samples: sampleDataSource,
+      cluster: {
+        clusterName: clusterData.clusterName,
+        clusterDesc: clusterData.clusterDesc,
+      },
     }
 
     if (dataSource.length === 0) {
@@ -415,6 +433,24 @@ function Detail({ goto, query }) {
                 />
               </FormItem>
             </Col>
+
+            <Col span={24}>
+              <FormItem
+                label="团id"
+                name="cluster"
+                {...customLayout}
+                wrapperCol={{
+                  span: 20,
+                }}>
+                <Table
+                  columns={clusterColumns}
+                  dataSource={[clusterData]}
+                  pagination={false}
+                  rowKey="clusterName"
+                />
+              </FormItem>
+            </Col>
+            
           </Row>
         </Card>
 
