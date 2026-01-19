@@ -369,15 +369,7 @@ export default function Index(props) {
               }}>
               编辑
             </LinkButton>,
-            <LinkButton
-              key="copy"
-              onClick={() => {
-                window.open(
-                  `/graph-config-service/definition/details?type=copy&graphServiceNo=${record.configId}`
-                )
-              }}>
-              复制
-            </LinkButton>
+           
           )
         }
         if (isCanOption(roles, ['B00000074'])) {
@@ -556,19 +548,7 @@ export default function Index(props) {
           labelWidth: '150',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
-              arr.push(
-                <Button
-                  icon={<PlusOutlined />}
-                  key="submit"
-                  type="primary"
-                  onClick={() => {
-                    window.open(`/graph-config-service/definition/details?type=add`)
-                  }}>
-                  人工录入
-                </Button>
-              )
-            }
+         
             return arr
           },
         }}

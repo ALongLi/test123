@@ -2,16 +2,17 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { deleteConfigById, enableConfig, getList, getVertices } from '@/services/graph-config'
-import { queryData, queryRootNodes, markSample, importData, importExcel, importBatch, deleteData, queryLeafCount, queryLeafCountByType, queryLabelData, getOperatorsGroupByDataType } from '@/services/graph-data'
+import { queryData, queryRootNodes, markSample, importData, importExcel, importBatch, deleteData, queryLeafCount, queryLeafCountByType, queryLabelData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
-import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Input, Select, Space, message, Modal } from 'antd'
+import { ExclamationCircleOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import { Button, Form, Input, Select, Space, message, Modal, Upload } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
 import { field } from '@antv/g2/lib/mark/utils'
 import { field_types } from '@/components/Condition/service'
+import { getFetchUrl } from '@/config/serviceUrl'
 
 export default function Index(props) {
   const { goto, roles } = props
@@ -28,6 +29,10 @@ export default function Index(props) {
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
+  const [importVisible, setImportVisible] = useState(false)
+  const [configOptions, setConfigOptions] = useState([])
+  const [batchConfigId, setBatchConfigId] = useState('')
+  const [importForm] = Form.useForm()
 
   // 获取运算符列表(按数据类型分组)
   useEffect(() => {
@@ -42,6 +47,20 @@ export default function Index(props) {
       }
     }
     fetchOperators()
+  }, [])
+
+  useEffect(() => {
+    const fetchConfigOptions = async () => {
+      try {
+        const res = await getList({ pageNo: 1, pageSize: 5000 })
+        const rows = res?.body?.rows || []
+        setConfigOptions(rows)
+      } catch (error) {
+        console.error('获取图配置服务编号失败:', error)
+        setConfigOptions([])
+      }
+    }
+    fetchConfigOptions()
   }, [])
 
   // 监听configId变化,获取介质列表
@@ -93,6 +112,70 @@ export default function Index(props) {
   // 清空所有条件
   const handleClearAll = () => {
     setCustomConditions([{ field: '', operator: '', value: '' }])
+  }
+
+  const handleBatchConfigChange = (val) => {
+    setBatchConfigId(val)
+    importForm.setFieldsValue({ configId: val })
+  }
+
+  const handleDownloadTemplate = () => {
+    if (!batchConfigId) {
+      message.error('请选择图配置服务编号')
+      return
+    }
+    exportTemplate({ configId: batchConfigId })
+  }
+
+  const uploadProps = {
+    name: 'excel',
+    action: getFetchUrl('graphAdmin/data/import/excel'),
+    withCredentials: true,
+    accept: '.xls,.xlsx',
+    headers: {
+      ...window.cusReqHeads,
+    },
+    beforeUpload: async (file) => {
+      if (!batchConfigId) {
+        message.error('图配置服务编号不可为空')
+        return false
+      }
+      const pattern = /^.*\.(?:xls|xlsx)$/i
+      const fileType = pattern.test(file.name)
+      const isLt20M = file.size / 1024 / 1024 < 20
+      if (!fileType) {
+        message.error(`${file.name} 不是excel文件`)
+        return false
+      }
+      if (!isLt20M) {
+        Modal.error({
+          title: '超过20M限制，不允许上传~',
+        })
+        return false
+      }
+      return fileType && isLt20M ? true : Upload.LIST_IGNORE
+    },
+    onChange(info) {
+      if (info.file.status === 'done') {
+        const { code, message: msg } = info.file.response || {}
+        if (code === '0' || code === 0) {
+          message.success(msg || '导入成功')
+          setImportVisible(false)
+          setBatchConfigId('')
+          importForm.resetFields()
+          actionRef.current?.reload()
+        } else {
+          Modal.warning({
+            title: '导入失败',
+            content: <div>{msg || '导入失败'}</div>,
+          })
+        }
+      } else if (info.file.status === 'error') {
+        message.error('文件上传失败')
+      }
+    },
+    showUploadList: false,
+    data: { configId: batchConfigId },
   }
 
   const initColumns = [
@@ -483,13 +566,22 @@ export default function Index(props) {
               arr.push(
                 <Button
                   icon={<PlusOutlined />}
-                  key="submit"
+                  key="manual-entry"
                   type="primary"
                   onClick={() => {
-                    window.open(`/graph-config-service/definition/details?type=add`)
+                    window.open(`/graph-config-service/query/manual-entry`)
                   }}>
                   人工录入
-                </Button>
+                </Button>,
+                 <Button
+                 icon={<PlusOutlined />}
+                 key="batch-entry"
+                 type="primary"
+                 onClick={() => {
+                   setImportVisible(true)
+                 }}>
+                 批量录入
+               </Button>
               )
             }
             return arr
@@ -523,6 +615,55 @@ export default function Index(props) {
           reload: false,
         }}></ProTable>
     
+      <Modal
+        title="批量录入图配置数据"
+        open={importVisible}
+        footer={null}
+        onCancel={() => {
+          setImportVisible(false)
+        }}>
+        <Form
+          name="graph-data-import"
+          form={importForm}
+          labelCol={{ span: 6 }}
+          wrapperCol={{ span: 14 }}
+          initialValues={{
+            type: 'upload',
+          }}>
+          <Form.Item
+            label="图配置服务编号"
+            name="configId"
+            rules={[{ required: true, message: '请选择' }]}>
+            <Select
+              placeholder="请选择"
+              showSearch
+              allowClear
+              onChange={handleBatchConfigChange}
+              optionFilterProp="label"
+              options={configOptions.map((item) => ({
+                label: item.configName ? `${item.configId}(${item.configName})` : item.configId,
+                value: item.configId,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item label="批量录入模板" name="template">
+            <Button type="link" onClick={handleDownloadTemplate}>
+              下载
+            </Button>
+          </Form.Item>
+          <Form.Item
+            name="upload"
+            label="文件录入"
+            valuePropName="fileList"
+            extra="">
+            <Upload {...uploadProps}>
+              <Button icon={<UploadOutlined />} type="primary">
+                选择文件
+              </Button>
+            </Upload>
+          </Form.Item>
+        </Form>
+      </Modal>
     </>
   )
 }
