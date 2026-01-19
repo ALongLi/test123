@@ -1,4 +1,4 @@
-import { Button, Card, Col, Form, message, Row, Space, Input, Table, Checkbox } from 'antd'
+import { Button, Card, Col, Form, message, Row, Space, Input, Table, Checkbox, Tooltip } from 'antd'
 import React, { useRef, useState, useEffect } from 'react'
 
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } from '@ant-design/pro-form'
@@ -8,6 +8,7 @@ import { saveConfig, getConfigById } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 import { v4 as uuidv4 } from 'uuid'
 import debounce from 'lodash/debounce'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import styles from './index.module.scss'
 
 const FormItem = Form.Item
@@ -82,8 +83,21 @@ function Detail({ goto, query }) {
       if (res.code === '0') {
         const detail = res.body || {}
         // 处理配置信息数据
-        const configData = detail.vertices?.map((item) => ({ ...item, id: uuidv4() })) || []
+        // 页面内统一使用 boolean；提交时再转为 'Y'/'N'
+        const configData =
+          detail.vertices?.map((item) => ({
+            ...item,
+            id: uuidv4(),
+            isVertex: item?.isVertex === 'Y',
+          })) || []
         setDataSource(configData)
+        // 同步 editableForm，保证编辑态展示一致
+        editableForm.setFieldsValue(
+          configData.reduce((acc, item) => {
+            acc[item.id] = item
+            return acc
+          }, {})
+        )
         
         // 处理样本信息数据
         const sampleData = detail.samples?.map((item) => ({ ...item, id: uuidv4() })) || []
@@ -105,9 +119,41 @@ function Detail({ goto, query }) {
         setDetails(detail)
         form.setFieldsValue({
           ...detail,
+          vertices: configData,
         })
       }
     }
+  }
+
+  const syncVerticesToForms = (nextList) => {
+    setDataSource(nextList)
+
+    // 同步更新 editableForm 中每一行的数据（EditableProTable 使用 rowKey 作为 form key）
+    editableForm.setFieldsValue(
+      nextList.reduce((acc, item) => {
+        acc[item.id] = item
+        return acc
+      }, {})
+    )
+
+    // 同步更新外层 ProForm（用于提交）
+    form.setFieldsValue({
+      vertices: nextList,
+    })
+  }
+
+  const normalizeVertexSelection = (list, currentId, checked) => {
+    if (!Array.isArray(list)) return []
+    if (!checked) {
+      return list.map((item) => ({
+        ...item,
+        isVertex: item.id === currentId ? false : !!item.isVertex,
+      }))
+    }
+    return list.map((item) => ({
+      ...item,
+      isVertex: item.id === currentId,
+    }))
   }
 
   // 配置信息列的定义
@@ -134,7 +180,14 @@ function Detail({ goto, query }) {
       },
     },
     {
-      title: '是否置为顶点',
+      title: (
+        <span>
+          是否置为顶点
+          <Tooltip title="仅有一个点可以置为顶点">
+            <QuestionCircleOutlined style={{ marginLeft: 6, color: '#8c8c8c' }} />
+          </Tooltip>
+        </span>
+      ),
       dataIndex: 'isVertex',
       width: 150,
       formItemProps: () => {
@@ -144,51 +197,28 @@ function Detail({ goto, query }) {
       },
       renderFormItem: (_, { record }) => {
         return (
-          <Checkbox
-            checked={record?.isVertex === 'Y'}
-            onChange={(e) => {
-              const checked = e.target.checked
-              // 如果勾选，需要取消其他行的勾选,确保只有一行被选中
-              if (checked) {
-                const updatedDataSource = dataSource.map(item => ({
-                  ...item,
-                  isVertex: item.id === record.id ? 'Y' : 'N'
-                }))
-                setDataSource(updatedDataSource)
-                // 同步更新editableForm中的数据
-                editableForm.setFieldsValue(
-                  updatedDataSource.reduce((acc, item) => {
-                    acc[item.id] = item
-                    return acc
-                  }, {})
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Checkbox
+              checked={!!record?.isVertex}
+              onChange={(e) => {
+                const checked = e.target.checked
+                // 如果勾选，需要取消其他行的勾选,确保只有一行被选中
+                const updatedDataSource = normalizeVertexSelection(
+                  dataSource,
+                  record?.id,
+                  checked
                 )
-                form.setFieldsValue({
-                  vertices: updatedDataSource,
-                })
-              } else {
-                // 取消当前行的勾选
-                const updatedDataSource = dataSource.map(item => ({
-                  ...item,
-                  isVertex: item.id === record.id ? 'N' : item.isVertex
-                }))
-                setDataSource(updatedDataSource)
-                // 同步更新editableForm中的数据
-                editableForm.setFieldsValue(
-                  updatedDataSource.reduce((acc, item) => {
-                    acc[item.id] = item
-                    return acc
-                  }, {})
-                )
-                form.setFieldsValue({
-                  vertices: updatedDataSource,
-                })
-              }
-            }}
-          />
+                syncVerticesToForms(updatedDataSource)
+              }}
+            />
+            <Tooltip title="仅有一个点可以置为顶点">
+              <QuestionCircleOutlined style={{ color: '#8c8c8c' }} />
+            </Tooltip>
+          </span>
         )
       },
       render: (_, record) => {
-        return <Checkbox checked={record?.isVertex === 'Y'} disabled />
+        return <Checkbox checked={!!record?.isVertex} disabled />
       },
     },
     {
@@ -320,7 +350,10 @@ function Detail({ goto, query }) {
     const params = {
       ...values,
       id: type === 'edit' ? details?.id : undefined,
-      vertices: dataSource,
+      vertices: (dataSource || []).map((item) => ({
+        ...item,
+        isVertex: item?.isVertex ? 'Y' : 'N',
+      })),
       samples: sampleDataSource,
       cluster: {
         clusterName: clusterData.clusterName,
@@ -406,7 +439,7 @@ function Detail({ goto, query }) {
                     position: 'bottom',
                     newRecordType: 'dataSource',
                     // 新增行：默认进入编辑态（EditableProTable 默认行为）
-                    record: () => ({ id: uuidv4() }),
+                    record: () => ({ id: uuidv4(), isVertex: false }),
                     creatorButtonText: '添加一行配置',
                   }}
                   editable={{
@@ -416,10 +449,18 @@ function Detail({ goto, query }) {
                     onChange: setEditableRowKeys,
                     onCancel: handleCancel,
                     onValuesChange: (record, recordList) => {
-                      setDataSource(recordList)
-                      form.setFieldsValue({
-                        vertices: recordList,
-                      })
+                      // 若本次修改的是 isVertex，则强制单选
+                      if (record && Object.prototype.hasOwnProperty.call(record, 'isVertex')) {
+                        const normalizedList = normalizeVertexSelection(
+                          recordList,
+                          record?.id,
+                          !!record?.isVertex
+                        )
+                        syncVerticesToForms(normalizedList)
+                        return
+                      }
+                      // 这里保持 boolean 类型，提交时统一转换
+                      syncVerticesToForms(recordList)
                     },
                     actionRender: (row) => {
                       // 编辑态：只显示“删除”，不显示保存/取消
@@ -428,10 +469,7 @@ function Detail({ goto, query }) {
                           key="delete"
                           onClick={() => {
                             const filterData = dataSource.filter((item) => item.id !== row.id)
-                            setDataSource(filterData)
-                            form.setFieldsValue({
-                              vertices: filterData,
-                            })
+                            syncVerticesToForms(filterData)
                             setEditableRowKeys(editableKeys.filter((key) => key !== row.id))
                           }}>
                           删除
