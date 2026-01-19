@@ -21,6 +21,7 @@ import { getAllScenesForCPS } from '@/services/common'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import { getAttributeCategoryEnumTree, getAllCategories } from '@/services/cp-manager'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
+import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 import './index.scss'
 const attributeType = 'Single'
 const { Panel } = Collapse
@@ -32,6 +33,7 @@ const convertCategoryToPath = (categoryObj) => {
 };
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
+  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
   const actionRef = useRef()
   const historyType = attributeType === 'Single' ? 'STANDARD_ATTRIBUTE' : 'COMPLEX_ATTRIBUTE'
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
@@ -102,17 +104,28 @@ const DetailsView = (props) => {
         })
         setIsModalVisible(true)
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptNo: currentScriptNo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            needDSLConvert,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptNo: currentScriptNo,
+          scriptBody: value,
+          needDSLConvert,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -171,17 +184,28 @@ const DetailsView = (props) => {
       if (res2.code === '0') {
         message.success('编译成功!')
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptNo: currentScriptNo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            needDSLConvert,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptNo: currentScriptNo,
+          scriptBody: value,
+          needDSLConvert,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -291,6 +315,12 @@ const DetailsView = (props) => {
               historyType="STANDARD_ATTRIBUTE"
               originalScript={details?.valueScript}
               ruleNo={details?.code}
+              configName={details?.attributeCode}
+              configDesc={details?.attributeName}
+              configRemark={details?.remark}
+              eventPoint={details?.epNo}
+              configDataType={details?.attributeDataType}
+              showAICompletionButton={false}
               needDSLConvert={needDSLConvert}
               onDSLConvertChange={setNeedDSLConvert}
               onGetCompileParams={onGetCompileParams}
@@ -330,6 +360,12 @@ const DetailsView = (props) => {
                     originalScript={item?.valueScript}
                     ruleNo={details?.code}
                     sceneNos={item?.sceneCodes}
+                    configName={details?.attributeCode}
+                    configDesc={details?.attributeName}
+                    configRemark={details?.remark}
+                    eventPoint={details?.epNo}
+                    configDataType={details?.attributeDataType}
+                    showAICompletionButton={false}
                     needDSLConvert={needDSLConvert}
                     onDSLConvertChange={setNeedDSLConvert}
                     onGetCompileParams={onGetCompileParams}

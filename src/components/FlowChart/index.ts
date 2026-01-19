@@ -184,6 +184,13 @@ export default class FlowChart {
       //点选|框选配置
       selecting: {
         enabled: true, //开启选择交互
+        multiple:true,
+        rubberband:true,
+        movable: true,
+        showNodeSelectionBox: true,
+        className: 'my-selecting',
+        modifiers:['meta','ctrl'],
+        pointerEvents:"none"
       },
 
       keyboard: true, //键盘快截键
@@ -203,6 +210,7 @@ export default class FlowChart {
       this.nodeManager.addNode(NODE_TYPE.START)
     }
     this.layout.adaptive()
+
   }
   private init() {
     if (!this.initVerify()) return
@@ -251,7 +259,35 @@ export default class FlowChart {
   updateNodeData = (nodeId: string, busiData: IBusiData) => {
     this.nodeManager.updateNodeData(nodeId, busiData)
   }
-  /** 获取某节点的数据 */
+  updateNodeDataForRecogn = (nodeId: string, busiData: IBusiData) => {
+    this.nodeManager.updateNodeData(nodeId, busiData)
+    const cell =  this._graphRef.getCellById(nodeId)
+    const parentCell=cell.getParent()
+    const parentCellprop=parentCell?.getProp()
+    if(parentCellprop?.data.nodeData.type==NODE_TYPE.SELECT_GROUP){
+      //如果父级是选择框组件
+      //1.取它的所有子元素，并按元素高度位置排序
+      const childForSelectGroup=parentCell.getChildren()
+      const childSort=childForSelectGroup?.sort((a,b)=>{
+        const aPos = a.position()
+        const bPos = b.position()
+        return aPos.y + a.size().height - (bPos.y + b.size().height)
+      })
+      console.log(childSort)
+      //2.取排在最后面的那个元素
+      const maxCell=childSort[childSort.length-1].getProp() 
+      //3.判断选择框是否都能包住子元素
+      const height=maxCell.position.y-parentCellprop.position.y+maxCell.size.height
+      if(height>parentCellprop.size.height){
+        //如果没包住，用最大的那个子元素高度+20
+        parentCell?.setProp('size',{
+          width:parentCellprop.size.width,
+          height:height+20
+        })
+      }
+    }
+  }
+  /** 获取某节点的数据  */
   getNodeData = (nodeId: string): INodeData => {
     const { data } = (this.dataManager.getCellById(nodeId) as unknown as INode) || {}
     return data
@@ -303,7 +339,19 @@ export default class FlowChart {
     }
   }
   convertTOX = () => {
-    const { edges, nodes } = this.getGraphData() || {}
+    if(this.options.type==FLOW_TYPE.RECOGNITION_TREE){
+      //决策子流中有框选节点，该节点对实际业务无影响，格式化时把边都删掉，让它成为游离节点，否则会对正常节点有干扰
+      const tmpNodes= this.getGraphData().nodes || []
+      tmpNodes?.forEach((item) => {
+        if(item.shape==NODE_TYPE.SELECT_GROUP){
+          const allEdge=this._graphRef.getConnectedEdges(item)
+          allEdge.forEach((edgeItem)=>{
+            this._graphRef.removeEdge(edgeItem.id) 
+          })
+        }
+      })
+    }
+    const {edges,nodes} = this.getGraphData()
     const isFull = this.toolBarContainRef.parentElement.className.indexOf('fullScreenCustom') > -1
     const direction = Direction.X
     //step1:把全局变量设为横轴方向
@@ -355,8 +403,13 @@ export default class FlowChart {
       item.isCollapsed = true
       item.ports.groups.IN.position = 'left'
       item.ports.groups.OUT.position = 'right'
-      item.tools.items[0].args.markup[0].attrs.x = 70
-      item.tools.items[0].args.markup[0].attrs.y = 25
+      if(item.shape==NODE_TYPE.SELECT_GROUP){
+        //select_group没有tools不处理
+      }else{
+        item.tools.items[0].args.markup[0].attrs.x = 70
+        item.tools.items[0].args.markup[0].attrs.y = 25
+      }
+
       // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
       // x: node.getSize()?.width - 40,
     })
@@ -388,7 +441,19 @@ export default class FlowChart {
     }
   }
   convertTOY = () => {
-    const { edges, nodes } = this.getGraphData() || {}
+    if(this.options.type==FLOW_TYPE.RECOGNITION_TREE){
+      //决策子流中有框选节点，该节点对实际业务无影响，格式化时把边都删掉，让它成为游离节点，否则会对正常节点有干扰
+      const tmpNodes= this.getGraphData().nodes || []
+      tmpNodes?.forEach((item) => {
+        if(item.shape==NODE_TYPE.SELECT_GROUP){
+          const allEdge=this._graphRef.getConnectedEdges(item)
+          allEdge.forEach((edgeItem)=>{
+            this._graphRef.removeEdge(edgeItem.id) 
+          })
+        }
+      })
+    }
+    const {edges,nodes} = this.getGraphData()
     const isFull = this.toolBarContainRef.parentElement.className.indexOf('fullScreenCustom') > -1
     const direction = Direction.Y
     //step1:把全局变量设为横轴方向
@@ -425,6 +490,7 @@ export default class FlowChart {
     this.layout.graphRef = this._graphRef
     this.verifyManager.graphRef = this._graphRef
     this.dataManager.graphRef = this._graphRef
+    this.nodeManager.graphRef=this._graphRef
     window._graphRef = this._graphRef
 
     //step7: 按照X轴，重新计算坐标
@@ -445,8 +511,14 @@ export default class FlowChart {
       item.isCollapsed = true
       item.ports.groups.IN.position = 'top'
       item.ports.groups.OUT.position = 'bottom'
-      item.tools.items[0].args.markup[0].attrs.x = width - 40
-      item.tools.items[0].args.markup[0].attrs.y = -20
+      if(item.shape==NODE_TYPE.SELECT_GROUP){
+        //select_group没有tools不处理
+
+      }else{
+        item.tools.items[0].args.markup[0].attrs.x = width - 40
+        item.tools.items[0].args.markup[0].attrs.y = -20
+      }
+
       // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
       // x: node.getSize()?.width - 40,
     })
@@ -461,5 +533,12 @@ export default class FlowChart {
       // this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
       this.toolBarContainRef.parentElement.className = `${this.graphContainerRef.className} fullScreenCustom`
     }
+  }
+  //获取选择区域
+  getSelectArea(selectGroupId){
+    let data={}
+    data=this.nodeManager.getSelectArea(selectGroupId)
+
+    return data
   }
 }

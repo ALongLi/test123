@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table } from 'antd'
+import { Button, Space, Card, message, Table } from 'antd'
 import { connect } from 'react-redux'
 import { getEnumMap } from '../../FeatureClassify/TableList'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -14,8 +14,10 @@ import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
 import { querystring } from '@ctrip/nfes-util'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 const DetailsView = (props) => {
   const { featureEnum, goto, details, roles, query } = props
+  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
   const actionRef = useRef()
   const featureEnumMap = getEnumMap(featureEnum)
   // 脚本测试
@@ -61,17 +63,26 @@ const DetailsView = (props) => {
         })
         setIsModalVisible(true)
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            needDSLConvert,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+          needDSLConvert,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -119,17 +130,26 @@ const DetailsView = (props) => {
       if (res2.code === '0') {
         message.success('编译成功!')
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            needDSLConvert,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptBody: value,
+          needDSLConvert,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -258,6 +278,11 @@ const DetailsView = (props) => {
             historyType="FEATURE"
             ruleNo={details?.fname}
             onCompile={onCompile}
+            configName={details?.fname}
+            configDesc={details?.desc}
+            configRemark={details?.remark}
+            configDataType={details?.dataType}
+            showAICompletionButton={false}
             needDSLConvert={needDSLConvert}
             onDSLConvertChange={setNeedDSLConvert}
             onGetCompileParams={onGetCompileParams}

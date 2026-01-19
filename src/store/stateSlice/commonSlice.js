@@ -1,29 +1,19 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { getUserInfo } from '@/services/user'
-import { getContractDataType } from '@/services/cp-manager'
+import { getNodeTypeSelectList } from '@/services/blood-line'
 import {
   getEventPoint,
-  getViConfigSelectList,
   getEventPointRoleMap,
+  getViConfigSelectList,
   siteCorps,
-  getWebSites,
   webSiteTrans,
 } from '@/services/common'
+import { getContractDataType } from '@/services/cp-manager'
 import { getTreeData } from '@/services/feature-manage'
-import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
-import { getNodeTypeSelectList } from '@/services/blood-line'
-import { getAuthDomainKey } from '@/utils'
-import { getCookie, setCookie } from '@ctrip/nfes-util'
-import {
-  getTenantGenerate,
-  getTenantList,
-  domainList,
-  domainGenerate,
-} from '@/services/tenant/tenAndUser'
 import { getModelInputValueTreeDataMap } from '@/services/model-platform'
+import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
+import { getUserInfo } from '@/services/user'
 import * as clogging from '@/utils/clogging'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 
-const authDomainKey = getAuthDomainKey() //取风险域的key名
 export const exampleInitialState = {
   // 用户信息
   userInfo: {
