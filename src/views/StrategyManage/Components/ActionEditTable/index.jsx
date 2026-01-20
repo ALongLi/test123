@@ -9,7 +9,8 @@ import {
   getExtDimensions,
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
-  getAllBwListNoDesc
+  getAllBwListNoDesc,
+  queryLabelData,
 } from '@/services/common'
 import { getAttrFeature } from '@/services/graph'
 import { getList as getGraphConfigList } from '@/services/graph-config'
@@ -551,11 +552,45 @@ const Index = (props) => {
       dataIndex: 'configId',
       valueType: 'select',
       width: 260,
-      fieldProps: () => {
+      fieldProps: (_, { recordKey }) => {
         return {
           showSearch: true,
           allowClear: false,
           options: state.graphConfigList,
+          onChange: async (value) => {
+            // 选择图配置编号后，获取该编号下的所有介质标签
+            if (value) {
+              try {
+                const res = await queryLabelData(value)
+                if (res?.success && Array.isArray(res?.body)) {
+                  // 将返回的标签数据转换为下拉选项格式
+                  const tagOptions = res.body.map((item) => ({
+                    label: item.labelName,
+                    value: item.labelValue,
+                  }))
+                  // 更新该 configId 对应的标签选项
+                  setState({
+                    graphConfigTagOptions: {
+                      ...state.graphConfigTagOptions,
+                      [value]: tagOptions,
+                    },
+                  })
+                }
+              } catch (error) {
+                console.error('获取介质标签失败:', error)
+              }
+            }
+            // 清空当前行的介质信息
+            if (formGraphConfig && recordKey) {
+              const row = formGraphConfig.getFieldValue([recordKey]) || {}
+              formGraphConfig.setFieldsValue({
+                [recordKey]: {
+                  ...row,
+                  mediums: [],
+                },
+              })
+            }
+          },
         }
       },
       formItemProps: () => {

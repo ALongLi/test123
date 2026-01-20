@@ -345,3 +345,13 @@ export function getIvrUuis() {
     url: 'common/ivrUuis',
   })
 }
+
+
+// 查询此configid下，所有标签数据
+export function queryLabelData(configId) {
+  return get({
+    url: 'graphAdmin/data/query/label-data?configId=' + configId,
+    
+  })
+}
+
