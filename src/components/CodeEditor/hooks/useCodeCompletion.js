@@ -443,7 +443,7 @@ export default function useCodeCompletion({
                             canTriggerRef.current = false
                         }
                     }
-                }, 5000) // 5秒防抖
+                }, 3000) // 3秒防抖
             })
 
             // 返回清理函数

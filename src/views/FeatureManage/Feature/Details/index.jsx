@@ -136,7 +136,7 @@ export const replaceSubmit = (submitFn) => {
 }
 const Details = (props) => {
   const { details, goto, treeData, type = 'add', roles, featureEnum, currentDomain, query } = props
-  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
+  const canUseAIChat = isCanOption(roles || [], ['B00000364'])
   // 辑器所有数据 - 特征、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
