@@ -27,3 +27,12 @@ export function getDimensionDetail(param) {
     urlType: 'profile'
   })
 }
+
+//删除维度
+export function deleteDimension(param) {
+  return post({
+    url: 'dimension/delete',
+    param,
+    urlType: 'profile'
+  })
+}

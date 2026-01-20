@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react'
 import AuthWrapper from '@/components/AuthWrapper'
 import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
-import { getDimensionList, saveDimensionCategory, getDimensionDetail } from '@/services/profile/dimension'
+import { getDimensionList, saveDimensionCategory, getDimensionDetail, deleteDimension } from '@/services/profile/dimension'
 
 const layout = {
   labelCol: {
@@ -79,6 +79,18 @@ export default function Index({ goto, roles }) {
             </a>
           )
         }
+        if (isCanOption(roles, ['nse_feature:edit', 'B00000031'])) {
+          arr.push(
+            <a
+              key="delete"
+              onClick={() => {
+                handleDelete(record.name)
+              }}
+              style={{ color: '#ff4d4f', marginLeft: 8 }}>
+              删除
+            </a>
+          )
+        }
         return arr
       },
     },
@@ -149,6 +161,25 @@ export default function Index({ goto, roles }) {
       const processedData = processTreeData(rawDimensionData)
       setDimensionTreeData(processedData)
     }
+  }
+
+  const handleDelete = (name) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除维度"${name}"吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      okType: 'danger',
+      onOk: async () => {
+        const { code, message: msg } = await deleteDimension({ name })
+        if (code === '0') {
+          message.success('删除成功')
+          actionRef.current?.reload() // 刷新表格数据
+        } else {
+          message.error(msg)
+        }
+      }
+    })
   }
 
   const deleteChildren = (data) => {
