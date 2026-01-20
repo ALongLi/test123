@@ -98,6 +98,18 @@ export default function ModalTest(props) {
   const [filterKeyword, setFilterKeyword] = useState('')
   const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
 
+  // 获取默认的上下文参数
+  const getDefaultContextParams = () => {
+    return scriptInfo.dvType === 'MODEL'
+      ? `{
+  "inputName":"inputValue"
+}`
+      : `{
+    "eventPoint": "testEp",
+    "scene": "testScene"
+}`
+  }
+
   useImperativeHandle(props.onRef, () => {
     // 需要将暴露的接口返回出去
     return {
@@ -148,7 +160,7 @@ export default function ModalTest(props) {
       title: '请求来源',
       dataIndex: 'testPlatform',
       width: '150px',
-      renderFormItem: (item) => {
+      renderFormItem: () => {
         return <Radio.Group options={webSite.list} />
       },
     })
@@ -448,7 +460,7 @@ export default function ModalTest(props) {
 
   const handleTest = async () => {
     forceUpdate()
-    const { ruleNo, ruleVersion } = scriptInfo
+    const { ruleNo, ruleVersion, sceneType, epNo } = scriptInfo
 
     const paramGroupList = dataSource.map((item) => ({
       paramDtoList:
@@ -458,7 +470,7 @@ export default function ModalTest(props) {
             ...item,
             value: '',
           })),
-      contextParams: item.contextParams,
+      contextParams: item.contextParams || getDefaultContextParams(),
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
     }))
@@ -468,6 +480,10 @@ export default function ModalTest(props) {
       paramGroupList,
       needScriptDebug: true,
       ...scriptInfo,
+    }
+    // 如果是标准属性（sceneType === 'Attribute'），确保传递 CP 点
+    if (sceneType === 'Attribute' && epNo) {
+      params.epNo = epNo
     }
     // TODO 在这里发请求然后比对结果,给dataSource 赋值执行结果
     // Loading.show({ content: '正在测试', isShowCancel: false, needMask: false })
@@ -489,12 +505,20 @@ export default function ModalTest(props) {
       body = new Array(paramGroupList.length).fill(1).map(() => '')
     }
 
-    let testDataSource = dataSource.map((item, index) => ({
-      ...item,
-      result: body[index]?.resultVal,
-      traceLog: body[index]?.traceLog,
-      localVariables: body[index]?.localVariables,
-    }))
+    let testDataSource = dataSource.map((item, index) => {
+      // 如果返回的 contextParams 为 null，使用默认值
+      const contextParams = body[index]?.contextParams === null
+        ? getDefaultContextParams()
+        : (body[index]?.contextParams || item.contextParams || getDefaultContextParams())
+
+      return {
+        ...item,
+        result: body[index]?.resultVal,
+        traceLog: body[index]?.traceLog,
+        localVariables: body[index]?.localVariables,
+        contextParams: contextParams,
+      }
+    })
     setDataSource(testDataSource)
   }
   const handleOk = () => {
