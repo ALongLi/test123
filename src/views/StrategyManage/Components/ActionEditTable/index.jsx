@@ -12,6 +12,7 @@ import {
   getAllBwListNoDesc
 } from '@/services/common'
 import { getAttrFeature } from '@/services/graph'
+import { getList as getGraphConfigList } from '@/services/graph-config'
 import {
   getAllOnlineWideTables,
   getAllVariable,
@@ -39,6 +40,98 @@ import WideInput from './WideInput'
 import WideOutput from './WideOutput'
 import ActionPop from '../ActionPopover'
 
+const GraphMediumsEditor = ({ value, onChange }) => {
+  const list = Array.isArray(value) ? value : []
+
+  const updateList = (next) => {
+    onChange?.(next)
+  }
+
+  const updateItem = (index, patch) => {
+    const next = list.map((item, idx) => {
+      if (idx !== index) {
+        return item
+      }
+      const mediumValue = { ...(item?.mediumValue || {}) }
+      if (patch?.mediumValue) {
+        Object.assign(mediumValue, patch.mediumValue)
+      }
+      return {
+        ...item,
+        ...patch,
+        mediumValue,
+      }
+    })
+    updateList(next)
+  }
+
+  const handleAdd = () => {
+    updateList([
+      ...list,
+      {
+        mediumType: undefined,
+        mediumValue: { columnValue: '', columnValueType: undefined },
+        mediumTags: [],
+      },
+    ])
+  }
+
+  const handleRemove = (index) => {
+    updateList(list.filter((_, idx) => idx !== index))
+  }
+
+  return (
+    <div style={{ minWidth: 720 }}>
+      {list.map((item, index) => (
+        <div
+          key={`${index}-${item?.mediumType || 'medium'}`}
+          style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 8 }}
+        >
+          <Select
+            style={{ width: 120 }}
+            placeholder="请选择"
+            options={[
+              { label: 'group', value: 'group' },
+              { label: 'element', value: 'element' },
+            ]}
+            value={item?.mediumType}
+            onChange={(val) => updateItem(index, { mediumType: val })}
+          />
+          <Input
+            style={{ width: 200 }}
+            placeholder="请输入介质值"
+            value={item?.mediumValue?.columnValue}
+            onChange={(e) => updateItem(index, { mediumValue: { columnValue: e.target.value } })}
+          />
+          <Select
+            style={{ width: 160 }}
+            placeholder="请选择"
+            options={[
+              { label: 'FEATURE', value: 'FEATURE' },
+              { label: 'ATTRIBUTE', value: 'ATTRIBUTE' },
+            ]}
+            value={item?.mediumValue?.columnValueType}
+            onChange={(val) => updateItem(index, { mediumValue: { columnValueType: val } })}
+          />
+          <Select
+            mode="tags"
+            style={{ width: 240 }}
+            placeholder="请输入介质标签"
+            value={item?.mediumTags || []}
+            onChange={(val) => updateItem(index, { mediumTags: val })}
+          />
+          <Button type="link" onClick={() => handleRemove(index)}>
+            删除
+          </Button>
+        </div>
+      ))}
+      <Button type="link" onClick={handleAdd}>
+        + 添加
+      </Button>
+    </div>
+  )
+}
+
 const Index = (props) => {
   const {
     dataSource,
@@ -57,6 +150,7 @@ const Index = (props) => {
     formWorkOrder,
     formHandlerTip,
     formIvr,
+    formGraphConfig,
   } = props
   const [extForm] = Form.useForm()
   const editorFormRefTP = useRef()
@@ -71,6 +165,7 @@ const Index = (props) => {
     dataSourceMerchant,
     dataSourceWorkOrder,
     dataSourceIvr,
+    dataSourceGraphConfig = [],
   } = dataSource
   console.log('dataSourceWIDETABLE', dataSourceWIDETABLE)
   const [state, setState] = useSetState({
@@ -102,6 +197,7 @@ const Index = (props) => {
     fsGroupOptions: [], // 飞书群聊下拉
     tpReceiversNormalized: false, // 是否已按群聊枚举归类
     ivrUuiKeys: [],
+    graphConfigList: [],
   })
   const [fsModalOpen, setFsModalOpen] = useState(false)
   const [fsForm] = Form.useForm()
@@ -511,6 +607,108 @@ const Index = (props) => {
             const { dataSourceWIDETABLE } = dataSource
             setDataSource({
               dataSourceWIDETABLE: dataSourceWIDETABLE.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  // 推送图配置服务
+  const columnsGraphConfig = [
+    {
+      title: '操作类型',
+      dataIndex: 'operationType',
+      width: 150,
+      renderFormItem: () => {
+        return (
+          <Radio.Group
+            options={[
+              { label: '新增', value: 'INSERT' },
+              { label: '删除', value: 'DELETE' },
+            ]}
+            defaultValue="INSERT"
+          />
+        )
+      },
+      render: (_, record) => {
+        const label = record?.operationType === 'DELETE' ? '删除' : '新增'
+        return <Tag>{label}</Tag>
+      },
+    },
+    {
+      title: '图配置服务编号',
+      dataIndex: 'configId',
+      valueType: 'select',
+      width: 260,
+      fieldProps: () => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.graphConfigList,
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '介质信息',
+      dataIndex: 'mediums',
+      width: 900,
+      renderFormItem: () => {
+        return <GraphMediumsEditor />
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+      render: (_, record) => {
+        return record?.mediums?.map((item, index) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>类型：{item?.mediumType}</span>
+                <span style={{ marginLeft: '10px' }}>
+                  值：{item?.mediumValue?.columnValue}
+                </span>
+                <span style={{ marginLeft: '10px' }}>
+                  类型：{item?.mediumValue?.columnValueType}
+                </span>
+                <span style={{ marginLeft: '10px' }}>
+                  标签：{(item?.mediumTags || []).join(',')}
+                </span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      width: 100,
+      fixed: 'right',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceGraphConfig } = dataSource
+            setDataSource({
+              dataSourceGraphConfig: dataSourceGraphConfig.filter((item) => item.id !== record.id),
             })
           }}>
           删除
@@ -1669,6 +1867,9 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysIvr: dataSourceIvr?.map((item) => item.id),
     })
+    setEditableRowKeys({
+      editableKeysGraphConfig: dataSourceGraphConfig?.map((item) => item.id),
+    })
   }, [actionsType])
 
   useAsyncEffect(async () => {
@@ -1706,6 +1907,19 @@ const Index = (props) => {
       outputs: item.outputs,
     }))
 
+    // 图配置服务编号枚举
+    let graphConfigList = []
+    try {
+      const res = await getGraphConfigList({ pageNo: 1, pageSize: 5000 })
+      const rows = res?.body?.rows || []
+      graphConfigList = rows.map((item) => ({
+        label: item.configId,
+        value: item.configId,
+      }))
+    } catch (e) {
+      graphConfigList = []
+    }
+
     //所有商户类型
     const { body: merchant } = await getMerchantAction()
     const merchantList = merchant.map((item) => ({
@@ -1729,6 +1943,7 @@ const Index = (props) => {
       merchantList,
       attrFeature, // 特征 属性
       dimensionList,
+      graphConfigList,
       autoRequiredList: allAutoWork?.autoRequired, // 自动定性必填枚举值
       autoNotRequiredList: allAutoWork?.autoNotRequired, // 自动定性可选枚举值
       generateRequiredList: allAutoWork?.generateRequired, // 生成工单必填枚举值
@@ -2101,6 +2316,55 @@ const Index = (props) => {
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysWIDETABLE: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+      {/* 推送图配置服务 */}
+      {actionsType.includes('PUSH_GRAPH_CONFIG') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSourceGraphConfig}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceGraphConfig: val,
+            })
+          }}
+          headerTitle="推送图配置服务"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'PUSH_GRAPH_CONFIG',
+              operationType: 'INSERT',
+              configId: undefined,
+              mediums: [
+                {
+                  mediumType: undefined,
+                  mediumValue: { columnValue: '', columnValueType: undefined },
+                  mediumTags: [],
+                },
+              ],
+            }),
+            creatorButtonText: '推送图配置服务',
+            newRecordType: 'dataSource',
+          }}
+          scroll={{ x: 1200 }}
+          toolBarRender={() => []}
+          columns={columnsGraphConfig}
+          editable={{
+            type: 'multiple',
+            form: formGraphConfig,
+            editableKeys: editableKeys?.editableKeysGraphConfig,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysGraphConfig: val,
               })
             },
             actionRender: (row, config, defaultDom) => {

@@ -35,6 +35,7 @@ export const actions = [
   { key: 'CREATE_WORKSHEET', value: 'CREATE_WORKSHEET', label: '创建工单' },
   { key: 'OFFLINE_AUTO_WORKSHEET', value: 'OFFLINE_AUTO_WORKSHEET', label: '自动定性且录黑服务' },
   { key: 'PROCESS_TIPS', value: 'PROCESS_TIPS', label: '处理提示' },
+  { key: 'PUSH_GRAPH_CONFIG', value: 'PUSH_GRAPH_CONFIG', label: '推送图配置服务' },
 ]
 // 好像没有被引用
 export const actionsMap = {
@@ -55,6 +56,7 @@ export enum ACTIONS_TYPE {
   WIDE_TABLE = 'WIDE_TABLE', // 推送实时宽表
   MERCHANT_DISPOSAL = 'MERCHANT_DISPOSAL',
   OFFLINE_AUTO_WORKSHEET = 'OFFLINE_AUTO_WORKSHEET', // 自动定性且录黑
+  PUSH_GRAPH_CONFIG = 'PUSH_GRAPH_CONFIG', // 推送图配置服务
 }
 export enum NODE_NAME_TYPE {
   // 开始

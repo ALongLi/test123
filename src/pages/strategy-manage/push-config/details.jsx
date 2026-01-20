@@ -57,6 +57,7 @@ const Details = (props) => {
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formWideTable] = Form.useForm() // 实时宽表
   const [formIvr] = Form.useForm() // IVR外呼
+  const [formGraphConfig] = Form.useForm() // 推送图配置服务
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -65,6 +66,7 @@ const Details = (props) => {
     editableKeysCounter: [],
     editableKeysHandlerTip: [],
     editableKeysIvr: [],
+    editableKeysGraphConfig: [],
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
@@ -80,6 +82,7 @@ const Details = (props) => {
       dataSourceAutoMatic = [],
       dataSourceHandlerTip = [],
       dataSourceIvr = [],
+      dataSourceGraphConfig = [],
     } = dataSource
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
@@ -116,6 +119,9 @@ const Details = (props) => {
     }
     if (dataSourceIvr.length > 0) {
       arr.push('IVR_OUTBOUND_CALL')
+    }
+    if (dataSourceGraphConfig.length > 0) {
+      arr.push('PUSH_GRAPH_CONFIG')
     }
     return arr
   })
@@ -162,6 +168,7 @@ const Details = (props) => {
           dataSourceAutoMatic = [],
           dataSourceHandlerTip = [],
           dataSourceIvr = [],
+          dataSourceGraphConfig = [],
         } = dataSource
         // 推送实时宽表
         if (dataSourceWIDETABLE.length > 0) {
@@ -198,6 +205,9 @@ const Details = (props) => {
         }
         if (dataSourceIvr.length > 0) {
           arr.push('IVR_OUTBOUND_CALL')
+        }
+        if (dataSourceGraphConfig.length > 0) {
+          arr.push('PUSH_GRAPH_CONFIG')
         }
         setActionsType(arr)
       }
@@ -256,6 +266,9 @@ const Details = (props) => {
         })
         return
       }
+    }
+    if (actionsType.includes('PUSH_GRAPH_CONFIG')) {
+      await formGraphConfig.validateFields()
     }
     if (actionsType.includes('MERCHANT_DISPOSAL')) {
       await formMerchat.validateFields()
@@ -380,6 +393,7 @@ const Details = (props) => {
                     formWorkOrder={formWorkOrder}
                     formHandlerTip={formHandlerTip}
                     formIvr={formIvr}
+                    formGraphConfig={formGraphConfig}
                   />
                 </FormItem>
               )}
