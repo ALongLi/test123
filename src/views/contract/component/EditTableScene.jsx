@@ -517,8 +517,8 @@ function Index(props) {
         let value = Array.isArray(record.validate)
           ? record.validate
           : record.validate
-          ? [record.validate]
-          : []
+            ? [record.validate]
+            : []
 
         // 转换旧格式数据为新格式（如果需要）
         value = value.map((item) => {
@@ -922,7 +922,7 @@ function Index(props) {
   return (
     <div className="edit-table-scene">
       <EditableProTable
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: 800 }}
         tableLayout="fixed"
         expandable={{
           indentSize: 10,
