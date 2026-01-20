@@ -39,98 +39,7 @@ import VarInput from './VarInput'
 import WideInput from './WideInput'
 import WideOutput from './WideOutput'
 import ActionPop from '../ActionPopover'
-
-const GraphMediumsEditor = ({ value, onChange }) => {
-  const list = Array.isArray(value) ? value : []
-
-  const updateList = (next) => {
-    onChange?.(next)
-  }
-
-  const updateItem = (index, patch) => {
-    const next = list.map((item, idx) => {
-      if (idx !== index) {
-        return item
-      }
-      const mediumValue = { ...(item?.mediumValue || {}) }
-      if (patch?.mediumValue) {
-        Object.assign(mediumValue, patch.mediumValue)
-      }
-      return {
-        ...item,
-        ...patch,
-        mediumValue,
-      }
-    })
-    updateList(next)
-  }
-
-  const handleAdd = () => {
-    updateList([
-      ...list,
-      {
-        mediumType: undefined,
-        mediumValue: { columnValue: '', columnValueType: undefined },
-        mediumTags: [],
-      },
-    ])
-  }
-
-  const handleRemove = (index) => {
-    updateList(list.filter((_, idx) => idx !== index))
-  }
-
-  return (
-    <div style={{ minWidth: 720 }}>
-      {list.map((item, index) => (
-        <div
-          key={`${index}-${item?.mediumType || 'medium'}`}
-          style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 8 }}
-        >
-          <Select
-            style={{ width: 120 }}
-            placeholder="请选择"
-            options={[
-              { label: 'group', value: 'group' },
-              { label: 'element', value: 'element' },
-            ]}
-            value={item?.mediumType}
-            onChange={(val) => updateItem(index, { mediumType: val })}
-          />
-          <Input
-            style={{ width: 200 }}
-            placeholder="请输入介质值"
-            value={item?.mediumValue?.columnValue}
-            onChange={(e) => updateItem(index, { mediumValue: { columnValue: e.target.value } })}
-          />
-          <Select
-            style={{ width: 160 }}
-            placeholder="请选择"
-            options={[
-              { label: 'FEATURE', value: 'FEATURE' },
-              { label: 'ATTRIBUTE', value: 'ATTRIBUTE' },
-            ]}
-            value={item?.mediumValue?.columnValueType}
-            onChange={(val) => updateItem(index, { mediumValue: { columnValueType: val } })}
-          />
-          <Select
-            mode="tags"
-            style={{ width: 240 }}
-            placeholder="请输入介质标签"
-            value={item?.mediumTags || []}
-            onChange={(val) => updateItem(index, { mediumTags: val })}
-          />
-          <Button type="link" onClick={() => handleRemove(index)}>
-            删除
-          </Button>
-        </div>
-      ))}
-      <Button type="link" onClick={handleAdd}>
-        + 添加
-      </Button>
-    </div>
-  )
-}
+import GraphMediumsEditor from './GraphMediumsEditor'
 
 const Index = (props) => {
   const {
@@ -198,6 +107,7 @@ const Index = (props) => {
     tpReceiversNormalized: false, // 是否已按群聊枚举归类
     ivrUuiKeys: [],
     graphConfigList: [],
+    graphConfigTagOptions: {},
   })
   const [fsModalOpen, setFsModalOpen] = useState(false)
   const [fsForm] = Form.useForm()
@@ -659,8 +569,17 @@ const Index = (props) => {
       title: '介质信息',
       dataIndex: 'mediums',
       width: 900,
-      renderFormItem: () => {
-        return <GraphMediumsEditor />
+      renderFormItem: (_, { recordKey, record }) => {
+        const getMediumTagOptions = (configId) => state.graphConfigTagOptions?.[configId] || []
+        return (
+          <GraphMediumsEditor
+            recordKey={recordKey}
+            form={formGraphConfig}
+            attrFeature={state.attrFeature}
+            initialValue={record?.mediums}
+            getMediumTagOptions={getMediumTagOptions}
+          />
+        )
       },
       formItemProps: () => {
         return {
@@ -677,9 +596,7 @@ const Index = (props) => {
                 <span style={{ marginLeft: '10px' }}>
                   值：{item?.mediumValue?.columnValue}
                 </span>
-                <span style={{ marginLeft: '10px' }}>
-                  类型：{item?.mediumValue?.columnValueType}
-                </span>
+               
                 <span style={{ marginLeft: '10px' }}>
                   标签：{(item?.mediumTags || []).join(',')}
                 </span>
