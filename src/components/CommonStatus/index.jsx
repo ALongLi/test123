@@ -37,17 +37,17 @@ export default function Index(props) {
 
   return (
     <div className='status-tag'>
-      {record?.draftEnable !== null && (
+      {record?.draftEnable != null && (
         <Tag color={record.draftEnable ? 'green' : 'volcano'}>
           {enabledEnum[record.draftEnable]?.text}
         </Tag>
       )}
-      {record?.freezingEnable !== null && (
+      {record?.freezingEnable != null && (
         <Tag color={record.freezingEnable ? 'green' : 'volcano'}>
           {freezingEnabledEnum[record.freezingEnable]?.text}
         </Tag>
       )}
-      {record?.onlineEnable !== null && (
+      {record?.onlineEnable != null && (
         <Tag color={record.onlineEnable ? 'green' : 'volcano'}>
           {onlineEnabledEnum[record.onlineEnable]?.text}
         </Tag>

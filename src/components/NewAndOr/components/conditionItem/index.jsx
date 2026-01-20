@@ -60,6 +60,7 @@ function Index(props) {
     highlightID,
     configNo,
     configType,
+    leftOptions, // 外部传入的左值选项
   } = props
 
   //根据执行情况，给行设置个className
@@ -137,11 +138,22 @@ function Index(props) {
     if (!value.leftValue) {
       setOperFilter(operatorData.list)
     } else {
-      const tmpLeftValue =
-        value.leftValue.indexOf('-') > -1
-          ? value.leftValue
-          : `${treePrefixEnum[value.leftType]}-${value.leftValue}`
-      const tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
+      let tmp
+      if (leftOptions) {
+        // 如果有外部传入的选项，从treeSelectData.map中查找
+        tmp = treeSelectData.map?.[value.leftValue]
+      } else {
+        // 默认逻辑：需要处理前缀
+        let tmpLeftValue = value.leftValue
+        const prefix = treePrefixEnum[value.leftType]
+        if (prefix) {
+          tmpLeftValue =
+            value.leftValue.indexOf('-') > -1
+              ? value.leftValue
+              : `${prefix}-${value.leftValue}`
+        }
+        tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
+      }
       let operatorList = []
       if (!tmp) {
         //找不到左值
@@ -271,9 +283,8 @@ function Index(props) {
         border: '2px solid transparent',
         borderColor: diffColor,
       }}>
-      <span className="bgc1162e6 dib br3 w40 cffffff mr-[8px] tac">{`${EnglishPrefix[groupIndex]}${
-        index + 1
-      }`}</span>
+      <span className="bgc1162e6 dib br3 w40 cffffff mr-[8px] tac">{`${EnglishPrefix[groupIndex]}${index + 1
+        }`}</span>
       <div className="calculate__con_leftselect pr">
         <div className="calculate__con_leftselect-div pa r0 t-20 zi100 w100">
           <Tooltip placement="top" title="查看">
@@ -328,21 +339,38 @@ function Index(props) {
             }}
           /> */}
 
-          <AttrFeatTreeSelect
-            style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
-            value={value.leftValue}
-            masterDecisionFlowNo={masterFlowNo}
-            //数据合并显示文案略有差异
-            placeholder={
-              configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
-            }
-            treeDefaultExpandAll
-            onlyQueryAttribute={configType == 'mergeData' ? true : false}
-            onChange={(treeValue, itemNode) => {
-              debugger
-              edit(itemNode, 'leftValue', groupIndex, index)
-            }}
-          />
+          {leftOptions ? (
+            // 如果有外部传入的左值选项，使用普通Select组件
+            <Select
+              showSearch
+              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+              value={value.leftValue}
+              options={leftOptions}
+              placeholder="请选择左值"
+              optionFilterProp="label"
+              allowClear
+              onChange={(val, option) => {
+                // 选择后更新左值，同时清除ruleType（因为这里不是规则/特征），并保留code以便后续处理
+                edit({ ...option, code: val, ruleType: '' }, 'leftValue', groupIndex, index)
+              }}
+            />
+          ) : (
+            // 默认使用特征/属性树选择器
+            <AttrFeatTreeSelect
+              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+              value={value.leftValue}
+              masterDecisionFlowNo={masterFlowNo}
+              //数据合并显示文案略有差异
+              placeholder={
+                configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
+              }
+              treeDefaultExpandAll
+              onlyQueryAttribute={configType == 'mergeData' ? true : false}
+              onChange={(treeValue, itemNode) => {
+                edit(itemNode, 'leftValue', groupIndex, index)
+              }}
+            />
+          )}
         </Tooltip>
       </div>
       <Select
