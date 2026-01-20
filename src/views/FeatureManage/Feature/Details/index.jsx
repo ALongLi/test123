@@ -45,6 +45,7 @@ import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details
 import AuthWrapper from '@/components/AuthWrapper/index'
 import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 import { replaceScript } from '@/services/common'
+import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -135,6 +136,7 @@ export const replaceSubmit = (submitFn) => {
 }
 const Details = (props) => {
   const { details, goto, treeData, type = 'add', roles, featureEnum, currentDomain, query } = props
+  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
   // 辑器所有数据 - 特征、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
@@ -378,17 +380,30 @@ const Details = (props) => {
       if (res2.code === '0') {
         message.success('编译成功!')
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptNo: currentScriptNo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            valueType: valueType || null,
+            needDSLConvert,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptNo: currentScriptNo,
+          scriptBody: value,
+          valueType: valueType || null,
+          needDSLConvert,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -430,17 +445,30 @@ const Details = (props) => {
         })
         setIsModalVisible(true)
       } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res2.message}</pre>,
+        showCompileFailWithAI({
+          errMsg: res2.message,
+          req: {
+            ...scriptInfo,
+            scriptNo: currentScriptNo,
+            scriptBody: value,
+            paramDtoList: res?.body?.paramDtoList,
+            valueType: valueType || null,
+            needDSLConvert,
+          },
+          canUseAIChat,
         })
       }
     } else {
-      Modal.error({
-        width: '50%',
-        title: '编译失败',
-        content: <pre className="code">{res.message}</pre>,
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: {
+          ...scriptInfo,
+          scriptNo: currentScriptNo,
+          scriptBody: value,
+          valueType: valueType || null,
+          needDSLConvert,
+        },
+        canUseAIChat,
       })
     }
   }
@@ -659,13 +687,15 @@ const Details = (props) => {
             shouldUpdate={(prevValues, currentValues) =>
               prevValues.fname !== currentValues.fname ||
               prevValues.desc !== currentValues.desc ||
-              prevValues.remark !== currentValues.remark
+              prevValues.remark !== currentValues.remark ||
+              prevValues.dataType !== currentValues.dataType
             }
             noStyle>
             {({ getFieldValue }) => {
               const fname = getFieldValue('fname')
               const desc = getFieldValue('desc')
               const remark = getFieldValue('remark')
+              const dataType = getFieldValue('dataType')
 
               return (
                 <FormItem
@@ -683,6 +713,7 @@ const Details = (props) => {
                     configName={fname}
                     configDesc={desc}
                     configRemark={remark}
+                    configDataType={dataType}
                     needDSLConvert={needDSLConvert}
                     onDSLConvertChange={setNeedDSLConvert}
                     onGetCompileParams={onGetCompileParams}

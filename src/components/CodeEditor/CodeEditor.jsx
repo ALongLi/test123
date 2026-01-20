@@ -37,6 +37,9 @@ import {
 import ProDescriptions from '@ant-design/pro-descriptions'
 
 import { useAsyncEffect, useDebounceEffect, useLocalStorageState, useSetState } from 'ahooks'
+import { useSelector } from 'react-redux'
+import { isCanOption } from '@/components/AuthWrapper'
+import { onAIAnalyzeOpen } from '@/utils/aiAnalyzeBus'
 
 const { Option } = Select
 
@@ -433,12 +436,21 @@ export default function CodeEditor(props) {
     configDesc = '', // 配置描述
     configRemark = '', // 配置备注
     eventPoint = '', // CP点
+    configDataType = '', // 配置数据类型
     needDSLConvert = false,
     onDSLConvertChange,
     onGetCompileParams, // 获取编译参数的函数，用于一键转DSL
+    showAICompletionButton = true, // 是否显示 AI 补全按钮
   } = props
   console.log('props', props)
   const { dataSource } = side
+
+  const { userInfo } = useSelector(({ common }) => {
+    return { userInfo: common.userInfo || {} }
+  })
+  const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
+  const currentUserId = userInfo?.account || userInfo?.userName || userInfo?.employeeNo || ''
+  const canUseAIChat = isCanOption(roles, ['B00000348'])
 
   const [curDataSource, setCurDataSource] = useState(dataSource?.[0] || [])
   const [searchVal, setSearchVal] = useState('')
@@ -452,6 +464,7 @@ export default function CodeEditor(props) {
   const [isAICompletionEnabled, setIsAICompletionEnabled] = useState(false)
   // AI 对话面板状态
   const [isAIChatPanelOpen, setIsAIChatPanelOpen] = useState(false)
+  const [aiAutoSend, setAiAutoSend] = useState({ id: 0, prompt: '' })
   // AI 对话面板宽度
   const [chatPanelWidth, setChatPanelWidth] = useState(400)
   const [isDragging, setIsDragging] = useState(false)
@@ -593,7 +606,21 @@ export default function CodeEditor(props) {
     configRemark,
     eventPoint,
     userSceneConfigType,
+    configDataType,
+    userId: currentUserId,
   })
+
+  // 方案A：统一接入“编译失败 -> AI分析”
+  useEffect(() => {
+    const unsubscribe = onAIAnalyzeOpen((prompt) => {
+      if (!canUseAIChat) return
+      if (!prompt) return
+      // 打开右侧 AI 对话面板，并通过 props 触发自动发送（即使面板已打开也能触发）
+      setAiAutoSend((prev) => ({ id: prev.id + 1, prompt }))
+      setIsAIChatPanelOpen(true)
+    })
+    return unsubscribe
+  }, [canUseAIChat])
 
   useEffect(() => {
     createEditor()
@@ -1224,24 +1251,22 @@ export default function CodeEditor(props) {
                   </Select>
                 </div>
 
-                {/* AI 对话助手 - 仅在金融租户且支持的编辑场景显示 */}
-                {isCodeCompletionEnabled && (
-                  <AuthWrapper auth={['B00000348']}>
-                    <div className="btn-group ml8">
-                      <Tooltip title={isAIChatPanelOpen ? '关闭AI对话（实验性功能）' : '打开AI对话（实验性功能）'} placement="bottom">
-                        <Button
-                          icon={<CommentOutlined />}
-                          type={isAIChatPanelOpen ? 'primary' : 'default'}
-                          onClick={() => setIsAIChatPanelOpen(!isAIChatPanelOpen)}>
-                          AI对话
-                        </Button>
-                      </Tooltip>
-                    </div>
-                  </AuthWrapper>
+                {/* AI 对话助手 - 仅有权限时显示（用于“编译失败 -> AI分析”等统一入口） */}
+                {canUseAIChat && (
+                  <div className="btn-group ml8">
+                    <Tooltip title={isAIChatPanelOpen ? '关闭AI对话（实验性功能）' : '打开AI对话（实验性功能）'} placement="bottom">
+                      <Button
+                        icon={<CommentOutlined />}
+                        type={isAIChatPanelOpen ? 'primary' : 'default'}
+                        onClick={() => setIsAIChatPanelOpen(!isAIChatPanelOpen)}>
+                        AI对话
+                      </Button>
+                    </Tooltip>
+                  </div>
                 )}
 
                 {/* AI 代码补全开关 - 仅在金融租户且支持的编辑场景显示 */}
-                {isCodeCompletionEnabled && (
+                {isCodeCompletionEnabled && showAICompletionButton && (
                   <AuthWrapper auth={['B00000348']}>
                     <div className="btn-group ml8">
                       <Tooltip title="AI 代码补全（实验性功能）" placement="bottom">
@@ -1361,7 +1386,7 @@ export default function CodeEditor(props) {
           {side && renderSide()}
 
           {/* AI 对话面板 */}
-          {isCodeCompletionEnabled && isAIChatPanelOpen && (
+          {canUseAIChat && isAIChatPanelOpen && (
             <>
               {/* 拖动分隔条 */}
               <div
@@ -1403,6 +1428,8 @@ export default function CodeEditor(props) {
                   visible={isAIChatPanelOpen}
                   onClose={() => setIsAIChatPanelOpen(false)}
                   editorInstance={editor}
+                  autoSendId={aiAutoSend.id}
+                  autoSendPrompt={aiAutoSend.prompt}
                 />
               </div>
             </>

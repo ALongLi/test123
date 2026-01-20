@@ -33,6 +33,15 @@
             font-weight: 600;
             color: #333;
         }
+
+        .chat-panel-header-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .clear-history-button {
+            color: #666;
+        }
     }
 
     .chat-panel-messages {
@@ -316,12 +325,12 @@
 
             &.active {
                 color: #1890ff;
-                
+
                 // 点赞激活样式
                 &.anticon-like {
                     color: #52c41a;
                 }
-                
+
                 // 点踩激活样式
                 &.anticon-dislike {
                     color: #ff4d4f;
@@ -353,6 +362,25 @@
         background: #fff;
     }
 
+    // Ant Design X Sender 输入框容器
+    .chat-sender {
+        width: 100%;
+    }
+
+    .chat-sender-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 8px;
+    }
+
+    .chat-sender-footer-left,
+    .chat-sender-footer-right {
+        display: flex;
+        align-items: center;
+    }
+
+    // 兼容旧样式：清空/发送/停止按钮复用原来的 className
     .input-wrapper {
         margin-bottom: 8px;
 
