@@ -922,7 +922,7 @@ function Index(props) {
   return (
     <div className="edit-table-scene">
       <EditableProTable
-        scroll={{ x: 1200, y: 800 }}
+        scroll={{ x: 1200, y: '70vh' }}
         tableLayout="fixed"
         expandable={{
           indentSize: 10,
