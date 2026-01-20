@@ -450,7 +450,7 @@ export default function CodeEditor(props) {
   })
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const currentUserId = userInfo?.account || userInfo?.userName || userInfo?.employeeNo || ''
-  const canUseAIChat = isCanOption(roles, ['B00000348'])
+  const canUseAIChat = isCanOption(roles, ['B00000364'])
 
   const [curDataSource, setCurDataSource] = useState(dataSource?.[0] || [])
   const [searchVal, setSearchVal] = useState('')
@@ -1254,7 +1254,7 @@ export default function CodeEditor(props) {
                 {/* AI 对话助手 - 仅有权限时显示（用于“编译失败 -> AI分析”等统一入口） */}
                 {canUseAIChat && (
                   <div className="btn-group ml8">
-                    <Tooltip title={isAIChatPanelOpen ? '关闭AI对话（实验性功能）' : '打开AI对话（实验性功能）'} placement="bottom">
+                    <Tooltip title={isAIChatPanelOpen ? '关闭AI对话' : '打开AI对话'} placement="bottom">
                       <Button
                         icon={<CommentOutlined />}
                         type={isAIChatPanelOpen ? 'primary' : 'default'}

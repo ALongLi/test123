@@ -22,7 +22,7 @@ import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 const attributeType = 'Complex'
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
-  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
+  const canUseAIChat = isCanOption(roles || [], ['B00000364'])
   const actionRef = useRef()
   const historyType = attributeType === 'Complex' ? 'COMPLEX_ATTRIBUTE' : 'STANDARD_ATTRIBUTE'
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
