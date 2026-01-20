@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import ProForm, { ProFormList } from '@ant-design/pro-form'
 import { Button, Col, Form, Row, Select, Input } from 'antd'
+import { DeleteOutlined } from '@ant-design/icons'
 import LeftInput from '@/components/LeftInput'
 
 const mediumTypeOptions = [
@@ -67,7 +68,7 @@ const GraphMediumsEditor = ({
         }}
       >
         {(field, index, action) => (
-          <Row gutter={8} align="middle">
+          <Row gutter={8} align="top">
             <Col flex="120px">
               <ProForm.Item
                 name="mediumType"
@@ -85,7 +86,7 @@ const GraphMediumsEditor = ({
                   return val?.value
                 }}
               >
-                <LeftInput attrFeature={attrFeature} />
+                <LeftInput attrFeature={attrFeature} style={{ width: '320px' }} />
               </ProForm.Item>
               <ProForm.Item name={['mediumValue', 'columnValueType']} hidden>
                 <Input />
@@ -100,10 +101,11 @@ const GraphMediumsEditor = ({
                 />
               </ProForm.Item>
             </Col>
-            <Col flex="80px">
-              <Button type="link" onClick={() => action.remove(index)}>
-                删除
-              </Button>
+            <Col flex="80px" style={{ display: 'flex', alignItems: 'center', height: '32px', marginTop: '2px' }}>
+              <DeleteOutlined
+                style={{ fontSize: '16px', color: '#ff4d4f', cursor: 'pointer' }}
+                onClick={() => action.remove(index)}
+              />
             </Col>
           </Row>
         )}
