@@ -66,7 +66,7 @@ export default function Index({ goto, roles }) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature:edit', 'B00000031'])) {
+        if (isCanOption(roles, ['B00000363'])) {
           arr.push(
             <a
               id="link_edit"
@@ -79,7 +79,7 @@ export default function Index({ goto, roles }) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature:edit', 'B00000031'])) {
+        if (isCanOption(roles, ['B00000363'])) {
           arr.push(
             <a
               key="delete"
@@ -246,9 +246,11 @@ export default function Index({ goto, roles }) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <Button key="create" type="primary" icon={<PlusOutlined />} onClick={() => { handleAdd('add') }}>
-              新建分类
-            </Button>
+            <AuthWrapper key="add" auth={['B00000363']}>
+              <Button key="create" type="primary" icon={<PlusOutlined />} onClick={() => { handleAdd('add') }}>
+                新建分类
+              </Button>
+            </AuthWrapper>
           ],
         }}
         manualRequest={false}

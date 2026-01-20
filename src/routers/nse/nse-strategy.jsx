@@ -1037,45 +1037,46 @@ const nseRouteList = [
             label: 'profile管理',
             path: '',
             key: 'profile',
-            // role: ['P00000027'],
+            role: ['P00000067'],
             children: [
               {
                 path: 'profile/tag-manage',
                 label: 'Tag管理',
-                // role: ['M00000074'],
+                role: ['M00000130'],
                 element: lazyLoad(() => import('@/pages/user-profile/tag-manage')),
               },
               {
                 path: 'profile/tag-manage/details',
                 label: 'Tag管理详情',
-                // role: ['M00000074'],
+                role: ['M00000130'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/user-profile/tag-manage/details')),
               },
               {
                 path: 'profile/tag-manage/real-time-query',
                 label: 'Tag实时查询',
-                // role: ['M00000074'],
+                role: ['M00000130'],
+                // 实时查询本期不上，先隐掉
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/user-profile/tag-manage/real-time-query')),
               },
               {
                 path: 'profile/dataSource',
                 label: '数据源管理',
-                // role: ['M00000074'],
+                role: ['M00000131'],
                 element: lazyLoad(() => import('@/pages/user-profile/data-source-manage')),
               },
               {
                 path: 'profile/dataSource/details',
                 label: '数据源管理详情',
-                // role: ['M00000074'],
+                role: ['M00000131'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/user-profile/data-source-manage/details')),
               },
               {
                 path: 'profile/dimension',
                 label: '维度信息',
-                // role: ['M00000074'],
+                role: ['M00000132'],
                 element: lazyLoad(() => import('@/pages/user-profile/dimension')),
               },
             ]

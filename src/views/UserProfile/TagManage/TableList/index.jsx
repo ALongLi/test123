@@ -1,10 +1,10 @@
 import ProTable from '@ant-design/pro-table'
 import { Button, Tag, message, Modal, Form, Input } from 'antd'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import React, { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { getTagList, batchEnableOrDisable, batchPublish } from '@/services/profile/tag-manage'
+import { getTagList, batchEnableOrDisable, batchPublish, batchDeleteTag } from '@/services/profile/tag-manage'
 import AuthWrapper from '@/components/AuthWrapper'
-import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import CommonStatus from '@/components/CommonStatus'
 
@@ -99,7 +99,7 @@ export default function Index({ goto, roles }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['M00000074']}>
+        <AuthWrapper key="view" auth={['B00000358']}>
           <a
             onClick={() => {
               window.open(`/profile/tag-manage/details?type=view&name=${record.tagName}`)
@@ -108,7 +108,7 @@ export default function Index({ goto, roles }) {
           </a>
         </AuthWrapper>,
         // 实时查询本期不上，先隐掉
-        // <AuthWrapper key="delete" auth={['M00000074']}>
+        // <AuthWrapper key="delete" auth={['B00000358']}>
         //   <a
         //     onClick={() => {
         //       window.open(`/profile/tag-manage/real-time-query?ruleNo=${record.tagNo}`)
@@ -116,7 +116,7 @@ export default function Index({ goto, roles }) {
         //     实时查询
         //   </a>
         // </AuthWrapper>,
-        <AuthWrapper key="copy" auth={['M00000074']}>
+        <AuthWrapper key="copy" auth={['B00000359']}>
           <a
             onClick={() => {
               window.open(`/profile/tag-manage/details?type=copy&name=${record.tagName}`)
@@ -173,6 +173,38 @@ export default function Index({ goto, roles }) {
     }
   }
 
+  // 批量删除
+  const handleBatchDelete = () => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: `您已选中 ${selectedRowKeys.length} 条数据，确认删除吗？`,
+      okText: '确认',
+      cancelText: '取消',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          const res = await batchDeleteTag({
+            names: selectedRowKeys,
+          })
+          if (res.code === '0') {
+            message.success(res.message || '删除成功')
+            setSelectedRowKeys([])
+            actionRef.current?.reload()
+          } else if (res.code == 1) {
+            message.warning(res?.message)
+            setSelectedRowKeys([])
+            actionRef.current?.reload()
+          } else {
+            message.error(res.message || '删除失败，请重试')
+          }
+        } catch (error) {
+          message.error('删除失败，请重试')
+        }
+      },
+    })
+  }
+
   return (
     <>
       <ProTable
@@ -218,11 +250,11 @@ export default function Index({ goto, roles }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            // <AuthWrapper key="add" auth={[]}>
-            <Button icon={<PlusOutlined />} key="create" type="primary" onClick={() => { window.open('/profile/tag-manage/details?type=add') }}>
-              新建
-            </Button>
-            // </AuthWrapper>,
+            <AuthWrapper key="add" auth={['B00000359']}>
+              <Button icon={<PlusOutlined />} key="create" type="primary" onClick={() => { window.open('/profile/tag-manage/details?type=add') }}>
+                新建
+              </Button>
+            </AuthWrapper>,
 
           ],
         }}
@@ -232,8 +264,7 @@ export default function Index({ goto, roles }) {
         }}
         toolBarRender={() => {
           let arr = []
-          // 权限记得改
-          if (isCanOption(roles, ['post_route:edit', 'B00000057'])) {
+          if (isCanOption(roles, ['B00000359'])) {
             arr.push(
               ...[
                 <Button type='primary' key="show" disabled={selectedRowKeys.length === 0} onClick={() => handleEnableOrDisable('enable')}>
@@ -245,7 +276,7 @@ export default function Index({ goto, roles }) {
               ]
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+          if (isCanOption(roles, ['B00000359'])) {
             arr.push(
               ...[
                 <Button
@@ -256,6 +287,18 @@ export default function Index({ goto, roles }) {
                   批量发布
                 </Button>,
               ]
+            )
+          }
+          if (isCanOption(roles, ['B00000359'])) {
+            arr.push(
+              <Button
+                type='primary'
+                danger
+                key="delete"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleBatchDelete}>
+                批量删除
+              </Button>
             )
           }
           return arr

@@ -7,6 +7,7 @@ import ProForm, { ProFormTextArea, ProFormText, ProFormSelect } from '@ant-desig
 import { EditableProTable } from '@ant-design/pro-table'
 import { getDataSourceDetail, saveDataSourceConfig } from '@/services/profile/data-source-manage'
 import { getDimensionList } from '@/services/profile/dimension'
+import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 
 const layout = {
@@ -260,9 +261,13 @@ function Index({ goto, query }) {
 
         <div className="details_footer">
           <Space size={'large'}>
-            {type != 'view' && <Button type="primary" htmlType="submit">
-              保存
-            </Button>}
+            {type != 'view' && (
+              <AuthWrapper auth={['B00000361']}>
+                <Button type="primary" htmlType="submit">
+                  保存
+                </Button>
+              </AuthWrapper>
+            )}
             <Button
               onClick={() => {
                 goto('/profile/dataSource')

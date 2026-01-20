@@ -97,35 +97,22 @@ export default function Index({ goto, roles }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        // <AuthWrapper key="edit" auth={[]}>
-        <a
-          key="edit"
-          onClick={() => {
-            window.open(`/profile/dataSource/details?type=view&name=${record.sourceName}`)
-          }}>
-          查看
-        </a>,
-        <a
-          key="edit"
-          onClick={() => {
-            window.open(`/profile/dataSource/details?type=edit&name=${record.sourceName}`)
-          }}>
-          编辑
-        </a>,
-        // </AuthWrapper>,
-        // <AuthWrapper key="delete" auth={[]}>
-        //   <Popconfirm
-        //     key="delete"
-        //     title={`确认删除吗?`}
-        //     okText="确定"
-        //     cancelText="取消"
-        //     onConfirm={() => {
-        //       // onDel(record)
-        //       console.log('--删除--')
-        //     }}>
-        //     <a key="del">删除</a>
-        //   </Popconfirm>
-        // </AuthWrapper>,
+        <AuthWrapper key="view" auth={['B00000360']}>
+          <a
+            onClick={() => {
+              window.open(`/profile/dataSource/details?type=view&name=${record.sourceName}`)
+            }}>
+            查看
+          </a>
+        </AuthWrapper>,
+        <AuthWrapper key="edit" auth={['B00000361']}>
+          <a
+            onClick={() => {
+              window.open(`/profile/dataSource/details?type=edit&name=${record.sourceName}`)
+            }}>
+            编辑
+          </a>
+        </AuthWrapper>,
       ],
     }
 
@@ -154,11 +141,11 @@ export default function Index({ goto, roles }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            // <AuthWrapper key="add" auth={[]}>
-            <Button icon={<PlusOutlined />} key="create" type="primary" onClick={() => { window.open('/profile/dataSource/details') }}>
-              新建
-            </Button>
-            // </AuthWrapper>,
+            <AuthWrapper key="add" auth={['B00000361']}>
+              <Button icon={<PlusOutlined />} key="create" type="primary" onClick={() => { window.open('/profile/dataSource/details') }}>
+                新建
+              </Button>
+            </AuthWrapper>,
 
           ],
         }}

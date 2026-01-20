@@ -56,4 +56,13 @@ export function getTagVersions(param) {
   })
 }
 
+//批量删除
+export function batchDeleteTag(param) {
+  return post({
+    url: 'tag/delete',
+    param,
+    urlType: 'profile'
+  })
+}
+
 

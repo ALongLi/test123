@@ -9,6 +9,7 @@ import { saveTagConfig, getTagVersions } from '@/services/profile/tag-manage'
 import { useSelector } from 'react-redux'
 import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import EditStatisticTable from './EditStatisticTable'
+import AuthWrapper from '@/components/AuthWrapper'
 import './index.scss'
 import './index.ctc.css'
 
@@ -345,22 +346,24 @@ function Index({ details, type, goto, version }) {
                 fixed: 'right',
                 align: 'left',
                 render: (_, record) => [
-                  <a
-                    key="view"
-                    onClick={() => {
-                      window.open(`/profile/tag-manage/details?type=view&name=${details.tagName}&version=${record.version}`)
-                    }}
-                  >
-                    查看
-                  </a>,
-                  <a
-                    key="edit"
-                    onClick={() => {
-                      window.open(`/profile/tag-manage/details?type=edit&name=${details.tagName}&version=${record.version}`)
-                    }}
-                  >
-                    编辑
-                  </a>,
+                  <AuthWrapper key="view" auth={['B00000358']}>
+                    <a
+                      onClick={() => {
+                        window.open(`/profile/tag-manage/details?type=view&name=${details.tagName}&version=${record.version}`)
+                      }}
+                    >
+                      查看
+                    </a>
+                  </AuthWrapper>,
+                  <AuthWrapper key="edit" auth={['B00000359']}>
+                    <a
+                      onClick={() => {
+                        window.open(`/profile/tag-manage/details?type=edit&name=${details.tagName}&version=${record.version}`)
+                      }}
+                    >
+                      编辑
+                    </a>
+                  </AuthWrapper>,
                 ],
               },
             ]}
@@ -377,9 +380,13 @@ function Index({ details, type, goto, version }) {
       )}
       <div className="details_footer">
         <Space size={'large'}>
-          {type !== 'view' && <Button type="primary" htmlType="submit">
-            保存
-          </Button>}
+          {type !== 'view' && (
+            <AuthWrapper auth={['B00000359']}>
+              <Button type="primary" htmlType="submit">
+                保存
+              </Button>
+            </AuthWrapper>
+          )}
           <Button
             onClick={() => {
               goto('/profile/tag-manage')
