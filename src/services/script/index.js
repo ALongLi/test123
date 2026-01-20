@@ -85,3 +85,14 @@ export function dslParseConvert(param) {
     param,
   })
 }
+
+// 用例生成
+export function testMockData(param) {
+  return requestNSE({
+    url: 'script/testMockData',
+    method: 'POST',
+    showMsg: false,
+    param,
+    loading: true,
+  })
+}

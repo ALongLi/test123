@@ -349,7 +349,20 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
             const isAbort = error?.name === 'AbortError' || error?.name === 'CanceledError' || error?.isCanceled
             if (!isAbort && abortControllerRef.current) {
                 console.error('对话失败:', error)
-                message.error('对话失败，请重试')
+
+                // 根据错误状态码显示不同的错误信息
+                const status = error?.status
+                let errorMessage = '对话失败，请重试'
+                if (status === 404) {
+                    errorMessage = '接口不存在（404），请检查服务配置'
+                } else if (status === 500) {
+                    errorMessage = '服务器错误（500），请稍后重试'
+                } else if (status >= 400 && status < 500) {
+                    errorMessage = `请求错误（${status}），请检查参数`
+                } else if (status >= 500) {
+                    errorMessage = `服务器错误（${status}），请稍后重试`
+                }
+                message.error(errorMessage)
             }
 
             // 失败/中止时也要关闭 streaming 标记，避免 UI 卡住
@@ -369,9 +382,22 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                     return next
                 }
 
+                // 非手动中止的错误，显示错误信息
+                if (!isAbort) {
+                    const errorTip = `\n\n（请求失败：${error?.message || '未知错误'}）`
+                    const nextContent = cur.content
+                        ? (cur.content.includes('（请求失败') ? cur.content : cur.content + errorTip)
+                        : `请求失败：${error?.message || '未知错误'}`
+                    next[idx] = { ...cur, streaming: false, done: false, aborted: false, content: nextContent }
+                    return next
+                }
+
                 next[idx] = { ...cur, streaming: false, done: false, aborted: false }
                 return next
             })
+
+            // 请求失败时清空待发送内容，避免无限重试
+            pendingAutoSendRef.current = ''
         } finally {
             setLoading(false)
             abortControllerRef.current = null
@@ -439,6 +465,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
         setConversationId('')
         sessionStorage.removeItem('ai_chat_messages')
         sessionStorage.removeItem('ai_chat_conversation_id')
+        pendingAutoSendRef.current = ''
         message.success('对话已清空')
     }
 
