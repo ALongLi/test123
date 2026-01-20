@@ -566,7 +566,7 @@ const Index = (props) => {
                   // 将返回的标签数据转换为下拉选项格式
                   const tagOptions = res.body.map((item) => ({
                     label: item.labelName,
-                    value: item.labelValue,
+                    value: item.labelName,
                   }))
                   // 更新该 configId 对应的标签选项
                   setState({
