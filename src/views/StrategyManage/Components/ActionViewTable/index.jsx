@@ -217,15 +217,13 @@ const Index = (props) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
-                <span>类型：{item?.mediumType}</span>
+                <span>介质类型：{item?.mediumType}</span>
                 <span style={{ marginLeft: '10px' }}>
-                  值：{item?.mediumValue?.columnValue}
+                  介质值：{item?.mediumValue?.columnValue}
                 </span>
+               
                 <span style={{ marginLeft: '10px' }}>
-                  类型：{item?.mediumValue?.columnValueType}
-                </span>
-                <span style={{ marginLeft: '10px' }}>
-                  标签：{(item?.mediumTags || []).join(',')}
+                  介质标签信息：{(item?.mediumTags || []).join(',')}
                 </span>
               </Tag>
               <br />
