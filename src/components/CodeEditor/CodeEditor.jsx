@@ -610,7 +610,6 @@ export default function CodeEditor(props) {
     userId: currentUserId,
   })
 
-  // 方案A：统一接入“编译失败 -> AI分析”
   useEffect(() => {
     const unsubscribe = onAIAnalyzeOpen((prompt) => {
       if (!canUseAIChat) return
