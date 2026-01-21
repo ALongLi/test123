@@ -610,12 +610,24 @@ export default function ModalTest(props) {
         : null
     }
 
+    // 获取默认的上下文参数
+    const getDefaultContextParams = () => {
+      return scriptInfo.dvType === 'MODEL'
+        ? `{
+  "inputName":"inputValue"
+}`
+        : `{
+    "eventPoint": "testEp",
+    "scene": "testScene"
+}`
+    }
+
     // 构建请求参数
     const requestParams = {
       params,
       ...(scriptInfo.eventPoint && { eventPoint: scriptInfo.eventPoint }),
+      ...(scriptInfo.epNo && { epNo: scriptInfo.epNo }),
     }
-
     try {
       const result = await testMockData(requestParams)
       if (result.code === '0' && result.body) {
@@ -632,10 +644,12 @@ export default function ModalTest(props) {
             : param
         })
 
-        // 处理上下文参数（报文）：如果有返回则格式化为 JSON，否则为空字符串
-        const updatedContextParams = contextParams
-          ? JSON.stringify(contextParams, null, 2)
-          : ''
+        // 处理上下文参数（报文）：如果返回 null，使用默认的上下文参数；如果有返回则格式化为 JSON
+        const updatedContextParams = contextParams === null
+          ? getDefaultContextParams()
+          : contextParams
+            ? JSON.stringify(contextParams, null, 2)
+            : ''
 
         // 新建一行测试用例
         const newRow = {
