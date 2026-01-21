@@ -349,33 +349,53 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
     }, [conversationId, userInfo, inputValue])
 
     // 自动发送：用于"编译失败 -> AI分析"这种场景
-    const pendingAutoSendRef = useRef('')
+    const pendingAutoSendRef = useRef(null)
+    const processedAutoSendIdRef = useRef(0)
+    const isSendingRef = useRef(false)
+
+    // 处理自动发送：只在 autoSendId 变化时处理新请求，条件满足时发送待发送的消息
     useEffect(() => {
-        if (!autoSendId || !autoSendPrompt) return
-        pendingAutoSendRef.current = String(autoSendPrompt || '')
-        // 面板已打开且不在 loading：立刻发；否则等 loading 结束后再发
-        if (visible && !loading) {
-            const text = pendingAutoSendRef.current
-            pendingAutoSendRef.current = ''
+        // 如果有新的自动发送请求（只在 autoSendId 变化时处理）
+        if (autoSendId && autoSendPrompt) {
+            // 如果已经处理过，跳过
+            if (processedAutoSendIdRef.current === autoSendId) return
+
+            // 标记为已处理
+            processedAutoSendIdRef.current = autoSendId
+            const text = String(autoSendPrompt || '')
+
+            // 条件满足则立即发送，否则保存待发送
+            if (visible && !loading && !isSendingRef.current) {
+                isSendingRef.current = true
+                try {
+                    handleSend(text).finally(() => {
+                        isSendingRef.current = false
+                    })
+                } catch (e) {
+                    console.error('自动发送失败:', e)
+                    isSendingRef.current = false
+                }
+            } else {
+                pendingAutoSendRef.current = { text }
+            }
+            return
+        }
+
+        // 没有新请求时，检查是否有待发送的消息且条件满足（避免在发送中重复触发）
+        if (pendingAutoSendRef.current && visible && !loading && !isSendingRef.current) {
+            const { text } = pendingAutoSendRef.current
+            pendingAutoSendRef.current = null
+            isSendingRef.current = true
             try {
-                handleSend(text)
+                handleSend(text).finally(() => {
+                    isSendingRef.current = false
+                })
             } catch (e) {
                 console.error('自动发送失败:', e)
+                isSendingRef.current = false
             }
         }
-    }, [autoSendId, visible, loading, handleSend])
-
-    useEffect(() => {
-        if (!visible || loading) return
-        const text = pendingAutoSendRef.current
-        if (!text) return
-        pendingAutoSendRef.current = ''
-        try {
-            handleSend(text)
-        } catch (e) {
-            console.error('自动发送失败:', e)
-        }
-    }, [visible, loading, handleSend])
+    }, [autoSendId, autoSendPrompt, visible, loading, handleSend])
 
     // 停止对话
     const handleStop = () => {

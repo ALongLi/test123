@@ -68,7 +68,7 @@ const Details = (props) => {
     attributeCategorySelect,
     roles,
   } = props
-  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
+  const canUseAIChat = isCanOption(roles || [], ['B00000364'])
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
   const gotoUrl = '/cp-manager/attrbute-system'
   // 辑器所有数据 - 属性、函数、数据视图,属性

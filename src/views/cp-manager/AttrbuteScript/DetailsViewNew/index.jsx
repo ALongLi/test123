@@ -33,7 +33,7 @@ const convertCategoryToPath = (categoryObj) => {
 };
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
-  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
+  const canUseAIChat = isCanOption(roles || [], ['B00000364'])
   const actionRef = useRef()
   const historyType = attributeType === 'Single' ? 'STANDARD_ATTRIBUTE' : 'COMPLEX_ATTRIBUTE'
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)

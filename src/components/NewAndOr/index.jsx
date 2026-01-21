@@ -41,6 +41,7 @@ export default function NewAndOr(props) {
     configType = '',
     nodeType = '',
     showTips = true,
+    leftOptions, // 外部传入的左值选项列表，如果存在则使用该列表作为左值下拉框数据
   } = props
   const isShowTip = getCookie('rsk-nse-andor')
   const datalength = data ? String(data.length) : 0
@@ -72,7 +73,8 @@ export default function NewAndOr(props) {
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
-        tmpData = prefixData(tmpCondit)
+        // 如果存在外部传入的左值选项(leftOptions)，则认为使用了自定义左值，此时isCustom为true，prefixData内部不再自动补全前缀
+        tmpData = prefixData(tmpCondit, !!(leftOptions && leftOptions.length > 0))
       }
     }
     return tmpData
@@ -108,11 +110,27 @@ export default function NewAndOr(props) {
     if (data) {
       const tmpCondit = JSON.parse(data)
       if (tmpCondit.conditions?.length > 0) {
-        const tmpData = prefixData(tmpCondit)
+        // 如果存在外部传入的左值选项(leftOptions)，则认为使用了自定义左值，此时isCustom为true，prefixData内部不再自动补全前缀
+        const tmpData = prefixData(tmpCondit, !!(leftOptions && leftOptions.length > 0))
         setCondition(tmpData)
       }
     }
   }, [datalength])
+  useEffect(() => {
+    // 如果存在外部传入的左值选项，初始化treeSelectData
+    // treeSelectData.map 用于ConditionItem中根据左值查找对应的dataType，进而筛选运算符
+    if (leftOptions && leftOptions.length > 0) {
+      const map = {}
+      leftOptions.forEach((opt) => {
+        // 构造map，key为value，值为完整对象（包含dataType等信息）
+        map[opt.value] = { ...opt, code: opt.value }
+      })
+      setTreeData({
+        list: leftOptions,
+        map,
+      })
+    }
+  }, [leftOptions])
   useImperativeHandle(andOrRef, () => ({
     //公开的函数
     getData: async () => {
@@ -125,7 +143,8 @@ export default function NewAndOr(props) {
       if (data) {
         const tmpCondit = JSON.parse(data)
         if (tmpCondit.conditions?.length > 0) {
-          const tmpData = prefixData(tmpCondit)
+          // 如果存在外部传入的左值选项(leftOptions)，则认为使用了自定义左值，此时isCustom为true，prefixData内部不再自动补全前缀
+          const tmpData = prefixData(tmpCondit, !!(leftOptions && leftOptions.length > 0))
           setCondition(tmpData)
         }
       }
@@ -137,16 +156,16 @@ export default function NewAndOr(props) {
     const newRow =
       type == 'copy'
         ? {
-            ...newdata.conditions[groupIndex]?.conditions[index],
-            id: generateid(),
-          }
+          ...newdata.conditions[groupIndex]?.conditions[index],
+          id: generateid(),
+        }
         : {
-            id: generateid(),
-            leftValue: null,
-            leftType: '',
-            operator: null,
-            rightValue: '',
-          }
+          id: generateid(),
+          leftValue: null,
+          leftType: '',
+          operator: null,
+          rightValue: '',
+        }
     newdata.conditions[groupIndex]?.conditions.splice(index + 1, 0, newRow)
     setCondition(newdata)
   }
@@ -162,7 +181,6 @@ export default function NewAndOr(props) {
   }
   //编辑行
   const editCondit = (value, type, groupIndex, index) => {
-    debugger
     const newdata = cloneDeep(conditData)
     if (type == 'leftValue') {
       //改了左值，业务处理
@@ -261,6 +279,7 @@ export default function NewAndOr(props) {
           configNo={configNo}
           configType={configType}
           masterFlowNo={masterFlowNo}
+          leftOptions={leftOptions}
         />
       )
     })
@@ -306,7 +325,15 @@ export default function NewAndOr(props) {
         graphJSON: '',
       }
     }
-    const { isCheck, valErr } = await checkExpressVal(newdata, operatorData, masterFlowNo)
+    const { isCheck, valErr } = await checkExpressVal(
+      newdata,
+      operatorData,
+      masterFlowNo,
+      configType,
+      // 如果使用了外部传入的左值选项(leftOptions)，则将当前的treeSelectData作为本地数据源传入
+      // 避免checkExpressVal内部再次调用接口获取特征/属性详情，从而支持自定义左值的校验
+      leftOptions ? treeSelectData : undefined
+    )
     if (!isCheck) {
       return {
         code: '-1',
