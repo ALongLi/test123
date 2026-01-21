@@ -184,19 +184,25 @@ export default function Index(props) {
         rules: [
           {
             required: true,
-            message: '请输入图配置服务编号',
+            message: '请选择图配置服务编号',
           },
         ],
       },
       renderFormItem: (_, { type, defaultRender, ...rest }, form) => {
         return (
-          <Input
-            placeholder="请输入图配置服务编号"
-            onChange={(e) => {
-              const trimmedValue = e.target.value.trim()
-              setCurrentConfigId(trimmedValue)
-              form.setFieldsValue({ configId: e.target.value })
+          <Select
+            placeholder="请选择图配置服务编号"
+            showSearch
+            allowClear
+            onChange={(value) => {
+              setCurrentConfigId(value)
+              form.setFieldsValue({ configId: value })
             }}
+            optionFilterProp="label"
+            options={configOptions.map((item) => ({
+              label: item.configName ? `${item.configId}(${item.configName})` : item.configId,
+              value: item.configId,
+            }))}
           />
         )
       }
@@ -541,21 +547,32 @@ export default function Index(props) {
         request={async (params, sorter) => {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
+          
+          // 将 customConditions 转换为 leafDetails 格式
+          const leafDetails = {}
+          customConditions
+            .filter(c => c.field && c.value !== undefined && c.value !== '')
+            .forEach(condition => {
+              leafDetails[condition.field] = condition.value
+            })
+          
           const relParams = {
             ...params,
-            configId: params.configId?.trim(),
-            desc: params.desc?.trim(),
+            configId: params.configId,
+            leafDetails: Object.keys(leafDetails).length > 0 ? leafDetails : undefined,
             pageNo: params.current,
+            pageSize: params.pageSize,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
+          delete relParams.customCondition
           const { body } = await queryData(relParams)
 
           return {
-            data: body?.data || [],
+            data: body?.rows || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.totalResults || 0,
           }
         }}
         columns={initColumns}
