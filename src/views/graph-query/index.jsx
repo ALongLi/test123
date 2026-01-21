@@ -207,13 +207,7 @@ export default function Index(props) {
         )
       }
     },
-    {
-      title: '团id',
-      dataIndex: 'clusterId',
-      width: 200,
-      ellipsis: true,
-      hideInSearch: false,
-    },
+   
     {
       title: '介质',
       dataIndex: 'customCondition',
