@@ -627,13 +627,13 @@ const Index = (props) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
-                <span>类型：{item?.mediumType}</span>
+                <span>介质类型：{item?.mediumType}</span>
                 <span style={{ marginLeft: '10px' }}>
-                  值：{item?.mediumValue?.columnValue}
+                  介质值：{item?.mediumValue?.columnValue}
                 </span>
                
                 <span style={{ marginLeft: '10px' }}>
-                  标签：{(item?.mediumTags || []).join(',')}
+                  介质标签信息：{(item?.mediumTags || []).join(',')}
                 </span>
               </Tag>
               <br />
@@ -650,8 +650,33 @@ const Index = (props) => {
       render: (text, record, _, action) => [
         <a
           key="editable"
-          onClick={() => {
+          onClick={async () => {
+            console.log('图配置进入编辑')
+            // 进入编辑状态
             action?.startEditable?.(record.id)
+
+            // 如果 record 已选择图配置服务编号，则获取对应的标签数据
+            if (record.configId) {
+              try {
+                const res = await queryLabelData(record.configId)
+                if (res?.success && Array.isArray(res?.body)) {
+                  // 将返回的标签数据转换为下拉选项格式
+                  const tagOptions = res.body.map((item) => ({
+                    label: item.labelName,
+                    value: item.labelName,
+                  }))
+                  // 更新该 configId 对应的标签选项
+                  setState({
+                    graphConfigTagOptions: {
+                      ...state.graphConfigTagOptions,
+                      [record.configId]: tagOptions,
+                    },
+                  })
+                }
+              } catch (error) {
+                console.error('获取介质标签失败:', error)
+              }
+            }
           }}>
           编辑
         </a>,
