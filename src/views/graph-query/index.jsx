@@ -25,10 +25,7 @@ export default function Index(props) {
   const [currentConfigId, setCurrentConfigId] = useState('') // 当前输入的configId
   const [dataTypeOperatorsMap, setDataTypeOperatorsMap] = useState({}) // 按数据类型分组的运算符映射
 
-  // 批量上下线
-  const [batchVisible, setBatchVisible] = useState(false)
-  const [batchType, setBatchType] = useState('')
-  // 批量上下线 --end
+
   const [importVisible, setImportVisible] = useState(false)
   const [configOptions, setConfigOptions] = useState([])
   const [batchConfigId, setBatchConfigId] = useState('')
@@ -205,8 +202,8 @@ export default function Index(props) {
       }
     },
     {
-      title: '图配置服务描述',
-      dataIndex: 'desc',
+      title: '团id',
+      dataIndex: 'clusterId',
       width: 200,
       ellipsis: true,
       hideInSearch: false,
@@ -394,43 +391,48 @@ export default function Index(props) {
       }
     },
     {
-      title: '团ID',
+      title: '图配置ID',
       dataIndex: 'configId',
+      hideInSearch: true,
+    },
+    {
+      title: '团ID',
+      dataIndex: 'clusterId',
       hideInSearch: true,
     },
     
     {
       title: '介质名称',
-      dataIndex: 'rootNodeValue',
+      dataIndex: 'leafName',
       hideInSearch: true,
     },
     {
       title: '介质值',
-      dataIndex: 'sampleLabel',
+      dataIndex: 'leafValue',
       hideInSearch: true,
     },
     {
       title: '创建人',
-      dataIndex: 'createUserName',
+      dataIndex: 'createdByUserName',
       hideInSearch: true,
     },
     {
       title: '创建时间',
-      dataIndex: 'createAt',
+      dataIndex: 'createdAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserName',
+      dataIndex: 'createdByUserName',
       hideInSearch: true,
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updatedAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: (a, b) => a.updatedAt - b.updatedAt,
     },
     {
       title: '操作',
