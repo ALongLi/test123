@@ -135,7 +135,7 @@ export default function Index({ goto, roles }) {
 
     const values = await form.validateFields()
     //校验父级维度和维度名称是否不一样
-    if (values.parentName.trim() === values.name.trim()) {
+    if (values.parentName && values.parentName.trim() === values.name.trim()) {
       message.error('父级维度和维度名称不能一致')
       return
     }
