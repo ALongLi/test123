@@ -692,14 +692,12 @@ export default function ModalTest(props) {
             <div className="modalTest_header_title">
               <div>测试脚本</div>
               <Space>
-                <Button
-                  type="link"
+                <a 
                   onClick={handleGenerateCase}
-                  loading={generateCaseLoading}
-                  style={{ padding: 0 }}
+                  style={{ marginRight: '16px', cursor: generateCaseLoading ? 'wait' : 'pointer', opacity: generateCaseLoading ? 0.6 : 1 }}
                 >
-                  用例生成
-                </Button>
+                  {generateCaseLoading ? '用例生成中...' : '用例生成'}
+                </a>
                 {scriptInfo.ruleNo && <a onClick={getTestHistory} style={{ marginRight: '16px' }}>测试历史</a>}
               </Space>
             </div>
