@@ -447,7 +447,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/definition/detailsView?graphServiceNo=${record.graphServiceNo}`}
+              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}&leafName=${record.leafName}&leafValue=${record.leafValue}`}
               target="_blank"
               rel="noreferrer">
               查看

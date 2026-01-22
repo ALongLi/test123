@@ -1125,6 +1125,12 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/graphConfig-query/manual-entry')),
           },
           {
+            path: 'graph-config-service/query/detail',
+            label: '图配置服务数据详情',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/graphConfig-query/detail')),
+          },
+          {
             path: 'graph-config-service/log',
             label: '操作日志',
             // role: ['M00000050'],

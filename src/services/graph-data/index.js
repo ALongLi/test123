@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-15 20:25:14
+ * @LastEditTime: 2026-01-22 11:51:57
  * @FilePath: \cloudweb\src\services\graph-data\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -120,10 +120,10 @@ export function exportTemplate(param) {
 }
 
 // 查询图数据详情
-export function getDataDetail(param) {
-  return get({
+export function getGraphDataDetail(data) {
+  return post({
     url: 'graphAdmin/data/detail',
-    param,
+    data,
   })
 }
 
