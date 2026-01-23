@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-22 11:51:57
+ * @LastEditTime: 2026-01-23 23:09:11
  * @FilePath: \cloudweb\src\services\graph-data\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -39,13 +39,6 @@ export function queryRootNodes(param) {
   })
 }
 
-// 标记样本节点
-export function markSample(param) {
-  return post({
-    url: 'graphAdmin/data/mark/sample',
-    param,
-  })
-}
 
 // 人工录入图数据
 export function importData(param) {
@@ -71,21 +64,7 @@ export function importBatch(param) {
   })
 }
 
-// 删除根节点及其下所有叶子节点
-export function deleteRoot(param) {
-  return post({
-    url: 'graphAdmin/data/delete/root',
-    param,
-  })
-}
 
-// 删除叶子节点及其关联关系
-export function deleteLeaf(param) {
-  return post({
-    url: 'graphAdmin/data/delete/leaf',
-    param,
-  })
-}
 
 // 查询此根节点下，所有叶子节点的个数
 export function queryLeafCount(param) {
@@ -126,5 +105,29 @@ export function getGraphDataDetail(data) {
     data,
   })
 }
+
+// 删除节点
+export function deleteNode(data) {
+  return post({
+    url: 'graphAdmin/data/delete/node',
+    data,
+  })
+}
+
+// 标记样本节点
+export function markSample(data) {
+  return post({
+    url: 'graphAdmin/data/mark/sample',
+    data,
+  })
+}
+// 删除样本节点 取消标记
+export function deleteSample(data) {
+  return post({
+    url: 'graphAdmin/data/delete/sample',
+    data,
+  })
+}
+
 
 

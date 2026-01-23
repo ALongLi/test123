@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { Card, Spin, message, Button, Table, Row, Col } from 'antd'
+import { Card, Spin, message, Button, Table, Row, Col, Modal } from 'antd'
 import { ArrowLeftOutlined } from '@ant-design/icons'
-import { getGraphDataDetail } from '@/services/graph-data'
+import { getGraphDataDetail, deleteNode, markSample, deleteSample } from '@/services/graph-data'
 import G6 from '@antv/g6'
 
 export default function GraphDataDetail(props) {
@@ -109,6 +109,96 @@ export default function GraphDataDetail(props) {
     }
   }, [detailData])
 
+  // 处理删除节点
+  const handleDeleteNode = (nodeId) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除节点 "${nodeId}" 吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          const [leafName, leafValue] = nodeId.split(':')
+          const res = await deleteNode({
+            configId,
+            clusterId,
+            leafName,
+            leafValue,
+          })
+          if (res.code === '0') {
+            message.success('删除成功')
+            fetchDetail() // 重新获取数据
+          } else {
+            message.error(res.message || '删除失败')
+          }
+        } catch (error) {
+          console.error('删除节点失败:', error)
+          message.error('删除节点失败')
+        }
+      },
+    })
+  }
+
+  // 处理标记节点
+  const handleMarkSample = (nodeId) => {
+    Modal.confirm({
+      title: '确认标记',
+      content: `确定要标记节点 "${nodeId}" 为样本节点吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          const [leafName, leafValue] = nodeId.split(':')
+          const res = await markSample({
+            configId,
+            clusterId,
+            leafName,
+            leafValue,
+          })
+          if (res.code === '0') {
+            message.success('标记成功')
+            fetchDetail() // 重新获取数据
+          } else {
+            message.error(res.message || '标记失败')
+          }
+        } catch (error) {
+          console.error('标记节点失败:', error)
+          message.error('标记节点失败')
+        }
+      },
+    })
+  }
+
+  // 处理取消标记
+  const handleDeleteSample = (nodeId) => {
+    Modal.confirm({
+      title: '确认取消标记',
+      content: `确定要取消节点 "${nodeId}" 的样本标记吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          const [leafName, leafValue] = nodeId.split(':')
+          const res = await deleteSample({
+            configId,
+            clusterId,
+            leafName,
+            leafValue,
+          })
+          if (res.code === '0') {
+            message.success('取消标记成功')
+            fetchDetail() // 重新获取数据
+          } else {
+            message.error(res.message || '取消标记失败')
+          }
+        } catch (error) {
+          console.error('取消标记失败:', error)
+          message.error('取消标记失败')
+        }
+      },
+    })
+  }
+
   // 渲染关联介质图
   const renderRelationGraph = () => {
     if (!detailData?.nodes || !detailData?.edges) return
@@ -159,6 +249,43 @@ export default function GraphDataDetail(props) {
     const width = containerRef.current.scrollWidth
     const height = 600
 
+    // 注册右键菜单
+    const menu = new G6.Menu({
+      getContent(evt) {
+        const { item } = evt
+        if (!item || item.getType() !== 'node') return ''
+        
+        return `
+          <div style="padding: 4px 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px; min-width: 120px;">
+            <div class="g6-context-menu-item" data-action="delete" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除节点</div>
+            <div class="g6-context-menu-item" data-action="mark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">标记节点</div>
+            <div class="g6-context-menu-item" data-action="unmark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">取消标记</div>
+          </div>
+        `
+      },
+      handleMenuClick(target, item) {
+        const action = target.getAttribute('data-action')
+        const nodeId = item.getModel().id
+        
+        switch (action) {
+          case 'delete':
+            handleDeleteNode(nodeId)
+            break
+          case 'mark':
+            handleMarkSample(nodeId)
+            break
+          case 'unmark':
+            handleDeleteSample(nodeId)
+            break
+          default:
+            break
+        }
+      },
+      offsetX: 10,
+      offsetY: 10,
+      itemTypes: ['node'],
+    })
+
     // 创建 G6 图实例
     const graph = new G6.Graph({
       container: containerRef.current,
@@ -181,6 +308,7 @@ export default function GraphDataDetail(props) {
       defaultEdge: {
         type: 'line',
       },
+      plugins: [menu],
       fitView: true,
       fitViewPadding: [40, 40, 40, 40],
     })
@@ -188,6 +316,19 @@ export default function GraphDataDetail(props) {
     // 渲染数据
     graph.data({ nodes, edges })
     graph.render()
+
+    // 添加右键菜单项的hover效果
+    graph.on('afterrender', () => {
+      const menuItems = document.querySelectorAll('.g6-context-menu-item')
+      menuItems.forEach((item) => {
+        item.addEventListener('mouseenter', (e) => {
+          e.target.style.backgroundColor = '#f5f5f5'
+        })
+        item.addEventListener('mouseleave', (e) => {
+          e.target.style.backgroundColor = '#fff'
+        })
+      })
+    })
 
     // 保存图实例引用
     graphRef.current = graph
