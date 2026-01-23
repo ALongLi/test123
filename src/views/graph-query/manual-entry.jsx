@@ -41,8 +41,9 @@ function ManualEntry({ goto }) {
       }
       try {
         const res = await getVertices({ configId: currentConfigId })
-        if (res.code === '0' && Array.isArray(res.body)) {
-          setVerticesList(res.body)
+        if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
+          const list = Object.entries(res.body).map(([name, type]) => ({ name, type }))
+          setVerticesList(list)
         } else {
           setVerticesList([])
         }
@@ -114,8 +115,8 @@ function ManualEntry({ goto }) {
                   showSearch: true,
                   disabled: !currentConfigId,
                   options: verticesList.map((item) => ({
-                    label: item,
-                    value: item,
+                    label: item.type ? `${item.name}(${item.type})` : item.name,
+                    value: item.name,
                   })),
                 }}
               />

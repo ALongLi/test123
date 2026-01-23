@@ -74,8 +74,9 @@ export default function Index(props) {
   const fetchVerticesList = async (configId) => {
     try {
       const res = await getVertices({ configId })
-      if (res.code === '0' && res.body && Array.isArray(res.body)) {
-        setVerticesList(res.body)
+      if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
+        const list = Object.entries(res.body).map(([name, type]) => ({ name, type }))
+        setVerticesList(list)
       } else {
         setVerticesList([])
       }
@@ -98,7 +99,7 @@ export default function Index(props) {
       const stringOperators = dataTypeOperatorsMap.string || []
       const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
       const allConditions = verticesList.map(vertex => ({
-        field: vertex,
+        field: vertex.name,
         operator: defaultOperator,
         value: ''
       }))
@@ -234,9 +235,9 @@ export default function Index(props) {
                   placeholder="请选择介质字段"
                   style={{ flex: 1, maxWidth: '600px' }}
                   options={verticesList.map((vertex, idx) => ({
-                    label: vertex,
-                    value: vertex,
-                    key: `${vertex}-${idx}`
+                    label: vertex.type ? `${vertex.name}(${vertex.type})` : vertex.name,
+                    value: vertex.name,
+                    key: `${vertex.name}-${idx}`
                   }))}
                   showSearch
                   allowClear

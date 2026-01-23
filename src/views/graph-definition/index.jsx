@@ -50,9 +50,10 @@ export default function Index(props) {
   const fetchVerticesList = async (configId) => {
     try {
       const res = await getVertices({ configId })
-      if (res.code === '0' && res.body && Array.isArray(res.body)) {
-        // res.body 是字符串数组,例如: ["string", "aaa"]
-        setVerticesList(res.body)
+      if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
+        // res.body 是对象,例如: { "test_element_2": "ELEMENT", "test_group": "GROUP" }
+        const list = Object.entries(res.body).map(([name, type]) => ({ name, type }))
+        setVerticesList(list)
       } else {
         // message.error(res.message || '获取介质列表失败')
         setVerticesList([])
@@ -78,7 +79,7 @@ export default function Index(props) {
       const stringOperators = dataTypeOperatorsMap.string || []
       const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
       const allConditions = verticesList.map(vertex => ({
-        field: vertex,
+        field: vertex.name,
         operator: defaultOperator,
         value: ''
       }))
@@ -150,9 +151,9 @@ export default function Index(props) {
                   placeholder="请选择介质字段"
                   style={{ flex: 1, maxWidth: '600px' }}
                   options={verticesList.map((vertex, idx) => ({
-                    label: vertex,
-                    value: vertex,
-                    key: `${vertex}-${idx}`
+                    label: vertex.type ? `${vertex.name}(${vertex.type})` : vertex.name,
+                    value: vertex.name,
+                    key: `${vertex.name}-${idx}`
                   }))}
                   showSearch
                   allowClear
