@@ -2,21 +2,21 @@
     margin: 12px 0;
     border-radius: 6px;
     overflow: hidden;
-    background: #000;
-    border: 1px solid #333;
+    background: #f5f5f5;
+    border: 1px solid #d9d9d9;
 
     .code-block-header {
         display: flex;
         justify-content: flex-end;
         align-items: center;
         padding: 8px 12px;
-        background: #1a1a1a;
-        border-bottom: 1px solid #333;
+        background: #fafafa;
+        border-bottom: 1px solid #d9d9d9;
 
         .code-language {
             flex: 1;
             font-size: 12px;
-            color: #888;
+            color: #666;
             text-transform: uppercase;
             font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
         }
@@ -27,12 +27,12 @@
             margin-left: auto;
 
             .code-action-btn {
-                color: #888;
+                color: #666;
                 height: 24px;
 
                 &:hover {
-                    color: #fff;
-                    background: rgba(255, 255, 255, 0.1);
+                    color: #1890ff;
+                    background: rgba(24, 144, 255, 0.1);
                 }
             }
         }
@@ -41,7 +41,7 @@
     pre {
         margin: 0;
         padding: 12px;
-        background: #000;
+        background: #f5f5f5;
         overflow-x: auto;
 
         &::-webkit-scrollbar {
@@ -49,15 +49,15 @@
         }
 
         &::-webkit-scrollbar-track {
-            background: #1a1a1a;
+            background: #fafafa;
         }
 
         &::-webkit-scrollbar-thumb {
-            background: #333;
+            background: #d9d9d9;
             border-radius: 4px;
 
             &:hover {
-                background: #444;
+                background: #bfbfbf;
             }
         }
 
@@ -67,7 +67,7 @@
             border: none;
             font-size: 13px;
             line-height: 1.6;
-            color: #e6e6e6;
+            color: #333;
             font-family: 'Monaco', 'Menlo', 'Consolas', 'Courier New', monospace;
             display: block;
         }
