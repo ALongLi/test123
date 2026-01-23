@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react'
-import { Button, Card, Col, Form, message, Row, Space } from 'antd'
-import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
-import { getList, getVertices } from '@/services/graph-config'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Button, Card, Col, Form, Input, message, Row, Select, Space } from 'antd'
+import ProForm, { ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { getAllConfigIds, getVertices } from '@/services/graph-config'
 import { importData } from '@/services/graph-data'
 
 const layout = {
@@ -18,13 +18,19 @@ function ManualEntry({ goto }) {
   const [configOptions, setConfigOptions] = useState([])
   const [verticesList, setVerticesList] = useState([])
   const [currentConfigId, setCurrentConfigId] = useState('')
+  const verticesTypeMap = useMemo(() => {
+    return verticesList.reduce((acc, item) => {
+      acc[item.name] = item.type
+      return acc
+    }, {})
+  }, [verticesList])
 
   useEffect(() => {
     const fetchConfigOptions = async () => {
       try {
-        const res = await getList({ pageNo: 1, pageSize: 5000 })
-        const rows = res?.body?.rows || []
-        setConfigOptions(rows)
+        const res = await getAllConfigIds()
+        const ids = Array.isArray(res?.body) ? res.body : []
+        setConfigOptions(ids)
       } catch (error) {
         console.error('获取图配置服务编号失败:', error)
         setConfigOptions([])
@@ -37,32 +43,58 @@ function ManualEntry({ goto }) {
     const fetchVertices = async () => {
       if (!currentConfigId) {
         setVerticesList([])
+        form.setFieldsValue({ vertices: [] })
         return
       }
       try {
         const res = await getVertices({ configId: currentConfigId })
         if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
           const list = Object.entries(res.body).map(([name, type]) => ({ name, type }))
-          setVerticesList(list)
+          const sortedList = [...list].sort((a, b) => {
+            if (a.type === 'GROUP' && b.type !== 'GROUP') return -1
+            if (a.type !== 'GROUP' && b.type === 'GROUP') return 1
+            return 0
+          })
+          setVerticesList(sortedList)
+          form.setFieldsValue({
+            vertices: sortedList.map((item) => ({
+              name: item.name,
+              type: item.type,
+              value: '',
+            })),
+          })
         } else {
           setVerticesList([])
+          form.setFieldsValue({ vertices: [] })
         }
       } catch (error) {
         console.error('获取介质列表失败:', error)
         setVerticesList([])
+        form.setFieldsValue({ vertices: [] })
       }
     }
     fetchVertices()
   }, [currentConfigId])
 
   const submit = async (values) => {
+    const vertices = (values.vertices || []).reduce((acc, item) => {
+      if (item?.name) {
+        acc[item.name] = item.value ?? ''
+      }
+      return acc
+    }, {})
+    const labels = (values.labels || '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
     const params = {
       configId: values.configId,
-      vertices: values.vertexTypes || [],
-      rootNodeValue: values.mediaName,
-      sampleLabel: values.mediaValue,
-      labels: values.labelInfo,
-      inputDesc: values.inputDesc,
+      requests: [
+        {
+          vertices,
+          labels,
+        },
+      ],
     }
     const res = await importData(params)
     if (res?.code === '0' || res?.code === 0) {
@@ -94,54 +126,90 @@ function ManualEntry({ goto }) {
                 fieldProps={{
                   showSearch: true,
                   options: configOptions.map((item) => ({
-                    label: item.configName ? `${item.configId}(${item.configName})` : item.configId,
-                    value: item.configId,
+                    label: item,
+                    value: item,
                   })),
                   onChange: (val) => {
                     setCurrentConfigId(val)
-                    form.setFieldsValue({ vertexTypes: [] })
+                    form.setFieldsValue({ vertices: [] })
                   },
                 }}
               />
             </Col>
             <Col span={24}>
-              <ProFormSelect
-                name="vertexTypes"
-                label="介质类型"
-                placeholder={currentConfigId ? '请选择' : '请先选择图配置服务编号'}
-                rules={[{ required: true, message: '请选择' }]}
-                fieldProps={{
-                  mode: 'multiple',
-                  showSearch: true,
-                  disabled: !currentConfigId,
-                  options: verticesList.map((item) => ({
-                    label: item.type ? `${item.name}(${item.type})` : item.name,
-                    value: item.name,
-                  })),
-                }}
-              />
+              <Form.Item
+                label="介质列表"
+                required
+                extra={currentConfigId ? '' : '请先选择图配置服务编号'}>
+                <Form.List name="vertices">
+                  {(fields, { add, remove }) => (
+                    <>
+                      {fields.map((field) => {
+                        const currentItem = form.getFieldValue(['vertices', field.name]) || {}
+                        const isGroup = currentItem.type === 'GROUP'
+                        return (
+                          <Row gutter={12} key={field.key} align="middle">
+                            <Col span={8}>
+                              <Form.Item
+                                name={[field.name, 'name']}
+                                rules={[{ required: true, message: '请选择介质名' }]}>
+                                <Select
+                                  showSearch
+                                  disabled={!currentConfigId}
+                                  placeholder={currentConfigId ? '请选择' : '请先选择图配置服务编号'}
+                                  options={verticesList.map((item) => ({
+                                    label: item.name,
+                                    value: item.name,
+                                  }))}
+                                  onChange={(val) => {
+                                    const type = verticesTypeMap[val] || ''
+                                    const list = form.getFieldValue('vertices') || []
+                                    const next = list.map((item, index) =>
+                                      index === field.name ? { ...item, name: val, type } : item,
+                                    )
+                                    form.setFieldsValue({ vertices: next })
+                                  }}
+                                />
+                              </Form.Item>
+                            </Col>
+                            <Col span={6}>
+                              <Form.Item name={[field.name, 'type']}>
+                                <Input disabled placeholder="类型" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                              <Form.Item
+                                name={[field.name, 'value']}
+                                rules={
+                                  isGroup ? [{ required: true, message: '请输入介质值' }] : []
+                                }>
+                                <Input placeholder="请输入介质值" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={2}>
+                              <Button
+                                danger
+                                disabled={isGroup}
+                                onClick={() => remove(field.name)}>
+                                删除
+                              </Button>
+                            </Col>
+                          </Row>
+                        )
+                      })}
+                      <Button
+                        type="dashed"
+                        disabled={!currentConfigId}
+                        onClick={() => add({ name: '', type: '', value: '' })}>
+                        新增介质
+                      </Button>
+                    </>
+                  )}
+                </Form.List>
+              </Form.Item>
             </Col>
             <Col span={24}>
-              <ProFormText
-                name="mediaName"
-                label="介质名"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入介质名' }]}
-              />
-            </Col>
-            <Col span={24}>
-              <ProFormText
-                name="mediaValue"
-                label="介质值"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入介质值' }]}
-              />
-            </Col>
-            <Col span={24}>
-              <ProFormTextArea name="labelInfo" label="标签信息" placeholder="请输入" />
-            </Col>
-            <Col span={24}>
-              <ProFormTextArea name="inputDesc" label="录入描述" placeholder="请输入录入原因描述" />
+              <ProFormText name="labels" label="标签" placeholder="多个标签用逗号分隔" />
             </Col>
           </Row>
         </Card>
