@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react'
-import { Card, Descriptions, Spin, message, Button, Table, Row, Col } from 'antd'
+import React, { useEffect, useState, useRef } from 'react'
+import { Card, Spin, message, Button, Table, Row, Col } from 'antd'
 import { ArrowLeftOutlined } from '@ant-design/icons'
 import { getGraphDataDetail } from '@/services/graph-data'
+import G6 from '@antv/g6'
 
 export default function GraphDataDetail(props) {
   const { goto } = props
   const [loading, setLoading] = useState(false)
   const [detailData, setDetailData] = useState(null)
+  const graphRef = useRef(null)
+  const containerRef = useRef(null)
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -91,31 +94,118 @@ export default function GraphDataDetail(props) {
     )
   }
 
+  // 初始化关联介质图
+  useEffect(() => {
+    if (detailData?.nodes && detailData?.edges && containerRef.current) {
+      renderRelationGraph()
+    }
+    
+    // 清理函数
+    return () => {
+      if (graphRef.current) {
+        graphRef.current.destroy()
+        graphRef.current = null
+      }
+    }
+  }, [detailData])
+
   // 渲染关联介质图
   const renderRelationGraph = () => {
-    if (!detailData?.graphImage) return null
+    if (!detailData?.nodes || !detailData?.edges) return
 
-    // 如果返回的是图片URL或base64
-    if (typeof detailData.graphImage === 'string') {
-      return (
-        <div style={{ textAlign: 'center', padding: '16px' }}>
-          <img
-            src={detailData.graphImage}
-            alt="关联介质图"
-            style={{ maxWidth: '100%', height: 'auto' }}
-          />
-        </div>
-      )
+    // 清除之前的图实例
+    if (graphRef.current) {
+      graphRef.current.destroy()
     }
 
-    // 如果返回的是图数据对象,暂时以文本形式展示
-    return (
-      <div style={{ padding: '16px', background: '#f5f5f5', borderRadius: '4px' }}>
-        <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
-          {JSON.stringify(detailData.graphImage, null, 2)}
-        </pre>
-      </div>
-    )
+    // 转换节点数据
+    const nodes = detailData.nodes.map((node) => {
+      const [type, id] = node.value.split(':')
+      return {
+        id: node.value,
+        label: `${type}\n${id}`,
+        type: node.type,
+        style: {
+          fill: node.type === 'GROUP' ? '#E57368' : '#C9B5E0',
+          stroke: node.type === 'GROUP' ? '#C94A3E' : '#A593C0',
+          lineWidth: 2,
+        },
+        labelCfg: {
+          style: {
+            fill: node.type === 'GROUP' ? '#fff' : '#333',
+            fontSize: 14,
+            fontWeight: 500,
+          },
+        },
+      }
+    })
+
+    // 转换边数据
+    const edges = detailData.edges.map((edge, index) => ({
+      id: `edge-${index}`,
+      source: edge.source,
+      target: edge.target,
+      type: 'line',
+      style: {
+        stroke: '#333',
+        lineWidth: 2,
+        endArrow: {
+          path: G6.Arrow.triangle(8, 10, 0),
+          fill: '#333',
+        },
+      },
+    }))
+
+    const width = containerRef.current.scrollWidth
+    const height = 600
+
+    // 创建 G6 图实例
+    const graph = new G6.Graph({
+      container: containerRef.current,
+      width,
+      height,
+      modes: {
+        default: ['drag-canvas', 'zoom-canvas', 'drag-node'],
+      },
+      layout: {
+        type: 'dagre',
+        rankdir: 'TB', // 从上到下
+        align: 'UL',
+        nodesep: 60,
+        ranksep: 80,
+      },
+      defaultNode: {
+        size: 80,
+        type: 'circle',
+      },
+      defaultEdge: {
+        type: 'line',
+      },
+      fitView: true,
+      fitViewPadding: [40, 40, 40, 40],
+    })
+
+    // 渲染数据
+    graph.data({ nodes, edges })
+    graph.render()
+
+    // 保存图实例引用
+    graphRef.current = graph
+
+    // 监听窗口大小变化
+    const handleResize = () => {
+      if (containerRef.current && graph) {
+        const width = containerRef.current.scrollWidth
+        graph.changeSize(width, height)
+        graph.fitView(40)
+      }
+    }
+    window.addEventListener('resize', handleResize)
+
+    // 返回清理函数
+    return () => {
+      window.removeEventListener('resize', handleResize)
+    }
   }
 
   return (
@@ -144,7 +234,7 @@ export default function GraphDataDetail(props) {
                 </Col>
                 <Col span={6}>
                   <div style={{ marginBottom: '8px', color: '#666' }}>图配置服务编号:</div>
-                  <div style={{ fontSize: '16px', fontWeight: '500' }}>{detailData.graphServiceNo || '-'}</div>
+                  <div style={{ fontSize: '16px', fontWeight: '500' }}>{detailData.graphServiceNo || configId}</div>
                 </Col>
                 <Col span={6}>
                   <div style={{ marginBottom: '8px', color: '#666' }}>图配置最新描述:</div>
@@ -170,7 +260,22 @@ export default function GraphDataDetail(props) {
 
               {/* 关联介质图 */}
               <Card type="inner" title="关联介质图:" bordered={false}>
-                {renderRelationGraph()}
+                {detailData?.nodes && detailData?.edges ? (
+                  <div 
+                    ref={containerRef} 
+                    style={{ 
+                      width: '100%', 
+                      height: '600px',
+                      border: '1px solid #e8e8e8',
+                      borderRadius: '4px',
+                      background: '#fafafa'
+                    }} 
+                  />
+                ) : (
+                  <div style={{ padding: '40px', textAlign: 'center', color: '#999' }}>
+                    暂无图数据
+                  </div>
+                )}
               </Card>
             </div>
           )}
