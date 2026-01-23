@@ -16,6 +16,7 @@ import {
   getAllOnlineWideTables,
   getAllVariable,
   getMerchantAction,
+  getRiskLabelOnlineWideTables,
 } from '@/services/strategy-manage/action'
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
@@ -51,6 +52,7 @@ const Index = (props) => {
     formEmail,
     formEngine,
     formWideTable, //推送实时宽表
+    formRiskLabelWideTable, //推送标签平台实时宽表
     formPushVar,
     formAutoMatic, //自动定性且录黑 表单
     formMerchat,
@@ -66,6 +68,7 @@ const Index = (props) => {
   const {
     dataSourceEngine,
     dataSourceWIDETABLE, //推送实时宽表
+    dataSourceRiskLabelWideTable, // 推送标签平台实时宽表
     dataSourceVARIABLE,
     dataSourceAutoMatic, //自动定性且录黑
     dataSourceMerchant,
@@ -78,6 +81,7 @@ const Index = (props) => {
     bwDescList: [],// 名单库带描述 列表
     varList: [], // 实时变量表名
     wideTableList: [], //  实时宽表 表名list
+    riskLabelWideTableList: [], // 标签平台实时宽表 表名list
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     judgeType: '', // 自动定性且录黑 服务名称
@@ -511,6 +515,266 @@ const Index = (props) => {
             const { dataSourceWIDETABLE } = dataSource
             setDataSource({
               dataSourceWIDETABLE: dataSourceWIDETABLE.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  // 推送标签平台实时宽表
+  const columnsRiskLabelWidetable = [
+    {
+      title: '数据更新方式',
+      dataIndex: 'isDelete',
+      width: 150,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+
+        return (
+          <Radio.Group
+            options={[
+              { label: '新增', value: 'add' },
+              { label: '删除', value: 'isDelete' }
+            ]}
+            defaultValue={'add'}
+
+
+          />
+        )
+      },
+      render: (_, record) => (
+        console.log('record宽表--', record),
+        // 查看状态下的展示
+        <Radio.Group
+          options={[
+            { label: '新增', value: 'add' },
+            { label: '删除', value: 'isDelete' }
+          ]}
+          defaultValue={record?.isDelete || 'add'}
+          disabled
+
+        />
+      )
+
+    },
+
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      valueType: 'select',
+      width: 300,
+      fieldProps: (from, { rowKey, rowIndex }) => {
+
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.riskLabelWideTableList,
+          onChange: async (value) => {
+
+            // 通过表名的value值 筛选出第二列所映射展示的数据
+            const table = state.riskLabelWideTableList.filter((item) => {
+              return item.value == value
+            })[0]
+
+            let tmpInput = []
+            let tmpOutput = []
+            table?.inputs?.forEach((item, index) => {
+              tmpInput.push({
+                columnName: item.columnName,
+                columnValue: item.columnValue,
+                // inputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
+                columnValueType: item.columnValueType,
+              })
+            })
+            table?.outputs?.forEach((item, index) => {
+              tmpOutput.push({
+                columnName: item.columnName,
+                columnValue: item.columnValue,
+                outputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
+
+                columnValueType: '',
+              })
+            })
+            dataSourceRiskLabelWideTable[rowIndex].inputs = tmpInput
+            dataSourceRiskLabelWideTable[rowIndex].outputs = tmpOutput
+            dataSourceRiskLabelWideTable[rowIndex].tableName = value
+            setTimeout(() => {
+              setDataSource({
+                dataSourceRiskLabelWideTable: [...dataSourceRiskLabelWideTable],
+              })
+            }, 100)
+          },
+        }
+      },
+      formItemProps: (from, { rowKey, rowIndex }) => {
+
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+          // rules: dataSourceWIDETABLE?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '入参',
+      dataIndex: 'inputs',
+      width: 800,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table = {}
+        if (record?.tableName) {
+          table = state.riskLabelWideTableList.filter((item) => {
+            return item.value == record.tableName
+          })[0]
+        }
+        return (
+          <WideInput
+            attrFeature={state.attrFeature}
+            recordKey={recordKey}
+            tableObj={table || {}}
+            columnsData={record?.inputs}
+          />
+        )
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+      render(_, { inputs, action }) {
+        return inputs?.map(({ columnName, columnValue, splitKey }, index) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>参数名：{columnName}</span>
+                <span>值：{columnValue}</span>
+                {index === 0 && (
+                  <>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
+                )}
+
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '出参',
+      dataIndex: 'outputs',
+      width: 800,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table = {}
+        if (record?.tableName) {
+          table = state.riskLabelWideTableList.filter((item) => {
+            return item.value == record.tableName
+          })[0]
+        }
+        return (
+          <WideOutput
+            attrFeature={state.attrFeature}
+            recordKey={recordKey}
+            tableObj={table || {}}
+            columnsData={record?.outputs}
+            isDelete={record?.isDelete}
+          />
+        )
+      },
+      ellipsis: true,
+      render(_, { outputs, action, isDelete }) {
+        if (isDelete === 'isDelete') {
+          return null
+        }
+        return outputs?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>参数名：{columnName}</span>
+                <span>值：{columnValue}</span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      width: 100,
+      fixed: 'right',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={async () => {
+            // 进入编辑状态
+            action?.startEditable?.(record.id)
+
+            // 重新获取最新的宽表列表
+            const { body: allWideList } = await getRiskLabelOnlineWideTables()
+            const wideTableList = allWideList?.map((item) => ({
+              label: item.tableName + '(' + item.desc + ')',
+              value: item.tableName,
+              inputs: item.inputs,
+              outputs: item.outputs,
+            }))
+            // 更新 state 中的 riskLabelWideTableList
+            setState({ riskLabelWideTableList: wideTableList })
+
+            // 如果 record 已选择表名，则根据最新模板更新 inputs 和 outputs 数据
+            if (record.tableName) {
+              const newTable = wideTableList?.find(item => item.value === record?.tableName)
+              if (newTable) {
+                // 保持原有 inputs 数据：若模板中某字段在原数据中存在则保留 columnValue，否则取默认值
+                const newInputs = newTable.inputs?.map(templateItem => {
+                  const old = record.inputs?.find(i => i.columnName === templateItem.columnName) || {}
+                  return {
+                    columnName: old.columnName || templateItem.columnName,
+                    columnValue: old.columnValue || templateItem.columnValue,
+                    columnValueType: old.columnValueType || templateItem.columnValueType,
+                  }
+                }) || []
+                // 同理更新 outputs 数据
+                const newOutputs = newTable?.outputs?.map(templateItem => {
+                  const old = record.outputs?.find(i => i.columnName === templateItem.columnName) || {}
+                  return {
+                    columnName: templateItem.columnName,
+                    // 若原有数据存在，则保留，否则默认使用模板值
+                    columnValue: old.columnValue || templateItem.columnValue,
+                    outputType: templateItem.columnValueType === 'RAW' ? 'constant' : 'variable',
+                    columnValueType: old.columnValueType || templateItem.columnValueType,
+                  }
+                }) || []
+
+                // 找到当前行在 dataSourceRiskLabelWideTable 中的索引
+                const newData = [...dataSourceRiskLabelWideTable]
+                const rowIndex = newData.findIndex(item => item.id === record.id)
+                if (rowIndex > -1) {
+                  newData[rowIndex] = {
+                    ...newData[rowIndex],
+                    inputs: newInputs,
+                    outputs: newOutputs,
+                  }
+                  setDataSource({ dataSourceRiskLabelWideTable: newData })
+                }
+              }
+            }
+          }}
+        >
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceRiskLabelWideTable } = dataSource
+            setDataSource({
+              dataSourceRiskLabelWideTable: dataSourceRiskLabelWideTable.filter((item) => item.id !== record.id),
             })
           }}>
           删除
@@ -1653,6 +1917,10 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysWIDETABLE: dataSourceWIDETABLE?.map((item) => item.id),
     })
+    // 推送标签平台实时宽表
+    setEditableRowKeys({
+      editableKeysRiskLabelWideTable: dataSourceRiskLabelWideTable?.map((item) => item.id),
+    })
     setEditableRowKeys({
       editableKeysVARIABLE: dataSourceVARIABLE?.map((item) => item.id),
     })
@@ -1705,6 +1973,14 @@ const Index = (props) => {
       inputs: item.inputs,
       outputs: item.outputs,
     }))
+    // 获取标签平台实时宽表表名
+    const { body: allRiskLabelWideList } = await getRiskLabelOnlineWideTables()
+    const riskLabelWideTableList = allRiskLabelWideList.map((item) => ({
+      label: item.tableName + '(' + item.desc + ')',
+      value: item.tableName,
+      inputs: item.inputs,
+      outputs: item.outputs,
+    }))
 
     //所有商户类型
     const { body: merchant } = await getMerchantAction()
@@ -1726,6 +2002,7 @@ const Index = (props) => {
       bwDescList,
       varList,
       wideTableList,
+      riskLabelWideTableList,
       merchantList,
       attrFeature, // 特征 属性
       dimensionList,
@@ -2111,6 +2388,44 @@ const Index = (props) => {
           bordered
         />
       )}
+      {/* 推送标签平台实时宽表 */}
+      {actionsType.includes('RISK_LABEL_WIDE_TABLE') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSourceRiskLabelWideTable}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceRiskLabelWideTable: val,
+            })
+          }}
+          headerTitle="推送标签平台实时宽表"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'RISK_LABEL_WIDE_TABLE' }),
+            creatorButtonText: '推送标签平台实时宽表',
+            newRecordType: 'dataSource',
+          }}
+          scroll={{ x: 1200 }}
+          toolBarRender={() => []}
+          columns={columnsRiskLabelWidetable}
+          editable={{
+            type: 'multiple',
+            form: formRiskLabelWideTable,
+            editableKeys: editableKeys?.editableKeysRiskLabelWideTable,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysRiskLabelWideTable: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
       {/* 推送实时变量 */}
       {actionsType.includes('PUSH_VARIABLE') && (
         <EditableProTable
