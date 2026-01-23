@@ -52,7 +52,9 @@ export default function Index(props) {
       const res = await getVertices({ configId })
       if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
         // res.body 是对象,例如: { "test_element_2": "ELEMENT", "test_group": "GROUP" }
-        const list = Object.entries(res.body).map(([name, type]) => ({ name, type }))
+        const list = Object.entries(res.body)
+          .map(([name, type]) => ({ name, type }))
+          .filter((item) => item.type !== 'GROUP')
         setVerticesList(list)
       } else {
         // message.error(res.message || '获取介质列表失败')

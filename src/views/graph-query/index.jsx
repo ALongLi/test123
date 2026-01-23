@@ -75,7 +75,9 @@ export default function Index(props) {
     try {
       const res = await getVertices({ configId })
       if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
-        const list = Object.entries(res.body).map(([name, type]) => ({ name, type }))
+        const list = Object.entries(res.body)
+          .map(([name, type]) => ({ name, type }))
+          .filter((item) => item.type !== 'GROUP')
         setVerticesList(list)
       } else {
         setVerticesList([])
