@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, Select, message, Modal, Input } from 'antd'
+import { Form, Button, Select, message, Modal, Input, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { queryFieldList, save, getFieldTypeEnum } from '@/services/business-contract'
 import './EditTableBus.ctc.css'
@@ -201,12 +201,12 @@ function Index(props) {
     },
     {
       title: '是否必填',
+
       dataIndex: 'required',
       valueEnum: {
         Y: '是',
         N: '否',
       },
-      width: "100px",
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -216,14 +216,42 @@ function Index(props) {
     {
       title: '字段描述',
       dataIndex: 'desc',
+      width: 300,
+      render: (text) => {
+        if (!text) return null
+        return (
+          <Tooltip title={text} overlayStyle={{ maxWidth: 600 }} mouseEnterDelay={0.3} style={{ width: '300px' }}>
+            <div style={{
+              width: '300px',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>{text}</div>
+          </Tooltip>
+        )
+      },
     },
     {
       title: '枚举备注',
       dataIndex: 'remark',
+      width: 300,
       formItemProps: () => {
         return {
           rules: [{ required: false, message: '此项为必填项' }],
         }
+      },
+      render: (text) => {
+        if (!text) return null
+        return (
+          <Tooltip title={text} overlayStyle={{ maxWidth: 600 }} mouseEnterDelay={0.3} style={{ width: '300px' }}>
+            <div style={{
+              width: '300px',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>{text}</div>
+          </Tooltip>
+        )
       },
     },
     {
