@@ -5,8 +5,8 @@ import { deleteConfigById, enableConfig, getList, getVertices } from '@/services
 import { queryData, queryRootNodes, markSample, importData, importExcel, importBatch, deleteData, queryLeafCount, queryLeafCountByType, queryLabelData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
-import { ExclamationCircleOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Space, message, Modal, Upload } from 'antd'
+import { ExclamationCircleOutlined, PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import { Button, Form, Input, Select, Space, message, Modal, Upload, Tooltip } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
@@ -121,10 +121,10 @@ export default function Index(props) {
 
   const handleDownloadTemplate = () => {
     if (!batchConfigId) {
-      message.error('请选择图配置服务编号')
+      message.error('请先选择图配置服务编号')
       return
     }
-    exportTemplate({ configId: batchConfigId })
+    exportTemplate(batchConfigId)
   }
 
   const uploadProps = {
@@ -631,9 +631,14 @@ export default function Index(props) {
             />
           </Form.Item>
           <Form.Item label="批量录入模板" name="template">
-            <Button type="link" onClick={handleDownloadTemplate}>
-              下载
-            </Button>
+            <Space>
+              <Button type="link" onClick={handleDownloadTemplate}>
+                下载模板
+              </Button>
+              <Tooltip title="请选择图配置服务编号后下载模板">
+                <QuestionCircleOutlined style={{ color: '#1890ff', cursor: 'help' }} />
+              </Tooltip>
+            </Space>
           </Form.Item>
           <Form.Item
             name="upload"

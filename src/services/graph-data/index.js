@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-23 23:09:11
+ * @LastEditTime: 2026-01-26 15:19:44
  * @FilePath: \cloudweb\src\services\graph-data\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -10,7 +10,8 @@
 /**
  * 图数据服务相关接口
  */
-import { get, post } from '@/config/request'
+import { get, post,requestNSEBlob as requestBlob  } from '@/config/request'
+
 
 // 查询图数据提列表
 export function queryData(param) {
@@ -91,10 +92,11 @@ export function queryLabelData(param) {
 }
 
 // 下载模板
-export function exportTemplate(param) {
-  return get({
-    url: 'graphAdmin/data/export',
-    param,
+export function exportTemplate(configId) {
+  return requestBlob({
+    url: `graphAdmin/data/export?configId=${configId}`,
+    method: 'get',
+    showMsg: true,
   })
 }
 
