@@ -236,6 +236,9 @@ export default function GraphDataDetail(props) {
     const currentContainer = isFullscreen ? fullscreenContainerRef.current : containerRef.current
     if (!currentContainer) return
 
+    // 用于跟踪当前高亮的边
+    let highlightedEdges = []
+
     // 转换节点数据
     const nodes = detailData.nodes.map((node) => {
       const [type, id] = node.value.split(':')
@@ -274,11 +277,75 @@ export default function GraphDataDetail(props) {
       },
     }))
 
+    // 高亮关联边的函数
+    const highlightRelatedEdges = (nodeId) => {
+      const relatedEdges = []
+      
+      // 查找所有与该节点相关的边
+      edges.forEach((edge) => {
+        if (edge.source === nodeId || edge.target === nodeId) {
+          relatedEdges.push(edge.id)
+        }
+      })
+      
+      // 高亮相关的边
+      relatedEdges.forEach((edgeId) => {
+        const edgeItem = graph.findById(edgeId)
+        if (edgeItem) {
+          graph.updateItem(edgeItem, {
+            style: {
+              stroke: '#1890ff',
+              lineWidth: 4,
+              shadowColor: '#1890ff',
+              shadowBlur: 10,
+              endArrow: {
+                path: G6.Arrow.triangle(10, 12, 0),
+                fill: '#1890ff',
+              },
+            },
+          })
+        }
+      })
+      
+      highlightedEdges = relatedEdges
+    }
+
+    // 恢复所有边的原始样式的函数
+    const clearHighlight = () => {
+      edges.forEach((edge) => {
+        const edgeItem = graph.findById(edge.id)
+        if (edgeItem) {
+          graph.updateItem(edgeItem, {
+            style: {
+              stroke: '#333',
+              lineWidth: 2,
+              shadowColor: null,
+              shadowBlur: 0,
+              endArrow: {
+                path: G6.Arrow.triangle(8, 10, 0),
+                fill: '#333',
+              },
+            },
+          })
+        }
+      })
+      highlightedEdges = []
+    }
+
     const width = currentContainer.scrollWidth || window.innerWidth
     const height = isFullscreen ? window.innerHeight - 100 : 600
 
     // 注册右键菜单
     const menu = new G6.Menu({
+      shouldBegin(evt) {
+        const { item } = evt
+        if (item && item.getType() === 'node') {
+          // 高亮该节点关联的所有边
+          const nodeId = item.getModel().id
+          highlightRelatedEdges(nodeId)
+        }
+        return true
+      },
       getContent(evt) {
         const { item } = evt
         if (!item || item.getType() !== 'node') return ''
@@ -308,6 +375,10 @@ export default function GraphDataDetail(props) {
           default:
             break
         }
+      },
+      onHide() {
+        // 菜单隐藏时恢复所有边的原始样式
+        clearHighlight()
       },
       offsetX: 10,
       offsetY: 10,
@@ -344,6 +415,14 @@ export default function GraphDataDetail(props) {
     // 渲染数据
     graph.data({ nodes, edges })
     graph.render()
+
+    // 添加节点单击事件 - 用于取消高亮
+    graph.on('node:click', () => {
+      // 如果当前有高亮的边，则取消高亮
+      if (highlightedEdges.length > 0) {
+        clearHighlight()
+      }
+    })
 
     // 添加右键菜单项的hover效果
     graph.on('afterrender', () => {
