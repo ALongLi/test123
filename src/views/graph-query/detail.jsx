@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { Card, Spin, message, Button, Table, Row, Col, Modal } from 'antd'
-import { ArrowLeftOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, FullscreenOutlined, FullscreenExitOutlined } from '@ant-design/icons'
 import { getGraphDataDetail, deleteNode, markSample, deleteSample } from '@/services/graph-data'
 import G6 from '@antv/g6'
 
@@ -8,8 +8,10 @@ export default function GraphDataDetail(props) {
   const { goto } = props
   const [loading, setLoading] = useState(false)
   const [detailData, setDetailData] = useState(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const graphRef = useRef(null)
   const containerRef = useRef(null)
+  const fullscreenContainerRef = useRef(null)
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -96,7 +98,8 @@ export default function GraphDataDetail(props) {
 
   // 初始化关联介质图
   useEffect(() => {
-    if (detailData?.nodes && detailData?.edges && containerRef.current) {
+    const currentContainer = isFullscreen ? fullscreenContainerRef.current : containerRef.current
+    if (detailData?.nodes && detailData?.edges && currentContainer) {
       renderRelationGraph()
     }
     
@@ -107,7 +110,29 @@ export default function GraphDataDetail(props) {
         graphRef.current = null
       }
     }
-  }, [detailData])
+  }, [detailData, isFullscreen])
+
+  // 切换全屏
+  const toggleFullscreen = () => {
+    setIsFullscreen(!isFullscreen)
+  }
+
+  // ESC 键退出全屏
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false)
+      }
+    }
+    
+    if (isFullscreen) {
+      window.addEventListener('keydown', handleKeyDown)
+    }
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isFullscreen])
 
   // 处理删除节点
   const handleDeleteNode = (nodeId) => {
@@ -208,6 +233,9 @@ export default function GraphDataDetail(props) {
       graphRef.current.destroy()
     }
 
+    const currentContainer = isFullscreen ? fullscreenContainerRef.current : containerRef.current
+    if (!currentContainer) return
+
     // 转换节点数据
     const nodes = detailData.nodes.map((node) => {
       const [type, id] = node.value.split(':')
@@ -246,8 +274,8 @@ export default function GraphDataDetail(props) {
       },
     }))
 
-    const width = containerRef.current.scrollWidth
-    const height = 600
+    const width = currentContainer.scrollWidth || window.innerWidth
+    const height = isFullscreen ? window.innerHeight - 100 : 600
 
     // 注册右键菜单
     const menu = new G6.Menu({
@@ -288,7 +316,7 @@ export default function GraphDataDetail(props) {
 
     // 创建 G6 图实例
     const graph = new G6.Graph({
-      container: containerRef.current,
+      container: currentContainer,
       width,
       height,
       modes: {
@@ -335,9 +363,10 @@ export default function GraphDataDetail(props) {
 
     // 监听窗口大小变化
     const handleResize = () => {
-      if (containerRef.current && graph) {
-        const width = containerRef.current.scrollWidth
-        graph.changeSize(width, height)
+      if (currentContainer && graph) {
+        const newWidth = currentContainer.scrollWidth || window.innerWidth
+        const newHeight = isFullscreen ? window.innerHeight - 100 : 600
+        graph.changeSize(newWidth, newHeight)
         graph.fitView(40)
       }
     }
@@ -350,78 +379,197 @@ export default function GraphDataDetail(props) {
   }
 
   return (
-    <div style={{ padding: '24px', background: '#f0f2f5', minHeight: '100vh' }}>
-      <Card
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Button
-              type="text"
-              icon={<ArrowLeftOutlined />}
-              onClick={handleBack}
-              style={{ marginLeft: '-8px' }}
-            />
-            <span>图数据详情</span>
-          </div>
-        }
-        bordered={false}>
-        <Spin spinning={loading}>
-          {detailData && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              {/* 基本信息行 */}
-              <Row gutter={16}>
-                <Col span={6}>
-                  <div style={{ marginBottom: '8px', color: '#666' }}>团id:</div>
-                  <div style={{ fontSize: '16px', fontWeight: '500' }}>{detailData.clusterId || clusterId}</div>
-                </Col>
-                <Col span={6}>
-                  <div style={{ marginBottom: '8px', color: '#666' }}>图配置服务编号:</div>
-                  <div style={{ fontSize: '16px', fontWeight: '500' }}>{detailData.graphServiceNo || configId}</div>
-                </Col>
-                <Col span={6}>
-                  <div style={{ marginBottom: '8px', color: '#666' }}>图配置最新描述:</div>
-                  <div style={{ fontSize: '16px', fontWeight: '500' }}>{detailData.configDescription || '-'}</div>
-                </Col>
-                <Col span={6}>
-                  <div style={{ marginBottom: '8px', color: '#666' }}>创建时间:</div>
-                  <div style={{ fontSize: '16px', fontWeight: '500' }}>{detailData.createdAt || '-'}</div>
-                </Col>
-              </Row>
-
-              <Row gutter={16}>
-                <Col span={24}>
-                  <div style={{ marginBottom: '8px', color: '#666' }}>更新时间:</div>
-                  <div style={{ fontSize: '16px', fontWeight: '500' }}>{detailData.updatedAt || '-'}</div>
-                </Col>
-              </Row>
-
-              {/* 关联介质总数 */}
-              <Card type="inner" title={`关联介质总数: ${detailData.totalMediumCount || 0}个`} bordered={false}>
-                {renderAttributesTable()}
-              </Card>
-
-              {/* 关联介质图 */}
-              <Card type="inner" title="关联介质图:" bordered={false}>
-                {detailData?.nodes && detailData?.edges ? (
-                  <div 
-                    ref={containerRef} 
-                    style={{ 
-                      width: '100%', 
-                      height: '600px',
-                      border: '1px solid #e8e8e8',
-                      borderRadius: '4px',
-                      background: '#fafafa'
-                    }} 
-                  />
-                ) : (
-                  <div style={{ padding: '40px', textAlign: 'center', color: '#999' }}>
-                    暂无图数据
-                  </div>
-                )}
-              </Card>
+    <>
+      <div style={{ padding: '24px', background: '#f0f2f5', minHeight: '100vh' }}>
+        <Card
+          title={
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <Button
+                type="text"
+                icon={<ArrowLeftOutlined />}
+                onClick={handleBack}
+                style={{ marginLeft: '-8px' }}
+              />
+              <span style={{ fontSize: '18px', fontWeight: '600' }}>图数据详情</span>
             </div>
-          )}
-        </Spin>
-      </Card>
-    </div>
+          }
+          bordered={false}
+          style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
+          <Spin spinning={loading}>
+            {detailData && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                {/* 基本信息卡片 */}
+                <Card 
+                  type="inner" 
+                  title={<span style={{ fontSize: '16px', fontWeight: '600' }}>基本信息</span>} 
+                  bordered={false}
+                  style={{ background: '#fafafa' }}>
+                  <Row gutter={[24, 16]}>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>团id</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.clusterId || clusterId}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>图配置服务编号</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.graphServiceNo || configId}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>图配置最新描述</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.configDescription || '-'}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>创建时间</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.createdAt || '-'}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>更新时间</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.updatedAt || '-'}
+                        </div>
+                      </div>
+                    </Col>
+                  </Row>
+                </Card>
+
+                {/* 关联介质总数 */}
+                <Card 
+                  type="inner" 
+                  title={
+                    <span style={{ fontSize: '16px', fontWeight: '600' }}>
+                      关联介质总数: <span style={{ color: '#1890ff' }}>{detailData.totalMediumCount || 0}</span>个
+                    </span>
+                  } 
+                  bordered={false}
+                  style={{ background: '#fafafa' }}>
+                  {renderAttributesTable()}
+                </Card>
+
+                {/* 关联介质图 */}
+                <Card 
+                  type="inner" 
+                  title={
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                      <span style={{ fontSize: '16px', fontWeight: '600' }}>关联介质图</span>
+                      {detailData?.nodes && detailData?.edges && (
+                        <Button
+                          type="text"
+                          icon={<FullscreenOutlined />}
+                          onClick={toggleFullscreen}
+                          style={{ fontSize: '18px', color: '#1890ff' }}>
+                          全屏
+                        </Button>
+                      )}
+                    </div>
+                  } 
+                  bordered={false}
+                  style={{ background: '#fafafa' }}>
+                  {detailData?.nodes && detailData?.edges ? (
+                    <div 
+                      ref={containerRef} 
+                      style={{ 
+                        width: '100%', 
+                        height: '600px',
+                        border: '1px solid #e8e8e8',
+                        borderRadius: '4px',
+                        background: '#fff',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                      }} 
+                    />
+                  ) : (
+                    <div style={{ 
+                      padding: '60px', 
+                      textAlign: 'center', 
+                      color: '#999',
+                      background: '#fff',
+                      borderRadius: '4px',
+                      border: '1px dashed #d9d9d9'
+                    }}>
+                      暂无图数据
+                    </div>
+                  )}
+                </Card>
+              </div>
+            )}
+          </Spin>
+        </Card>
+      </div>
+
+      {/* 全屏模式 */}
+      {isFullscreen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 9999,
+            background: '#fff',
+            display: 'flex',
+            flexDirection: 'column',
+          }}>
+          {/* 全屏工具栏 */}
+          <div
+            style={{
+              height: '60px',
+              borderBottom: '1px solid #e8e8e8',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '0 24px',
+              background: '#fff',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            }}>
+            <span style={{ fontSize: '18px', fontWeight: '600', color: '#333' }}>
+              关联介质图 - 全屏模式
+            </span>
+            <Button
+              type="primary"
+              icon={<FullscreenExitOutlined />}
+              onClick={toggleFullscreen}
+              style={{ fontSize: '14px' }}>
+              退出全屏 (ESC)
+            </Button>
+          </div>
+
+          {/* 全屏图容器 */}
+          <div
+            style={{
+              flex: 1,
+              padding: '20px',
+              overflow: 'hidden',
+              background: '#fafafa',
+            }}>
+            <div
+              ref={fullscreenContainerRef}
+              style={{
+                width: '100%',
+                height: '100%',
+                background: '#fff',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </>
   )
 }
