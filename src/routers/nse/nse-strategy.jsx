@@ -1097,6 +1097,7 @@ const nseRouteList = [
             path: 'flow-editor',
             key: 'flow-editor',
             // role: [],
+            hidden: true,
             element: lazyLoad(() => import('@/pages/flow-editor')),
           },
           {
