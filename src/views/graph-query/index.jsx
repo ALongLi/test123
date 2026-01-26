@@ -128,7 +128,7 @@ export default function Index(props) {
   }
 
   const uploadProps = {
-    name: 'excel',
+    name: 'file',
     action: getFetchUrl('graphAdmin/data/import/excel'),
     withCredentials: true,
     accept: '.xls,.xlsx',
@@ -157,17 +157,36 @@ export default function Index(props) {
     },
     onChange(info) {
       if (info.file.status === 'done') {
-        const { code, message: msg } = info.file.response || {}
+        const res = info.file.response || {}
+        const { code, message: msg, body } = res
+        
+        // 构建详细结果内容
+        const resultContent = body ? (
+          <div>
+            {body.totalCnt !== undefined && (
+              <p>{`总行数: ${body.totalCnt || 0}, 成功数量: ${body.successCnt || 0}`}</p>
+            )}
+            {body.hasError && body.fileId && (
+              <p>
+                有部分数据导入失败，请下载失败明细查看
+              </p>
+            )}
+          </div>
+        ) : null
+        
         if (code === '0' || code === 0) {
-          message.success(msg || '导入成功')
+          Modal.success({
+            title: msg || '导入成功',
+            content: resultContent,
+          })
           setImportVisible(false)
           setBatchConfigId('')
           importForm.resetFields()
           actionRef.current?.reload()
         } else {
           Modal.warning({
-            title: '导入失败',
-            content: <div>{msg || '导入失败'}</div>,
+            title: msg || '导入失败',
+            content: resultContent || <div>{msg || '导入失败'}</div>,
           })
         }
       } else if (info.file.status === 'error') {
@@ -175,7 +194,6 @@ export default function Index(props) {
       }
     },
     showUploadList: false,
-    data: { configId: batchConfigId },
   }
 
   const initColumns = [
@@ -641,9 +659,7 @@ export default function Index(props) {
             </Space>
           </Form.Item>
           <Form.Item
-            name="upload"
             label="文件录入"
-            valuePropName="fileList"
             extra="">
             <Upload {...uploadProps}>
               <Button icon={<UploadOutlined />} type="primary">
