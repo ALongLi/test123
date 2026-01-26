@@ -393,11 +393,11 @@ export default function Index(props) {
         )
       }
     },
-    {
-      title: '图配置ID',
-      dataIndex: 'configId',
-      hideInSearch: true,
-    },
+    // {
+    //   title: '图配置ID',
+    //   dataIndex: 'configId',
+    //   hideInSearch: true,
+    // },
     {
       title: '团ID',
       dataIndex: 'clusterId',
@@ -457,39 +457,7 @@ export default function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
-          arr.push(
-            <LinkButton
-              key="edit"
-              onClick={() => {
-                window.open(
-                  `/graph-config-service/definition/details?type=edit&graphServiceNo=${record.graphServiceNo}`
-                )
-              }}>
-              编辑
-            </LinkButton>,
-            <LinkButton
-              key="copy"
-              onClick={() => {
-                window.open(
-                  `/graph-config-service/definition/details?type=copy&graphServiceNo=${record.graphServiceNo}`
-                )
-              }}>
-              复制
-            </LinkButton>
-          )
-        }
-        if (isCanOption(roles, ['B00000074'])) {
-          arr.push(
-            <CommonShoping
-              record={record}
-              key="shopping"
-              ruleCartType={'GRAPH_CONFIG'}
-              reload={reload}
-              ruleNo={record?.graphServiceNo}
-            />
-          )
-        }
+      
         return arr
       },
     },
