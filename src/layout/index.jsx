@@ -769,18 +769,14 @@ export default function Index() {
                     <>
                       <Dropdown
                         // overlay={renderRiskDomain()}
-                        overlayClassName="testClassname"
-                        styles={{
-                          root: {
-                            maxHeight: 'calc(100vh - 120px)',
-                            overflow: 'auto',
+                        menu={{
+                          items: renderRiskDomain(),
+                          onClick: authDomainsChange,
+                          style: {
+                            maxHeight: 'calc(100vh - 150px)',
+                            overflowY: 'auto',
                           },
                         }}
-                        overlayStyle={{
-                          maxHeight: 'calc(100vh - 120px)',
-                          overflow: 'auto',
-                        }}
-                        menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
                         placement="bottomRight">
                         <div className="c-#FFFFFF  mr-[20px] font-bold">
                           <RightCircleTwoTone className="text-[16px]" />
