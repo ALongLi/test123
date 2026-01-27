@@ -529,9 +529,9 @@ export default function Index(props) {
           // 将 customConditions 转换为 leafDetails 格式
           const leafDetails = {}
           customConditions
-            .filter(c => c.field && c.value !== undefined && c.value !== '')
+            .filter(c => c.field)
             .forEach(condition => {
-              leafDetails[condition.field] = condition.value
+              leafDetails[condition.field] = condition.value ?? ''
             })
           
           const relParams = {
