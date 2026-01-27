@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-23 22:14:43
+ * @LastEditTime: 2026-01-27 16:25:45
  * @FilePath: \cloudweb\src\services\graph-config\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -108,4 +108,10 @@ export function getAllConfigIds() {
   })
 }
 
+// 获取所有标签列表根据configId
+export function getAllTags(configId) {
+  return get({
+    url: 'graphAdmin/config/getTags?configId='+configId,
+  })
+}
 

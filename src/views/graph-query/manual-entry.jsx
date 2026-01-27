@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, Form, Input, message, Row, Select, Space } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
 import ProForm, { ProFormSelect, ProFormText } from '@ant-design/pro-form'
-import { getAllConfigIds, getVertices } from '@/services/graph-config'
+import { getAllConfigIds, getVertices ,getAllTags} from '@/services/graph-config'
 import { importData } from '@/services/graph-data'
 import LoadingButton from '@/components/LoadingButton'
 
@@ -19,6 +19,7 @@ function ManualEntry({ goto }) {
   const [form] = Form.useForm()
   const [configOptions, setConfigOptions] = useState([])
   const [verticesList, setVerticesList] = useState([])
+  const [tagsList, setTagsList] = useState([])
   const [currentConfigId, setCurrentConfigId] = useState('')
   const verticesTypeMap = useMemo(() => {
     return verticesList.reduce((acc, item) => {
@@ -42,16 +43,18 @@ function ManualEntry({ goto }) {
   }, [])
 
   useEffect(() => {
-    const fetchVertices = async () => {
+    const fetchVerticesAndTags = async () => {
       if (!currentConfigId) {
         setVerticesList([])
-        form.setFieldsValue({ vertices: [] })
+        setTagsList([])
+        form.setFieldsValue({ vertices: [], labels: undefined })
         return
       }
       try {
-        const res = await getVertices({ configId: currentConfigId })
-        if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
-          const list = Object.entries(res.body).map(([name, type]) => ({ name, type }))
+        // 获取介质列表
+        const verticesRes = await getVertices({ configId: currentConfigId })
+        if (verticesRes.code === '0' && verticesRes.body && typeof verticesRes.body === 'object' && !Array.isArray(verticesRes.body)) {
+          const list = Object.entries(verticesRes.body).map(([name, type]) => ({ name, type }))
           const sortedList = [...list].sort((a, b) => {
             if (a.type === 'GROUP' && b.type !== 'GROUP') return -1
             if (a.type !== 'GROUP' && b.type === 'GROUP') return 1
@@ -69,13 +72,22 @@ function ManualEntry({ goto }) {
           setVerticesList([])
           form.setFieldsValue({ vertices: [] })
         }
+
+        // 获取标签列表
+        const tagsRes = await getAllTags( currentConfigId)
+        if (tagsRes.code === '0' && Array.isArray(tagsRes.body)) {
+          setTagsList(tagsRes.body)
+        } else {
+          setTagsList([])
+        }
       } catch (error) {
-        console.error('获取介质列表失败:', error)
+        console.error('获取介质列表或标签列表失败:', error)
         setVerticesList([])
-        form.setFieldsValue({ vertices: [] })
+        setTagsList([])
+        form.setFieldsValue({ vertices: [], labels: undefined })
       }
     }
-    fetchVertices()
+    fetchVerticesAndTags()
   }, [currentConfigId])
 
   const submit = async (values) => {
@@ -85,10 +97,7 @@ function ManualEntry({ goto }) {
       }
       return acc
     }, {})
-    const labels = (values.labels || '')
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean)
+    const labels = Array.isArray(values.labels) ? values.labels : []
     const params = {
       configId: values.configId,
       requests: [
@@ -133,7 +142,7 @@ function ManualEntry({ goto }) {
                   })),
                   onChange: (val) => {
                     setCurrentConfigId(val)
-                    form.setFieldsValue({ vertices: [] })
+                    form.setFieldsValue({ vertices: [], labels: undefined })
                   },
                 }}
               />
@@ -217,7 +226,20 @@ function ManualEntry({ goto }) {
               </Form.Item>
             </Col>
             <Col span={24}>
-              <ProFormText name="labels" label="标签" placeholder="多个标签用逗号分隔" />
+              <ProFormSelect
+                name="labels"
+                label="标签"
+                placeholder={currentConfigId ? '请选择标签' : '请先选择图配置服务编号'}
+                fieldProps={{
+                  mode: 'multiple',
+                  showSearch: true,
+                  disabled: !currentConfigId,
+                  options: tagsList.map((item) => ({
+                    label: item,
+                    value: item,
+                  })),
+                }}
+              />
             </Col>
           </Row>
         </Card>
