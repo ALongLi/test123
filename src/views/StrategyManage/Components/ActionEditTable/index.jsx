@@ -13,7 +13,7 @@ import {
   queryLabelData,
 } from '@/services/common'
 import { getAttrFeature } from '@/services/graph'
-import { getList as getGraphConfigList } from '@/services/graph-config'
+import { getAllConfigIds } from '@/services/graph-config'
 import {
   getAllOnlineWideTables,
   getAllVariable,
@@ -1887,11 +1887,11 @@ const Index = (props) => {
     // 图配置服务编号枚举
     let graphConfigList = []
     try {
-      const res = await getGraphConfigList({ pageNo: 1, pageSize: 5000 })
-      const rows = res?.body?.rows || []
-      graphConfigList = rows.map((item) => ({
-        label: item.configId,
-        value: item.configId,
+      const res = await getAllConfigIds()
+      const ids = Array.isArray(res?.body) ? res.body : []
+      graphConfigList = ids.map((item) => ({
+        label: item,
+        value: item,
       }))
     } catch (e) {
       graphConfigList = []

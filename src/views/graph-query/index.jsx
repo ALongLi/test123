@@ -1,5 +1,5 @@
 
-import { getList, getVertices } from '@/services/graph-config'
+import { getVertices, getAllConfigIds } from '@/services/graph-config'
 import { queryData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { isCanOption } from '@/utils/member'
 import {  PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
@@ -44,9 +44,9 @@ export default function Index(props) {
   useEffect(() => {
     const fetchConfigOptions = async () => {
       try {
-        const res = await getList({ pageNo: 1, pageSize: 5000 })
-        const rows = res?.body?.rows || []
-        setConfigOptions(rows)
+        const res = await getAllConfigIds()
+        const ids = Array.isArray(res?.body) ? res.body : []
+        setConfigOptions(ids)
       } catch (error) {
         console.error('获取图配置服务编号失败:', error)
         setConfigOptions([])
@@ -216,8 +216,8 @@ export default function Index(props) {
             }}
             optionFilterProp="label"
             options={configOptions.map((item) => ({
-              label: item.configName ? `${item.configId}(${item.configName})` : item.configId,
-              value: item.configId,
+              label: item,
+              value: item,
             }))}
           />
         )
@@ -642,8 +642,8 @@ export default function Index(props) {
               onChange={handleBatchConfigChange}
               optionFilterProp="label"
               options={configOptions.map((item) => ({
-                label: item.configName ? `${item.configId}(${item.configName})` : item.configId,
-                value: item.configId,
+                label: item,
+                value: item,
               }))}
             />
           </Form.Item>
