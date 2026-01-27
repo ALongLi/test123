@@ -74,6 +74,18 @@ export default function Index(props) {
           .map(([name, type]) => ({ name, type }))
           .filter((item) => item.type !== 'GROUP')
         setVerticesList(list)
+        
+        // 获取介质列表后，默认全选所有介质
+        if (list.length > 0) {
+          const stringOperators = dataTypeOperatorsMap.string || []
+          const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
+          const allConditions = list.map(vertex => ({
+            field: vertex.name,
+            operator: defaultOperator,
+            value: ''
+          }))
+          setCustomConditions(allConditions)
+        }
       } else {
         setVerticesList([])
       }
@@ -193,9 +205,15 @@ export default function Index(props) {
 
   const initColumns = [
     {
-      title: '图配置服务编号',
+      title: (
+        <span>
+          <span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>
+          图配置服务编号
+        </span>
+      ),
       dataIndex: 'configId',
       width: 200,
+      hideInTable: true,
       formItemProps: {
         rules: [
           {
@@ -406,11 +424,11 @@ export default function Index(props) {
         )
       }
     },
-    // {
-    //   title: '图配置ID',
-    //   dataIndex: 'configId',
-    //   hideInSearch: true,
-    // },
+    {
+      title: '图配置服务编号',
+      dataIndex: 'configId',
+      hideInSearch: true,
+    },
     {
       title: '团ID',
       dataIndex: 'clusterId',
@@ -523,6 +541,16 @@ export default function Index(props) {
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
+          // 校验图配置服务编号必填
+          if (!params.configId) {
+            message.error('请选择图配置服务编号')
+            return {
+              data: [],
+              success: false,
+              total: 0,
+            }
+          }
+
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           
@@ -545,12 +573,34 @@ export default function Index(props) {
           }
           delete relParams.current
           delete relParams.customCondition
-          const { body } = await queryData(relParams)
+          
+          try {
+            const { body, code, message: msg } = await queryData(relParams)
+            
+            // 如果接口返回失败，展示错误信息
+            if (code !== '0' && code !== 0) {
+              message.error(msg || '查询失败')
+              return {
+                data: [],
+                success: false,
+                total: 0,
+              }
+            }
 
-          return {
-            data: body?.rows || [],
-            success: true,
-            total: body?.totalResults || 0,
+            return {
+              data: body?.rows || [],
+              success: true,
+              total: body?.totalResults || 0,
+            }
+          } catch (error) {
+            // 捕获异常并展示错误信息
+            const errorMsg = error?.message || error?.msg || '查询失败，请稍后重试'
+            message.error(errorMsg)
+            return {
+              data: [],
+              success: false,
+              total: 0,
+            }
           }
         }}
         columns={initColumns}
@@ -588,7 +638,7 @@ export default function Index(props) {
             )
           },
         }}
-        manualRequest={false}
+        manualRequest={true}
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
