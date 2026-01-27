@@ -1,17 +1,12 @@
-import CommonShoping from '@/components/CommonShoping'
-import CommonStatus from '@/components/CommonStatus'
-import LinkButton from '@/components/LinkButton'
-import { deleteConfigById, enableConfig, getList, getVertices } from '@/services/graph-config'
-import { queryData, queryRootNodes, markSample, importData, importExcel, importBatch, deleteData, queryLeafCount, queryLeafCountByType, queryLabelData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
-import { batchAddRelease } from '@/services/feature-manage'
+
+import { getList, getVertices } from '@/services/graph-config'
+import { queryData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { isCanOption } from '@/utils/member'
-import { ExclamationCircleOutlined, PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import {  PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { Button, Form, Input, Select, Space, message, Modal, Upload, Tooltip } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
-import Apply from '../FeatureManage/Feature/Modal/Apply'
-import { field } from '@antv/g2/lib/mark/utils'
-import { field_types } from '@/components/Condition/service'
+
 import { getFetchUrl } from '@/config/serviceUrl'
 
 export default function Index(props) {
@@ -484,31 +479,31 @@ export default function Index(props) {
 
 
   /**
-   * 删除
+   * 删除功能预留
    */
-  const onDelete = () => {
-    Modal.confirm({
-      title: '确认删除吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await deleteConfigById(selectedRowKeys)
-        if (res.code === '0') {
-          message.success(res.message || '删除成功')
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else {
-          close()
-        }
-      },
-    })
-  }
+  // const onDelete = () => {
+  //   Modal.confirm({
+  //     title: '确认删除吗？',
+  //     icon: <ExclamationCircleOutlined />,
+  //     content: '',
+  //     okText: '确认',
+  //     cancelText: '取消',
+  //     onOk: async (close) => {
+  //       let res = await deleteConfigById(selectedRowKeys)
+  //       if (res.code === '0') {
+  //         message.success(res.message || '删除成功')
+  //         actionRef.current.reload()
+  //         setSelectedRowKeys([])
+  //       } else if (res.code == 1) {
+  //         message.warning(res?.message)
+  //         actionRef.current.reload()
+  //         setSelectedRowKeys([])
+  //       } else {
+  //         close()
+  //       }
+  //     },
+  //   })
+  // }
 
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
@@ -599,19 +594,19 @@ export default function Index(props) {
           onChange: onSelectChange,
         }}
         tableAlertRender={false}
-        toolBarRender={() => {
-          let arr = []
+        // toolBarRender={() => {
+        //   let arr = []
          
-          if (isCanOption(roles, ['nse_graph_config:delete', 'B00000103'])) {
-            arr.push(
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
-                批量删除
-              </Button>
-            )
-          }
+        //   if (isCanOption(roles, ['nse_graph_config:delete', 'B00000103'])) {
+        //     arr.push(
+        //       <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+        //         批量删除
+        //       </Button>
+        //     )
+        //   }
          
-          return arr
-        }}
+        //   return arr
+        // }}
         options={{
           search: false,
           show: false,
