@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, Form, Input, message, Row, Select, Space } from 'antd'
+import { DeleteOutlined } from '@ant-design/icons'
 import ProForm, { ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import { getAllConfigIds, getVertices } from '@/services/graph-config'
 import { importData } from '@/services/graph-data'
+import LoadingButton from '@/components/LoadingButton'
 
 const layout = {
   labelCol: {
@@ -107,7 +109,7 @@ function ManualEntry({ goto }) {
   }
 
   return (
-    <div className="main-con">
+    <div className="main-con" style={{ paddingBottom: '80px' }}>
       <ProForm
         form={form}
         {...layout}
@@ -187,12 +189,18 @@ function ManualEntry({ goto }) {
                               </Form.Item>
                             </Col>
                             <Col span={2}>
-                              <Button
-                                danger
-                                disabled={isGroup}
-                                onClick={() => remove(field.name)}>
-                                删除
-                              </Button>
+                              <div style={{ display: 'flex',  alignItems: 'center', height: '32px' }}>
+                                <DeleteOutlined
+                                  style={{
+                                    fontSize: '18px',
+                                    marginTop: '-16px',
+                                   
+                                    color: isGroup ? '#d9d9d9' : '#ff4d4f',
+                                    cursor: isGroup ? 'not-allowed' : 'pointer',
+                                  }}
+                                  onClick={() => !isGroup && remove(field.name)}
+                                />
+                              </div>
                             </Col>
                           </Row>
                         )
@@ -214,11 +222,12 @@ function ManualEntry({ goto }) {
           </Row>
         </Card>
 
-        <div style={{ marginTop: 24 }}>
-          <Space size="large">
-            <Button type="primary" htmlType="submit">
+        <div className="details_footer">
+          <div className="details_footer_left"></div>
+          <Space size={'large'}>
+            <LoadingButton type="primary" htmlType="submit">
               提交
-            </Button>
+            </LoadingButton>
             <Button
               onClick={() => {
                 goto('/graph-config-service/query')
