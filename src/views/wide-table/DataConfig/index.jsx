@@ -485,7 +485,7 @@ export default function DetailsView(props) {
                 const { body } = await queryData(relParams)
                 const formatData = body?.data?.map((item) => ({
                   ...item,
-                  wideTable$Id: item.id,
+                  wideTable$Id: item.id || `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
                   ...Object.assign({}, item.inputs, item.fields),
                 }))
 
