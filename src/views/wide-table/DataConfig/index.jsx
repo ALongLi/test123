@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-12-11 19:57:55
+ * @LastEditTime: 2026-01-27 21:22:00
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description:
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
@@ -44,6 +44,7 @@ export default function DetailsView(props) {
   const { inputParams = [],outputParams = [],customField = '' } = details
   const [editableKeys, setEditableRowKeys] = useState([])
   const [dataSource, setDataSource] = useState(() => [])
+  const [originalDataSource, setOriginalDataSource] = useState(() => []) // 保存原始数据
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // Trip租户 默认选中TRIP
   const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
@@ -490,6 +491,7 @@ export default function DetailsView(props) {
                 }))
 
                 setDataSource(formatData);
+                setOriginalDataSource(formatData); // 保存原始数据
                 console.log(formatData,'dataSource')
                 return {
                   data: formatData || [],
@@ -606,22 +608,52 @@ export default function DetailsView(props) {
                 })
                   if (code =='0') {
                     message.success(msg || '保存成功')
+                    // 保存成功后,更新原始数据源
+                    setOriginalDataSource(prevOriginal => {
+                      const existingIndex = prevOriginal.findIndex(item => item.wideTable$Id === rowKey)
+                      if (existingIndex >= 0) {
+                        // 更新已有数据
+                        return prevOriginal.map(item => 
+                          item.wideTable$Id === rowKey ? data : item
+                        )
+                      } else {
+                        // 新增数据,添加到原始数据源
+                        return [data, ...prevOriginal]
+                      }
+                    })
                     // await queryData({
                     //   inputParams: {},
                     //   name: details?.name,
                     //   pageNo:1,
                     //   pageSize: 20,
                     // })
-                    actionRef.current.reload()
+                    //actionRef.current.reload()
                   }else{
                     message.error(msg || '保存失败')
-                     actionRef.current.reload()
+                     //actionRef.current.reload()
                   }
 
                 },
                 onCancel: (rowKey, data, row) => {
-
-                  actionRef.current.reload()
+                  console.log(rowKey, data, row,'rowKey, data, row')
+                  // 判断是否为新增的行:没有createAt、inputs、fields等字段,只有wideTable$Id
+                  const isNewRow = !row?.createAt && !row?.inputs && !row?.fields
+                  console.log(isNewRow,'isNewRow')
+                  if (isNewRow) {
+                    // 新增行点击取消,直接删除该条数据
+                    setDataSource(prevData => prevData.filter(item => item.wideTable$Id !== rowKey))
+                  } else {
+                    // 对于已有数据的编辑,取消时恢复原始数据
+                    setDataSource(prevData => {
+                      const originalRow = originalDataSource.find(item => item.wideTable$Id === rowKey)
+                      if (originalRow) {
+                        return prevData.map(item => 
+                          item.wideTable$Id === rowKey ? originalRow : item
+                        )
+                      }
+                      return prevData
+                    })
+                  }
                 },
 
                 onChange: setEditableRowKeys,
