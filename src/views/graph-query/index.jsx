@@ -586,7 +586,11 @@ export default function Index(props) {
                </Button>
               )
             }
-            return arr
+            return (
+              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-start', flexWrap: 'nowrap', alignItems: 'center', marginLeft: '-80px' }}>
+                {arr}
+              </div>
+            )
           },
         }}
         manualRequest={false}
