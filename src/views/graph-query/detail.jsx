@@ -61,9 +61,9 @@ export default function GraphDataDetail(props) {
 
   // 渲染介质属性表格
   const renderAttributesTable = () => {
-    if (!detailData?.mediumCounts) return null
+    if (!detailData?.relatedLeafNodesDetail) return null
 
-    const dataSource = Object.entries(detailData.mediumCounts).map(([key, value], index) => ({
+    const dataSource = Object.entries(detailData.relatedLeafNodesDetail).map(([key, value], index) => ({
       key: index,
       mediumType: key,
       count: value,
@@ -532,7 +532,7 @@ export default function GraphDataDetail(props) {
                   type="inner" 
                   title={
                     <span style={{ fontSize: '16px', fontWeight: '600' }}>
-                      关联介质总数: <span style={{ color: '#1890ff' }}>{detailData.totalMediumCount || 0}</span>个
+                      关联介质总数: <span style={{ color: '#1890ff' }}>{detailData.relatedLeafNodesCount || 0}</span>个
                     </span>
                   } 
                   bordered={false}
