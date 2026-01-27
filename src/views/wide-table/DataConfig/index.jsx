@@ -8,29 +8,25 @@
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
  */
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { v4 as uuidv4 } from 'uuid'
 
-import { Button, Space, Card, Tabs, Select, Row, message,Modal,Tooltip  } from 'antd'
+import { Button, Space, Card, message,Modal,Tooltip  } from 'antd'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
-import {
-  PlusOutlined
-} from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
-import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
+import { useRouteLoaderData } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
-const { Option } = Select
 import './index.css'
 
 export default function DetailsView(props) {
-  const { goto, details, roles, ruleNo, ruleVersion, type } = props
+  const { goto, details, roles, ruleNo, ruleVersion } = props
   const actionRef = useRef()
 
   const formRef = useRef()
@@ -62,7 +58,7 @@ export default function DetailsView(props) {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
-      editable: (text, record, index) => {
+      editable: (text, record) => {
         console.log('record--', record)
         if(record?.id === undefined){
           return true
@@ -124,10 +120,10 @@ export default function DetailsView(props) {
       ellipsis: true,
       readonly: true,
       width: 200,
-      editable: (text, record, index) => {
+      editable: () => {
         return false
       },
-      render: (text,{createAt}) => (
+      render: (_text,{createAt}) => (
         <span>{createAt}</span>
       ),
 
@@ -139,10 +135,10 @@ export default function DetailsView(props) {
       ellipsis: true,
       readonly: true,
       width: 200,
-      editable: (text, record, index) => {
+      editable: () => {
         return false
       },
-      render: (text,{updateAt}) => (
+      render: (_text,{updateAt}) => (
         // <Tooltip title={updateAt}>
         //   <span>{updateAt}</span>
         // </Tooltip>
@@ -156,10 +152,10 @@ export default function DetailsView(props) {
       ellipsis: true,
       readonly: true,
       width: 200,
-      render: (text,{expireAt}) => (
+      render: (_text,{expireAt}) => (
         <span>{expireAt}</span>
       ),
-      editable: (text, record, index) => {
+      editable: () => {
         return false
       },
     },
@@ -255,15 +251,6 @@ export default function DetailsView(props) {
     setDataSource([...dataSource, ...data])
     setImportVisible(false)
   }
-
-
-
-  const handleCancel = (key, row, originRow) => {
-    const { field } = originRow
-    if (!field) {
-      setDataSource(dataSource.filter((item) => item.id !== key))
-    }
-  }
   const initColumns = [
     {
       title: '站点',
@@ -358,7 +345,7 @@ export default function DetailsView(props) {
 
     // Iterate over the keys in dataParam
     for (const key in dataParam) {
-      if (dataParam.hasOwnProperty(key)) {
+      if (Object.prototype.hasOwnProperty.call(dataParam, key)) {
         if (existsInParams(key, detail.inputParams)) {
           inputs[key] = dataParam[key];
         } else if (existsInParams(key, detail.outputParams)) {
@@ -373,17 +360,17 @@ export default function DetailsView(props) {
     };
   }
    // 自定义分页项的渲染
-  const customPaginationItemRender = (current, type, originalElement) => {
+  const customPaginationItemRender = (current, type) => {
     if (type === 'prev') {
       return <div style={{marginRight:'10px'}} className='pageChangeBtn'
-      onClick={(e) => {
+      onClick={() => {
         actionRef.current.reload()
       }}
       >上一页</div>;
     } else if (type === 'next') {
 
       return <div style={{marginLeft:'10px'}} className='pageChangeBtn'
-      onClick={(e) => {
+      onClick={() => {
         actionRef.current.reload()
       }}
       >下一页</div>;
@@ -468,7 +455,7 @@ export default function DetailsView(props) {
               loading={false}
               columns={columns}
               actionRef={actionRef}
-              request={async (params, sorter) => {
+              request={async (params) => {
               console.log(params,'params')
                 const {platform, current,pageSize,...inputParams } = params || {}
 
@@ -586,7 +573,7 @@ export default function DetailsView(props) {
               editable={{
                 type: 'multiple',
                 editableKeys,
-                onSave: async (rowKey, data, row) => {
+                onSave: async (rowKey, data) => {
 
                   const updatedParam = classifyParams(data, details);
 
@@ -595,7 +582,6 @@ export default function DetailsView(props) {
                   }
 
                   const {
-                    res,
                     code,
                     message: msg,
                   } = await saveData({
@@ -728,7 +714,7 @@ export default function DetailsView(props) {
 
           tableAlertRender={false}
 
-          toolBarRender={() => {}}
+          toolBarRender={() => []}
           pagination={{
             pageSize: 20,
             showTotal:false,
