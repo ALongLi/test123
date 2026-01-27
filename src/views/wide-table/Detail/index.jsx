@@ -8,7 +8,6 @@ import ProForm, {
   ProFormDigit,
 } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
-import RenderTitle from '../component/RenderTitle'
 import { save } from '@/services/wide-table'
 import { checkQualified } from '@/utils/common'
 import debounce from 'lodash/debounce'
@@ -26,14 +25,7 @@ const layout = {
   },
 }
 
-const customLayout = {
-  labelCol: {
-    span: 2,
-  },
-  wrapperCol: {
-    span: 22,
-  },
-}
+
 const placeholderText = `参数名1:参数描述1
 参数名2:参数描述2
 参数名3:参数描述3
@@ -293,7 +285,7 @@ export default function Detail(props) {
     const result = []
 
     lines?.forEach((line, index) => {
-      const [fieldName, desc] = line?.split(':')
+      const [fieldName, desc] = line?.split(':') || []
       result.push({
         id: Date.now().toString() + index,
         fieldName: fieldName?.trim(), // 使用 trim() 去除可能存在的空白字符
@@ -636,7 +628,7 @@ export default function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('/decision-table')
+                goto('/wide-table')
               }}>
               返回列表页
             </Button>
