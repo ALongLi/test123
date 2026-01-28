@@ -82,7 +82,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       // zipPlugin(),
     ],
     esbuild: {
-      pure: ['debugger'],
       drop: mode === 'production' ? ['console', 'debugger'] : [],
       loader: 'tsx',
     },
@@ -112,6 +111,14 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       },
     },
     server: {
+      allowedHosts: [
+        'localhost.qa.nt.ctripcorp.com', // 添加被拦截的域名
+        'test.fws.qa.nt.ctripcorp.com',
+        'test.nse.fat78.qa.nt.ctripcorp.com',
+        'risk.sgp.tripw.com',
+        'localhost.nse.qa.nt.ctripcorp.com',
+        'risk.sgp.ctripcorp.com',
+      ],
       // port: 8080, // 你需要定义的端口号
       // https: true,
       // proxy: {
