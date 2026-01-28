@@ -2,7 +2,6 @@ import { Param } from '@/components/ExServiceMeter/Param'
 import { PlusOutlined } from '@ant-design/icons'
 import { Button, Divider, Form, Typography } from 'antd'
 import React from 'react'
-import './index.ctc.css'
 import './index.scss'
 import { check, getDefaultLayout, getDefaultLayoutWithOutLabel } from './service'
 

@@ -19,7 +19,7 @@ const { Paragraph } = Typography
 import * as clogging from '@/utils/clogging'
 import { useSelector } from 'react-redux'
 import EventSplit from './components/EventSplit'
-import './details.ctc.css'
+// import './details.ctc.css'
 import './index.scss'
 
 export const frontSiteType = () => {
@@ -137,15 +137,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       key: '1',
       children: (
         <>
-          <div className="df mt10">
+          <div className="inline-block mt10">
             <Paragraph
-              className="mr10 fs14 fwb"
+              className="mr10 font-size-14 font-bold"
               style={{ color: '#0909e1' }}
               copyable={{ text: JSON.stringify(genRequestInfo()) }}>
               复制报文
             </Paragraph>
             <Paragraph
-              className="mr10  fs14 fwb"
+              className="mr10  font-size-14 font-bold"
               style={{ color: '#0909e1' }}
               copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
               复制报文(含属性和特征)

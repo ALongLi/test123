@@ -5,7 +5,7 @@ import { useEffect, useImperativeHandle, useState } from 'react'
 import { Expression } from '@/components/Expression'
 import { deepClone, generateUUID } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import './index.ctc.css'
+// import './index.ctc.css'
 import { createFeiShuGroup, queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import './index.scss'
 
@@ -181,12 +181,14 @@ export const Metric = (props) => {
       const { alertConditions, accounts, level, frequency, timeRange, owner, chatGroups } = item
       const alarmView = (
         <>
-          <div className="df mb20 aic">
-            <div className="w80 tac">条件：</div>
-            <div className="w-full box-border border border-gray-300 p-5">
+          <div className="flex mb20px items-center">
+            <div className="w80 text-center">条件：</div>
+            <div className="w-full box-border border border-gray-300 p-[-5px]">
               {alertConditions?.map((containerItem, containerIndex) => {
                 return (
-                  <div className="df pr mb20 condition-row" key={`container_${generateUUID()}`}>
+                  <div
+                    className="flex relative mb20px condition-row"
+                    key={`container_${generateUUID()}`}>
                     <Input
                       defaultValue="类型"
                       disabled
@@ -242,7 +244,6 @@ export const Metric = (props) => {
                         className="dynamic-delete-button"
                       />
                     </Space>
-
                   </div>
                 )
               })}
@@ -252,9 +253,9 @@ export const Metric = (props) => {
               </Button>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">Owner：</div>
-            <div className="w100b">
+          <div className="flex mb20px items-center">
+            <div className="w80 text-center">Owner：</div>
+            <div className="w100%">
               <Select
                 showSearch
                 filterOption={userSearch}
@@ -267,9 +268,9 @@ export const Metric = (props) => {
                 }></Select>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">通知：</div>
-            <div className="w100b">
+          <div className="flex mb20px items-center">
+            <div className="w80 text-center">通知：</div>
+            <div className="w100%">
               <Select
                 showSearch
                 filterOption={userSearch}
@@ -282,10 +283,10 @@ export const Metric = (props) => {
                 }></Select>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">群通知：</div>
-            <div className="w100b">
-              <div className="df aic">
+          <div className="flex mb20px items-center">
+            <div className="w80 text-center">群通知：</div>
+            <div className="w100%">
+              <div className="flex items-center">
                 <Select
                   mode="multiple"
                   style={{ flex: 1, minWidth: 0, marginRight: 8 }}
@@ -297,29 +298,28 @@ export const Metric = (props) => {
                 <Button
                   style={{ whiteSpace: 'nowrap' }}
                   onClick={() => setFsModalOpen(true)}
-                  type='primary'
-                >
+                  type="primary">
                   新建群聊
                 </Button>
               </div>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">告警等级：</div>
-            <div className="w100b">
+          <div className="flex mb20px items-center">
+            <div className="w80 text-center">告警等级：</div>
+            <div className="w100%">
               <Select
                 style={{ width: '100%' }}
                 options={enumData?.alertLevel}
-                defaultValue={level + "" || []}
+                defaultValue={level + '' || []}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'level', value)
                 }></Select>
             </div>
           </div>
 
-          <div className="df mb20 aic">
-            <div className="w80 tac">通知频率：</div>
-            <div className="w100b">
+          <div className="flex mb20px items-center">
+            <div className="w80 text-center">通知频率：</div>
+            <div className="w100%">
               <Select
                 style={{ width: '100%' }}
                 options={enumData.alertFrequency}
@@ -329,9 +329,9 @@ export const Metric = (props) => {
                 }></Select>
             </div>
           </div>
-          <div className="df aic">
-            <div className="w80 tac">通知时段：</div>
-            <div className="w100b">
+          <div className="flex items-center">
+            <div className="w80 text-center">通知时段：</div>
+            <div className="w100%">
               <Select
                 mode="multiple"
                 style={{ width: '100%' }}
@@ -345,9 +345,9 @@ export const Metric = (props) => {
         </>
       )
       return (
-        <div className="df mb20 borderD9D9D9" key={`alarm_${generateUUID()}`}>
-          <div className="w90b left p20">{alarmView}</div>
-          <div className="w10b df aic jcc">
+        <div className="flex mb20px borderD9D9D9" key={`alarm_${generateUUID()}`}>
+          <div className="w90% left p20">{alarmView}</div>
+          <div className="w10% flex items-center justify-center">
             <Button type="primary" danger onClick={() => alarmOpt('del', rowIndex, alertIndex)}>
               删除
             </Button>
@@ -365,18 +365,18 @@ export const Metric = (props) => {
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>
-          <div className="df mb20 aic">
-            <div className="w70 tac">名称：</div>
-            <div className={`w95b`}>
+          <div className="flex mb20px items-center">
+            <div className="w70 text-center">名称：</div>
+            <div className={`w95%`}>
               <Input
                 defaultValue={name}
                 onChange={(e) => baseChange('name', index, e.target.value)}
               />
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w70 tac">设置：</div>
-            <div className="w95b">
+          <div className="flex mb20px items-center">
+            <div className="w70 text-center">设置：</div>
+            <div className="w95%">
               <Checkbox
                 defaultChecked={visible}
                 onChange={(e) => baseChange('visible', index, e.target.checked)}>
@@ -384,9 +384,9 @@ export const Metric = (props) => {
               </Checkbox>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w70 tac">指标：</div>
-            <div className="w95b p20 borderD9D9D9">
+          <div className="flex mb20px items-center">
+            <div className="w70 text-center">指标：</div>
+            <div className="w95% p20 borderD9D9D9">
               {/* <Expression
                 value={formatCondit}
                 conditIndex={index}
@@ -403,14 +403,14 @@ export const Metric = (props) => {
               />
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w70 tac">去重：</div>
-            <div className="w95b borderD9D9D9 p20">
+          <div className="flex mb20px items-center">
+            <div className="w70 text-center">去重：</div>
+            <div className="w95% borderD9D9D9 p20">
               {cacheKey?.map((repetItem, repetIndex) => {
                 return (
-                  <div key={`cacheKey_${generateUUID()}`} className="df mb10 aic">
+                  <div key={`cacheKey_${generateUUID()}`} className="flex mb10 items-center">
                     <div className="">值表达式：</div>
-                    <div className="w50b mr20">
+                    <div className="w50% mr20">
                       <Input
                         defaultValue={repetItem}
                         onChange={(e) => repetOpt('change', index, repetIndex, e.target.value)}
@@ -432,9 +432,9 @@ export const Metric = (props) => {
               </Button>
             </div>
           </div>
-          <div className="df aic">
-            <div className="w70 tac">报警：</div>
-            <div className="w95b borderD9D9D9 p20">
+          <div className="flex items-center">
+            <div className="w70 text-center">报警：</div>
+            <div className="w95% borderD9D9D9 p20">
               {renderAlarm(index, alertConfigs)}
               <Button type="dashed" onClick={() => alarmOpt('add', index)}>
                 新增报警
@@ -445,13 +445,13 @@ export const Metric = (props) => {
       )
       return (
         <div
-          className="df mb20 borderD9D9D9"
+          className="flex mb20px borderD9D9D9"
           style={{ borderColor: '#565656' }}
           key={`${item.code}`}>
-          <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
+          <div className="w90% left p20" style={{ borderRightColor: '#565656' }}>
             {listView}
           </div>
-          <div className="w10b df aic jcc p20">
+          <div className="w10% flex items-center justify-center p20">
             <Space>
               <Button type="primary" danger onClick={() => metricOpt('del', index)}>
                 删除
@@ -478,21 +478,32 @@ export const Metric = (props) => {
         onCancel={() => setFsModalOpen(false)}
         onOk={async () => {
           const values = await fsForm.validateFields()
-          const res = await createFeiShuGroup({ groupId: values.groupId, groupName: values.groupName })
+          const res = await createFeiShuGroup({
+            groupId: values.groupId,
+            groupName: values.groupName,
+          })
           if (res?.code === '0') {
             const refresh = await queryFeiShuGroupList()
-            const feishuGroups = (refresh?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+            const feishuGroups = (refresh?.body || []).map((g) => ({
+              value: g.groupId,
+              label: g.groupName,
+            }))
             enumData.allFSGroup = feishuGroups
             setFsModalOpen(false)
             fsForm.resetFields()
           }
-        }}
-      >
+        }}>
         <Form form={fsForm} layout="vertical">
-          <Form.Item name="groupId" label="群ID" rules={[{ required: true, message: '请输入群ID' }]}>
+          <Form.Item
+            name="groupId"
+            label="群ID"
+            rules={[{ required: true, message: '请输入群ID' }]}>
             <Input placeholder="请输入群ID" />
           </Form.Item>
-          <Form.Item name="groupName" label="群名称" rules={[{ required: true, message: '请输入群名称' }]}>
+          <Form.Item
+            name="groupName"
+            label="群名称"
+            rules={[{ required: true, message: '请输入群名称' }]}>
             <Input placeholder="请输入群名称" />
           </Form.Item>
         </Form>

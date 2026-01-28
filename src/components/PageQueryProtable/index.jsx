@@ -130,8 +130,8 @@ export class PageQueryProTableView extends Component {
           ) : (
             <>
               <MenuUnfoldOutlined className="mr5" />
-              <span className="dib fs16 fwb mr5">查询结果</span>
-              <span className="fs13 c9eacb4">最多显示1000条数据</span>
+                <span className="inline-block font-size-16 font-bold mr5">查询结果</span>
+            <span className="font-size-13 c-#9eacb4">最多显示1000条数据</span>
             </>
           )
         }

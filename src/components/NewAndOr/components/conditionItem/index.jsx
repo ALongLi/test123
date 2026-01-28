@@ -13,7 +13,7 @@ import {
 import { Button, Input, message, Select, Tooltip } from 'antd'
 import { debounce } from 'lodash-es'
 import { memo, useEffect, useState } from 'react'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 
 const screenSize = {
@@ -271,20 +271,20 @@ function Index(props) {
         border: '2px solid transparent',
         borderColor: diffColor,
       }}>
-      <span className="bgc1162e6 dib br3 w40 cffffff mr-[8px] tac">{`${EnglishPrefix[groupIndex]}${
+      <span className="bg-#1162e6 inline-block border-rd-3px w40 c-#ffffff mr-[8px] text-center">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
-      <div className="calculate__con_leftselect pr">
-        <div className="calculate__con_leftselect-div pa r0 t-20 zi100 w100">
+      <div className="calculate__con_leftselect relative">
+        <div className="calculate__con_leftselect-div absolute right-0 top-[-20px] z100 w100">
           <Tooltip placement="top" title="查看">
             <Button
-              icon={<EyeTwoTone className="fs14" />}
+              icon={<EyeTwoTone className="font-size-14" />}
               onClick={() => toDetailForType(value)}></Button>
           </Tooltip>
           {/* 复制输入框的信息 */}
           <Tooltip placement="top" title="复制信息">
             <Button
-              icon={<FileTwoTone className="fs14" />}
+              icon={<FileTwoTone className="font-size-14" />}
               onClick={() => {
                 handleCopyInfo(value.leftValue)
               }}></Button>
@@ -357,7 +357,7 @@ function Index(props) {
       />
       {['empty', 'notEmpty'].includes(value.operator) ? (
         //为空、不为空，不展示右值
-        <span className="dib" style={{ width: screenSize[sceeenType].right }}></span>
+        <span className="inline-block" style={{ width: screenSize[sceeenType].right }}></span>
       ) : (
         <Tooltip placement="top" title={value.rightValue}>
           <Input
@@ -377,13 +377,13 @@ function Index(props) {
             onClick={() => {
               add(groupIndex, index, 'add')
             }}>
-            <PlusCircleOutlined className="fs16 mr5 ml5" />
+            <PlusCircleOutlined className="font-size-16 mr5 ml5" />
           </a>
           <a
             onClick={() => {
               add(groupIndex, index, 'copy')
             }}>
-            <CopyOutlined className="fs16 mr5" />
+            <CopyOutlined className="font-size-16 mr5" />
           </a>
           {
             //
@@ -392,7 +392,7 @@ function Index(props) {
                 onClick={() => {
                   del(groupIndex, index)
                 }}>
-                <DeleteOutlined className="fs16 mr5 cff0000" />
+                <DeleteOutlined className="font-size-16 mr5 c-#ff0000" />
               </a>
             )
           }
