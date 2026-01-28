@@ -3,7 +3,6 @@ import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 // import { Table} from 'antd';
 import './index.less'
-import './index.ctc.css'
 
 export class PageQueryProTableView extends Component {
   state = {
@@ -69,9 +68,9 @@ export class PageQueryProTableView extends Component {
 
   render() {
     const { selectedRowKeys, globalCartQuery } = this.state
-    console.log("分页组件-0----this.state", this.state)
+    console.log('分页组件-0----this.state', this.state)
     const { expandable = undefined, current, pageSize, handlePageStatus, totalCount } = this.props
-    console.log("分页组件props--",this.props)
+    console.log('分页组件props--', this.props)
     const config = { bordered: true, size: 'middle' }
     const pagination = {
       // simple: true,
@@ -84,14 +83,15 @@ export class PageQueryProTableView extends Component {
 
       pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
       onChange: (newcur, newsize) => {
-        if (pageSize == newsize) { //只切换页码，执行下面
+        if (pageSize == newsize) {
+          //只切换页码，执行下面
           handlePageStatus(newcur, newsize)
         }
       },
-      onShowSizeChange: (newcur, newsize) => { //切换pageSize时，页码需要回归到第一页
+      onShowSizeChange: (newcur, newsize) => {
+        //切换pageSize时，页码需要回归到第一页
         handlePageStatus(1, newsize)
       },
-
     }
     const options = {
       show: false,
@@ -130,8 +130,8 @@ export class PageQueryProTableView extends Component {
           ) : (
             <>
               <MenuUnfoldOutlined className="mr5" />
-                <span className="inline-block font-size-16 font-bold mr5">查询结果</span>
-            <span className="font-size-13 c-#9eacb4">最多显示1000条数据</span>
+              <span className="inline-block font-size-16 font-bold mr5">查询结果</span>
+              <span className="font-size-13 c-#9eacb4">最多显示1000条数据</span>
             </>
           )
         }
@@ -156,9 +156,9 @@ export class PageQueryProTableView extends Component {
             onDoubleClick: (event) => {
               console.log(222)
             },
-            onContextMenu: (event) => { },
-            onMouseEnter: (event) => { }, // 鼠标移入行
-            onMouseLeave: (event) => { },
+            onContextMenu: (event) => {},
+            onMouseEnter: (event) => {}, // 鼠标移入行
+            onMouseLeave: (event) => {},
           }
         }}
         expandable={expandable}
@@ -166,5 +166,3 @@ export class PageQueryProTableView extends Component {
     )
   }
 }
-
-

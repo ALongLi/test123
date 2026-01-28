@@ -46,7 +46,7 @@ export const Values = (props) => {
                   {...field}
                   validateTrigger={['onChange', 'onBlur']}
                   rules={[{ required: true, message: '请输入表达式！' }]}>
-                  <Input className="w90b"></Input>
+                  <Input className="w90%"></Input>
                 </Form.Item>
 
                 <PlusCircleOutlined
