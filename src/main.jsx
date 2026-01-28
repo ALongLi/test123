@@ -11,10 +11,7 @@ import ReactDOM from 'react-dom/client'
 
 import { ConfigProvider } from 'antd'
 import zh_CN from 'antd/es/locale/zh_CN'
-// import moment from 'moment'
-// import 'moment/locale/zh-cn'
-// import 'moment/dist/locale/zh-cn'
-// moment.locale('zh')
+
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 dayjs.locale('zh-cn')
