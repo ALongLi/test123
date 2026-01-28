@@ -97,10 +97,10 @@ service.interceptors.request.use(
           }
         }
       }
- 
+
         // 默认使用原有逻辑
         config.url = getFetchUrl(url, urlType, syncFatNo)
-      
+
       // if (originUrl?.includes('access-manage')) {
       //   //   config.headers['rsk_tenant_token'] = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6InJza19iaW5iaW55dSIsInVzZXJJZCI6ImJpbmJpbnl1IiwidGltZXN0YW1wIjoxNzI0NzM4NjcyNzA5fQ.Lf_pei_g1Jf0eF2ujoMJ33sg5C3GgOE4evwrvf_y1V4'
       //   //  config.headers['rsk_tenant_id'] = 'finance'

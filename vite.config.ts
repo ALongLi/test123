@@ -1,8 +1,10 @@
 import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import Unocss from 'unocss/vite'
+
 import * as path from 'path'
 import fs from 'fs'
-import monacoEditorPlugin from 'vite-plugin-monaco-editor'
+import monacoEditorPluginModule from 'vite-plugin-monaco-editor'
 // import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 // import zipPlugin from './plugin/zip.mjs'
 
@@ -37,6 +39,8 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
 
     plugins: [
       // basicSsl(),
+      Unocss(),
+
       react({
         babel: {
           parserOpts: {
@@ -75,7 +79,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       //   }),
       //   apply: 'serve',
       // },
-      monacoEditorPlugin({
+      ((monacoEditorPluginModule as any).default || monacoEditorPluginModule)({
         languageWorkers: ['editorWorkerService', 'json'],
       }),
 

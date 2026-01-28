@@ -1036,6 +1036,49 @@ const nseRouteList = [
         ],
       },
       {
+        icon: <RobotOutlined />,
+        label: 'dataproxy服务',
+        path: 'dataproxy',
+        key: 'dataproxy',
+        role: ['M00000124'],
+
+        children: [
+          {
+            path: 'access/test',
+            label: '接入及测试',
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test')),
+            role: ['M00000124'],
+          },
+
+          {
+            path: 'access/test/detail',
+            label: '接入及测试',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test/detail')),
+            role: ['M00000124'],
+          },
+          {
+            path: 'access/test/account-info',
+            label: '账号信息',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test/account-info')),
+            role: ['M00000124'],
+          },
+          {
+            path: 'call-quantity/query',
+            label: '调用量查询',
+            element: lazyLoad(() => import('@/pages/dataproxy/call-query')),
+            role: ['B00000347', 'B00000346'],
+          },
+          {
+            path: 'bill/query',
+            label: '计费查询',
+            element: lazyLoad(() => import('@/pages/dataproxy/billing-query')),
+            role: ['B00000347', 'B00000346'],
+          },
+        ],
+      },
+      {
         icon: <ToolOutlined />,
         label: '血缘关系',
         path: '',
