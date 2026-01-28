@@ -55,6 +55,8 @@ function AccountInfo({ goto, query }) {
   return (
     <div>
       <BaseInfo />
+
+      <div className="custom-div">按时打算打</div>
       <Card title="账号信息" variant="borderless">
         <ProForm
           form={form}

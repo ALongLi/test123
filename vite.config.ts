@@ -5,17 +5,24 @@ import Unocss from 'unocss/vite'
 import * as path from 'path'
 import fs from 'fs'
 import monacoEditorPluginModule from 'vite-plugin-monaco-editor'
-// import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 // import zipPlugin from './plugin/zip.mjs'
 
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 
-// import vitePluginImp from 'vite-plugin-imp' // 按需引入
-
 // import { dependencies } from './package.json'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
-
+function modifyPackageJson() {
+  return {
+    name: 'vite-plugin-modify-package',
+    closeBundle() {
+      const packageJsonPath = path.resolve('./package.json')
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'))
+      packageJson.type = 'commonjs' // 修改 type 为 commonjs
+      fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2))
+    },
+  }
+}
 export default ({ command, mode }: ConfigEnv): UserConfigExport => {
   // const isBuild = command === 'build'
   return {
@@ -64,32 +71,14 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         },
       }),
 
-      // splitVendorChunkPlugin(),
-
-      // {
-      //   ...vitePluginImp({
-      //     libList: [
-      //       {
-      //         libName: 'antd',
-      //         style: (name) => {
-      //           return `antd/dist/antd.css`
-      //         },
-      //       },
-      //     ],
-      //   }),
-      //   apply: 'serve',
-      // },
       ((monacoEditorPluginModule as any).default || monacoEditorPluginModule)({
         languageWorkers: ['editorWorkerService', 'json'],
       }),
 
-      // {
-      //   ...styleImport({
-      //     resolves: [AntdResolve()],
-      //   }),
-      //   apply: 'build',
-      // },
-
+      {
+        ...modifyPackageJson(),
+        apply: 'build',
+      },
       // zipPlugin(),
     ],
     esbuild: {

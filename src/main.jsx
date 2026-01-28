@@ -22,7 +22,8 @@ import {
   defaultTheme, // 默认主题
 } from '@ant-design/compatible'
 import './index.css'
-import '@unocss/reset/tailwind-v4.css'
+// import '@unocss/reset/tailwind-v4.css'
+import '@unocss/reset/normalize.css'
 import 'uno.css'
 // import './style/app.less'
 // import 'antd/dist/antd.css'
