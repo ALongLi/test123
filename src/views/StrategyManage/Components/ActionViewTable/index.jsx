@@ -14,7 +14,7 @@ import IvrStrategy from '../ActionEditTable/IvrStrategy'
 import IvrExtended from '../ActionEditTable/IvrExtended'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 const Index = (props) => {
   console.log('props--', props)
@@ -32,7 +32,7 @@ const Index = (props) => {
   useAsyncEffect(async () => {
     // 变量表用到的指标特征数据 特征、属性、指标 下拉框
     const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
-    
+
     // 获取IVR UUI Keys
     const ivrUuisRes = await getIvrUuis()
     const ivrUuiKeys = ivrUuisRes.body || []
@@ -609,7 +609,7 @@ const Index = (props) => {
     },
   ]
   return (
-    <div className="action-table mt10">
+    <div className="action-table mt-10px">
       {dataSource?.dataSourceTP?.length > 0 && (
         <ProTable
           rowKey="id"

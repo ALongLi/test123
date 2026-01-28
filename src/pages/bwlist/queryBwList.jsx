@@ -474,9 +474,9 @@ class QueryBwList extends MyBasePage {
     } = this.state
     return (
       <div>
-        <span className="c697882 fs22 mb20">名单查询</span>
-        <div className="p24 bgcfff search">
-          <div className="df jcsb title">
+        <span className="c-#697882 fs22 mb20">名单查询</span>
+        <div className="p-24 bg-#fff search">
+          <div className="flex justify-between title">
             <div className="fs16 fwb">查询条件</div>
             {queryType === '0' && bwScenesQueryRule && (
               <Button type="primary" onClick={this.onAdd}>
@@ -594,7 +594,7 @@ class QueryBwList extends MyBasePage {
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">场景编号 </label>
                 <div className="w80b pl10 pr10">
-                  {/* <Select showSearch style={{ width: '100%' }} onChange={(value)=>{this.onSceneSearchChange(value,'scenesNo')}} 
+                  {/* <Select showSearch style={{ width: '100%' }} onChange={(value)=>{this.onSceneSearchChange(value,'scenesNo')}}
                                     filterOption={(input, option) => option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0}>
                                         {
                                             alreadyConfigScenesNo.map(item=>{

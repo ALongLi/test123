@@ -25,7 +25,7 @@ import {
   querySetByDomain,
 } from '@/services/strategy-manage/rule-depths'
 import { useAsyncEffect } from 'ahooks'
-import './index.ctc.css'
+// import './index.ctc.css'
 
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
@@ -655,9 +655,9 @@ function TableList(props) {
         destroyOnHidden={true}
         destroyOnClose={true}
         onCancel={cancelRules}>
-        <div className="df aic">
-          <div className="w10b">深度规则集选择</div>
-          <div className="w50b">
+        <div className="flex items-center">
+          <div className="w-10%">深度规则集选择</div>
+          <div className="w-50%">
             <Select mode={'multiple'} style={{ width: '100%' }} onChange={deepRuleSetChange}>
               {deepRuleList.map((item) => {
                 return (
@@ -669,9 +669,9 @@ function TableList(props) {
             </Select>
           </div>
         </div>
-        <div className="df mt20">
-          <div className="w10b">已选列表</div>
-          <div className="w90b">
+        <div className="flex mt20px">
+          <div className="w10%">已选列表</div>
+          <div className="w90%">
             <ProTable
               headerTitle=""
               rowKey="id"

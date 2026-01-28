@@ -9,7 +9,7 @@ const { confirm } = Modal
 import AuthWrapper from '@/components/AuthWrapper'
 import CommonStatus from '@/components/CommonStatus'
 import { useSelector } from 'react-redux'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 
 function TableList(props) {

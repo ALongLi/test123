@@ -28,7 +28,6 @@ import { connect } from 'react-redux'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
-import './index.ctc.css'
 import UniformModal from '../Modal/UniformModal'
 import { FileTextOutlined, CopyTwoTone, InfoCircleOutlined } from '@ant-design/icons'
 import * as clogging from '@/utils/clogging'
@@ -262,7 +261,7 @@ const DetailsView = (props) => {
           }>
           <Row>
             <Col span={24}>
-              <Collapse defaultActiveKey={details?.inputs?.length < 20 ? '1' : ''} className="mb20">
+              <Collapse defaultActiveKey={details?.inputs?.length < 20 ? '1' : ''} className="mb20px">
                 <Panel header="入参明细" key="1">
                   <ProFormList
                     name="inputs"
@@ -310,7 +309,7 @@ const DetailsView = (props) => {
                                   }}
                                   addonAfter={
                                     <CopyTwoTone
-                                      className="ml-8 pt5"
+                                      className="ml-8px pt-5px"
                                       onClick={() => copyToPaste(index)}
                                     />
                                   }>
