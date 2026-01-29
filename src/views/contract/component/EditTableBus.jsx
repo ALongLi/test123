@@ -3,7 +3,6 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Button, Select, message, Modal, Input, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { queryFieldList, save, getFieldTypeEnum } from '@/services/business-contract'
-import './EditTableBus.ctc.css'
 
 function Index(props) {
   const {
@@ -33,10 +32,10 @@ function Index(props) {
     })
   }
   const newfieldsData = recursion(fieldsData)
-  console.log("🚀 ~ Index ~ newfieldsData:", newfieldsData)
+  console.log('🚀 ~ Index ~ newfieldsData:', newfieldsData)
 
   const [dataSource, setDataSource] = useState(newfieldsData)
-  console.log("🚀 ~ Index ~ dataSource:", dataSource)
+  console.log('🚀 ~ Index ~ dataSource:', dataSource)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState(ids)
@@ -82,18 +81,18 @@ function Index(props) {
             children:
               item?.children?.length > 0
                 ? [
-                  ...item.children,
-                  {
-                    id: addId,
-                    level: level + 1,
-                  },
-                ]
+                    ...item.children,
+                    {
+                      id: addId,
+                      level: level + 1,
+                    },
+                  ]
                 : [
-                  {
-                    id: addId,
-                    level: level + 1,
-                  },
-                ],
+                    {
+                      id: addId,
+                      level: level + 1,
+                    },
+                  ],
           }
         } else {
           if (item.children) {
@@ -110,7 +109,7 @@ function Index(props) {
     return [loopDataSource(data, id, level), addId]
   }
 
-  /* 
+  /*
     将多层嵌套的数组转换成平铺的map结像
   */
   const loopConvertDataToMap = (data, parent = {}, map = {}) => {
@@ -140,7 +139,12 @@ function Index(props) {
   }
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
-    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true, isEdit: type == 'view' ? false : true })
+    const childNode = await queryFieldList({
+      epNo,
+      rootConfigNo: record.configNo,
+      isDraft: true,
+      isEdit: type == 'view' ? false : true,
+    })
     if (childNode.body?.length == 0) {
       return
     }
@@ -193,11 +197,11 @@ function Index(props) {
         }
       },
       fieldProps: (form, { entity }) => ({
-        options: fieldTypeEnum.map(item => ({ label: item.value, value: item.value })),
+        options: fieldTypeEnum.map((item) => ({ label: item.value, value: item.value })),
         onChange: () => {
           formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
-        }
-      })
+        },
+      }),
     },
     {
       title: '是否必填',
@@ -220,13 +224,20 @@ function Index(props) {
       render: (text) => {
         if (!text) return null
         return (
-          <Tooltip title={text} overlayStyle={{ maxWidth: 600 }} mouseEnterDelay={0.3} style={{ width: '300px' }}>
-            <div style={{
-              width: '300px',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>{text}</div>
+          <Tooltip
+            title={text}
+            overlayStyle={{ maxWidth: 600 }}
+            mouseEnterDelay={0.3}
+            style={{ width: '300px' }}>
+            <div
+              style={{
+                width: '300px',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}>
+              {text}
+            </div>
           </Tooltip>
         )
       },
@@ -243,13 +254,20 @@ function Index(props) {
       render: (text) => {
         if (!text) return null
         return (
-          <Tooltip title={text} overlayStyle={{ maxWidth: 600 }} mouseEnterDelay={0.3} style={{ width: '300px' }}>
-            <div style={{
-              width: '300px',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>{text}</div>
+          <Tooltip
+            title={text}
+            overlayStyle={{ maxWidth: 600 }}
+            mouseEnterDelay={0.3}
+            style={{ width: '300px' }}>
+            <div
+              style={{
+                width: '300px',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}>
+              {text}
+            </div>
           </Tooltip>
         )
       },
@@ -262,7 +280,7 @@ function Index(props) {
         // 通过entity获取当前行数据
         const currentType = entity.type
         const isDefault = entity.isDefault
-        const fieldType = fieldTypeEnum.find(item => item.value === currentType)
+        const fieldType = fieldTypeEnum.find((item) => item.value === currentType)
         const isNType = fieldType?.key === 'N'
         return {
           allowClear: true,
@@ -277,9 +295,9 @@ function Index(props) {
               value: false,
             },
           ],
-          disabled: isDefault
+          disabled: isDefault,
         }
-      }
+      },
     },
     {
       title: '操作',
@@ -419,7 +437,7 @@ function Index(props) {
       if (!eventBodyNode.hasChild) return false
       // 检查是否未展开
       return !expandedRowKeys.includes(eventBodyNode.id)
-    };
+    }
     // 如果满足条件，执行展开操作
     if (shouldAutoExpand()) {
       expandRootConfig(actionRef, dataSource[0])
@@ -482,7 +500,11 @@ function Index(props) {
       return rowData
     },
     reset: async () => {
-      const fieldList = await queryFieldList({ epNo, isDraft: true, isEdit: type == 'view' ? false : true })
+      const fieldList = await queryFieldList({
+        epNo,
+        isDraft: true,
+        isEdit: type == 'view' ? false : true,
+      })
       const param = fieldList.body?.filter((item) => {
         return item.validateType == validateType
       })
@@ -514,10 +536,10 @@ function Index(props) {
 
   return (
     <div>
-      <div className="df aic ml20 mb20">
+      <div className="flex items-center ml20 mb20">
         {type === 'view' && (
           <>
-            <div className="df aic mr20">
+            <div className="flex items-center mr20">
               <div className="w90">字段名称:</div>
               <Input
                 onChange={(e) => {
@@ -525,7 +547,7 @@ function Index(props) {
                 }}
               />
             </div>
-            <div className="df aic mr20">
+            <div className="flex items-center mr20">
               <div className="w90">字段描述:</div>
               <Input
                 onChange={(e) => {
@@ -533,7 +555,7 @@ function Index(props) {
                 }}
               />
             </div>
-            <div className="df aic mr20">
+            <div className="flex items-center mr20">
               <div className="w70">是否必填:</div>
               <Select
                 style={{ width: '200px' }}

@@ -10,7 +10,6 @@ import { save, getTypeCheckBox } from '@/services/business-contract/validator-co
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
 import styles from './index.module.scss'
-import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -39,7 +38,7 @@ const Details = (props) => {
 
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [form] = Form.useForm()
-  console.log("🚀 ~ Details ~ ruleNo:", ruleNo)
+  console.log('🚀 ~ Details ~ ruleNo:', ruleNo)
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'VALIDATOR',
@@ -49,26 +48,22 @@ const Details = (props) => {
     ruleNo: ruleNo,
     ruleVersion: ruleVersion,
   })
-  console.log("🚀 ~ Details ~ scriptInfo:", scriptInfo)
+  console.log('🚀 ~ Details ~ scriptInfo:', scriptInfo)
   const [inputParams, setInputParams] = useState([])
   const [typeEnum, setTypeEnum] = useState([])
 
   const processedDetails = useMemo(() => {
-    if (!details) return {};
+    if (!details) return {}
 
-    const constantParams = details.params?.filter(
-      item => item.type === 'constant'
-    ) || [];
+    const constantParams = details.params?.filter((item) => item.type === 'constant') || []
 
-    const expressionParams = details.params?.filter(
-      item => item.type === 'expression'
-    ) || [];
+    const expressionParams = details.params?.filter((item) => item.type === 'expression') || []
 
     return {
       ...details,
       constantParams,
-      expressionParams
-    };
+      expressionParams,
+    }
   }, [details])
 
   useEffect(() => {
@@ -79,22 +74,19 @@ const Details = (props) => {
           setTypeEnum(res.body)
         }
       } catch (error) {
-        console.log("🚀 ~ fetchData ~ error:", error)
+        console.log('🚀 ~ fetchData ~ error:', error)
       }
     }
     fetchData()
   }, [])
 
   const submit = async (values) => {
-    const mergedParams = [
-      ...(values.constantParams || []),
-      ...(values.expressionParams || [])
-    ];
+    const mergedParams = [...(values.constantParams || []), ...(values.expressionParams || [])]
 
     const submitValues = {
       ...values,
       params: mergedParams,
-    };
+    }
     delete submitValues.constantParams
     delete submitValues.expressionParams
 
@@ -173,31 +165,32 @@ const Details = (props) => {
       })
       if (res2.code === '0') {
         // message.success('编译成功!')
-        const constantParams = form.getFieldValue('constantParams') || [];
-        const expressionParams = form.getFieldValue('expressionParams') || [];
-        const allParams = [...constantParams, ...expressionParams];
+        const constantParams = form.getFieldValue('constantParams') || []
+        const expressionParams = form.getFieldValue('expressionParams') || []
+        const allParams = [...constantParams, ...expressionParams]
         setInputParams([
           {
-            "paramName": "java.lang.Object",
-            "dataType": "OBJECT"
+            paramName: 'java.lang.Object',
+            dataType: 'OBJECT',
           },
           {
-            "paramName": "[Ljava.lang.String;",
-            "dataType": "STRING"
+            paramName: '[Ljava.lang.String;',
+            dataType: 'STRING',
           },
           {
-            "paramName": "[Ljava.lang.Object;",
-            "dataType": "STRING"
+            paramName: '[Ljava.lang.Object;',
+            dataType: 'STRING',
           },
           {
-            "paramName": "errorMessageTemplate",
-            "dataType": "STRING",
-            "value": form.getFieldValue('errorMessageTemplate')
-          }])
+            paramName: 'errorMessageTemplate',
+            dataType: 'STRING',
+            value: form.getFieldValue('errorMessageTemplate'),
+          },
+        ])
         setScriptInfo({
           scriptBody: value,
           sceneType,
-          allParams // 添加合并后的参数
+          allParams, // 添加合并后的参数
         })
         setIsModalVisible(true)
       } else {
@@ -254,23 +247,16 @@ const Details = (props) => {
               <FormItem
                 label="适用类型:"
                 name="type"
-                rules={[
-                  { required: true, message: '请选择适用类型' },
-                ]}>
+                rules={[{ required: true, message: '请选择适用类型' }]}>
                 <Select options={typeEnum} mode="multiple" allowClear />
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem
-                label="错误描述模板:"
-              >
+              <FormItem label="错误描述模板:">
                 <FormItem
                   name="errorMessageTemplate"
-                  rules={[
-                    { required: true, message: '请输入错误描述模板' },
-                  ]}
-                  style={{ marginBottom: "2px" }}
-                >
+                  rules={[{ required: true, message: '请输入错误描述模板' }]}
+                  style={{ marginBottom: '2px' }}>
                   <Input />
                 </FormItem>
                 <Alert
@@ -296,31 +282,30 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem
-                label="固定值参数:"
-              >
-                <Form.List name="constantParams" >
+              <FormItem label="固定值参数:">
+                <Form.List name="constantParams">
                   {(fields, { add, remove }) => (
-                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: '20px' }}>
                       {fields.map(({ key, name, ...restField }) => (
-                        <Space key={key} align="baseline" size='large'>
+                        <Space key={key} align="baseline" size="large">
                           <Form.Item
                             {...restField}
                             name={[name, 'desc']}
                             label="描述"
-                            rules={[{ required: true, message: '请输入描述' }]}
-                          >
+                            rules={[{ required: true, message: '请输入描述' }]}>
                             <Input />
                           </Form.Item>
                           <Form.Item
                             {...restField}
                             label="样例"
                             name={[name, 'example']}
-                            rules={[{ required: true, message: '请输入样例' }]}
-                          >
+                            rules={[{ required: true, message: '请输入样例' }]}>
                             <Input />
                           </Form.Item>
-                          <Form.Item name={[name, 'type']} initialValue="constant" hidden></Form.Item>
+                          <Form.Item
+                            name={[name, 'type']}
+                            initialValue="constant"
+                            hidden></Form.Item>
                           {fields.length > 0 && (
                             <MinusCircleOutlined onClick={() => remove(name)} />
                           )}
@@ -330,39 +315,37 @@ const Details = (props) => {
                         type="dashed"
                         onClick={() => add()}
                         disabled={fields.length >= 2}
-                        icon={<PlusOutlined />}
-                      >
+                        icon={<PlusOutlined />}>
                         添加参数
                       </Button>
                     </div>
                   )}
                 </Form.List>
               </FormItem>
-              <FormItem
-                label="表达式参数:"
-              >
-                <Form.List name="expressionParams" >
+              <FormItem label="表达式参数:">
+                <Form.List name="expressionParams">
                   {(fields, { add, remove }) => (
-                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: "20px" }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', marginLeft: '20px' }}>
                       {fields.map(({ key, name, ...restField }) => (
-                        <Space key={key} align="baseline" size='large'>
+                        <Space key={key} align="baseline" size="large">
                           <Form.Item
                             {...restField}
                             name={[name, 'desc']}
                             label="描述"
-                            rules={[{ required: true, message: '请输入描述' }]}
-                          >
+                            rules={[{ required: true, message: '请输入描述' }]}>
                             <Input />
                           </Form.Item>
                           <Form.Item
                             {...restField}
                             label="样例"
                             name={[name, 'example']}
-                            rules={[{ required: true, message: '请输入样例' }]}
-                          >
+                            rules={[{ required: true, message: '请输入样例' }]}>
                             <Input />
                           </Form.Item>
-                          <Form.Item name={[name, 'type']} initialValue="expression" hidden></Form.Item>
+                          <Form.Item
+                            name={[name, 'type']}
+                            initialValue="expression"
+                            hidden></Form.Item>
                           {fields.length > 0 && (
                             <MinusCircleOutlined onClick={() => remove(name)} />
                           )}
@@ -372,8 +355,7 @@ const Details = (props) => {
                         type="dashed"
                         onClick={() => add()}
                         disabled={fields.length >= 2}
-                        icon={<PlusOutlined />}
-                      >
+                        icon={<PlusOutlined />}>
                         添加参数
                       </Button>
                     </div>
@@ -461,12 +443,9 @@ const Details = (props) => {
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
         inputParams={inputParams}
-        params={scriptInfo.allParams || []}
-      >
-      </ModalTest>
+        params={scriptInfo.allParams || []}></ModalTest>
     </div>
   )
-
 }
 
 export default Details

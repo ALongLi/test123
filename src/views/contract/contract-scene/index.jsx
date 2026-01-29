@@ -12,7 +12,6 @@ import Apply from '@/components/Apply'
 import CommonStatus from '@/components/CommonStatus'
 import ContractTest from '@/components/ContractTest'
 import { useSelector } from 'react-redux'
-import './index.ctc.css'
 import './index.scss'
 
 function TableList(props) {

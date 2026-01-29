@@ -8,7 +8,6 @@ import { queryVersionList, queryDiff, revert } from '@/services/business-contrac
 import CommonStatus from '@/components/CommonStatus'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { querystring } from '@ctrip/nfes-util'
-import './history.ctc.css'
 import './history.scss'
 
 function Index(props) {
@@ -58,9 +57,8 @@ function Index(props) {
     },
     {
       title: '操作',
-      render: (_, record,rowIndex) => {
-        
-        if(rowIndex==0 && ['OFFLINE','ONLINE'].includes(record.status)){
+      render: (_, record, rowIndex) => {
+        if (rowIndex == 0 && ['OFFLINE', 'ONLINE'].includes(record.status)) {
           //最新一条是生产版本，则不显示版本差异和回退按钮
           return <></>
         }
@@ -72,10 +70,10 @@ function Index(props) {
               }}>
               版本差异
             </a>
-            {record.status!='DRAFT' && (
+            {record.status != 'DRAFT' && (
               //编辑页且状态非草稿，显示回退按钮
               <a
-               disable={true}
+                disable={true}
                 onClick={() => {
                   rollback(record)
                 }}>
@@ -96,7 +94,7 @@ function Index(props) {
     let diffArr = []
     if (body.add.length > 0) {
       diffArr.push(
-        <div className="mb20 diffBorder ofa mah500 w100b">
+        <div className="mb20 diffBorder overflow-auto max-h-500 w100%">
           <ReactDiffViewer
             leftTitle={`当前版本(${version})`}
             rightTitle={`生产版本(${body.diffVersion})`}
@@ -108,7 +106,7 @@ function Index(props) {
     }
     if (body.delete.length > 0) {
       diffArr.push(
-        <div className="mb20 diffBorder ofa mah500 w100b">
+        <div className="mb20 diffBorder overflow-auto max-h-500 w100%">
           <ReactDiffViewer
             leftTitle={`当前版本(${version})`}
             rightTitle={`生产版本(${body.diffVersion})`}
@@ -118,16 +116,17 @@ function Index(props) {
         </div>
       )
     }
-    body.update.oldFieldInfo.forEach((item,index)=>{
+    body.update.oldFieldInfo.forEach((item, index) => {
       diffArr.push(
-        <div className="mb20 diffBorder ofa mah500 w100b">
+        <div className="mb20 diffBorder overflow-auto max-h-500 w100%">
           <ReactDiffViewer
             leftTitle={`当前版本(${version})`}
             rightTitle={`生产版本(${body.diffVersion})`}
             oldValue={JSON.stringify(item)}
-            newValue={JSON.stringify(body.update.newFieldInfo[index]) }
+            newValue={JSON.stringify(body.update.newFieldInfo[index])}
           />
-        </div>)
+        </div>
+      )
     })
     setDiffView(diffArr)
     setIsModalOpen(true)

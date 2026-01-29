@@ -30,7 +30,6 @@ import { generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { getNSEFetchUrl } from '@/config'
 import styles from './index.module.scss'
-import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -529,7 +528,7 @@ const Details = (props) => {
             <Expression title="" name="condition" type={type} />
           </FormItem>
         </Card>
-        <Card className="df jcr">
+        <Card className="flex justify-right">
           <Button
             type="primary"
             className="mr10"
