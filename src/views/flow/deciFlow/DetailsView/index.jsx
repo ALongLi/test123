@@ -19,7 +19,6 @@ import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import { updateBusiData } from '@/utils/flow'
-import './index.ctc.css'
 // import './index.module.scss'
 import styles from './index.module.scss'
 const { warning } = Modal
@@ -153,11 +152,11 @@ function DetailsView(props) {
             return (
               <div className="pt10 pb10">
                 <div className="mt10 mb10">{data.busiData.desc}</div>
-                {/* <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
+                {/* <div className="whitespace-break-spaces cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
                 {data.busiData?.recogniList.map((item, index) => {
                   return (
                     <a
-                      className="db custom-event"
+                      className="block custom-event"
                       key={`treeNoDescList_${index}`}
                       // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                       onClick={() => {
@@ -198,7 +197,9 @@ function DetailsView(props) {
         if (!recogniList[rowIndex].treeNo) {
           warning({
             title: `缺少必填项`,
-            content: <div className="wsbs">{`没有选中识别子流，识别子流ID不能为空`}</div>,
+            content: (
+              <div className="whitespace-break-spaces">{`没有选中识别子流，识别子流ID不能为空`}</div>
+            ),
           })
           return
         }
@@ -211,7 +212,9 @@ function DetailsView(props) {
         if (!recogniList[rowIndex].treeNo) {
           warning({
             title: `缺少必填项`,
-            content: <div className="wsbs">{`没有选中识别子流，识别子流ID不能为空`}</div>,
+            content: (
+              <div className="whitespace-break-spaces">{`没有选中识别子流，识别子流ID不能为空`}</div>
+            ),
           })
           return
         }
@@ -221,7 +224,7 @@ function DetailsView(props) {
         if (recogniList.length == 1) {
           warning({
             title: `不可删除`,
-            content: <div className="wsbs">{`识别子流至少有一项`}</div>,
+            content: <div className="whitespace-break-spaces">{`识别子流至少有一项`}</div>,
           })
           return
         }
@@ -413,7 +416,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -429,7 +432,7 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             {/* <Form.Item
               name="treeNo"
@@ -449,7 +452,7 @@ function DetailsView(props) {
             </Form.Item> */}
 
             <Form.Item label="决策子流">
-              <div className="df aic">
+              <div className="flex items-center">
                 <Form.Item
                   name="treeNo"
                   style={{ width: '80%' }}
@@ -469,7 +472,7 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={visible} />
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -494,7 +497,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -510,14 +513,14 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             {/* {currentNode.data.busiData?.recogniList?.map((item, index) => {
               return (
                 <div key={item.key} className="mb10">
 
-                  <span className="w15b dib">识别子流：</span>
-                  <span className="dib mr10 w75b" style={{border:item.treeNo==childFlowData.id?"1px solid #2B8400":null}}>
+                  <span className="w15b inline-block">识别子流：</span>
+                  <span className="inline-block mr10 w75b" style={{border:item.treeNo==childFlowData.id?"1px solid #2B8400":null}}>
                     <Select
                       labelInValue
                       className="w100b"
@@ -551,11 +554,6 @@ function DetailsView(props) {
               search={false}></ProTable>
           </Col>
           <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={recogniVisible} />
-          {/* <div className="jcfe mt10 df pa b10 r10 pb10">
-            <Button className="mr10" onClick={onClose}>
-              取消
-            </Button>
-          </div> */}
         </Form>
       </Drawer>
 

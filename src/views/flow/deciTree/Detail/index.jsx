@@ -56,7 +56,6 @@ import FlowDescView from '@/views/flow/component'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { cloneDeep, debounce } from 'lodash-es'
-import './index.ctc.css'
 import './index.scss'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 import { findDecisionCodeByScore } from '@/utils/riskLevel'
@@ -368,7 +367,7 @@ function Detail(props) {
         flowChart.highlight(errNodeIds)
         warning({
           title: `流组件校验错误`,
-          content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{errTitle.join('\n\r')}</div>,
         })
         hideLoading()
 
@@ -568,7 +567,7 @@ function Detail(props) {
       if (result.code == '-1') {
         Modal.confirm({
           title: '条件校验不通过',
-          content: <span className="wsbs">{result.message.join('\r\n')}</span>,
+          content: <span className="whitespace-break-spaces">{result.message.join('\r\n')}</span>,
           okText: '检查一遍',
           cancelText: '放弃修改',
           onCancel: () => {
@@ -848,7 +847,7 @@ function Detail(props) {
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
-          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.message.join('\n\r')}</div>,
         })
         return
       }
@@ -1083,7 +1082,7 @@ function Detail(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -1099,7 +1098,7 @@ function Detail(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
@@ -1110,7 +1109,7 @@ function Detail(props) {
               attrFeature={attrFeature}
             />
           </Col>
-          <div className="jcfe mt10 df">
+          <div className="justify-end mt10 flex">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -1136,7 +1135,7 @@ function Detail(props) {
             ...currentNode.data.busiData,
             pushActionCodes: currentNode.data.busiData?.pushActionCodes || undefined,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -1152,7 +1151,7 @@ function Detail(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             {decisionTable && decisionTable?.length > 0 ? (
               <Form.Item
@@ -1301,7 +1300,7 @@ function Detail(props) {
               </Col>
             </>
           )}
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
