@@ -12,11 +12,10 @@ import {
   WarningView,
   ProTableView,
 } from '@/components/antdView'
-export {getConfigInfosec} from '@/config/website'
+export { getConfigInfosec } from '@/config/website'
 import { queryBwListColumns } from '@/model/bwlist/queryBwTable'
 
 import './queryBwList.scss'
-import './queryBwList.ctc.css'
 
 const { Option } = Select
 const { TextArea } = Input
@@ -62,16 +61,15 @@ class QueryBwList extends MyBasePage {
     super(props)
   }
 
-
   componentDidMount = async () => {
-    const bwListconfig= await this.getQConfig('bwList')
+    const bwListconfig = await this.getQConfig('bwList')
     const { queryType } = this.state
     let queryBwList = await this.getQueryBWList(true, queryType)
     let inputListNo = await this.getInputListNo()
     let bylistAuth = await this.getBWListNoByAuth()
     let alreadyConfigScenesNo = await this.getAlreadyConfigScenesNo()
     const scenesFileds = await this.getScenesFileds()
-    let bwScenesQueryRule = isCanOption(this.props.userInfo.roles,bwListconfig.bwScenesQueryRule)
+    let bwScenesQueryRule = isCanOption(this.props.userInfo.roles, bwListconfig.bwScenesQueryRule)
     const queryBwListForm = queryBwListColumns(bwScenesQueryRule)
     const localField = await this.getLocalField()
     this.setState({
@@ -362,7 +360,7 @@ class QueryBwList extends MyBasePage {
   saveBwList = async () => {
     let addModel = this.createListParam
     addModel.dimension = this.dimensionParam
-    const result = await this.fetchData({ url: 'bw/inputBWList', param: addModel,loading:true })
+    const result = await this.fetchData({ url: 'bw/inputBWList', param: addModel, loading: true })
     WarningView({
       title: '人工录入',
       content: (
@@ -383,8 +381,8 @@ class QueryBwList extends MyBasePage {
     const { dimensionList = [] } = this.state
     return dimensionList.map((item) => {
       return (
-        <div className="mr20 w31b df aic mb10">
-          <div className="fwb fs15 wspre">{item.desc}：</div>
+        <div className="mr20 w31% flex items-center mb10">
+          <div className="font-bold font-size-15 whitespace-pre">{item.desc}：</div>
           <Input
             className="wspre"
             onChange={(e) => this.onDimensionChange(e.target.value, item.code)}
@@ -407,9 +405,9 @@ class QueryBwList extends MyBasePage {
             onOk={() => this.onCreate()}
             onClose={() => this.refresh()}
             onModalClose={() => this.refresh()}>
-            <div className="df mb15 aic">
-              <div className="fwb w10b fs15">名单库编号：</div>
-              <div className="w50b">
+            <div className="flex mb15 items-center">
+              <div className="font-bold w10% font-size-15">名单库编号：</div>
+              <div className="w50%">
                 <SelectView
                   option={inputListNo}
                   onChange={(val) => this.onCreateListPramChange(val, 'listNo')}
@@ -417,23 +415,25 @@ class QueryBwList extends MyBasePage {
               </div>
             </div>
             {dimensionList.length > 0 && (
-              <div className="df mb15 aic fww p10 dimensionList pt20">{this.renderDimension()}</div>
+              <div className="flex mb15 items-center flex-wrap p10 dimensionList pt20">
+                {this.renderDimension()}
+              </div>
             )}
-            <div className="df mb15 aic">
-              <div className="fwb w10b fs15">版本号：</div>
-              <Input className="w50b" defaultValue="0" disabled />
+            <div className="flex mb15 items-center">
+              <div className="font-bold w10% font-size-15">版本号：</div>
+              <Input className="w50%" defaultValue="0" disabled />
             </div>
-            <div className="df mb15 aic">
-              <div className="fwb w10b fs15">有效期：</div>
+            <div className="flex mb15 items-center">
+              <div className="font-bold w10% font-size-15">有效期：</div>
               <Input
-                className="w50b"
+                className="w50%"
                 onChange={(e) => this.onCreateListPramChange(parseInt(e.target.value), 'validity')}
               />
               天
             </div>
-            <div className="df mb15 aic">
-              <div className="fwb w10b fs15">录入类型：</div>
-              {/* <Select showSearch placeholder="请选择" className='w50b' onChange={(val) => this.onCreateListPramChange(val, "flag")}>
+            <div className="flex mb15 items-center">
+              <div className="font-bold w10% font-size-15">录入类型：</div>
+              {/* <Select showSearch placeholder="请选择" className='w50%' onChange={(val) => this.onCreateListPramChange(val, "flag")}>
                                 <Option key="black_type_create" value={1}>黑</Option>
                                 <Option key="white_type_create" value={2}>白</Option>
                             </Select> */}
@@ -445,11 +445,11 @@ class QueryBwList extends MyBasePage {
                 onChange={(val) => this.onCreateListPramChange(val, 'flag')}
               />
             </div>
-            <div className="df aic">
-              <div className="fwb w10b fs15">录入描述：</div>
+            <div className="flex items-center">
+              <div className="font-bold w10% font-size-15">录入描述：</div>
               <TextArea
                 rows={4}
-                className="w90b"
+                className="w90%"
                 onChange={(e) => this.onCreateListPramChange(e.target.value, 'listHitDetail')}
               />
             </div>
@@ -474,20 +474,20 @@ class QueryBwList extends MyBasePage {
     } = this.state
     return (
       <div>
-        <span className="c-#697882 fs22 mb20">名单查询</span>
+        <span className="c-#697882 font-size-22 mb20">名单查询</span>
         <div className="p-24 bg-#fff search">
           <div className="flex justify-between title">
-            <div className="fs16 fwb">查询条件</div>
+            <div className="font-size-16 font-bold">查询条件</div>
             {queryType === '0' && bwScenesQueryRule && (
               <Button type="primary" onClick={this.onAdd}>
                 人工录入
               </Button>
             )}
           </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">查询类型</label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt20">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">查询类型</label>
+              <div className="w80% pl10 pr10">
                 {/* <Select showSearch defaultValue="本地查询" style={{ width: 120 }} onChange={(value)=>this.onQueryTypeChange(value)}>
                                     <Option value="0" key="local_queryType">本地查询</Option>
                                     <Option value="1" key="scene_queryType">场景查询</Option>
@@ -505,10 +505,10 @@ class QueryBwList extends MyBasePage {
           </div>
           {queryType === '0' && (
             <>
-              <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">名单库编号 </label>
-                  <div className="w80b pl10 pr10">
+              <div className="flex mt30">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">名单库编号 </label>
+                  <div className="w80% pl10 pr10">
                     {/* <Select defaultValue="全部" style={{ width: '100%' }} onChange={(value)=>{this.onLocalSearchChange(value,'role')}}
                                     filterOption={(input, option) => option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0}>
                                         <Option value="-1" key="all_role_local">全部</Option>
@@ -525,9 +525,9 @@ class QueryBwList extends MyBasePage {
                     />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">类型 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">类型 </label>
+                  <div className="w80% pl10 pr10">
                     {/* <Select defaultValue="全部" style={{ width: '100%' }} onChange={(value)=>this.onLocalSearchChange(value,'type')}>
                                             <Option value="-1" key="all_type_local">全部</Option>
                                             <Option value="1" key="identityCard_type_local">身份证(identity_code)</Option>
@@ -539,9 +539,9 @@ class QueryBwList extends MyBasePage {
                     />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">值 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">值 </label>
+                  <div className="w80% pl10 pr10">
                     <Input
                       placeholder="如果加解密失败，按原值查询"
                       onChange={(e) => this.onLocalSearchChange(e.target.value, 'value')}
@@ -549,10 +549,10 @@ class QueryBwList extends MyBasePage {
                   </div>
                 </div>
               </div>
-              <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">来源 </label>
-                  <div className="w80b pl10 pr10">
+              <div className="flex mt30">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">来源 </label>
+                  <div className="w80% pl10 pr10">
                     {/* <Select defaultValue="全部" style={{ width: '100%' }} onChange={(value)=>{this.onLocalSearchChange(value,'source')}}>
                                         <Option value="-1" key="all_role_local">全部</Option>
                                         <Option value="1" key="realTime_source_local">实时</Option>
@@ -569,9 +569,9 @@ class QueryBwList extends MyBasePage {
                     />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">状态 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">状态 </label>
+                  <div className="w80% pl10 pr10">
                     {/* <Select defaultValue="全部" style={{ width: '100%' }} onChange={(value)=>{this.onLocalSearchChange(value,'status')}}>
                                         <Option value="-1" key="all_status_local">全部</Option>
                                         <Option value="0" key="valid_status_local">有效</Option>
@@ -590,10 +590,10 @@ class QueryBwList extends MyBasePage {
             </>
           )}
           {queryType === '1' && (
-            <div className="df mt30">
-              <div className="df aic searchItem w30b">
-                <label className="w20b tar">场景编号 </label>
-                <div className="w80b pl10 pr10">
+            <div className="flex mt30">
+              <div className="flex items-center searchItem w30%">
+                <label className="w20% text-right">场景编号 </label>
+                <div className="w80% pl10 pr10">
                   {/* <Select showSearch style={{ width: '100%' }} onChange={(value)=>{this.onSceneSearchChange(value,'scenesNo')}}
                                     filterOption={(input, option) => option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0}>
                                         {
@@ -609,9 +609,9 @@ class QueryBwList extends MyBasePage {
                   />
                 </div>
               </div>
-              <div className="df aic searchItem w30b">
-                <label className="w20b tar">类型 </label>
-                <div className="w80b pl10 pr10">
+              <div className="flex items-center searchItem w30%">
+                <label className="w20% text-right">类型 </label>
+                <div className="w80% pl10 pr10">
                   {/* <Select showSearch style={{ width: '100%' }} placeholder="请选择" onChange={(value)=>this.onSceneSearchChange(value,'type')}
                                         filterOption={(input, option) => option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0}>
                                             {
@@ -627,22 +627,22 @@ class QueryBwList extends MyBasePage {
                   />
                 </div>
               </div>
-              <div className="df aic searchItem w30b">
-                <label className="w20b tar">值 </label>
-                <div className="w80b pl10 pr10">
+              <div className="flex items-center searchItem w30%">
+                <label className="w20% text-right">值 </label>
+                <div className="w80% pl10 pr10">
                   <Input onChange={(e) => this.onSceneSearchChange(e.target.value, 'value')} />
                 </div>
               </div>
             </div>
           )}
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
           </div>
         </div>
 
-        <div className="content bgcfff mt30 mytable">
+        <div className="content bg-#fff mt30 mytable">
           <ProTableView
             scroll={{
               x: 1500,
