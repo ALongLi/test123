@@ -1,10 +1,10 @@
 import { EditableProTable } from '@ant-design/pro-table'
 import { useEffect, useImperativeHandle, useReducer, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, message, Modal, Popover, Radio, Table } from 'antd'
+import { Button, Col, message, Modal, Popover, Radio, Table, Space } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
-import { testHis, testWithLog } from '@/services/script'
+import { testHis, testWithLog, testMockData } from '@/services/script'
 import { platform, platformEnum } from '@/utils'
 import { Input } from 'antd'
 import { useSelector } from 'react-redux'
@@ -97,6 +97,7 @@ export default function ModalTest(props) {
   const [localVariablesData, setLocalVariablesData] = useState([])
   const [filterKeyword, setFilterKeyword] = useState('')
   const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
+  const [generateCaseLoading, setGenerateCaseLoading] = useState(false)
 
   // 获取默认的上下文参数
   const getDefaultContextParams = () => {
@@ -598,22 +599,108 @@ export default function ModalTest(props) {
     setDataSource([])
     forceUpdate()
   }
+
+  // 用例生成
+  const handleGenerateCase = async () => {
+    setGenerateCaseLoading(true)
+    try {
+      // 获取当前入参列表（入参测试和报文测试都需要）
+      const currentParamDtoList = dataSource?.[0]?.paramDtoList || inputParams || []
+
+      // 构建 properties 数组，包含 dataType 和 paramName
+      const properties = currentParamDtoList
+        .filter(item => item.paramName) // 过滤掉没有 paramName 的项
+        .map(item => ({
+          dataType: item.dataType,
+          paramName: item.paramName
+        }))
+
+      // 构建请求参数
+      const requestParams = {
+        properties,
+        ...(scriptInfo.eventPoint && { eventPoint: scriptInfo.eventPoint }),
+        ...(scriptInfo.epNo && { epNo: scriptInfo.epNo }),
+      }
+
+      const result = await testMockData(requestParams)
+      if (result.code === '0' && result.body) {
+        const { scriptTestParams, contextParams } = result.body
+        const safeScriptTestParams = Array.isArray(scriptTestParams) ? scriptTestParams : []
+
+        // 处理入参数据：将返回的 mockData 填充到对应的入参
+        const baseParamDtoList = cloneDeep(currentParamDtoList)
+        const updatedParamDtoList = baseParamDtoList.map(param => {
+          const matchedParam = safeScriptTestParams.find(sp => sp.paramName === param.paramName)
+          return matchedParam?.mockData
+            ? { ...param, value: matchedParam.mockData }
+            : param
+        })
+
+        // 获取默认的上下文参数
+        const getDefaultContextParams = () => {
+          return scriptInfo.dvType === 'MODEL'
+            ? `{
+  "inputName":"inputValue"
+}`
+            : `{
+    "eventPoint": "testEp",
+    "scene": "testScene"
+}`
+        }
+
+        // 处理上下文参数（报文）：如果返回 null，使用默认的上下文参数；如果有返回则格式化为 JSON
+        const updatedContextParams = contextParams === null
+          ? getDefaultContextParams()
+          : contextParams
+            ? JSON.stringify(contextParams, null, 2)
+            : ''
+
+        // 新建一行测试用例
+        const newRow = {
+          id: Date.now().toString(),
+          expectResult: ``,
+          result: '',
+          isExpect: false,
+          testPlatform: 'CTRIP',
+          contextParams: updatedContextParams,
+          paramDtoList: updatedParamDtoList,
+        }
+
+        // 替换现有数据：如果有数据，替换成新的一行；如果没有，新建一行
+        setDataSource([newRow])
+        setEditableRowKeys([newRow.id])
+
+        message.success('用例生成成功')
+      } else {
+        message.error(result.message || '用例生成失败')
+      }
+    } catch (error) {
+      message.error('用例生成失败：' + (error.message || '未知错误'))
+    } finally {
+      setGenerateCaseLoading(false)
+    }
+  }
   return (
     <>
       <Modal
         width={width}
         title={
-          //提供了一个参数,isTestHide=true时，不显示测试历史
+          //提供了一个参数,isTestHide=true时，不显示测试历史和用例生成
           titleExtra.isTestHide == true ? (
             <div>测试脚本</div>
-          ) : scriptInfo.ruleNo ? (
-            //传了ruleNo才把测试历史显示出来
+          ) : (
             <div className="modalTest_header_title">
               <div>测试脚本</div>
-              <a onClick={getTestHistory}>测试历史</a>
+              <Space>
+                <a 
+                  onClick={handleGenerateCase}
+                  style={{ marginRight: '16px', cursor: generateCaseLoading ? 'wait' : 'pointer', opacity: generateCaseLoading ? 0.6 : 1 }}
+                >
+                  {generateCaseLoading ? '用例生成中...' : '用例生成'}
+                </a>
+                {scriptInfo.ruleNo && <a onClick={getTestHistory} style={{ marginRight: '16px' }}>测试历史</a>}
+              </Space>
             </div>
-          ) : (
-            <div>测试脚本</div>
           )
         }
         open={visible}

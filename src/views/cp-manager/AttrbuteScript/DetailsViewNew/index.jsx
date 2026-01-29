@@ -46,6 +46,7 @@ const DetailsView = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: details?.dataType || null,
+    eventPoint: details?.epNo || null,
     ruleNo: querystring('ruleNo', location.href),
     ruleVersion: querystring('ruleVersion', location.href),
   })
@@ -80,6 +81,7 @@ const DetailsView = (props) => {
     const currentScriptNo = details?.code || undefined
     setScriptInfo({
       scriptNo: currentScriptNo,
+      eventPoint: details?.epNo || null,
       needDSLConvert,
     })
     let res = await parse({
@@ -100,6 +102,7 @@ const DetailsView = (props) => {
         setScriptInfo({
           scriptBody: value,
           scriptNo: currentScriptNo,
+          eventPoint: details?.epNo || null,
           needDSLConvert,
         })
         setIsModalVisible(true)
