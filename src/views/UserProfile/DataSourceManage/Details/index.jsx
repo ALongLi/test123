@@ -8,7 +8,6 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { getDataSourceDetail, saveDataSourceConfig } from '@/services/profile/data-source-manage'
 import { getDimensionList } from '@/services/profile/dimension'
 import AuthWrapper from '@/components/AuthWrapper'
-import './index.ctc.css'
 
 const layout = {
   labelCol: {
@@ -32,11 +31,12 @@ function Index({ goto, query }) {
 
   // 处理树形数据，添加 label 字段
   const processTreeData = (nodes) => {
-    return nodes.map(node => ({
+    return nodes.map((node) => ({
       ...node,
       label: node.desc ? `${node.name}(${node.desc})` : node.name,
       value: node.name,
-      children: node.children && node.children.length > 0 ? processTreeData(node.children) : undefined
+      children:
+        node.children && node.children.length > 0 ? processTreeData(node.children) : undefined,
     }))
   }
 
@@ -97,8 +97,10 @@ function Index({ goto, query }) {
                 filterTreeNode={(inputValue, treeNode) => {
                   const name = treeNode.name || ''
                   const desc = treeNode.desc || ''
-                  return name.toLowerCase().includes(inputValue.toLowerCase()) ||
+                  return (
+                    name.toLowerCase().includes(inputValue.toLowerCase()) ||
                     desc.toLowerCase().includes(inputValue.toLowerCase())
+                  )
                 }}
                 allowClear
               />
@@ -121,17 +123,15 @@ function Index({ goto, query }) {
             <a
               key="editable"
               onClick={() => {
-                action?.startEditable?.(record.id);
-              }}
-            >
+                action?.startEditable?.(record.id)
+              }}>
               编辑
             </a>,
             <a
               key="delete"
               onClick={() => {
-                setDimensionConfigData(dimensionConfigData.filter((item) => item.id !== record.id));
-              }}
-            >
+                setDimensionConfigData(dimensionConfigData.filter((item) => item.id !== record.id))
+              }}>
               删除
             </a>,
           ]
@@ -167,12 +167,10 @@ function Index({ goto, query }) {
     } else {
       message.error(msg)
     }
-
   }
 
   return (
-    <div className='data-source-details-container'>
-
+    <div className="data-source-details-container">
       <ProForm
         formRef={formRef}
         {...layout}
@@ -203,24 +201,61 @@ function Index({ goto, query }) {
               setDimensionConfigData([])
             }
           }
-        }}
-      >
+        }}>
         {/* <div className='fs16 pb12 ml10'>基础信息</div> */}
-        <Card title='基础信息'>
-          <ProFormText name="sourceName" label="数据源名称" placeholder="请输入名称" disabled={type == 'edit' ? true : false} rules={[{ required: true, message: '请输入' }]} />
-          <ProFormText name="desc" label="数据源描述" placeholder="请输入数据源描述" rules={[{ required: true, message: '请输入' }]} />
-          <ProFormTextArea name="remark" label="数据源备注" placeholder="请输入数据源备注" rules={[{ required: true, message: '请输入' }]} />
+        <Card title="基础信息">
+          <ProFormText
+            name="sourceName"
+            label="数据源名称"
+            placeholder="请输入名称"
+            disabled={type == 'edit' ? true : false}
+            rules={[{ required: true, message: '请输入' }]}
+          />
+          <ProFormText
+            name="desc"
+            label="数据源描述"
+            placeholder="请输入数据源描述"
+            rules={[{ required: true, message: '请输入' }]}
+          />
+          <ProFormTextArea
+            name="remark"
+            label="数据源备注"
+            placeholder="请输入数据源备注"
+            rules={[{ required: true, message: '请输入' }]}
+          />
         </Card>
 
-        <Card title='数据来源'>
-          <ProFormSelect name="platform" label="站点" placeholder="请选择" mode="multiple" valueEnum={webSite.map} rules={[{ required: true, message: '请选择' }]} />
+        <Card title="数据来源">
+          <ProFormSelect
+            name="platform"
+            label="站点"
+            placeholder="请选择"
+            mode="multiple"
+            valueEnum={webSite.map}
+            rules={[{ required: true, message: '请选择' }]}
+          />
           {/* <ProFormSelect name="sourceFrom" label="数据来源" placeholder="请选择" rules={[{ required: true, message: '请选择' }]} /> */}
-          <ProFormText name="sourceFrom" label="数据来源" placeholder="请输入数据来源" rules={[{ required: true, message: '请输入' }]} />
-          <ProFormText name="topic" label="实时topic" placeholder="请输入" rules={[{ required: true, message: '请输入' }]} />
-          <ProFormText name="hiveTable" label="离线表" placeholder="请选择" rules={[{ required: true, message: '请选择' }]} />
+          <ProFormText
+            name="sourceFrom"
+            label="数据来源"
+            placeholder="请输入数据来源"
+            rules={[{ required: true, message: '请输入' }]}
+          />
+          <ProFormText
+            name="topic"
+            label="实时topic"
+            placeholder="请输入"
+            rules={[{ required: true, message: '请输入' }]}
+          />
+          <ProFormText
+            name="hiveTable"
+            label="离线表"
+            placeholder="请选择"
+            rules={[{ required: true, message: '请选择' }]}
+          />
         </Card>
 
-        <Card title='维度配置'>
+        <Card title="维度配置">
           <EditableProTable
             actionRef={editableActionRef}
             columns={dimensionColumns}
@@ -248,14 +283,18 @@ function Index({ goto, query }) {
                 return [defaultDom.save, defaultDom.cancel]
               },
             }}
-            recordCreatorProps={type === 'view' ? false : {
-              record: () => ({
-                id: `${Date.now()}`,
-              }),
-              newRecordType: 'dataSource',
-              position: 'end',
-              creatorButtonText: '添加一行数据',
-            }}
+            recordCreatorProps={
+              type === 'view'
+                ? false
+                : {
+                    record: () => ({
+                      id: `${Date.now()}`,
+                    }),
+                    newRecordType: 'dataSource',
+                    position: 'end',
+                    creatorButtonText: '添加一行数据',
+                  }
+            }
           />
         </Card>
 
@@ -276,7 +315,6 @@ function Index({ goto, query }) {
             </Button>
           </Space>
         </div>
-
       </ProForm>
     </div>
   )
