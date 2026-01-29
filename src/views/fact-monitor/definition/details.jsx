@@ -8,7 +8,6 @@ import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
@@ -40,22 +39,16 @@ const formItemLayout = {
 const { Option } = Select
 
 const Details = (props) => {
-  const {
-    details,
-    goto,
-    type = 'add',
-    eventPointWrite = {},
-    id,
-  } = props
+  const { details, goto, type = 'add', eventPointWrite = {}, id } = props
   const { writeList = [] } = eventPointWrite
   const { domainList } = useRouteLoaderData('root-layout')
 
   const [enumData, setEnumData] = useState({})
-  console.log("🚀 ~ Details ~ enumData:", enumData)
+  console.log('🚀 ~ Details ~ enumData:', enumData)
   const [form] = Form.useForm()
   const metricRef = useRef(null)
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       const monitorEnum = await getMonitorEnum()
       const enums = monitorEnum.body || {}
       // 拉取飞书群列表，映射为下拉 options：value=groupId,label=groupName
@@ -64,7 +57,7 @@ const Details = (props) => {
         value: g.groupId,
         label: g.groupName,
       }))
-      console.log("🚀 ~ Details ~ feishuGroups:", feishuGroups)
+      console.log('🚀 ~ Details ~ feishuGroups:', feishuGroups)
       // 使用 allFSGroup 承载群列表（页面仅展示群ID-群名）
       setEnumData({ ...enums, allFSGroup: feishuGroups })
     })()

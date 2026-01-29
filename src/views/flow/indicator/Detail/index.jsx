@@ -42,7 +42,6 @@ import * as clogging from '@/utils/clogging'
 import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { useAsyncEffect } from 'ahooks'
 import { trim } from 'lodash-es'
-import './index.ctc.css'
 import './index.scss'
 import RuleConfig from './RuleConfig'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
@@ -244,7 +243,7 @@ function Detail(props) {
         if (assignList.length == 1) {
           warning({
             title: `不可删除`,
-            content: <div className="wsbs">{`赋值条件至少有一项`}</div>,
+            content: <div className="whitespace-break-spaces">{`赋值条件至少有一项`}</div>,
           })
           return
         }
@@ -441,7 +440,7 @@ function Detail(props) {
           flowChart.highlight(errNodeIds)
           warning({
             title: `流组件校验错误`,
-            content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+            content: <div className="whitespace-break-spaces">{errTitle.join('\n\r')}</div>,
           })
           return
         }
@@ -641,7 +640,7 @@ function Detail(props) {
       if (result.code == '-1') {
         Modal.confirm({
           title: '条件校验不通过',
-          content: <span className="wsbs">{result.message.join('\r\n')}</span>,
+          content: <span className="whitespace-break-spaces">{result.message.join('\r\n')}</span>,
           okText: '检查一遍',
           cancelText: '放弃修改',
           onCancel: () => {
@@ -707,7 +706,7 @@ function Detail(props) {
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
-          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.message.join('\n\r')}</div>,
         })
         isCheck = false
       }
@@ -820,7 +819,7 @@ function Detail(props) {
     // findItem
     const { dataType, ruleType } = findItem(v, attrList) || {}
     rowData.valueCode = v
-    ;(rowData.valueType = ruleType), (rowData.valueDataType = dataType)
+    ;((rowData.valueType = ruleType), (rowData.valueDataType = dataType))
     console.log({ currentNode })
     const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
     // let isEqualBegin = false
@@ -1083,7 +1082,7 @@ function Detail(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -1099,7 +1098,7 @@ function Detail(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
@@ -1112,7 +1111,7 @@ function Detail(props) {
               andOrRef={andOrRef}
             />
           </Col>
-          <div className="jcfe mt10 df">
+          <div className="jcfe mt10 flex">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -1137,7 +1136,7 @@ function Detail(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -1153,43 +1152,43 @@ function Detail(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <div className="mb20">
             <a className="mr20" onClick={() => assignOpt('add')}>
               添加一行
             </a>
             <Popover content={<AssignmentContent />} title="输入说明">
-              <span className="c1890ff">赋值说明</span>
+              <span className="c-#1890ff">赋值说明</span>
             </Popover>
           </div>
           <Col span={24}>
             {currentNode.data.busiData?.assignList?.map((item, index) => {
               return (
                 <>
-                  <div key={item.id} className="mb10 df aic">
-                    <span className="dib w35b">
+                  <div key={item.id} className="mb10 flex items-center">
+                    <span className="inline-block w35%">
                       <Select
                         labelInValue
                         showSearch
-                        className="w100b"
+                        className="w100%"
                         defaultValue={{ value: item.leftValue }}
                         placeholder="请选择识别节点"
                         options={indicator}
                         onChange={(val) => assignOpt('change', index, val, '', 'left')}></Select>
                     </span>
-                    {/* <span className="ml10 mr10 fs18 fwb c2100C7">=</span> */}
-                    <span className="ml10 mr8 w15b">
+                    {/* <span className="ml10 mr10 fs18 font-bold c2100C7">=</span> */}
+                    <span className="ml10 mr8 w15%">
                       <Select
                         defaultValue={item?.rightType || 'script'}
                         placeholder="请选择赋值格式"
-                        className="w100b"
+                        className="w100%"
                         onChange={(val) => assignOpt('rightType', index, val, '', '')}>
                         <Option value="script">脚本</Option>
                         <Option value="decision_table">决策表</Option>
                       </Select>
                     </span>
 
-                    <span className="w35b ml8 ">
+                    <span className="w35% ml8 ">
                       {item.rightType != 'decision_table' ? (
                         <Input
                           placeholder="指标赋值"
@@ -1204,7 +1203,7 @@ function Detail(props) {
                         <Select
                           labelInValue
                           showSearch
-                          className="w100b"
+                          className="w100%"
                           // defaultValue={item.rightValue?.tableNo}
                           defaultValue={{ value: item.rightValue?.tableNo }}
                           placeholder="请选择决策表节点"
@@ -1214,7 +1213,7 @@ function Detail(props) {
                       )}
                     </span>
 
-                    <span className="w15b ml10">
+                    <span className="w15% ml10">
                       <Space>
                         {item.rightType == 'decision_table' && (
                           <>
@@ -1261,7 +1260,7 @@ function Detail(props) {
                         <Card size="small" title="决策表出参">
                           <Select
                             // labelInValue
-                            className="w100b"
+                            className="w100%"
                             value={item.rightValue?.output}
                             placeholder="请选择出参"
                             options={item.rightValue?.fields}
@@ -1274,7 +1273,7 @@ function Detail(props) {
               )
             })}
           </Col>
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>

@@ -11,7 +11,6 @@ import Apply from './Modal/Apply'
 import { isMobile } from '@/utils/hooks/useMediaQuery'
 
 import { useRouteLoaderData } from 'react-router-dom'
-import './index.ctc.css'
 import '../common-mobile.css'
 
 function Index(props) {
@@ -63,9 +62,9 @@ function Index(props) {
       ellipsis: true,
       render: (_, record) => {
         if (record.enabled == true) {
-          return <span className="pl4 pr4 bgc36c6d3 cffffff">已启用</span>
+          return <span className="pl4 pr4 bg-#36c6d3 c-#ffffff">已启用</span>
         }
-        return <span className="pl4 pr4 bgcbac3d0 cffffff">未启用</span>
+        return <span className="pl4 pr4 bg-#bac3d0 c-#ffffff">未启用</span>
       },
     },
     {
@@ -191,7 +190,7 @@ function Index(props) {
             <AuthWrapper auth={['biz_monitor:delete', 'B00000106']}>
               <LinkButton
                 key="del"
-                className="cFF005A"
+                className="c-#FF005A"
                 onClick={() => onDelete('single', record.id)}>
                 删除
               </LinkButton>

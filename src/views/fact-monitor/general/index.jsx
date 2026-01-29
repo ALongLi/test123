@@ -10,7 +10,6 @@ import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
 import { isMobile } from '@/utils/hooks/useMediaQuery'
 import { useRouteLoaderData } from 'react-router-dom'
-import './index.ctc.css'
 import '../common-mobile.css'
 
 function Index(props) {
@@ -61,9 +60,9 @@ function Index(props) {
       ellipsis: true,
       render: (_, record) => {
         if (record.enabled == true) {
-          return <span className="pl4 pr4 bgc36c6d3 cffffff">已启用</span>
+          return <span className="pl4 pr4 bg-#36c6d3 c-#ffffff">已启用</span>
         }
-        return <span className="pl4 pr4 bgcbac3d0 cffffff">未启用</span>
+        return <span className="pl4 pr4 bg-#bac3d0 c-#ffffff">未启用</span>
       },
     },
     {
@@ -114,16 +113,18 @@ function Index(props) {
             <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
-                onClick={() => window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=formal`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=formal`)
+                }>
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
-                onClick={() => window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=bypass`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=bypass`)
+                }>
                 图表(旁路)
               </LinkButton>
             </AuthWrapper>
@@ -131,20 +132,22 @@ function Index(props) {
             <AuthWrapper auth={['generic_monitor:edit', 'B00000108']}>
               <LinkButton
                 key="copy"
-                onClick={() => window.open(`/fact-monitor/general/details?type=copy&id=${record.id}`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/general/details?type=copy&id=${record.id}`)
+                }>
                 <span className="mr10">拷贝</span>
               </LinkButton>
               <LinkButton
                 key="edit"
-                onClick={() => window.open(`/fact-monitor/general/details?type=edit&id=${record.id}`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/general/details?type=edit&id=${record.id}`)
+                }>
                 修改
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['generic_monitor:delete', 'B00000109']}>
               <LinkButton key="del">
-                <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
+                <span className="c-#FF005A" onClick={() => onDelete('single', record.id)}>
                   删除
                 </span>
               </LinkButton>
