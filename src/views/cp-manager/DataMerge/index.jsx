@@ -10,7 +10,7 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space } from 'antd'
 import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/data-merge'
-import {getAllScenesForCPS} from '@/services/common'
+import { getAllScenesForCPS } from '@/services/common'
 import { batchAddRelease } from '@/services/cp-manager'
 import { getNewEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -20,14 +20,13 @@ import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
-import './index.ctc.css'
 function TableList(props) {
   const { goto, eventPointSelect, eventPointRead, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const [scenes, setScenes] = useState({ list: [], map: {} })
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -55,12 +54,12 @@ function TableList(props) {
     {
       title: '关联字段',
       dataIndex: 'relatedFields',
-      hideInTable:true
+      hideInTable: true,
     },
     {
       title: '缓存字段',
       dataIndex: 'cachedFields',
-      hideInTable:true
+      hideInTable: true,
     },
     {
       title: '关联行为',
@@ -73,16 +72,21 @@ function TableList(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        options:scenes.list,
-        onSearch:async(val)=>{
-          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'',queryText:val})
-          setScenes({list,map})
-        }
+        options: scenes.list,
+        onSearch: async (val) => {
+          const { list, map } = await getAllScenesForCPS({
+            epNos: [],
+            ruleNo: '',
+            ruleType: '',
+            queryText: val,
+          })
+          setScenes({ list, map })
+        },
       },
       render: (_, record) => {
         // let str = record?.sceneCodes?.join(',') || '-'
         // return str
-        return <p className='wsbs'>{record?.sceneCodes?.join('\n\r')}</p>
+        return <p className="whitespace-break-spaces">{record?.sceneCodes?.join('\n\r')}</p>
       },
     },
     {
@@ -90,7 +94,7 @@ function TableList(props) {
       dataIndex: 'relatedFields',
       hideInSearch: true,
       render: (_, record) => {
-        return <p className='wsbs'>{record?.relatedFields?.join('\n\r')}</p>
+        return <p className="whitespace-break-spaces">{record?.relatedFields?.join('\n\r')}</p>
       },
     },
     {
@@ -136,28 +140,29 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         return [
-          <AuthWrapper auth={['nse_merge_data:view','B00000025']} key="view">
+          <AuthWrapper auth={['nse_merge_data:view', 'B00000025']} key="view">
             <LinkButton
               key="view"
-              onClick={()=>{window.open(`/cp-manager/data-merge/detailsView?ruleNo=${record?.mergeDataNo}`)}}
-            >
+              onClick={() => {
+                window.open(`/cp-manager/data-merge/detailsView?ruleNo=${record?.mergeDataNo}`)
+              }}>
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['nse_merge_data:edit','B00000026']} key="copy">
+          <AuthWrapper auth={['nse_merge_data:edit', 'B00000026']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
-                onClick={()=>{window.open(`/cp-manager/data-merge/details?ruleNo=${record.mergeDataNo}&type=copy`)}}
-              >
+                onClick={() => {
+                  window.open(
+                    `/cp-manager/data-merge/details?ruleNo=${record.mergeDataNo}&type=copy`
+                  )
+                }}>
                 复制
               </LinkButton>
-             
             </Space>
           </AuthWrapper>,
           <AuthWrapper auth={['B00000074']} key="shopping">
-          
-         
             <CommonShoping
               record={record}
               key="shopping"
@@ -165,8 +170,7 @@ function TableList(props) {
               reload={reload}
               ruleNo={record?.mergeDataNo}
             />
-        
-        </AuthWrapper>,
+          </AuthWrapper>,
         ]
       },
     },
@@ -301,7 +305,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              disabled={!isCanOption(roles, ['nse_merge_data:edit','B00000026'])}
+              disabled={!isCanOption(roles, ['nse_merge_data:edit', 'B00000026'])}
               key="submit2"
               type="primary"
               onClick={() => {
@@ -328,7 +332,7 @@ function TableList(props) {
           x: 1600,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['nse_merge_data:edit','B00000026']}>
+          <AuthWrapper key="handle" auth={['nse_merge_data:edit', 'B00000026']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线
@@ -336,21 +340,20 @@ function TableList(props) {
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                 批量申请下线
               </Button>
-
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['nse_merge_data:delete','B00000027']}>
+          <AuthWrapper key="handle2" auth={['nse_merge_data:delete', 'B00000027']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
+          <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074']}>
             <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待验证清单
-              </Button>
+              key="add"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待验证清单
+            </Button>
           </AuthWrapper>,
         ]}></ProTable>
 
