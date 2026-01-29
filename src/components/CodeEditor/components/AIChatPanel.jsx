@@ -25,6 +25,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
     const [loading, setLoading] = useState(false)
     const [conversationId, setConversationId] = useState('')
     const messagesEndRef = useRef(null)
+    const messagesContainerRef = useRef(null)
     const abortControllerRef = useRef(null)
     const prevMessagesLenRef = useRef(0)
     const stopByUserRef = useRef(false)
@@ -121,7 +122,13 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
     const scrollToBottom = useCallback(() => {
         // 使用 setTimeout 确保 DOM 已经更新
         setTimeout(() => {
-            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+            if (messagesContainerRef.current && messagesEndRef.current) {
+                // 只滚动消息容器内部，不影响外层页面
+                messagesContainerRef.current.scrollTo({
+                    top: messagesContainerRef.current.scrollHeight,
+                    behavior: 'smooth'
+                })
+            }
         }, 100)
     }, [])
 
@@ -189,6 +196,29 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
             message.warning('请输入消息内容')
             return
         }
+
+        // 强制结束上一个问题：中止正在进行的请求
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort()
+            abortControllerRef.current = null
+        }
+
+        // 结束上一个未完成的 assistant 消息
+        setMessages((prev) => {
+            const next = [...prev]
+            for (let i = next.length - 1; i >= 0; i -= 1) {
+                if (next[i]?.role === 'assistant' && next[i]?.streaming) {
+                    const tip = '\n\n（已中断）'
+                    const cur = next[i]
+                    const nextContent = cur.content
+                        ? (cur.content.includes('（已中断）') ? cur.content : cur.content + tip)
+                        : '（已中断）'
+                    next[i] = { ...cur, streaming: false, done: false, aborted: true, content: nextContent }
+                    break
+                }
+            }
+            return next
+        })
 
         // 为用户消息和 assistant 回复生成唯一 id
         const userMessageId = `${Date.now()}_${Math.random().toString(16).slice(2)}`
@@ -319,7 +349,20 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
             const isAbort = error?.name === 'AbortError' || error?.name === 'CanceledError' || error?.isCanceled
             if (!isAbort && abortControllerRef.current) {
                 console.error('对话失败:', error)
-                message.error('对话失败，请重试')
+
+                // 根据错误状态码显示不同的错误信息
+                const status = error?.status
+                let errorMessage = '对话失败，请重试'
+                if (status === 404) {
+                    errorMessage = '接口不存在（404），请检查服务配置'
+                } else if (status === 500) {
+                    errorMessage = '服务器错误（500），请稍后重试'
+                } else if (status >= 400 && status < 500) {
+                    errorMessage = `请求错误（${status}），请检查参数`
+                } else if (status >= 500) {
+                    errorMessage = `服务器错误（${status}），请稍后重试`
+                }
+                message.error(errorMessage)
             }
 
             // 失败/中止时也要关闭 streaming 标记，避免 UI 卡住
@@ -339,9 +382,22 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                     return next
                 }
 
+                // 非手动中止的错误，显示错误信息
+                if (!isAbort) {
+                    const errorTip = `\n\n（请求失败：${error?.message || '未知错误'}）`
+                    const nextContent = cur.content
+                        ? (cur.content.includes('（请求失败') ? cur.content : cur.content + errorTip)
+                        : `请求失败：${error?.message || '未知错误'}`
+                    next[idx] = { ...cur, streaming: false, done: false, aborted: false, content: nextContent }
+                    return next
+                }
+
                 next[idx] = { ...cur, streaming: false, done: false, aborted: false }
                 return next
             })
+
+            // 请求失败时清空待发送内容，避免无限重试
+            pendingAutoSendRef.current = ''
         } finally {
             setLoading(false)
             abortControllerRef.current = null
@@ -349,33 +405,32 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
     }, [conversationId, userInfo, inputValue])
 
     // 自动发送：用于"编译失败 -> AI分析"这种场景
-    const pendingAutoSendRef = useRef('')
+    const processedAutoSendIdRef = useRef(0)
+
+    // 处理自动发送请求：只在 autoSendId 变化时处理
     useEffect(() => {
-        if (!autoSendId || !autoSendPrompt) return
-        pendingAutoSendRef.current = String(autoSendPrompt || '')
-        // 面板已打开且不在 loading：立刻发；否则等 loading 结束后再发
-        if (visible && !loading) {
-            const text = pendingAutoSendRef.current
-            pendingAutoSendRef.current = ''
-            try {
-                handleSend(text)
-            } catch (e) {
-                console.error('自动发送失败:', e)
+        if (autoSendId && autoSendPrompt && visible) {
+            // 如果已经处理过，跳过
+            if (processedAutoSendIdRef.current === autoSendId) return
+
+            // 标记为已处理
+            processedAutoSendIdRef.current = autoSendId
+            const text = String(autoSendPrompt || '')
+
+            // 延迟 0.5s 发送，让组件加载完成
+            const timer = setTimeout(() => {
+                // 直接发送，handleSend 会自动中止上一个问题
+                handleSend(text).catch((e) => {
+                    console.error('自动发送失败:', e)
+                })
+            }, 1000)
+
+            // 清理定时器
+            return () => {
+                clearTimeout(timer)
             }
         }
-    }, [autoSendId, visible, loading, handleSend])
-
-    useEffect(() => {
-        if (!visible || loading) return
-        const text = pendingAutoSendRef.current
-        if (!text) return
-        pendingAutoSendRef.current = ''
-        try {
-            handleSend(text)
-        } catch (e) {
-            console.error('自动发送失败:', e)
-        }
-    }, [visible, loading, handleSend])
+    }, [autoSendId, autoSendPrompt, visible, handleSend])
 
     // 停止对话
     const handleStop = () => {
@@ -410,6 +465,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
         setConversationId('')
         sessionStorage.removeItem('ai_chat_messages')
         sessionStorage.removeItem('ai_chat_conversation_id')
+        pendingAutoSendRef.current = ''
         message.success('对话已清空')
     }
 
@@ -453,7 +509,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
             </div>
 
             {/* 消息列表 */}
-            <div className="chat-panel-messages">
+            <div className="chat-panel-messages" ref={messagesContainerRef}>
                 {messages.length === 0 ? (
                     <Empty
                         description="开始与 AI 对话吧"
@@ -546,7 +602,37 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                                             </ReactMarkdown>
                                         )
                                     ) : (
-                                        msg.content
+                                        <ReactMarkdown
+                                            remarkPlugins={[remarkGfm]}
+                                            rehypePlugins={[rehypeHighlight, rehypeRaw]}
+                                            components={{
+                                                code({ inline, className, children, ...props }) {
+                                                    // 强制检查：如果没有 className (通常代码块会有 language-xxx) 且内容没有换行，视为行内代码
+                                                    const match = /language-(\w+)/.exec(className || '')
+                                                    const isInline = inline || (!match && !String(children).includes('\n'))
+
+                                                    if (isInline) {
+                                                        return (
+                                                            <code className={className} {...props}>
+                                                                {children}
+                                                            </code>
+                                                        )
+                                                    }
+
+                                                    // 代码块（用户消息的代码块只支持复制，不支持插入）
+                                                    return (
+                                                        <CodeBlock
+                                                            className={className}
+                                                            onCopy={() => {
+                                                                // 用户消息的代码块可以复制，但不记录日志
+                                                            }}>
+                                                            {children}
+                                                        </CodeBlock>
+                                                    )
+                                                },
+                                            }}>
+                                            {msg.content}
+                                        </ReactMarkdown>
                                     )}
                                 </div>
                                 {msg.role === 'assistant' && (

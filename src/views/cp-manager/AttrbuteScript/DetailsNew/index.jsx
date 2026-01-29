@@ -201,7 +201,7 @@ const Details = (props) => {
     attributeCategorySelect,
     roles,
   } = props
-  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
+  const canUseAIChat = isCanOption(roles || [], ['B00000364'])
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
   const gotoUrl =
     attributeType === 'Single' ? '/cp-manager/attrbute-script' : '/cp-manager/attrbute-complex'

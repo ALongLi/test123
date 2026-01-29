@@ -22,17 +22,19 @@ function normalizeText(text) {
 }
 
 export function buildCompileFailPrompt({ req, errMsg }) {
-    const safeReq = { ...(req || {}) }
-    // 避免把超长脚本塞进 prompt
-    if (typeof safeReq.scriptBody === 'string' && safeReq.scriptBody.length > 2000) {
-        safeReq.scriptBody = safeReq.scriptBody.slice(0, 2000) + '\n...（内容过长已截断）'
+    // 只提取需要的四个参数
+    const params = {
+        sceneType: req?.sceneType || null,
+        scriptBody: req?.scriptBody || null,
+        scriptType: req?.scriptType || null,
+        valueType: req?.valueType || null,
     }
 
     let reqText = ''
     try {
-        reqText = JSON.stringify(safeReq, null, 2)
+        reqText = JSON.stringify(params, null, 2)
     } catch (e) {
-        reqText = String(safeReq)
+        reqText = String(params)
     }
 
     const err = normalizeText(errMsg) || '（无）'

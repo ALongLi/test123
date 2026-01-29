@@ -27,30 +27,43 @@ export const checkNotEmpty = (data, operatorData) => {
   return { isNotEmpty }
 }
 
-export const checkExpressVal = async (data, operatorData, masterFlowNo, configType) => {
+export const checkExpressVal = async (
+  data,
+  operatorData,
+  masterFlowNo,
+  configType,
+  localTreeData
+) => {
   let isCheck = true
   const errMsg = []
   const emptyLeftMsg = []
-  let expressionParameters = []
-  // 待下线暂时阻塞，先注释掉，调试替换接口
-  //把用到的左值放到数组中，去掉重复，格式如;[{code:xxx,ruleType:xxxxx}]
-  data.conditions.forEach((item) => {
-    item.conditions.forEach((conItem) => {
-      const leftval = conItem.leftValue.split('-')[1]
-      const leftType = conItem.leftType
-      const existsParam = expressionParameters.filter((paramItem) => {
-        return paramItem.code == leftval && paramItem.ruleType == leftType
+  let attrResult = {}
+
+  if (localTreeData) {
+    // 如果传入了本地数据源（如外部传入的leftOptions），则直接使用，不再调用接口获取特征属性详情
+    attrResult = localTreeData
+  } else {
+    let expressionParameters = []
+    // 待下线暂时阻塞，先注释掉，调试替换接口
+    //把用到的左值放到数组中，去掉重复，格式如;[{code:xxx,ruleType:xxxxx}]
+    data.conditions.forEach((item) => {
+      item.conditions.forEach((conItem) => {
+        const leftval = conItem.leftValue.split('-')[1]
+        const leftType = conItem.leftType
+        const existsParam = expressionParameters.filter((paramItem) => {
+          return paramItem.code == leftval && paramItem.ruleType == leftType
+        })
+        if (existsParam.length == 0) {
+          expressionParameters.push({ code: leftval, ruleType: leftType })
+        }
       })
-      if (existsParam.length == 0) {
-        expressionParameters.push({ code: leftval, ruleType: leftType })
-      }
     })
-  })
-  //const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
-  const attrResult = await getAttrFeatureOnlyUse({
-    masterDecisionFlowNo: masterFlowNo,
-    expressionParameters,
-  })
+    //const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
+    attrResult = await getAttrFeatureOnlyUse({
+      masterDecisionFlowNo: masterFlowNo,
+      expressionParameters,
+    })
+  }
   data?.conditions?.forEach((item) => {
     item?.conditions?.forEach((childItem) => {
       const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
@@ -65,15 +78,17 @@ export const checkExpressVal = async (data, operatorData, masterFlowNo, configTy
         }
       }
 
-      const dataType = attrResult?.map[`${leftValue}`].dataType
+      const dataType = attrResult?.map[`${leftValue}`]?.dataType
       const rules = operatorData?.map?.[operator]?.rules?.[dataType]
-      rules?.forEach((item) => {
-        const reg = new RegExp(item)
-        if (!reg.test(rightValue)) {
-          isCheck = false
-          errMsg.push(`左值:${checkLeft}校验不合法,`)
-        }
-      })
+      if (rules && Array.isArray(rules)) {
+        rules.forEach((item) => {
+          const reg = new RegExp(item)
+          if (!reg.test(rightValue)) {
+            isCheck = false
+            errMsg.push(`左值:${checkLeft}校验不合法,`)
+          }
+        })
+      }
     })
   })
   if (emptyLeftMsg.length > 0) {
@@ -83,15 +98,24 @@ export const checkExpressVal = async (data, operatorData, masterFlowNo, configTy
 }
 
 //返显时处理
-export const prefixData = function (data) {
+export const prefixData = function (data, isCustom = false) {
   let newConditions = data?.conditions?.map((item) => {
     return {
       ...item,
       conditions: item?.conditions
         ?.map((childItem) => {
           const { leftValue = '', leftType = '', operator = '', rightValue = '' } = childItem
-          const newLeft =
-            leftValue.indexOf('-') > -1 ? leftValue : `${treePrefixEnum[leftType]}-${leftValue}`
+          let newLeft = leftValue
+          // 如果isCustom为true，说明是外部传入的自定义左值选项，此时不添加前缀，直接使用leftValue
+          // 否则，根据leftType添加前缀，例如 "attr-value"
+          if (!isCustom) {
+            const prefix = treePrefixEnum[leftType]
+            if (prefix) {
+              newLeft =
+                leftValue.indexOf('-') > -1 ? leftValue : `${prefix}-${leftValue}`
+            }
+          }
+
           //  const flagStatus=
           return {
             ...childItem,

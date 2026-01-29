@@ -17,7 +17,7 @@ import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details
 import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 const DetailsView = (props) => {
   const { featureEnum, goto, details, roles, query } = props
-  const canUseAIChat = isCanOption(roles || [], ['B00000348'])
+  const canUseAIChat = isCanOption(roles || [], ['B00000364'])
   const actionRef = useRef()
   const featureEnumMap = getEnumMap(featureEnum)
   // 脚本测试
