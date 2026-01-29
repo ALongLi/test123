@@ -9,13 +9,12 @@ import { getNodeTypeSelectList } from '@/services/common'
 import { useSelector } from 'react-redux'
 import { useAsyncEffect } from 'ahooks'
 import './details.scss'
-import './details.ctc.css'
 // import { isCanOption } from '@/utils/member'
 import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import AuthWrapper from '@/components/AuthWrapper'
 import ProTable from '@ant-design/pro-table'
 import cloneDeep from 'lodash/cloneDeep'
-import { convertListToMap,getLinkForRename } from '@/utils/common'
+import { convertListToMap, getLinkForRename } from '@/utils/common'
 import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
 import { MyHocPage } from '@/components/BasePage'
 
@@ -80,7 +79,7 @@ function Details({ roles, query, goto }) {
     {
       title: '版本号',
       dataIndex: 'oldVersion',
-      render:(_,record)=>{
+      render: (_, record) => {
         const { historyType, ruleNo, oldVersion } = record
         const url = getLinkForRename(historyType, ruleNo, oldVersion)
         return (
@@ -88,7 +87,7 @@ function Details({ roles, query, goto }) {
             {_}
           </a>
         )
-      }
+      },
     },
     {
       title: '警告信息',
@@ -172,19 +171,17 @@ function Details({ roles, query, goto }) {
   const renderRenameItem = () => {
     const list = renameList.map((item, index) => {
       return (
-        <div className="w100b mb10 df aic" key={item.key}>
-          <div className="df w30b aic ml20">
-          <span>
-            规则类型：
-            </span>
-            <Select defaultValue="feature"    style={{width:"75%"}} disabled options={renameType} />
+        <div className="w100% mb10 flex items-center" key={item.key}>
+          <div className="flex w30% items-center ml20">
+            <span>规则类型：</span>
+            <Select defaultValue="feature" style={{ width: '75%' }} disabled options={renameType} />
           </div>
 
-          <div className="df w30b aic ml20">
+          <div className="flex w30% items-center ml20">
             <span className="">旧特征：</span>
             <Select
               showSearch
-              style={{width:"80%"}}
+              style={{ width: '80%' }}
               defaultValue={item.oldName}
               defaultActiveFirstOption={false}
               suffixIcon={null}
@@ -217,7 +214,7 @@ function Details({ roles, query, goto }) {
             />
           </div>
 
-          <div className="df w30b aic ml20">
+          <div className="flex w30% items-center ml20">
             <span className="">新特征：</span>
             {/* <Input
               placeholder="Basic usage"
@@ -229,7 +226,7 @@ function Details({ roles, query, goto }) {
 
             <Select
               showSearch
-              style={{width:"80%"}}
+              style={{ width: '80%' }}
               defaultValue={item.newName}
               defaultActiveFirstOption={false}
               suffixIcon={null}
@@ -261,14 +258,17 @@ function Details({ roles, query, goto }) {
               onChange={(value) => change(value, 'newName', index)}
             />
           </div>
-          <MinusCircleOutlined className="fs18  cff0000" onClick={() => delFeature(index)} />
+          <MinusCircleOutlined
+            className="font-size-18  c-#ff0000"
+            onClick={() => delFeature(index)}
+          />
         </div>
       )
     })
     return (
       <>
         {list.length == 0 ? (
-          <span className="fs18 mb10">没有需要特征批量替换的特征，请检查特征列表</span>
+          <span className="font-size-18 mb10">没有需要特征批量替换的特征，请检查特征列表</span>
         ) : (
           list
         )}
@@ -288,7 +288,7 @@ function Details({ roles, query, goto }) {
     }
     return (
       <div className="borderCor1 mt10 p10">
-        <div className="fs16 fwb c0055f4 mb10">依赖规则</div>
+        <div className="font-size-16 font-bold c-#0055f4 mb10">依赖规则</div>
         <ProTable
           className="mt10"
           columns={depFeatureColumn}
@@ -308,7 +308,7 @@ function Details({ roles, query, goto }) {
     }
     return (
       <div className="borderCor1 mt10 p10">
-        <div className="fs16 fwb c0055f4 mb10">待下线特征</div>
+        <div className="font-size-16 font-bold c-#0055f4 mb10">待下线特征</div>
         <ProTable
           className="mt10"
           columns={depFeatureColumn}
@@ -328,7 +328,7 @@ function Details({ roles, query, goto }) {
     }
     return (
       <div className="borderCor1 mt10 p10">
-        <div className="fs16 fwb c0055f4 mb10">新建特征信息</div>
+        <div className="font-size-16 font-bold c-#0055f4 mb10">新建特征信息</div>
         <ProTable
           className="mt10"
           columns={newRuleColumn}
@@ -425,7 +425,7 @@ function Details({ roles, query, goto }) {
       Modal.error({
         width: '600px',
         title: message,
-        content: <div className="wsbs">{errInfo.join('\n\r')}</div>,
+        content: <div className="whitespace-break-spaces">{errInfo.join('\n\r')}</div>,
       })
     }
   }
@@ -444,7 +444,7 @@ function Details({ roles, query, goto }) {
           <Button type="primary" onClick={() => analyseDep()}>
             分析依赖
           </Button>
-          <AuthWrapper auth={['nse_rename_task:edit','B00000034']}>
+          <AuthWrapper auth={['nse_rename_task:edit', 'B00000034']}>
             <Button type="primary" htmlType="submit" onClick={() => onSave()}>
               任务创建
             </Button>
