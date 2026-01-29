@@ -7,7 +7,7 @@ import './queryLog.ctc.css'
  * @since 2021/06/08
  */
 export const bwLog = (logType) => {
-  let logColumn=[]
+  let logColumn = []
   const bwListLog = [
     {
       title: '名单库编号',
@@ -19,7 +19,7 @@ export const bwLog = (logType) => {
       width: 150,
       dataIndex: 'logType',
       render: (val) => {
-        const logTypeDesc =logTypeMap[val]
+        const logTypeDesc = logTypeMap[val]
         return <span>{logTypeDesc}</span>
       },
     },
@@ -45,8 +45,8 @@ export const bwLog = (logType) => {
       title: '操作内容',
       dataIndex: 'context',
       render: (val) => {
-        return <span className='wbba'>{ val}</span>
-      }
+        return <span className="break-all">{val}</span>
+      },
     },
   ]
   const scenesLog = [
@@ -60,7 +60,7 @@ export const bwLog = (logType) => {
       width: 150,
       dataIndex: 'logType',
       render: (val) => {
-        const logTypeDesc =logTypeMap[val]
+        const logTypeDesc = logTypeMap[val]
         return <span>{logTypeDesc}</span>
       },
     },
@@ -86,8 +86,8 @@ export const bwLog = (logType) => {
       title: '操作内容',
       dataIndex: 'context',
       render: (val) => {
-        return <span className='wbba'>{ val}</span>
-      }
+        return <span className="break-all">{val}</span>
+      },
     },
   ]
   const batchInputLog = [
@@ -101,7 +101,7 @@ export const bwLog = (logType) => {
       width: 150,
       dataIndex: 'logType',
       render: (val) => {
-        const logTypeDesc =logTypeMap[val]
+        const logTypeDesc = logTypeMap[val]
         return <span>{logTypeDesc}</span>
       },
     },
@@ -127,8 +127,8 @@ export const bwLog = (logType) => {
       title: '操作内容',
       dataIndex: 'context',
       render: (val) => {
-        return <span className='wbba'>{ val}</span>
-      }
+        return <span className="break-all">{val}</span>
+      },
     },
   ]
   const atlasLog = [
@@ -142,7 +142,7 @@ export const bwLog = (logType) => {
       width: 150,
       dataIndex: 'logType',
       render: (val) => {
-        const logTypeDesc =logTypeMap[val]
+        const logTypeDesc = logTypeMap[val]
         return <span>{logTypeDesc}</span>
       },
     },
@@ -168,19 +168,19 @@ export const bwLog = (logType) => {
       title: '操作内容',
       dataIndex: 'context',
       render: (val) => {
-        return <span className='wbba'>{ val}</span>
-      }
+        return <span className="break-all">{val}</span>
+      },
     },
   ]
-  
-  if (logType == "0") {
-    logColumn=bwListLog
+
+  if (logType == '0') {
+    logColumn = bwListLog
   } else if (logType == '1') {
-    logColumn=scenesLog
+    logColumn = scenesLog
   } else if (logType == '2') {
-    logColumn=batchInputLog
+    logColumn = batchInputLog
   } else if (logType == '3') {
-    logColumn=atlasLog
+    logColumn = atlasLog
   }
   return logColumn
 }
