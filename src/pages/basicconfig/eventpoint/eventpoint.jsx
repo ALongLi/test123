@@ -86,9 +86,11 @@ function Index(props) {
           <AuthWrapper key="more" auth={['B00000007']}>
             <Button
               type="primary"
-              className="bgcF1C40F bdcF1C40F mr0"
+              className="bg-#F1C40F border-#F1C40F mr0"
               size="small"
-              onClick={()=>{window.open(`/basicconfig/detail?type=edit&epNo=${record.epNo}`)}}
+              onClick={() => {
+                window.open(`/basicconfig/detail?type=edit&epNo=${record.epNo}`)
+              }}
               // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
             >
               修改

@@ -38,7 +38,6 @@ import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
 import { getCpPre } from '@/config/cpConfig'
 
 import './detail.scss'
-import './detail.ctc.css'
 import AuthWrapper from '@/components/AuthWrapper/index'
 import { getAllRiskDomains } from '@/services/common'
 
@@ -268,7 +267,7 @@ export default class CreateEventPoint extends MyBasePage {
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
-        <div className="p24 bgcfff mt20">
+        <div className="p24 bg-#fff mt20">
           <Form labelCol={{ span: 2 }} wrapperCol={{ span: 22 }} name="basic" ref={this.formRef}>
             <Title level={5}>接入点管理</Title>
             <Divider />
