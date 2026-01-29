@@ -13,7 +13,6 @@ import { MinusCircleOutlined, PlusOutlined, PlusCircleOutlined } from '@ant-desi
 import { getDefaultLayout, getDefaultLayoutWithOutLabel } from './service'
 
 import './index.scss'
-import './index.ctc.css'
 
 // const { Option } = Select
 const { Title } = Typography

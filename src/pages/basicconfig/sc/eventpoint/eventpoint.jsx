@@ -19,7 +19,6 @@ import { isCanOption } from '@/utils/member'
 import { getFetchUrlOld } from '@/config/serviceUrl'
 
 import './eventpoint.scss'
-import './eventpoint.ctc.css'
 const { Option } = Select
 @MyHocPage
 class EventPoint extends MyBasePage {
@@ -74,7 +73,11 @@ class EventPoint extends MyBasePage {
       this.props.userInfo.roles,
       basicConfig.basicConfigEditRule
     )
-    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(env, basicConfigEditRule,this.props.userInfo.roles)
+    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(
+      env,
+      basicConfigEditRule,
+      this.props.userInfo.roles
+    )
     this.setState({
       // bizSelect,
       // engineRouteSelect,
@@ -254,14 +257,14 @@ class EventPoint extends MyBasePage {
     return (
       <div>
         {/* <span className="c697882 fs22 mb20">接入点管理</span> */}
-        <div className="p24 bgcfff search">
-          <div className="df jcsb title">
-            <div className="fs16 fwb">查询条件</div>
+        <div className="p24 bg-#fff search">
+          <div className="flex justify-between title">
+            <div className="font-size-16 font-bold">查询条件</div>
             {
               <div>
                 <Button
                   type="primary"
-                  className="mr10 bgcF1C40F bdcF1C40F"
+                  className="mr10 bg-#F1C40F border-#F1C40F"
                   onClick={() => {
                     this.props.goto('/basicconfig/actionlog')
                   }}>
@@ -279,8 +282,8 @@ class EventPoint extends MyBasePage {
               </div>
             }
           </div>
-          <div className="df mt30">
-            {/* <div className="df aic searchItem w30b">
+          <div className="flex mt30">
+            {/* <div className="flex aic searchItem w30b">
               <label className="w20b tar">业务线 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
@@ -289,7 +292,7 @@ class EventPoint extends MyBasePage {
                 />
               </div>
             </div> */}
-            <div className="df aic searchItem w30b">
+            <div className="flex items-center searchItem w30%">
               <label className="w20b tar">接入点编号 </label>
               <SelectBox
                 defaultValue={ctxQueryEpNo}
@@ -297,9 +300,9 @@ class EventPoint extends MyBasePage {
                 onChange={(val) => this.onSearchParamChange(val, 'epNo')}
               />
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">状态 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">状态 </label>
+              <div className="w80% pl10 pr10">
                 <Select
                   style={{ width: '100%' }}
                   defaultValue={ctxQueryEpNo ? '' : true}
@@ -317,8 +320,8 @@ class EventPoint extends MyBasePage {
               </div>
             </div>
           </div>
-          {/* <div className="df mt20">
-            <div className="df aic searchItem w30b">
+          {/* <div className="flex mt20">
+            <div className="flex aic searchItem w30b">
               <label className="w20b tar">引擎分组 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
@@ -328,14 +331,14 @@ class EventPoint extends MyBasePage {
               </div>
             </div>
           </div> */}
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
           </div>
         </div>
 
-        <div className="content bgcfff mt30">
+        <div className="content bg-#fff mt30">
           <Spin spinning={loading}>
             <ProTableView
               scroll={{ x: 2500 }}
