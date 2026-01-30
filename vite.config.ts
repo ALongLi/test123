@@ -53,21 +53,21 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
           parserOpts: {
             plugins: ['decorators-legacy', 'classProperties'],
           },
-          plugins: [
-            [
-              '@ctrip/babel-plugin-class-to-css',
-              {
-                rules: [
-                  // 文本
-                  { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
-                  { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
-                  { reg: /^jcr($|_.*)/, to: 'justify-content:right' },
-                ],
-                imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
-                units: { '/pages/two12/': 'rem' },
-              },
-            ],
-          ],
+          // plugins: [
+          //   [
+          //     '@ctrip/babel-plugin-class-to-css',
+          //     {
+          //       rules: [
+          //         // 文本
+          //         { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
+          //         { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
+          //         { reg: /^jcr($|_.*)/, to: 'justify-content:right' },
+          //       ],
+          //       imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
+          //       units: { '/pages/two12/': 'rem' },
+          //     },
+          //   ],
+          // ],
         },
       }),
 
