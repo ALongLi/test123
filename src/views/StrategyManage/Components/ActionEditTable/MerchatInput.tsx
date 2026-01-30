@@ -1,7 +1,7 @@
 import LeftInput from '@/components/LeftInput'
 import { Col, Form, Row, Select } from 'antd'
 import React from 'react'
-import './VarInput.ctc.css'
+// import './VarInput.ctc.css'
 
 const { Option } = Select
 
