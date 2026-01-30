@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Space, Button, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 // import ProTable from '@ant-design/pro-table'
-import '../index.ctc.css'
+// import '../index.ctc.css'
 import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
 import ProTable from '@ant-design/pro-table'
@@ -69,7 +69,7 @@ export default function SceneTable({
       ),
       dataIndex: 'totalCount',
       render: (text) => {
-        return <span className="fwb">{text}</span>
+        return <span className="font-bold">{text}</span>
       },
     },
     {
@@ -84,7 +84,7 @@ export default function SceneTable({
       dataIndex: 'diffCount',
       render: (text) => {
         return (
-          <span className="fwb " style={{ color: text == 0 ? '' : 'red' }}>
+          <span className="font-bold " style={{ color: text == 0 ? '' : 'red' }}>
             {text}
           </span>
         )
@@ -101,7 +101,7 @@ export default function SceneTable({
       ),
       dataIndex: 'onlineRejectRate',
       render: (onlineRejectRate) => {
-        return <span className="fwb">{onlineRejectRate}</span>
+        return <span className="font-bold">{onlineRejectRate}</span>
       },
     },
     {
@@ -117,7 +117,7 @@ export default function SceneTable({
       render: (text, { onlineRejectRate, bypassRejectRate }) => {
         return (
           <span
-            className="fwb "
+            className="font-bold "
             style={{ color: onlineRejectRate == bypassRejectRate ? '' : 'red' }}>
             {bypassRejectRate}
           </span>
@@ -159,7 +159,7 @@ export default function SceneTable({
       ),
       key: 'resultValidateFailCount',
       render: (record) => (
-        <span className="fwb" style={{ color: '#ff0033' }}>
+        <span className="font-bold" style={{ color: '#ff0033' }}>
           {record?.resultValidateFailCount}
         </span>
       ),
