@@ -1,6 +1,5 @@
 import React from 'react'
 import { logTypeMap, opTypeMap } from '@/config/bwconfig'
-import './queryLog.ctc.css'
 /**
  * @description queryLog
  * @author hhwu
