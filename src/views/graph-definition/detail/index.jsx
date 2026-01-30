@@ -391,7 +391,7 @@ function Detail({ goto, query }) {
           <Row>
             <Col span={24}>
               <ProFormText
-                name="configName"
+                name="configId"
                 label="图配置名称"
                 placeholder="请输入图配置名称"
                 rules={[{ required: true, message: '请输入图配置名称' }]}
@@ -401,7 +401,7 @@ function Detail({ goto, query }) {
 
             <Col span={24}>
               <ProFormText
-                name="configDesc"
+                name="desc"
                 label="图配置描述"
                 placeholder="请输入图配置描述"
                 rules={[{ required: true, message: '请输入图配置描述' }]}
@@ -506,7 +506,7 @@ function Detail({ goto, query }) {
             <Col span={24}>
               <FormItem
                 label="样本配置"
-                name="samples"
+                name="labels"
                 {...customLayout}
                 wrapperCol={{
                   span: 20,
@@ -597,7 +597,7 @@ function Detail({ goto, query }) {
               <>
                 <Col span={24}>
                   <ProFormDigit
-                    name="validPeriods"
+                    name="ttlDay"
                     label="有效期（天数）"
                     placeholder="请输入天数"
                     min={0}
