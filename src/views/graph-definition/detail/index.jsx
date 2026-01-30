@@ -82,13 +82,15 @@ function Detail({ goto, query }) {
       const res = await getConfigById(configId)
       if (res.code === '0') {
         const detail = res.body || {}
+        const draftSnapshot = detail.draftSnapshot || {}
+        
         // 处理配置信息数据
-        // 页面内统一使用 boolean；提交时再转为 'Y'/'N'
+        // 页面内统一使用 boolean
         const configData =
-          detail.vertices?.map((item) => ({
+          draftSnapshot.vertices?.map((item) => ({
             ...item,
             id: uuidv4(),
-            isVertex: item?.isVertex === 'Y',
+            isVertex: item?.type === 'GROUP',
           })) || []
         setDataSource(configData)
         // 同步 editableForm，保证编辑态展示一致
@@ -100,7 +102,7 @@ function Detail({ goto, query }) {
         )
         
         // 处理样本信息数据
-        const sampleData = detail.samples?.map((item) => ({ ...item, id: uuidv4() })) || []
+        const sampleData = draftSnapshot.labels?.map((item) => ({ ...item, id: uuidv4() })) || []
         setSampleDataSource(sampleData)
 
         // 处理团id数据
@@ -112,13 +114,19 @@ function Detail({ goto, query }) {
         }
 
         // 初始化有效期设置状态
-        setIsShowValidDay(detail.evictionPolicy === 'CUSTOMIZE')
-        setIsShowCode(detail.validField === 'CUSTOMIZE')
-        setCheckCustomField(detail.customField || '')
+        setIsShowValidDay(draftSnapshot.evictionPolicy === 'CUSTOMIZE')
+        setIsShowCode(draftSnapshot.timeFieldType === 'CUSTOMIZE')
+        setCheckCustomField(draftSnapshot.timeField || '')
 
         setDetails(detail)
         form.setFieldsValue({
-          ...detail,
+          configId: detail.configId?.configId || '',
+          desc: detail.desc || '',
+          remark: detail.remark || '',
+          evictionPolicy: draftSnapshot.evictionPolicy || '',
+          ttlDay: draftSnapshot.ttlDay || 0,
+          timeFieldType: draftSnapshot.timeFieldType || '',
+          timeField: draftSnapshot.timeField || '',
           vertices: configData,
         })
       }
@@ -161,7 +169,7 @@ function Detail({ goto, query }) {
     
     {
       title: '介质名称',
-      dataIndex: 'vertexName',
+      dataIndex: 'name',
       width: 150,
       formItemProps: () => {
         return {
@@ -171,7 +179,7 @@ function Detail({ goto, query }) {
     },
     {
       title: '介质描述',
-      dataIndex: 'vertexDesc',
+      dataIndex: 'desc',
       width: 200,
       formItemProps: () => {
         return {
@@ -250,12 +258,12 @@ function Detail({ goto, query }) {
   const clusterColumns = [
     {
       title: '团id名称',
-      dataIndex: 'clusterName',
+      dataIndex: 'name',
       width: '40%',
     },
     {
       title: '团id描述',
-      dataIndex: 'clusterDesc',
+      dataIndex: 'desc',
       width: '60%',
       render: (text) => (
         <Input
@@ -265,12 +273,12 @@ function Detail({ goto, query }) {
             const newValue = e.target.value
             setClusterData({
               ...clusterData,
-              clusterDesc: newValue
+              desc: newValue
             })
             form.setFieldsValue({
               cluster: {
                 ...clusterData,
-                clusterDesc: newValue
+                desc: newValue
               }
             })
           }}
@@ -283,7 +291,7 @@ function Detail({ goto, query }) {
   const sampleColumns = [
     {
       title: '样本标签名称',
-      dataIndex: 'sampleValue',
+      dataIndex: 'name',
       formItemProps: () => {
         return {
           rules: [{ required: false }],
@@ -292,7 +300,7 @@ function Detail({ goto, query }) {
     },
     {
       title: '样本标签描述',
-      dataIndex: 'sampleDesc',
+      dataIndex: 'desc',
       formItemProps: () => {
         return {
           rules: [{ required: false }],
@@ -347,23 +355,40 @@ function Detail({ goto, query }) {
     await editableForm.validateFields()
     await sampleForm.validateFields()
 
-    const params = {
-      ...values,
-      id: type === 'edit' ? details?.id : undefined,
-      vertices: (dataSource || []).map((item) => ({
-        ...item,
-        isVertex: item?.isVertex ? 'Y' : 'N',
-      })),
-      samples: sampleDataSource,
-      cluster: {
-        clusterName: clusterData.clusterName,
-        clusterDesc: clusterData.clusterDesc,
-      },
-    }
-
     if (dataSource.length === 0) {
       message.error('请至少添加一条配置信息')
       return
+    }
+
+    const params = {
+      configId: {
+        configId: values.configId,
+      },
+      draftSnapshot: {
+        vertices: (dataSource || []).map((item) => ({
+          id: uuidv4(),
+          name: item.name,
+          type: item.isVertex ? 'GROUP' : 'ELEMENT',
+          desc: item.desc || '',
+        })),
+        labels: (sampleDataSource || []).map((item) => ({
+          id: uuidv4(),
+          name: item.name || '',
+          desc: item.desc || '',
+        })),
+        status: true,
+        evictionPolicy: values.evictionPolicy || '',
+        ttlDay: values.ttlDay || 0,
+        timeFieldType: values.timeFieldType || '',
+        timeField: values.timeField || '',
+      },
+      desc: values.desc || '',
+      remark: values.remark || '',
+    }
+
+    // 如果是编辑模式，添加id
+    if (type === 'edit' && details?.id) {
+      params.id = details.id
     }
 
     const { code } = await saveConfig(params)
@@ -461,6 +486,18 @@ function Detail({ goto, query }) {
                       }
                       // 这里保持 boolean 类型，提交时统一转换
                       syncVerticesToForms(recordList)
+                      
+                      // 检查当前选中的自定义字段是否还存在于介质配置列表中
+                      const isFieldPresent = recordList?.some(
+                        (item) => item?.name === checkCustomField
+                      )
+                      // 如果字段不存在，清空timeField值
+                      if (!isFieldPresent && checkCustomField) {
+                        form.setFieldsValue({
+                          timeField: '',
+                        })
+                        setCheckCustomField('')
+                      }
                     },
                     actionRender: (row) => {
                       // 编辑态：只显示“删除”，不显示保存/取消
@@ -471,6 +508,14 @@ function Detail({ goto, query }) {
                             const filterData = dataSource.filter((item) => item.id !== row.id)
                             syncVerticesToForms(filterData)
                             setEditableRowKeys(editableKeys.filter((key) => key !== row.id))
+                            
+                            // 如果删除的介质名称正在被表定义字段使用，清空该字段
+                            if (row?.name === checkCustomField) {
+                              form.setFieldsValue({
+                                timeField: '',
+                              })
+                              setCheckCustomField('')
+                            }
                           }}>
                           删除
                         </a>,
@@ -531,20 +576,9 @@ function Detail({ goto, query }) {
                     onCancel: handleSampleCancel,
                     onValuesChange: (record, recordList) => {
                       setSampleDataSource(recordList)
-                      // 检查当前选中的自定义字段是否还存在于样本列表中
-                      const isFieldPresent = recordList?.some(
-                        (item) => item?.sampleValue === checkCustomField
-                      )
                       form.setFieldsValue({
-                        samples: recordList,
+                        labels: recordList,
                       })
-                      // 如果字段不存在，清空customField值
-                      if (!isFieldPresent && checkCustomField) {
-                        form.setFieldsValue({
-                          customField: '',
-                        })
-                        setCheckCustomField('')
-                      }
                     },
                     actionRender: (row) => {
                       // 编辑态：只显示“删除”，不显示保存/取消
@@ -557,12 +591,6 @@ function Detail({ goto, query }) {
                             form.setFieldsValue({
                               samples: filterData,
                             })
-                            if (row?.sampleValue === checkCustomField) {
-                              form.setFieldsValue({
-                                customField: '',
-                              })
-                              setCheckCustomField('')
-                            }
                             setSampleEditableRowKeys(
                               sampleEditableKeys.filter((key) => key !== row.id)
                             )
@@ -607,7 +635,7 @@ function Detail({ goto, query }) {
                 </Col>
                 <Col span={24}>
                   <ProFormSelect
-                    name="validField"
+                    name="timeFieldType"
                     label="有效期计算字段"
                     placeholder="请选择"
                     valueEnum={validFieldEnum}
@@ -622,12 +650,12 @@ function Detail({ goto, query }) {
                 {isShowCode && (
                   <Col span={24}>
                     <ProFormSelect
-                      name="customField"
+                      name="timeField"
                       label="表定义字段"
                       placeholder="请选择"
                       fieldProps={{
-                        options: sampleDataSource,
-                        fieldNames: { label: 'sampleValue', value: 'sampleValue' },
+                        options: dataSource,
+                        fieldNames: { label: 'name', value: 'name' },
                         onChange: (value) => {
                           setCheckCustomField(value)
                         },
