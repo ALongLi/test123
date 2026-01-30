@@ -1,5 +1,5 @@
 import { Space, Button, AutoComplete, Select } from 'antd'
-import './bwTable.ctc.css'
+// import './bwTable.ctc.css'
 import {
   SelectView,
   TableView,
