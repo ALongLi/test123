@@ -14,7 +14,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 
 import './history.less'
-import './history.ctc.css'
+// import './history.ctc.css'
 import { urlTypeEnum } from '@/utils'
 import * as clogging from '@/utils/clogging'
 
@@ -188,8 +188,8 @@ class History extends MyBasePage {
       )
     } catch (e) {
       clogging.custom({
-        type: "error",
-        title: "publish.history页面componentDidMount方法出错",
+        type: 'error',
+        title: 'publish.history页面componentDidMount方法出错',
         message: e.message,
       })
       console.log(e)
@@ -257,11 +257,11 @@ class History extends MyBasePage {
     } = this.props
     return (
       <>
-        <div className="p24 bgcfff search">
-          <div className="df">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布类型</label>
-              <div className="w80b pl10 pr10">
+        <div className="p24 bg-#fff search">
+          <div className="flex">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">发布类型</label>
+              <div className="w80% pl10 pr10">
                 <SelectView
                   option={publishTypeOpt}
                   defaultValue={publishType}
@@ -270,19 +270,19 @@ class History extends MyBasePage {
               </div>
             </div>
           </div>
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点</label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt30">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">接入点</label>
+              <div className="w80% pl10 pr10">
                 <SelectView
                   option={eventPointRead?.readList}
                   onChange={(val) => this.onEnumChange(val, 'epNos')}
                 />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">类型 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">类型 </label>
+              <div className="w80% pl10 pr10">
                 <SelectView
                   option={commEnum.historyType}
                   onChange={(val) => this.onEnumChange(val, 'ruleType')}
@@ -290,16 +290,16 @@ class History extends MyBasePage {
               </div>
             </div>
           </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">名称(编号) </label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt20">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">名称(编号) </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
               </div>
             </div>
-            {/* <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属风险域 </label>
-              <div className="w80b pl10 pr10">
+            {/* <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">所属风险域 </label>
+              <div className="w80% pl10 pr10">
                 <Select
                   style={{ width: '100%' }}
                   // value={team}
@@ -314,9 +314,9 @@ class History extends MyBasePage {
 
             {publishType == '0' ? (
               <>
-                <div key={'riskDomain'} className="df aic searchItem w30b ">
-                  <label className="w20b tar">所属风险域 </label>
-                  <div className="w80b pl10 pr10">
+                <div key={'riskDomain'} className="flex items-center searchItem w30% ">
+                  <label className="w20% text-right">所属风险域 </label>
+                  <div className="w80% pl10 pr10">
                     <Select
                       style={{ width: '100%' }}
                       allowClear
@@ -331,9 +331,9 @@ class History extends MyBasePage {
               </>
             ) : (
               <>
-                <div key={'team'} className="df aic searchItem w30b ">
-                  <label className="w20b tar">所属团队 </label>
-                  <div className="w80b pl10 pr10">
+                <div key={'team'} className="flex items-center searchItem w30% ">
+                  <label className="w20% text-right">所属团队 </label>
+                  <div className="w80% pl10 pr10">
                     <Select
                       style={{ width: '100%' }}
                       allowClear
@@ -346,18 +346,18 @@ class History extends MyBasePage {
                 </div>
               </>
             )}
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布人 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">发布人 </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'publishUserName')} />
               </div>
             </div>
           </div>
           {publishType == '0' && (
-            <div className="df mt30">
-              <div className="df aic searchItem w30b">
-                <label className="w20b tar">属性名称</label>
-                <div className="w80b pl10 pr10">
+            <div className="flex mt30">
+              <div className="flex items-center searchItem w30%">
+                <label className="w20% text-right">属性名称</label>
+                <div className="w80% pl10 pr10">
                   <Input onChange={(e) => this.onEnumChange(e.target.value, 'changeText')} />
                 </div>
               </div>
@@ -370,7 +370,7 @@ class History extends MyBasePage {
           </div>
         </div>
 
-        <div className="content bgcfff mt30 pb20">
+        <div className="content bg-#fff mt30 pb20">
           {
             <ProTableView
               columns={publishType == '0' ? listForNSEColumn : listColumn}
