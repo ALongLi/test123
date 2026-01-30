@@ -1273,7 +1273,7 @@ function Detail(props) {
               )
             })}
           </Col>
-          <div className="justify-end mt10 flex absolute bottom-0 right-10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
