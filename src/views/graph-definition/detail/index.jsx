@@ -395,7 +395,7 @@ function Detail({ goto, query }) {
 
     if (code === '0') {
       message.success('保存成功')
-      goto('/graph-definition')
+      goto('/graph-config-service/definition')
     }
   }
 
