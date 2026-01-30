@@ -16,7 +16,7 @@ import { useEffect, useImperativeHandle, useState } from 'react'
 import { ReactSortable } from 'react-sortablejs'
 import ConditionItem from './components/conditionItem'
 import TestModal from './components/TestModal'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 import {
   checkExpressVal,
@@ -156,16 +156,16 @@ export default function NewAndOr(props) {
     const newRow =
       type == 'copy'
         ? {
-          ...newdata.conditions[groupIndex]?.conditions[index],
-          id: generateid(),
-        }
+            ...newdata.conditions[groupIndex]?.conditions[index],
+            id: generateid(),
+          }
         : {
-          id: generateid(),
-          leftValue: null,
-          leftType: '',
-          operator: null,
-          rightValue: '',
-        }
+            id: generateid(),
+            leftValue: null,
+            leftType: '',
+            operator: null,
+            rightValue: '',
+          }
     newdata.conditions[groupIndex]?.conditions.splice(index + 1, 0, newRow)
     setCondition(newdata)
   }
@@ -300,8 +300,8 @@ export default function NewAndOr(props) {
     const { code, message } = await getData()
     Modal.info({
       title: '校验结果',
-      // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
-      content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
+      // content: <div className="whitespace-break-spaces">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+      content: <div className="whitespace-break-spaces">{code === '0' ? '校验通过' : message}</div>,
     })
   }
   const getData = async () => {
@@ -365,8 +365,12 @@ export default function NewAndOr(props) {
     } else {
       Modal.error({
         title: '校验结果',
-        // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
-        content: <div className="wsbs">{res.code === '0' ? '校验通过' : res.message}</div>,
+        // content: <div className="whitespace-break-spaces">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+        content: (
+          <div className="whitespace-break-spaces">
+            {res.code === '0' ? '校验通过' : res.message}
+          </div>
+        ),
       })
     }
   }
@@ -396,15 +400,15 @@ export default function NewAndOr(props) {
       return <></>
     }
     return (
-      <div id="andTips" className="pa t-120" style={{ left: '10%' }}>
-        <div className="bgc1890ff l50b cffffff pt5 pl10 pr10 pb5">
-          <div className="tac">新版操作tips</div>
+      <div id="andTips" className="absolute top-[-120px]" style={{ left: '10%' }}>
+        <div className="bg-#1890ff   l50b c-#ffffff pt5 pl10 pr10 pb5">
+          <div className="text-center">新版操作tips</div>
           <hr className="mt5 mb5" />
           <div>1、规则组允许拖动调整顺序</div>
           <div>2、规则行允许组内拖动调整顺序</div>
-          <div className="tar cffffff mt10">
+          <div className="text-right c-#ffffff mt10">
             <a
-              className="cffffff"
+              className="c-#ffffff"
               onClick={() => {
                 setCookie(
                   'rsk-nse-andor',
@@ -440,7 +444,7 @@ export default function NewAndOr(props) {
             // minWidth: '1150px',
           }
         }>
-        <div className="df jcsb">
+        <div className="flex justify-between">
           <div className="tools">
             <Tooltip placement="bottom" title={'切换全屏'}>
               <FullscreenOutlined
@@ -451,24 +455,26 @@ export default function NewAndOr(props) {
               />
             </Tooltip>
           </div>
-          <div className="fs16 fwb w90b tar">{calculateCondition()}</div>
+          <div className="font-size-16 font-bold w90% text-right">{calculateCondition()}</div>
         </div>
-        <div className="andor_root pr">
+        <div className="andor_root relative">
           {showTips && renderTips()}
-          <div className="pl20 mb10 pr">
+          <div className="pl20 mb10 relative">
             {mode == 'exec' && (
               <>
-                <span className="c09aa00">绿色代表执行结果true,</span>
-                <span className="cff0000">红色代表执行结果false,</span>
+                <span className="c-#09aa00">绿色代表执行结果true,</span>
+                <span className="c-#ff0000">红色代表执行结果false,</span>
                 <span className="">无颜色代表未执行到</span>
               </>
             )}
           </div>
-          <div className="df">
-            <div className="mih150 w1 bgc1890ff ml20 mr20 pr mr40">
-              <span className="w20 dib bgcd9e9f1 h40 pa t40b l-10 c0980f5 tac lh40 fwb">且</span>
+          <div className="flex">
+            <div className="min-h150 w1 bg-#1890ff ml20 mr20 relative mr40">
+              <span className="w20 inline-block bg-#d9e9f1 h40 absolute top-40% left-[-10px] c-#0980f5 text-center line-height-40 font-bold">
+                且
+              </span>
             </div>
-            <div className="w95b">
+            <div className="w95%">
               <ReactSortable
                 disabled={['view', 'exec'].includes(mode) ? true : false}
                 list={conditData.conditions}
@@ -483,18 +489,18 @@ export default function NewAndOr(props) {
                       {/* 这里是左侧且标识,子元素超过1显示且 */}
                       {item.conditions.length > 1 && (
                         <div
-                          className="pa w20  bgcfceac7 h30 pa t17b l-10 cefa907 tac lh30 fwb"
+                          className="absolute w20  bg-#fceac7 h30 absolute top-17% left-[-10px] c-#efa907 text-center line-height-30 font-bold"
                           style={{ top: calculateOrHeight(conditData.conditions[index]) }}>
                           或
                         </div>
                       )}
 
-                      <div className="df ml25">
+                      <div className="flex ml25">
                         {/* 这里是每行的条件 */}
-                        <div className="w100b">{renderConditItem(item, index)}</div>
+                        <div className="w100%">{renderConditItem(item, index)}</div>
                       </div>
 
-                      <div className="df aic  ">
+                      <div className="flex items-center  ">
                         <Input
                           style={{ width: '120px' }}
                           defaultValue={item.alias}
@@ -508,10 +514,10 @@ export default function NewAndOr(props) {
                         {['add', 'edit'].includes(mode) && (
                           <div>
                             <a onClick={() => addGroup(index, 'copy')}>
-                              <CopyOutlined className="fs20 mr5 ml5 c1890ff" />
+                              <CopyOutlined className="font-size-20 mr5 ml5 c-#1890ff" />
                             </a>
                             <a onClick={() => delGroup(index)}>
-                              <DeleteOutlined className="fs20 cff0000" />
+                              <DeleteOutlined className="font-size-20 c-#ff0000" />
                             </a>
                           </div>
                         )}
@@ -525,8 +531,8 @@ export default function NewAndOr(props) {
           {['add', 'edit'].includes(mode) && (
             <div className="pl60 mt20">
               <Button
-                icon={<PlusOutlined className="c015fac" />}
-                className="c0b8cf6 fwb"
+                icon={<PlusOutlined className="c-#015fac" />}
+                className="c-#0b8cf6 font-bold"
                 onClick={() => {
                   const index = conditData.conditions.length - 1
                   //在数组末尾添加一条
@@ -538,7 +544,7 @@ export default function NewAndOr(props) {
           )}
         </div>
         {['edit', 'add', 'view'].includes(mode) && (
-          <div className="mt20 tac">
+          <div className="mt20 text-center">
             <Button type="primary" className="mr10" onClick={allCheck}>
               条件校验
             </Button>
