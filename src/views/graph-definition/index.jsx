@@ -1,7 +1,7 @@
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { deleteConfigById, enableConfig, getList,batchDeleteConfig,getVertices } from '@/services/graph-config'
+import { deleteConfigById, enableConfig, getList,batchDeleteConfig,getVertices,publishConfig } from '@/services/graph-config'
 import { getOperatorsGroupByDataType } from '@/services/graph-data'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
@@ -371,8 +371,25 @@ export default function Index(props) {
                 )
               }}>
               编辑
-            </LinkButton>,
-           
+            </LinkButton>
+          )
+        }
+        if (isCanOption(roles, ['nse_graph_config:publish', 'B00000103'])) {
+          arr.push(
+            <LinkButton
+              key="publish"
+              onClick={() => handlePublish(record)}>
+              发布
+            </LinkButton>
+          )
+        }
+        if (isCanOption(roles, ['nse_graph_config:delete', 'B00000104'])) {
+          arr.push(
+            <LinkButton
+              key="delete"
+              onClick={() => handleDelete(record)}>
+              删除
+            </LinkButton>
           )
         }
         if (isCanOption(roles, ['B00000074'])) {
@@ -390,6 +407,61 @@ export default function Index(props) {
       },
     },
   ]
+
+  /**
+   * 删除图配置
+   */
+  const handleDelete = (record) => {
+    Modal.confirm({
+      title: '确认删除',
+      icon: <ExclamationCircleOutlined />,
+      content: `确认删除图配置"${record.configId}"吗？`,
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        const res = await deleteConfigById({ configId: record.configId })
+        if (res.code === '0') {
+          message.success('删除成功')
+          actionRef.current?.reload()
+        }
+      },
+    })
+  }
+
+  /**
+   * 发布图配置
+   */
+  const handlePublish = (record) => {
+    let comment = ''
+    Modal.confirm({
+      title: '发布图配置',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <div>
+          <p>确认发布图配置&quot;{record.configId}&quot;吗？</p>
+          <Input.TextArea
+            placeholder="请输入发布备注（非必填）"
+            rows={4}
+            onChange={(e) => {
+              comment = e.target.value
+            }}
+          />
+        </div>
+      ),
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        const res = await publishConfig({ 
+          configId: record.configId,
+          comment: comment || ''
+        })
+        if (res.code === '0') {
+          message.success('发布成功')
+          actionRef.current?.reload()
+        }
+      },
+    })
+  }
 
   /**
    * 批量添加到待验证清单
@@ -602,16 +674,16 @@ export default function Index(props) {
               </Button>
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
-            arr.push(
-              <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待验证清单
-              </Button>
-            )
-          }
+          // if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+          //   arr.push(
+          //     <Button
+          //       key="add"
+          //       disabled={selectedRowKeys.length === 0}
+          //       onClick={handleBatchAddRelease}>
+          //       批量添加到待验证清单
+          //     </Button>
+          //   )
+          // }
           return arr
         }}
         options={{
