@@ -139,6 +139,7 @@ function Detail({ goto, query }) {
           timeFieldType: draftSnapshot.timeFieldType || '',
           timeField: draftSnapshot.timeField || '',
           vertices: configData,
+          labels: sampleData,
         })
       }
     }
@@ -397,9 +398,10 @@ function Detail({ goto, query }) {
       remark: values.remark || '',
     }
 
-    // 如果是编辑模式，添加id
+    // 如果是编辑模式，添加id和changeDesc
     if (type === 'edit' && details?.id) {
       params.id = details.id
+      params.changeDesc = values.changeDesc || ''
     }
 
     const { code } = await saveConfig(params)
