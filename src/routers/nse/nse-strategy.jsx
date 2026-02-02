@@ -1107,6 +1107,13 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/graphConfig-definition')),
           },
           {
+            path: 'graph-config-service/definition/detailsView',
+            label: '图配置服务定义详情',
+            // role: ['nse_graph_config:view', 'B00000102'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/graphConfig-definition/details')),
+          },
+          {
             path: 'graph-config-service/definition/details',
             label: '图配置服务定义详情',
             // role: ['nse_graph_config:view', 'B00000102'],

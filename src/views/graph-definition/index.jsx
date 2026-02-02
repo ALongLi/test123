@@ -354,7 +354,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/definition/detailsView?graphServiceNo=${record.configId}`}
+              href={`/graph-config-service/definition/detailsView?type=view&graphServiceNo=${record.configId}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -610,14 +610,16 @@ export default function Index(props) {
           const sorterVal = Object.values(sorter)[0]
           console.log('params',params)
           const relParams = {
-            ...params,
             configId: params.configId?.trim(),
             desc: params.desc?.trim(),
-            pageNo: params.current,
+            page: {
+              
+            },
+            pageSize: params.pageSize || 20,
+              pageNo: params.current ? params.current  : 1,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
-          delete relParams.current
           console.log('relParams',relParams)
           const { body } = await getList(relParams)
        
