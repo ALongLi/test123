@@ -3,8 +3,9 @@ import React, { useRef, useState, useEffect } from 'react'
 
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
+import ProTable from '@ant-design/pro-table'
 
-import { saveConfig, getConfigById } from '@/services/graph-config'
+import { saveConfig, getConfigById, historyList } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 import { v4 as uuidv4 } from 'uuid'
 import debounce from 'lodash/debounce'
@@ -358,6 +359,58 @@ function Detail({ goto, query }) {
       setSampleDataSource(sampleDataSource.filter((item) => item.tableId !== key))
     }
   }
+
+  // 版本信息列的定义
+  const versionColumns = [
+    {
+      title: '版本号',
+      dataIndex: 'version',
+    },
+    {
+      title: '类别',
+      dataIndex: 'type',
+      valueEnum: {
+        ONLINE: { text: '线上版本', status: 'Processing' },
+        HISTORY: { text: '历史版本', status: 'Default' },
+      },
+    },
+    {
+      title: '变更描述',
+      dataIndex: 'changeDesc',
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+    },
+    {
+      title: '操作',
+      width: 150,
+      key: 'option',
+      valueType: 'option',
+      render: (_, record) => {
+        return [
+          <a
+            key="view"
+            onClick={() => {
+              goto(`/graph-definition/detail?type=view&graphServiceNo=${configId}&version=${record.version}`)
+            }}>
+            查看
+          </a>,
+          <a
+            key="edit"
+            onClick={() => {
+              goto(`/graph-definition/detail?type=edit&graphServiceNo=${configId}&version=${record.version}`)
+            }}>
+            编辑
+          </a>,
+        ]
+      },
+    },
+  ]
 
   /**
    * 保存
@@ -713,6 +766,31 @@ function Detail({ goto, query }) {
           </Space>
         </div>
       </ProForm>
+
+      {type === 'edit' && configId && (
+        <Card title="版本信息">
+          <ProTable
+            columns={versionColumns}
+            request={async (params, sorter, filter) => {
+              const relParams = {
+                configId: configId,
+                pageNo: params.current,
+                pageSize: params.pageSize,
+              }
+              return historyList(relParams)
+            }}
+            rowKey="version"
+            pagination={{
+              showQuickJumper: true,
+              defaultPageSize: 10,
+            }}
+            search={false}
+            dateFormatter="string"
+            headerTitle=""
+            toolBarRender={() => []}
+          />
+        </Card>
+      )}
     </div>
   )
 }
