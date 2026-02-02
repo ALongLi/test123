@@ -28,6 +28,16 @@ export default function GraphDataDetail(props) {
   const leafName = urlParams.get('leafName')
   const leafValue = urlParams.get('leafValue')
 
+  // 配置 message 的 z-index，确保在全屏模式下也能显示
+  useEffect(() => {
+    message.config({
+      top: 100,
+      duration: 2,
+      maxCount: 3,
+      getContainer: () => document.body,
+    })
+  }, [])
+
   useEffect(() => {
     if (configId && clusterId && leafName && leafValue) {
       fetchDetail()
@@ -173,6 +183,7 @@ export default function GraphDataDetail(props) {
       content: `确定要删除节点 "${nodeId}" 吗？`,
       okText: '确定',
       cancelText: '取消',
+      zIndex: 1000,
       onOk: async () => {
         try {
           const res = await deleteNode({
@@ -665,7 +676,7 @@ export default function GraphDataDetail(props) {
             left: 0,
             right: 0,
             bottom: 0,
-            zIndex: 9999,
+            zIndex: 999,
             background: '#fff',
             display: 'flex',
             flexDirection: 'column',
@@ -724,7 +735,9 @@ export default function GraphDataDetail(props) {
         onCancel={handleCancelMark}
         okText="确定"
         cancelText="取消"
-        width={500}>
+        width={500}
+        zIndex={1000}
+        maskStyle={{ zIndex: 1000 }}>
         <Form
           form={markForm}
           layout="vertical"
@@ -764,7 +777,9 @@ export default function GraphDataDetail(props) {
         onCancel={handleCancelUnmark}
         okText="确定"
         cancelText="取消"
-        width={500}>
+        width={500}
+        zIndex={1000}
+        maskStyle={{ zIndex: 1000 }}>
         <Form
           form={unmarkForm}
           layout="vertical"
