@@ -117,6 +117,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         'test.nse.fat78.qa.nt.ctripcorp.com',
         'risk.sgp.tripw.com',
         'localhost.nse.qa.nt.ctripcorp.com',
+        'test.nse.risk.ctripcorp.com',
         'risk.sgp.ctripcorp.com',
       ],
       // port: 8080, // 你需要定义的端口号
