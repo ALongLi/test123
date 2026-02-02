@@ -1,11 +1,11 @@
 import { Button, Card, Space, Table } from 'antd'
 import React, { useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { getConfigById } from '@/services/graph-config'
+import { getConfigById, getConfigHistoryById } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 
 function DetailView({ goto, query }) {
-  const { graphServiceNo } = query
+  const { graphServiceNo, version } = query
   const configId = graphServiceNo
   const [details, setDetails] = useState({})
 
@@ -36,14 +36,19 @@ function DetailView({ goto, query }) {
   // 初始化加载数据
   useEffect(() => {
     loadInitData()
-  }, [graphServiceNo])
+  }, [graphServiceNo, version])
 
   const loadInitData = async () => {
     if (configId) {
-      const res = await getConfigById(configId)
+      // 如果有 version 参数，调用历史版本接口，否则调用当前版本接口
+      const res = version 
+        ? await getConfigHistoryById(configId, version)
+        : await getConfigById(configId)
+      
       if (res.code === '0') {
         const detail = res.body || {}
-        const draftSnapshot = detail.draftSnapshot || {}
+        // 如果是历史版本，数据结构可能在 snapshot 字段中
+        const draftSnapshot = detail.snapshot || detail.draftSnapshot || {}
         
         // 处理配置信息数据
         const configData =
@@ -70,6 +75,8 @@ function DetailView({ goto, query }) {
         setDetails({
           ...detail,
           draftSnapshot,
+          // 如果是历史版本，保存版本号
+          version: version || detail.version,
         })
       }
     }
@@ -146,7 +153,16 @@ function DetailView({ goto, query }) {
               title: '备注',
               dataIndex: 'remark',
             },
-          ]}
+            version ? {
+              title: '版本号',
+              dataIndex: 'version',
+              render: () => version,
+            } : null,
+            version ? {
+              title: '变更描述',
+              dataIndex: 'comment',
+            } : null,
+          ].filter(Boolean)}
         />
       </Card>
 

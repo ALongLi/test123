@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-30 19:21:31
+ * @LastEditTime: 2026-02-02 21:16:10
  * @FilePath: \cloudweb\src\services\graph-config\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -81,15 +81,16 @@ export function deleteConfigById(param) {
 // 获取图配置
 export function getConfigById(configId) {
   return get({
-    url: `graphAdmin/config/get/${configId}`,
+    url: `graphAdmin/config/get/${configId}}`,
     showMsg: true,
   })
 }
 
-// 获取图历史配置
+// 获取图配置历史
 export function getConfigHistoryById(configId, version) {
   return get({
     url: `graphAdmin/config/get/${configId}/${version}`,
+    showMsg: true,
   })
 }
 

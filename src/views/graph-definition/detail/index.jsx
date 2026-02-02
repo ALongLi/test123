@@ -5,7 +5,7 @@ import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } fr
 import { EditableProTable } from '@ant-design/pro-table'
 import ProTable from '@ant-design/pro-table'
 
-import { saveConfig, getConfigById, historyList } from '@/services/graph-config'
+import { saveConfig, getConfigById,getConfigHistoryById, historyList } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 import { v4 as uuidv4 } from 'uuid'
 import debounce from 'lodash/debounce'
@@ -37,7 +37,7 @@ function Detail({ goto, query }) {
   const [editableForm] = Form.useForm()
   const [sampleForm] = Form.useForm()
 
-  const { type, graphServiceNo } = query
+  const { type, graphServiceNo, version } = query
   const configId = graphServiceNo
   const [details, setDetails] = useState({})
 
@@ -75,15 +75,20 @@ function Detail({ goto, query }) {
   // 初始化加载数据
   useEffect(() => {
     loadInitData()
-  }, [graphServiceNo])
+  }, [graphServiceNo, version])
 
   const loadInitData = async () => {
     // 如果是编辑模式，加载详情
     if (configId && type === 'edit') {
-      const res = await getConfigById(configId)
+      // 如果有 version 参数，调用历史版本接口，否则调用当前版本接口
+      const res = version 
+        ? await getConfigHistoryById(configId, version)
+        : await getConfigById(configId)
+      
       if (res.code === '0') {
         const detail = res.body || {}
-        const draftSnapshot = detail.draftSnapshot || {}
+        // 如果是历史版本，数据结构可能在 snapshot 字段中
+        const draftSnapshot = detail.snapshot || detail.draftSnapshot || {}
         
         // 处理配置信息数据
         // 页面内统一使用 boolean
