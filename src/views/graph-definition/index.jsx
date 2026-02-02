@@ -423,7 +423,12 @@ export default function Index(props) {
         if (res.code === '0') {
           message.success('删除成功')
           actionRef.current?.reload()
+        }else{
+          message.warning(res?.message || '删除失败,请稍后重试!!!')
         }
+      },
+      onCancel: () => {
+        message.warning('删除取消')
       },
     })
   }
@@ -458,8 +463,13 @@ export default function Index(props) {
         if (res.code === '0') {
           message.success('发布成功')
           actionRef.current?.reload()
+        }else{
+          message.warning(res?.message || '发布失败,请稍后重试!!!')
         }
       },
+      onCancel: () => {
+        message.warning('发布取消')
+      }
     })
   }
 
