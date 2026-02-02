@@ -468,7 +468,70 @@ export default function GraphDataDetail(props) {
       width,
       height,
       modes: {
-        default: ['drag-canvas', 'zoom-canvas', 'drag-node'],
+        default: [
+          'drag-canvas', 
+          'zoom-canvas', 
+          {
+            type: 'drag-node',
+            enableDelegate: false,
+            shouldBegin: () => {
+              // 允许开始拖拽
+              return true
+            },
+            shouldUpdate: (e) => {
+              // 在拖拽过程中检查是否超出边界
+              const { item } = e
+              if (!item) return true
+              
+              const model = item.getModel()
+              const { x, y } = model
+              
+              // 获取节点大小
+              const size = model.size || 80
+              const radius = size / 2
+              
+              // 计算边界（确保节点完全在容器内）
+              const minX = radius
+              const maxX = width - radius
+              const minY = radius
+              const maxY = height - radius
+              
+              // 检查是否在边界内
+              if (x < minX || x > maxX || y < minY || y > maxY) {
+                return false
+              }
+              
+              return true
+            },
+            shouldEnd: (e) => {
+              // 拖拽结束时再次检查并修正位置
+              const { item } = e
+              if (!item) return true
+              
+              const model = item.getModel()
+              let { x, y } = model
+              
+              // 获取节点大小
+              const size = model.size || 80
+              const radius = size / 2
+              
+              // 计算边界（确保节点完全在容器内）
+              const minX = radius
+              const maxX = width - radius
+              const minY = radius
+              const maxY = height - radius
+              
+              // 修正位置，确保在边界内
+              x = Math.max(minX, Math.min(maxX, x))
+              y = Math.max(minY, Math.min(maxY, y))
+              
+              // 更新节点位置
+              graph.updateItem(item, { x, y })
+              
+              return true
+            },
+          },
+        ],
       },
       layout: {
         type: 'dagre',
