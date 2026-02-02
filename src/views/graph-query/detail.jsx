@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { Card, Spin, message, Button, Table, Row, Col, Modal } from 'antd'
+import { Card, Spin, message, Button, Table, Row, Col, Modal, Select, Form } from 'antd'
 import { ArrowLeftOutlined, FullscreenOutlined, FullscreenExitOutlined } from '@ant-design/icons'
-import { getGraphDataDetail, deleteNode, markSample, deleteSample } from '@/services/graph-data'
+import { getGraphDataDetail, deleteNode,
+   markSample, deleteSample, queryLabelData } from '@/services/graph-data'
 import G6 from '@antv/g6'
 
 export default function GraphDataDetail(props) {
@@ -9,6 +10,13 @@ export default function GraphDataDetail(props) {
   const [loading, setLoading] = useState(false)
   const [detailData, setDetailData] = useState(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [labelList, setLabelList] = useState([])
+  const [markModalVisible, setMarkModalVisible] = useState(false)
+  const [unmarkModalVisible, setUnmarkModalVisible] = useState(false)
+  const [currentNodeId, setCurrentNodeId] = useState(null)
+  const [currentNodeValue, setCurrentNodeValue] = useState(null)
+  const [markForm] = Form.useForm()
+  const [unmarkForm] = Form.useForm()
   const graphRef = useRef(null)
   const containerRef = useRef(null)
   const fullscreenContainerRef = useRef(null)
@@ -23,10 +31,26 @@ export default function GraphDataDetail(props) {
   useEffect(() => {
     if (configId && clusterId && leafName && leafValue) {
       fetchDetail()
+      fetchLabelList()
     } else {
       message.error('缺少必要参数')
     }
   }, [configId, clusterId, leafName, leafValue])
+
+  // 获取标签列表
+  const fetchLabelList = async () => {
+    try {
+      const res = await queryLabelData(configId)
+      if (res.code === '0') {
+        setLabelList(res.body || [])
+      } else {
+        message.error(res.message || '获取标签列表失败')
+      }
+    } catch (error) {
+      console.error('获取标签列表失败:', error)
+      message.error('获取标签列表失败')
+    }
+  }
 
   const fetchDetail = async () => {
     setLoading(true)
@@ -165,63 +189,97 @@ export default function GraphDataDetail(props) {
   }
 
   // 处理标记节点
-  const handleMarkSample = (nodeId) => {
-    Modal.confirm({
-      title: '确认标记',
-      content: `确定要标记节点 "${nodeId}" 为样本节点吗？`,
-      okText: '确定',
-      cancelText: '取消',
-      onOk: async () => {
-        try {
-          const [leafName, leafValue] = nodeId.split(':')
-          const res = await markSample({
-            configId,
-            clusterId,
-            leafName,
-            leafValue,
-          })
-          if (res.code === '0') {
-            message.success('标记成功')
-            fetchDetail() // 重新获取数据
-          } else {
-            message.error(res.message || '标记失败')
-          }
-        } catch (error) {
-          console.error('标记节点失败:', error)
-          message.error('标记节点失败')
-        }
-      },
-    })
+  const handleMarkSample = (nodeId, nodeValue) => {
+    setCurrentNodeId(nodeId)
+    setCurrentNodeValue(nodeValue)
+    setMarkModalVisible(true)
+    markForm.resetFields()
+  }
+
+  // 确认标记节点
+  const handleConfirmMark = async () => {
+    try {
+      const values = await markForm.validateFields()
+      
+      const res = await markSample({
+        configId,
+        groupVertexId: currentNodeValue,
+        labels: values.labels, // 多选标签
+      })
+      
+      if (res.code === '0' || res.code === 0 || res.code === "000000") {
+        message.success('标记成功')
+        setMarkModalVisible(false)
+        markForm.resetFields()
+        fetchDetail() // 重新获取数据
+      } else {
+        message.error(res.message || '标记失败')
+      }
+    } catch (error) {
+      if (error.errorFields) {
+        // 表单验证失败
+        return
+      }
+      console.error('标记节点失败:', error)
+      message.error('标记节点失败')
+    }
+  }
+
+  // 取消标记弹窗
+  const handleCancelMark = () => {
+    setMarkModalVisible(false)
+    markForm.resetFields()
+    setCurrentNodeId(null)
+    setCurrentNodeValue(null)
   }
 
   // 处理取消标记
-  const handleDeleteSample = (nodeId) => {
-    Modal.confirm({
-      title: '确认取消标记',
-      content: `确定要取消节点 "${nodeId}" 的样本标记吗？`,
-      okText: '确定',
-      cancelText: '取消',
-      onOk: async () => {
-        try {
-          const [leafName, leafValue] = nodeId.split(':')
-          const res = await deleteSample({
-            configId,
-            clusterId,
-            leafName,
-            leafValue,
-          })
-          if (res.code === '0') {
-            message.success('取消标记成功')
-            fetchDetail() // 重新获取数据
-          } else {
-            message.error(res.message || '取消标记失败')
-          }
-        } catch (error) {
-          console.error('取消标记失败:', error)
-          message.error('取消标记失败')
-        }
-      },
-    })
+  const handleDeleteSample = (nodeId, nodeValue) => {
+    setCurrentNodeId(nodeId)
+    setCurrentNodeValue(nodeValue)
+    setUnmarkModalVisible(true)
+    unmarkForm.resetFields()
+  }
+
+  // 确认取消标记
+  const handleConfirmUnmark = async () => {
+    try {
+      const values = await unmarkForm.validateFields()
+      
+      const res = await deleteSample({
+        configId,
+        requests: [
+          {
+            groupVertexId: currentNodeValue,
+            labels: values.labels, // 多选要取消的标签
+          },
+        ],
+      })
+      
+      if (res.code === '0' || res.code === 0 || res.code === "000000") {
+        message.success('取消标记成功')
+        setUnmarkModalVisible(false)
+        unmarkForm.resetFields()
+        fetchDetail() // 重新获取数据
+      } else {
+        message.error(res.message || '取消标记失败')
+      }
+    } catch (error) {
+      if (error.errorFields) {
+        // 表单验证失败
+        return
+      }
+      console.error('取消标记失败:', error)
+      message.error('取消标记失败')
+    }
+  }
+
+  // 取消取消标记弹窗
+  const handleCancelUnmark = () => {
+    setUnmarkModalVisible(false)
+    unmarkForm.resetFields()
+    setCurrentNodeId(null)
+    setCurrentNodeValue(null)
   }
 
   // 渲染关联介质图
@@ -360,17 +418,19 @@ export default function GraphDataDetail(props) {
       },
       handleMenuClick(target, item) {
         const action = target.getAttribute('data-action')
-        const nodeId = item.getModel().id
+        const model = item.getModel()
+        const nodeId = model.id
+        const nodeValue = model.id // 节点的 value 值就是 id
         
         switch (action) {
           case 'delete':
             handleDeleteNode(nodeId)
             break
           case 'mark':
-            handleMarkSample(nodeId)
+            handleMarkSample(nodeId, nodeValue)
             break
           case 'unmark':
-            handleDeleteSample(nodeId)
+            handleDeleteSample(nodeId, nodeValue)
             break
           default:
             break
@@ -649,6 +709,86 @@ export default function GraphDataDetail(props) {
           </div>
         </div>
       )}
+
+      {/* 标记节点弹窗 */}
+      <Modal
+        title="标记样本节点"
+        open={markModalVisible}
+        onOk={handleConfirmMark}
+        onCancel={handleCancelMark}
+        okText="确定"
+        cancelText="取消"
+        width={500}>
+        <Form
+          form={markForm}
+          layout="vertical"
+          style={{ marginTop: '20px' }}>
+          <Form.Item
+            label="节点ID"
+            style={{ marginBottom: '16px' }}>
+            <span style={{ color: '#666' }}>{currentNodeId}</span>
+          </Form.Item>
+          <Form.Item
+            name="labels"
+            label="选择标签"
+            rules={[{ required: true, message: '请选择标签' }]}
+            style={{ marginBottom: '16px' }}>
+            <Select
+              mode="multiple"
+              placeholder="请选择需要标记的标签（可多选）"
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              options={labelList.map((label) => ({
+                label: label.name || label,
+                value: label.name || label,
+              }))}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* 取消标记弹窗 */}
+      <Modal
+        title="取消样本标记"
+        open={unmarkModalVisible}
+        onOk={handleConfirmUnmark}
+        onCancel={handleCancelUnmark}
+        okText="确定"
+        cancelText="取消"
+        width={500}>
+        <Form
+          form={unmarkForm}
+          layout="vertical"
+          style={{ marginTop: '20px' }}>
+          <Form.Item
+            label="节点ID"
+            style={{ marginBottom: '16px' }}>
+            <span style={{ color: '#666' }}>{currentNodeId}</span>
+          </Form.Item>
+          <Form.Item
+            name="labels"
+            label="选择要取消的标签"
+            rules={[{ required: true, message: '请选择要取消的标签' }]}
+            style={{ marginBottom: '16px' }}>
+            <Select
+              mode="multiple"
+              placeholder="请选择要取消标记的标签（可多选）"
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              options={labelList.map((label) => ({
+                label: label.name || label,
+                value: label.name || label,
+              }))}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
     </>
   )
 }

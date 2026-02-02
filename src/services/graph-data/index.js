@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-01-27 15:30:39
+ * @LastEditTime: 2026-02-02 21:39:21
  * @FilePath: \cloudweb\src\services\graph-data\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -35,10 +35,9 @@ export function getOperatorsGroupByDataType() {
 
 // 查询此configId下，所有标签数据
 // 根据configId查询标签数据
-export function queryLabelData(data) {
+export function queryLabelData(configId) {
   return get({
-    url: 'graphAdmin/config/getTags',
-    data,
+    url: 'graphAdmin/config/getTags?configId='+configId,
   })
 }
 
