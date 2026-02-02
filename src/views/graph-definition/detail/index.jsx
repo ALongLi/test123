@@ -102,8 +102,19 @@ function Detail({ goto, query }) {
         )
         
         // 处理样本信息数据
-        const sampleData = draftSnapshot.labels?.map((item) => ({ ...item, id: uuidv4() })) || []
+        const sampleData = draftSnapshot.labels?.map((item) => ({ 
+          ...item, 
+          // 使用原始id作为表格rowKey，如果没有则生成新的
+          tableId: item.id || uuidv4()
+        })) || []
         setSampleDataSource(sampleData)
+        // 同步 sampleForm，保证编辑态展示一致
+        sampleForm.setFieldsValue(
+          sampleData.reduce((acc, item) => {
+            acc[item.tableId] = item
+            return acc
+          }, {})
+        )
 
         // 处理团id数据
         if (detail.cluster) {
@@ -314,7 +325,7 @@ function Detail({ goto, query }) {
       width: 150,
       render: (text, record, _, action) => {
         // 判断当前行是否处于编辑状态
-        const isEditing = sampleEditableKeys.includes(record.id)
+        const isEditing = sampleEditableKeys.includes(record.tableId)
 
         // 编辑态：操作列按钮交给 editable.actionRender 处理，这里不渲染，避免冲突
         if (isEditing) return null
@@ -324,7 +335,7 @@ function Detail({ goto, query }) {
           <a
             key="editable"
             onClick={() => {
-              action?.startEditable?.(record.id)
+              action?.startEditable?.(record.tableId)
             }}>
             编辑
           </a>,
@@ -341,9 +352,9 @@ function Detail({ goto, query }) {
   }
 
   const handleSampleCancel = (key, row, originRow) => {
-    const { id } = originRow
-    if (!id || id === key) {
-      setSampleDataSource(sampleDataSource.filter((item) => item.id !== key))
+    const { tableId } = originRow
+    if (!tableId || tableId === key) {
+      setSampleDataSource(sampleDataSource.filter((item) => item.tableId !== key))
     }
   }
 
@@ -557,7 +568,7 @@ function Detail({ goto, query }) {
                   span: 20,
                 }}>
                 <EditableProTable
-                  rowKey="id"
+                  rowKey="tableId"
                   columns={sampleColumns}
                   value={sampleDataSource}
                   onChange={setSampleDataSource}
@@ -565,7 +576,7 @@ function Detail({ goto, query }) {
                     position: 'bottom',
                     newRecordType: 'dataSource',
                     // 新增行：默认进入编辑态（EditableProTable 默认行为）
-                    record: () => ({ id: uuidv4(), enabled: true }),
+                    record: () => ({ tableId: uuidv4() }),
                     creatorButtonText: '添加一行样本',
                   }}
                   editable={{
@@ -586,13 +597,13 @@ function Detail({ goto, query }) {
                         <a
                           key="delete"
                           onClick={() => {
-                            const filterData = sampleDataSource.filter((item) => item.id !== row.id)
+                            const filterData = sampleDataSource.filter((item) => item.tableId !== row.tableId)
                             setSampleDataSource(filterData)
                             form.setFieldsValue({
-                              samples: filterData,
+                              labels: filterData,
                             })
                             setSampleEditableRowKeys(
-                              sampleEditableKeys.filter((key) => key !== row.id)
+                              sampleEditableKeys.filter((key) => key !== row.tableId)
                             )
                           }}>
                           删除
