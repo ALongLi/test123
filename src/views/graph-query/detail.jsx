@@ -52,8 +52,10 @@ export default function GraphDataDetail(props) {
     }
   }
 
-  const fetchDetail = async () => {
-    setLoading(true)
+  const fetchDetail = async (onlyUpdateGraph = false) => {
+    if (!onlyUpdateGraph) {
+      setLoading(true)
+    }
     try {
       const res = await getGraphDataDetail({
         configId,
@@ -63,6 +65,10 @@ export default function GraphDataDetail(props) {
       })
       if (res.code === '0') {
         setDetailData(res.body)
+        // 如果只更新图谱，需要手动触发重新渲染
+        if (onlyUpdateGraph) {
+          // 数据更新后会自动触发 useEffect 重新渲染图谱
+        }
       } else {
         message.error(res.message || '获取详情失败')
       }
@@ -70,7 +76,9 @@ export default function GraphDataDetail(props) {
       console.error('获取详情失败:', error)
       message.error('获取详情失败')
     } finally {
-      setLoading(false)
+      if (!onlyUpdateGraph) {
+        setLoading(false)
+      }
     }
   }
 
@@ -159,7 +167,7 @@ export default function GraphDataDetail(props) {
   }, [isFullscreen])
 
   // 处理删除节点
-  const handleDeleteNode = (nodeId) => {
+  const handleDeleteNode = (nodeId, nodeValue) => {
     Modal.confirm({
       title: '确认删除',
       content: `确定要删除节点 "${nodeId}" 吗？`,
@@ -167,16 +175,14 @@ export default function GraphDataDetail(props) {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const [leafName, leafValue] = nodeId.split(':')
           const res = await deleteNode({
             configId,
-            clusterId,
-            leafName,
-            leafValue,
+            vertexIds: [nodeValue], // 使用节点的 value 值
           })
           if (res.code === '0') {
             message.success('删除成功')
-            fetchDetail() // 重新获取数据
+            // 只更新关联介质图区域
+            fetchDetail(true)
           } else {
             message.error(res.message || '删除失败')
           }
@@ -424,7 +430,7 @@ export default function GraphDataDetail(props) {
         
         switch (action) {
           case 'delete':
-            handleDeleteNode(nodeId)
+            handleDeleteNode(nodeId, nodeValue)
             break
           case 'mark':
             handleMarkSample(nodeId, nodeValue)
