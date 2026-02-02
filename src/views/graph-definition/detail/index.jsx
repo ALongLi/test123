@@ -364,27 +364,33 @@ function Detail({ goto, query }) {
   const versionColumns = [
     {
       title: '版本号',
-      dataIndex: 'version',
+      dataIndex: ['snapshotId', 'version'],
+      render: (val) => val || '-',
     },
     {
-      title: '类别',
-      dataIndex: 'type',
+      title: '状态',
+      dataIndex: 'status',
       valueEnum: {
-        ONLINE: { text: '线上版本', status: 'Processing' },
-        HISTORY: { text: '历史版本', status: 'Default' },
+        RELEASE: { text: '已发布', status: 'Success' },
+        DRAFT: { text: '草稿', status: 'Default' },
       },
     },
     {
       title: '变更描述',
-      dataIndex: 'changeDesc',
+      dataIndex: 'comment',
+      ellipsis: true,
     },
     {
-      title: '更新人',
-      dataIndex: 'updateUserName',
+      title: '创建人',
+      dataIndex: 'createdByUserName',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createdAt',
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updatedAt',
     },
     {
       title: '操作',
@@ -392,20 +398,14 @@ function Detail({ goto, query }) {
       key: 'option',
       valueType: 'option',
       render: (_, record) => {
+        const version = record?.snapshotId?.version
         return [
           <a
             key="view"
             onClick={() => {
-              goto(`/graph-definition/detail?type=view&graphServiceNo=${configId}&version=${record.version}`)
+              goto(`/graph-config-service/definition/detailsView?type=view&graphServiceNo=${configId}&version=${version}`)
             }}>
             查看
-          </a>,
-          <a
-            key="edit"
-            onClick={() => {
-              goto(`/graph-definition/detail?type=edit&graphServiceNo=${configId}&version=${record.version}`)
-            }}>
-            编辑
           </a>,
         ]
       },
@@ -771,15 +771,20 @@ function Detail({ goto, query }) {
         <Card title="版本信息">
           <ProTable
             columns={versionColumns}
-            request={async (params, sorter, filter) => {
+            request={async (params) => {
               const relParams = {
                 configId: configId,
                 pageNo: params.current,
                 pageSize: params.pageSize,
               }
-              return historyList(relParams)
+              const { body } = await historyList(relParams)
+              return {
+                data: body || [],
+                success: true,
+               
+              }
             }}
-            rowKey="version"
+            rowKey="id"
             pagination={{
               showQuickJumper: true,
               defaultPageSize: 10,
