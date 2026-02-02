@@ -108,7 +108,7 @@ function ManualEntry({ goto }) {
       ],
     }
     const res = await importData(params)
-    if (res?.code === '0' || res?.code === 0) {
+    if (res?.code == '0' || res?.code == 0 || res?.code == "000000") {
       message.success(res?.message || '录入成功')
       goto('/graph-config-service/query')
       return true
