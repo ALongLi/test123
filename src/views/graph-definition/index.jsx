@@ -456,15 +456,22 @@ export default function Index(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async () => {
-        const res = await publishConfig({ 
-          configId: record.configId,
-          comment: comment || ''
-        })
-        if (res.code === '0') {
-          message.success('发布成功')
-          actionRef.current?.reload()
-        }else{
-          message.warning(res?.message || '发布失败,请稍后重试!!!')
+        const hide = message.loading('正在发布中,请稍后...', 0)
+        try {
+          const res = await publishConfig({ 
+            configId: record.configId,
+            comment: comment || ''
+          })
+          hide()
+          if (res.code === '0') {
+            message.success('发布成功')
+            actionRef.current?.reload()
+          }else{
+            message.warning(res?.message || '发布失败,请稍后重试!!!')
+          }
+        } catch (error) {
+          hide()
+          message.error('发布失败,请稍后重试!!!')
         }
       },
       onCancel: () => {
