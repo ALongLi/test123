@@ -1,9 +1,8 @@
-import { Button, Card, Col, Row, Space, Table, Descriptions } from 'antd'
+import { Button, Card, Space, Table } from 'antd'
 import React, { useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { getConfigById } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
-import styles from './index.module.scss'
 
 function DetailView({ goto, query }) {
   const { graphServiceNo } = query
@@ -123,12 +122,13 @@ function DetailView({ goto, query }) {
   ]
 
   return (
-    <div className={styles.graphDetails}>
+    <div className="con-bg">
       <Card title="基础信息">
         <ProDescriptions
+          title=""
           column={1}
           labelStyle={{
-            width: '150px',
+            width: '120px',
             justifyContent: 'flex-end',
           }}
           dataSource={details}
@@ -136,6 +136,7 @@ function DetailView({ goto, query }) {
             {
               title: '图配置名称',
               dataIndex: ['configId', 'configId'],
+              copyable: true,
             },
             {
               title: '图配置描述',
@@ -150,70 +151,61 @@ function DetailView({ goto, query }) {
       </Card>
 
       <Card title="配置信息" style={{ marginTop: '20px' }}>
-        <Row>
-          <Col span={24}>
-            <Descriptions
-              labelStyle={{
-                width: '150px',
-                justifyContent: 'flex-end',
-              }}
-              column={1}
-              title="介质配置"
-            />
-            <Table
-              rowKey="id"
-              columns={columns}
-              dataSource={dataSource}
-              pagination={false}
-              style={{ marginBottom: '20px' }}
-            />
-          </Col>
+        <ProDescriptions
+          title="介质配置"
+          column={1}
+          labelStyle={{
+            width: '120px',
+            justifyContent: 'flex-end',
+          }}
+        />
+        <Table
+          rowKey="id"
+          columns={columns}
+          dataSource={dataSource}
+          pagination={false}
+          style={{ marginBottom: '20px' }}
+        />
 
-          <Col span={24}>
-            <Descriptions
-              labelStyle={{
-                width: '150px',
-                justifyContent: 'flex-end',
-              }}
-              column={1}
-              title="团id"
-            />
-            <Table
-              columns={clusterColumns}
-              dataSource={[clusterData]}
-              pagination={false}
-              rowKey="clusterName"
-            />
-          </Col>
-        </Row>
+        <ProDescriptions
+          title="团id"
+          column={1}
+          labelStyle={{
+            width: '120px',
+            justifyContent: 'flex-end',
+          }}
+        />
+        <Table
+          columns={clusterColumns}
+          dataSource={[clusterData]}
+          pagination={false}
+          rowKey="clusterName"
+        />
       </Card>
 
       <Card title="样本信息" style={{ marginTop: '20px' }}>
-        <Row>
-          <Col span={24}>
-            <Descriptions
-              labelStyle={{
-                width: '150px',
-                justifyContent: 'flex-end',
-              }}
-              column={1}
-              title="样本配置"
-            />
-            <Table
-              rowKey="id"
-              columns={sampleColumns}
-              dataSource={sampleDataSource}
-              pagination={false}
-            />
-          </Col>
-        </Row>
-      </Card>
-
-      <Card title="有效期设置" style={{ marginTop: '20px' }}>
         <ProDescriptions
+          title="样本配置"
           column={1}
           labelStyle={{
-            width: '150px',
+            width: '120px',
+            justifyContent: 'flex-end',
+          }}
+        />
+        <Table
+          rowKey="id"
+          columns={sampleColumns}
+          dataSource={sampleDataSource}
+          pagination={false}
+        />
+      </Card>
+
+      <Card title="有效期设置" style={{ marginTop: '20px', marginBottom: '20px' }}>
+        <ProDescriptions
+          title=""
+          column={1}
+          labelStyle={{
+            width: '120px',
             justifyContent: 'flex-end',
           }}
           dataSource={details.draftSnapshot || {}}
@@ -248,12 +240,12 @@ function DetailView({ goto, query }) {
         />
       </Card>
 
-      <div className={styles.graphDetails_footer}>
-        <div className={styles.graphDetails_footer_left}></div>
+      <div className="details_footer">
         <Space size={'large'}>
           <Button
+            type="primary"
             onClick={() => {
-              goto('/graph-definition')
+              goto('/graph-config-service/definition')
             }}>
             返回列表页
           </Button>
