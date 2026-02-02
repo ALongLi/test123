@@ -81,7 +81,7 @@ export function deleteConfigById(param) {
 // 获取图配置
 export function getConfigById(configId) {
   return get({
-    url: `graphAdmin/config/get/${configId}}`,
+    url: `graphAdmin/config/get/${configId}`,
     showMsg: true,
   })
 }

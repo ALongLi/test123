@@ -41,7 +41,7 @@ function DetailView({ goto, query }) {
   const loadInitData = async () => {
     if (configId) {
       // 如果有 version 参数，调用历史版本接口，否则调用当前版本接口
-      const res = version 
+      const res = version
         ? await getConfigHistoryById(configId, version)
         : await getConfigById(configId)
       
