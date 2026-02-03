@@ -128,188 +128,14 @@ export default function Index(props) {
       hideInSearch: false,
     },
     {
-      title: '介质',
-      dataIndex: 'customCondition',
-      valueType: 'select',
+      title: '介质名称',
+      dataIndex: 'name',
+      width: 200,
+      ellipsis: true,
+      hideInSearch: false,
       hideInTable: true,
-      colSize: 24,
-      renderFormItem: () => {
-        // 如果没有输入图配置服务编号,显示提示
-        if (!currentConfigId) {
-          return <div style={{ color: '#999', fontSize: '12px' }}>请输入图配置编号</div>
-        }
-
-        // 如果没有介质列表,显示加载或空状态
-        if (verticesList.length === 0) {
-          return <div style={{ color: '#999', fontSize: '12px' }}>暂无介质数据</div>
-        }
-
-        // 渲染介质列表
-        return (
-          <div style={{ width: '100%' }}>
-            <div style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Select
-                  placeholder="请选择介质字段"
-                  style={{ flex: 1, maxWidth: '600px' }}
-                  options={verticesList.map((vertex, idx) => ({
-                    label: vertex.type ? `${vertex.name}(${vertex.type})` : vertex.name,
-                    value: vertex.name,
-                    key: `${vertex.name}-${idx}`
-                  }))}
-                  showSearch
-                  allowClear
-                  mode="multiple"
-                  maxTagCount="responsive"
-                  value={customConditions.filter(c => c.field).map(c => c.field)}
-                  onChange={(values) => {
-                    if (values.length === 0) {
-                      setCustomConditions([{ field: '', operator: '', value: '' }])
-                    } else {
-                      // 默认使用 string 类型的第一个运算符
-                      const stringOperators = dataTypeOperatorsMap.string || []
-                      const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
-                      const newConditions = values.map(value => {
-                        const existing = customConditions.find(c => c.field === value)
-                        return existing || { field: value, operator: defaultOperator, value: '' }
-                      })
-                      setCustomConditions(newConditions)
-                    }
-                  }}
-                />
-                <Button
-                  type="link"
-                  size="small"
-                  onClick={handleSelectAll}
-                  style={{
-                    padding: '4px 8px',
-                    height: 'auto',
-                    fontSize: '12px',
-                    whiteSpace: 'nowrap',
-                  }}>
-                  全选
-                </Button>
-                <Button
-                  type="link"
-                  size="small"
-                  onClick={handleClearAll}
-                  style={{
-                    padding: '4px 8px',
-                    height: 'auto',
-                    fontSize: '12px',
-                    whiteSpace: 'nowrap',
-                  }}>
-                  清空
-                </Button>
-                <span style={{ fontSize: '12px', color: '#8c8c8c', whiteSpace: 'nowrap' }}>
-                  {customConditions.filter(c => c.field).length}/{verticesList.length}
-                </span>
-              </div>
-            </div>
-            <div
-              className="custom-conditions-container"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 350px))',
-                gap: '16px',
-                maxWidth: '100%',
-              }}>
-              {customConditions.filter(c => c.field).map((condition, index) => (
-                <div
-                  key={condition.field}
-                  style={{
-                    padding: '6px 16px',
-                    border: '1px solid #e8e8e8',
-                    borderRadius: '8px',
-                    backgroundColor: '#ffffff',
-                    position: 'relative',
-                    minHeight: '80px',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
-                    transition: 'all 0.3s ease',
-                    borderLeft: '4px solid #1890ff',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.12)'
-                    e.currentTarget.style.transform = 'translateY(-2px)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.06)'
-                    e.currentTarget.style.transform = 'translateY(0)'
-                  }}>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '8px',
-                      right: '8px',
-                      cursor: 'pointer',
-                      fontSize: '14px',
-                      color: '#bfbfbf',
-                      width: '24px',
-                      height: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: '50%',
-                      transition: 'all 0.2s ease',
-                      backgroundColor: '#f5f5f5',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.target.style.backgroundColor = '#ff4d4f'
-                      e.target.style.color = '#fff'
-                      e.target.style.transform = 'scale(1.1)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.target.style.backgroundColor = '#f5f5f5'
-                      e.target.style.color = '#bfbfbf'
-                      e.target.style.transform = 'scale(1)'
-                    }}
-                    onClick={() => {
-                      const newConditions = customConditions.filter((_, i) => i !== index)
-                      setCustomConditions(newConditions.length > 0 ? newConditions : [{ field: '', operator: '', value: '' }])
-                    }}>
-                    ×
-                  </div>
-                  <div
-                    style={{
-                      marginBottom: '12px',
-                      fontWeight: '600',
-                      paddingRight: '32px',
-                      fontSize: '14px',
-                      color: '#262626',
-                      lineHeight: '1.4',
-                    }}>
-                    {condition.field}
-                  </div>
-                  <Space.Compact style={{ width: '100%' }}>
-                    <Select
-                      placeholder="操作符"
-                      style={{
-                        width: '35%',
-                        borderRadius: '6px 0 0 6px',
-                      }}
-                      value={condition.operator}
-                      onChange={(value) => handleConditionChange(index, 'operator', value)}
-                      options={dataTypeOperatorsMap.string || []}
-                      fieldNames={{ label: 'name', value: 'code' }}
-                    />
-                    <Input
-                      placeholder="值"
-                      style={{
-                        width: '65%',
-                        borderRadius: '0 6px 6px 0',
-                      }}
-                      allowClear
-                      value={condition.value}
-                      onChange={(e) => handleConditionChange(index, 'value', e.target.value)}
-                    />
-                  </Space.Compact>
-                </div>
-              ))}
-            </div>
-          </div>
-        )
-      }
     },
+ 
     {
       title: '状态',
       dataIndex: 'status',
@@ -392,17 +218,7 @@ export default function Index(props) {
             </LinkButton>
           )
         }
-        if (isCanOption(roles, ['B00000074'])) {
-          arr.push(
-            <CommonShoping
-              record={record}
-              key="shopping"
-              ruleCartType={'GRAPH_CONFIG'}
-              reload={reload}
-              ruleNo={record?.configId}
-            />
-          )
-        }
+       
         return arr
       },
     },
@@ -494,38 +310,6 @@ export default function Index(props) {
     })
   }
 
-  /**
-   * 批量添加到待验证清单
-   */
-  const handleBatchAddRelease = async () => {
-    const param = selectedRowKeys.map((item) => {
-      return {
-        ruleCartType: 'GRAPH_CONFIG',
-        ruleNo: item,
-      }
-    })
-    Modal.confirm({
-      title: '确认批量添加到待验证清单吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await batchAddRelease(param)
-        if (res.code === '0') {
-          message.success(`批量添加到待验证清单成功${res.body}`)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else {
-          close()
-        }
-      },
-    })
-  }
 
 
   /**
@@ -707,16 +491,7 @@ export default function Index(props) {
               </Button>
             )
           }
-          // if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
-          //   arr.push(
-          //     <Button
-          //       key="add"
-          //       disabled={selectedRowKeys.length === 0}
-          //       onClick={handleBatchAddRelease}>
-          //       批量添加到待验证清单
-          //     </Button>
-          //   )
-          // }
+         
           return arr
         }}
         options={{

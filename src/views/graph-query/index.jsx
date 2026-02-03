@@ -604,7 +604,7 @@ export default function Index(props) {
             if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
               arr.push(
                 <Button
-                  icon={<PlusOutlined />}
+                  
                   key="manual-entry"
                   type="primary"
                   onClick={() => {
