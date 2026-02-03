@@ -351,6 +351,7 @@ export default function GraphDataDetail(props) {
       id: `edge-${index}`,
       source: edge.source,
       target: edge.target,
+      label: edge.edgeName || '', // 显示边的类型名称
       type: 'line',
       style: {
         stroke: '#333',
@@ -358,6 +359,21 @@ export default function GraphDataDetail(props) {
         endArrow: {
           path: G6.Arrow.triangle(8, 10, 0),
           fill: '#333',
+        },
+      },
+      labelCfg: {
+        autoRotate: true, // 标签自动旋转，与边保持平行
+        refY: 0,
+        refX: 0,
+        style: {
+          fill: '#666',
+          fontSize: 12,
+          fontWeight: 500,
+          background: {
+            fill: '#fff',
+            padding: [2, 4, 2, 4],
+            radius: 2,
+          },
         },
       },
     }))
