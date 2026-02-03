@@ -430,28 +430,40 @@ function Detail({ goto, query }) {
       return
     }
 
+    // 构建 draftSnapshot 对象
+    const draftSnapshot = {
+      vertices: (dataSource || []).map((item) => ({
+        id: uuidv4(),
+        name: item.name,
+        type: item.isVertex ? 'GROUP' : 'ELEMENT',
+        desc: item.desc || '',
+      })),
+      labels: (sampleDataSource || []).map((item) => ({
+        id: uuidv4(),
+        name: item.name || '',
+        desc: item.desc || '',
+      })),
+      status: true,
+      evictionPolicy: values.evictionPolicy || '',
+    }
+
+    // 根据有效期类型决定是否添加相关字段
+    if (values.evictionPolicy === 'CUSTOMIZE') {
+      // 自定义有效期时，添加 ttlDay 和 timeFieldType
+      draftSnapshot.ttlDay = values.ttlDay || 0
+      draftSnapshot.timeFieldType = values.timeFieldType || ''
+      
+      // 只有当 timeFieldType 为 CUSTOMIZE 时才添加 timeField
+      if (values.timeFieldType === 'CUSTOMIZE') {
+        draftSnapshot.timeField = values.timeField || ''
+      }
+    }
+
     const params = {
       configId: {
         configId: values.configId,
       },
-      draftSnapshot: {
-        vertices: (dataSource || []).map((item) => ({
-          id: uuidv4(),
-          name: item.name,
-          type: item.isVertex ? 'GROUP' : 'ELEMENT',
-          desc: item.desc || '',
-        })),
-        labels: (sampleDataSource || []).map((item) => ({
-          id: uuidv4(),
-          name: item.name || '',
-          desc: item.desc || '',
-        })),
-        status: true,
-        evictionPolicy: values.evictionPolicy || '',
-        ttlDay: values.ttlDay || 0,
-        timeFieldType: values.timeFieldType || '',
-        timeField: values.timeField || '',
-      },
+      draftSnapshot,
       desc: values.desc || '',
       remark: values.remark || '',
     }
