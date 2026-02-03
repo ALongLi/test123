@@ -441,19 +441,33 @@ export default function Index(props) {
     Modal.confirm({
       title: '发布图配置',
       icon: <ExclamationCircleOutlined />,
+      width: 480,
       content: (
-        <div>
-          <p>确认发布图配置&quot;{record.configId}&quot;吗？</p>
+        <div style={{ marginTop: 16 }}>
+          <div style={{ 
+            marginBottom: 16, 
+            fontSize: 14, 
+            color: 'rgba(0, 0, 0, 0.85)',
+            lineHeight: '22px'
+          }}>
+            确认发布图配置 <strong>{record.configId}</strong> 吗？
+          </div>
+          <div style={{ marginBottom: 8, fontSize: 14, color: 'rgba(0, 0, 0, 0.65)' }}>
+            发布备注（选填）
+          </div>
           <Input.TextArea
-            placeholder="请输入发布备注（非必填）"
+            placeholder="请输入发布备注信息"
             rows={4}
+            maxLength={200}
+            showCount
             onChange={(e) => {
               comment = e.target.value
             }}
+            style={{ resize: 'none' }}
           />
         </div>
       ),
-      okText: '确认',
+      okText: '确认发布',
       cancelText: '取消',
       onOk: async () => {
         const hide = message.loading('正在发布中,请稍后...', 0)
