@@ -1,7 +1,8 @@
 import { Button, Card, Space, Table } from 'antd'
 import React, { useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { getConfigById, getConfigHistoryById } from '@/services/graph-config'
+import ProTable from '@ant-design/pro-table'
+import { getConfigById, getConfigHistoryById, historyList } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 
 function DetailView({ goto, query }) {
@@ -127,6 +128,58 @@ function DetailView({ goto, query }) {
     {
       title: '样本标签描述',
       dataIndex: 'desc',
+    },
+  ]
+
+  // 版本信息列的定义
+  const versionColumns = [
+    {
+      title: '版本号',
+      dataIndex: ['snapshotId', 'version'],
+      render: (val) => val || '-',
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      valueEnum: {
+        RELEASE: { text: '已发布', status: 'Success' },
+        DRAFT: { text: '草稿', status: 'Default' },
+      },
+    },
+    {
+      title: '变更描述',
+      dataIndex: 'comment',
+      ellipsis: true,
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createdByUserName',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createdAt',
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updatedAt',
+    },
+    {
+      title: '操作',
+      width: 150,
+      key: 'option',
+      valueType: 'option',
+      render: (_, record) => {
+        const versionNum = record?.snapshotId?.version
+        return [
+          <a
+            key="view"
+            onClick={() => {
+              goto(`/graph-config-service/definition/detailsView?type=view&graphServiceNo=${configId}&version=${versionNum}`)
+            }}>
+            查看
+          </a>,
+        ]
+      },
     },
   ]
 
@@ -269,6 +322,35 @@ function DetailView({ goto, query }) {
           </Button>
         </Space>
       </div>
+
+      {!version && configId && (
+        <Card title="版本信息">
+          <ProTable
+            columns={versionColumns}
+            request={async (params) => {
+              const relParams = {
+                configId: configId,
+                pageNo: params.current,
+                pageSize: params.pageSize,
+              }
+              const { body } = await historyList(relParams)
+              return {
+                data: body || [],
+                success: true,
+              }
+            }}
+            rowKey="id"
+            pagination={{
+              showQuickJumper: true,
+              defaultPageSize: 10,
+            }}
+            search={false}
+            dateFormatter="string"
+            headerTitle=""
+            toolBarRender={() => []}
+          />
+        </Card>
+      )}
     </div>
   )
 }
