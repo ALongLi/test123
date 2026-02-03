@@ -47,19 +47,21 @@ function DetailView({ goto, query }) {
       
       if (res.code === '0') {
         const detail = res.body || {}
+        
+        // 优先取 onlineSnapshot，当 onlineSnapshot 为 null 或空时才取 draftSnapshot
         // 如果是历史版本，数据结构可能在 snapshot 字段中
-        const draftSnapshot = detail.snapshot || detail.draftSnapshot || {}
+        const snapshot = detail.onlineSnapshot || detail.snapshot || detail.draftSnapshot || {}
         
         // 处理配置信息数据
         const configData =
-          draftSnapshot.vertices?.map((item) => ({
+          snapshot.vertices?.map((item) => ({
             ...item,
             isVertex: item?.type === 'GROUP',
           })) || []
         setDataSource(configData)
         
         // 处理样本信息数据
-        const sampleData = draftSnapshot.labels?.map((item) => ({ 
+        const sampleData = snapshot.labels?.map((item) => ({ 
           ...item, 
         })) || []
         setSampleDataSource(sampleData)
@@ -74,7 +76,7 @@ function DetailView({ goto, query }) {
 
         setDetails({
           ...detail,
-          draftSnapshot,
+          draftSnapshot: snapshot,
           // 如果是历史版本，保存版本号
           version: version || detail.version,
         })
