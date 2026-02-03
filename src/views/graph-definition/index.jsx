@@ -620,10 +620,10 @@ export default function Index(props) {
             configId: params.configId?.trim(),
             desc: params.desc?.trim(),
             page: {
-              
-            },
-            pageSize: params.pageSize || 20,
+              pageSize: params.pageSize || 20,
               pageNo: params.current ? params.current  : 1,
+            },
+           
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
