@@ -317,20 +317,30 @@ export default function GraphDataDetail(props) {
     // 转换节点数据
     const nodes = detailData.nodes.map((node) => {
       const [type, id] = node.value.split(':')
+      
       return {
         id: node.value,
         label: `${type}\n${id}`,
         type: node.type,
+        size: 120, // 增大节点尺寸以容纳更多文字
         style: {
           fill: node.type === 'GROUP' ? '#E57368' : '#C9B5E0',
           stroke: node.type === 'GROUP' ? '#C94A3E' : '#A593C0',
-          lineWidth: 2,
+          lineWidth: 2.5,
+          shadowColor: 'rgba(0, 0, 0, 0.1)',
+          shadowBlur: 6,
         },
         labelCfg: {
+          position: 'center',
           style: {
             fill: node.type === 'GROUP' ? '#fff' : '#333',
-            fontSize: 14,
+            fontSize: 16,
             fontWeight: 500,
+            lineHeight: 16,
+            textAlign: 'center',
+            textBaseline: 'middle',
+            wordWrap: true,
+            wordWrapWidth: 100, // 文字换行宽度
           },
         },
       }
@@ -369,13 +379,13 @@ export default function GraphDataDetail(props) {
         if (edgeItem) {
           graph.updateItem(edgeItem, {
             style: {
-              stroke: '#1890ff',
+              stroke: '#FFD700',
               lineWidth: 4,
-              shadowColor: '#1890ff',
+              shadowColor: '#FFD700',
               shadowBlur: 10,
               endArrow: {
                 path: G6.Arrow.triangle(10, 12, 0),
-                fill: '#1890ff',
+                fill: '#FFD700',
               },
             },
           })
@@ -493,7 +503,7 @@ export default function GraphDataDetail(props) {
               const { x, y } = model
               
               // 获取节点大小
-              const size = model.size || 80
+              const size = model.size || 120
               const radius = size / 2
               
               // 计算边界（确保节点完全在容器内）
@@ -518,7 +528,7 @@ export default function GraphDataDetail(props) {
               let { x, y } = model
               
               // 获取节点大小
-              const size = model.size || 80
+              const size = model.size || 120
               const radius = size / 2
               
               // 计算边界（确保节点完全在容器内）
@@ -543,11 +553,11 @@ export default function GraphDataDetail(props) {
         type: 'dagre',
         rankdir: 'TB', // 从上到下
         align: 'UL',
-        nodesep: 60,
-        ranksep: 80,
+        nodesep: 80,
+        ranksep: 100,
       },
       defaultNode: {
-        size: 80,
+        size: 120,
         type: 'circle',
       },
       defaultEdge: {
@@ -564,6 +574,14 @@ export default function GraphDataDetail(props) {
 
     // 添加节点单击事件 - 用于取消高亮
     graph.on('node:click', () => {
+      // 如果当前有高亮的边，则取消高亮
+      if (highlightedEdges.length > 0) {
+        clearHighlight()
+      }
+    })
+
+    // 添加画布空白处单击事件 - 用于取消高亮
+    graph.on('canvas:click', () => {
       // 如果当前有高亮的边，则取消高亮
       if (highlightedEdges.length > 0) {
         clearHighlight()
