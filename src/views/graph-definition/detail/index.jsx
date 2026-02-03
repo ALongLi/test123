@@ -276,12 +276,12 @@ function Detail({ goto, query }) {
   const clusterColumns = [
     {
       title: '团id名称',
-      dataIndex: 'name',
+      dataIndex: 'clusterName',
       width: '40%',
     },
     {
       title: '团id描述',
-      dataIndex: 'desc',
+      dataIndex: 'clusterDesc',
       width: '60%',
       render: (text) => (
         <Input
@@ -291,12 +291,12 @@ function Detail({ goto, query }) {
             const newValue = e.target.value
             setClusterData({
               ...clusterData,
-              desc: newValue
+              clusterDesc: newValue
             })
             form.setFieldsValue({
               cluster: {
                 ...clusterData,
-                desc: newValue
+                clusterDesc: newValue
               }
             })
           }}
