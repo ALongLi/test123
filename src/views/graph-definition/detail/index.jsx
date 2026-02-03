@@ -784,35 +784,6 @@ function Detail({ goto, query }) {
         </div>
       </ProForm>
 
-      {type === 'edit' && configId && (
-        <Card title="版本信息">
-          <ProTable
-            columns={versionColumns}
-            request={async (params) => {
-              const relParams = {
-                configId: configId,
-                pageNo: params.current,
-                pageSize: params.pageSize,
-              }
-              const { body } = await historyList(relParams)
-              return {
-                data: body || [],
-                success: true,
-               
-              }
-            }}
-            rowKey="id"
-            pagination={{
-              showQuickJumper: true,
-              defaultPageSize: 10,
-            }}
-            search={false}
-            dateFormatter="string"
-            headerTitle=""
-            toolBarRender={() => []}
-          />
-        </Card>
-      )}
     </div>
   )
 }

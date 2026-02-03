@@ -178,6 +178,14 @@ function DetailView({ goto, query }) {
             }}>
             查看
           </a>,
+          <a
+            key="edit"
+            onClick={() => {
+              goto(`/graph-config-service/definition/details?type=edit&graphServiceNo=${configId}`)
+            }}
+            style={{ marginLeft: 8 }}>
+            编辑
+          </a>,
         ]
       },
     },
