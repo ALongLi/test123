@@ -208,8 +208,8 @@ const nseRouteList = [
                 path: 'strategy-manage/decision-point/detailsView',
                 label: '决策分查看',
                 hidden: true,
-                element: lazyLoad(() =>
-                  import('@/pages/strategy-manage/decision-point/detailsView')
+                element: lazyLoad(
+                  () => import('@/pages/strategy-manage/decision-point/detailsView')
                 ),
               },
             ],
@@ -407,8 +407,8 @@ const nseRouteList = [
             label: '特征补齐详情',
             hidden: true,
 
-            element: lazyLoad(() =>
-              import('@/pages/feature-manage/feature-completion/detailsView')
+            element: lazyLoad(
+              () => import('@/pages/feature-manage/feature-completion/detailsView')
             ),
             role: ['feature_makeup:view', 'B00000036'],
           },
@@ -1079,8 +1079,8 @@ const nseRouteList = [
                 role: ['M00000132'],
                 element: lazyLoad(() => import('@/pages/user-profile/dimension')),
               },
-            ]
-          }
+            ],
+          },
         ],
       },
       {
@@ -1110,6 +1110,13 @@ const nseRouteList = [
             label: '账号信息',
             hidden: true,
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/account-info')),
+            role: ['M00000124'],
+          },
+          {
+            path: 'access/test/security-config',
+            label: '安全配置',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test/security-config')),
             role: ['M00000124'],
           },
           {

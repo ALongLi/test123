@@ -94,40 +94,40 @@ function Index(props) {
       fixed: 'right',
       align: 'left',
 
-
-      render: (_, record) => [<a
-        id="btnDetail"
-        key="btnDetail"
-        href={`/dataproxy/access/test/detail?type=edit&ruleNo=${record.funcName}`}
-        target="_blank"
-        rel="noreferrer">
-        接入契约
-      </a>,
-      <a
-        id="btnDetail"
-        key="btnDetail"
-        href={`/dataproxy/access/test/account-info?ruleNo=${record.funcName}`}
-        target="_blank"
-        rel="noreferrer">
-        账号信息
-      </a>,
-      <a
-        id="btnDetail"
-        key="btnDetail"
-        href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-        target="_blank"
-        rel="noreferrer">
-        安全配置
-      </a>,
-      <a
-        id="btnDetail"
-        key="btnDetail"
-        href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-        target="_blank"
-        rel="noreferrer">
-        服务测试
-      </a>,
-      ]
+      render: (_, record) => [
+        <a
+          id="btnDetail"
+          key="btnDetail"
+          href={`/dataproxy/access/test/detail?type=edit&ruleNo=${record.funcName}`}
+          target="_blank"
+          rel="noreferrer">
+          接入契约
+        </a>,
+        <a
+          id="btnDetail"
+          key="btnDetail"
+          href={`/dataproxy/access/test/account-info?ruleNo=${record.funcName}`}
+          target="_blank"
+          rel="noreferrer">
+          账号信息
+        </a>,
+        <a
+          id="btnDetail"
+          key="btnDetail"
+          href={`/dataproxy/access/test/security-config?ruleNo=${record.funcName}`}
+          target="_blank"
+          rel="noreferrer">
+          安全配置
+        </a>,
+        <a
+          id="btnDetail"
+          key="btnDetail"
+          href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
+          target="_blank"
+          rel="noreferrer">
+          服务测试
+        </a>,
+      ],
     },
   ]
 
@@ -313,9 +313,7 @@ function Index(props) {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (
-            isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])
-          ) {
+          if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
             arr.push(
               ...[
                 <Button
@@ -335,9 +333,7 @@ function Index(props) {
               ]
             )
           }
-          if (
-            isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953'])
-          ) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953'])) {
             arr.push(
               ...[
                 <Button
@@ -350,9 +346,7 @@ function Index(props) {
               ]
             )
           }
-          if (
-            isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600'])
-          ) {
+          if (isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600'])) {
             arr.push(
               <Button
                 id="btnBatchDel"

@@ -56,7 +56,6 @@ function AccountInfo({ goto, query }) {
     <div>
       <BaseInfo />
 
-      <div className="custom-div">按时打算打</div>
       <Card title="账号信息" variant="borderless">
         <ProForm
           form={form}
@@ -73,7 +72,7 @@ function AccountInfo({ goto, query }) {
                   <Space>
                     {dom}
 
-                    <Button color="cyan" variant="solid">
+                    <Button color="cyan" className="text-cyan" variant="outlined">
                       试用
                     </Button>
                   </Space>
