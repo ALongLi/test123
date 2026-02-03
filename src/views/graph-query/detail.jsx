@@ -221,7 +221,7 @@ export default function GraphDataDetail(props) {
       const res = await markSample({
         configId,
         groupVertexId: currentNodeValue,
-        labels: values.labels, // 多选标签
+        labelName: values.labels, // 多选标签
       })
       
       if (res.code === '0' || res.code === 0 || res.code === "000000") {
