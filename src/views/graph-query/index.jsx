@@ -445,22 +445,14 @@ export default function Index(props) {
       dataIndex: 'leafValue',
       hideInSearch: true,
     },
-    {
-      title: '创建人',
-      dataIndex: 'createdByUserName',
-      hideInSearch: true,
-    },
+   
     {
       title: '创建时间',
       dataIndex: 'createdAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
-    {
-      title: '更新人',
-      dataIndex: 'createdByUserName',
-      hideInSearch: true,
-    },
+   
     {
       title: '更新时间',
       dataIndex: 'updatedAt',
