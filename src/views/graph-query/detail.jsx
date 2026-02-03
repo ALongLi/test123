@@ -347,36 +347,44 @@ export default function GraphDataDetail(props) {
     })
 
     // 转换边数据
-    const edges = detailData.edges.map((edge, index) => ({
-      id: `edge-${index}`,
-      source: edge.source,
-      target: edge.target,
-      label: edge.edgeName || '', // 显示边的类型名称
-      type: 'line',
-      style: {
-        stroke: '#333',
-        lineWidth: 2,
-        endArrow: {
-          path: G6.Arrow.triangle(8, 10, 0),
-          fill: '#333',
-        },
-      },
-      labelCfg: {
-        autoRotate: true, // 标签自动旋转，与边保持平行
-        refY: 0,
-        refX: 0,
+    const edges = detailData.edges.map((edge, index) => {
+      // 只有 contain 类型的边才显示箭头
+      const showArrow = edge.edgeName === 'contain'
+      
+      return {
+        id: `edge-${index}`,
+        source: edge.source,
+        target: edge.target,
+        label: edge.edgeName || '', // 显示边的类型名称
+        type: 'line',
+        edgeType: edge.edgeName, // 保存边类型，用于后续判断
         style: {
-          fill: '#666',
-          fontSize: 12,
-          fontWeight: 500,
-          background: {
-            fill: '#fff',
-            padding: [2, 4, 2, 4],
-            radius: 2,
+          stroke: '#333',
+          lineWidth: 2,
+          ...(showArrow && {
+            endArrow: {
+              path: G6.Arrow.triangle(8, 10, 0),
+              fill: '#333',
+            },
+          }),
+        },
+        labelCfg: {
+          autoRotate: true, // 标签自动旋转，与边保持平行
+          refY: 0,
+          refX: 0,
+          style: {
+            fill: '#666',
+            fontSize: 12,
+            fontWeight: 500,
+            background: {
+              fill: '#fff',
+              padding: [2, 4, 2, 4],
+              radius: 2,
+            },
           },
         },
-      },
-    }))
+      }
+    })
 
     // 高亮关联边的函数
     const highlightRelatedEdges = (nodeId) => {
@@ -385,24 +393,27 @@ export default function GraphDataDetail(props) {
       // 查找所有与该节点相关的边
       edges.forEach((edge) => {
         if (edge.source === nodeId || edge.target === nodeId) {
-          relatedEdges.push(edge.id)
+          relatedEdges.push({ id: edge.id, edgeType: edge.edgeType })
         }
       })
       
       // 高亮相关的边
-      relatedEdges.forEach((edgeId) => {
-        const edgeItem = graph.findById(edgeId)
+      relatedEdges.forEach((edgeInfo) => {
+        const edgeItem = graph.findById(edgeInfo.id)
         if (edgeItem) {
+          const showArrow = edgeInfo.edgeType === 'contain'
           graph.updateItem(edgeItem, {
             style: {
               stroke: '#FFD700',
               lineWidth: 4,
               shadowColor: '#FFD700',
               shadowBlur: 10,
-              endArrow: {
-                path: G6.Arrow.triangle(10, 12, 0),
-                fill: '#FFD700',
-              },
+              ...(showArrow && {
+                endArrow: {
+                  path: G6.Arrow.triangle(10, 12, 0),
+                  fill: '#FFD700',
+                },
+              }),
             },
           })
         }
@@ -416,16 +427,19 @@ export default function GraphDataDetail(props) {
       edges.forEach((edge) => {
         const edgeItem = graph.findById(edge.id)
         if (edgeItem) {
+          const showArrow = edge.edgeType === 'contain'
           graph.updateItem(edgeItem, {
             style: {
               stroke: '#333',
               lineWidth: 2,
               shadowColor: null,
               shadowBlur: 0,
-              endArrow: {
-                path: G6.Arrow.triangle(8, 10, 0),
-                fill: '#333',
-              },
+              ...(showArrow && {
+                endArrow: {
+                  path: G6.Arrow.triangle(8, 10, 0),
+                  fill: '#333',
+                },
+              }),
             },
           })
         }
