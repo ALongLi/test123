@@ -57,19 +57,11 @@ function Detail({ goto, query }) {
 
   // 有效期设置相关状态
   const [isShowValidDay, setIsShowValidDay] = useState(false)
-  const [isShowCode, setIsShowCode] = useState(false)
-  const [checkCustomField, setCheckCustomField] = useState('')
 
   // 有效期类型枚举
   const validTypeEnum = {
     NEVER: '永久有效',
     CUSTOMIZE: '自定义有效期',
-  }
-
-  // 有效期计算字段枚举
-  const validFieldEnum = {
-    SYSTEM: '默认',
-    CUSTOMIZE: '自定义',
   }
 
   // 初始化加载数据
@@ -132,8 +124,6 @@ function Detail({ goto, query }) {
 
         // 初始化有效期设置状态
         setIsShowValidDay(draftSnapshot.evictionPolicy === 'CUSTOMIZE')
-        setIsShowCode(draftSnapshot.timeFieldType === 'CUSTOMIZE')
-        setCheckCustomField(draftSnapshot.timeField || '')
 
         setDetails(detail)
         form.setFieldsValue({
@@ -142,8 +132,6 @@ function Detail({ goto, query }) {
           remark: detail.remark || '',
           evictionPolicy: draftSnapshot.evictionPolicy || '',
           ttlDay: draftSnapshot.ttlDay || 0,
-          timeFieldType: draftSnapshot.timeFieldType || '',
-          timeField: draftSnapshot.timeField || '',
           vertices: configData,
           labels: sampleData,
         })
@@ -449,14 +437,8 @@ function Detail({ goto, query }) {
 
     // 根据有效期类型决定是否添加相关字段
     if (values.evictionPolicy === 'CUSTOMIZE') {
-      // 自定义有效期时，添加 ttlDay 和 timeFieldType
+      // 自定义有效期时，添加 ttlDay
       draftSnapshot.ttlDay = values.ttlDay || 0
-      draftSnapshot.timeFieldType = values.timeFieldType || ''
-      
-      // 只有当 timeFieldType 为 CUSTOMIZE 时才添加 timeField
-      if (values.timeFieldType === 'CUSTOMIZE') {
-        draftSnapshot.timeField = values.timeField || ''
-      }
     }
 
     const params = {
@@ -569,18 +551,6 @@ function Detail({ goto, query }) {
                       }
                       // 这里保持 boolean 类型，提交时统一转换
                       syncVerticesToForms(recordList)
-                      
-                      // 检查当前选中的自定义字段是否还存在于介质配置列表中
-                      const isFieldPresent = recordList?.some(
-                        (item) => item?.name === checkCustomField
-                      )
-                      // 如果字段不存在，清空timeField值
-                      if (!isFieldPresent && checkCustomField) {
-                        form.setFieldsValue({
-                          timeField: '',
-                        })
-                        setCheckCustomField('')
-                      }
                     },
                     actionRender: (row) => {
                       // 编辑态：只显示“删除”，不显示保存/取消
@@ -591,14 +561,6 @@ function Detail({ goto, query }) {
                             const filterData = dataSource.filter((item) => item.id !== row.id)
                             syncVerticesToForms(filterData)
                             setEditableRowKeys(editableKeys.filter((key) => key !== row.id))
-                            
-                            // 如果删除的介质名称正在被表定义字段使用，清空该字段
-                            if (row?.name === checkCustomField) {
-                              form.setFieldsValue({
-                                timeField: '',
-                              })
-                              setCheckCustomField('')
-                            }
                           }}>
                           删除
                         </a>,
@@ -716,37 +678,6 @@ function Detail({ goto, query }) {
                     rules={[{ required: true, message: '请输入有效期天数' }]}
                   />
                 </Col>
-                <Col span={24}>
-                  <ProFormSelect
-                    name="timeFieldType"
-                    label="有效期计算字段"
-                    placeholder="请选择"
-                    valueEnum={validFieldEnum}
-                    fieldProps={{
-                      onChange: (value) => {
-                        setIsShowCode(value === 'CUSTOMIZE')
-                      },
-                    }}
-                    rules={[{ required: true, message: '请选择有效期计算字段' }]}
-                  />
-                </Col>
-                {isShowCode && (
-                  <Col span={24}>
-                    <ProFormSelect
-                      name="timeField"
-                      label="表定义字段"
-                      placeholder="请选择"
-                      fieldProps={{
-                        options: dataSource,
-                        fieldNames: { label: 'name', value: 'name' },
-                        onChange: (value) => {
-                          setCheckCustomField(value)
-                        },
-                      }}
-                      rules={[{ required: true, message: '请选择表定义字段' }]}
-                    />
-                  </Col>
-                )}
               </>
             )}
           </Row>
