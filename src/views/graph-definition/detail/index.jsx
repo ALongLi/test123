@@ -442,6 +442,8 @@ function Detail({ goto, query }) {
     }
 
     const params = {
+      
+      version: 0,
       configId: {
         configId: values.configId,
       },

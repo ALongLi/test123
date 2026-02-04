@@ -241,7 +241,11 @@ export default function Index(props) {
         )
       }
     },
-   
+    {
+      title: '团ID',
+      dataIndex: 'clusterId',
+      hideInTable: true,
+    },
     {
       title: '介质',
       dataIndex: 'customCondition',
@@ -558,11 +562,14 @@ export default function Index(props) {
             ...params,
             configId: params.configId,
             leafDetails: Object.keys(leafDetails).length > 0 ? leafDetails : undefined,
-            pageNo: params.current,
-            pageSize: params.pageSize,
+            page: {
+              pageSize: params.pageSize || 20,
+              pageNo: params.current ? params.current  : 1,
+            },
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
+          delete relParams.pageSize
           delete relParams.current
           delete relParams.customCondition
           
