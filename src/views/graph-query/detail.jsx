@@ -434,7 +434,6 @@ export default function GraphDataDetail(props) {
               lineWidth: 2,
               shadowColor: null,
               shadowBlur: 0,
-              
                 endArrow: {
                   path: G6.Arrow.triangle(8, 10, 0),
                   fill: '#333',
