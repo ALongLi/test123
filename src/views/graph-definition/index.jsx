@@ -134,7 +134,7 @@ export default function Index(props) {
     },
     {
       title: '介质名称',
-      dataIndex: 'name',
+      dataIndex: 'vertex',
       width: 200,
       ellipsis: true,
       hideInSearch: false,
