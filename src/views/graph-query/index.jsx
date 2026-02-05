@@ -434,6 +434,7 @@ export default function Index(props) {
                           width: '35%',
                           borderRadius: '6px 0 0 6px',
                         }}
+                        disabled
                         value={condition.operator}
                         onChange={(value) => handleConditionChange(index, 'operator', value)}
                         options={dataTypeOperatorsMap.string || []}
