@@ -563,10 +563,11 @@ const Index = (props) => {
               try {
                 const res = await queryLabelData(value)
                 if (res?.success && Array.isArray(res?.body)) {
+                  // res.body 是数组,例如: [{ "id": "xxx", "name": "label1", "desc": "la" }]
                   // 将返回的标签数据转换为下拉选项格式
                   const tagOptions = res.body.map((item) => ({
-                    label: item,
-                    value: item,
+                    label: item.desc ? `${item.name}(${item.desc})` : item.name,
+                    value: item.name,
                   }))
                   // 更新该 configId 对应的标签选项
                   setState({
@@ -660,10 +661,11 @@ const Index = (props) => {
               try {
                 const res = await queryLabelData(record.configId)
                 if (res?.success && Array.isArray(res?.body)) {
+                  // res.body 是数组,例如: [{ "id": "xxx", "name": "label1", "desc": "la" }]
                   // 将返回的标签数据转换为下拉选项格式
                   const tagOptions = res.body.map((item) => ({
-                    label: item.labelName,
-                    value: item.labelName,
+                    label: item.desc ? `${item.name}(${item.desc})` : item.name,
+                    value: item.name,
                   }))
                   // 更新该 configId 对应的标签选项
                   setState({

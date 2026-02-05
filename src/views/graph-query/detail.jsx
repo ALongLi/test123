@@ -52,6 +52,7 @@ export default function GraphDataDetail(props) {
     try {
       const res = await queryLabelData(configId)
       if (res.code === '0') {
+        // res.body 是数组,例如: [{ "id": "xxx", "name": "label1", "desc": "la" }]
         setLabelList(res.body || [])
       } else {
         message.error(res.message || '获取标签列表失败')
@@ -876,10 +877,14 @@ export default function GraphDataDetail(props) {
               filterOption={(input, option) =>
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
-              options={labelList.map((label) => ({
-                label: label.name || label,
-                value: label.name || label,
-              }))}
+              options={labelList.map((label) => {
+                const name = label.name || label
+                const desc = label.desc
+                return {
+                  label: desc ? `${name}(${desc})` : name,
+                  value: name,
+                }
+              })}
             />
           </Form.Item>
         </Form>
@@ -918,10 +923,14 @@ export default function GraphDataDetail(props) {
               filterOption={(input, option) =>
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
-              options={labelList.map((label) => ({
-                label: label.name || label,
-                value: label.name || label,
-              }))}
+              options={labelList.map((label) => {
+                const name = label.name || label
+                const desc = label.desc
+                return {
+                  label: desc ? `${name}(${desc})` : name,
+                  value: name,
+                }
+              })}
             />
           </Form.Item>
         </Form>

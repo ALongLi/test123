@@ -82,6 +82,7 @@ function ManualEntry({ goto }) {
         // 获取标签列表
         const tagsRes = await getAllTags( currentConfigId)
         if (tagsRes.code === '0' && Array.isArray(tagsRes.body)) {
+          // res.body 是数组,例如: [{ "id": "xxx", "name": "label1", "desc": "la" }]
           setTagsList(tagsRes.body)
         } else {
           setTagsList([])
@@ -241,8 +242,8 @@ function ManualEntry({ goto }) {
                   showSearch: true,
                   disabled: !currentConfigId,
                   options: tagsList.map((item) => ({
-                    label: item,
-                    value: item,
+                    label: item.desc ? `${item.name}(${item.desc})` : item.name,
+                    value: item.name,
                   })),
                 }}
               />
