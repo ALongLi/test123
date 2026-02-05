@@ -472,12 +472,12 @@ export default function Index(props) {
     
     {
       title: '介质名称',
-      dataIndex: 'leafName',
+      dataIndex: 'vertexName',
       hideInSearch: true,
     },
     {
       title: '介质值',
-      dataIndex: 'leafValue',
+      dataIndex: 'vertexValue',
       hideInSearch: true,
     },
    
@@ -508,7 +508,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}&leafName=${record.leafName}&leafValue=${record.leafValue}`}
+              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}&vertexName=${record.vertexName}&vertexValue=${record.vertexValue}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -594,18 +594,18 @@ export default function Index(props) {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           
-          // 将 customConditions 转换为 leafDetails 格式
-          const leafDetails = {}
+          // 将 customConditions 转换为 vertexDetails  格式
+          const vertexDetails  = {}
           customConditions
             .filter(c => c.field)
             .forEach(condition => {
-              leafDetails[condition.field] = condition.value ?? ''
+              vertexDetails [condition.field] = condition.value ?? ''
             })
           
           const relParams = {
             ...params,
             configId: params.configId,
-            leafDetails: Object.keys(leafDetails).length > 0 ? leafDetails : undefined,
+            vertexDetails : Object.keys(vertexDetails ).length > 0 ? vertexDetails  : undefined,
             page: {
               pageSize: params.pageSize || 20,
               pageNo: params.current ? params.current  : 1,
