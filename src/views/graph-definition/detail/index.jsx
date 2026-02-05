@@ -10,6 +10,7 @@ import { withNavigation } from '@/components/BasePage'
 import { v4 as uuidv4 } from 'uuid'
 import debounce from 'lodash/debounce'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import { checkQualified } from '@/utils/common'
 import styles from './index.module.scss'
 
 const FormItem = Form.Item
@@ -179,7 +180,10 @@ function Detail({ goto, query }) {
       width: 150,
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '请输入介质名称' }],
+          rules: [
+            { required: true, message: '请输入介质名称' },
+            { validator: checkQualified }
+          ],
         }
       },
     },
@@ -300,7 +304,10 @@ function Detail({ goto, query }) {
       dataIndex: 'name',
       formItemProps: () => {
         return {
-          rules: [{ required: false }],
+          rules: [
+            { required: false },
+            { validator: checkQualified }
+          ],
         }
       },
     },
@@ -486,7 +493,10 @@ function Detail({ goto, query }) {
                 name="configId"
                 label="图配置名称"
                 placeholder="请输入图配置名称"
-                rules={[{ required: true, message: '请输入图配置名称' }]}
+                rules={[
+                  { required: true, message: '请输入图配置名称' },
+                  { validator: checkQualified }
+                ]}
                 disabled={type === 'edit'}
               />
             </Col>
