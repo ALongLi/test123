@@ -53,8 +53,14 @@ function ManualEntry({ goto }) {
       try {
         // 获取介质列表
         const verticesRes = await getVertices({ configId: currentConfigId })
-        if (verticesRes.code === '0' && verticesRes.body && typeof verticesRes.body === 'object' && !Array.isArray(verticesRes.body)) {
-          const list = Object.entries(verticesRes.body).map(([name, type]) => ({ name, type }))
+        if (verticesRes.code === '0' && verticesRes.body && Array.isArray(verticesRes.body)) {
+          // res.body 是数组,例如: [{ "id": "01", "name": "test_group", "type": "GROUP", "desc": null }]
+          const list = verticesRes.body.map((item) => ({
+            id: item.id,
+            name: item.name,
+            type: item.type,
+            desc: item.desc
+          }))
           const sortedList = [...list].sort((a, b) => {
             if (a.type === 'GROUP' && b.type !== 'GROUP') return -1
             if (a.type !== 'GROUP' && b.type === 'GROUP') return 1

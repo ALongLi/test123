@@ -50,11 +50,16 @@ export default function Index(props) {
   const fetchVerticesList = async (configId) => {
     try {
       const res = await getVertices({ configId })
-      if (res.code === '0' && res.body && typeof res.body === 'object' && !Array.isArray(res.body)) {
-        // res.body 是对象,例如: { "test_element_2": "ELEMENT", "test_group": "GROUP" }
-        const list = Object.entries(res.body)
-          .map(([name, type]) => ({ name, type }))
+      if (res.code === '0' && res.body && Array.isArray(res.body)) {
+        // res.body 是数组,例如: [{ "id": "01", "name": "test_group", "type": "GROUP", "desc": null }]
+        const list = res.body
           .filter((item) => item.type !== 'GROUP')
+          .map((item) => ({
+            id: item.id,
+            name: item.name,
+            type: item.type,
+            desc: item.desc
+          }))
         setVerticesList(list)
       } else {
         // message.error(res.message || '获取介质列表失败')
