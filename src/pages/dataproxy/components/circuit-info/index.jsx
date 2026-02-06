@@ -1,48 +1,154 @@
-import ProDescriptions from '@ant-design/pro-descriptions'
-import { Card } from 'antd'
+import { deleteFeatureFunction, getFuncList } from '@/services/func'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal } from 'antd'
+import { useRef } from 'react'
 
-export default function CircuitInfo({ details }) {
+import { withNavigation } from '@/components/BasePage'
+
+function CircuitInfo() {
+  const actionRef = useRef()
+  const formRef = useRef()
+
+  const initColumns = [
+    {
+      title: '熔断规则名称',
+      dataIndex: 'ruleName',
+    },
+    {
+      title: '熔断规则描述',
+      dataIndex: 'ruleDesc',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 160,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      hideInSearch: true,
+      render: (_, record) => [
+        <a
+          id="btnDetail"
+          key="view"
+          href={`/dataproxy/access/test/circuit-config?ruleNo=${record.ruleNo || record.id}`}
+          target="_blank"
+          rel="noreferrer">
+          查看
+        </a>,
+        <a
+          id="btnEdit"
+          key="edit"
+          href={`/dataproxy/access/test/circuit-config?ruleNo=${
+            record.ruleNo || record.id
+          }&type=edit`}
+          target="_blank"
+          rel="noreferrer">
+          编辑
+        </a>,
+        <a
+          id="btnDelete"
+          key="delete"
+          onClick={() => {
+            Modal.confirm({
+              title: '确认删除吗？',
+              icon: <ExclamationCircleOutlined />,
+              content: '',
+              okText: '确认',
+              cancelText: '取消',
+              onOk: async () => {
+                let res = await deleteFeatureFunction({
+                  funcNames: [record.ruleNo || record.funcName || record.id],
+                })
+                if (res.code === '0') {
+                  message.success(res.message || '删除成功')
+                  actionRef.current?.reload()
+                } else {
+                  message.warning(res?.message || '删除失败')
+                }
+              },
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+
   return (
-    <Card title="基本信息" variant="borderless">
-      <ProDescriptions
-        labelStyle={{
-          width: '120px',
-          justifyContent: 'flex-end',
-        }}
-        dataSource={details}
-        column={3}
-        columns={[
-          {
-            title: '服务类型',
-            dataIndex: 'funcName',
-            copyable: true,
-          },
-          {
-            title: '服务站点',
-            dataIndex: 'funcDesc',
-            ellipsis: true,
-          },
-          {
-            title: '服务名称',
-            dataIndex: 'returnType',
-            valueType: 'select',
-          },
-          {
-            title: '服务描述',
-            dataIndex: 'useContextClass',
-            valueType: 'switch',
-            fieldProps: {
-              checkedChildren: '是',
-              unCheckedChildren: '否',
-            },
-          },
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey={(record) => record.ruleNo || record.id || record.ruleName || ''}
+        actionRef={actionRef}
+        formRef={formRef}
+        request={async (params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+          }
+          delete relParams.current
+          const { body } = await getFuncList(relParams)
+          // setUrlState(params)
 
-          {
-            title: '服务备注',
-            dataIndex: 'remark',
-          },
+          return {
+            data: body?.data || [],
+            success: true,
+            total: body?.totalCount || 0,
+          }
+        }}
+        columns={initColumns}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        search={false}
+        manualRequest={false}
+        scroll={{
+          x: 1200,
+        }}
+        tableAlertRender={false}
+        toolBarRender={() => [
+          <Button id="btnBatchOnline" type="primary" key="show" onClick={() => {}}>
+            新增配置
+          </Button>,
         ]}
-      />
-    </Card>
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+    </>
   )
 }
+
+export default withNavigation(CircuitInfo)

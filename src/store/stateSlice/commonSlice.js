@@ -351,6 +351,7 @@ export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_toke
 
   enableRskChatbot({
     title: '决策引擎智能小助手',
+    baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
     headers: {
       rsk_system_id: 'nse',
       rsk_tenant_token: rsk_token,

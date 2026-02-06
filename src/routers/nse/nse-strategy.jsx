@@ -208,8 +208,8 @@ const nseRouteList = [
                 path: 'strategy-manage/decision-point/detailsView',
                 label: '决策分查看',
                 hidden: true,
-                element: lazyLoad(
-                  () => import('@/pages/strategy-manage/decision-point/detailsView')
+                element: lazyLoad(() =>
+                  import('@/pages/strategy-manage/decision-point/detailsView')
                 ),
               },
             ],
@@ -407,8 +407,8 @@ const nseRouteList = [
             label: '特征补齐详情',
             hidden: true,
 
-            element: lazyLoad(
-              () => import('@/pages/feature-manage/feature-completion/detailsView')
+            element: lazyLoad(() =>
+              import('@/pages/feature-manage/feature-completion/detailsView')
             ),
             role: ['feature_makeup:view', 'B00000036'],
           },
@@ -1120,15 +1120,52 @@ const nseRouteList = [
             role: ['M00000124'],
           },
           {
+            path: 'access/test/cache-config',
+            label: '缓存配置',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test/cache-config')),
+            role: ['M00000124'],
+          },
+          {
+            path: 'access/test/cache-config-form',
+            label: '缓存配置表单',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test/cache-config-form')),
+            role: ['M00000124'],
+          },
+          {
+            path: 'access/test/circuit-config',
+            label: '熔断配置',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test/circuit-config')),
+            role: ['M00000124'],
+          },
+          {
             path: 'call-quantity/query',
             label: '调用量查询',
             element: lazyLoad(() => import('@/pages/dataproxy/call-query')),
             role: ['B00000347', 'B00000346'],
           },
           {
+            path: 'call-quantity/detail',
+            label: '调用量查询详情',
+            hidden: true,
+
+            element: lazyLoad(() => import('@/pages/dataproxy/call-query/detail')),
+            role: ['B00000347', 'B00000346'],
+          },
+          {
             path: 'bill/query',
             label: '计费查询',
             element: lazyLoad(() => import('@/pages/dataproxy/billing-query')),
+            role: ['B00000347', 'B00000346'],
+          },
+          {
+            path: 'bill/detail',
+            label: '计费查询详情',
+            hidden: true,
+
+            element: lazyLoad(() => import('@/pages/dataproxy/billing-query/detail')),
             role: ['B00000347', 'B00000346'],
           },
         ],

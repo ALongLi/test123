@@ -10,7 +10,6 @@ import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
 import { useSelector } from 'react-redux'
 
-
 function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const webSite = useSelector(({ common }) => common?.webSite)
@@ -42,18 +41,15 @@ function Index() {
     {
       title: '服务名称',
       dataIndex: 'funcName',
-      sorter: true,
     },
     {
       title: '服务描述',
       dataIndex: 'funcDesc',
-      sorter: true,
     },
     {
       title: '站点',
       dataIndex: 'webSite',
       valueEnum: webSite.map,
-      sorter: true,
     },
     {
       title: '是否计费',
@@ -63,55 +59,54 @@ function Index() {
         true: { text: '是' },
         false: { text: '否' },
       },
-      sorter: true,
     },
     {
       title: '服务查询量',
       dataIndex: 'serviceQueryTotal',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => text ?? '-',
     },
     {
       title: '服务查询成功量',
       dataIndex: 'serviceQuerySuccess',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => text ?? '-',
     },
     {
       title: '服务查询失败量',
       dataIndex: 'serviceQueryFail',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => text ?? '-',
     },
     {
       title: '命中缓存量',
       dataIndex: 'cacheHit',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => text ?? '-',
     },
     {
       title: '外查总量',
       dataIndex: 'externalQueryTotal',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => text ?? '-',
     },
     {
       title: '外查成功量',
       dataIndex: 'externalQuerySuccess',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => text ?? '-',
     },
     {
       title: '外查失败量',
       dataIndex: 'externalQueryFail',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => text ?? '-',
     },
     {
@@ -126,7 +121,7 @@ function Index() {
         <a
           id="btnDetail"
           key="btnDetail"
-          href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
+          href={`/dataproxy/call-quantity/detail?ruleNo=${record.funcName}`}
           target="_blank"
           rel="noreferrer">
           查看

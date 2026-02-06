@@ -1,18 +1,15 @@
-import { Button, Card, Col, Form, message, Row, Space, Tabs } from 'antd'
+import { Card, Form, message, Tabs } from 'antd'
 import { useRef, useState } from 'react'
 
-import ProForm, { ProFormDigit, ProFormText } from '@ant-design/pro-form'
-
 import { withNavigation } from '@/components/BasePage'
+import BaseInfo from '@/pages/dataproxy/components/base-info'
+import CacheInfo from '@/pages/dataproxy/components/cache-info'
+import CircuitInfo from '@/pages/dataproxy/components/circuit-info'
+import LimitInfo from '@/pages/dataproxy/components/limit-info'
+import TimeoutInfo from '@/pages/dataproxy/components/timeout-info'
 import { saveAccessGroup } from '@/services/userGroup'
-import ProDescriptions from '@ant-design/pro-descriptions'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
-import BaseInfo from '../../components/base-info'
-import TimeoutInfo from '../../components/timeout-info'
-import CacheInfo from '../../components/cache-info'
-import LimitInfo from '../../components/limit-info'
-import CircuitInfo from '../../components/circuit-info'
 
 const layout = {
   labelCol: {

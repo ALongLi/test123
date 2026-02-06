@@ -28,5 +28,16 @@ module.exports = {
     'react/react-in-jsx-scope': 0,
     'no-useless-escape': 'off',
     'no-irregular-whitespace': 'off',
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['../**'],
+            message: '请使用 @/ 别名，禁止使用相对路径（如 ../../）',
+          },
+        ],
+      },
+    ],
   },
 }

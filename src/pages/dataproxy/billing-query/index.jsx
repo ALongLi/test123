@@ -26,70 +26,64 @@ function Index() {
     {
       title: '三方数据源名称',
       dataIndex: 'thirdPartyDataSourceName',
-      sorter: true,
     },
     {
       title: '三方数据源描述',
       dataIndex: 'thirdPartyDataSourceDesc',
       hideInSearch: true,
-      sorter: true,
     },
     {
       title: '三方产品名称',
       dataIndex: 'thirdPartyProductName',
       hideInSearch: true,
-      sorter: true,
     },
     {
       title: '产品码',
       dataIndex: 'productCode',
       hideInSearch: true,
-      sorter: true,
     },
     {
       title: '总费用',
       dataIndex: 'totalCost',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => (text != null ? text : '-'),
     },
     {
       title: '单价',
       dataIndex: 'unitPrice',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => (text != null ? text : '-'),
     },
     {
       title: '计费量',
       dataIndex: 'billingQuantity',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => (text != null ? text : '-'),
     },
     {
       title: '三方产品标识',
       dataIndex: 'thirdPartyProductId',
       hideInSearch: true,
-      sorter: true,
     },
     {
       title: '风控服务名称',
       dataIndex: 'riskControlServiceName',
-      sorter: true,
     },
     {
       title: '服务外查成功量',
       dataIndex: 'serviceExternalQuerySuccess',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => (text != null ? text : '-'),
     },
     {
       title: '服务外查失败量',
       dataIndex: 'serviceExternalQueryFail',
       hideInSearch: true,
-      sorter: true,
+
       render: (text) => (text != null ? text : '-'),
     },
     {
@@ -104,7 +98,7 @@ function Index() {
         <a
           id="btnDetail"
           key="btnDetail"
-          href={`/feature-manage/func/detailsView?ruleNo=${record.funcName || record.riskControlServiceName}`}
+          href={`/dataproxy/bill/detail?ruleNo=${record.funcName || record.riskControlServiceName}`}
           target="_blank"
           rel="noreferrer">
           查看
@@ -214,7 +208,9 @@ function Index() {
       <ProTable
         headerTitle=""
         rowKey={(record) =>
-          `${record.thirdPartyDataSourceName || ''}_${record.productCode || ''}_${record.riskControlServiceName || ''}`
+          `${record.thirdPartyDataSourceName || ''}_${record.productCode || ''}_${
+            record.riskControlServiceName || ''
+          }`
         }
         actionRef={actionRef}
         formRef={formRef}
