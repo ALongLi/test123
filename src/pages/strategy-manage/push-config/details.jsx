@@ -56,6 +56,7 @@ const Details = (props) => {
   const [formHandlerTip] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formWideTable] = Form.useForm() // 实时宽表
+  const [formRiskLabelWideTable] = Form.useForm() // 标签平台实时宽表
   const [formIvr] = Form.useForm() // IVR外呼
   const [formGraphConfig] = Form.useForm() // 推送图配置服务
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
@@ -67,6 +68,7 @@ const Details = (props) => {
     editableKeysHandlerTip: [],
     editableKeysIvr: [],
     editableKeysGraphConfig: [],
+    editableKeysRiskLabelWideTable: [],
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
@@ -79,6 +81,7 @@ const Details = (props) => {
       dataSourceMerchant,
       dataSourceWorkOrder,
       dataSourceWIDETABLE = [],
+      dataSourceRiskLabelWideTable = [],
       dataSourceAutoMatic = [],
       dataSourceHandlerTip = [],
       dataSourceIvr = [],
@@ -86,6 +89,9 @@ const Details = (props) => {
     } = dataSource
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
+    }
+    if (dataSourceRiskLabelWideTable.length > 0) {
+      arr.push('RISK_LABEL_WIDE_TABLE')
     }
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -162,6 +168,7 @@ const Details = (props) => {
           dataSourceEngine,
           dataSourceVARIABLE = [],
           dataSourceWIDETABLE,
+          dataSourceRiskLabelWideTable = [],
 
           dataSourceMerchant,
           dataSourceWorkOrder,
@@ -173,6 +180,9 @@ const Details = (props) => {
         // 推送实时宽表
         if (dataSourceWIDETABLE.length > 0) {
           arr.push('WIDE_TABLE')
+        }
+        if (dataSourceRiskLabelWideTable.length > 0) {
+          arr.push('RISK_LABEL_WIDE_TABLE')
         }
         if (dataSourceTP.length > 0) {
           arr.push('SEND_TRIPPAL')
@@ -242,6 +252,9 @@ const Details = (props) => {
     }
     if (actionsType.includes('WIDE_TABLE')) {
       await formWideTable.validateFields()
+    }
+    if (actionsType.includes('RISK_LABEL_WIDE_TABLE')) {
+      await formRiskLabelWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
@@ -390,6 +403,7 @@ const Details = (props) => {
                     formAutoMatic={formAutoMatic}
                     formMerchat={formMerchat}
                     formWideTable={formWideTable}
+                    formRiskLabelWideTable={formRiskLabelWideTable}
                     formWorkOrder={formWorkOrder}
                     formHandlerTip={formHandlerTip}
                     formIvr={formIvr}

@@ -18,6 +18,7 @@ import {
   getAllOnlineWideTables,
   getAllVariable,
   getMerchantAction,
+  getRiskLabelOnlineWideTables,
 } from '@/services/strategy-manage/action'
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
@@ -54,6 +55,7 @@ const Index = (props) => {
     formEmail,
     formEngine,
     formWideTable, //推送实时宽表
+    formRiskLabelWideTable, //推送标签平台实时宽表
     formPushVar,
     formAutoMatic, //自动定性且录黑 表单
     formMerchat,
@@ -70,6 +72,7 @@ const Index = (props) => {
   const {
     dataSourceEngine,
     dataSourceWIDETABLE, //推送实时宽表
+    dataSourceRiskLabelWideTable, // 推送标签平台实时宽表
     dataSourceVARIABLE,
     dataSourceAutoMatic, //自动定性且录黑
     dataSourceMerchant,
@@ -83,6 +86,7 @@ const Index = (props) => {
     bwDescList: [],// 名单库带描述 列表
     varList: [], // 实时变量表名
     wideTableList: [], //  实时宽表 表名list
+    riskLabelWideTableList: [], // 标签平台实时宽表 表名list
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     judgeType: '', // 自动定性且录黑 服务名称
@@ -525,95 +529,105 @@ const Index = (props) => {
       ],
     },
   ]
-  // 推送图配置服务
-  const columnsGraphConfig = [
-    {
-      title: '操作类型',
-      dataIndex: 'operationType',
-      width: 150,
-      renderFormItem: () => {
-        return (
-          <Radio.Group
-            options={[
-              { label: '新增', value: 'INSERT' },
-              { label: '删除', value: 'DELETE' },
-            ]}
-            defaultValue="INSERT"
-          />
-        )
-      },
-      render: (_, record) => {
-        const label = record?.operationType === 'DELETE' ? '删除' : '新增'
-        return <Tag>{label}</Tag>
-      },
+// 推送标签平台实时宽表
+const columnsRiskLabelWidetable = [
+  {
+    title: '数据更新方式',
+    dataIndex: 'isDelete',
+    width: 150,
+    renderFormItem: (_, { record, recordKey, ...rest }) => {
+      return (
+        <Radio.Group
+          options={[
+            { label: '新增', value: 'add' },
+            { label: '删除', value: 'isDelete' }
+          ]}
+          defaultValue={'add'}
+        />
+      )
     },
-    {
-      title: '图配置服务编号',
-      dataIndex: 'configId',
-      valueType: 'select',
-      width: 260,
-      fieldProps: (_, { recordKey }) => {
-        return {
-          showSearch: true,
-          allowClear: false,
-          options: state.graphConfigList,
-          onChange: async (value) => {
-            // 选择图配置编号后，获取该编号下的所有介质标签
-            if (value) {
-              try {
-                const res = await queryLabelData(value)
-                if (res?.success && Array.isArray(res?.body)) {
-                  // res.body 是数组,例如: [{ "id": "xxx", "name": "label1", "desc": "la" }]
-                  // 将返回的标签数据转换为下拉选项格式
-                  const tagOptions = res.body.map((item) => ({
-                    label: item.desc ? `${item.name}(${item.desc})` : item.name,
-                    value: item.name,
-                  }))
-                  // 更新该 configId 对应的标签选项
-                  setState({
-                    graphConfigTagOptions: {
-                      ...state.graphConfigTagOptions,
-                      [value]: tagOptions,
-                    },
-                  })
-                }
-              } catch (error) {
-                console.error('获取介质标签失败:', error)
-              }
-            }
-            // 清空当前行的介质信息
-            if (formGraphConfig && recordKey) {
-              const row = formGraphConfig.getFieldValue([recordKey]) || {}
-              formGraphConfig.setFieldsValue({
-                [recordKey]: {
-                  ...row,
-                  mediums: [],
-                },
-              })
-            }
-          },
-        }
-      },
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
-      ellipsis: true,
+    render: (_, record) => (
+      // 查看状态下的展示
+      <Radio.Group
+        options={[
+          { label: '新增', value: 'add' },
+          { label: '删除', value: 'isDelete' }
+        ]}
+        defaultValue={record?.isDelete || 'add'}
+        disabled
+      />
+    )
+  },
+  {
+    title: '变量表名',
+    dataIndex: 'tableName',
+    valueType: 'select',
+    width: 300,
+    fieldProps: (from, { rowKey, rowIndex }) => {
+      return {
+        showSearch: true,
+        allowClear: false,
+        options: state.riskLabelWideTableList,
+        onChange: async (value) => {
+          // 通过表名的value值 筛选出第二列所映射展示的数据
+          const table = state.riskLabelWideTableList.filter((item) => {
+            return item.value == value
+          })[0]
+
+          let tmpInput = []
+          let tmpOutput = []
+          table?.inputs?.forEach((item, index) => {
+            tmpInput.push({
+              columnName: item.columnName,
+              columnValue: item.columnValue,
+              // inputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
+              columnValueType: item.columnValueType,
+            })
+          })
+          table?.outputs?.forEach((item, index) => {
+            tmpOutput.push({
+              columnName: item.columnName,
+              columnValue: item.columnValue,
+              outputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
+              columnValueType: '',
+            })
+          })
+          dataSourceRiskLabelWideTable[rowIndex].inputs = tmpInput
+          dataSourceRiskLabelWideTable[rowIndex].outputs = tmpOutput
+          dataSourceRiskLabelWideTable[rowIndex].tableName = value
+          setTimeout(() => {
+            setDataSource({
+              dataSourceRiskLabelWideTable: [...dataSourceRiskLabelWideTable],
+            })
+          }, 100)
+        },
+      }
     },
-    {
-      title: '介质信息',
-      dataIndex: 'mediums',
-      width: 900,
-      renderFormItem: (_, { recordKey, record }) => {
-        const getMediumTagOptions = (configId) => state.graphConfigTagOptions?.[configId] || []
+    formItemProps: (from, { rowKey, rowIndex }) => {
+      return {
+        rules: [{ required: true, message: '此项为必填项' }],
+        // rules: dataSourceWIDETABLE?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
+      }
+    },
+    ellipsis: true,
+  },
+  {
+    title: '入参',
+    dataIndex: 'inputs',
+      width: 800,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table = {}
+        if (record?.tableName) {
+          table = state.riskLabelWideTableList.filter((item) => {
+            return item.value == record.tableName
+          })[0]
+        }
         return (
-          <GraphMediumsEditor
-            recordKey={recordKey}
-            form={formGraphConfig}
+          <WideInput
             attrFeature={state.attrFeature}
-            initialValue={record?.mediums}
-            getMediumTagOptions={getMediumTagOptions}
+            recordKey={recordKey}
+            tableObj={table || {}}
+            columnsData={record?.inputs}
           />
         )
       },
@@ -623,19 +637,61 @@ const Index = (props) => {
         }
       },
       ellipsis: true,
-      render: (_, record) => {
-        return record?.mediums?.map((item, index) => {
+      render(_, { inputs }) {
+        return inputs?.map(({ columnName, columnValue, splitKey }, index) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
-                <span>介质类型：{item?.mediumType}</span>
-                <span style={{ marginLeft: '10px' }}>
-                  介质值：{item?.mediumValue?.columnValue}
-                </span>
-               
-                <span style={{ marginLeft: '10px' }}>
-                  介质标签信息：{(item?.mediumTags || []).join(',')}
-                </span>
+                <span>参数名：{columnName}</span>
+                <span>值：{columnValue}</span>
+                {index === 0 && (
+                  <>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
+                )}
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '出参',
+      dataIndex: 'outputs',
+      width: 800,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table = {}
+        if (record?.tableName) {
+          table = state.riskLabelWideTableList.filter((item) => {
+            return item.value == record.tableName
+          })[0]
+        }
+        return (
+          <WideOutput
+            attrFeature={state.attrFeature}
+            recordKey={recordKey}
+            tableObj={table || {}}
+            columnsData={record?.outputs}
+            isDelete={record?.isDelete}
+          />
+        )
+      },
+      ellipsis: true,
+      render(_, { outputs, isDelete }) {
+        if (isDelete === 'isDelete') {
+          return null
+        }
+        return outputs?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>参数名：{columnName}</span>
+                <span>值：{columnValue}</span>
               </Tag>
               <br />
             </>
@@ -652,42 +708,68 @@ const Index = (props) => {
         <a
           key="editable"
           onClick={async () => {
-            console.log('图配置进入编辑')
             // 进入编辑状态
             action?.startEditable?.(record.id)
 
-            // 如果 record 已选择图配置服务编号，则获取对应的标签数据
-            if (record.configId) {
-              try {
-                const res = await queryLabelData(record.configId)
-                if (res?.success && Array.isArray(res?.body)) {
-                  // res.body 是数组,例如: [{ "id": "xxx", "name": "label1", "desc": "la" }]
-                  // 将返回的标签数据转换为下拉选项格式
-                  const tagOptions = res.body.map((item) => ({
-                    label: item.desc ? `${item.name}(${item.desc})` : item.name,
-                    value: item.name,
-                  }))
-                  // 更新该 configId 对应的标签选项
-                  setState({
-                    graphConfigTagOptions: {
-                      ...state.graphConfigTagOptions,
-                      [record.configId]: tagOptions,
-                    },
-                  })
+            // 重新获取最新的宽表列表
+            const { body: allWideList } = await getRiskLabelOnlineWideTables()
+            const wideTableList = allWideList?.map((item) => ({
+              label: item.tableName + '(' + item.desc + ')',
+              value: item.tableName,
+              inputs: item.inputs,
+              outputs: item.outputs,
+            }))
+            // 更新 state 中的 riskLabelWideTableList
+            setState({ riskLabelWideTableList: wideTableList })
+
+            // 如果 record 已选择表名，则根据最新模板更新 inputs 和 outputs 数据
+            if (record.tableName) {
+              const newTable = wideTableList?.find(item => item.value === record?.tableName)
+              if (newTable) {
+                // 保持原有 inputs 数据：若模板中某字段在原数据中存在则保留 columnValue，否则取默认值
+                const newInputs = newTable.inputs?.map(templateItem => {
+                  const old = record.inputs?.find(i => i.columnName === templateItem.columnName) || {}
+                  return {
+                    columnName: old.columnName || templateItem.columnName,
+                    columnValue: old.columnValue || templateItem.columnValue,
+                    columnValueType: old.columnValueType || templateItem.columnValueType,
+                  }
+                }) || []
+                // 同理更新 outputs 数据
+                const newOutputs = newTable?.outputs?.map(templateItem => {
+                  const old = record.outputs?.find(i => i.columnName === templateItem.columnName) || {}
+                  return {
+                    columnName: templateItem.columnName,
+                    // 若原有数据存在，则保留，否则默认使用模板值
+                    columnValue: old.columnValue || templateItem.columnValue,
+                    outputType: templateItem.columnValueType === 'RAW' ? 'constant' : 'variable',
+                    columnValueType: old.columnValueType || templateItem.columnValueType,
+                  }
+                }) || []
+
+                // 找到当前行在 dataSourceRiskLabelWideTable 中的索引
+                const newData = [...dataSourceRiskLabelWideTable]
+                const rowIndex = newData.findIndex(item => item.id === record.id)
+                if (rowIndex > -1) {
+                  newData[rowIndex] = {
+                    ...newData[rowIndex],
+                    inputs: newInputs,
+                    outputs: newOutputs,
+                  }
+                  setDataSource({ dataSourceRiskLabelWideTable: newData })
                 }
-              } catch (error) {
-                console.error('获取介质标签失败:', error)
               }
             }
-          }}>
+          }}
+        >
           编辑
         </a>,
         <a
           key="delete"
           onClick={() => {
-            const { dataSourceGraphConfig } = dataSource
+            const { dataSourceRiskLabelWideTable } = dataSource
             setDataSource({
-              dataSourceGraphConfig: dataSourceGraphConfig.filter((item) => item.id !== record.id),
+              dataSourceRiskLabelWideTable: dataSourceRiskLabelWideTable.filter((item) => item.id !== record.id),
             })
           }}>
           删除
@@ -797,6 +879,154 @@ const Index = (props) => {
             const { dataSourceVARIABLE } = dataSource
             setDataSource({
               dataSourceVARIABLE: dataSourceVARIABLE.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  // 推送图配置服务
+  const columnsGraphConfig = [
+    {
+      title: '操作类型',
+      dataIndex: 'operationType',
+      width: 150,
+      valueType: 'select',
+      valueEnum: {
+        INSERT: '新增',
+        DELETE: '删除',
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      render: (_, record) => (
+        <Tag>{record?.operationType === 'DELETE' ? '删除' : '新增'}</Tag>
+      ),
+    },
+    {
+      title: '图配置服务编号',
+      dataIndex: 'configId',
+      valueType: 'select',
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.graphConfigList,
+          onChange: async (value) => {
+            // 当选择图配置服务编号时，获取对应的标签数据
+            try {
+              const res = await queryLabelData(value)
+              if (res?.success && Array.isArray(res?.body)) {
+                const tagOptions = res.body.map((item) => ({
+                  label: item.desc ? `${item.name}(${item.desc})` : item.name,
+                  value: item.name,
+                }))
+                setState({
+                  graphConfigTagOptions: {
+                    ...state.graphConfigTagOptions,
+                    [value]: tagOptions,
+                  },
+                })
+              }
+            } catch (error) {
+              console.error('获取介质标签失败:', error)
+            }
+          },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '介质信息',
+      dataIndex: 'mediums',
+      width: 900,
+      renderFormItem: (_, { recordKey, record }) => {
+        const getMediumTagOptions = (configId) => state.graphConfigTagOptions?.[configId] || []
+        return (
+          <GraphMediumsEditor
+            recordKey={recordKey}
+            form={formGraphConfig}
+            attrFeature={state.attrFeature}
+            initialValue={record?.mediums}
+            getMediumTagOptions={getMediumTagOptions}
+          />
+        )
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+      render: (_, record) => {
+        return record?.mediums?.map((item, index) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>介质类型：{item?.mediumType}</span>
+                <span style={{ marginLeft: '10px' }}>
+                  介质值：{item?.mediumValue?.columnValue}
+                </span>
+                <span style={{ marginLeft: '10px' }}>
+                  介质标签信息：{(item?.mediumTags || []).join(',')}
+                </span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      width: 100,
+      fixed: 'right',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={async () => {
+            console.log('图配置进入编辑')
+            // 进入编辑状态
+            action?.startEditable?.(record.id)
+
+            // 如果 record 已选择图配置服务编号，则获取对应的标签数据
+            if (record.configId) {
+              try {
+                const res = await queryLabelData(record.configId)
+                if (res?.success && Array.isArray(res?.body)) {
+                  const tagOptions = res.body.map((item) => ({
+                    label: item.desc ? `${item.name}(${item.desc})` : item.name,
+                    value: item.name,
+                  }))
+                  setState({
+                    graphConfigTagOptions: {
+                      ...state.graphConfigTagOptions,
+                      [record.configId]: tagOptions,
+                    },
+                  })
+                }
+              } catch (error) {
+                console.error('获取介质标签失败:', error)
+              }
+            }
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceGraphConfig } = dataSource
+            setDataSource({
+              dataSourceGraphConfig: dataSourceGraphConfig.filter((item) => item.id !== record.id),
             })
           }}>
           删除
@@ -1830,6 +2060,10 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysWIDETABLE: dataSourceWIDETABLE?.map((item) => item.id),
     })
+    // 推送标签平台实时宽表
+    setEditableRowKeys({
+      editableKeysRiskLabelWideTable: dataSourceRiskLabelWideTable?.map((item) => item.id),
+    })
     setEditableRowKeys({
       editableKeysVARIABLE: dataSourceVARIABLE?.map((item) => item.id),
     })
@@ -1885,6 +2119,14 @@ const Index = (props) => {
       inputs: item.inputs,
       outputs: item.outputs,
     }))
+    // 获取标签平台实时宽表表名
+    const { body: allRiskLabelWideList } = await getRiskLabelOnlineWideTables()
+    const riskLabelWideTableList = allRiskLabelWideList.map((item) => ({
+      label: item.tableName + '(' + item.desc + ')',
+      value: item.tableName,
+      inputs: item.inputs,
+      outputs: item.outputs,
+    }))
 
     // 图配置服务编号枚举
     let graphConfigList = []
@@ -1919,6 +2161,7 @@ const Index = (props) => {
       bwDescList,
       varList,
       wideTableList,
+      riskLabelWideTableList,
       merchantList,
       attrFeature, // 特征 属性
       dimensionList,
@@ -2295,6 +2538,43 @@ const Index = (props) => {
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysWIDETABLE: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+      {/* 推送标签平台实时宽表 */}
+      {actionsType.includes('RISK_LABEL_WIDE_TABLE') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSourceRiskLabelWideTable}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceRiskLabelWideTable: val,
+            })
+          }}
+          headerTitle="推送标签平台实时宽表"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'RISK_LABEL_WIDE_TABLE' }),
+            creatorButtonText: '推送标签平台实时宽表',
+            newRecordType: 'dataSource',
+          }}
+          scroll={{ x: 1200 }}
+          toolBarRender={() => []}
+          columns={columnsRiskLabelWidetable}
+          editable={{
+            type: 'multiple',
+            form: formRiskLabelWideTable,
+            editableKeys: editableKeys?.editableKeysRiskLabelWideTable,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysRiskLabelWideTable: val,
               })
             },
             actionRender: (row, config, defaultDom) => {

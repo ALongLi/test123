@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2023-10-17 15:39:47
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-19 17:34:19
+ * @LastEditTime: 2026-01-23 16:37:10
  * @FilePath: \cloudweb\src\services\strategy-manage\action.js
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -92,6 +92,14 @@ export async function getAllOnlineWideTables() {
 export async function getSingerWideTable() {
   return get({
     url: `/common/getOnlineWideTable`,
+    showMsg: true,
+  })
+}
+
+// 获取标签租户下所有宽表
+export async function getRiskLabelOnlineWideTables() {
+  return get({
+    url: `/common/getRiskLabelOnlineWideTables`,
     showMsg: true,
   })
 }
