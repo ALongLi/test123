@@ -17,6 +17,7 @@ export const paramsToActions = (actions) => {
     dataSourceCounter: [],
     dataSourceEngine: [],
     dataSourceWIDETABLE: [],
+    dataSourceRiskLabelWideTable: [],
     dataSourceVARIABLE: [],
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
@@ -144,6 +145,29 @@ export const paramsToActions = (actions) => {
           })
           break
         }
+        // 推送标签平台实时宽表
+        case 'RISK_LABEL_WIDE_TABLE': {
+          subjectJson?.inputs.forEach(input => {
+            if (input.columnName === subjectJson.splitKey) {
+              input.splitKey = true;
+            }
+          });
+          delete subjectJson.splitKey;
+          subjectJson?.outputs?.forEach((item) => {
+            if (item.columnValueType === 'RAW') {
+              item.outputType = 'constant'
+            } else {
+              item.outputType = 'variable'
+            }
+          })
+          subjectJson.isDelete = subjectJson?.isDelete ? 'isDelete' : 'add'
+          newActions.dataSourceRiskLabelWideTable.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
+        }
 
         // 推送变量
         case 'PUSH_VARIABLE':
@@ -221,6 +245,7 @@ export const actionsToParams = (
     dataSourceCounter = [],
     dataSourceEngine = [],
     dataSourceWIDETABLE = [],
+    dataSourceRiskLabelWideTable = [],
     dataSourceVARIABLE = [],
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
@@ -234,6 +259,7 @@ export const actionsToParams = (
     'SEND_EMAIL',
     'PUSH_ENGINE_LIST',
     'WIDE_TABLE', // 推送实时宽表
+    'RISK_LABEL_WIDE_TABLE', // 推送标签平台实时宽表
     'PUSH_VARIABLE',
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
@@ -374,6 +400,23 @@ export const actionsToParams = (
 
       subjectJson.splitKey = splitKeyValue;
       console.log('subjectJson宽表', subjectJson)
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  // 推送标签平台实时宽表
+  actionsType.includes('RISK_LABEL_WIDE_TABLE') &&
+    dataSourceRiskLabelWideTable?.forEach(({ tableName, inputs, outputs, action, isDelete }) => {
+      const subjectJson = { tableName, inputs, outputs, isDelete: isDelete === 'isDelete' ? true : false }
+      let splitKeyValue = null;
+      subjectJson?.inputs?.forEach(input => {
+        if (input.splitKey === true) {
+          splitKeyValue = input?.columnName;
+          delete input.splitKey;
+        }
+      });
+      subjectJson.splitKey = splitKeyValue;
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

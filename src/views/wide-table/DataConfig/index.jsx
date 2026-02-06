@@ -2,35 +2,31 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2025-12-11 19:57:55
+ * @LastEditTime: 2026-01-28 17:13:10
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description:
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
  */
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { v4 as uuidv4 } from 'uuid'
 
-import { Button, Space, Card, Tabs, Select, Row, message,Modal,Tooltip  } from 'antd'
+import { Button, Space, Card, message,Modal,Tooltip  } from 'antd'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
-import {
-  PlusOutlined
-} from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
-import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
+import { useRouteLoaderData } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
-const { Option } = Select
 import './index.css'
 
 export default function DetailsView(props) {
-  const { goto, details, roles, ruleNo, ruleVersion, type } = props
+  const { goto, details, roles, ruleNo, ruleVersion } = props
   const actionRef = useRef()
 
   const formRef = useRef()
@@ -44,6 +40,7 @@ export default function DetailsView(props) {
   const { inputParams = [],outputParams = [],customField = '' } = details
   const [editableKeys, setEditableRowKeys] = useState([])
   const [dataSource, setDataSource] = useState(() => [])
+  const [originalDataSource, setOriginalDataSource] = useState(() => []) // 保存原始数据
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // Trip租户 默认选中TRIP
   const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
@@ -61,7 +58,7 @@ export default function DetailsView(props) {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
-      editable: (text, record, index) => {
+      editable: (text, record) => {
         console.log('record--', record)
         if(record?.id === undefined){
           return true
@@ -123,10 +120,10 @@ export default function DetailsView(props) {
       ellipsis: true,
       readonly: true,
       width: 200,
-      editable: (text, record, index) => {
+      editable: () => {
         return false
       },
-      render: (text,{createAt}) => (
+      render: (_text,{createAt}) => (
         <span>{createAt}</span>
       ),
 
@@ -138,10 +135,10 @@ export default function DetailsView(props) {
       ellipsis: true,
       readonly: true,
       width: 200,
-      editable: (text, record, index) => {
+      editable: () => {
         return false
       },
-      render: (text,{updateAt}) => (
+      render: (_text,{updateAt}) => (
         // <Tooltip title={updateAt}>
         //   <span>{updateAt}</span>
         // </Tooltip>
@@ -155,10 +152,10 @@ export default function DetailsView(props) {
       ellipsis: true,
       readonly: true,
       width: 200,
-      render: (text,{expireAt}) => (
+      render: (_text,{expireAt}) => (
         <span>{expireAt}</span>
       ),
-      editable: (text, record, index) => {
+      editable: () => {
         return false
       },
     },
@@ -226,7 +223,7 @@ export default function DetailsView(props) {
   const onDelete = (idList) => {
    console.log(dataSource,idList,'idList删除')
    const fitInputs = idList
-    .map(id => dataSource.find(item => item.id === id)?.inputs)
+    .map(id => dataSource.find(item => item?.wideTable$Id === id)?.inputs)
     .filter(Boolean);
     console.log(fitInputs,'fitInputs删除')
     Modal.confirm({
@@ -253,15 +250,6 @@ export default function DetailsView(props) {
   const handleFileChange = (data) => {
     setDataSource([...dataSource, ...data])
     setImportVisible(false)
-  }
-
-
-
-  const handleCancel = (key, row, originRow) => {
-    const { field } = originRow
-    if (!field) {
-      setDataSource(dataSource.filter((item) => item.id !== key))
-    }
   }
   const initColumns = [
     {
@@ -357,7 +345,7 @@ export default function DetailsView(props) {
 
     // Iterate over the keys in dataParam
     for (const key in dataParam) {
-      if (dataParam.hasOwnProperty(key)) {
+      if (Object.prototype.hasOwnProperty.call(dataParam, key)) {
         if (existsInParams(key, detail.inputParams)) {
           inputs[key] = dataParam[key];
         } else if (existsInParams(key, detail.outputParams)) {
@@ -372,17 +360,17 @@ export default function DetailsView(props) {
     };
   }
    // 自定义分页项的渲染
-  const customPaginationItemRender = (current, type, originalElement) => {
+  const customPaginationItemRender = (current, type) => {
     if (type === 'prev') {
       return <div style={{marginRight:'10px'}} className='pageChangeBtn'
-      onClick={(e) => {
+      onClick={() => {
         actionRef.current.reload()
       }}
       >上一页</div>;
     } else if (type === 'next') {
 
       return <div style={{marginLeft:'10px'}} className='pageChangeBtn'
-      onClick={(e) => {
+      onClick={() => {
         actionRef.current.reload()
       }}
       >下一页</div>;
@@ -467,7 +455,7 @@ export default function DetailsView(props) {
               loading={false}
               columns={columns}
               actionRef={actionRef}
-              request={async (params, sorter) => {
+              request={async (params) => {
               console.log(params,'params')
                 const {platform, current,pageSize,...inputParams } = params || {}
 
@@ -485,11 +473,13 @@ export default function DetailsView(props) {
                 const { body } = await queryData(relParams)
                 const formatData = body?.data?.map((item) => ({
                   ...item,
-                  wideTable$Id: item.id,
+                  wideTable$Id: item.id || `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                
                   ...Object.assign({}, item.inputs, item.fields),
                 }))
 
                 setDataSource(formatData);
+                setOriginalDataSource(formatData); // 保存原始数据
                 console.log(formatData,'dataSource')
                 return {
                   data: formatData || [],
@@ -584,7 +574,7 @@ export default function DetailsView(props) {
               editable={{
                 type: 'multiple',
                 editableKeys,
-                onSave: async (rowKey, data, row) => {
+                onSave: async (rowKey, data) => {
 
                   const updatedParam = classifyParams(data, details);
 
@@ -593,7 +583,6 @@ export default function DetailsView(props) {
                   }
 
                   const {
-                    res,
                     code,
                     message: msg,
                   } = await saveData({
@@ -606,22 +595,52 @@ export default function DetailsView(props) {
                 })
                   if (code =='0') {
                     message.success(msg || '保存成功')
+                    // 保存成功后,更新原始数据源
+                    setOriginalDataSource(prevOriginal => {
+                      const existingIndex = prevOriginal.findIndex(item => item.wideTable$Id === rowKey)
+                      if (existingIndex >= 0) {
+                        // 更新已有数据
+                        return prevOriginal.map(item => 
+                          item.wideTable$Id === rowKey ? data : item
+                        )
+                      } else {
+                        // 新增数据,添加到原始数据源
+                        return [data, ...prevOriginal]
+                      }
+                    })
                     // await queryData({
                     //   inputParams: {},
                     //   name: details?.name,
                     //   pageNo:1,
                     //   pageSize: 20,
                     // })
-                    actionRef.current.reload()
+                    //actionRef.current.reload()
                   }else{
                     message.error(msg || '保存失败')
-                     actionRef.current.reload()
+                     //actionRef.current.reload()
                   }
 
                 },
                 onCancel: (rowKey, data, row) => {
-
-                  actionRef.current.reload()
+                  console.log(rowKey, data, row,'rowKey, data, row')
+                  // 判断是否为新增的行:没有createAt、inputs、fields等字段,只有wideTable$Id
+                  const isNewRow = !row?.createAt && !row?.inputs && !row?.fields
+                  console.log(isNewRow,'isNewRow')
+                  if (isNewRow) {
+                    // 新增行点击取消,直接删除该条数据
+                    setDataSource(prevData => prevData.filter(item => item.wideTable$Id !== rowKey))
+                  } else {
+                    // 对于已有数据的编辑,取消时恢复原始数据
+                    setDataSource(prevData => {
+                      const originalRow = originalDataSource.find(item => item.wideTable$Id === rowKey)
+                      if (originalRow) {
+                        return prevData.map(item => 
+                          item.wideTable$Id === rowKey ? originalRow : item
+                        )
+                      }
+                      return prevData
+                    })
+                  }
                 },
 
                 onChange: setEditableRowKeys,
@@ -696,7 +715,7 @@ export default function DetailsView(props) {
 
           tableAlertRender={false}
 
-          toolBarRender={() => {}}
+          toolBarRender={() => []}
           pagination={{
             pageSize: 20,
             showTotal:false,
