@@ -71,39 +71,14 @@ export default function Index(props) {
     }
   }
 
-  // 更新自定义条件
-  const handleConditionChange = (index, key, value) => {
-    const newConditions = [...customConditions]
-    newConditions[index][key] = value
-    setCustomConditions(newConditions)
-  }
 
-  // 全选所有介质
-  const handleSelectAll = () => {
-    if (verticesList.length > 0) {
-      // 默认使用 string 类型的第一个运算符
-      console.log('dataTypeOperatorsMap',dataTypeOperatorsMap)
-      const stringOperators = dataTypeOperatorsMap.string || []
-      const defaultOperator = stringOperators.length > 0 ? stringOperators[0].code : ''
-      const allConditions = verticesList.map(vertex => ({
-        field: vertex.name,
-        operator: defaultOperator,
-        value: ''
-      }))
-      setCustomConditions(allConditions)
-    }
-  }
-
-  // 清空所有条件
-  const handleClearAll = () => {
-    setCustomConditions([{ field: '', operator: '', value: '' }])
-  }
 
   const initColumns = [
     {
       title: '图配置服务编号',
       dataIndex: 'configId',
-      width: 200,
+      width: 160,
+      ellipsis: true,
       formItemProps: {
         rules: [
           {
@@ -144,30 +119,65 @@ export default function Index(props) {
     {
       title: '状态',
       dataIndex: 'status',
+      width: 180,
       hideInSearch: true,
-      render: (text) => {
-        return text || '-'
+      render: (_, record) => {
+        const tags = []
+        
+        // 草稿状态：根据 status 字段判断
+        if (record?.status === 'RELEASE') {
+          tags.push(
+            <Tag key="draft" color="green">
+              草稿(启用)
+            </Tag>
+          )
+        }
+        
+        // 生产状态：根据 onlineStatus 和 onlineEnable 字段判断
+        if (record?.onlineStatus === 'ONLINE') {
+          if (record?.onlineEnable === true) {
+            tags.push(
+              <Tag key="online" color="green">
+                生产(启用)
+              </Tag>
+            )
+          } else if (record?.onlineEnable === false) {
+            tags.push(
+              <Tag key="online" color="volcano">
+                生产(禁用)
+              </Tag>
+            )
+          }
+        }
+        
+        return tags.length > 0 ? <div className='status-tag'>{tags}</div> : '-'
       },
     },
     {
       title: '创建人',
       dataIndex: 'createUserName',
+      width: 100,
+      ellipsis: true,
       hideInSearch: true,
     },
     {
       title: '创建时间',
       dataIndex: 'createTime',
+      width: 155,
       hideInSearch: true,
       valueType: 'dateTime',
     },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
+      width: 100,
+      ellipsis: true,
       hideInSearch: true,
     },
     {
       title: '更新时间',
       dataIndex: 'updateTime',
+      width: 155,
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => new Date(a.updateTime).getTime() - new Date(b.updateTime).getTime(),
@@ -175,7 +185,7 @@ export default function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: 250,
+      width: 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -415,6 +425,9 @@ export default function Index(props) {
         rowKey="configId"
         actionRef={actionRef}
         formRef={formRef}
+        scroll={{
+          x: 'max-content',
+        }}
         request={async (params, sorter) => {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
