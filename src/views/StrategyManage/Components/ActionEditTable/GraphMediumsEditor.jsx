@@ -4,11 +4,6 @@ import { Button, Col, Form, Row, Select, Input } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
 import LeftInput from '@/components/LeftInput'
 
-const mediumTypeOptions = [
-  { label: 'group', value: 'group' },
-  { label: 'element', value: 'element' },
-]
-
 const normalizeTagOptions = (options) => {
   if (!Array.isArray(options)) return []
   return options.map((item) => {
@@ -25,6 +20,7 @@ const GraphMediumsEditor = ({
   attrFeature,
   initialValue,
   getMediumTagOptions,
+  mediumTypeOptions = [], // 动态传入的介质类型选项
 }) => {
   const configId = Form.useWatch([recordKey, 'configId'], form)
   const tagOptions = useMemo(

@@ -13,7 +13,7 @@ import {
   queryLabelData,
 } from '@/services/common'
 import { getAttrFeature } from '@/services/graph'
-import { getAllConfigIds } from '@/services/graph-config'
+import { getAllConfigIds, getVertices } from '@/services/graph-config'
 import {
   getAllOnlineWideTables,
   getAllVariable,
@@ -113,6 +113,7 @@ const Index = (props) => {
     ivrUuiKeys: [],
     graphConfigList: [],
     graphConfigTagOptions: {},
+    graphConfigVerticesOptions: {}, // 存储每个configId对应的介质列表
   })
   const [fsModalOpen, setFsModalOpen] = useState(false)
   const [fsForm] = Form.useForm()
@@ -910,17 +911,18 @@ const columnsRiskLabelWidetable = [
       title: '图配置服务编号',
       dataIndex: 'configId',
       valueType: 'select',
+      width: 200,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
           allowClear: false,
           options: state.graphConfigList,
           onChange: async (value) => {
-            // 当选择图配置服务编号时，获取对应的标签数据
             try {
-              const res = await queryLabelData(value)
-              if (res?.success && Array.isArray(res?.body)) {
-                const tagOptions = res.body.map((item) => ({
+              // 1. 获取标签数据
+              const tagRes = await queryLabelData(value)
+              if (tagRes?.success && Array.isArray(tagRes?.body)) {
+                const tagOptions = tagRes.body.map((item) => ({
                   label: item.desc ? `${item.name}(${item.desc})` : item.name,
                   value: item.name,
                 }))
@@ -931,8 +933,43 @@ const columnsRiskLabelWidetable = [
                   },
                 })
               }
+
+              // 2. 获取介质列表
+              const verticesRes = await getVertices({ configId: value })
+              if (verticesRes?.success && Array.isArray(verticesRes?.body)) {
+                const verticesOptions = verticesRes.body.map((item) => ({
+                  label: item.name,
+                  value: item.name,
+                  type: item.type,
+                }))
+                
+                // 存储介质选项
+                setState({
+                  graphConfigVerticesOptions: {
+                    ...state.graphConfigVerticesOptions,
+                    [value]: verticesOptions,
+                  },
+                })
+
+                // 3. 自动填充介质信息 - 为每个介质创建一行默认数据
+                const defaultMediums = verticesRes.body.map((item) => ({
+                  mediumType: item.name,
+                  mediumValue: { columnValue: '', columnValueType: undefined },
+                  mediumTags: [],
+                }))
+
+                // 更新当前行的 mediums 数据
+                dataSourceGraphConfig[rowIndex].mediums = defaultMediums
+                dataSourceGraphConfig[rowIndex].configId = value
+                
+                setTimeout(() => {
+                  setDataSource({
+                    dataSourceGraphConfig: [...dataSourceGraphConfig],
+                  })
+                }, 100)
+              }
             } catch (error) {
-              console.error('获取介质标签失败:', error)
+              console.error('获取图配置数据失败:', error)
             }
           },
         }
@@ -950,6 +987,9 @@ const columnsRiskLabelWidetable = [
       width: 900,
       renderFormItem: (_, { recordKey, record }) => {
         const getMediumTagOptions = (configId) => state.graphConfigTagOptions?.[configId] || []
+        const configId = record?.configId
+        const mediumTypeOptions = state.graphConfigVerticesOptions?.[configId] || []
+        
         return (
           <GraphMediumsEditor
             recordKey={recordKey}
@@ -957,6 +997,7 @@ const columnsRiskLabelWidetable = [
             attrFeature={state.attrFeature}
             initialValue={record?.mediums}
             getMediumTagOptions={getMediumTagOptions}
+            mediumTypeOptions={mediumTypeOptions}
           />
         )
       },
@@ -998,12 +1039,13 @@ const columnsRiskLabelWidetable = [
             // 进入编辑状态
             action?.startEditable?.(record.id)
 
-            // 如果 record 已选择图配置服务编号，则获取对应的标签数据
+            // 如果 record 已选择图配置服务编号，则获取对应的标签数据和介质列表
             if (record.configId) {
               try {
-                const res = await queryLabelData(record.configId)
-                if (res?.success && Array.isArray(res?.body)) {
-                  const tagOptions = res.body.map((item) => ({
+                // 获取标签数据
+                const tagRes = await queryLabelData(record.configId)
+                if (tagRes?.success && Array.isArray(tagRes?.body)) {
+                  const tagOptions = tagRes.body.map((item) => ({
                     label: item.desc ? `${item.name}(${item.desc})` : item.name,
                     value: item.name,
                   }))
@@ -1014,8 +1056,24 @@ const columnsRiskLabelWidetable = [
                     },
                   })
                 }
+
+                // 获取介质列表
+                const verticesRes = await getVertices({ configId: record.configId })
+                if (verticesRes?.success && Array.isArray(verticesRes?.body)) {
+                  const verticesOptions = verticesRes.body.map((item) => ({
+                    label: item.name,
+                    value: item.name,
+                    type: item.type,
+                  }))
+                  setState({
+                    graphConfigVerticesOptions: {
+                      ...state.graphConfigVerticesOptions,
+                      [record.configId]: verticesOptions,
+                    },
+                  })
+                }
               } catch (error) {
-                console.error('获取介质标签失败:', error)
+                console.error('获取图配置数据失败:', error)
               }
             }
           }}>
