@@ -425,6 +425,13 @@ function Detail({ goto, query }) {
       return
     }
 
+    // 校验必须有一条介质数据勾选设置为顶点
+    const hasVertex = dataSource.some((item) => item.isVertex === true)
+    if (!hasVertex) {
+      message.error('请至少勾选一条介质数据设置为顶点')
+      return
+    }
+
     // 构建 draftSnapshot 对象
     const draftSnapshot = {
       vertices: (dataSource || []).map((item) => ({
