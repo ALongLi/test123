@@ -1,9 +1,8 @@
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { deleteConfigById, enableConfig, getList,batchDeleteConfig,getVertices,publishConfig } from '@/services/graph-config'
-import { getOperatorsGroupByDataType } from '@/services/graph-data'
-import { batchAddRelease } from '@/services/feature-manage'
+import { deleteConfigById, enableConfig, getList,batchDeleteConfig,publishConfig } from '@/services/graph-config'
+
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Input, Select, Space, Tag, Tooltip, message, Modal} from 'antd'
@@ -16,62 +15,7 @@ export default function Index(props) {
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [verticesList, setVerticesList] = useState([]) // 介质列表
-  const [customConditions, setCustomConditions] = useState([{ field: '', operator: '', value: '' }]) // 自定义条件列表
   const [currentConfigId, setCurrentConfigId] = useState('') // 当前输入的configId
-  const [dataTypeOperatorsMap, setDataTypeOperatorsMap] = useState({}) // 按数据类型分组的运算符映射
-
-  // 获取运算符列表(按数据类型分组)
-  useEffect(() => {
-    const fetchOperators = async () => {
-      try {
-        const res = await getOperatorsGroupByDataType()
-        if (res.code === '0' && res.body) {
-          setDataTypeOperatorsMap(res.body)
-        }
-      } catch (error) {
-        console.error('获取运算符列表失败:', error)
-      }
-    }
-    fetchOperators()
-  }, [])
-
-  // 监听configId变化,获取介质列表
-  useEffect(() => {
-    if (currentConfigId) {
-      fetchVerticesList(currentConfigId)
-    } else {
-      setVerticesList([])
-      setCustomConditions([{ field: '', operator: '', value: '' }])
-    }
-  }, [currentConfigId])
-
-  // 获取介质列表
-  const fetchVerticesList = async (configId) => {
-    try {
-      const res = await getVertices({ configId })
-      if (res.code === '0' && res.body && Array.isArray(res.body)) {
-        // res.body 是数组,例如: [{ "id": "01", "name": "test_group", "type": "GROUP", "desc": null }]
-        const list = res.body
-          .filter((item) => item.type !== 'GROUP')
-          .map((item) => ({
-            id: item.id,
-            name: item.name,
-            type: item.type,
-            desc: item.desc
-          }))
-        setVerticesList(list)
-      } else {
-        // message.error(res.message || '获取介质列表失败')
-        setVerticesList([])
-      }
-    } catch (error) {
-      console.error('获取介质列表失败:', error)
-      setVerticesList([])
-    }
-  }
-
-
 
   const initColumns = [
     {
@@ -294,7 +238,7 @@ export default function Index(props) {
             onChange={(e) => {
               comment = e.target.value
             }}
-            style={{ resize: 'none' }}
+            style={{ resize: 'none',marginBottom: 20 }}
           />
         </div>
       ),
@@ -345,11 +289,10 @@ export default function Index(props) {
           message.success(res.message || '删除成功')
           actionRef.current.reload()
           setSelectedRowKeys([])
-        } else if (res.code == 1) {
+        } else {
           message.warning(res?.message)
           actionRef.current.reload()
           setSelectedRowKeys([])
-        } else {
           close()
         }
       },
@@ -413,6 +356,7 @@ export default function Index(props) {
           setSelectedRowKeys([])
         } else {
           close()
+          message.warning(res?.message || '禁用失败,请稍后重试!!!')
         }
       },
     })
