@@ -109,21 +109,19 @@ function ManualEntry({ goto }) {
   }, [currentConfigId])
 
   const submit = async (values) => {
-    // 将分组数据扁平化为原来的格式
-    const allVertices = []
+    // 将所有组的介质数据合并到一个 vertices 对象中
+    const vertices = {}
     const verticesGroups = values.verticesGroups || []
+    
     verticesGroups.forEach(group => {
       if (group?.vertices && Array.isArray(group.vertices)) {
-        allVertices.push(...group.vertices)
+        group.vertices.forEach(item => {
+          if (item?.name) {
+            vertices[item.name] = item.value ?? ''
+          }
+        })
       }
     })
-    
-    const vertices = allVertices.reduce((acc, item) => {
-      if (item?.name) {
-        acc[item.name] = item.value ?? ''
-      }
-      return acc
-    }, {})
     
     const labels = Array.isArray(values.labels) ? values.labels : []
     const params = {
