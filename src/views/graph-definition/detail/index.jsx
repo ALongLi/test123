@@ -80,13 +80,15 @@ function Detail({ goto, query }) {
       
       if (res.code === '0') {
         const detail = res.body || {}
+        
+        // 优先取 onlineSnapshot，当 onlineSnapshot 为 null 或空时才取 draftSnapshot
         // 如果是历史版本，数据结构可能在 snapshot 字段中
-        const draftSnapshot = detail.snapshot || detail.draftSnapshot || {}
+        const snapshot = detail.onlineSnapshot || detail.snapshot || detail.draftSnapshot || {}
         
         // 处理配置信息数据
         // 页面内统一使用 boolean
         const configData =
-          draftSnapshot.vertices?.map((item) => ({
+          snapshot.vertices?.map((item) => ({
             ...item,
             id: uuidv4(),
             isVertex: item?.type === 'GROUP',
@@ -101,7 +103,7 @@ function Detail({ goto, query }) {
         )
         
         // 处理样本信息数据
-        const sampleData = draftSnapshot.labels?.map((item) => ({ 
+        const sampleData = snapshot.labels?.map((item) => ({ 
           ...item, 
           // 使用原始id作为表格rowKey，如果没有则生成新的
           tableId: item.id || uuidv4()
@@ -124,15 +126,15 @@ function Detail({ goto, query }) {
         }
 
         // 初始化有效期设置状态
-        setIsShowValidDay(draftSnapshot.evictionPolicy === 'CUSTOMIZE')
+        setIsShowValidDay(snapshot.evictionPolicy === 'CUSTOMIZE')
 
         setDetails(detail)
         form.setFieldsValue({
           configId: detail.configId?.configId || '',
           desc: detail.desc || '',
           remark: detail.remark || '',
-          evictionPolicy: draftSnapshot.evictionPolicy || '',
-          ttlDay: draftSnapshot.ttlDay || 0,
+          evictionPolicy: snapshot.evictionPolicy || '',
+          ttlDay: snapshot.ttlDay || 0,
           vertices: configData,
           labels: sampleData,
         })
