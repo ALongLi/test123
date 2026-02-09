@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, Form, Input, message, Row, Select, Space } from 'antd'
-import { DeleteOutlined } from '@ant-design/icons'
-import ProForm, { ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { DeleteOutlined, PlusOutlined, MinusCircleOutlined } from '@ant-design/icons'
+import ProForm, { ProFormSelect } from '@ant-design/pro-form'
 import { getAllConfigIds, getVertices ,getAllTags} from '@/services/graph-config'
 import { importData } from '@/services/graph-data'
 import LoadingButton from '@/components/LoadingButton'
@@ -47,7 +47,7 @@ function ManualEntry({ goto }) {
       if (!currentConfigId) {
         setVerticesList([])
         setTagsList([])
-        form.setFieldsValue({ vertices: [], labels: undefined })
+        form.setFieldsValue({ verticesGroups: [], labels: undefined })
         return
       }
       try {
@@ -67,16 +67,27 @@ function ManualEntry({ goto }) {
             return 0
           })
           setVerticesList(sortedList)
-          form.setFieldsValue({
-            vertices: sortedList.map((item) => ({
-              name: item.name,
-              type: item.type,
-              value: '',
-            })),
-          })
+          // 如果有介质列表,默认加载一组介质组
+          if (sortedList.length > 0) {
+            form.setFieldsValue({
+              verticesGroups: [
+                {
+                  vertices: sortedList.map((item) => ({
+                    name: item.name,
+                    type: item.type,
+                    value: '',
+                  })),
+                }
+              ],
+            })
+          } else {
+            form.setFieldsValue({
+              verticesGroups: [],
+            })
+          }
         } else {
           setVerticesList([])
-          form.setFieldsValue({ vertices: [] })
+          form.setFieldsValue({ verticesGroups: [] })
         }
 
         // 获取标签列表
@@ -91,19 +102,29 @@ function ManualEntry({ goto }) {
         console.error('获取介质列表或标签列表失败:', error)
         setVerticesList([])
         setTagsList([])
-        form.setFieldsValue({ vertices: [], labels: undefined })
+        form.setFieldsValue({ verticesGroups: [], labels: undefined })
       }
     }
     fetchVerticesAndTags()
   }, [currentConfigId])
 
   const submit = async (values) => {
-    const vertices = (values.vertices || []).reduce((acc, item) => {
+    // 将分组数据扁平化为原来的格式
+    const allVertices = []
+    const verticesGroups = values.verticesGroups || []
+    verticesGroups.forEach(group => {
+      if (group?.vertices && Array.isArray(group.vertices)) {
+        allVertices.push(...group.vertices)
+      }
+    })
+    
+    const vertices = allVertices.reduce((acc, item) => {
       if (item?.name) {
         acc[item.name] = item.value ?? ''
       }
       return acc
     }, {})
+    
     const labels = Array.isArray(values.labels) ? values.labels : []
     const params = {
       configId: values.configId,
@@ -149,7 +170,7 @@ function ManualEntry({ goto }) {
                   })),
                   onChange: (val) => {
                     setCurrentConfigId(val)
-                    form.setFieldsValue({ vertices: [], labels: undefined })
+                    form.setFieldsValue({ verticesGroups: [], labels: undefined })
                   },
                 }}
               />
@@ -159,73 +180,123 @@ function ManualEntry({ goto }) {
                 label="介质列表"
                 required
                 extra={currentConfigId ? '' : '请先选择图配置服务编号'}>
-                <Form.List name="vertices">
-                  {(fields, { add, remove }) => (
+                <Form.List name="verticesGroups">
+                  {(groupFields, { add: addGroup, remove: removeGroup }) => (
                     <>
-                      {fields.map((field) => {
-                        const currentItem = form.getFieldValue(['vertices', field.name]) || {}
-                        const isGroup = currentItem.type === 'GROUP'
+                      {groupFields.map((groupField, groupIndex) => {
                         return (
-                          <Row gutter={12} key={field.key} align="middle">
-                            <Col span={8}>
-                              <Form.Item
-                                name={[field.name, 'name']}
-                                rules={[{ required: true, message: '请选择介质名' }]}>
-                                <Select
-                                  showSearch
-                                  disabled={!currentConfigId}
-                                  placeholder={currentConfigId ? '请选择' : '请先选择图配置服务编号'}
-                                  options={verticesList.map((item) => ({
-                                    label: item.name,
-                                    value: item.name,
-                                  }))}
-                                  onChange={(val) => {
-                                    const type = verticesTypeMap[val] || ''
-                                    const list = form.getFieldValue('vertices') || []
-                                    const next = list.map((item, index) =>
-                                      index === field.name ? { ...item, name: val, type } : item,
-                                    )
-                                    form.setFieldsValue({ vertices: next })
-                                  }}
-                                />
-                              </Form.Item>
-                            </Col>
-                            <Col span={6}>
-                              <Form.Item name={[field.name, 'type']}>
-                                <Input disabled placeholder="类型" />
-                              </Form.Item>
-                            </Col>
-                            <Col span={8}>
-                              <Form.Item
-                                name={[field.name, 'value']}
-                                rules={
-                                  isGroup ? [{ required: true, message: '请输入介质值' }] : []
-                                }>
-                                <Input placeholder="请输入介质值" />
-                              </Form.Item>
-                            </Col>
-                            <Col span={2}>
-                              <div style={{ display: 'flex',  alignItems: 'center', height: '32px' }}>
-                                <DeleteOutlined
-                                  style={{
-                                    fontSize: '18px',
-                                    marginTop: '-16px',
-                                   
-                                    color: isGroup ? '#d9d9d9' : '#ff4d4f',
-                                    cursor: isGroup ? 'not-allowed' : 'pointer',
-                                  }}
-                                  onClick={() => !isGroup && remove(field.name)}
-                                />
-                              </div>
-                            </Col>
-                          </Row>
+                          <Card
+                            key={groupField.key}
+                            size="small"
+                            style={{ marginBottom: 16 }}
+                            title={`介质组 ${groupIndex + 1}`}
+                            extra={
+                              <MinusCircleOutlined
+                                style={{ fontSize: 18, color: '#ff4d4f', cursor: 'pointer' }}
+                                onClick={() => removeGroup(groupField.name)}
+                              />
+                            }>
+                            <Form.List name={[groupField.name, 'vertices']}>
+                              {(fields, { add, remove }) => {
+                                // 判断当前组内介质数量是否已达到最大值
+                                const isMaxReached = fields.length >= verticesList.length
+                                
+                                return (
+                                  <>
+                                    {fields.map((field) => {
+                                      const currentItem = form.getFieldValue(['verticesGroups', groupField.name, 'vertices', field.name]) || {}
+                                      const isGroup = currentItem.type === 'GROUP'
+                                      
+                                      return (
+                                        <Row gutter={12} key={field.key} align="middle">
+                                          <Col span={8}>
+                                            <Form.Item
+                                              name={[field.name, 'name']}
+                                              rules={[{ required: true, message: '请选择介质名' }]}>
+                                              <Select
+                                                showSearch
+                                                disabled={!currentConfigId}
+                                                placeholder={currentConfigId ? '请选择' : '请先选择图配置服务编号'}
+                                                options={verticesList.map((item) => ({
+                                                  label: item.name,
+                                                  value: item.name,
+                                                }))}
+                                                onChange={(val) => {
+                                                  const type = verticesTypeMap[val] || ''
+                                                  const list = form.getFieldValue(['verticesGroups', groupField.name, 'vertices']) || []
+                                                  const next = list.map((item, index) =>
+                                                    index === field.name ? { ...item, name: val, type } : item,
+                                                  )
+                                                  form.setFieldsValue({ 
+                                                    verticesGroups: form.getFieldValue('verticesGroups').map((g, idx) => 
+                                                      idx === groupField.name ? { ...g, vertices: next } : g
+                                                    )
+                                                  })
+                                                }}
+                                              />
+                                            </Form.Item>
+                                          </Col>
+                                          <Col span={6}>
+                                            <Form.Item name={[field.name, 'type']}>
+                                              <Input disabled placeholder="类型" />
+                                            </Form.Item>
+                                          </Col>
+                                          <Col span={8}>
+                                            <Form.Item
+                                              name={[field.name, 'value']}
+                                              rules={
+                                                isGroup ? [{ required: true, message: '请输入介质值' }] : []
+                                              }>
+                                              <Input placeholder="请输入介质值" />
+                                            </Form.Item>
+                                          </Col>
+                                          <Col span={2}>
+                                            <div style={{ display: 'flex', alignItems: 'center', height: '32px' }}>
+                                              <DeleteOutlined
+                                                style={{
+                                                  fontSize: '18px',
+                                                  marginTop: '-16px',
+                                                  color: '#ff4d4f',
+                                                  cursor: 'pointer',
+                                                }}
+                                                onClick={() => remove(field.name)}
+                                              />
+                                            </div>
+                                          </Col>
+                                        </Row>
+                                      )
+                                    })}
+                                    <Button
+                                      type="dashed"
+                                      disabled={!currentConfigId || isMaxReached}
+                                      icon={<PlusOutlined />}
+                                      onClick={() => add({ name: '', type: '', value: '' })}
+                                      style={{ width: '100%', marginBottom: 8 }}>
+                                      {isMaxReached ? '已达到最大介质数量' : '新增单个介质'}
+                                    </Button>
+                                  </>
+                                )
+                              }}
+                            </Form.List>
+                          </Card>
                         )
                       })}
                       <Button
                         type="dashed"
                         disabled={!currentConfigId}
-                        onClick={() => add({ name: '', type: '', value: '' })}>
-                        新增介质
+                        icon={<PlusOutlined />}
+                        onClick={() => {
+                          // 新增一组,包含所有介质列表的默认数据
+                          addGroup({
+                            vertices: verticesList.map((item) => ({
+                              name: item.name,
+                              type: item.type,
+                              value: '',
+                            })),
+                          })
+                        }}
+                        style={{ width: '100%' }}>
+                        新增介质组
                       </Button>
                     </>
                   )}
