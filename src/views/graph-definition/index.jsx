@@ -146,19 +146,19 @@ export default function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
-          arr.push(
-            <LinkButton
-              key="edit"
-              onClick={() => {
-                window.open(
-                  `/graph-config-service/definition/details?type=edit&graphServiceNo=${record.configId}`
-                )
-              }}>
-              编辑
-            </LinkButton>
-          )
-        }
+        // if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
+        //   arr.push(
+        //     <LinkButton
+        //       key="edit"
+        //       onClick={() => {
+        //         window.open(
+        //           `/graph-config-service/definition/details?type=edit&graphServiceNo=${record.configId}`
+        //         )
+        //       }}>
+        //       编辑
+        //     </LinkButton>
+        //   )
+        // }
         if (isCanOption(roles, ['nse_graph_config:publish', 'B00000103'])) {
           arr.push(
             <LinkButton

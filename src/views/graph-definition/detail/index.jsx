@@ -360,57 +360,7 @@ function Detail({ goto, query }) {
     }
   }
 
-  // 版本信息列的定义
-  const versionColumns = [
-    {
-      title: '版本号',
-      dataIndex: ['snapshotId', 'version'],
-      render: (val) => val || '-',
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      valueEnum: {
-        RELEASE: { text: '已发布', status: 'Success' },
-        DRAFT: { text: '草稿', status: 'Default' },
-      },
-    },
-    {
-      title: '变更描述',
-      dataIndex: 'comment',
-      ellipsis: true,
-    },
-    {
-      title: '创建人',
-      dataIndex: 'createdByUserName',
-    },
-    {
-      title: '创建时间',
-      dataIndex: 'createdAt',
-    },
-    {
-      title: '更新时间',
-      dataIndex: 'updatedAt',
-    },
-    {
-      title: '操作',
-      width: 150,
-      key: 'option',
-      valueType: 'option',
-      render: (_, record) => {
-        const version = record?.snapshotId?.version
-        return [
-          <a
-            key="view"
-            onClick={() => {
-              goto(`/graph-config-service/definition/detailsView?type=view&graphServiceNo=${configId}&version=${version}`)
-            }}>
-            查看
-          </a>,
-        ]
-      },
-    },
-  ]
+
 
   /**
    * 保存
@@ -447,6 +397,7 @@ function Detail({ goto, query }) {
       })),
       status: true,
       evictionPolicy: values.evictionPolicy || '',
+      
     }
 
     // 根据有效期类型决定是否添加相关字段
@@ -457,7 +408,7 @@ function Detail({ goto, query }) {
 
     const params = {
       
-      version: 0,
+      version: type === 'edit' ? (details?.onlineId?.version || version || 0) : 0,
       configId: {
         configId: values.configId,
       },

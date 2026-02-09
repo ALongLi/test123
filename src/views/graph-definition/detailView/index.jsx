@@ -182,7 +182,7 @@ function DetailView({ goto, query }) {
           <a
             key="edit"
             onClick={() => {
-              goto(`/graph-config-service/definition/details?type=edit&graphServiceNo=${configId}`)
+              goto(`/graph-config-service/definition/details?type=edit&graphServiceNo=${configId}&version=${versionNum}`)
             }}
             style={{ marginLeft: 8 }}>
             编辑
