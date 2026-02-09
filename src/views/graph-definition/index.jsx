@@ -317,7 +317,7 @@ export default function Index(props) {
       onOk: async (close) => {
         let res = await enableConfig({
           configIds: selectedRowKeys,
-          status: true,
+          "isEnable": true,
         })
         if (res.code === '0') {
           message.success(res.message || '启用成功')
@@ -344,7 +344,7 @@ export default function Index(props) {
       onOk: async (close) => {
         let res = await enableConfig({
           configIds: selectedRowKeys,
-          status: false,
+          "isEnable": false,
         })
         if (res.code === '0') {
           message.success(res.message || '禁用成功')
