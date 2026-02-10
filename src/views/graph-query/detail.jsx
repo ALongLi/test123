@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { Card, Spin, message, Button, Table, Row, Col, Modal, Select, Form } from 'antd'
-import { ArrowLeftOutlined, FullscreenOutlined, FullscreenExitOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, FullscreenOutlined, FullscreenExitOutlined, ReloadOutlined } from '@ant-design/icons'
 import { getGraphDataDetail, deleteNode, deleteNodeSingle,
    markSample, deleteSample, queryLabelData } from '@/services/graph-data'
 import G6 from '@antv/g6'
@@ -20,6 +20,7 @@ export default function GraphDataDetail(props) {
   const graphRef = useRef(null)
   const containerRef = useRef(null)
   const fullscreenContainerRef = useRef(null)
+  const initialLayoutRef = useRef(null) // 保存初始布局位置
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -329,6 +330,29 @@ export default function GraphDataDetail(props) {
     setCurrentNodeValue(null)
   }
 
+  // 重置图布局
+  const handleResetLayout = () => {
+    if (graphRef.current && initialLayoutRef.current) {
+      const graph = graphRef.current
+      const initialLayout = initialLayoutRef.current
+      
+      // 恢复所有节点到初始位置
+      initialLayout.forEach((nodeLayout) => {
+        const node = graph.findById(nodeLayout.id)
+        if (node) {
+          graph.updateItem(node, {
+            x: nodeLayout.x,
+            y: nodeLayout.y,
+          })
+        }
+      })
+      
+      // 重新适应视图
+      graph.fitView(40)
+      message.success('布局已重置')
+    }
+  }
+
   // 渲染关联介质图
   const renderRelationGraph = () => {
     if (!detailData?.nodes || !detailData?.edges) return
@@ -386,20 +410,21 @@ export default function GraphDataDetail(props) {
         source: edge.source,
         target: edge.target,
         label: edge.edgeName || '', // 显示边的类型名称
-        type: 'line',
+        type: 'polyline', // 使用折线类型，更适合树状图
         edgeType: edge.edgeName, // 保存边类型，用于后续判断
         style: {
-          stroke: '#333',
+          stroke: '#000',
           lineWidth: 2,
+          radius: 10,
           ...(showArrow && {
             endArrow: {
               path: G6.Arrow.triangle(8, 10, 0),
-              fill: '#333',
+              fill: '#000',
             },
           }),
         },
         labelCfg: {
-          autoRotate: true, // 标签自动旋转，与边保持平行
+          autoRotate: false, // 标签不旋转，保持水平
           refY: 0,
           refX: 0,
           style: {
@@ -434,14 +459,15 @@ export default function GraphDataDetail(props) {
           const showArrow = edgeInfo.edgeType === 'contain'
           graph.updateItem(edgeItem, {
             style: {
-              stroke: '#FFD700',
+              stroke: '#ff4d4f',
               lineWidth: 4,
-              shadowColor: '#FFD700',
+              shadowColor: '#ff4d4f',
               shadowBlur: 10,
+              radius: 10,
               ...(showArrow && {
                 endArrow: {
                   path: G6.Arrow.triangle(10, 12, 0),
-                  fill: '#FFD700',
+                  fill: '#ff4d4f',
                 },
               }),
             },
@@ -460,15 +486,17 @@ export default function GraphDataDetail(props) {
           const showArrow = edge.edgeType === 'contain'
           graph.updateItem(edgeItem, {
             style: {
-              stroke: '#333',
+              stroke: '#000',
               lineWidth: 2,
               shadowColor: null,
               shadowBlur: 0,
+              radius: 10,
+              ...(showArrow && {
                 endArrow: {
                   path: G6.Arrow.triangle(8, 10, 0),
-                  fill: '#333',
+                  fill: '#000',
                 },
-            
+              }),
             },
           })
         }
@@ -615,16 +643,22 @@ export default function GraphDataDetail(props) {
       layout: {
         type: 'dagre',
         rankdir: 'TB', // 从上到下
-        align: 'UL',
-        nodesep: 80,
-        ranksep: 100,
+        align: 'UL', // 左上对齐
+        nodesep: 60, // 同层节点间距
+        ranksep: 120, // 层级间距
+        controlPoints: true, // 是否保留布局连接点的控制点
+        sortByCombo: false,
       },
       defaultNode: {
         size: 120,
         type: 'circle',
       },
       defaultEdge: {
-        type: 'line',
+        type: 'polyline', // 使用折线，更适合树状图
+        style: {
+          radius: 10,
+          offset: 15,
+        },
       },
       plugins: [menu],
       fitView: true,
@@ -634,6 +668,20 @@ export default function GraphDataDetail(props) {
     // 渲染数据
     graph.data({ nodes, edges })
     graph.render()
+
+    // 保存初始布局位置
+    setTimeout(() => {
+      const nodePositions = []
+      graph.getNodes().forEach((node) => {
+        const model = node.getModel()
+        nodePositions.push({
+          id: model.id,
+          x: model.x,
+          y: model.y,
+        })
+      })
+      initialLayoutRef.current = nodePositions
+    }, 100)
 
     // 添加节点单击事件 - 用于取消高亮
     graph.on('node:click', () => {
@@ -774,13 +822,22 @@ export default function GraphDataDetail(props) {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                       <span style={{ fontSize: '16px', fontWeight: '600' }}>关联介质图</span>
                       {detailData?.nodes && detailData?.edges && (
-                        <Button
-                          type="text"
-                          icon={<FullscreenOutlined />}
-                          onClick={toggleFullscreen}
-                          style={{ fontSize: '18px', color: '#1890ff' }}>
-                          全屏
-                        </Button>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <Button
+                            type="text"
+                            icon={<ReloadOutlined />}
+                            onClick={handleResetLayout}
+                            style={{ fontSize: '14px', color: '#52c41a' }}>
+                            重置布局
+                          </Button>
+                          <Button
+                            type="text"
+                            icon={<FullscreenOutlined />}
+                            onClick={toggleFullscreen}
+                            style={{ fontSize: '14px', color: '#1890ff' }}>
+                            全屏
+                          </Button>
+                        </div>
                       )}
                     </div>
                   } 
@@ -846,13 +903,21 @@ export default function GraphDataDetail(props) {
             <span style={{ fontSize: '18px', fontWeight: '600', color: '#333' }}>
               关联介质图 - 全屏模式
             </span>
-            <Button
-              type="primary"
-              icon={<FullscreenExitOutlined />}
-              onClick={toggleFullscreen}
-              style={{ fontSize: '14px' }}>
-              退出全屏 (ESC)
-            </Button>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={handleResetLayout}
+                style={{ fontSize: '14px' }}>
+                重置布局
+              </Button>
+              <Button
+                type="primary"
+                icon={<FullscreenExitOutlined />}
+                onClick={toggleFullscreen}
+                style={{ fontSize: '14px' }}>
+                退出全屏 (ESC)
+              </Button>
+            </div>
           </div>
 
           {/* 全屏图容器 */}
