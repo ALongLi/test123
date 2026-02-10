@@ -109,11 +109,12 @@ function ManualEntry({ goto }) {
   }, [currentConfigId])
 
   const submit = async (values) => {
-    // 将所有组的介质数据合并到一个 vertices 对象中
-    const vertices = {}
+    // 将每组介质数据转换为独立的请求对象
     const verticesGroups = values.verticesGroups || []
+    const labels = Array.isArray(values.labels) ? values.labels : []
     
-    verticesGroups.forEach(group => {
+    const requests = verticesGroups.map(group => {
+      const vertices = {}
       if (group?.vertices && Array.isArray(group.vertices)) {
         group.vertices.forEach(item => {
           if (item?.name) {
@@ -121,17 +122,15 @@ function ManualEntry({ goto }) {
           }
         })
       }
+      return {
+        vertices,
+        labels,
+      }
     })
     
-    const labels = Array.isArray(values.labels) ? values.labels : []
     const params = {
       configId: values.configId,
-      requests: [
-        {
-          vertices,
-          labels,
-        },
-      ],
+      requests,
     }
     const res = await importData(params)
     if (res?.code == '0' || res?.code == 0 || res?.code == "000000") {
