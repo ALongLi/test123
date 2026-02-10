@@ -28,6 +28,13 @@ function ManualEntry({ goto }) {
     }, {})
   }, [verticesList])
 
+  const verticesDescMap = useMemo(() => {
+    return verticesList.reduce((acc, item) => {
+      acc[item.name] = item.desc
+      return acc
+    }, {})
+  }, [verticesList])
+
   useEffect(() => {
     const fetchConfigOptions = async () => {
       try {
@@ -204,22 +211,49 @@ function ManualEntry({ goto }) {
                                 
                                 return (
                                   <>
-                                    {fields.map((field) => {
+                                    {/* 表头 */}
+                                    {fields.length > 0 && (
+                                      <Row gutter={12} style={{ marginBottom: 8 }}>
+                                        <Col span={6}>
+                                          <div style={{ fontWeight: 500, color: 'rgba(0, 0, 0, 0.85)' }}>
+                                            介质名称
+                                          </div>
+                                        </Col>
+                                        <Col span={6}>
+                                          <div style={{ fontWeight: 500, color: 'rgba(0, 0, 0, 0.85)' }}>
+                                            介质描述
+                                          </div>
+                                        </Col>
+                                        <Col span={10}>
+                                          <div style={{ fontWeight: 500, color: 'rgba(0, 0, 0, 0.85)' }}>
+                                            介质值
+                                          </div>
+                                        </Col>
+                                        <Col span={2}>
+                                          <div style={{ fontWeight: 500, color: 'rgba(0, 0, 0, 0.85)' }}>
+                                            操作
+                                          </div>
+                                        </Col>
+                                      </Row>
+                                    )}
+                                    {fields.map((field, index) => {
                                       const currentItem = form.getFieldValue(['verticesGroups', groupField.name, 'vertices', field.name]) || {}
                                       const isGroup = currentItem.type === 'GROUP'
+                                      const currentDesc = verticesDescMap[currentItem.name] || ''
                                       
                                       return (
-                                        <Row gutter={12} key={field.key} align="middle">
-                                          <Col span={8}>
+                                        <Row gutter={12} key={field.key} align="middle" style={{ marginBottom: 8 }}>
+                                          <Col span={6}>
                                             <Form.Item
                                               name={[field.name, 'name']}
-                                              rules={[{ required: true, message: '请选择介质名' }]}>
+                                              rules={[{ required: true, message: '请选择介质名' }]}
+                                              style={{ marginBottom: 0 }}>
                                               <Select
                                                 showSearch
                                                 disabled={!currentConfigId}
-                                                placeholder={currentConfigId ? '请选择' : '请先选择图配置服务编号'}
+                                                placeholder="请选择介质名称"
                                                 options={verticesList.map((item) => ({
-                                                  label: item.name,
+                                                  label: item.type === 'GROUP' ? `${item.name} (顶点)` : item.name,
                                                   value: item.name,
                                                 }))}
                                                 onChange={(val) => {
@@ -236,31 +270,44 @@ function ManualEntry({ goto }) {
                                                 }}
                                               />
                                             </Form.Item>
-                                          </Col>
-                                          <Col span={6}>
-                                            <Form.Item name={[field.name, 'type']}>
-                                              <Input disabled placeholder="类型" />
+                                            {/* 隐藏的 type 字段 */}
+                                            <Form.Item name={[field.name, 'type']} hidden>
+                                              <Input />
                                             </Form.Item>
                                           </Col>
-                                          <Col span={8}>
+                                          <Col span={6}>
+                                            <Form.Item style={{ marginBottom: 0 }}>
+                                              <Input 
+                                                disabled 
+                                                placeholder="介质描述" 
+                                                value={currentDesc}
+                                                style={{ 
+                                                  backgroundColor: '#f5f5f5',
+                                                  color: 'rgba(0, 0, 0, 0.65)',
+                                                  cursor: 'not-allowed'
+                                                }}
+                                              />
+                                            </Form.Item>
+                                          </Col>
+                                          <Col span={10}>
                                             <Form.Item
                                               name={[field.name, 'value']}
                                               rules={
                                                 isGroup ? [{ required: true, message: '请输入介质值' }] : []
-                                              }>
+                                              }
+                                              style={{ marginBottom: 0 }}>
                                               <Input placeholder="请输入介质值" />
                                             </Form.Item>
                                           </Col>
                                           <Col span={2}>
-                                            <div style={{ display: 'flex', alignItems: 'center', height: '32px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                               <DeleteOutlined
                                                 style={{
                                                   fontSize: '18px',
-                                                  marginTop: '-16px',
-                                                  color: '#ff4d4f',
-                                                  cursor: 'pointer',
+                                                  color: isGroup ? '#d9d9d9' : '#ff4d4f',
+                                                  cursor: isGroup ? 'not-allowed' : 'pointer',
                                                 }}
-                                                onClick={() => remove(field.name)}
+                                                onClick={() => !isGroup && remove(field.name)}
                                               />
                                             </div>
                                           </Col>
