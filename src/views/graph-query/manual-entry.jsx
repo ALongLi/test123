@@ -117,15 +117,19 @@ function ManualEntry({ goto }) {
       const vertices = {}
       if (group?.vertices && Array.isArray(group.vertices)) {
         group.vertices.forEach(item => {
-          if (item?.name) {
-            vertices[item.name] = item.value ?? ''
+          if (item?.name && item?.value) {
+            vertices[item.name] = item.value
           }
         })
       }
       return {
         vertices,
-        labels,
       }
+    })
+    
+    // 将 labels 添加到 requests 数组中
+    requests.push({
+      labels,
     })
     
     const params = {
