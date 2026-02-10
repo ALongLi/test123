@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { Card, Spin, message, Button, Table, Row, Col, Modal, Select, Form } from 'antd'
 import { ArrowLeftOutlined, FullscreenOutlined, FullscreenExitOutlined } from '@ant-design/icons'
-import { getGraphDataDetail, deleteNode,
+import { getGraphDataDetail, deleteNode, deleteNodeSingle,
    markSample, deleteSample, queryLabelData } from '@/services/graph-data'
 import G6 from '@antv/g6'
 
@@ -177,11 +177,11 @@ export default function GraphDataDetail(props) {
     }
   }, [isFullscreen])
 
-  // 处理删除节点
+  // 处理删除节点及关联节点
   const handleDeleteNode = (nodeId, nodeValue) => {
     Modal.confirm({
       title: '确认删除',
-      content: `确定要删除节点 "${nodeId}" 吗？`,
+      content: `确定要删除节点 "${nodeId}" 及其关联节点吗？`,
       okText: '确定',
       cancelText: '取消',
       zIndex: 1000,
@@ -190,6 +190,35 @@ export default function GraphDataDetail(props) {
           const res = await deleteNode({
             configId,
             vertexIds: [nodeValue], // 使用节点的 value 值
+          })
+          if (res.code === '0') {
+            message.success('删除成功')
+            // 只更新关联介质图区域
+            fetchDetail(true)
+          } else {
+            message.error(res.message || '删除失败')
+          }
+        } catch (error) {
+          console.error('删除节点失败:', error)
+          message.error('删除节点失败')
+        }
+      },
+    })
+  }
+
+  // 处理删除单个节点（不删除关联节点）
+  const handleDeleteNodeSingle = (nodeId, nodeValue) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除当前节点 "${nodeId}" 吗？（不会删除关联节点）`,
+      okText: '确定',
+      cancelText: '取消',
+      zIndex: 1000,
+      onOk: async () => {
+        try {
+          const res = await deleteNodeSingle({
+            configId,
+            vertexId: nodeValue, // 使用节点的 value 值
           })
           if (res.code === '0') {
             message.success('删除成功')
@@ -472,8 +501,9 @@ export default function GraphDataDetail(props) {
         const isGroupNode = nodeType === 'GROUP'
         
         return `
-          <div style="padding: 4px 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px; min-width: 120px;">
-            <div class="g6-context-menu-item" data-action="delete" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除节点</div>
+          <div style="padding: 4px 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px; min-width: 180px;">
+            <div class="g6-context-menu-item" data-action="delete-single" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点</div>
+            <div class="g6-context-menu-item" data-action="delete" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点及关联节点</div>
             ${isGroupNode ? '<div class="g6-context-menu-item" data-action="mark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">标记节点</div>' : ''}
             ${isGroupNode ? '<div class="g6-context-menu-item" data-action="unmark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">取消标记</div>' : ''}
           </div>
@@ -486,6 +516,9 @@ export default function GraphDataDetail(props) {
         const nodeValue = model.id // 节点的 value 值就是 id
         
         switch (action) {
+          case 'delete-single':
+            handleDeleteNodeSingle(nodeId, nodeValue)
+            break
           case 'delete':
             handleDeleteNode(nodeId, nodeValue)
             break

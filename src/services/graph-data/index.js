@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-02-02 21:39:21
+ * @LastEditTime: 2026-02-10 17:14:51
  * @FilePath: \cloudweb\src\services\graph-data\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -74,10 +74,17 @@ export function getGraphDataDetail(data) {
   })
 }
 
-// 删除节点
-export function deleteNode(data) {
+  // 删除节点（删除本节点及其关联节点）
+  export function deleteNode(data) {
+    return post({
+      url: 'graphAdmin/data/delete/node',
+      data,
+    })
+  }
+// 删除节点（删除本节点及其关联节点）
+export function deleteNodeSingle(data) {
   return post({
-    url: 'graphAdmin/data/delete/node',
+    url: 'graphAdmin/data/delete/single',
     data,
   })
 }
