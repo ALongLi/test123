@@ -8,7 +8,6 @@ import CircuitInfo from '@/pages/dataproxy/components/circuit-info'
 import LimitInfo from '@/pages/dataproxy/components/limit-info'
 import TimeoutInfo from '@/pages/dataproxy/components/timeout-info'
 import { saveAccessGroup } from '@/services/userGroup'
-import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 
 const layout = {
@@ -26,8 +25,6 @@ function SecurityConfig({ goto, query }) {
   const formRef = useRef()
 
   const { type } = query
-
-  const webSite = useSelector(({ common }) => common?.webSite)
 
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)

@@ -819,7 +819,7 @@ function Detail(props) {
     // findItem
     const { dataType, ruleType } = findItem(v, attrList) || {}
     rowData.valueCode = v
-    ;((rowData.valueType = ruleType), (rowData.valueDataType = dataType))
+    ;(rowData.valueType = ruleType), (rowData.valueDataType = dataType)
     console.log({ currentNode })
     const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
     // let isEqualBegin = false
@@ -1111,7 +1111,7 @@ function Detail(props) {
               andOrRef={andOrRef}
             />
           </Col>
-          <div className="jcfe mt10 flex">
+          <div className="justify-end mt10 flex">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>

@@ -422,7 +422,7 @@ function Index(props) {
   }
   return (
     <>
-      <div className="df jcfe" style={{ marginBottom: '10px' }}>
+      <div className="flex justify-end" style={{ marginBottom: '10px' }}>
         <span className="ml20 mr5">只看默认值</span>
         <Switch
           checked={switchVal['onlyDefault']}
@@ -436,7 +436,7 @@ function Index(props) {
           onChange={(checked) => isDefaultChange(checked, 'notDefault')}
         />
       </div>
-      <div className="df">
+      <div className="flex">
         {platformEnum.NSE == platform && rsk_tenant_id == 'finance' && (
           <div
             className="attribute_tree_container"

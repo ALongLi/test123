@@ -1108,7 +1108,7 @@ function Detail(props) {
               andOrRef={andOrRef}
             />
           </Col>
-          <div className="jcfe mt10 flex">
+          <div className="justify-end mt10 flex">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>

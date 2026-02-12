@@ -1,26 +1,20 @@
 import LayoutPage from '@/layout'
-import { getQConfig } from '@/services/common'
+import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '@/routers/common'
+import { lazyLoad } from '@/routers/lazyload'
 import { getTenantAndDomain } from '@/services/tenant/tenAndUser'
 import {
-  AimOutlined,
   AlignCenterOutlined,
-  BankOutlined,
-  InteractionOutlined,
-  RobotOutlined,
   BlockOutlined,
   BranchesOutlined,
+  DeploymentUnitOutlined,
   FunctionOutlined,
+  GatewayOutlined,
   MenuOutlined,
+  RobotOutlined,
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
-  UsergroupAddOutlined,
-  WarningOutlined,
-  DeploymentUnitOutlined,
-  GatewayOutlined,
 } from '@ant-design/icons'
-import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
-import { lazyLoad } from '../lazyload'
 
 // NSE菜单(决策引擎策略平台)
 const nseRouteList = [
@@ -208,8 +202,8 @@ const nseRouteList = [
                 path: 'strategy-manage/decision-point/detailsView',
                 label: '决策分查看',
                 hidden: true,
-                element: lazyLoad(() =>
-                  import('@/pages/strategy-manage/decision-point/detailsView')
+                element: lazyLoad(
+                  () => import('@/pages/strategy-manage/decision-point/detailsView')
                 ),
               },
             ],
@@ -407,8 +401,8 @@ const nseRouteList = [
             label: '特征补齐详情',
             hidden: true,
 
-            element: lazyLoad(() =>
-              import('@/pages/feature-manage/feature-completion/detailsView')
+            element: lazyLoad(
+              () => import('@/pages/feature-manage/feature-completion/detailsView')
             ),
             role: ['feature_makeup:view', 'B00000036'],
           },
@@ -1126,13 +1120,7 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/cache-config')),
             role: ['M00000124'],
           },
-          {
-            path: 'access/test/cache-config-form',
-            label: '缓存配置表单',
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/dataproxy/access-test/cache-config-form')),
-            role: ['M00000124'],
-          },
+
           {
             path: 'access/test/circuit-config',
             label: '熔断配置',

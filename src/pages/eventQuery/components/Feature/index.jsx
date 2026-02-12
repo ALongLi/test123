@@ -127,65 +127,71 @@ function Index(props) {
     //     onlyDefault: checked,
     //     isDefault: checked ? false : newSyncSwitchVal.isDefault,
     //   }
-    const feature=simReport.source.calculatedFeatures?.filter((item)=>{
-        let isCheck=true
-        if(switchValMap.onlyDefault && switchValMap.isEmpty){
-            //勾选只看默认值、勾选不看空值
-            isCheck = item.defaultValue ==true && !!item.value
-        }
-        if(switchValMap.onlyDefault && switchValMap.isEmpty==false){
-            //勾选只看默认值、不勾不看空值
-            isCheck = item.defaultValue ==true 
-        }
-        if(switchValMap.isDefault && switchValMap.isEmpty){
-            //勾选不看默认值 勾选不看空值
-            isCheck = item.defaultValue ==false && !!item.value
-        }
-        if(switchValMap.isDefault && switchValMap.isEmpty==false){
-            //勾选不看默认值 、不勾不看空值
-            isCheck = item.defaultValue ==false
-        }
-        if(switchValMap.isEmpty==true && switchValMap.isDefault==false && switchValMap.onlyDefault ==false){
-            isCheck=!!item.value
-        }
-        //一个都不勾选
-        return isCheck
-       
+    const feature = simReport.source.calculatedFeatures?.filter((item) => {
+      let isCheck = true
+      if (switchValMap.onlyDefault && switchValMap.isEmpty) {
+        //勾选只看默认值、勾选不看空值
+        isCheck = item.defaultValue == true && !!item.value
+      }
+      if (switchValMap.onlyDefault && switchValMap.isEmpty == false) {
+        //勾选只看默认值、不勾不看空值
+        isCheck = item.defaultValue == true
+      }
+      if (switchValMap.isDefault && switchValMap.isEmpty) {
+        //勾选不看默认值 勾选不看空值
+        isCheck = item.defaultValue == false && !!item.value
+      }
+      if (switchValMap.isDefault && switchValMap.isEmpty == false) {
+        //勾选不看默认值 、不勾不看空值
+        isCheck = item.defaultValue == false
+      }
+      if (
+        switchValMap.isEmpty == true &&
+        switchValMap.isDefault == false &&
+        switchValMap.onlyDefault == false
+      ) {
+        isCheck = !!item.value
+      }
+      //一个都不勾选
+      return isCheck
     })
-    const featureHis=simReport.source.historicalFeatures?.filter((item)=>{
-        let isCheck=true
-        if(switchValMap.onlyDefault && switchValMap.isEmpty){
-            //勾选只看默认值、勾选不看空值
-            isCheck = item.defaultValue ==true && !!item.value
-        }
-        if(switchValMap.onlyDefault && switchValMap.isEmpty==false){
-            //勾选只看默认值、不勾不看空值
-            isCheck = item.defaultValue ==true
-        }
-        if(switchValMap.isDefault && switchValMap.isEmpty){
-            //勾选不看默认值 勾选不看空值
-            isCheck = item.defaultValue ==false && !!item.value
-        }
-        if(switchValMap.isDefault && switchValMap.isEmpty==false){
-            //勾选不看默认值 、不勾不看空值
-            isCheck = item.defaultValue ==false
-        }
-        if(switchValMap.isEmpty==true && switchValMap.isDefault==false && switchValMap.onlyDefault ==false){
-            isCheck=!!item.value
-        }
-        //一个都不勾选
-        return isCheck
-       
+    const featureHis = simReport.source.historicalFeatures?.filter((item) => {
+      let isCheck = true
+      if (switchValMap.onlyDefault && switchValMap.isEmpty) {
+        //勾选只看默认值、勾选不看空值
+        isCheck = item.defaultValue == true && !!item.value
+      }
+      if (switchValMap.onlyDefault && switchValMap.isEmpty == false) {
+        //勾选只看默认值、不勾不看空值
+        isCheck = item.defaultValue == true
+      }
+      if (switchValMap.isDefault && switchValMap.isEmpty) {
+        //勾选不看默认值 勾选不看空值
+        isCheck = item.defaultValue == false && !!item.value
+      }
+      if (switchValMap.isDefault && switchValMap.isEmpty == false) {
+        //勾选不看默认值 、不勾不看空值
+        isCheck = item.defaultValue == false
+      }
+      if (
+        switchValMap.isEmpty == true &&
+        switchValMap.isDefault == false &&
+        switchValMap.onlyDefault == false
+      ) {
+        isCheck = !!item.value
+      }
+      //一个都不勾选
+      return isCheck
     })
 
     setSimReport({
-        ...simReport,
-        filter: {
-          ...simReport.filter,
-          feature,
-          featureHis,
-        },
-      })
+      ...simReport,
+      filter: {
+        ...simReport.filter,
+        feature,
+        featureHis,
+      },
+    })
   }
 
   /**
@@ -331,7 +337,7 @@ function Index(props) {
 
   return (
     <>
-      <div className="df jcfe">
+      <div className="flex justify-end">
         <Radio.Group
           block
           size="small"
@@ -364,7 +370,7 @@ function Index(props) {
             marginTop: '20px',
           }}
           extra={
-            <div className="df jcfe aic">
+            <div className="flex justify-end items-center">
               <span className="mr5">特征名称</span>
               <Input
                 style={{ width: '200px' }}
@@ -447,7 +453,7 @@ function Index(props) {
               />
             </div>
           }>
-          <div className="df">
+          <div className="flex">
             <div className="feature_tree_container">
               {featureTreeCollapsed.all && (
                 <Tree
@@ -566,7 +572,7 @@ function Index(props) {
             marginTop: '20px',
           }}
           extra={
-            <div className="df jcfe aic">
+            <div className="flex justify-end items-center">
               <span className="mr5">特征名称</span>
               <Input
                 style={{ width: '200px' }}
@@ -649,7 +655,7 @@ function Index(props) {
               />
             </div>
           }>
-          <div className="df" style={{ width: '100%' }}>
+          <div className="flex" style={{ width: '100%' }}>
             <div className="feature_tree_container">
               {featureTreeCollapsed.sync && (
                 <Tree
@@ -771,7 +777,7 @@ function Index(props) {
             marginTop: '20px',
           }}
           extra={
-            <div className="df jcfe aic">
+            <div className="flex justify-end items-center">
               <span className="mr5">特征名称</span>
               <Input
                 style={{ width: '200px' }}
@@ -854,7 +860,7 @@ function Index(props) {
               />
             </div>
           }>
-          <div className="df">
+          <div className="flex">
             <div className="feature_tree_container">
               {featureTreeCollapsed.async && (
                 <Tree

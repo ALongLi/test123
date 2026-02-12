@@ -646,7 +646,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   mode="diff"
                 />
               </Col>
-              {/* <div className="jcfe mt10 df">
+              {/* <div className="justify-end mt10 flex">
                 <Button className="mr10" onClick={onClose}>
                   取消
                 </Button>
@@ -694,7 +694,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   mode="diff"
                 />
               </Col>
-              {/* <div className="jcfe mt10 df">
+              {/* <div className="justify-end mt10 flex">
                 <Button className="mr10" onClick={onClose}>
                   取消
                 </Button>
@@ -747,7 +747,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
                 <Form.Item label="深度规则集">
-                  <div className="df aic">
+                  <div className="flex items-center">
                     <Form.Item
                       name="ruleSetNo"
                       style={{ width: '90%' }}
@@ -809,7 +809,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
                 <Form.Item label="深度规则集">
-                  <div className="df aic">
+                  <div className="flex items-center">
                     <Form.Item
                       name="ruleSetNo"
                       style={{ width: '90%' }}
@@ -884,7 +884,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
                 <Form.Item label="决策子流">
-                  <div className="df aic">
+                  <div className="flex items-center">
                     <Form.Item
                       name="treeNo"
                       style={{ width: '90%' }}
@@ -945,7 +945,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
                 <Form.Item label="决策子流">
-                  <div className="df aic">
+                  <div className="flex items-center">
                     <Form.Item
                       name="treeNo"
                       style={{ width: '90%' }}
@@ -1022,7 +1022,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                       ? 'warning'
                       : 'success'
                   }>
-                  <div className="df aic">
+                  <div className="flex items-center">
                     <Form.Item
                       name="flowNo"
                       style={{ width: '90%' }}
@@ -1082,7 +1082,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
               <div className="fwb mb10">配置信息</div>
               <Col span={24}>
                 <Form.Item label="主决策流">
-                  <div className="df aic">
+                  <div className="flex items-center">
                     <Form.Item
                       name="flowNo"
                       style={{ width: '90%' }}
@@ -1631,7 +1631,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   const { _diffType } = item
                   return (
                     <>
-                      {/* <div key={item.id} className="mb10 df aic"> */}
+                      {/* <div key={item.id} className="mb10 flex items-center"> */}
                       <Row key={item.id} gutter={16} className={'mb-[10px] diffcolor_' + _diffType}>
                         <Col span={12}>
                           <span className="inline-block w-[70%]">
@@ -1743,7 +1743,7 @@ export default function DiffCompare({ details, ruleNo, ruleVersion, ruleCartType
                   const { _diffType } = item
                   return (
                     <>
-                      {/* <div key={item.id} className="mb10 df aic"> */}
+                      {/* <div key={item.id} className="mb10 flex items-center"> */}
                       <Row key={item.id} gutter={16} className={'mb-[10px] diffcolor_' + _diffType}>
                         <Col span={12}>
                           <span className="inline-block w-[70%]">

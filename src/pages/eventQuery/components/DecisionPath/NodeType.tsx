@@ -42,7 +42,7 @@ const FlowDescView = (props: IProps) => {
     case FLOW_TYPE.SELECTOR:
     case 'SELECT':
       dom = (
-        <div className="df aic">
+        <div className="flex items-center">
           <div>节点类型：</div>
           <Router />
           <Default />
@@ -53,7 +53,7 @@ const FlowDescView = (props: IProps) => {
     case FLOW_TYPE.DECISION_FLOW:
     case 'DF':
       dom = (
-        <div className="df aic">
+        <div className="flex items-center">
           <div>节点类型：</div>
           <Recognition />
           <DeciTree />
@@ -64,7 +64,7 @@ const FlowDescView = (props: IProps) => {
     case 'IS':
     case 'SF':
       dom = (
-        <div className="df aic">
+        <div className="flex items-center">
           <div>节点类型：</div>
           <Router />
           <Default />
@@ -76,7 +76,7 @@ const FlowDescView = (props: IProps) => {
     case FLOW_TYPE.DECISION_TREE:
     case 'DT':
       dom = (
-        <div className="df aic">
+        <div className="flex items-center">
           <div>节点类型：</div>
           <Router />
           <Default />
@@ -86,7 +86,7 @@ const FlowDescView = (props: IProps) => {
       break
     case FLOW_TYPE.DECISION_METRICS:
       dom = (
-        <div className="df aic">
+        <div className="flex items-center">
           <div>节点类型：</div>
           <Router />
           <Default />
