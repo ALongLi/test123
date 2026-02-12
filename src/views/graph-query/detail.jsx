@@ -21,6 +21,8 @@ export default function GraphDataDetail(props) {
   const containerRef = useRef(null)
   const fullscreenContainerRef = useRef(null)
   const initialLayoutRef = useRef(null) // 保存初始布局位置
+  const [useMockData, setUseMockData] = useState(false) // 是否使用mock数据
+  const [mockDetailData, setMockDetailData] = useState(null)
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -46,7 +48,114 @@ export default function GraphDataDetail(props) {
     } else {
       message.error('缺少必要参数')
     }
-  }, [configId, clusterId, vertexName, vertexValue])
+  }, [configId, clusterId, vertexName, vertexValue, useMockData])
+
+  // 生成100个节点的mock数据
+  const generateMockData = () => {
+    const nodes = []
+    const edges = []
+    const relatedLeafNodesDetail = {}
+
+    // 1个GROUP节点
+    nodes.push({
+      type: 'GROUP',
+      value: 'event_id:5233',
+      labels: []
+    })
+
+    // 99个ELEMENT节点
+    const nodeTypes = ['uid', 'oid', 'did', 'ip', 'phone', 'email']
+    for (let i = 1; i <= 99; i++) {
+      const nodeType = nodeTypes[i % nodeTypes.length]
+      const nodeValue = `${nodeType}:${10000 + i}`
+      
+      nodes.push({
+        type: 'ELEMENT',
+        value: nodeValue,
+        labels: []
+      })
+
+      // 创建从GROUP节点到ELEMENT节点的边
+      edges.push({
+        source: 'event_id:5233',
+        target: nodeValue,
+        edgeName: 'contain'
+      })
+
+      // 统计每种类型的节点数量
+      if (!relatedLeafNodesDetail[nodeType]) {
+        relatedLeafNodesDetail[nodeType] = 0
+      }
+      relatedLeafNodesDetail[nodeType]++
+    }
+
+    return {
+      createdAt: '2026-02-12 15:40:24.006',
+      updatedAt: '2026-02-12 15:40:24.006',
+      createdByUserId: null,
+      createdByUserName: null,
+      updatedByUserId: null,
+      updatedByUserName: null,
+      relatedLeafNodesCount: '99',
+      relatedLeafNodesDetail,
+      nodes,
+      edges
+    }
+  }
+
+  const buildRelatedLeafStats = (nodes) => {
+    const relatedLeafNodesDetail = {}
+    let relatedLeafNodesCount = 0
+    
+    nodes.forEach((node) => {
+      if (node.type === 'GROUP') return
+      const [mediumType] = node.value.split(':')
+      relatedLeafNodesDetail[mediumType] = (relatedLeafNodesDetail[mediumType] || 0) + 1
+      relatedLeafNodesCount += 1
+    })
+    
+    return {
+      relatedLeafNodesDetail,
+      relatedLeafNodesCount: String(relatedLeafNodesCount),
+    }
+  }
+
+  const applyMockDelete = (nodeId, includeRelated) => {
+    setMockDetailData((prev) => {
+      const currentData = prev || generateMockData()
+      const nodes = currentData.nodes || []
+      const edges = currentData.edges || []
+      const idsToRemove = new Set([nodeId])
+
+      if (includeRelated) {
+        edges.forEach((edge) => {
+          if (edge.source === nodeId) idsToRemove.add(edge.target)
+          if (edge.target === nodeId) idsToRemove.add(edge.source)
+        })
+      }
+
+      if (idsToRemove.size === 0) {
+        setDetailData(currentData)
+        return currentData
+      }
+
+      const nextNodes = nodes.filter((node) => !idsToRemove.has(node.value))
+      const nextEdges = edges.filter(
+        (edge) => !idsToRemove.has(edge.source) && !idsToRemove.has(edge.target)
+      )
+      const stats = buildRelatedLeafStats(nextNodes)
+      const nextData = {
+        ...currentData,
+        nodes: nextNodes,
+        edges: nextEdges,
+        relatedLeafNodesDetail: stats.relatedLeafNodesDetail,
+        relatedLeafNodesCount: stats.relatedLeafNodesCount,
+      }
+      
+      setDetailData(nextData)
+      return nextData
+    })
+  }
 
   // 获取标签列表
   const fetchLabelList = async () => {
@@ -69,20 +178,32 @@ export default function GraphDataDetail(props) {
       setLoading(true)
     }
     try {
-      const res = await getGraphDataDetail({
-        configId,
-        clusterId,
-        vertexName,
-        vertexValue,
-      })
-      if (res.code === '0') {
-        setDetailData(res.body)
-        // 如果只更新图谱，需要手动触发重新渲染
-        if (onlyUpdateGraph) {
-          // 数据更新后会自动触发 useEffect 重新渲染图谱
+      // 如果启用mock数据模式，使用mock数据
+      if (useMockData) {
+        const mockData = mockDetailData || generateMockData()
+        setDetailData(mockData)
+        if (!mockDetailData) {
+          setMockDetailData(mockData)
+        }
+        if (!onlyUpdateGraph) {
+          message.success('已加载Mock数据（100个节点）')
         }
       } else {
-        message.error(res.message || '获取详情失败')
+        const res = await getGraphDataDetail({
+          configId,
+          clusterId,
+          vertexName,
+          vertexValue,
+        })
+        if (res.code === '0') {
+          setDetailData(res.body)
+          // 如果只更新图谱，需要手动触发重新渲染
+          if (onlyUpdateGraph) {
+            // 数据更新后会自动触发 useEffect 重新渲染图谱
+          }
+        } else {
+          message.error(res.message || '获取详情失败')
+        }
       }
     } catch (error) {
       console.error('获取详情失败:', error)
@@ -187,6 +308,12 @@ export default function GraphDataDetail(props) {
       cancelText: '取消',
       zIndex: 1000,
       onOk: async () => {
+        if (useMockData) {
+          applyMockDelete(nodeValue, true)
+          message.success('删除成功（Mock数据）')
+          return
+        }
+
         try {
           const res = await deleteNode({
             configId,
@@ -216,6 +343,12 @@ export default function GraphDataDetail(props) {
       cancelText: '取消',
       zIndex: 1000,
       onOk: async () => {
+        if (useMockData) {
+          applyMockDelete(nodeValue, false)
+          message.success('删除成功（Mock数据）')
+          return
+        }
+
         try {
           const res = await deleteNodeSingle({
             configId,
@@ -365,6 +498,11 @@ export default function GraphDataDetail(props) {
     const currentContainer = isFullscreen ? fullscreenContainerRef.current : containerRef.current
     if (!currentContainer) return
 
+    const width = currentContainer.scrollWidth || window.innerWidth
+    const height = isFullscreen ? window.innerHeight - 100 : 600
+    const shouldUseBalancedLayout = detailData.nodes.length >= 50
+    const nodeSize = 120
+
     // 用于跟踪当前高亮的边
     let highlightedEdges = []
 
@@ -376,7 +514,7 @@ export default function GraphDataDetail(props) {
         id: node.value,
         label: `${type}\n${id}`,
         type: node.type,
-        size: 120, // 增大节点尺寸以容纳更多文字
+        size: nodeSize, // 增大节点尺寸以容纳更多文字
         style: {
           fill: node.type === 'GROUP' ? '#E57368' : '#C9B5E0',
           stroke: node.type === 'GROUP' ? '#C94A3E' : '#A593C0',
@@ -441,6 +579,52 @@ export default function GraphDataDetail(props) {
       }
     })
 
+    // 节点过多时采用左右分列布局，父节点居中
+    if (shouldUseBalancedLayout) {
+      const centerX = width / 2
+      const centerY = height / 2
+      const radius = nodeSize / 2
+      const groupNode = nodes.find((item) => item.type === 'GROUP') || nodes[0]
+
+      if (groupNode) {
+        groupNode.x = centerX
+        groupNode.y = centerY
+      }
+
+      const otherNodes = nodes.filter((item) => item.id !== groupNode?.id)
+      const leftNodes = []
+      const rightNodes = []
+      
+      otherNodes.forEach((item, index) => {
+        if (index % 2 === 0) {
+          leftNodes.push(item)
+        } else {
+          rightNodes.push(item)
+        }
+      })
+
+      const columnOffset = Math.max(180, Math.min(width * 0.28, 320))
+      const leftX = Math.max(radius, centerX - columnOffset)
+      const rightX = Math.min(width - radius, centerX + columnOffset)
+
+      const placeColumn = (columnNodes, x) => {
+        if (!columnNodes.length) return
+        const maxUsableHeight = height - nodeSize
+        const gapForCount = columnNodes.length > 1 ? maxUsableHeight / (columnNodes.length - 1) : 0
+        const verticalGap = Math.min(150, gapForCount)
+        const totalHeight = verticalGap * (columnNodes.length - 1)
+        const startY = centerY - totalHeight / 2
+        
+        columnNodes.forEach((item, index) => {
+          item.x = x
+          item.y = startY + index * verticalGap
+        })
+      }
+
+      placeColumn(leftNodes, leftX)
+      placeColumn(rightNodes, rightX)
+    }
+
     // 高亮关联边的函数
     const highlightRelatedEdges = (nodeId) => {
       const relatedEdges = []
@@ -504,9 +688,6 @@ export default function GraphDataDetail(props) {
       highlightedEdges = []
     }
 
-    const width = currentContainer.scrollWidth || window.innerWidth
-    const height = isFullscreen ? window.innerHeight - 100 : 600
-
     // 注册右键菜单
     const menu = new G6.Menu({
       shouldBegin(evt) {
@@ -568,6 +749,18 @@ export default function GraphDataDetail(props) {
       offsetY: 10,
       itemTypes: ['node'],
     })
+
+    const layoutConfig = shouldUseBalancedLayout
+      ? { type: 'preset' }
+      : {
+        type: 'dagre',
+        rankdir: 'TB', // 从上到下
+        align: 'UL', // 左上对齐
+        nodesep: 60, // 同层节点间距
+        ranksep: 120, // 层级间距
+        controlPoints: true, // 是否保留布局连接点的控制点
+        sortByCombo: false,
+      }
 
     // 创建 G6 图实例
     const graph = new G6.Graph({
@@ -640,15 +833,7 @@ export default function GraphDataDetail(props) {
           },
         ],
       },
-      layout: {
-        type: 'dagre',
-        rankdir: 'TB', // 从上到下
-        align: 'UL', // 左上对齐
-        nodesep: 60, // 同层节点间距
-        ranksep: 120, // 层级间距
-        controlPoints: true, // 是否保留布局连接点的控制点
-        sortByCombo: false,
-      },
+      layout: layoutConfig,
       defaultNode: {
         size: 120,
         type: 'circle',
@@ -820,25 +1005,47 @@ export default function GraphDataDetail(props) {
                   type="inner" 
                   title={
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                      <span style={{ fontSize: '16px', fontWeight: '600' }}>关联介质图</span>
-                      {detailData?.nodes && detailData?.edges && (
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <Button
-                            type="text"
-                            icon={<ReloadOutlined />}
-                            onClick={handleResetLayout}
-                            style={{ fontSize: '14px', color: '#52c41a' }}>
-                            重置布局
-                          </Button>
-                          <Button
-                            type="text"
-                            icon={<FullscreenOutlined />}
-                            onClick={toggleFullscreen}
-                            style={{ fontSize: '14px', color: '#1890ff' }}>
-                            全屏
-                          </Button>
-                        </div>
-                      )}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ fontSize: '16px', fontWeight: '600' }}>关联介质图</span>
+                        {useMockData && (
+                          <span style={{ 
+                            fontSize: '12px', 
+                            color: '#fff',
+                            background: '#ff4d4f',
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            fontWeight: 'normal'
+                          }}>
+                            Mock数据模式(100节点)
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Button
+                          type={useMockData ? 'primary' : 'default'}
+                          onClick={() => setUseMockData(!useMockData)}
+                          style={{ fontSize: '14px' }}>
+                          {useMockData ? '切换真实数据' : '测试性能(100节点)'}
+                        </Button>
+                        {detailData?.nodes && detailData?.edges && (
+                          <>
+                            <Button
+                              type="text"
+                              icon={<ReloadOutlined />}
+                              onClick={handleResetLayout}
+                              style={{ fontSize: '14px', color: '#52c41a' }}>
+                              重置布局
+                            </Button>
+                            <Button
+                              type="text"
+                              icon={<FullscreenOutlined />}
+                              onClick={toggleFullscreen}
+                              style={{ fontSize: '14px', color: '#1890ff' }}>
+                              全屏
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
                   } 
                   bordered={false}
@@ -900,10 +1107,30 @@ export default function GraphDataDetail(props) {
               background: '#fff',
               boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
             }}>
-            <span style={{ fontSize: '18px', fontWeight: '600', color: '#333' }}>
-              关联介质图 - 全屏模式
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: '18px', fontWeight: '600', color: '#333' }}>
+                关联介质图 - 全屏模式
+              </span>
+              {useMockData && (
+                <span style={{ 
+                  fontSize: '12px', 
+                  color: '#fff',
+                  background: '#ff4d4f',
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  fontWeight: 'normal'
+                }}>
+                  Mock数据模式(100节点)
+                </span>
+              )}
+            </div>
             <div style={{ display: 'flex', gap: '12px' }}>
+              <Button
+                type={useMockData ? 'primary' : 'default'}
+                onClick={() => setUseMockData(!useMockData)}
+                style={{ fontSize: '14px' }}>
+                {useMockData ? '切换真实数据' : '测试性能(100节点)'}
+              </Button>
               <Button
                 icon={<ReloadOutlined />}
                 onClick={handleResetLayout}
