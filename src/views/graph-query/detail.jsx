@@ -23,6 +23,7 @@ export default function GraphDataDetail(props) {
   const initialLayoutRef = useRef(null) // 保存初始布局位置
   const [useMockData, setUseMockData] = useState(false) // 是否使用mock数据
   const [mockDetailData, setMockDetailData] = useState(null)
+  const MOCK_MEDIUM_COUNT = 50
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -50,8 +51,9 @@ export default function GraphDataDetail(props) {
     }
   }, [configId, clusterId, vertexName, vertexValue, useMockData])
 
-  // 生成100个节点的mock数据
+  // 生成mock数据
   const generateMockData = () => {
+    const mockElementCount = Math.max(1, MOCK_MEDIUM_COUNT)
     const nodes = []
     const edges = []
     const relatedLeafNodesDetail = {}
@@ -63,9 +65,9 @@ export default function GraphDataDetail(props) {
       labels: []
     })
 
-    // 99个ELEMENT节点
+    // ELEMENT节点
     const nodeTypes = ['uid', 'oid', 'did', 'ip', 'phone', 'email']
-    for (let i = 1; i <= 99; i++) {
+    for (let i = 1; i <= mockElementCount; i++) {
       const nodeType = nodeTypes[i % nodeTypes.length]
       const nodeValue = `${nodeType}:${10000 + i}`
       
@@ -96,7 +98,7 @@ export default function GraphDataDetail(props) {
       createdByUserName: null,
       updatedByUserId: null,
       updatedByUserName: null,
-      relatedLeafNodesCount: '99',
+      relatedLeafNodesCount: String(mockElementCount),
       relatedLeafNodesDetail,
       nodes,
       edges
@@ -186,7 +188,7 @@ export default function GraphDataDetail(props) {
           setMockDetailData(mockData)
         }
         if (!onlyUpdateGraph) {
-          message.success('已加载Mock数据（100个节点）')
+          message.success(`已加载Mock数据（${MOCK_MEDIUM_COUNT}个介质节点）`)
         }
       } else {
         const res = await getGraphDataDetail({
@@ -260,6 +262,31 @@ export default function GraphDataDetail(props) {
       />
     )
   }
+
+  const renderEdgeLegend = () => (
+    <div style={{
+      position: 'absolute',
+      top: '12px',
+      right: '12px',
+      background: 'rgba(255, 255, 255, 0.95)',
+      border: '1px solid #e8e8e8',
+      borderRadius: '4px',
+      padding: '6px 10px',
+      fontSize: '12px',
+      color: '#666',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+      pointerEvents: 'none',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+        <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#000' }} />
+        <span>contain</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#f5b400' }} />
+        <span>relation</span>
+      </div>
+    </div>
+  )
 
   // 初始化关联介质图
   useEffect(() => {
@@ -500,8 +527,33 @@ export default function GraphDataDetail(props) {
 
     const width = currentContainer.scrollWidth || window.innerWidth
     const height = isFullscreen ? window.innerHeight - 100 : 600
-    const shouldUseBalancedLayout = detailData.nodes.length >= 50
-    const nodeSize = 120
+    const nodeCount = detailData.nodes.length
+    const shouldUseRadialLayout = nodeCount >= 50
+    const denseLevel = nodeCount >= 100 ? 2 : nodeCount >= 50 ? 1 : 0
+    const nodeSize = useMockData
+      ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 90)
+      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 120)
+    const labelFontSize = useMockData
+      ? (denseLevel === 2 ? 10 : denseLevel === 1 ? 11 : 12)
+      : (denseLevel === 2 ? 12 : denseLevel === 1 ? 14 : 16)
+    const labelLineHeight = labelFontSize + 2
+    const wordWrapWidth = useMockData
+      ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 80)
+      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 100)
+    const edgeColors = {
+      contain: '#000000',
+      relation: '#f5b400',
+    }
+
+    const getEdgeColor = (edgeType) => edgeColors[edgeType] || edgeColors.contain
+    const getMockElementStyle = (mediumType) => {
+      const styleMap = {
+        oid: { fill: '#D8F3E6', stroke: '#60B58A', lineDash: [4, 4] },
+        phone: { fill: '#FFF4C2', stroke: '#D8B04B', lineDash: [4, 4] },
+        default: { fill: '#E1D7F4', stroke: '#B7A7E4' },
+      }
+      return styleMap[mediumType] || styleMap.default
+    }
 
     // 用于跟踪当前高亮的边
     let highlightedEdges = []
@@ -509,6 +561,7 @@ export default function GraphDataDetail(props) {
     // 转换节点数据
     const nodes = detailData.nodes.map((node) => {
       const [type, id] = node.value.split(':')
+      const mockElementStyle = useMockData ? getMockElementStyle(type) : null
       
       return {
         id: node.value,
@@ -516,23 +569,28 @@ export default function GraphDataDetail(props) {
         type: node.type,
         size: nodeSize, // 增大节点尺寸以容纳更多文字
         style: {
-          fill: node.type === 'GROUP' ? '#E57368' : '#C9B5E0',
-          stroke: node.type === 'GROUP' ? '#C94A3E' : '#A593C0',
-          lineWidth: 2.5,
-          shadowColor: 'rgba(0, 0, 0, 0.1)',
-          shadowBlur: 6,
+          fill: node.type === 'GROUP'
+            ? '#E57368'
+            : (useMockData ? mockElementStyle.fill : '#C9B5E0'),
+          stroke: node.type === 'GROUP'
+            ? '#C94A3E'
+            : (useMockData ? mockElementStyle.stroke : '#A593C0'),
+          lineWidth: node.type === 'GROUP' ? 2.5 : 2,
+          ...(useMockData && mockElementStyle.lineDash ? { lineDash: mockElementStyle.lineDash } : {}),
+          shadowColor: useMockData ? null : 'rgba(0, 0, 0, 0.1)',
+          shadowBlur: useMockData ? 0 : 6,
         },
         labelCfg: {
           position: 'center',
           style: {
             fill: node.type === 'GROUP' ? '#fff' : '#333',
-            fontSize: 16,
+            fontSize: labelFontSize,
             fontWeight: 500,
-            lineHeight: 16,
+            lineHeight: labelLineHeight,
             textAlign: 'center',
             textBaseline: 'middle',
             wordWrap: true,
-            wordWrapWidth: 100, // 文字换行宽度
+            wordWrapWidth, // 文字换行宽度
           },
         },
       }
@@ -540,50 +598,35 @@ export default function GraphDataDetail(props) {
 
     // 转换边数据
     const edges = detailData.edges.map((edge, index) => {
+      const edgeType = edge.edgeName || 'contain'
       // 只有 contain 类型的边才显示箭头
-      const showArrow = edge.edgeName === 'contain'
+      const showArrow = edgeType === 'contain'
+      const strokeColor = getEdgeColor(edgeType)
       
       return {
         id: `edge-${index}`,
         source: edge.source,
         target: edge.target,
-        label: edge.edgeName || '', // 显示边的类型名称
         type: 'polyline', // 使用折线类型，更适合树状图
-        edgeType: edge.edgeName, // 保存边类型，用于后续判断
+        edgeType, // 保存边类型，用于后续判断
         style: {
-          stroke: '#000',
+          stroke: strokeColor,
           lineWidth: 2,
           radius: 10,
           ...(showArrow && {
             endArrow: {
               path: G6.Arrow.triangle(8, 10, 0),
-              fill: '#000',
+              fill: strokeColor,
             },
           }),
-        },
-        labelCfg: {
-          autoRotate: false, // 标签不旋转，保持水平
-          refY: 0,
-          refX: 0,
-          style: {
-            fill: '#666',
-            fontSize: 12,
-            fontWeight: 500,
-            background: {
-              fill: '#fff',
-              padding: [2, 4, 2, 4],
-              radius: 2,
-            },
-          },
         },
       }
     })
 
-    // 节点过多时采用左右分列布局，父节点居中
-    if (shouldUseBalancedLayout) {
+    // 节点过多时采用发散布局，父节点居中
+    if (shouldUseRadialLayout) {
       const centerX = width / 2
       const centerY = height / 2
-      const radius = nodeSize / 2
       const groupNode = nodes.find((item) => item.type === 'GROUP') || nodes[0]
 
       if (groupNode) {
@@ -592,37 +635,28 @@ export default function GraphDataDetail(props) {
       }
 
       const otherNodes = nodes.filter((item) => item.id !== groupNode?.id)
-      const leftNodes = []
-      const rightNodes = []
+      const ringSpacing = Math.max(nodeSize * 1.6, 80)
+      const minGap = nodeSize * 1.2
+      let ringIndex = 1
+      let cursor = 0
       
-      otherNodes.forEach((item, index) => {
-        if (index % 2 === 0) {
-          leftNodes.push(item)
-        } else {
-          rightNodes.push(item)
-        }
-      })
-
-      const columnOffset = Math.max(180, Math.min(width * 0.28, 320))
-      const leftX = Math.max(radius, centerX - columnOffset)
-      const rightX = Math.min(width - radius, centerX + columnOffset)
-
-      const placeColumn = (columnNodes, x) => {
-        if (!columnNodes.length) return
-        const maxUsableHeight = height - nodeSize
-        const gapForCount = columnNodes.length > 1 ? maxUsableHeight / (columnNodes.length - 1) : 0
-        const verticalGap = Math.min(150, gapForCount)
-        const totalHeight = verticalGap * (columnNodes.length - 1)
-        const startY = centerY - totalHeight / 2
+      while (cursor < otherNodes.length) {
+        const radius = ringSpacing * ringIndex
+        const circumference = 2 * Math.PI * radius
+        const capacity = Math.max(6, Math.floor(circumference / minGap))
+        const count = Math.min(capacity, otherNodes.length - cursor)
+        const startAngle = ringIndex * 0.35
         
-        columnNodes.forEach((item, index) => {
-          item.x = x
-          item.y = startY + index * verticalGap
-        })
+        for (let i = 0; i < count; i += 1) {
+          const node = otherNodes[cursor + i]
+          const angle = startAngle + (2 * Math.PI * i) / count
+          node.x = centerX + radius * Math.cos(angle)
+          node.y = centerY + radius * Math.sin(angle)
+        }
+        
+        cursor += count
+        ringIndex += 1
       }
-
-      placeColumn(leftNodes, leftX)
-      placeColumn(rightNodes, rightX)
     }
 
     // 高亮关联边的函数
@@ -670,7 +704,7 @@ export default function GraphDataDetail(props) {
           const showArrow = edge.edgeType === 'contain'
           graph.updateItem(edgeItem, {
             style: {
-              stroke: '#000',
+              stroke: getEdgeColor(edge.edgeType),
               lineWidth: 2,
               shadowColor: null,
               shadowBlur: 0,
@@ -678,7 +712,7 @@ export default function GraphDataDetail(props) {
               ...(showArrow && {
                 endArrow: {
                   path: G6.Arrow.triangle(8, 10, 0),
-                  fill: '#000',
+                  fill: getEdgeColor(edge.edgeType),
                 },
               }),
             },
@@ -750,7 +784,7 @@ export default function GraphDataDetail(props) {
       itemTypes: ['node'],
     })
 
-    const layoutConfig = shouldUseBalancedLayout
+    const layoutConfig = shouldUseRadialLayout
       ? { type: 'preset' }
       : {
         type: 'dagre',
@@ -787,7 +821,7 @@ export default function GraphDataDetail(props) {
               const { x, y } = model
               
               // 获取节点大小
-              const size = model.size || 120
+              const size = model.size || nodeSize
               const radius = size / 2
               
               // 计算边界（确保节点完全在容器内）
@@ -812,7 +846,7 @@ export default function GraphDataDetail(props) {
               let { x, y } = model
               
               // 获取节点大小
-              const size = model.size || 120
+              const size = model.size || nodeSize
               const radius = size / 2
               
               // 计算边界（确保节点完全在容器内）
@@ -835,7 +869,7 @@ export default function GraphDataDetail(props) {
       },
       layout: layoutConfig,
       defaultNode: {
-        size: 120,
+        size: nodeSize,
         type: 'circle',
       },
       defaultEdge: {
@@ -1016,7 +1050,7 @@ export default function GraphDataDetail(props) {
                             borderRadius: '4px',
                             fontWeight: 'normal'
                           }}>
-                            Mock数据模式(100节点)
+                            {`Mock数据模式(${MOCK_MEDIUM_COUNT}介质节点)`}
                           </span>
                         )}
                       </div>
@@ -1025,7 +1059,7 @@ export default function GraphDataDetail(props) {
                           type={useMockData ? 'primary' : 'default'}
                           onClick={() => setUseMockData(!useMockData)}
                           style={{ fontSize: '14px' }}>
-                          {useMockData ? '切换真实数据' : '测试性能(100节点)'}
+                        {useMockData ? '切换真实数据' : `测试性能(${MOCK_MEDIUM_COUNT}介质节点)`}
                         </Button>
                         {detailData?.nodes && detailData?.edges && (
                           <>
@@ -1051,17 +1085,26 @@ export default function GraphDataDetail(props) {
                   bordered={false}
                   style={{ background: '#fafafa' }}>
                   {detailData?.nodes && detailData?.edges ? (
-                    <div 
-                      ref={containerRef} 
+                    <div
                       style={{ 
+                        position: 'relative',
                         width: '100%', 
                         height: '600px',
                         border: '1px solid #e8e8e8',
                         borderRadius: '4px',
                         background: '#fff',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-                      }} 
-                    />
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                        overflow: 'hidden',
+                      }}>
+                      <div
+                        ref={containerRef}
+                        style={{ 
+                          width: '100%',
+                          height: '100%',
+                        }}
+                      />
+                      {renderEdgeLegend()}
+                    </div>
                   ) : (
                     <div style={{ 
                       padding: '60px', 
@@ -1120,7 +1163,7 @@ export default function GraphDataDetail(props) {
                   borderRadius: '4px',
                   fontWeight: 'normal'
                 }}>
-                  Mock数据模式(100节点)
+                  {`Mock数据模式(${MOCK_MEDIUM_COUNT}介质节点)`}
                 </span>
               )}
             </div>
@@ -1129,7 +1172,7 @@ export default function GraphDataDetail(props) {
                 type={useMockData ? 'primary' : 'default'}
                 onClick={() => setUseMockData(!useMockData)}
                 style={{ fontSize: '14px' }}>
-                {useMockData ? '切换真实数据' : '测试性能(100节点)'}
+                {useMockData ? '切换真实数据' : `测试性能(${MOCK_MEDIUM_COUNT}介质节点)`}
               </Button>
               <Button
                 icon={<ReloadOutlined />}
@@ -1156,15 +1199,24 @@ export default function GraphDataDetail(props) {
               background: '#fafafa',
             }}>
             <div
-              ref={fullscreenContainerRef}
               style={{
+                position: 'relative',
                 width: '100%',
                 height: '100%',
                 background: '#fff',
                 borderRadius: '8px',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              }}
-            />
+                overflow: 'hidden',
+              }}>
+              <div
+                ref={fullscreenContainerRef}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                }}
+              />
+              {renderEdgeLegend()}
+            </div>
           </div>
         </div>
       )}
