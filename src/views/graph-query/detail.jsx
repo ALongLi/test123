@@ -23,7 +23,7 @@ export default function GraphDataDetail(props) {
   const initialLayoutRef = useRef(null) // 保存初始布局位置
   const [useMockData, setUseMockData] = useState(false) // 是否使用mock数据
   const [mockDetailData, setMockDetailData] = useState(null)
-  const MOCK_MEDIUM_COUNT = 50
+  const MOCK_MEDIUM_COUNT = 12
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -53,43 +53,75 @@ export default function GraphDataDetail(props) {
 
   // 生成mock数据
   const generateMockData = () => {
-    const mockElementCount = Math.max(1, MOCK_MEDIUM_COUNT)
     const nodes = []
     const edges = []
     const relatedLeafNodesDetail = {}
 
-    // 1个GROUP节点
-    nodes.push({
-      type: 'GROUP',
-      value: 'event_id:5233',
-      labels: []
+    // 3个GROUP节点
+    const groupNodes = [
+      { type: 'GROUP', value: 'event-id:01', labels: [] },
+      { type: 'GROUP', value: 'event-id:02', labels: [] },
+      { type: 'GROUP', value: 'event-id:03', labels: [] },
+    ]
+    nodes.push(...groupNodes)
+
+    // GROUP节点之间的 relation 关系
+    const groupPairs = [
+      [0, 1],
+      [0, 2],
+      [1, 2],
+    ]
+    groupPairs.forEach(([fromIndex, toIndex]) => {
+      edges.push({
+        source: groupNodes[fromIndex].value,
+        target: groupNodes[toIndex].value,
+        edgeName: 'relation',
+      })
     })
 
-    // ELEMENT节点
-    const nodeTypes = ['uid', 'oid', 'did', 'ip', 'phone', 'email']
-    for (let i = 1; i <= mockElementCount; i++) {
-      const nodeType = nodeTypes[i % nodeTypes.length]
-      const nodeValue = `${nodeType}:${10000 + i}`
-      
+    const elementNodes = [
+      { value: 'oaid:01#1', displayValue: 'oaid:01', groupId: 'event-id:01' },
+      { value: 'bootid:01', displayValue: 'bootid:01', groupId: 'event-id:01' },
+      { value: 'clientid:01', displayValue: 'clientid:01', groupId: 'event-id:01' },
+      { value: 'sbid:01', displayValue: 'sbid:01', groupId: 'event-id:01' },
+      { value: 'oaid:02', displayValue: 'oaid:02', groupId: 'event-id:02' },
+      { value: 'bootid:02#1', displayValue: 'bootid:02', groupId: 'event-id:02' },
+      { value: 'clientid:02', displayValue: 'clientid:02', groupId: 'event-id:02' },
+      { value: 'sbid:02', displayValue: 'sbid:02', groupId: 'event-id:02' },
+      { value: 'oaid:01#2', displayValue: 'oaid:01', groupId: 'event-id:03' },
+      { value: 'bootid:02#2', displayValue: 'bootid:02', groupId: 'event-id:03' },
+      { value: 'clientid:03', displayValue: 'clientid:03', groupId: 'event-id:03' },
+      { value: 'sbid:03', displayValue: 'sbid:03', groupId: 'event-id:03' },
+    ]
+
+    const childrenMap = {
+      'event-id:01': [],
+      'event-id:02': [],
+      'event-id:03': [],
+    }
+
+    elementNodes.forEach((node) => {
       nodes.push({
         type: 'ELEMENT',
-        value: nodeValue,
-        labels: []
+        value: node.value,
+        displayValue: node.displayValue,
+        labels: [],
       })
 
-      // 创建从GROUP节点到ELEMENT节点的边
       edges.push({
-        source: 'event_id:5233',
-        target: nodeValue,
-        edgeName: 'contain'
+        source: node.groupId,
+        target: node.value,
+        edgeName: 'contain',
       })
 
-      // 统计每种类型的节点数量
+      childrenMap[node.groupId].push(node.value)
+
+      const [nodeType] = node.displayValue.split(':')
       if (!relatedLeafNodesDetail[nodeType]) {
         relatedLeafNodesDetail[nodeType] = 0
       }
       relatedLeafNodesDetail[nodeType]++
-    }
+    })
 
     return {
       createdAt: '2026-02-12 15:40:24.006',
@@ -98,10 +130,15 @@ export default function GraphDataDetail(props) {
       createdByUserName: null,
       updatedByUserId: null,
       updatedByUserName: null,
-      relatedLeafNodesCount: String(mockElementCount),
+      relatedLeafNodesCount: String(elementNodes.length),
       relatedLeafNodesDetail,
       nodes,
-      edges
+      edges,
+      mockLayout: {
+        type: 'demo',
+        groups: groupNodes.map((item) => item.value),
+        children: childrenMap,
+      },
     }
   }
 
@@ -540,6 +577,8 @@ export default function GraphDataDetail(props) {
     const wordWrapWidth = useMockData
       ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 80)
       : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 100)
+    const mockLayout = detailData?.mockLayout
+    const isMockDemoLayout = useMockData && mockLayout?.type === 'demo'
     const edgeColors = {
       contain: '#000000',
       relation: '#f5b400',
@@ -548,8 +587,8 @@ export default function GraphDataDetail(props) {
     const getEdgeColor = (edgeType) => edgeColors[edgeType] || edgeColors.contain
     const getMockElementStyle = (mediumType) => {
       const styleMap = {
-        oid: { fill: '#D8F3E6', stroke: '#60B58A', lineDash: [4, 4] },
-        phone: { fill: '#FFF4C2', stroke: '#D8B04B', lineDash: [4, 4] },
+        oaid: { fill: '#D8F3E6', stroke: '#60B58A', lineDash: [4, 4] },
+        bootid: { fill: '#FFF4C2', stroke: '#D8B04B', lineDash: [4, 4] },
         default: { fill: '#E1D7F4', stroke: '#B7A7E4' },
       }
       return styleMap[mediumType] || styleMap.default
@@ -560,7 +599,8 @@ export default function GraphDataDetail(props) {
 
     // 转换节点数据
     const nodes = detailData.nodes.map((node) => {
-      const [type, id] = node.value.split(':')
+      const displayValue = node.displayValue || node.value
+      const [type, id] = displayValue.split(':')
       const mockElementStyle = useMockData ? getMockElementStyle(type) : null
       
       return {
@@ -623,8 +663,92 @@ export default function GraphDataDetail(props) {
       }
     })
 
-    // 节点过多时采用发散布局，父节点居中
-    if (shouldUseRadialLayout) {
+    // mock示意图布局
+    if (isMockDemoLayout) {
+      const nodeMap = {}
+      nodes.forEach((item) => {
+        nodeMap[item.id] = item
+      })
+
+      const radius = nodeSize / 2
+      const centerX = width / 2
+      const topPadding = Math.max(nodeSize, 30)
+      const bottomPadding = Math.max(nodeSize, 30)
+      const rowGap = (height - topPadding - bottomPadding) / 2
+      const rowTopY = topPadding
+      const rowMidY = topPadding + rowGap
+      const rowBottomY = topPadding + rowGap * 2
+
+      const setNodePosition = (id, x, y) => {
+        const node = nodeMap[id]
+        if (!node) return
+        node.x = Math.max(radius, Math.min(width - radius, x))
+        node.y = Math.max(radius, Math.min(height - radius, y))
+      }
+
+      const placeRowSequence = (ids, centerIndex, rowCenterX, rowY) => {
+        if (!ids || !ids.length) return
+        const count = ids.length
+        const availableWidth = width - radius * 2
+        const minSpacing = nodeSize * 1.1
+        const preferredSpacing = Math.max(nodeSize * 1.5, 80)
+        const spacing = Math.max(
+          minSpacing,
+          Math.min(preferredSpacing, availableWidth / Math.max(1, count - 1))
+        )
+
+        let startX = rowCenterX - spacing * centerIndex
+        let endX = startX + spacing * (count - 1)
+
+        if (startX < radius) {
+          const shift = radius - startX
+          startX += shift
+          endX += shift
+        }
+        if (endX > width - radius) {
+          const shift = endX - (width - radius)
+          startX -= shift
+          endX -= shift
+        }
+
+        startX = Math.max(radius, Math.min(width - radius, startX))
+        ids.forEach((id, index) => {
+          setNodePosition(id, startX + spacing * index, rowY)
+        })
+      }
+
+      const getAverageX = (ids) => {
+        if (!ids || !ids.length) return null
+        const xs = ids
+          .map((id) => nodeMap[id]?.x)
+          .filter((value) => typeof value === 'number')
+        if (!xs.length) return null
+        return xs.reduce((sum, value) => sum + value, 0) / xs.length
+      }
+
+      const groupIds = mockLayout?.groups || []
+      const group1Id = groupIds[0]
+      const group2Id = groupIds[1]
+      const group3Id = groupIds[2]
+      const group1Children = mockLayout?.children?.[group1Id] || []
+      const group2Children = mockLayout?.children?.[group2Id] || []
+      const group3Children = mockLayout?.children?.[group3Id] || []
+
+      // 中间一排：左侧子节点 + 中间根节点 + 右侧子节点
+      const row2Ids = [...group1Children, group3Id, ...group2Children].filter(Boolean)
+      placeRowSequence(row2Ids, group1Children.length, centerX, rowMidY)
+
+      // 顶部根节点对齐各自子节点中心
+      const groupOffset = Math.max(nodeSize * 2.6, 180)
+      const group1X = getAverageX(group1Children) ?? centerX - groupOffset
+      const group2X = getAverageX(group2Children) ?? centerX + groupOffset
+      setNodePosition(group1Id, group1X, rowTopY)
+      setNodePosition(group2Id, group2X, rowTopY)
+
+      // 底部：event-id03 的子节点
+      const group3X = nodeMap[group3Id]?.x ?? centerX
+      placeRowSequence(group3Children, (group3Children.length - 1) / 2, group3X, rowBottomY)
+    } else if (shouldUseRadialLayout) {
       const centerX = width / 2
       const centerY = height / 2
       const groupNode = nodes.find((item) => item.type === 'GROUP') || nodes[0]
@@ -784,7 +908,7 @@ export default function GraphDataDetail(props) {
       itemTypes: ['node'],
     })
 
-    const layoutConfig = shouldUseRadialLayout
+    const layoutConfig = shouldUseRadialLayout || isMockDemoLayout
       ? { type: 'preset' }
       : {
         type: 'dagre',
