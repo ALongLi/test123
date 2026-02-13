@@ -116,32 +116,26 @@ function ManualEntry({ goto }) {
   }, [currentConfigId])
 
   const submit = async (values) => {
-    // 将每组介质数据转换为独立的请求对象
+    // 将每组介质数据转换为顶点数组
     const verticesGroups = values.verticesGroups || []
-    const labels = Array.isArray(values.labels) ? values.labels : []
-    
-    const requests = verticesGroups.map(group => {
-      const vertices = {}
+    const labelNames = Array.isArray(values.labels) ? values.labels : []
+
+    const vertices = verticesGroups.map((group) => {
+      const vertex = {}
       if (group?.vertices && Array.isArray(group.vertices)) {
-        group.vertices.forEach(item => {
+        group.vertices.forEach((item) => {
           if (item?.name && item?.value) {
-            vertices[item.name] = item.value
+            vertex[item.name] = item.value
           }
         })
       }
-      return {
-        vertices,
-      }
+      return vertex
     })
-    
-    // 将 labels 添加到 requests 数组中
-    requests.push({
-      labels,
-    })
-    
+
     const params = {
       configId: values.configId,
-      requests,
+      vertices,
+      labelNames,
     }
     const res = await importData(params)
     if (res?.code == '0' || res?.code == 0 || res?.code == "000000") {
@@ -236,7 +230,7 @@ function ManualEntry({ goto }) {
                                         </Col>
                                       </Row>
                                     )}
-                                    {fields.map((field, index) => {
+                                    {fields.map((field) => {
                                       const currentItem = form.getFieldValue(['verticesGroups', groupField.name, 'vertices', field.name]) || {}
                                       const isGroup = currentItem.type === 'GROUP'
                                       const currentDesc = verticesDescMap[currentItem.name] || ''
