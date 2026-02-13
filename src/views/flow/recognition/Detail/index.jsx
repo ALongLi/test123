@@ -1198,33 +1198,22 @@ function Detail(props) {
         </Form>
       </Drawer>
 
-      <DrawerForm
+      <Drawer
         title="决策指标节点详情"
         width={'70%'}
-        onFinish={onOK}
         destroyOnHidden={true}
         destroyOnClose={true}
         layout="horizontal"
         labelAlign="right"
         // onClose={onClose}
-        onOpenChange={setMetricSetVisible}
-        formRef={drawFormRef}
         open={metricVisible}
-        drawerProps={{
-          destroyOnHidden: true,
-          destroyOnClose: true,
-          onclose: onClose,
-        }}
-        initialValues={{
-          ...currentNode.data.busiData,
-        }}>
-        {/* <Form
-          hideRequiredMark
+        >
+        <Form
           ref={drawFormRef}
           onFinish={onOK}
           initialValues={{
             ...currentNode.data.busiData,
-          }}> */}
+          }}>
         <div className="fwb mb10">基本信息</div>
         {/* <Row gutter={16} className={'borderBottom1'}> */}
         <Col span={24}>
@@ -1303,16 +1292,16 @@ function Detail(props) {
           </ProForm>
         </div>
 
-        {/* <div className="jcfe mt10 df pa b0 r10">
+        <div className="jcfe mt10 df pa b0 r10">
           <Button className="mr10" onClick={onClose}>
             取消
           </Button>
           <Button type="primary" htmlType="submit">
             确定
           </Button>
-        </div> */}
-        {/* </Form> */}
-      </DrawerForm>
+        </div>
+        </Form>
+      </Drawer>
     </div>
   )
 }
