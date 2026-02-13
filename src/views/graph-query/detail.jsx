@@ -21,9 +21,13 @@ export default function GraphDataDetail(props) {
   const containerRef = useRef(null)
   const fullscreenContainerRef = useRef(null)
   const initialLayoutRef = useRef(null) // 保存初始布局位置
-  const [useMockData, setUseMockData] = useState(false) // 是否使用mock数据
-  const [mockDetailData, setMockDetailData] = useState(null)
-  const MOCK_MEDIUM_COUNT = 12
+  const [mockMode, setMockMode] = useState('none') // none | demo | perf
+  const isMockMode = mockMode !== 'none'
+  const isMockDemoMode = mockMode === 'demo'
+  const isMockPerfMode = mockMode === 'perf'
+  const [mockDetailData, setMockDetailData] = useState({ demo: null, perf: null })
+  const MOCK_DEMO_MEDIUM_COUNT = 12
+  const MOCK_PERF_EXTRA_COUNT = 50
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -49,15 +53,13 @@ export default function GraphDataDetail(props) {
     } else {
       message.error('缺少必要参数')
     }
-  }, [configId, clusterId, vertexName, vertexValue, useMockData])
+  }, [configId, clusterId, vertexName, vertexValue, mockMode])
 
-  // 生成mock数据
-  const generateMockData = () => {
+  const buildMockBaseData = () => {
     const nodes = []
     const edges = []
     const relatedLeafNodesDetail = {}
 
-    // 3个GROUP节点
     const groupNodes = [
       { type: 'GROUP', value: 'event-id:01', labels: [] },
       { type: 'GROUP', value: 'event-id:02', labels: [] },
@@ -65,7 +67,6 @@ export default function GraphDataDetail(props) {
     ]
     nodes.push(...groupNodes)
 
-    // GROUP节点之间的 relation 关系
     const groupPairs = [
       [0, 1],
       [0, 2],
@@ -124,19 +125,86 @@ export default function GraphDataDetail(props) {
     })
 
     return {
+      nodes,
+      edges,
+      relatedLeafNodesDetail,
+      groupNodes,
+      childrenMap,
+      elementNodes,
+    }
+  }
+
+  // 生成mock示意图数据
+  const generateMockDemoData = () => {
+    const baseData = buildMockBaseData()
+    return {
       createdAt: '2026-02-12 15:40:24.006',
       updatedAt: '2026-02-12 15:40:24.006',
       createdByUserId: null,
       createdByUserName: null,
       updatedByUserId: null,
       updatedByUserName: null,
-      relatedLeafNodesCount: String(elementNodes.length),
+      relatedLeafNodesCount: String(baseData.elementNodes.length),
+      relatedLeafNodesDetail: baseData.relatedLeafNodesDetail,
+      nodes: baseData.nodes,
+      edges: baseData.edges,
+      mockLayout: {
+        type: 'demo',
+        groups: baseData.groupNodes.map((item) => item.value),
+        children: baseData.childrenMap,
+      },
+    }
+  }
+
+  // 生成mock性能测试数据（event-id:03 下新增 50 个子节点）
+  const generateMockPerfData = () => {
+    const baseData = buildMockBaseData()
+    const nodes = [...baseData.nodes]
+    const edges = [...baseData.edges]
+    const relatedLeafNodesDetail = { ...baseData.relatedLeafNodesDetail }
+    const childrenMap = {
+      'event-id:01': [...baseData.childrenMap['event-id:01']],
+      'event-id:02': [...baseData.childrenMap['event-id:02']],
+      'event-id:03': [...baseData.childrenMap['event-id:03']],
+    }
+
+    const nodeTypes = ['oaid', 'bootid', 'clientid', 'sbid']
+    for (let i = 1; i <= MOCK_PERF_EXTRA_COUNT; i += 1) {
+      const nodeType = nodeTypes[(i - 1) % nodeTypes.length]
+      const idSuffix = String(i).padStart(2, '0')
+      const nodeValue = `${nodeType}:perf-${idSuffix}`
+
+      nodes.push({
+        type: 'ELEMENT',
+        value: nodeValue,
+        displayValue: `${nodeType}:${idSuffix}`,
+        labels: [],
+      })
+
+      edges.push({
+        source: 'event-id:03',
+        target: nodeValue,
+        edgeName: 'contain',
+      })
+
+      childrenMap['event-id:03'].push(nodeValue)
+      relatedLeafNodesDetail[nodeType] = (relatedLeafNodesDetail[nodeType] || 0) + 1
+    }
+
+    return {
+      createdAt: '2026-02-12 15:40:24.006',
+      updatedAt: '2026-02-12 15:40:24.006',
+      createdByUserId: null,
+      createdByUserName: null,
+      updatedByUserId: null,
+      updatedByUserName: null,
+      relatedLeafNodesCount: String(baseData.elementNodes.length + MOCK_PERF_EXTRA_COUNT),
       relatedLeafNodesDetail,
       nodes,
       edges,
       mockLayout: {
-        type: 'demo',
-        groups: groupNodes.map((item) => item.value),
+        type: 'perf',
+        groups: baseData.groupNodes.map((item) => item.value),
         children: childrenMap,
       },
     }
@@ -148,7 +216,8 @@ export default function GraphDataDetail(props) {
     
     nodes.forEach((node) => {
       if (node.type === 'GROUP') return
-      const [mediumType] = node.value.split(':')
+      const displayValue = node.displayValue || node.value
+      const [mediumType] = displayValue.split(':')
       relatedLeafNodesDetail[mediumType] = (relatedLeafNodesDetail[mediumType] || 0) + 1
       relatedLeafNodesCount += 1
     })
@@ -160,8 +229,12 @@ export default function GraphDataDetail(props) {
   }
 
   const applyMockDelete = (nodeId, includeRelated) => {
+    if (!isMockMode) return
+    const modeKey = mockMode
     setMockDetailData((prev) => {
-      const currentData = prev || generateMockData()
+      const cachedData = prev[modeKey]
+      const fallbackData = modeKey === 'perf' ? generateMockPerfData() : generateMockDemoData()
+      const currentData = cachedData || fallbackData
       const nodes = currentData.nodes || []
       const edges = currentData.edges || []
       const idsToRemove = new Set([nodeId])
@@ -175,7 +248,7 @@ export default function GraphDataDetail(props) {
 
       if (idsToRemove.size === 0) {
         setDetailData(currentData)
-        return currentData
+        return { ...prev, [modeKey]: currentData }
       }
 
       const nextNodes = nodes.filter((node) => !idsToRemove.has(node.value))
@@ -183,16 +256,26 @@ export default function GraphDataDetail(props) {
         (edge) => !idsToRemove.has(edge.source) && !idsToRemove.has(edge.target)
       )
       const stats = buildRelatedLeafStats(nextNodes)
+      const nextMockLayout = currentData.mockLayout?.children
+        ? {
+          ...currentData.mockLayout,
+          children: Object.keys(currentData.mockLayout.children).reduce((acc, key) => {
+            acc[key] = currentData.mockLayout.children[key].filter((id) => !idsToRemove.has(id))
+            return acc
+          }, {}),
+        }
+        : currentData.mockLayout
       const nextData = {
         ...currentData,
         nodes: nextNodes,
         edges: nextEdges,
         relatedLeafNodesDetail: stats.relatedLeafNodesDetail,
         relatedLeafNodesCount: stats.relatedLeafNodesCount,
+        mockLayout: nextMockLayout,
       }
       
       setDetailData(nextData)
-      return nextData
+      return { ...prev, [modeKey]: nextData }
     })
   }
 
@@ -218,14 +301,20 @@ export default function GraphDataDetail(props) {
     }
     try {
       // 如果启用mock数据模式，使用mock数据
-      if (useMockData) {
-        const mockData = mockDetailData || generateMockData()
+      if (isMockMode) {
+        const modeKey = mockMode
+        const cachedData = mockDetailData[modeKey]
+        const mockData = cachedData || (modeKey === 'perf' ? generateMockPerfData() : generateMockDemoData())
         setDetailData(mockData)
-        if (!mockDetailData) {
-          setMockDetailData(mockData)
+        if (!cachedData) {
+          setMockDetailData((prev) => ({ ...prev, [modeKey]: mockData }))
         }
         if (!onlyUpdateGraph) {
-          message.success(`已加载Mock数据（${MOCK_MEDIUM_COUNT}个介质节点）`)
+          if (modeKey === 'perf') {
+            message.success(`已加载Mock性能数据（event-id:03 + ${MOCK_PERF_EXTRA_COUNT}子节点）`)
+          } else {
+            message.success(`已加载Mock示意图（${MOCK_DEMO_MEDIUM_COUNT}个介质节点）`)
+          }
         }
       } else {
         const res = await getGraphDataDetail({
@@ -372,7 +461,7 @@ export default function GraphDataDetail(props) {
       cancelText: '取消',
       zIndex: 1000,
       onOk: async () => {
-        if (useMockData) {
+        if (isMockMode) {
           applyMockDelete(nodeValue, true)
           message.success('删除成功（Mock数据）')
           return
@@ -407,7 +496,7 @@ export default function GraphDataDetail(props) {
       cancelText: '取消',
       zIndex: 1000,
       onOk: async () => {
-        if (useMockData) {
+        if (isMockMode) {
           applyMockDelete(nodeValue, false)
           message.success('删除成功（Mock数据）')
           return
@@ -567,18 +656,20 @@ export default function GraphDataDetail(props) {
     const nodeCount = detailData.nodes.length
     const shouldUseRadialLayout = nodeCount >= 50
     const denseLevel = nodeCount >= 100 ? 2 : nodeCount >= 50 ? 1 : 0
-    const nodeSize = useMockData
+    const nodeSize = isMockMode
       ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 90)
       : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 120)
-    const labelFontSize = useMockData
+    const labelFontSize = isMockMode
       ? (denseLevel === 2 ? 10 : denseLevel === 1 ? 11 : 12)
       : (denseLevel === 2 ? 12 : denseLevel === 1 ? 14 : 16)
     const labelLineHeight = labelFontSize + 2
-    const wordWrapWidth = useMockData
+    const wordWrapWidth = isMockMode
       ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 80)
       : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 100)
     const mockLayout = detailData?.mockLayout
-    const isMockDemoLayout = useMockData && mockLayout?.type === 'demo'
+    const isMockDemoLayout = isMockMode && mockLayout?.type === 'demo'
+    const isMockPerfLayout = isMockMode && mockLayout?.type === 'perf'
+    const isMockCustomLayout = isMockDemoLayout || isMockPerfLayout
     const edgeColors = {
       contain: '#000000',
       relation: '#f5b400',
@@ -601,7 +692,7 @@ export default function GraphDataDetail(props) {
     const nodes = detailData.nodes.map((node) => {
       const displayValue = node.displayValue || node.value
       const [type, id] = displayValue.split(':')
-      const mockElementStyle = useMockData ? getMockElementStyle(type) : null
+      const mockElementStyle = isMockMode ? getMockElementStyle(type) : null
       
       return {
         id: node.value,
@@ -611,14 +702,14 @@ export default function GraphDataDetail(props) {
         style: {
           fill: node.type === 'GROUP'
             ? '#E57368'
-            : (useMockData ? mockElementStyle.fill : '#C9B5E0'),
+            : (isMockMode ? mockElementStyle.fill : '#C9B5E0'),
           stroke: node.type === 'GROUP'
             ? '#C94A3E'
-            : (useMockData ? mockElementStyle.stroke : '#A593C0'),
+            : (isMockMode ? mockElementStyle.stroke : '#A593C0'),
           lineWidth: node.type === 'GROUP' ? 2.5 : 2,
-          ...(useMockData && mockElementStyle.lineDash ? { lineDash: mockElementStyle.lineDash } : {}),
-          shadowColor: useMockData ? null : 'rgba(0, 0, 0, 0.1)',
-          shadowBlur: useMockData ? 0 : 6,
+          ...(isMockMode && mockElementStyle.lineDash ? { lineDash: mockElementStyle.lineDash } : {}),
+          shadowColor: isMockMode ? null : 'rgba(0, 0, 0, 0.1)',
+          shadowBlur: isMockMode ? 0 : 6,
         },
         labelCfg: {
           position: 'center',
@@ -663,8 +754,8 @@ export default function GraphDataDetail(props) {
       }
     })
 
-    // mock示意图布局
-    if (isMockDemoLayout) {
+    // mock布局
+    if (isMockCustomLayout) {
       const nodeMap = {}
       nodes.forEach((item) => {
         nodeMap[item.id] = item
@@ -717,6 +808,24 @@ export default function GraphDataDetail(props) {
         })
       }
 
+      const placeChildrenGrid = (ids, rowCenterX, startY, endY) => {
+        if (!ids || !ids.length) return
+        const availableWidth = width - radius * 2
+        const preferredSpacing = Math.max(nodeSize * 1.4, 70)
+        const maxPerRow = Math.max(4, Math.floor(availableWidth / preferredSpacing))
+        const rowCount = Math.ceil(ids.length / maxPerRow)
+        const availableHeight = Math.max(nodeSize, endY - startY)
+        const maxRowSpacing = Math.max(nodeSize * 1.4, 70)
+        const rowSpacing = rowCount > 1 ? Math.min(maxRowSpacing, availableHeight / (rowCount - 1)) : 0
+
+        for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+          const rowStart = rowIndex * maxPerRow
+          const rowIds = ids.slice(rowStart, rowStart + maxPerRow)
+          const rowY = startY + rowSpacing * rowIndex
+          placeRowSequence(rowIds, (rowIds.length - 1) / 2, rowCenterX, rowY)
+        }
+      }
+
       const getAverageX = (ids) => {
         if (!ids || !ids.length) return null
         const xs = ids
@@ -747,7 +856,13 @@ export default function GraphDataDetail(props) {
 
       // 底部：event-id03 的子节点
       const group3X = nodeMap[group3Id]?.x ?? centerX
-      placeRowSequence(group3Children, (group3Children.length - 1) / 2, group3X, rowBottomY)
+      if (isMockPerfLayout) {
+        const bottomStartY = rowMidY + Math.max(nodeSize * 1.6, 80)
+        const bottomEndY = height - bottomPadding
+        placeChildrenGrid(group3Children, group3X, bottomStartY, bottomEndY)
+      } else {
+        placeRowSequence(group3Children, (group3Children.length - 1) / 2, group3X, rowBottomY)
+      }
     } else if (shouldUseRadialLayout) {
       const centerX = width / 2
       const centerY = height / 2
@@ -908,7 +1023,7 @@ export default function GraphDataDetail(props) {
       itemTypes: ['node'],
     })
 
-    const layoutConfig = shouldUseRadialLayout || isMockDemoLayout
+    const layoutConfig = shouldUseRadialLayout || isMockCustomLayout
       ? { type: 'preset' }
       : {
         type: 'dagre',
@@ -1165,7 +1280,7 @@ export default function GraphDataDetail(props) {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <span style={{ fontSize: '16px', fontWeight: '600' }}>关联介质图</span>
-                        {useMockData && (
+                        {isMockMode && (
                           <span style={{ 
                             fontSize: '12px', 
                             color: '#fff',
@@ -1174,16 +1289,30 @@ export default function GraphDataDetail(props) {
                             borderRadius: '4px',
                             fontWeight: 'normal'
                           }}>
-                            {`Mock数据模式(${MOCK_MEDIUM_COUNT}介质节点)`}
+                            {isMockPerfMode
+                              ? `Mock性能(event-id:03 + ${MOCK_PERF_EXTRA_COUNT}子节点)`
+                              : `Mock示意图(${MOCK_DEMO_MEDIUM_COUNT}介质节点)`}
                           </span>
                         )}
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>
                         <Button
-                          type={useMockData ? 'primary' : 'default'}
-                          onClick={() => setUseMockData(!useMockData)}
+                          type={!isMockMode ? 'primary' : 'default'}
+                          onClick={() => setMockMode('none')}
                           style={{ fontSize: '14px' }}>
-                        {useMockData ? '切换真实数据' : `测试性能(${MOCK_MEDIUM_COUNT}介质节点)`}
+                          真实数据
+                        </Button>
+                        <Button
+                          type={isMockDemoMode ? 'primary' : 'default'}
+                          onClick={() => setMockMode('demo')}
+                          style={{ fontSize: '14px' }}>
+                          示意Mock
+                        </Button>
+                        <Button
+                          type={isMockPerfMode ? 'primary' : 'default'}
+                          onClick={() => setMockMode('perf')}
+                          style={{ fontSize: '14px' }}>
+                          性能测试(50子节点)
                         </Button>
                         {detailData?.nodes && detailData?.edges && (
                           <>
@@ -1278,7 +1407,7 @@ export default function GraphDataDetail(props) {
               <span style={{ fontSize: '18px', fontWeight: '600', color: '#333' }}>
                 关联介质图 - 全屏模式
               </span>
-              {useMockData && (
+              {isMockMode && (
                 <span style={{ 
                   fontSize: '12px', 
                   color: '#fff',
@@ -1287,16 +1416,30 @@ export default function GraphDataDetail(props) {
                   borderRadius: '4px',
                   fontWeight: 'normal'
                 }}>
-                  {`Mock数据模式(${MOCK_MEDIUM_COUNT}介质节点)`}
+                  {isMockPerfMode
+                    ? `Mock性能(event-id:03 + ${MOCK_PERF_EXTRA_COUNT}子节点)`
+                    : `Mock示意图(${MOCK_DEMO_MEDIUM_COUNT}介质节点)`}
                 </span>
               )}
             </div>
             <div style={{ display: 'flex', gap: '12px' }}>
               <Button
-                type={useMockData ? 'primary' : 'default'}
-                onClick={() => setUseMockData(!useMockData)}
+                type={!isMockMode ? 'primary' : 'default'}
+                onClick={() => setMockMode('none')}
                 style={{ fontSize: '14px' }}>
-                {useMockData ? '切换真实数据' : `测试性能(${MOCK_MEDIUM_COUNT}介质节点)`}
+                真实数据
+              </Button>
+              <Button
+                type={isMockDemoMode ? 'primary' : 'default'}
+                onClick={() => setMockMode('demo')}
+                style={{ fontSize: '14px' }}>
+                示意Mock
+              </Button>
+              <Button
+                type={isMockPerfMode ? 'primary' : 'default'}
+                onClick={() => setMockMode('perf')}
+                style={{ fontSize: '14px' }}>
+                性能测试(50子节点)
               </Button>
               <Button
                 icon={<ReloadOutlined />}
