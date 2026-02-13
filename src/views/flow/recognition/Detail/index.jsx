@@ -1207,6 +1207,7 @@ function Detail(props) {
         labelAlign="right"
         // onClose={onClose}
         open={metricVisible}
+        onClose={onClose}
         >
         <Form
           ref={drawFormRef}
