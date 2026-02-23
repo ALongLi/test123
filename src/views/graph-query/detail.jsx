@@ -656,20 +656,27 @@ export default function GraphDataDetail(props) {
     const nodeCount = detailData.nodes.length
     const shouldUseRadialLayout = nodeCount >= 50
     const denseLevel = nodeCount >= 100 ? 2 : nodeCount >= 50 ? 1 : 0
-    const nodeSize = isMockMode
-      ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 90)
-      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 120)
-    const labelFontSize = isMockMode
-      ? (denseLevel === 2 ? 10 : denseLevel === 1 ? 11 : 12)
-      : (denseLevel === 2 ? 12 : denseLevel === 1 ? 14 : 16)
-    const labelLineHeight = labelFontSize + 2
-    const wordWrapWidth = isMockMode
-      ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 80)
-      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 100)
     const mockLayout = detailData?.mockLayout
     const isMockDemoLayout = isMockMode && mockLayout?.type === 'demo'
     const isMockPerfLayout = isMockMode && mockLayout?.type === 'perf'
     const isMockCustomLayout = isMockDemoLayout || isMockPerfLayout
+    const baseMockNodeSize = denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 90
+    const baseMockFontSize = denseLevel === 2 ? 10 : denseLevel === 1 ? 11 : 12
+    const nodeSize = isMockMode
+      ? Math.max(52, Math.round(baseMockNodeSize * (isMockPerfLayout ? 0.85 : 1)))
+      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 120)
+    const labelFontSize = isMockMode
+      ? Math.max(9, Math.round(baseMockFontSize * (isMockPerfLayout ? 0.9 : 1)))
+      : (denseLevel === 2 ? 12 : denseLevel === 1 ? 14 : 16)
+    const labelLineHeight = labelFontSize + 2
+    const wordWrapWidth = isMockMode
+      ? Math.max(50, nodeSize - 20)
+      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 100)
+    const edgeBaseLineWidth = isMockPerfLayout ? 1 : 2
+    const edgeBaseRadius = isMockPerfLayout ? 6 : 10
+    const edgeArrowSize = isMockPerfLayout ? 6 : 8
+    const edgeArrowLength = isMockPerfLayout ? 8 : 10
+    const edgeHighlightWidth = isMockPerfLayout ? 3 : 4
     const edgeColors = {
       contain: '#000000',
       relation: '#f5b400',
@@ -706,7 +713,9 @@ export default function GraphDataDetail(props) {
           stroke: node.type === 'GROUP'
             ? '#C94A3E'
             : (isMockMode ? mockElementStyle.stroke : '#A593C0'),
-          lineWidth: node.type === 'GROUP' ? 2.5 : 2,
+          lineWidth: node.type === 'GROUP'
+            ? (isMockPerfLayout ? 2 : 2.5)
+            : (isMockPerfLayout ? 1.5 : 2),
           ...(isMockMode && mockElementStyle.lineDash ? { lineDash: mockElementStyle.lineDash } : {}),
           shadowColor: isMockMode ? null : 'rgba(0, 0, 0, 0.1)',
           shadowBlur: isMockMode ? 0 : 6,
@@ -716,7 +725,7 @@ export default function GraphDataDetail(props) {
           style: {
             fill: node.type === 'GROUP' ? '#fff' : '#333',
             fontSize: labelFontSize,
-            fontWeight: 500,
+            fontWeight: isMockPerfLayout ? 400 : 500,
             lineHeight: labelLineHeight,
             textAlign: 'center',
             textBaseline: 'middle',
@@ -742,11 +751,11 @@ export default function GraphDataDetail(props) {
         edgeType, // 保存边类型，用于后续判断
         style: {
           stroke: strokeColor,
-          lineWidth: 2,
-          radius: 10,
+          lineWidth: edgeBaseLineWidth,
+          radius: edgeBaseRadius,
           ...(showArrow && {
             endArrow: {
-              path: G6.Arrow.triangle(8, 10, 0),
+              path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
               fill: strokeColor,
             },
           }),
@@ -763,8 +772,8 @@ export default function GraphDataDetail(props) {
 
       const radius = nodeSize / 2
       const centerX = width / 2
-      const topPadding = Math.max(nodeSize, 30)
-      const bottomPadding = Math.max(nodeSize, 30)
+      const topPadding = Math.max(nodeSize, 24)
+      const bottomPadding = Math.max(nodeSize, 24)
       const rowGap = (height - topPadding - bottomPadding) / 2
       const rowTopY = topPadding
       const rowMidY = topPadding + rowGap
@@ -781,8 +790,8 @@ export default function GraphDataDetail(props) {
         if (!ids || !ids.length) return
         const count = ids.length
         const availableWidth = width - radius * 2
-        const minSpacing = nodeSize * 1.1
-        const preferredSpacing = Math.max(nodeSize * 1.5, 80)
+        const minSpacing = nodeSize * (isMockPerfLayout ? 1 : 1.1)
+        const preferredSpacing = Math.max(nodeSize * (isMockPerfLayout ? 1.25 : 1.5), isMockPerfLayout ? 60 : 80)
         const spacing = Math.max(
           minSpacing,
           Math.min(preferredSpacing, availableWidth / Math.max(1, count - 1))
@@ -811,11 +820,11 @@ export default function GraphDataDetail(props) {
       const placeChildrenGrid = (ids, rowCenterX, startY, endY) => {
         if (!ids || !ids.length) return
         const availableWidth = width - radius * 2
-        const preferredSpacing = Math.max(nodeSize * 1.4, 70)
+        const preferredSpacing = Math.max(nodeSize * 1.2, 60)
         const maxPerRow = Math.max(4, Math.floor(availableWidth / preferredSpacing))
         const rowCount = Math.ceil(ids.length / maxPerRow)
         const availableHeight = Math.max(nodeSize, endY - startY)
-        const maxRowSpacing = Math.max(nodeSize * 1.4, 70)
+        const maxRowSpacing = Math.max(nodeSize * 1.2, 60)
         const rowSpacing = rowCount > 1 ? Math.min(maxRowSpacing, availableHeight / (rowCount - 1)) : 0
 
         for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
@@ -857,7 +866,7 @@ export default function GraphDataDetail(props) {
       // 底部：event-id03 的子节点
       const group3X = nodeMap[group3Id]?.x ?? centerX
       if (isMockPerfLayout) {
-        const bottomStartY = rowMidY + Math.max(nodeSize * 1.6, 80)
+        const bottomStartY = rowMidY + Math.max(nodeSize * 1.4, 60)
         const bottomEndY = height - bottomPadding
         placeChildrenGrid(group3Children, group3X, bottomStartY, bottomEndY)
       } else {
@@ -917,13 +926,13 @@ export default function GraphDataDetail(props) {
           graph.updateItem(edgeItem, {
             style: {
               stroke: '#ff4d4f',
-              lineWidth: 4,
+              lineWidth: edgeHighlightWidth,
               shadowColor: '#ff4d4f',
               shadowBlur: 10,
-              radius: 10,
+              radius: edgeBaseRadius,
               ...(showArrow && {
                 endArrow: {
-                  path: G6.Arrow.triangle(10, 12, 0),
+                  path: G6.Arrow.triangle(edgeArrowSize + 2, edgeArrowLength + 2, 0),
                   fill: '#ff4d4f',
                 },
               }),
@@ -944,13 +953,13 @@ export default function GraphDataDetail(props) {
           graph.updateItem(edgeItem, {
             style: {
               stroke: getEdgeColor(edge.edgeType),
-              lineWidth: 2,
+              lineWidth: edgeBaseLineWidth,
               shadowColor: null,
               shadowBlur: 0,
-              radius: 10,
+              radius: edgeBaseRadius,
               ...(showArrow && {
                 endArrow: {
-                  path: G6.Arrow.triangle(8, 10, 0),
+                  path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
                   fill: getEdgeColor(edge.edgeType),
                 },
               }),
@@ -1114,8 +1123,8 @@ export default function GraphDataDetail(props) {
       defaultEdge: {
         type: 'polyline', // 使用折线，更适合树状图
         style: {
-          radius: 10,
-          offset: 15,
+          radius: edgeBaseRadius,
+          offset: isMockPerfLayout ? 10 : 15,
         },
       },
       plugins: [menu],
