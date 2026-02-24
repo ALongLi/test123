@@ -11,6 +11,8 @@
   <meta name="referrer" content="no-referrer-when-downgrade" />
   <meta charset="utf-8" />
   <title></title>
+  <!-- serverless 部署时注入静态资源根路径，勿删 -->
+  <script>window.SERVERLESS_INJECT_PUBLIC_PATH</script>
 
   <script>
     window.SITE_ENV = { subEnv: 'FAT4058', env: 'fws' }
