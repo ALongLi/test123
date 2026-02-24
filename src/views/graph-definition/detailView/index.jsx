@@ -302,20 +302,6 @@ function DetailView({ goto, query }) {
                   render: (val) => val || 0,
                 }
               : null,
-            details.draftSnapshot?.evictionPolicy === 'CUSTOMIZE'
-              ? {
-                  title: '有效期计算字段',
-                  dataIndex: 'timeFieldType',
-                  render: (val) => validFieldEnum[val] || '-',
-                }
-              : null,
-            details.draftSnapshot?.evictionPolicy === 'CUSTOMIZE' &&
-            details.draftSnapshot?.timeFieldType === 'CUSTOMIZE'
-              ? {
-                  title: '表定义字段',
-                  dataIndex: 'timeField',
-                }
-              : null,
           ].filter(Boolean)}
         />
       </Card>
