@@ -472,7 +472,7 @@ export default function GraphDataDetail(props) {
             configId,
             vertexIds: [nodeValue], // 使用节点的 value 值
           })
-          if (res.code === '0') {
+          if (res.code === '0' || res.code === 0 || res.code === "000000") {
             message.success('删除成功')
             // 只更新关联介质图区域
             fetchDetail(true)
@@ -507,7 +507,7 @@ export default function GraphDataDetail(props) {
             configId,
             vertexId: nodeValue, // 使用节点的 value 值
           })
-          if (res.code === '0') {
+          if (res.code === '0' || res.code === 0 || res.code === "000000") {
             message.success('删除成功')
             // 只更新关联介质图区域
             fetchDetail(true)
