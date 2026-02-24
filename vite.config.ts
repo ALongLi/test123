@@ -2,6 +2,7 @@ import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import * as path from 'path'
 import fs from 'fs'
+import { dynamicBase } from 'vite-plugin-dynamic-base'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 // import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 // import zipPlugin from './plugin/zip.mjs'
@@ -17,6 +18,7 @@ import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 export default ({ command, mode }: ConfigEnv): UserConfigExport => {
   // const isBuild = command === 'build'
   return {
+    base: process.env.NODE_ENV === 'production' ? '/__dynamic_base__/' : '',
     resolve: {
       alias: [
         {
@@ -36,6 +38,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
     },
 
     plugins: [
+      dynamicBase({
+        publicPath: 'window.SERVERLESS_INJECT_PUBLIC_PATH',
+      }),
       // basicSsl(),
       react({
         babel: {
