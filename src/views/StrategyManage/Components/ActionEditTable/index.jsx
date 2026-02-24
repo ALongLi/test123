@@ -896,7 +896,7 @@ const columnsRiskLabelWidetable = [
       valueType: 'select',
       valueEnum: {
         INSERT: '新增',
-        DELETE: '删除',
+        
       },
       formItemProps: () => {
         return {
