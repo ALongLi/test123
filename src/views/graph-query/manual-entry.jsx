@@ -200,6 +200,10 @@ function ManualEntry({ goto }) {
                             }>
                             <Form.List name={[groupField.name, 'vertices']}>
                               {(fields, { add, remove }) => {
+                                const groupVertices =
+                                  form.getFieldValue(['verticesGroups', groupField.name, 'vertices']) || []
+                                const vertexName = groupVertices?.[0]?.name
+
                                 // 判断当前组内介质数量是否已达到最大值
                                 const isMaxReached = fields.length >= verticesList.length
                                 
@@ -233,7 +237,17 @@ function ManualEntry({ goto }) {
                                     {fields.map((field) => {
                                       const currentItem = form.getFieldValue(['verticesGroups', groupField.name, 'vertices', field.name]) || {}
                                       const isGroup = currentItem.type === 'GROUP'
+                                      const isFirstVertex = field.name === 0
                                       const currentDesc = verticesDescMap[currentItem.name] || ''
+                                      const availableOptions = verticesList
+                                        .filter((item) => {
+                                          if (!vertexName || isFirstVertex) return true
+                                          return item.name !== vertexName
+                                        })
+                                        .map((item) => ({
+                                          label: item.type === 'GROUP' ? `${item.name} (顶点)` : item.name,
+                                          value: item.name,
+                                        }))
                                       
                                       return (
                                         <Row gutter={12} key={field.key} align="middle" style={{ marginBottom: 8 }}>
@@ -244,12 +258,9 @@ function ManualEntry({ goto }) {
                                               style={{ marginBottom: 0 }}>
                                               <Select
                                                 showSearch
-                                                disabled={!currentConfigId}
+                                                disabled={!currentConfigId || isFirstVertex}
                                                 placeholder="请选择介质名称"
-                                                options={verticesList.map((item) => ({
-                                                  label: item.type === 'GROUP' ? `${item.name} (顶点)` : item.name,
-                                                  value: item.name,
-                                                }))}
+                                                options={availableOptions}
                                                 onChange={(val) => {
                                                   const type = verticesTypeMap[val] || ''
                                                   const list = form.getFieldValue(['verticesGroups', groupField.name, 'vertices']) || []
@@ -298,10 +309,10 @@ function ManualEntry({ goto }) {
                                               <DeleteOutlined
                                                 style={{
                                                   fontSize: '18px',
-                                                  color: isGroup ? '#d9d9d9' : '#ff4d4f',
-                                                  cursor: isGroup ? 'not-allowed' : 'pointer',
+                                                  color: isGroup || isFirstVertex ? '#d9d9d9' : '#ff4d4f',
+                                                  cursor: isGroup || isFirstVertex ? 'not-allowed' : 'pointer',
                                                 }}
-                                                onClick={() => !isGroup && remove(field.name)}
+                                                onClick={() => !(isGroup || isFirstVertex) && remove(field.name)}
                                               />
                                             </div>
                                           </Col>
