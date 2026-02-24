@@ -692,6 +692,36 @@ export default function GraphDataDetail(props) {
       return styleMap[mediumType] || styleMap.default
     }
 
+    const getNodeRadius = (model) => {
+      const size = model.size || nodeSize
+      if (Array.isArray(size)) {
+        const nodeWidth = size[0] || 0
+        const nodeHeight = size[1] || 0
+        return Math.max(nodeWidth, nodeHeight) / 2
+      }
+      return size / 2
+    }
+
+    const getDragBounds = (model) => {
+      const radius = getNodeRadius(model)
+      const graphWidth = graph.get('width') || width
+      const graphHeight = graph.get('height') || height
+      return {
+        minX: radius,
+        maxX: graphWidth - radius,
+        minY: radius,
+        maxY: graphHeight - radius,
+      }
+    }
+
+    const clampToBounds = (model, x, y) => {
+      const { minX, maxX, minY, maxY } = getDragBounds(model)
+      return {
+        x: Math.max(minX, Math.min(maxX, x)),
+        y: Math.max(minY, Math.min(maxY, y)),
+      }
+    }
+
     // 用于跟踪当前高亮的边
     let highlightedEdges = []
 
@@ -1066,20 +1096,12 @@ export default function GraphDataDetail(props) {
               if (!item) return true
               
               const model = item.getModel()
-              const { x, y } = model
-              
-              // 获取节点大小
-              const size = model.size || nodeSize
-              const radius = size / 2
-              
-              // 计算边界（确保节点完全在容器内）
-              const minX = radius
-              const maxX = width - radius
-              const minY = radius
-              const maxY = height - radius
+              const nextX = typeof e.x === 'number' ? e.x : model.x
+              const nextY = typeof e.y === 'number' ? e.y : model.y
+              const { minX, maxX, minY, maxY } = getDragBounds(model)
               
               // 检查是否在边界内
-              if (x < minX || x > maxX || y < minY || y > maxY) {
+              if (nextX < minX || nextX > maxX || nextY < minY || nextY > maxY) {
                 return false
               }
               
@@ -1091,21 +1113,9 @@ export default function GraphDataDetail(props) {
               if (!item) return true
               
               const model = item.getModel()
-              let { x, y } = model
-              
-              // 获取节点大小
-              const size = model.size || nodeSize
-              const radius = size / 2
-              
-              // 计算边界（确保节点完全在容器内）
-              const minX = radius
-              const maxX = width - radius
-              const minY = radius
-              const maxY = height - radius
-              
-              // 修正位置，确保在边界内
-              x = Math.max(minX, Math.min(maxX, x))
-              y = Math.max(minY, Math.min(maxY, y))
+              const nextX = typeof e.x === 'number' ? e.x : model.x
+              const nextY = typeof e.y === 'number' ? e.y : model.y
+              const { x, y } = clampToBounds(model, nextX, nextY)
               
               // 更新节点位置
               graph.updateItem(item, { x, y })
@@ -1135,6 +1145,52 @@ export default function GraphDataDetail(props) {
     // 渲染数据
     graph.data({ nodes, edges })
     graph.render()
+
+    let isAdjustingViewport = false
+    const clampGraphToCanvas = () => {
+      if (isAdjustingViewport) return
+      const group = graph.get('group')
+      if (!group) return
+      const bbox = group.getCanvasBBox?.()
+      if (!bbox) return
+
+      const minX = typeof bbox.minX === 'number' ? bbox.minX : (bbox.x || 0)
+      const minY = typeof bbox.minY === 'number' ? bbox.minY : (bbox.y || 0)
+      const maxX = typeof bbox.maxX === 'number' ? bbox.maxX : minX + (bbox.width || 0)
+      const maxY = typeof bbox.maxY === 'number' ? bbox.maxY : minY + (bbox.height || 0)
+      const viewWidth = graph.get('width') || width
+      const viewHeight = graph.get('height') || height
+      const contentWidth = maxX - minX
+      const contentHeight = maxY - minY
+
+      let dx = 0
+      let dy = 0
+
+      if (contentWidth <= viewWidth) {
+        if (minX < 0) dx = -minX
+        else if (maxX > viewWidth) dx = viewWidth - maxX
+      } else {
+        if (minX > 0) dx = -minX
+        else if (maxX < viewWidth) dx = viewWidth - maxX
+      }
+
+      if (contentHeight <= viewHeight) {
+        if (minY < 0) dy = -minY
+        else if (maxY > viewHeight) dy = viewHeight - maxY
+      } else {
+        if (minY > 0) dy = -minY
+        else if (maxY < viewHeight) dy = viewHeight - maxY
+      }
+
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        isAdjustingViewport = true
+        graph.translate(dx, dy)
+        isAdjustingViewport = false
+      }
+    }
+
+    graph.on('viewportchange', clampGraphToCanvas)
+    clampGraphToCanvas()
 
     // 保存初始布局位置
     setTimeout(() => {
