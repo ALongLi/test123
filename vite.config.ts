@@ -24,6 +24,7 @@ function ensureNonEmptyCssPlugin(): import('vite').Plugin {
       for (const output of Object.values(bundle)) {
         if (output.type === 'asset' && output.fileName?.endsWith('.css')) {
           const source = output.source
+          // Rollup 的 asset.source 类型是 string | Uint8Array，CSS 实际是 string
           if (typeof source === 'string' && !source.trim()) {
             output.source = '/* empty */'
           }
