@@ -1253,12 +1253,12 @@ export default function CodeEditor(props) {
                 {/* AI 对话助手 - 仅有权限时显示（用于“编译失败 -> AI分析”等统一入口） */}
                 {canUseAIChat && (
                   <div className="btn-group ml8">
-                    <Tooltip title={isAIChatPanelOpen ? '关闭AI对话' : '打开AI对话'} placement="bottom">
+                    <Tooltip title={isAIChatPanelOpen ? '关闭AI助手' : '打开AI助手'} placement="bottom">
                       <Button
                         icon={<CommentOutlined />}
                         type={isAIChatPanelOpen ? 'primary' : 'default'}
                         onClick={() => setIsAIChatPanelOpen(!isAIChatPanelOpen)}>
-                        AI对话
+                        AI助手
                       </Button>
                     </Tooltip>
                   </div>
