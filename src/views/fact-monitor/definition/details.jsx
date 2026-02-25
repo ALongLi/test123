@@ -139,7 +139,7 @@ const Details = (props) => {
   }
 
   return (
-    <div className={styles.fmDetails}>
+    <div>
       <Form
         form={form}
         {...layout}
