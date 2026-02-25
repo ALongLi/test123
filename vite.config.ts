@@ -15,6 +15,24 @@ import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
 
+/** 构建时把空 CSS 填成最小内容，避免 0 字节文件不被 CDN 上传导致 preload 404 */
+function ensureNonEmptyCssPlugin(): import('vite').Plugin {
+  return {
+    name: 'ensure-non-empty-css',
+    apply: 'build',
+    generateBundle(_, bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>) {
+      for (const output of Object.values(bundle)) {
+        if (output.type === 'asset' && output.fileName?.endsWith('.css')) {
+          const source = output.source
+          if (typeof source === 'string' && !source.trim()) {
+            output.source = '/* empty */'
+          }
+        }
+      }
+    },
+  }
+}
+
 export default ({ command, mode }: ConfigEnv): UserConfigExport => {
   // const isBuild = command === 'build'
   return {
@@ -83,6 +101,8 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       monacoEditorPlugin({
         languageWorkers: ['editorWorkerService', 'json'],
       }),
+
+      ensureNonEmptyCssPlugin(),
 
       // {
       //   ...styleImport({
