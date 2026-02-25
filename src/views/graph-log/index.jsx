@@ -12,6 +12,7 @@ export default function Index(props) {
   const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
+  const paginationRef = useRef({ current: 1, pageSize: 20 })
 
 
   const initColumns = [
@@ -32,6 +33,7 @@ export default function Index(props) {
         GRAPH_CONFIG: { text: '图配置' },
       },
     },
+
     {
       title: '操作类型',
       dataIndex: 'operateType',
@@ -49,14 +51,7 @@ export default function Index(props) {
         EXECUTE: { text: '发布', status: 'Processing' },
       },
     },
-    {
-      title: '操作时间',
-      dataIndex: 'createdAt',
-      width: 180,
-      valueType: 'dateTime',
-      hideInSearch: false,
-      sorter: (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-    },
+   
     {
       title: '操作人',
       dataIndex: 'createdByUserName',
@@ -67,7 +62,15 @@ export default function Index(props) {
       title: '操作内容',
       dataIndex: 'desc',
       ellipsis: true,
-      hideInSearch: true,
+      // hideInSearch: true,
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'createdAt',
+      width: 180,
+      valueType: 'dateTime',
+      
+      sorter: (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     },
   ]
 
@@ -86,13 +89,21 @@ export default function Index(props) {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           console.log('params',params)
+          const pageNo = params.current ?? paginationRef.current.current ?? 1
+          const pageSize = params.pageSize ?? paginationRef.current.pageSize ?? 20
+
           const relParams = {
-            ...params,
-            pageNo: params.current,
+            module: params.module || '',
+            desc: params.desc || '',
+            page: {
+              pageSize,
+              pageNo,
+            },
+           
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
-          delete relParams.current
+          
           console.log('relParams',relParams)
           const { body } = await queryLog(relParams)
        
@@ -103,6 +114,16 @@ export default function Index(props) {
           }
         }}
         columns={initColumns}
+        pagination={{
+          showSizeChanger: true,
+          showQuickJumper: true,
+          defaultPageSize: 20,
+          pageSizeOptions: ['10', '20', '50', '100'],
+          onChange: (current, pageSize) => {
+            paginationRef.current = { current, pageSize }
+            actionRef.current?.reload()
+          },
+        }}
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
