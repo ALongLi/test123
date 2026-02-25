@@ -40,6 +40,8 @@ export default function Index(props) {
       valueType: 'select',
       valueEnum: {
         INSERT: { text: '新增', status: 'Success' },
+        QUERY: { text: '查询', status: 'Success' },
+        IMPORT: { text: '导入', status: 'Success' },
         UPDATE: { text: '更新', status: 'Processing' },
         DELETE: { text: '删除', status: 'Error' },
         ENABLE: { text: '启用', status: 'Success' },
