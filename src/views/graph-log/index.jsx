@@ -36,7 +36,7 @@ export default function Index(props) {
       title: '操作类型',
       dataIndex: 'operateType',
       width: 120,
-      hideInSearch: false,
+      hideInSearch: true,
       valueType: 'select',
       valueEnum: {
         INSERT: { text: '新增', status: 'Success' },
