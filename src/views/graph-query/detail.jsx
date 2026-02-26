@@ -505,7 +505,7 @@ export default function GraphDataDetail(props) {
         try {
           const res = await deleteNodeSingle({
             configId,
-            vertexId: nodeValue, // 使用节点的 value 值
+            vertexIds: [nodeValue], // 使用节点的 value 值
           })
           if (res.code === '0' || res.code === 0 || res.code === "000000") {
             message.success('删除成功')
