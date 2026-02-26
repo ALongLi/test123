@@ -1020,10 +1020,12 @@ export default function GraphDataDetail(props) {
         
         // 只有 GROUP 类型节点才显示标记和取消标记选项
         const isGroupNode = nodeType === 'GROUP'
+        // 判断是否是根节点(GROUP 类型且 value 等于查询的 vertexValue)
+        const isRootNode = isGroupNode && model.id === vertexValue
         
         return `
           <div style="padding: 4px 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px; min-width: 180px;">
-            <div class="g6-context-menu-item" data-action="delete-single" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点</div>
+            ${!isRootNode ? '<div class="g6-context-menu-item" data-action="delete-single" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点</div>' : ''}
             <div class="g6-context-menu-item" data-action="delete" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点及关联节点</div>
             ${isGroupNode ? '<div class="g6-context-menu-item" data-action="mark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">标记节点</div>' : ''}
             ${isGroupNode ? '<div class="g6-context-menu-item" data-action="unmark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">取消标记</div>' : ''}
