@@ -389,30 +389,166 @@ export default function GraphDataDetail(props) {
     )
   }
 
-  const renderEdgeLegend = () => (
-    <div style={{
-      position: 'absolute',
-      top: '12px',
-      right: '12px',
-      background: 'rgba(255, 255, 255, 0.95)',
-      border: '1px solid #e8e8e8',
-      borderRadius: '4px',
-      padding: '6px 10px',
-      fontSize: '12px',
-      color: '#666',
-      boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
-      pointerEvents: 'none',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-        <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#000' }} />
-        <span>contain</span>
+  // 渲染图例(边类型和布局信息)
+  const renderEdgeLegend = () => {
+    const nodeCount = detailData?.nodes?.length || 0
+    const groupCount = detailData?.nodes?.filter(n => n.type === 'GROUP').length || 0
+    
+    // 判断当前使用的布局类型
+    let layoutName = '树状布局'
+    if (nodeCount >= 50) {
+      layoutName = '径向布局'
+    }
+    
+    return (
+      <div style={{
+        position: 'absolute',
+        top: '12px',
+        right: '12px',
+        background: 'rgba(255, 255, 255, 0.96)',
+        border: '1px solid #d9d9d9',
+        borderRadius: '6px',
+        padding: '10px 14px',
+        fontSize: '12px',
+        color: '#666',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+        pointerEvents: 'none',
+        minWidth: '200px',
+      }}>
+        <div style={{ marginBottom: '10px', paddingBottom: '8px', borderBottom: '1px solid #f0f0f0' }}>
+          <div style={{ fontWeight: '600', color: '#262626', marginBottom: '4px', fontSize: '13px' }}>
+            {layoutName}
+          </div>
+          <div style={{ fontSize: '11px', color: '#8c8c8c', lineHeight: '16px' }}>
+            节点总数: {nodeCount} (GROUP: {groupCount})
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+          <span style={{ 
+            display: 'inline-block', 
+            width: '24px', 
+            height: '2.5px', 
+            background: '#000',
+            borderRadius: '1px'
+          }} />
+          <span style={{ fontSize: '12px' }}>contain (包含)</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ 
+            display: 'inline-block', 
+            width: '24px', 
+            height: '2.5px', 
+            background: '#f5b400',
+            borderRadius: '1px'
+          }} />
+          <span style={{ fontSize: '12px' }}>relation (关联)</span>
+        </div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-        <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#f5b400' }} />
-        <span>relation</span>
+    )
+  }
+  
+  // 渲染节点类型图例
+  const renderNodeLegend = () => {
+    if (!detailData?.nodes) return null
+    
+    // 统计介质类型和数量
+    const mediumTypeCounts = {}
+    detailData.nodes.forEach(node => {
+      if (node.type === 'ELEMENT') {
+        const displayValue = node.displayValue || node.value
+        const [type] = displayValue.split(':')
+        mediumTypeCounts[type] = (mediumTypeCounts[type] || 0) + 1
+      }
+    })
+    
+    const mediumTypeColors = {
+      bbb: { fill: '#C9B5E0', stroke: '#A593C0', name: 'bbb' },
+      ccc: { fill: '#C9B5E0', stroke: '#A593C0', name: 'ccc' },
+      oaid: { fill: '#C9B5E0', stroke: '#A593C0', name: 'oaid' },
+      bootid: { fill: '#C9B5E0', stroke: '#A593C0', name: 'bootid' },
+      clientid: { fill: '#C9B5E0', stroke: '#A593C0', name: 'clientid' },
+      sbid: { fill: '#C9B5E0', stroke: '#A593C0', name: 'sbid' },
+    }
+    
+    const groupCount = detailData.nodes.filter(n => n.type === 'GROUP').length
+    
+    return (
+      <div style={{
+        position: 'absolute',
+        top: '12px',
+        left: '12px',
+        background: 'rgba(255, 255, 255, 0.96)',
+        border: '1px solid #d9d9d9',
+        borderRadius: '6px',
+        padding: '10px 14px',
+        fontSize: '12px',
+        color: '#666',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+        pointerEvents: 'none',
+        minWidth: '160px',
+      }}>
+        <div style={{ 
+          fontWeight: '600', 
+          color: '#262626', 
+          marginBottom: '10px', 
+          paddingBottom: '8px', 
+          borderBottom: '1px solid #f0f0f0',
+          fontSize: '13px'
+        }}>
+          节点类型
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+          <span style={{ 
+            display: 'inline-block', 
+            width: '18px', 
+            height: '18px', 
+            borderRadius: '50%',
+            background: '#E57368',
+            border: '2.5px solid #C94A3E',
+            boxShadow: '0 2px 4px rgba(201, 74, 62, 0.3)'
+          }} />
+          <span style={{ flex: 1 }}>GROUP</span>
+          <span style={{ 
+            background: '#FFF1F0', 
+            color: '#C94A3E', 
+            padding: '1px 6px', 
+            borderRadius: '10px',
+            fontSize: '11px',
+            fontWeight: '600'
+          }}>
+            {groupCount}
+          </span>
+        </div>
+        {Object.entries(mediumTypeCounts).map(([type, count]) => {
+          const colors = mediumTypeColors[type] || { fill: '#FAFAFA', stroke: '#8C8C8C', name: type }
+          return (
+            <div key={type} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+              <span style={{ 
+                display: 'inline-block', 
+                width: '18px', 
+                height: '18px', 
+                borderRadius: '50%',
+                background: colors.fill,
+                border: `2.5px solid ${colors.stroke}`,
+                boxShadow: `0 2px 4px ${colors.stroke}33`
+              }} />
+              <span style={{ flex: 1 }}>{type}</span>
+              <span style={{ 
+                background: colors.fill, 
+                color: colors.stroke, 
+                padding: '1px 6px', 
+                borderRadius: '10px',
+                fontSize: '11px',
+                fontWeight: '600'
+              }}>
+                {count}
+              </span>
+            </div>
+          )
+        })}
       </div>
-    </div>
-  )
+    )
+  }
 
   // 初始化关联介质图
   useEffect(() => {
@@ -735,7 +871,7 @@ export default function GraphDataDetail(props) {
         id: node.value,
         label: `${type}\n${id}`,
         type: node.type,
-        size: nodeSize, // 增大节点尺寸以容纳更多文字
+        size: nodeSize,
         style: {
           fill: node.type === 'GROUP'
             ? '#E57368'
@@ -760,7 +896,7 @@ export default function GraphDataDetail(props) {
             textAlign: 'center',
             textBaseline: 'middle',
             wordWrap: true,
-            wordWrapWidth, // 文字换行宽度
+            wordWrapWidth,
           },
         },
       }
@@ -769,7 +905,6 @@ export default function GraphDataDetail(props) {
     // 转换边数据
     const edges = detailData.edges.map((edge, index) => {
       const edgeType = edge.edgeName || 'contain'
-      // 只有 contain 类型的边才显示箭头
       const showArrow = edgeType === 'contain'
       const strokeColor = getEdgeColor(edgeType)
       
@@ -777,8 +912,8 @@ export default function GraphDataDetail(props) {
         id: `edge-${index}`,
         source: edge.source,
         target: edge.target,
-        type: 'polyline', // 使用折线类型，更适合树状图
-        edgeType, // 保存边类型，用于后续判断
+        type: 'polyline',
+        edgeType,
         style: {
           stroke: strokeColor,
           lineWidth: edgeBaseLineWidth,
@@ -1020,8 +1155,6 @@ export default function GraphDataDetail(props) {
         
         // 只有 GROUP 类型节点才显示标记和取消标记选项
         const isGroupNode = nodeType === 'GROUP'
-        // 判断是否是根节点(GROUP 类型且 value 等于查询的 vertexValue)
-        const isRootNode = isGroupNode && model.id === vertexValue
         
         return `
           <div style="padding: 4px 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px; min-width: 180px;">
@@ -1068,11 +1201,11 @@ export default function GraphDataDetail(props) {
       ? { type: 'preset' }
       : {
         type: 'dagre',
-        rankdir: 'TB', // 从上到下
-        align: 'UL', // 左上对齐
-        nodesep: 60, // 同层节点间距
-        ranksep: 120, // 层级间距
-        controlPoints: true, // 是否保留布局连接点的控制点
+        rankdir: 'TB',
+        align: 'UL',
+        nodesep: 60,
+        ranksep: 120,
+        controlPoints: true,
         sortByCombo: false,
       }
 
@@ -1088,12 +1221,8 @@ export default function GraphDataDetail(props) {
           {
             type: 'drag-node',
             enableDelegate: false,
-            shouldBegin: () => {
-              // 允许开始拖拽
-              return true
-            },
+            shouldBegin: () => true,
             shouldUpdate: (e) => {
-              // 在拖拽过程中检查是否超出边界
               const { item } = e
               if (!item) return true
               
@@ -1102,7 +1231,6 @@ export default function GraphDataDetail(props) {
               const nextY = typeof e.y === 'number' ? e.y : model.y
               const { minX, maxX, minY, maxY } = getDragBounds(model)
               
-              // 检查是否在边界内
               if (nextX < minX || nextX > maxX || nextY < minY || nextY > maxY) {
                 return false
               }
@@ -1110,7 +1238,6 @@ export default function GraphDataDetail(props) {
               return true
             },
             shouldEnd: (e) => {
-              // 拖拽结束时再次检查并修正位置
               const { item } = e
               if (!item) return true
               
@@ -1119,7 +1246,6 @@ export default function GraphDataDetail(props) {
               const nextY = typeof e.y === 'number' ? e.y : model.y
               const { x, y } = clampToBounds(model, nextX, nextY)
               
-              // 更新节点位置
               graph.updateItem(item, { x, y })
               
               return true
@@ -1133,7 +1259,7 @@ export default function GraphDataDetail(props) {
         type: 'circle',
       },
       defaultEdge: {
-        type: 'polyline', // 使用折线，更适合树状图
+        type: 'polyline',
         style: {
           radius: edgeBaseRadius,
           offset: isMockPerfLayout ? 10 : 15,
@@ -1208,6 +1334,31 @@ export default function GraphDataDetail(props) {
       initialLayoutRef.current = nodePositions
     }, 100)
 
+    // 节点hover效果 - 高亮关联节点和边
+    graph.on('node:mouseenter', (e) => {
+      const { item } = e
+      if (!item) return
+      
+      const nodeId = item.getModel().id
+      
+      // 高亮当前节点
+      graph.setItemState(item, 'hover', true)
+      
+      // 高亮关联的边
+      highlightRelatedEdges(nodeId)
+    })
+    
+    graph.on('node:mouseleave', (e) => {
+      const { item } = e
+      if (!item) return
+      
+      // 取消节点高亮
+      graph.setItemState(item, 'hover', false)
+      
+      // 取消边高亮
+      clearHighlight()
+    })
+
     // 添加节点单击事件 - 用于取消高亮
     graph.on('node:click', () => {
       // 如果当前有高亮的边，则取消高亮
@@ -1228,11 +1379,11 @@ export default function GraphDataDetail(props) {
     graph.on('afterrender', () => {
       const menuItems = document.querySelectorAll('.g6-context-menu-item')
       menuItems.forEach((item) => {
-        item.addEventListener('mouseenter', (e) => {
-          e.target.style.backgroundColor = '#f5f5f5'
+        item.addEventListener('mouseenter', (evt) => {
+          evt.target.style.backgroundColor = '#f5f5f5'
         })
-        item.addEventListener('mouseleave', (e) => {
-          e.target.style.backgroundColor = '#fff'
+        item.addEventListener('mouseleave', (evt) => {
+          evt.target.style.backgroundColor = '#fff'
         })
       })
     })
@@ -1423,6 +1574,7 @@ export default function GraphDataDetail(props) {
                           height: '100%',
                         }}
                       />
+                      {renderNodeLegend()}
                       {renderEdgeLegend()}
                     </div>
                   ) : (
@@ -1549,6 +1701,7 @@ export default function GraphDataDetail(props) {
                   height: '100%',
                 }}
               />
+              {renderNodeLegend()}
               {renderEdgeLegend()}
             </div>
           </div>
