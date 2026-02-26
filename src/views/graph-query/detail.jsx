@@ -1025,7 +1025,7 @@ export default function GraphDataDetail(props) {
         
         return `
           <div style="padding: 4px 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px; min-width: 180px;">
-            ${!isRootNode ? '<div class="g6-context-menu-item" data-action="delete-single" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点</div>' : ''}
+            ${!isGroupNode ? '<div class="g6-context-menu-item" data-action="delete-single" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点</div>' : ''}
             <div class="g6-context-menu-item" data-action="delete" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点及关联节点</div>
             ${isGroupNode ? '<div class="g6-context-menu-item" data-action="mark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">标记节点</div>' : ''}
             ${isGroupNode ? '<div class="g6-context-menu-item" data-action="unmark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">取消标记</div>' : ''}
