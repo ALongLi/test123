@@ -149,7 +149,7 @@ function DetailView({ goto, query }) {
       title: '状态',
       dataIndex: 'status',
       valueEnum: {
-        RELEASE: { text: '草稿本部', status: 'Success' },
+        RELEASE: { text: '草稿版本', status: 'Success' },
         HISTORY: { text: '历史版本', status: 'Default' },
         ONLINE: { text: '线上版本', status: 'Processing' },
       },
