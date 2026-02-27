@@ -45,6 +45,13 @@ export default function Index(props) {
       }
     },
     {
+      title: '空间名称',
+      dataIndex: 'spaceName',
+      width: 200,
+      ellipsis: true,
+      hideInSearch: false,
+    },
+    {
       title: '图配置服务描述',
       dataIndex: 'desc',
       width: 200,
