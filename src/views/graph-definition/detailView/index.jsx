@@ -59,7 +59,14 @@ function DetailView({ goto, query }) {
             ...item,
             isVertex: item?.type === 'GROUP',
           })) || []
-        setDataSource(configData)
+        
+        // 将 isVertex 为 true 的数据放在第一行展示
+        const sortedConfigData = [
+          ...configData.filter(item => item.isVertex === true),
+          ...configData.filter(item => item.isVertex !== true)
+        ]
+        
+        setDataSource(sortedConfigData)
         
         // 处理样本信息数据
         const sampleData = snapshot.labels?.map((item) => ({ 

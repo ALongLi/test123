@@ -93,10 +93,17 @@ function Detail({ goto, query }) {
             id: uuidv4(),
             isVertex: item?.type === 'GROUP',
           })) || []
-        setDataSource(configData)
-        // 同步 editableForm，保证编辑态展示一致
+        
+        // 将 isVertex 为 true 的数据放在第一行展示
+        const sortedConfigData = [
+          ...configData.filter(item => item.isVertex === true),
+          ...configData.filter(item => item.isVertex !== true)
+        ]
+        
+        setDataSource(sortedConfigData)
+        // 同步 editableForm,使用排序后的数据保证编辑态展示一致
         editableForm.setFieldsValue(
-          configData.reduce((acc, item) => {
+          sortedConfigData.reduce((acc, item) => {
             acc[item.id] = item
             return acc
           }, {})
@@ -135,7 +142,7 @@ function Detail({ goto, query }) {
           remark: detail.remark || '',
           evictionPolicy: snapshot.evictionPolicy || '',
           ttlDay: snapshot.ttlDay || 0,
-          vertices: configData,
+          vertices: sortedConfigData,
           labels: sampleData,
         })
       }
@@ -385,13 +392,21 @@ function Detail({ goto, query }) {
     }
 
     // 构建 draftSnapshot 对象
+    // 将 type = 'GROUP' 的顶点数据放在数组第一项
+    const verticesData = (dataSource || []).map((item) => ({
+      id: uuidv4(),
+      name: item.name,
+      type: item.isVertex ? 'GROUP' : 'ELEMENT',
+      desc: item.desc || '',
+    }))
+    
+    const sortedVertices = [
+      ...verticesData.filter(item => item.type === 'GROUP'),
+      ...verticesData.filter(item => item.type !== 'GROUP')
+    ]
+    
     const draftSnapshot = {
-      vertices: (dataSource || []).map((item) => ({
-        id: uuidv4(),
-        name: item.name,
-        type: item.isVertex ? 'GROUP' : 'ELEMENT',
-        desc: item.desc || '',
-      })),
+      vertices: sortedVertices,
       labels: (sampleDataSource || []).map((item) => ({
         id: uuidv4(),
         name: item.name || '',
