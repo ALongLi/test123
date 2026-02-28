@@ -858,8 +858,9 @@ export default function GraphDataDetail(props) {
       }
     }
 
-    // 用于跟踪当前高亮的边
+    // 用于跟踪当前高亮的边和节点
     let highlightedEdges = []
+    let highlightedNode = null
 
     // 转换节点数据
     const nodes = detailData.nodes.map((node) => {
@@ -1072,7 +1073,7 @@ export default function GraphDataDetail(props) {
       }
     }
 
-    // 高亮关联边的函数
+    // 高亮关联边和当前节点的函数
     const highlightRelatedEdges = (nodeId) => {
       const relatedEdges = []
       
@@ -1082,6 +1083,34 @@ export default function GraphDataDetail(props) {
           relatedEdges.push({ id: edge.id, edgeType: edge.edgeType })
         }
       })
+      
+      // 高亮当前节点
+      const nodeItem = graph.findById(nodeId)
+      if (nodeItem) {
+        const nodeModel = nodeItem.getModel()
+        const nodeType = nodeModel.type
+        const mockElementStyle = isMockMode ? getMockElementStyle(nodeModel.label?.split('\n')[0]) : null
+        
+        graph.updateItem(nodeItem, {
+          size: nodeSize * 1.2,
+          style: {
+            fill: nodeType === 'GROUP'
+              ? '#FF6B6B'
+              : (isMockMode ? mockElementStyle?.fill : '#D4A5F5'),
+            stroke: '#ff4d4f',
+            lineWidth: nodeType === 'GROUP'
+              ? (isMockPerfLayout ? 4 : 5)
+              : (isMockPerfLayout ? 3.5 : 4.5),
+            shadowColor: '#ff4d4f',
+            shadowBlur: 20,
+            shadowOffsetX: 0,
+            shadowOffsetY: 0,
+            cursor: 'pointer',
+            ...(isMockMode && mockElementStyle?.lineDash ? { lineDash: mockElementStyle.lineDash } : {}),
+          },
+        })
+        highlightedNode = { id: nodeId, type: nodeType }
+      }
       
       // 高亮相关的边
       relatedEdges.forEach((edgeInfo) => {
@@ -1109,8 +1138,38 @@ export default function GraphDataDetail(props) {
       highlightedEdges = relatedEdges
     }
 
-    // 恢复所有边的原始样式的函数
+    // 恢复所有边和节点的原始样式的函数
     const clearHighlight = () => {
+      // 恢复节点样式
+      if (highlightedNode) {
+        const nodeItem = graph.findById(highlightedNode.id)
+        if (nodeItem) {
+          const nodeModel = nodeItem.getModel()
+          const nodeType = highlightedNode.type
+          const mockElementStyle = isMockMode ? getMockElementStyle(nodeModel.label?.split('\n')[0]) : null
+          
+          graph.updateItem(nodeItem, {
+            size: nodeSize,
+            style: {
+              fill: nodeType === 'GROUP'
+                ? '#E57368'
+                : (isMockMode ? mockElementStyle?.fill : '#C9B5E0'),
+              stroke: nodeType === 'GROUP'
+                ? '#C94A3E'
+                : (isMockMode ? mockElementStyle?.stroke : '#A593C0'),
+              lineWidth: nodeType === 'GROUP'
+                ? (isMockPerfLayout ? 2 : 2.5)
+                : (isMockPerfLayout ? 1.5 : 2),
+              shadowColor: isMockMode ? null : 'rgba(0, 0, 0, 0.1)',
+              shadowBlur: isMockMode ? 0 : 6,
+              ...(isMockMode && mockElementStyle?.lineDash ? { lineDash: mockElementStyle.lineDash } : {}),
+            },
+          })
+        }
+        highlightedNode = null
+      }
+      
+      // 恢复边样式
       edges.forEach((edge) => {
         const edgeItem = graph.findById(edge.id)
         if (edgeItem) {
