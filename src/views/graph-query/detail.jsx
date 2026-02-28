@@ -906,7 +906,6 @@ export default function GraphDataDetail(props) {
     // 转换边数据
     const edges = detailData.edges.map((edge, index) => {
       const edgeType = edge.edgeName || 'contain'
-      const showArrow = edgeType === 'contain'
       const strokeColor = getEdgeColor(edgeType)
       
       return {
@@ -919,12 +918,10 @@ export default function GraphDataDetail(props) {
           stroke: strokeColor,
           lineWidth: edgeBaseLineWidth,
           radius: edgeBaseRadius,
-          ...(showArrow && {
-            endArrow: {
-              path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
-              fill: strokeColor,
-            },
-          }),
+          endArrow: {
+            path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
+            fill: strokeColor,
+          },
         },
       }
     })
@@ -1116,20 +1113,18 @@ export default function GraphDataDetail(props) {
       relatedEdges.forEach((edgeInfo) => {
         const edgeItem = graph.findById(edgeInfo.id)
         if (edgeItem) {
-          const showArrow = edgeInfo.edgeType === 'contain'
+          const edgeColor = getEdgeColor(edgeInfo.edgeType)
           graph.updateItem(edgeItem, {
             style: {
-              stroke: '#ff4d4f',
+              stroke: edgeColor,
               lineWidth: edgeHighlightWidth,
-              shadowColor: '#ff4d4f',
+              shadowColor: edgeColor,
               shadowBlur: 10,
               radius: edgeBaseRadius,
-              ...(showArrow && {
-                endArrow: {
-                  path: G6.Arrow.triangle(edgeArrowSize + 2, edgeArrowLength + 2, 0),
-                  fill: '#ff4d4f',
-                },
-              }),
+              endArrow: {
+                path: G6.Arrow.triangle(edgeArrowSize + 2, edgeArrowLength + 2, 0),
+                fill: edgeColor,
+              },
             },
           })
         }
@@ -1173,20 +1168,18 @@ export default function GraphDataDetail(props) {
       edges.forEach((edge) => {
         const edgeItem = graph.findById(edge.id)
         if (edgeItem) {
-          const showArrow = edge.edgeType === 'contain'
+          const edgeColor = getEdgeColor(edge.edgeType)
           graph.updateItem(edgeItem, {
             style: {
-              stroke: getEdgeColor(edge.edgeType),
+              stroke: edgeColor,
               lineWidth: edgeBaseLineWidth,
               shadowColor: null,
               shadowBlur: 0,
               radius: edgeBaseRadius,
-              ...(showArrow && {
-                endArrow: {
-                  path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
-                  fill: getEdgeColor(edge.edgeType),
-                },
-              }),
+              endArrow: {
+                path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
+                fill: edgeColor,
+              },
             },
           })
         }
