@@ -45,6 +45,9 @@ function Detail({ goto, query }) {
   // 配置信息数据源
   const [dataSource, setDataSource] = useState([])
   const [editableKeys, setEditableRowKeys] = useState([])
+  
+  // 判断配置是否已发布上线
+  const isPublished = !!(details?.configId?.spaceName)
 
   // 样本信息数据源
   const [sampleDataSource, setSampleDataSource] = useState([])
@@ -92,6 +95,7 @@ function Detail({ goto, query }) {
             ...item,
             id: uuidv4(),
             isVertex: item?.type === 'GROUP',
+            isOriginal: true, // 标记为原始数据
           })) || []
         
         // 将 isVertex 为 true 的数据放在第一行展示
@@ -223,10 +227,14 @@ function Detail({ goto, query }) {
         }
       },
       renderFormItem: (_, { record }) => {
+        // 如果配置已发布上线，新增的介质不可置为顶点
+        const isDisabled = isPublished && !record?.isOriginal
+        
         return (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <Checkbox
               checked={!!record?.isVertex}
+              disabled={isDisabled}
               onChange={(e) => {
                 const checked = e.target.checked
                 // 如果勾选，需要取消其他行的勾选,确保只有一行被选中
@@ -238,7 +246,7 @@ function Detail({ goto, query }) {
                 syncVerticesToForms(updatedDataSource)
               }}
             />
-            <Tooltip title="仅有一个点可以置为顶点">
+            <Tooltip title={isDisabled ? "已发布配置的新增介质不可置为顶点" : "仅有一个点可以置为顶点"}>
               <QuestionCircleOutlined style={{ color: '#8c8c8c' }} />
             </Tooltip>
           </span>
@@ -258,6 +266,12 @@ function Detail({ goto, query }) {
 
         // 编辑态：操作列按钮交给 editable.actionRender 处理，这里不渲染，避免冲突
         if (isEditing) return null
+
+        // 如果配置已发布上线，原始数据不可编辑
+        if (isPublished && record?.isOriginal) {
+          return null
+        }
+
 
         // 非编辑态：只显示“编辑”
         return [
@@ -516,7 +530,7 @@ function Detail({ goto, query }) {
                     position: 'bottom',
                     newRecordType: 'dataSource',
                     // 新增行：默认进入编辑态（EditableProTable 默认行为）
-                    record: () => ({ id: uuidv4(), isVertex: false }),
+                    record: () => ({ id: uuidv4(), isVertex: false, isOriginal: false }),
                     creatorButtonText: '添加一行配置',
                   }}
                   editable={{
@@ -541,6 +555,11 @@ function Detail({ goto, query }) {
                     },
                     actionRender: (row) => {
                       // 编辑态：只显示“删除”，不显示保存/取消
+                      // 如果配置已发布上线，原始数据不可删除
+                      if (isPublished && row?.isOriginal) {
+                        return []
+                      }
+                      
                       return [
                         <a
                           key="delete"
