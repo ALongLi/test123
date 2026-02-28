@@ -683,6 +683,18 @@ const Index = (props) => {
           bordered
         />
       )}
+      {dataSource?.dataSourceRiskLabelWideTable?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsWidetable}
+          headerTitle="推送标签平台实时宽表"
+          dataSource={dataSource?.dataSourceRiskLabelWideTable}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
       {dataSource?.dataSourceVARIABLE?.length > 0 && (
         <ProTable
           rowKey="id"

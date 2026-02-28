@@ -1,63 +1,95 @@
-import React, { useRef, useState, useEffect } from 'react'
+/*
+ * @Author: binbinyu
+ * @Date: 2024-11-28 10:29:49
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2026-02-10 15:30:00
+ * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\BlackList.jsx
+ * @Description: 
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ */
+import React from 'react'
 import { Col, Row, Select, Form, Button } from 'antd'
 import LeftInput from '@/components/LeftInput'
-// import './VarInput.ctc.css'
-import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import './VarInput.ctc.css'
+import {
+  MinusCircleOutlined,
+  PlusCircleOutlined,
+} from '@ant-design/icons'
 
 const { Option } = Select
 
-interface IVarParam {
-  columnName?: string
-  columnValue?: string
-  columnValueType?: string
-}
-
-const BlackList: React.FC<{
-  value?: IVarParam[]
-  onChange?: (value: IVarParam[]) => void
-  tableList: any
-  recordKey: string
-  attrFeature: any
-  columnsData: any
-}> = ({ value, onChange, tableList, recordKey, attrFeature, columnsData }) => {
+const BlackList = ({ value, onChange, tableList, recordKey, attrFeature, columnsData }) => {
   // 前一项的key选择
-  const handSelectName = (val: string, index: number) => {
-    value[index] ? (value[index].columnName = val) : ''
-    onChange(value)
-  }
-  // 后一项的value选择
-  const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
-    value[index] ? (value[index].columnValue = obj.value) : ''
-    value[index] ? (value[index].columnValueType = obj.ruleType) : ''
-    onChange(value)
+  const handSelectName = (val, index) => {
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
+    // 创建新对象，避免直接修改原对象
+    if (newValue[index]) {
+      newValue[index] = {
+        ...newValue[index],
+        columnName: val
+      }
+    }
+    
+    onChange(newValue)
   }
 
-  const addRow = (onChange: any, add: any, value: IVarParam[], index: number) => {
-    if (index != undefined) {
+  // 后一项的value选择
+  const handSelectVal = (obj, index) => {
+    console.log('obj选择特征----', obj)
+    console.log('obj选择特征值----', obj.value, obj.ruleType)
+
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
+    // 创建新对象，避免直接修改原对象
+    if (newValue[index]) {
+      newValue[index] = {
+        ...newValue[index],
+        columnValue: obj.value,
+        columnValueType: obj.ruleType
+      }
+    }
+    
+    onChange(newValue)
+  }
+
+  const addRow = (onChange, add, value, index) => {
+    if (index !== undefined) {
       add({ columnName: undefined, columnValue: undefined }, index + 1)
     } else {
       add()
     }
-    if (!value[index + 1]) {
-      value[index + 1] = { columnName: undefined, columnValue: undefined }
+    
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
+    if (!newValue[index + 1]) {
+      newValue[index + 1] = { columnName: undefined, columnValue: undefined }
     }
-
-    onChange(value)
+  
+    onChange(newValue)
   }
-
-  const removeRow = (onChange: any, remove: any, field: any, value: any, index: number) => {
+  
+  const removeRow = (onChange, remove, field, value, index) => {
     remove(field.name)
+    
+    // 创建新数组，避免直接修改原数组
+    const newValue = Array.isArray(value) ? [...value] : []
+    
     // 使用splice删除指定下标的元素
-    if (value && value.length > 0) {
-      value.splice(index, 1)
+    if (newValue && newValue.length > 0) {
+      newValue.splice(index, 1)
     }
-    onChange(value)
+    
+    onChange(newValue)
   }
-
+  
   const tableView = () => {
     return (
       <Form.List name={[recordKey, 'blackColumns']} initialValue={value || []}>
-        {(fields, { add, remove }, { errors }) => {
+        {(fields, { add, remove }) => {
           return (
             <>
               {fields?.map((field, index) => (
@@ -71,7 +103,7 @@ const BlackList: React.FC<{
                         placeholder="请选择"
                         showSearch
                         onChange={(val) => handSelectName(val, index)}>
-                        {tableList?.map((colItem: { key: React.Key; value: any; label: any }) => (
+                        {tableList?.map((colItem) => (
                           <Option key={colItem.key} value={colItem.value}>
                             {colItem.label}
                           </Option>
@@ -87,7 +119,7 @@ const BlackList: React.FC<{
                       <LeftInput
                         placeholder="请选择左值(特征、属性、指标)"
                         attrFeature={attrFeature}
-                        onChange={(val: any) => handSelectVal(val, index)}
+                        onChange={(val) => handSelectVal(val, index)}
                       />
                     </Form.Item>
                   </Col>

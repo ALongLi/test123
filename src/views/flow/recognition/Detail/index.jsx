@@ -1202,111 +1202,104 @@ function Detail(props) {
         </Form>
       </Drawer>
 
-      <DrawerForm
+      <Drawer
         title="决策指标节点详情"
         width={'70%'}
-        onFinish={onOK}
         destroyOnHidden={true}
         destroyOnClose={true}
         layout="horizontal"
         labelAlign="right"
         // onClose={onClose}
-        onOpenChange={setMetricSetVisible}
-        formRef={drawFormRef}
         open={metricVisible}
-        drawerProps={{
-          destroyOnHidden: true,
-          destroyOnClose: true,
-          onclose: onClose,
-        }}
-        initialValues={{
-          ...currentNode.data.busiData,
-        }}>
-        {/* <Form
-          hideRequiredMark
-          ref={drawFormRef}
-          onFinish={onOK}
-          initialValues={{
-            ...currentNode.data.busiData,
-          }}> */}
-        <div className="font-bold mb10">基本信息</div>
-        {/* <Row gutter={16} className={'borderBottom1'}> */}
-        <Col span={24}>
-          <Form.Item name="name" label="节点名称">
-            <Input readOnly placeholder="节点名称自动生成" />
-          </Form.Item>
-        </Col>
-        <Col span={24} className={'borderBottom1'}>
-          <Form.Item
-            name="desc"
-            label="节点描述"
-            rules={[{ required: true, message: '请输入节点描述' }]}>
-            <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
-          </Form.Item>
-        </Col>
-        {/* </Row> */}
-        <div className="font-bold mb10">配置信息</div>
-        <div className="mb20">
-          <a onClick={() => assignmentOpt('add')}>新建指标规则</a>
-        </div>
-        <Col span={24}>
-          <>
-            <div className="mb20">指标规则详情</div>
-            <ProTable
-              headerTitle=""
-              rowKey="indicatorRuleNo"
-              columns={indicatorColumns}
-              manualRequest={false}
-              toolBarRender={false}
-              bordered
-              pagination={{ pageSize: 10 }}
-              rowClassName={(record, index) => {
-                if (record.indicatorRuleNo == childFlowData.id) {
-                  return 'indicatorRow1'
-                }
-                return 'indicatorRow2'
-              }}
-              dataSource={currentNode.data.busiData?.entities}
-              search={false}></ProTable>
-          </>
-        </Col>
-        {/* <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} /> */}
-        {graphVersion == 1 && (
-          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} />
-        )}
+        onClose={onClose}>
+        <Form ref={drawFormRef} onFinish={onOK} initialValues={{}}>
+          <div className="font-bold mb10">基本信息</div>
+          {/* <Row gutter={16} className={'borderBottom1'}> */}
+          <Col span={24}>
+            <Form.Item name="name" label="节点名称">
+              <Input readOnly placeholder="节点名称自动生成" />
+            </Form.Item>
+          </Col>
+          <Col span={24} className={'borderBottom1'}>
+            <Form.Item
+              name="desc"
+              label="节点描述"
+              rules={[{ required: true, message: '请输入节点描述' }]}>
+              <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+            </Form.Item>
+          </Col>
+          {/* </Row> */}
+          <div className="font-bold mb10">配置信息</div>
+          <div className="mb20">
+            <a onClick={() => assignmentOpt('add')}>新建指标规则</a>
+          </div>
+          <Col span={24}>
+            <>
+              <div className="mb20">指标规则详情</div>
+              <ProTable
+                headerTitle=""
+                rowKey="indicatorRuleNo"
+                columns={indicatorColumns}
+                manualRequest={false}
+                toolBarRender={false}
+                bordered
+                pagination={{ pageSize: 10 }}
+                rowClassName={(record, index) => {
+                  if (record.indicatorRuleNo == childFlowData.id) {
+                    return 'indicatorRow1'
+                  }
+                  return 'indicatorRow2'
+                }}
+                dataSource={currentNode.data.busiData?.entities}
+                search={false}></ProTable>
+            </>
+          </Col>
+          {/* <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} /> */}
+          {graphVersion == 1 && (
+            <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} />
+          )}
 
-        <div
-          style={{
-            height: graphVersion == 2 ? '100%' : 0,
-            overflow: 'hidden',
-          }}>
-          <ProForm
-            // form={form}
-            formRef={ruleFormRef}
-            // {...layout}
-            layout="horizontal"
-            labelAlign="right"
-            submitter={false}
-            // onFinish={submit}
-            initialValues={{
-              ...details,
-              // ruleNode: JSON.parse(
-              //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
-              // ),
+          <div
+            style={{
+              height: graphVersion == 2 ? '100%' : 0,
+              overflow: 'hidden',
             }}>
-            <RuleConfig
-              initialProcessConditions={''}
-              // label="配置信息"
-              attrList={attrList}
-              attrResult={attrResult}
-              operResult={operResult}
-              level={1}
-              masterDecisionFlowNo={details?.masterDecisionFlowNo}
-              assignList={currentNode.data.busiData?.assignList || []}
-            />
-          </ProForm>
-        </div>
-      </DrawerForm>
+            <ProForm
+              // form={form}
+              formRef={ruleFormRef}
+              // {...layout}
+              layout="horizontal"
+              labelAlign="right"
+              submitter={false}
+              // onFinish={submit}
+              initialValues={{
+                ...details,
+                // ruleNode: JSON.parse(
+                //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
+                // ),
+              }}>
+              <RuleConfig
+                initialProcessConditions={''}
+                // label="配置信息"
+                attrList={attrList}
+                attrResult={attrResult}
+                operResult={operResult}
+                level={1}
+                masterDecisionFlowNo={details?.masterDecisionFlowNo}
+                assignList={currentNode.data.busiData?.assignList || []}
+              />
+            </ProForm>
+          </div>
+          <div className="jcfe mt10 df pa b0 r10">
+            <Button className="mr10" onClick={onClose}>
+              取消
+            </Button>
+            <Button type="primary" htmlType="submit">
+              确定
+            </Button>
+          </div>
+        </Form>
+      </Drawer>
     </div>
   )
 }
