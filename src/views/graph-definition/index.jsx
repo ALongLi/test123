@@ -63,7 +63,7 @@ export default function Index(props) {
       dataIndex: 'vertex',
       width: 200,
       ellipsis: true,
-      hideInSearch: false,
+      hideInSearch: true,
       hideInTable: true,
     },
  
