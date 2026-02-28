@@ -49,7 +49,7 @@ export default function Index(props) {
       dataIndex: 'spaceName',
       width: 200,
       ellipsis: true,
-      hideInSearch: false,
+      hideInSearch: true,
     },
     {
       title: '图配置服务描述',
