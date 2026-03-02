@@ -31,6 +31,7 @@ export default function Index(props) {
       valueType: 'select',
       valueEnum: {
         GRAPH_CONFIG: { text: '图配置' },
+        GRAPH_DATA: { text: '图数据' },
       },
     },
 
