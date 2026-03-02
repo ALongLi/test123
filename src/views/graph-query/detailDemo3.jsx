@@ -28,6 +28,10 @@ export default function GraphDataDetail(props) {
   const [mockDetailData, setMockDetailData] = useState({ demo: null, perf: null })
   const MOCK_DEMO_MEDIUM_COUNT = 12
   const MOCK_PERF_EXTRA_COUNT = 50
+  
+  // 图例状态管理
+  const [edgeLegendMinimized, setEdgeLegendMinimized] = useState(false)
+  const [nodeLegendMinimized, setNodeLegendMinimized] = useState(false)
 
   // 从URL获取参数
   const urlParams = new URLSearchParams(window.location.search)
@@ -411,36 +415,67 @@ export default function GraphDataDetail(props) {
     }
     
     return (
-      <div style={{
-        position: 'absolute',
-        top: '12px',
-        right: '12px',
-        background: 'rgba(255, 255, 255, 0.95)',
-        border: '1px solid #e8e8e8',
-        borderRadius: '4px',
-        padding: '8px 12px',
-        fontSize: '12px',
-        color: '#666',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
-        pointerEvents: 'none',
-        minWidth: '180px',
-      }}>
-        <div style={{ marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px solid #f0f0f0' }}>
-          <div style={{ fontWeight: '600', color: '#333', marginBottom: '2px' }}>
-            {layoutName}
+      <div 
+        style={{
+          position: 'absolute',
+          top: '12px',
+          right: '12px',
+          background: 'rgba(255, 255, 255, 0.95)',
+          border: '1px solid #e8e8e8',
+          borderRadius: '4px',
+          padding: '8px 12px',
+          fontSize: '12px',
+          color: '#666',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+          pointerEvents: 'auto',
+          minWidth: edgeLegendMinimized ? '140px' : '180px',
+          userSelect: 'none',
+        }}
+      >
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          marginBottom: edgeLegendMinimized ? 0 : '8px', 
+          paddingBottom: edgeLegendMinimized ? 0 : '6px', 
+          borderBottom: edgeLegendMinimized ? 'none' : '1px solid #f0f0f0' 
+        }}>
+          <div>
+            <div style={{ fontWeight: '600', color: '#333', marginBottom: '2px' }}>
+              {edgeLegendMinimized ? '边/布局' : layoutName}
+            </div>
+            {!edgeLegendMinimized && (
+              <div style={{ fontSize: '11px', color: '#999' }}>
+                {layoutDesc}
+              </div>
+            )}
           </div>
-          <div style={{ fontSize: '11px', color: '#999' }}>
-            {layoutDesc}
-          </div>
+          <span 
+            className="legend-minimize-btn"
+            onClick={() => setEdgeLegendMinimized(!edgeLegendMinimized)}
+            style={{ 
+              cursor: 'pointer', 
+              fontSize: '16px', 
+              color: '#999',
+              marginLeft: '8px',
+              lineHeight: 1,
+            }}
+          >
+            {edgeLegendMinimized ? '+' : '−'}
+          </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-          <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#000' }} />
-          <span>contain (包含)</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#f5b400', opacity: 0.6 }} />
-          <span>relation (关联)</span>
-        </div>
+        {!edgeLegendMinimized && (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+              <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#000' }} />
+              <span>contain (包含)</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#f5b400', opacity: 0.6 }} />
+              <span>relation (关联)</span>
+            </div>
+          </>
+        )}
       </div>
     )
   }
@@ -469,50 +504,79 @@ export default function GraphDataDetail(props) {
     }
     
     return (
-      <div style={{
-        position: 'absolute',
-        top: '12px',
-        left: '12px',
-        background: 'rgba(255, 255, 255, 0.95)',
-        border: '1px solid #e8e8e8',
-        borderRadius: '4px',
-        padding: '8px 12px',
-        fontSize: '12px',
-        color: '#666',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
-        pointerEvents: 'none',
-        minWidth: '140px',
-      }}>
-        <div style={{ fontWeight: '600', color: '#333', marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px solid #f0f0f0' }}>
-          节点类型
+      <div 
+        style={{
+          position: 'absolute',
+          top: '12px',
+          left: '12px',
+          background: 'rgba(255, 255, 255, 0.95)',
+          border: '1px solid #e8e8e8',
+          borderRadius: '4px',
+          padding: '8px 12px',
+          fontSize: '12px',
+          color: '#666',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+          pointerEvents: 'auto',
+          minWidth: '140px',
+          userSelect: 'none',
+        }}
+      >
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          fontWeight: '600', 
+          color: '#333', 
+          marginBottom: nodeLegendMinimized ? 0 : '8px', 
+          paddingBottom: nodeLegendMinimized ? 0 : '6px', 
+          borderBottom: nodeLegendMinimized ? 'none' : '1px solid #f0f0f0' 
+        }}>
+          <span>节点类型</span>
+          <span 
+            className="legend-minimize-btn"
+            onClick={() => setNodeLegendMinimized(!nodeLegendMinimized)}
+            style={{ 
+              cursor: 'pointer', 
+              fontSize: '16px', 
+              color: '#999',
+              marginLeft: '8px',
+              lineHeight: 1,
+            }}
+          >
+            {nodeLegendMinimized ? '+' : '−'}
+          </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-          <span style={{ 
-            display: 'inline-block', 
-            width: '16px', 
-            height: '16px', 
-            borderRadius: '50%',
-            background: '#FF7875',
-            border: '2px solid #CF1322'
-          }} />
-          <span>GROUP (团)</span>
-        </div>
-        {Array.from(mediumTypes).map(type => {
-          const colors = mediumTypeColors[type] || { fill: '#F5F5F5', stroke: '#8C8C8C' }
-          return (
-            <div key={type} style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+        {!nodeLegendMinimized && (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
               <span style={{ 
                 display: 'inline-block', 
                 width: '16px', 
                 height: '16px', 
                 borderRadius: '50%',
-                background: colors.fill,
-                border: `2px solid ${colors.stroke}`
+                background: '#FF7875',
+                border: '2px solid #CF1322'
               }} />
-              <span>{type}</span>
+              <span>GROUP (团)</span>
             </div>
-          )
-        })}
+            {Array.from(mediumTypes).map(type => {
+              const colors = mediumTypeColors[type] || { fill: '#F5F5F5', stroke: '#8C8C8C' }
+              return (
+                <div key={type} style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                  <span style={{ 
+                    display: 'inline-block', 
+                    width: '16px', 
+                    height: '16px', 
+                    borderRadius: '50%',
+                    background: colors.fill,
+                    border: `2px solid ${colors.stroke}`
+                  }} />
+                  <span>{type}</span>
+                </div>
+              )
+            })}
+          </>
+        )}
       </div>
     )
   }

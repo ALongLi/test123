@@ -686,19 +686,7 @@ export default function Index(props) {
           onChange: onSelectChange,
         }}
         tableAlertRender={false}
-        // toolBarRender={() => {
-        //   let arr = []
-         
-        //   if (isCanOption(roles, ['nse_graph_config:delete', 'B00000103'])) {
-        //     arr.push(
-        //       <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
-        //         批量删除
-        //       </Button>
-        //     )
-        //   }
-         
-        //   return arr
-        // }}
+       
         options={{
           search: false,
           show: false,
