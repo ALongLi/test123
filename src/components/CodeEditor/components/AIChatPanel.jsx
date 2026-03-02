@@ -1,34 +1,58 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Button, message, Spin, Empty, Avatar, Space, Tooltip } from 'antd'
-import { DeleteOutlined, CloseOutlined, LikeOutlined, DislikeOutlined, CopyOutlined, RobotOutlined } from '@ant-design/icons'
+import { Button, message, Spin, Empty, Avatar, Space, Tooltip, Dropdown, Flex } from 'antd'
+import { DeleteOutlined, CloseOutlined, LikeOutlined, DislikeOutlined, CopyOutlined, CodeOutlined, MessageOutlined, DownOutlined } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
 import copy from 'copy-to-clipboard'
-import { chatHelperStreamSSE, aiLog } from '@/services/auto-completion/index'
+import { chatHelperStreamSSE, codeCompleteStreamSSE, aiLog } from '@/services/auto-completion/index'
 import { Sender } from '@ant-design/x'
 import { getQConfig } from '@/services/common'
 import CodeBlock from './CodeBlock'
 import 'highlight.js/styles/atom-one-dark.css'
 import './AIChatPanel.scss'
 
+// 对话模式：对话 | 编程
+const CHAT_MODE_CONVERSATION = 'conversation'
+const CHAT_MODE_CODE = 'code'
+const CHAT_MODE_ITEMS = [
+    { key: CHAT_MODE_CONVERSATION, icon: <MessageOutlined />, label: '对话' },
+    { key: CHAT_MODE_CODE, icon: <CodeOutlined />, label: '编程' },
+]
+
 // 默认头像处理函数
 const getDefaultImg = (event) => {
     event.target.src = '/img/default-user.jpg'
 }
 
-const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSendPrompt = '' }) => {
+const AIChatPanel = ({
+    visible,
+    onClose,
+    editorInstance,
+    autoSendId = 0,
+    autoSendPrompt = '',
+    // 代码模式接口所需配置（由 CodeEditor 传入）
+    configName = '',
+    configDesc = '',
+    configRemark = '',
+    eventPoint = '',
+    configDataType = '',
+    userSceneConfigType = '',
+    codeType = 'java',
+}) => {
     const [messages, setMessages] = useState([])
     const [inputValue, setInputValue] = useState('')
     const [loading, setLoading] = useState(false)
     const [conversationId, setConversationId] = useState('')
+    const [chatMode, setChatMode] = useState(CHAT_MODE_CONVERSATION) // 默认对话模式
     const messagesEndRef = useRef(null)
     const messagesContainerRef = useRef(null)
     const abortControllerRef = useRef(null)
     const prevMessagesLenRef = useRef(0)
     const stopByUserRef = useRef(false)
+    const pendingAutoSendRef = useRef('')
 
     // 从 Redux 获取用户信息
     const { userInfo } = useSelector(({ common }) => {
@@ -250,83 +274,109 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
         abortControllerRef.current = new AbortController()
         stopByUserRef.current = false
 
-        try {
-            // 构建请求参数
-            let params = {
-                userInput: userMessage.content,
-            }
-
-            // 第一次对话不传 conversationId，后续请求带上
-            if (conversationId) {
-                params.conversationId = conversationId
-            }
-            const tenantId = window?.tenantAndDomain?.rsk_tenant_id
-            const userId = userInfo?.account || userInfo?.userName || userInfo?.employeeNo
-            params = {
-                ...params,
-                ...(tenantId ? { tenantId } : {}),
-                ...(userId ? { userId } : {}),
-            }
-            let latestConversationId = conversationId || ''
-            let latestMessageId = null
-
-            const appendToAssistant = (delta) => {
-                if (!delta) return
-                setMessages((prev) => {
-                    const next = [...prev]
-                    const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
-                    if (idx < 0) return prev
-                    next[idx] = {
-                        ...next[idx],
-                        content: (next[idx].content || '') + delta,
-                    }
-                    return next
-                })
-            }
-
-            const updateAssistantMeta = ({ conversationId: cid, messageId }) => {
-                setMessages((prev) => {
-                    const next = [...prev]
-                    const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
-                    if (idx < 0) return prev
-                    next[idx] = {
-                        ...next[idx],
-                        messageId: messageId ?? next[idx].messageId,
-                    }
-                    return next
-                })
-                if (cid && cid !== latestConversationId) {
-                    latestConversationId = cid
-                    setConversationId(cid)
+        const appendToAssistant = (delta) => {
+            if (!delta) return
+            setMessages((prev) => {
+                const next = [...prev]
+                const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
+                if (idx < 0) return prev
+                next[idx] = {
+                    ...next[idx],
+                    content: (next[idx].content || '') + delta,
                 }
-                if (messageId) {
-                    latestMessageId = messageId
-                }
-            }
-
-            // 调用 SSE 接口：每收到一条 data 事件就更新一次 UI
-            await chatHelperStreamSSE(params, {
-                signal: abortControllerRef.current.signal,
-                onEvent: (evt) => {
-                    if (!evt) return
-
-                    // 兼容后端的字段命名（snake_case）
-                    const cid = evt.conversation_id || evt.conversationId
-                    const mid = evt.message_id || evt.messageId
-                    if (cid || mid) {
-                        updateAssistantMeta({ conversationId: cid, messageId: mid })
-                    }
-
-                    // message 事件通常是增量 token
-                    // 你给的抓包里：{ event:"message", answer:"你好" }，会分多次推送
-                    const delta = typeof evt.answer === 'string' ? evt.answer : ''
-                    if (delta) appendToAssistant(delta)
-                },
-                onError: (e) => {
-                    // 解析错误不一定致命，先打日志，避免打断流
-                    console.error('SSE parse error:', e)
-                },
+                return next
             })
+        }
+
+        const updateAssistantMeta = ({ conversationId: cid, messageId }) => {
+            setMessages((prev) => {
+                const next = [...prev]
+                const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
+                if (idx < 0) return prev
+                next[idx] = {
+                    ...next[idx],
+                    messageId: messageId ?? next[idx].messageId,
+                }
+                return next
+            })
+            if (cid && cid !== latestConversationId) {
+                latestConversationId = cid
+                setConversationId(cid)
+            }
+            if (messageId) {
+                latestMessageId = messageId
+            }
+        }
+
+        let latestConversationId = conversationId || ''
+        let latestMessageId = null
+        const tenantId = window?.tenantAndDomain?.rsk_tenant_id || ''
+        const userId = userInfo?.account || userInfo?.userName || userInfo?.employeeNo || ''
+
+        try {
+            if (chatMode === CHAT_MODE_CODE) {
+                // 编程模式：调用 codeCompleteStream，codeSegment 为完整代码
+                const codeSegment = editorInstance?.getModel()?.getValue() ?? ''
+                const codeParams = {
+                    codeSegment,
+                    codeType,
+                    configDataType,
+                    configDesc,
+                    configName,
+                    configRemark,
+                    conversationId: conversationId || undefined,
+                    eventPoint,
+                    tenantId,
+                    userId,
+                    userQueryWord: userMessage.content,
+                    userSceneConfigType,
+                }
+                await codeCompleteStreamSSE(codeParams, {
+                    signal: abortControllerRef.current.signal,
+                    onEvent: (evt) => {
+                        if (!evt) return
+                        const cid = evt.conversation_id || evt.conversationId
+                        const mid = evt.message_id || evt.messageId
+                        if (cid || mid) {
+                            updateAssistantMeta({ conversationId: cid, messageId: mid })
+                        }
+                        const delta = typeof evt.answer === 'string' ? evt.answer : (typeof evt.content === 'string' ? evt.content : '')
+                        if (delta) appendToAssistant(delta)
+                    },
+                    onError: (e) => {
+                        console.error('SSE codeComplete parse error:', e)
+                    },
+                })
+            } else {
+                // 对话模式：现有 chatHelperStream
+                let params = {
+                    userInput: userMessage.content,
+                }
+                if (conversationId) {
+                    params.conversationId = conversationId
+                }
+                params = {
+                    ...params,
+                    ...(tenantId ? { tenantId } : {}),
+                    ...(userId ? { userId } : {}),
+                }
+                await chatHelperStreamSSE(params, {
+                    signal: abortControllerRef.current.signal,
+                    onEvent: (evt) => {
+                        if (!evt) return
+                        const cid = evt.conversation_id || evt.conversationId
+                        const mid = evt.message_id || evt.messageId
+                        if (cid || mid) {
+                            updateAssistantMeta({ conversationId: cid, messageId: mid })
+                        }
+                        const delta = typeof evt.answer === 'string' ? evt.answer : ''
+                        if (delta) appendToAssistant(delta)
+                    },
+                    onError: (e) => {
+                        console.error('SSE parse error:', e)
+                    },
+                })
+            }
 
             // 流结束：如果没有任何内容，兜底提示
             setMessages((prev) => {
@@ -402,7 +452,20 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
             setLoading(false)
             abortControllerRef.current = null
         }
-    }, [conversationId, userInfo, inputValue])
+    }, [
+        conversationId,
+        userInfo,
+        inputValue,
+        chatMode,
+        editorInstance,
+        codeType,
+        configName,
+        configDesc,
+        configRemark,
+        eventPoint,
+        configDataType,
+        userSceneConfigType,
+    ])
 
     // 自动发送：用于"编译失败 -> AI分析"这种场景
     const processedAutoSendIdRef = useRef(0)
@@ -487,7 +550,7 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
         <div className="ai-chat-panel">
             {/* 头部 */}
             <div className="chat-panel-header">
-                <span className="chat-panel-title">AI 对话助手</span>
+                <span className="chat-panel-title">AI 助手</span>
                 <Space size={8} className="chat-panel-header-actions">
                     <Button
                         type="text"
@@ -531,8 +594,18 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                                 <Avatar
                                     size={32}
                                     className="message-avatar ai-avatar"
-                                    style={{ backgroundColor: '#52c41a' }}>
-                                    <RobotOutlined />
+                                    style={{
+                                        background: 'linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%)',
+                                        color: '#fff',
+                                    }}
+                                    icon={
+                                        <svg width="20" height="20" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
+                                            {/* 等轴测立方体：拉宽比例，左面、右面、顶面 */}
+                                            <path d="M5 9L12 13 12 21 5 17Z" style={{ fill: 'currentColor', fillOpacity: 0.5, stroke: 'currentColor', strokeWidth: 0.7, strokeLinejoin: 'round' }} />
+                                            <path d="M19 9L19 17 12 21 12 13Z" style={{ fill: 'currentColor', fillOpacity: 0.72, stroke: 'currentColor', strokeWidth: 0.7, strokeLinejoin: 'round' }} />
+                                            <path d="M5 9L12 5 19 9 12 13Z" style={{ fill: 'currentColor', fillOpacity: 0.95, stroke: 'currentColor', strokeWidth: 0.7, strokeLinejoin: 'round' }} />
+                                        </svg>
+                                    }>
                                 </Avatar>
                             )}
                             <div className="message-content">
@@ -591,6 +664,21 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                                                                         }
                                                                         editorInstance.executeEdits('ai-chat', [op])
                                                                         editorInstance.focus()
+                                                                    }
+                                                                }}
+                                                                onReplace={(code) => {
+                                                                    if (msg.messageId) {
+                                                                        aiLog({
+                                                                            logId: msg.messageId,
+                                                                            status: 'accept',
+                                                                        }).catch((e) => console.error('AI log replace failed:', e))
+                                                                    }
+                                                                    if (editorInstance) {
+                                                                        const model = editorInstance.getModel()
+                                                                        if (model) {
+                                                                            model.setValue(code)
+                                                                            editorInstance.focus()
+                                                                        }
                                                                     }
                                                                 }}>
                                                                 {children}
@@ -666,10 +754,9 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
             {/* 输入区域 */}
             <div className="chat-panel-input">
                 <Sender
-                    // className="chat-sender"
                     value={inputValue}
                     loading={loading}
-                    placeholder="请输入消息..."
+                    placeholder={chatMode === CHAT_MODE_CODE ? '描述你的代码需求，将结合当前编辑器内容进行补全...' : '请输入消息...'}
                     onChange={(val) => setInputValue(val)}
                     onSubmit={(val) => {
                         if (loading) return
@@ -679,6 +766,32 @@ const AIChatPanel = ({ visible, onClose, editorInstance, autoSendId = 0, autoSen
                         handleStop()
                     }}
                     autoSize={{ minRows: 1, maxRows: 6 }}
+                    suffix={false}
+                    actions={() => null}
+                    footer={({ components }) => (
+                        <Flex justify="space-between" align="center" style={{ width: '100%' }}>
+                            <Flex gap="small" align="center">
+                                <Dropdown
+                                    menu={{
+                                        selectedKeys: [chatMode],
+                                        onClick: ({ key }) => setChatMode(key),
+                                        items: CHAT_MODE_ITEMS,
+                                    }}
+                                    trigger={['click']}>
+                                    <Button type="text" size="small" style={{ fontSize: 12, color: '#666' }}>
+                                        {CHAT_MODE_ITEMS.find((i) => i.key === chatMode)?.icon}
+                                        <span style={{ marginLeft: 4 }}>
+                                            {chatMode === CHAT_MODE_CONVERSATION ? '对话' : '编程'}
+                                        </span>
+                                        <DownOutlined style={{ marginLeft: 4, fontSize: 10 }} />
+                                    </Button>
+                                </Dropdown>
+                            </Flex>
+                            <Flex align="center">
+                                {loading ? <components.LoadingButton /> : <components.SendButton />}
+                            </Flex>
+                        </Flex>
+                    )}
                 />
             </div>
         </div>
