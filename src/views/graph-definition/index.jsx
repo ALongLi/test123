@@ -4,7 +4,7 @@ import LinkButton from '@/components/LinkButton'
 import { deleteConfigById, enableConfig, getList,batchDeleteConfig,publishConfig } from '@/services/graph-config'
 
 import { isCanOption } from '@/utils/member'
-import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { ExclamationCircleOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { Button, Input, Select, Space, Tag, Tooltip, message, Modal} from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
@@ -13,9 +13,12 @@ export default function Index(props) {
   const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
+  const globalData = useRef([])
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [currentConfigId, setCurrentConfigId] = useState('') // 当前输入的configId
+  const [dataSource, setDataSource] = useState([])
+  const [searchValue, setSearchValue] = useState('')
 
   const initColumns = [
     {
@@ -375,6 +378,28 @@ export default function Index(props) {
     })
   }, [selectedRowKeys])
 
+  const handleSearch = (value) => {
+    setSearchValue(value)
+    if (!value) {
+      setDataSource(globalData.current)
+    } else {
+      let filteredData = globalData.current.filter((item) => {
+        let isCheck = false
+        for (let key in item) {
+          if (key === 'vertices' && Array.isArray(item[key])) {
+            if (item[key].join('，').indexOf(value) > -1) {
+              isCheck = true
+            }
+          } else if (String(item[key]).indexOf(value) > -1) {
+            isCheck = true
+          }
+        }
+        return isCheck
+      })
+      setDataSource(filteredData)
+    }
+  }
+
   return (
     <>
       <ProTable
@@ -402,9 +427,13 @@ export default function Index(props) {
           }
           console.log('relParams',relParams)
           const { body } = await getList(relParams)
+          
+          const rows = body?.rows || []
+          globalData.current = rows
+          setDataSource(rows)
        
           return {
-            data: body?.rows || [],
+            data: rows,
             success: true,
             total: body?.totalResults || 0,
           }
@@ -466,17 +495,30 @@ export default function Index(props) {
               </Button>
             )
           }
+          
+          arr.push(
+            <Input.Search
+              key="search"
+              placeholder="请输入"
+              allowClear
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              onSearch={handleSearch}
+              style={{ width: 200 }}
+            />
+          )
          
           return arr
         }}
         options={{
-          search: false,
           show: false,
           density: false,
           fullScreen: true,
           setting: true,
           reload: false,
-        }}></ProTable>
+          search: false,
+        }}
+        dataSource={dataSource}></ProTable>
     </>
   )
 }
