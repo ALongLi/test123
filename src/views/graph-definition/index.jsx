@@ -60,11 +60,17 @@ export default function Index(props) {
     },
     {
       title: '介质名称',
-      dataIndex: 'vertex',
-      width: 200,
+      dataIndex: 'vertices',
+    
       ellipsis: true,
       hideInSearch: true,
-      hideInTable: true,
+      render: (_, record) => {
+        const vertices = record?.vertices || []
+        if (!vertices || !Array.isArray(vertices) || vertices.length === 0) {
+          return '-'
+        }
+        return vertices.join('，')
+      },
     },
  
     {
