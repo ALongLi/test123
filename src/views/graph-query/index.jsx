@@ -3,7 +3,7 @@ import { getVertices, getAllConfigIds } from '@/services/graph-config'
 import { queryData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { isCanOption } from '@/utils/member'
 import {  PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Space, message, Modal, Upload, Tooltip } from 'antd'
+import { Button, Form, Input, Select, Space, message, Modal, Upload, Tooltip, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
 
@@ -480,6 +480,14 @@ export default function Index(props) {
       title: '介质名称',
       dataIndex: 'vertexName',
       hideInSearch: true,
+      render: (_, record) => {
+        return (
+          <Space>
+            {record.vertexName}
+            {record.isRootVertex && <Tag color="blue">顶点</Tag>}
+          </Space>
+        )
+      },
     },
     {
       title: '介质值',
@@ -500,14 +508,6 @@ export default function Index(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updatedAt - b.updatedAt,
-    },
-    {
-      title: '是否为顶点',
-      dataIndex: 'isRootVertex',
-      hideInSearch: true,
-      render: (_, record) => {
-        return record.isRootVertex ? '是' : '否'
-      },
     },
     {
       title: '操作',
