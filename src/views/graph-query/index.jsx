@@ -496,6 +496,14 @@ export default function Index(props) {
       sorter: (a, b) => a.updatedAt - b.updatedAt,
     },
     {
+      title: '是否为顶点',
+      dataIndex: 'isRootVertex',
+      hideInSearch: true,
+      render: (_, record) => {
+        return record.isRootVertex ? '是' : '否'
+      },
+    },
+    {
       title: '操作',
       key: 'option',
       width: 250,
