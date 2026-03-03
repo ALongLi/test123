@@ -34,8 +34,6 @@ export default function GraphDataDetail(props) {
   const urlParams = new URLSearchParams(window.location.search)
   const configId = urlParams.get('configId')
   const clusterId = urlParams.get('clusterId')
-  const vertexName = urlParams.get('vertexName')
-  const vertexValue = urlParams.get('vertexValue')
 
   // 配置 message 的 z-index，确保在全屏模式下也能显示
   useEffect(() => {
@@ -48,13 +46,13 @@ export default function GraphDataDetail(props) {
   }, [])
 
   useEffect(() => {
-    if (configId && clusterId && vertexName && vertexValue) {
+    if (configId && clusterId) {
       fetchDetail()
       fetchLabelList()
     } else {
       message.error('缺少必要参数')
     }
-  }, [configId, clusterId, vertexName, vertexValue, mockMode])
+  }, [configId, clusterId, mockMode])
 
   const buildMockBaseData = () => {
     const nodes = []
@@ -264,8 +262,6 @@ export default function GraphDataDetail(props) {
         const res = await getGraphDataDetail({
           configId,
           clusterId,
-          vertexName,
-          vertexValue,
         })
         if (res.code === '0') {
           setDetailData(res.body)

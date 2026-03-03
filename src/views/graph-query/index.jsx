@@ -508,7 +508,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}&vertexName=${record.vertexName}&vertexValue=${record.vertexValue}`}
+              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}`}
               target="_blank"
               rel="noreferrer">
               查看
