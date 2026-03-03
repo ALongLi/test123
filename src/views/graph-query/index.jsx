@@ -669,10 +669,17 @@ export default function Index(props) {
             const tableData = []
             Object.keys(groupedData).forEach(clusterId => {
               const group = groupedData[clusterId]
-              group.forEach((item, index) => {
+              
+              // 对组内数据排序:是顶点的排在前面
+              const sortedGroup = group.sort((a, b) => {
+                if (a.isRootVertex === b.isRootVertex) return 0
+                return a.isRootVertex ? -1 : 1
+              })
+              
+              sortedGroup.forEach((item, index) => {
                 tableData.push({
                   ...item,
-                  _rowSpan: index === 0 ? group.length : 0, // 第一行显示rowSpan,其他行为0
+                  _rowSpan: index === 0 ? sortedGroup.length : 0, // 第一行显示rowSpan,其他行为0
                   _isFirstInGroup: index === 0, // 标记是否是组内第一行
                   graphServiceNo: `${item.clusterId}_${item.vertexName}_${index}`, // 生成唯一key
                 })
