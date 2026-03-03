@@ -463,11 +463,17 @@ export default function Index(props) {
       title: '图配置服务编号',
       dataIndex: 'configId',
       hideInSearch: true,
+      onCell: (record) => ({
+        rowSpan: record._rowSpan,
+      }),
     },
     {
       title: '团ID',
       dataIndex: 'clusterId',
       hideInSearch: true,
+      onCell: (record) => ({
+        rowSpan: record._rowSpan,
+      }),
     },
     
     {
@@ -510,7 +516,15 @@ export default function Index(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'left',
+      onCell: (record) => ({
+        rowSpan: record._rowSpan,
+      }),
       render: (_, record) => {
+        // 只在组内第一行显示操作按钮
+        if (!record._isFirstInGroup) {
+          return null
+        }
+        
         let arr = []
         if (isCanOption(roles, ['nse_graph_config:view', 'B00000101'])) {
           arr.push(
@@ -638,8 +652,35 @@ export default function Index(props) {
               }
             }
 
+            // 对数据按团ID进行分组处理
+            const rows = body?.rows || []
+            const groupedData = {}
+            
+            // 按团ID分组
+            rows.forEach(item => {
+              const clusterId = item.clusterId
+              if (!groupedData[clusterId]) {
+                groupedData[clusterId] = []
+              }
+              groupedData[clusterId].push(item)
+            })
+            
+            // 将分组数据转换为表格数据,添加rowSpan标记
+            const tableData = []
+            Object.keys(groupedData).forEach(clusterId => {
+              const group = groupedData[clusterId]
+              group.forEach((item, index) => {
+                tableData.push({
+                  ...item,
+                  _rowSpan: index === 0 ? group.length : 0, // 第一行显示rowSpan,其他行为0
+                  _isFirstInGroup: index === 0, // 标记是否是组内第一行
+                  graphServiceNo: `${item.clusterId}_${item.vertexName}_${index}`, // 生成唯一key
+                })
+              })
+            })
+
             return {
-              data: body?.rows || [],
+              data: tableData,
               success: true,
               total: body?.totalResults || 0,
             }
@@ -689,10 +730,6 @@ export default function Index(props) {
           },
         }}
         manualRequest={true}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: onSelectChange,
-        }}
         tableAlertRender={false}
        
         options={{
