@@ -151,7 +151,7 @@ export default function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_graph_config:view', 'B00000101'])) {
+        if (isCanOption(roles, ['M00000134'])) {
           arr.push(
             <a
               key="view"
@@ -162,20 +162,8 @@ export default function Index(props) {
             </a>
           )
         }
-        // if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
-        //   arr.push(
-        //     <LinkButton
-        //       key="edit"
-        //       onClick={() => {
-        //         window.open(
-        //           `/graph-config-service/definition/details?type=edit&graphServiceNo=${record.configId}`
-        //         )
-        //       }}>
-        //       编辑
-        //     </LinkButton>
-        //   )
-        // }
-        if (isCanOption(roles, ['nse_graph_config:publish', 'B00000103'])) {
+        
+        if (isCanOption(roles, ['M00000134'])) {
           arr.push(
             <LinkButton
               key="publish"
@@ -184,7 +172,7 @@ export default function Index(props) {
             </LinkButton>
           )
         }
-        if (isCanOption(roles, ['nse_graph_config:delete', 'B00000104'])) {
+        if (isCanOption(roles, ['M00000134'])) {
           arr.push(
             <LinkButton
               key="delete"
@@ -456,7 +444,7 @@ export default function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
+          if (isCanOption(roles, ['M00000134'])) {
             arr.push(
               <Button
                 key="add"
@@ -483,7 +471,7 @@ export default function Index(props) {
               </Button>
             )
           }
-          if (isCanOption(roles, ['nse_graph_config:delete', 'B00000103'])) {
+          if (isCanOption(roles, ['M00000134'])) {
             arr.push(
               <Button 
                 key="del" 

@@ -526,7 +526,7 @@ export default function Index(props) {
         }
         
         let arr = []
-        if (isCanOption(roles, ['nse_graph_config:view', 'B00000101'])) {
+        if (isCanOption(roles, ['M00000135'])) {
           arr.push(
             <a
               key="view"
@@ -708,7 +708,7 @@ export default function Index(props) {
           labelWidth: '150',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['nse_graph_config:edit', 'B00000102'])) {
+            if (isCanOption(roles, ['M00000135'])) {
               arr.push(
                 <Button
                   key="manual-entry"
