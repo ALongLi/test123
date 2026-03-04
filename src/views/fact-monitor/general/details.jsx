@@ -6,7 +6,6 @@ import { Expression } from '@/components/index'
 import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/general'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import './details.ctc.css'
-import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
@@ -118,7 +117,7 @@ const Details = (props) => {
   }
 
   return (
-    <div className={styles.fmDetails}>
+    <div>
       <Form
         form={form}
         {...layout}

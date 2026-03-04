@@ -298,8 +298,7 @@ export default function Index() {
   useEffect(() => {
     window.addEventListener('storage', handleStorageChange)
     window.addEventListener('vite:preloadError', (event) => {
-      console.log('preloadError', event)
-      window.location.reload() // 例如，刷新页面
+      console.warn('vite:preloadError', event)
     })
     return () => {
       window.removeEventListener('storage', handleStorageChange)

@@ -2,7 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const html = fs.readFileSync(path.resolve(__dirname, '../dist/index.html'), 'utf-8')
 const { foundationFramework: ff, qconfig } = require('tripcore')
-const util=require('@ctrip/nfes-util')
+const util = require('@ctrip/nfes-util')
 
 // 获取 AppID，Env 等环境变量
 // (async () => {
@@ -46,7 +46,7 @@ module.exports = async function (ctx) {
   } catch (error) {
     console.log('QConfig Error:', error)
   }
-  const customEnv=util.querystring('customEnv',ctx.req.url)
+  const customEnv = util.querystring('customEnv', ctx.req.url)
   const SITE_ENV = {
     subEnv,
     env,
@@ -68,6 +68,7 @@ module.exports = async function (ctx) {
     return (
       html
         .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${assetsPath}'`)
+        .replace(/\/__dynamic_base__\//g, `${assetsPath}/`)
         // .replace(antdLink, '')
         .replace('// SITE_ENV', ` window.SITE_ENV  = ${JSON.stringify(SITE_ENV)}`)
         .replace(

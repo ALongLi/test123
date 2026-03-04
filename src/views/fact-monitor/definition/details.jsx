@@ -9,7 +9,6 @@ import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import './details.ctc.css'
-import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import { useRouteLoaderData } from 'react-router-dom'
@@ -140,7 +139,7 @@ const Details = (props) => {
   }
 
   return (
-    <div className={styles.fmDetails}>
+    <div>
       <Form
         form={form}
         {...layout}

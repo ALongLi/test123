@@ -2,6 +2,7 @@ import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import * as path from 'path'
 import fs from 'fs'
+import { dynamicBase } from 'vite-plugin-dynamic-base'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 // import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 // import zipPlugin from './plugin/zip.mjs'
@@ -14,9 +15,29 @@ import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
 
+/** 构建时把空 CSS 填成最小内容，避免 0 字节文件不被 CDN 上传导致 preload 404 */
+function ensureNonEmptyCssPlugin(): import('vite').Plugin {
+  return {
+    name: 'ensure-non-empty-css',
+    apply: 'build',
+    generateBundle(_, bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>) {
+      for (const output of Object.values(bundle)) {
+        if (output.type === 'asset' && output.fileName?.endsWith('.css')) {
+          const source = output.source
+          // Rollup 的 asset.source 类型是 string | Uint8Array，CSS 实际是 string
+          if (typeof source === 'string' && !source.trim()) {
+            output.source = '/* empty */'
+          }
+        }
+      }
+    },
+  }
+}
+
 export default ({ command, mode }: ConfigEnv): UserConfigExport => {
   // const isBuild = command === 'build'
   return {
+    base: process.env.NODE_ENV === 'production' ? '/__dynamic_base__/' : '',
     resolve: {
       alias: [
         {
@@ -36,6 +57,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
     },
 
     plugins: [
+      dynamicBase({
+        publicPath: 'window.SERVERLESS_INJECT_PUBLIC_PATH',
+      }),
       // basicSsl(),
       react({
         babel: {
@@ -78,6 +102,8 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       monacoEditorPlugin({
         languageWorkers: ['editorWorkerService', 'json'],
       }),
+
+      ensureNonEmptyCssPlugin(),
 
       // {
       //   ...styleImport({
