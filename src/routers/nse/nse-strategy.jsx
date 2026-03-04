@@ -1085,7 +1085,7 @@ const nseRouteList = [
         ],
       },
       {
-        icon: <TabletOutlined />,
+        icon: <InteractionOutlined />,
         label: '图配置服务',
         path: '',
         key: 'graph-config-service',
