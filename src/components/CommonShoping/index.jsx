@@ -2,8 +2,8 @@ import React from 'react'
 import { addRelease, checkBeforeSave, copyReleaseAndAddCart } from '@/services/feature-manage'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { message, Modal } from 'antd'
+import { getPublicAssetUrl } from '@/utils'
 import './index.scss'
-import { async } from '@antv/x6/lib/registry/marker/async'
 
 function Index(props) {
   const { record, ruleCartType, reload, ruleNo, ruleVersion } = props
@@ -69,11 +69,11 @@ function Index(props) {
     <a
       className="icon-shoppong"
       //   disabled={record?.canAddCart}
+      style={{ backgroundImage: `url(${getPublicAssetUrl('/img/gwc.jpg')})` }}
       key="add"
       id="btnShoping"
-      onClick={() => {
-        handleAddRelease(record)
-      }}></a>
+      onClick={() => handleAddRelease(record)}
+    />
   ) : null
 }
 export default Index

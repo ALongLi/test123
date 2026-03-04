@@ -18,6 +18,7 @@ export {
   isGoogleTrans,
 } from './common'
 export { getEnv, getEnvMap } from './env'
+export { getPublicAssetUrl } from './asset'
 
 export const platformEnum = {
   SC: 'sc',
