@@ -21,6 +21,10 @@ const CHAT_MODE_ITEMS = [
     { key: CHAT_MODE_CONVERSATION, icon: <MessageOutlined />, label: '对话' },
     { key: CHAT_MODE_CODE, icon: <CodeOutlined />, label: '编程' },
 ]
+const LEGACY_MESSAGES_STORAGE_KEY = 'ai_chat_messages'
+const getMessagesStorageKey = (mode) => `ai_chat_messages_${mode}`
+const LEGACY_CONVERSATION_STORAGE_KEY = 'ai_chat_conversation_id'
+const getConversationStorageKey = (mode) => `ai_chat_conversation_id_${mode}`
 
 // 默认头像处理函数
 const getDefaultImg = (event) => {
@@ -42,15 +46,26 @@ const AIChatPanel = ({
     userSceneConfigType = '',
     codeType = 'java',
 }) => {
-    const [messages, setMessages] = useState([])
+    const [messagesByMode, setMessagesByMode] = useState({
+        [CHAT_MODE_CONVERSATION]: [],
+        [CHAT_MODE_CODE]: [],
+    })
     const [inputValue, setInputValue] = useState('')
     const [loading, setLoading] = useState(false)
-    const [conversationId, setConversationId] = useState('')
+    const [conversationIds, setConversationIds] = useState({
+        [CHAT_MODE_CONVERSATION]: '',
+        [CHAT_MODE_CODE]: '',
+    })
     const [chatMode, setChatMode] = useState(CHAT_MODE_CONVERSATION) // 默认对话模式
+    const messages = messagesByMode[chatMode] || []
+    const conversationId = conversationIds[chatMode] || ''
     const messagesEndRef = useRef(null)
     const messagesContainerRef = useRef(null)
     const abortControllerRef = useRef(null)
-    const prevMessagesLenRef = useRef(0)
+    const prevMessagesLenRef = useRef({
+        [CHAT_MODE_CONVERSATION]: 0,
+        [CHAT_MODE_CODE]: 0,
+    })
     const stopByUserRef = useRef(false)
     const pendingAutoSendRef = useRef('')
 
@@ -63,84 +78,111 @@ const AIChatPanel = ({
     // 从 sessionStorage 加载对话历史
     useEffect(() => {
         if (visible) {
-            const savedMessages = sessionStorage.getItem('ai_chat_messages')
-            const savedConversationId = sessionStorage.getItem('ai_chat_conversation_id')
+            const savedMessagesForConversation = sessionStorage.getItem(getMessagesStorageKey(CHAT_MODE_CONVERSATION))
+            const savedMessagesForCode = sessionStorage.getItem(getMessagesStorageKey(CHAT_MODE_CODE))
+            const legacyMessages = sessionStorage.getItem(LEGACY_MESSAGES_STORAGE_KEY)
+            const savedConversationIdForConversation = sessionStorage.getItem(getConversationStorageKey(CHAT_MODE_CONVERSATION))
+            const savedConversationIdForCode = sessionStorage.getItem(getConversationStorageKey(CHAT_MODE_CODE))
+            const legacyConversationId = sessionStorage.getItem(LEGACY_CONVERSATION_STORAGE_KEY)
 
-            const initChat = async () => {
-                let history = []
+            const parseHistory = (raw) => {
+                if (!raw) return []
                 try {
-                    if (savedMessages) {
-                        history = JSON.parse(savedMessages)
-                        // 过滤掉未完成的消息（streaming: true 或 done: false），避免刷新后一直显示"AI 正在思考..."
-                        history = history.filter((msg) => {
-                            // 如果是 assistant 消息且未完成，则过滤掉
-                            if (msg.role === 'assistant') {
-                                // 如果 streaming 为 true，说明正在流式传输，未完成
-                                if (msg.streaming === true) {
-                                    return false
-                                }
-                                // 如果 done 为 false 且没有 messageId，说明未完成
-                                if (msg.done === false && !msg.messageId) {
-                                    return false
-                                }
-                            }
-                            return true
-                        })
-                    }
+                    const parsed = JSON.parse(raw)
+                    if (!Array.isArray(parsed)) return []
+                    // 过滤掉未完成的消息（streaming: true 或 done: false），避免刷新后一直显示"AI 正在思考..."
+                    return parsed.filter((msg) => {
+                        if (msg.role === 'assistant') {
+                            if (msg.streaming === true) return false
+                            if (msg.done === false && !msg.messageId) return false
+                        }
+                        return true
+                    })
                 } catch (e) {
                     console.error('解析对话历史失败:', e)
+                    return []
+                }
+            }
+
+            const initChat = async () => {
+                const conversationHistory = parseHistory(savedMessagesForConversation || legacyMessages)
+                const codeHistory = parseHistory(savedMessagesForCode)
+                const createWelcomeMessage = (content) => ({
+                    role: 'assistant',
+                    content,
+                    timestamp: Date.now()
+                })
+
+                if (conversationHistory.length > 0 && codeHistory.length > 0) {
+                    setMessagesByMode({
+                        [CHAT_MODE_CONVERSATION]: conversationHistory,
+                        [CHAT_MODE_CODE]: codeHistory,
+                    })
+                    return
                 }
 
-                if (history && history.length > 0) {
-                    setMessages(history)
-                } else {
-                    try {
-                        const res = await getQConfig('ai_welcome', 'json')
-                        // 兼容 code 为数字 0 或字符串 '0'
-                        if (res && (res.code === 0 || res.code === '0') && res.data && res.data.description) {
-                            setMessages([{
-                                role: 'assistant',
-                                content: res.data.description,
-                                timestamp: Date.now()
-                            }])
-                            return
-                        }
-                    } catch (e) {
-                        console.error('获取欢迎语失败:', e)
+                let welcomeContent = ''
+                try {
+                    const res = await getQConfig('ai_welcome', 'json')
+                    // 兼容 code 为数字 0 或字符串 '0'
+                    if (res && (res.code === 0 || res.code === '0') && res.data && res.data.description) {
+                        welcomeContent = res.data.description
                     }
-
-                    // 如果获取失败，则显示默认欢迎语
-                    const defaultWelcomeContent = `# 风控策略小助手使用指南\n\n您好！我是风控策略小助手，我能帮您完成以下任务：\n\n## 🔍 检索已有配置\n例如，您可以问我：\n“查找与‘同卡不同入住人’相关的特征”\n“搜索‘手机号对应国家码属性’的属性”\n\n## 📝 生成策略脚本或特征代码\n例如，您可以对我说：\n“帮我生成一个‘用户7天内登录次数’的特征脚本”\n\n## 🛠 调试与纠正脚本错误\n请粘贴您的代码片段和报错信息，例如：\n“下面代码编译报错了，请帮我修正：\n【粘贴代码】\n报错信息：\n【粘贴错误】”\n\n“这段脚本运行不对，帮我看看哪里有问题：\n【粘贴代码】”`
-
-                    setMessages([{
-                        role: 'assistant',
-                        content: defaultWelcomeContent,
-                        timestamp: Date.now()
-                    }])
+                } catch (e) {
+                    console.error('获取欢迎语失败:', e)
                 }
+
+                if (!welcomeContent) {
+                    // 如果获取失败，则显示默认欢迎语
+                    welcomeContent = `# 风控策略小助手使用指南\n\n您好！我是风控策略小助手，我能帮您完成以下任务：\n\n## 🔍 检索已有配置\n例如，您可以问我：\n“查找与‘同卡不同入住人’相关的特征”\n“搜索‘手机号对应国家码属性’的属性”\n\n## 📝 生成策略脚本或特征代码\n例如，您可以对我说：\n“帮我生成一个‘用户7天内登录次数’的特征脚本”\n\n## 🛠 调试与纠正脚本错误\n请粘贴您的代码片段和报错信息，例如：\n“下面代码编译报错了，请帮我修正：\n【粘贴代码】\n报错信息：\n【粘贴错误】”\n\n“这段脚本运行不对，帮我看看哪里有问题：\n【粘贴代码】”`
+                }
+
+                setMessagesByMode({
+                    [CHAT_MODE_CONVERSATION]: conversationHistory.length > 0 ? conversationHistory : [createWelcomeMessage(welcomeContent)],
+                    [CHAT_MODE_CODE]: codeHistory.length > 0 ? codeHistory : [createWelcomeMessage(welcomeContent)],
+                })
             }
 
             initChat()
 
-            if (savedConversationId) {
-                setConversationId(savedConversationId)
-            }
+            setConversationIds({
+                [CHAT_MODE_CONVERSATION]: savedConversationIdForConversation || legacyConversationId || '',
+                [CHAT_MODE_CODE]: savedConversationIdForCode || '',
+            })
         }
     }, [visible])
 
-    // 保存对话历史到 sessionStorage
+    // 按模式保存对话历史到 sessionStorage
     useEffect(() => {
-        if (messages.length > 0) {
-            sessionStorage.setItem('ai_chat_messages', JSON.stringify(messages))
+        const conversationMessages = messagesByMode[CHAT_MODE_CONVERSATION] || []
+        const codeMessages = messagesByMode[CHAT_MODE_CODE] || []
+        if (conversationMessages.length > 0) {
+            sessionStorage.setItem(getMessagesStorageKey(CHAT_MODE_CONVERSATION), JSON.stringify(conversationMessages))
+        } else {
+            sessionStorage.removeItem(getMessagesStorageKey(CHAT_MODE_CONVERSATION))
         }
-    }, [messages])
+        if (codeMessages.length > 0) {
+            sessionStorage.setItem(getMessagesStorageKey(CHAT_MODE_CODE), JSON.stringify(codeMessages))
+        } else {
+            sessionStorage.removeItem(getMessagesStorageKey(CHAT_MODE_CODE))
+        }
+    }, [messagesByMode])
 
-    // 保存 conversationId 到 sessionStorage
+    // 按模式保存 conversationId 到 sessionStorage
     useEffect(() => {
-        if (conversationId) {
-            sessionStorage.setItem('ai_chat_conversation_id', conversationId)
+        const conversationCid = conversationIds[CHAT_MODE_CONVERSATION] || ''
+        const codeCid = conversationIds[CHAT_MODE_CODE] || ''
+        if (conversationCid) {
+            sessionStorage.setItem(getConversationStorageKey(CHAT_MODE_CONVERSATION), conversationCid)
+        } else {
+            sessionStorage.removeItem(getConversationStorageKey(CHAT_MODE_CONVERSATION))
         }
-    }, [conversationId])
+        if (codeCid) {
+            sessionStorage.setItem(getConversationStorageKey(CHAT_MODE_CODE), codeCid)
+        } else {
+            sessionStorage.removeItem(getConversationStorageKey(CHAT_MODE_CODE))
+        }
+    }, [conversationIds])
 
     // 自动滚动到底部
     const scrollToBottom = useCallback(() => {
@@ -157,17 +199,49 @@ const AIChatPanel = ({
     }, [])
 
     useEffect(() => {
-        if (messages.length > prevMessagesLenRef.current) {
+        const prevLen = prevMessagesLenRef.current[chatMode] || 0
+        if (messages.length > prevLen) {
             scrollToBottom()
         }
-        prevMessagesLenRef.current = messages.length
-    }, [messages, scrollToBottom])
+        prevMessagesLenRef.current = {
+            ...prevMessagesLenRef.current,
+            [chatMode]: messages.length,
+        }
+    }, [messages, chatMode, scrollToBottom])
+
+    const updateMessagesByMode = useCallback((mode, updater) => {
+        if (!mode) return
+        setMessagesByMode((prev) => {
+            const current = prev[mode] || []
+            const next = typeof updater === 'function' ? updater(current) : updater
+            if (next === current) return prev
+            return {
+                ...prev,
+                [mode]: next,
+            }
+        })
+    }, [])
+
+    const updateCurrentMessages = useCallback((updater) => {
+        updateMessagesByMode(chatMode, updater)
+    }, [chatMode, updateMessagesByMode])
 
     useEffect(() => {
         if (loading) {
             scrollToBottom()
         }
     }, [loading, scrollToBottom])
+
+    const updateConversationIdByMode = useCallback((mode, nextConversationId) => {
+        if (!mode || !nextConversationId) return
+        setConversationIds((prev) => {
+            if (prev[mode] === nextConversationId) return prev
+            return {
+                ...prev,
+                [mode]: nextConversationId,
+            }
+        })
+    }, [])
 
     // 复制消息
     const handleCopyMessage = useCallback((msg) => {
@@ -183,7 +257,7 @@ const AIChatPanel = ({
 
     // 喜欢
     const handleLike = useCallback((index, msg) => {
-        setMessages((prev) => {
+        updateCurrentMessages((prev) => {
             const next = [...prev]
             next[index] = { ...msg, liked: !msg.liked, disliked: false }
             return next
@@ -195,11 +269,11 @@ const AIChatPanel = ({
                 status: 'accept',
             }).catch((e) => console.error('AI log like failed:', e))
         }
-    }, [])
+    }, [updateCurrentMessages])
 
     // 不喜欢
     const handleDislike = useCallback((index, msg) => {
-        setMessages((prev) => {
+        updateCurrentMessages((prev) => {
             const next = [...prev]
             next[index] = { ...msg, disliked: !msg.disliked, liked: false }
             return next
@@ -211,7 +285,7 @@ const AIChatPanel = ({
                 status: 'reject',
             }).catch((e) => console.error('AI log dislike failed:', e))
         }
-    }, [])
+    }, [updateCurrentMessages])
 
     // 发送消息
     const handleSend = useCallback(async (nextContent) => {
@@ -220,6 +294,8 @@ const AIChatPanel = ({
             message.warning('请输入消息内容')
             return
         }
+        const requestMode = chatMode
+        const requestConversationId = conversationId || ''
 
         // 强制结束上一个问题：中止正在进行的请求
         if (abortControllerRef.current) {
@@ -228,7 +304,7 @@ const AIChatPanel = ({
         }
 
         // 结束上一个未完成的 assistant 消息
-        setMessages((prev) => {
+        updateMessagesByMode(requestMode, (prev) => {
             const next = [...prev]
             for (let i = next.length - 1; i >= 0; i -= 1) {
                 if (next[i]?.role === 'assistant' && next[i]?.streaming) {
@@ -266,7 +342,7 @@ const AIChatPanel = ({
         }
 
         // 添加用户消息 + assistant 占位消息
-        setMessages(prev => [...prev, userMessage, assistantMessage])
+        updateMessagesByMode(requestMode, (prev) => [...prev, userMessage, assistantMessage])
         setInputValue('')
         setLoading(true)
 
@@ -276,7 +352,7 @@ const AIChatPanel = ({
 
         const appendToAssistant = (delta) => {
             if (!delta) return
-            setMessages((prev) => {
+            updateMessagesByMode(requestMode, (prev) => {
                 const next = [...prev]
                 const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
                 if (idx < 0) return prev
@@ -289,7 +365,7 @@ const AIChatPanel = ({
         }
 
         const updateAssistantMeta = ({ conversationId: cid, messageId }) => {
-            setMessages((prev) => {
+            updateMessagesByMode(requestMode, (prev) => {
                 const next = [...prev]
                 const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
                 if (idx < 0) return prev
@@ -301,20 +377,20 @@ const AIChatPanel = ({
             })
             if (cid && cid !== latestConversationId) {
                 latestConversationId = cid
-                setConversationId(cid)
+                updateConversationIdByMode(requestMode, cid)
             }
             if (messageId) {
                 latestMessageId = messageId
             }
         }
 
-        let latestConversationId = conversationId || ''
+        let latestConversationId = requestConversationId
         let latestMessageId = null
         const tenantId = window?.tenantAndDomain?.rsk_tenant_id || ''
         const userId = userInfo?.account || userInfo?.userName || userInfo?.employeeNo || ''
 
         try {
-            if (chatMode === CHAT_MODE_CODE) {
+            if (requestMode === CHAT_MODE_CODE) {
                 // 编程模式：调用 codeCompleteStream，codeSegment 为完整代码
                 const codeSegment = editorInstance?.getModel()?.getValue() ?? ''
                 const codeParams = {
@@ -324,7 +400,7 @@ const AIChatPanel = ({
                     configDesc,
                     configName,
                     configRemark,
-                    conversationId: conversationId || undefined,
+                    conversationId: requestConversationId || undefined,
                     eventPoint,
                     tenantId,
                     userId,
@@ -352,8 +428,8 @@ const AIChatPanel = ({
                 let params = {
                     userInput: userMessage.content,
                 }
-                if (conversationId) {
-                    params.conversationId = conversationId
+                if (requestConversationId) {
+                    params.conversationId = requestConversationId
                 }
                 params = {
                     ...params,
@@ -379,7 +455,7 @@ const AIChatPanel = ({
             }
 
             // 流结束：如果没有任何内容，兜底提示
-            setMessages((prev) => {
+            updateMessagesByMode(requestMode, (prev) => {
                 const next = [...prev]
                 const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
                 if (idx < 0) return prev
@@ -416,7 +492,7 @@ const AIChatPanel = ({
             }
 
             // 失败/中止时也要关闭 streaming 标记，避免 UI 卡住
-            setMessages((prev) => {
+            updateMessagesByMode(requestMode, (prev) => {
                 const next = [...prev]
                 const idx = next.findIndex((m) => m.clientMessageId === clientMessageId)
                 if (idx < 0) return prev
@@ -454,6 +530,7 @@ const AIChatPanel = ({
         }
     }, [
         conversationId,
+        updateMessagesByMode,
         userInfo,
         inputValue,
         chatMode,
@@ -465,6 +542,7 @@ const AIChatPanel = ({
         eventPoint,
         configDataType,
         userSceneConfigType,
+        updateConversationIdByMode,
     ])
 
     // 自动发送：用于"编译失败 -> AI分析"这种场景
@@ -504,7 +582,7 @@ const AIChatPanel = ({
             message.info('已停止对话')
 
             // 将最后一条正在流式的消息置为非 streaming，保留已输出内容
-            setMessages((prev) => {
+            updateCurrentMessages((prev) => {
                 const next = [...prev]
                 for (let i = next.length - 1; i >= 0; i -= 1) {
                     if (next[i]?.role === 'assistant' && next[i]?.streaming) {
@@ -524,12 +602,20 @@ const AIChatPanel = ({
 
     // 清空对话
     const handleClear = () => {
-        setMessages([])
-        setConversationId('')
-        sessionStorage.removeItem('ai_chat_messages')
-        sessionStorage.removeItem('ai_chat_conversation_id')
+        const clearMode = chatMode
+        updateMessagesByMode(clearMode, [])
+        setConversationIds((prev) => ({
+            ...prev,
+            [clearMode]: '',
+        }))
+        sessionStorage.removeItem(getMessagesStorageKey(clearMode))
+        sessionStorage.removeItem(getConversationStorageKey(clearMode))
+        if (clearMode === CHAT_MODE_CONVERSATION) {
+            sessionStorage.removeItem(LEGACY_MESSAGES_STORAGE_KEY)
+            sessionStorage.removeItem(LEGACY_CONVERSATION_STORAGE_KEY)
+        }
         pendingAutoSendRef.current = ''
-        message.success('对话已清空')
+        message.success(clearMode === CHAT_MODE_CONVERSATION ? '对话模式历史已清空' : '编程模式历史已清空')
     }
 
     // 组件卸载时取消正在进行的请求
@@ -774,7 +860,13 @@ const AIChatPanel = ({
                                 <Dropdown
                                     menu={{
                                         selectedKeys: [chatMode],
-                                        onClick: ({ key }) => setChatMode(key),
+                                        onClick: ({ key }) => {
+                                            if (!key || key === chatMode) return
+                                            if (loading) {
+                                                handleStop()
+                                            }
+                                            setChatMode(key)
+                                        },
                                         items: CHAT_MODE_ITEMS,
                                     }}
                                     trigger={['click']}>
