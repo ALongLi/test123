@@ -903,12 +903,11 @@ export default function GraphDataDetail(props) {
         id: `edge-${index}`,
         source: edge.source,
         target: edge.target,
-        type: 'polyline',
+        type: 'line',
         edgeType,
         style: {
           stroke: strokeColor,
           lineWidth: edgeBaseLineWidth,
-          radius: edgeBaseRadius,
           endArrow: {
             path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
             fill: strokeColor,
@@ -1085,7 +1084,6 @@ export default function GraphDataDetail(props) {
               lineWidth: edgeHighlightWidth,
               shadowColor: edgeColor,
               shadowBlur: 10,
-              radius: edgeBaseRadius,
               endArrow: {
                 path: G6.Arrow.triangle(edgeArrowSize + 2, edgeArrowLength + 2, 0),
                 fill: edgeColor,
@@ -1138,7 +1136,6 @@ export default function GraphDataDetail(props) {
               lineWidth: edgeBaseLineWidth,
               shadowColor: null,
               shadowBlur: 0,
-              radius: edgeBaseRadius,
               endArrow: {
                 path: G6.Arrow.triangle(edgeArrowSize, edgeArrowLength, 0),
                 fill: edgeColor,
@@ -1274,9 +1271,8 @@ export default function GraphDataDetail(props) {
         type: 'circle',
       },
       defaultEdge: {
-        type: 'polyline',
+        type: 'line',
         style: {
-          radius: edgeBaseRadius,
           offset: 15,
         },
       },
