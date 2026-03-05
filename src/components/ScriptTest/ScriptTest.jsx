@@ -616,11 +616,26 @@ export default function ModalTest(props) {
           paramName: item.paramName
         }))
 
+      // 从上下文参数（报文）中解析 eventId，用户手动填写则带上
+      let eventId
+      try {
+        const contextStr = dataSource?.[0]?.contextParams
+        if (contextStr && typeof contextStr === 'string') {
+          const parsed = JSON.parse(contextStr)
+          if (parsed && parsed.eventId) {
+            eventId = parsed.eventId
+          }
+        }
+      } catch (_) {
+        // 解析失败忽略，不传 eventId
+      }
+
       // 构建请求参数
       const requestParams = {
         properties,
         ...(scriptInfo.eventPoint && { eventPoint: scriptInfo.eventPoint }),
         ...(scriptInfo.epNo && { epNo: scriptInfo.epNo }),
+        ...(eventId && { eventId }),
       }
 
       const result = await testMockData(requestParams)
