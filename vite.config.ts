@@ -101,6 +101,8 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       // },
       monacoEditorPlugin({
         languageWorkers: ['editorWorkerService', 'json'],
+        // 与主产物一致：worker 输出到 dist/assets/monacoeditorwork/，不再单独生成 dist/__dynamic_base__/
+        customDistPath: (root, buildOutDir) => path.join(root, buildOutDir, 'assets', 'monacoeditorwork'),
       }),
 
       ensureNonEmptyCssPlugin(),
