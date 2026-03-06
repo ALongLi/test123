@@ -3,7 +3,7 @@ import { useAsyncEffect } from 'ahooks'
 import { withNavigation } from '@/components/BasePage'
 import { Card, Space, Button, message, TreeSelect } from 'antd'
 import { useSelector } from 'react-redux'
-import ProForm, { ProFormTextArea, ProFormText, ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormTextArea, ProFormText, ProFormSelect, ProFormList } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 import { getDataSourceDetail, saveDataSourceConfig } from '@/services/profile/data-source-manage'
 import { getDimensionList } from '@/services/profile/dimension'
@@ -54,7 +54,17 @@ function Index({ goto, query }) {
       const { code, data, message: msg } = await getDataSourceDetail({ name })
       if (code === '0') {
         setDetails(data)
-        formRef.current.setFieldsValue({ ...data })
+        // 转换数据来源为数组格式
+        const dataSources = data.platform ? [{
+          platform: data.platform,
+          sourceFrom: data.sourceFrom,
+          topic: data.topic,
+          hiveTable: data.hiveTable,
+        }] : [{}]
+        formRef.current.setFieldsValue({ 
+          ...data,
+          dataSources,
+        })
         // 转换成维度配置所需数据格式
         const dimensionConfigData = data.fields.map((item) => ({
           id: `${Date.now()}_${item.fieldName}`,
@@ -156,8 +166,16 @@ function Index({ goto, query }) {
       dimension: item.dimension,
     }))
 
+    // 提取第一组数据来源作为主数据（兼容后端接口）
+    const firstDataSource = values.dataSources?.[0] || {}
+
     const { code, message: msg } = await saveDataSourceConfig({
       ...values,
+      platform: firstDataSource.platform,
+      sourceFrom: firstDataSource.sourceFrom,
+      topic: firstDataSource.topic,
+      hiveTable: firstDataSource.hiveTable,
+      dataSources: values.dataSources,
       tenantId: 'finance',
       fields,
     })
@@ -213,11 +231,63 @@ function Index({ goto, query }) {
         </Card>
 
         <Card title='数据来源'>
-          <ProFormSelect name="platform" label="站点" placeholder="请选择" mode="multiple" valueEnum={webSite.map} rules={[{ required: true, message: '请选择' }]} />
-          {/* <ProFormSelect name="sourceFrom" label="数据来源" placeholder="请选择" rules={[{ required: true, message: '请选择' }]} /> */}
-          <ProFormText name="sourceFrom" label="数据来源" placeholder="请输入数据来源" rules={[{ required: true, message: '请输入' }]} />
-          <ProFormText name="topic" label="实时topic" placeholder="请输入" rules={[{ required: true, message: '请输入' }]} />
-          <ProFormText name="hiveTable" label="离线表" placeholder="请选择" rules={[{ required: true, message: '请选择' }]} />
+          <ProFormList
+            name="dataSources"
+            label=""
+            min={1}
+            creatorButtonProps={{
+              creatorButtonText: '添加数据来源',
+            }}
+            copyIconProps={false}
+            deleteIconProps={type === 'view' ? false : undefined}
+            itemRender={({ listDom, action }, { index }) => (
+              <Card
+                bordered
+                size="small"
+                title={`离线表${index + 1}`}
+                style={{ marginBottom: 16, width: '100%' }}
+                extra={type !== 'view' && action}
+                bodyStyle={{ width: '100%' }}
+              >
+                {listDom}
+              </Card>
+            )}
+            initialValue={[{}]}
+            itemContainerRender={(dom) => (
+              <div style={{ width: '100%' }}>{dom}</div>
+            )}
+          >
+            <ProFormSelect 
+              name="platform" 
+              label="站点" 
+              placeholder="请选择" 
+              mode="multiple" 
+              valueEnum={webSite.map} 
+              rules={[{ required: true, message: '请选择' }]}
+              fieldProps={{ style: { width: '100%' } }}
+            />
+            <ProFormText 
+              name="sourceFrom" 
+              label="数据来源" 
+              placeholder="请输入数据来源" 
+              rules={[{ required: true, message: '请输入' }]}
+              fieldProps={{ style: { width: '100%' } }}
+            />
+            <ProFormText 
+              name="topic" 
+              label="实时topic" 
+              placeholder="请输入" 
+              rules={[{ required: true, message: '请输入' }]}
+              fieldProps={{ style: { width: '100%' } }}
+            />
+            <ProFormText 
+              name="hiveTable" 
+              label="离线表" 
+              placeholder="请选择" 
+              rules={[{ required: true, message: '请选择' }]}
+              fieldProps={{ style: { width: '100%' } }}
+            />
+          </ProFormList>
         </Card>
 
         <Card title='维度配置'>
