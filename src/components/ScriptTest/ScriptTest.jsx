@@ -3,7 +3,6 @@ import { useEffect, useImperativeHandle, useReducer, useRef, useState } from 're
 // import ProCard from '@ant-design/pro-card'
 import { Button, Col, message, Modal, Popover, Radio, Table, Space } from 'antd'
 import { Input } from 'antd'
-import { CodeEditor } from '@/components/CodeEditor'
 import { testHis, testWithLog, testMockData } from '@/services/script'
 import { platform, platformEnum } from '@/utils'
 import { useSelector } from 'react-redux'
@@ -486,7 +485,8 @@ export default function ModalTest(props) {
             ...item,
             value: '',
           })),
-      contextParams: ensureContextParamsObject(item.contextParams || getDefaultContextParams()) ?? {},
+      // 注意：debug 测试接口仍沿用历史约定，contextParams 传 JSON 字符串
+      contextParams: item.contextParams || getDefaultContextParams(),
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
     }))
