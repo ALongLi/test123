@@ -31,6 +31,21 @@ export function cloneDeep(source) {
   })
   return targetObj
 }
+
+/** 将上下文参数（报文）转为对象再传给接口，避免传 JSON 字符串 */
+function ensureContextParamsObject(value) {
+  if (value == null || value === '') return undefined
+  if (typeof value === 'object' && value !== null) return value
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value)
+    } catch {
+      return undefined
+    }
+  }
+  return undefined
+}
+
 const { TextArea } = Input
 {
   /**
@@ -471,7 +486,7 @@ export default function ModalTest(props) {
             ...item,
             value: '',
           })),
-      contextParams: item.contextParams || getDefaultContextParams(),
+      contextParams: ensureContextParamsObject(item.contextParams || getDefaultContextParams()) ?? {},
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
     }))
@@ -616,26 +631,13 @@ export default function ModalTest(props) {
           paramName: item.paramName
         }))
 
-      // 从上下文参数（报文）中解析 eventId，用户手动填写则带上
-      let eventId
-      try {
-        const contextStr = dataSource?.[0]?.contextParams
-        if (contextStr && typeof contextStr === 'string') {
-          const parsed = JSON.parse(contextStr)
-          if (parsed && parsed.eventId) {
-            eventId = parsed.eventId
-          }
-        }
-      } catch (_) {
-        // 解析失败忽略，不传 eventId
-      }
-
-      // 构建请求参数
+      // 传入上下文参数（报文），转为对象再传
+      const contextParamsObj = ensureContextParamsObject(dataSource?.[0]?.contextParams)
       const requestParams = {
         properties,
         ...(scriptInfo.eventPoint && { eventPoint: scriptInfo.eventPoint }),
         ...(scriptInfo.epNo && { epNo: scriptInfo.epNo }),
-        ...(eventId && { eventId }),
+        ...(contextParamsObj != null && { contextParams: contextParamsObj }),
       }
 
       const result = await testMockData(requestParams)
@@ -643,13 +645,12 @@ export default function ModalTest(props) {
         const { scriptTestParams, contextParams } = result.body
         const safeScriptTestParams = Array.isArray(scriptTestParams) ? scriptTestParams : []
 
-        // 处理入参数据：将返回的 mockData 填充到对应的入参
+        // 处理入参数据：将返回的 mockData 填充到对应的入参（mockData 可能为 false/0/'' 等，需用 hasOwnProperty 判断是否有该字段）
         const baseParamDtoList = cloneDeep(currentParamDtoList)
         const updatedParamDtoList = baseParamDtoList.map(param => {
           const matchedParam = safeScriptTestParams.find(sp => sp.paramName === param.paramName)
-          return matchedParam?.mockData
-            ? { ...param, value: matchedParam.mockData }
-            : param
+          const hasMockData = matchedParam != null && Object.prototype.hasOwnProperty.call(matchedParam, 'mockData')
+          return hasMockData ? { ...param, value: matchedParam.mockData } : param
         })
 
         // 获取默认的上下文参数
@@ -708,7 +709,7 @@ export default function ModalTest(props) {
             <div className="modalTest_header_title">
               <div>测试脚本</div>
               <Space>
-                <a 
+                <a
                   onClick={handleGenerateCase}
                   style={{ marginRight: '16px', cursor: generateCaseLoading ? 'wait' : 'pointer', opacity: generateCaseLoading ? 0.6 : 1 }}
                 >
