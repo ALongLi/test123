@@ -13,6 +13,7 @@ import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
+import { configList } from '@/services/dataproxy'
 
 function Index(props) {
   const { goto } = props
@@ -30,15 +31,15 @@ function Index(props) {
   const initColumns = [
     {
       title: '服务名称',
-      dataIndex: 'funcName',
+      dataIndex: 'serviceId',
     },
     {
       title: '服务描述',
-      dataIndex: 'funcDesc',
+      dataIndex: 'desc',
     },
     {
       title: '站点',
-      dataIndex: 'webSite',
+      dataIndex: 'region',
       valueEnum: webSite.map,
     },
     {
@@ -48,14 +49,12 @@ function Index(props) {
       valueEnum: runtimeStatus,
     },
     {
-      title: '函数状态',
+      title: '状态',
       dataIndex: 'draftEnable',
-      hideInSearch: true,
       render: (_, record) => {
         return <CommonStatus record={record} />
       },
     },
-
     {
       title: '创建人',
       dataIndex: 'createUserName',
@@ -64,7 +63,7 @@ function Index(props) {
     },
     {
       title: '创建时间',
-      dataIndex: 'createAt',
+      dataIndex: 'createTime',
       hideInSearch: true,
       valueType: 'dateTime',
       // hideInTable: true,
@@ -81,10 +80,10 @@ function Index(props) {
     // },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updateTime',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: (a, b) => a.updateTime - b.updateTime,
     },
     {
       title: '操作',
@@ -231,7 +230,7 @@ function Index(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="funcName"
+        rowKey="serviceId"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -244,13 +243,12 @@ function Index(props) {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body } = await getFuncList(relParams)
+          const { body } = await configList(relParams)
           // setUrlState(params)
-
           return {
-            data: body?.data || [],
+            data: body?.rows || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.totalResults || 0,
           }
         }}
         columns={initColumns}

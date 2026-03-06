@@ -1,14 +1,21 @@
 import { Button, Card, Col, Form, message, Row, Space } from 'antd'
 import { useRef, useState } from 'react'
 
-import ProForm, { ProFormDependency, ProFormRadio, ProFormSelect, ProFormSwitch, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, {
+  ProFormDependency,
+  ProFormRadio,
+  ProFormSelect,
+  ProFormSwitch,
+  ProFormText,
+  ProFormTextArea,
+} from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
 import { CodeEditor } from '@/components/CodeEditor'
 import { saveAccessGroup } from '@/services/userGroup'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
-
+import { saveConfig } from '@/services/dataproxy'
 
 const layout = {
   labelCol: {
@@ -27,7 +34,6 @@ const customLayout = {
   },
 }
 
-
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
   let location = useLocation()
@@ -40,13 +46,6 @@ function Detail({ goto, query }) {
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
 
-
-
-
-
-
-
-
   /**
    * 保存
    * @param {Object} values
@@ -54,20 +53,18 @@ function Detail({ goto, query }) {
   const submit = async (values) => {
     console.log('values---提交', values)
 
-
     const params = {
       id: type == 'edit' ? details?.id : undefined,
-      ...values
+      ...values,
     }
     console.log('params--入参', params)
 
-    const res = await saveAccessGroup(params)
+    const res = await saveConfig(params)
 
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/accessManage/accessGroup')
+      // goto('/accessManage/accessGroup')
     }
-
   }
 
   return (
@@ -80,29 +77,33 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-      // initialValues={{
-      //   ...editDetail,
-      //   accessGroupNum: details.accessGroupNum?.substring(1),
+        // initialValues={{
+        //   ...editDetail,
+        //   accessGroupNum: details.accessGroupNum?.substring(1),
 
-      // }}
+        // }}
       >
         <Card title="基础信息">
           <Row>
             <Col span={24}>
               <ProFormSelect
-                name="serverType"
+                name="proxyType"
                 label="服务类型"
                 placeholder="请输入"
-                options={[{
-                  label: 'SOA',
-                  value: 'SOA',
-                }, {
-                  label: 'Dubbo',
-                  value: 'Dubbo',
-                }, {
-                  label: 'REST',
-                  value: 'REST',
-                }]}
+                options={[
+                  {
+                    label: 'SOA',
+                    value: 'SOA',
+                  },
+                  {
+                    label: 'DUBBO',
+                    value: 'DUBBO',
+                  },
+                  {
+                    label: 'RESTFUL',
+                    value: 'RESTFUL',
+                  },
+                ]}
                 rules={[{ required: true, message: '请选择' }]}
                 disabled={type === 'edit'}
               />
@@ -110,7 +111,7 @@ function Detail({ goto, query }) {
             <Col span={24}>
               <ProFormSelect
                 valueEnum={webSite.map}
-                name="accessGroupNum"
+                name="region"
                 label="站点"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
@@ -120,132 +121,119 @@ function Detail({ goto, query }) {
 
             <Col span={24}>
               <ProFormText
-                name="accessGroupNameZh"
+                name="serviceId"
                 label="服务名称"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
             <Col span={24}>
-              <ProFormText
-                name="accessGroupDesc"
-                label="服务描述"
-                placeholder="请输入"
-
-              />
+              <ProFormText name="desc" label="服务描述" placeholder="请输入" />
             </Col>
             <Col span={24}>
-              <ProFormSwitch name="switch" label="计费标识" />
-
+              <ProFormSwitch name="isCharged" label="计费标识" />
             </Col>
             <Col span={24}>
-              <ProFormTextArea
-                name="accessGroupDesc"
-                label="备注"
-                placeholder="请输入"
-
-              />
+              <ProFormTextArea name="comments" label="备注" placeholder="请输入" />
             </Col>
           </Row>
         </Card>
 
         <Card title="接口配置">
           <Row>
+            <ProFormDependency name={['proxyType']}>
+              {({ proxyType }) => {
+                if (proxyType === 'SOA') {
+                  return (
+                    <>
+                      <Col span={24}>
+                        <ProFormText
+                          name="namespace"
+                          label="namespace"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                          disabled={type === 'edit'}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText
+                          name="operation"
+                          label="operation"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                          disabled={type === 'edit'}
+                        />
+                      </Col>
+                    </>
+                  )
+                } else if (proxyType === 'DUBBO') {
+                  return (
+                    <>
+                      <Col span={24}>
+                        <ProFormText
+                          name="interfacename"
+                          label="interfacename"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText name="method" label="method" placeholder="请输入" />
+                      </Col>
+                    </>
+                  )
+                } else if (proxyType === 'RESTFUL') {
+                  return (
+                    <>
+                      <Col span={24}>
+                        <ProFormSelect
+                          name="requesttype"
+                          label="requesttype"
+                          placeholder="请选择"
+                          options={[
+                            {
+                              label: 'GET',
+                              value: 'GET',
+                            },
+                            {
+                              label: 'POST',
+                              value: 'POST',
+                            },
+                          ]}
+                          rules={[{ required: true, message: '请选择' }]}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText name="url" label="url" placeholder="请输入" />
+                      </Col>
 
-            <ProFormDependency name={['serverType']}>
-              {({ serverType }) => {
-                if (serverType === 'SOA') {
-                  return <>
-                    <Col span={24}>
-                      <ProFormText
-                        name="namespace"
-                        label="namespace"
-                        placeholder="请输入"
-                        rules={[{ required: true, message: '请输入' }]}
-                        disabled={type === 'edit'}
-                      />
-                    </Col>
-                    <Col span={24}>
-                      <ProFormText
-                        name="operation"
-                        label="operation"
-                        placeholder="请输入"
-                        rules={[{ required: true, message: '请输入' }]}
-                        disabled={type === 'edit'}
-                      />
-                    </Col>
-
-                  </>
-                } else if (serverType === 'Dubbo') {
-
-                  return <>
-                    <Col span={24}>
-                      <ProFormText
-                        name="interfacename"
-                        label="interfacename"
-                        placeholder="请输入"
-                        rules={[{ required: true, message: '请输入' }]}
-                      />
-                    </Col>
-                    <Col span={24}>
-                      <ProFormText
-                        name="method"
-                        label="method"
-                        placeholder="请输入"
-
-                      />
-                    </Col>
-                  </>
-                } else if (serverType === 'REST') {
-                  return <>
-                    <Col span={24}>
-                      <ProFormText
-                        name="requesttype"
-                        label="requesttype"
-                        placeholder="请输入"
-                        rules={[{ required: true, message: '请输入' }]}
-                      />
-                    </Col>
-                    <Col span={24}>
-                      <ProFormText
-                        name="url"
-                        label="url"
-                        placeholder="请输入"
-
-                      />
-                    </Col>
-
-
-
-                    <Col span={24}>
-                      <ProFormRadio.Group
-                        name="header"
-                        label="header"
-                        options={[
-                          {
-                            label: 'json',
-                            value: 'json',
-                          },
-                          {
-                            label: 'form-data',
-                            value: 'form-data',
-                          },
-
-                        ]}
-                      />
-                    </Col>
-
-                  </>
+                      <Col span={24}>
+                        <ProFormRadio.Group
+                          name="header"
+                          label="header"
+                          options={[
+                            {
+                              label: 'json',
+                              value: 'json',
+                            },
+                            {
+                              label: 'form-data',
+                              value: 'form-data',
+                            },
+                          ]}
+                        />
+                      </Col>
+                    </>
+                  )
                 }
                 return null
               }}
             </ProFormDependency>
 
-
             <Col span={24}>
               <ProForm.Item
                 label="服务接入"
-                name="scriptContent"
+                name="requestscript"
                 rules={[{ required: true, message: '请输入实现逻辑' }]}
                 // {...scriptLayout}
                 wrapperCol={{
@@ -257,19 +245,14 @@ function Detail({ goto, query }) {
                   // originalScript={details?.scriptContent}
                   historyType="BACKSTOP_RULE"
                   ruleNo={details?.ruleNo}
-                  showFooter={false}
-
-
-                ></CodeEditor>
+                  showFooter={false}></CodeEditor>
               </ProForm.Item>
             </Col>
-
-
 
             <Col span={24}>
               <ProForm.Item
                 label="服务返回"
-                name="scriptContent"
+                name="responsescript"
                 rules={[{ required: true, message: '请输入实现逻辑' }]}
                 // {...scriptLayout}
                 wrapperCol={{
@@ -281,10 +264,7 @@ function Detail({ goto, query }) {
                   // originalScript={details?.scriptContent}
                   historyType="BACKSTOP_RULE"
                   ruleNo={details?.ruleNo}
-                  showFooter={false}
-
-
-                ></CodeEditor>
+                  showFooter={false}></CodeEditor>
               </ProForm.Item>
             </Col>
           </Row>

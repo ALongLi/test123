@@ -939,7 +939,7 @@ class List extends MyBasePage {
         )
         diffList.push(table)
       }
-
+      debugger
       if (leftGraphVersion) {
         ModalView.show({
           title: '版本差异详情（左生产，右旁路）',
