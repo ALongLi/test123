@@ -850,6 +850,7 @@ const nseRouteList = [
         key: 'data-product',
         role: ['P00000026'],
         children: [
+         
           {
             path: 'decision-table',
             label: '决策表管理',
@@ -1156,6 +1157,63 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/dataproxy/billing-query/detail')),
             role: ['B00000347', 'B00000346'],
           },
+        ],
+      },
+      {
+        icon: <InteractionOutlined />,
+        label: '图配置服务',
+        path: '',
+        key: 'graph-config-service',
+        role: ['P00000068'],
+        children: [
+         
+          {
+            path: 'graph-config-service/definition',
+            label: '图配置定义',
+            role: ['M00000134'],
+            element: lazyLoad(() => import('@/pages/graphConfig-definition')),
+          },
+          {
+            path: 'graph-config-service/definition/detailsView',
+            label: '图配置定义查看',
+            role: ['M00000134'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/graphConfig-definition/detailsView')),
+          },
+          {
+            path: 'graph-config-service/definition/details',
+            label: '图配置定义详情',
+            role: ['M00000134'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/graphConfig-definition/details')),
+          },
+          {
+            path: 'graph-config-service/query',
+            label: '图数据查询',
+            role: ['M00000135'],
+            element: lazyLoad(() => import('@/pages/graphConfig-query')),
+          },
+          {
+            path: 'graph-config-service/query/manual-entry',
+            label: '图数据录入',
+            role: ['M00000135'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/graphConfig-query/manual-entry')),
+          },
+          {
+            path: 'graph-config-service/query/detail',
+            label: '图数据详情',
+            role: ['M00000135'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/graphConfig-query/detail')),
+          },
+          {
+            path: 'graph-config-service/log',
+            label: '操作日志',
+            role: ['M00000136'],
+            element: lazyLoad(() => import('@/pages/graphConfig-log')),
+          },
+         
         ],
       },
       {

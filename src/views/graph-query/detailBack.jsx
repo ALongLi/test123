@@ -1,0 +1,1317 @@
+import React, { useEffect, useState, useRef } from 'react'
+import { Card, Spin, message, Button, Table, Row, Col, Modal, Select, Form } from 'antd'
+import { ArrowLeftOutlined, FullscreenOutlined, FullscreenExitOutlined, ReloadOutlined } from '@ant-design/icons'
+import { getGraphDataDetail, deleteNode, deleteNodeSingle,
+   markSample, deleteSample, queryLabelData } from '@/services/graph-data'
+import G6 from '@antv/g6'
+
+export default function GraphDataDetail(props) {
+  const { goto } = props
+  const [loading, setLoading] = useState(false)
+  const [detailData, setDetailData] = useState(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [labelList, setLabelList] = useState([])
+  const [markModalVisible, setMarkModalVisible] = useState(false)
+  const [unmarkModalVisible, setUnmarkModalVisible] = useState(false)
+  const [currentNodeId, setCurrentNodeId] = useState(null)
+  const [currentNodeValue, setCurrentNodeValue] = useState(null)
+  const [markForm] = Form.useForm()
+  const [unmarkForm] = Form.useForm()
+  const graphRef = useRef(null)
+  const containerRef = useRef(null)
+  const fullscreenContainerRef = useRef(null)
+  const initialLayoutRef = useRef(null) // 保存初始布局位置
+  const [useMockData, setUseMockData] = useState(false) // 是否使用mock数据
+  const [mockDetailData, setMockDetailData] = useState(null)
+  const MOCK_MEDIUM_COUNT = 50
+
+  // 从URL获取参数
+  const urlParams = new URLSearchParams(window.location.search)
+  const configId = urlParams.get('configId')
+  const clusterId = urlParams.get('clusterId')
+  const vertexName = urlParams.get('vertexName')
+  const vertexValue = urlParams.get('vertexValue')
+
+  // 配置 message 的 z-index，确保在全屏模式下也能显示
+  useEffect(() => {
+    message.config({
+      top: 100,
+      duration: 2,
+      maxCount: 3,
+      getContainer: () => document.body,
+    })
+  }, [])
+
+  useEffect(() => {
+    if (configId && clusterId && vertexName && vertexValue) {
+      fetchDetail()
+      fetchLabelList()
+    } else {
+      message.error('缺少必要参数')
+    }
+  }, [configId, clusterId, vertexName, vertexValue, useMockData])
+
+  // 生成mock数据
+  const generateMockData = () => {
+    const mockElementCount = Math.max(1, MOCK_MEDIUM_COUNT)
+    const nodes = []
+    const edges = []
+    const relatedLeafNodesDetail = {}
+
+    // 1个GROUP节点
+    nodes.push({
+      type: 'GROUP',
+      value: 'event_id:5233',
+      labels: []
+    })
+
+    // ELEMENT节点
+    const nodeTypes = ['uid', 'oid', 'did', 'ip', 'phone', 'email']
+    for (let i = 1; i <= mockElementCount; i++) {
+      const nodeType = nodeTypes[i % nodeTypes.length]
+      const nodeValue = `${nodeType}:${10000 + i}`
+      
+      nodes.push({
+        type: 'ELEMENT',
+        value: nodeValue,
+        labels: []
+      })
+
+      // 创建从GROUP节点到ELEMENT节点的边
+      edges.push({
+        source: 'event_id:5233',
+        target: nodeValue,
+        edgeName: 'contain'
+      })
+
+      // 统计每种类型的节点数量
+      if (!relatedLeafNodesDetail[nodeType]) {
+        relatedLeafNodesDetail[nodeType] = 0
+      }
+      relatedLeafNodesDetail[nodeType]++
+    }
+
+    return {
+      createdAt: '2026-02-12 15:40:24.006',
+      updatedAt: '2026-02-12 15:40:24.006',
+      createdByUserId: null,
+      createdByUserName: null,
+      updatedByUserId: null,
+      updatedByUserName: null,
+      relatedLeafNodesCount: String(mockElementCount),
+      relatedLeafNodesDetail,
+      nodes,
+      edges
+    }
+  }
+
+  const buildRelatedLeafStats = (nodes) => {
+    const relatedLeafNodesDetail = {}
+    let relatedLeafNodesCount = 0
+    
+    nodes.forEach((node) => {
+      if (node.type === 'GROUP') return
+      const [mediumType] = node.value.split(':')
+      relatedLeafNodesDetail[mediumType] = (relatedLeafNodesDetail[mediumType] || 0) + 1
+      relatedLeafNodesCount += 1
+    })
+    
+    return {
+      relatedLeafNodesDetail,
+      relatedLeafNodesCount: String(relatedLeafNodesCount),
+    }
+  }
+
+  const applyMockDelete = (nodeId, includeRelated) => {
+    setMockDetailData((prev) => {
+      const currentData = prev || generateMockData()
+      const nodes = currentData.nodes || []
+      const edges = currentData.edges || []
+      const idsToRemove = new Set([nodeId])
+
+      if (includeRelated) {
+        edges.forEach((edge) => {
+          if (edge.source === nodeId) idsToRemove.add(edge.target)
+          if (edge.target === nodeId) idsToRemove.add(edge.source)
+        })
+      }
+
+      if (idsToRemove.size === 0) {
+        setDetailData(currentData)
+        return currentData
+      }
+
+      const nextNodes = nodes.filter((node) => !idsToRemove.has(node.value))
+      const nextEdges = edges.filter(
+        (edge) => !idsToRemove.has(edge.source) && !idsToRemove.has(edge.target)
+      )
+      const stats = buildRelatedLeafStats(nextNodes)
+      const nextData = {
+        ...currentData,
+        nodes: nextNodes,
+        edges: nextEdges,
+        relatedLeafNodesDetail: stats.relatedLeafNodesDetail,
+        relatedLeafNodesCount: stats.relatedLeafNodesCount,
+      }
+      
+      setDetailData(nextData)
+      return nextData
+    })
+  }
+
+  // 获取标签列表
+  const fetchLabelList = async () => {
+    try {
+      const res = await queryLabelData(configId)
+      if (res.code === '0') {
+        // res.body 是数组,例如: [{ "id": "xxx", "name": "label1", "desc": "la" }]
+        setLabelList(res.body || [])
+      } else {
+        message.error(res.message || '获取标签列表失败')
+      }
+    } catch (error) {
+      console.error('获取标签列表失败:', error)
+      message.error('获取标签列表失败')
+    }
+  }
+
+  const fetchDetail = async (onlyUpdateGraph = false) => {
+    if (!onlyUpdateGraph) {
+      setLoading(true)
+    }
+    try {
+      // 如果启用mock数据模式，使用mock数据
+      if (useMockData) {
+        const mockData = mockDetailData || generateMockData()
+        setDetailData(mockData)
+        if (!mockDetailData) {
+          setMockDetailData(mockData)
+        }
+        if (!onlyUpdateGraph) {
+          message.success(`已加载Mock数据（${MOCK_MEDIUM_COUNT}个介质节点）`)
+        }
+      } else {
+        const res = await getGraphDataDetail({
+          configId,
+          clusterId,
+          vertexName,
+          vertexValue,
+        })
+        if (res.code === '0') {
+          setDetailData(res.body)
+          // 如果只更新图谱，需要手动触发重新渲染
+          if (onlyUpdateGraph) {
+            // 数据更新后会自动触发 useEffect 重新渲染图谱
+          }
+        } else {
+          message.error(res.message || '获取详情失败')
+        }
+      }
+    } catch (error) {
+      console.error('获取详情失败:', error)
+      message.error('获取详情失败')
+    } finally {
+      if (!onlyUpdateGraph) {
+        setLoading(false)
+      }
+    }
+  }
+
+  // 返回列表页
+  const handleBack = () => {
+    if (goto) {
+      goto('/graph-config-service/query')
+    } else {
+      window.history.back()
+    }
+  }
+
+  // 渲染介质属性表格
+  const renderAttributesTable = () => {
+    if (!detailData?.relatedLeafNodesDetail) return null
+
+    const dataSource = Object.entries(detailData.relatedLeafNodesDetail).map(([key, value], index) => ({
+      key: index,
+      mediumType: key,
+      count: value,
+    }))
+
+    const columns = [
+      {
+        title: '介质类型',
+        dataIndex: 'mediumType',
+        key: 'mediumType',
+        width: 200,
+        align: 'center',
+      },
+      {
+        title: '个数',
+        dataIndex: 'count',
+        key: 'count',
+        align: 'center',
+      },
+    ]
+
+    return (
+      <Table
+        dataSource={dataSource}
+        columns={columns}
+        pagination={false}
+        size="middle"
+        bordered
+      />
+    )
+  }
+
+  const renderEdgeLegend = () => (
+    <div style={{
+      position: 'absolute',
+      top: '12px',
+      right: '12px',
+      background: 'rgba(255, 255, 255, 0.95)',
+      border: '1px solid #e8e8e8',
+      borderRadius: '4px',
+      padding: '6px 10px',
+      fontSize: '12px',
+      color: '#666',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+      pointerEvents: 'none',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+        <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#000' }} />
+        <span>contain</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ display: 'inline-block', width: '20px', height: '2px', background: '#f5b400' }} />
+        <span>relation</span>
+      </div>
+    </div>
+  )
+
+  // 初始化关联介质图
+  useEffect(() => {
+    const currentContainer = isFullscreen ? fullscreenContainerRef.current : containerRef.current
+    if (detailData?.nodes && detailData?.edges && currentContainer) {
+      renderRelationGraph()
+    }
+    
+    // 清理函数
+    return () => {
+      if (graphRef.current) {
+        graphRef.current.destroy()
+        graphRef.current = null
+      }
+    }
+  }, [detailData, isFullscreen])
+
+  // 切换全屏
+  const toggleFullscreen = () => {
+    setIsFullscreen(!isFullscreen)
+  }
+
+  // ESC 键退出全屏
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false)
+      }
+    }
+    
+    if (isFullscreen) {
+      window.addEventListener('keydown', handleKeyDown)
+    }
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isFullscreen])
+
+  // 处理删除节点及关联节点
+  const handleDeleteNode = (nodeId, nodeValue) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除节点 "${nodeId}" 及其关联节点吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      zIndex: 1000,
+      onOk: async () => {
+        if (useMockData) {
+          applyMockDelete(nodeValue, true)
+          message.success('删除成功（Mock数据）')
+          return
+        }
+
+        try {
+          const res = await deleteNode({
+            configId,
+            vertexIds: [nodeValue], // 使用节点的 value 值
+          })
+          if (res.code === '0') {
+            message.success('删除成功')
+            // 只更新关联介质图区域
+            fetchDetail(true)
+          } else {
+            message.error(res.message || '删除失败')
+          }
+        } catch (error) {
+          console.error('删除节点失败:', error)
+          message.error('删除节点失败')
+        }
+      },
+    })
+  }
+
+  // 处理删除单个节点（不删除关联节点）
+  const handleDeleteNodeSingle = (nodeId, nodeValue) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除当前节点 "${nodeId}" 吗？（不会删除关联节点）`,
+      okText: '确定',
+      cancelText: '取消',
+      zIndex: 1000,
+      onOk: async () => {
+        if (useMockData) {
+          applyMockDelete(nodeValue, false)
+          message.success('删除成功（Mock数据）')
+          return
+        }
+
+        try {
+          const res = await deleteNodeSingle({
+            configId,
+            vertexId: nodeValue, // 使用节点的 value 值
+          })
+          if (res.code === '0') {
+            message.success('删除成功')
+            // 只更新关联介质图区域
+            fetchDetail(true)
+          } else {
+            message.error(res.message || '删除失败')
+          }
+        } catch (error) {
+          console.error('删除节点失败:', error)
+          message.error('删除节点失败')
+        }
+      },
+    })
+  }
+
+  // 处理标记节点
+  const handleMarkSample = (nodeId, nodeValue) => {
+    setCurrentNodeId(nodeId)
+    setCurrentNodeValue(nodeValue)
+    setMarkModalVisible(true)
+    markForm.resetFields()
+  }
+
+  // 确认标记节点
+  const handleConfirmMark = async () => {
+    try {
+      const values = await markForm.validateFields()
+      
+      const res = await markSample({
+        configId,
+        groupVertexId: currentNodeValue,
+        labelName: values.labels, // 多选标签
+      })
+      
+      if (res.code === '0' || res.code === 0 || res.code === "000000") {
+        message.success('标记成功')
+        setMarkModalVisible(false)
+        markForm.resetFields()
+        fetchDetail() // 重新获取数据
+      } else {
+        message.error(res.message || '标记失败')
+      }
+    } catch (error) {
+      if (error.errorFields) {
+        // 表单验证失败
+        return
+      }
+      console.error('标记节点失败:', error)
+      message.error('标记节点失败')
+    }
+  }
+
+  // 取消标记弹窗
+  const handleCancelMark = () => {
+    setMarkModalVisible(false)
+    markForm.resetFields()
+    setCurrentNodeId(null)
+    setCurrentNodeValue(null)
+  }
+
+  // 处理取消标记
+  const handleDeleteSample = (nodeId, nodeValue) => {
+    setCurrentNodeId(nodeId)
+    setCurrentNodeValue(nodeValue)
+    setUnmarkModalVisible(true)
+    unmarkForm.resetFields()
+  }
+
+  // 确认取消标记
+  const handleConfirmUnmark = async () => {
+    try {
+      const values = await unmarkForm.validateFields()
+      
+      const res = await deleteSample({
+        configId,
+        requests: [
+          {
+            groupVertexId: currentNodeValue,
+            labels: values.labels, // 多选要取消的标签
+          },
+        ],
+      })
+      
+      if (res.code === '0' || res.code === 0 || res.code === "000000") {
+        message.success('取消标记成功')
+        setUnmarkModalVisible(false)
+        unmarkForm.resetFields()
+        fetchDetail() // 重新获取数据
+      } else {
+        message.error(res.message || '取消标记失败')
+      }
+    } catch (error) {
+      if (error.errorFields) {
+        // 表单验证失败
+        return
+      }
+      console.error('取消标记失败:', error)
+      message.error('取消标记失败')
+    }
+  }
+
+  // 取消取消标记弹窗
+  const handleCancelUnmark = () => {
+    setUnmarkModalVisible(false)
+    unmarkForm.resetFields()
+    setCurrentNodeId(null)
+    setCurrentNodeValue(null)
+  }
+
+  // 重置图布局
+  const handleResetLayout = () => {
+    if (graphRef.current && initialLayoutRef.current) {
+      const graph = graphRef.current
+      const initialLayout = initialLayoutRef.current
+      
+      // 恢复所有节点到初始位置
+      initialLayout.forEach((nodeLayout) => {
+        const node = graph.findById(nodeLayout.id)
+        if (node) {
+          graph.updateItem(node, {
+            x: nodeLayout.x,
+            y: nodeLayout.y,
+          })
+        }
+      })
+      
+      // 重新适应视图
+      graph.fitView(40)
+      message.success('布局已重置')
+    }
+  }
+
+  // 渲染关联介质图
+  const renderRelationGraph = () => {
+    if (!detailData?.nodes || !detailData?.edges) return
+
+    // 清除之前的图实例
+    if (graphRef.current) {
+      graphRef.current.destroy()
+    }
+
+    const currentContainer = isFullscreen ? fullscreenContainerRef.current : containerRef.current
+    if (!currentContainer) return
+
+    const width = currentContainer.scrollWidth || window.innerWidth
+    const height = isFullscreen ? window.innerHeight - 100 : 600
+    const nodeCount = detailData.nodes.length
+    const shouldUseRadialLayout = nodeCount >= 50
+    const denseLevel = nodeCount >= 100 ? 2 : nodeCount >= 50 ? 1 : 0
+    const nodeSize = useMockData
+      ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 90)
+      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 120)
+    const labelFontSize = useMockData
+      ? (denseLevel === 2 ? 10 : denseLevel === 1 ? 11 : 12)
+      : (denseLevel === 2 ? 12 : denseLevel === 1 ? 14 : 16)
+    const labelLineHeight = labelFontSize + 2
+    const wordWrapWidth = useMockData
+      ? (denseLevel === 2 ? 60 : denseLevel === 1 ? 70 : 80)
+      : (denseLevel === 2 ? 70 : denseLevel === 1 ? 90 : 100)
+    const edgeColors = {
+      contain: '#000000',
+      relation: '#f5b400',
+    }
+
+    const getEdgeColor = (edgeType) => edgeColors[edgeType] || edgeColors.contain
+    const getMockElementStyle = (mediumType) => {
+      const styleMap = {
+        oid: { fill: '#D8F3E6', stroke: '#60B58A', lineDash: [4, 4] },
+        phone: { fill: '#FFF4C2', stroke: '#D8B04B', lineDash: [4, 4] },
+        default: { fill: '#E1D7F4', stroke: '#B7A7E4' },
+      }
+      return styleMap[mediumType] || styleMap.default
+    }
+
+    // 用于跟踪当前高亮的边
+    let highlightedEdges = []
+
+    // 转换节点数据
+    const nodes = detailData.nodes.map((node) => {
+      const [type, id] = node.value.split(':')
+      const mockElementStyle = useMockData ? getMockElementStyle(type) : null
+      
+      return {
+        id: node.value,
+        label: `${type}\n${id}`,
+        type: node.type,
+        size: nodeSize, // 增大节点尺寸以容纳更多文字
+        style: {
+          fill: node.type === 'GROUP'
+            ? '#E57368'
+            : (useMockData ? mockElementStyle.fill : '#C9B5E0'),
+          stroke: node.type === 'GROUP'
+            ? '#C94A3E'
+            : (useMockData ? mockElementStyle.stroke : '#A593C0'),
+          lineWidth: node.type === 'GROUP' ? 2.5 : 2,
+          ...(useMockData && mockElementStyle.lineDash ? { lineDash: mockElementStyle.lineDash } : {}),
+          shadowColor: useMockData ? null : 'rgba(0, 0, 0, 0.1)',
+          shadowBlur: useMockData ? 0 : 6,
+        },
+        labelCfg: {
+          position: 'center',
+          style: {
+            fill: node.type === 'GROUP' ? '#fff' : '#333',
+            fontSize: labelFontSize,
+            fontWeight: 500,
+            lineHeight: labelLineHeight,
+            textAlign: 'center',
+            textBaseline: 'middle',
+            wordWrap: true,
+            wordWrapWidth, // 文字换行宽度
+          },
+        },
+      }
+    })
+
+    // 转换边数据
+    const edges = detailData.edges.map((edge, index) => {
+      const edgeType = edge.edgeName || 'contain'
+      // 只有 contain 类型的边才显示箭头
+      const showArrow = edgeType === 'contain'
+      const strokeColor = getEdgeColor(edgeType)
+      
+      return {
+        id: `edge-${index}`,
+        source: edge.source,
+        target: edge.target,
+        type: 'polyline', // 使用折线类型，更适合树状图
+        edgeType, // 保存边类型，用于后续判断
+        style: {
+          stroke: strokeColor,
+          lineWidth: 2,
+          radius: 10,
+          ...(showArrow && {
+            endArrow: {
+              path: G6.Arrow.triangle(8, 10, 0),
+              fill: strokeColor,
+            },
+          }),
+        },
+      }
+    })
+
+    // 节点过多时采用发散布局，父节点居中
+    if (shouldUseRadialLayout) {
+      const centerX = width / 2
+      const centerY = height / 2
+      const groupNode = nodes.find((item) => item.type === 'GROUP') || nodes[0]
+
+      if (groupNode) {
+        groupNode.x = centerX
+        groupNode.y = centerY
+      }
+
+      const otherNodes = nodes.filter((item) => item.id !== groupNode?.id)
+      const ringSpacing = Math.max(nodeSize * 1.6, 80)
+      const minGap = nodeSize * 1.2
+      let ringIndex = 1
+      let cursor = 0
+      
+      while (cursor < otherNodes.length) {
+        const radius = ringSpacing * ringIndex
+        const circumference = 2 * Math.PI * radius
+        const capacity = Math.max(6, Math.floor(circumference / minGap))
+        const count = Math.min(capacity, otherNodes.length - cursor)
+        const startAngle = ringIndex * 0.35
+        
+        for (let i = 0; i < count; i += 1) {
+          const node = otherNodes[cursor + i]
+          const angle = startAngle + (2 * Math.PI * i) / count
+          node.x = centerX + radius * Math.cos(angle)
+          node.y = centerY + radius * Math.sin(angle)
+        }
+        
+        cursor += count
+        ringIndex += 1
+      }
+    }
+
+    // 高亮关联边的函数
+    const highlightRelatedEdges = (nodeId) => {
+      const relatedEdges = []
+      
+      // 查找所有与该节点相关的边
+      edges.forEach((edge) => {
+        if (edge.source === nodeId || edge.target === nodeId) {
+          relatedEdges.push({ id: edge.id, edgeType: edge.edgeType })
+        }
+      })
+      
+      // 高亮相关的边
+      relatedEdges.forEach((edgeInfo) => {
+        const edgeItem = graph.findById(edgeInfo.id)
+        if (edgeItem) {
+          const showArrow = edgeInfo.edgeType === 'contain'
+          graph.updateItem(edgeItem, {
+            style: {
+              stroke: '#ff4d4f',
+              lineWidth: 4,
+              shadowColor: '#ff4d4f',
+              shadowBlur: 10,
+              radius: 10,
+              ...(showArrow && {
+                endArrow: {
+                  path: G6.Arrow.triangle(10, 12, 0),
+                  fill: '#ff4d4f',
+                },
+              }),
+            },
+          })
+        }
+      })
+      
+      highlightedEdges = relatedEdges
+    }
+
+    // 恢复所有边的原始样式的函数
+    const clearHighlight = () => {
+      edges.forEach((edge) => {
+        const edgeItem = graph.findById(edge.id)
+        if (edgeItem) {
+          const showArrow = edge.edgeType === 'contain'
+          graph.updateItem(edgeItem, {
+            style: {
+              stroke: getEdgeColor(edge.edgeType),
+              lineWidth: 2,
+              shadowColor: null,
+              shadowBlur: 0,
+              radius: 10,
+              ...(showArrow && {
+                endArrow: {
+                  path: G6.Arrow.triangle(8, 10, 0),
+                  fill: getEdgeColor(edge.edgeType),
+                },
+              }),
+            },
+          })
+        }
+      })
+      highlightedEdges = []
+    }
+
+    // 注册右键菜单
+    const menu = new G6.Menu({
+      shouldBegin(evt) {
+        const { item } = evt
+        if (item && item.getType() === 'node') {
+          // 高亮该节点关联的所有边
+          const nodeId = item.getModel().id
+          highlightRelatedEdges(nodeId)
+        }
+        return true
+      },
+      getContent(evt) {
+        const { item } = evt
+        if (!item || item.getType() !== 'node') return ''
+        
+        const model = item.getModel()
+        const nodeType = model.type
+        
+        // 只有 GROUP 类型节点才显示标记和取消标记选项
+        const isGroupNode = nodeType === 'GROUP'
+        
+        return `
+          <div style="padding: 4px 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px; min-width: 180px;">
+            <div class="g6-context-menu-item" data-action="delete-single" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点</div>
+            <div class="g6-context-menu-item" data-action="delete" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">删除当前节点及关联节点</div>
+            ${isGroupNode ? '<div class="g6-context-menu-item" data-action="mark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">标记节点</div>' : ''}
+            ${isGroupNode ? '<div class="g6-context-menu-item" data-action="unmark" style="padding: 8px 16px; cursor: pointer; font-size: 14px; color: #333;">取消标记</div>' : ''}
+          </div>
+        `
+      },
+      handleMenuClick(target, item) {
+        const action = target.getAttribute('data-action')
+        const model = item.getModel()
+        const nodeId = model.id
+        const nodeValue = model.id // 节点的 value 值就是 id
+        
+        switch (action) {
+          case 'delete-single':
+            handleDeleteNodeSingle(nodeId, nodeValue)
+            break
+          case 'delete':
+            handleDeleteNode(nodeId, nodeValue)
+            break
+          case 'mark':
+            handleMarkSample(nodeId, nodeValue)
+            break
+          case 'unmark':
+            handleDeleteSample(nodeId, nodeValue)
+            break
+          default:
+            break
+        }
+      },
+      onHide() {
+        // 菜单隐藏时恢复所有边的原始样式
+        clearHighlight()
+      },
+      offsetX: 10,
+      offsetY: 10,
+      itemTypes: ['node'],
+    })
+
+    const layoutConfig = shouldUseRadialLayout
+      ? { type: 'preset' }
+      : {
+        type: 'dagre',
+        rankdir: 'TB', // 从上到下
+        align: 'UL', // 左上对齐
+        nodesep: 60, // 同层节点间距
+        ranksep: 120, // 层级间距
+        controlPoints: true, // 是否保留布局连接点的控制点
+        sortByCombo: false,
+      }
+
+    // 创建 G6 图实例
+    const graph = new G6.Graph({
+      container: currentContainer,
+      width,
+      height,
+      modes: {
+        default: [
+          'drag-canvas', 
+          'zoom-canvas', 
+          {
+            type: 'drag-node',
+            enableDelegate: false,
+            shouldBegin: () => {
+              // 允许开始拖拽
+              return true
+            },
+            shouldUpdate: (e) => {
+              // 在拖拽过程中检查是否超出边界
+              const { item } = e
+              if (!item) return true
+              
+              const model = item.getModel()
+              const { x, y } = model
+              
+              // 获取节点大小
+              const size = model.size || nodeSize
+              const radius = size / 2
+              
+              // 计算边界（确保节点完全在容器内）
+              const minX = radius
+              const maxX = width - radius
+              const minY = radius
+              const maxY = height - radius
+              
+              // 检查是否在边界内
+              if (x < minX || x > maxX || y < minY || y > maxY) {
+                return false
+              }
+              
+              return true
+            },
+            shouldEnd: (e) => {
+              // 拖拽结束时再次检查并修正位置
+              const { item } = e
+              if (!item) return true
+              
+              const model = item.getModel()
+              let { x, y } = model
+              
+              // 获取节点大小
+              const size = model.size || nodeSize
+              const radius = size / 2
+              
+              // 计算边界（确保节点完全在容器内）
+              const minX = radius
+              const maxX = width - radius
+              const minY = radius
+              const maxY = height - radius
+              
+              // 修正位置，确保在边界内
+              x = Math.max(minX, Math.min(maxX, x))
+              y = Math.max(minY, Math.min(maxY, y))
+              
+              // 更新节点位置
+              graph.updateItem(item, { x, y })
+              
+              return true
+            },
+          },
+        ],
+      },
+      layout: layoutConfig,
+      defaultNode: {
+        size: nodeSize,
+        type: 'circle',
+      },
+      defaultEdge: {
+        type: 'polyline', // 使用折线，更适合树状图
+        style: {
+          radius: 10,
+          offset: 15,
+        },
+      },
+      plugins: [menu],
+      fitView: true,
+      fitViewPadding: [40, 40, 40, 40],
+    })
+
+    // 渲染数据
+    graph.data({ nodes, edges })
+    graph.render()
+
+    // 保存初始布局位置
+    setTimeout(() => {
+      const nodePositions = []
+      graph.getNodes().forEach((node) => {
+        const model = node.getModel()
+        nodePositions.push({
+          id: model.id,
+          x: model.x,
+          y: model.y,
+        })
+      })
+      initialLayoutRef.current = nodePositions
+    }, 100)
+
+    // 添加节点单击事件 - 用于取消高亮
+    graph.on('node:click', () => {
+      // 如果当前有高亮的边，则取消高亮
+      if (highlightedEdges.length > 0) {
+        clearHighlight()
+      }
+    })
+
+    // 添加画布空白处单击事件 - 用于取消高亮
+    graph.on('canvas:click', () => {
+      // 如果当前有高亮的边，则取消高亮
+      if (highlightedEdges.length > 0) {
+        clearHighlight()
+      }
+    })
+
+    // 添加右键菜单项的hover效果
+    graph.on('afterrender', () => {
+      const menuItems = document.querySelectorAll('.g6-context-menu-item')
+      menuItems.forEach((item) => {
+        item.addEventListener('mouseenter', (e) => {
+          e.target.style.backgroundColor = '#f5f5f5'
+        })
+        item.addEventListener('mouseleave', (e) => {
+          e.target.style.backgroundColor = '#fff'
+        })
+      })
+    })
+
+    // 保存图实例引用
+    graphRef.current = graph
+
+    // 监听窗口大小变化
+    const handleResize = () => {
+      if (currentContainer && graph) {
+        const newWidth = currentContainer.scrollWidth || window.innerWidth
+        const newHeight = isFullscreen ? window.innerHeight - 100 : 600
+        graph.changeSize(newWidth, newHeight)
+        graph.fitView(40)
+      }
+    }
+    window.addEventListener('resize', handleResize)
+
+    // 返回清理函数
+    return () => {
+      window.removeEventListener('resize', handleResize)
+    }
+  }
+
+  return (
+    <>
+      <div style={{ padding: '24px', background: '#f0f2f5', minHeight: '100vh' }}>
+        <Card
+          title={
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <Button
+                type="text"
+                icon={<ArrowLeftOutlined />}
+                onClick={handleBack}
+                style={{ marginLeft: '-8px' }}
+              />
+              <span style={{ fontSize: '18px', fontWeight: '600' }}>图数据详情</span>
+            </div>
+          }
+          bordered={false}
+          style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
+          <Spin spinning={loading}>
+            {detailData && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                {/* 基本信息卡片 */}
+                <Card 
+                  type="inner" 
+                  title={<span style={{ fontSize: '16px', fontWeight: '600' }}>基本信息</span>} 
+                  bordered={false}
+                  style={{ background: '#fafafa' }}>
+                  <Row gutter={[24, 16]}>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>团id</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.clusterId || clusterId}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>图配置服务编号</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.graphServiceNo || configId}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>图配置最新描述</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.configDescription || '-'}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>创建时间</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.createdAt || '-'}
+                        </div>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ color: '#999', fontSize: '14px' }}>更新时间</div>
+                        <div style={{ fontSize: '16px', fontWeight: '500', color: '#333' }}>
+                          {detailData.updatedAt || '-'}
+                        </div>
+                      </div>
+                    </Col>
+                  </Row>
+                </Card>
+
+                {/* 关联介质总数 */}
+                <Card 
+                  type="inner" 
+                  title={
+                    <span style={{ fontSize: '16px', fontWeight: '600' }}>
+                      关联介质总数: <span style={{ color: '#1890ff' }}>{detailData.relatedLeafNodesCount || 0}</span>个
+                    </span>
+                  } 
+                  bordered={false}
+                  style={{ background: '#fafafa' }}>
+                  {renderAttributesTable()}
+                </Card>
+
+                {/* 关联介质图 */}
+                <Card 
+                  type="inner" 
+                  title={
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ fontSize: '16px', fontWeight: '600' }}>关联介质图</span>
+                        {useMockData && (
+                          <span style={{ 
+                            fontSize: '12px', 
+                            color: '#fff',
+                            background: '#ff4d4f',
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            fontWeight: 'normal'
+                          }}>
+                            {`Mock数据模式(${MOCK_MEDIUM_COUNT}介质节点)`}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Button
+                          type={useMockData ? 'primary' : 'default'}
+                          onClick={() => setUseMockData(!useMockData)}
+                          style={{ fontSize: '14px' }}>
+                        {useMockData ? '切换真实数据' : `测试性能(${MOCK_MEDIUM_COUNT}介质节点)`}
+                        </Button>
+                        {detailData?.nodes && detailData?.edges && (
+                          <>
+                            <Button
+                              type="text"
+                              icon={<ReloadOutlined />}
+                              onClick={handleResetLayout}
+                              style={{ fontSize: '14px', color: '#52c41a' }}>
+                              重置布局
+                            </Button>
+                            <Button
+                              type="text"
+                              icon={<FullscreenOutlined />}
+                              onClick={toggleFullscreen}
+                              style={{ fontSize: '14px', color: '#1890ff' }}>
+                              全屏
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  } 
+                  bordered={false}
+                  style={{ background: '#fafafa' }}>
+                  {detailData?.nodes && detailData?.edges ? (
+                    <div
+                      style={{ 
+                        position: 'relative',
+                        width: '100%', 
+                        height: '600px',
+                        border: '1px solid #e8e8e8',
+                        borderRadius: '4px',
+                        background: '#fff',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                        overflow: 'hidden',
+                      }}>
+                      <div
+                        ref={containerRef}
+                        style={{ 
+                          width: '100%',
+                          height: '100%',
+                        }}
+                      />
+                      {renderEdgeLegend()}
+                    </div>
+                  ) : (
+                    <div style={{ 
+                      padding: '60px', 
+                      textAlign: 'center', 
+                      color: '#999',
+                      background: '#fff',
+                      borderRadius: '4px',
+                      border: '1px dashed #d9d9d9'
+                    }}>
+                      暂无图数据
+                    </div>
+                  )}
+                </Card>
+              </div>
+            )}
+          </Spin>
+        </Card>
+      </div>
+
+      {/* 全屏模式 */}
+      {isFullscreen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 999,
+            background: '#fff',
+            display: 'flex',
+            flexDirection: 'column',
+          }}>
+          {/* 全屏工具栏 */}
+          <div
+            style={{
+              height: '60px',
+              borderBottom: '1px solid #e8e8e8',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '0 24px',
+              background: '#fff',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: '18px', fontWeight: '600', color: '#333' }}>
+                关联介质图 - 全屏模式
+              </span>
+              {useMockData && (
+                <span style={{ 
+                  fontSize: '12px', 
+                  color: '#fff',
+                  background: '#ff4d4f',
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  fontWeight: 'normal'
+                }}>
+                  {`Mock数据模式(${MOCK_MEDIUM_COUNT}介质节点)`}
+                </span>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <Button
+                type={useMockData ? 'primary' : 'default'}
+                onClick={() => setUseMockData(!useMockData)}
+                style={{ fontSize: '14px' }}>
+                {useMockData ? '切换真实数据' : `测试性能(${MOCK_MEDIUM_COUNT}介质节点)`}
+              </Button>
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={handleResetLayout}
+                style={{ fontSize: '14px' }}>
+                重置布局
+              </Button>
+              <Button
+                type="primary"
+                icon={<FullscreenExitOutlined />}
+                onClick={toggleFullscreen}
+                style={{ fontSize: '14px' }}>
+                退出全屏 (ESC)
+              </Button>
+            </div>
+          </div>
+
+          {/* 全屏图容器 */}
+          <div
+            style={{
+              flex: 1,
+              padding: '20px',
+              overflow: 'hidden',
+              background: '#fafafa',
+            }}>
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+                background: '#fff',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                overflow: 'hidden',
+              }}>
+              <div
+                ref={fullscreenContainerRef}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                }}
+              />
+              {renderEdgeLegend()}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 标记节点弹窗 */}
+      <Modal
+        title="标记样本节点"
+        open={markModalVisible}
+        onOk={handleConfirmMark}
+        onCancel={handleCancelMark}
+        okText="确定"
+        cancelText="取消"
+        width={500}
+        zIndex={1000}
+        maskStyle={{ zIndex: 1000 }}>
+        <Form
+          form={markForm}
+          layout="vertical"
+          style={{ marginTop: '20px' }}>
+          <Form.Item
+            label="节点ID"
+            style={{ marginBottom: '16px' }}>
+            <span style={{ color: '#666' }}>{currentNodeId}</span>
+          </Form.Item>
+          <Form.Item
+            name="labels"
+            label="选择标签"
+            rules={[{ required: true, message: '请选择标签' }]}
+            style={{ marginBottom: '16px' }}>
+            <Select
+              mode="multiple"
+              placeholder="请选择需要标记的标签（可多选）"
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              options={labelList.map((label) => {
+                const name = label.name || label
+                const desc = label.desc
+                return {
+                  label: desc ? `${name}(${desc})` : name,
+                  value: name,
+                }
+              })}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* 取消标记弹窗 */}
+      <Modal
+        title="取消样本标记"
+        open={unmarkModalVisible}
+        onOk={handleConfirmUnmark}
+        onCancel={handleCancelUnmark}
+        okText="确定"
+        cancelText="取消"
+        width={500}
+        zIndex={1000}
+        maskStyle={{ zIndex: 1000 }}>
+        <Form
+          form={unmarkForm}
+          layout="vertical"
+          style={{ marginTop: '20px' }}>
+          <Form.Item
+            label="节点ID"
+            style={{ marginBottom: '16px' }}>
+            <span style={{ color: '#666' }}>{currentNodeId}</span>
+          </Form.Item>
+          <Form.Item
+            name="labels"
+            label="选择要取消的标签"
+            rules={[{ required: true, message: '请选择要取消的标签' }]}
+            style={{ marginBottom: '16px' }}>
+            <Select
+              mode="multiple"
+              placeholder="请选择要取消标记的标签（可多选）"
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              options={labelList.map((label) => {
+                const name = label.name || label
+                const desc = label.desc
+                return {
+                  label: desc ? `${name}(${desc})` : name,
+                  value: name,
+                }
+              })}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </>
+  )
+}

@@ -157,12 +157,14 @@ const Details = (props) => {
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
+  const [formGraphConfig] = Form.useForm() // 推送图配置服务
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
     editableKeysQmq: [],
     editableKeysEmail: [],
     editableKeysCounter: [],
+    editableKeysGraphConfig: [],
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
@@ -176,6 +178,7 @@ const Details = (props) => {
       dataSourceMerchant,
       dataSourceWorkOrder,
       dataSourceAutoMatic = [],
+      dataSourceGraphConfig = [],
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -207,6 +210,9 @@ const Details = (props) => {
     }
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
+    }
+    if (dataSourceGraphConfig.length > 0) {
+      arr.push('PUSH_GRAPH_CONFIG')
     }
     return arr
   })
@@ -356,6 +362,9 @@ const Details = (props) => {
     // 自动定性且录黑服务
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
+    }
+    if (actionsType.includes('PUSH_GRAPH_CONFIG')) {
+      await formGraphConfig.validateFields()
     }
     const andOrData = await andOrRef.current.getData()
     if (Array.isArray(values?.epNos)) {
@@ -657,6 +666,7 @@ const Details = (props) => {
                   formAutoMatic={formAutoMatic}
                   formMerchat={formMerchat}
                   formWorkOrder={formWorkOrder}
+                  formGraphConfig={formGraphConfig}
                 />
               </FormItem> */}
               <FormItem label="Action配置编号:" name="pushActionCodes">

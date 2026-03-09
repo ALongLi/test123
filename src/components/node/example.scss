@@ -1,0 +1,87 @@
+.flow-node-editor-example {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f0f2f5;
+  overflow: hidden;
+
+  .page-header {
+    padding: 24px 24px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e8e8e8;
+
+    h2 {
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 0;
+      color: #595959;
+    }
+  }
+
+  .usage-card {
+    margin: 16px 24px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+
+    ul {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+
+      li {
+        line-height: 1.8;
+        color: #595959;
+      }
+    }
+
+    .ant-divider-vertical {
+      margin: 0 12px;
+    }
+  }
+
+  .flow-editor-wrapper {
+    flex: 1;
+    margin: 0 24px 16px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .footer-tips {
+    padding: 12px 24px;
+    background: #fff;
+    border-top: 1px solid #e8e8e8;
+    text-align: center;
+  }
+
+  // 响应式
+  @media (max-width: 768px) {
+    .page-header,
+    .usage-card,
+    .flow-editor-wrapper {
+      margin-left: 12px;
+      margin-right: 12px;
+    }
+
+    .page-header {
+      padding: 16px 12px 12px;
+
+      h2 {
+        font-size: 20px;
+      }
+    }
+
+    .usage-card {
+      .ant-card-body {
+        padding: 12px;
+      }
+
+      ul li {
+        font-size: 13px;
+      }
+    }
+  }
+}
+

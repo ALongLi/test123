@@ -36,6 +36,7 @@
         sim: 'http://risk.simulation.backend.fat78.qa.nt.ctripcorp.com',
         'nse-sim': 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com',
         dataproxy: 'http://rsk-proxy.fat78.qa.nt.ctripcorp.com',
+        graphAdmin: 'http://rsk.graph.admin.fat78.qa.nt.ctripcorp.com',
         default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
       }
       for (const key in DOMAIN_MAP_DATA) {
@@ -50,18 +51,18 @@
       var port = window.location.port
       if (/\d+/.test(port)) {
         // // 本地调生产环境
-        window.SITE_ENV = { env: 'pro', AppID: '100040417' }
-        window.DOMAIN_MAP = {
-          monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
-          'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
-          'access-manage': 'http://tac.web.risk.ctripcorp.com',
-          old: 'http://configs.background.risk.ctripcorp.com',
-          'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
-          bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
-          slef: 'http://nse.risk.ctripcorp.com',
-          clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-          default: 'http://nseconfig.backend.risk.ctripcorp.com',
-        }
+        // window.SITE_ENV = { env: 'pro', AppID: '100040417' }
+        // window.DOMAIN_MAP = {
+        //   monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
+        //   'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
+        //   'access-manage': 'http://tac.web.risk.ctripcorp.com',
+        //   old: 'http://configs.background.risk.ctripcorp.com',
+        //   'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
+        //   bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
+        //   slef: 'http://nse.risk.ctripcorp.com',
+        //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+        //   default: 'http://nseconfig.backend.risk.ctripcorp.com',
+        // }
         // // 本地调租户环境
         // window.DOMAIN_MAP = {
         //   monitor: 'http://rsk.monitor.fat4058.qa.nt.ctripcorp.com',
