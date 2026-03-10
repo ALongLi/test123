@@ -325,6 +325,28 @@ export default function Index() {
   useEffect(() => {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
+
+  useEffect(() => {
+    const type = querystring('type', location.href) || ''
+    const shouldIntercept =
+      ['edit', 'copy', 'add'].includes(type) && /detailsView|details/i.test(uselocation.pathname)
+
+    if (!shouldIntercept) {
+      return
+    }
+
+    const beforeUnload = (e) => {
+      const confirmationMessage = '你确定离开此页面吗?'
+      e.preventDefault()
+      ;(e || window.event).returnValue = confirmationMessage
+      return confirmationMessage
+    }
+
+    window.addEventListener('beforeunload', beforeUnload)
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload)
+    }
+  }, [uselocation.pathname, uselocation.search])
   function trimUrl(url) {
     // 使用 URL 对象解析传入的 URL 字符串
     const parsedUrl = new URL(url)
