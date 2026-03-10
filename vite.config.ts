@@ -38,19 +38,23 @@ function ensureNonEmptyCssPlugin(): import('vite').Plugin {
 
 /**
  * 修正 CSS 中 url() 的路径：构建产物里 CSS 在 assets/css/，字体等资源在 assets/ttf/ 等，
- * 默认生成的相对路径会变成 assets/css/ttf/... 导致 404，这里统一改为 ../ttf/ 等，使请求指向 assets/ttf/。
- * （renderBuiltUrl 对 CSS 内 url() 可能不生效，故在 generateBundle 里直接改 CSS 内容。）
+ * 默认会变成 assets/css/ttf/... 导致 404。需处理两种格式：
+ * 1) 相对路径 url(ttf/xxx) → url(../ttf/xxx)
+ * 2) 带 base 的绝对路径 .../assets/css/ttf/... → .../assets/ttf/...（Vite 会按 CSS 位置算路径再拼 base）
  */
 function fixCssAssetUrlPlugin(): import('vite').Plugin {
-  const ASSET_DIR = /url\((['"]?)(\.\/)?(ttf|woff2|woff|eot|otf|svg|png|jpe?g|gif|ico)\//gi
+  const RELATIVE_ASSET = /url\((['"]?)(\.\/)?(ttf|woff2|woff|eot|otf|svg|png|jpe?g|gif|ico)\//gi
+  const ABSOLUTE_WRONG_PATH = /assets\/css\/(ttf|woff2|woff|eot|otf|svg|png|jpe?g|gif|ico)\//gi
   return {
     name: 'fix-css-asset-url',
     apply: 'build',
     generateBundle(_, bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>) {
       for (const output of Object.values(bundle)) {
-        if (output.type === 'asset' && output.fileName?.endsWith('.css') && typeof output.source === 'string') {
-          output.source = output.source.replace(ASSET_DIR, (_, quote, _dotSlash, dir) => `url(${quote || ''}../${dir}/`)
-        }
+        if (output.type !== 'asset' || !output.fileName?.endsWith('.css') || typeof output.source !== 'string') continue
+        let css = output.source
+        css = css.replace(RELATIVE_ASSET, (_, quote, _d, dir) => `url(${quote || ''}../${dir}/`)
+        css = css.replace(ABSOLUTE_WRONG_PATH, 'assets/$1/')
+        output.source = css
       }
     },
   }
