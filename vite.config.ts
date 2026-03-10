@@ -25,9 +25,31 @@ function ensureNonEmptyCssPlugin(): import('vite').Plugin {
         if (output.type === 'asset' && output.fileName?.endsWith('.css')) {
           const source = output.source
           // Rollup 的 asset.source 类型是 string | Uint8Array，CSS 实际是 string
-          if (typeof source === 'string' && !source.trim()) {
-            output.source = '/* empty */'
+          if (typeof source === 'string') {
+            if (!source.trim()) {
+              output.source = '/* empty */'
+            }
           }
+        }
+      }
+    },
+  }
+}
+
+/**
+ * 修正 CSS 中 url() 的路径：构建产物里 CSS 在 assets/css/，字体等资源在 assets/ttf/ 等，
+ * 默认生成的相对路径会变成 assets/css/ttf/... 导致 404，这里统一改为 ../ttf/ 等，使请求指向 assets/ttf/。
+ * （renderBuiltUrl 对 CSS 内 url() 可能不生效，故在 generateBundle 里直接改 CSS 内容。）
+ */
+function fixCssAssetUrlPlugin(): import('vite').Plugin {
+  const ASSET_DIR = /url\((['"]?)(\.\/)?(ttf|woff2|woff|eot|otf|svg|png|jpe?g|gif|ico)\//gi
+  return {
+    name: 'fix-css-asset-url',
+    apply: 'build',
+    generateBundle(_, bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>) {
+      for (const output of Object.values(bundle)) {
+        if (output.type === 'asset' && output.fileName?.endsWith('.css') && typeof output.source === 'string') {
+          output.source = output.source.replace(ASSET_DIR, (_, quote, _dotSlash, dir) => `url(${quote || ''}../${dir}/`)
         }
       }
     },
@@ -115,6 +137,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       // },
 
       // zipPlugin(),
+      fixCssAssetUrlPlugin(),
     ],
     esbuild: {
       pure: ['debugger'],
@@ -123,17 +146,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
     },
     build: {
       sourcemap: false,
-      // 让 CSS 中 url() 引用的资源（如字体）使用相对路径指向 assets/[ext]/，避免请求到 assets/css/ttf/ 导致 CDN 404
-      // @ts-expect-error Vite
-      experimental: {
-        renderBuiltUrl(filename: string, { hostType }: { hostType: string }) {
-          const ASSETS_PREFIX = 'assets/'
-          if (hostType === 'css' && filename.startsWith(ASSETS_PREFIX)) {
-            return `../${filename.slice(ASSETS_PREFIX.length)}`
-          }
-          return undefined
-        },
-      },
       rollupOptions: {
         output: {
           chunkFileNames: 'assets/js/[name]-[hash].js',
