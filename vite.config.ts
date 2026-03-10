@@ -123,6 +123,17 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
     },
     build: {
       sourcemap: false,
+      // 让 CSS 中 url() 引用的资源（如字体）使用相对路径指向 assets/[ext]/，避免请求到 assets/css/ttf/ 导致 CDN 404
+      // @ts-expect-error Vite
+      experimental: {
+        renderBuiltUrl(filename: string, { hostType }: { hostType: string }) {
+          const ASSETS_PREFIX = 'assets/'
+          if (hostType === 'css' && filename.startsWith(ASSETS_PREFIX)) {
+            return `../${filename.slice(ASSETS_PREFIX.length)}`
+          }
+          return undefined
+        },
+      },
       rollupOptions: {
         output: {
           chunkFileNames: 'assets/js/[name]-[hash].js',
