@@ -1,7 +1,9 @@
-import { Button, Card, Col, Form, message, Row, Space } from 'antd'
+import { Button, Card, Col, Form, message, Row, Space, Tooltip } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import React, { useRef, useState } from 'react'
 import ProForm, {
   ModalForm,
+  ProFormRadio,
   ProFormSelect,
   ProFormText,
   ProFormTextArea,
@@ -31,6 +33,8 @@ const placeholderText = `参数名1:参数描述1
 参数名3:参数描述3
 一行代表一个参数，换行代表第二个参数
 `
+
+const isRiskLabelTenant = window.tenantAndDomain?.rsk_tenant_id === 'risklabel'
 
 export default function Detail(props) {
   const { details, goto, type, roles } = props
@@ -261,6 +265,7 @@ export default function Detail(props) {
       ...values,
     }
     if (type == 'copy' || type == 'add') delete params.id
+    if (!isRiskLabelTenant) delete params.external
     const { inputParams, outputParams } = params || {}
     if (!hasDuplicateFieldNames(inputParams, outputParams)) {
       return message.error('入参和出参不能有重复字段')
@@ -310,6 +315,7 @@ export default function Detail(props) {
           ...details,
           version: details.version || '',
           name: type === 'copy' ? `${details.name}_copy` : details?.name,
+          ...(isRiskLabelTenant && { external: details?.external ?? false }),
           // comment: '',
         }}>
         <Card title="基础信息">
@@ -335,6 +341,28 @@ export default function Detail(props) {
                 rules={[{ required: true, message: '请输入实时宽表描述' }]}
               />
             </Col>
+
+            {isRiskLabelTenant && (
+              <Col span={24}>
+                <ProFormRadio.Group
+                  name="external"
+                  label={
+                    <span>
+                      是否对外
+                      <Tooltip title="供风控外部人员对实时宽表数据进行录入和查看">
+                        <QuestionCircleOutlined style={{ marginLeft: 4 }} />
+                      </Tooltip>
+                    </span>
+                  }
+                  options={[
+                    { label: '是', value: true },
+                    { label: '否', value: false },
+                  ]}
+                  initialValue={false}
+                  rules={[{ required: true, message: '请选择是否对外' }]}
+                />
+              </Col>
+            )}
 
             <Col span={24}>
               <ProFormTextArea
