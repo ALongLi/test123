@@ -9,6 +9,7 @@ import {
   DeploymentUnitOutlined,
   FunctionOutlined,
   GatewayOutlined,
+  InteractionOutlined,
   MenuOutlined,
   RobotOutlined,
   SendOutlined,
@@ -850,7 +851,7 @@ const nseRouteList = [
         key: 'data-product',
         role: ['P00000026'],
         children: [
-         
+
           {
             path: 'decision-table',
             label: '决策表管理',
@@ -1166,7 +1167,7 @@ const nseRouteList = [
         key: 'graph-config-service',
         role: ['P00000068'],
         children: [
-         
+
           {
             path: 'graph-config-service/definition',
             label: '图配置定义',
@@ -1213,7 +1214,7 @@ const nseRouteList = [
             role: ['M00000136'],
             element: lazyLoad(() => import('@/pages/graphConfig-log')),
           },
-         
+
         ],
       },
       {

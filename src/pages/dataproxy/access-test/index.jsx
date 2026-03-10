@@ -13,7 +13,7 @@ import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
-import { configList } from '@/services/dataproxy'
+import { batchDeleteConfig, configList, enableConfig } from '@/services/dataproxy'
 
 function Index(props) {
   const { goto } = props
@@ -97,31 +97,31 @@ function Index(props) {
         <a
           id="btnDetail"
           key="btnDetail"
-          href={`/dataproxy/access/test/detail?type=edit&ruleNo=${record.funcName}`}
+          href={`/dataproxy/access/test/detail?type=edit&ruleNo=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           接入契约
         </a>,
         <a
-          id="btnDetail"
-          key="btnDetail"
-          href={`/dataproxy/access/test/account-info?ruleNo=${record.funcName}`}
+          id="account-info"
+          key="account-info"
+          href={`/dataproxy/access/test/account-info?ruleNo=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           账号信息
         </a>,
         <a
-          id="btnDetail"
-          key="btnDetail"
-          href={`/dataproxy/access/test/security-config?ruleNo=${record.funcName}`}
+          id="security-config"
+          key="security-config"
+          href={`/dataproxy/access/test/security-config?ruleNo=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           安全配置
         </a>,
         <a
-          id="btnDetail"
-          key="btnDetail"
-          href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
+          id="server-test"
+          key="server-test"
+          href={`/feature-manage/func/detailsView?ruleNo=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           服务测试
@@ -167,10 +167,10 @@ function Index(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = async (val) => {
-    let res = await enableFeatureFunction({
+    let res = await enableConfig({
       ...val,
-      enable: batchType === 'online' ? true : false,
-      funcNames: selectedRowKeys,
+      isEnable: batchType === 'online' ? true : false,
+      configIds: selectedRowKeys,
     })
     if (res.code === '0') {
       message.success(res.message)
@@ -196,8 +196,8 @@ function Index(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let res = await deleteFeatureFunction({
-          funcNames: selectedRowKeys,
+        let res = await batchDeleteConfig({
+          configIds: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res.message || '删除成功')
@@ -230,7 +230,7 @@ function Index(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="serviceId"
+        rowKey="configId"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -331,19 +331,19 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953'])) {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchPulish"
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待验证清单
-                </Button>,
-              ]
-            )
-          }
+          // if (isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953'])) {
+          //   arr.push(
+          //     ...[
+          //       <Button
+          //         id="btnBatchPulish"
+          //         key="add"
+          //         disabled={selectedRowKeys.length === 0}
+          //         onClick={handleBatchAddRelease}>
+          //         批量添加到待验证清单
+          //       </Button>,
+          //     ]
+          //   )
+          // }
           if (isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600'])) {
             arr.push(
               <Button

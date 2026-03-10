@@ -64,18 +64,18 @@ export function batchDeleteConfig(data) {
 }
 
 // 获得编号列表
-export function getConfigIds(param) {
+export function getConfigIds(params) {
   return get({
     url: 'config/getConfigIds',
-    param,
+    params,
     urlType: 'dataproxy',
   })
 }
 
 // 获取代理配置
-export function getConfig(configId) {
+export function getConfigDetail(configId) {
   return get({
-    url: `config/get/${configId}`,
+    url: `config/detail/${configId}`,
     urlType: 'dataproxy',
   })
 }
@@ -95,5 +95,224 @@ export function deleteConfig(configId) {
     url: `config/delete/${configId}`,
     urlType: 'dataproxy',
     showMsg: 'msg',
+  })
+}
+
+// ---------------- Timeout Config API ----------------
+
+// 保存超时配置（新建/编辑）
+export function saveTimeoutConfig(data) {
+  return post({
+    url: 'timeout/config/save',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 发布超时配置
+export function publishTimeoutConfig(serviceId, configId, comment) {
+  return post({
+    url: 'timeout/config/publish',
+    params: { serviceId, configId, comment },
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 超时配置列表
+export function timeoutConfigList(serviceId, data) {
+  return post({
+    url: 'timeout/config/list',
+    params: { serviceId },
+    data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 超时配置历史列表
+export function timeoutConfigHistoryList(serviceId, configId) {
+  return post({
+    url: 'timeout/config/history/list',
+    params: { serviceId, configId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 启用/禁用超时配置
+export function enableTimeoutConfig(serviceId, data) {
+  return post({
+    url: 'timeout/config/enable',
+    params: { serviceId },
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 获得超时配置编号列表
+export function getTimeoutConfigIds(serviceId) {
+  return get({
+    url: 'timeout/config/getConfigIds',
+    params: { serviceId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 获取超时配置
+export function getTimeoutConfig(serviceId, configId) {
+  return get({
+    url: `timeout/config/get/${configId}`,
+    params: { serviceId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 获取超时配置的历史版本
+export function getTimeoutConfigHistory(serviceId, configId, version) {
+  return get({
+    url: `timeout/config/get/${configId}/${version}`,
+    params: { serviceId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 删除超时配置
+export function deleteTimeoutConfig(serviceId, configId) {
+  return service({
+    method: 'DELETE',
+    url: `timeout/config/delete/${configId}`,
+    params: { serviceId },
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// ---------------- Rate Limit Config API ----------------
+
+// 保存限流配置（新建/编辑）
+export function saveRateLimitConfig(data) {
+  return post({
+    url: 'rateLimit/config/save',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 发布限流配置
+export function publishRateLimitConfig(serviceId, configId, comment) {
+  return post({
+    url: 'rateLimit/config/publish',
+    params: { serviceId, configId, comment },
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 限流配置列表
+export function rateLimitConfigList(serviceId, data) {
+  return post({
+    url: 'rateLimit/config/list',
+    params: { serviceId },
+    data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 限流配置历史列表
+export function rateLimitConfigHistoryList(serviceId, configId) {
+  return post({
+    url: 'rateLimit/config/history/list',
+    params: { serviceId, configId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 启用/禁用限流配置
+export function enableRateLimitConfig(serviceId, data) {
+  return post({
+    url: 'rateLimit/config/enable',
+    params: { serviceId },
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 获得限流配置编号列表
+export function getRateLimitConfigIds(serviceId) {
+  return get({
+    url: 'rateLimit/config/getConfigIds',
+    params: { serviceId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 获取限流配置
+export function getRateLimitConfig(serviceId, configId) {
+  return get({
+    url: `rateLimit/config/get/${configId}`,
+    params: { serviceId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 获取限流配置的历史版本
+export function getRateLimitConfigHistory(serviceId, configId, version) {
+  return get({
+    url: `rateLimit/config/get/${configId}/${version}`,
+    params: { serviceId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 删除限流配置
+export function deleteRateLimitConfig(serviceId, configId) {
+  return service({
+    method: 'DELETE',
+    url: `rateLimit/config/delete/${configId}`,
+    params: { serviceId },
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// ---------------- Service Invocation Monitor API ----------------
+
+// 详情页刷新：查询统计明细列表
+export function queryStats(data) {
+  return post({
+    url: 'monitor/invocation/stats/query',
+    data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 保存服务监控告警配置（覆盖保存）
+export function saveNotificationConfig(data) {
+  return post({
+    url: 'monitor/invocation/notification/save',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 列表页：查询近24小时服务详情列表（告警配置不返回）
+export function getServiceOverviewList(data) {
+  return post({
+    url: 'monitor/invocation/list',
+    data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 详情页：查询单个服务详情（含告警配置）
+export function getServiceDetails(data) {
+  return post({
+    url: 'monitor/invocation/details',
+    data,
+    urlType: 'dataproxy',
   })
 }

@@ -15,7 +15,8 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { saveAccessGroup } from '@/services/userGroup'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
-import { saveConfig } from '@/services/dataproxy'
+import { getConfig, getConfigDetail, saveConfig } from '@/services/dataproxy'
+import { useAsyncEffect } from 'ahooks'
 
 const layout = {
   labelCol: {
@@ -39,11 +40,24 @@ function Detail({ goto, query }) {
   let location = useLocation()
   const formRef = useRef()
 
-  const { type } = query
+  const { type, ruleNo, ruleVersion } = query
 
   const webSite = useSelector(({ common }) => common?.webSite)
 
   const [details, setDetails] = useState(() => location?.state || {})
+
+  useAsyncEffect(async () => {
+    if (ruleNo) {
+      let { body } = await getConfigDetail(ruleNo)
+      debugger
+      setDetails({
+        ...body,
+      })
+      formRef.current.setFieldsValue({
+        ...body,
+      })
+    }
+  }, [])
   console.log('details', details)
 
   /**
@@ -148,8 +162,8 @@ function Detail({ goto, query }) {
                     <>
                       <Col span={24}>
                         <ProFormText
-                          name="namespace"
-                          label="namespace"
+                          name="nameSpace"
+                          label="nameSpace"
                           placeholder="请输入"
                           rules={[{ required: true, message: '请输入' }]}
                           disabled={type === 'edit'}
@@ -171,8 +185,8 @@ function Detail({ goto, query }) {
                     <>
                       <Col span={24}>
                         <ProFormText
-                          name="interfacename"
-                          label="interfacename"
+                          name="interfaceName"
+                          label="interfaceName"
                           placeholder="请输入"
                           rules={[{ required: true, message: '请输入' }]}
                         />
@@ -187,8 +201,8 @@ function Detail({ goto, query }) {
                     <>
                       <Col span={24}>
                         <ProFormSelect
-                          name="requesttype"
-                          label="requesttype"
+                          name="requestType"
+                          label="requestType"
                           placeholder="请选择"
                           options={[
                             {
@@ -233,7 +247,7 @@ function Detail({ goto, query }) {
             <Col span={24}>
               <ProForm.Item
                 label="服务接入"
-                name="requestscript"
+                name="requestScript"
                 rules={[{ required: true, message: '请输入实现逻辑' }]}
                 // {...scriptLayout}
                 wrapperCol={{
@@ -252,7 +266,7 @@ function Detail({ goto, query }) {
             <Col span={24}>
               <ProForm.Item
                 label="服务返回"
-                name="responsescript"
+                name="responseScript"
                 rules={[{ required: true, message: '请输入实现逻辑' }]}
                 // {...scriptLayout}
                 wrapperCol={{
