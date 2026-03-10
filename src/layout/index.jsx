@@ -22,12 +22,13 @@ import {
   Select,
   Space,
 } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Link,
   matchRoutes,
   Outlet,
+  useBlocker,
   useLocation,
   useNavigate,
   useRouteLoaderData,
@@ -326,17 +327,42 @@ export default function Index() {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
 
-  useEffect(() => {
+  const shouldIntercept = useMemo(() => {
     const type = querystring('type', location.href) || ''
-    const shouldIntercept =
-      ['edit', 'copy', 'add'].includes(type) && /detailsView|details/i.test(uselocation.pathname)
+    const isDetailPage = /detailsView|details/i.test(uselocation.pathname)
+    return ['edit', 'copy', 'add'].includes(type) && isDetailPage
+  }, [uselocation.pathname, uselocation.search])
 
+  const confirmOpenRef = useRef(false)
+  const blocker = useBlocker(shouldIntercept)
+  useEffect(() => {
+    if (blocker.state !== 'blocked' || confirmOpenRef.current) {
+      return
+    }
+
+    confirmOpenRef.current = true
+    Modal.confirm({
+      title: '当前有未保存的信息，是否确认退出?',
+      okText: '确认退出',
+      cancelText: '返回修改',
+      onOk: () => {
+        confirmOpenRef.current = false
+        blocker.proceed()
+      },
+      onCancel: () => {
+        confirmOpenRef.current = false
+        blocker.reset()
+      },
+    })
+  }, [blocker.state])
+
+  useEffect(() => {
     if (!shouldIntercept) {
       return
     }
 
     const beforeUnload = (e) => {
-      const confirmationMessage = '你确定离开此页面吗?'
+      const confirmationMessage = '当前有未保存的信息，是否确认退出?'
       e.preventDefault()
       ;(e || window.event).returnValue = confirmationMessage
       return confirmationMessage
@@ -346,7 +372,7 @@ export default function Index() {
     return () => {
       window.removeEventListener('beforeunload', beforeUnload)
     }
-  }, [uselocation.pathname, uselocation.search])
+  }, [shouldIntercept])
   function trimUrl(url) {
     // 使用 URL 对象解析传入的 URL 字符串
     const parsedUrl = new URL(url)
