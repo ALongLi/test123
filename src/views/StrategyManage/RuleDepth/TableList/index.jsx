@@ -201,7 +201,7 @@ function TableList(props) {
     },
     {
       title: '关联接入点',
-      dataIndex: 'epNos',
+      dataIndex: 'relatedEpNos',
       valueType: 'select',
       fieldProps: {
         showSearch: true,
@@ -217,7 +217,7 @@ function TableList(props) {
     },
     {
       title: '关联接入点',
-      dataIndex: 'epNos',
+      dataIndex: 'relatedEpNos',
       hideInSearch: true,
       //  ellipsis: true,
     },
