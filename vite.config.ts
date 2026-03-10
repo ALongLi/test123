@@ -25,11 +25,38 @@ function ensureNonEmptyCssPlugin(): import('vite').Plugin {
         if (output.type === 'asset' && output.fileName?.endsWith('.css')) {
           const source = output.source
           // Rollup 的 asset.source 类型是 string | Uint8Array，CSS 实际是 string
-          if (typeof source === 'string' && !source.trim()) {
-            output.source = '/* empty */'
+          if (typeof source === 'string') {
+            if (!source.trim()) {
+              output.source = '/* empty */'
+            }
           }
         }
       }
+    },
+  }
+}
+
+/** 构建结束后修正 dist 下所有 CSS：url(ttf/xxx) → url(../ttf/xxx)，避免请求到 assets/css/ttf/ 导致 404 */
+function fixCssAssetUrlPlugin(): import('vite').Plugin {
+  const re = /url\((['"]?)(\.\/)?(ttf|woff2|woff|eot|otf|svg|png|jpe?g|gif|ico)\//gi
+  return {
+    name: 'fix-css-asset-url',
+    apply: 'build',
+    writeBundle(options: { dir?: string }) {
+      const dir = options.dir
+      if (!dir) return
+      const walk = (p: string) => {
+        for (const e of fs.readdirSync(p, { withFileTypes: true })) {
+          const full = path.join(p, e.name)
+          if (e.isDirectory()) walk(full)
+          else if (e.name.endsWith('.css')) {
+            const s = fs.readFileSync(full, 'utf8')
+            const next = s.replace(re, (_, q, _d, ext) => `url(${q || ''}../${ext}/`)
+            if (next !== s) fs.writeFileSync(full, next, 'utf8')
+          }
+        }
+      }
+      walk(dir)
     },
   }
 }
@@ -115,6 +142,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       // },
 
       // zipPlugin(),
+      fixCssAssetUrlPlugin(),
     ],
     esbuild: {
       pure: ['debugger'],

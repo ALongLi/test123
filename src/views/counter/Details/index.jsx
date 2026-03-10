@@ -557,7 +557,7 @@ const Details = (props) => {
                   </FormItem>
 
                   <Tooltip title="主客体多值拆分推送方式细节描述">
-                    <a href="http://conf.ctripcorp.com/x/ZfIgSg" target="_blank" rel="noreferrer">
+                    <a href="https://trip.larkenterprise.com/wiki/VMb9wPPUai9Nthk2UdGcjWGrnyg" target="_blank" rel="noreferrer">
                       帮助文档
                     </a>
                   </Tooltip>
