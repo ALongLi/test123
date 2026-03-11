@@ -1,9 +1,6 @@
 import Apply from '@/components/Apply'
-import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import LinkButton from '@/components/LinkButton'
 import { batchAddRelease } from '@/services/feature-manage'
-import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/services/func'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
@@ -11,9 +8,9 @@ import { useCallback, useRef, useState } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
+import { batchDeleteConfig, configList, enableConfig } from '@/services/dataproxy'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
-import { batchDeleteConfig, configList, enableConfig } from '@/services/dataproxy'
 
 function Index(props) {
   const { goto } = props
@@ -233,6 +230,7 @@ function Index(props) {
         rowKey="configId"
         actionRef={actionRef}
         formRef={formRef}
+        columns={initColumns}
         request={async (params, sorter) => {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
@@ -251,7 +249,6 @@ function Index(props) {
             total: body?.totalResults || 0,
           }
         }}
-        columns={initColumns}
         pagination={{
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
@@ -314,6 +311,20 @@ function Index(props) {
           if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
             arr.push(
               ...[
+                <Button
+                  id="btnBatchEnable"
+                  key="enable"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOnline}>
+                  批量启用
+                </Button>,
+                <Button
+                  id="btnBatchDisabled"
+                  key="disabled"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOffline}>
+                  批量禁用
+                </Button>,
                 <Button
                   id="btnBatchOnline"
                   key="show"

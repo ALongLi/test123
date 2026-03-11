@@ -147,7 +147,7 @@ function Detail({ goto, query }) {
               <ProFormSwitch name="isCharged" label="计费标识" />
             </Col>
             <Col span={24}>
-              <ProFormTextArea name="comments" label="备注" placeholder="请输入" />
+              <ProFormTextArea name="remark" label="备注" placeholder="请输入" />
             </Col>
           </Row>
         </Card>
