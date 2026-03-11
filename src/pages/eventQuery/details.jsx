@@ -18,6 +18,7 @@ const { Paragraph } = Typography
 // const { TabPane } = Tabs
 import * as clogging from '@/utils/clogging'
 import { useSelector } from 'react-redux'
+import DataAssistant from './components/DataAssistant'
 import EventSplit from './components/EventSplit'
 // import './details.ctc.css'
 import './index.scss'
@@ -428,6 +429,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </Card>
         </>
       ),
+    },
+    {
+      label: '数据分析助手',
+      key: 'dataAssistant',
+      children: <DataAssistant eventId={eventId} />,
     },
   ].filter(Boolean)
   useEffect(() => {

@@ -44,3 +44,27 @@ export function viewEvent(eventId) {
     data: {},
   })
 }
+
+/**
+ * 数据分析助手 - 运行对话流（简要/详细/超时分析等）
+ * @param {Object} params
+ * @param {string} params.conversationId 会话 ID，暂时传空
+ * @param {string} params.question 提问内容，不同卡片传不同 question
+ * @param {string} params.eventId 事件 ID
+ */
+export function runChatFlow(params) {
+  return post({
+    url: 'factAnalysis/runChatFlow',
+    data: {
+      conversationId: '', //暂时传空
+      tenantId: 'demoData', //暂时不用传
+      riskDomain: 'demoData', //暂时不用传
+      userId: 'wuxiaowei', //暂时不用传
+      questionType: '', //暂时不用传
+      question: params.question,
+      eventId: params.eventId,
+    },
+    urlType: 'default',
+    showMsg: false,
+  })
+}

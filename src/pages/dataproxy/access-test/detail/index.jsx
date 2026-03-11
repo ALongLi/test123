@@ -49,7 +49,6 @@ function Detail({ goto, query }) {
   useAsyncEffect(async () => {
     if (ruleNo) {
       let { body } = await getConfigDetail(ruleNo)
-      debugger
       setDetails({
         ...body,
       })
