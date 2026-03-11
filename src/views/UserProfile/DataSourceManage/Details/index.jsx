@@ -29,6 +29,7 @@ function Index({ goto, query }) {
   const [details, setDetails] = useState({})
   const [editableKeys, setEditableKeys] = useState([]) // 正在编辑的行的keys
   const [dimensionTreeData, setDimensionTreeData] = useState([]) // 维度树形数据
+  const [dataSourceCount, setDataSourceCount] = useState(1) // 数据来源数量，用于动态生成离线表列
 
   // 处理树形数据，添加 label 字段
   const processTreeData = (nodes) => {
@@ -65,10 +66,10 @@ function Index({ goto, query }) {
           ...data,
           dataSources,
         })
-        // 转换成维度配置所需数据格式
+        // 转换成维度配置所需数据格式，fieldName_0 对应第一个数据来源的离线表字段
         const dimensionConfigData = data.fields.map((item) => ({
           id: `${Date.now()}_${item.fieldName}`,
-          fieldName: item.fieldName,
+          fieldName_0: item.fieldName,
           dimension: item.dimension,
         }))
         setDimensionConfigData(dimensionConfigData)
@@ -78,46 +79,45 @@ function Index({ goto, query }) {
     }
   }, [])
 
-  // 根据查看模式动态生成列配置
+  // 根据查看模式及数据来源数量动态生成列配置
   const dimensionColumns = useMemo(() => {
-    const baseColumns = [
-      {
-        title: '离线表字段',
-        dataIndex: 'fieldName',
-        width: 300,
-        // valueType: 'select',
-        // valueEnum: {
-        //   pvid: { text: '全部' },
-        //   vid: { text: 'vid' }
-        // }
+    const baseColumns = []
+
+    // 每个数据来源对应一列离线表字段
+    for (let i = 0; i < dataSourceCount; i++) {
+      baseColumns.push({
+        title: `离线表${i + 1}`,
+        dataIndex: `fieldName_${i}`,
+        width: 200,
+      })
+    }
+
+    baseColumns.push({
+      title: '维度名称',
+      dataIndex: 'dimension',
+      width: 300,
+      renderFormItem: (dom, { defaultRender, type: formType }) => {
+        if (formType === 'form') {
+          return (
+            <TreeSelect
+              placeholder="请选择维度名称"
+              showSearch
+              treeData={dimensionTreeData}
+              treeDefaultExpandAll
+              fieldNames={{ label: 'label', value: 'name' }}
+              filterTreeNode={(inputValue, treeNode) => {
+                const name = treeNode.name || ''
+                const desc = treeNode.desc || ''
+                return name.toLowerCase().includes(inputValue.toLowerCase()) ||
+                  desc.toLowerCase().includes(inputValue.toLowerCase())
+              }}
+              allowClear
+            />
+          )
+        }
+        return defaultRender(dom)
       },
-      {
-        title: '维度名称',
-        dataIndex: 'dimension',
-        width: 300,
-        renderFormItem: (dom, { defaultRender, type: formType }) => {
-          if (formType === 'form') {
-            return (
-              <TreeSelect
-                placeholder="请选择维度名称"
-                showSearch
-                treeData={dimensionTreeData}
-                treeDefaultExpandAll
-                fieldNames={{ label: 'label', value: 'name' }}
-                filterTreeNode={(inputValue, treeNode) => {
-                  const name = treeNode.name || ''
-                  const desc = treeNode.desc || ''
-                  return name.toLowerCase().includes(inputValue.toLowerCase()) ||
-                    desc.toLowerCase().includes(inputValue.toLowerCase())
-                }}
-                allowClear
-              />
-            )
-          }
-          return defaultRender(dom)
-        },
-      },
-    ]
+    })
 
     // 查看模式下不显示操作列
     if (type !== 'view') {
@@ -150,7 +150,7 @@ function Index({ goto, query }) {
     }
 
     return baseColumns
-  }, [type, dimensionConfigData, setDimensionConfigData, dimensionTreeData])
+  }, [type, dimensionConfigData, setDimensionConfigData, dimensionTreeData, dataSourceCount])
 
   const submit = async (values) => {
     // 检查是否有正在编辑的行
@@ -161,10 +161,15 @@ function Index({ goto, query }) {
 
     console.log(values)
     console.log(dimensionConfigData)
-    const fields = dimensionConfigData.map((item) => ({
-      fieldName: item.fieldName,
-      dimension: item.dimension,
-    }))
+    // 将每行的 fieldName_0、fieldName_1... 收集到数组，与数据来源一一对应
+    const fields = dimensionConfigData.map((item) => {
+      const hiveTableFields = values.dataSources?.map((_, i) => item[`fieldName_${i}`] || '') || [item.fieldName_0 || '']
+      return {
+        fieldName: hiveTableFields[0],
+        hiveTableFields,
+        dimension: item.dimension,
+      }
+    })
 
     // 提取第一组数据来源作为主数据（兼容后端接口）
     const firstDataSource = values.dataSources?.[0] || {}
@@ -200,26 +205,10 @@ function Index({ goto, query }) {
         submitter={false}
         onFinish={submit}
         onValuesChange={(changedValues, allValues) => {
-          // 监听离线表字段变化
-          if (changedValues.offlineTable !== undefined) {
-            if (changedValues.offlineTable) {
-              // 请求维度配置表格数据 (这里可以换成真实的API调用)
-              setDimensionConfigData([
-                {
-                  id: `0${Date.now()}_1`,
-                  field: 'offlineTable1',
-                  dimensionName: '维度1',
-                },
-                {
-                  id: `0${Date.now()}_2`,
-                  field: 'offlineTable2',
-                  dimensionName: '维度2',
-                },
-              ])
-            } else {
-              // 清空维度配置数据
-              setDimensionConfigData([])
-            }
+          // 监听数据来源数组长度变化，同步更新离线表列数
+          const newCount = allValues.dataSources?.length || 1
+          if (newCount !== dataSourceCount) {
+            setDataSourceCount(newCount)
           }
         }}
       >
@@ -244,7 +233,7 @@ function Index({ goto, query }) {
               <Card
                 bordered
                 size="small"
-                title={`离线表${index + 1}`}
+                title={`来源${index + 1}`}
                 style={{ marginBottom: 16, width: '100%' }}
                 extra={type !== 'view' && action}
                 bodyStyle={{ width: '100%' }}
@@ -303,10 +292,13 @@ function Index({ goto, query }) {
               editableKeys,
               onChange: setEditableKeys,
               onSave: async (rowKey, data, row) => {
-                // 校验离线表字段和维度名称是否为空
-                if (!data.fieldName || data.fieldName.trim() === '') {
-                  message.error('离线表字段不能为空')
-                  return Promise.reject()
+                // 校验每个离线表字段是否为空
+                for (let i = 0; i < dataSourceCount; i++) {
+                  const val = data[`fieldName_${i}`]
+                  if (!val || val.trim() === '') {
+                    message.error(`离线表${i + 1}字段不能为空`)
+                    return Promise.reject()
+                  }
                 }
                 if (!data.dimension || data.dimension.trim() === '') {
                   message.error('维度名称不能为空')
