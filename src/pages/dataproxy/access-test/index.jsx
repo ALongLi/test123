@@ -235,7 +235,8 @@ function Index(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-  const handleEnable = useCallback(async () => {
+  const handleEnable = async () => {
+    debugger
     let res = await enableConfig({
       configIds: selectedRowKeys,
       isEnable: true,
@@ -249,8 +250,8 @@ function Index(props) {
       setSelectedRowKeys([])
       reload()
     }
-  }, [])
-  const handleDisabled = useCallback(async () => {
+  }
+  const handleDisabled = async () => {
     let res = await enableConfig({
       configIds: selectedRowKeys,
       isEnable: false,
@@ -264,7 +265,7 @@ function Index(props) {
       setSelectedRowKeys([])
       reload()
     }
-  }, [])
+  }
   const handleOnline = useCallback(() => {
     setBatchType('online')
     setBatchVisible(true)
