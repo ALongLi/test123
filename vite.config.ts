@@ -13,7 +13,17 @@ import monacoEditorPluginModule from 'vite-plugin-monaco-editor'
 // import { dependencies } from './package.json'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
-
+function modifyPackageJson() {
+  return {
+    name: 'vite-plugin-modify-package',
+    closeBundle() {
+      const packageJsonPath = path.resolve('./package.json')
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'))
+      packageJson.type = 'commonjs' // 修改 type 为 commonjs
+      fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2))
+    },
+  }
+}
 /** 构建时把空 CSS 填成最小内容，避免 0 字节文件不被 CDN 上传导致 preload 404 */
 function ensureNonEmptyCssPlugin(): import('vite').Plugin {
   return {
@@ -93,7 +103,10 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       }),
 
       ensureNonEmptyCssPlugin(),
-
+      {
+        ...modifyPackageJson(),
+        apply: 'build',
+      },
       // zipPlugin(),
     ],
     esbuild: {

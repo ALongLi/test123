@@ -8,7 +8,13 @@ import { useCallback, useRef, useState } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { batchDeleteConfig, configList, enableConfig } from '@/services/dataproxy'
+import {
+  batchDeleteConfig,
+  configList,
+  enableConfig,
+  offlineConfig,
+  publishConfig,
+} from '@/services/dataproxy'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
 
@@ -164,11 +170,25 @@ function Index(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = async (val) => {
-    let res = await enableConfig({
-      ...val,
-      isEnable: batchType === 'online' ? true : false,
-      configIds: selectedRowKeys,
-    })
+    let res
+    // = await enableConfig({
+    //   ...val,
+    //   isEnable: batchType === 'online' ? true : false,
+    //   configIds: selectedRowKeys,
+    // })
+    if (batchType === 'online') {
+      res = await publishConfig({
+        ...val,
+
+        configIds: selectedRowKeys,
+      })
+    } else {
+      res = await offlineConfig({
+        ...val,
+
+        configIds: selectedRowKeys,
+      })
+    }
     if (res.code === '0') {
       message.success(res.message)
       setSelectedRowKeys([])
@@ -214,6 +234,36 @@ function Index(props) {
   }
   const reload = useCallback(() => {
     actionRef.current.reload()
+  }, [])
+  const handleEnable = useCallback(async () => {
+    let res = await enableConfig({
+      configIds: selectedRowKeys,
+      isEnable: true,
+    })
+    if (res.code === '0') {
+      message.success(res.message)
+      setSelectedRowKeys([])
+      reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      reload()
+    }
+  }, [])
+  const handleDisabled = useCallback(async () => {
+    let res = await enableConfig({
+      configIds: selectedRowKeys,
+      isEnable: false,
+    })
+    if (res.code === '0') {
+      message.success(res.message)
+      setSelectedRowKeys([])
+      reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      reload()
+    }
   }, [])
   const handleOnline = useCallback(() => {
     setBatchType('online')
@@ -315,14 +365,14 @@ function Index(props) {
                   id="btnBatchEnable"
                   key="enable"
                   disabled={selectedRowKeys.length === 0}
-                  onClick={handleOnline}>
+                  onClick={handleEnable}>
                   批量启用
                 </Button>,
                 <Button
                   id="btnBatchDisabled"
                   key="disabled"
                   disabled={selectedRowKeys.length === 0}
-                  onClick={handleOffline}>
+                  onClick={handleDisabled}>
                   批量禁用
                 </Button>,
                 <Button

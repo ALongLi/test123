@@ -43,6 +43,16 @@ export function configHistoryList(data) {
   })
 }
 
+// 下线代理配置
+export function offlineConfig(data) {
+  return post({
+    url: 'config/offline',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
 // 启用/禁用代理配置
 export function enableConfig(data) {
   return post({
