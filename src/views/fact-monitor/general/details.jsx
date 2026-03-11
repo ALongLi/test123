@@ -223,7 +223,7 @@ const Details = (props) => {
                   if (platform != platformEnum.NSE) {
                     window.open('/fact-monitor-help.html')
                   } else {
-                    window.open('http://conf.ctripcorp.com/pages/viewpage.action?pageId=1184201397')
+                    window.open('https://trip.larkenterprise.com/wiki/GSq9wReafipVG1kV4kic1GGXnhd')
                   }
                 }}
               />

@@ -2,13 +2,12 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { useEffect, useImperativeHandle, useReducer, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 import { Button, Col, message, Modal, Popover, Radio, Table, Space } from 'antd'
-// import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { CodeEditor } from '@/components/CodeEditor'
+import { Input } from 'antd'
 import { testHis, testWithLog, testMockData } from '@/services/script'
 import { platform, platformEnum } from '@/utils'
-import { Input } from 'antd'
 import { useSelector } from 'react-redux'
 import ParamList from './ParamList'
+import ScriptDebugPanel from './components/ScriptDebugPanel'
 import './ScriptTest.scss'
 /**
  * This is just a simple version of deep copy
@@ -31,6 +30,21 @@ export function cloneDeep(source) {
   })
   return targetObj
 }
+
+/** 将上下文参数（报文）转为对象再传给接口，避免传 JSON 字符串 */
+function ensureContextParamsObject(value) {
+  if (value == null || value === '') return undefined
+  if (typeof value === 'object' && value !== null) return value
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value)
+    } catch {
+      return undefined
+    }
+  }
+  return undefined
+}
+
 const { TextArea } = Input
 {
   /**
@@ -93,9 +107,9 @@ export default function ModalTest(props) {
   const [, forceUpdate] = useReducer((x) => x + 1, 0)
 
   const [resBodyVisible, setResBodyVisible] = useState(false)
-  const [resBody, setResBody] = useState({})
+  const [resBody, setResBody] = useState('')
   const [localVariablesData, setLocalVariablesData] = useState([])
-  const [filterKeyword, setFilterKeyword] = useState('')
+  const [loopVariablesData, setLoopVariablesData] = useState([])
   const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
   const [generateCaseLoading, setGenerateCaseLoading] = useState(false)
 
@@ -266,7 +280,7 @@ export default function ModalTest(props) {
                 onClick={() => {
                   setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
                   setLocalVariablesData(item?.entry?.localVariables || [])
-                  setFilterKeyword('') // Reset filter when opening
+                  setLoopVariablesData(item?.entry?.loopVariables || [])
                   setResBodyVisible(true)
                 }}>
                 点击查看
@@ -400,7 +414,7 @@ export default function ModalTest(props) {
               onClick={() => {
                 setResBody(JSON.stringify(traceLog, null, 2))
                 setLocalVariablesData(record.localVariables || [])
-                setFilterKeyword('') // Reset filter when opening
+                setLoopVariablesData(record.loopVariables || [])
                 setResBodyVisible(true)
               }}>
               点击查看
@@ -471,6 +485,7 @@ export default function ModalTest(props) {
             ...item,
             value: '',
           })),
+      // 注意：debug 测试接口仍沿用历史约定，contextParams 传 JSON 字符串
       contextParams: item.contextParams || getDefaultContextParams(),
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
@@ -517,6 +532,7 @@ export default function ModalTest(props) {
         result: body[index]?.resultVal,
         traceLog: body[index]?.traceLog,
         localVariables: body[index]?.localVariables,
+        loopVariables: body[index]?.loopVariables,
         contextParams: contextParams,
       }
     })
@@ -615,11 +631,13 @@ export default function ModalTest(props) {
           paramName: item.paramName
         }))
 
-      // 构建请求参数
+      // 传入上下文参数（报文），转为对象再传
+      const contextParamsObj = ensureContextParamsObject(dataSource?.[0]?.contextParams)
       const requestParams = {
         properties,
         ...(scriptInfo.eventPoint && { eventPoint: scriptInfo.eventPoint }),
         ...(scriptInfo.epNo && { epNo: scriptInfo.epNo }),
+        ...(contextParamsObj != null && { contextParams: contextParamsObj }),
       }
 
       const result = await testMockData(requestParams)
@@ -627,13 +645,12 @@ export default function ModalTest(props) {
         const { scriptTestParams, contextParams } = result.body
         const safeScriptTestParams = Array.isArray(scriptTestParams) ? scriptTestParams : []
 
-        // 处理入参数据：将返回的 mockData 填充到对应的入参
+        // 处理入参数据：将返回的 mockData 填充到对应的入参（mockData 可能为 false/0/'' 等，需用 hasOwnProperty 判断是否有该字段）
         const baseParamDtoList = cloneDeep(currentParamDtoList)
         const updatedParamDtoList = baseParamDtoList.map(param => {
           const matchedParam = safeScriptTestParams.find(sp => sp.paramName === param.paramName)
-          return matchedParam?.mockData
-            ? { ...param, value: matchedParam.mockData }
-            : param
+          const hasMockData = matchedParam != null && Object.prototype.hasOwnProperty.call(matchedParam, 'mockData')
+          return hasMockData ? { ...param, value: matchedParam.mockData } : param
         })
 
         // 获取默认的上下文参数
@@ -692,7 +709,7 @@ export default function ModalTest(props) {
             <div className="modalTest_header_title">
               <div>测试脚本</div>
               <Space>
-                <a 
+                <a
                   onClick={handleGenerateCase}
                   style={{ marginRight: '16px', cursor: generateCaseLoading ? 'wait' : 'pointer', opacity: generateCaseLoading ? 0.6 : 1 }}
                 >
@@ -766,123 +783,15 @@ export default function ModalTest(props) {
         </div>
       </Modal>
 
-      <Modal
-        width={1200}
-        title="响应详情"
+      <ScriptDebugPanel
         open={resBodyVisible}
-        // onOk={handleOk}
         onCancel={handleResCancel}
-        zIndex={1100}
-        styles={{ body: { height: 780, overflow: 'hidden' } }}
-        footer={[
-          <Button key="back" onClick={handleResCancel}>
-            取消
-          </Button>,
-        ]}>
-        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ flex: '0 0 auto', height: 320, marginBottom: 12, overflow: 'auto' }}>
-            <CodeEditor
-              side={false}
-              value={resBody}
-              showFooter={false}
-              showHead={false}
-              language="json"
-              height={300}
-            />
-          </div>
-          <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-            <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0 }}>本地变量</h3>
-              <Input
-                placeholder="搜索变量名、类型或值"
-                style={{ width: 250 }}
-                allowClear
-                onChange={(e) => {
-                  const value = e.target.value
-                  setFilterKeyword(value)
-                }}
-              />
-            </div>
-            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-              <Table
-                dataSource={(() => {
-                  let tableData = []
-                    ; (localVariablesData || []).forEach((scope, index) => {
-                      if (scope && typeof scope === 'object') {
-                        Object.keys(scope).forEach((key) => {
-                          const info = scope[key]
-                          tableData.push({
-                            key: `${index}_${key}`,
-                            name: key,
-                            type: info?.typeName,
-                            value:
-                              typeof info?.value === 'object'
-                                ? JSON.stringify(info?.value)
-                                : String(info?.value),
-                          })
-                        })
-                      }
-                    })
-
-                  // 过滤逻辑 (模糊搜索：支持变量名、类型、值)
-                  if (filterKeyword) {
-                    const lowerKeyword = filterKeyword.toLowerCase()
-                    tableData = tableData.filter((item) =>
-                      (item.name && item.name.toLowerCase().includes(lowerKeyword)) ||
-                      (item.type && item.type.toLowerCase().includes(lowerKeyword)) ||
-                      (item.value && item.value.toLowerCase().includes(lowerKeyword))
-                    )
-                  }
-
-                  return tableData
-                })()}
-                columns={[
-                  {
-                    title: '变量名',
-                    dataIndex: 'name',
-                    key: 'name',
-                    width: 150,
-                    sorter: (a, b) => a.name.localeCompare(b.name),
-                  },
-                  {
-                    title: '类型',
-                    dataIndex: 'type',
-                    key: 'type',
-                    width: 150,
-                    sorter: (a, b) => (a.type || '').localeCompare(b.type || ''),
-                    filters: Array.from(
-                      new Set(
-                        (localVariablesData || []).flatMap((scope) =>
-                          Object.values(scope || {})
-                            .map((info) => info?.typeName)
-                            .filter(Boolean)
-                        )
-                      )
-                    ).map((type) => ({ text: type, value: type })),
-                    filterSearch: true, // 支持在筛选菜单中搜索
-                    onFilter: (value, record) => record.type === value,
-                  },
-                  {
-                    title: '值',
-                    dataIndex: 'value',
-                    key: 'value',
-                    sorter: (a, b) => (a.value || '').localeCompare(b.value || ''),
-                    render: (text) => (
-                      <div style={{ maxHeight: 100, overflow: 'auto', wordBreak: 'break-all' }}>
-                        {text}
-                      </div>
-                    ),
-                  },
-                ]}
-                pagination={false}
-                size="small"
-                bordered
-                scroll={{ y: 360 }}
-              />
-            </div>
-          </div>
-        </div>
-      </Modal>
+        traceLog={typeof resBody === 'string' ? resBody : JSON.stringify(resBody || {}, null, 2)}
+        localVariables={localVariablesData}
+        loopVariables={loopVariablesData}
+        title="响应详情"
+        width={1200}
+      />
 
       <Modal
         title="测试历史"

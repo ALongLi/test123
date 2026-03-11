@@ -1,6 +1,6 @@
 import { useState, isValidElement } from 'react'
 import { Button, message, Tooltip } from 'antd'
-import { CopyOutlined, FileAddOutlined } from '@ant-design/icons'
+import { CopyOutlined, FileAddOutlined, SwapOutlined } from '@ant-design/icons'
 import copy from 'copy-to-clipboard'
 import './CodeBlock.scss'
 
@@ -24,7 +24,7 @@ const extractText = (node) => {
   return ''
 }
 
-const CodeBlock = ({ children, className, onInsert, onCopy }) => {
+const CodeBlock = ({ children, className, onInsert, onReplace, onCopy }) => {
   const [copied, setCopied] = useState(false)
 
   // 提取语言类型
@@ -52,6 +52,14 @@ const CodeBlock = ({ children, className, onInsert, onCopy }) => {
     }
   }
 
+  // 用当前代码替换编辑器全部内容
+  const handleReplace = () => {
+    if (onReplace) {
+      onReplace(code)
+      message.success('已用当前代码替换编辑器内容')
+    }
+  }
+
   return (
     <div className="code-block-wrapper">
       <div className="code-block-header">
@@ -67,6 +75,19 @@ const CodeBlock = ({ children, className, onInsert, onCopy }) => {
                 className="code-action-btn"
               >
                 插入
+              </Button>
+            </Tooltip>
+          )}
+          {onReplace && (
+            <Tooltip title="用当前代码替换编辑器内容">
+              <Button
+                type="text"
+                size="small"
+                icon={<SwapOutlined />}
+                onClick={handleReplace}
+                className="code-action-btn"
+              >
+                替换
               </Button>
             </Tooltip>
           )}
