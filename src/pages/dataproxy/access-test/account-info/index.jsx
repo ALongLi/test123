@@ -24,7 +24,7 @@ function AccountInfo({ goto, query }) {
   let location = useLocation()
   const formRef = useRef()
 
-  const { type } = query
+  const { type, ruleNo, ruleVersion } = query
 
   const webSite = useSelector(({ common }) => common?.webSite)
 
@@ -54,7 +54,7 @@ function AccountInfo({ goto, query }) {
 
   return (
     <div>
-      <BaseInfo />
+      <BaseInfo ruleNo={ruleNo} ruleVersion={ruleVersion} />
 
       <Card title="账号信息" variant="borderless">
         <ProForm

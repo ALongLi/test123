@@ -236,7 +236,6 @@ function Index(props) {
     actionRef.current.reload()
   }, [])
   const handleEnable = async () => {
-    debugger
     let res = await enableConfig({
       configIds: selectedRowKeys,
       isEnable: true,

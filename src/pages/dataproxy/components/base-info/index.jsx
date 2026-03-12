@@ -1,7 +1,20 @@
+import { getConfigDetail } from '@/services/dataproxy'
 import ProDescriptions from '@ant-design/pro-descriptions'
+import { useAsyncEffect } from 'ahooks'
 import { Card } from 'antd'
+import { useState } from 'react'
 
-export default function BaseInfo({ details }) {
+export default function BaseInfo({ ruleNo, ruleVersion }) {
+  const [details, setDetails] = useState({})
+
+  useAsyncEffect(async () => {
+    if (ruleNo) {
+      getConfigDetail(ruleNo).then((res) => {
+        debugger
+        setDetails(res.body)
+      })
+    }
+  }, [ruleNo])
   return (
     <Card title="基本信息" variant="borderless">
       <ProDescriptions
@@ -14,27 +27,22 @@ export default function BaseInfo({ details }) {
         columns={[
           {
             title: '服务类型',
-            dataIndex: 'funcName',
+            dataIndex: 'proxyType',
             copyable: true,
           },
           {
             title: '服务站点',
-            dataIndex: 'funcDesc',
+            dataIndex: 'region',
             ellipsis: true,
           },
           {
             title: '服务名称',
-            dataIndex: 'returnType',
+            dataIndex: 'serviceId',
             valueType: 'select',
           },
           {
             title: '服务描述',
-            dataIndex: 'useContextClass',
-            valueType: 'switch',
-            fieldProps: {
-              checkedChildren: '是',
-              unCheckedChildren: '否',
-            },
+            dataIndex: 'desc',
           },
 
           {
