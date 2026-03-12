@@ -311,6 +311,38 @@ export default function DetailsView(props) {
       width: 180,
     },
     {
+      title: '有效时间起',
+      dataIndex: 'detail',
+      hideInSearch: true,
+      width: 180,
+      render: (detail) => {
+        if (detail == null || detail === '') return '—'
+        try {
+          const parsed = typeof detail === 'string' ? JSON.parse(detail) : detail
+          const val = parsed?.updateTime ?? parsed?.createdAt
+          return val ?? '—'
+        } catch {
+          return '—'
+        }
+      },
+    },
+    {
+      title: '有效时间止',
+      dataIndex: 'detail',
+      hideInSearch: true,
+      width: 180,
+      render: (detail) => {
+        if (detail == null || detail === '') return '—'
+        try {
+          const parsed = typeof detail === 'string' ? JSON.parse(detail) : detail
+          const val = parsed?.expireTime
+          return val ?? '—'
+        } catch {
+          return '—'
+        }
+      },
+    },
+    {
       title: '操作内容',
       dataIndex: 'detail',
       hideInSearch: true,
