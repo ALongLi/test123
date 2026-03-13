@@ -60,8 +60,9 @@ export function runChatFlow(params) {
       tenantId: 'demoData', //暂时不用传
       riskDomain: 'demoData', //暂时不用传
       userId: 'wuxiaowei', //暂时不用传
-      questionType: '', //暂时不用传
-      question: params.question,
+      questionType: params.questionType,
+      // question: params.question, //暂时不用传
+      question: '', //暂时不用传
       eventId: params.eventId,
     },
     urlType: 'default',
