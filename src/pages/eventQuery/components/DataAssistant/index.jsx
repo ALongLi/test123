@@ -91,8 +91,9 @@ const CARD_CONFIG = [
   },
 ]
 
+let loading = false
 export default function DataAssistant({ eventId }) {
-  const [loading, setLoading] = useState(false)
+  // const [loading, setLoading] = useState(false)
   const [answerContent, setAnswerContent] = useState('')
   const [resultTitle, setResultTitle] = useState('')
 
@@ -107,7 +108,8 @@ export default function DataAssistant({ eventId }) {
     }
     setResultTitle(config.title)
     setAnswerContent('')
-    setLoading(true)
+    loading = true
+    // setLoading(true)
     try {
       const res = await runChatFlow({
         eventId,
@@ -122,7 +124,8 @@ export default function DataAssistant({ eventId }) {
     } catch (e) {
       setAnswerContent('请求异常，请稍后重试')
     } finally {
-      setLoading(false)
+      // setLoading(false)
+      loading = false
     }
   }
 
