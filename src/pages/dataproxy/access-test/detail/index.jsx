@@ -227,11 +227,11 @@ function Detail({ goto, query }) {
                           options={[
                             {
                               label: 'json',
-                              value: 'json',
+                              value: 'JSON',
                             },
                             {
                               label: 'form-data',
-                              value: 'form-data',
+                              value: 'FORM',
                             },
                           ]}
                         />
