@@ -100,7 +100,7 @@ function Index(props) {
         <a
           id="btnDetail"
           key="btnDetail"
-          href={`/dataproxy/access/test/detail?type=edit&ruleNo=${record.configId}`}
+          href={`/dataproxy/access/test/detail?type=view&ruleNo=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           接入契约
@@ -380,14 +380,7 @@ function Index(props) {
                   key="show"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleOnline}>
-                  批量申请上线
-                </Button>,
-                <Button
-                  id="btnBatchOffline"
-                  key="out"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleOffline}>
-                  批量申请下线
+                  批量发布
                 </Button>,
               ]
             )

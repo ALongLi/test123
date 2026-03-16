@@ -17,6 +17,7 @@ import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import { getConfig, getConfigDetail, saveConfig } from '@/services/dataproxy'
 import { useAsyncEffect } from 'ahooks'
+import CommonHistoryList from '../CommonHistoryList'
 
 const layout = {
   labelCol: {
@@ -86,6 +87,7 @@ function Detail({ goto, query }) {
         form={form}
         formRef={formRef}
         {...layout}
+        // readonly={type === 'edit'}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
@@ -282,11 +284,22 @@ function Detail({ goto, query }) {
             </Col>
           </Row>
         </Card>
+
+        {type !== 'edit' && (
+          <>
+            <CommonHistoryList ruleNo={ruleNo} editAuth={true} />
+          </>
+        )}
         <div className="details_footer">
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
-              保存
-            </Button>
+            {type === 'edit' && (
+              <>
+                <Button type="primary" htmlType="submit">
+                  保存
+                </Button>
+              </>
+            )}
+
             <Button
               onClick={() => {
                 goto('/dataproxy/access/test')
