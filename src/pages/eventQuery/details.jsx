@@ -433,6 +433,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '数据分析助手',
       key: 'dataAssistant',
+      forceRender: true,
       children: <DataAssistant eventId={eventId} />,
     },
   ].filter(Boolean)
