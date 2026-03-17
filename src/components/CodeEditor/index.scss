@@ -40,6 +40,7 @@
     .ant-radio-button-wrapper {
       border: 1px solid #d9d9d9 !important;
     }
+
     .ant-radio-button-wrapper:not(:first-child)::before {
       background-color: transparent !important;
       width: 0 !important;
@@ -50,6 +51,57 @@
 :not(:root):fullscreen .monaco_editor_container {
   height: calc(100vh - 100px) !important;
 }
+
+.side_wrapper {
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  &.side_wrapper_collapsed {
+    overflow: visible;
+  }
+
+  .side_container {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .side_container .list_container {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.side_toggle_circle {
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.6);
+  z-index: 2;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    color: #1890ff;
+    border-color: #1890ff;
+    box-shadow: 0 2px 6px rgba(24, 144, 255, 0.2);
+  }
+}
+
 .side_container {
   overflow: auto;
   min-width: 200px;
@@ -59,9 +111,17 @@
   position: relative;
   overflow: hidden;
 
+  &.side_container_collapsed {
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 60px;
+  }
+
   .list_container {
     overflow: auto;
     height: calc(100% - 34px);
+
     .list_item {
       white-space: nowrap;
       overflow: hidden;
@@ -69,13 +129,16 @@
       flex: 1;
     }
   }
+
   &.search {
     .list_container {
       height: calc(100% - 85px);
     }
+
     .tag_container {
       width: 100% !important;
     }
+
     @for $i from 1 through 3 {
       .tag_container_#{$i} {
         .ant-radio-button-wrapper {
@@ -83,15 +146,18 @@
         }
       }
     }
+
     // .tag_container2{
     //   .ant-radio-button-wrapper{
     //     width: 50%;
     //   }
     // }
   }
+
   .search {
     padding: 10px 3px 10px 3px;
   }
+
   .ant-radio-button-wrapper {
     width: 100px;
     text-align: center;
@@ -140,10 +206,10 @@
     z-index: 2;
   }
 }
-.btn-group > .btn:first-child {
+.btn-group>.btn:first-child {
   margin-left: 0;
 }
-.btn-group .btn + .btn {
+.btn-group .btn+.btn {
   margin-left: -1px;
 }
 
@@ -234,3 +300,4 @@
     opacity: 1;
   }
 }
+

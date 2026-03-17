@@ -136,6 +136,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '接入请求',
       key: '1',
+      destroyInactiveTabPane: true,
       children: (
         <>
           <div className="inline-block mt10">
@@ -159,6 +160,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '属性列表',
       key: '2',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           <Attribute tenantDomain={tenantDomain} query={query} details={details} />
@@ -170,6 +173,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '特征列表',
       key: '3',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           <Feature query={query} tenantDomain={tenantDomain} details={details} />
@@ -180,6 +185,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ? {
           label: '指标列表',
           key: '4',
+          destroyInactiveTabPane: true,
+
           children: (
             <>
               {(details?.decisionFlowIndicators || []).map((item) => {
@@ -234,6 +241,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '稽核路径',
       key: '5',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {tabKey == 5 && (
@@ -253,6 +262,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ? {
           label: '拆分事件结果',
           key: 'hasSplitEvent',
+          destroyInactiveTabPane: true,
+
           children: (
             <>
               <EventSplit eventId={eventId} />
@@ -265,6 +276,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ? {
           label: '稽核路径（开发版）',
           key: '6',
+          destroyInactiveTabPane: true,
+
           children: (
             <>
               <EventPath
@@ -282,6 +295,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '同步日志详情',
       key: '7',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {tabKey == 7 && (
@@ -302,6 +317,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '异步日志详情',
       key: '8',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {tabKey == 8 && (
@@ -322,6 +339,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '契约校验',
       key: '9',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {/* 请求校验 */}
@@ -433,6 +452,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '数据分析助手',
       key: 'dataAssistant',
+      destroyInactiveTabPane: false,
       children: <DataAssistant eventId={eventId} />,
     },
   ].filter(Boolean)
@@ -553,9 +573,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             defaultActiveKey={actionKey}
             onChange={callback}
             items={items}
-            destroyInactiveTabPane
-            destroyOnHidden={true}
-            destroyOnClose={true}></Tabs>
+            // destroyInactiveTabPane
+            // destroyOnHidden={true}
+            // destroyOnClose={true}
+          ></Tabs>
         </div>
       </div>
       {/* {showChat && <ChatContent />} */}

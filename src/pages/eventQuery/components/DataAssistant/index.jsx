@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   BarChartOutlined,
   ClockCircleOutlined,
@@ -11,7 +11,7 @@ import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
 import 'highlight.js/styles/atom-one-dark.css'
-import { runChatFlow } from '@/services/eventQuery'
+import { runChatFlowStream } from '@/services/eventQuery'
 
 const CARD_CONFIG = [
   {
@@ -20,6 +20,7 @@ const CARD_CONFIG = [
     icon: BarChartOutlined,
     iconClass: 'summary',
     question: '请快速分析这个事件',
+    questionType: 'BRIEF',
     intro: [
       '基于执行结果快速概览风险规则',
       '展示事件基本信息和关键特征',
@@ -35,6 +36,8 @@ const CARD_CONFIG = [
     icon: FileTextOutlined,
     iconClass: 'detail',
     question: '详细分析这个事件',
+    questionType: 'DETAILED',
+
     intro: [
       '基于日志深度解读风险规则',
       '展示完整的规则执行条件和实际值',
@@ -50,6 +53,8 @@ const CARD_CONFIG = [
     icon: ClockCircleOutlined,
     iconClass: 'timeout',
     question: '超时分析这个事件',
+    questionType: 'TIMEOUT',
+
     intro: [
       '全面分析事件执行的耗时分布',
       '识别决策流程中的性能瓶颈',
@@ -69,6 +74,8 @@ const CARD_CONFIG = [
     icon: SearchOutlined,
     iconClass: 'free',
     question: '',
+    questionType: 'FREE',
+
     intro: [
       '基于 AI 的智能对话式风险分析',
       '自由提问，获取事件相关的任何信息',
@@ -88,6 +95,7 @@ export default function DataAssistant({ eventId }) {
   const [loading, setLoading] = useState(false)
   const [answerContent, setAnswerContent] = useState('')
   const [resultTitle, setResultTitle] = useState('')
+  const abortRef = useRef(null)
 
   const handleCardClick = async (config) => {
     if (config.placeholder) {
@@ -98,21 +106,26 @@ export default function DataAssistant({ eventId }) {
       message.warning('缺少事件 ID')
       return
     }
+
+    // 取消上一次未完成的请求
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+
     setResultTitle(config.title)
     setAnswerContent('')
     setLoading(true)
+
     try {
-      const res = await runChatFlow({
-        eventId,
-        question: config.question,
-      })
-      if (res?.success && res?.body?.answer != null) {
-        setAnswerContent(res.body.answer)
-      } else {
-        setAnswerContent(res?.message || '请求失败，暂无分析结果')
-      }
+      await runChatFlowStream(
+        { eventId, questionType: config.questionType },
+        (chunk) => setAnswerContent((prev) => prev + chunk),
+        controller.signal
+      )
     } catch (e) {
-      setAnswerContent('请求异常，请稍后重试')
+      if (e.name !== 'AbortError') {
+        setAnswerContent((prev) => prev || '请求异常，请稍后重试')
+      }
     } finally {
       setLoading(false)
     }
@@ -123,48 +136,50 @@ export default function DataAssistant({ eventId }) {
       <Row gutter={[24, 24]}>
         {CARD_CONFIG.map((config) => {
           const IconComp = config.icon
-          return (
-            <Col key={config.type} xs={24} sm={12} xl={6}>
-              <Card
-                className={`data-assistant-card ${
-                  config.placeholder ? 'data-assistant-card-placeholder' : ''
-                }`}
-                bordered
-                onClick={() => handleCardClick(config)}
-                style={{ cursor: 'pointer' }}>
-                <div className="data-assistant-card-header">
-                  <IconComp className={`data-assistant-icon ${config.iconClass}`} />
-                  <span className="data-assistant-title">{config.title}</span>
-                </div>
-                <div className="data-assistant-section">
-                  <div className="data-assistant-label">功能介绍</div>
-                  <ul>
-                    {config.intro.map((item, i) => (
-                      <li key={i}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="data-assistant-section">
-                  <div className="data-assistant-label">{config.sceneLabel}</div>
-                  <ul>
-                    {config.scenes.map((item, i) => (
-                      <li key={i}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-                {config.placeholder && (
-                  <div className="data-assistant-placeholder-tip">敬请期待</div>
-                )}
-              </Card>
-            </Col>
-          )
+          if (config.questionType !== 'FREE') {
+            return (
+              <Col key={config.type} xs={24} sm={12} xl={6}>
+                <Card
+                  className={`data-assistant-card ${
+                    config.placeholder ? 'data-assistant-card-placeholder' : ''
+                  }`}
+                  bordered
+                  onClick={() => handleCardClick(config)}
+                  style={{ cursor: 'pointer' }}>
+                  <div className="data-assistant-card-header">
+                    <IconComp className={`data-assistant-icon ${config.iconClass}`} />
+                    <span className="data-assistant-title">{config.title}</span>
+                  </div>
+                  <div className="data-assistant-section">
+                    <div className="data-assistant-label">功能介绍</div>
+                    <ul>
+                      {config.intro.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="data-assistant-section">
+                    <div className="data-assistant-label">{config.sceneLabel}</div>
+                    <ul>
+                      {config.scenes.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  {config.placeholder && (
+                    <div className="data-assistant-placeholder-tip">敬请期待</div>
+                  )}
+                </Card>
+              </Col>
+            )
+          }
         })}
       </Row>
       {(loading || answerContent || resultTitle) && (
         <div className="data-assistant-result">
           {resultTitle && <div className="data-assistant-result-title">{resultTitle}</div>}
-          <Spin spinning={loading}>
-            {!loading && answerContent && (
+          <Spin spinning={loading && !answerContent}>
+            {answerContent && (
               <div className="data-assistant-markdown">
                 <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
                   {answerContent}

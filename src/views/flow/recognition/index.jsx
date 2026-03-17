@@ -377,7 +377,8 @@ function Index(props) {
                   type="primary"
                   disabled={!isCanOption(roles, ['nse_identification_tree:edit','B00000041'])}
                   onClick={() => {
-                    window.open(`/flow/recognition/details`)
+                    //改hug 为什么新增没有加type?
+                    window.open(`/flow/recognition/details?type=add`)
                   }}>
                   新建
                 </Button>,

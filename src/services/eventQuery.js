@@ -3,6 +3,9 @@
  */
 
 import { post } from './request'
+import { genFullURL } from '@/config/serviceUrl'
+import { getCookie } from '@ctrip/nfes-util'
+import { getAuthDomainKey } from '@/utils'
 
 import { platform, platformEnum } from '@/utils'
 
@@ -60,11 +63,82 @@ export function runChatFlow(params) {
       tenantId: 'demoData', //暂时不用传
       riskDomain: 'demoData', //暂时不用传
       userId: 'wuxiaowei', //暂时不用传
-      questionType: '', //暂时不用传
-      question: params.question,
+      questionType: params.questionType,
+      // question: params.question, //暂时不用传
+      question: '', //暂时不用传
       eventId: params.eventId,
     },
     urlType: 'default',
     showMsg: false,
   })
+}
+
+/**
+ * 数据分析助手 - 流式对话（SSE）
+ * 使用原生 fetch + ReadableStream，逐步返回内容
+ * @param {Object} params
+ * @param {string} params.eventId
+ * @param {string} params.questionType
+ * @param {(chunk: string) => void} onChunk  每次收到增量文本时的回调
+ * @param {AbortSignal} [signal]  可选，用于取消请求
+ */
+export async function runChatFlowStream({ eventId, questionType }, onChunk, signal) {
+  const url = genFullURL('factAnalysis/runChatFlow')
+
+  // 复用与 axios 拦截器相同的请求头
+  const headers = { 'Content-Type': 'application/json' }
+  if (window.tenantAndDomain) {
+    const { rsk_tenant_token, rsk_tenant_id, rsk_domain_token, rsk_domain_id } =
+      window.tenantAndDomain
+    Object.assign(headers, { rsk_tenant_token, rsk_tenant_id, rsk_domain_token, rsk_domain_id })
+  }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    signal,
+    body: JSON.stringify({
+      conversationId: '',
+      tenantId: 'demoData',
+      riskDomain: 'demoData',
+      userId: 'wuxiaowei',
+      questionType,
+      question: '',
+      eventId,
+      stream: true, // 告知后端使用流式返回
+    }),
+  })
+
+  if (!res.ok) {
+    throw new Error(`请求失败: ${res.status}`)
+  }
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder('utf-8')
+  let buffer = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+
+    // 后端按行返回 JSON，以 \n 分隔
+    const lines = buffer.split('\n')
+    buffer = lines.pop() // 最后一段可能不完整，留到下次
+
+    for (const line of lines) {
+      const trimmed = line.trim()
+      if (!trimmed) continue
+      try {
+        const json = JSON.parse(trimmed)
+        // 只处理 event 为 "message" 的消息，取 answer 字段
+        if (json.event === 'message' && json.answer) {
+          onChunk(json.answer)
+        }
+      } catch {
+        // 忽略非 JSON 行
+      }
+    }
+  }
 }

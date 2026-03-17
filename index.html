@@ -10,16 +10,15 @@
     <meta content="telephone=no" name="format-detection" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="referrer" content="no-referrer-when-downgrade" />
-    <meta charset="utf-8" />
-    <title></title>
 
+    <title></title>
     <!-- serverless 部署时注入静态资源根路径，勿删 -->
     <script>
       window.SERVERLESS_INJECT_PUBLIC_PATH
     </script>
 
     <script>
-      window.SITE_ENV = { subEnv: 'FAT254', env: 'fws' }
+      window.SITE_ENV = { subEnv: 'FAT1305', env: 'fws' }
       const { subEnv, env } = window.SITE_ENV
       const DOMAIN_MAP_DATA = {
         monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
@@ -37,7 +36,7 @@
         'nse-sim': 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com',
         dataproxy: 'http://rsk-proxy.fat78.qa.nt.ctripcorp.com',
         graphAdmin: 'http://rsk.graph.admin.fat78.qa.nt.ctripcorp.com',
-        default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
+        default: 'http://nseconfig.backend.fat254.qa.nt.ctripcorp.com',
       }
       for (const key in DOMAIN_MAP_DATA) {
         if (subEnv && env == 'fws') {
@@ -50,7 +49,7 @@
       window.DOMAIN_MAP = DOMAIN_MAP_DATA
       var port = window.location.port
       if (/\d+/.test(port)) {
-        // // 本地调生产环境
+        // 本地调生产环境
         // window.SITE_ENV = { env: 'pro', AppID: '100040417' }
         // window.DOMAIN_MAP = {
         //   monitor: 'http://job.biz-monitor.risk.ctripcorp.com',

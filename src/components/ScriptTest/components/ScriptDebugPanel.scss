@@ -1,0 +1,96 @@
+/* 脚本 Debug 响应详情面板：antd Layout + Menu + Card */
+.script-debug-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  gap: 12px;
+
+  &__editor-card {
+    flex: 0 0 auto;
+    .ant-card-body {
+      padding: 12px;
+    }
+  }
+
+  &__main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+
+    .ant-layout {
+      height: 100%;
+      background: #fff;
+    }
+  }
+
+  &__sider {
+    background: #fafafa !important;
+    .ant-menu {
+      padding: 8px 0;
+    }
+    .ant-menu-item,
+    .ant-menu-submenu-title {
+      border-radius: 6px;
+      margin: 2px 8px;
+      width: auto;
+    }
+  }
+
+  &__content {
+    padding: 16px;
+    overflow: hidden;
+    background: #fff;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__detail-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .ant-card-body {
+      padding: 16px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &__menu-loop-label {
+    display: inline-block;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+    font-size: 12px;
+  }
+
+  &__loop-tabs {
+    .ant-tabs-nav {
+      margin-right: 0;
+    }
+    .ant-tabs-tab {
+      padding: 10px 16px;
+    }
+  }
+
+  &__loop-tab-label {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 13px;
+  }
+
+  &__loop-tab-content {
+    padding: 8px 0;
+  }
+}

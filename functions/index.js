@@ -69,7 +69,7 @@ module.exports = async function (ctx) {
     // return html
     return (
       html
-        .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${base}/'`)
+        .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${base}'`)
         .replace(/\/__dynamic_base__\//g, `${base}/`)
         // .replace(antdLink, '')
         .replace('// SITE_ENV', ` window.SITE_ENV  = ${JSON.stringify(SITE_ENV)}`)
