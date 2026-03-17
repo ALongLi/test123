@@ -124,25 +124,21 @@ export async function runChatFlowStream({ eventId, questionType }, onChunk, sign
     if (done) break
     buffer += decoder.decode(value, { stream: true })
 
-    // 按 SSE 协议解析：以 \n\n 分隔事件
-    const parts = buffer.split('\n\n')
-    buffer = parts.pop() // 最后一段可能不完整，留到下次
+    // 后端按行返回 JSON，以 \n 分隔
+    const lines = buffer.split('\n')
+    buffer = lines.pop() // 最后一段可能不完整，留到下次
 
-    for (const part of parts) {
-      for (const line of part.split('\n')) {
-        if (line.startsWith('data:')) {
-          const data = line.slice(5).trim()
-          if (data === '[DONE]') return
-          try {
-            const json = JSON.parse(data)
-            // 兼容多种后端返回格式
-            const text = json?.choices?.[0]?.delta?.content ?? json?.answer ?? json?.content ?? data
-            if (text) onChunk(text)
-          } catch {
-            // 非 JSON 则直接当文本处理
-            if (data) onChunk(data)
-          }
+    for (const line of lines) {
+      const trimmed = line.trim()
+      if (!trimmed) continue
+      try {
+        const json = JSON.parse(trimmed)
+        // 只处理 event 为 "message" 的消息，取 answer 字段
+        if (json.event === 'message' && json.answer) {
+          onChunk(json.answer)
         }
+      } catch {
+        // 忽略非 JSON 行
       }
     }
   }
