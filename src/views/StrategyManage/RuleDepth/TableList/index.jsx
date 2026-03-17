@@ -210,6 +210,7 @@ function TableList(props) {
           label: item.desc,
           value: item.code,
         })),
+        mode: 'multiple',
       },
 
       hideInTable: true,
@@ -219,6 +220,9 @@ function TableList(props) {
       title: '关联接入点',
       dataIndex: 'relatedEpNos',
       hideInSearch: true,
+      render: (text, { relatedEpNos }) => {
+        return relatedEpNos?.map((item) => <div key={item}>{item}</div>)
+      },
       //  ellipsis: true,
     },
     {
