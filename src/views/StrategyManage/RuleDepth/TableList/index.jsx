@@ -44,7 +44,7 @@ function TableList(props) {
     roles,
     treeData,
     userInfo: { currentDomain },
-    // eventPoint: { list },
+    eventPoint: { list: eventPointList },
   } = props
   const actionRef = useRef()
   const formRef = useRef()
@@ -61,7 +61,6 @@ function TableList(props) {
   const [transerDomainOpen, setTranserOpen] = useState(false)
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
-  // const eventPointMap = getEnumMap(list)
   //test
   const rulesColumns = [
     {
@@ -199,6 +198,28 @@ function TableList(props) {
 
       hideInTable: true,
       // ellipsis: true,
+    },
+    {
+      title: '关联接入点',
+      dataIndex: 'relatedEpNos',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: eventPointList?.map((item) => ({
+          label: item.desc,
+          value: item.code,
+        })),
+      },
+
+      hideInTable: true,
+      // ellipsis: true,
+    },
+    {
+      title: '关联接入点',
+      dataIndex: 'relatedEpNos',
+      hideInSearch: true,
+      //  ellipsis: true,
     },
     {
       title: '关联深度规则集',
@@ -697,7 +718,8 @@ function mapStateToProps(state) {
   const {
     ruleCategoryList: { treeData },
     userInfo,
+    eventPoint,
   } = state.common
-  return { treeData, userInfo }
+  return { treeData, userInfo, eventPoint }
 }
 export default connect(mapStateToProps)(TableList)

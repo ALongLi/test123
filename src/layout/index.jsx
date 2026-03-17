@@ -22,12 +22,13 @@ import {
   Select,
   Space,
 } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Link,
   matchRoutes,
   Outlet,
+  useBlocker,
   useLocation,
   useNavigate,
   useRouteLoaderData,
@@ -325,6 +326,53 @@ export default function Index() {
   useEffect(() => {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
+
+  const shouldIntercept = useMemo(() => {
+    const type = querystring('type', location.href) || ''
+    const isDetailPage = /detailsView|details/i.test(uselocation.pathname)
+    return ['edit', 'copy', 'add'].includes(type) && isDetailPage
+  }, [uselocation.pathname, uselocation.search])
+
+  const confirmOpenRef = useRef(false)
+  const blocker = useBlocker(shouldIntercept)
+  useEffect(() => {
+    if (blocker.state !== 'blocked' || confirmOpenRef.current) {
+      return
+    }
+
+    confirmOpenRef.current = true
+    Modal.confirm({
+      title: '当前有未保存的信息，是否确认退出?',
+      okText: '确认退出',
+      cancelText: '返回修改',
+      onOk: () => {
+        confirmOpenRef.current = false
+        blocker.proceed()
+      },
+      onCancel: () => {
+        confirmOpenRef.current = false
+        blocker.reset()
+      },
+    })
+  }, [blocker.state])
+
+  useEffect(() => {
+    if (!shouldIntercept) {
+      return
+    }
+
+    const beforeUnload = (e) => {
+      const confirmationMessage = '当前有未保存的信息，是否确认退出?'
+      e.preventDefault()
+      ;(e || window.event).returnValue = confirmationMessage
+      return confirmationMessage
+    }
+
+    window.addEventListener('beforeunload', beforeUnload)
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload)
+    }
+  }, [shouldIntercept])
   function trimUrl(url) {
     // 使用 URL 对象解析传入的 URL 字符串
     const parsedUrl = new URL(url)
