@@ -737,6 +737,7 @@ export default function DetailsView(props) {
               platform: platform || logPlatform,
               endTime,
               inputs,
+              tenantId: rsk_tenant_id,
             }
             const { body } = await queryWideTableLog(relParams)
 
