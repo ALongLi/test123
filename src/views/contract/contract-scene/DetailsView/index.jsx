@@ -3,12 +3,13 @@ import { Form, Card, Row, Col, Select, Input, Space, Button, Modal, Tabs } from 
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
-import { EditTableScene, TestModal } from '../../component'
+import { EditTableScene, TestModal,Alert } from '../../component'
+import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
 import { checkQualified } from '@/utils/common'
 import { convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { generateUUID } from '@/utils'
+import { generateUUID,generateNoPrefix } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { test } from '@/services/business-contract/bizScene'
 import styles from './index.module.scss'
@@ -84,6 +85,22 @@ const Details = (props) => {
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields: loopDataSource(requestFields || []),
       resultFields: loopDataSource(resultFields || []),
+      exceptionRequestAlertConfig: props.details.exceptionRequestAlertConfig?.length
+      ? props.details.exceptionRequestAlertConfig
+      : [
+          {
+            alertConditions: [{ id:generateNoPrefix(), type: 'GTE_VALUE', nparam:"", xparam:"" }],
+            emails: null,
+            mobiles: null,
+            chatGroups: [],
+            tpGroups: null,
+            level: "4",
+            accounts: [],
+            owner: '',
+            frequency: 'ONE_HOUR',
+            timeRange: [],
+          },
+        ],
     }
   })
   const [form] = Form.useForm()
@@ -204,6 +221,32 @@ const Details = (props) => {
                   </div>
                 ),
               },
+              {
+                label: '越权请求配置',
+                key: '3',
+                children: (
+                  <div>
+                      <NewAndOr
+                        data={details?.unauthorizedCondition || ''}
+                        configNo={details?.epNo}
+                        configVersion={''}
+                        configType="BIZ_SCENE_CONTRACT"
+                        highlightID={[]}
+                        mode="view"
+                      />
+                  </div>
+                ),
+              },
+              {
+                label: '请求异常告警',
+                key: '5',
+                forceRender: true,
+                children: (
+                  <Card>
+                    <Alert name="exceptionRequestAlertConfig" />
+                  </Card>
+                ),
+              }
             ]}
           />
         </Card>

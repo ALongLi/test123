@@ -13,6 +13,7 @@ export {
   checkQualifiedCp,
   deepClone,
   generateUUID,
+  generateNoPrefix,
   getFatEnv,
   convertOfflineKeyToMap,
   isGoogleTrans,

@@ -537,6 +537,10 @@ export function convertObjToQuery(obj) {
 }
 
 export function generateid(len = 8, radix = 16) {
+  const uuid = generateNoPrefix(len, radix)
+  return `node_${uuid}`
+}
+export function generateNoPrefix(len = 8, radix = 16) {
   const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('')
   const uuid = []
   radix = radix || chars.length
@@ -554,7 +558,7 @@ export function generateid(len = 8, radix = 16) {
       }
     }
   }
-  return `node_${uuid.join('')}`
+  return uuid.join('')
 }
 export function convertOfflineKeyToMap(offlineKeyRules) {
   let offlineKeyRuleMap = {}

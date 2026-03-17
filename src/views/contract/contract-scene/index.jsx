@@ -126,6 +126,19 @@ function TableList(props) {
               </a>
             </AuthWrapper>,
           ]
+          if(record.monitorId){
+            //有监控，显示查看监控按钮
+            arr.push(
+              <a
+                key="monitor"
+                href={`/fact-monitor/dashboard/graph?id=${record.monitorId}&bypass=formal`}
+                target="_blank"
+                rel="noreferrer"
+              >
+               查看监控
+              </a>
+            )
+          }
           if (record.hasChild && !record.isExpand) {
             //有子节点，具没有展开过，显示展开按钮
             arr.push(

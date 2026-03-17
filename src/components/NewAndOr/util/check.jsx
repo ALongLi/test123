@@ -1,5 +1,5 @@
 import { treePrefixEnum } from '@/config/common'
-import { getAttrFeatureOnlyUse } from '@/services/graph/andOrNew'
+import { getAttrFeatureOnlyUse,queryFieldListAsTree,getTreeDataByConfig } from '@/services/graph/andOrNew'
 
 export const checkNotEmpty = (data, operatorData) => {
   let isNotEmpty = true
@@ -32,7 +32,8 @@ export const checkExpressVal = async (
   operatorData,
   masterFlowNo,
   configType,
-  localTreeData
+  configNo,
+  localTreeData,
 ) => {
   let isCheck = true
   const errMsg = []
@@ -59,10 +60,20 @@ export const checkExpressVal = async (
       })
     })
     //const attrResult = await getAttrFeatureV2({ masterDecisionFlowNo: masterFlowNo })
-    attrResult = await getAttrFeatureOnlyUse({
-      masterDecisionFlowNo: masterFlowNo,
-      expressionParameters,
-    })
+    if(configType=='BIZ_SCENE_CONTRACT'){
+      //业务契约进来的，换个接口
+      attrResult=await queryFieldListAsTree({
+        epNo:configNo,
+        isOnline:true,
+        validateType:"REQUEST"
+      })
+    }else{
+      attrResult = await getAttrFeatureOnlyUse({
+        masterDecisionFlowNo: masterFlowNo,
+        expressionParameters,
+      })
+    }
+
   }
   data?.conditions?.forEach((item) => {
     item?.conditions?.forEach((childItem) => {
