@@ -5,6 +5,9 @@ import { Button, Card, Space, Table } from 'antd'
 import React, { useRef } from 'react'
 import styles from './index.module.scss'
 import RenderTitle from '../component/RenderTitle'
+
+const isRiskLabelTenant = window.tenantAndDomain?.rsk_tenant_id === 'risklabel'
+
 export default function DetailsView(props) {
   const { goto, details, roles, ruleVersion } = props
   const actionRef = useRef()
@@ -39,7 +42,15 @@ export default function DetailsView(props) {
               dataIndex: 'desc',
               ellipsis: true,
             },
-
+            ...(isRiskLabelTenant
+              ? [
+                  {
+                    title: '是否对外',
+                    dataIndex: 'external',
+                    render: (val) => (val ? '是' : '否'),
+                  },
+                ]
+              : []),
             {
               title: '备注信息',
               dataIndex: 'remark',
