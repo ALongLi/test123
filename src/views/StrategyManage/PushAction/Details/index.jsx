@@ -186,7 +186,7 @@ const Details = (props) => {
             <FormItem
                 label="场景:"
                 name="scenes"
-                rules={[{ required: true, message: '请选择接入点' }]}>
+                >
                 <Select
                   placeholder="请选择场景"
                   showSearch

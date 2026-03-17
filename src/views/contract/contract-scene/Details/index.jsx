@@ -1080,14 +1080,6 @@ const Details = (props) => {
                 children: (
                   <Card>
                     <Alert name="exceptionRequestAlertConfig" />
-                    <Button
-                      type="primary"
-                      onClick={() => {
-                        console.log('🚀 ~ onClick ~ alerts:', JSON.stringify(form.getFieldValue('exceptionRequestAlertConfig')))
-                       }}
-                    >
-                      测试取值
-                    </Button>
                   </Card>
                 ),
               }

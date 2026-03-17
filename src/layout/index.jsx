@@ -342,7 +342,7 @@ export default function Index() {
 
     confirmOpenRef.current = true
     Modal.confirm({
-      title: '当前有未保存的信息，是否确认退出?',
+      title: '是否确认退出?',
       okText: '确认退出',
       cancelText: '返回修改',
       onOk: () => {
