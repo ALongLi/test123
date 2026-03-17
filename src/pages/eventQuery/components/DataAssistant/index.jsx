@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   BarChartOutlined,
   ClockCircleOutlined,
@@ -11,7 +11,7 @@ import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
 import 'highlight.js/styles/atom-one-dark.css'
-import { runChatFlow } from '@/services/eventQuery'
+import { runChatFlowStream } from '@/services/eventQuery'
 
 const CARD_CONFIG = [
   {
@@ -91,11 +91,11 @@ const CARD_CONFIG = [
   },
 ]
 
-// let loading = false
 export default function DataAssistant({ eventId }) {
   const [loading, setLoading] = useState(false)
   const [answerContent, setAnswerContent] = useState('')
   const [resultTitle, setResultTitle] = useState('')
+  const abortRef = useRef(null)
 
   const handleCardClick = async (config) => {
     if (config.placeholder) {
@@ -106,26 +106,28 @@ export default function DataAssistant({ eventId }) {
       message.warning('缺少事件 ID')
       return
     }
+
+    // 取消上一次未完成的请求
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+
     setResultTitle(config.title)
     setAnswerContent('')
-    // loading = true
     setLoading(true)
+
     try {
-      const res = await runChatFlow({
-        eventId,
-        // question: config.question,
-        questionType: config.questionType,
-      })
-      if (res?.success && res?.body?.answer != null) {
-        setAnswerContent(res.body.answer)
-      } else {
-        setAnswerContent(res?.message || '请求失败，暂无分析结果')
-      }
+      await runChatFlowStream(
+        { eventId, questionType: config.questionType },
+        (chunk) => setAnswerContent((prev) => prev + chunk),
+        controller.signal
+      )
     } catch (e) {
-      setAnswerContent('请求异常，请稍后重试')
+      if (e.name !== 'AbortError') {
+        setAnswerContent((prev) => prev || '请求异常，请稍后重试')
+      }
     } finally {
       setLoading(false)
-      // loading = false
     }
   }
 
@@ -176,8 +178,8 @@ export default function DataAssistant({ eventId }) {
       {(loading || answerContent || resultTitle) && (
         <div className="data-assistant-result">
           {resultTitle && <div className="data-assistant-result-title">{resultTitle}</div>}
-          <Spin spinning={loading}>
-            {!loading && answerContent && (
+          <Spin spinning={loading && !answerContent}>
+            {answerContent && (
               <div className="data-assistant-markdown">
                 <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
                   {answerContent}
