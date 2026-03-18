@@ -6,6 +6,7 @@ import { PlusOutlined } from '@ant-design/icons'
 import { getDataSourceList,enableOrDisableDataSource } from '@/services/profile/data-source-manage'
 import { useSelector } from 'react-redux'
 import { isCanOption } from '@/utils/member'
+import CommonStatus from '@/components/CommonStatus'
 
 
 
@@ -114,6 +115,18 @@ export default function Index({ goto, roles }) {
       }
     },
     {
+      title: '状态',
+      dataIndex: 'enabled',
+      hideInSearch: true,
+      render: (_, record) => {
+        return (
+        <Tag color={record.enabled ? 'green' : 'volcano'}>
+          {record.enabled ? '启用' : '禁用'}
+        </Tag>
+        )
+      },
+    },
+    {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true
@@ -167,7 +180,7 @@ export default function Index({ goto, roles }) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="userGroupNo"
+        rowKey="sourceName"
         actionRef={actionRef}
         formRef={formRef}
         form={{
