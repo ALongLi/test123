@@ -291,14 +291,13 @@ export default function DetailsView(props) {
         </span>
       ),
       dataIndex: 'endTime',
-      valueType: 'dateTime',
+      valueType: 'date',
       hideInTable: true,
       formItemProps: {
         rules: [{ required: true, message: '请选择操作时间止' }],
       },
       fieldProps: {
-        showTime: true,
-        format: 'YYYY-MM-DD HH:mm:ss',
+        format: 'YYYY-MM-DD',
       },
     },
     ...logInputSearchColumns,
@@ -740,9 +739,8 @@ export default function DetailsView(props) {
             },
           }}
           request={async (params) => {
-            const { current = 1, platform, endTime: endTimeVal } = params || {}
-            const pageSize = 20
-            const endTime = endTimeVal ? dayjs(endTimeVal).format('YYYY-MM-DD HH:mm:ss') : undefined
+            const { platform, endTime: endTimeVal } = params || {}
+            const endTime = endTimeVal ? dayjs(endTimeVal).format('YYYY-MM-DD') : undefined
             const inputs = {}
               ; (inputParams || []).forEach((p) => {
                 const key = p?.fieldName
@@ -756,16 +754,15 @@ export default function DetailsView(props) {
               endTime,
               inputs,
               tenantId: rsk_tenant_id,
-              pageNo: current,
-              pageSize: 20,
             }
             const { body } = await queryWideTableLog(relParams)
 
             const list = body?.data ?? body ?? []
+            const data = Array.isArray(list) ? list : []
             return {
-              data: Array.isArray(list) ? list : [],
+              data,
               success: true,
-              total: Array.isArray(list) && list.length < pageSize ? pageSize * current : (pageSize * current) + 1,
+              total: data.length,
             }
           }}
           columns={initColumns}
@@ -785,10 +782,9 @@ export default function DetailsView(props) {
           toolBarRender={() => []}
           pagination={{
             pageSize: 20,
-            showTotal: false,
-            showSizeChanger: false,
-            showQuickJumper: false,
-            itemRender: customPaginationItemRender,
+            showTotal: (t) => `共 ${t} 条`,
+            showSizeChanger: true,
+            pageSizeOptions: ['10', '20', '50', '100'],
           }}
           options={{
             search: false,
