@@ -66,6 +66,11 @@ function Detail(props) {
 
   const formRef = useRef()
 
+  // 表单当前值供 CodeEditor 补全使用（新建时用户已填的参数也参与补全）
+  const funcName = Form.useWatch('funcName', form)
+  const funcDesc = Form.useWatch('funcDesc', form)
+  const returnType = Form.useWatch('returnType', form)
+
   const [searchParams] = useSearchParams()
   const type = searchParams.get('type')
   const [details, setDetails] = useState({
@@ -92,6 +97,7 @@ function Detail(props) {
         ruleNo,
         ruleVersion: searchParams.get('ruleVersion'),
       })
+      setDetails(body || {})
       form.setFieldsValue({ ...body, comment: '', useContextClass: body.useContextClass || false })
     }
   }, [])
@@ -315,9 +321,13 @@ function Detail(props) {
                   originalScript={details?.scriptBody}
                   // historyList={historyList}
                   historyType="FUNCTION"
-                  ruleNo={details?.funcName}
+                  ruleNo={details?.funcName ?? funcName}
                   onTest={onTest}
-                  onCompile={onCompile}></CodeEditor>
+                  onCompile={onCompile}
+                  configName={details?.funcName ?? funcName}
+                  configDesc={details?.funcDesc ?? funcDesc}
+                  configDataType={details?.returnType ?? returnType}
+                />
               </ProForm.Item>
             </Col>
             {type == 'edit' && (
