@@ -12,7 +12,7 @@ export default function TimeoutInfo({ details }) {
         // {...layout}
         layout="horizontal"
         labelAlign="right"
-        submitter={false}
+        // submitter={false}
         initialValues={{
           timeoutConfigs:
             details?.timeoutConfigs &&

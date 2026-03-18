@@ -117,13 +117,14 @@ export async function runChatFlowStream({ eventId, questionType }, onChunk, sign
   const reader = res.body.getReader()
   const decoder = new TextDecoder('utf-8')
   let buffer = ''
+  let finished = false
 
-  while (true) {
+  while (!finished) {
     const { done, value } = await reader.read()
     if (done) break
     buffer += decoder.decode(value, { stream: true })
-    debugger
-    // SSE 格式：每行以 "data: " 开头，以 \n\n 分隔事件
+
+    // SSE 格式：每行以 "data: " 开头
     const parts = buffer.split('\n')
     buffer = parts.pop() // 最后一段可能不完整，留到下次
 
@@ -134,6 +135,10 @@ export async function runChatFlowStream({ eventId, questionType }, onChunk, sign
       if (!payload || payload === '[DONE]') continue
       try {
         const json = JSON.parse(payload)
+        if (json.event === 'workflow_finished') {
+          finished = true
+          break
+        }
         if (json.event === 'message' && json.answer) {
           onChunk(json.answer)
         }

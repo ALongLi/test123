@@ -61,7 +61,9 @@ function CacheInfo() {
         <a
           id="btnDetail"
           key="view"
-          href={`/dataproxy/access/test/cache-rule/detail?ruleNo=${record.ruleNo || record.id}`}
+          href={`/dataproxy/access/test/cache-config?type=view&ruleNo=${
+            record.ruleNo || record.id
+          }`}
           target="_blank"
           rel="noreferrer">
           查看
@@ -69,7 +71,7 @@ function CacheInfo() {
         <a
           id="btnEdit"
           key="edit"
-          href={`/dataproxy/access/test/cache-rule/detail?ruleNo=${
+          href={`/dataproxy/access/test/cache-config?ruleNo=${
             record.ruleNo || record.id
           }&type=edit`}
           target="_blank"

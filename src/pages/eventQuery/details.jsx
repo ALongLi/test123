@@ -449,12 +449,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-    {
-      label: '数据分析助手',
-      key: 'dataAssistant',
-      destroyInactiveTabPane: false,
-      children: <DataAssistant eventId={eventId} />,
-    },
+    isCanOption(roles, ['M00000137'])
+      ? {
+          label: '数据分析助手',
+          key: 'dataAssistant',
+          destroyInactiveTabPane: false,
+          children: <DataAssistant eventId={eventId} />,
+        }
+      : null,
   ].filter(Boolean)
   useEffect(() => {
     const isAllow = async () => {
