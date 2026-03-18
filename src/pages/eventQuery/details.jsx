@@ -20,7 +20,7 @@ import * as clogging from '@/utils/clogging'
 import { useSelector } from 'react-redux'
 import DataAssistant from './components/DataAssistant'
 import EventSplit from './components/EventSplit'
-import './details.ctc.css'
+// import './details.ctc.css'
 import './index.scss'
 
 export const frontSiteType = () => {
@@ -139,15 +139,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
       children: (
         <>
-          <div className="df mt10">
+          <div className="inline-block mt10">
             <Paragraph
-              className="mr10 fs14 fwb"
+              className="mr10 font-size-14 font-bold"
               style={{ color: '#0909e1' }}
               copyable={{ text: JSON.stringify(genRequestInfo()) }}>
               复制报文
             </Paragraph>
             <Paragraph
-              className="mr10  fs14 fwb"
+              className="mr10  font-size-14 font-bold"
               style={{ color: '#0909e1' }}
               copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
               复制报文(含属性和特征)
@@ -449,12 +449,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-    {
-      label: '数据分析助手',
-      key: 'dataAssistant',
-      destroyInactiveTabPane: false,
-      children: <DataAssistant eventId={eventId} />,
-    },
+    isCanOption(roles, ['M00000137'])
+      ? {
+          label: '数据分析助手',
+          key: 'dataAssistant',
+          destroyInactiveTabPane: false,
+          children: <DataAssistant eventId={eventId} />,
+        }
+      : null,
   ].filter(Boolean)
   useEffect(() => {
     const isAllow = async () => {

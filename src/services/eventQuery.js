@@ -73,7 +73,6 @@ export function runChatFlow(params) {
   })
 }
 
-
 /**
  * 数据分析助手 - 流式对话（SSE）
  * 使用原生 fetch + ReadableStream，逐步返回内容
@@ -118,22 +117,28 @@ export async function runChatFlowStream({ eventId, questionType }, onChunk, sign
   const reader = res.body.getReader()
   const decoder = new TextDecoder('utf-8')
   let buffer = ''
+  let finished = false
 
-  while (true) {
+  while (!finished) {
     const { done, value } = await reader.read()
     if (done) break
     buffer += decoder.decode(value, { stream: true })
 
-    // 后端按行返回 JSON，以 \n 分隔
-    const lines = buffer.split('\n')
-    buffer = lines.pop() // 最后一段可能不完整，留到下次
+    // SSE 格式：每行以 "data: " 开头
+    const parts = buffer.split('\n')
+    buffer = parts.pop() // 最后一段可能不完整，留到下次
 
-    for (const line of lines) {
+    for (const line of parts) {
       const trimmed = line.trim()
-      if (!trimmed) continue
+      if (!trimmed || !trimmed.startsWith('data:')) continue
+      const payload = trimmed.slice(5).trim()
+      if (!payload || payload === '[DONE]') continue
       try {
-        const json = JSON.parse(trimmed)
-        // 只处理 event 为 "message" 的消息，取 answer 字段
+        const json = JSON.parse(payload)
+        if (json.event === 'workflow_finished') {
+          finished = true
+          break
+        }
         if (json.event === 'message' && json.answer) {
           onChunk(json.answer)
         }
