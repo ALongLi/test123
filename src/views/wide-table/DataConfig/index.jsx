@@ -291,14 +291,13 @@ export default function DetailsView(props) {
         </span>
       ),
       dataIndex: 'endTime',
-      valueType: 'dateTime',
+      valueType: 'date',
       hideInTable: true,
       formItemProps: {
         rules: [{ required: true, message: '请选择操作时间止' }],
       },
       fieldProps: {
-        showTime: true,
-        format: 'YYYY-MM-DD HH:mm:ss',
+        format: 'YYYY-MM-DD',
       },
     },
     ...logInputSearchColumns,
@@ -742,7 +741,7 @@ export default function DetailsView(props) {
           request={async (params) => {
             const { current = 1, platform, endTime: endTimeVal } = params || {}
             const pageSize = 20
-            const endTime = endTimeVal ? dayjs(endTimeVal).format('YYYY-MM-DD HH:mm:ss') : undefined
+            const endTime = endTimeVal ? dayjs(endTimeVal).format('YYYY-MM-DD') : undefined
             const inputs = {}
               ; (inputParams || []).forEach((p) => {
                 const key = p?.fieldName
