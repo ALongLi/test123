@@ -159,29 +159,36 @@ function Index({ goto, query }) {
       return
     }
 
-    console.log(values)
-    console.log(dimensionConfigData)
-    // 将每行的 fieldName_0、fieldName_1... 收集到数组，与数据来源一一对应
+    const dataSources = values.dataSources || []
+
+    // 构建 sourceList，每个来源加上 index 字段
+    const sourceList = dataSources.map((source, index) => ({
+      index,
+      platform: source.platform,
+      sourceFrom: source.sourceFrom,
+      topic: source.topic,
+      hiveTable: source.hiveTable,
+    }))
+
+    // 构建 fields，fieldNames 以每个数据来源的 hiveTable 为 key，对应列输入值为 value
     const fields = dimensionConfigData.map((item) => {
-      const hiveTableFields = values.dataSources?.map((_, i) => item[`fieldName_${i}`] || '') || [item.fieldName_0 || '']
+      const fieldNames = {}
+      dataSources.forEach((source, i) => {
+        if (source.hiveTable) {
+          fieldNames[source.hiveTable] = item[`fieldName_${i}`] || ''
+        }
+      })
       return {
-        fieldName: hiveTableFields[0],
-        hiveTableFields,
         dimension: item.dimension,
+        fieldNames,
       }
     })
 
-    // 提取第一组数据来源作为主数据（兼容后端接口）
-    const firstDataSource = values.dataSources?.[0] || {}
-
     const { code, message: msg } = await saveDataSourceConfig({
-      ...values,
-      platform: firstDataSource.platform,
-      sourceFrom: firstDataSource.sourceFrom,
-      topic: firstDataSource.topic,
-      hiveTable: firstDataSource.hiveTable,
-      dataSources: values.dataSources,
-      tenantId: 'finance',
+      sourceName: values.sourceName,
+      desc: values.desc,
+      remark: values.remark,
+      sourceList,
       fields,
     })
     if (code === '0') {
