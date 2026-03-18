@@ -111,6 +111,7 @@ const DetailsView = (props) => {
           // historyList={historyList}
           ruleNo={details?.dvName}
           showFooter={false}
+          showAICompletionButton={false}
         />
       </Card>
 

@@ -462,8 +462,8 @@ export default function CodeEditor(props) {
   const [funcType, setFuncType] = useState('1')
   const [isMaxScreen, setIsMaxScreen] = useState(false)
   const [isCompletionLoading, setIsCompletionLoading] = useState(false) // 补全加载状态
-  // AI 代码补全开关状态，默认关闭，不需要持久化设置
-  const [isAICompletionEnabled, setIsAICompletionEnabled] = useState(false)
+  // AI 代码补全开关状态，默认开启，不需要持久化设置
+  const [isAICompletionEnabled, setIsAICompletionEnabled] = useState(true)
   // AI 对话面板状态
   const [isAIChatPanelOpen, setIsAIChatPanelOpen] = useState(false)
   const [aiAutoSend, setAiAutoSend] = useState({ id: 0, prompt: '' })
@@ -565,13 +565,15 @@ export default function CodeEditor(props) {
     }
   })
 
-  // 判断是否启用自动补全：金融租户 + 支持的属性特征编辑场景
-  // 支持的类型：标准属性、拼接属性、系统属性、特征
+  // 判断是否启用自动补全：金融租户 + 支持的编辑场景
+  // 支持的类型：标准属性、拼接属性、系统属性、特征、数据视图、函数
   const supportedHistoryTypes = [
     'STANDARD_ATTRIBUTE', // 标准属性
     'COMPLEX_ATTRIBUTE', // 拼接属性
     'SYSTEM_ATTRIBUTE', // 系统属性
     'FEATURE', // 特征
+    'DATA_VIEW', // 数据视图
+    'FUNCTION', // 函数
   ]
   const isCodeCompletionEnabled =
     isFinanceTenant && supportedHistoryTypes.includes(historyType)
@@ -582,13 +584,15 @@ export default function CodeEditor(props) {
     'COMPLEX_ATTRIBUTE': 'complex_attribute',
     'SYSTEM_ATTRIBUTE': 'system_attribute',
     'FEATURE': 'feature',
+    'DATA_VIEW': 'data_view',
+    'FUNCTION': 'function',
   }
   const userSceneConfigType = historyTypeMap[historyType] || ''
 
-  // 使用自动补全 hooks
+  // 使用自动补全 hooks（不展示按钮时也不触发补全逻辑）
   useCodeCompletion({
     editorInstance: editor,
-    enabled: isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled, // 需要同时满足：金融租户、编辑器就绪、用户开启开关
+    enabled: isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled && showAICompletionButton, // 需同时满足：金融租户、支持类型、编辑器就绪、用户开启开关、允许展示补全
     language,
     codeType: needDSLConvert ? 'dsl' : 'java',
     onError: (error) => {
