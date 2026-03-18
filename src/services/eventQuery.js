@@ -83,7 +83,7 @@ export function runChatFlow(params) {
  * @param {AbortSignal} [signal]  可选，用于取消请求
  */
 export async function runChatFlowStream({ eventId, questionType }, onChunk, signal) {
-  const url = genFullURL('factAnalysis/runChatFlow')
+  const url = genFullURL('factAnalysis/runChatFlow', 'lark')
 
   // 复用与 axios 拦截器相同的请求头
   const headers = { 'Content-Type': 'application/json' }
