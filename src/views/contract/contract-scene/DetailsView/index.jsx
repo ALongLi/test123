@@ -3,7 +3,7 @@ import { Form, Card, Row, Col, Select, Input, Space, Button, Modal, Tabs } from 
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
-import { EditTableScene, TestModal,Alert } from '../../component'
+import { EditTableScene, TestModal,Alert,Comparison } from '../../component'
 import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
 import { checkQualified } from '@/utils/common'
@@ -234,6 +234,15 @@ const Details = (props) => {
                         highlightID={[]}
                         mode="view"
                       />
+                  </div>
+                ),
+              },
+              {
+                label: '决策结果一致率比对',
+                key: '4',
+                children: (
+                  <div>
+                    <Comparison name="decisionConsistencyConfigs" form={form} mode='view' />
                   </div>
                 ),
               },

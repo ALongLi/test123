@@ -1,0 +1,514 @@
+import React, { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { MinusCircleOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Button, Form, Input, Select, Modal, Table, Space, message } from 'antd'
+import { generateUUID, generateNoPrefix } from '@/utils'
+import { decisionConsistencyEnum, getHiveTable } from '@/services/business-contract/bizScene'
+
+// 决策结果一致率比对 - 表格枚举
+const SITE_OPTIONS = [
+    { label: 'SHA', value: 'SHA' },
+    { label: 'SGP', value: 'SGP' },
+]
+const EXTRACT_TYPE_OPTIONS = [
+    { label: '指定路径', value: 'path' },
+    { label: '指定数值', value: 'value' },
+    { label: '指定枚举', value: 'enum' },
+    { label: 'List抽取', value: 'list' },
+]
+const COMPARE_TABLE_OPTIONS = [
+    { label: '新引擎结果表', value: 'nse' },
+    { label: '旧引擎结果表', value: 'old' },
+    // { label: '自定义离线表', value: 'custom' },
+]
+const ORIGINAL_CP_OPTIONS = [
+    { label: '新引擎结果表', value: 'nse' },
+    { label: '旧引擎结果表', value: 'old' },
+]
+const SPECIFIED_FIELD_TYPE_OPTIONS = {
+    'nse': [{ label: 'final_result', value: 'final_result' },
+    { label: 'final_result_by_scene', value: 'final_result_by_scene' }]
+    ,
+    'old': [{ label: 'finalresult', value: 'finalresult' },
+    { label: 'finalresultgroupbyscene', value: 'finalresultgroupbyscene' },
+    { label: 'finalresultbygroup', value: 'finalresultbygroup' }
+    ]
+}
+
+
+
+
+
+function Comparison(props) {
+    const { name, mode, form } = props
+    const webSite = useSelector(({ common }) => common?.webSite || { list: [] })
+    const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
+    const decisionCompareList = Form.useWatch('decisionConsistencyConfigs', form) || []
+    const [enumList, setEnumList] = useState([])
+
+
+    useEffect(() => {
+        const getEnum = async () => {
+            const res = await decisionConsistencyEnum()
+            if (res.code === '0') {
+                const nseSGPTable = res.body.nseSGPTable.map((item) => {
+                    return {
+                        label: item,
+                        value: item
+                    }
+                })
+                const nseSHATable = res.body.nseSHATable.map((item) => {
+                    return {
+                        label: item,
+                        value: item
+                    }
+                })
+                setEnumList({ ...res.body, nseSGPTable, nseSHATable })
+            }
+        }
+        getEnum()
+    }, [])
+
+    return (
+        <>
+            <Form.List name={name}>
+                {(fields, { add, remove }) => (
+                    <>
+                        <Table
+                            size="small"
+                            pagination={false}
+                            rowKey={(_, i) => String(i)}
+                            scroll={{ x: 2500 }}
+                            columns={[
+                                {
+                                    title: '规则名称',
+                                    dataIndex: 'ruleName',
+                                    width: 150,
+                                    render: (_, __, index) => (
+                                        <Form.Item
+                                            name={[index, 'ruleName']}
+                                            rules={[{ required: true, message: '请输入规则名称' }]}
+                                            style={{ marginBottom: 0 }}
+                                        >
+                                            <Input placeholder="请输入规则名称" style={{ width: 150 }} />
+                                        </Form.Item>
+                                    ),
+                                },
+                                {
+                                    title: '原接入点底表',
+                                    dataIndex: 'sourceChannel',
+                                    width: 150,
+                                    render: (_, __, index) => (
+                                        <Form.Item
+                                            name={[index, 'sourceChannel']}
+                                            rules={[{ required: true, message: '请选择原接入点底表' }]}
+                                            style={{ marginBottom: 0 }}
+                                        >
+                                            <Select
+                                                placeholder="请选择"
+                                                allowClear
+                                                style={{ width: 150 }}
+                                                options={ORIGINAL_CP_OPTIONS}
+                                            />
+                                        </Form.Item>
+                                    ),
+                                },
+                                {
+                                    title: '站点',
+                                    dataIndex: 'sourceRegion',
+                                    width: 80,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        const show = row.sourceChannel === 'nse'
+                                        if (!show) return null
+                                        return <Form.Item
+                                            name={[index, 'sourceRegion']}
+                                            rules={[{ required: true, message: '请选择站点' }]}
+                                            style={{ marginBottom: 0 }}
+                                        >
+                                            <Select
+                                                placeholder="请选择"
+                                                allowClear
+                                                style={{ width: 80 }}
+                                                options={webSite.list}
+                                            />
+                                        </Form.Item>
+                                    },
+                                },
+                                {
+                                    title: '原始字段抽取方式',
+                                    dataIndex: 'sourceExtractType',
+                                    width: 120,
+                                    render: (_, __, index) => (
+                                        <Form.Item
+                                            name={[index, 'sourceExtractType']}
+                                            rules={[{ required: true, message: '请选择' }]}
+                                            style={{ marginBottom: 0 }}
+                                        >
+                                            <Select
+                                                placeholder="请选择"
+                                                allowClear
+                                                style={{ width: 120 }}
+                                                options={enumList.extractTypeEnums}
+                                            />
+                                        </Form.Item>
+                                    ),
+                                },
+                                {
+                                    title: '指定路径',  //原指定字段
+                                    dataIndex: 'specifyPath',
+                                    width: 270,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        const fieldOptions = SPECIFIED_FIELD_TYPE_OPTIONS[row.sourceChannel] || []
+                                        return (
+                                            // <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                            <Space.Compact style={{ width: '100%' }}>
+                                                <Form.Item name={[index, 'sourceField']} style={{ marginBottom: 0 }}>
+                                                    <Select placeholder="请选择" allowClear style={{ width: 150 }} options={fieldOptions} />
+                                                </Form.Item>
+                                                <Form.Item name={[index, 'sourcePath']} style={{ marginBottom: 0 }}>
+                                                    <Input placeholder="请输入" style={{ width: 120 }} />
+                                                </Form.Item>
+                                            </Space.Compact>
+                                            // </div>
+                                        )
+                                    },
+                                },
+                                {
+                                    title: '数值/枚举',  //原指定字段
+                                    dataIndex: 'sourceEnums',
+                                    width: 180,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        if (row.sourceExtractType === 'value' || row.sourceExtractType === 'enum') {
+                                            return <Form.Item name={[index, 'sourceEnums']} style={{ marginBottom: 0 }}>
+                                                <Input placeholder="请输入数值/枚举值" style={{ width: 140 }} />
+                                            </Form.Item>
+                                        }
+                                        return null
+                                    },
+                                },
+                                {
+                                    title: '比对用底表',
+                                    dataIndex: 'targetChannel',
+                                    width: 130,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        return <Form.Item
+                                            name={[index, 'targetChannel']}
+                                            rules={[{ required: true, message: '请选择' }]}
+                                            style={{ marginBottom: 0 }}
+                                        >
+                                            <Select
+                                                placeholder="请选择"
+                                                allowClear
+                                                style={{ width: 130 }}
+                                                options={COMPARE_TABLE_OPTIONS}
+                                                onChange={(value) => {
+                                                    if (!row.sourceRegion) {
+                                                        message.warning('请先选择站点')
+                                                        return
+                                                    }
+                                                    if (row.sourceRegion === 'CTRIP' && value == 'nse') {
+                                                        form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
+                                                    }
+                                                    if (row.sourceRegion === 'TRIP' && value == 'nse') {
+                                                        form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
+                                                    }
+                                                }}
+                                            />
+                                        </Form.Item>
+                                    },
+                                },
+                                {
+                                    title: '表名',  //原字段比对接入点
+                                    dataIndex: 'targetEpNo',
+                                    width: 180,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        if (row.targetChannel === 'nse' || row.targetChannel === 'old') {
+                                            return (
+                                                <Form.Item
+                                                    name={[index, 'targetEpNo']}
+                                                    rules={[{ required: true, message: '请选择比对接入点' }]}
+                                                    style={{ marginBottom: 0 }}
+                                                >
+                                                    <Select
+                                                        placeholder="请选择生产启用接入点"
+                                                        allowClear
+                                                        style={{ width: 180 }}
+                                                        options={eventPointRead.readList.map((item) => ({
+                                                            label: item.desc,
+                                                            value: item.code,
+                                                        }))}
+                                                        showSearch
+                                                        onChange={async (value) => {
+                                                            //   const listName = name || 'decisionCompareList'
+                                                            //   const row = decisionCompareList[index] || {}
+                                                            if (row.targetChannel == 'nse') {
+                                                                //新引擎不用处理，在切换比对用底表时已经处理了
+                                                                return
+                                                            }
+                                                            if (!row.sourceRegion) {
+                                                                message.error('请先选择站点')
+                                                                return
+                                                            }
+                                                            const res = await getHiveTable({ eventPoint: value, region: 'SHA', source: row.targetChannel })
+                                                            if (res.code === '0') {
+                                                                const opt = res.body.map((item) => {
+                                                                    return {
+                                                                        label: item,
+                                                                        value: item
+                                                                    }
+                                                                })
+                                                                form.setFieldValue([name, index, 'field_option'], opt)
+                                                            }
+                                                        }}
+                                                    />
+                                                </Form.Item>
+                                            )
+                                        }
+                                        // return (
+                                        //   <Form.Item
+                                        //     name={[index, 'offlineTableName']}
+                                        //     rules={[{ required: true, message: '请选择比对离线表名' }]}
+                                        //     style={{ marginBottom: 0 }}
+                                        //   >
+                                        //     <Select
+                                        //       placeholder="请选择比对离线表名"
+                                        //       allowClear
+                                        //       style={{ width: 180 }}
+                                        //       options={[{ label: 'table_test_count', value: "table_test_count" }]}
+                                        //     />
+                                        //   </Form.Item>
+                                        // )
+
+                                    },
+                                },
+                                {
+                                    title: '比对逻辑',
+                                    dataIndex: 'compareType',
+                                    width: 120,
+                                    render: (_, __, index) => {
+                                        return (
+                                            <Form.Item
+                                                name={[index, 'compareType']}
+                                                rules={[{ required: true, message: '请选择比对离线表名' }]}
+                                                style={{ marginBottom: 0 }}
+                                            >
+                                                <Select
+                                                    placeholder="请选择比对离线表名"
+                                                    allowClear
+                                                    style={{ width: 120 }}
+                                                    options={enumList.compareTypeEnums}
+                                                />
+                                            </Form.Item>
+                                        )
+                                    },
+                                },
+                                {
+                                    title: '比对字段取值',
+                                    dataIndex: 'comparisonGetValue',
+                                    width: 240,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        const show = row.comparisonLogic == 'not_in'
+                                        if (show) return null
+
+                                        //const tableKey = row.compareTableName
+                                        // const fieldOptions =
+                                        //   compareFieldOptionsByTable[tableKey] ||
+                                        //   enumList?.fieldOptionsByTable?.[tableKey] ||
+                                        //   SPECIFIED_FIELD_TYPE_OPTIONS
+                                        // const loading = tableKey && compareFieldLoading[tableKey]
+                                        const fieldOptions = row['field_option'] || []
+                                        return (
+                                            <Space.Compact style={{ width: '100%' }}>
+                                                <Form.Item name={[index, 'targetField']} style={{ marginBottom: 0 }}>
+                                                    <Select
+                                                        placeholder={'请先选择站点和比对用底表'}
+                                                        showSearch
+                                                        allowClear
+                                                        style={{ width: 120 }}
+                                                        // disabled={!tableKey}
+                                                        // loading={!!loading}
+                                                        options={fieldOptions}
+                                                    // onDropdownVisibleChange={(open) => {
+                                                    //   if (open && tableKey) loadCompareFieldOptions(tableKey)
+                                                    // }}
+                                                    />
+                                                </Form.Item>
+                                                <Form.Item name={[index, 'comparisonGetValue_right']} style={{ marginBottom: 0 }}>
+                                                    <Input placeholder="请输入" style={{ width: 120 }} />
+                                                </Form.Item>
+                                            </Space.Compact>
+                                        )
+                                    },
+                                },
+                                {
+                                    title: '枚举字段',
+                                    dataIndex: 'targetEnums',
+                                    width: 220,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        const show = row.compareType === 'not_in_enum' || row.compareType === 'in_enum'
+                                        if (!show) return null
+
+                                        return <Form.List name={[index, 'targetEnums']}>
+                                            {(subFields, { add: subAdd, remove: subRemove }) => (
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                                    {subFields.map((subField, subIndex) => (
+                                                        <div key={subField.key} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                            <Form.Item
+                                                                {...subField}
+                                                                style={{ marginBottom: 0, flex: 1 }}
+                                                            >
+                                                                <Input placeholder="请输入枚举字段" style={{ width: 200 }} />
+                                                            </Form.Item>
+                                                            <Button
+                                                                type="text"
+                                                                danger
+                                                                size="small"
+                                                                icon={<DeleteOutlined />}
+                                                                onClick={() => subRemove(subIndex)}
+                                                                disabled={subFields.length <= 1}
+                                                            />
+                                                        </div>
+                                                    ))}
+                                                    <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </Form.List>
+                                    },
+                                },
+                                {
+                                    title: '关联字段',
+                                    dataIndex: 'relatedConfigs',
+                                    width: 400,
+                                    render: (_, __, index) => {
+                                        const row = decisionCompareList[index] || {}
+                                        const fieldOptions = row['field_option'] || []
+                                        return <Form.List name={[index, 'relatedConfigs']}>
+                                            {(relevanceFields, { add: subAdd, remove: subRemove }) => (
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                                    {relevanceFields.map((subField, subIndex) => (
+                                                        <div key={subField.key} style={{ border: '1px solid #ccc', paddingTop: 10 }}>
+                                                            <Form.Item
+                                                                style={{ marginBottom: 5, flex: 1 }}
+                                                                label="关联字段"
+                                                                labelCol={{ span: 7 }}
+                                                                wrapperCol={{ span: 17 }}
+                                                            >
+                                                                {/* <Input placeholder="请输入关联字段" style={{ width: 160 }} /> */}
+                                                                <Space.Compact style={{ width: '100%' }}>
+                                                                    {/* <Form.Item name={[subField.name, 'relationOrigField']} style={{ marginBottom: 0 }}>
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 70 }} options={SPECIFIED_FIELD_TYPE_OPTIONS} />
+                                                                    </Form.Item> */}
+                                                                    <Form.Item name={[subField.name, 'relatedField']} style={{ marginBottom: 0 }}>
+                                                                        <Input placeholder="请输入" style={{ width: 270 }} />
+                                                                    </Form.Item>
+                                                                </Space.Compact>
+                                                            </Form.Item>
+                                                            <Form.Item
+                                                                style={{ marginBottom: 5, flex: 1 }}
+                                                                label="源接入点取值"
+                                                                labelCol={{ span: 7 }}
+                                                                wrapperCol={{ span: 17 }}
+                                                            >
+                                                                <Space.Compact style={{ width: '100%' }}>
+                                                                    <Form.Item name={[subField.name, 'sourceField']} style={{ marginBottom: 0 }}>
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} />
+                                                                    </Form.Item>
+                                                                    <Form.Item name={[subField.name, 'sourceValue']} style={{ marginBottom: 0 }}>
+                                                                        <Input placeholder="请输入" style={{ width: 100 }} />
+                                                                    </Form.Item>
+                                                                </Space.Compact>
+                                                            </Form.Item>
+                                                            <Form.Item
+                                                                style={{ marginBottom: 5, flex: 1 }}
+                                                                label="比对离线表取值"
+                                                                labelCol={{ span: 7 }}
+                                                                wrapperCol={{ span: 17 }}
+                                                            >
+                                                                <Space.Compact style={{ width: '100%' }}>
+                                                                    <Form.Item name={[subField.name, 'targetField']} style={{ marginBottom: 0 }}>
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} />
+                                                                    </Form.Item>
+                                                                    <Form.Item name={[subField.name, 'targetValue']} style={{ marginBottom: 0 }}>
+                                                                        <Input placeholder="请输入" style={{ width: 100 }} />
+                                                                    </Form.Item>
+                                                                </Space.Compact>
+                                                            </Form.Item>
+                                                            <Button
+                                                                type="text"
+                                                                danger
+                                                                size="small"
+                                                                icon={<DeleteOutlined />}
+                                                                onClick={() => subRemove(subIndex)}
+                                                                disabled={relevanceFields.length <= 1}
+                                                            />
+                                                        </div>
+                                                    ))}
+                                                    {
+                                                        mode === 'view' ? null : 
+                                                        <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
+                                                        </Button>
+                                                    }
+                                                </div>
+                                            )}
+                                        </Form.List>
+                                    },
+                                },
+                                {
+                                    title: '操作',
+                                    width: 80,
+                                    fixed: 'right',
+                                    render: (_, __, index) => {
+                                        if (mode === 'view') {
+                                            return null
+                                        }
+                                        return <Button
+                                            type="link"
+                                            danger
+                                            icon={<DeleteOutlined />}
+                                            onClick={() => remove(index)}
+                                        >
+                                            删除
+                                        </Button>
+                                    },
+                                },
+                            ]}
+                            dataSource={fields}
+                        />
+                        <Form.Item style={{ marginTop: 8, width: '100%' }}>
+                            {
+                                mode === 'view' ? null : <Button
+                                    type="primary"
+                                    onClick={() => add({ ruleName: `flag${decisionCompareList.length + 1}`, targetEnums: [''], relevanceFields: [{}] })}
+                                    // block
+                                    icon={<PlusOutlined />}
+                                    style={{ width: 100 }}
+                                >
+                                    新增一行
+                                </Button>
+                            }
+
+                        </Form.Item>
+                    </>
+                )}
+            </Form.List>
+            <Button
+                type="primary"
+                onClick={() => {
+                    console.log('🚀 ~ onClick ~ decisionCompareList:', JSON.stringify(decisionCompareList))
+                }}
+            >
+                测试取值
+            </Button>
+        </>
+    )
+}
+
+export default Comparison

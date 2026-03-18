@@ -238,7 +238,6 @@ const ValidatorInput = ({
             if (match) {
               const typePrefix = match[1] // 'expression' 或 'constant'
               const index = parseInt(match[2], 10)
-              debugger
               // 查找参数定义以获取示例/描述
               // 我们需要按类型过滤参数以找到对应索引的参数
               const typeParams = params.filter(p => p.type === typePrefix)
