@@ -9,6 +9,7 @@ import { useCallback, useRef, useState } from 'react'
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
 import { useSelector } from 'react-redux'
+import { getServiceOverviewList } from '@/services/dataproxy'
 
 function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
@@ -40,20 +41,20 @@ function Index() {
     },
     {
       title: '服务名称',
-      dataIndex: 'funcName',
+      dataIndex: 'serviceId',
     },
     {
       title: '服务描述',
-      dataIndex: 'funcDesc',
+      dataIndex: 'serviceDesc',
     },
     {
       title: '站点',
-      dataIndex: 'webSite',
+      dataIndex: 'region',
       valueEnum: webSite.map,
     },
     {
       title: '是否计费',
-      dataIndex: 'isBilling',
+      dataIndex: 'billable',
       valueType: 'select',
       valueEnum: {
         true: { text: '是' },
@@ -250,9 +251,8 @@ function Index() {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body } = await getFuncList(relParams)
+          const { body } = await getServiceOverviewList(relParams)
           // setUrlState(params)
-
           return {
             data: body?.data || [],
             success: true,
@@ -293,54 +293,7 @@ function Index() {
         //     </span>
         //   </Space>
         // )}
-        toolBarRender={() => {
-          let arr = []
-          if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchOnline"
-                  key="show"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleOnline}>
-                  批量申请上线
-                </Button>,
-                <Button
-                  id="btnBatchOffline"
-                  key="out"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleOffline}>
-                  批量申请下线
-                </Button>,
-              ]
-            )
-          }
-          if (isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953'])) {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchPulish"
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待验证清单
-                </Button>,
-              ]
-            )
-          }
-          if (isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600'])) {
-            arr.push(
-              <Button
-                id="btnBatchDel"
-                key="del"
-                disabled={selectedRowKeys.length === 0}
-                onClick={onDelete}>
-                批量删除
-              </Button>
-            )
-          }
-          return arr
-        }}
+
         options={{
           search: false,
           show: false,
