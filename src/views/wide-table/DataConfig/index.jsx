@@ -12,7 +12,8 @@ import React, { useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { v4 as uuidv4 } from 'uuid'
 
-import { Button, Space, Card, message, Modal, Tooltip, Input } from 'antd'
+import { Button, Space, Card, message, Modal, Tooltip, Input, Tag } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
@@ -258,6 +259,9 @@ export default function DetailsView(props) {
     dataIndex: param?.fieldName,
     hideInTable: true,
     width: 140,
+    formItemProps: {
+      rules: [{ required: true, message: '请填写此项' }],
+    },
   }))
 
   const initColumns = [
@@ -266,6 +270,9 @@ export default function DetailsView(props) {
       dataIndex: 'platform',
       valueType: 'select',
       hideInTable: true,
+      formItemProps: {
+        rules: [{ required: true, message: '请选择平台' }],
+      },
       fieldProps: () => ({
         options: webSite.list,
         allowClear: false,
@@ -275,10 +282,20 @@ export default function DetailsView(props) {
       }),
     },
     {
-      title: '有效时间止',
+      title: (
+        <span>
+          操作时间止
+          <Tooltip title="仅支持查询 7 天内的操作日志">
+            <QuestionCircleOutlined style={{ marginLeft: 4, color: 'rgba(0,0,0,0.45)', cursor: 'help' }} />
+          </Tooltip>
+        </span>
+      ),
       dataIndex: 'endTime',
       valueType: 'dateTime',
       hideInTable: true,
+      formItemProps: {
+        rules: [{ required: true, message: '请选择操作时间止' }],
+      },
       fieldProps: {
         showTime: true,
         format: 'YYYY-MM-DD HH:mm:ss',
@@ -303,6 +320,7 @@ export default function DetailsView(props) {
       dataIndex: 'optType',
       hideInSearch: true,
       width: 100,
+      render: (optType) => optType != null && optType !== '' ? <Tag color="processing">{optType}</Tag> : '—',
     },
     {
       title: '操作时间',
@@ -508,7 +526,7 @@ export default function DetailsView(props) {
               platform: platform,
               inputParams: inputParams,
               pageNo: params.current,
-              pageSize: 20,
+              pageSize: pageSize || 20,
               name: details?.name,
 
             }
@@ -593,11 +611,10 @@ export default function DetailsView(props) {
           }
           pagination={{
             pageSize: 20,
+            showSizeChanger: false,
             itemRender: customPaginationItemRender,
-
             showTotal: false,
             showQuickJumper: false,
-            showSizeChanger: false,
           }}
           search={
             {
@@ -723,7 +740,8 @@ export default function DetailsView(props) {
             },
           }}
           request={async (params) => {
-            const { pageSize, current, platform, endTime: endTimeVal } = params || {}
+            const { current = 1, platform, endTime: endTimeVal } = params || {}
+            const pageSize = 20
             const endTime = endTimeVal ? dayjs(endTimeVal).format('YYYY-MM-DD HH:mm:ss') : undefined
             const inputs = {}
               ; (inputParams || []).forEach((p) => {
@@ -738,6 +756,8 @@ export default function DetailsView(props) {
               endTime,
               inputs,
               tenantId: rsk_tenant_id,
+              pageNo: current,
+              pageSize: 20,
             }
             const { body } = await queryWideTableLog(relParams)
 
@@ -766,8 +786,8 @@ export default function DetailsView(props) {
           pagination={{
             pageSize: 20,
             showTotal: false,
-            showQuickJumper: false,
             showSizeChanger: false,
+            showQuickJumper: false,
             itemRender: customPaginationItemRender,
           }}
           options={{
