@@ -740,7 +740,8 @@ export default function DetailsView(props) {
             },
           }}
           request={async (params) => {
-            const { pageSize = 20, current = 1, platform, endTime: endTimeVal } = params || {}
+            const { current = 1, platform, endTime: endTimeVal } = params || {}
+            const pageSize = 20
             const endTime = endTimeVal ? dayjs(endTimeVal).format('YYYY-MM-DD HH:mm:ss') : undefined
             const inputs = {}
               ; (inputParams || []).forEach((p) => {
@@ -756,7 +757,7 @@ export default function DetailsView(props) {
               inputs,
               tenantId: rsk_tenant_id,
               pageNo: current,
-              pageSize,
+              pageSize: 20,
             }
             const { body } = await queryWideTableLog(relParams)
 
