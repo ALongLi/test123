@@ -294,6 +294,10 @@ const DetailsView = (props) => {
             historyType="DATA_VIEW"
             // historyList={historyList}
             ruleNo={details?.dvName}
+            configName={details?.dvName}
+            configDesc={details?.dvDesc}
+            configDataType={details?.returnType}
+            showAICompletionButton={false}
           />
         </Card>
       )}
