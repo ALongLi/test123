@@ -86,11 +86,10 @@ export function deleteData(param) {
     showMsg: 'notification',
   })
 }
-// 日志记录
-
+// 新版日志查询 widetabledata/dataLog
 export async function queryWideTableLog(param) {
   return post({
-    url: 'widetabledata/history',
+    url: 'widetabledata/dataLog',
     param,
     showMsg: 'notification',
   })
