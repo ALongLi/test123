@@ -49,7 +49,8 @@ function Detail({ goto, query }) {
 
   useAsyncEffect(async () => {
     if (ruleNo) {
-      let { body } = await getConfigDetail(ruleNo)
+      debugger
+      let { body } = await getConfigDetail(ruleNo, ruleVersion)
       setDetails({
         ...body,
       })
@@ -77,7 +78,7 @@ function Detail({ goto, query }) {
 
     if (res.code === '0') {
       message.success('保存成功')
-      // goto('/accessManage/accessGroup')
+      goto('/dataproxy/access/test')
     }
   }
 
@@ -87,7 +88,7 @@ function Detail({ goto, query }) {
         form={form}
         formRef={formRef}
         {...layout}
-        // readonly={type === 'edit'}
+        readonly={type === 'view'}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
@@ -285,14 +286,14 @@ function Detail({ goto, query }) {
           </Row>
         </Card>
 
-        {type !== 'edit' && (
+        {type == 'view' && (
           <>
             <CommonHistoryList ruleNo={ruleNo} editAuth={true} />
           </>
         )}
         <div className="details_footer">
           <Space size={'large'}>
-            {type === 'edit' && (
+            {type !== 'view' && (
               <>
                 <Button type="primary" htmlType="submit">
                   保存

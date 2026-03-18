@@ -15,7 +15,7 @@ const CommonHistoryList = (props) => {
   const navigate = useNavigate()
 
   const ruleVersion = querystring('ruleVersion', location.href)
-  const pagePath = location.pathname.match(/(\S*)\/(details|data-config)/)?.[1] || ''
+  const pagePath = location.pathname.match(/(\S*)\/(detail|data-config)/)?.[1] || ''
   // useEffect(() => {
   //   // 截取url的pathname 拼接新的操作URL
   //   setPagePath(() => {
@@ -35,7 +35,7 @@ const CommonHistoryList = (props) => {
   const initColumns = [
     {
       title: '版本号',
-      dataIndex: 'ruleVersion',
+      dataIndex: 'version',
     },
     {
       title: '类别',
@@ -49,7 +49,7 @@ const CommonHistoryList = (props) => {
     },
     {
       title: '变更描述',
-      dataIndex: 'comment',
+      dataIndex: 'commits',
       width: 400,
       ellipsis: true,
       onCell: () => ({
@@ -62,7 +62,7 @@ const CommonHistoryList = (props) => {
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updateTime',
     },
     {
       title: '操作',
@@ -74,7 +74,7 @@ const CommonHistoryList = (props) => {
         let btns = [
           <Link
             id="view"
-            to={`${pagePath}/detailsView?ruleNo=${ruleNo}&actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+            to={`${pagePath}/detail?ruleNo=${ruleNo}&ruleVersion=${record.version}&type=view`}
             key="view">
             查看
           </Link>,
@@ -89,7 +89,7 @@ const CommonHistoryList = (props) => {
                 try {
                   const canSave = await draftPreCheck(historyType, ruleNo)
                   if (canSave) {
-                    const to = `${pagePath}/details?ruleNo=${ruleNo}&actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
+                    const to = `${pagePath}/detail?ruleNo=${ruleNo}&ruleVersion=${record.version}&type=edit`
                     // window.location.href = to
                     navigate(to)
                   }
@@ -122,7 +122,6 @@ const CommonHistoryList = (props) => {
       tableLayout="fixed"
       request={async () => {
         if (ruleNo) {
-          debugger
           const data = await request({
             url: `config/history/list?configId=${ruleNo}`,
             method: 'post',
@@ -130,9 +129,9 @@ const CommonHistoryList = (props) => {
             showMsg: true,
           })
           return {
-            data: data?.body || [],
+            data: data?.body.rows || [],
             success: true,
-            total: data?.body.length,
+            total: data?.body.totalResults,
           }
         }
         return {

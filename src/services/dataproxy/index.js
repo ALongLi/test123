@@ -83,9 +83,9 @@ export function getConfigIds(params) {
 }
 
 // 获取代理配置
-export function getConfigDetail(configId) {
+export function getConfigDetail(configId, version) {
   return get({
-    url: `config/detail/${configId}`,
+    url: version ? `config/detail/${configId}/${version}` : `config/detail/${configId}`,
     urlType: 'dataproxy',
   })
 }
