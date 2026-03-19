@@ -178,6 +178,7 @@ export default function AttrFeatTreeSelect({
   queryDataType = '',
   configType='',
   configNo,
+  epNo,
   style = {},
 }) {
   const initTreeDataRef = useRef([])
@@ -209,7 +210,7 @@ export default function AttrFeatTreeSelect({
       if(configType=='BIZ_SCENE_CONTRACT'){
         //业务契约管理进来的，调这个接口
          attrResult = await queryFieldListAsTree({
-          epNo:configNo,
+          epNo,
           name:v,
           isOnline:true,
           validateType:"REQUEST"

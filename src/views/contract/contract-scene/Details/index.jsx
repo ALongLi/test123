@@ -610,6 +610,7 @@ const Details = (props) => {
           }>
           <Tabs
             defaultActiveKey="1"
+            destroyOnHidden={true}
             type="card"
             items={[
               {
@@ -655,7 +656,8 @@ const Details = (props) => {
                       <NewAndOr
                         andOrRef={andOrRef}
                         data={details?.unauthorizedCondition || ''}
-                        configNo={details?.epNo}
+                        epNo={details?.epNo}
+                        configNo={details?.configNo}
                         configVersion={''}
                         configType="BIZ_SCENE_CONTRACT"
                         highlightID={[]}

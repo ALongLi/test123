@@ -59,6 +59,7 @@ function Index(props) {
     isRuleFlag,
     highlightID,
     configNo,
+    epNo,
     configType,
     leftOptions, // 外部传入的左值选项
   } = props
@@ -366,6 +367,7 @@ function Index(props) {
               }
               treeDefaultExpandAll
               configNo={configNo}
+              epNo={epNo}
               configType={configType}
               onlyQueryAttribute={configType == 'mergeData' ? true : false}
               onChange={(treeValue, itemNode) => {

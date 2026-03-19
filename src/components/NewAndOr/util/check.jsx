@@ -33,6 +33,7 @@ export const checkExpressVal = async (
   masterFlowNo,
   configType,
   configNo,
+  epNo,
   localTreeData,
 ) => {
   let isCheck = true
@@ -63,7 +64,7 @@ export const checkExpressVal = async (
     if(configType=='BIZ_SCENE_CONTRACT'){
       //业务契约进来的，换个接口
       attrResult=await queryFieldListAsTree({
-        epNo:configNo,
+        epNo,
         isOnline:true,
         validateType:"REQUEST"
       })
