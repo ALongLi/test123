@@ -5,6 +5,7 @@ import { message, Modal, notification, Spin } from 'antd'
 import { getEnvMap } from '@/utils/env'
 import axios from 'axios'
 import ReactDOM from 'react-dom/client'
+import { markSafeNavigation } from '@/utils/navigationGuard'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 import * as clogging from '@/utils/clogging'
 
@@ -123,8 +124,13 @@ service.interceptors.response.use(
   (res) => {
     const {
       data,
-      config: { showMsg = false, loading = false, responseType },
+      config: { method, showMsg = false, loading = false, responseType },
     } = res
+
+    // 非 GET 请求成功时，标记下一次导航为安全导航（跳过离开确认弹窗）
+    if (method?.toLowerCase() !== 'get' && data?.code === '0') {
+      markSafeNavigation()
+    }
     let codes = ['0', 'success', 0, '1']
     if (responseType === 'blob') {
       // excel下载
