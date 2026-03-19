@@ -499,14 +499,6 @@ function Comparison(props) {
                     </>
                 )}
             </Form.List>
-            <Button
-                type="primary"
-                onClick={() => {
-                    console.log('🚀 ~ onClick ~ decisionCompareList:', JSON.stringify(decisionCompareList))
-                }}
-            >
-                测试取值
-            </Button>
         </>
     )
 }
