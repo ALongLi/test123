@@ -228,7 +228,8 @@ const Details = (props) => {
                   <div>
                       <NewAndOr
                         data={details?.unauthorizedCondition || ''}
-                        configNo={details?.epNo}
+                        epNo={details?.epNo}
+                        configNo={details?.configNo}
                         configVersion={''}
                         configType="BIZ_SCENE_CONTRACT"
                         highlightID={[]}

@@ -611,7 +611,6 @@ const Details = (props) => {
           }>
           <Tabs
             defaultActiveKey="1"
-            destroyOnHidden={true}
             type="card"
             items={[
               {
