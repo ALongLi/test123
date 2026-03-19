@@ -58,6 +58,7 @@ import {
 } from '@/utils'
 import { handleCopyInfo } from '@/utils/expression'
 import { getDefaultImg, logOut } from '@/utils/member'
+import { consumeSafeNavigation } from '@/utils/navigationGuard'
 import * as metric from '@/utils/metric'
 import { getFCP, getLCP } from '@/utils/performance'
 import { querystring, setCookie } from '@ctrip/nfes-util'
@@ -340,6 +341,12 @@ export default function Index() {
       return
     }
 
+    // 保存成功等场景触发的安全导航，直接放行不拦截
+    if (consumeSafeNavigation()) {
+      blocker.proceed()
+      return
+    }
+
     confirmOpenRef.current = true
     Modal.confirm({
       title: '是否确认退出?',
@@ -458,28 +465,13 @@ export default function Index() {
         const newOriginUrl = trimUrl(location.href)
         console.log('newOriginUrl', newOriginUrl)
         location.href = newOriginUrl
-        // const matchArr = location.href.match(
-        //   /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
-        // )
-        // if (matchArr && matchArr.length == 2) {
-        //   //  在查看或者编辑页面切换风险域 移除 url 种最后 detailsView 或 details
-        //   const hrefArr = location.href.split('/')
-        //   hrefArr.pop()
-        //   location.href = hrefArr.join('/')
-        // } else {
-        //   location.reload()
-        // }
+      
         close()
       },
     })
   }
   const renderRiskDomain = () => {
-    // return tenantDomain.domainList?.map((item) => {
-    //   return {
-    //     key: `${item.domainId}-${item.domainName}`,
-    //     label: item.domainName,
-    //   }
-    // })
+   
 
     let riskDomain = []
     userInfo?.authDomainTree?.forEach((item) => {
