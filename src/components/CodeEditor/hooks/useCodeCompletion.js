@@ -144,6 +144,74 @@ export default function useCodeCompletion({
                     // 立即将标志设为 false，防止重复触发
                     canTriggerRef.current = false
 
+                    // 前置拦截：获取光标与当前行，不满足条件则不调用补全
+                    const currentPosition = editorInstance.getPosition()
+                    const model = editorInstance.getModel()
+                    const currentLine = model.getLineContent(currentPosition.lineNumber)
+                    const beforeCursor = currentLine.substring(0, currentPosition.column - 1)
+                    const afterCursor = currentLine.substring(currentPosition.column - 1)
+
+                    // 1. 前面是 ; 或 { 或 } 时不触发
+                    const charBefore = beforeCursor.trimEnd().slice(-1)
+                    if (charBefore === ';' || charBefore === '{' || charBefore === '}') {
+                        return { completion: '' }
+                    }
+
+                    // 2. 两侧都有字符（光标在行中间）时不触发
+                    if (beforeCursor.trim() !== '' && afterCursor.trim() !== '') {
+                        return { completion: '' }
+                    }
+
+                    // 3. 位于 return 代码行之后时不触发（同一块内；else/else if/catch/finally 分支内不算）
+                    // 若 return 在注释中则不视为 return 行
+                    const isReturnInComment = (line) => {
+                        const t = line.trim()
+                        if (t.startsWith('//') || t.startsWith('/*')) return true // 整行为注释
+                        const idxReturn = line.indexOf('return')
+                        const idxLineComment = line.indexOf('//')
+                        if (idxLineComment >= 0 && idxLineComment < idxReturn) return true // return 在 // 之后
+                        return false
+                    }
+                    let returnLineNumber = null
+                    for (let i = currentPosition.lineNumber - 1; i >= 1; i--) {
+                        const line = model.getLineContent(i)
+                        const trimmed = line.trim()
+                        if (trimmed.includes('return') && trimmed.endsWith(';') && !isReturnInComment(line)) {
+                            returnLineNumber = i
+                            break
+                        }
+                    }
+                    if (returnLineNumber != null) {
+                        // 检查 return 行与当前行之间是否出现 }else / } else / } catch / } finally（中间可有可无空格）
+                        // 有则说明当前在另一分支内，不算「return 之后」，允许补全
+                        const hasSiblingBranch = () => {
+                            for (let i = returnLineNumber + 1; i < currentPosition.lineNumber; i++) {
+                                const line = model.getLineContent(i)
+                                if (/\}\s*else\b/.test(line) || /\}\s*catch\s*\(/.test(line) || /\}\s*finally\b/.test(line)) {
+                                    return true
+                                }
+                            }
+                            return false
+                        }
+                        // 检查是否已离开 return 所在块：中间有「仅 } 或 } 后跟空白/行注释」的行，说明光标在 if/块外，应允许补全
+                        const hasExitedReturnBlock = () => {
+                            for (let i = returnLineNumber + 1; i < currentPosition.lineNumber; i++) {
+                                const line = model.getLineContent(i).trim()
+                                // 匹配 }、} 空白、} // 注释 等，排除 } else / } catch / } finally（由 hasSiblingBranch 处理）
+                                if (/^\}\s*(\/\/.*)?$/.test(line)) {
+                                    return true
+                                }
+                            }
+                            return false
+                        }
+                        if (!hasSiblingBranch() && !hasExitedReturnBlock()) {
+                            return { completion: '' }
+                        }
+                    }
+
+                    const currentScript = model.getValue()
+                    const lineWithMarker = beforeCursor + '!start!' + afterCursor
+
                     // 显示加载状态
                     if (typeof onLoadingChange === 'function') {
                         try {
@@ -204,21 +272,6 @@ export default function useCodeCompletion({
                             }
                             return { completion: '' }
                         }
-
-                        // 构建请求参数
-                        // 获取当前代码内容和光标位置
-                        const currentPosition = editorInstance.getPosition()
-                        const model = editorInstance.getModel()
-                        const currentScript = model.getValue()
-
-                        // 获取光标所在行的内容
-                        const currentLine = model.getLineContent(currentPosition.lineNumber)
-
-                        // 将光标位置用 !start! 标记替换
-                        // 光标前的文本 + !start! + 光标后的文本
-                        const beforeCursor = currentLine.substring(0, currentPosition.column - 1)
-                        const afterCursor = currentLine.substring(currentPosition.column - 1)
-                        const lineWithMarker = beforeCursor + '!start!' + afterCursor
 
                         // 构建包含 !start! 标记的完整代码
                         const lines = currentScript.split('\n')
@@ -443,7 +496,7 @@ export default function useCodeCompletion({
                             canTriggerRef.current = false
                         }
                     }
-                }, 3000) // 3秒防抖
+                }, 1000) // 1秒防抖
             })
 
             // 返回清理函数

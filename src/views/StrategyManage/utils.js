@@ -24,6 +24,7 @@ export const paramsToActions = (actions) => {
     dataSourceAutoMatic: [], // 自动定性且录黑服务
     dataSourceHandlerTip: [], // 自动定性且录黑服务
     dataSourceIvr: [], // IVR外呼
+    dataSourceGraphConfig: [], // 推送图配置服务
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -224,6 +225,15 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
+        case 'PUSH_GRAPH_CONFIG':
+          newActions.dataSourceGraphConfig.push({
+            action: item.action,
+            id: `00${i}`,
+            operationType: subjectJson?.operationType || 'INSERT',
+            configId: subjectJson?.configId,
+            mediums: subjectJson?.mediums || [],
+          })
+          break
         default:
           break
       }
@@ -252,6 +262,7 @@ export const actionsToParams = (
     dataSourceAutoMatic = [], // 自动定性且录黑服务
     dataSourceHandlerTip = [], // 自动定性且录黑服务
     dataSourceIvr = [], // IVR外呼
+    dataSourceGraphConfig = [], // 推送图配置服务
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -266,6 +277,7 @@ export const actionsToParams = (
     'OFFLINE_AUTO_WORKSHEET', // 自动定性且录黑服务
     'PROCESS_TIPS', // 处理提示
     'IVR_OUTBOUND_CALL', // IVR外呼
+    'PUSH_GRAPH_CONFIG', // 推送图配置服务
   ]
 ) => {
   let actions = []
@@ -426,6 +438,18 @@ export const actionsToParams = (
   actionsType.includes('PUSH_VARIABLE') &&
     dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {
       const subjectJson = { tableName, columns }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  actionsType.includes('PUSH_GRAPH_CONFIG') &&
+    dataSourceGraphConfig?.forEach(({ action, configId, operationType, mediums }) => {
+      const subjectJson = {
+        configId,
+        operationType,
+        mediums: mediums || [],
+      }
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

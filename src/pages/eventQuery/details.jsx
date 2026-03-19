@@ -18,8 +18,9 @@ const { Paragraph } = Typography
 // const { TabPane } = Tabs
 import * as clogging from '@/utils/clogging'
 import { useSelector } from 'react-redux'
+import DataAssistant from './components/DataAssistant'
 import EventSplit from './components/EventSplit'
-import './details.ctc.css'
+// import './details.ctc.css'
 import './index.scss'
 
 export const frontSiteType = () => {
@@ -135,17 +136,18 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '接入请求',
       key: '1',
+      destroyInactiveTabPane: true,
       children: (
         <>
-          <div className="df mt10">
+          <div className="inline-block mt10">
             <Paragraph
-              className="mr10 fs14 fwb"
+              className="mr10 font-size-14 font-bold"
               style={{ color: '#0909e1' }}
               copyable={{ text: JSON.stringify(genRequestInfo()) }}>
               复制报文
             </Paragraph>
             <Paragraph
-              className="mr10  fs14 fwb"
+              className="mr10  font-size-14 font-bold"
               style={{ color: '#0909e1' }}
               copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
               复制报文(含属性和特征)
@@ -158,6 +160,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '属性列表',
       key: '2',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           <Attribute tenantDomain={tenantDomain} query={query} details={details} />
@@ -169,6 +173,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '特征列表',
       key: '3',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           <Feature query={query} tenantDomain={tenantDomain} details={details} />
@@ -179,6 +185,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ? {
           label: '指标列表',
           key: '4',
+          destroyInactiveTabPane: true,
+
           children: (
             <>
               {(details?.decisionFlowIndicators || []).map((item) => {
@@ -233,6 +241,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '稽核路径',
       key: '5',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {tabKey == 5 && (
@@ -252,6 +262,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ? {
           label: '拆分事件结果',
           key: 'hasSplitEvent',
+          destroyInactiveTabPane: true,
+
           children: (
             <>
               <EventSplit eventId={eventId} />
@@ -264,6 +276,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ? {
           label: '稽核路径（开发版）',
           key: '6',
+          destroyInactiveTabPane: true,
+
           children: (
             <>
               <EventPath
@@ -281,6 +295,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '同步日志详情',
       key: '7',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {tabKey == 7 && (
@@ -301,6 +317,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '异步日志详情',
       key: '8',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {tabKey == 8 && (
@@ -321,6 +339,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     {
       label: '契约校验',
       key: '9',
+      destroyInactiveTabPane: true,
+
       children: (
         <>
           {/* 请求校验 */}
@@ -429,6 +449,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
+    isCanOption(roles, ['M00000137'])
+      ? {
+          label: '数据分析助手',
+          key: 'dataAssistant',
+          destroyInactiveTabPane: false,
+          children: <DataAssistant eventId={eventId} />,
+        }
+      : null,
   ].filter(Boolean)
   useEffect(() => {
     const isAllow = async () => {
@@ -547,9 +575,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             defaultActiveKey={actionKey}
             onChange={callback}
             items={items}
-            destroyInactiveTabPane
-            destroyOnHidden={true}
-            destroyOnClose={true}></Tabs>
+            // destroyInactiveTabPane
+            // destroyOnHidden={true}
+            // destroyOnClose={true}
+          ></Tabs>
         </div>
       </div>
       {/* {showChat && <ChatContent />} */}

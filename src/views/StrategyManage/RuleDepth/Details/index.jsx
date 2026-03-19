@@ -88,12 +88,14 @@ const Details = (props) => {
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
+  const [formGraphConfig] = Form.useForm() // 推送图配置服务
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
     editableKeysQmq: [],
     editableKeysEmail: [],
     editableKeysCounter: [],
+    editableKeysGraphConfig: [],
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
@@ -107,6 +109,7 @@ const Details = (props) => {
       dataSourceMerchant,
       dataSourceWorkOrder,
       dataSourceAutoMatic,
+      dataSourceGraphConfig = [],
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -136,6 +139,9 @@ const Details = (props) => {
     }
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
+    }
+    if (dataSourceGraphConfig.length > 0) {
+      arr.push('PUSH_GRAPH_CONFIG')
     }
 
     return arr
@@ -236,6 +242,9 @@ const Details = (props) => {
     }
     if (actionsType.includes('CREATE_WORKSHEET')) {
       await formWorkOrder.validateFields()
+    }
+    if (actionsType.includes('PUSH_GRAPH_CONFIG')) {
+      await formGraphConfig.validateFields()
     }
     // if (!recommendRef.current) {
     //   message.warning('请先点击规则分类标签推荐')
@@ -529,6 +538,7 @@ const Details = (props) => {
                   formMerchat={formMerchat}
                   formWorkOrder={formWorkOrder}
                   formAutoMatic={formAutoMatic}
+                  formGraphConfig={formGraphConfig}
                 />
               </FormItem> */}
 

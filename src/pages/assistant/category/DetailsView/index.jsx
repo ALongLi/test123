@@ -222,6 +222,7 @@ const DetailsView = () => {
             historyType="FUNCTION"
             ruleNo={details?.funcName}
             onCompile={onCompile}
+            showAICompletionButton={false}
           />
         </Card>
       )}

@@ -60,6 +60,8 @@ module.exports = async function (ctx) {
     !ctx.path.endsWith('fact-monitor-help.html')
   ) {
     const { assetsPath } = ctx.assets
+    // 去掉尾部斜杠再参与替换，避免 assetsPath 自带尾部 / 时出现双斜杠
+    const base = (assetsPath || '').replace(/\/+$/, '')
     console.log({
       assetsPath: assetsPath,
     })
@@ -67,8 +69,8 @@ module.exports = async function (ctx) {
     // return html
     return (
       html
-        .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${assetsPath}'`)
-        .replace(/\/__dynamic_base__\//g, `${assetsPath}/`)
+        .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${base}'`)
+        .replace(/\/__dynamic_base__\//g, `${base}/`)
         // .replace(antdLink, '')
         .replace('// SITE_ENV', ` window.SITE_ENV  = ${JSON.stringify(SITE_ENV)}`)
         .replace(

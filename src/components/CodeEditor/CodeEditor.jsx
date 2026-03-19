@@ -14,6 +14,8 @@ import {
   HistoryOutlined,
   CopyOutlined,
   CommentOutlined,
+  RightOutlined,
+  LeftOutlined,
 } from '@ant-design/icons'
 
 import copy from 'copy-to-clipboard'
@@ -420,7 +422,7 @@ export default function CodeEditor(props) {
       copy: false,
     },
     showHead = true,
-    height = 400,
+    height = 600,
     theme = '',
     language = 'java',
     side,
@@ -460,14 +462,15 @@ export default function CodeEditor(props) {
   const [funcType, setFuncType] = useState('1')
   const [isMaxScreen, setIsMaxScreen] = useState(false)
   const [isCompletionLoading, setIsCompletionLoading] = useState(false) // 补全加载状态
-  // AI 代码补全开关状态，默认关闭，不需要持久化设置
-  const [isAICompletionEnabled, setIsAICompletionEnabled] = useState(false)
+  // AI 代码补全开关状态，默认开启，不需要持久化设置
+  const [isAICompletionEnabled, setIsAICompletionEnabled] = useState(true)
   // AI 对话面板状态
   const [isAIChatPanelOpen, setIsAIChatPanelOpen] = useState(false)
   const [aiAutoSend, setAiAutoSend] = useState({ id: 0, prompt: '' })
   // AI 对话面板宽度
-  const [chatPanelWidth, setChatPanelWidth] = useState(400)
+  const [chatPanelWidth, setChatPanelWidth] = useState(500)
   const [isDragging, setIsDragging] = useState(false)
+  const [sidePanelCollapsed, setSidePanelCollapsed] = useState(false)
   const editorRef = useRef(null)
   const rootRef = useRef(null)
   const originalScriptRef = useRef(null)
@@ -562,13 +565,15 @@ export default function CodeEditor(props) {
     }
   })
 
-  // 判断是否启用自动补全：金融租户 + 支持的属性特征编辑场景
-  // 支持的类型：标准属性、拼接属性、系统属性、特征
+  // 判断是否启用自动补全：金融租户 + 支持的编辑场景
+  // 支持的类型：标准属性、拼接属性、系统属性、特征、数据视图、函数
   const supportedHistoryTypes = [
     'STANDARD_ATTRIBUTE', // 标准属性
     'COMPLEX_ATTRIBUTE', // 拼接属性
     'SYSTEM_ATTRIBUTE', // 系统属性
     'FEATURE', // 特征
+    'DATA_VIEW', // 数据视图
+    'FUNCTION', // 函数
   ]
   const isCodeCompletionEnabled =
     isFinanceTenant && supportedHistoryTypes.includes(historyType)
@@ -579,13 +584,15 @@ export default function CodeEditor(props) {
     'COMPLEX_ATTRIBUTE': 'complex_attribute',
     'SYSTEM_ATTRIBUTE': 'system_attribute',
     'FEATURE': 'feature',
+    'DATA_VIEW': 'data_view',
+    'FUNCTION': 'function',
   }
   const userSceneConfigType = historyTypeMap[historyType] || ''
 
-  // 使用自动补全 hooks
+  // 使用自动补全 hooks（不展示按钮时也不触发补全逻辑）
   useCodeCompletion({
     editorInstance: editor,
-    enabled: isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled, // 需要同时满足：金融租户、编辑器就绪、用户开启开关
+    enabled: isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled && showAICompletionButton, // 需同时满足：金融租户、支持类型、编辑器就绪、用户开启开关、允许展示补全
     language,
     codeType: needDSLConvert ? 'dsl' : 'java',
     onError: (error) => {
@@ -1030,82 +1037,109 @@ export default function CodeEditor(props) {
 
     const tagContainer = 'tag_container tag_container_' + showTags.filter(Boolean).length
 
+    const toggleCircle = (
+      <Tooltip title={sidePanelCollapsed ? '展开' : '收起'} placement="left">
+        <div
+          className="side_toggle_circle"
+          onClick={() => setSidePanelCollapsed(!sidePanelCollapsed)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === 'Enter' && setSidePanelCollapsed(!sidePanelCollapsed)}>
+          {sidePanelCollapsed ? <LeftOutlined /> : <RightOutlined />}
+        </div>
+      </Tooltip>
+    )
+
+    if (sidePanelCollapsed) {
+      return (
+        <div className="side_wrapper side_wrapper_collapsed" style={{ width: 0 }}>
+          {toggleCircle}
+        </div>
+      )
+    }
+
     if (typeof render == 'function') {
       return (
-        <div className="side_container" style={{ width: width + 'px' }}>
-          {render()}
+        <div className="side_wrapper" style={{ width: width + 'px' }}>
+          <div className="side_container" style={{ width: '100%' }}>
+            {render()}
+          </div>
+          {toggleCircle}
         </div>
       )
     }
     return (
-      <div
-        className={
-          'side_container ' + search ? 'side_container  search' : 'side_container no_search'
-        }
-        style={{ width: width + 'px' }}>
-        <div className="head_container ">
-          <Radio.Group
-            id="rdGroup"
-            defaultValue={funcType}
-            value={funcType}
-            onChange={sideBarChange}
-            className={tagContainer}>
-            {showTags[0] && <Radio.Button value="0">数据视图</Radio.Button>}
-            {showTags[1] && <Radio.Button value="1">函数</Radio.Button>}
-            {showTags[2] && <Radio.Button value="2">特征</Radio.Button>}
-            {showTags[3] && <Radio.Button value="3">属性</Radio.Button>}
-            {showTags[4] && <Radio.Button value="4">指标</Radio.Button>}
-          </Radio.Group>
-          {search && (
-            <div className="search">
-              <Input
-                placeholder="输入名称搜索"
-                value={searchVal}
-                onPressEnter={(e) => {
-                  e.preventDefault()
-                }}
-                onChange={(e) => setSearchVal(e.target.value)}
-              />
-            </div>
-          )}
+      <div className="side_wrapper" style={{ width: width + 'px' }}>
+        <div
+          className={
+            'side_container ' + search ? 'side_container  search' : 'side_container no_search'
+          }
+          style={{ width: '100%' }}>
+          <div className="head_container ">
+            <Radio.Group
+              id="rdGroup"
+              defaultValue={funcType}
+              value={funcType}
+              onChange={sideBarChange}
+              className={tagContainer}>
+              {showTags[0] && <Radio.Button value="0">数据视图</Radio.Button>}
+              {showTags[1] && <Radio.Button value="1">函数</Radio.Button>}
+              {showTags[2] && <Radio.Button value="2">特征</Radio.Button>}
+              {showTags[3] && <Radio.Button value="3">属性</Radio.Button>}
+              {showTags[4] && <Radio.Button value="4">指标</Radio.Button>}
+            </Radio.Group>
+            {search && (
+              <div className="search">
+                <Input
+                  placeholder="输入名称搜索"
+                  value={searchVal}
+                  onPressEnter={(e) => {
+                    e.preventDefault()
+                  }}
+                  onChange={(e) => setSearchVal(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+          <List
+            size="small"
+            dataSource={curDataSource}
+            className="list_container"
+            renderItem={(item) => (
+              <List.Item
+                actions={[
+                  <a
+                    key="list-insert"
+                    // href="/feature-manage/func/detailsView?ruleNo=aceshi01"
+                    // href={detailLinks[funcType] + item.label}
+                    href="javascript:;"
+                    onClick={() => openSideDetail(item)}>
+                    详情
+                  </a>,
+                  <a
+                    key="list-insert"
+                    onClick={() => {
+                      changeInsert(item.insertText)
+                    }}>
+                    {item.replaceConfigNo ? '插入替代配置' : '插入'}
+                  </a>,
+                ]}>
+                {/* <p className="list_item"> {item.label}</p> */}
+                <List.Item.Meta
+                  title={labelFormat(item.label)}
+                  description={
+                    <>
+                      <div>{item.dataType}</div>
+                      <div>{item.detail}</div>
+                    </>
+                  }
+                />
+                {/* {item.detail}   */}
+              </List.Item>
+            )}
+          />
         </div>
-        <List
-          size="small"
-          dataSource={curDataSource}
-          className="list_container"
-          renderItem={(item) => (
-            <List.Item
-              actions={[
-                <a
-                  key="list-insert"
-                  // href="/feature-manage/func/detailsView?ruleNo=aceshi01"
-                  // href={detailLinks[funcType] + item.label}
-                  href="javascript:;"
-                  onClick={() => openSideDetail(item)}>
-                  详情
-                </a>,
-                <a
-                  key="list-insert"
-                  onClick={() => {
-                    changeInsert(item.insertText)
-                  }}>
-                  {item.replaceConfigNo ? '插入替代配置' : '插入'}
-                </a>,
-              ]}>
-              {/* <p className="list_item"> {item.label}</p> */}
-              <List.Item.Meta
-                title={labelFormat(item.label)}
-                description={
-                  <>
-                    <div>{item.dataType}</div>
-                    <div>{item.detail}</div>
-                  </>
-                }
-              />
-              {/* {item.detail}   */}
-            </List.Item>
-          )}
-        />
+        {toggleCircle}
       </div>
     )
   }
@@ -1376,7 +1410,7 @@ export default function CodeEditor(props) {
           <div
             id="monaco_editor"
             style={{
-              width: `calc(100% - ${side ? side?.width : 0}px - ${isAIChatPanelOpen ? chatPanelWidth : 0}px)`,
+              width: `calc(100% - ${side ? (sidePanelCollapsed ? 0 : side.width) : 0}px - ${isAIChatPanelOpen ? chatPanelWidth : 0}px)`,
               position: 'relative'
             }}
             ref={editorRef}>
@@ -1398,7 +1432,7 @@ export default function CodeEditor(props) {
 
                   const handleMouseMove = (moveEvent) => {
                     const deltaX = startX - moveEvent.clientX
-                    const newWidth = Math.max(300, Math.min(800, startWidth + deltaX))
+                    const newWidth = Math.max(420, Math.min(800, startWidth + deltaX))
                     setChatPanelWidth(newWidth)
                   }
 
@@ -1429,6 +1463,13 @@ export default function CodeEditor(props) {
                   editorInstance={editor}
                   autoSendId={aiAutoSend.id}
                   autoSendPrompt={aiAutoSend.prompt}
+                  configName={configName}
+                  configDesc={configDesc}
+                  configRemark={configRemark}
+                  eventPoint={eventPoint}
+                  configDataType={configDataType}
+                  userSceneConfigType={userSceneConfigType}
+                  codeType={needDSLConvert ? 'dsl' : 'java'}
                 />
               </div>
             </>

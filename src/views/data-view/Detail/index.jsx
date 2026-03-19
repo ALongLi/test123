@@ -83,6 +83,10 @@ export default function Detail(props) {
   }
   const dataBloodLineTypeDisabledRef = useRef(false)
   const [form] = Form.useForm()
+  // 表单当前值供 CodeEditor 补全使用（新建时用户已填的参数也参与补全）
+  const dvNameWatch = Form.useWatch('dvName', form)
+  const descWatch = Form.useWatch('desc', form)
+  const dvTypeWatch = Form.useWatch('dvType', form)
   const [dataBloodLineType, setDataBloodLineType] = useState([])
 
   const [inputParam, setInputParam] = useState([
@@ -124,7 +128,7 @@ export default function Detail(props) {
     } else {
       form.setFieldsValue({ ...details, comment: '' })
     }
-    ;(async () => {
+    ; (async () => {
       // const datatype = await viewDataType()
       const scopetype = await viewDvScopeType()
       const dvtype = await viewDvType()
@@ -292,26 +296,26 @@ export default function Detail(props) {
       hideInSearch: true,
       render: !publishStatus
         ? (value, record, rowIndex) => {
-            return (
-              <>
-                {/* <span className="required_flag"></span> */}
-                <Input
-                  id={'paramName_' + rowIndex}
-                  className="required_flag"
-                  defaultValue={record.paramName}
-                  style={{ width: '90%', marginLeft: '10px' }}
-                  onChange={(e) =>
-                    fieldChange({
-                      fieldType: 'paramName',
-                      value: e.target.value,
-                      rowIndex,
-                      paramType: 'input',
-                    })
-                  }
-                />
-              </>
-            )
-          }
+          return (
+            <>
+              {/* <span className="required_flag"></span> */}
+              <Input
+                id={'paramName_' + rowIndex}
+                className="required_flag"
+                defaultValue={record.paramName}
+                style={{ width: '90%', marginLeft: '10px' }}
+                onChange={(e) =>
+                  fieldChange({
+                    fieldType: 'paramName',
+                    value: e.target.value,
+                    rowIndex,
+                    paramType: 'input',
+                  })
+                }
+              />
+            </>
+          )
+        }
         : '',
     },
     {
@@ -355,47 +359,47 @@ export default function Detail(props) {
       hideInSearch: true,
       render: !publishStatus
         ? (value, record, rowIndex) => {
-            if (record.valueType == 'ATTRIBUTE') {
-              return (
-                <Select
-                  id={'paramValue_' + rowIndex}
-                  className="w-100"
-                  defaultValue={record.paramValue?.split(',')?.filter(Boolean)}
-                  // valueEnum={attributeEnum}
-                  mode="multiple"
-                  value={record.paramValue?.split(',')?.filter(Boolean)}
-                  optionLabelProp="value"
-                  showSearch={true}
-                  options={attributeList}
-                  disabled={publishStatus}
-                  onChange={(val) =>
-                    fieldChange({
-                      fieldType: 'paramValue',
-                      value: val,
-                      rowIndex,
-                      paramType: 'input',
-                    })
-                  }
-                />
-              )
-            } else {
-              return (
-                <Input
-                  id={'paramValue_' + rowIndex}
-                  defaultValue={record.paramValue}
-                  value={record.paramValue}
-                  onChange={(e) =>
-                    fieldChange({
-                      fieldType: 'paramValue',
-                      value: e.target.value,
-                      rowIndex,
-                      paramType: 'input',
-                    })
-                  }
-                />
-              )
-            }
+          if (record.valueType == 'ATTRIBUTE') {
+            return (
+              <Select
+                id={'paramValue_' + rowIndex}
+                className="w-100"
+                defaultValue={record.paramValue?.split(',')?.filter(Boolean)}
+                // valueEnum={attributeEnum}
+                mode="multiple"
+                value={record.paramValue?.split(',')?.filter(Boolean)}
+                optionLabelProp="value"
+                showSearch={true}
+                options={attributeList}
+                disabled={publishStatus}
+                onChange={(val) =>
+                  fieldChange({
+                    fieldType: 'paramValue',
+                    value: val,
+                    rowIndex,
+                    paramType: 'input',
+                  })
+                }
+              />
+            )
+          } else {
+            return (
+              <Input
+                id={'paramValue_' + rowIndex}
+                defaultValue={record.paramValue}
+                value={record.paramValue}
+                onChange={(e) =>
+                  fieldChange({
+                    fieldType: 'paramValue',
+                    value: e.target.value,
+                    rowIndex,
+                    paramType: 'input',
+                  })
+                }
+              />
+            )
           }
+        }
         : '',
     },
     {
@@ -931,7 +935,7 @@ export default function Detail(props) {
   }
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
         fname: '',
@@ -1186,7 +1190,11 @@ export default function Detail(props) {
                   onTest={onTest}
                   originalScript={details?.script}
                   historyType="DATA_VIEW"
-                  onCompile={onCompile}></CodeEditor>
+                  onCompile={onCompile}
+                  configName={details?.dvName ?? dvNameWatch}
+                  configDesc={details?.dvDesc ?? descWatch}
+                  configDataType={details?.returnType ?? details?.dvType ?? dvTypeWatch}
+                />
               </FormItem>
             </Col>
 

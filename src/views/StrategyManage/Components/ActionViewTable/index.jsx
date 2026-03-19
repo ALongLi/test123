@@ -193,6 +193,46 @@ const Index = (props) => {
       },
     },
   ]
+  // 推送图配置服务
+  const columnsGraphConfig = [
+    {
+      title: '操作类型',
+      dataIndex: 'operationType',
+      width: 150,
+      render: (_, record) => (
+        <Tag>{record?.operationType === 'DELETE' ? '删除' : '新增'}</Tag>
+      ),
+    },
+    {
+      title: '图配置服务编号',
+      dataIndex: 'configId',
+      ellipsis: true,
+    },
+    {
+      title: '介质信息',
+      dataIndex: 'mediums',
+      ellipsis: true,
+      render: (_, record) => {
+        return record?.mediums?.map((item, index) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>介质类型：{item?.mediumType}</span>
+                <span style={{ marginLeft: '10px' }}>
+                  介质值：{item?.mediumValue?.columnValue}
+                </span>
+               
+                <span style={{ marginLeft: '10px' }}>
+                  介质标签信息：{(item?.mediumTags || []).join(',')}
+                </span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+  ]
 
   // 推送实时变量
   const columnsVariable = [
@@ -689,6 +729,18 @@ const Index = (props) => {
           columns={columnsWidetable}
           headerTitle="推送标签平台实时宽表"
           dataSource={dataSource?.dataSourceRiskLabelWideTable}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceGraphConfig?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsGraphConfig}
+          headerTitle="推送图配置服务"
+          dataSource={dataSource?.dataSourceGraphConfig}
           search={false}
           options={false}
           pagination={false}
