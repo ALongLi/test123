@@ -32,6 +32,7 @@ import { test } from '@/services/business-contract/bizScene'
 import { generateUUID,generateNoPrefix } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { getNSEFetchUrl } from '@/config'
+import { markSafeNavigation } from '@/utils/navigationGuard'
 import styles from './index.module.scss'
 import './index.ctc.css'
 
@@ -211,7 +212,6 @@ const Details = (props) => {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
-    debugger
     const andOrData = await andOrRef.current?.getData()
     if (andOrData?.code == '-1') {
       message.error(andOrData?.message?.join('\n\r'))
@@ -258,6 +258,7 @@ const Details = (props) => {
       content: <div>{resMsg}</div>,
       onOk() {
         if (result.code == '0') {
+          markSafeNavigation()
           goto('/business-contract/scene')
         }
       },

@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2026-03-19 17:00:13
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2026-03-19 17:28:34
+ * @FilePath: \cloudweb\src\utils\navigationGuard.js
+ * @Description: 
+ * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
+ */
 /**
  * 导航拦截豁免工具
  *
@@ -27,7 +36,7 @@ export const markSafeNavigation = () => {
   clearTimeout(_resetTimer)
   _resetTimer = setTimeout(() => {
     _safeNavigationPending = false
-  }, 300)
+  }, 3000)
 }
 
 /**
