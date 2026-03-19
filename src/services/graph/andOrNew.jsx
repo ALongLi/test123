@@ -144,52 +144,52 @@ export async function getAttrFeatureOnlyUse(param) {
 export async function queryFieldListAsTree(param) {
   let map = {},
     list = []
-  // const attrFeature = await post({
-  //   url: 'bizContract/queryFieldListAsTreeNode',
-  //   param,
-  // })
-  const attrFeature = {
-    body: [
-      {
-        "key": "eventBody",
-        "code": "eventBody",
-        "title": "eventBody",
-        "name": "eventBody",
-        "desc": "请求入参",
-        "type": "root",
-        "ruleType": null,
-        "shared": false,
-        "dataType": null,
-        "level": 0,
-        "status": null,
-        "children": [
-          {
-            "key": "eventBody.uid",
-            "code": "eventBody.uid",
-            "title": "uid(string)",
-            "name": "uid",
-            "desc": "用户账户uid",
-            "type": "node",
-            "ruleType": null,
-            "shared": false,
-            "dataType": "string",
-            "level": 0,
-            "status": null,
-            "children": [],
-            "riskDomain": null,
-            "originConfigNo": null,
-            "originConfigType": null,
-            "replace": false
-          }
-        ],
-        "riskDomain": null,
-        "originConfigNo": null,
-        "originConfigType": null,
-        "replace": false
-      }
-    ],
-    code: '0'
-  }
+  const attrFeature = await post({
+    url: 'bizContract/queryFieldListAsTreeNode',
+    param,
+  })
+  // const attrFeature = {
+  //   body: [
+  //     {
+  //       "key": "eventBody",
+  //       "code": "eventBody",
+  //       "title": "eventBody",
+  //       "name": "eventBody",
+  //       "desc": "请求入参",
+  //       "type": "root",
+  //       "ruleType": null,
+  //       "shared": false,
+  //       "dataType": null,
+  //       "level": 0,
+  //       "status": null,
+  //       "children": [
+  //         {
+  //           "key": "eventBody.uid",
+  //           "code": "eventBody.uid",
+  //           "title": "uid(string)",
+  //           "name": "uid",
+  //           "desc": "用户账户uid",
+  //           "type": "node",
+  //           "ruleType": null,
+  //           "shared": false,
+  //           "dataType": "string",
+  //           "level": 0,
+  //           "status": null,
+  //           "children": [],
+  //           "riskDomain": null,
+  //           "originConfigNo": null,
+  //           "originConfigType": null,
+  //           "replace": false
+  //         }
+  //       ],
+  //       "riskDomain": null,
+  //       "originConfigNo": null,
+  //       "originConfigType": null,
+  //       "replace": false
+  //     }
+  //   ],
+  //   code: '0'
+  // }
   const recursion = (data) => {
     data.forEach(item => {
       if (item.children?.length > 0) {
