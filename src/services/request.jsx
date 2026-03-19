@@ -130,7 +130,6 @@ service.interceptors.response.use(
     // 非 GET 请求成功时，标记下一次导航为安全导航（跳过离开确认弹窗）
     if (method?.toLowerCase() !== 'get') {
       console.log('method---', method)
-      debugger
       markSafeNavigation()
     }
     let codes = ['0', 'success', 0, '1']
