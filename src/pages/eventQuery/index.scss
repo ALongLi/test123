@@ -109,6 +109,12 @@
         transform: translateY(-2px);
       }
 
+      .ant-card-body {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
       .data-assistant-card-header {
         display: flex;
         align-items: center;
@@ -183,6 +189,13 @@
           text-align: center;
         }
       }
+
+      .data-assistant-card-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: auto;
+        padding-top: 12px;
+      }
     }
   }
 
@@ -199,6 +212,21 @@
       font-size: 16px;
       font-weight: 600;
       color: #212121;
+    }
+
+    .data-assistant-thinking {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      color: #8c8c8c;
+      font-size: 14px;
+      animation: fadeIn 0.3s ease-in;
+
+      .anticon {
+        font-size: 16px;
+        color: #1890ff;
+      }
     }
   }
 }
@@ -335,3 +363,8 @@
 //     grid-template-columns: repeat(4, 1fr) !important;
 //   }
 // }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

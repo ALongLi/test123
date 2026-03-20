@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   BarChartOutlined,
   ClockCircleOutlined,
   FileTextOutlined,
+  LoadingOutlined,
   SearchOutlined,
 } from '@ant-design/icons'
-import { Card, Col, message, Row, Spin } from 'antd'
+import { Card, Col, message, Row, Spin, Button } from 'antd'
 import MarkDown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
@@ -93,9 +94,25 @@ const CARD_CONFIG = [
 
 export default function DataAssistant({ eventId }) {
   const [loading, setLoading] = useState(false)
+  const [thinking, setThinking] = useState(false)
   const [answerContent, setAnswerContent] = useState('')
   const [resultTitle, setResultTitle] = useState('')
   const abortRef = useRef(null)
+  const thinkingTimer = useRef(null)
+
+  // 超过 1.5s 没收到新 chunk 就显示 thinking
+  const THINKING_DELAY = 1500
+
+  const resetThinkingTimer = useCallback(() => {
+    setThinking(false)
+    clearTimeout(thinkingTimer.current)
+    thinkingTimer.current = setTimeout(() => setThinking(true), THINKING_DELAY)
+  }, [])
+
+  const stopThinkingTimer = useCallback(() => {
+    clearTimeout(thinkingTimer.current)
+    setThinking(false)
+  }, [])
 
   const handleCardClick = async (config) => {
     if (config.placeholder) {
@@ -115,11 +132,15 @@ export default function DataAssistant({ eventId }) {
     setResultTitle(config.title)
     setAnswerContent('')
     setLoading(true)
+    resetThinkingTimer()
 
     try {
       await runChatFlowStream(
         { eventId, questionType: config.questionType },
-        (chunk) => setAnswerContent((prev) => prev + chunk),
+        (chunk) => {
+          resetThinkingTimer()
+          setAnswerContent((prev) => prev + chunk)
+        },
         controller.signal
       )
     } catch (e) {
@@ -127,6 +148,7 @@ export default function DataAssistant({ eventId }) {
         setAnswerContent((prev) => prev || '请求异常，请稍后重试')
       }
     } finally {
+      stopThinkingTimer()
       setLoading(false)
     }
   }
@@ -143,9 +165,7 @@ export default function DataAssistant({ eventId }) {
                   className={`data-assistant-card ${
                     config.placeholder ? 'data-assistant-card-placeholder' : ''
                   }`}
-                  bordered
-                  onClick={() => handleCardClick(config)}
-                  style={{ cursor: 'pointer' }}>
+                  bordered>
                   <div className="data-assistant-card-header">
                     <IconComp className={`data-assistant-icon ${config.iconClass}`} />
                     <span className="data-assistant-title">{config.title}</span>
@@ -169,6 +189,15 @@ export default function DataAssistant({ eventId }) {
                   {config.placeholder && (
                     <div className="data-assistant-placeholder-tip">敬请期待</div>
                   )}
+                  <div className="data-assistant-card-footer">
+                    <Button
+                      type="link"
+                      size="small"
+                      loading={loading && resultTitle === config.title}
+                      onClick={() => handleCardClick(config)}>
+                      {loading && resultTitle === config.title ? '分析中' : '开始分析'}
+                    </Button>
+                  </div>
                 </Card>
               </Col>
             )
@@ -184,6 +213,12 @@ export default function DataAssistant({ eventId }) {
                 <MarkDown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeRaw]}>
                   {answerContent}
                 </MarkDown>
+              </div>
+            )}
+            {thinking && loading && (
+              <div className="data-assistant-thinking">
+                <LoadingOutlined spin />
+                <span>思考中...</span>
               </div>
             )}
           </Spin>
