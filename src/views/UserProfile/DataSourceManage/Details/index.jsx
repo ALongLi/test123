@@ -55,23 +55,31 @@ function Index({ goto, query }) {
       const { code, data, message: msg } = await getDataSourceDetail({ name })
       if (code === '0') {
         setDetails(data)
-        // 转换数据来源为数组格式
-        const dataSources = data.platform ? [{
-          platform: data.platform,
-          sourceFrom: data.sourceFrom,
-          topic: data.topic,
-          hiveTable: data.hiveTable,
-        }] : [{}]
-        formRef.current.setFieldsValue({ 
+        // 使用 sourceList 回填数据来源列表
+        const sourceList = data.sourceList || []
+        const dataSources = sourceList.length > 0 ? sourceList.map((source) => ({
+          platform: source.platform,
+          sourceFrom: source.sourceFrom,
+          topic: source.topic,
+          hiveTable: source.hiveTable,
+        })) : [{}]
+        setDataSourceCount(dataSources.length)
+        formRef.current.setFieldsValue({
           ...data,
           dataSources,
         })
-        // 转换成维度配置所需数据格式，fieldName_0 对应第一个数据来源的离线表字段
-        const dimensionConfigData = data.fields.map((item, index) => ({
-          id: `${Date.now()}_${index}_${Math.random().toString(36).slice(2, 8)}`,
-          fieldName_0: item.fieldName,
-          dimension: item.dimension,
-        }))
+        // 将 fields 中的 fieldNames（以 index 为 key）展开为 fieldName_0、fieldName_1...
+        const dimensionConfigData = (data.fields || []).map((item, index) => {
+          const fieldNameEntries = Object.entries(item.fieldNames || {}).reduce((acc, [key, val]) => {
+            acc[`fieldName_${key}`] = val
+            return acc
+          }, {})
+          return {
+            id: `${Date.now()}_${index}_${Math.random().toString(36).slice(2, 8)}`,
+            dimension: item.dimension,
+            ...fieldNameEntries,
+          }
+        })
         setDimensionConfigData(dimensionConfigData)
       } else {
         message.error(msg)
