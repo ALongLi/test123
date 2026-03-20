@@ -22,9 +22,10 @@ export const paramsToActions = (actions) => {
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
     dataSourceAutoMatic: [], // 自动定性且录黑服务
-    dataSourceHandlerTip: [], // 自动定性且录黑服务
+    dataSourceHandlerTip: [], // 处理提示
     dataSourceIvr: [], // IVR外呼
     dataSourceGraphConfig: [], // 推送图配置服务
+    dataSourceIdentityVerification: [], // 风险核身决策
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -234,6 +235,21 @@ export const paramsToActions = (actions) => {
             mediums: subjectJson?.mediums || [],
           })
           break
+        case 'PUSH_IDENTITY_VERIFICATION':
+          newActions.dataSourceIdentityVerification.push({
+            action: item.action,
+            id: `00${i}`,
+            uid: subjectJson?.uid || null,
+            platform: subjectJson?.platform || null,
+            serverFrom: subjectJson?.serverFrom || null,
+            clientVersion: subjectJson?.clientVersion || null,
+            multipleRequired: subjectJson?.multipleRequired ?? false,
+            validList: (subjectJson?.validList || []).map((v, idx) => ({
+              ...v,
+              priority: v.priority ?? idx + 1,
+            })),
+          })
+          break
         default:
           break
       }
@@ -260,9 +276,10 @@ export const actionsToParams = (
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
     dataSourceAutoMatic = [], // 自动定性且录黑服务
-    dataSourceHandlerTip = [], // 自动定性且录黑服务
+    dataSourceHandlerTip = [], // 处理提示
     dataSourceIvr = [], // IVR外呼
     dataSourceGraphConfig = [], // 推送图配置服务
+    dataSourceIdentityVerification = [], // 风险核身决策
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -278,6 +295,7 @@ export const actionsToParams = (
     'PROCESS_TIPS', // 处理提示
     'IVR_OUTBOUND_CALL', // IVR外呼
     'PUSH_GRAPH_CONFIG', // 推送图配置服务
+    'PUSH_IDENTITY_VERIFICATION', // 风险核身决策
   ]
 ) => {
   let actions = []
@@ -526,6 +544,31 @@ export const actionsToParams = (
         tts1: item.tts1,
         uui: item.uui,
         extData: item.extData,
+      }
+      actions.push({
+        action: item.action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  // 风险核身决策
+  actionsType.includes('PUSH_IDENTITY_VERIFICATION') &&
+    dataSourceIdentityVerification?.forEach((item) => {
+      const validList = (item.validList || []).map((v, idx) => ({
+        priority: idx + 1,
+        verificationType: v.verificationType,
+        userName: v.verificationType === 'face' ? (v.userName || null) : null,
+        userIdNo: v.verificationType === 'face' ? (v.userIdNo || null) : null,
+        userEmail: v.verificationType === 'email' ? (v.userEmail || null) : null,
+        userMobile: v.verificationType === 'mobile' ? (v.userMobile || null) : null,
+        countryCode: v.verificationType === 'mobile' ? (v.countryCode || null) : null,
+      }))
+      const subjectJson = {
+        uid: item.uid || null,
+        platform: item.platform || null,
+        serverFrom: item.serverFrom || null,
+        clientVersion: item.clientVersion || null,
+        multipleRequired: item.multipleRequired ?? false,
+        validList,
       }
       actions.push({
         action: item.action,
