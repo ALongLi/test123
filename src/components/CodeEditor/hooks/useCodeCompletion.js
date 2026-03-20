@@ -163,10 +163,20 @@ export default function useCodeCompletion({
                     }
 
                     // 3. 位于 return 代码行之后时不触发（同一块内；else/else if/catch/finally 分支内不算）
+                    // 若 return 在注释中则不视为 return 行
+                    const isReturnInComment = (line) => {
+                        const t = line.trim()
+                        if (t.startsWith('//') || t.startsWith('/*')) return true // 整行为注释
+                        const idxReturn = line.indexOf('return')
+                        const idxLineComment = line.indexOf('//')
+                        if (idxLineComment >= 0 && idxLineComment < idxReturn) return true // return 在 // 之后
+                        return false
+                    }
                     let returnLineNumber = null
                     for (let i = currentPosition.lineNumber - 1; i >= 1; i--) {
-                        const line = model.getLineContent(i).trim()
-                        if (line.includes('return') && line.endsWith(';')) {
+                        const line = model.getLineContent(i)
+                        const trimmed = line.trim()
+                        if (trimmed.includes('return') && trimmed.endsWith(';') && !isReturnInComment(line)) {
                             returnLineNumber = i
                             break
                         }
@@ -183,7 +193,18 @@ export default function useCodeCompletion({
                             }
                             return false
                         }
-                        if (!hasSiblingBranch()) {
+                        // 检查是否已离开 return 所在块：中间有「仅 } 或 } 后跟空白/行注释」的行，说明光标在 if/块外，应允许补全
+                        const hasExitedReturnBlock = () => {
+                            for (let i = returnLineNumber + 1; i < currentPosition.lineNumber; i++) {
+                                const line = model.getLineContent(i).trim()
+                                // 匹配 }、} 空白、} // 注释 等，排除 } else / } catch / } finally（由 hasSiblingBranch 处理）
+                                if (/^\}\s*(\/\/.*)?$/.test(line)) {
+                                    return true
+                                }
+                            }
+                            return false
+                        }
+                        if (!hasSiblingBranch() && !hasExitedReturnBlock()) {
                             return { completion: '' }
                         }
                     }
