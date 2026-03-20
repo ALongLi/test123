@@ -67,8 +67,8 @@ function Index({ goto, query }) {
           dataSources,
         })
         // 转换成维度配置所需数据格式，fieldName_0 对应第一个数据来源的离线表字段
-        const dimensionConfigData = data.fields.map((item) => ({
-          id: `${Date.now()}_${item.fieldName}`,
+        const dimensionConfigData = data.fields.map((item, index) => ({
+          id: `${Date.now()}_${index}_${Math.random().toString(36).slice(2, 8)}`,
           fieldName_0: item.fieldName,
           dimension: item.dimension,
         }))
@@ -295,7 +295,7 @@ function Index({ goto, query }) {
             onChange={setDimensionConfigData}
             tableLayout="fixed"
             editable={{
-              type: 'multiple',
+              type: 'single',
               editableKeys,
               onChange: setEditableKeys,
               onSave: async (rowKey, data, row) => {
@@ -319,7 +319,7 @@ function Index({ goto, query }) {
             }}
             recordCreatorProps={type === 'view' ? false : {
               record: () => ({
-                id: `${Date.now()}`,
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
               }),
               newRecordType: 'dataSource',
               position: 'end',
