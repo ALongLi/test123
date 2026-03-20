@@ -235,21 +235,30 @@ export const paramsToActions = (actions) => {
             mediums: subjectJson?.mediums || [],
           })
           break
-        case 'PUSH_IDENTITY_VERIFICATION':
+        case 'PUSH_IDENTITY_VERIFICATION': {
+          // API 使用 dataType 字段，内部（AttrFeatureSelect）使用 columnName，此处做转换
+          const ivFieldFromApi = (f) =>
+            f ? { columnName: f.dataType ?? null, columnValue: f.columnValue, columnValueType: f.columnValueType } : null
           newActions.dataSourceIdentityVerification.push({
             action: item.action,
             id: `00${i}`,
-            uid: subjectJson?.uid || null,
-            platform: subjectJson?.platform || null,
-            serverFrom: subjectJson?.serverFrom || null,
-            clientVersion: subjectJson?.clientVersion || null,
+            uid: ivFieldFromApi(subjectJson?.uid),
+            platform: ivFieldFromApi(subjectJson?.platform),
+            serverFrom: ivFieldFromApi(subjectJson?.serverFrom),
+            clientVersion: ivFieldFromApi(subjectJson?.clientVersion),
             multipleRequired: subjectJson?.multipleRequired ?? false,
             validList: (subjectJson?.validList || []).map((v, idx) => ({
-              ...v,
               priority: v.priority ?? idx + 1,
+              verificationType: v.verificationType,
+              userName: ivFieldFromApi(v.userName),
+              userIdNo: ivFieldFromApi(v.userIdNo),
+              userEmail: ivFieldFromApi(v.userEmail),
+              userMobile: ivFieldFromApi(v.userMobile),
+              countryCode: ivFieldFromApi(v.countryCode),
             })),
           })
           break
+        }
         default:
           break
       }
@@ -550,23 +559,25 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
-  // 风险核身决策
+  // 风险核身决策：内部使用 columnName，API 使用 dataType，提交时做转换
   actionsType.includes('PUSH_IDENTITY_VERIFICATION') &&
     dataSourceIdentityVerification?.forEach((item) => {
+      const ivFieldToApi = (f) =>
+        f ? { dataType: f.columnName ?? null, columnValue: f.columnValue, columnValueType: f.columnValueType } : null
       const validList = (item.validList || []).map((v, idx) => ({
         priority: idx + 1,
         verificationType: v.verificationType,
-        userName: v.verificationType === 'face' ? (v.userName || null) : null,
-        userIdNo: v.verificationType === 'face' ? (v.userIdNo || null) : null,
-        userEmail: v.verificationType === 'email' ? (v.userEmail || null) : null,
-        userMobile: v.verificationType === 'mobile' ? (v.userMobile || null) : null,
-        countryCode: v.verificationType === 'mobile' ? (v.countryCode || null) : null,
+        userName: v.verificationType === 'face' ? ivFieldToApi(v.userName) : null,
+        userIdNo: v.verificationType === 'face' ? ivFieldToApi(v.userIdNo) : null,
+        userEmail: v.verificationType === 'email' ? ivFieldToApi(v.userEmail) : null,
+        userMobile: v.verificationType === 'mobile' ? ivFieldToApi(v.userMobile) : null,
+        countryCode: v.verificationType === 'mobile' ? ivFieldToApi(v.countryCode) : null,
       }))
       const subjectJson = {
-        uid: item.uid || null,
-        platform: item.platform || null,
-        serverFrom: item.serverFrom || null,
-        clientVersion: item.clientVersion || null,
+        uid: ivFieldToApi(item.uid),
+        platform: ivFieldToApi(item.platform),
+        serverFrom: ivFieldToApi(item.serverFrom),
+        clientVersion: ivFieldToApi(item.clientVersion),
         multipleRequired: item.multipleRequired ?? false,
         validList,
       }
