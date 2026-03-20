@@ -170,13 +170,11 @@ function Index({ goto, query }) {
       hiveTable: source.hiveTable,
     }))
 
-    // 构建 fields，fieldNames 以每个数据来源的 hiveTable 为 key，对应列输入值为 value
+    // 构建 fields，fieldNames 以 sourceList 中每个来源的 index 为 key，对应列输入值为 value
     const fields = dimensionConfigData.map((item) => {
       const fieldNames = {}
-      dataSources.forEach((source, i) => {
-        if (source.hiveTable) {
-          fieldNames[source.hiveTable] = item[`fieldName_${i}`] || ''
-        }
+      sourceList.forEach((source) => {
+        fieldNames[source.index] = item[`fieldName_${source.index}`] || ''
       })
       return {
         dimension: item.dimension,
@@ -295,7 +293,7 @@ function Index({ goto, query }) {
             onChange={setDimensionConfigData}
             tableLayout="fixed"
             editable={{
-              type: 'single',
+              type: 'multiple',
               editableKeys,
               onChange: setEditableKeys,
               onSave: async (rowKey, data, row) => {
