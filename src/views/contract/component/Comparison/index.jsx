@@ -109,6 +109,13 @@ function Comparison(props) {
                                                 allowClear
                                                 style={{ width: 150 }}
                                                 options={ORIGINAL_CP_OPTIONS}
+                                                onChange={(value) => {
+                                                    if (!!value) {
+                                                        form.setFieldValue([name, index, 'sourceRegion'], 'CTRIP')
+                                                    } else {
+                                                        form.setFieldValue([name, index, 'sourceRegion'], '')
+                                                    }
+                                                }}
                                             />
                                         </Form.Item>
                                     ),
@@ -119,8 +126,6 @@ function Comparison(props) {
                                     width: 80,
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
-                                        const show = row.sourceChannel === 'nse'
-                                        if (!show) return null
                                         return <Form.Item
                                             name={[index, 'sourceRegion']}
                                             rules={[{ required: true, message: '请选择站点' }]}
@@ -130,6 +135,7 @@ function Comparison(props) {
                                                 placeholder="请选择"
                                                 allowClear
                                                 style={{ width: 80 }}
+                                                disabled={row.sourceChannel === 'old'}
                                                 options={webSite.list}
                                             />
                                         </Form.Item>
@@ -210,6 +216,7 @@ function Comparison(props) {
                                                         message.warning('请先选择站点')
                                                         return
                                                     }
+                                                    //只有比对用底表是nse才从枚举中取值，其他情况不取
                                                     if (row.sourceRegion === 'CTRIP' && value == 'nse') {
                                                         form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
                                                     }
@@ -246,6 +253,8 @@ function Comparison(props) {
                                                         onChange={async (value) => {
                                                             //   const listName = name || 'decisionCompareList'
                                                             //   const row = decisionCompareList[index] || {}
+                                                            //先清下比对字段值
+                                                            form.setFieldValue([name, index, 'targetField'], '')
                                                             if (row.targetChannel == 'nse') {
                                                                 //新引擎不用处理，在切换比对用底表时已经处理了
                                                                 return
@@ -419,7 +428,7 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'sourceField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={fieldOptions} />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'sourceValue']} style={{ marginBottom: 0 }}>
                                                                         <Input placeholder="请输入" style={{ width: 100 }} />
@@ -434,7 +443,7 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'targetField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} showSearch />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'targetValue']} style={{ marginBottom: 0 }}>
                                                                         <Input placeholder="请输入" style={{ width: 100 }} />
