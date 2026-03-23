@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import {
   BarChartOutlined,
   ClockCircleOutlined,
@@ -99,6 +99,21 @@ export default function DataAssistant({ eventId }) {
   const [resultTitle, setResultTitle] = useState('')
   const abortRef = useRef(null)
   const thinkingTimer = useRef(null)
+
+  const scrollContentToBottom = useCallback(() => {
+    const el = document.getElementById('content')
+    if (!el) return
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.scrollTop = el.scrollHeight
+      })
+    })
+  }, [])
+
+  // 流式输出时滚动外层 #content，始终贴底展示最新内容
+  useLayoutEffect(() => {
+    scrollContentToBottom()
+  }, [answerContent, loading, thinking, scrollContentToBottom])
 
   // 超过 1.5s 没收到新 chunk 就显示 thinking
   const THINKING_DELAY = 1500
