@@ -99,6 +99,8 @@ export default function DataAssistant({ eventId }) {
   const [resultTitle, setResultTitle] = useState('')
   const abortRef = useRef(null)
   const thinkingTimer = useRef(null)
+  /** 每次点击递增；用于忽略「已被取消的上一次请求」的 finally/catch/chunk，避免误关 loading */
+  const requestSeqRef = useRef(0)
 
   const scrollContentToBottom = useCallback(() => {
     const el = document.getElementById('content')
@@ -141,6 +143,8 @@ export default function DataAssistant({ eventId }) {
 
     // 取消上一次未完成的请求
     abortRef.current?.abort()
+    requestSeqRef.current += 1
+    const seq = requestSeqRef.current
     const controller = new AbortController()
     abortRef.current = controller
 
@@ -153,18 +157,22 @@ export default function DataAssistant({ eventId }) {
       await runChatFlowStream(
         { eventId, questionType: config.questionType },
         (chunk) => {
+          if (seq !== requestSeqRef.current) return
           resetThinkingTimer()
           setAnswerContent((prev) => prev + chunk)
         },
         controller.signal
       )
     } catch (e) {
+      if (seq !== requestSeqRef.current) return
       if (e.name !== 'AbortError') {
         setAnswerContent((prev) => prev || '请求异常，请稍后重试')
       }
     } finally {
-      stopThinkingTimer()
-      setLoading(false)
+      if (seq === requestSeqRef.current) {
+        stopThinkingTimer()
+        setLoading(false)
+      }
     }
   }
 
