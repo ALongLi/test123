@@ -10,7 +10,6 @@ export default function BaseInfo({ ruleNo, ruleVersion }) {
   useAsyncEffect(async () => {
     if (ruleNo) {
       getConfigDetail(ruleNo).then((res) => {
-        debugger
         setDetails(res.body)
       })
     }

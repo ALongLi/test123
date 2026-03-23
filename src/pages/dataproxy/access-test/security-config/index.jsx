@@ -24,7 +24,7 @@ function SecurityConfig({ goto, query }) {
   let location = useLocation()
   const formRef = useRef()
 
-  const { type } = query
+  const { type, ruleNo, ruleVersion } = query
 
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
@@ -52,7 +52,7 @@ function SecurityConfig({ goto, query }) {
 
   return (
     <div>
-      <BaseInfo />
+      <BaseInfo ruleNo={ruleNo} ruleVersion={ruleVersion} />
 
       <Card title="安全配置信息" variant="borderless">
         <Tabs
