@@ -29,27 +29,6 @@ function SecurityConfig({ goto, query }) {
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
 
-  /**
-   * 保存
-   * @param {Object} values
-   */
-  const submit = async (values) => {
-    console.log('values---提交', values)
-
-    const params = {
-      id: type == 'edit' ? details?.id : undefined,
-      ...values,
-    }
-    console.log('params--入参', params)
-
-    const res = await saveAccessGroup(params)
-
-    if (res.code === '0') {
-      message.success('保存成功')
-      goto('/accessManage/accessGroup')
-    }
-  }
-
   return (
     <div>
       <BaseInfo ruleNo={ruleNo} ruleVersion={ruleVersion} />
@@ -62,7 +41,7 @@ function SecurityConfig({ goto, query }) {
             {
               label: '超时信息',
               key: 'timeout',
-              children: <TimeoutInfo details={details} setDetails={setDetails} />,
+              children: <TimeoutInfo ruleNo={ruleNo} details={details} setDetails={setDetails} />,
             },
             {
               label: '缓存信息',

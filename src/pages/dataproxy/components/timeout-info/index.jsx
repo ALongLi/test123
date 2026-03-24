@@ -1,4 +1,5 @@
 import DataProxyExpr from '@/components/DataProxyExpr'
+import { saveTimeoutConfig, timeoutConfigList } from '@/services/dataproxy'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormDigit,
@@ -6,7 +7,9 @@ import ProForm, {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Card, Col, Row, Space, Tooltip } from 'antd'
+import { useAsyncEffect } from 'ahooks'
+import { Button, Card, Col, message, Row, Space, Tooltip } from 'antd'
+import { useRef } from 'react'
 
 /** 与接口 timeoutUnit 枚举对齐 */
 const TIMEOUT_UNIT_OPTIONS = [
@@ -15,20 +18,68 @@ const TIMEOUT_UNIT_OPTIONS = [
   { label: '分钟', value: 'MINUTES' },
 ]
 
-export default function TimeoutInfo() {
-  const submit = (values) => {
-    console.log(values)
+export default function TimeoutInfo({ ruleNo }) {
+  const formRef = useRef()
+  useAsyncEffect(async () => {
+    // TODO 获取超时配置 后端暂时无接口
+
+    const res = await timeoutConfigList(ruleNo)
+    if (res.code === '0') {
+      formRef.current.setFieldsValue({
+        timeoutConfigItems: res.body.rows[0].conditions,
+      })
+    }
+  }, [])
+  const submit = async (values) => {
+    const payload = {
+      parentConfigId: ruleNo,
+      ...values,
+    }
+
+    const res = await saveTimeoutConfig(payload)
+    if (res.code === '0') {
+      message.success('保存成功')
+    } else {
+      message.error(res.message)
+    }
   }
   return (
     <>
       <ProForm
         // form={form}
-        // formRef={formRef}
+        formRef={formRef}
         // {...layout}
         layout="horizontal"
         labelAlign="right"
-        // submitter={false}
+        submitter={{
+          searchConfig: {
+            resetText: '重置',
+            submitText: '提交',
+          },
+          // 配置按钮的属性
+          resetButtonProps: {
+            style: {
+              // 隐藏重置按钮
+              display: 'none',
+            },
+          },
 
+          render: (_, dom) => (
+            <>
+              <div className="details_footer">
+                <Space size="large">
+                  {dom}
+                  <Button
+                    onClick={() => {
+                      // goto('/dataproxy/access/test')
+                    }}>
+                    返回列表页
+                  </Button>
+                </Space>
+              </div>
+            </>
+          ),
+        }}
         onFinish={submit}
         initialValues={{
           // timeoutConfigItems: [
@@ -43,38 +94,38 @@ export default function TimeoutInfo() {
           // ],
 
           timeoutConfigItems: [
-            {
-              conditions: [
-                {
-                  id: 'A',
-                  field_type: 'STRING',
-                  field_value: 'alli',
-                  predicate: 'EQUAL',
-                  values_type: 'FIXED',
-                  values_value: '1',
-                },
-              ],
-              timeoutThreshold: 0,
-              timeoutUnit: 'MILLISECONDS',
-              timeoutReturnValue: '4',
-              expr: 'A',
-            },
-            {
-              conditions: [
-                {
-                  id: 'B',
-                  field_type: 'STRING',
-                  field_value: 'alli',
-                  predicate: 'EQUAL',
-                  values_type: 'FIXED',
-                  values_value: '3',
-                },
-              ],
-              expr: 'B',
-              timeoutThreshold: 3,
-              timeoutReturnValue: '5',
-              timeoutUnit: 'MILLISECONDS',
-            },
+            // {
+            //   conditions: [
+            //     {
+            //       id: 'A',
+            //       field_type: 'STRING',
+            //       field_value: 'alli',
+            //       predicate: 'EQUAL',
+            //       values_type: 'FIXED',
+            //       values_value: '1',
+            //     },
+            //   ],
+            //   timeoutThreshold: 0,
+            //   timeoutUnit: 'MILLISECONDS',
+            //   timeoutReturnValue: '4',
+            //   expr: 'A',
+            // },
+            // {
+            //   conditions: [
+            //     {
+            //       id: 'B',
+            //       field_type: 'STRING',
+            //       field_value: 'alli',
+            //       predicate: 'EQUAL',
+            //       values_type: 'FIXED',
+            //       values_value: '3',
+            //     },
+            //   ],
+            //   expr: 'B',
+            //   timeoutThreshold: 3,
+            //   timeoutReturnValue: '5',
+            //   timeoutUnit: 'MILLISECONDS',
+            // },
           ],
         }}>
         <Card
@@ -90,6 +141,7 @@ export default function TimeoutInfo() {
           <ProFormList
             name="timeoutConfigItems"
             copyIconProps={false}
+            min={1}
             deleteIconProps={{ tooltipText: '删除' }}
             alwaysShowItemLabel
             creatorButtonProps={{

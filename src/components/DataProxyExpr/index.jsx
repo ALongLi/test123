@@ -193,7 +193,6 @@ function ConditionProFormRow({
   ]
 
   const revalidateRowId = useRevalidateConditionRowId()
-
   return (
     <div className="condition-row">
       <Space wrap align="start" style={{ alignItems: 'flex-start' }}>

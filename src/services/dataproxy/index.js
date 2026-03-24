@@ -131,11 +131,14 @@ export function publishTimeoutConfig(serviceId, configId, comment) {
 }
 
 // 超时配置列表
-export function timeoutConfigList(serviceId, data) {
+export function timeoutConfigList(parentConfigId, pageSize = 20) {
   return post({
-    url: 'timeout/config/list',
-    params: { serviceId },
-    data,
+    url: `timeout/config/list/${parentConfigId}`,
+    params: {
+      pageSize,
+      pageNo: 1,
+    },
+    data: {},
     urlType: 'dataproxy',
   })
 }
