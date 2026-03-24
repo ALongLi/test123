@@ -166,7 +166,12 @@ export function getTenants(data) {
     data,
   })
 }
-
+// 下拉枚举接口
+export function getPushableConfigType() {
+  return get({
+    url: 'common/pushableConfigType',
+  })
+}
 //  根据发布单号获取租户
 export function getTenantsByReleaseNo(releaseOrderNo) {
   return get({
