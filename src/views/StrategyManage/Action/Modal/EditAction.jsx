@@ -70,17 +70,10 @@ function CreateForm(props) {
     const { body } = await getTenants()
     setTenantList(body.map((item) => ({ label: item.value, value: item.key })))
     const pushableRes = await getPushableConfigType()
-    if (pushableRes?.body) {
-      const pb = pushableRes.body
-      if (Array.isArray(pb)) {
-        setPushableConfigTypeOptions(
-          pb.map((item) => ({ label: item.value, value: item.key })),
-        )
-      } else if (pb && typeof pb === 'object') {
-        setPushableConfigTypeOptions(
-          Object.keys(pb).map((key) => ({ label: pb[key], value: key })),
-        )
-      }
+    if (pushableRes?.body && Array.isArray(pushableRes.body)) {
+      setPushableConfigTypeOptions(
+        pushableRes.body.map((item) => ({ label: item.desc, value: item.code })),
+      )
     }
     const actionRes = await getActions()
     if (actionRes.code === '0' && actionRes.body) {
