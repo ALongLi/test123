@@ -461,9 +461,9 @@ function Comparison(props) {
                                                         </div>
                                                     ))}
                                                     {
-                                                        mode === 'view' ? null : 
-                                                        <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
-                                                        </Button>
+                                                        mode === 'view' ? null :
+                                                            <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
+                                                            </Button>
                                                     }
                                                 </div>
                                             )}
@@ -491,20 +491,35 @@ function Comparison(props) {
                             ]}
                             dataSource={fields}
                         />
-                        <Form.Item style={{ marginTop: 8, width: '100%' }}>
-                            {
-                                mode === 'view' ? null : <Button
-                                    type="primary"
-                                    onClick={() => add({ ruleName: `flag${decisionCompareList.length + 1}`, targetEnums: [''], relevanceFields: [{}] })}
-                                    // block
-                                    icon={<PlusOutlined />}
-                                    style={{ width: 100 }}
-                                >
-                                    新增一行
-                                </Button>
-                            }
+                        <Form.Item style={{ marginTop: 8, display: "flex" }}>
+                            <Space >
+                                {
+                                    mode === 'view' ? null : <Button
+                                        type="primary"
+                                        onClick={() => add({ ruleName: `flag${decisionCompareList.length + 1}`, targetEnums: [''], relevanceFields: [{}] })}
+                                        // block
+                                        icon={<PlusOutlined />}
+                                    //style={{ width: 100 }}
+                                    >
+                                        新增一行
+                                    </Button>
+                                }
+                                <Button type="primary" onClick={() => {
+                                    console.log(decisionCompareList)
+
+                                }}> SQL预览</Button>
+                            </Space>
 
                         </Form.Item>
+
+                        {/* <Modal
+                            title="SQL预览"
+                            open={true}                 
+                            onCancel={() => {}}
+                            footer={null}
+                        >
+                            <div>{}</div>
+                        </Modal> */}
                     </>
                 )}
             </Form.List>

@@ -40,6 +40,29 @@ const FormItem = Form.Item
 
 
 
+/** 单条越权：描述 + NewAndOr，ref 按行 index 注册到 refsArr */
+function UnauthorizedRuleRow({ index, dataStr, epNo, configNo, refsArr }) {
+  const innerRef = useRef(null)
+  useEffect(() => {
+    if (!refsArr.current) refsArr.current = []
+    refsArr.current[index] = innerRef
+    return () => {
+      refsArr.current[index] = undefined
+    }
+  }, [index, refsArr])
+  return (
+    <NewAndOr
+      andOrRef={innerRef}
+      data={dataStr || ''}
+      epNo={epNo}
+      configNo={configNo}
+      configVersion=""
+      configType="BIZ_SCENE_CONTRACT"
+      highlightID={[]}
+    />
+  )
+}
+
 /** 将 enumFields 规范为 string[]，避免嵌套 { enumFields: [...] } 结构 */
 function normalizeEnumFields(val) {
   if (!Array.isArray(val)) return ['']
@@ -165,7 +188,7 @@ const Details = (props) => {
       resultFields: loopDataSource(resultFields || []),
     }
   })
-  const andOrRef = useRef()
+  const unauthorizedAndOrRefs = useRef([])
   console.log('🚀 ~ const[details,setDetail]=useState ~ details:', details)
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
@@ -177,6 +200,7 @@ const Details = (props) => {
   const [isTestModalOpen, setIsTestModalOpen] = useState(false)
   const [testDetails, setTestDetails] = useState(null)
   const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
+  const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
 
   useEffect(() => {
     if (!details.epNo) {
@@ -212,10 +236,19 @@ const Details = (props) => {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
-    const andOrData = await andOrRef.current?.getData()
-    if (andOrData?.code == '-1') {
-      message.error(andOrData?.message?.join('\n\r'))
-      return
+    const uwRows = values.unauthorizedCondition || []
+    const unauthorizedConditionPayload = []
+    for (let i = 0; i < uwRows.length; i++) {
+      const refObj = unauthorizedAndOrRefs.current[i]
+      const andOrData = await refObj?.current?.getData?.()
+      if (andOrData?.code === '-1') {
+        message.error(`越权规则第 ${i + 1} 条：${andOrData?.message?.join('\n\r') || '校验失败'}`)
+        return
+      }
+      unauthorizedConditionPayload.push({
+        desc: uwRows[i]?.desc ?? '',
+        unauthorizedCondition: andOrData?.graphJSON ?? uwRows[i]?.unauthorizedCondition ?? '',
+      })
     }
     const requestFields = values?.requestFields || []
     const resultFields = values?.resultFields || []
@@ -238,7 +271,7 @@ const Details = (props) => {
       condition: convertExpressionToStr(values.condition),
       requestFields: loopConvertField(processedRequestFields),
       resultFields: loopConvertField(processedResultFields),
-      unauthorizedCondition: andOrData?.graphJSON,
+      unauthorizedCondition: unauthorizedConditionPayload,
       comment: values.comment,
       decisionConsistencyConfigs:values.decisionConsistencyConfigs,
       exceptionRequestAlertConfig:values.exceptionRequestAlertConfig,
@@ -461,6 +494,7 @@ const Details = (props) => {
                   timeRange: [],
                 },
               ],
+          unauthorizedCondition:details?.unauthorizedCondition?.length ? details.unauthorizedCondition : [{ desc: '', unauthorizedCondition: '' }],
         }}
         onFinish={submit}>
         <Card title="基础信息">
@@ -651,17 +685,57 @@ const Details = (props) => {
               {
                 label: '越权请求配置',
                 key: '3',
+                forceRender: true,
                 children: (
-                  <div>                      
-                      <NewAndOr
-                        andOrRef={andOrRef}
-                        data={details?.unauthorizedCondition || ''}
-                        epNo={details?.epNo}
-                        configNo={details?.configNo}
-                        configVersion={''}
-                        configType="BIZ_SCENE_CONTRACT"
-                        highlightID={[]}
-                      />
+                  <div>
+                    <Form.List name="unauthorizedCondition">
+                      {(fields, { add, remove }) => (
+                        <>
+                          {fields.map((field, index) => (
+                            <Card
+                              key={field.key}
+                              size="small"
+                              style={{ marginBottom: 16 }}
+                              title={`越权规则 ${index + 1}`}
+                              extra={
+                                <>
+                                <Button
+                                type="link"
+                                icon={<PlusOutlined />}
+                                onClick={() => add({ desc: '', unauthorizedCondition: '' })}>
+                                新增越权规则
+                              </Button>
+                                <Button type="link" danger size="small" onClick={() => remove(field.name)}>
+                                  删除
+                                </Button>
+                                </>
+                              }>
+                              <Row gutter={[16, 12]}>
+                                <Col span={24}>
+                                  <FormItem
+                                    label="描述"
+                                    name={[field.name, 'desc']}
+                                    style={{ marginBottom: 8 }}
+                                    labelCol={{ span: 2 }}
+                                    wrapperCol={{ span: 10 }}>
+                                    <Input placeholder="请输入描述" allowClear style={{width: 200}} />
+                                  </FormItem>
+                                </Col>
+                                <Col span={24}>
+                                  <UnauthorizedRuleRow
+                                    index={index}
+                                    dataStr={unauthorizedConditionList[index]?.unauthorizedCondition}
+                                    epNo={details?.epNo}
+                                    configNo={details?.configNo}
+                                    refsArr={unauthorizedAndOrRefs}
+                                  />
+                                </Col>
+                              </Row>
+                            </Card>
+                          ))}
+                        </>
+                      )}
+                    </Form.List>
                   </div>
                 ),
               },
