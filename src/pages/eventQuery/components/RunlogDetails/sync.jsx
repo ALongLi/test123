@@ -45,8 +45,6 @@ export default function Index({ attributeAndFeature, requestReceive, roles, coll
       ) : (
         <LogDetail
           roles={roles}
-          eventId={eventId}
-          isSyncTraceLogger
           logDetail={logDetailDom}
           collapseLimit={collapseLimit}
           attributeAndFeature={attributeAndFeature}

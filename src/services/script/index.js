@@ -36,17 +36,6 @@ export function testWithLog(param) {
     loading: true
   })
 }
-
-/** 事件查询日志回溯（与 testWithDebug 的 localVariables 结构一致） */
-export function logLogBacktrace(param) {
-  return requestNSE({
-    url: 'script/logBacktrace',
-    method: 'POST',
-    showMsg: false,
-    param,
-    loading: true,
-  })
-}
 // 编译
 export function compile(param) {
   return requestNSE({

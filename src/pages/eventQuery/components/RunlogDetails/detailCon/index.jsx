@@ -1,6 +1,4 @@
 import { getDependChildren } from '@/services/event-query'
-import { isCanOption } from '@/utils/member'
-import LogBacktracePopover from './LogBacktracePopover'
 import {
   DownOutlined,
   CaretDownOutlined,
@@ -26,17 +24,7 @@ import './index.scss'
 import ChatContent from '../../AI-chat/index'
 
 export default function logDetail(props) {
-  const {
-    logDetail = [],
-    collapseLimit,
-    attributeAndFeature,
-    showChat,
-    roles,
-    eventId = '',
-    isSyncTraceLogger = true,
-  } = props || {}
-  /*日志回溯*/
-  const canLogBacktrace = isCanOption(roles || [], ['B00000199'])
+  const { logDetail = [], collapseLimit, attributeAndFeature, showChat } = props || {}
   // console.log('值数据', attributeAndFeature)
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null)
@@ -156,9 +144,6 @@ export default function logDetail(props) {
       getExpandedKeys,
       firstLayerExpand,
       setFirstLayerExpand,
-      canLogBacktrace,
-      eventId,
-      isSyncTraceLogger,
     }) => {
       const currentKey = item.dataIndex + item.data.logPrefix
       const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt)
@@ -286,7 +271,6 @@ export default function logDetail(props) {
       }
 
       let renderedItems = useMemo(() => {
-        console.log("🚀 ~ logDetail ~ canLogBacktrace:", canLogBacktrace)
         return (
           <div key={currentKey} id={currentKey} className="timeLineCon">
             <div
@@ -358,14 +342,6 @@ export default function logDetail(props) {
                     {isChildContentExpand ? '[收缩节点]' : '[展开节点]'}
                   </div>
                 )}
-                {canLogBacktrace && /特征|属性/.test(item.data.logPrefix) && (
-                  <LogBacktracePopover
-                    eventId={eventId}
-                    logPrefix={item.data.logPrefix}
-                    traceLoggerData={item.data.traceLoggerData}
-                    isSyncTraceLogger={isSyncTraceLogger}
-                  />
-                )}
                 <div
                   className="contentCollapse"
                   onClick={(e) => {
@@ -409,9 +385,6 @@ export default function logDetail(props) {
                     setFirstLayerExpand={setFirstLayerExpand}
                     isGlobalSwitch={isGlobalSwitch}
                     setIsGlobalSwitch={setIsGlobalSwitch}
-                    canLogBacktrace={canLogBacktrace}
-                    eventId={eventId}
-                    isSyncTraceLogger={isSyncTraceLogger}
                   />
                 )}
               </div>
@@ -438,9 +411,6 @@ export default function logDetail(props) {
     getExpandedKeys,
     firstLayerExpand,
     setFirstLayerExpand,
-    canLogBacktrace,
-    eventId,
-    isSyncTraceLogger,
   }) => {
     return nodes.map((item, index) => (
       <LogDetailItem
@@ -453,9 +423,6 @@ export default function logDetail(props) {
         setFirstLayerExpand={setFirstLayerExpand}
         isGlobalSwitch={isGlobalSwitch}
         setIsGlobalSwitch={setIsGlobalSwitch}
-        canLogBacktrace={canLogBacktrace}
-        eventId={eventId}
-        isSyncTraceLogger={isSyncTraceLogger}
       />
     ))
   }
@@ -616,73 +583,68 @@ export default function logDetail(props) {
       return <TreeNode {...item} />
     })
 
-  const DetailLog = React.memo(
-    ({ logDetail, onNodeClick, getExpandedKeys, canLogBacktrace, eventId, isSyncTraceLogger }) => {
-      let outerLayerExpand = {}
-      logDetail?.map(
-        (firstLayer) => (outerLayerExpand[firstLayer.dataIndex + firstLayer.data.logPrefix] = true)
-      )
-      const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的收缩，后面每一层都依赖上一层
-      const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
+  const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
+    let outerLayerExpand = {}
+    logDetail?.map(
+      (firstLayer) => (outerLayerExpand[firstLayer.dataIndex + firstLayer.data.logPrefix] = true)
+    )
+    const [firstLayerExpand, setFirstLayerExpand] = useState(outerLayerExpand) //控制第一层的收缩，后面每一层都依赖上一层
+    const [isGlobalSwitch, setIsGlobalSwitch] = useState(false) //表明是全局切换展开/折叠，此时大日志也默认展开，其余情况都默认收缩
 
-      return (
-        <>
-          <div className="headCon">
-            跟踪日志
-            <div className="switchContainer">
-              <Switch
-                checkedChildren="展开"
-                unCheckedChildren="收缩"
-                defaultChecked
-                onChange={(checked) => {
-                  let newFirstLayerExpand = { ...firstLayerExpand }
-                  Object.keys(newFirstLayerExpand).map((key) => (newFirstLayerExpand[key] = checked))
-                  setIsGlobalSwitch(true)
-                  setFirstLayerExpand(newFirstLayerExpand)
-                }}
-              />
-            </div>
+    return (
+      <>
+        <div className="headCon">
+          跟踪日志
+          <div className="switchContainer">
+            <Switch
+              checkedChildren="展开"
+              unCheckedChildren="收缩"
+              defaultChecked
+              onChange={(checked) => {
+                let newFirstLayerExpand = { ...firstLayerExpand }
+                Object.keys(newFirstLayerExpand).map((key) => (newFirstLayerExpand[key] = checked))
+                setIsGlobalSwitch(true)
+                setFirstLayerExpand(newFirstLayerExpand)
+              }}
+            />
           </div>
-          <div
-            className="site-layout-background"
-            style={{
-              padding: 0,
-              margin: 0,
-              minHeight: 280,
-            }}>
-            <div>
-              {logDetail?.map((item, index) => {
-                const renderFirstItem = useMemo(() => {
-                  //第一层
-                  return (
-                    <>
-                      <LogDetailItem
-                        item={item}
-                        key={item.dataIndex + item.data.logPrefix}
-                        parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
-                        onNodeClick={onNodeClick}
-                        getExpandedKeys={getExpandedKeys}
-                        firstLayerExpand={firstLayerExpand}
-                        setFirstLayerExpand={setFirstLayerExpand}
-                        isGlobalSwitch={isGlobalSwitch}
-                        setIsGlobalSwitch={setIsGlobalSwitch}
-                        canLogBacktrace={canLogBacktrace}
-                        eventId={eventId}
-                        isSyncTraceLogger={isSyncTraceLogger}
-                      />
-                    </>
-                  )
-                }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
+        </div>
+        <div
+          className="site-layout-background"
+          style={{
+            padding: 0,
+            margin: 0,
+            minHeight: 280,
+          }}>
+          <div>
+            {logDetail?.map((item, index) => {
+              const renderFirstItem = useMemo(() => {
+                //第一层
+                return (
+                  <>
+                    <LogDetailItem
+                      item={item}
+                      key={item.dataIndex + item.data.logPrefix}
+                      parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
+                      onNodeClick={onNodeClick}
+                      getExpandedKeys={getExpandedKeys}
+                      firstLayerExpand={firstLayerExpand}
+                      setFirstLayerExpand={setFirstLayerExpand}
+                      isGlobalSwitch={isGlobalSwitch}
+                      setIsGlobalSwitch={setIsGlobalSwitch}
+                    />
+                  </>
+                )
+              }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
 
-                return <div>{renderFirstItem}</div>
-              })}
-            </div>
+              return <div>{renderFirstItem}</div>
+            })}
           </div>
-          {/* {showChat && <ChatContent />} */}
-        </>
-      )
-    }
-  )
+        </div>
+        {/* {showChat && <ChatContent />} */}
+      </>
+    )
+  })
 
   // 创建一个独立的左侧面板组件，包含所有拖拽逻辑，不能把leftSiderWidth放在父组件中，否则每次更新促使整个页面重新渲染
   //将左侧树的状态单独隔离开
@@ -872,9 +834,6 @@ export default function logDetail(props) {
             logDetail={logDetail}
             onNodeClick={handleRightNodeClick}
             getExpandedKeys={getExpandedKeys}
-            canLogBacktrace={canLogBacktrace}
-            eventId={eventId}
-            isSyncTraceLogger={isSyncTraceLogger}
           />
         </div>
       </div>
