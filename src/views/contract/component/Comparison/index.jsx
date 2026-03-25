@@ -128,8 +128,34 @@ function Comparison(props) {
                 setEnumList({ ...res.body, nseSGPTable, nseSHATable })
             }
         }
+
+
         getEnum()
     }, [])
+    useEffect(() => {
+        decisionCompareList.forEach(async(row, index) => {
+            //新引擎直接用枚举值
+            if (row.sourceRegion === 'CTRIP' && row.targetChannel == 'nse') {
+                form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
+            }
+            if (row.sourceRegion === 'TRIP' && row.targetChannel == 'nse') {
+                form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
+            }
+            if(row.targetChannel == 'old'){
+                //旧引擎还需要调接口
+                const res = await getHiveTable({ eventPoint: row.targetEpNo, region: 'SHA', source: row.targetChannel })
+                if (res.code === '0') {
+                    const opt = res.body.map((item) => {
+                        return {
+                            label: item,
+                            value: item
+                        }
+                    })
+                    form.setFieldValue([name, index, 'field_option'], opt)
+                }
+            }
+        })
+    }, [decisionCompareList])
 
     return (
         <>

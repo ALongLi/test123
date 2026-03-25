@@ -9,7 +9,8 @@ import './index.scss'
 
 export default function Index(props) {
   const { configNo, configType, configVersion, masterFlowNo, closeCallback, testModalData } = props
-  const [testType, setTestType] = useState(2)
+  const tmpTestType = configType == 'BIZ_SCENE_CONTRACT' ? 1 : 2 //默认报文测试 如果契约场景，则默认入参测试
+  const [testType, setTestType] = useState(tmpTestType)
   const [testHisBody, setTestHisBody] = useSetState({ visible: false, data: [] })
   const testGraphDataRef = useRef()
   const [inputParams, setInputParams] = useState(`{
@@ -197,7 +198,7 @@ export default function Index(props) {
   }
 
   const handleCancel = () => {
-    setTestType(2)
+    setTestType(tmpTestType)
     // 清除校验错误
     setValidationErrors({})
     closeCallback()
@@ -446,6 +447,15 @@ export default function Index(props) {
       valueType: 'code',
     },
   ]
+  const testOptions = () => {
+    let options = [
+      { label: '入参测试', value: 1 },
+      { label: '报文测试', value: 2 }]
+    if (configType == 'BIZ_SCENE_CONTRACT') {
+      options = [{ label: '入参测试', value: 1 }]
+    }
+    return options
+  }
   return (
     <>
       <Modal
@@ -465,10 +475,7 @@ export default function Index(props) {
         onCancel={handleCancel}>
         <div style={{ height: '70vh', overflowY: 'auto' }}>
           <Radio.Group
-            options={[
-              { label: '入参测试', value: 1 },
-              { label: '报文测试', value: 2 },
-            ]}
+            options={testOptions()}
             onChange={handleTestChange}
             value={testType}
             optionType="button"
