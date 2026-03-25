@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { MinusCircleOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Modal, Table, Space, message, Tabs } from 'antd'
+import { Button, Form, Input, Select, Modal, Table, Space, message, Tabs,Tooltip } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import { generateUUID, generateNoPrefix } from '@/utils'
 import { decisionConsistencyEnum, getHiveTable, generateSql } from '@/services/business-contract/bizScene'
@@ -39,6 +39,38 @@ const SPECIFIED_FIELD_TYPE_OPTIONS = {
 
 
 
+
+/** 指定路径：输入框内过长省略，悬停 Tooltip 展示全文 */
+function SourcePathInput({ value, onChange, style, ...rest }) {
+    const text = value != null && value !== '' ? String(value) : ''
+    return (
+        <Tooltip
+            title={text || undefined}
+            placement="topLeft"
+            overlayInnerStyle={{
+                maxWidth: 560,
+                maxHeight: '50vh',
+                overflow: 'auto',
+                wordBreak: 'break-all',
+                whiteSpace: 'pre-wrap',
+            }}
+        >
+            <Input
+                {...rest}
+                value={value}
+                onChange={onChange}
+                placeholder="请输入"
+                style={{
+                    width: 120,
+                    textOverflow: 'ellipsis',
+                    overflow: 'hidden',
+                    whiteSpace: 'nowrap',
+                    ...style,
+                }}
+            />
+        </Tooltip>
+    )
+}
 
 function Comparison(props) {
     const { name, mode, form } = props
@@ -204,7 +236,7 @@ function Comparison(props) {
                                                     <Select placeholder="请选择" allowClear style={{ width: 150 }} options={fieldOptions} />
                                                 </Form.Item>
                                                 <Form.Item name={[index, 'sourcePath']} style={{ marginBottom: 0 }}>
-                                                    <Input placeholder="请输入" style={{ width: 120 }} />
+                                                    <SourcePathInput />
                                                 </Form.Item>
                                             </Space.Compact>
                                             // </div>

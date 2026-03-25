@@ -54,40 +54,6 @@ function Alert(props) {
                     <div className={styles.alertWrap}>
                         {fields.map((field) => (
                             <div key={field.key} className={styles.alertBlock}>
-                                {/* 条件 */}
-                                <div className={styles.sectionRow}>
-                                    <div className={styles.sectionLabel}>条件：</div>
-                                    <div className={styles.sectionContent}>
-                                        <Form.List name={[field.name, 'alertConditions']}>
-                                            {(condFields, { add: addCond, remove: removeCond }) => (
-                                                <>
-                                                    {condFields.map((condField, containerIndex) => (
-                                                        <div key={condField.key} className={styles.conditionRow}>
-                                                            <Input disabled className={styles.typeLabel} value="类型" />
-                                                            <FormItem name={[condField.name, 'type']} className={styles.conditionFormItem}>
-                                                                <Select placeholder="类型" options={enumData.alertConditionType} className={styles.conditionSelect} />
-                                                            </FormItem>
-                                                            <FormItem name={[condField.name, 'nparam']} className={styles.conditionFormItem}>
-                                                                <Input addonBefore="N" placeholder="N" className={styles.conditionInput} />
-                                                            </FormItem>
-                                                            <FormItem name={[condField.name, 'xparam']} className={styles.conditionFormItem}>
-                                                                <Input addonBefore="X" placeholder="X" className={styles.conditionInput} />
-                                                            </FormItem>
-                                                            <div className={styles.conditionActions}>
-                                                                <Button type="text" size="small" className={styles.btnCircle} icon={<PlusOutlined />} onClick={() => addCond({ id: generateNoPrefix(), type: 'GTE_VALUE', nparam: "", xparam: "" }, containerIndex + 1)} />
-                                                                <Button type="text" danger size="small" className={styles.btnCircle} icon={<MinusCircleOutlined />} onClick={() => removeCond(containerIndex)} />
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                    <Button type="dashed" size="small" onClick={() => addCond({ id: generateNoPrefix(), type: 'GTE_VALUE', nparam: "", xparam: "" })} icon={<PlusOutlined />} className={styles.addConditionBtn}>
-                                                        新增条件
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </Form.List>
-                                    </div>
-                                </div>
-
                                 {/* 报警 */}
                                 <div className={styles.sectionRow}>
                                     <div className={styles.sectionLabel}>报警：</div>

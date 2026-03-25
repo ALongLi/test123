@@ -274,6 +274,16 @@ function Index(props) {
       message.success('复制成功')
     }
   }
+  const leftTitle=()=>{
+    let title='请选择左值(特征、属性、指标)'
+     if(configType=='mergeData'){
+      title= '请选择左值(属性)'
+     }else if(configType=='BIZ_SCENE_CONTRACT'){ 
+      title= '请选择左值'
+     }
+     
+    return title
+  }
 
   const diffColor = diffColorMap[value?._diffType] || 'transparent'
   return (
@@ -347,7 +357,7 @@ function Index(props) {
               style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
               value={value.leftValue}
               options={leftOptions}
-              placeholder="请选择左值"
+              placeholder={leftTitle()}
               optionFilterProp="label"
               allowClear
               onChange={(val, option) => {
@@ -362,9 +372,7 @@ function Index(props) {
               value={value.leftValue}
               masterDecisionFlowNo={masterFlowNo}
               //数据合并显示文案略有差异
-              placeholder={
-                configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
-              }
+              placeholder={ leftTitle()}
               treeDefaultExpandAll
               configNo={configNo}
               epNo={epNo}
