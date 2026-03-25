@@ -36,6 +36,17 @@ export function testWithLog(param) {
     loading: true
   })
 }
+
+// 日志本地变量回溯
+export function logBacktrace(param) {
+  return requestNSE({
+    url: 'script/logBacktrace',
+    method: 'POST',
+    showMsg: false,
+    param,
+    loading: false,
+  })
+}
 // 编译
 export function compile(param) {
   return requestNSE({
