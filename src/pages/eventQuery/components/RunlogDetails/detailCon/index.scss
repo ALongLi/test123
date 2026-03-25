@@ -288,6 +288,12 @@
           cursor: pointer !important;
           color: rgb(61, 186, 186);
         }
+
+        .log-backtrace-trigger {
+          margin-right: 8px;
+          line-height: 30px;
+          flex-shrink: 0;
+        }
       }
 
       span {
@@ -387,4 +393,8 @@
   &::-webkit-scrollbar-thumb:vertical:hover {
     background: #8888888e;
   }
+}
+
+.log-backtrace-popover-overlay {
+  max-width: 560px;
 }
