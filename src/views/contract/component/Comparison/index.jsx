@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { MinusCircleOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Modal, Table, Space, message } from 'antd'
+import { Button, Form, Input, Select, Modal, Table, Space, message, Tabs } from 'antd'
+import { CodeEditor } from '@/components/CodeEditor'
 import { generateUUID, generateNoPrefix } from '@/utils'
-import { decisionConsistencyEnum, getHiveTable } from '@/services/business-contract/bizScene'
+import { decisionConsistencyEnum, getHiveTable, generateSql } from '@/services/business-contract/bizScene'
 
 // 决策结果一致率比对 - 表格枚举
 const SITE_OPTIONS = [
@@ -45,6 +46,35 @@ function Comparison(props) {
     const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
     const decisionCompareList = Form.useWatch('decisionConsistencyConfigs', form) || []
     const [enumList, setEnumList] = useState([])
+    const [sqlModalOpen, setSqlModalOpen] = useState(false)
+    /** 当前 SQL 预览对应的 decisionConsistencyConfigs 行下标 */
+    const [sqlPreviewRowIndex, setSqlPreviewRowIndex] = useState(null)
+    const [sqlPreview, setSqlPreview] = useState({
+        code: '',
+        diffSql: '',
+        sourceTableSql: '',
+        targetTableSql: '',
+    })
+    /** 与编辑器同步写入，确定时读取（含未 re-render 前的最新输入） */
+    const sqlPreviewDraftRef = useRef(sqlPreview)
+
+    const closeSqlModal = () => {
+        setSqlModalOpen(false)
+        setSqlPreviewRowIndex(null)
+    }
+
+    const handleSqlModalOk = () => {
+        if (sqlPreviewRowIndex == null || !name) {
+            closeSqlModal()
+            return
+        }
+        const draft = sqlPreviewDraftRef.current
+        form.setFieldValue([name, sqlPreviewRowIndex, 'diffSql'], draft.diffSql ?? '')
+        form.setFieldValue([name, sqlPreviewRowIndex, 'sourceTableSql'], draft.sourceTableSql ?? '')
+        form.setFieldValue([name, sqlPreviewRowIndex, 'targetTableSql'], draft.targetTableSql ?? '')
+        message.success('已写入当前行')
+        closeSqlModal()
+    }
 
 
     useEffect(() => {
@@ -478,7 +508,7 @@ function Comparison(props) {
                                         if (mode === 'view') {
                                             return null
                                         }
-                                        return <Button
+                                        return <> <Button
                                             type="link"
                                             danger
                                             icon={<DeleteOutlined />}
@@ -486,43 +516,139 @@ function Comparison(props) {
                                         >
                                             删除
                                         </Button>
+                                            <Button type="link" onClick={async () => {
+                                                const value = form.getFieldsValue()
+                                                const decisionConsistencyConfig = decisionCompareList[index]
+                                                const res = await generateSql({
+                                                    contractNo: value.configNo,
+                                                    epNo: value.epNo,
+                                                    decisionConsistencyConfig,
+                                                })
+                                                if (res.code === '0') {
+                                                    setSqlPreviewRowIndex(index)
+                                                    //优先使用foram中存储的SQL，没有则使用后端返回的SQL
+                                                    const nextPreview = {
+                                                        code: '0',
+                                                        diffSql:decisionConsistencyConfig.diffSql || res.body?.diffSql || '',
+                                                        sourceTableSql:decisionConsistencyConfig.sourceTableSql || res.body?.sourceTableSql || '',
+                                                        targetTableSql:decisionConsistencyConfig.targetTableSql || res.body?.targetTableSql || '',
+                                                    }
+                                                    sqlPreviewDraftRef.current = nextPreview
+                                                    setSqlPreview(nextPreview)
+                                                    setSqlModalOpen(true)
+                                                } else {
+                                                    message.error(res.message)
+                                                }
+                                    
+                                            }}> SQL预览</Button>
+                                        </>
                                     },
                                 },
                             ]}
                             dataSource={fields}
                         />
                         <Form.Item style={{ marginTop: 8, display: "flex" }}>
-                            <Space >
-                                {
-                                    mode === 'view' ? null : <Button
-                                        type="primary"
-                                        onClick={() => add({ ruleName: `flag${decisionCompareList.length + 1}`, targetEnums: [''], relevanceFields: [{}] })}
-                                        // block
-                                        icon={<PlusOutlined />}
-                                    //style={{ width: 100 }}
-                                    >
-                                        新增一行
-                                    </Button>
-                                }
-                                <Button type="primary" onClick={() => {
-                                    console.log(decisionCompareList)
+                            {
+                                mode === 'view' ? null : <Button
+                                    type="primary"
+                                    onClick={() => add({ ruleName: `flag${decisionCompareList.length + 1}`, targetEnums: [''], relevanceFields: [{}] })}
+                                    // block
+                                    icon={<PlusOutlined />}
+                                //style={{ width: 100 }}
+                                >
+                                    新增一行
+                                </Button>
+                            }
 
-                                }}> SQL预览</Button>
-                            </Space>
 
                         </Form.Item>
-
-                        {/* <Modal
-                            title="SQL预览"
-                            open={true}                 
-                            onCancel={() => {}}
-                            footer={null}
-                        >
-                            <div>{}</div>
-                        </Modal> */}
                     </>
                 )}
             </Form.List>
+            <Modal
+                title="SQL 预览"
+                open={sqlModalOpen}
+                onCancel={closeSqlModal}
+                onOk={handleSqlModalOk}
+                okText="确定"
+                cancelText="取消"
+                width="70%"
+                style={{ top: 24 }}
+                destroyOnClose
+                styles={{ body: { maxHeight: 'calc(100vh - 120px)', overflow: 'auto' } }}>
+                <Tabs
+                    defaultActiveKey="diff"
+                    items={[
+                        {
+                            key: 'diff',
+                            label: 'Diff SQL',
+                            children: (
+                                <CodeEditor
+                                    side={false}
+                                    value={sqlPreview.diffSql || ''}
+                                    showFooter={false}
+                                    showHead={false}
+                                    height={420}
+                                    language="sql"
+                                    onChange={(v) => {
+                                        sqlPreviewDraftRef.current = {
+                                            ...sqlPreviewDraftRef.current,
+                                            diffSql: v,
+                                        }
+                                        setSqlPreview((prev) => ({ ...prev, diffSql: v }))
+                                    }}
+                                    showAICompletionButton={false}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'source',
+                            label: '源表 SQL',
+                            children: (
+                                <CodeEditor
+                                    side={false}
+                                    value={sqlPreview.sourceTableSql || ''}
+                                    showFooter={false}
+                                    showHead={false}
+                                    height={420}
+                                    language="sql"
+                                    onChange={(v) => {
+                                        sqlPreviewDraftRef.current = {
+                                            ...sqlPreviewDraftRef.current,
+                                            sourceTableSql: v,
+                                        }
+                                        setSqlPreview((prev) => ({ ...prev, sourceTableSql: v }))
+                                    }}
+                                    showAICompletionButton={false}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'target',
+                            label: '目标表 SQL',
+                            children: (
+                                <CodeEditor
+                                    side={false}
+                                    value={sqlPreview.targetTableSql || ''}
+                                    showFooter={false}
+                                    showHead={false}
+                                    height={420}
+                                    language="sql"
+                                    onChange={(v) => {
+                                        sqlPreviewDraftRef.current = {
+                                            ...sqlPreviewDraftRef.current,
+                                            targetTableSql: v,
+                                        }
+                                        setSqlPreview((prev) => ({ ...prev, targetTableSql: v }))
+                                    }}
+                                    showAICompletionButton={false}
+                                />
+                            ),
+                        },
+                    ]}
+                />
+            </Modal>
+
         </>
     )
 }

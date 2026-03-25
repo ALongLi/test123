@@ -90,3 +90,12 @@ export async function getHiveTable(param) {
     loading: false,
   })
 }
+/** 生成SQL */
+export async function generateSql(param) {
+  return post({
+    url: 'bizSceneContract/generateSql',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
