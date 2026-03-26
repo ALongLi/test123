@@ -25,6 +25,9 @@ import './index.scss'
 import ChatContent from '../../AI-chat/index'
 import { isCanOption } from '@/components/AuthWrapper'
 
+// 仅整段为「特征[名]」「属性[名]」的节点才视为特征/属性脚本节点（排除「属性一键补齐」等文案中含关键词的情况）
+const FEATURE_OR_ATTRIBUTE_NODE_LOG_PREFIX = /^(特征|属性)\[[^\]]+\]$/
+
 export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature, showChat, roles = [], isSyncTraceLogger } = props || {}
   const searchParams = new URL(location.href).searchParams
@@ -155,7 +158,7 @@ export default function logDetail(props) {
       const anChorStr = calculateAnChorStr(item.data.logPrefix)
       const isUpLimit = checkSize(item.data.traceLoggerData.join(','))
       const isHasChild = item.nodes && item.nodes.length != 0
-      const isBacktraceNode = /特征|属性/.test(item.data.logPrefix)
+      const isBacktraceNode = FEATURE_OR_ATTRIBUTE_NODE_LOG_PREFIX.test(item.data.logPrefix)
 
       const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
       const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
@@ -272,8 +275,8 @@ export default function logDetail(props) {
         // 请求子节点信息
         let innerHtml
         const { eventPoint, logPrefix, traceLoggerData } = nodeInfo
-        // 只有特征和属性，才需要展示toolTip子节点，其余不展示
-        const isShowTip = /特征|属性/.test(logPrefix)
+        // 仅「特征[x]」「属性[x]」格式才展示子节点 tooltip，与日志回溯节点判定一致
+        const isShowTip = FEATURE_OR_ATTRIBUTE_NODE_LOG_PREFIX.test(logPrefix)
         if (isShowTip) {
           const versionPattern = /version\s*:\s*(.*)/i
           const version = traceLoggerData[0].match(versionPattern)[1].trim() //提取version
