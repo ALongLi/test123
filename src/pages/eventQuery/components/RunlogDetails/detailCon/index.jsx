@@ -29,7 +29,7 @@ export default function logDetail(props) {
   const { logDetail = [], collapseLimit, attributeAndFeature, showChat, roles = [], isSyncTraceLogger } = props || {}
   const searchParams = new URL(location.href).searchParams
   const eventIdFromUrl = searchParams.get('eventId') || ''
-  const canViewLogBacktrace = isCanOption(roles, ['B00000199'])
+  const canViewLogBacktrace = isCanOption(roles, ['P00000070'])
   // console.log('值数据', attributeAndFeature)
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null)
