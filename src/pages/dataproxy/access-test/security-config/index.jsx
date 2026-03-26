@@ -1,5 +1,4 @@
-import { Card, Form, message, Tabs } from 'antd'
-import { useRef, useState } from 'react'
+import { Card, Tabs } from 'antd'
 
 import { withNavigation } from '@/components/BasePage'
 import BaseInfo from '@/pages/dataproxy/components/base-info'
@@ -7,8 +6,6 @@ import CacheInfo from '@/pages/dataproxy/components/cache-info'
 import CircuitInfo from '@/pages/dataproxy/components/circuit-info'
 import LimitInfo from '@/pages/dataproxy/components/limit-info'
 import TimeoutInfo from '@/pages/dataproxy/components/timeout-info'
-import { saveAccessGroup } from '@/services/userGroup'
-import { useLocation } from 'react-router-dom'
 
 const layout = {
   labelCol: {
@@ -20,13 +17,8 @@ const layout = {
 }
 
 function SecurityConfig({ goto, query }) {
-  const [form] = Form.useForm()
-  let location = useLocation()
-  const formRef = useRef()
+  const { ruleNo, ruleVersion } = query
 
-  const { type, ruleNo, ruleVersion } = query
-
-  const [details, setDetails] = useState(() => location?.state || {})
   return (
     <div>
       <BaseInfo ruleNo={ruleNo} ruleVersion={ruleVersion} />
@@ -40,7 +32,7 @@ function SecurityConfig({ goto, query }) {
             {
               label: '超时信息',
               key: 'timeout',
-              children: <TimeoutInfo ruleNo={ruleNo} details={details} setDetails={setDetails} />,
+              children: <TimeoutInfo ruleNo={ruleNo} />,
             },
             {
               label: '缓存信息',
@@ -50,7 +42,7 @@ function SecurityConfig({ goto, query }) {
             {
               label: '限流信息',
               key: 'limit',
-              children: <LimitInfo ruleNo={ruleNo} details={details} setDetails={setDetails} />,
+              children: <LimitInfo ruleNo={ruleNo} />,
             },
             {
               label: '熔断信息',
