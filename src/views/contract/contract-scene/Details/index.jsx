@@ -15,24 +15,56 @@ import {
   Tabs,
   Upload,
   message,
+  Table,
 } from 'antd'
+import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 const { Option } = Select
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
-import { EditTableScene, TestModal } from '../../component'
+import { EditTableScene, TestModal, Alert, Comparison } from '../../component'
+import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
 import { save, allScene, exportSceneField } from '@/services/business-contract/bizScene'
 import { queryFieldListAll } from '@/services/business-contract'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { test } from '@/services/business-contract/bizScene'
-import { generateUUID } from '@/utils'
+import { generateUUID,generateNoPrefix } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { getNSEFetchUrl } from '@/config'
+import { markSafeNavigation } from '@/utils/navigationGuard'
 import styles from './index.module.scss'
 import './index.ctc.css'
 
 const FormItem = Form.Item
+
+
+
+/** 单条越权：描述 + NewAndOr，ref 按行 index 注册到 refsArr */
+function UnauthorizedRuleRow({ index, dataStr, epNo, configNo, refsArr }) {
+  const innerRef = useRef(null)
+  useEffect(() => {
+    if (!refsArr.current) refsArr.current = []
+    refsArr.current[index] = innerRef
+    return () => {
+      refsArr.current[index] = undefined
+    }
+  }, [index, refsArr])
+  return (
+    <NewAndOr
+      andOrRef={innerRef}
+      data={dataStr || ''}
+      epNo={epNo}
+      configNo={configNo}
+      configVersion=""
+      configType="BIZ_SCENE_CONTRACT"
+      highlightID={[]}
+    />
+  )
+}
+
+
+
 const layout = {
   labelCol: {
     xs: { span: 8 },
@@ -85,9 +117,9 @@ export const processOutputValidators = (fields) => {
     // 同时过滤掉 validate 字段中的空配置
     const filteredValidate = Array.isArray(field.validate)
       ? field.validate.filter((item) => {
-          const configNo = typeof item === 'string' ? item : item.configNo
-          return configNo && configNo.trim() !== ''
-        })
+        const configNo = typeof item === 'string' ? item : item.configNo
+        return configNo && configNo.trim() !== ''
+      })
       : field.validate
 
     const result = {
@@ -144,6 +176,7 @@ const Details = (props) => {
       resultFields: loopDataSource(resultFields || []),
     }
   })
+  const unauthorizedAndOrRefs = useRef([])
   console.log('🚀 ~ const[details,setDetail]=useState ~ details:', details)
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
@@ -154,6 +187,8 @@ const Details = (props) => {
   const outputTableRef = useRef()
   const [isTestModalOpen, setIsTestModalOpen] = useState(false)
   const [testDetails, setTestDetails] = useState(null)
+  const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
+  const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
 
   useEffect(() => {
     if (!details.epNo) {
@@ -182,12 +217,27 @@ const Details = (props) => {
     }
   }
 
+
   const submit = async () => {
     const values = form.getFieldsValue()
     if (type == 'edit' && !values.comment) {
       message.error('变更描述不可为空')
     }
     await form.validateFields()
+    const uwRows = values.unauthorizedCondition || []
+    const unauthorizedConditionPayload = []
+    for (let i = 0; i < uwRows.length; i++) {
+      const refObj = unauthorizedAndOrRefs.current[i]
+      const andOrData = await refObj?.current?.getData?.()
+      if (andOrData?.code === '-1') {
+        message.error(`越权规则第 ${i + 1} 条：${andOrData?.message?.join('\n\r') || '校验失败'}`)
+        return
+      }
+      unauthorizedConditionPayload.push({
+        desc: uwRows[i]?.desc ?? '',
+        unauthorizedCondition: andOrData?.graphJSON ?? uwRows[i]?.unauthorizedCondition ?? '',
+      })
+    }
     const requestFields = values?.requestFields || []
     const resultFields = values?.resultFields || []
     await inputTableRef?.current?.checkForm()
@@ -195,6 +245,7 @@ const Details = (props) => {
     // 处理字段，确保validatorConfigs为空对象
     const processedRequestFields = processOutputValidators(requestFields || [])
     const processedResultFields = processOutputValidators(resultFields || [])
+
 
     let param = {
       epNo: values.epNo,
@@ -205,7 +256,10 @@ const Details = (props) => {
       condition: convertExpressionToStr(values.condition),
       requestFields: loopConvertField(processedRequestFields),
       resultFields: loopConvertField(processedResultFields),
+      unauthorizedCondition: unauthorizedConditionPayload,
       comment: values.comment,
+      decisionConsistencyConfigs:values.decisionConsistencyConfigs,
+      exceptionRequestAlertConfig:values.exceptionRequestAlertConfig,
     }
     if (type == 'edit') {
       param['id'] = details.id
@@ -222,6 +276,7 @@ const Details = (props) => {
       content: <div>{resMsg}</div>,
       onOk() {
         if (result.code == '0') {
+          markSafeNavigation()
           goto('/business-contract/scene')
         }
       },
@@ -405,6 +460,26 @@ const Details = (props) => {
         initialValues={{
           ...details,
           configNo: type === 'copy' ? `${details.configNo || ''}_copy` : details.configNo,
+          // decisionCompareList 结构: [{ ruleName, enumFields: string[], ... }]，如 [{ ruleName: 'flag1', enumFields: ['1','2','3'] }]
+          decisionConsistencyConfigs:details?.decisionConsistencyConfigs?.length ? details.decisionConsistencyConfigs : [{ ruleName: 'flag1', targetEnums: [''],relatedConfigs:[{}] }],
+          // 请求异常告警：无数据时给默认值
+          exceptionRequestAlertConfig: details?.exceptionRequestAlertConfig?.length
+            ? details.exceptionRequestAlertConfig
+            : [
+                {
+                  alertConditions: [{ id:generateNoPrefix(), type: 'GTE_VALUE', nparam:"", xparam:"" }],
+                  emails: null,
+                  mobiles: null,
+                  chatGroups: [],
+                  tpGroups: null,
+                  level: "4",
+                  accounts: [],
+                  owner: '',
+                  frequency: 'ONE_HOUR',
+                  timeRange: [],
+                },
+              ],
+          unauthorizedCondition:details?.unauthorizedCondition?.length ? details.unauthorizedCondition : [{ desc: '', unauthorizedCondition: '' }],
         }}
         onFinish={submit}>
         <Card title="基础信息">
@@ -592,6 +667,82 @@ const Details = (props) => {
                   </div>
                 ),
               },
+              {
+                label: '越权请求配置',
+                key: '3',
+                forceRender: true,
+                children: (
+                  <div>
+                    <Form.List name="unauthorizedCondition">
+                      {(fields, { add, remove }) => (
+                        <>
+                          {fields.map((field, index) => (
+                            <Card
+                              key={field.key}
+                              size="small"
+                              style={{ marginBottom: 16 }}
+                              title={`越权规则 ${index + 1}`}
+                              extra={
+                                <>
+                                <Button
+                                type="link"
+                                icon={<PlusOutlined />}
+                                onClick={() => add({ desc: '', unauthorizedCondition: '' })}>
+                                新增越权规则
+                              </Button>
+                                <Button type="link" danger size="small" onClick={() => remove(field.name)}>
+                                  删除
+                                </Button>
+                                </>
+                              }>
+                              <Row gutter={[16, 12]}>
+                                <Col span={24}>
+                                  <FormItem
+                                    label="描述"
+                                    name={[field.name, 'desc']}
+                                    style={{ marginBottom: 8 }}
+                                    labelCol={{ span: 2 }}
+                                    wrapperCol={{ span: 10 }}>
+                                    <Input placeholder="请输入描述" allowClear style={{width: 200}} />
+                                  </FormItem>
+                                </Col>
+                                <Col span={24}>
+                                  <UnauthorizedRuleRow
+                                    index={index}
+                                    dataStr={unauthorizedConditionList[index]?.unauthorizedCondition}
+                                    epNo={details?.epNo}
+                                    configNo={details?.configNo}
+                                    refsArr={unauthorizedAndOrRefs}
+                                  />
+                                </Col>
+                              </Row>
+                            </Card>
+                          ))}
+                        </>
+                      )}
+                    </Form.List>
+                  </div>
+                ),
+              },
+              {
+                label: '决策结果一致率比对',
+                key: '4',
+                children: (
+                  <div>
+                    <Comparison name="decisionConsistencyConfigs" form={form} />
+                  </div>
+                ),
+              },
+              {
+                label: '请求异常告警',
+                key: '5',
+                forceRender: true,
+                children: (
+                  <Card>
+                    <Alert name="exceptionRequestAlertConfig" mode='edit' />
+                  </Card>
+                ),
+              }
             ]}
           />
         </Card>

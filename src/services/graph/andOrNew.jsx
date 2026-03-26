@@ -141,3 +141,84 @@ export async function getAttrFeatureOnlyUse(param) {
     list,
   }
 }
+export async function queryFieldListAsTree(param) {
+  let map = {},
+    list = []
+  const attrFeature = await post({
+    url: 'bizContract/queryFieldListAsTreeNode',
+    param,
+  })
+  // const attrFeature = {
+  //   body: [
+  //     {
+  //       "key": "eventBody",
+  //       "code": "eventBody",
+  //       "title": "eventBody",
+  //       "name": "eventBody",
+  //       "desc": "请求入参",
+  //       "type": "root",
+  //       "ruleType": null,
+  //       "shared": false,
+  //       "dataType": null,
+  //       "level": 0,
+  //       "status": null,
+  //       "children": [
+  //         {
+  //           "key": "eventBody.uid",
+  //           "code": "eventBody.uid",
+  //           "title": "uid(string)",
+  //           "name": "uid",
+  //           "desc": "用户账户uid",
+  //           "type": "node",
+  //           "ruleType": null,
+  //           "shared": false,
+  //           "dataType": "string",
+  //           "level": 0,
+  //           "status": null,
+  //           "children": [],
+  //           "riskDomain": null,
+  //           "originConfigNo": null,
+  //           "originConfigType": null,
+  //           "replace": false
+  //         }
+  //       ],
+  //       "riskDomain": null,
+  //       "originConfigNo": null,
+  //       "originConfigType": null,
+  //       "replace": false
+  //     }
+  //   ],
+  //   code: '0'
+  // }
+  const recursion = (data) => {
+    data.forEach(item => {
+      if (item.children?.length > 0) {
+        recursion(item.children)
+      } else {
+        map[item.code] = item
+      }
+    })
+  }
+  if (attrFeature.code == '0') {
+    list = attrFeature.body
+    recursion(attrFeature.body[0]?.children || [])
+  }
+  return {
+    map,
+    list,
+  }
+}
+
+//获取获形数据，传了configNo说明xxxxxxxxxx
+export async function getTreeDataByConfig(param) {
+  let attrResult={
+    map:{},
+    list:[]
+  }
+  if(param.configType=='BIZ_SCENE_CONTRACT'){
+    attrResult=await queryFieldListAsTree(param)
+  }else{
+     attrResult=await getAttrFeatureV2(param)
+  }
+  return attrResult
+}

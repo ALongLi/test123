@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Chart } from '@antv/g2'
 import { getRuleHitInfo as getFastRuleHitInfo } from '@/services/strategy-manage/rule-speed'
 import { getRuleHitInfo as getDepthRuleHitInfo } from '@/services/strategy-manage/rule-depth'
+import { getPushActionRuleHitInfo } from '@/services/strategy-manage/push-action'
 import { Button, Select, Form } from 'antd'
 import * as clogging from '@/utils/clogging'
 import {PageNameEnum} from '@/config/pageName'
@@ -11,7 +12,15 @@ const RuleHitChart = ({ ruleNo, type }) => {
     const chartRef = useRef(null);
     const [ruleHiGraph, setRuleHiGraph] = useState({})
     const [groupMap, setGroupMap] = useState({})
-    const getRuleHitInfo = type === 'fast' ? getFastRuleHitInfo : getDepthRuleHitInfo
+    let getRuleHitInfo = null
+    if(type === 'fast') {
+        getRuleHitInfo = getFastRuleHitInfo
+    } else if(type === 'depth') {
+        getRuleHitInfo = getDepthRuleHitInfo
+    } else if(type === 'pushAction') {
+        getRuleHitInfo = getPushActionRuleHitInfo
+    }
+    //const getRuleHitInfo = type === 'fast' ? getFastRuleHitInfo : getDepthRuleHitInfo
     // 数据转换
     const convertData = (rawData = { xaxis: [], series: [] }) => {
         return rawData.series?.flatMap(series =>

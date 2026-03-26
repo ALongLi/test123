@@ -293,6 +293,37 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
+                label="配置输入模版:"
+              >
+                <FormItem
+                  name="validatorDetailTemplate"
+                  rules={[
+                    { required: true, message: '请输入配置输入模版' },
+                  ]}
+                  style={{ marginBottom: "2px" }}
+                >
+                  <Input disabled/>
+                </FormItem>
+                <Alert
+                  message={
+                    <span>
+                      <span style={{ color: 'red' }}>&#123;path&#125;</span>
+                      表示校验字段的路径，
+                      <span style={{ color: 'red' }}>&#123;constant0&#125;</span>
+                      表示带一个固定值参数，
+                      <span style={{ color: 'red' }}>&#123;expression0&#125;</span>
+                      表示带一个表达式参数。
+                    </span>
+                  }
+                  type="info"
+                  closable
+                  showIcon
+                  style={{ width: '100%' }}
+                />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
                 label="固定值参数:"
               >
                 <Form.List name="constantParams" >
