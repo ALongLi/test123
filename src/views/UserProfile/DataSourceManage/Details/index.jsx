@@ -259,36 +259,40 @@ function Index({ goto, query }) {
               <div style={{ width: '100%' }}>{dom}</div>
             )}
           >
-            <ProFormSelect 
-              name="platform" 
-              label="站点" 
-              placeholder="请选择" 
-              mode="multiple" 
-              valueEnum={webSite.map} 
-              rules={[{ required: true, message: '请选择' }]}
-              fieldProps={{ style: { width: '100%' } }}
-            />
-            <ProFormText 
-              name="sourceFrom" 
-              label="数据来源" 
-              placeholder="请输入数据来源" 
-              rules={[{ required: true, message: '请输入' }]}
-              fieldProps={{ style: { width: '100%' } }}
-            />
-            <ProFormText 
-              name="topic" 
-              label="实时topic" 
-              placeholder="请输入" 
-              rules={[{ required: true, message: '请输入' }]}
-              fieldProps={{ style: { width: '100%' } }}
-            />
-            <ProFormText 
-              name="hiveTable" 
-              label="离线表" 
-              placeholder="请选择" 
-              rules={[{ required: true, message: '请选择' }]}
-              fieldProps={{ style: { width: '100%' } }}
-            />
+            {(_, index) => (
+              <>
+                <ProFormSelect
+                  name="platform"
+                  label="站点"
+                  placeholder="请选择"
+                  mode="multiple"
+                  valueEnum={webSite.map}
+                  rules={[{ required: true, message: '请选择' }]}
+                  fieldProps={{ style: { width: '100%' } }}
+                />
+                <ProFormText
+                  name="sourceFrom"
+                  label="数据来源"
+                  placeholder="请输入数据来源"
+                  rules={[{ required: true, message: '请输入' }]}
+                  fieldProps={{ style: { width: '100%' } }}
+                />
+                <ProFormText
+                  name="topic"
+                  label="实时topic"
+                  placeholder="请输入"
+                  rules={[{ required: true, message: '请输入' }]}
+                  fieldProps={{ style: { width: '100%' } }}
+                />
+                <ProFormText
+                  name="hiveTable"
+                  label={`离线表${index + 1}`}
+                  placeholder="请选择"
+                  rules={[{ required: true, message: '请选择' }]}
+                  fieldProps={{ style: { width: '100%' } }}
+                />
+              </>
+            )}
           </ProFormList>
         </Card>
 
