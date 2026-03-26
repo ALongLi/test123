@@ -317,11 +317,12 @@ export function getRuleActions() {
   })
 }
 
-export function getFuzzyActions(text) {
+export function getFuzzyActions(text, configType) {
   return get({
     url: 'common/fuzzyActions',
     params: {
       text,
+      configType: configType || undefined,
     },
   })
 }
