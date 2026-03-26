@@ -89,10 +89,15 @@ function CreateForm(props) {
       demandForm.setFieldsValue({
         ...demandFormValues,
       })
+      if (!demandFormValues?.pushableConfigTypes?.length && pushableConfigTypeOptions.length > 0) {
+        demandForm.setFieldsValue({
+          pushableConfigTypes: pushableConfigTypeOptions.map((item) => item.value),
+        })
+      }
     }
 
     // demandForm.resetFields()
-  }, [demandFormValues, createModalVisible])
+  }, [demandFormValues, createModalVisible, pushableConfigTypeOptions])
   /**
    * 提交
    */
