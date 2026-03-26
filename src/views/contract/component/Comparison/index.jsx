@@ -133,6 +133,7 @@ function Comparison(props) {
         getEnum()
     }, [])
     useEffect(() => {
+        if(enumList.length == 0 || decisionCompareList.length == 0) return
         decisionCompareList.forEach(async(row, index) => {
             //新引擎直接用枚举值
             if (row.sourceRegion === 'CTRIP' && row.targetChannel == 'nse') {
@@ -155,7 +156,7 @@ function Comparison(props) {
                 }
             }
         })
-    }, [decisionCompareList])
+    }, [decisionCompareList,enumList])
 
     return (
         <>

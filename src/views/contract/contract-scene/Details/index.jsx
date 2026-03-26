@@ -63,19 +63,7 @@ function UnauthorizedRuleRow({ index, dataStr, epNo, configNo, refsArr }) {
   )
 }
 
-/** 将 enumFields 规范为 string[]，避免嵌套 { enumFields: [...] } 结构 */
-function normalizeEnumFields(val) {
-  if (!Array.isArray(val)) return ['']
-  if (val.length === 0) return ['']
-  const first = val[0]
-  if (typeof first === 'object' && first !== null && Array.isArray(first.enumFields)) {
-    return first.enumFields
-  }
-  if (typeof first === 'string') return val
-  return val.flatMap((item) =>
-    typeof item === 'object' && item !== null && Array.isArray(item.enumFields) ? item.enumFields : typeof item === 'string' ? [item] : []
-  )
-}
+
 
 const layout = {
   labelCol: {
@@ -258,10 +246,7 @@ const Details = (props) => {
     const processedRequestFields = processOutputValidators(requestFields || [])
     const processedResultFields = processOutputValidators(resultFields || [])
 
-    // const decisionCompareListNormalized = (values.decisionCompareList || []).map((row) => ({
-    //   ...row,
-    //  enumFields: normalizeEnumFields(row.enumFields),
-    // }))
+
     let param = {
       epNo: values.epNo,
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,

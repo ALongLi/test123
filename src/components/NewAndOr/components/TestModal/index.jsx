@@ -131,13 +131,18 @@ export default function Index(props) {
       const submitGraphData = subtrfixGraphData(graphData)
       testGraphDataRef.current = submitGraphData
       // 提取入参
-      const params = {}
+      let params = {}
+      if(configType == 'BIZ_SCENE_CONTRACT'){
+        //契约场景，入参为空
+        params = {}
+      }else{
       submitGraphData.conditions.forEach((element) => {
         element.conditions.forEach((childItem) => {
           const { leftValue = '', operator = '', rightValue = '' } = childItem
           params[leftValue] = ''
         })
       })
+    }
 
       const initData = [
         {
