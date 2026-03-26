@@ -168,8 +168,32 @@ const IdentityVerificationItems = ({ recordKey, attrFeature, disabled, value, fo
 
   return (
     <div>
-      <Form.List name={[recordKey, 'validList']}>
-        {(fields, { add, remove }) => (
+      <Form.List
+        name={[recordKey, 'validList']}
+        rules={[
+          {
+            validator: async (_, validList) => {
+              if (!validList || validList.length <= 1) return
+              const types = validList
+                .map((item) => item?.verificationType)
+                .filter(Boolean)
+              const seen = new Set()
+              const duplicates = new Set()
+              types.forEach((t) => {
+                if (seen.has(t)) duplicates.add(t)
+                seen.add(t)
+              })
+              if (duplicates.size > 0) {
+                const dupLabels = [...duplicates]
+                  .map((t) => VERIFICATION_LABEL_MAP[t] || t)
+                  .join('、')
+                return Promise.reject(new Error(`核身验证项存在重复：${dupLabels}`))
+              }
+            },
+          },
+        ]}
+      >
+        {(fields, { add, remove }, { errors }) => (
           <>
             {fields.map(({ key, name, ...restField }) => (
               <Form.Item key={key} {...restField} style={{ marginBottom: 0 }}>
@@ -194,6 +218,7 @@ const IdentityVerificationItems = ({ recordKey, attrFeature, disabled, value, fo
                 + 添加验证项
               </Button>
             </Form.Item>
+            <Form.ErrorList errors={errors} />
           </>
         )}
       </Form.List>
