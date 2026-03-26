@@ -241,7 +241,6 @@ function Detail({ goto, query }) {
                 </Button>
               </>
             )}
-            、
             <Button
               onClick={() => {
                 goto(`/dataproxy/access/test/security-config?ruleNo=${parentConfigId}`)

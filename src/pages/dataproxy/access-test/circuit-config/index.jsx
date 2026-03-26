@@ -8,12 +8,14 @@ import ProForm, {
   ProFormTextArea,
 } from '@ant-design/pro-form'
 
-import { Expression } from '@/components'
 import { withNavigation } from '@/components/BasePage'
+import DataProxyExpr from '@/components/DataProxyExpr'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
-import { queryFeiShuGroupList, createFeiShuGroup } from '@/services/fact-monitor/definition'
-import { convertExpressionToStrEmpty, convertStrToExpression } from '@/utils/expression'
+import { createFeiShuGroup, queryFeiShuGroupList } from '@/services/fact-monitor/definition'
+import { convertStrToExpression } from '@/utils/expression'
 import { useLocation } from 'react-router-dom'
+import { getCircuitBreakerConfigDetail, saveCircuitBreakerConfig } from '@/services/dataproxy'
+import { useAsyncEffect } from 'ahooks'
 
 const layout = {
   labelCol: {
@@ -24,17 +26,11 @@ const layout = {
   },
 }
 
-function CircuitConfig({ goto, query: queryProp }) {
+function CircuitConfig({ goto, query }) {
   const [form] = Form.useForm()
   const location = useLocation()
-  const query =
-    queryProp ||
-    (() => {
-      const s = location?.search || ''
-      const params = new URLSearchParams(s)
-      return { type: params.get('type'), ruleNo: params.get('ruleNo') }
-    })()
-  const { type } = query || {}
+
+  const { type, parentConfigId, configId } = query || {}
   const [details, setDetails] = useState(() => location?.state || {})
 
   const [allUser, setAllUser] = useState([])
@@ -57,27 +53,29 @@ function CircuitConfig({ goto, query: queryProp }) {
     loadOptions()
   }, [])
 
+  useAsyncEffect(async () => {
+    if (configId) {
+      const { body } = await getCircuitBreakerConfigDetail(configId)
+      form.setFieldsValue(body)
+    }
+  }, [])
   const submit = async (values) => {
-    const cond = values?.circuitCondition_condition
-    const expr = values?.circuitCondition_expr
-    if (!cond?.length && !expr) {
-      message.warning('请完成熔断条件')
-      return
-    }
-    const circuitConditionStr = convertExpressionToStrEmpty({
-      conditions: cond,
-      expr,
-    })
-    const params = {
+    console.log('params--入参', values)
+
+    const payload = {
+      configId,
+      parentConfigId,
       ...values,
-      circuitCondition: circuitConditionStr,
     }
-    delete params.circuitCondition_condition
-    delete params.circuitCondition_expr
-    console.log('params--入参', params)
-    // TODO: 调用熔断保存接口
-    message.success('保存成功')
-    goto('/dataproxy/access/test')
+    const res = await saveCircuitBreakerConfig(payload)
+    if (res?.code === '0') {
+      message.success('保存成功')
+      goto(`/dataproxy/access/test/security-config?ruleNo=${parentConfigId}`)
+    } else {
+      message.error(res?.message || '保存失败')
+    }
+
+    // goto('/dataproxy/access/test')
   }
 
   const customFilterOption = (inputValue, option) => {
@@ -100,62 +98,86 @@ function CircuitConfig({ goto, query: queryProp }) {
         submitter={false}
         onFinish={submit}
         initialValues={{
+          circuitType: 0,
           ...details,
-          circuitCondition_condition:
-            convertStrToExpression(details?.circuitCondition)?.conditions || [],
-          circuitCondition_expr: convertStrToExpression(details?.circuitCondition)?.expr || '',
-          circuitType: 'TIME_BASED',
         }}>
         <Card title="基本信息">
           <Row>
             <Col span={24}>
               <ProFormText
-                name="ruleName"
+                name="name"
                 label="熔断规则名称"
+                readonly={type === 'view'}
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入熔断规则名称' }]}
               />
             </Col>
             <Col span={24}>
-              <ProFormTextArea name="ruleDesc" label="熔断规则描述" placeholder="请输入" />
+              <ProFormTextArea
+                readonly={type === 'view'}
+                name="desc"
+                label="熔断规则描述"
+                placeholder="请输入"
+              />
             </Col>
             <Col span={24}>
-              <ProFormTextArea name="remark" label="备注" placeholder="请输入" />
+              <ProFormTextArea
+                readonly={type === 'view'}
+                name="remark"
+                label="备注"
+                placeholder="请输入"
+              />
             </Col>
           </Row>
         </Card>
 
         <Card title="熔断条件" size="small">
-          <Form.Item wrapperCol={{ span: 15 }}>
-            <Expression title="" name="circuitCondition" />
-          </Form.Item>
+          <DataProxyExpr
+            title=""
+            exprName={['conditionList', 'expr']}
+            conditionsName={['conditionList', 'conditions']}
+            layout={{
+              labelCol: {
+                span: 2,
+              },
+              wrapperCol: {
+                span: 22,
+              },
+            }}
+          />
         </Card>
 
         <Card title="熔断配置">
           <Row>
             <Col span={24}>
               <ProFormSelect
-                name="circuitType"
+                name="slidingWindowType"
                 label="熔断类型"
+                rules={[{ required: true, message: '不能为空' }]}
                 placeholder="请选择"
+                readonly={type === 'view'}
                 options={[
-                  { label: 'TIME_BASED', value: 'TIME_BASED' },
-                  { label: 'COUNT_BASED', value: 'COUNT_BASED' },
+                  { label: '时间窗口', value: 0 },
+                  { label: '计数窗口', value: 1 },
                 ]}
               />
             </Col>
             <Col span={24}>
               <ProFormDigit
-                name="circuitWindow"
-                label="熔断窗口"
+                name="slidingWindowSize"
+                readonly={type === 'view'}
+                label="熔断窗口大小"
+                rules={[{ required: true, message: '不能为空' }]}
                 placeholder="请输入"
                 fieldProps={{ min: 0 }}
               />
             </Col>
             <Col span={24}>
               <ProFormDigit
-                name="minCallCount"
+                name="minimumNumberOfCalls"
+                readonly={type === 'view'}
                 label="最小调用次数"
+                rules={[{ required: true, message: '不能为空' }]}
                 placeholder="请输入"
                 fieldProps={{ min: 0 }}
               />
@@ -164,14 +186,18 @@ function CircuitConfig({ goto, query: queryProp }) {
               <ProFormDigit
                 name="failureRateThreshold"
                 label="失败率阈值"
+                readonly={type === 'view'}
+                rules={[{ required: true, message: '不能为空' }]}
                 placeholder="请输入（如百分比）"
                 fieldProps={{ min: 0 }}
               />
             </Col>
             <Col span={24}>
               <ProFormDigit
-                name="slowCallTimeThreshold"
+                name="slowCallDurationThreshold"
                 label="慢调用时间阈值"
+                readonly={type === 'view'}
+                rules={[{ required: true, message: '不能为空' }]}
                 placeholder="请输入（如毫秒）"
                 fieldProps={{ min: 0 }}
               />
@@ -180,12 +206,19 @@ function CircuitConfig({ goto, query: queryProp }) {
               <ProFormDigit
                 name="slowCallRateThreshold"
                 label="慢调用比率阈值"
+                readonly={type === 'view'}
+                rules={[{ required: true, message: '不能为空' }]}
                 placeholder="请输入（如百分比）"
                 fieldProps={{ min: 0 }}
               />
             </Col>
             <Col span={24}>
-              <ProFormText name="fallbackValue" label="熔断兜底值" placeholder="请输入" />
+              <ProFormText
+                name="fallbackValue"
+                readonly={type === 'view'}
+                label="熔断兜底值"
+                placeholder="请输入"
+              />
             </Col>
           </Row>
         </Card>
@@ -193,7 +226,7 @@ function CircuitConfig({ goto, query: queryProp }) {
         <Card title="通知配置">
           <Row>
             <Col span={24}>
-              <Form.Item name="alarmUsers" label="告警人员">
+              <Form.Item name={['notificationConfig', 'alertPersonnel']} label="告警人员">
                 <Select
                   mode="multiple"
                   placeholder="请选择告警人员"
@@ -207,7 +240,7 @@ function CircuitConfig({ goto, query: queryProp }) {
             <Col span={24}>
               <Form.Item label="告警飞书群">
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <Form.Item name="alarmFeishuGroups" noStyle>
+                  <Form.Item name={['notificationConfig', 'alertFeishuGroups']} noStyle>
                     <Select
                       mode="multiple"
                       placeholder="请选择告警飞书群"
@@ -228,12 +261,16 @@ function CircuitConfig({ goto, query: queryProp }) {
 
         <div className="details_footer">
           <Space size="large">
-            <Button type="primary" htmlType="submit">
-              保存
-            </Button>
+            {type !== 'view' && (
+              <>
+                <Button type="primary" htmlType="submit">
+                  保存
+                </Button>
+              </>
+            )}
             <Button
               onClick={() => {
-                goto('/dataproxy/access/test')
+                goto(`/dataproxy/access/test/security-config?ruleNo=${parentConfigId}`)
               }}>
               返回列表页
             </Button>

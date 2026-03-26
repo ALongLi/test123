@@ -35,6 +35,7 @@ function SecurityConfig({ goto, query }) {
         <Tabs
           //   onChange={onChange}
           type="card"
+          destroyInactiveTabPane
           items={[
             {
               label: '超时信息',
@@ -44,9 +45,7 @@ function SecurityConfig({ goto, query }) {
             {
               label: '缓存信息',
               key: 'cache',
-              children: (
-                <CacheInfo parentConfigId={ruleNo} details={details} setDetails={setDetails} />
-              ),
+              children: <CacheInfo parentConfigId={ruleNo} />,
             },
             {
               label: '限流信息',
@@ -56,7 +55,7 @@ function SecurityConfig({ goto, query }) {
             {
               label: '熔断信息',
               key: 'circuit',
-              children: <CircuitInfo details={details} setDetails={setDetails} />,
+              children: <CircuitInfo parentConfigId={ruleNo} />,
             },
           ]}
         />

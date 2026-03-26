@@ -246,6 +246,74 @@ export function deleteRateLimitConfig(serviceId, configId) {
   })
 }
 
+// ---------------- Circuit Breaker Config API ----------------
+// 与 OpenAPI「CircuitBreaker Config API」一致；本地副本：docs/dataproxy-openapi.json
+
+// 保存熔断配置（新建/编辑）
+export function saveCircuitBreakerConfig(data) {
+  return post({
+    url: 'circuitBreaker/config/save',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 按服务 parentConfigId 查询熔断配置列表（query：分页 Page）
+export function circuitBreakerConfigList(parentConfigId, params) {
+  return post({
+    url: `circuitBreaker/config/list/${parentConfigId}`,
+    params,
+    data: {},
+    urlType: 'dataproxy',
+  })
+}
+
+// 熔断配置详情（POST）
+export function getCircuitBreakerConfigDetail(configId) {
+  return post({
+    url: `circuitBreaker/config/detail/${configId}`,
+    data: {},
+    urlType: 'dataproxy',
+  })
+}
+
+// 获取熔断配置（GET）
+export function getCircuitBreakerConfig(configId) {
+  return get({
+    url: `circuitBreaker/config/get/${configId}`,
+    urlType: 'dataproxy',
+  })
+}
+
+// 获得熔断配置编号列表
+export function getCircuitBreakerConfigIds(parentConfigId) {
+  return get({
+    url: `circuitBreaker/config/getConfigIds/${parentConfigId}`,
+    urlType: 'dataproxy',
+  })
+}
+
+// 熔断配置历史列表
+export function circuitBreakerConfigHistoryList(configId) {
+  return post({
+    url: 'circuitBreaker/config/history/list',
+    params: { configId },
+    data: {},
+    urlType: 'dataproxy',
+  })
+}
+
+// 删除熔断配置
+export function deleteCircuitBreakerConfig(configId) {
+  return service({
+    method: 'DELETE',
+    url: `circuitBreaker/config/delete/${configId}`,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
 // ---------------- Cache Config API ----------------
 // 与 OpenAPI「Cache Config API」一致（均为 POST）；本地副本：docs/dataproxy-openapi.json
 

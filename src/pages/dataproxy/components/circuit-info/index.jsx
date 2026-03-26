@@ -5,41 +5,42 @@ import { Button, message, Modal } from 'antd'
 import { useRef } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
+import { circuitBreakerConfigList, deleteCircuitBreakerConfig } from '@/services/dataproxy'
 
-function CircuitInfo() {
+function CircuitInfo({ parentConfigId }) {
   const actionRef = useRef()
   const formRef = useRef()
 
   const initColumns = [
     {
       title: '熔断规则名称',
-      dataIndex: 'ruleName',
+      dataIndex: 'name',
     },
     {
       title: '熔断规则描述',
-      dataIndex: 'ruleDesc',
+      dataIndex: 'desc',
       hideInSearch: true,
     },
     {
       title: '创建时间',
-      dataIndex: 'createAt',
+      dataIndex: 'createdAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
     {
       title: '创建人',
-      dataIndex: 'createUserName',
+      dataIndex: 'createdByUserName',
       hideInSearch: true,
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updatedAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserName',
+      dataIndex: 'updatedByUserName',
       hideInSearch: true,
     },
     {
@@ -54,7 +55,7 @@ function CircuitInfo() {
         <a
           id="btnDetail"
           key="view"
-          href={`/dataproxy/access/test/circuit-config?ruleNo=${record.ruleNo || record.id}`}
+          href={`/dataproxy/access/test/circuit-config?parentConfigId=${parentConfigId}&type=view&configId=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           查看
@@ -62,9 +63,7 @@ function CircuitInfo() {
         <a
           id="btnEdit"
           key="edit"
-          href={`/dataproxy/access/test/circuit-config?ruleNo=${
-            record.ruleNo || record.id
-          }&type=edit`}
+          href={`/dataproxy/access/test/circuit-config?parentConfigId=${parentConfigId}&type=edit&configId=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           编辑
@@ -80,9 +79,7 @@ function CircuitInfo() {
               okText: '确认',
               cancelText: '取消',
               onOk: async () => {
-                let res = await deleteFeatureFunction({
-                  funcNames: [record.ruleNo || record.funcName || record.id],
-                })
+                let res = await deleteCircuitBreakerConfig(record.configId)
                 if (res.code === '0') {
                   message.success(res.message || '删除成功')
                   actionRef.current?.reload()
@@ -102,9 +99,10 @@ function CircuitInfo() {
     <>
       <ProTable
         headerTitle=""
-        rowKey={(record) => record.ruleNo || record.id || record.ruleName || ''}
+        rowKey={'configId'}
         actionRef={actionRef}
         formRef={formRef}
+        columns={initColumns}
         request={async (params, sorter) => {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
@@ -115,16 +113,15 @@ function CircuitInfo() {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body } = await getFuncList(relParams)
+          const { body } = await circuitBreakerConfigList(parentConfigId, relParams)
           // setUrlState(params)
-
+          debugger
           return {
-            data: body?.data || [],
+            data: body?.rows || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.totalResults || 0,
           }
         }}
-        columns={initColumns}
         pagination={{
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
@@ -135,7 +132,15 @@ function CircuitInfo() {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <Button id="btnBatchOnline" type="primary" key="show" onClick={() => {}}>
+          <Button
+            id="btnBatchOnline"
+            type="primary"
+            key="show"
+            onClick={() => {
+              window.open(
+                `/dataproxy/access/test/circuit-config?parentConfigId=${parentConfigId}&type=add`
+              )
+            }}>
             新增配置
           </Button>,
         ]}
