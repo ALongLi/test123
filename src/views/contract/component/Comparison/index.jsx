@@ -156,7 +156,7 @@ function Comparison(props) {
                 }
             }
         })
-    }, [decisionCompareList,enumList])
+    }, [decisionCompareList.length,enumList.length])
 
     return (
         <>
