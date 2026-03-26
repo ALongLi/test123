@@ -309,6 +309,15 @@ function DataProxyExprOperationRow({
   )
 }
 
+const scriptLayout = {
+  labelCol: {
+    span: 2,
+  },
+  wrapperCol: {
+    span: 15,
+  },
+}
+
 /**
  * 须放在 ProForm / ModalForm 等表单上下文中；数据形状 { [exprName], [conditionsName]: [...] }。
  *
@@ -348,6 +357,9 @@ export function DataProxyExpr({
         min={required ? 1 : undefined}
         copyIconProps={false}
         // deleteIconProps={false}
+
+        labelCol={layout?.labelCol}
+        wrapperCol={layout?.wrapperCol}
         creatorRecord={DEFAULT_CREATOR_RECORD}
         creatorButtonProps={
           readOnly

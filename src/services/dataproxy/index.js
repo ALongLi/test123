@@ -120,16 +120,6 @@ export function saveTimeoutConfig(data) {
   })
 }
 
-// 发布超时配置
-export function publishTimeoutConfig(serviceId, configId, comment) {
-  return post({
-    url: 'timeout/config/publish',
-    params: { serviceId, configId, comment },
-    urlType: 'dataproxy',
-    showMsg: 'msg',
-  })
-}
-
 // 超时配置列表
 export function timeoutConfigList(parentConfigId, pageSize = 20) {
   return post({
@@ -143,48 +133,10 @@ export function timeoutConfigList(parentConfigId, pageSize = 20) {
   })
 }
 
-// 超时配置历史列表
-export function timeoutConfigHistoryList(serviceId, configId) {
-  return post({
-    url: 'timeout/config/history/list',
-    params: { serviceId, configId },
-    urlType: 'dataproxy',
-  })
-}
-
-// 启用/禁用超时配置
-export function enableTimeoutConfig(serviceId, data) {
-  return post({
-    url: 'timeout/config/enable',
-    params: { serviceId },
-    data,
-    urlType: 'dataproxy',
-    showMsg: 'msg',
-  })
-}
-
-// 获得超时配置编号列表
-export function getTimeoutConfigIds(serviceId) {
-  return get({
-    url: 'timeout/config/getConfigIds',
-    params: { serviceId },
-    urlType: 'dataproxy',
-  })
-}
-
 // 获取超时配置
 export function getTimeoutConfig(serviceId, configId) {
   return get({
     url: `timeout/config/get/${configId}`,
-    params: { serviceId },
-    urlType: 'dataproxy',
-  })
-}
-
-// 获取超时配置的历史版本
-export function getTimeoutConfigHistory(serviceId, configId, version) {
-  return get({
-    url: `timeout/config/get/${configId}/${version}`,
     params: { serviceId },
     urlType: 'dataproxy',
   })
@@ -224,11 +176,14 @@ export function publishRateLimitConfig(serviceId, configId, comment) {
 }
 
 // 限流配置列表
-export function rateLimitConfigList(serviceId, data) {
+export function rateLimitConfigList(parentConfigId, pageSize = 20) {
   return post({
-    url: 'rateLimit/config/list',
-    params: { serviceId },
-    data,
+    url: `rateLimit/config/list/${parentConfigId}`,
+    params: {
+      pageSize,
+      pageNo: 1,
+    },
+    data: {},
     urlType: 'dataproxy',
   })
 }
@@ -286,6 +241,48 @@ export function deleteRateLimitConfig(serviceId, configId) {
     method: 'DELETE',
     url: `rateLimit/config/delete/${configId}`,
     params: { serviceId },
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// ---------------- Cache Config API ----------------
+// 与 OpenAPI「Cache Config API」一致（均为 POST）；本地副本：docs/dataproxy-openapi.json
+
+// 保存缓存配置（新建/编辑）
+export function saveCacheConfig(data) {
+  return post({
+    url: 'cache/config/save',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 获取某个服务下的缓存配置列表（query：分页 Page，与超时列表用法一致）
+export function cacheConfigList(parentConfigId, params) {
+  return post({
+    url: `cache/config/list/${parentConfigId}`,
+    params,
+    data: {},
+    urlType: 'dataproxy',
+  })
+}
+
+// 获取指定缓存配置详情
+export function getCacheConfigDetail(configId) {
+  return post({
+    url: `cache/config/detail/${configId}`,
+    data: {},
+    urlType: 'dataproxy',
+  })
+}
+
+// 删除指定缓存配置
+export function deleteCacheConfig(configId) {
+  return post({
+    url: `cache/config/delete/${configId}`,
+    data: {},
     urlType: 'dataproxy',
     showMsg: 'msg',
   })

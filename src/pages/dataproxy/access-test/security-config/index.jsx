@@ -27,8 +27,6 @@ function SecurityConfig({ goto, query }) {
   const { type, ruleNo, ruleVersion } = query
 
   const [details, setDetails] = useState(() => location?.state || {})
-  console.log('details', details)
-
   return (
     <div>
       <BaseInfo ruleNo={ruleNo} ruleVersion={ruleVersion} />
@@ -46,12 +44,14 @@ function SecurityConfig({ goto, query }) {
             {
               label: '缓存信息',
               key: 'cache',
-              children: <CacheInfo details={details} setDetails={setDetails} />,
+              children: (
+                <CacheInfo parentConfigId={ruleNo} details={details} setDetails={setDetails} />
+              ),
             },
             {
               label: '限流信息',
               key: 'limit',
-              children: <LimitInfo details={details} setDetails={setDetails} />,
+              children: <LimitInfo ruleNo={ruleNo} details={details} setDetails={setDetails} />,
             },
             {
               label: '熔断信息',

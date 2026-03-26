@@ -1,6 +1,5 @@
-import { bracketsIsMatch } from '@/utils/common'
 import * as clogging from '@/utils/clogging'
-import { PageNameEnum } from '@/config/pageName'
+import { bracketsIsMatch } from '@/utils/common'
 
 // 校验一个条件
 export const checkOneCondition = (rule, val, callback, values, index) => {
@@ -17,7 +16,6 @@ export const checkOneCondition = (rule, val, callback, values, index) => {
 }
 
 export const checkExpr = (rule, val, callback, values) => {
-  debugger
   let logical = values?.expr ? values?.expr : ''
   let ids = values?.conditions ? values.conditions.map((condition) => condition.id) : []
   let msg = exprCommonCheck(ids, logical)

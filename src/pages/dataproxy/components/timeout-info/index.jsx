@@ -12,7 +12,7 @@ import { Button, Card, Col, message, Row, Space, Tooltip } from 'antd'
 import { useRef } from 'react'
 
 /** 与接口 timeoutUnit 枚举对齐 */
-const TIMEOUT_UNIT_OPTIONS = [
+export const TIMEOUT_UNIT_OPTIONS = [
   { label: '毫秒 ', value: 'MILLISECONDS' },
   { label: '秒 ', value: 'SECONDS' },
   { label: '分钟', value: 'MINUTES' },

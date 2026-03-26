@@ -6,46 +6,46 @@ import { useRef } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
 import LinkButton from '@/components/LinkButton'
+import { cacheConfigList, deleteCacheConfig } from '@/services/dataproxy'
 
-function CacheInfo() {
+function CacheInfo({ parentConfigId }) {
   const actionRef = useRef()
   const formRef = useRef()
 
   const initColumns = [
     {
       title: '缓存规则名称',
-      dataIndex: 'ruleName',
+      dataIndex: 'name',
     },
     {
       title: '缓存规则描述',
-      dataIndex: 'ruleDesc',
+      dataIndex: 'desc',
       hideInSearch: true,
     },
     {
       title: '优先级',
       dataIndex: 'priority',
       hideInSearch: true,
-      render: (text) => (text != null ? text : '-'),
     },
     {
       title: '创建人',
-      dataIndex: 'createUserName',
+      dataIndex: 'createdByUserName',
       hideInSearch: true,
     },
     {
       title: '创建时间',
-      dataIndex: 'createAt',
+      dataIndex: 'createdAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserName',
+      dataIndex: 'updatedByUserName',
       hideInSearch: true,
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updatedAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
@@ -61,8 +61,8 @@ function CacheInfo() {
         <a
           id="btnDetail"
           key="view"
-          href={`/dataproxy/access/test/cache-config?type=view&ruleNo=${
-            record.ruleNo || record.id
+          href={`/dataproxy/access/test/cache-config?parentConfigId=${parentConfigId}&type=view&configId=${
+            record.configId
           }`}
           target="_blank"
           rel="noreferrer">
@@ -71,9 +71,9 @@ function CacheInfo() {
         <a
           id="btnEdit"
           key="edit"
-          href={`/dataproxy/access/test/cache-config?ruleNo=${
-            record.ruleNo || record.id
-          }&type=edit`}
+          href={`/dataproxy/access/test/cache-config?parentConfigId=${parentConfigId}&type=edit&configId=${
+            record.configId
+          }`}
           target="_blank"
           rel="noreferrer">
           编辑
@@ -89,9 +89,7 @@ function CacheInfo() {
               okText: '确认',
               cancelText: '取消',
               onOk: async () => {
-                let res = await deleteFeatureFunction({
-                  funcNames: [record.ruleNo || record.funcName || record.id],
-                })
+                let res = await deleteCacheConfig(record.configId)
                 if (res.code === '0') {
                   message.success(res.message || '删除成功')
                   actionRef.current?.reload()
@@ -111,7 +109,7 @@ function CacheInfo() {
     <>
       <ProTable
         headerTitle=""
-        rowKey={(record) => record.ruleNo || record.id || record.ruleName || ''}
+        rowKey={'configId'}
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -124,13 +122,14 @@ function CacheInfo() {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body } = await getFuncList(relParams)
+          const { body } = await cacheConfigList(parentConfigId, relParams)
+          // const { body } = await getFuncList(relParams)
           // setUrlState(params)
-
+          debugger
           return {
-            data: body?.data || [],
+            data: body?.rows || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.totalResults || 0,
           }
         }}
         columns={initColumns}
@@ -149,7 +148,9 @@ function CacheInfo() {
             type="primary"
             key="show"
             onClick={() => {
-              window.open('/dataproxy/access/test/cache-config')
+              window.open(
+                `/dataproxy/access/test/cache-config?parentConfigId=${parentConfigId}&type=add`
+              )
             }}>
             新增配置
           </Button>,
