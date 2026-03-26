@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react'
+import React, { useState, useRef, useMemo, useEffect } from 'react'
 import { useAsyncEffect } from 'ahooks'
 import { withNavigation } from '@/components/BasePage'
 import { Card, Space, Button, message, TreeSelect } from 'antd'
@@ -18,12 +18,61 @@ const layout = {
     span: 10,
   },
 }
+
+/** 判断两条数据来源是否一致（用于定位被删的是哪一项） */
+function equalDataSourceItem(a, b) {
+  return JSON.stringify(a ?? {}) === JSON.stringify(b ?? {})
+}
+
+/** 在仅删除一项的前提下，返回被删项在 prevList 中的下标 */
+function findDeletedDataSourceIndex(prevList, nextList) {
+  if (!prevList || !nextList || prevList.length !== nextList.length + 1) return -1
+  for (let i = 0; i < prevList.length; i++) {
+    const candidate = prevList.filter((_, idx) => idx !== i)
+    if (candidate.length !== nextList.length) continue
+    let ok = true
+    for (let j = 0; j < candidate.length; j++) {
+      if (!equalDataSourceItem(candidate[j], nextList[j])) {
+        ok = false
+        break
+      }
+    }
+    if (ok) return i
+  }
+  return -1
+}
+
+/** 删除第 deletedIndex 个来源后，将维度行里的 fieldName_* 按新序号左移重排 */
+function remapDimensionRowsAfterDelete(rows, deletedIndex, oldColumnCount) {
+  const newColumnCount = oldColumnCount - 1
+  return rows.map((row) => {
+    const next = { ...row }
+    for (let i = 0; i < newColumnCount; i++) {
+      const oldIdx = i < deletedIndex ? i : i + 1
+      next[`fieldName_${i}`] = row[`fieldName_${oldIdx}`]
+    }
+    for (let j = newColumnCount; j < oldColumnCount; j++) {
+      delete next[`fieldName_${j}`]
+    }
+    return next
+  })
+}
+
+/** 新增一个来源后，为每一行追加最后一列离线表字段 */
+function remapDimensionRowsAfterAdd(rows, oldColumnCount) {
+  const newKey = `fieldName_${oldColumnCount}`
+  return rows.map((row) => ({
+    ...row,
+    [newKey]: row[newKey] ?? '',
+  }))
+}
 function Index({ goto, query }) {
   const { name, type } = query
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
   const formRef = useRef()
+  const prevDataSourcesRef = useRef(null) // 用于对比数据来源增删，同步维度配置列
   const editableActionRef = useRef() // 用于获取可编辑表格的操作引用
   const [dimensionConfigData, setDimensionConfigData] = useState([]) //维度配置表格数据--根据选择的离线表动态请求
   const [details, setDetails] = useState({})
@@ -50,6 +99,17 @@ function Index({ goto, query }) {
     }
   }, [])
 
+  // 与表单初始 dataSources 对齐（新建页默认 [{}]），避免首次操作前 ref 为空
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const ds = formRef.current?.getFieldValue?.('dataSources')
+      if (ds != null) {
+        prevDataSourcesRef.current = ds
+      }
+    })
+    return () => cancelAnimationFrame(id)
+  }, [])
+
   useAsyncEffect(async () => {
     if (name) {
       const { code, data, message: msg } = await getDataSourceDetail({ name })
@@ -64,6 +124,7 @@ function Index({ goto, query }) {
           hiveTable: source.hiveTable,
         })) : [{}]
         setDataSourceCount(dataSources.length)
+        prevDataSourcesRef.current = dataSources
         formRef.current.setFieldsValue({
           ...data,
           dataSources,
@@ -218,11 +279,24 @@ function Index({ goto, query }) {
         submitter={false}
         onFinish={submit}
         onValuesChange={(changedValues, allValues) => {
-          // 监听数据来源数组长度变化，同步更新离线表列数
-          const newCount = allValues.dataSources?.length || 1
-          if (newCount !== dataSourceCount) {
-            setDataSourceCount(newCount)
+          const next = allValues.dataSources || []
+          const newCount = next.length || 1
+          const prev = prevDataSourcesRef.current
+          const prevLen = prev != null ? prev.length : dataSourceCount
+          if (prevLen !== next.length) {
+            if (next.length < prevLen && prev) {
+              const deletedIdx = findDeletedDataSourceIndex(prev, next)
+              if (deletedIdx >= 0) {
+                setDimensionConfigData((rows) =>
+                  remapDimensionRowsAfterDelete(rows, deletedIdx, prev.length),
+                )
+              }
+            } else if (next.length > prevLen) {
+              setDimensionConfigData((rows) => remapDimensionRowsAfterAdd(rows, prevLen))
+            }
           }
+          setDataSourceCount(newCount)
+          prevDataSourcesRef.current = next
         }}
       >
         {/* <div className='fs16 pb12 ml10'>基础信息</div> */}
