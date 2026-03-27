@@ -49,6 +49,7 @@ export default function Index({ attributeAndFeature, requestReceive, roles, coll
           collapseLimit={collapseLimit}
           attributeAndFeature={attributeAndFeature}
           showChat={showChat}
+          isSyncTraceLogger={true}
         />
       )}
     </div>
