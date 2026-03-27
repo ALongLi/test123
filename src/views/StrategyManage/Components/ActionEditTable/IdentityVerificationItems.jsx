@@ -15,6 +15,16 @@ const VERIFICATION_LABEL_MAP = {
   face: '人脸',
 }
 
+const attrFeatureRequired = (message) => ({
+  validator: (_, v) => {
+    const cv = v && typeof v === 'object' ? v.columnValue : v
+    if (cv === undefined || cv === null || cv === '') {
+      return Promise.reject(new Error(message))
+    }
+    return Promise.resolve()
+  },
+})
+
 /**
  * 单条核身验证项（编辑模式），使用 Form.useWatch 驱动条件字段显隐
  */
@@ -57,6 +67,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
           <Form.Item
             name={[name, 'userName']}
             label="用户姓名"
+            rules={[attrFeatureRequired('请选择用户姓名')]}
             style={{ marginBottom: 4 }}
           >
             <AttrFeatureSelect attrFeature={attrFeature} />
@@ -64,6 +75,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
           <Form.Item
             name={[name, 'userIdNo']}
             label="用户身份证号(神盾加密)"
+            rules={[attrFeatureRequired('请选择用户身份证号')]}
             style={{ marginBottom: 0 }}
           >
             <AttrFeatureSelect attrFeature={attrFeature} />
@@ -75,6 +87,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
         <Form.Item
           name={[name, 'userEmail']}
           label="用户邮箱(神盾加密)"
+          rules={[attrFeatureRequired('请选择用户邮箱')]}
           style={{ marginBottom: 0 }}
         >
           <AttrFeatureSelect attrFeature={attrFeature} />
@@ -86,6 +99,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
           <Form.Item
             name={[name, 'userMobile']}
             label="用户手机号(神盾加密)"
+            rules={[attrFeatureRequired('请选择用户手机号')]}
             style={{ marginBottom: 4 }}
           >
             <AttrFeatureSelect attrFeature={attrFeature} />
@@ -95,7 +109,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
             label={
               <span>
                 手机号国家码&nbsp;
-                <Tooltip title="国内手机号该字段为空">
+                <Tooltip title="国内手机号该字段可为空">
                   <InfoCircleOutlined style={{ color: '#1890ff' }} />
                 </Tooltip>
               </span>
@@ -115,8 +129,6 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
  */
 const IdentityVerificationItems = ({ recordKey, attrFeature, disabled, value, form }) => {
   const multipleRequired = Form.useWatch([recordKey, 'multipleRequired'], form)
-  const validList = Form.useWatch([recordKey, 'validList'], form) || []
-  const hasFace = validList.some((item) => item?.verificationType === 'face')
 
   if (disabled) {
     const list = value?.validList || []
@@ -213,9 +225,8 @@ const IdentityVerificationItems = ({ recordKey, attrFeature, disabled, value, fo
                 onClick={() => add({ verificationType: undefined })}
                 block
                 icon={<PlusOutlined />}
-                disabled={hasFace}
               >
-                + 添加验证项
+                添加验证项
               </Button>
             </Form.Item>
             <Form.ErrorList errors={errors} />

@@ -97,6 +97,7 @@ const IdentityBasicInfo = ({ recordKey, attrFeature, disabled, value }) => {
         {...formItemLayout}
         label={<span style={{ whiteSpace: 'nowrap' }}>客户端版本</span>}
         name={[recordKey, 'clientVersion']}
+        rules={[{ required: true, message: '请选择客户端版本' }]}
         style={{ marginBottom: 0 }}
       >
         <AttrFeatureSelect attrFeature={attrFeature} />
