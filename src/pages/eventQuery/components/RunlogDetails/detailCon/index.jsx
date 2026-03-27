@@ -165,6 +165,7 @@ export default function logDetail(props) {
       const [backtraceOpen, setBacktraceOpen] = useState(false)
       const [backtraceLoading, setBacktraceLoading] = useState(false)
       const [backtraceLocalVariables, setBacktraceLocalVariables] = useState([])
+      const [backtraceTraceLog, setBacktraceTraceLog] = useState([])
       const [backtraceError, setBacktraceError] = useState('')
       const [backtraceKeyword, setBacktraceKeyword] = useState('')
 
@@ -177,13 +178,6 @@ export default function logDetail(props) {
         if (logPrefix.includes('特征')) return 'Feature'
         if (logPrefix.includes('属性')) return 'Attribute'
         return ''
-      }
-
-      const getVersionFromTraceLoggerData = (traceLoggerData = []) => {
-        if (!Array.isArray(traceLoggerData) || traceLoggerData.length === 0) return ''
-        const firstLine = traceLoggerData[0] || ''
-        const match = firstLine.match(/\bv(?:ersion)?\s*[:：]\s*(\d+)/i)
-        return match?.[1] ? Number(match[1]) : ''
       }
 
       const getBacktraceTableData = () => {
@@ -225,13 +219,14 @@ export default function logDetail(props) {
         setBacktraceOpen(nextOpen)
         if (!nextOpen) return
 
-        const configNo = getConfigNo(item.data.logPrefix)
-        const scriptSceneType = getScriptSceneType(item.data.logPrefix)
-        const version = getVersionFromTraceLoggerData(item.data.traceLoggerData)
+        const logPrefixKey = (item.data.logPrefix || '').trim()
+        const configNo = getConfigNo(logPrefixKey)
+        const scriptSceneType = getScriptSceneType(logPrefixKey)
 
-        if (!configNo || !scriptSceneType || !eventIdFromUrl || !version) {
+        if (!configNo || !scriptSceneType || !eventIdFromUrl || !logPrefixKey) {
           setBacktraceError('日志回溯参数不完整，无法发起请求')
           setBacktraceLocalVariables([])
+          setBacktraceTraceLog([])
           return
         }
 
@@ -239,23 +234,28 @@ export default function logDetail(props) {
           setBacktraceLoading(true)
           setBacktraceError('')
           setBacktraceKeyword('')
+          setBacktraceLocalVariables([])
+          setBacktraceTraceLog([])
           const { code, message: msg, body, data } = await logBacktrace({
             configNo,
             eventId: eventIdFromUrl,
             scriptSceneType,
             isSyncTraceLogger,
             testPlatform: 'CTRIP',
-            version,
+            logPrefixKey,
           })
           const result = data || body || {}
           if (String(code) === '0') {
             setBacktraceLocalVariables(result.localVariables || [])
+            setBacktraceTraceLog(Array.isArray(result.traceLog) ? result.traceLog : [])
           } else {
             setBacktraceLocalVariables([])
+            setBacktraceTraceLog([])
             setBacktraceError(msg || '日志回溯请求失败')
           }
         } catch (error) {
           setBacktraceLocalVariables([])
+          setBacktraceTraceLog([])
           setBacktraceError(error?.message || '日志回溯请求失败')
         } finally {
           setBacktraceLoading(false)
@@ -491,51 +491,84 @@ export default function logDetail(props) {
                   renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
                 {isBacktraceNode && canViewLogBacktrace && backtraceOpen && (
                   <div className="log-backtrace-panel">
-                    <div className="log-backtrace-panel__title">本地变量回溯</div>
-                    <div className="log-backtrace-panel__body">
-                      {!backtraceLoading && !backtraceError && (
-                        <Input.Search
-                          className="log-backtrace-panel__search"
-                          placeholder="搜索变量名、类型或值"
-                          allowClear
-                          value={backtraceKeyword}
-                          onChange={(e) => setBacktraceKeyword(e.target.value)}
-                        />
-                      )}
-                      <Spin spinning={backtraceLoading} tip="加载本地变量中...">
-                        {backtraceError ? (
+                    <Spin spinning={backtraceLoading} tip="加载回溯数据中...">
+                      {backtraceError ? (
+                        <div className="log-backtrace-panel__body">
                           <div className="log-backtrace-panel__status log-backtrace-panel__status--error">
                             {backtraceError}
                           </div>
-                        ) : getFilteredBacktraceTableData().length === 0 ? (
-                          <Empty
-                            className="log-backtrace-panel__empty"
-                            image={Empty.PRESENTED_IMAGE_SIMPLE}
-                            imageStyle={{ height: 26 }}
-                            description="无本地变量"
-                          />
-                        ) : (
-                          <table className="log-backtrace-panel__table">
-                            <thead>
-                              <tr>
-                                <th>变量名</th>
-                                <th>值</th>
-                                <th>类型</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {getFilteredBacktraceTableData().map((row) => (
-                                <tr key={row.key}>
-                                  <td>{row.name}</td>
-                                  <td>{row.value}</td>
-                                  <td>{row.type}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        )}
-                      </Spin>
-                    </div>
+                        </div>
+                      ) : (
+                        <>
+                          <>
+                            <div className="log-backtrace-panel__title">Trace 日志</div>
+                            <div className="log-backtrace-panel__body log-backtrace-panel__body--trace">
+                              {backtraceLoading ? (
+                                <div className="log-backtrace-panel__trace-lines">
+                                  <div className="log-backtrace-panel__trace-placeholder">
+                                    正在加载 trace 日志…
+                                  </div>
+                                </div>
+                              ) : backtraceTraceLog.length > 0 ? (
+                                <div className="log-backtrace-panel__trace-lines">
+                                  {backtraceTraceLog.map((line, idx) => (
+                                    <div key={idx} className="log-backtrace-panel__trace-line">
+                                      {line}
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <Empty
+                                  className="log-backtrace-panel__empty"
+                                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                  imageStyle={{ height: 26 }}
+                                  description="暂无 trace 日志"
+                                />
+                              )}
+                            </div>
+                          </>
+                          <div className="log-backtrace-panel__title">本地变量回溯</div>
+                          <div className="log-backtrace-panel__body">
+                            {!backtraceLoading && (
+                              <Input.Search
+                                className="log-backtrace-panel__search"
+                                placeholder="搜索变量名、类型或值"
+                                allowClear
+                                value={backtraceKeyword}
+                                onChange={(e) => setBacktraceKeyword(e.target.value)}
+                              />
+                            )}
+                            {!backtraceLoading && getFilteredBacktraceTableData().length === 0 ? (
+                              <Empty
+                                className="log-backtrace-panel__empty"
+                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                imageStyle={{ height: 26 }}
+                                description="无本地变量"
+                              />
+                            ) : !backtraceLoading ? (
+                              <table className="log-backtrace-panel__table">
+                                <thead>
+                                  <tr>
+                                    <th>变量名</th>
+                                    <th>值</th>
+                                    <th>类型</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {getFilteredBacktraceTableData().map((row) => (
+                                    <tr key={row.key}>
+                                      <td>{row.name}</td>
+                                      <td>{row.value}</td>
+                                      <td>{row.type}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : null}
+                          </div>
+                        </>
+                      )}
+                    </Spin>
                   </div>
                 )}
                 {isHasChild && isChildContentExpand && (
