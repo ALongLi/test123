@@ -503,13 +503,7 @@ export default function logDetail(props) {
                           <>
                             <div className="log-backtrace-panel__title">Trace 日志</div>
                             <div className="log-backtrace-panel__body log-backtrace-panel__body--trace">
-                              {backtraceLoading ? (
-                                <div className="log-backtrace-panel__trace-lines">
-                                  <div className="log-backtrace-panel__trace-placeholder">
-                                    正在加载 trace 日志…
-                                  </div>
-                                </div>
-                              ) : backtraceTraceLog.length > 0 ? (
+                              {backtraceTraceLog.length > 0 ? (
                                 <div className="log-backtrace-panel__trace-lines">
                                   {backtraceTraceLog.map((line, idx) => (
                                     <div key={idx} className="log-backtrace-panel__trace-line">
