@@ -88,12 +88,8 @@ function CreateForm(props) {
     if (createModalVisible) {
       demandForm.setFieldsValue({
         ...demandFormValues,
+        pushableConfigTypes: demandFormValues?.pushableConfigTypes ?? [],
       })
-      if (!demandFormValues?.pushableConfigTypes?.length && pushableConfigTypeOptions.length > 0) {
-        demandForm.setFieldsValue({
-          pushableConfigTypes: pushableConfigTypeOptions.map((item) => item.value),
-        })
-      }
     }
 
     // demandForm.resetFields()
@@ -188,8 +184,8 @@ function CreateForm(props) {
             options: pushableConfigTypeOptions,
             mode: 'multiple',
             placeholder: '请选择',
+            allowClear: true,
           }}
-          rules={[{ required: true, message: '请选择' }]}
         />
 
         <FormItem name="remark" label="备注" rules={[{ required: false, message: '请输入' }]}>
