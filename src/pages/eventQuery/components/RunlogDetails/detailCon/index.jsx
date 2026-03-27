@@ -522,7 +522,7 @@ export default function logDetail(props) {
                                   className="log-backtrace-panel__empty"
                                   image={Empty.PRESENTED_IMAGE_SIMPLE}
                                   imageStyle={{ height: 26 }}
-                                  description="暂无 trace 日志"
+                                  description="无 trace 日志"
                                 />
                               )}
                             </div>
