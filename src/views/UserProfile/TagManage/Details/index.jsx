@@ -50,7 +50,11 @@ function Index({ details, type, goto, version ,status}) {
   useEffect(() => {
     // 获取数据源列表，转换成treeSelect所需枚举
     ; (async () => {
-      const { code, data = [] } = await getDataSourceList()
+      const { code, data = [] } = await getDataSourceList(
+        {
+          enabled:true
+        }
+      )
       if (code === '0') {
         const newData = data?.map(item => ({
           label: item.sourceName + '(' + item.desc + ')',
