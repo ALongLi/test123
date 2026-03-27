@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
+import RuleHitChart from '@/components/RuleHitChart'
 import { Button, Space, Card, Tag } from 'antd'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { getExecutionTypes } from '@/services/strategy-manage/push-action'
@@ -51,6 +52,15 @@ const DetailsView = (props) => {
               dataIndex: 'epNos',
               render: (item, { epNos = [] }) => {
                 return epNos?.map((v) => {
+                  return <Tag key={v}>{v}</Tag>
+                })
+              },
+            },
+            {
+              title: '场景',
+              dataIndex: 'scenes',
+              render: (item, { scenes = [] }) => {
+                return scenes?.map((v) => {
                   return <Tag key={v}>{v}</Tag>
                 })
               },
@@ -129,6 +139,9 @@ const DetailsView = (props) => {
         editAuth={isCanOption(roles, ['nse_push_action:edit', 'B00000068'])}
       />
 
+      <Card title="规则命中历史" style={{ marginBottom: '20px' }}>
+        <RuleHitChart ruleNo={details?.actionNo} type="pushAction" />
+      </Card>
       <div className="details_footer">
         <Space size={'large'}>
           <Button

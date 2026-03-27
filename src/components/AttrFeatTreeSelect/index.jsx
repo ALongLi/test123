@@ -1,4 +1,6 @@
 import { getAttrFeature } from '@/services/graph'
+import { queryFieldListAsTree } from '@/services/graph/andOrNew'
+import { querystring } from '@ctrip/nfes-util'
 import { debounce } from '@/utils'
 import { useAsyncEffect } from 'ahooks'
 import { TreeSelect } from 'antd'
@@ -174,6 +176,9 @@ export default function AttrFeatTreeSelect({
   onlyQueryOnline = false,
   masterDecisionFlowNo,
   queryDataType = '',
+  configType='',
+  configNo,
+  epNo,
   style = {},
 }) {
   const initTreeDataRef = useRef([])
@@ -201,13 +206,25 @@ export default function AttrFeatTreeSelect({
 
   const handleSearch = debounce(async (v) => {
     if (v.length >= 3) {
-      const attrResult = await getAttrFeature({
-        masterDecisionFlowNo: masterDecisionFlowNo,
-        onlyQueryAttribute: onlyQueryAttribute,
-        queryText: v,
-        onlyQueryOnline: onlyQueryOnline,
-        queryDataType: queryDataType,
-      })
+      let attrResult = null
+      if(configType=='BIZ_SCENE_CONTRACT'){
+        //业务契约管理进来的，调这个接口
+         attrResult = await queryFieldListAsTree({
+          epNo,
+          name:v,
+          isOnline:true,
+          validateType:"REQUEST"
+        })
+      }else{
+         attrResult = await getAttrFeature({
+          masterDecisionFlowNo: masterDecisionFlowNo,
+          onlyQueryAttribute: onlyQueryAttribute,
+          queryText: v,
+          onlyQueryOnline: onlyQueryOnline,
+          queryDataType: queryDataType,
+        })
+      }
+
 
       const data = removeEmptyParents(attrResult?.list)
 

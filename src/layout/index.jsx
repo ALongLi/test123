@@ -22,12 +22,13 @@ import {
   Select,
   Space,
 } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Link,
   matchRoutes,
   Outlet,
+  useBlocker,
   useLocation,
   useNavigate,
   useRouteLoaderData,
@@ -57,6 +58,7 @@ import {
 } from '@/utils'
 import { handleCopyInfo } from '@/utils/expression'
 import { getDefaultImg, logOut } from '@/utils/member'
+import { consumeSafeNavigation } from '@/utils/navigationGuard'
 import * as metric from '@/utils/metric'
 import { getFCP, getLCP } from '@/utils/performance'
 import { querystring, setCookie } from '@ctrip/nfes-util'
@@ -325,6 +327,59 @@ export default function Index() {
   useEffect(() => {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
+
+  const shouldIntercept = useMemo(() => {
+    const type = querystring('type', location.href) || ''
+    const isDetailPage = /detailsView|details/i.test(uselocation.pathname)
+    return ['edit', 'copy', 'add'].includes(type) && isDetailPage
+  }, [uselocation.pathname, uselocation.search])
+
+  const confirmOpenRef = useRef(false)
+  const blocker = useBlocker(shouldIntercept)
+  useEffect(() => {
+    if (blocker.state !== 'blocked' || confirmOpenRef.current) {
+      return
+    }
+
+    // 保存成功等场景触发的安全导航，直接放行不拦截
+    if (consumeSafeNavigation()) {
+      blocker.proceed()
+      return
+    }
+
+    confirmOpenRef.current = true
+    Modal.confirm({
+      title: '是否确认退出?',
+      okText: '确认退出',
+      cancelText: '返回修改',
+      onOk: () => {
+        confirmOpenRef.current = false
+        blocker.proceed()
+      },
+      onCancel: () => {
+        confirmOpenRef.current = false
+        blocker.reset()
+      },
+    })
+  }, [blocker.state])
+
+  useEffect(() => {
+    if (!shouldIntercept) {
+      return
+    }
+
+    const beforeUnload = (e) => {
+      const confirmationMessage = '当前有未保存的信息，是否确认退出?'
+      e.preventDefault()
+      ;(e || window.event).returnValue = confirmationMessage
+      return confirmationMessage
+    }
+
+    window.addEventListener('beforeunload', beforeUnload)
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload)
+    }
+  }, [shouldIntercept])
   function trimUrl(url) {
     // 使用 URL 对象解析传入的 URL 字符串
     const parsedUrl = new URL(url)
@@ -410,28 +465,13 @@ export default function Index() {
         const newOriginUrl = trimUrl(location.href)
         console.log('newOriginUrl', newOriginUrl)
         location.href = newOriginUrl
-        // const matchArr = location.href.match(
-        //   /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
-        // )
-        // if (matchArr && matchArr.length == 2) {
-        //   //  在查看或者编辑页面切换风险域 移除 url 种最后 detailsView 或 details
-        //   const hrefArr = location.href.split('/')
-        //   hrefArr.pop()
-        //   location.href = hrefArr.join('/')
-        // } else {
-        //   location.reload()
-        // }
+      
         close()
       },
     })
   }
   const renderRiskDomain = () => {
-    // return tenantDomain.domainList?.map((item) => {
-    //   return {
-    //     key: `${item.domainId}-${item.domainName}`,
-    //     label: item.domainName,
-    //   }
-    // })
+   
 
     let riskDomain = []
     userInfo?.authDomainTree?.forEach((item) => {

@@ -1,0 +1,100 @@
+.validator-input-list {
+  width: 100%;
+
+  .validator-card {
+    border-radius: 8px;
+    border: 1px solid #d9d9d9;
+    background: #fff;
+    overflow: hidden;
+    
+    .ant-card-head {
+      background-color: #fafafa;
+      border-bottom: 1px solid #f0f0f0;
+      min-height: 48px;
+      padding: 0 12px;
+      
+      .ant-card-head-title {
+        padding: 12px 0;
+        white-space: normal;
+        overflow: visible;
+      }
+      
+      .ant-card-extra {
+        padding: 12px 0;
+      }
+    }
+
+    .ant-card-body {
+      padding: 16px 12px;
+    }
+
+    /* 模板模式样式 */
+    .validator-template-area {
+      .template-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end !important; 
+        gap: 8px;
+        line-height: 2.5;
+        font-size: 14px;
+        color: #333;
+        
+        > div {
+             margin-bottom: 4px;
+        }
+      }
+
+      /* 分组列表模式样式 (无模板时) */
+      .grouped-params-container {
+        .param-group {
+          margin-bottom: 16px;
+          
+          &:last-child {
+            margin-bottom: 0;
+          }
+
+          .param-group-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 6px 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+
+            .param-group-indicator {
+              width: 3px;
+              height: 14px;
+              border-radius: 1.5px;
+              margin-right: 6px;
+
+              &.constant {
+                background-color: #1890ff;
+              }
+
+              &.expression {
+                background-color: #52c41a;
+              }
+            }
+
+            .param-group-title {
+              font-size: 13px;
+              color: #262626;
+              margin: 0;
+            }
+          }
+
+          .param-item {
+            .param-label {
+              font-size: 12px;
+              color: #8c8c8c;
+              margin-bottom: 4px;
+              display: block;
+              line-height: 1.2;
+            }
+          }
+        }
+      }
+    }
+  }
+}
