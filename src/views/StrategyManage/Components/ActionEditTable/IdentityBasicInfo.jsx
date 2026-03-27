@@ -8,6 +8,17 @@ const formItemLayout = {
   wrapperCol: { span: 15 },
 }
 
+/** AttrFeatureSelect 值为 { columnValue, ... }，需校验 columnValue */
+const attrFeatureRequired = (message) => ({
+  validator: (_, v) => {
+    const cv = v && typeof v === 'object' ? v.columnValue : v
+    if (cv === undefined || cv === null || cv === '') {
+      return Promise.reject(new Error(message))
+    }
+    return Promise.resolve()
+  },
+})
+
 const IdentityBasicInfo = ({ recordKey, attrFeature, disabled, value }) => {
   if (disabled) {
     return (
@@ -56,7 +67,8 @@ const IdentityBasicInfo = ({ recordKey, attrFeature, disabled, value }) => {
         {...formItemLayout}
         label={<span style={{ whiteSpace: 'nowrap' }}>用户ID</span>}
         name={[recordKey, 'uid']}
-        rules={[{ required: true, message: '请选择用户ID' }]}
+        required
+        rules={[attrFeatureRequired('请选择用户ID')]}
         style={{ marginBottom: 0 }}
       >
         <AttrFeatureSelect attrFeature={attrFeature} />
@@ -72,7 +84,8 @@ const IdentityBasicInfo = ({ recordKey, attrFeature, disabled, value }) => {
           </span>
         }
         name={[recordKey, 'platform']}
-        rules={[{ required: true, message: '请选择请求平台' }]}
+        required
+        rules={[attrFeatureRequired('请选择请求平台')]}
         style={{ marginBottom: 0 }}
       >
         <AttrFeatureSelect attrFeature={attrFeature} />
@@ -88,7 +101,8 @@ const IdentityBasicInfo = ({ recordKey, attrFeature, disabled, value }) => {
           </span>
         }
         name={[recordKey, 'serverFrom']}
-        rules={[{ required: true, message: '请选择请求来源' }]}
+        required
+        rules={[attrFeatureRequired('请选择请求来源')]}
         style={{ marginBottom: 0 }}
       >
         <AttrFeatureSelect attrFeature={attrFeature} />
@@ -97,7 +111,8 @@ const IdentityBasicInfo = ({ recordKey, attrFeature, disabled, value }) => {
         {...formItemLayout}
         label={<span style={{ whiteSpace: 'nowrap' }}>客户端版本</span>}
         name={[recordKey, 'clientVersion']}
-        rules={[{ required: true, message: '请选择客户端版本' }]}
+        required
+        rules={[attrFeatureRequired('请选择客户端版本')]}
         style={{ marginBottom: 0 }}
       >
         <AttrFeatureSelect attrFeature={attrFeature} />
