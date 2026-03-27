@@ -51,6 +51,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
         <Form.Item
           name={[name, 'verificationType']}
           label="验证项"
+          required
           rules={[{ required: true, message: '请选择验证项' }]}
           style={{ marginBottom: 0, flex: 1 }}
         >
@@ -67,6 +68,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
           <Form.Item
             name={[name, 'userName']}
             label="用户姓名"
+            required
             rules={[attrFeatureRequired('请选择用户姓名')]}
             style={{ marginBottom: 4 }}
           >
@@ -75,6 +77,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
           <Form.Item
             name={[name, 'userIdNo']}
             label="用户身份证号(神盾加密)"
+            required
             rules={[attrFeatureRequired('请选择用户身份证号')]}
             style={{ marginBottom: 0 }}
           >
@@ -87,6 +90,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
         <Form.Item
           name={[name, 'userEmail']}
           label="用户邮箱(神盾加密)"
+          required
           rules={[attrFeatureRequired('请选择用户邮箱')]}
           style={{ marginBottom: 0 }}
         >
@@ -99,6 +103,7 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
           <Form.Item
             name={[name, 'userMobile']}
             label="用户手机号(神盾加密)"
+            required
             rules={[attrFeatureRequired('请选择用户手机号')]}
             style={{ marginBottom: 4 }}
           >
