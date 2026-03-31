@@ -22,8 +22,10 @@ const layout = {
   },
 }
 
-function Index({ details, type, goto, version }) {
+function Index({ details, type, goto, version ,status}) {
   console.log('type', type)
+  console.log('status', status)
+  const isOnlineEdit = type === 'edit' && status === 'online'
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
@@ -48,7 +50,11 @@ function Index({ details, type, goto, version }) {
   useEffect(() => {
     // 获取数据源列表，转换成treeSelect所需枚举
     ; (async () => {
-      const { code, data = [] } = await getDataSourceList()
+      const { code, data = [] } = await getDataSourceList(
+        {
+          enabled:true
+        }
+      )
       if (code === '0') {
         const newData = data?.map(item => ({
           label: item.sourceName + '(' + item.desc + ')',
@@ -269,18 +275,18 @@ function Index({ details, type, goto, version }) {
                       (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                   }}
                   options={dataSourceDimensionOptions}
-                  disabled={!selectedDataSource || dataSourceDimensionOptions.length === 0}
+                  disabled={isOnlineEdit || !selectedDataSource || dataSourceDimensionOptions.length === 0}
                 />
                 <div style={{ display: 'flex', alignItems: 'center', height: '32px', marginLeft: '8px' }}>
                   <a
-                    disabled={type === 'view'}
+                    disabled={type === 'view' || isOnlineEdit}
                     onClick={() => {
                       action.add?.({}, index + 1)
                     }}>
                     <PlusCircleOutlined className="fs16 mr5 ml5" />
                   </a>
                   {count > 1 && (<a
-                    disabled={type === 'view'}
+                    disabled={type === 'view' || isOnlineEdit}
                     onClick={() => {
                       action.remove?.(index)
                     }}>
@@ -299,6 +305,7 @@ function Index({ details, type, goto, version }) {
             statisticsData={statisticsData}
             setStatisticsData={setStatisticsData}
             type={type}
+            status={status}
           />
         </Card>
       </Card>
@@ -358,7 +365,7 @@ function Index({ details, type, goto, version }) {
                   <AuthWrapper key="edit" auth={['B00000359']}>
                     <a
                       onClick={() => {
-                        window.open(`/profile/tag-manage/details?type=edit&name=${details.tagName}&version=${record.version}`)
+                        window.open(`/profile/tag-manage/details?type=edit&name=${details.tagName}&version=${record.version}&status=${record.status}`)
                       }}
                     >
                       编辑
