@@ -1,0 +1,133 @@
+.alertWrap {
+  .alertBlock {
+    padding: 16px;
+    margin-bottom: 16px;
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+  }
+
+  .sectionRow {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 20px;
+
+    &:last-of-type {
+      margin-bottom: 0;
+    }
+  }
+
+  .sectionLabel {
+    flex-shrink: 0;
+    width: 80px;
+    padding-top: 6px;
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  .sectionContent {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .conditionRow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .typeLabel {
+    width: 60px !important;
+    min-width: 60px;
+    background-color: #d2d2d2 !important;
+    text-align: center;
+  }
+
+  .conditionFormItem {
+    margin-bottom: 0 !important;
+
+    /* 类型下拉：占满剩余空间，最小 320px */
+    // &:nth-of-type(1) {
+    //   flex: 1;
+    //   min-width: 320px;
+
+    //   .ant-select {
+    //     width: 100%;
+    //   }
+    // }
+
+    /* N、X 输入框：固定较宽 */
+    &:nth-of-type(2),
+    &:nth-of-type(3) {
+      .ant-input-group-wrapper {
+        width: 160px;
+        min-width: 160px;
+      }
+    }
+  }
+
+  .conditionSelect {
+    min-width: 320px;
+    width: 100%;
+  }
+  .conditionInput {
+    min-width: 220px;
+    width: 100%;
+  }
+
+  .conditionActions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btnCircle {
+    width: 28px;
+    height: 28px;
+    padding: 0 !important;
+    border: 1px solid #d9d9d9;
+    border-radius: 50%;
+
+    .anticon {
+      font-size: 12px;
+    }
+  }
+
+  .addConditionBtn {
+    margin-top: 4px;
+  }
+
+  .formRow {
+    margin-bottom: 16px;
+
+    .ant-form-item {
+      margin-bottom: 0;
+    }
+  }
+
+  .formRowWithBtn {
+    display: flex;
+    gap: 8px;
+
+    .ant-form-item {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .newGroupBtn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .removeBlockBtn {
+    margin-top: 8px;
+    padding-left: 0;
+  }
+
+  .addAlertBtn {
+    margin-top: 8px;
+  }
+}

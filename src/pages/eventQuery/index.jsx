@@ -313,6 +313,21 @@ function Index({ roles, tenantDomain }) {
         }
       }
       cpQueryMapRef.current = body || {}
+      for(const key in body){
+        const urlKeyVal=urlState[key]
+        if(urlKeyVal){
+          //url中带了参数，则从url中获取,用于在输入框中回显
+          try{
+            const urlKeyValObj=JSON.parse(urlKeyVal)
+            cpQueryMapRef.current[key].value=urlKeyValObj.value
+            cpQueryMapRef.current[key].operator=urlKeyValObj.operator
+          }catch(error){
+            console.error('解析url中带了参数失败',error)
+          }
+
+        }
+      }
+
       // 从localStorage恢复该事件名称对应的自定义条件
       const savedConditions = localStorage.getItem(`eventQuery_customConditions_${value}`)
       if (savedConditions) {
@@ -871,7 +886,6 @@ function Index({ roles, tenantDomain }) {
                   rangeStart,
                   rangeEnd,
                 } = selectedConditionOpts
-
                 const operatorList = dataTypeOperRef.current[dataType]
                 const selectedOperator = operatorList.find((op) => op.code === operator)
                 const needsValue = selectedOperator?.paramsLength > 0
@@ -1472,6 +1486,9 @@ function Index({ roles, tenantDomain }) {
               setRealParams(dowanParams)
 
               delete params.customCondition
+              conditions.map((item)=>{
+                params[item.key] =JSON.stringify({value:item.value,operator:item.operator})
+              })
               setUrlState(params)
               // setRiskDomain(params?.riskDomain || '')
               // const newurl= location.origin + location.pathname + '?' +stringify({ ...params });

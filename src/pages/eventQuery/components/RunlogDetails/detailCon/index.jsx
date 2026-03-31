@@ -1,4 +1,5 @@
 import { getDependChildren } from '@/services/event-query'
+import { logBacktrace } from '@/services/script'
 import {
   DownOutlined,
   CaretDownOutlined,
@@ -9,7 +10,7 @@ import {
   MenuFoldOutlined,
   DoubleLeftOutlined,
 } from '@ant-design/icons'
-import { Switch, Tooltip, Tree, message } from 'antd'
+import { Switch, Tooltip, Tree, message, Input, Empty, Spin } from 'antd'
 import { debounce, throttle } from 'lodash-es'
 import React, {
   forwardRef,
@@ -22,9 +23,16 @@ import React, {
 } from 'react'
 import './index.scss'
 import ChatContent from '../../AI-chat/index'
+import { isCanOption } from '@/components/AuthWrapper'
+
+// 仅整段为「特征[名]」「属性[名]」的节点才视为特征/属性脚本节点（排除「属性一键补齐」等文案中含关键词的情况）
+const FEATURE_OR_ATTRIBUTE_NODE_LOG_PREFIX = /^(特征|属性)\[[^\]]+\]$/
 
 export default function logDetail(props) {
-  const { logDetail = [], collapseLimit, attributeAndFeature, showChat } = props || {}
+  const { logDetail = [], collapseLimit, attributeAndFeature, showChat, roles = [], isSyncTraceLogger } = props || {}
+  const searchParams = new URL(location.href).searchParams
+  const eventIdFromUrl = searchParams.get('eventId') || ''
+  const canViewLogBacktrace = isCanOption(roles, ['P00000070'])
   // console.log('值数据', attributeAndFeature)
   const [allLayerToOneLayerMap, setAllLayerToOneLayerMap] = useState({}) //所有层级元素平铺一层，记录每个元素的父元素 {'10接入请求':{parentKey:'1正式引擎'}}
   const targetElementRef = useRef(null)
@@ -150,9 +158,109 @@ export default function logDetail(props) {
       const anChorStr = calculateAnChorStr(item.data.logPrefix)
       const isUpLimit = checkSize(item.data.traceLoggerData.join(','))
       const isHasChild = item.nodes && item.nodes.length != 0
+      const isBacktraceNode = FEATURE_OR_ATTRIBUTE_NODE_LOG_PREFIX.test(item.data.logPrefix)
 
       const [isChildContentExpand, setIsChildContentExpand] = useState(true) //控制子节点的内容
       const [isContentExpand, setIsContentExpand] = useState(isUpLimit) //控制当前节点内容
+      const [backtraceOpen, setBacktraceOpen] = useState(false)
+      const [backtraceLoading, setBacktraceLoading] = useState(false)
+      const [backtraceLocalVariables, setBacktraceLocalVariables] = useState([])
+      const [backtraceTraceLog, setBacktraceTraceLog] = useState([])
+      const [backtraceError, setBacktraceError] = useState('')
+      const [backtraceKeyword, setBacktraceKeyword] = useState('')
+
+      const getConfigNo = (logPrefix = '') => {
+        const match = logPrefix.match(/\[([^\]]+)\]/)
+        return match?.[1]?.trim() || ''
+      }
+
+      const getScriptSceneType = (logPrefix = '') => {
+        if (logPrefix.includes('特征')) return 'Feature'
+        if (logPrefix.includes('属性')) return 'Attribute'
+        return ''
+      }
+
+      const getBacktraceTableData = () => {
+        const tableData = []
+          ; (backtraceLocalVariables || []).forEach((scope, scopeIndex) => {
+            if (scope && typeof scope === 'object') {
+              Object.keys(scope).forEach((key) => {
+                const info = scope[key]
+                tableData.push({
+                  key: `${scopeIndex}_${key}`,
+                  name: key,
+                  type: info?.typeName || '',
+                  value:
+                    typeof info?.value === 'object'
+                      ? JSON.stringify(info?.value)
+                      : String(info?.value ?? ''),
+                })
+              })
+            }
+          })
+        return tableData
+      }
+
+      const getFilteredBacktraceTableData = () => {
+        const tableData = getBacktraceTableData()
+        if (!backtraceKeyword) return tableData
+        const lowerKeyword = backtraceKeyword.toLowerCase()
+        return tableData.filter(
+          (row) =>
+            (row.name && row.name.toLowerCase().includes(lowerKeyword)) ||
+            (row.type && row.type.toLowerCase().includes(lowerKeyword)) ||
+            (row.value && row.value.toLowerCase().includes(lowerKeyword))
+        )
+      }
+
+      const handleLogBacktraceClick = async (e) => {
+        e.stopPropagation()
+        const nextOpen = !backtraceOpen
+        setBacktraceOpen(nextOpen)
+        if (!nextOpen) return
+
+        const logPrefixKey = (item.data.logPrefix || '').trim()
+        const configNo = getConfigNo(logPrefixKey)
+        const scriptSceneType = getScriptSceneType(logPrefixKey)
+
+        if (!configNo || !scriptSceneType || !eventIdFromUrl || !logPrefixKey) {
+          setBacktraceError('日志回溯参数不完整，无法发起请求')
+          setBacktraceLocalVariables([])
+          setBacktraceTraceLog([])
+          return
+        }
+
+        try {
+          setBacktraceLoading(true)
+          setBacktraceError('')
+          setBacktraceKeyword('')
+          setBacktraceLocalVariables([])
+          setBacktraceTraceLog([])
+          const { code, message: msg, body, data } = await logBacktrace({
+            configNo,
+            eventId: eventIdFromUrl,
+            scriptSceneType,
+            isSyncTraceLogger,
+            testPlatform: 'CTRIP',
+            logPrefixKey,
+          })
+          const result = data || body || {}
+          if (String(code) === '0') {
+            setBacktraceLocalVariables(result.localVariables || [])
+            setBacktraceTraceLog(Array.isArray(result.traceLog) ? result.traceLog : [])
+          } else {
+            setBacktraceLocalVariables([])
+            setBacktraceTraceLog([])
+            setBacktraceError(msg || '日志回溯请求失败')
+          }
+        } catch (error) {
+          setBacktraceLocalVariables([])
+          setBacktraceTraceLog([])
+          setBacktraceError(error?.message || '日志回溯请求失败')
+        } finally {
+          setBacktraceLoading(false)
+        }
+      }
 
       useEffect(() => {
         // console.log('currentKey',currentKey)
@@ -167,8 +275,8 @@ export default function logDetail(props) {
         // 请求子节点信息
         let innerHtml
         const { eventPoint, logPrefix, traceLoggerData } = nodeInfo
-        // 只有特征和属性，才需要展示toolTip子节点，其余不展示
-        const isShowTip = /特征|属性/.test(logPrefix)
+        // 仅「特征[x]」「属性[x]」格式才展示子节点 tooltip，与日志回溯节点判定一致
+        const isShowTip = FEATURE_OR_ATTRIBUTE_NODE_LOG_PREFIX.test(logPrefix)
         if (isShowTip) {
           const versionPattern = /version\s*:\s*(.*)/i
           const version = traceLoggerData[0].match(versionPattern)[1].trim() //提取version
@@ -270,9 +378,9 @@ export default function logDetail(props) {
         }, 100)
       }
 
-      let renderedItems = useMemo(() => {
-        return (
-          <div key={currentKey} id={currentKey} className="timeLineCon">
+      return (
+        <div>
+          <div id={currentKey} className="timeLineCon">
             <div
               className="timeTop"
               onClick={() => {
@@ -321,6 +429,13 @@ export default function logDetail(props) {
               <span className="logPre">{item.data.createdAt + ' - ' + item.data.committedAt}</span>
 
               <div className="btn-container">
+                {isBacktraceNode && canViewLogBacktrace && (
+                  <div
+                    className="contentCollapse"
+                    onClick={handleLogBacktraceClick}>
+                    [日志回溯]
+                  </div>
+                )}
                 {isHasChild && (
                   <div
                     className="contentCollapse"
@@ -374,6 +489,82 @@ export default function logDetail(props) {
                 {item.data.traceLoggerData &&
                   isContentExpand &&
                   renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+                {isBacktraceNode && canViewLogBacktrace && backtraceOpen && (
+                  <div className="log-backtrace-panel">
+                    <Spin spinning={backtraceLoading} tip="加载回溯数据中...">
+                      {backtraceError ? (
+                        <div className="log-backtrace-panel__body">
+                          <div className="log-backtrace-panel__status log-backtrace-panel__status--error">
+                            {backtraceError}
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <>
+                            <div className="log-backtrace-panel__title">Trace 日志</div>
+                            <div className="log-backtrace-panel__body log-backtrace-panel__body--trace">
+                              {backtraceTraceLog.length > 0 ? (
+                                <div className="log-backtrace-panel__trace-lines">
+                                  {backtraceTraceLog.map((line, idx) => (
+                                    <div key={idx} className="log-backtrace-panel__trace-line">
+                                      {line}
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <Empty
+                                  className="log-backtrace-panel__empty"
+                                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                  imageStyle={{ height: 26 }}
+                                  description="无 trace 日志"
+                                />
+                              )}
+                            </div>
+                          </>
+                          <div className="log-backtrace-panel__title">本地变量回溯</div>
+                          <div className="log-backtrace-panel__body">
+                            {!backtraceLoading && (
+                              <Input.Search
+                                className="log-backtrace-panel__search"
+                                placeholder="搜索变量名、类型或值"
+                                allowClear
+                                value={backtraceKeyword}
+                                onChange={(e) => setBacktraceKeyword(e.target.value)}
+                              />
+                            )}
+                            {!backtraceLoading && getFilteredBacktraceTableData().length === 0 ? (
+                              <Empty
+                                className="log-backtrace-panel__empty"
+                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                imageStyle={{ height: 26 }}
+                                description="无本地变量"
+                              />
+                            ) : !backtraceLoading ? (
+                              <table className="log-backtrace-panel__table">
+                                <thead>
+                                  <tr>
+                                    <th>变量名</th>
+                                    <th>值</th>
+                                    <th>类型</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {getFilteredBacktraceTableData().map((row) => (
+                                    <tr key={row.key}>
+                                      <td>{row.name}</td>
+                                      <td>{row.value}</td>
+                                      <td>{row.type}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : null}
+                          </div>
+                        </>
+                      )}
+                    </Spin>
+                  </div>
+                )}
                 {isHasChild && isChildContentExpand && (
                   <LogDetailList
                     nodes={item.nodes}
@@ -390,10 +581,8 @@ export default function logDetail(props) {
               </div>
             </div>
           </div>
-        )
-      }, [parentExpandState, isChildContentExpand, isContentExpand])
-
-      return <div>{renderedItems}</div>
+        </div>
+      )
     },
     (prevProps, nextProps) => {
       // 核心比较逻辑：仅当 parentExpandState 变化时触发
@@ -580,7 +769,7 @@ export default function logDetail(props) {
           </TreeNode>
         )
       }
-      return <TreeNode {...item} />
+      return <TreeNode {...item} key={item.key} />
     })
 
   const DetailLog = React.memo(({ logDetail, onNodeClick, getExpandedKeys }) => {
@@ -617,28 +806,19 @@ export default function logDetail(props) {
             minHeight: 280,
           }}>
           <div>
-            {logDetail?.map((item, index) => {
-              const renderFirstItem = useMemo(() => {
-                //第一层
-                return (
-                  <>
-                    <LogDetailItem
-                      item={item}
-                      key={item.dataIndex + item.data.logPrefix}
-                      parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
-                      onNodeClick={onNodeClick}
-                      getExpandedKeys={getExpandedKeys}
-                      firstLayerExpand={firstLayerExpand}
-                      setFirstLayerExpand={setFirstLayerExpand}
-                      isGlobalSwitch={isGlobalSwitch}
-                      setIsGlobalSwitch={setIsGlobalSwitch}
-                    />
-                  </>
-                )
-              }, [firstLayerExpand[item.dataIndex + item.data.logPrefix]])
-
-              return <div>{renderFirstItem}</div>
-            })}
+            {logDetail?.map((item) => (
+              <LogDetailItem
+                key={item.dataIndex + item.data.logPrefix}
+                item={item}
+                parentExpandState={firstLayerExpand[item.dataIndex + item.data.logPrefix]}
+                onNodeClick={onNodeClick}
+                getExpandedKeys={getExpandedKeys}
+                firstLayerExpand={firstLayerExpand}
+                setFirstLayerExpand={setFirstLayerExpand}
+                isGlobalSwitch={isGlobalSwitch}
+                setIsGlobalSwitch={setIsGlobalSwitch}
+              />
+            ))}
           </div>
         </div>
         {/* {showChat && <ChatContent />} */}

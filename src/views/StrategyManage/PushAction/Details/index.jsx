@@ -166,10 +166,10 @@ const Details = (props) => {
                   allowClear
                   //mode="multiple"
                   disabled={type === 'edit'}
-                  // onChange={async(value)=>{
-                  //   const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
-                  //   setScenes({list,map})
-                  // }}
+                  onChange={async(value)=>{
+                    const { list,map} = await getAllScenesForCPS({epNos:[value],enabled: true,})
+                    setScenes({list,map})
+                  }}
                 >
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
@@ -181,11 +181,12 @@ const Details = (props) => {
                 </Select>
               </FormItem>
             </Col>
-            {/* <Col span={24}>
+            <Col span={24}>
+            {/* 放开场景，在CP点下选择场景，需求策略平台升级V2.1 */}
             <FormItem
                 label="场景:"
-                name="sceneCodes"
-                rules={[{ required: true, message: '请选择接入点' }]}>
+                name="scenes"
+                >
                 <Select
                   placeholder="请选择场景"
                   showSearch
@@ -196,7 +197,7 @@ const Details = (props) => {
                   >
                 </Select>
               </FormItem>
-            </Col> */}
+            </Col>
             <Col span={24}>
               <FormItem label="Action规则名称:" name="actionNo">
                 <Input placeholder="请输入" defaultValue="系统自动生成" disabled />
