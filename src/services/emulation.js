@@ -13,9 +13,10 @@ export function getSimReport(data) {
 
 //仿真深度规则
 export function getSimEventDetail(data) {
-    let url = `nse-sim/sim/getAuditPath?eventId=${data.eventId}`
-    return get({
-      url,
-    })
+  let url = `sim/getAuditPath?eventId=${data.eventId}`
+  return get({
+    url,
+    urlType: 'default',
+  })
 }
   
