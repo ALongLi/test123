@@ -368,18 +368,18 @@ class List extends MyBasePage {
     }
 
     //C端特有判断
-    if (isctrip) {
-      if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
-        //异步规则必须跳过旁路(计算规则除外)
-        title.push('观察规则，请选择跳过旁路')
-      }
-      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
-        title.push('正式规则，不可跳过旁路')
-      }
-      if (haveComputeRule && selectedBypPass == '5') {
-        title.push('计算规则，不可跳过旁路')
-      }
-    }
+    // if (isctrip) {
+    //   if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
+    //     //异步规则必须跳过旁路(计算规则除外)
+    //     title.push('观察规则，请选择跳过旁路')
+    //   }
+    //   if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
+    //     title.push('正式规则，不可跳过旁路')
+    //   }
+    //   if (haveComputeRule && selectedBypPass == '5') {
+    //     title.push('计算规则，不可跳过旁路')
+    //   }
+    // }
 
     if (title.length > 0) {
       WarningView({
