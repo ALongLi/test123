@@ -729,7 +729,7 @@ const Details = (props) => {
                 key: '4',
                 children: (
                   <div>
-                    <Comparison name="decisionConsistencyConfigs" form={form} />
+                    <Comparison name="decisionConsistencyConfigs" form={form} mode='edit' />
                   </div>
                 ),
               },
