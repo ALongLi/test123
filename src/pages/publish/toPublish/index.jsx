@@ -45,7 +45,6 @@ import { uploadFileWithUrl, batchUploadFile } from '@/utils/file'
 import { canSkipBypass } from '@/services/publish/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
-import { async } from '@antv/x6/lib/registry/marker/async'
 import { getTenants } from '@/services/common'
 import * as clogging from '@/utils/clogging'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
@@ -406,7 +405,13 @@ class Index extends MyBasePage {
     //
     this['releaseVerifyRemark'] = ''
   }
-  getDefaultBypassPass = async (shoppingCartIds = []) => {
+  getDefaultBypassPass = async (shoppingCartIds = [], publishType) => {
+    if (publishType == '1') {
+      return {
+        canSkipCurrentBypass: true,
+        selectedBypPass: '3',
+      }
+    }
     try {
       const { body } = await canSkipBypass(shoppingCartIds)
       return {
@@ -764,6 +769,9 @@ class Index extends MyBasePage {
   }
 
   onCreate = async () => {
+    const {
+      publishRedux: { publishType },
+    } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
     let isctrip = false,
       isqunar = false,
@@ -859,7 +867,7 @@ class Index extends MyBasePage {
       (newCartList?.length > 0 &&
         newCartList?.every((item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false))
     const shoppingCartIds = newCartList?.map((item) => item?.id).filter(Boolean) || []
-    const { selectedBypPass, canSkipCurrentBypass } = await this.getDefaultBypassPass(shoppingCartIds)
+    const { selectedBypPass, canSkipCurrentBypass } = await this.getDefaultBypassPass(shoppingCartIds, publishType)
 
     this.setState({
       shoppingCart: newCartList,
