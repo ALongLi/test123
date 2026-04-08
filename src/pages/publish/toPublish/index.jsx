@@ -897,6 +897,9 @@ class Index extends MyBasePage {
   checkPlatform() {
     console.log('thisstate---', this.state)
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
     console.log('🚀 ~ Index ~ checkPlatform ~ shoppingCart:', shoppingCart)
     let isctrip = false,
       isqunar = false,
@@ -934,17 +937,18 @@ class Index extends MyBasePage {
     if (isctrip == false && isqunar && selectedBypPass != '5') {
       title.push('只有Q端策略，请选择跳过旁路')
     }
-    // if (isctrip) {
-    //   if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
-    //     title.push('观察规则，请选择跳过旁路')
-    //   }
-    //   if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
-    //     title.push('正式规则，不可跳过旁路')
-    //   }
-    //   if (haveComputeRule && selectedBypPass == '5') {
-    //     title.push('计算规则，不可跳过旁路')
-    //   }
-    // }
+    //C端特有判断（决策引擎保留，NSE 使用 canSkipBypass 接口校验不需要）
+    if (publishType == '1' && isctrip) {
+      if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
+        title.push('观察规则，请选择跳过旁路')
+      }
+      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
+        title.push('正式规则，不可跳过旁路')
+      }
+      if (haveComputeRule && selectedBypPass == '5') {
+        title.push('计算规则，不可跳过旁路')
+      }
+    }
 
     if (title.length > 0) {
       WarningView({

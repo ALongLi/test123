@@ -457,6 +457,9 @@ class List extends MyBasePage {
   checkPlatform() {
     const { selectedRowKeys } = this.ProTableRef.current.state
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
       isqunar = false,
@@ -493,19 +496,19 @@ class List extends MyBasePage {
       title.push(`一个${this.pageTitle}只允许发布同一团队的规则，不允许跨团队`)
     }
 
-    //C端特有判断
-    // if (isctrip) {
-    //   if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
-    //     //异步规则必须跳过旁路(计算规则除外)
-    //     title.push('观察规则，请选择跳过旁路')
-    //   }
-    //   if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
-    //     title.push('正式规则，不可跳过旁路')
-    //   }
-    //   if (haveComputeRule && selectedBypPass == '5') {
-    //     title.push('计算规则，不可跳过旁路')
-    //   }
-    // }
+    //C端特有判断（决策引擎保留，NSE 使用 canSkipBypass 接口校验不需要）
+    if (publishType == '1' && isctrip) {
+      if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
+        //异步规则必须跳过旁路(计算规则除外)
+        title.push('观察规则，请选择跳过旁路')
+      }
+      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
+        title.push('正式规则，不可跳过旁路')
+      }
+      if (haveComputeRule && selectedBypPass == '5') {
+        title.push('计算规则，不可跳过旁路')
+      }
+    }
 
     if (title.length > 0) {
       WarningView({
