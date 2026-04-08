@@ -207,8 +207,10 @@ function Comparison(props) {
                                                 onChange={(value) => {
                                                     if (!!value) {
                                                         form.setFieldValue([name, index, 'sourceRegion'], 'CTRIP')
+                                                        form.setFieldValue([name, index, 'targetRegion'], 'CTRIP')
                                                     } else {
                                                         form.setFieldValue([name, index, 'sourceRegion'], '')
+                                                        form.setFieldValue([name, index, 'targetRegion'], '')
                                                     }
                                                 }}
                                             />
@@ -232,6 +234,10 @@ function Comparison(props) {
                                                 style={{ width: 80 }}
                                                 disabled={row.sourceChannel === 'old'}
                                                 options={webSite.list}
+                                                onChange={(value) => {
+                                                    //targetRegion 跟着 sourceRegion 走
+                                                    form.setFieldValue([name, index, 'targetRegion'], value)
+                                                }}
                                             />
                                         </Form.Item>
                                     },
