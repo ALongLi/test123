@@ -5,7 +5,7 @@ import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } fr
 import { EditableProTable } from '@ant-design/pro-table'
 import ProTable from '@ant-design/pro-table'
 
-import { saveConfig, getConfigById,getConfigHistoryById, historyList } from '@/services/graph-config'
+import { saveConfig, getConfigById,getConfigHistoryById,getGraphServiceEnum, historyList } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 import { v4 as uuidv4 } from 'uuid'
 import debounce from 'lodash/debounce'
@@ -61,6 +61,17 @@ function Detail({ goto, query }) {
 
   // 有效期设置相关状态
   const [isShowValidDay, setIsShowValidDay] = useState(false)
+
+  // 图类型枚举
+  const [graphTypeOptions, setGraphTypeOptions] = useState([])
+
+  useEffect(() => {
+    getGraphServiceEnum().then((res) => {
+      if (res.code === '0' && Array.isArray(res.body)) {
+        setGraphTypeOptions(res.body)
+      }
+    })
+  }, [])
 
   // 有效期类型枚举
   const validTypeEnum = {
@@ -144,6 +155,7 @@ function Detail({ goto, query }) {
           configId: detail.configId?.configId || '',
           desc: detail.desc || '',
           remark: detail.remark || '',
+          graphType: detail.graphType || '',
           evictionPolicy: snapshot.evictionPolicy || '',
           ttlDay: snapshot.ttlDay || 0,
           vertices: sortedConfigData,
@@ -477,6 +489,16 @@ function Detail({ goto, query }) {
         }}>
         <Card title="基础信息">
           <Row>
+            <Col span={24}>
+              <ProFormSelect
+                name="graphType"
+                label="图类型"
+                placeholder="请选择图类型"
+                options={graphTypeOptions}
+                rules={[{ required: true, message: '请选择图类型' }]}
+              />
+            </Col>
+
             <Col span={24}>
               <ProFormText
                 name="configId"
