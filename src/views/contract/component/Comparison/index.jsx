@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { MinusCircleOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Modal, Table, Space, message, Tabs,Tooltip } from 'antd'
+import { Button, Form, Input, Select, Modal, Table, Space, message, Tabs, Tooltip } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import { generateUUID, generateNoPrefix } from '@/utils'
 import { decisionConsistencyEnum, getHiveTable, generateSql } from '@/services/business-contract/bizScene'
@@ -100,6 +100,12 @@ function Comparison(props) {
             closeSqlModal()
             return
         }
+        if (mode === 'view') {
+            //查看状态，直接关闭
+            closeSqlModal()
+            return
+        }
+        
         const draft = sqlPreviewDraftRef.current
         form.setFieldValue([name, sqlPreviewRowIndex, 'diffSql'], draft.diffSql ?? '')
         form.setFieldValue([name, sqlPreviewRowIndex, 'sourceTableSql'], draft.sourceTableSql ?? '')
@@ -133,8 +139,8 @@ function Comparison(props) {
         getEnum()
     }, [])
     useEffect(() => {
-        if(enumList.length == 0 || decisionCompareList.length == 0) return
-        decisionCompareList.forEach(async(row, index) => {
+        if (enumList.length == 0 || decisionCompareList.length == 0) return
+        decisionCompareList.forEach(async (row, index) => {
             //新引擎直接用枚举值
             if (row.sourceRegion === 'CTRIP' && row.targetChannel == 'nse') {
                 form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
@@ -142,7 +148,7 @@ function Comparison(props) {
             if (row.sourceRegion === 'TRIP' && row.targetChannel == 'nse') {
                 form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
             }
-            if(row.targetChannel == 'old'){
+            if (row.targetChannel == 'old') {
                 //旧引擎还需要调接口
                 const res = await getHiveTable({ eventPoint: row.targetEpNo, region: 'SHA', source: row.targetChannel })
                 if (res.code === '0') {
@@ -156,7 +162,7 @@ function Comparison(props) {
                 }
             }
         })
-    }, [decisionCompareList.length,enumList.length])
+    }, [decisionCompareList.length, enumList.length])
 
     return (
         <>
@@ -201,8 +207,10 @@ function Comparison(props) {
                                                 onChange={(value) => {
                                                     if (!!value) {
                                                         form.setFieldValue([name, index, 'sourceRegion'], 'CTRIP')
+                                                        form.setFieldValue([name, index, 'targetRegion'], 'CTRIP')
                                                     } else {
                                                         form.setFieldValue([name, index, 'sourceRegion'], '')
+                                                        form.setFieldValue([name, index, 'targetRegion'], '')
                                                     }
                                                 }}
                                             />
@@ -226,6 +234,10 @@ function Comparison(props) {
                                                 style={{ width: 80 }}
                                                 disabled={row.sourceChannel === 'old'}
                                                 options={webSite.list}
+                                                onChange={(value) => {
+                                                    //targetRegion 跟着 sourceRegion 走
+                                                    form.setFieldValue([name, index, 'targetRegion'], value)
+                                                }}
                                             />
                                         </Form.Item>
                                     },
@@ -400,6 +412,12 @@ function Comparison(props) {
                                                     allowClear
                                                     style={{ width: 120 }}
                                                     options={enumList.compareTypeEnums}
+                                                    onChange={(value) => {
+                                                        if (value == 'not_in') {
+                                                            form.setFieldValue([name, index, 'targetField'], '')
+                                                            form.setFieldValue([name, index, 'targetPath'], '')
+                                                        }
+                                                    }}
                                                 />
                                             </Form.Item>
                                         )
@@ -411,7 +429,7 @@ function Comparison(props) {
                                     width: 240,
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
-                                        const show = row.comparisonLogic == 'not_in'
+                                        const show = row.compareType == 'not_in'
                                         if (show) return null
 
                                         //const tableKey = row.compareTableName
@@ -437,7 +455,7 @@ function Comparison(props) {
                                                     // }}
                                                     />
                                                 </Form.Item>
-                                                <Form.Item name={[index, 'comparisonGetValue_right']} style={{ marginBottom: 0 }}>
+                                                <Form.Item name={[index, 'targetPath']} style={{ marginBottom: 0 }}>
                                                     <Input placeholder="请输入" style={{ width: 120 }} />
                                                 </Form.Item>
                                             </Space.Compact>
@@ -564,43 +582,32 @@ function Comparison(props) {
                                     width: 80,
                                     fixed: 'right',
                                     render: (_, __, index) => {
-                                        if (mode === 'view') {
-                                            return null
+                                        const elem = [<Button type="link" onClick={async () => {
+                                            const decisionConsistencyConfig = decisionCompareList[index]
+                                            const nextPreview = {
+                                                code: '0',
+                                                diffSql: decisionConsistencyConfig.diffSql || '',
+                                                sourceTableSql: decisionConsistencyConfig.sourceTableSql || '',
+                                                targetTableSql: decisionConsistencyConfig.targetTableSql || '',
+
+                                            }
+                                            setSqlPreviewRowIndex(index)
+                                            sqlPreviewDraftRef.current = nextPreview
+                                            setSqlPreview(nextPreview)
+                                            setSqlModalOpen(true)
+                                        }}> SQL预览</Button>]
+                                        if (mode === 'edit') {
+                                            elem.push(...[
+                                                <Button
+                                                    type="link"
+                                                    danger
+                                                    icon={<DeleteOutlined />}
+                                                    onClick={() => remove(index)}
+                                                >
+                                                    删除
+                                                </Button>])
                                         }
-                                        return <> <Button
-                                            type="link"
-                                            danger
-                                            icon={<DeleteOutlined />}
-                                            onClick={() => remove(index)}
-                                        >
-                                            删除
-                                        </Button>
-                                            <Button type="link" onClick={async () => {
-                                                const value = form.getFieldsValue()
-                                                const decisionConsistencyConfig = decisionCompareList[index]
-                                                const res = await generateSql({
-                                                    contractNo: value.configNo,
-                                                    epNo: value.epNo,
-                                                    decisionConsistencyConfig,
-                                                })
-                                                if (res.code === '0') {
-                                                    setSqlPreviewRowIndex(index)
-                                                    //优先使用foram中存储的SQL，没有则使用后端返回的SQL
-                                                    const nextPreview = {
-                                                        code: '0',
-                                                        diffSql:decisionConsistencyConfig.diffSql || res.body?.diffSql || '',
-                                                        sourceTableSql:decisionConsistencyConfig.sourceTableSql || res.body?.sourceTableSql || '',
-                                                        targetTableSql:decisionConsistencyConfig.targetTableSql || res.body?.targetTableSql || '',
-                                                    }
-                                                    sqlPreviewDraftRef.current = nextPreview
-                                                    setSqlPreview(nextPreview)
-                                                    setSqlModalOpen(true)
-                                                } else {
-                                                    message.error(res.message)
-                                                }
-                                    
-                                            }}> SQL预览</Button>
-                                        </>
+                                        return elem
                                     },
                                 },
                             ]}
@@ -625,7 +632,7 @@ function Comparison(props) {
                 )}
             </Form.List>
             <Modal
-                title="SQL 预览"
+                title="SQL预览"
                 open={sqlModalOpen}
                 onCancel={closeSqlModal}
                 onOk={handleSqlModalOk}
@@ -635,6 +642,36 @@ function Comparison(props) {
                 style={{ top: 24 }}
                 destroyOnClose
                 styles={{ body: { maxHeight: 'calc(100vh - 120px)', overflow: 'auto' } }}>
+                {
+                    mode === 'edit' ? <Button
+                        type="primary"
+                        onClick={async () => {
+                            const value = form.getFieldsValue()
+                            const decisionConsistencyConfig = decisionCompareList[sqlPreviewRowIndex]
+                            const res = await generateSql({
+                                contractNo: value.configNo,
+                                epNo: value.epNo,
+                                decisionConsistencyConfig,
+                            })
+                            if (res.code === '0') {
+                                //使用后端返回的SQL
+                                const nextPreview = {
+                                    code: '0',
+                                    diffSql: res.body?.diffSql || '',
+                                    sourceTableSql: res.body?.sourceTableSql || '',
+                                    targetTableSql: res.body?.targetTableSql || '',
+                                }
+                                sqlPreviewDraftRef.current = nextPreview
+                                setSqlPreview(nextPreview)
+                            } else {
+                                message.error(res.message)
+                            }
+                        }}
+                    >
+                        生成初始SQL
+                    </Button>
+                        : null}
+
                 <Tabs
                     defaultActiveKey="diff"
                     items={[
