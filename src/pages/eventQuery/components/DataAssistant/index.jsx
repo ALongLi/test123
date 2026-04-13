@@ -92,7 +92,7 @@ const CARD_CONFIG = [
   },
 ]
 
-export default function DataAssistant({ eventId }) {
+export default function DataAssistant({ eventId, tabKey }) {
   const [loading, setLoading] = useState(false)
   const [thinking, setThinking] = useState(false)
   const [answerContent, setAnswerContent] = useState('')
@@ -114,6 +114,7 @@ export default function DataAssistant({ eventId }) {
 
   // 流式输出时滚动外层 #content，始终贴底展示最新内容
   useLayoutEffect(() => {
+    if (tabKey !== 'dataAssistant') return
     scrollContentToBottom()
   }, [answerContent, loading, thinking, scrollContentToBottom])
 
