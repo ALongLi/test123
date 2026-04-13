@@ -5,7 +5,7 @@ import ProForm, { ProFormText, ProFormTextArea, ProFormSelect, ProFormDigit } fr
 import { EditableProTable } from '@ant-design/pro-table'
 import ProTable from '@ant-design/pro-table'
 
-import { saveConfig, getConfigById,getConfigHistoryById, historyList } from '@/services/graph-config'
+import { saveConfig, getConfigById,getConfigHistoryById,getGraphServiceEnum, historyList } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 import { v4 as uuidv4 } from 'uuid'
 import debounce from 'lodash/debounce'
@@ -61,6 +61,25 @@ function Detail({ goto, query }) {
 
   // 有效期设置相关状态
   const [isShowValidDay, setIsShowValidDay] = useState(false)
+
+  // 图类型枚举
+  const [graphTypeOptions, setGraphTypeOptions] = useState([])
+
+  // 监听表单中 graphType 字段的实时值，驱动条件渲染
+  const currentGraphType = Form.useWatch('graphType', form)
+
+  // 是否为 model 类型
+  const isModelType = currentGraphType === 'model'
+
+  useEffect(() => {
+    getGraphServiceEnum().then((res) => {
+      if (res.code === '0' && Array.isArray(res.body)) {
+        // 接口返回 {key, value}，转成 ProFormSelect 需要的 {value, label} 格式
+        // value 存 key（如 'model'），label 显示 value（如 '图分析服务'）
+        setGraphTypeOptions(res.body.map((item) => ({ value: item.key, label: item.value })))
+      }
+    })
+  }, [])
 
   // 有效期类型枚举
   const validTypeEnum = {
@@ -144,6 +163,7 @@ function Detail({ goto, query }) {
           configId: detail.configId?.configId || '',
           desc: detail.desc || '',
           remark: detail.remark || '',
+          graphType: detail.graphType || '',
           evictionPolicy: snapshot.evictionPolicy || '',
           ttlDay: snapshot.ttlDay || 0,
           vertices: sortedConfigData,
@@ -287,6 +307,47 @@ function Detail({ goto, query }) {
     },
   ]
 
+  // model 类型介质配置列（无顶点列）
+  const modelColumns = [
+    {
+      title: '介质名称',
+      dataIndex: 'name',
+      width: 150,
+      formItemProps: () => ({
+        rules: [
+          { required: true, message: '请输入介质名称' },
+          { validator: checkQualified },
+        ],
+      }),
+    },
+    {
+      title: '介质描述',
+      dataIndex: 'desc',
+      width: 200,
+      formItemProps: () => ({
+        rules: [{ required: false }],
+      }),
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 150,
+      render: (text, record, _, action) => {
+        const isEditing = editableKeys.includes(record.id)
+        if (isEditing) return null
+        return [
+          <a
+            key="editable"
+            onClick={() => {
+              action?.startEditable?.(record.id)
+            }}>
+            编辑
+          </a>,
+        ]
+      },
+    },
+  ]
+
   // 团id列的定义
   const clusterColumns = [
     {
@@ -391,58 +452,68 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     await editableForm.validateFields()
-    await sampleForm.validateFields()
 
     if (dataSource.length === 0) {
       message.error('请至少添加一条配置信息')
       return
     }
 
-    // 校验必须有一条介质数据勾选设置为顶点
-    const hasVertex = dataSource.some((item) => item.isVertex === true)
-    if (!hasVertex) {
-      message.error('请至少勾选一条介质数据设置为顶点')
-      return
+    let sortedVertices
+
+    if (isModelType) {
+      // model 类型：无顶点概念，所有介质统一为 ELEMENT
+      sortedVertices = (dataSource || []).map((item) => ({
+        id: uuidv4(),
+        name: item.name,
+        type: 'ELEMENT',
+        desc: item.desc || '',
+      }))
+    } else {
+      await sampleForm.validateFields()
+
+      // 校验必须有一条介质数据勾选设置为顶点
+      const hasVertex = dataSource.some((item) => item.isVertex === true)
+      if (!hasVertex) {
+        message.error('请至少勾选一条介质数据设置为顶点')
+        return
+      }
+
+      // 将 type = 'GROUP' 的顶点数据放在数组第一项
+      const verticesData = (dataSource || []).map((item) => ({
+        id: uuidv4(),
+        name: item.name,
+        type: item.isVertex ? 'GROUP' : 'ELEMENT',
+        desc: item.desc || '',
+      }))
+      sortedVertices = [
+        ...verticesData.filter(item => item.type === 'GROUP'),
+        ...verticesData.filter(item => item.type !== 'GROUP'),
+      ]
     }
 
-    // 构建 draftSnapshot 对象
-    // 将 type = 'GROUP' 的顶点数据放在数组第一项
-    const verticesData = (dataSource || []).map((item) => ({
-      id: uuidv4(),
-      name: item.name,
-      type: item.isVertex ? 'GROUP' : 'ELEMENT',
-      desc: item.desc || '',
-    }))
-    
-    const sortedVertices = [
-      ...verticesData.filter(item => item.type === 'GROUP'),
-      ...verticesData.filter(item => item.type !== 'GROUP')
-    ]
-    
     const draftSnapshot = {
       vertices: sortedVertices,
-      labels: (sampleDataSource || []).map((item) => ({
+      status: true,
+    }
+
+    if (!isModelType) {
+      draftSnapshot.labels = (sampleDataSource || []).map((item) => ({
         id: uuidv4(),
         name: item.name || '',
         desc: item.desc || '',
-      })),
-      status: true,
-      evictionPolicy: values.evictionPolicy || '',
-      
-    }
-
-    // 根据有效期类型决定是否添加相关字段
-    if (values.evictionPolicy === 'CUSTOMIZE') {
-      // 自定义有效期时，添加 ttlDay
-      draftSnapshot.ttlDay = values.ttlDay || 0
+      }))
+      draftSnapshot.evictionPolicy = values.evictionPolicy || ''
+      if (values.evictionPolicy === 'CUSTOMIZE') {
+        draftSnapshot.ttlDay = values.ttlDay || 0
+      }
     }
 
     const params = {
-      
       version: type === 'edit' ? (details?.onlineId?.version || version || 0) : 0,
       configId: {
         configId: values.configId,
       },
+      graphType: values.graphType || '',
       draftSnapshot,
       desc: values.desc || '',
       remark: values.remark || '',
@@ -477,6 +548,16 @@ function Detail({ goto, query }) {
         }}>
         <Card title="基础信息">
           <Row>
+            <Col span={24}>
+              <ProFormSelect
+                name="graphType"
+                label="图类型"
+                placeholder="请选择图类型"
+                options={graphTypeOptions}
+                rules={[{ required: true, message: '请选择图类型' }]}
+              />
+            </Col>
+
             <Col span={24}>
               <ProFormText
                 name="configId"
@@ -523,13 +604,12 @@ function Detail({ goto, query }) {
                 }}>
                 <EditableProTable
                   rowKey="id"
-                  columns={columns}
+                  columns={isModelType ? modelColumns : columns}
                   value={dataSource}
                   onChange={setDataSource}
                   recordCreatorProps={{
                     position: 'bottom',
                     newRecordType: 'dataSource',
-                    // 新增行：默认进入编辑态（EditableProTable 默认行为）
                     record: () => ({ id: uuidv4(), isVertex: false, isOriginal: false }),
                     creatorButtonText: '添加一行配置',
                   }}
@@ -540,8 +620,7 @@ function Detail({ goto, query }) {
                     onChange: setEditableRowKeys,
                     onCancel: handleCancel,
                     onValuesChange: (record, recordList) => {
-                      // 若本次修改的是 isVertex，则强制单选
-                      if (record && Object.prototype.hasOwnProperty.call(record, 'isVertex')) {
+                      if (!isModelType && record && Object.prototype.hasOwnProperty.call(record, 'isVertex')) {
                         const normalizedList = normalizeVertexSelection(
                           recordList,
                           record?.id,
@@ -550,16 +629,12 @@ function Detail({ goto, query }) {
                         syncVerticesToForms(normalizedList)
                         return
                       }
-                      // 这里保持 boolean 类型，提交时统一转换
                       syncVerticesToForms(recordList)
                     },
                     actionRender: (row) => {
-                      // 编辑态：只显示“删除”，不显示保存/取消
-                      // 如果配置已发布上线，原始数据不可删除
-                      if (isPublished && row?.isOriginal) {
+                      if (!isModelType && isPublished && row?.isOriginal) {
                         return []
                       }
-                      
                       return [
                         <a
                           key="delete"
@@ -577,27 +652,28 @@ function Detail({ goto, query }) {
               </FormItem>
             </Col>
 
-            <Col span={24}>
-              <FormItem
-                label="团id"
-                name="cluster"
-                {...customLayout}
-                wrapperCol={{
-                  span: 20,
-                }}>
-                <Table
-                  columns={clusterColumns}
-                  dataSource={[clusterData]}
-                  pagination={false}
-                  rowKey="clusterName"
-                />
-              </FormItem>
-            </Col>
-            
+            {!isModelType && (
+              <Col span={24}>
+                <FormItem
+                  label="团id"
+                  name="cluster"
+                  {...customLayout}
+                  wrapperCol={{
+                    span: 20,
+                  }}>
+                  <Table
+                    columns={clusterColumns}
+                    dataSource={[clusterData]}
+                    pagination={false}
+                    rowKey="clusterName"
+                  />
+                </FormItem>
+              </Col>
+            )}
           </Row>
         </Card>
 
-        <Card title="样本信息">
+        {!isModelType && <Card title="样本信息">
           <Row>
             <Col span={24}>
               <FormItem
@@ -655,8 +731,8 @@ function Detail({ goto, query }) {
               </FormItem>
             </Col>
           </Row>
-        </Card>
-        <Card title="有效期设置">
+        </Card>}
+        {!isModelType && <Card title="有效期设置">
           <Row>
             <Col span={24}>
               <ProFormSelect
@@ -687,7 +763,7 @@ function Detail({ goto, query }) {
               </>
             )}
           </Row>
-        </Card>
+        </Card>}
         {type === 'edit' && (
           <Card>
             <Row>

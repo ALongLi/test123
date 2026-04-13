@@ -432,7 +432,19 @@ export default function Index(props) {
           labelWidth: '150',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-         
+            if (isCanOption(roles, ['M00000134'])) {
+              arr.push(
+                <Button
+                  key="add"
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={() => {
+                    window.open('/graph-config-service/definition/details?type=add')
+                  }}>
+                  新增
+                </Button>
+              )
+            }
             return arr
           },
         }}
@@ -446,15 +458,6 @@ export default function Index(props) {
           let arr = []
           if (isCanOption(roles, ['M00000134'])) {
             arr.push(
-              <Button
-                key="add"
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => {
-                  window.open('/graph-config-service/definition/details?type=add')
-                }}>
-                新增
-              </Button>,
               <Button key="show" 
                 disabled={selectedRowKeys.length === 0} 
                 onClick={handleOnline}
@@ -462,10 +465,10 @@ export default function Index(props) {
                 启用
               </Button>,
               <Button 
-                key="out" 
+                key="out"
+                danger
                 disabled={selectedRowKeys.length === 0} 
                 onClick={handleOffline}
-                style={{ backgroundColor: '#ff4d4f', color: '#fff', borderColor: '#ff4d4f' }}
                 >
                 禁用
               </Button>
@@ -474,10 +477,10 @@ export default function Index(props) {
           if (isCanOption(roles, ['M00000134'])) {
             arr.push(
               <Button 
-                key="del" 
+                key="del"
+                danger
                 disabled={selectedRowKeys.length === 0} 
                 onClick={onDelete}
-                style={{ backgroundColor: '#fff', color: '#ff4d4f', borderColor: '#ff4d4f' }}
                 >
                 批量删除
               </Button>
