@@ -19,6 +19,41 @@ import NewAndOr from '@/components/NewAndOr'
 import { getCompletionRuleDetail } from '@/services/rule-completion'
 import { useAsyncEffect } from 'ahooks'
 
+const EXECUTE_PLATFORM_LABEL = {
+  SIMULATION: '仿真平台',
+  NSE: 'nse',
+}
+
+const VALID_UNIT_LABEL = { HOUR: '时', DAY: '天', MONTH: '月' }
+const COMPACT_TO_VALID_UNIT = { hour: 'HOUR', day: 'DAY', month: 'MONTH' }
+
+function displayValidTimeExpr(expr, fallbackValidHours) {
+  if (expr != null && expr !== '') {
+    if (typeof expr === 'object' && expr.duration != null && expr.unit && VALID_UNIT_LABEL[expr.unit]) {
+      return `${expr.duration} ${VALID_UNIT_LABEL[expr.unit]}`
+    }
+    if (typeof expr === 'string') {
+      const s = expr.trim()
+      const m = s.match(/^(\d+)(hour|day|month)$/i)
+      if (m) {
+        const d = m[1]
+        const u = COMPACT_TO_VALID_UNIT[m[2].toLowerCase()]
+        if (u && VALID_UNIT_LABEL[u]) return `${d} ${VALID_UNIT_LABEL[u]}`
+      }
+      try {
+        const o = JSON.parse(s)
+        if (o?.duration != null && o?.unit && VALID_UNIT_LABEL[o.unit]) {
+          return `${o.duration} ${VALID_UNIT_LABEL[o.unit]}`
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  if (fallbackValidHours != null) return `${fallbackValidHours} 小时`
+  return '-'
+}
+
 const Details = (props) => {
   const {
     query: { ruleNo, ruleVersion },
@@ -105,6 +140,20 @@ const Details = (props) => {
             {
               title: '备注',
               dataIndex: 'remark',
+            },
+            {
+              title: '执行平台',
+              dataIndex: 'executePlatform',
+              render: (_, entity) =>
+                EXECUTE_PLATFORM_LABEL[entity.executePlatform] || entity.executePlatform || '-',
+            },
+            {
+              title: '任务有效期',
+              dataIndex: 'validHours',
+              render: (_, entity) =>
+                entity.executePlatform === 'SIMULATION'
+                  ? displayValidTimeExpr(entity.validTimeExpr, entity.validHours)
+                  : '-',
             },
           ]}></ProDescriptions>
       </Card>
