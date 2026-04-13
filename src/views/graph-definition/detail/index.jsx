@@ -607,16 +607,12 @@ function Detail({ goto, query }) {
                   columns={isModelType ? modelColumns : columns}
                   value={dataSource}
                   onChange={setDataSource}
-                  recordCreatorProps={
-                    isModelType && dataSource.length >= 1
-                      ? false
-                      : {
-                          position: 'bottom',
-                          newRecordType: 'dataSource',
-                          record: () => ({ id: uuidv4(), isVertex: false, isOriginal: false }),
-                          creatorButtonText: '添加一行配置',
-                        }
-                  }
+                  recordCreatorProps={{
+                    position: 'bottom',
+                    newRecordType: 'dataSource',
+                    record: () => ({ id: uuidv4(), isVertex: false, isOriginal: false }),
+                    creatorButtonText: '添加一行配置',
+                  }}
                   editable={{
                     type: 'multiple',
                     editableKeys,
