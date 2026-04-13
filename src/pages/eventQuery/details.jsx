@@ -454,7 +454,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           label: '数据分析助手',
           key: 'dataAssistant',
           destroyInactiveTabPane: false,
-          children: <DataAssistant eventId={eventId} />,
+          children: <DataAssistant eventId={eventId} tabKey={tabKey} />,
         }
       : null,
   ].filter(Boolean)

@@ -242,13 +242,14 @@ function Index() {
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
-          const sorterKey = Object.keys(sorter)[0]
-          const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
             pageNo: params.current,
-            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
-            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+            period: 'today',
+            page: {
+              pageSize: params.pageSize || 20,
+              pageNo: params.current ? params.current : 1,
+            },
           }
           delete relParams.current
           const { body } = await getServiceOverviewList(relParams)

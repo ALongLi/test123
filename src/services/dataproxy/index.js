@@ -382,6 +382,7 @@ export function getServiceOverviewList(data) {
   return post({
     url: 'monitor/invocation/list',
     data,
+    showMsg: 'msg',
     urlType: 'dataproxy',
   })
 }
@@ -390,6 +391,15 @@ export function getServiceOverviewList(data) {
 export function getServiceDetails(data) {
   return post({
     url: 'monitor/invocation/details',
+    data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 服务调用量事件抽样展示
+export function eventSample(data) {
+  return post({
+    url: 'monitor/invocation/event/sample',
     data,
     urlType: 'dataproxy',
   })
