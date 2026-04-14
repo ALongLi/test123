@@ -32,20 +32,13 @@ function Index() {
 
   const initColumns = [
     {
-      title: '序号',
-      dataIndex: 'index',
-      valueType: 'index',
-      width: 80,
-      hideInSearch: true,
-      fixed: 'left',
-    },
-    {
       title: '服务名称',
       dataIndex: 'serviceId',
+      // render: (text, record) => record.serviceConfigSnapshot?.serviceName,
     },
     {
       title: '服务描述',
-      dataIndex: 'serviceDesc',
+      dataIndex: 'desc',
     },
     {
       title: '站点',
@@ -54,7 +47,7 @@ function Index() {
     },
     {
       title: '是否计费',
-      dataIndex: 'billable',
+      dataIndex: 'charged',
       valueType: 'select',
       valueEnum: {
         true: { text: '是' },
@@ -63,49 +56,49 @@ function Index() {
     },
     {
       title: '服务查询量',
-      dataIndex: 'serviceQueryTotal',
+      dataIndex: 'totalQueryCount',
       hideInSearch: true,
 
       render: (text) => text ?? '-',
     },
     {
       title: '服务查询成功量',
-      dataIndex: 'serviceQuerySuccess',
+      dataIndex: 'successQueryCount',
       hideInSearch: true,
 
       render: (text) => text ?? '-',
     },
     {
       title: '服务查询失败量',
-      dataIndex: 'serviceQueryFail',
+      dataIndex: 'failedQueryCount',
       hideInSearch: true,
 
       render: (text) => text ?? '-',
     },
     {
       title: '命中缓存量',
-      dataIndex: 'cacheHit',
+      dataIndex: 'cacheHitCount',
       hideInSearch: true,
 
       render: (text) => text ?? '-',
     },
     {
       title: '外查总量',
-      dataIndex: 'externalQueryTotal',
+      dataIndex: 'externalTotalCount',
       hideInSearch: true,
 
       render: (text) => text ?? '-',
     },
     {
       title: '外查成功量',
-      dataIndex: 'externalQuerySuccess',
+      dataIndex: 'externalSuccessCount',
       hideInSearch: true,
 
       render: (text) => text ?? '-',
     },
     {
       title: '外查失败量',
-      dataIndex: 'externalQueryFail',
+      dataIndex: 'externalFailCount',
       hideInSearch: true,
 
       render: (text) => text ?? '-',
@@ -122,7 +115,7 @@ function Index() {
         <a
           id="btnDetail"
           key="btnDetail"
-          href={`/dataproxy/call-quantity/detail?ruleNo=${record.funcName}`}
+          href={`/dataproxy/call-quantity/detail?ruleNo=${record.serviceId}`}
           target="_blank"
           rel="noreferrer">
           查看
@@ -192,53 +185,16 @@ function Index() {
       reload()
     }
   }
-  /**
-   * 删除
-   * @param {string} id
-   */
-  const onDelete = () => {
-    Modal.confirm({
-      title: '确认删除吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await deleteFeatureFunction({
-          funcNames: selectedRowKeys,
-        })
-        if (res.code === '0') {
-          message.success(res.message || '删除成功')
-          actionRef.current.reload()
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-        } else {
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
-  const onSelectChange = (selectedRowKeys) => {
-    setSelectedRowKeys(selectedRowKeys)
-  }
+
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-  const handleOnline = useCallback(() => {
-    setBatchType('online')
-    setBatchVisible(true)
-  }, [])
-  const handleOffline = useCallback(() => {
-    setBatchType('offline')
-    setBatchVisible(true)
-  }, [])
+
   return (
     <>
       <ProTable
         headerTitle=""
-        rowKey="funcName"
+        rowKey="serviceId"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
@@ -246,18 +202,14 @@ function Index() {
             ...params,
             pageNo: params.current,
             period: 'today',
-            page: {
-              pageSize: params.pageSize || 20,
-              pageNo: params.current ? params.current : 1,
-            },
           }
           delete relParams.current
           const { body } = await getServiceOverviewList(relParams)
           // setUrlState(params)
           return {
-            data: body?.data || [],
+            data: body?.rows || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.totalResults || 0,
           }
         }}
         columns={initColumns}
@@ -276,13 +228,13 @@ function Index() {
         scroll={{
           x: 1800,
         }}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: onSelectChange,
-          getCheckboxProps: (record) => ({
-            disabled: record.isGlobal,
-          }),
-        }}
+        // rowSelection={{
+        //   selectedRowKeys,
+        //   onChange: onSelectChange,
+        //   getCheckboxProps: (record) => ({
+        //     disabled: record.isGlobal,
+        //   }),
+        // }}
         tableAlertRender={false}
         // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
         //   <Space size={24}>

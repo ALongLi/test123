@@ -404,3 +404,12 @@ export function eventSample(data) {
     urlType: 'dataproxy',
   })
 }
+
+// 获取统计周期和统计单位枚举
+export function getStatsEnums(data) {
+  return post({
+    url: 'monitor/invocation/stats/enums',
+    data,
+    urlType: 'dataproxy',
+  })
+}

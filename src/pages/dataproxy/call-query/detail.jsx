@@ -1,73 +1,164 @@
-import { Card, message, Select, Space, Typography } from 'antd'
+import { Card, message, Modal, Select, Space, Typography } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as echarts from 'echarts'
 import BaseInfo from '@/pages/dataproxy/components/base-info'
+import { withNavigation } from '@/components/BasePage'
+import { eventSample, getServiceDetails } from '@/services/dataproxy'
 
 const STAT_UNIT_OPTIONS = [
-  { label: '天', value: 'day' },
-  { label: '周', value: 'week' },
-  { label: '月', value: 'month' },
+  { label: '天', value: 'DAY' },
+  { label: '周', value: 'WEEK' },
+  { label: '月', value: 'MONTH' },
 ]
 
 const STAT_PERIOD_OPTIONS = {
-  day: [
-    { label: '过去7天', value: '7' },
-    { label: '过去15天', value: '15' },
-    { label: '过去30天', value: '30' },
+  DAY: [
+    { label: '过去7天', value: 'last_7days' },
+    { label: '过去15天', value: 'last_15days' },
+    { label: '过去30天', value: 'last_30days' },
   ],
-  week: [
-    { label: '过去7周', value: '7' },
-    { label: '过去14周', value: '14' },
-    { label: '过去28周', value: '28' },
+  WEEK: [
+    { label: '过去7周', value: 'last_7weeks' },
+    { label: '过去14周', value: 'last_14weeks' },
+    { label: '过去28周', value: 'last_28weeks' },
   ],
-  month: [
-    { label: '过去6个月', value: '6' },
-    { label: '过去12个月', value: '12' },
+  MONTH: [
+    { label: '过去6个月', value: 'last_6months' },
+    { label: '过去12个月', value: 'last_12months' },
   ],
 }
+let oldLink = location.origin + '/event-query/detailsView?eventId='
 
-// 示例数据：2025/12/1 - 2025/12/9
-const MOCK_DATES = [
-  '2025/12/1',
-  '2025/12/2',
-  '2025/12/3',
-  '2025/12/4',
-  '2025/12/5',
-  '2025/12/6',
-  '2025/12/7',
-  '2025/12/8',
-  '2025/12/9',
+const CHART_SERIES_CONFIG = [
+  { name: '服务查询量(成功)', key: 'success', sampleType: 'successQueryCount' },
+  { name: '命中缓存量', key: 'cache', sampleType: 'cacheHitCount' },
+  { name: '外查成功量', key: 'externalSuccess', sampleType: 'externalSuccessCount' },
+  { name: '外查失败量', key: 'externalFail', sampleType: 'externalFailCount' },
 ]
-const MOCK_SERIES = {
-  success: [1317, 754, 560, 236, 203, 142, 108, 104, 92],
-  cache: [858, 565, 288, 138, 162, 60, 55, 53, 54],
-  externalSuccess: [854, 58, 83, 80, 6, 50, 48, 9, 15],
-  externalFail: [36, 89, 2, 0, 6, 11, 4, 0, 3],
-}
 
-export default function Detail() {
+export default withNavigation(function Detail({ query }) {
+  const { ruleNo = '', ruleVersion = '' } = query
   const chartRef = useRef(null)
   const chartInstanceRef = useRef(null)
-  const [statUnit, setStatUnit] = useState('day')
-  const [statPeriod, setStatPeriod] = useState('7')
+  const [statUnit, setStatUnit] = useState('DAY')
+  const [statPeriod, setStatPeriod] = useState('last_7days')
+  const [chartData, setChartData] = useState({
+    dates: [],
+    success: [],
+    cache: [],
+    externalSuccess: [],
+    externalFail: [],
+  })
 
-  const handleBarClick = useCallback((seriesName, date, value) => {
-    // 每一根柱子点击时触发，可在此接入事件抽样接口或打开抽样弹窗
-    message.info(`事件抽样：${seriesName}，${date}，数量 ${value}`)
-  }, [])
+  const handleBarClick = useCallback(
+    async (seriesName, date, value, seriesIndex) => {
+      if (!ruleNo) return
+      const sampleType = CHART_SERIES_CONFIG[seriesIndex]?.sampleType
+      try {
+        const reqData = {
+          serviceId: ruleNo,
+          timeStamp: date,
+          type: sampleType,
+        }
+        if (query?.region) {
+          reqData.region = query.region
+        }
+        const { body } = await eventSample(reqData)
+        const eventId = body?.eventId || ''
+        if (!eventId) {
+          message.warning('暂无抽样数据')
+          return
+        }
+        Modal.info({
+          title: '抽样',
+          okText: '确定',
+          content: (
+            <div>
+              <div className="text-base font-medium mb-4">事件</div>
+              <Typography.Link href={oldLink + eventId} target="_blank">
+                {eventId}
+              </Typography.Link>
+            </div>
+          ),
+        })
+      } catch (error) {
+        message.error('获取抽样数据失败')
+      }
+    },
+    [query?.region, ruleNo]
+  )
   const handleBarClickRef = useRef(handleBarClick)
   handleBarClickRef.current = handleBarClick
+
+  const fetchChartData = useCallback(async () => {
+    if (!ruleNo) {
+      setChartData({
+        dates: [],
+        success: [],
+        cache: [],
+        externalSuccess: [],
+        externalFail: [],
+      })
+      return
+    }
+    try {
+      const { body } = await getServiceDetails({
+        serviceId: ruleNo,
+        unit: statUnit,
+        period: statPeriod,
+      })
+      const details = [...(body?.statsDetailsList || [])].sort(
+        (a, b) => new Date(a.time).getTime() - new Date(b.time).getTime()
+      )
+      setChartData({
+        dates: details.map((item) => item.time || '-'),
+        success: details.map((item) => item.successQueryCount ?? 0),
+        cache: details.map((item) => item.cacheHitCount ?? 0),
+        externalSuccess: details.map((item) => item.externalSuccessCount ?? 0),
+        externalFail: details.map((item) => item.externalFailCount ?? 0),
+      })
+    } catch (error) {
+      setChartData({
+        dates: [],
+        success: [],
+        cache: [],
+        externalSuccess: [],
+        externalFail: [],
+      })
+      message.error('获取调用统计信息失败')
+    }
+  }, [ruleNo, statPeriod, statUnit])
+
+  useEffect(() => {
+    fetchChartData()
+  }, [fetchChartData])
 
   useEffect(() => {
     if (!chartRef.current) return
     const chart = (chartInstanceRef.current = echarts.init(chartRef.current))
+    chart.on('click', (params) => {
+      if (params.componentSubType === 'bar') {
+        handleBarClickRef.current(params.seriesName, params.name, params.value, params.seriesIndex)
+      }
+    })
+    const handleResize = () => chart.resize()
+    window.addEventListener('resize', handleResize)
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      chart.dispose()
+      chartInstanceRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!chartInstanceRef.current) return
     const option = {
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
       },
       legend: {
-        data: ['服务查询量(成功)', '命中缓存量', '外查成功量', '外查失败量'],
+        data: CHART_SERIES_CONFIG.map((item) => item.name),
         bottom: 0,
         itemGap: 24,
         textStyle: { fontSize: 12 },
@@ -81,65 +172,30 @@ export default function Detail() {
       },
       xAxis: {
         type: 'category',
-        data: MOCK_DATES,
+        data: chartData.dates,
         axisLabel: {
           formatter: (value) => value,
         },
       },
       yAxis: {
         type: 'value',
-        min: 0,
-        max: 1500,
-        interval: 300,
         axisLabel: { fontSize: 12 },
       },
-      series: [
-        {
-          name: '服务查询量(成功)',
-          type: 'bar',
-          data: MOCK_SERIES.success,
-          itemStyle: { color: '#5470c6' },
-        },
-        {
-          name: '命中缓存量',
-          type: 'bar',
-          data: MOCK_SERIES.cache,
-          itemStyle: { color: '#37a2da' },
-        },
-        {
-          name: '外查成功量',
-          type: 'bar',
-          data: MOCK_SERIES.externalSuccess,
-          itemStyle: { color: '#fac858' },
-        },
-        {
-          name: '外查失败量',
-          type: 'bar',
-          data: MOCK_SERIES.externalFail,
-          itemStyle: { color: '#9a60b4' },
-        },
-      ],
+      series: CHART_SERIES_CONFIG.map((item) => ({
+        name: item.name,
+        key: item.key,
+        type: 'bar',
+        data: chartData[item.key],
+      })),
     }
-    chart.setOption(option)
-    chart.on('click', (params) => {
-      if (params.componentSubType === 'bar') {
-        handleBarClickRef.current(params.seriesName, params.name, params.value)
-      }
-    })
-    const handleResize = () => chart.resize()
-    window.addEventListener('resize', handleResize)
-    return () => {
-      window.removeEventListener('resize', handleResize)
-      chart.dispose()
-      chartInstanceRef.current = null
-    }
-  }, [])
+    chartInstanceRef.current.setOption(option, true)
+  }, [chartData])
 
-  const periodOptions = STAT_PERIOD_OPTIONS[statUnit] || STAT_PERIOD_OPTIONS.day
+  const periodOptions = STAT_PERIOD_OPTIONS[statUnit] || STAT_PERIOD_OPTIONS.DAY
 
   return (
     <div>
-      <BaseInfo />
+      <BaseInfo ruleNo={ruleNo} ruleVersion={ruleVersion} />
 
       <Card title="调用统计信息" variant="borderless">
         <Space direction="vertical" size="middle" className="w-full">
@@ -169,4 +225,4 @@ export default function Detail() {
       </Card>
     </div>
   )
-}
+})
