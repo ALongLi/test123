@@ -52,6 +52,8 @@ export default function Detail(props) {
   const [dataSource, setDataSource] = useState(() => details?.inputParams || [])
   //出参配置
   const [outDataSource, setOutDataSource] = useState(() => details?.outputParams || [])
+  // 记录原始出参 ID，用于发布后区分原有记录和新增记录
+  const originalOutParamIds = useRef(new Set((details?.outputParams || []).map((item) => item.id)))
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
   const [isShowValidDay, setIsShowValidDay] = useState(details?.evictionPolicy == 'CUSTOMIZE')
@@ -172,43 +174,46 @@ export default function Detail(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
-      hideInTable: publishStatus,
       render: (text, record, _, action) => {
-        let arr = []
-        if (!publishStatus && isCanOption(roles, ['B00000262'])) {
-          arr.push(
-            <a
-              key="editable"
-              onClick={() => {
-                if (record?.fieldName === checkCustomField) {
-                  form.setFieldsValue({
-                    customField: '',
-                  })
-                }
-                action?.startEditable?.(record.id)
-              }}>
-              编辑
-            </a>,
-            <a
-              key="delete"
-              onClick={() => {
-                const filterData = outDataSource.filter((item) => item.id !== record.id)
-                setOutDataSource(filterData)
-                form.setFieldsValue({
-                  outputParams: filterData,
-                })
-                if (record?.fieldName === checkCustomField) {
-                  form.setFieldsValue({
-                    customField: '',
-                  })
-                }
-              }}>
-              删除
-            </a>
-          )
+        const isOriginalRecord = originalOutParamIds.current.has(record.id)
+        const handleDelete = () => {
+          const filterData = outDataSource.filter((item) => item.id !== record.id)
+          setOutDataSource(filterData)
+          form.setFieldsValue({ outputParams: filterData })
+          if (record?.fieldName === checkCustomField) {
+            form.setFieldsValue({ customField: '' })
+          }
         }
 
-        return arr
+        if (publishStatus) {
+          // 发布后：原有记录不允许任何操作，新增记录允许删除
+          if (isOriginalRecord || !isCanOption(roles, ['B00000262'])) {
+            return []
+          }
+          return [
+            <a key="delete" onClick={handleDelete}>
+              删除
+            </a>,
+          ]
+        }
+
+        // 未发布：原有操作保持不变
+        if (!isCanOption(roles, ['B00000262'])) return []
+        return [
+          <a
+            key="editable"
+            onClick={() => {
+              if (record?.fieldName === checkCustomField) {
+                form.setFieldsValue({ customField: '' })
+              }
+              action?.startEditable?.(record.id)
+            }}>
+            编辑
+          </a>,
+          <a key="delete" onClick={handleDelete}>
+            删除
+          </a>,
+        ]
       },
     },
   ]
@@ -505,10 +510,11 @@ export default function Detail(props) {
                       }
                     },
                     actionRender: (row, config, defaultDoms) => {
+                      // 发布后原有记录不允许在编辑态删除（保护层）
+                      if (publishStatus && originalOutParamIds.current.has(row.id)) {
+                        return []
+                      }
                       return [defaultDoms.delete]
-                      // 实时保存
-                      // return [defaultDom.save, defaultDom.delete, defaultDom.cancel]
-                      // return [defaultDom.save, defaultDom.delete]
                     },
                   }}
                   pagination={{
