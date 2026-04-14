@@ -20,7 +20,7 @@ const EXTRACT_TYPE_OPTIONS = [
 const COMPARE_TABLE_OPTIONS = [
     { label: '新引擎结果表', value: 'nse' },
     { label: '旧引擎结果表', value: 'old' },
-    // { label: '自定义离线表', value: 'custom' },
+    { label: '自定义离线表', value: 'offline' },
 ]
 const ORIGINAL_CP_OPTIONS = [
     { label: '新引擎结果表', value: 'nse' },
@@ -105,7 +105,7 @@ function Comparison(props) {
             closeSqlModal()
             return
         }
-        
+
         const draft = sqlPreviewDraftRef.current
         form.setFieldValue([name, sqlPreviewRowIndex, 'diffSql'], draft.diffSql ?? '')
         form.setFieldValue([name, sqlPreviewRowIndex, 'sourceTableSql'], draft.sourceTableSql ?? '')
@@ -131,7 +131,13 @@ function Comparison(props) {
                         value: item
                     }
                 })
-                setEnumList({ ...res.body, nseSGPTable, nseSHATable })
+                const offlineTable = res.body.offlineTable.map((item) => {
+                    return {
+                        label: item,
+                        value: item
+                    }
+                })
+                setEnumList({ ...res.body, nseSGPTable, nseSHATable, offlineTable })
             }
         }
 
@@ -335,10 +341,33 @@ function Comparison(props) {
                                     width: 180,
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
+                                        let options = []
+                                        let field_name=''
+                                        if (row.targetChannel === 'offline') {
+                                            //选择了自定义离线表，使用到的表名
+                                            options = enumList.offlineTable
+                                            field_name='targetTable'
+
+                                            // return <Form.Item name={[index, 'targetEpNo']} style={{ marginBottom: 0 }}>
+                                            //       <Select
+                                            //     placeholder="请选择"
+                                            //     allowClear
+                                            //     style={{ width: 180 }}
+                                            //     options={enumList.offlineTable}
+                                            // />
+                                            // </Form.Item>
+                                        }
                                         if (row.targetChannel === 'nse' || row.targetChannel === 'old') {
+                                            options = eventPointRead.readList.map((item) => ({
+                                                label: item.desc,
+                                                value: item.code,
+                                            }))
+                                            field_name='targetEpNo'
+                                        }
+                                        //if (row.targetChannel === 'nse' || row.targetChannel === 'old') {
                                             return (
                                                 <Form.Item
-                                                    name={[index, 'targetEpNo']}
+                                                    name={[index,field_name]}
                                                     rules={[{ required: true, message: '请选择比对接入点' }]}
                                                     style={{ marginBottom: 0 }}
                                                 >
@@ -346,10 +375,7 @@ function Comparison(props) {
                                                         placeholder="请选择生产启用接入点"
                                                         allowClear
                                                         style={{ width: 180 }}
-                                                        options={eventPointRead.readList.map((item) => ({
-                                                            label: item.desc,
-                                                            value: item.code,
-                                                        }))}
+                                                        options={options}
                                                         showSearch
                                                         onChange={async (value) => {
                                                             //   const listName = name || 'decisionCompareList'
@@ -364,7 +390,13 @@ function Comparison(props) {
                                                                 message.error('请先选择站点')
                                                                 return
                                                             }
-                                                            const res = await getHiveTable({ eventPoint: value, region: 'SHA', source: row.targetChannel })
+                                                            const res = await getHiveTable({
+                                                                eventPoint: value,
+                                                                region: 'SHA',
+                                                                offline:row.targetChannel=='offline',  //接入点底表为自定义传true，否则传false
+                                                                source: row.targetChannel,
+                                                                tableName: value
+                                                            })
                                                             if (res.code === '0') {
                                                                 const opt = res.body.map((item) => {
                                                                     return {
@@ -378,7 +410,7 @@ function Comparison(props) {
                                                     />
                                                 </Form.Item>
                                             )
-                                        }
+                                        //}
                                         // return (
                                         //   <Form.Item
                                         //     name={[index, 'offlineTableName']}
