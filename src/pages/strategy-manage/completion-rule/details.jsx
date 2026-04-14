@@ -465,6 +465,19 @@ function Index(props) {
 
       return false
     }
+    /**
+     * 不是金融租户：不走仿真那一套，不调 simulateValidate；只要表格里至少有一条规则，就直接保存。
+     * 是金融租户：要先跑一遍仿真校验接口，再看结果：
+     * - 校验没通过 → 提示「仿真校验未通过」，先别保存；
+     * - 校验通过，且没有「以前在别的版本里已经做过仿真的特征/属性」→ 直接保存；
+     * - 有这类重复数据 → 弹出「已仿真数据校验」，问你要不要把其中一些从本次规则里去掉再保存（减少重复仿真）。
+     */
+    if (!isFinanceTenant) {
+      if (!assertSavePayloadHasRules(params)) return
+      await runSaveCompletionRule(params)
+      return
+    }
+
     const validateRes = await simulateValidateCompletionRule(params)
     if (validateRes.code !== '0') {
       Modal.error({
@@ -475,12 +488,14 @@ function Index(props) {
     }
 
     const intersectionNodes = parseCompletionRuleIntersectionNodes(validateRes.body)
+    // 没有「已仿真过的重复项」直接保存
     if (intersectionNodes.length === 0) {
       if (!assertSavePayloadHasRules(params)) return
       await runSaveCompletionRule(params)
       return
     }
 
+    // 有重复：弹窗里可以勾选要从本次规则里删掉的项；一个都不勾就按原样保存
     const selectedExcludeKeysRef = { current: [] }
     Modal.confirm({
       title: '已仿真数据校验',
