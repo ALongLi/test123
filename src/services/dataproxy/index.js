@@ -440,7 +440,7 @@ export function saveBillingNotificationConfig(data) {
     url: 'monitor/billing/notification/save',
     data,
     urlType: 'dataproxy',
-    showMsg: 'msg',
+    // showMsg: 'msg',
   })
 }
 

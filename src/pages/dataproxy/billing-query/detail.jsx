@@ -106,6 +106,8 @@ export default withNavigation(function Detail({ query }) {
 
         ...values,
         serviceId: query?.serviceId,
+        subServiceId: ruleNo,
+        productName: query?.thirdPartyProductName,
       }
       const res = await saveBillingNotificationConfig(payload)
       if (res?.code === '0') {
@@ -132,12 +134,12 @@ export default withNavigation(function Detail({ query }) {
         period: 'last_7days',
       })
       setBaseInfo(body?.billingServiceInfo || {})
-      const rawConditions = body?.monitorNotificationConfig?.conditions
-      const conditions =
-        typeof rawConditions === 'string'
-          ? rawConditions
-          : rawConditions
-            ? JSON.stringify(rawConditions)
+      const rawCondition = body?.monitorNotificationConfig?.condition
+      const condition =
+        typeof rawCondition === 'string'
+          ? rawCondition
+          : rawCondition
+            ? JSON.stringify(rawCondition)
             : ''
       form.setFieldsValue({
         notificationConfig: {
@@ -145,7 +147,7 @@ export default withNavigation(function Detail({ query }) {
           alertFeishuGroups:
             body?.monitorNotificationConfig?.notificationConfig?.alertFeishuGroups || [],
         },
-        conditions,
+        condition,
       })
     } catch (error) {
       setBaseInfo({})
@@ -341,7 +343,7 @@ export default withNavigation(function Detail({ query }) {
           <Row>
             <Col span={24}>
               <Form.Item
-                name="conditions"
+                name="condition"
                 label="告警条件"
                 rules={[{ required: true, message: '请输入告警条件' }]}>
                 <Input placeholder="请输入告警条件" />
