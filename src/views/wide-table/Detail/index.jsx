@@ -268,6 +268,8 @@ export default function Detail(props) {
       ...details,
       version: details?.version ? details.version : undefined,
       ...values,
+      // 出参直接取 state，避免依赖 form 缓存（onValuesChange 不再同步 form 值）
+      outputParams: outDataSource,
     }
     if (type == 'copy' || type == 'add') delete params.id
     if (!isRiskLabelTenant) delete params.external
@@ -498,15 +500,10 @@ export default function Detail(props) {
                     onValuesChange: (record, recordList) => {
                       setOutDataSource(recordList)
                       const isFieldPresent = recordList?.some(
-                        (record) => record?.fieldName === checkCustomField
+                        (item) => item?.fieldName === checkCustomField
                       )
-                      form.setFieldsValue({
-                        outputParams: recordList,
-                      })
                       if (!isFieldPresent) {
-                        form.setFieldsValue({
-                          customField: '',
-                        })
+                        form.setFieldsValue({ customField: '' })
                       }
                     },
                     actionRender: (row, config, defaultDoms) => {
