@@ -8,6 +8,8 @@ import LineChart from './LineChart'
 import { platform, platformEnum } from '@/utils'
 import isEqual from 'lodash/isEqual'
 import { getDeviceType } from '@/utils/hooks/useMediaQuery'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
 function disabledDate(current) {
   return current && current > dayjs().endOf('day')
 }
@@ -98,6 +100,16 @@ export default function Graph(props) {
             </Button> */}
           </Space>
         }>
+        <AuthWrapper auth={['generic_monitor:edit', 'B00000108']}>
+          <div className="tar mb10">
+            <Button
+              size={isMobile ? 'small' : 'middle'}
+              target="_blank"
+              href={`/fact-monitor/general/details?type=edit&id=${id}`}>
+              编辑图表
+            </Button>
+          </div>
+        </AuthWrapper>
         {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
           <div className="text-right mb10">
             {/* <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span> */}

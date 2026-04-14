@@ -1,11 +1,12 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm, Space, Tag, message, Modal } from 'antd'
+import { Button, Popconfirm, Space, Tag, message, Modal, Input } from 'antd'
 import React, { useRef, useState, useEffect } from 'react'
 import AuthWrapper from '@/components/AuthWrapper'
 import { PlusOutlined } from '@ant-design/icons'
-import { getDataSourceList } from '@/services/profile/data-source-manage'
+import { getDataSourceList,enableOrDisableDataSource } from '@/services/profile/data-source-manage'
 import { useSelector } from 'react-redux'
 import { isCanOption } from '@/utils/member'
+import CommonStatus from '@/components/CommonStatus'
 
 
 
@@ -19,6 +20,9 @@ export default function Index({ goto, roles }) {
   const [dataSource, setDataSource] = useState([])
   const [loading, setLoading] = useState(false)
   const [total, setTotal] = useState(0)
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedRows, setSelectedRows] = useState([])
+  const [batchLoading, setBatchLoading] = useState(false)
 
   // 获取数据源列表
   const fetchDataSourceList = async (params = {}) => {
@@ -40,6 +44,48 @@ export default function Index({ goto, roles }) {
   useEffect(() => {
     fetchDataSourceList()
   }, [])
+
+  // 批量启用/禁用
+  const handleBatchEnableOrDisable = (enable) => {
+    if (selectedRows.length === 0) {
+      message.warning('请先选择数据源')
+      return
+    }
+    let comment = ''
+    Modal.confirm({
+      title: enable ? '批量启用' : '批量禁用',
+      content: (
+        <div>
+          <p>确认{enable ? '启用' : '禁用'}已选中的 <b>{selectedRows.length}</b> 个数据源？</p>
+          <Input.TextArea
+            placeholder="请输入备注（选填）"
+            rows={3}
+            onChange={(e) => { comment = e.target.value }}
+          />
+        </div>
+      ),
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        setBatchLoading(true)
+        try {
+          await enableOrDisableDataSource({
+            names: selectedRows.map((row) => row.sourceName),
+            enable,
+            comment,
+          })
+          message.success(`批量${enable ? '启用' : '禁用'}成功`)
+          setSelectedRowKeys([])
+          setSelectedRows([])
+          fetchDataSourceList()
+        } catch {
+          message.error(`批量${enable ? '启用' : '禁用'}失败`)
+        } finally {
+          setBatchLoading(false)
+        }
+      },
+    })
+  }
 
 
   const initColumns = [
@@ -67,6 +113,18 @@ export default function Index({ goto, roles }) {
           return <Tag key={index} color={item === 'CTRIP' ? 'green' : 'cyan'} style={{ marginBottom: '5px' }}>{webSite.map[item] || item}</Tag>
         })
       }
+    },
+    {
+      title: '状态',
+      dataIndex: 'enabled',
+      hideInSearch: true,
+      render: (_, record) => {
+        return (
+        <Tag color={record.enabled ? 'green' : 'volcano'}>
+          {record.enabled ? '启用' : '禁用'}
+        </Tag>
+        )
+      },
     },
     {
       title: '创建人',
@@ -122,7 +180,7 @@ export default function Index({ goto, roles }) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="userGroupNo"
+        rowKey="sourceName"
         actionRef={actionRef}
         formRef={formRef}
         form={{
@@ -146,9 +204,33 @@ export default function Index({ goto, roles }) {
                 新建
               </Button>
             </AuthWrapper>,
-
           ],
         }}
+        toolBarRender={() => [
+          <AuthWrapper key="batchEnable" auth={['B00000361']}>
+            <Button
+              key="batchEnable"
+              type="default"
+              loading={batchLoading}
+              disabled={selectedRowKeys.length === 0}
+              onClick={() => handleBatchEnableOrDisable(true)}
+            >
+              批量启用
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="batchDisable" auth={['B00000361']}>
+            <Button
+              key="batchDisable"
+              type="default"
+              danger
+              loading={batchLoading}
+              disabled={selectedRowKeys.length === 0}
+              onClick={() => handleBatchEnableOrDisable(false)}
+            >
+              批量禁用
+            </Button>
+          </AuthWrapper>,
+        ]}
         onChange={(pagination, filters, sorter) => {
           // 处理排序
           if (sorter && sorter.field) {
@@ -174,10 +256,13 @@ export default function Index({ goto, roles }) {
           // 点击重置按钮时触发
           fetchDataSourceList()
         }}
-        // rowSelection={{
-        //   selectedRowKeys,
-        //   onChange: setSelectedRowKeys,
-        // }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: (keys, rows) => {
+            setSelectedRowKeys(keys)
+            setSelectedRows(rows)
+          },
+        }}
         manualRequest={true}
         tableAlertRender={false}
         options={{

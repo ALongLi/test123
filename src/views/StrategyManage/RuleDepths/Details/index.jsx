@@ -11,7 +11,8 @@ import {
   message,
   notification,
   Table,
-  Modal
+  Modal,
+  Radio,
 } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { connect } from 'react-redux'
@@ -20,7 +21,7 @@ import { saveDeepRuleSet, queryEnableDeepRuleByDomain } from '@/services/strateg
 import { checkQualified } from '@/utils/common'
 import styles from './index.module.scss'
 // import { useSetState } from 'ahooks'
-const { confirm,warning } = Modal;
+const { confirm, warning } = Modal;
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -53,8 +54,10 @@ const Details = (props) => {
   const [inputValue, setInputValue] = useState('');
   const [errorText, setErrorText] = useState('');
   const [selectedRules, setSelectedRules] = useState([]);
+  /** 批量操作：add 导入至已选，remove 从已选中移除 */
+  const [batchImportMode, setBatchImportMode] = useState('add');
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       let res = await queryEnableDeepRuleByDomain()
       if (res.code === '0') {
         setOptions(
@@ -95,10 +98,10 @@ const Details = (props) => {
           <>
             {Array.isArray(_)
               ? _.map((item) => (
-                  <div color="blue" key={item}>
-                    {item}
-                  </div>
-                ))
+                <div color="blue" key={item}>
+                  {item}
+                </div>
+              ))
               : _}
           </>
         )
@@ -150,7 +153,7 @@ const Details = (props) => {
     const selectedList = options.filter((item) => val.includes(item.value))
     setDataSource(selectedList)
   }
-  const clearRule=()=>{
+  const clearRule = () => {
     warning({
       title: '清空深度规则',
       icon: <ExclamationCircleOutlined />,
@@ -158,169 +161,219 @@ const Details = (props) => {
     });
   }
 
-   // 批量导入弹窗打开
+  // 批量操作弹窗打开
   const handleImportClick = () => {
-    setInputValue("")
-    setErrorText('');
-    setVisible(true);
+    setInputValue('')
+    setErrorText('')
+    setBatchImportMode('add')
+    setVisible(true)
+  }
 
-  };
-
- // 确认导入
+  // 确认批量操作
   const handleModalOk = () => {
-    // const ruleNos = inputValue.split('\n').filter((line) => line.trim() !== '');
     const ruleNos = inputValue
       .split('\n')
       .map((line) => line.trim())
-      .filter((line) => line !== '');
-    // Remove duplicates
-    const uniqueRuleNos = [...new Set(ruleNos)];
-    // Validate and filter the ruleNos
-    const validRuleNos = uniqueRuleNos.filter((ruleNo) =>
-      options.some((option) => option.ruleNo === ruleNo) &&
-      !selectedRules.includes(ruleNo)
-    );
+      .filter((line) => line !== '')
+    const uniqueRuleNos = [...new Set(ruleNos)]
+    const currentRuleNoSet = new Set(dataSource.map((obj) => obj.ruleNo))
 
-    const invalidRuleNos = uniqueRuleNos.filter((ruleNo) =>
-      !options.some((option) => option.ruleNo === ruleNo) ||
-      selectedRules.includes(ruleNo)
-    );
-    const ruleNoArray = dataSource.map(obj => obj.ruleNo);
-   
-    if (invalidRuleNos.length > 0) {
-      setErrorText(`以下规则编号不存在: ${invalidRuleNos.join(', ')}`);
-    } else {
-      setErrorText('');
+    if (batchImportMode === 'remove') {
+      const notFound = uniqueRuleNos.filter(
+        (ruleNo) => !options.some((option) => option.ruleNo === ruleNo)
+      )
+      const notInSelection = uniqueRuleNos.filter(
+        (ruleNo) =>
+          options.some((option) => option.ruleNo === ruleNo) &&
+          !currentRuleNoSet.has(ruleNo)
+      )
+      if (notFound.length > 0 || notInSelection.length > 0) {
+        const parts = []
+        if (notFound.length > 0) {
+          parts.push(`以下规则编号不存在: ${notFound.join(', ')}`)
+        }
+        if (notInSelection.length > 0) {
+          parts.push(`以下规则未在已选列表中: ${notInSelection.join(', ')}`)
+        }
+        setErrorText(parts.join('；'))
+        return
+      }
+      setErrorText('')
+      const toRemove = new Set(uniqueRuleNos)
+      const remaining = dataSource.filter((d) => !toRemove.has(d.ruleNo))
+      setDataSource(remaining)
+      form.setFieldsValue({
+        deepRuleNos: remaining.map((item) => item.ruleNo),
+      })
+      setVisible(false)
+      return
+    }
+
+    if (batchImportMode === 'add') {
+      const validRuleNos = uniqueRuleNos.filter(
+        (ruleNo) =>
+          options.some((option) => option.ruleNo === ruleNo) &&
+          !currentRuleNoSet.has(ruleNo)
+      )
+
+      const notFoundRuleNos = uniqueRuleNos.filter(
+        (ruleNo) => !options.some((option) => option.ruleNo === ruleNo)
+      )
+      const ruleNoArray = dataSource.map((obj) => obj.ruleNo)
+
+      if (notFoundRuleNos.length > 0) {
+        setErrorText(`以下规则编号不存在: ${notFoundRuleNos.join(', ')}`)
+        return
+      }
+      setErrorText('')
       const val = [...ruleNoArray, ...validRuleNos]
       const valUniq = [...new Set(val)]
       const selectedList = options.filter((item) => valUniq.includes(item.value))
-       
+
       const soureListAll = [...selectedList]
-    
+
       const soureList = [...new Set(soureListAll)]
-      
+
       setDataSource(soureList)
-      
+
       form.setFieldsValue({
-        deepRuleNos:soureList?.map((item) => item.ruleNo)
-      });
-      setVisible(false);
+        deepRuleNos: soureList?.map((item) => item.ruleNo),
+      })
+      setVisible(false)
+      return
     }
-  };
+  }
   return (
     <div className={styles.fmDetails}>
       <>
-      <Form
-        form={form}
-        {...layout}
-        onFinish={submit}
-        initialValues={{
-          ...details,
-          comment: '',
-        }}>
-        <Card title="基础信息(深度规则集)">
-          <Row gutter={16}>
-            <Col span={24}>
-              <FormItem
-                label="深度规则集名称:"
-                name="ruleSetNo"
-                rules={[
-                  { required: true, message: '请输入深度规则集名称' },
-                  { validator: checkQualified },
-                ]}>
-                <Input placeholder="请输入深度规则集名称" disabled={type === 'edit'} />
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem
-                label="深度规则集描述:"
-                name="ruleSetDesc"
-                rules={[{ required: true, message: '请输入深度规则集描述' }]}>
-                <TextArea placeholder="请输入深度规则集中文名,如:规则" rows={4} maxLength={256} />
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem label="深度规则集备注:" name="remark">
-                <TextArea placeholder="请输入深度规则集备注" rows={4} maxLength={256} />
-              </FormItem>
-            </Col>
-          </Row>
-        </Card>
-        <Card title="配置信息">
-          <Col span={24}>
-            <FormItem   label="深度规则选择:">
-              <FormItem
-              
-                name="deepRuleNos"
-                // labelAlign={'left'}
-                // labelCol={{}}
-                rules={[{ required: true, message: '请选择规则' }]}>
-                <Select
-                  mode="multiple"
-                  showArrow
-                  placeholder="请选择规则"
-                  optionFilterProp="label"
-                  options={options}
-                  value={selectedRules}
-                  style={{ maxHeight: '200px', overflowY:'auto'}}
-                  // onChange={(value) => setSelectedRules(value)}
-                  onChange={handleChange}
-                  onClear={clearRule}
-                  allowClear></Select>
-              </FormItem>
-              <Button onClick={handleImportClick} type="primary" >批量导入</Button>
-             </FormItem>
-          </Col>
-          <Col span={12}>
-            
-          </Col>
-          <Col span={24}>
-            <FormItem label="已选列表:" {...formItemLayout}>
-              <Table dataSource={dataSource} columns={columns}></Table>
-            </FormItem>
-          </Col>
-         
-        </Card>
-        {type === 'edit' && (
-          <Card>
-            <Col span={24}>
-              <FormItem
-                labelCol={{}}
-                label="变更描述:"
-                name="comment"
-                rules={[{ required: true, message: '请输入变更描述' }]}>
-                <TextArea placeholder="请输入备注" rows={4} maxLength={2560} />
-              </FormItem>
-            </Col>
+        <Form
+          form={form}
+          {...layout}
+          onFinish={submit}
+          initialValues={{
+            ...details,
+            comment: '',
+          }}>
+          <Card title="基础信息(深度规则集)">
+            <Row gutter={16}>
+              <Col span={24}>
+                <FormItem
+                  label="深度规则集名称:"
+                  name="ruleSetNo"
+                  rules={[
+                    { required: true, message: '请输入深度规则集名称' },
+                    { validator: checkQualified },
+                  ]}>
+                  <Input placeholder="请输入深度规则集名称" disabled={type === 'edit'} />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem
+                  label="深度规则集描述:"
+                  name="ruleSetDesc"
+                  rules={[{ required: true, message: '请输入深度规则集描述' }]}>
+                  <TextArea placeholder="请输入深度规则集中文名,如:规则" rows={4} maxLength={256} />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="深度规则集备注:" name="remark">
+                  <TextArea placeholder="请输入深度规则集备注" rows={4} maxLength={256} />
+                </FormItem>
+              </Col>
+            </Row>
           </Card>
-        )}
-        <div className="details_footer">
-          <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
-              保存
-            </Button>
-            <Button
-              onClick={() => {
-                goto('/strategy-manage/rule-depths')
+          <Card title="配置信息">
+            <Col span={24}>
+              <FormItem label="深度规则选择:">
+                <FormItem
+
+                  name="deepRuleNos"
+                  // labelAlign={'left'}
+                  // labelCol={{}}
+                  rules={[{ required: true, message: '请选择规则' }]}>
+                  <Select
+                    mode="multiple"
+                    showArrow
+                    placeholder="请选择规则"
+                    optionFilterProp="label"
+                    options={options}
+                    value={selectedRules}
+                    style={{ maxHeight: '200px', overflowY: 'auto' }}
+                    // onChange={(value) => setSelectedRules(value)}
+                    onChange={handleChange}
+                    onClear={clearRule}
+                    allowClear></Select>
+                </FormItem>
+                <Button onClick={handleImportClick} type="primary">
+                  批量操作
+                </Button>
+              </FormItem>
+            </Col>
+            <Col span={12}>
+
+            </Col>
+            <Col span={24}>
+              <FormItem label="已选列表:" {...formItemLayout}>
+                <Table dataSource={dataSource} columns={columns}></Table>
+              </FormItem>
+            </Col>
+
+          </Card>
+          {type === 'edit' && (
+            <Card>
+              <Col span={24}>
+                <FormItem
+                  labelCol={{}}
+                  label="变更描述:"
+                  name="comment"
+                  rules={[{ required: true, message: '请输入变更描述' }]}>
+                  <TextArea placeholder="请输入备注" rows={4} maxLength={2560} />
+                </FormItem>
+              </Col>
+            </Card>
+          )}
+          <div className="details_footer">
+            <Space size={'large'}>
+              <Button type="primary" htmlType="submit">
+                保存
+              </Button>
+              <Button
+                onClick={() => {
+                  goto('/strategy-manage/rule-depths')
+                }}>
+                返回列表页
+              </Button>
+            </Space>
+          </div>
+        </Form>
+        <Modal
+          open={visible}
+          title="批量操作"
+          onCancel={() => setVisible(false)}
+          onOk={handleModalOk}>
+          <div style={{ marginBottom: 12 }}>
+            <Radio.Group
+              value={batchImportMode}
+              onChange={(e) => {
+                setBatchImportMode(e.target.value)
+                setErrorText('')
               }}>
-              返回列表页
-            </Button>
-          </Space>
-        </div>
-      </Form>
-      <Modal
-            open={visible}
-            title="批量导入规则"
-            onCancel={() => setVisible(false)}
-            onOk={handleModalOk}>
-            <TextArea
-              placeholder="请输入规则编号，多个编号换行分隔"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              rows={6}
-            />
-            <div style={{ color: 'red' }}>{errorText}</div>
-          </Modal>
+              <Radio value="add">导入</Radio>
+              <Radio value="remove">移除</Radio>
+            </Radio.Group>
+          </div>
+          <TextArea
+            placeholder={
+              batchImportMode === 'remove'
+                ? '请输入要从已选列表中移除的规则编号，多个编号换行分隔'
+                : '请输入要导入的规则编号，多个编号换行分隔'
+            }
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            rows={6}
+          />
+          <div style={{ color: 'red' }}>{errorText}</div>
+        </Modal>
       </>
     </div>
   )

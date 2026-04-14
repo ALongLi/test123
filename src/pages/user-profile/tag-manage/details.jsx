@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2026-03-11 10:11:26
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2026-03-18 16:37:47
+ * @FilePath: \cloudweb\src\pages\user-profile\tag-manage\details.jsx
+ * @Description: 
+ * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
+ */
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 import DetailForm from '@/views/UserProfile/TagManage/Details'
@@ -12,7 +21,7 @@ class Index extends BasePage {
   state = {}
   async componentDidMount() {
     const query = this.props?.query || {}
-    const { name, type, version } = query
+    const { name, type, version, status } = query
     let details = {}
     if (name) {
       let res = await getTagDetail({ name, version })
@@ -25,7 +34,8 @@ class Index extends BasePage {
     this.setState({
       details,
       query,
-      type
+      type,
+      status
     })
   }
 
@@ -34,11 +44,11 @@ class Index extends BasePage {
       userInfo: { roles },
       goto
     } = this.props
-    const { details, query, type } = this.state
+    const { details, query, type, status } = this.state
     const { version } = query || {}
     return (
-      <div className="main-con">
-        <DetailForm goto={goto} roles={roles} type={type} details={details} version={version} />
+      <div className="main-con">  
+        <DetailForm goto={goto} roles={roles} type={type} details={details} version={version} status={status} />
       </div>
     )
   }

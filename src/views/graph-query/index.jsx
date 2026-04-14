@@ -475,7 +475,14 @@ export default function Index(props) {
         rowSpan: record._rowSpan,
       }),
     },
-    
+    {
+      title: '组',
+      dataIndex: 'groupId',
+      hideInSearch: true,
+      onCell: (record) => ({
+        rowSpan: record._groupRowSpan,
+      }),
+    },
     {
       title: '介质名称',
       dataIndex: 'vertexName',
@@ -654,34 +661,56 @@ export default function Index(props) {
 
             // 对数据按团ID进行分组处理
             const rows = body?.rows || []
-            const groupedData = {}
-            
+            const groupedByCluster = {}
+
             // 按团ID分组
             rows.forEach(item => {
               const clusterId = item.clusterId
-              if (!groupedData[clusterId]) {
-                groupedData[clusterId] = []
+              if (!groupedByCluster[clusterId]) {
+                groupedByCluster[clusterId] = []
               }
-              groupedData[clusterId].push(item)
+              groupedByCluster[clusterId].push(item)
             })
-            
+
             // 将分组数据转换为表格数据,添加rowSpan标记
             const tableData = []
-            Object.keys(groupedData).forEach(clusterId => {
-              const group = groupedData[clusterId]
-              
-              // 对组内数据排序:是顶点的排在前面
-              const sortedGroup = group.sort((a, b) => {
-                if (a.isRootVertex === b.isRootVertex) return 0
-                return a.isRootVertex ? -1 : 1
+            Object.keys(groupedByCluster).forEach(clusterId => {
+              const clusterItems = groupedByCluster[clusterId]
+
+              // 按groupId子分组
+              const groupedByGroup = {}
+              clusterItems.forEach(item => {
+                const groupId = item.groupId
+                if (!groupedByGroup[groupId]) {
+                  groupedByGroup[groupId] = []
+                }
+                groupedByGroup[groupId].push(item)
               })
-              
-              sortedGroup.forEach((item, index) => {
-                tableData.push({
-                  ...item,
-                  _rowSpan: index === 0 ? sortedGroup.length : 0, // 第一行显示rowSpan,其他行为0
-                  _isFirstInGroup: index === 0, // 标记是否是组内第一行
-                  graphServiceNo: `${item.clusterId}_${item.vertexName}_${index}`, // 生成唯一key
+
+              // 对每个groupId内的数据排序：根顶点优先
+              Object.keys(groupedByGroup).forEach(groupId => {
+                groupedByGroup[groupId].sort((a, b) => {
+                  if (a.isRootVertex === b.isRootVertex) return 0
+                  return a.isRootVertex ? -1 : 1
+                })
+              })
+
+              const clusterRowCount = clusterItems.length
+              let isFirstInCluster = true
+              let rowIndexInCluster = 0
+
+              Object.keys(groupedByGroup).forEach(groupId => {
+                const groupItems = groupedByGroup[groupId]
+                groupItems.forEach((item, indexInGroup) => {
+                  tableData.push({
+                    ...item,
+                    _rowSpan: isFirstInCluster ? clusterRowCount : 0,
+                    _groupRowSpan: indexInGroup === 0 ? groupItems.length : 0,
+                    _isFirstInGroup: isFirstInCluster,
+                    graphServiceNo: `${item.clusterId}_${item.groupId}_${item.vertexName}_${rowIndexInCluster}`,
+                  })
+                  isFirstInCluster = false
+                  rowIndexInCluster++
                 })
               })
             })

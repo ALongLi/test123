@@ -8,8 +8,9 @@ const timeUnitOptions = {
   day: { text: '天' }
 }
 
-const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, statisticsData, setStatisticsData }) => {
+const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, status, statisticsData, setStatisticsData }) => {
   const [editableKeys, setEditableRowKeys] = useState([])
+  const isOnlineEdit = type === 'edit' && status === 'online'
 
   // 确保表格始终处于编辑状态
   useEffect(() => {
@@ -37,7 +38,7 @@ const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, statis
                 showSearch
                 noStyle
                 options={dimensionOptions}
-                disabled={!selectedDataSource || dimensionOptions.length === 0}
+                disabled={isOnlineEdit || !selectedDataSource || dimensionOptions.length === 0}
                 filterOption={(input, option) =>
                   (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                 }
@@ -113,6 +114,7 @@ const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, statis
                   allowClear
                   style={{ flex: 1 }}
                   value={currentValue}
+                  disabled={isOnlineEdit}
                   onChange={(value) => {
 
                     // 直接更新statisticsData
@@ -149,6 +151,7 @@ const EditStatisticTable = ({ dimensionOptions, selectedDataSource, type, statis
                     min={1}
                     max={1000}
                     style={{ width: 100 }}
+                    disabled={isOnlineEdit}
                     value={currentN}
                     onChange={(value) => {
                       // 直接更新statisticsData

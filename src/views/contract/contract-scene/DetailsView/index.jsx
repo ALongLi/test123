@@ -1,14 +1,15 @@
-import React, { useState } from 'react'
+import React, { useState,useEffect,useRef } from 'react'
 import { Form, Card, Row, Col, Select, Input, Space, Button, Modal, Tabs } from 'antd'
 import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
-import { EditTableScene, TestModal } from '../../component'
+import { EditTableScene, TestModal,Alert,Comparison } from '../../component'
+import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
 import { checkQualified } from '@/utils/common'
 import { convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { generateUUID } from '@/utils'
+import { generateUUID,generateNoPrefix } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { test } from '@/services/business-contract/bizScene'
 import styles from './index.module.scss'
@@ -39,10 +40,26 @@ const formItemLayout = {
   },
 }
 
+/** 单条越权：描述 + NewAndOr，ref 按行 index 注册到 refsArr */
+function UnauthorizedRuleRow({ index, dataStr, epNo, configNo }) {
+  return (
+    <NewAndOr
+      data={dataStr || ''}
+      epNo={epNo}
+      configNo={configNo}
+      configVersion=""
+      configType="BIZ_SCENE_CONTRACT"
+      highlightID={[]}
+      mode='view'
+    />
+  )
+}
+
 const Details = (props) => {
   const { query, goto, roles } = props
   let { type } = query
-
+  const [form] = Form.useForm()
+  const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
   const loopDataSource = (data) => {
     return data.map((item) => {
       const id = item.id || generateUUID()
@@ -84,9 +101,25 @@ const Details = (props) => {
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields: loopDataSource(requestFields || []),
       resultFields: loopDataSource(resultFields || []),
+      exceptionRequestAlertConfig: props.details.exceptionRequestAlertConfig?.length
+      ? props.details.exceptionRequestAlertConfig
+      : [
+          {
+            alertConditions: [{ id:generateNoPrefix(), type: 'GTE_VALUE', nparam:"", xparam:"" }],
+            emails: null,
+            mobiles: null,
+            chatGroups: [],
+            tpGroups: null,
+            level: "4",
+            accounts: [],
+            owner: '',
+            frequency: 'ONE_HOUR',
+            timeRange: [],
+          },
+        ],
     }
   })
-  const [form] = Form.useForm()
+
   const [isTestModalOpen, setIsTestModalOpen] = useState(false)
   const handleOpenTestModal = () => {
     setIsTestModalOpen(true)
@@ -204,6 +237,68 @@ const Details = (props) => {
                   </div>
                 ),
               },
+              {
+                label: '越权请求配置',
+                key: '3',
+                children: (
+                  <div>
+                    <Form.List name="unauthorizedCondition">
+                      {(fields, { add, remove }) => (
+                        <>
+                          {fields.map((field, index) => (
+                            <Card
+                              key={field.key}
+                              size="small"
+                              style={{ marginBottom: 16 }}
+                              title={`越权规则 ${index + 1}`}
+                          >
+                              <Row gutter={[16, 12]}>
+                                <Col span={24}>
+                                  <FormItem
+                                    label="描述"
+                                    name={[field.name, 'desc']}
+                                    style={{ marginBottom: 8 }}
+                                    labelCol={{ span: 2 }}
+                                    wrapperCol={{ span: 10 }}>
+                                    <Input placeholder="请输入描述" allowClear style={{width: 200}} />
+                                  </FormItem>
+                                </Col>
+                                <Col span={24}>
+                                  <UnauthorizedRuleRow
+                                    index={index}
+                                    dataStr={unauthorizedConditionList[index]?.unauthorizedCondition}
+                                    epNo={details?.epNo}
+                                    configNo={details?.configNo}
+                                  />
+                                </Col>
+                              </Row>
+                            </Card>
+                          ))}
+                        </>
+                      )}
+                    </Form.List>
+                  </div>
+                ),
+              },
+              {
+                label: '决策结果一致率比对',
+                key: '4',
+                children: (
+                  <div>
+                    <Comparison name="decisionConsistencyConfigs" form={form} mode='view' />
+                  </div>
+                ),
+              },
+              {
+                label: '请求异常告警',
+                key: '5',
+                forceRender: true,
+                children: (
+                  <Card>
+                    <Alert name="exceptionRequestAlertConfig" />
+                  </Card>
+                ),
+              }
             ]}
           />
         </Card>

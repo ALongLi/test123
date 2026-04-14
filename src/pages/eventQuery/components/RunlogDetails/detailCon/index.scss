@@ -275,18 +275,22 @@
         display: flex;
 
         .contentCollapse {
-          color: rgb(31, 158, 158);
+          color: #1f9e9e;
           line-height: 30px;
-
-          .collapse-btn {
-            padding: 0 10px;
-            margin-right: 10px;
-          }
+          padding: 0 4px;
+          margin-right: 4px;
+          flex-shrink: 0;
+          font-size: 14px;
+          transition: color 0.2s ease;
         }
 
         .contentCollapse:hover {
           cursor: pointer !important;
-          color: rgb(61, 186, 186);
+          color: #3dbaba;
+        }
+
+        .contentCollapse:last-child {
+          margin-right: 10px;
         }
       }
 
@@ -318,6 +322,104 @@
 
       }
 
+    }
+
+    // 本地变量回溯
+    .log-backtrace-panel {
+      margin-top: 10px;
+      margin-left: 10px;
+      border-top: 1px solid #e0e0e0;
+      background-color: #f3f7f7;
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.04);
+
+      &__title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1a6b6b;
+        border-left: 3px solid #1f9e9e;
+        padding: 4px;
+      }
+
+      &__body {
+        min-height: 80px;
+        background: #fff;
+        padding: 12px;
+        color: #666;
+        font-size: 12px;
+        overflow-x: auto;
+      }
+
+      &__status {
+        color: #666;
+        line-height: 20px;
+      }
+
+      &__status--error {
+        color: #d4380d;
+      }
+
+      &__search {
+        max-width: 320px;
+        margin-bottom: 10px;
+      }
+
+      &__empty {
+        margin: 6px 0;
+
+        .ant-empty-description {
+          margin-top: 2px;
+          font-size: 12px;
+        }
+      }
+
+      &__body--trace {
+        padding-bottom: 8px;
+      }
+
+      &__trace-lines {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #333;
+        background: #f8f8f8;
+        border: 1px solid #f0f0f0;
+        border-radius: 4px;
+        padding: 8px 10px;
+        max-height: 240px;
+        overflow-y: auto;
+      }
+
+      &__trace-line {
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      &__trace-placeholder {
+        color: #8c8c8c;
+        font-style: italic;
+      }
+
+      &__table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+
+        th,
+        td {
+          border: 1px solid #f0f0f0;
+          padding: 6px 8px;
+          text-align: left;
+          vertical-align: top;
+          word-break: break-all;
+          white-space: pre-wrap;
+        }
+
+        th {
+          background: #fafafa;
+          color: #333;
+          font-weight: 600;
+        }
+      }
     }
 
     .logDetail {

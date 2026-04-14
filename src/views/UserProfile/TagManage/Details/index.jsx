@@ -27,8 +27,10 @@ const layout = {
   },
 }
 
-function Index({ details, type, goto, version }) {
+function Index({ details, type, goto, status }) {
   console.log('type', type)
+  console.log('status', status)
+  const isOnlineEdit = type === 'edit' && status === 'online'
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
@@ -53,8 +55,12 @@ function Index({ details, type, goto, version }) {
 
   useEffect(() => {
     // 获取数据源列表，转换成treeSelect所需枚举
-    ;(async () => {
-      const { code, data = [] } = await getDataSourceList()
+    ; (async () => {
+      const { code, data = [] } = await getDataSourceList(
+        {
+          enabled:true
+        }
+      )
       if (code === '0') {
         const newData = data?.map((item) => ({
           label: item.sourceName + '(' + item.desc + ')',
@@ -290,7 +296,7 @@ function Index({ details, type, goto, version }) {
                           (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
                       }}
                       options={dataSourceDimensionOptions}
-                      disabled={!selectedDataSource || dataSourceDimensionOptions.length === 0}
+                      disabled={isOnlineEdit || !selectedDataSource || dataSourceDimensionOptions.length === 0}
                     />
                     <div
                       style={{
@@ -300,7 +306,7 @@ function Index({ details, type, goto, version }) {
                         marginLeft: '8px',
                       }}>
                       <a
-                        disabled={type === 'view'}
+                        disabled={type === 'view' || isOnlineEdit}
                         onClick={() => {
                           action.add?.({}, index + 1)
                         }}>
@@ -308,7 +314,7 @@ function Index({ details, type, goto, version }) {
                       </a>
                       {count > 1 && (
                         <a
-                          disabled={type === 'view'}
+                          disabled={type === 'view' || isOnlineEdit}
                           onClick={() => {
                             action.remove?.(index)
                           }}>
@@ -327,6 +333,7 @@ function Index({ details, type, goto, version }) {
               statisticsData={statisticsData}
               setStatisticsData={setStatisticsData}
               type={type}
+              status={status}
             />
           </Card>
         </Card>
@@ -388,7 +395,7 @@ function Index({ details, type, goto, version }) {
                       <a
                         onClick={() => {
                           window.open(
-                            `/profile/tag-manage/details?type=edit&name=${details.tagName}&version=${record.version}`
+                            `/profile/tag-manage/details?type=edit&name=${details.tagName}&version=${record.version}&status=${record.status}`
                           )
                         }}>
                         编辑

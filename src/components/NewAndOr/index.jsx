@@ -1,6 +1,6 @@
 import { EnglishPrefix } from '@/config/common'
 import { expressionCheck } from '@/services/graph'
-import { getAttrFeatureV2, getOperatorsV2 } from '@/services/graph/andOrNew'
+import { getTreeDataByConfig, getOperatorsV2 } from '@/services/graph/andOrNew'
 import { generateid } from '@/utils/common'
 import {
   CopyOutlined,
@@ -37,6 +37,7 @@ export default function NewAndOr(props) {
     mode = 'edit', //edit编辑页面、add新增页面、view查看页、exec执行时(点了测试后)
     isRuleFlag = false,
     configNo = '',
+    epNo = '',
     configVersion = '',
     configType = '',
     nodeType = '',
@@ -90,9 +91,11 @@ export default function NewAndOr(props) {
         //左值业务逻辑取值，如果传了attrFeature则用传入的，否则调接口拿
         attrResult = attrFeature
       } else {
-        attrResult = await getAttrFeatureV2({
+        attrResult = await getTreeDataByConfig({
           masterDecisionFlowNo: masterFlowNo,
           replaceConfigMark: false,
+          configType,
+          epNo,
         })
       }
       setOperator(operResult)
@@ -277,6 +280,7 @@ export default function NewAndOr(props) {
           isRuleFlag={isRuleFlag}
           highlightID={highlightID}
           configNo={configNo}
+          epNo={epNo}
           configType={configType}
           masterFlowNo={masterFlowNo}
           leftOptions={leftOptions}
@@ -330,9 +334,12 @@ export default function NewAndOr(props) {
       operatorData,
       masterFlowNo,
       configType,
+      configNo,
+      epNo,
       // 如果使用了外部传入的左值选项(leftOptions)，则将当前的treeSelectData作为本地数据源传入
       // 避免checkExpressVal内部再次调用接口获取特征/属性详情，从而支持自定义左值的校验
-      leftOptions ? treeSelectData : undefined
+      leftOptions ? treeSelectData : undefined,
+      
     )
     if (!isCheck) {
       return {

@@ -73,3 +73,29 @@ export async function test(param) {
   })
 }
 
+export async function decisionConsistencyEnum() {
+  return get({
+    url: `bizSceneContract/decisionConsistencyEnum`,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
+
+/** 按比对表名/接入点拉取「比对字段取值」下拉选项，接口路径按后端实际调整 */
+export async function getHiveTable(param) {
+  return get({
+    url: 'bizSceneContract/getHiveTable',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+/** 生成SQL */
+export async function generateSql(param) {
+  return post({
+    url: 'bizSceneContract/generateSql',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}

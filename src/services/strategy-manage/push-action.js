@@ -123,4 +123,14 @@ export async function getExecutionTypes() {
     url: 'common/syncExecutionTypes',
     method: 'GET',
   })
+} 
+
+// 获取规则命中历史
+export async function getPushActionRuleHitInfo(param) {
+  return request({
+    url: 'pushAction/ruleHitInfo',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
 }
