@@ -115,7 +115,7 @@ function Index() {
         <a
           id="btnDetail"
           key="btnDetail"
-          href={`/dataproxy/call-quantity/detail?ruleNo=${record.serviceId}`}
+          href={`/dataproxy/call-quantity/detail?ruleNo=${record.serviceId}&configId=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           查看

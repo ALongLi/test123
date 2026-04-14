@@ -51,7 +51,7 @@ const CHART_SERIES_CONFIG = [
 ]
 
 export default withNavigation(function Detail({ query }) {
-  const { ruleNo = '', ruleVersion = '' } = query
+  const { ruleNo = '', ruleVersion = '', configId = '' } = query
   const [form] = Form.useForm()
   const chartRef = useRef(null)
   const chartInstanceRef = useRef(null)
@@ -275,7 +275,7 @@ export default withNavigation(function Detail({ query }) {
 
   return (
     <div>
-      <BaseInfo ruleNo={ruleNo} ruleVersion={ruleVersion} />
+      <BaseInfo ruleNo={configId} ruleVersion={ruleVersion} />
 
       <Card title="调用统计信息" variant="borderless">
         <Space direction="vertical" size="middle" className="w-full">
