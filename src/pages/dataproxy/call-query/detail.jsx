@@ -1,9 +1,23 @@
-import { Card, message, Modal, Select, Space, Typography } from 'antd'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  message,
+  Modal,
+  Row,
+  Select,
+  Space,
+  Typography,
+} from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as echarts from 'echarts'
 import BaseInfo from '@/pages/dataproxy/components/base-info'
 import { withNavigation } from '@/components/BasePage'
-import { eventSample, getServiceDetails } from '@/services/dataproxy'
+import { eventSample, getServiceDetails, saveNotificationConfig } from '@/services/dataproxy'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
+import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 
 const STAT_UNIT_OPTIONS = [
   { label: '天', value: 'DAY' },
@@ -38,10 +52,14 @@ const CHART_SERIES_CONFIG = [
 
 export default withNavigation(function Detail({ query }) {
   const { ruleNo = '', ruleVersion = '' } = query
+  const [form] = Form.useForm()
   const chartRef = useRef(null)
   const chartInstanceRef = useRef(null)
+  const initNotifyRef = useRef(false)
   const [statUnit, setStatUnit] = useState('DAY')
   const [statPeriod, setStatPeriod] = useState('last_7days')
+  const [allUser, setAllUser] = useState([])
+  const [fsGroupOptions, setFsGroupOptions] = useState([])
   const [chartData, setChartData] = useState({
     dates: [],
     success: [],
@@ -90,6 +108,35 @@ export default withNavigation(function Detail({ query }) {
   const handleBarClickRef = useRef(handleBarClick)
   handleBarClickRef.current = handleBarClick
 
+  const customFilterOption = (inputValue, option) => {
+    const v = inputValue?.toLowerCase() || ''
+    return (
+      option?.label?.toLowerCase?.()?.includes?.(v) ||
+      String(option?.value ?? '')
+        .toLowerCase()
+        .includes(v)
+    )
+  }
+
+  const handleSaveNotification = async () => {
+    try {
+      const values = await form.validateFields()
+      const payload = {
+        serviceId: ruleNo,
+        ...values,
+      }
+      const res = await saveNotificationConfig(payload)
+      if (res?.code === '0') {
+        message.success('保存成功')
+        return
+      }
+      message.error(res?.message || '保存失败')
+    } catch (error) {
+      if (error?.errorFields) return
+      message.error('保存失败')
+    }
+  }
+
   const fetchChartData = useCallback(async () => {
     if (!ruleNo) {
       setChartData({
@@ -117,6 +164,24 @@ export default withNavigation(function Detail({ query }) {
         externalSuccess: details.map((item) => item.externalSuccessCount ?? 0),
         externalFail: details.map((item) => item.externalFailCount ?? 0),
       })
+      if (!initNotifyRef.current) {
+        const rawCondition = body?.notificationConfig?.condition
+        const condition =
+          typeof rawCondition === 'string'
+            ? rawCondition
+            : rawCondition
+              ? JSON.stringify(rawCondition)
+              : ''
+        form.setFieldsValue({
+          notificationConfig: {
+            alertPersonnel: body?.notificationConfig?.notificationConfig?.alertPersonnel || [],
+            alertFeishuGroups:
+              body?.notificationConfig?.notificationConfig?.alertFeishuGroups || [],
+          },
+          condition,
+        })
+        initNotifyRef.current = true
+      }
     } catch (error) {
       setChartData({
         dates: [],
@@ -127,7 +192,22 @@ export default withNavigation(function Detail({ query }) {
       })
       message.error('获取调用统计信息失败')
     }
-  }, [ruleNo, statPeriod, statUnit])
+  }, [form, ruleNo, statPeriod, statUnit])
+
+  useEffect(() => {
+    const loadOptions = async () => {
+      try {
+        const monitorRes = await getMonitorEnum()
+        setAllUser(monitorRes?.body?.allUser || [])
+        const fsRes = await queryFeiShuGroupList()
+        const groups = (fsRes?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+        setFsGroupOptions(groups)
+      } catch (e) {
+        console.error(e)
+      }
+    }
+    loadOptions()
+  }, [])
 
   useEffect(() => {
     fetchChartData()
@@ -222,6 +302,51 @@ export default withNavigation(function Detail({ query }) {
           </div>
           <div ref={chartRef} className="w-full h-[320px]" />
         </Space>
+      </Card>
+      <Card title="告警通知" variant="borderless">
+        <Form form={form} labelCol={{ span: 2 }} wrapperCol={{ span: 16 }}>
+          <Row>
+            <Col span={24}>
+              <Form.Item
+                name="condition"
+                label="告警条件"
+                rules={[{ required: true, message: '请输入告警条件' }]}>
+                <Input placeholder="请输入告警条件" />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name={['notificationConfig', 'alertPersonnel']} label="告警人群">
+                <Select
+                  mode="multiple"
+                  placeholder="请选择告警人群"
+                  options={allUser}
+                  filterOption={customFilterOption}
+                  showSearch
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name={['notificationConfig', 'alertFeishuGroups']} label="告警飞书群">
+                <Select
+                  mode="multiple"
+                  placeholder="请选择告警飞书群"
+                  options={fsGroupOptions}
+                  filterOption={customFilterOption}
+                  showSearch
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item wrapperCol={{ offset: 2, span: 22 }}>
+                <Button type="primary" onClick={handleSaveNotification}>
+                  保存
+                </Button>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       </Card>
     </div>
   )

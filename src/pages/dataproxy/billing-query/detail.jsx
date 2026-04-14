@@ -1,126 +1,219 @@
-import { Card, message, Select, Space, Typography } from 'antd'
+import { Button, Card, Col, Form, Input, message, Row, Select, Space, Typography } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as echarts from 'echarts'
 import ProDescriptions from '@ant-design/pro-descriptions'
+import { withNavigation } from '@/components/BasePage'
+import {
+  getBillingServiceDetails,
+  queryBillingStats,
+  saveBillingNotificationConfig,
+} from '@/services/dataproxy'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
+import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 
 const STAT_UNIT_OPTIONS = [
-  { label: '天', value: 'day' },
-  { label: '周', value: 'week' },
-  { label: '月', value: 'month' },
+  { label: '天', value: 'DAY' },
+  { label: '周', value: 'WEEK' },
+  { label: '月', value: 'MONTH' },
 ]
 
 const STAT_PERIOD_OPTIONS = {
-  day: [
-    { label: '过去7天', value: '7' },
-    { label: '过去15天', value: '15' },
-    { label: '过去30天', value: '30' },
+  DAY: [
+    { label: '过去7天', value: 'last_7days' },
+    { label: '过去15天', value: 'last_15days' },
+    { label: '过去30天', value: 'last_30days' },
   ],
-  week: [
-    { label: '过去7周', value: '7' },
-    { label: '过去14周', value: '14' },
-    { label: '过去28周', value: '28' },
+  WEEK: [
+    { label: '过去7周', value: 'last_7weeks' },
+    { label: '过去14周', value: 'last_14weeks' },
+    { label: '过去28周', value: 'last_28weeks' },
   ],
-  month: [
-    { label: '过去6个月', value: '6' },
-    { label: '过去12个月', value: '12' },
+  MONTH: [
+    { label: '过去6个月', value: 'last_6months' },
+    { label: '过去12个月', value: 'last_12months' },
   ],
 }
 
-// 示例数据：2025/12/1 - 2025/12/9
-const MOCK_DATES = [
-  '2025/12/1',
-  '2025/12/2',
-  '2025/12/3',
-  '2025/12/4',
-  '2025/12/5',
-  '2025/12/6',
-  '2025/12/7',
-  '2025/12/8',
-  '2025/12/9',
+const CHART_SERIES_CONFIG = [
+  { name: '计费量', key: 'billingCount' },
+  { name: '总费用', key: 'billingAmount' },
+  { name: '外查成功量', key: 'externalSuccessCount' },
+  { name: '外查失败量', key: 'externalFailedCount' },
 ]
-const MOCK_SERIES = {
-  success: [1317, 754, 560, 236, 203, 142, 108, 104, 92],
-  cache: [858, 565, 288, 138, 162, 60, 55, 53, 54],
-  externalSuccess: [854, 58, 83, 80, 6, 50, 48, 9, 15],
-  externalFail: [36, 89, 2, 0, 6, 11, 4, 0, 3],
-}
 
-export default function Detail() {
+export default withNavigation(function Detail({ query }) {
+  const { ruleNo = '' } = query
+  const [form] = Form.useForm()
   const chartRef = useRef(null)
   const chartInstanceRef = useRef(null)
-  const [statUnit, setStatUnit] = useState('day')
-  const [statPeriod, setStatPeriod] = useState('7')
+  const [statUnit, setStatUnit] = useState('DAY')
+  const [statPeriod, setStatPeriod] = useState('last_7days')
+  const [allUser, setAllUser] = useState([])
+  const [fsGroupOptions, setFsGroupOptions] = useState([])
+  const [baseInfo, setBaseInfo] = useState({})
+  const [chartData, setChartData] = useState({
+    dates: [],
+    billingCount: [],
+    billingAmount: [],
+    externalSuccessCount: [],
+    externalFailedCount: [],
+  })
 
   const handleBarClick = useCallback((seriesName, date, value) => {
-    // 每一根柱子点击时触发，可在此接入事件抽样接口或打开抽样弹窗
-    message.info(`事件抽样：${seriesName}，${date}，数量 ${value}`)
+    message.info(`统计明细：${seriesName}，${date}，数量 ${value}`)
   }, [])
   const handleBarClickRef = useRef(handleBarClick)
   handleBarClickRef.current = handleBarClick
 
+  const buildBaseParams = useCallback(
+    () => ({
+      thirdPartyDataSourceName: ruleNo,
+      serviceId: query?.serviceId,
+      productName: query?.thirdPartyProductName,
+      region: query?.region,
+    }),
+    [query?.region, query?.serviceId, query?.thirdPartyProductName, ruleNo]
+  )
+
+  const buildStatsParams = useCallback(
+    () => ({
+      ...buildBaseParams(),
+      unit: statUnit,
+      period: statPeriod,
+    }),
+    [buildBaseParams, statPeriod, statUnit]
+  )
+
+  const customFilterOption = (inputValue, option) => {
+    const v = inputValue?.toLowerCase() || ''
+    return (
+      option?.label?.toLowerCase?.()?.includes?.(v) ||
+      String(option?.value ?? '')
+        .toLowerCase()
+        .includes(v)
+    )
+  }
+
+  const handleSaveNotification = async () => {
+    try {
+      const values = await form.validateFields()
+      const payload = {
+        // notificationConfig: {
+        //   alertPersonnel: values?.notificationConfig?.alertPersonnel || [],
+        //   alertFeishuGroups: values?.notificationConfig?.alertFeishuGroups || [],
+        // },
+        // conditions: values?.conditions || '',
+
+        ...values,
+        serviceId: query?.serviceId,
+      }
+      const res = await saveBillingNotificationConfig(payload)
+      if (res?.code === '0') {
+        message.success('保存成功')
+        return
+      }
+      message.error(res?.message || '保存失败')
+    } catch (error) {
+      if (error?.errorFields) return
+      message.error('保存失败')
+    }
+  }
+
+  const fetchDetailData = useCallback(async () => {
+    if (!ruleNo) {
+      setBaseInfo({})
+      form.resetFields()
+      return
+    }
+    try {
+      const { body } = await getBillingServiceDetails({
+        ...buildBaseParams(),
+        unit: 'DAY',
+        period: 'last_7days',
+      })
+      setBaseInfo(body?.billingServiceInfo || {})
+      const rawConditions = body?.monitorNotificationConfig?.conditions
+      const conditions =
+        typeof rawConditions === 'string'
+          ? rawConditions
+          : rawConditions
+            ? JSON.stringify(rawConditions)
+            : ''
+      form.setFieldsValue({
+        notificationConfig: {
+          alertPersonnel: body?.monitorNotificationConfig?.notificationConfig?.alertPersonnel || [],
+          alertFeishuGroups:
+            body?.monitorNotificationConfig?.notificationConfig?.alertFeishuGroups || [],
+        },
+        conditions,
+      })
+    } catch (error) {
+      setBaseInfo({})
+      message.error('获取计费详情失败')
+    }
+  }, [buildBaseParams, form, ruleNo])
+
+  const fetchChartData = useCallback(async () => {
+    if (!ruleNo) {
+      setChartData({
+        dates: [],
+        billingCount: [],
+        billingAmount: [],
+        externalSuccessCount: [],
+        externalFailedCount: [],
+      })
+      return
+    }
+    try {
+      const { body } = await queryBillingStats(buildStatsParams())
+      const rows = [...(body || [])].sort(
+        (a, b) => new Date(a.time).getTime() - new Date(b.time).getTime()
+      )
+      setChartData({
+        dates: rows.map((item) => item.time || '-'),
+        billingCount: rows.map((item) => item.billingCount ?? 0),
+        billingAmount: rows.map((item) => item.billingAmount ?? 0),
+        externalSuccessCount: rows.map((item) => item.externalSuccessCount ?? 0),
+        externalFailedCount: rows.map((item) => item.externalFailedCount ?? 0),
+      })
+    } catch (error) {
+      setChartData({
+        dates: [],
+        billingCount: [],
+        billingAmount: [],
+        externalSuccessCount: [],
+        externalFailedCount: [],
+      })
+      message.error('获取计费图表数据失败')
+    }
+  }, [buildStatsParams, ruleNo])
+
+  useEffect(() => {
+    const loadOptions = async () => {
+      try {
+        const monitorRes = await getMonitorEnum()
+        setAllUser(monitorRes?.body?.allUser || [])
+        const fsRes = await queryFeiShuGroupList()
+        const groups = (fsRes?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+        setFsGroupOptions(groups)
+      } catch (e) {
+        console.error(e)
+      }
+    }
+    loadOptions()
+  }, [])
+
+  useEffect(() => {
+    fetchDetailData()
+  }, [fetchDetailData])
+
+  useEffect(() => {
+    fetchChartData()
+  }, [fetchChartData])
+
   useEffect(() => {
     if (!chartRef.current) return
     const chart = (chartInstanceRef.current = echarts.init(chartRef.current))
-    const option = {
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-      },
-      legend: {
-        data: ['服务查询量(成功)', '命中缓存量', '外查成功量', '外查失败量'],
-        bottom: 0,
-        itemGap: 24,
-        textStyle: { fontSize: 12 },
-      },
-      grid: {
-        left: '3%',
-        right: '4%',
-        bottom: 48,
-        top: 48,
-        containLabel: true,
-      },
-      xAxis: {
-        type: 'category',
-        data: MOCK_DATES,
-        axisLabel: {
-          formatter: (value) => value,
-        },
-      },
-      yAxis: {
-        type: 'value',
-        min: 0,
-        max: 1500,
-        interval: 300,
-        axisLabel: { fontSize: 12 },
-      },
-      series: [
-        {
-          name: '服务查询量(成功)',
-          type: 'bar',
-          data: MOCK_SERIES.success,
-          itemStyle: { color: '#5470c6' },
-        },
-        {
-          name: '命中缓存量',
-          type: 'bar',
-          data: MOCK_SERIES.cache,
-          itemStyle: { color: '#37a2da' },
-        },
-        {
-          name: '外查成功量',
-          type: 'bar',
-          data: MOCK_SERIES.externalSuccess,
-          itemStyle: { color: '#fac858' },
-        },
-        {
-          name: '外查失败量',
-          type: 'bar',
-          data: MOCK_SERIES.externalFail,
-          itemStyle: { color: '#9a60b4' },
-        },
-      ],
-    }
-    chart.setOption(option)
     chart.on('click', (params) => {
       if (params.componentSubType === 'bar') {
         handleBarClickRef.current(params.seriesName, params.name, params.value)
@@ -135,7 +228,47 @@ export default function Detail() {
     }
   }, [])
 
-  const periodOptions = STAT_PERIOD_OPTIONS[statUnit] || STAT_PERIOD_OPTIONS.day
+  useEffect(() => {
+    if (!chartInstanceRef.current) return
+    const option = {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+      },
+      legend: {
+        data: CHART_SERIES_CONFIG.map((item) => item.name),
+        bottom: 0,
+        itemGap: 24,
+        textStyle: { fontSize: 12 },
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: 48,
+        top: 48,
+        containLabel: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: chartData.dates,
+        axisLabel: {
+          formatter: (value) => value,
+        },
+      },
+      yAxis: {
+        type: 'value',
+        axisLabel: { fontSize: 12 },
+      },
+      series: CHART_SERIES_CONFIG.map((item) => ({
+        name: item.name,
+        type: 'bar',
+        data: chartData[item.key],
+      })),
+    }
+    chartInstanceRef.current.setOption(option, true)
+  }, [chartData])
+
+  const periodOptions = STAT_PERIOD_OPTIONS[statUnit] || STAT_PERIOD_OPTIONS.DAY
 
   return (
     <div>
@@ -145,28 +278,39 @@ export default function Detail() {
             width: '120px',
             justifyContent: 'flex-end',
           }}
-          dataSource={{}}
+          dataSource={baseInfo}
           column={3}
           columns={[
             {
               title: '三方数据源名称',
-              dataIndex: 'funcName',
+              dataIndex: 'thirdPartyDataSourceName',
               copyable: true,
             },
             {
               title: '三方数据源描述',
-              dataIndex: 'funcDesc',
+              dataIndex: 'thirdPartyDataSourceDesc',
               ellipsis: true,
             },
             {
               title: '三方产品名称',
-              dataIndex: 'returnType',
-              valueType: 'select',
+              dataIndex: 'thirdPartyProductName',
+            },
+            {
+              title: '产品码',
+              dataIndex: 'productCode',
+            },
+            {
+              title: '风控服务名称',
+              dataIndex: 'serviceId',
+            },
+            {
+              title: '三方产品标识',
+              dataIndex: 'thirdPartyProductMark',
             },
           ]}
         />
       </Card>
-      <Card title="调用统计信息" variant="borderless">
+      <Card title="计费统计信息" variant="borderless">
         <Space direction="vertical" size="middle" className="w-full">
           <div className="flex flex-wrap justify-end items-center gap-2">
             <Space>
@@ -191,7 +335,52 @@ export default function Detail() {
           </div>
           <div ref={chartRef} className="w-full h-[320px]" />
         </Space>
-      </Card>{' '}
+      </Card>
+      <Card title="告警通知" variant="borderless">
+        <Form form={form} labelCol={{ span: 2 }} wrapperCol={{ span: 12 }}>
+          <Row>
+            <Col span={24}>
+              <Form.Item
+                name="conditions"
+                label="告警条件"
+                rules={[{ required: true, message: '请输入告警条件' }]}>
+                <Input placeholder="请输入告警条件" />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name={['notificationConfig', 'alertPersonnel']} label="告警人群">
+                <Select
+                  mode="multiple"
+                  placeholder="请选择告警人群"
+                  options={allUser}
+                  filterOption={customFilterOption}
+                  showSearch
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name={['notificationConfig', 'alertFeishuGroups']} label="告警飞书群">
+                <Select
+                  mode="multiple"
+                  placeholder="请选择告警飞书群"
+                  options={fsGroupOptions}
+                  filterOption={customFilterOption}
+                  showSearch
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item wrapperCol={{ offset: 2, span: 22 }}>
+                <Button type="primary" onClick={handleSaveNotification}>
+                  保存
+                </Button>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Card>
     </div>
   )
-}
+})

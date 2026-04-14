@@ -413,3 +413,52 @@ export function getStatsEnums(data) {
     urlType: 'dataproxy',
   })
 }
+
+// ---------------- Service Billing API ----------------
+
+// 详情页刷新：查询服务计费统计明细列表
+export function queryBillingStats(data) {
+  return post({
+    url: 'monitor/billing/stats/query',
+    data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 详情页刷新：查询服务计费事件抽样
+export function billingSample(data) {
+  return post({
+    url: 'monitor/billing/sample',
+    data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 保存服务计费监控告警配置（覆盖保存）
+export function saveBillingNotificationConfig(data) {
+  return post({
+    url: 'monitor/billing/notification/save',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 列表页：分页查询近24小时服务计费列表（告警配置不返回）
+export function getBillingServiceList(data) {
+  return post({
+    url: 'monitor/billing/list',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 详情页：查询单个服务计费详情（含告警配置）
+export function getBillingServiceDetails(data) {
+  return post({
+    url: 'monitor/billing/details',
+    data,
+    urlType: 'dataproxy',
+  })
+}
