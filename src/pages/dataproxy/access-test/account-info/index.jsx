@@ -5,10 +5,8 @@ import ProForm, { ProFormDigit, ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
 import { saveAccessGroup } from '@/services/userGroup'
-import ProDescriptions from '@ant-design/pro-descriptions'
-import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
-import BaseInfo from '../../components/base-info'
+import BaseInfo from '@/pages/dataproxy/components/base-info'
 
 const layout = {
   labelCol: {
@@ -25,8 +23,6 @@ function AccountInfo({ goto, query }) {
   const formRef = useRef()
 
   const { type, ruleNo, ruleVersion } = query
-
-  const webSite = useSelector(({ common }) => common?.webSite)
 
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)

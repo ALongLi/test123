@@ -49,11 +49,27 @@ function Index() {
       title: '是否计费',
       dataIndex: 'charged',
       valueType: 'select',
+
+      hideInSearch: true,
+      fieldProps: {
+        options: [
+          { label: '是', value: true },
+          { label: '否', value: false },
+        ],
+      },
+    },
+
+    {
+      title: '是否计费',
+      dataIndex: 'isCharged',
+      valueType: 'select',
       valueEnum: {
         true: { text: '是' },
         false: { text: '否' },
       },
+      hideInTable: true,
     },
+
     {
       title: '服务查询量',
       dataIndex: 'totalQueryCount',

@@ -45,12 +45,12 @@ function Index(props) {
       dataIndex: 'region',
       valueEnum: webSite.map,
     },
-    {
-      title: '运行状态',
-      dataIndex: 'runtimeStatus',
-      hideInTable: true,
-      valueEnum: runtimeStatus,
-    },
+    // {
+    //   title: '运行状态',
+    //   dataIndex: 'runtimeStatus',
+    //   hideInTable: true,
+    //   valueEnum: runtimeStatus,
+    // },
     {
       title: '状态',
       dataIndex: 'draftEnable',
