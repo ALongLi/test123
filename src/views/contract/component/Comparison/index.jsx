@@ -390,21 +390,35 @@ function Comparison(props) {
                                                                 message.error('请先选择站点')
                                                                 return
                                                             }
+                                                            //比对用底表是自定义离线表时，调两遍接口
+                                                            //这个是比对字段取值下拉框用
                                                             const res = await getHiveTable({
-                                                                eventPoint: value,
-                                                                region: 'SHA',
-                                                                offline:row.targetChannel=='offline',  //接入点底表为自定义传true，否则传false
+                                                                region: row.sourceRegion,
                                                                 source: row.targetChannel,
                                                                 tableName: value
                                                             })
-                                                            if (res.code === '0') {
+                                                            //这个是关联字段中源接入点取值下拉框用
+                                                            const res_sourceField = await getHiveTable({
+                                                                eventPoint: value,
+                                                                region: row.sourceRegion,
+                                                                source: row.sourceChannel,
+                                                                tableName: value
+                                                            })
+                                                            if (res.code === '0' && res_sourceField.code === '0') {
                                                                 const opt = res.body.map((item) => {
                                                                     return {
                                                                         label: item,
                                                                         value: item
                                                                     }
                                                                 })
+                                                                const opt_sourceField = res_sourceField.body.map((item) => {
+                                                                    return {
+                                                                        label: item,
+                                                                        value: item
+                                                                    }
+                                                                })
                                                                 form.setFieldValue([name, index, 'field_option'], opt)
+                                                                form.setFieldValue([name, index, 'field_option_sourceField'], opt_sourceField)
                                                             }
                                                         }}
                                                     />
@@ -538,6 +552,12 @@ function Comparison(props) {
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
                                         const fieldOptions = row['field_option'] || []
+                                        let fieldOptions_sourceField =fieldOptions 
+                                        if(row.targetChannel=='offline'){
+                                            //比对用底用为offline， 取field_option_sourceField中值
+                                            fieldOptions_sourceField=row['field_option_sourceField'] || []
+                                        }
+
                                         return <Form.List name={[index, 'relatedConfigs']}>
                                             {(relevanceFields, { add: subAdd, remove: subRemove }) => (
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -567,7 +587,7 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'sourceField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={fieldOptions} />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={fieldOptions_sourceField} />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'sourceValue']} style={{ marginBottom: 0 }}>
                                                                         <Input placeholder="请输入" style={{ width: 100 }} />
