@@ -44,10 +44,10 @@ const STAT_PERIOD_OPTIONS = {
 let oldLink = location.origin + '/event-query/detailsView?eventId='
 
 const CHART_SERIES_CONFIG = [
-  { name: '服务查询量(成功)', key: 'success', sampleType: 'successQueryCount' },
-  { name: '命中缓存量', key: 'cache', sampleType: 'cacheHitCount' },
-  { name: '外查成功量', key: 'externalSuccess', sampleType: 'externalSuccessCount' },
-  { name: '外查失败量', key: 'externalFail', sampleType: 'externalFailCount' },
+  { name: '服务查询量(成功)', key: 'success', sampleType: 'QUERY_SUCCESS' },
+  { name: '命中缓存量', key: 'cache', sampleType: 'CACHE_HIT' },
+  { name: '外查成功量', key: 'externalSuccess', sampleType: 'QUERY_MISS' },
+  { name: '外查失败量', key: 'externalFail', sampleType: 'FAIL' },
 ]
 
 export default withNavigation(function Detail({ query }) {
