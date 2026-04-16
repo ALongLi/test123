@@ -92,7 +92,6 @@ export default withNavigation(function Detail({ query }) {
           okText: '确定',
           content: (
             <div>
-              <div className="text-base font-medium mb-4">事件</div>
               <Typography.Link href={oldLink + eventId} target="_blank">
                 {eventId}
               </Typography.Link>
