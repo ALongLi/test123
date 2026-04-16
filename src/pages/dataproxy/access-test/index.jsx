@@ -247,13 +247,9 @@ function Index() {
         formRef={formRef}
         columns={initColumns}
         request={async (params, sorter) => {
-          const sorterKey = Object.keys(sorter)[0]
-          const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
             pageNo: params.current,
-            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
-            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
           const { body } = await configList(relParams)
@@ -272,30 +268,22 @@ function Index() {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (
-              isCanOption(roles, [
-                'nse_feature_function:edit',
-                'nse_feature_function:view',
-                'FP29179',
-                'B00000179',
-              ])
-            ) {
-              arr.push(
-                <Button
-                  id="btnAdd"
-                  icon={<PlusOutlined />}
-                  key="add"
-                  type="primary"
-                  disabled={
-                    !isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])
-                  }
-                  onClick={() => {
-                    window.open(`/dataproxy/access/test/detail?type=add`)
-                  }}>
-                  新建
-                </Button>
-              )
-            }
+
+            arr.push(
+              <Button
+                id="btnAdd"
+                icon={<PlusOutlined />}
+                key="add"
+                type="primary"
+                disabled={
+                  !isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])
+                }
+                onClick={() => {
+                  window.open(`/dataproxy/access/test/detail?type=add`)
+                }}>
+                新建
+              </Button>
+            )
             return arr
           },
         }}
@@ -323,33 +311,31 @@ function Index() {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchEnable"
-                  key="enable"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleEnable}>
-                  批量启用
-                </Button>,
-                <Button
-                  id="btnBatchDisabled"
-                  key="disabled"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleDisabled}>
-                  批量禁用
-                </Button>,
-                <Button
-                  id="btnBatchOnline"
-                  key="show"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleOnline}>
-                  批量发布
-                </Button>,
-              ]
-            )
-          }
+          arr.push(
+            ...[
+              <Button
+                id="btnBatchEnable"
+                key="enable"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleEnable}>
+                批量启用
+              </Button>,
+              <Button
+                id="btnBatchDisabled"
+                key="disabled"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleDisabled}>
+                批量禁用
+              </Button>,
+              <Button
+                id="btnBatchOnline"
+                key="show"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleOnline}>
+                批量发布
+              </Button>,
+            ]
+          )
           // if (isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953'])) {
           //   arr.push(
           //     ...[
@@ -363,17 +349,15 @@ function Index() {
           //     ]
           //   )
           // }
-          if (isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600'])) {
-            arr.push(
-              <Button
-                id="btnBatchDel"
-                key="del"
-                disabled={selectedRowKeys.length === 0}
-                onClick={onDelete}>
-                批量删除
-              </Button>
-            )
-          }
+          arr.push(
+            <Button
+              id="btnBatchDel"
+              key="del"
+              disabled={selectedRowKeys.length === 0}
+              onClick={onDelete}>
+              批量删除
+            </Button>
+          )
           return arr
         }}
         options={{

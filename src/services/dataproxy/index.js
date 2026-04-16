@@ -31,6 +31,7 @@ export function configList(data) {
     url: 'config/list',
     data,
     urlType: 'dataproxy',
+    showMsg: 'msg',
   })
 }
 
