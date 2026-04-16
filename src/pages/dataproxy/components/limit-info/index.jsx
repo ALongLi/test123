@@ -4,7 +4,7 @@ import { InfoCircleOutlined } from '@ant-design/icons'
 import ProForm, { ProFormDigit, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Col, message, Row, Space, Tooltip } from 'antd'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 
 /** 与限流窗口时间单位枚举对齐（与超时配置一致） */
 const LIMIT_WINDOW_UNIT_OPTIONS = [

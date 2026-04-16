@@ -88,6 +88,7 @@ export function getConfigDetail(configId, version) {
   return get({
     url: version ? `config/detail/${configId}/${version}` : `config/detail/${configId}`,
     urlType: 'dataproxy',
+    showMsg: 'msg',
   })
 }
 

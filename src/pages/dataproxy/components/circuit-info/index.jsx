@@ -1,4 +1,3 @@
-import { deleteFeatureFunction, getFuncList } from '@/services/func'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
@@ -115,7 +114,6 @@ function CircuitInfo({ parentConfigId }) {
           delete relParams.current
           const { body } = await circuitBreakerConfigList(parentConfigId, relParams)
           // setUrlState(params)
-          debugger
           return {
             data: body?.rows || [],
             success: true,

@@ -1,11 +1,9 @@
-import { deleteFeatureFunction, getFuncList } from '@/services/func'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
 import { useRef } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
-import LinkButton from '@/components/LinkButton'
 import { cacheConfigList, deleteCacheConfig } from '@/services/dataproxy'
 
 function CacheInfo({ parentConfigId }) {
@@ -125,7 +123,6 @@ function CacheInfo({ parentConfigId }) {
           const { body } = await cacheConfigList(parentConfigId, relParams)
           // const { body } = await getFuncList(relParams)
           // setUrlState(params)
-          debugger
           return {
             data: body?.rows || [],
             success: true,
