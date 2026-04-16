@@ -47,15 +47,15 @@ const CommonHistoryList = (props) => {
         RELEASE: { text: '历史版本', status: 'Default' },
       },
     },
-    {
-      title: '变更描述',
-      dataIndex: 'commits',
-      width: 400,
-      ellipsis: true,
-      onCell: () => ({
-        style: { wordBreak: 'break-word' },
-      }),
-    },
+    // {
+    //   title: '变更描述',
+    //   dataIndex: 'commits',
+    //   width: 400,
+    //   ellipsis: true,
+    //   onCell: () => ({
+    //     style: { wordBreak: 'break-word' },
+    //   }),
+    // },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
@@ -87,12 +87,13 @@ const CommonHistoryList = (props) => {
               onClick={async (e) => {
                 e.preventDefault()
                 try {
-                  const canSave = await draftPreCheck(historyType, ruleNo)
-                  if (canSave) {
-                    const to = `${pagePath}/detail?ruleNo=${ruleNo}&ruleVersion=${record.version}&type=edit`
-                    // window.location.href = to
-                    navigate(to)
-                  }
+                  // const canSave = await draftPreCheck(historyType, ruleNo)
+                  // if (canSave) {
+                  //   const to = `${pagePath}/detail?ruleNo=${ruleNo}&ruleVersion=${record.version}&type=edit`
+                  //   navigate(to)
+                  // }
+                  const to = `${pagePath}/detail?ruleNo=${ruleNo}&ruleVersion=${record.version}&type=edit`
+                  navigate(to)
                 } catch (error) {
                   console.error('草稿预检错误:', error)
                   clogging.custom({
