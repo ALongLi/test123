@@ -77,6 +77,7 @@ function Comparison(props) {
     const webSite = useSelector(({ common }) => common?.webSite || { list: [] })
     const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
     const decisionCompareList = Form.useWatch('decisionConsistencyConfigs', form) || []
+    const epNo = Form.useWatch('epNo', form) || {}
     const [enumList, setEnumList] = useState([])
     const [sqlModalOpen, setSqlModalOpen] = useState(false)
     /** 当前 SQL 预览对应的 decisionConsistencyConfigs 行下标 */
@@ -341,6 +342,7 @@ function Comparison(props) {
                                     width: 180,
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
+                                        const relatedConfigs=row.relatedConfigs
                                         let options = []
                                         let field_name=''
                                         if (row.targetChannel === 'offline') {
@@ -399,7 +401,7 @@ function Comparison(props) {
                                                             })
                                                             //这个是关联字段中源接入点取值下拉框用
                                                             const res_sourceField = await getHiveTable({
-                                                                eventPoint: value,
+                                                                eventPoint:row.sourceChannel=='old'? epNo:'',
                                                                 region: row.sourceRegion,
                                                                 source: row.sourceChannel,
                                                                 tableName: value
@@ -419,6 +421,13 @@ function Comparison(props) {
                                                                 })
                                                                 form.setFieldValue([name, index, 'field_option'], opt)
                                                                 form.setFieldValue([name, index, 'field_option_sourceField'], opt_sourceField)
+                                                                
+                                                                //修改了表名，把关联字段中的下拉框清空
+                                                                relatedConfigs.forEach(item=>{
+                                                                    item['sourceField']=''
+                                                                    item['targetField']=''
+                                                                })
+                                                                form.setFieldValue([name, index, 'relatedConfigs'], relatedConfigs)
                                                             }
                                                         }}
                                                     />
