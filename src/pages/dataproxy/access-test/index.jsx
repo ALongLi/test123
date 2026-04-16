@@ -15,11 +15,9 @@ import {
   offlineConfig,
   publishConfig,
 } from '@/services/dataproxy'
-import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
 
-function Index(props) {
-  const { goto } = props
+function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const webSite = useSelector(({ common }) => common?.webSite)
   const actionRef = useRef()
@@ -133,39 +131,6 @@ function Index(props) {
     },
   ]
 
-  /**
-   * 批量添加到待验证清单
-   */
-  const handleBatchAddRelease = async () => {
-    const param = selectedRowKeys.map((item) => {
-      return {
-        ruleCartType: 'FUNCTION',
-        ruleNo: item,
-      }
-    })
-    Modal.confirm({
-      title: '确认批量添加到待验证清单吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await batchAddRelease(param)
-        if (res.code === '0') {
-          message.success(`批量添加到待验证清单成功${res.body}`)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else {
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
   /**
    * 批量申请上线/下线
    */

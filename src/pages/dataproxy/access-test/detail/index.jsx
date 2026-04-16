@@ -12,12 +12,11 @@ import ProForm, {
 
 import { withNavigation } from '@/components/BasePage'
 import { CodeEditor } from '@/components/CodeEditor'
-import { saveAccessGroup } from '@/services/userGroup'
+import CommonHistoryList from '@/pages/dataproxy/access-test/CommonHistoryList'
+import { getConfigDetail, saveConfig } from '@/services/dataproxy'
+import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
-import { getConfig, getConfigDetail, saveConfig } from '@/services/dataproxy'
-import { useAsyncEffect } from 'ahooks'
-import CommonHistoryList from '../CommonHistoryList'
 
 const layout = {
   labelCol: {
@@ -25,14 +24,6 @@ const layout = {
   },
   wrapperCol: {
     span: 10,
-  },
-}
-const customLayout = {
-  labelCol: {
-    span: 3,
-  },
-  wrapperCol: {
-    span: 20,
   },
 }
 
@@ -49,7 +40,6 @@ function Detail({ goto, query }) {
 
   useAsyncEffect(async () => {
     if (ruleNo) {
-      debugger
       let { body } = await getConfigDetail(ruleNo, ruleVersion)
       setDetails({
         ...body,

@@ -1,28 +1,15 @@
-import Apply from '@/components/Apply'
-import { batchAddRelease } from '@/services/feature-manage'
-import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/services/func'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Typography } from 'antd'
-import { useCallback, useRef, useState } from 'react'
+import { message } from 'antd'
+import { useCallback, useRef } from 'react'
 
-import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { useSelector } from 'react-redux'
 import { getServiceOverviewList } from '@/services/dataproxy'
+import { useSelector } from 'react-redux'
 
 function Index() {
-  const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const webSite = useSelector(({ common }) => common?.webSite)
   const actionRef = useRef()
   const formRef = useRef()
-
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
-
-  // 批量上下线
-  const [batchVisible, setBatchVisible] = useState(false)
-  const [batchType, setBatchType] = useState('')
-  // 批量上下线 --end
 
   // 置顶功能
   const handlePinToTop = useCallback((record) => {
@@ -147,65 +134,6 @@ function Index() {
     },
   ]
 
-  /**
-   * 批量添加到待验证清单
-   */
-  const handleBatchAddRelease = async () => {
-    const param = selectedRowKeys.map((item) => {
-      return {
-        ruleCartType: 'FUNCTION',
-        ruleNo: item,
-      }
-    })
-    Modal.confirm({
-      title: '确认批量添加到待验证清单吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await batchAddRelease(param)
-        if (res.code === '0') {
-          message.success(`批量添加到待验证清单成功${res.body}`)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else {
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
-  /**
-   * 批量申请上线/下线
-   */
-  const handleBatchONOFF = async (val) => {
-    let res = await enableFeatureFunction({
-      ...val,
-      enable: batchType === 'online' ? true : false,
-      funcNames: selectedRowKeys,
-    })
-    if (res.code === '0') {
-      message.success(res.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    } else if (res.code == 1) {
-      message.warning(res?.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    }
-  }
-
-  const reload = useCallback(() => {
-    actionRef.current.reload()
-  }, [])
-
   return (
     <>
       <ProTable
@@ -271,14 +199,6 @@ function Index() {
           setting: true,
           reload: false,
         }}></ProTable>
-
-      {/* 批量申请上线/下线 */}
-      <Apply
-        batchVisible={batchVisible}
-        batchType={batchType}
-        setBatchVisible={setBatchVisible}
-        handleBatchONOFF={handleBatchONOFF}
-      />
     </>
   )
 }
