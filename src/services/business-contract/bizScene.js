@@ -73,10 +73,11 @@ export async function test(param) {
   })
 }
 
-export async function decisionConsistencyEnum() {
+export async function decisionConsistencyEnum(param) {
   return get({
     url: `bizSceneContract/decisionConsistencyEnum`,
     showMsg: 'notification',
+    param,
     loading: true,
   })
 }
