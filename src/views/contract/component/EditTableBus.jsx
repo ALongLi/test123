@@ -350,61 +350,128 @@ function Index(props) {
     },
   }
 
+  // const delRow = async (ids) => {
+  //   let delPostIdList = []
+  //   ids.forEach((id) => {
+  //     if (id.indexOf('add') > -1) {
+  //     } else {
+  //       //需要提交给服务端删除的
+  //       delPostIdList.push(id)
+  //     }
+  //   })
+  //   if (delPostIdList.length > 0) {
+  //     const mapdata = loopConvertDataToMap(dataSource)
+  //     let rowData = []
+  //     delPostIdList.forEach((id) => {
+  //       const row = mapdata[id]
+  //       const tmp = {
+  //         desc: row.desc,
+  //         name: row.name,
+  //         path: row.level > 0 ? `${row.parent.name}.${row.name}` : row.name,
+  //         required: row.required == 'Y' ? true : false,
+  //         type: row.type,
+  //         validateType: validateType,
+  //         configNo: row.configNo,
+  //       }
+  //       rowData.push(tmp)
+  //     })
+  //     const param = {
+  //       delete: rowData,
+  //       epNo,
+  //     }
+  //     const result = await save(param)
+  //     if (result.code == '0') {
+  //       Modal.info({
+  //         title: '删除结果',
+  //         content: '删除成功',
+  //       })
+  //     }
+  //   }
+  //   //页面上还要再更新下
+  //   const filterTreeArray = (data, bList) => {
+  //     return data
+  //       .filter((item) => {
+  //         return !bList.includes(item.id)
+  //       })
+  //       .map((item) => {
+  //         if (item.children) {
+  //           const newchild = filterTreeArray(item.children, bList)
+  //           item.children = newchild.length > 0 ? newchild : null
+  //         }
+  //         return item
+  //       })
+  //   }
+  //   const newdata = filterTreeArray(dataSource, ids)
+  //   console.log(newdata)
+  //   setDataSource(newdata)
+  //   setSelectedRowKeys([])
+  // }
   const delRow = async (ids) => {
-    let delPostIdList = []
-    ids.forEach((id) => {
-      if (id.indexOf('add') > -1) {
-      } else {
-        //需要提交给服务端删除的
-        delPostIdList.push(id)
+    Modal.confirm({
+      title: '是否删除',
+      content: '确认要删除该字段吗？',
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        let delPostIdList = []
+        ids.forEach((id) => {
+          if (id.indexOf('add') > -1) {
+          } else {
+            //需要提交给服务端删除的
+            delPostIdList.push(id)
+          }
+        })
+        if (delPostIdList.length > 0) {
+          const mapdata = loopConvertDataToMap(dataSource)
+          let rowData = []
+          delPostIdList.forEach((id) => {
+            const row = mapdata[id]
+            const tmp = {
+              desc: row.desc,
+              name: row.name,
+              path: row.level > 0 ? `${row.parent.name}.${row.name}` : row.name,
+              required: row.required == 'Y' ? true : false,
+              type: row.type,
+              validateType: validateType,
+              configNo: row.configNo,
+            }
+            rowData.push(tmp)
+          })
+          const param = {
+            delete: rowData,
+            epNo,
+          }
+          const result = await save(param)
+          if (result.code == '0') {
+            Modal.info({
+              title: '删除结果',
+              content: '删除成功',
+            })
+          }
+        }
+        //页面上还要再更新下
+        const filterTreeArray = (data, bList) => {
+          return data
+            .filter((item) => {
+              return !bList.includes(item.id)
+            })
+            .map((item) => {
+              if (item.children) {
+                const newchild = filterTreeArray(item.children, bList)
+                item.children = newchild.length > 0 ? newchild : null
+              }
+              return item
+            })
+        }
+        const newdata = filterTreeArray(dataSource, ids)
+        console.log(newdata)
+        setDataSource(newdata)
+        setSelectedRowKeys([])
+      },
+      onCancel: () => {
+        console.log('用户取消删除');
       }
     })
-    if (delPostIdList.length > 0) {
-      const mapdata = loopConvertDataToMap(dataSource)
-      let rowData = []
-      delPostIdList.forEach((id) => {
-        const row = mapdata[id]
-        const tmp = {
-          desc: row.desc,
-          name: row.name,
-          path: row.level > 0 ? `${row.parent.name}.${row.name}` : row.name,
-          required: row.required == 'Y' ? true : false,
-          type: row.type,
-          validateType: validateType,
-          configNo: row.configNo,
-        }
-        rowData.push(tmp)
-      })
-      const param = {
-        delete: rowData,
-        epNo,
-      }
-      const result = await save(param)
-      if (result.code == '0') {
-        Modal.info({
-          title: '删除结果',
-          content: '删除成功',
-        })
-      }
-    }
-    //页面上还要再更新下
-    const filterTreeArray = (data, bList) => {
-      return data
-        .filter((item) => {
-          return !bList.includes(item.id)
-        })
-        .map((item) => {
-          if (item.children) {
-            const newchild = filterTreeArray(item.children, bList)
-            item.children = newchild.length > 0 ? newchild : null
-          }
-          return item
-        })
-    }
-    const newdata = filterTreeArray(dataSource, ids)
-    console.log(newdata)
-    setDataSource(newdata)
-    setSelectedRowKeys([])
   }
 
   useEffect(() => {
