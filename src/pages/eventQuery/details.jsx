@@ -5,7 +5,7 @@ import { getDetailByEpNo, view } from '@/services/event-query'
 import { getFatEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
-import { Button, Card, Empty, Table, Tabs, Tag, Typography } from 'antd'
+import { Button, Card, Empty, Table, Tabs, Tag, Typography, Spin } from 'antd'
 import { useEffect, useState } from 'react'
 import ReactJson from 'react-json-view'
 import Attribute from './components/Attributes'
@@ -116,6 +116,25 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return data
   }
 
+  const [loading,setLoading] = useState(true); //接入请求的loading
+  const [requestInfo, setRequestInfo] = useState({});
+
+  // 监听details的变化,数据加载完成后更新状态
+  useEffect(() => {
+    // details没有数据时，保持loading
+    if(!details || !details.riskFact) {
+      setLoading(true);
+      return;
+    }
+
+    setLoading(true); //开始处理数据前显示loading
+
+    const data = genRequestInfo();
+    setRequestInfo(data);
+
+    setLoading(false);
+  },[details]);
+
   const genRequestAndProp = () => {
     const { riskFact = {} } = details
     const data = {
@@ -153,7 +172,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               复制报文(含属性和特征)
             </Paragraph>
           </div>
-          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
+          {/* <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} /> */}
+          <Spin spinning={loading}>
+            <ReactJson src={requestInfo} style={{ wordBreak: 'break-all' }} />
+          </Spin>
         </>
       ),
     },
