@@ -98,12 +98,6 @@ export default withNavigation(function Detail({ query }) {
     try {
       const values = await form.validateFields()
       const payload = {
-        // notificationConfig: {
-        //   alertPersonnel: values?.notificationConfig?.alertPersonnel || [],
-        //   alertFeishuGroups: values?.notificationConfig?.alertFeishuGroups || [],
-        // },
-        // conditions: values?.conditions || '',
-
         ...values,
         serviceId: query?.serviceId,
         subServiceId: ruleNo,
@@ -134,20 +128,9 @@ export default withNavigation(function Detail({ query }) {
         period: 'last_7days',
       })
       setBaseInfo(body?.billingServiceInfo || {})
-      const rawCondition = body?.monitorNotificationConfig?.condition
-      const condition =
-        typeof rawCondition === 'string'
-          ? rawCondition
-          : rawCondition
-            ? JSON.stringify(rawCondition)
-            : ''
+
       form.setFieldsValue({
-        notificationConfig: {
-          alertPersonnel: body?.monitorNotificationConfig?.notificationConfig?.alertPersonnel || [],
-          alertFeishuGroups:
-            body?.monitorNotificationConfig?.notificationConfig?.alertFeishuGroups || [],
-        },
-        condition,
+        ...body?.monitorNotificationConfig,
       })
     } catch (error) {
       setBaseInfo({})

@@ -234,10 +234,7 @@ function Index() {
     setBatchType('online')
     setBatchVisible(true)
   }, [])
-  const handleOffline = useCallback(() => {
-    setBatchType('offline')
-    setBatchVisible(true)
-  }, [])
+
   return (
     <>
       <ProTable

@@ -165,20 +165,8 @@ export default withNavigation(function Detail({ query }) {
         externalFail: details.map((item) => item.externalFailCount ?? 0),
       })
       if (!initNotifyRef.current) {
-        const rawCondition = body?.notificationConfig?.condition
-        const condition =
-          typeof rawCondition === 'string'
-            ? rawCondition
-            : rawCondition
-              ? JSON.stringify(rawCondition)
-              : ''
         form.setFieldsValue({
-          notificationConfig: {
-            alertPersonnel: body?.notificationConfig?.notificationConfig?.alertPersonnel || [],
-            alertFeishuGroups:
-              body?.notificationConfig?.notificationConfig?.alertFeishuGroups || [],
-          },
-          condition,
+          ...body?.notificationConfig,
         })
         initNotifyRef.current = true
       }
