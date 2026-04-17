@@ -146,6 +146,7 @@ function Index() {
             ...params,
             pageNo: params.current,
             period: 'today',
+            serviceDesc: params.desc,
           }
           delete relParams.current
           const { body } = await getServiceOverviewList(relParams)
