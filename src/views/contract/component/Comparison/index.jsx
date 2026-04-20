@@ -20,7 +20,7 @@ const EXTRACT_TYPE_OPTIONS = [
 const COMPARE_TABLE_OPTIONS = [
     { label: '新引擎结果表', value: 'nse' },
     { label: '旧引擎结果表', value: 'old' },
-    // { label: '自定义离线表', value: 'custom' },
+    { label: '自定义离线表', value: 'offline' },
 ]
 const ORIGINAL_CP_OPTIONS = [
     { label: '新引擎结果表', value: 'nse' },
@@ -77,6 +77,7 @@ function Comparison(props) {
     const webSite = useSelector(({ common }) => common?.webSite || { list: [] })
     const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
     const decisionCompareList = Form.useWatch('decisionConsistencyConfigs', form) || []
+    const epNo = form.getFieldValue('epNo')
     const [enumList, setEnumList] = useState([])
     const [sqlModalOpen, setSqlModalOpen] = useState(false)
     /** 当前 SQL 预览对应的 decisionConsistencyConfigs 行下标 */
@@ -105,7 +106,7 @@ function Comparison(props) {
             closeSqlModal()
             return
         }
-        
+
         const draft = sqlPreviewDraftRef.current
         form.setFieldValue([name, sqlPreviewRowIndex, 'diffSql'], draft.diffSql ?? '')
         form.setFieldValue([name, sqlPreviewRowIndex, 'sourceTableSql'], draft.sourceTableSql ?? '')
@@ -117,7 +118,7 @@ function Comparison(props) {
 
     useEffect(() => {
         const getEnum = async () => {
-            const res = await decisionConsistencyEnum()
+            const res = await decisionConsistencyEnum({epNo})
             if (res.code === '0') {
                 const nseSGPTable = res.body.nseSGPTable.map((item) => {
                     return {
@@ -131,7 +132,19 @@ function Comparison(props) {
                         value: item
                     }
                 })
-                setEnumList({ ...res.body, nseSGPTable, nseSHATable })
+                const offlineTable = res.body.offlineTable.map((item) => {
+                    return {
+                        label: item,
+                        value: item
+                    }
+                })
+                const oldTable = res.body.oldTable.map((item) => {
+                    return {
+                        label: item,
+                        value: item
+                    }
+                })
+                setEnumList({ ...res.body, nseSGPTable, nseSHATable, offlineTable, oldTable })
             }
         }
 
@@ -148,19 +161,19 @@ function Comparison(props) {
             if (row.sourceRegion === 'TRIP' && row.targetChannel == 'nse') {
                 form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
             }
-            if (row.targetChannel == 'old') {
-                //旧引擎还需要调接口
-                const res = await getHiveTable({ eventPoint: row.targetEpNo, region: 'SHA', source: row.targetChannel })
-                if (res.code === '0') {
-                    const opt = res.body.map((item) => {
-                        return {
-                            label: item,
-                            value: item
-                        }
-                    })
-                    form.setFieldValue([name, index, 'field_option'], opt)
-                }
-            }
+            // if (row.targetChannel == 'old') {
+            //     //旧引擎还需要调接口
+            //     const res = await getHiveTable({ eventPoint: row.targetEpNo, region: 'SHA', source: row.targetChannel })
+            //     if (res.code === '0') {
+            //         const opt = res.body.map((item) => {
+            //             return {
+            //                 label: item,
+            //                 value: item
+            //             }
+            //         })
+            //         form.setFieldValue([name, index, 'field_option'], opt)
+            //     }
+            // }
         })
     }, [decisionCompareList.length, enumList.length])
 
@@ -335,50 +348,105 @@ function Comparison(props) {
                                     width: 180,
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
-                                        if (row.targetChannel === 'nse' || row.targetChannel === 'old') {
-                                            return (
-                                                <Form.Item
-                                                    name={[index, 'targetEpNo']}
-                                                    rules={[{ required: true, message: '请选择比对接入点' }]}
-                                                    style={{ marginBottom: 0 }}
-                                                >
-                                                    <Select
-                                                        placeholder="请选择生产启用接入点"
-                                                        allowClear
-                                                        style={{ width: 180 }}
-                                                        options={eventPointRead.readList.map((item) => ({
-                                                            label: item.desc,
-                                                            value: item.code,
-                                                        }))}
-                                                        showSearch
-                                                        onChange={async (value) => {
-                                                            //   const listName = name || 'decisionCompareList'
-                                                            //   const row = decisionCompareList[index] || {}
-                                                            //先清下比对字段值
-                                                            form.setFieldValue([name, index, 'targetField'], '')
-                                                            if (row.targetChannel == 'nse') {
-                                                                //新引擎不用处理，在切换比对用底表时已经处理了
-                                                                return
-                                                            }
-                                                            if (!row.sourceRegion) {
-                                                                message.error('请先选择站点')
-                                                                return
-                                                            }
-                                                            const res = await getHiveTable({ eventPoint: value, region: 'SHA', source: row.targetChannel })
-                                                            if (res.code === '0') {
-                                                                const opt = res.body.map((item) => {
-                                                                    return {
-                                                                        label: item,
-                                                                        value: item
-                                                                    }
-                                                                })
-                                                                form.setFieldValue([name, index, 'field_option'], opt)
-                                                            }
-                                                        }}
-                                                    />
-                                                </Form.Item>
-                                            )
+                                        const relatedConfigs = row.relatedConfigs
+                                        let options = []
+                                        let field_name = ''
+                                        if (row.targetChannel === 'offline') {
+                                            //选择了自定义离线表，使用到的下拉框内容和字段名
+                                            options = enumList.offlineTable
+                                            field_name = 'targetTable'
+
+                                            // return <Form.Item name={[index, 'targetEpNo']} style={{ marginBottom: 0 }}>
+                                            //       <Select
+                                            //     placeholder="请选择"
+                                            //     allowClear
+                                            //     style={{ width: 180 }}
+                                            //     options={enumList.offlineTable}
+                                            // />
+                                            // </Form.Item>
                                         }
+                                        if (row.targetChannel === 'nse' || row.targetChannel === 'old') {
+                                            options = eventPointRead.readList.map((item) => ({
+                                                label: item.desc,
+                                                value: item.code,
+                                            }))
+                                            field_name = 'targetEpNo'
+                                        }
+                                        //if (row.targetChannel === 'nse' || row.targetChannel === 'old') {
+                                        return (
+                                            <Form.Item
+                                                name={[index, field_name]}
+                                                rules={[{ required: true, message: '请选择比对接入点' }]}
+                                                style={{ marginBottom: 0 }}
+                                            >
+                                                <Select
+                                                    placeholder="请选择生产启用接入点"
+                                                    allowClear
+                                                    style={{ width: 180 }}
+                                                    options={options}
+                                                    showSearch
+                                                    onChange={async (value) => {
+                                                        //   const listName = name || 'decisionCompareList'
+                                                        //   const row = decisionCompareList[index] || {}
+                                                        //先清下比对字段值
+                                                        form.setFieldValue([name, index, 'targetField'], '')
+                                                        if (row.targetChannel == 'nse') {
+                                                            //新引擎不用处理，取枚举中的值
+                                                            return
+                                                        }
+                                                        if (!row.sourceRegion) {
+                                                            message.error('请先选择站点')
+                                                            return
+                                                        }
+                                                       
+                                                            //比对用底表是自定义离线表、旧引擎时，才需调接口
+                                                            const res = await getHiveTable({
+                                                                eventPoint:value,
+                                                                region: row.sourceRegion,
+                                                                source: row.targetChannel,
+                                                                tableName: value
+                                                            })
+                                                            const opt = res.body.map((item) => {
+                                                                return {
+                                                                    label: item,
+                                                                    value: item
+                                                                }
+                                                            })
+                                                            form.setFieldValue([name, index, 'field_option'], opt)
+                                                        
+
+                                                        //这个是关联字段中源接入点取值下拉框用
+                                                        // const res_sourceField = await getHiveTable({
+                                                        //     eventPoint:row.sourceChannel=='old'? epNo:'',
+                                                        //     region: row.sourceRegion,
+                                                        //     source: row.sourceChannel,
+                                                        //     tableName: value
+                                                        // })
+                                                        // if (res.code === '0' && res_sourceField.code === '0') {
+
+                                                        //     const opt_sourceField = res_sourceField.body.map((item) => {
+                                                        //         return {
+                                                        //             label: item,
+                                                        //             value: item
+                                                        //         }
+                                                        //     })
+
+                                                        //     form.setFieldValue([name, index, 'field_option_sourceField'], opt_sourceField)
+
+
+                                                        // }
+
+                                                        //修改了表名，把关联字段中的下拉框清空
+                                                        relatedConfigs.forEach(item => {
+                                                            item['sourceField'] = ''
+                                                            item['targetField'] = ''
+                                                        })
+                                                        form.setFieldValue([name, index, 'relatedConfigs'], relatedConfigs)
+                                                    }}
+                                                />
+                                            </Form.Item>
+                                        )
+                                        //}
                                         // return (
                                         //   <Form.Item
                                         //     name={[index, 'offlineTableName']}
@@ -506,6 +574,21 @@ function Comparison(props) {
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
                                         const fieldOptions = row['field_option'] || []
+                                        let sourceFieldOptions = []
+                                        if (row.sourceChannel == 'old') {
+                                            //原接入点底表为旧引擎时的取值
+                                            sourceFieldOptions = enumList.oldTable || []
+                                        }
+                                        if (row.sourceChannel == 'nse') {
+                                            //原接入点底表为新引擎时的取值
+                                            if(row.sourceRegion === 'CTRIP'){
+                                                sourceFieldOptions = enumList.nseSHATable
+                                            }
+                                            if(row.sourceRegion === 'TRIP'){
+                                                sourceFieldOptions = enumList.nseSGPTable
+                                            }
+                                        }
+
                                         return <Form.List name={[index, 'relatedConfigs']}>
                                             {(relevanceFields, { add: subAdd, remove: subRemove }) => (
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -517,11 +600,7 @@ function Comparison(props) {
                                                                 labelCol={{ span: 7 }}
                                                                 wrapperCol={{ span: 17 }}
                                                             >
-                                                                {/* <Input placeholder="请输入关联字段" style={{ width: 160 }} /> */}
                                                                 <Space.Compact style={{ width: '100%' }}>
-                                                                    {/* <Form.Item name={[subField.name, 'relationOrigField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 70 }} options={SPECIFIED_FIELD_TYPE_OPTIONS} />
-                                                                    </Form.Item> */}
                                                                     <Form.Item name={[subField.name, 'relatedField']} style={{ marginBottom: 0 }}>
                                                                         <Input placeholder="请输入" style={{ width: 270 }} />
                                                                     </Form.Item>
@@ -535,7 +614,7 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'sourceField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={fieldOptions} />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={sourceFieldOptions} />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'sourceValue']} style={{ marginBottom: 0 }}>
                                                                         <Input placeholder="请输入" style={{ width: 100 }} />

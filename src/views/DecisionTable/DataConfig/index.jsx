@@ -164,6 +164,7 @@ export default function DetailsView(props) {
       version: details?.version || '',
       delList,
       ...matrixData,
+      isAll: true,
     })
     if (code == '0') {
       actionRef.current.reload()
