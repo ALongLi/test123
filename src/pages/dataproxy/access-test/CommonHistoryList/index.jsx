@@ -37,16 +37,16 @@ const CommonHistoryList = (props) => {
       title: '版本号',
       dataIndex: 'version',
     },
-    {
-      title: '类别',
-      dataIndex: 'status',
-      valueEnum: {
-        DRAFT: { text: '草稿版本', status: 'Warning' },
-        FREEZING: { text: '冻结版本', status: 'Success' },
-        ONLINE: { text: '线上版本', status: 'Processing' },
-        RELEASE: { text: '历史版本', status: 'Default' },
-      },
-    },
+    // {
+    //   title: '类别',
+    //   dataIndex: 'status',
+    //   valueEnum: {
+    //     DRAFT: { text: '草稿版本', status: 'Warning' },
+    //     FREEZING: { text: '冻结版本', status: 'Success' },
+    //     ONLINE: { text: '线上版本', status: 'Processing' },
+    //     RELEASE: { text: '历史版本', status: 'Default' },
+    //   },
+    // },
     // {
     //   title: '变更描述',
     //   dataIndex: 'commits',

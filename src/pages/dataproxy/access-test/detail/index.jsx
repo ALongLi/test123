@@ -250,6 +250,7 @@ function Detail({ goto, query }) {
                   // side={{ dataSource: dataSource, width: 404,showTags:[false, false, false, false, false] }}
                   // originalScript={details?.scriptContent}
                   historyType="BACKSTOP_RULE"
+                  showAICompletionButton={false}
                   ruleNo={details?.ruleNo}
                   showFooter={false}></CodeEditor>
               </ProForm.Item>
@@ -268,6 +269,7 @@ function Detail({ goto, query }) {
                   side={false}
                   // side={{ dataSource: dataSource, width: 404,showTags:[false, false, false, false, false] }}
                   // originalScript={details?.scriptContent}
+                  showAICompletionButton={false}
                   historyType="BACKSTOP_RULE"
                   ruleNo={details?.ruleNo}
                   showFooter={false}></CodeEditor>

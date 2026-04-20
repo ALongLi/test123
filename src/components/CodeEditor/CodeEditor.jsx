@@ -575,24 +575,24 @@ export default function CodeEditor(props) {
     'DATA_VIEW', // 数据视图
     'FUNCTION', // 函数
   ]
-  const isCodeCompletionEnabled =
-    isFinanceTenant && supportedHistoryTypes.includes(historyType)
+  const isCodeCompletionEnabled = isFinanceTenant && supportedHistoryTypes.includes(historyType)
 
   // 将 historyType 映射到 userSceneConfigType
   const historyTypeMap = {
-    'STANDARD_ATTRIBUTE': 'standard_attribute',
-    'COMPLEX_ATTRIBUTE': 'complex_attribute',
-    'SYSTEM_ATTRIBUTE': 'system_attribute',
-    'FEATURE': 'feature',
-    'DATA_VIEW': 'data_view',
-    'FUNCTION': 'function',
+    STANDARD_ATTRIBUTE: 'standard_attribute',
+    COMPLEX_ATTRIBUTE: 'complex_attribute',
+    SYSTEM_ATTRIBUTE: 'system_attribute',
+    FEATURE: 'feature',
+    DATA_VIEW: 'data_view',
+    FUNCTION: 'function',
   }
   const userSceneConfigType = historyTypeMap[historyType] || ''
 
   // 使用自动补全 hooks（不展示按钮时也不触发补全逻辑）
   useCodeCompletion({
     editorInstance: editor,
-    enabled: isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled && showAICompletionButton, // 需同时满足：金融租户、支持类型、编辑器就绪、用户开启开关、允许展示补全
+    enabled:
+      isCodeCompletionEnabled && isEditorReady && isAICompletionEnabled && showAICompletionButton, // 需同时满足：金融租户、支持类型、编辑器就绪、用户开启开关、允许展示补全
     language,
     codeType: needDSLConvert ? 'dsl' : 'java',
     onError: (error) => {
@@ -1219,13 +1219,13 @@ export default function CodeEditor(props) {
         style={
           isMaxScreen
             ? {
-              position: 'fixed',
-              width: ' 100vw',
-              height: '100vh',
-              left: 0,
-              top: 0,
-              zIndex: 99,
-            }
+                position: 'fixed',
+                width: ' 100vw',
+                height: '100vh',
+                left: 0,
+                top: 0,
+                zIndex: 99,
+              }
             : {}
         }>
         <div>
@@ -1285,9 +1285,11 @@ export default function CodeEditor(props) {
                 </div>
 
                 {/* AI 对话助手 - 仅有权限时显示（用于“编译失败 -> AI分析”等统一入口） */}
-                {canUseAIChat && (
+                {canUseAIChat && showAICompletionButton && (
                   <div className="btn-group ml8">
-                    <Tooltip title={isAIChatPanelOpen ? '关闭AI助手' : '打开AI助手'} placement="bottom">
+                    <Tooltip
+                      title={isAIChatPanelOpen ? '关闭AI助手' : '打开AI助手'}
+                      placement="bottom">
                       <Button
                         icon={<CommentOutlined />}
                         type={isAIChatPanelOpen ? 'primary' : 'default'}
@@ -1331,7 +1333,11 @@ export default function CodeEditor(props) {
                       <Tooltip title="查看风控DSL说明文档">
                         <QuestionCircleOutlined
                           style={{ cursor: 'pointer', color: '#1890ff', fontSize: '22px' }}
-                          onClick={() => window.open('https://trip.larkenterprise.com/wiki/CjQnwhXGeixsDKkM2jqcNlZJnOH')}
+                          onClick={() =>
+                            window.open(
+                              'https://trip.larkenterprise.com/wiki/CjQnwhXGeixsDKkM2jqcNlZJnOH'
+                            )
+                          }
                         />
                       </Tooltip>
                     </div>
@@ -1406,12 +1412,16 @@ export default function CodeEditor(props) {
 
         <div
           className={'monaco_editor_container border ' + className}
-          style={{ ...style, height: isMaxScreen ? 'calc(100vh - 100px)' : height + 'px', position: 'relative' }}>
+          style={{
+            ...style,
+            height: isMaxScreen ? 'calc(100vh - 100px)' : height + 'px',
+            position: 'relative',
+          }}>
           <div
             id="monaco_editor"
             style={{
               width: `calc(100% - ${side ? (sidePanelCollapsed ? 0 : side.width) : 0}px - ${isAIChatPanelOpen ? chatPanelWidth : 0}px)`,
-              position: 'relative'
+              position: 'relative',
             }}
             ref={editorRef}>
             <CompletionLoading visible={isCompletionLoading} />
@@ -1450,13 +1460,14 @@ export default function CodeEditor(props) {
                 }}
               />
 
-              <div style={{
-                position: 'absolute',
-                right: 0,
-                top: 0,
-                width: chatPanelWidth + 'px',
-                height: '100%',
-              }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 0,
+                  width: chatPanelWidth + 'px',
+                  height: '100%',
+                }}>
                 <AIChatPanel
                   visible={isAIChatPanelOpen}
                   onClose={() => setIsAIChatPanelOpen(false)}
@@ -1477,7 +1488,9 @@ export default function CodeEditor(props) {
         </div>
 
         {showFooter && (
-          <div className="text-right operate-container" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+          <div
+            className="text-right operate-container"
+            style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
             {/* 一键转DSL按钮 - 仅在showDSLCheckbox为true时显示 */}
             {showDSLCheckbox && (
               <AuthWrapper auth={['B00000355']}>
@@ -1506,7 +1519,11 @@ export default function CodeEditor(props) {
               编译
             </Button>
             {isTestBtnShow && (
-              <Button loading={testLoading} id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+              <Button
+                loading={testLoading}
+                id="testBtn"
+                icon={<SafetyOutlined />}
+                onClick={handleTest}>
                 测试
               </Button>
             )}
