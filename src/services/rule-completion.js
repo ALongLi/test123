@@ -19,6 +19,16 @@ export async function enableCompletionRule(data) {
   })
 }
 
+// 补齐规则-保存前仿真/校验（与 save 入参一致）
+export async function simulateValidateCompletionRule(data) {
+  return post({
+    url: 'completionRule/simulateValidate',
+    data,
+    showMsg: false,
+    loading: true,
+  })
+}
+
 // 补齐规则-保存
 export async function saveCompletionRule(data) {
   return post({

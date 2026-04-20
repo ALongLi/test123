@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2026-01-08 17:35:59
  * @LastEditors: binbinyu
- * @LastEditTime: 2026-02-02 21:16:10
+ * @LastEditTime: 2026-04-13 14:05:34
  * @FilePath: \cloudweb\src\services\graph-config\index.js
  * @Description: 
  * Copyright (c) 2026 by ${git_name_email}, All Rights Reserved. 
@@ -116,6 +116,11 @@ export function getAllTags(configId) {
   })
 }
 
-
+// 获取图服务枚举
+export function getGraphServiceEnum() {
+  return get({
+    url: 'graphAdmin/config/select-options',
+  })
+}
 
 

@@ -2,7 +2,7 @@ import { Button, Card, Space, Table } from 'antd'
 import React, { useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
-import { getConfigById, getConfigHistoryById, historyList } from '@/services/graph-config'
+import { getConfigById, getConfigHistoryById, historyList, getGraphServiceEnum } from '@/services/graph-config'
 import { withNavigation } from '@/components/BasePage'
 
 function DetailView({ goto, query }) {
@@ -22,6 +22,12 @@ function DetailView({ goto, query }) {
     clusterDesc: 'cluster_id'
   })
 
+  // 图类型枚举（key -> label 映射）
+  const [graphTypeMap, setGraphTypeMap] = useState({})
+
+  // 是否为 model 类型
+  const isModelType = details.graphType === 'model'
+
   // 有效期类型枚举
   const validTypeEnum = {
     NEVER: '永久有效',
@@ -33,6 +39,16 @@ function DetailView({ goto, query }) {
     SYSTEM: '默认',
     CUSTOMIZE: '自定义',
   }
+
+  useEffect(() => {
+    getGraphServiceEnum().then((res) => {
+      if (res.code === '0' && Array.isArray(res.body)) {
+        const map = {}
+        res.body.forEach((item) => { map[item.key] = item.value })
+        setGraphTypeMap(map)
+      }
+    })
+  }, [])
 
   // 初始化加载数据
   useEffect(() => {
@@ -92,7 +108,7 @@ function DetailView({ goto, query }) {
     }
   }
 
-  // 配置信息列的定义
+  // 配置信息列的定义（含顶点列，用于非 model 类型）
   const columns = [
     {
       title: '介质名称',
@@ -109,6 +125,20 @@ function DetailView({ goto, query }) {
       dataIndex: 'isVertex',
       width: 150,
       render: (val) => (val ? '是' : '否'),
+    },
+  ]
+
+  // model 类型介质配置列（无顶点列）
+  const modelColumns = [
+    {
+      title: '介质名称',
+      dataIndex: 'name',
+      width: 150,
+    },
+    {
+      title: '介质描述',
+      dataIndex: 'desc',
+      width: 200,
     },
   ]
 
@@ -212,6 +242,11 @@ function DetailView({ goto, query }) {
           dataSource={details}
           columns={[
             {
+              title: '图类型',
+              dataIndex: 'graphType',
+              render: (val) => graphTypeMap[val] || val || '-',
+            },
+            {
               title: '图配置名称',
               dataIndex: ['configId', 'configId'],
               copyable: true,
@@ -248,70 +283,78 @@ function DetailView({ goto, query }) {
         />
         <Table
           rowKey="id"
-          columns={columns}
+          columns={isModelType ? modelColumns : columns}
           dataSource={dataSource}
           pagination={false}
-          style={{ marginBottom: '20px' }}
+          style={{ marginBottom: isModelType ? 0 : '20px' }}
         />
 
-        <ProDescriptions
-          title="团id"
-          column={1}
-          labelStyle={{
-            width: '120px',
-            justifyContent: 'flex-end',
-          }}
-        />
-        <Table
-          columns={clusterColumns}
-          dataSource={[clusterData]}
-          pagination={false}
-          rowKey="clusterName"
-        />
+        {!isModelType && (
+          <>
+            <ProDescriptions
+              title="团id"
+              column={1}
+              labelStyle={{
+                width: '120px',
+                justifyContent: 'flex-end',
+              }}
+            />
+            <Table
+              columns={clusterColumns}
+              dataSource={[clusterData]}
+              pagination={false}
+              rowKey="clusterName"
+            />
+          </>
+        )}
       </Card>
 
-      <Card title="样本信息" style={{ marginTop: '20px' }}>
-        <ProDescriptions
-          title="样本配置"
-          column={1}
-          labelStyle={{
-            width: '120px',
-            justifyContent: 'flex-end',
-          }}
-        />
-        <Table
-          rowKey="id"
-          columns={sampleColumns}
-          dataSource={sampleDataSource}
-          pagination={false}
-        />
-      </Card>
+      {!isModelType && (
+        <Card title="样本信息" style={{ marginTop: '20px' }}>
+          <ProDescriptions
+            title="样本配置"
+            column={1}
+            labelStyle={{
+              width: '120px',
+              justifyContent: 'flex-end',
+            }}
+          />
+          <Table
+            rowKey="id"
+            columns={sampleColumns}
+            dataSource={sampleDataSource}
+            pagination={false}
+          />
+        </Card>
+      )}
 
-      <Card title="有效期设置" style={{ marginTop: '20px', marginBottom: '20px' }}>
-        <ProDescriptions
-          title=""
-          column={1}
-          labelStyle={{
-            width: '120px',
-            justifyContent: 'flex-end',
-          }}
-          dataSource={details.draftSnapshot || {}}
-          columns={[
-            {
-              title: '有效期类型',
-              dataIndex: 'evictionPolicy',
-              render: (val) => validTypeEnum[val] || '-',
-            },
-            details.draftSnapshot?.evictionPolicy === 'CUSTOMIZE'
-              ? {
-                  title: '有效期（天数）',
-                  dataIndex: 'ttlDay',
-                  render: (val) => val || 0,
-                }
-              : null,
-          ].filter(Boolean)}
-        />
-      </Card>
+      {!isModelType && (
+        <Card title="有效期设置" style={{ marginTop: '20px', marginBottom: '20px' }}>
+          <ProDescriptions
+            title=""
+            column={1}
+            labelStyle={{
+              width: '120px',
+              justifyContent: 'flex-end',
+            }}
+            dataSource={details.draftSnapshot || {}}
+            columns={[
+              {
+                title: '有效期类型',
+                dataIndex: 'evictionPolicy',
+                render: (val) => validTypeEnum[val] || '-',
+              },
+              details.draftSnapshot?.evictionPolicy === 'CUSTOMIZE'
+                ? {
+                    title: '有效期（天数）',
+                    dataIndex: 'ttlDay',
+                    render: (val) => val || 0,
+                  }
+                : null,
+            ].filter(Boolean)}
+          />
+        </Card>
+      )}
 
       <div className="details_footer">
         <Space size={'large'}>
