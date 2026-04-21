@@ -10,6 +10,7 @@ import ProForm, {
 import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Col, message, Row, Space, Tooltip } from 'antd'
 import { useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 /** 与接口 timeoutUnit 枚举对齐 */
 export const TIMEOUT_UNIT_OPTIONS = [
@@ -20,6 +21,7 @@ export const TIMEOUT_UNIT_OPTIONS = [
 
 export default function TimeoutInfo({ ruleNo }) {
   const formRef = useRef()
+  const goto = useNavigate()
   useAsyncEffect(async () => {
     // TODO 获取超时配置 后端暂时无接口
 
@@ -71,7 +73,7 @@ export default function TimeoutInfo({ ruleNo }) {
                   {dom}
                   <Button
                     onClick={() => {
-                      // goto('/dataproxy/access/test')
+                      goto('/dataproxy/access/test')
                     }}>
                     返回列表页
                   </Button>

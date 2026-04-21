@@ -95,6 +95,7 @@ function Detail({ goto, query }) {
                 readonly={type === 'view'}
                 name="priority"
                 label="优先级"
+                rules={[{ required: true, message: '不能为空' }]}
                 placeholder="请输入"
               />
             </Col>
@@ -103,6 +104,7 @@ function Detail({ goto, query }) {
                 name="cacheStrategy"
                 readonly={type === 'view'}
                 label="缓存策略"
+                rules={[{ required: true, message: '不能为空' }]}
                 options={[
                   { label: '本地', value: 0 },
                   { label: 'redis', value: 1 },
@@ -117,6 +119,7 @@ function Detail({ goto, query }) {
                     name="cacheTTL"
                     readonly={type === 'view'}
                     noStyle
+                    rules={[{ required: true, message: '不能为空' }]}
                     // rules={[{ required: true, message: '请输入' }]}
                     fieldProps={{
                       min: 0,
