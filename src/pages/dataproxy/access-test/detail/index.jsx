@@ -131,6 +131,7 @@ function Detail({ goto, query }) {
                 label="服务名称"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
+                disabled={type === 'edit'}
               />
             </Col>
             <Col span={24}>
