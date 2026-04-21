@@ -5,6 +5,7 @@ import ProForm, { ProFormDigit, ProFormList, ProFormSelect } from '@ant-design/p
 import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Col, message, Row, Space, Tooltip } from 'antd'
 import { useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 /** 与限流窗口时间单位枚举对齐（与超时配置一致） */
 const LIMIT_WINDOW_UNIT_OPTIONS = [
@@ -24,6 +25,7 @@ const defaultLimitItem = () => ({
 
 export default function LimitInfo({ ruleNo }) {
   const formRef = useRef()
+  const goto = useNavigate()
 
   useAsyncEffect(async () => {
     if (!ruleNo) return
@@ -70,7 +72,7 @@ export default function LimitInfo({ ruleNo }) {
               {dom}
               <Button
                 onClick={() => {
-                  // 返回列表页
+                  goto('/dataproxy/access/test')
                 }}>
                 返回列表页
               </Button>
