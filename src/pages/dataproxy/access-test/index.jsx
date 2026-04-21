@@ -103,14 +103,15 @@ function Index() {
           rel="noreferrer">
           接入契约
         </a>,
-        <a
-          id="account-info"
-          key="account-info"
-          href={`/dataproxy/access/test/account-info?ruleNo=${record.configId}`}
-          target="_blank"
-          rel="noreferrer">
-          账号信息
-        </a>,
+        // 二期再做
+        // <a
+        //   id="account-info"
+        //   key="account-info"
+        //   href={`/dataproxy/access/test/account-info?ruleNo=${record.configId}`}
+        //   target="_blank"
+        //   rel="noreferrer">
+        //   账号信息
+        // </a>,
         <a
           id="security-config"
           key="security-config"
@@ -122,7 +123,7 @@ function Index() {
         <a
           id="server-test"
           key="server-test"
-          href={`/feature-manage/func/detailsView?ruleNo=${record.configId}`}
+          href={`/dataproxy/access/test/service-test?ruleNo=${record.configId}`}
           target="_blank"
           rel="noreferrer">
           服务测试

@@ -1116,6 +1116,13 @@ const nseRouteList = [
             role: ['M00000124'],
           },
           {
+            path: 'access/test/service-test',
+            label: '服务测试',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/dataproxy/access-test/service-test')),
+            role: ['M00000124'],
+          },
+          {
             path: 'access/test/cache-config',
             label: '缓存配置',
             hidden: true,

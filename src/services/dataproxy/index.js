@@ -92,6 +92,16 @@ export function getConfigDetail(configId, version) {
   })
 }
 
+// 服务测试
+export function serviceTest(data) {
+  return post({
+    url: 'config/test',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
 // 获取代理配置的历史版本
 export function getConfigHistory(configId, version) {
   return get({
