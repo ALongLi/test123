@@ -4,6 +4,7 @@ import * as echarts from 'echarts'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { withNavigation } from '@/components/BasePage'
 import {
+  getBillingAlertThreshold,
   getBillingServiceDetails,
   queryBillingStats,
   saveBillingNotificationConfig,
@@ -40,6 +41,45 @@ const CHART_SERIES_CONFIG = [
   { name: '外查成功量', key: 'externalSuccessCount' },
   { name: '外查失败量', key: 'externalFailedCount' },
 ]
+
+const hasConditionValue = (value) => typeof value === 'string' && value.trim().length > 0
+
+const flattenThresholdEntries = (value, prefix = '') => {
+  if (value === null || value === undefined) return []
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => flattenThresholdEntries(item, `${prefix}[${index}]`))
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, item]) => {
+      const path = prefix ? `${prefix}.${key}` : key
+      return flattenThresholdEntries(item, path)
+    })
+  }
+  return [{ path: prefix.toLowerCase(), value }]
+}
+
+const formatPercentValue = (value) => {
+  if (value === null || value === undefined || value === '') return ''
+  const num = Number(value)
+  if (!Number.isNaN(num)) {
+    const percentValue = num > 0 && num < 1 ? num * 100 : num
+    const normalized = Number.isInteger(percentValue)
+      ? String(percentValue)
+      : percentValue.toFixed(2).replace(/\.?0+$/, '')
+    return `${normalized}%`
+  }
+  const text = String(value).trim()
+  if (!text) return ''
+  return text.includes('%') ? text : `${text}%`
+}
+
+const buildBillingConditionText = (thresholdBody) => {
+  const entries = flattenThresholdEntries(thresholdBody)
+  const percentValue =
+    entries.find(({ path }) => /(rate|ratio|percent|pct|up|down|rise|fall|float|fluctuation|change)/i.test(path))
+      ?.value ?? 20
+  return `服务外查成功量 较前一天上浮/下降${formatPercentValue(percentValue)}`
+}
 
 export default withNavigation(function Detail({ query }) {
   const { ruleNo = '' } = query
@@ -129,8 +169,19 @@ export default withNavigation(function Detail({ query }) {
       })
       setBaseInfo(body?.billingServiceInfo || {})
 
+      const monitorNotificationConfig = body?.monitorNotificationConfig || {}
+      let defaultCondition = monitorNotificationConfig?.condition
+      if (!hasConditionValue(defaultCondition)) {
+        try {
+          const thresholdRes = await getBillingAlertThreshold()
+          defaultCondition = buildBillingConditionText(thresholdRes?.body)
+        } catch (e) {
+          defaultCondition = ''
+        }
+      }
       form.setFieldsValue({
-        ...body?.monitorNotificationConfig,
+        ...monitorNotificationConfig,
+        condition: hasConditionValue(defaultCondition) ? defaultCondition : undefined,
       })
     } catch (error) {
       setBaseInfo({})

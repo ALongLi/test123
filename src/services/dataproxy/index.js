@@ -426,6 +426,14 @@ export function getStatsEnums(data) {
   })
 }
 
+// 获取服务调用量告警配置默认阈值
+export function getInvocationAlertThreshold() {
+  return get({
+    url: 'monitor/invocation/alert/threshold',
+    urlType: 'dataproxy',
+  })
+}
+
 // ---------------- Service Billing API ----------------
 
 // 详情页刷新：查询服务计费统计明细列表
@@ -471,6 +479,14 @@ export function getBillingServiceDetails(data) {
   return post({
     url: 'monitor/billing/details',
     data,
+    urlType: 'dataproxy',
+  })
+}
+
+// 获取三方服务计费告警配置默认阈值
+export function getBillingAlertThreshold() {
+  return get({
+    url: 'monitor/billing/alert/threshold',
     urlType: 'dataproxy',
   })
 }

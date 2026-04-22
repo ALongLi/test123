@@ -15,7 +15,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as echarts from 'echarts'
 import BaseInfo from '@/pages/dataproxy/components/base-info'
 import { withNavigation } from '@/components/BasePage'
-import { eventSample, getServiceDetails, saveNotificationConfig } from '@/services/dataproxy'
+import {
+  eventSample,
+  getInvocationAlertThreshold,
+  getServiceDetails,
+  saveNotificationConfig,
+} from '@/services/dataproxy'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 
@@ -49,6 +54,52 @@ const CHART_SERIES_CONFIG = [
   { name: '外查成功量', key: 'externalSuccess', sampleType: 'QUERY_MISS' },
   { name: '外查失败量', key: 'externalFail', sampleType: 'FAIL' },
 ]
+
+const hasConditionValue = (value) => typeof value === 'string' && value.trim().length > 0
+
+const flattenThresholdEntries = (value, prefix = '') => {
+  if (value === null || value === undefined) return []
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => flattenThresholdEntries(item, `${prefix}[${index}]`))
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, item]) => {
+      const path = prefix ? `${prefix}.${key}` : key
+      return flattenThresholdEntries(item, path)
+    })
+  }
+  return [{ path: prefix.toLowerCase(), value }]
+}
+
+const formatPercentValue = (value) => {
+  if (value === null || value === undefined || value === '') return ''
+  const num = Number(value)
+  if (!Number.isNaN(num)) {
+    const percentValue = num > 0 && num < 1 ? num * 100 : num
+    const normalized = Number.isInteger(percentValue)
+      ? String(percentValue)
+      : percentValue.toFixed(2).replace(/\.?0+$/, '')
+    return `${normalized}%`
+  }
+  const text = String(value).trim()
+  if (!text) return ''
+  return text.includes('%') ? text : `${text}%`
+}
+
+const buildInvocationConditionText = (thresholdBody) => {
+  const entries = flattenThresholdEntries(thresholdBody)
+  const percentValue =
+    entries.find(({ path }) => /(rate|ratio|percent|pct|up|down|rise|fall|float|fluctuation|change)/i.test(path))
+      ?.value ?? 20
+  const failedCountValue =
+    entries.find(
+      ({ path }) =>
+        /(fail|failed|error|失败|异常)/i.test(path) &&
+        !/(rate|ratio|percent|pct|比例|百分比)/i.test(path)
+    )?.value ?? 0
+
+  return `服务查询量（成功）/外查成功量/外查失败量 其中任一 较前一天上浮/下降${formatPercentValue(percentValue)}，服务查询量（失败）>${failedCountValue}`
+}
 
 export default withNavigation(function Detail({ query }) {
   const { ruleNo = '', ruleVersion = '', configId = '' } = query
@@ -164,8 +215,19 @@ export default withNavigation(function Detail({ query }) {
         externalFail: details.map((item) => item.externalFailCount ?? 0),
       })
       if (!initNotifyRef.current) {
+        const notificationConfig = body?.notificationConfig || {}
+        let defaultCondition = notificationConfig?.condition
+        if (!hasConditionValue(defaultCondition)) {
+          try {
+            const thresholdRes = await getInvocationAlertThreshold()
+            defaultCondition = buildInvocationConditionText(thresholdRes?.body)
+          } catch (e) {
+            defaultCondition = ''
+          }
+        }
         form.setFieldsValue({
-          ...body?.notificationConfig,
+          ...notificationConfig,
+          condition: hasConditionValue(defaultCondition) ? defaultCondition : undefined,
         })
         initNotifyRef.current = true
       }
