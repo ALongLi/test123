@@ -585,7 +585,8 @@ const Details = (props) => {
                   allowClear
                   treeDefaultExpandAll
                   treeData={faScene}
-                  disabled={type == 'edit'}
+                  // disabled={type == 'edit'}
+                  disabled={true}
                 />
               </FormItem>
             </Col>
