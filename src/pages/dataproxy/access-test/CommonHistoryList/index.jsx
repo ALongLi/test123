@@ -47,15 +47,15 @@ const CommonHistoryList = (props) => {
     //     RELEASE: { text: '历史版本', status: 'Default' },
     //   },
     // },
-    // {
-    //   title: '变更描述',
-    //   dataIndex: 'commits',
-    //   width: 400,
-    //   ellipsis: true,
-    //   onCell: () => ({
-    //     style: { wordBreak: 'break-word' },
-    //   }),
-    // },
+    {
+      title: '变更描述',
+      dataIndex: 'commits',
+      width: 400,
+      ellipsis: true,
+      onCell: () => ({
+        style: { wordBreak: 'break-word' },
+      }),
+    },
     {
       title: '更新人',
       dataIndex: 'updateUserName',

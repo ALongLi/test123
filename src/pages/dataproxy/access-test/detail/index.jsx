@@ -276,6 +276,19 @@ function Detail({ goto, query }) {
                   showFooter={false}></CodeEditor>
               </ProForm.Item>
             </Col>
+
+            {type == 'edit' && (
+              <Col span={24}>
+                <ProFormTextArea
+                  label="变更描述:"
+                  name="comment"
+                  placeholder="请输入变更描述"
+                  rules={[{ required: true, message: '请输入变更描述' }]}
+                  rows={4}
+                  maxLength={256}
+                />
+              </Col>
+            )}
           </Row>
         </Card>
 
