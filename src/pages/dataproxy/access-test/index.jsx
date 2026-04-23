@@ -16,6 +16,7 @@ import {
   publishConfig,
 } from '@/services/dataproxy'
 import { useSelector } from 'react-redux'
+import { runtimeStatus } from '@/utils/enum'
 
 function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
@@ -43,15 +44,25 @@ function Index() {
       dataIndex: 'region',
       valueEnum: webSite.map,
     },
-    // {
-    //   title: '运行状态',
-    //   dataIndex: 'runtimeStatus',
-    //   hideInTable: true,
-    //   valueEnum: runtimeStatus,
-    // },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      hideInTable: true,
+      valueEnum: {
+        enable: {
+          text: '启用',
+          color: 'green',
+        },
+        disable: {
+          text: '禁用',
+          color: 'red',
+        },
+      },
+    },
     {
       title: '状态',
       dataIndex: 'draftEnable',
+      hideInSearch: true,
       render: (_, record) => {
         return <CommonStatus record={record} />
       },
