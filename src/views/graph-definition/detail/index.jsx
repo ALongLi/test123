@@ -732,7 +732,7 @@ function Detail({ goto, query }) {
             </Col>
           </Row>
         </Card>}
-        {!isModelType && <Card title="有效期设置">
+        <Card title="有效期设置">
           <Row>
             <Col span={24}>
               <ProFormSelect
@@ -763,7 +763,7 @@ function Detail({ goto, query }) {
               </>
             )}
           </Row>
-        </Card>}
+        </Card>
         {type === 'edit' && (
           <Card>
             <Row>

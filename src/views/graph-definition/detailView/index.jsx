@@ -42,9 +42,9 @@ function DetailView({ goto, query }) {
 
   useEffect(() => {
     getGraphServiceEnum().then((res) => {
-      if (res.code === '0' && Array.isArray(res.body)) {
+      if (res.code === '0' && Array.isArray(res.body?.graphServiceTypes)) {
         const map = {}
-        res.body.forEach((item) => { map[item.key] = item.value })
+        res.body.graphServiceTypes.forEach((item) => { map[item.key] = item.value })
         setGraphTypeMap(map)
       }
     })
@@ -328,33 +328,31 @@ function DetailView({ goto, query }) {
         </Card>
       )}
 
-      {!isModelType && (
-        <Card title="有效期设置" style={{ marginTop: '20px', marginBottom: '20px' }}>
-          <ProDescriptions
-            title=""
-            column={1}
-            labelStyle={{
-              width: '120px',
-              justifyContent: 'flex-end',
-            }}
-            dataSource={details.draftSnapshot || {}}
-            columns={[
-              {
-                title: '有效期类型',
-                dataIndex: 'evictionPolicy',
-                render: (val) => validTypeEnum[val] || '-',
-              },
-              details.draftSnapshot?.evictionPolicy === 'CUSTOMIZE'
-                ? {
-                    title: '有效期（天数）',
-                    dataIndex: 'ttlDay',
-                    render: (val) => val || 0,
-                  }
-                : null,
-            ].filter(Boolean)}
-          />
-        </Card>
-      )}
+      <Card title="有效期设置" style={{ marginTop: '20px', marginBottom: '20px' }}>
+        <ProDescriptions
+          title=""
+          column={1}
+          labelStyle={{
+            width: '120px',
+            justifyContent: 'flex-end',
+          }}
+          dataSource={details.draftSnapshot || {}}
+          columns={[
+            {
+              title: '有效期类型',
+              dataIndex: 'evictionPolicy',
+              render: (val) => validTypeEnum[val] || '-',
+            },
+            details.draftSnapshot?.evictionPolicy === 'CUSTOMIZE'
+              ? {
+                  title: '有效期（天数）',
+                  dataIndex: 'ttlDay',
+                  render: (val) => val || 0,
+                }
+              : null,
+          ].filter(Boolean)}
+        />
+      </Card>
 
       <div className="details_footer">
         <Space size={'large'}>
