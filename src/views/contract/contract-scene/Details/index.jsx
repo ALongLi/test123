@@ -728,6 +728,7 @@ const Details = (props) => {
               {
                 label: '决策结果一致率比对',
                 key: '4',
+                forceRender: true,
                 children: (
                   <div>
                     <Comparison name="decisionConsistencyConfigs" form={form} mode='edit' />
