@@ -40,6 +40,7 @@ function DetailView({ goto, query }) {
     CUSTOMIZE: '自定义',
   }
 
+
   useEffect(() => {
     getGraphServiceEnum().then((res) => {
       if (res.code === '0' && Array.isArray(res.body?.graphServiceTypes)) {
