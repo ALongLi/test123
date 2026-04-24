@@ -49,55 +49,64 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
   const userInfo = useSelector((state) => state.common?.userInfo)
 
+  const [detailFetchDone, setDetailFetchDone] = useState(false)
+
   useAsyncEffect(async () => {
-    // qconfig请求日志折叠的上限
-    const { code: limitCode, data: limitData } = await getQConfig('logLimit')
-    setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
+    try {
+      // qconfig请求日志折叠的上限
+      const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+      setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
 
-    const { eventId } = query || {}
-    let details = {}
-    // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
-    const { body } = await view(eventId)
-    body.riskFact.finalResult = JSON.stringify(body?.riskFact?.finalResult)
-    body.riskFact.finalResultGroupByScene = JSON.stringify(body?.riskFact?.finalResultGroupByScene)
-    body.riskFact.finalResult4Async = JSON.stringify(body?.riskFact?.finalResult4Async)
-    body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
-      body?.riskFact?.finalResultGroupByScene4Async
-    )
-    body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
-      (a, b) => b.indicators.length - a.indicators.length
-    )
-    details = body
-    const { nse_switch_async_request, syncEngineByPass } = details.riskFact.ext
-    const { eventPoint = '' } = details?.riskFact || {}
-    const res = await getDetailByEpNo(eventPoint)
-    if (res.code == '0') {
-      console.log(res?.body?.descriptions)
-      const decisionList = res?.body?.descriptions.map((item) => ({
-        value: item.code,
-        label: item.name,
-      }))
-      setDecisionResult(decisionList)
-    }
-    if (nse_switch_async_request) {
-      // 场景迁移
-      setEvenType('(场景迁移)')
-    } else if (syncEngineByPass) {
-      // 旁路
-      setEvenType('(旁路)')
-    } else {
-      // 正式
-      setEvenType('(正式)')
-    }
+      const { eventId } = query || {}
+      let details = {}
+      // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
+      const { body } = await view(eventId)
+      if (body?.riskFact) {
+        body.riskFact.finalResult = JSON.stringify(body.riskFact.finalResult)
+        body.riskFact.finalResultGroupByScene = JSON.stringify(body.riskFact.finalResultGroupByScene)
+        body.riskFact.finalResult4Async = JSON.stringify(body.riskFact.finalResult4Async)
+        body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
+          body.riskFact.finalResultGroupByScene4Async
+        )
+      }
+      body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
+        (a, b) => b.indicators.length - a.indicators.length
+      )
+      details = body
+      const ext = details.riskFact?.ext || {}
+      const { nse_switch_async_request, syncEngineByPass } = ext
+      const { eventPoint = '' } = details?.riskFact || {}
+      const res = await getDetailByEpNo(eventPoint)
+      if (res.code == '0') {
+        console.log(res?.body?.descriptions)
+        const decisionList = res?.body?.descriptions.map((item) => ({
+          value: item.code,
+          label: item.name,
+        }))
+        setDecisionResult(decisionList)
+      }
+      if (nse_switch_async_request) {
+        // 场景迁移
+        setEvenType('(场景迁移)')
+      } else if (syncEngineByPass) {
+        // 旁路
+        setEvenType('(旁路)')
+      } else {
+        // 正式
+        setEvenType('(正式)')
+      }
 
-    setDetails(details)
+      setDetails(details)
 
-    // const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
-    // setMergeCell({ ...celldata })
+      // const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
+      // setMergeCell({ ...celldata })
 
-    if (actionKey != '1') {
-      //如果跳过来是其它选项卡，手动触发下切换事件
-      callback(actionKey)
+      if (actionKey != '1') {
+        //如果跳过来是其它选项卡，手动触发下切换事件
+        callback(actionKey)
+      }
+    } finally {
+      setDetailFetchDone(true)
     }
   }, [])
 
@@ -121,19 +130,24 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   // 监听details的变化,数据加载完成后更新状态
   useEffect(() => {
-    // details没有数据时，保持loading
-    if(!details || !details.riskFact) {
-      setLoading(true);
-      return;
+    if (!detailFetchDone) {
+      setLoading(true)
+      return
+    }
+    // 详情已返回但 riskFact 为空：不再转圈，展示空对象即可
+    if (!details?.riskFact) {
+      setRequestInfo({})
+      setLoading(false)
+      return
     }
 
-    setLoading(true); //开始处理数据前显示loading
+    setLoading(true) //开始处理数据前显示loading
 
-    const data = genRequestInfo();
-    setRequestInfo(data);
+    const data = genRequestInfo()
+    setRequestInfo(data)
 
-    setLoading(false);
-  },[details]);
+    setLoading(false)
+  }, [details, detailFetchDone])
 
   const genRequestAndProp = () => {
     const { riskFact = {} } = details
