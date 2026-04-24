@@ -460,7 +460,7 @@ const Details = (props) => {
           ...details,
           configNo: type === 'copy' ? `${details.configNo || ''}_copy` : details.configNo,
           // decisionCompareList 结构: [{ ruleName, enumFields: string[], ... }]，如 [{ ruleName: 'flag1', enumFields: ['1','2','3'] }]
-          decisionConsistencyConfigs:details?.decisionConsistencyConfigs?.length ? details.decisionConsistencyConfigs : [{ ruleName: 'flag1', targetEnums: [''],relatedConfigs:[{}] }],
+          decisionConsistencyConfigs:details?.decisionConsistencyConfigs?.length ? details.decisionConsistencyConfigs : [],
           // 请求异常告警：无数据时给默认值
           exceptionRequestAlertConfig: details?.exceptionRequestAlertConfig?.length
             ? details.exceptionRequestAlertConfig
@@ -584,7 +584,8 @@ const Details = (props) => {
                   allowClear
                   treeDefaultExpandAll
                   treeData={faScene}
-                  disabled={type == 'edit'}
+                  // disabled={type == 'edit'}
+                  disabled={true}
                 />
               </FormItem>
             </Col>
@@ -726,6 +727,7 @@ const Details = (props) => {
               {
                 label: '决策结果一致率比对',
                 key: '4',
+                forceRender: true,
                 children: (
                   <div>
                     <Comparison name="decisionConsistencyConfigs" form={form} mode='edit' />
