@@ -61,6 +61,68 @@ function fixCssAssetUrlPlugin(): import('vite').Plugin {
   }
 }
 
+function createMockPlugin(): import('vite').Plugin {
+  function readBody(req: any): Promise<any> {
+    return new Promise((resolve) => {
+      let data = ''
+      req.on('data', (chunk: any) => (data += chunk))
+      req.on('end', () => {
+        try { resolve(JSON.parse(data || '{}')) } catch { resolve({}) }
+      })
+    })
+  }
+
+  return {
+    name: 'mock-plugin',
+    apply: 'serve' as const,
+    transformIndexHtml: {
+      enforce: 'post' as const,
+      transform(html: string) {
+        const script = `<script>
+;(function(){var dm=window.DOMAIN_MAP||{};Object.keys(dm).forEach(function(k){dm[k]='';});})();
+</script>`
+        return html.replace('</head>', script + '\n</head>')
+      },
+    },
+  async configureServer(server: any) {
+      const mockDir = path.resolve(__dirname, 'mock')
+      const allHandlers: any[] = []
+      if (fs.existsSync(mockDir)) {
+        for (const file of fs.readdirSync(mockDir).filter((f: string) => f.endsWith('.js'))) {
+          try {
+            const mod = await import(path.join(mockDir, file))
+            const list = mod.default
+            if (Array.isArray(list)) {
+              allHandlers.push(...list)
+              console.log(`[mock] loaded ${file}: ${list.length} handlers`)
+            }
+          } catch (e) {
+            console.warn(`[mock] Failed to load ${file}:`, e)
+          }
+        }
+      }
+
+      server.middlewares.use(async (req: any, res: any, next: any) => {
+        const urlPath = (req.url || '').split('?')[0]
+        const method = (req.method || 'GET').toUpperCase()
+        const handler = allHandlers.find(
+          (h) => urlPath.endsWith(h.url) && h.method.toUpperCase() === method
+        )
+        if (handler) {
+          const body = method === 'POST' ? await readBody(req) : {}
+          const result = handler.response(body)
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Access-Control-Allow-Origin', '*')
+          res.statusCode = 200
+          res.end(typeof result === 'string' ? result : JSON.stringify(result))
+        } else {
+          next()
+        }
+      })
+    },
+  }
+}
+
 export default ({ command, mode }: ConfigEnv): UserConfigExport => {
   // const isBuild = command === 'build'
   return {
@@ -143,6 +205,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
 
       // zipPlugin(),
       fixCssAssetUrlPlugin(),
+      ...(process.env.mock === 'true' ? [createMockPlugin()] : []),
     ],
     esbuild: {
       pure: ['debugger'],
