@@ -98,7 +98,9 @@ function Index(props) {
                 allowClear
                 disabled={!epNo}
                 onClick={() => {
-                    form?.setFields([{ name: 'epNo', errors: ['请选择接入点'] }])
+                    if (!epNo) {
+                      form?.validateFields(['epNo'])
+                    }
                   }}
               >
                 {optionsList.map((item, i) => (
