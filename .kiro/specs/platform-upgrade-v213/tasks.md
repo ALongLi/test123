@@ -45,32 +45,38 @@
 - [ ] 2. Checkpoint — 确认服务层接口封装完成
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. 属性校验配置组件开发
-  - [ ] 3.1 创建 `FieldPathSelector` 字段路径选择器组件
-    - 新建 `src/views/cp-manager/Components/AttributeValidationConfig/FieldPathSelector.jsx`
-    - 实现 Select 组件，`showSearch` 支持搜索，从 `attributeList` 中选择字段
-    - Props: `{ attributeList, disabled, value, onChange }`
-    - _Requirements: 1.5_
-
-  - [ ] 3.2 创建 `ValidatorItem` 单个校验器配置项组件
-    - 新建 `src/views/cp-manager/Components/AttributeValidationConfig/ValidatorItem.jsx`
-    - 实现校验器类型选择（条件必填、非空、范围、正则等）
-    - 根据校验器类型动态渲染参数表单（字段路径使用 FieldPathSelector、规则参数、自定义错误提示）
-    - Props: `{ readOnly, attributeList, fieldName }`
-    - _Requirements: 1.4, 1.5_
-
-  - [ ] 3.3 创建 `AttributeValidationConfig` 属性校验配置主组件
+- [ ] 3. 属性校验配置组件开发（复用 ValidatorInput 模式）
+  - [ ] 3.1 创建 `AttributeValidationConfig` 属性校验配置主组件
     - 新建 `src/views/cp-manager/Components/AttributeValidationConfig/index.jsx`
     - 新建 `src/views/cp-manager/Components/AttributeValidationConfig/index.scss`
-    - 使用 ProFormList（name="validationConfigs"）管理多套校验配置
-    - 每套配置包含：sceneCode（场景下拉选择）、validators（校验器列表，嵌套 ProFormList）
-    - 支持 readOnly 模式（查看页使用）和编辑模式
-    - Props: `{ readOnly, scenes, attributeList, epNo, form }`
+    - **参考 `src/views/contract/component/EditTableScene.jsx` 中 ValidatorInput 的集成方式**：
+      - 直接复用现有 `ValidatorInput` 组件（`src/views/contract/component/ValidatorInput.jsx`）渲染校验器卡片列表（校验器下拉选择、参数模板渲染、条件字段 TreeSelect、常量参数输入、添加/删除校验器）
+      - 复用现有 `validator-configuration` 服务（`src/services/business-contract/validator-configuration.js`）的 `queryList` API 获取可用校验器定义列表（与 EditTableScene 中 `useEffect` 调用 `queryList` 的方式一致）
+    - 组件结构：
+      - 接收 `value` / `onChange` 作为受控组件（可嵌入 ProForm 的 FormItem）
+      - `value` 数据结构：`{ validate: Array<{ id, configNo }>, validatorConfigList: Array<{ configNo, constantParams: string[], expressionParams: string[] }> }`
+      - 内部调用 `queryList({ pageNo: 1, pageSize: 1000 })` 获取 `validatorList`（校验器定义列表），传给 ValidatorInput
+      - 将 ValidatorInput 的 `onChange(newValidate, newConfigList)` 回调转换为受控组件的 `onChange({ validate: newValidate, validatorConfigList: newConfigList })`
+    - 支持 readOnly 模式（传递给 ValidatorInput 的 `readOnly` prop）
+    - Props: `{ value, onChange, readOnly, epNo, validateType }`
+    - 不再需要单独的 FieldPathSelector 和 ValidatorItem 组件 — ValidatorInput 已内置字段路径 TreeSelect（SmartTreeSelect）和校验器参数模板渲染
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1_
 
+  - [ ] 3.2 集成 AttributeValidationConfig 到 DetailsNew 的"属性校验" Tab
+    - 修改 `src/views/cp-manager/AttrbuteScript/DetailsNew/index.jsx`
+    - 替换 default 脚本 Collapse 内 Tabs 中"属性校验" tab 的 placeholder `<Input>` 为 `AttributeValidationConfig` 组件
+    - FormItem name 保持 `validationConfigs`，传入 `readOnly={false}`, `epNo={当前epNo}`, `validateType="REQUEST"`
+    - 同样在场景脚本的 ProFormList 中每个场景 Collapse 内增加"属性校验" Tab，嵌入 AttributeValidationConfig（限定当前场景）
+    - _Requirements: 1.1, 1.2_
+
+  - [ ] 3.3 集成属性校验配置到 DetailsViewNew 查看页
+    - 修改 `src/views/cp-manager/AttrbuteScript/DetailsViewNew/index.jsx`
+    - 在对应位置嵌入 `AttributeValidationConfig` 组件（readOnly=true 模式）
+    - _Requirements: 1.2_
+
   - [ ]* 3.4 编写 AttributeValidationConfig 组件单元测试
-    - 测试编辑模式渲染：场景选择、校验器添加/删除
-    - 测试只读模式渲染：所有表单项 disabled
+    - 测试编辑模式渲染：ValidatorInput 校验器添加/删除
+    - 测试只读模式渲染：ValidatorInput readOnly=true
     - 测试空数据场景
     - _Requirements: 1.1, 1.2_
 

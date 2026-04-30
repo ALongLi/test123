@@ -129,7 +129,7 @@ sequenceDiagram
 | 文件路径 | 变更内容 |
 |----------|----------|
 | `src/routers/vl/index.jsx` | 更新"业务契约配置"label 为"子契约管理"；新增子契约条件路由 |
-| `src/views/cp-manager/AttrbuteScript/DetailsNew/index.jsx` | 在脚本信息 Card 下方新增属性校验配置 Card；修改保存逻辑增加校验检查 |
+| `src/views/cp-manager/AttrbuteScript/DetailsNew/index.jsx` | 替换"属性校验" Tab 的 placeholder 为 AttributeValidationConfig 组件；修改保存逻辑增加校验检查 |
 | `src/views/cp-manager/AttrbuteScript/DetailsViewNew/index.jsx` | 新增只读模式的属性校验配置展示 |
 | `src/views/cp-manager/ContractBusiness/index.jsx` | 移除树形结构，改为 ProTable 平铺列表；新增 JSON 导入按钮 |
 | `src/views/cp-manager/ContractBusiness/Details/index.jsx` | 移除"条件"和"父级契约"字段；字段选择改为输入填写；增加字段自动填充和相似字段提醒逻辑 |
@@ -144,10 +144,8 @@ sequenceDiagram
 
 | 文件路径 | 说明 |
 |----------|------|
-| `src/views/cp-manager/Components/AttributeValidationConfig/index.jsx` | 属性校验配置组件（编辑/只读模式） |
+| `src/views/cp-manager/Components/AttributeValidationConfig/index.jsx` | 属性校验配置组件（复用 ValidatorInput，编辑/只读模式） |
 | `src/views/cp-manager/Components/AttributeValidationConfig/index.scss` | 样式文件 |
-| `src/views/cp-manager/Components/AttributeValidationConfig/ValidatorItem.jsx` | 单个校验器配置项 |
-| `src/views/cp-manager/Components/AttributeValidationConfig/FieldPathSelector.jsx` | 字段路径下拉选择器 |
 | `src/views/cp-manager/Components/JsonImportModal/index.jsx` | JSON 报文导入弹窗 |
 | `src/views/cp-manager/SubContractCondition/index.jsx` | 子契约条件列表页 |
 | `src/views/cp-manager/SubContractCondition/Details/index.jsx` | 子契约条件编辑页 |
@@ -162,55 +160,49 @@ sequenceDiagram
 
 #### AttributeValidationConfig
 
-属性校验配置组件，嵌入标准属性管理的编辑/查看页面。
+属性校验配置组件，复用现有 `ValidatorInput` 组件（`src/views/contract/component/ValidatorInput.jsx`），嵌入标准属性管理的编辑/查看页面的"属性校验" Tab 中。
+
+**设计决策**：不再单独创建 FieldPathSelector 和 ValidatorItem 组件。ValidatorInput 已内置完整的校验器交互（校验器类型下拉选择、参数模板渲染、字段路径 TreeSelect、常量参数输入、添加/删除校验器），直接复用可保持与契约场景页面一致的交互体验。
 
 ```jsx
 /**
+ * 属性校验配置组件 — 封装 ValidatorInput 为受控组件
+ * 
+ * 内部逻辑：
+ * 1. useEffect 调用 queryList({ pageNo: 1, pageSize: 1000 }) 获取 validatorList（校验器定义列表）
+ * 2. 将 value 拆分为 validate 和 validatorConfigList 传给 ValidatorInput
+ * 3. 将 ValidatorInput 的 onChange 回调合并为受控组件的 onChange
+ * 
  * @param {Object} props
- * @param {boolean} props.readOnly - 是否只读模式
- * @param {Array} props.scenes - 当前 CP 点下的场景列表 [{key, value}]
- * @param {Array} props.attributeList - 当前 CP 点下的属性列表（用于字段路径选择）
- * @param {string} props.epNo - 当前接入点编码
- * @param {Object} props.form - 父级 ProForm 的 form 实例
- */
-function AttributeValidationConfig({ readOnly, scenes, attributeList, epNo, form }) {
-  // 使用 ProFormList name="validationConfigs" 管理多套校验配置
-  // 每套配置包含：sceneCode（场景）、validators（校验器列表）
-}
-```
-
-#### ValidatorItem
-
-单个校验器配置项。
-
-```jsx
-/**
- * @param {Object} props
- * @param {boolean} props.readOnly - 是否只读模式
- * @param {Array} props.attributeList - 属性列表（用于字段路径选择）
- * @param {number} props.fieldName - ProFormList 的 field name
- */
-function ValidatorItem({ readOnly, attributeList, fieldName }) {
-  // 校验器类型选择（条件必填、非空等）
-  // 字段路径参数（FieldPathSelector）
-  // 校验规则参数
-}
-```
-
-#### FieldPathSelector
-
-字段路径下拉选择器，从当前属性列表中选择字段。
-
-```jsx
-/**
- * @param {Object} props
- * @param {Array} props.attributeList - 属性列表 [{code, name}]
- * @param {boolean} props.disabled - 是否禁用
- * @param {string} props.value - 当前值
+ * @param {Object} props.value - 受控值 { validate: Array<{id, configNo}>, validatorConfigList: Array<{configNo, constantParams, expressionParams}> }
  * @param {Function} props.onChange - 值变更回调
+ * @param {boolean} props.readOnly - 是否只读模式（传递给 ValidatorInput）
+ * @param {string} props.epNo - 当前接入点编码（传递给 ValidatorInput 用于字段路径查询）
+ * @param {string} props.validateType - 校验类型 REQUEST/RESPONSE（传递给 ValidatorInput）
  */
-function FieldPathSelector({ attributeList, disabled, value, onChange }) {
-  // Select 组件，showSearch，从 attributeList 中选择
+function AttributeValidationConfig({ value, onChange, readOnly, epNo, validateType }) {
+  // 1. 获取校验器定义列表
+  const [validatorList, setValidatorList] = useState([])
+  useEffect(() => {
+    queryList({ pageNo: 1, pageSize: 1000 }).then(res => {
+      if (res.code === '0') setValidatorList(res.body.data)
+    })
+  }, [])
+
+  // 2. 渲染 ValidatorInput
+  return (
+    <ValidatorInput
+      value={value?.validate || []}
+      validatorConfigList={value?.validatorConfigList || []}
+      validatorList={validatorList}
+      readOnly={readOnly}
+      epNo={epNo}
+      validateType={validateType}
+      onChange={(newValidate, newConfigList) => {
+        onChange?.({ validate: newValidate, validatorConfigList: newConfigList })
+      }}
+    />
+  )
 }
 ```
 
