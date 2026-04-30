@@ -165,15 +165,22 @@
 - [ ] 8. Checkpoint — 确认子契约管理改造完成
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. 契约概览只读聚合改造（ContractManage）
-  - [ ] 9.1 改造 `ContractManage/index.jsx` — 改为只读聚合视图
-    - 移除编辑、删除、上下线操作按钮和入口
-    - 调用 `queryAggregatedFields` API 获取聚合字段数据
-    - 使用 ProTable 只读展示聚合后的字段列表（字段编码、类型、描述、所属子契约名称列表）
-    - 相同字段编码去重展示
+- [x] 9. 契约概览只读改造（business-contract）
+  - [x] 9.1 改造 `src/views/contract/business-contract/index.jsx` — 改为只读模式
+    - 操作列：仅保留"查看"链接，移除"编辑"和"复制"链接
+    - 搜索栏：移除"新建"按钮
+    - 工具栏：移除"批量申请上线"和"批量申请下线"按钮
+    - 移除 rowSelection（行选择）配置，不再需要批量操作
+    - 移除 `handleBatchONOFF` 等上下线相关函数
+    - 移除 `online`、`offline` 的 import 引用
     - _Requirements: 8.1, 8.2_
 
-  - [ ]* 9.2 编写契约概览聚合字段去重属性测试 — Property 6
+  - [x] 9.2 改造契约概览查看页 — 移除删除和回退操作
+    - 改造 `src/views/contract/component/history.jsx`：移除"回退"按钮、`rollback` 函数、`revert` API 引用、`ExclamationCircleOutlined` 图标引用及相关未使用的 import（`message`、`confirm`）
+    - 改造 `src/views/contract/component/EditTableBus.jsx`：在操作列的删除按钮条件中增加 `type !== 'view'` 判断，确保查看模式下不显示删除操作
+    - _Requirements: 8.1, 8.2_
+
+  - [ ]* 9.3 编写契约概览聚合字段去重属性测试 — Property 6
     - **Property 6: 契约概览聚合字段去重正确性**
     - 使用 fast-check 生成任意子契约字段集合
     - 验证：聚合后每个字段编码恰好出现一次，聚合后字段总数等于所有子契约字段编码的去重计数

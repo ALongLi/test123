@@ -302,7 +302,7 @@ function Index(props) {
     {
       title: '操作',
       valueType: 'option',
-      width: 250,
+      width: 100,
       align: 'center',
       fixed: 'right',
       render: (text, record, _, action) => {
@@ -339,7 +339,7 @@ function Index(props) {
             </a>
           )
         }
-        if (record.isDefault == false || record.isDefault == undefined) {
+        if (type !== 'view' && (record.isDefault == false || record.isDefault == undefined)) {
           //非默认字段可删除
           arr.push(
             <a
@@ -487,8 +487,8 @@ function Index(props) {
         setSelectedRowKeys([])
       },
       onCancel: () => {
-        console.log('用户取消删除');
-      }
+        console.log('用户取消删除')
+      },
     })
   }
 

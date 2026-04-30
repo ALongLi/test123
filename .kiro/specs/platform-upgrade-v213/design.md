@@ -133,7 +133,9 @@ sequenceDiagram
 | `src/views/cp-manager/AttrbuteScript/DetailsViewNew/index.jsx` | 新增只读模式的属性校验配置展示 |
 | `src/views/cp-manager/ContractBusiness/index.jsx` | 移除树形结构，改为 ProTable 平铺列表；新增 JSON 导入按钮 |
 | `src/views/cp-manager/ContractBusiness/Details/index.jsx` | 移除"条件"和"父级契约"字段；字段选择改为输入填写；增加字段自动填充和相似字段提醒逻辑 |
-| `src/views/cp-manager/ContractManage/index.jsx` | 改为只读模式，移除编辑/删除/上下线操作；聚合展示子契约字段（去重） |
+| `src/views/contract/business-contract/index.jsx` | 改为只读模式：操作列仅保留"查看"，移除"编辑"/"复制"；移除"新建"按钮；移除批量上下线操作和行选择 |
+| `src/views/contract/component/history.jsx` | 移除"回退"按钮及 `rollback` 函数，清理 `revert` API 引用和未使用的 import |
+| `src/views/contract/component/EditTableBus.jsx` | 操作列删除按钮增加 `type !== 'view'` 判断，查看模式下隐藏删除操作 |
 | `src/services/cp-manager/attrbute-script.js` | 新增属性校验配置相关 API |
 | `src/services/cp-manager/contract-business.js` | 新增 JSON 报文导入、字段查重、字段同步 API |
 | `src/services/cp-manager/contract-manage.js` | 新增聚合字段查询 API |

@@ -116,6 +116,8 @@
 1. THE Platform SHALL 将 Contract_Manage_Page 调整为只读模式，移除编辑功能。
 2. THE Platform SHALL 在 Contract_Manage_Page 中聚合展示所有子契约下的字段，相同字段去重展示。
 3. THE Platform SHALL 确保 Safetrip 网关服务配置继续按总契约管理数据拉取。
+4. THE Platform SHALL 在契约概览查看页（detailsView）中移除"回退"操作按钮，仅保留"版本差异"查看功能。
+5. THE Platform SHALL 在契约概览查看页（detailsView）中隐藏字段列表的"删除"操作按钮，确保查看模式下无数据修改入口。
 
 ### Requirement 9: 子契约路由条件
 

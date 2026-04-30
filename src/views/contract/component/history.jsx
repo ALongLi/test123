@@ -1,10 +1,8 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, Table, Space } from 'antd'
+import { Form, Card, Button, Select, Popover, Popconfirm, Modal, Table, Space } from 'antd'
 import ProTable from '@ant-design/pro-table'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-const { confirm } = Modal
-import { queryVersionList, queryDiff, revert } from '@/services/business-contract'
+import { queryVersionList, queryDiff } from '@/services/business-contract'
 import CommonStatus from '@/components/CommonStatus'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { querystring } from '@ctrip/nfes-util'
@@ -70,16 +68,6 @@ function Index(props) {
               }}>
               版本差异
             </a>
-            {record.status != 'DRAFT' && (
-              //编辑页且状态非草稿，显示回退按钮
-              <a
-                disable={true}
-                onClick={() => {
-                  rollback(record)
-                }}>
-                回退
-              </a>
-            )}
           </Space>
         )
       },
@@ -130,31 +118,6 @@ function Index(props) {
     })
     setDiffView(diffArr)
     setIsModalOpen(true)
-  }
-  const rollback = async (record) => {
-    const { version } = record
-    confirm({
-      title: '回退提示',
-      icon: <ExclamationCircleOutlined />,
-      content: `确定要回退吗`,
-      onOk: async () => {
-        const result = await revert({ epNo, version })
-        if (result.code == '0') {
-          Modal.info({
-            title: '回退提示',
-            content: <div>回退成功</div>,
-            onOk() {
-              goto('/business-contract/contract-list')
-            },
-          })
-        } else {
-          message.error('回退失败')
-        }
-      },
-      onCancel() {
-        console.log('Cancel')
-      },
-    })
   }
   useEffect(() => {
     const result = async () => {
