@@ -79,7 +79,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 150,
+      width: 100,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -129,9 +129,7 @@ function TableList(props) {
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-          ],
+          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
         }}
         manualRequest={false}
         scroll={{
