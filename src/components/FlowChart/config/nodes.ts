@@ -26,7 +26,9 @@ export enum NODE_TYPE {
   /** 决策 */
   DECISION = 'DECISION',
   /* 框选节点,不参与具体业务 */
-  SELECT_GROUP='SELECT_GROUP'
+  SELECT_GROUP='SELECT_GROUP',
+  /** 子契约 */
+  SUB_CONTRACT = 'SUB_CONTRACT',
 }
 
 export const NODE_TYPE_CONFIG = {
@@ -101,6 +103,13 @@ export const NODE_TYPE_CONFIG = {
     name: '决策',
     style: {
       themeColor: '#3118ff',
+    },
+  },
+  [NODE_TYPE.SUB_CONTRACT]: {
+    type: NODE_TYPE.SUB_CONTRACT,
+    name: '子契约',
+    style: {
+      themeColor: '#ffb6ea',
     },
   },
 }

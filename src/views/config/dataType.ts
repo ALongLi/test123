@@ -78,6 +78,8 @@ export enum NODE_NAME_TYPE {
   ASSIGN = 'AS',
   /** 决策 */
   DECISION = 'DE',
+  /** 子契约 */
+  SUB_CONTRACT = 'SC',
 }
 
 export const layout = {
