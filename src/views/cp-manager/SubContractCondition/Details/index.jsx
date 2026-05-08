@@ -7,7 +7,11 @@ import { Button, Card, Col, Drawer, Form, Input, message, Modal, Row, Select, Sp
 import ProForm, { ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { ModalForm } from '@ant-design/pro-form'
 import { connect } from 'react-redux'
-import { save, querySubContractOptions, testCondition } from '@/services/cp-manager/sub-contract-condition'
+import {
+  save,
+  querySubContractOptions,
+  testCondition,
+} from '@/services/cp-manager/sub-contract-condition'
 import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
@@ -17,6 +21,7 @@ import { updateBusiData } from '@/utils/flow'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import customClog from '@/utils/clogging'
+import { queryList } from '@/services/business-contract/bizScene'
 
 const { warning } = Modal
 
@@ -25,7 +30,8 @@ const Details = (props) => {
 
   const [form] = Form.useForm()
   const formRef = useRef()
-  const [drawForm] = Form.useForm()
+  const [routeForm] = Form.useForm()
+  const [subContractForm] = Form.useForm()
 
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false)
@@ -41,9 +47,10 @@ const Details = (props) => {
       setSubContractOptions([])
       return
     }
-    const res = await querySubContractOptions({ epNo })
+    // 查询非禁用的契约
+    const res = await queryList({ epNo, pageSize: 1000, status: 'NON_DISABLED' })
     if (res.code === '0') {
-      setSubContractOptions(res.body || [])
+      setSubContractOptions(res.body.data || [])
     } else {
       setSubContractOptions([])
     }
@@ -134,11 +141,13 @@ const Details = (props) => {
       startNode: {},
       routeNodes: [],
       defaultNodes: [],
-      subContractNodes: [],
+      contractNodes: [],
       flowEdges: [],
     }
     flowData.nodes.forEach((item) => {
-      const { data: { busiData, nodeData } } = item
+      const {
+        data: { busiData, nodeData },
+      } = item
       switch (nodeData.type) {
         case NODE_TYPE.START:
           flowParam.startNode = { desc: nodeData.type, name: nodeData.type }
@@ -150,7 +159,7 @@ const Details = (props) => {
           flowParam.defaultNodes.push({ ...busiData })
           break
         case NODE_TYPE.SUB_CONTRACT:
-          flowParam.subContractNodes.push({ ...busiData })
+          flowParam.contractNodes.push({ ...busiData })
           break
       }
     })
@@ -204,12 +213,15 @@ const Details = (props) => {
    */
   const onRouteOK = async () => {
     try {
-      await drawForm.validateFields()
+      await routeForm.validateFields()
     } catch {
       return
     }
-    const { nodeId, data: { nodeData } } = currentNode
-    const values = drawForm.getFieldsValue()
+    const {
+      nodeId,
+      data: { nodeData },
+    } = currentNode
+    const values = routeForm.getFieldsValue()
     const conditionStr = convertExpressionToStr(values.condition)
 
     flowChart.updateNodeData(nodeId, {
@@ -225,18 +237,18 @@ const Details = (props) => {
    */
   const onSubContractOK = async () => {
     try {
-      await drawForm.validateFields()
+      await subContractForm.validateFields()
     } catch {
       return
     }
     const { nodeId } = currentNode
-    const values = drawForm.getFieldsValue()
-    const selectedOption = subContractOptions.find(
-      (item) => item.configNo === values.subContractNo
-    )
+    const values = subContractForm.getFieldsValue()
+    // const selectedOption = subContractOptions.find(
+    //   (item) => item.configNo === values.subContractNo
+    // )
     flowChart.updateNodeData(nodeId, {
       name: values.name || `SUB_CONTRACT_${Date.now()}`,
-      desc: selectedOption?.name || values.subContractNo || '子契约',
+      desc: values.desc || '子契约',
       subContractNo: values.subContractNo,
     })
     onCloseDrawer()
@@ -265,8 +277,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-        }}
-      >
+        }}>
         <Card title="基础信息">
           <Row>
             <Col span={12}>
@@ -286,10 +297,7 @@ const Details = (props) => {
           </Row>
         </Card>
 
-        <Card
-          title="接入流程配置"
-          extra={<FlowDescView type={FLOW_TYPE.SUB_CONTRACT_CONDITION} />}
-        >
+        <Card title="接入流程配置" extra={<FlowDescView type={FLOW_TYPE.SUB_CONTRACT_CONDITION} />}>
           <Row>
             <Col span={24} style={{ paddingBottom: '30px' }}>
               <div
@@ -299,8 +307,7 @@ const Details = (props) => {
                   flex: 1,
                   display: 'flex',
                   border: '1px solid #eaeaea',
-                }}
-              >
+                }}>
                 <div id="flow-sub-contract-condition" style={{ flex: 1 }}></div>
               </div>
             </Col>
@@ -362,8 +369,7 @@ const Details = (props) => {
                   message.error('测试请求失败')
                   return false
                 }
-              }}
-            >
+              }}>
               <ProFormTextArea
                 name="requestBody"
                 label="报文"
@@ -375,63 +381,10 @@ const Details = (props) => {
             <Button type="primary" htmlType="submit">
               保存
             </Button>
-            <Button onClick={() => goto('/cp-manager/sub-contract-condition')}>
-              返回列表
-            </Button>
+            <Button onClick={() => goto('/cp-manager/sub-contract-condition')}>返回列表</Button>
           </Space>
         </div>
       </ProForm>
-
-      {/* 路由节点 Drawer — 使用 Expression 条件配置 */}
-      <Drawer
-        title="路由节点详情"
-        width="60%"
-        destroyOnClose
-        onClose={onCloseDrawer}
-        open={visible}
-      >
-        {visible && (
-          <Form
-            form={drawForm}
-            layout="horizontal"
-            initialValues={{
-              name: currentNode.data.busiData.name,
-              desc: currentNode.data.busiData.desc,
-              condition: getRouteConditionInitial(),
-            }}
-          >
-            <div className="font-bold mb10">基本信息</div>
-            <Row gutter={16} className="borderBottom1">
-              <Col span={12}>
-                <Form.Item name="name" label="节点名称">
-                  <Input readOnly placeholder="节点名称自动生成" />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="desc"
-                  label="节点描述"
-                  rules={[{ required: true, message: '请输入节点描述' }]}
-                >
-                  <Input placeholder="请输入节点描述" />
-                </Form.Item>
-              </Col>
-            </Row>
-            <div className="font-bold mb10">条件配置</div>
-            <Form.Item name="condition">
-              <Expression title="" name="condition" type="edit" />
-            </Form.Item>
-            <div className="justify-end mt10 flex">
-              <Button className="mr10" onClick={onCloseDrawer}>
-                取消
-              </Button>
-              <Button type="primary" onClick={onRouteOK}>
-                确定
-              </Button>
-            </div>
-          </Form>
-        )}
-      </Drawer>
 
       {/* 子契约节点 Drawer */}
       <Drawer
@@ -440,17 +393,17 @@ const Details = (props) => {
         destroyOnClose
         onClose={onCloseDrawer}
         open={subContractVisible}
-      >
-        {subContractVisible && (
-          <Form
-            form={drawForm}
-            layout="horizontal"
-            initialValues={{
+        afterOpenChange={(open) => {
+          if (open) {
+            subContractForm.setFieldsValue({
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
               subContractNo: currentNode.data.busiData.subContractNo,
-            }}
-          >
+            })
+          }
+        }}>
+        {subContractVisible && (
+          <Form form={subContractForm} layout="horizontal">
             <div className="font-bold mb10">基本信息</div>
             <Row gutter={16} className="borderBottom1">
               <Col span={12}>
@@ -462,8 +415,7 @@ const Details = (props) => {
                 <Form.Item
                   name="desc"
                   label="节点描述"
-                  rules={[{ required: true, message: '请输入节点描述' }]}
-                >
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
                   <Input placeholder="请输入节点描述" />
                 </Form.Item>
               </Col>
@@ -472,8 +424,7 @@ const Details = (props) => {
             <Form.Item
               name="subContractNo"
               label="关联子契约"
-              rules={[{ required: true, message: '请选择子契约' }]}
-            >
+              rules={[{ required: true, message: '请选择子契约' }]}>
               <Select placeholder="请选择子契约" showSearch optionFilterProp="children">
                 {subContractOptions.map((item) => (
                   <Select.Option key={item.configNo} value={item.configNo}>
@@ -487,6 +438,56 @@ const Details = (props) => {
                 取消
               </Button>
               <Button type="primary" onClick={onSubContractOK}>
+                确定
+              </Button>
+            </div>
+          </Form>
+        )}
+      </Drawer>
+
+      {/* 路由节点 Drawer — 使用 Expression 条件配置 */}
+      <Drawer
+        title="路由节点详情"
+        width="60%"
+        destroyOnClose
+        onClose={onCloseDrawer}
+        open={visible}
+        afterOpenChange={(open) => {
+          if (open) {
+            routeForm.setFieldsValue({
+              name: currentNode.data.busiData.name,
+              desc: currentNode.data.busiData.desc,
+              condition: getRouteConditionInitial(),
+            })
+          }
+        }}>
+        {visible && (
+          <Form form={routeForm} layout="horizontal">
+            <div className="font-bold mb10">基本信息</div>
+            <Row gutter={16} className="borderBottom1">
+              <Col span={12}>
+                <Form.Item name="name" label="节点名称">
+                  <Input readOnly placeholder="节点名称自动生成" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="desc"
+                  label="节点描述"
+                  rules={[{ required: true, message: '请输入节点描述' }]}>
+                  <Input placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+            </Row>
+            <div className="font-bold mb10">条件配置</div>
+            <Form.Item name="condition">
+              <Expression title="" name="condition" type="edit" />
+            </Form.Item>
+            <div className="justify-end mt10 flex">
+              <Button className="mr10" onClick={onCloseDrawer}>
+                取消
+              </Button>
+              <Button type="primary" onClick={onRouteOK}>
                 确定
               </Button>
             </div>

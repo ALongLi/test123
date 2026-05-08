@@ -24,17 +24,23 @@ function TableList(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
+  const [list, setList] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
 
+  const getData = async (values = {}) => {
+    const relParams = {
+      ...values,
+      epNos: values.epNo ? [values.epNo] : [],
+      pageNo: 1,
+      pageSize: 1000,
+    }
+    const { body = [] } = await queryPageList(relParams)
+    setList(body)
+  }
+
   const initColumns = [
-    {
-      title: '条件编号',
-      dataIndex: 'conditionNo',
-      hideInSearch: true,
-      ellipsis: true,
-    },
     {
       title: '接入点',
       dataIndex: 'epNo',
@@ -56,19 +62,7 @@ function TableList(props) {
       hideInSearch: true,
       ellipsis: true,
     },
-    {
-      title: '条件表达式',
-      dataIndex: 'conditionExpression',
-      hideInSearch: true,
-      ellipsis: true,
-    },
-    {
-      title: '优先级',
-      dataIndex: 'priority',
-      hideInSearch: true,
-      sorter: (a, b) => a.priority - b.priority,
-      width: 80,
-    },
+
     {
       title: '状态',
       dataIndex: 'draftEnable',
@@ -102,7 +96,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         return [
-          <AuthWrapper auth={['sub_contract_condition:view']} key="view">
+          <AuthWrapper auth={['B00000370']} key="view">
             <LinkButton
               key="view"
               onClick={() => {
@@ -113,7 +107,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['sub_contract_condition:edit']} key="edit">
+          <AuthWrapper auth={['B00000371']} key="edit">
             <LinkButton
               key="edit"
               onClick={() => {
@@ -124,11 +118,11 @@ function TableList(props) {
               编辑
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['sub_contract_condition:view']} key="shopping">
+          <AuthWrapper auth={['B00000074']} key="shop">
             <CommonShoping
               record={record}
               key="shopping"
-              ruleCartType={'SUB_CONTRACT_CONDITION'}
+              ruleCartType={'CONTRACT_FLOW_SELECTOR'}
               reload={reload}
               ruleNo={record?.conditionNo}
             />
@@ -171,7 +165,7 @@ function TableList(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'SUB_CONTRACT_CONDITION',
+        ruleCartType: 'CONTRACT_FLOW_SELECTOR',
         ruleNo: item,
       }
     })
@@ -244,19 +238,10 @@ function TableList(props) {
         rowKey="conditionNo"
         actionRef={actionRef}
         formRef={formRef}
-        request={(params, sorter) => {
-          const sorterKey = Object.keys(sorter)[0]
-          const sorterVal = Object.values(sorter)[0]
-          const relParams = {
-            ...params,
-            epNos: params?.epNo ? [params.epNo] : [],
-            pageNo: params.current,
-            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
-            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-          }
-          delete relParams.current
-          return queryPageList(relParams)
+        request={async (params) => {
+          await getData(params)
         }}
+        dataSource={list}
         columns={initColumns}
         search={{
           defaultCollapsed: false,
@@ -265,7 +250,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              // disabled={!isCanOption(roles, ['sub_contract_condition:edit'])}
+              disabled={!isCanOption(roles, ['B00000371'])}
               key="create"
               type="primary"
               onClick={() => {
@@ -289,12 +274,12 @@ function TableList(props) {
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         toolBarRender={() => [
-          <AuthWrapper key="delete" auth={['sub_contract_condition:edit']}>
+          <AuthWrapper key="delete" auth={['B00000372']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="publish" auth={['sub_contract_condition:publish']}>
+          <AuthWrapper key="publish" auth={['B00000371']}>
             <Space>
               <Button key="online" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线
