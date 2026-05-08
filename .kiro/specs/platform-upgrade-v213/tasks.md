@@ -45,8 +45,8 @@
 - [ ] 2. Checkpoint — 确认服务层接口封装完成
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. 属性校验配置组件开发（复用 ValidatorInput 模式）
-  - [ ] 3.1 创建 `AttributeValidationConfig` 属性校验配置主组件
+- [x] 3. 属性校验配置组件开发（复用 ValidatorInput 模式）
+  - [x] 3.1 创建 `AttributeValidationConfig` 属性校验配置主组件
     - 新建 `src/views/cp-manager/Components/AttributeValidationConfig/index.jsx`
     - 新建 `src/views/cp-manager/Components/AttributeValidationConfig/index.scss`
     - **参考 `src/views/contract/component/EditTableScene.jsx` 中 ValidatorInput 的集成方式**：
@@ -62,14 +62,14 @@
     - 不再需要单独的 FieldPathSelector 和 ValidatorItem 组件 — ValidatorInput 已内置字段路径 TreeSelect（SmartTreeSelect）和校验器参数模板渲染
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1_
 
-  - [ ] 3.2 集成 AttributeValidationConfig 到 DetailsNew 的"属性校验" Tab
+  - [x] 3.2 集成 AttributeValidationConfig 到 DetailsNew 的"属性校验" Tab
     - 修改 `src/views/cp-manager/AttrbuteScript/DetailsNew/index.jsx`
     - 替换 default 脚本 Collapse 内 Tabs 中"属性校验" tab 的 placeholder `<Input>` 为 `AttributeValidationConfig` 组件
     - FormItem name 保持 `validationConfigs`，传入 `readOnly={false}`, `epNo={当前epNo}`, `validateType="REQUEST"`
     - 同样在场景脚本的 ProFormList 中每个场景 Collapse 内增加"属性校验" Tab，嵌入 AttributeValidationConfig（限定当前场景）
     - _Requirements: 1.1, 1.2_
 
-  - [ ] 3.3 集成属性校验配置到 DetailsViewNew 查看页
+  - [x] 3.3 集成属性校验配置到 DetailsViewNew 查看页
     - 修改 `src/views/cp-manager/AttrbuteScript/DetailsViewNew/index.jsx`
     - 在对应位置嵌入 `AttributeValidationConfig` 组件（readOnly=true 模式）
     - _Requirements: 1.2_

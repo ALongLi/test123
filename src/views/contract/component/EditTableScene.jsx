@@ -481,6 +481,7 @@ function Index(props) {
                 return item.id ? item : { ...item, id: generateUUID() }
               })
 
+              debugger
               return (
                 <ValidatorInput
                   value={validateList}
@@ -527,8 +528,12 @@ function Index(props) {
       },
       render: (_, record) => {
         let validateList = record.validate || []
-        validateList = Array.isArray(validateList) ? validateList : (validateList ? [validateList] : [])
-        validateList = validateList.map(item => {
+        validateList = Array.isArray(validateList)
+          ? validateList
+          : validateList
+            ? [validateList]
+            : []
+        validateList = validateList.map((item) => {
           if (typeof item === 'string') return { id: generateUUID(), configNo: item }
           return item.id ? item : { ...item, id: generateUUID() }
         })

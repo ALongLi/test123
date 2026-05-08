@@ -52,17 +52,20 @@ const ValidatorInput = ({
   readOnly = false,
   epNo,
   validateType,
+  fieldQueryFn, // 可选：自定义字段查询函数，返回 { code, body } 格式，body 为树形数据
 }) => {
   const [treeData, setTreeData] = useState([])
 
   // 加载表达式的树形数据
   const treeSelectSearch = async (val) => {
-    const namelist = await queryFieldList({
-      epNo,
-      name: val,
-      isOnline: true,
-      validateType,
-    })
+    const namelist = fieldQueryFn
+      ? await fieldQueryFn(val)
+      : await queryFieldList({
+          epNo,
+          name: val,
+          isOnline: true,
+          validateType,
+        })
 
     const loopTree = (data) => {
       return data.map((item) => ({
