@@ -344,7 +344,7 @@ const DetailsView = (props) => {
                   label: '属性校验',
                   children: (
                     <AttributeValidationConfig
-                      value={details?.validationConfigs}
+                      value={details?.validatorConfigList}
                       readOnly={true}
                       epNo={details?.epNo}
                       validateType="REQUEST"
@@ -413,7 +413,7 @@ const DetailsView = (props) => {
                         label: '属性校验',
                         children: (
                           <AttributeValidationConfig
-                            value={item?.validationConfigs}
+                            value={item?.validatorConfigList}
                             readOnly={true}
                             epNo={details?.epNo}
                             validateType="REQUEST"

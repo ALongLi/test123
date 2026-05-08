@@ -801,7 +801,7 @@ const Details = (props) => {
                             children: (
                               <FormItem
                                 label=""
-                                name="validationConfigs"
+                                name="validatorConfigList"
                                 {...formItemLayout2}>
                                 <AttributeValidationConfig
                                   readOnly={false}
@@ -933,7 +933,7 @@ const Details = (props) => {
                                     children: (
                                       <FormItem
                                         label=""
-                                        name={[f.name, 'validationConfigs']}
+                                        name={[f.name, 'validatorConfigList']}
                                         {...formItemLayout2}>
                                         <AttributeValidationConfig
                                           readOnly={false}
