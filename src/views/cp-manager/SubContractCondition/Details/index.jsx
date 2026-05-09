@@ -222,7 +222,6 @@ const Details = (props) => {
       data: { nodeData },
     } = currentNode
     const values = routeForm.getFieldsValue()
-    debugger
     const conditionStr = convertExpressionToStr(values.condition)
 
     flowChart.updateNodeData(nodeId, {
@@ -260,7 +259,6 @@ const Details = (props) => {
    */
   const getRouteConditionInitial = () => {
     const conditionStr = currentNode.data.busiData.expressionJson
-    debugger
     if (conditionStr) {
       return convertStrToExpression(conditionStr)
     }

@@ -117,6 +117,7 @@ function Comparison(props) {
 
 
     useEffect(() => {
+        if(!epNo) return
         const getEnum = async () => {
             const res = await decisionConsistencyEnum({epNo})
             if (res.code === '0') {
@@ -150,7 +151,7 @@ function Comparison(props) {
 
 
         getEnum()
-    }, [])
+    }, [epNo])
     useEffect(() => {
         if (enumList.length == 0 || decisionCompareList.length == 0) return
         decisionCompareList.forEach(async (row, index) => {
