@@ -13,10 +13,10 @@ export function queryPageList(data) {
 }
 
 // 选择器详情查询
-export function getDetail(params) {
+export function getDetail(data) {
   return post({
     url: 'contractSelector/detail',
-    params,
+    data,
     showMsg: true,
   })
 }

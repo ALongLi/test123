@@ -222,12 +222,13 @@ const Details = (props) => {
       data: { nodeData },
     } = currentNode
     const values = routeForm.getFieldsValue()
+    debugger
     const conditionStr = convertExpressionToStr(values.condition)
 
     flowChart.updateNodeData(nodeId, {
       name: values.name || `${NODE_NAME_TYPE[nodeData.type] || 'ROUTE'}_${Date.now()}`,
       desc: values.desc,
-      condition: conditionStr,
+      expressionJson: conditionStr,
     })
     onCloseDrawer()
   }
@@ -244,12 +245,12 @@ const Details = (props) => {
     const { nodeId } = currentNode
     const values = subContractForm.getFieldsValue()
     // const selectedOption = subContractOptions.find(
-    //   (item) => item.configNo === values.subContractNo
+    //   (item) => item.configNo === values.contractName
     // )
     flowChart.updateNodeData(nodeId, {
       name: values.name || `SUB_CONTRACT_${Date.now()}`,
       desc: values.desc || '子契约',
-      subContractNo: values.subContractNo,
+      contractName: values.contractName,
     })
     onCloseDrawer()
   }
@@ -258,7 +259,8 @@ const Details = (props) => {
    * 获取当前路由节点的 condition 初始值（从 busiData.condition 反序列化）
    */
   const getRouteConditionInitial = () => {
-    const conditionStr = currentNode.data.busiData.condition
+    const conditionStr = currentNode.data.busiData.expressionJson
+    debugger
     if (conditionStr) {
       return convertStrToExpression(conditionStr)
     }
@@ -398,7 +400,7 @@ const Details = (props) => {
             subContractForm.setFieldsValue({
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
-              subContractNo: currentNode.data.busiData.subContractNo,
+              contractName: currentNode.data.busiData.contractName,
             })
           }
         }}>
@@ -422,7 +424,7 @@ const Details = (props) => {
             </Row>
             <div className="font-bold mb10">配置信息</div>
             <Form.Item
-              name="subContractNo"
+              name="contractName"
               label="关联子契约"
               rules={[{ required: true, message: '请选择子契约' }]}>
               <Select placeholder="请选择子契约" showSearch optionFilterProp="children">
@@ -454,10 +456,13 @@ const Details = (props) => {
         open={visible}
         afterOpenChange={(open) => {
           if (open) {
+            const RouteConditionInitial = getRouteConditionInitial()
             routeForm.setFieldsValue({
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
-              condition: getRouteConditionInitial(),
+              condition: RouteConditionInitial,
+              condition_condition: RouteConditionInitial.conditions,
+              condition_expr: RouteConditionInitial.expr,
             })
           }
         }}>

@@ -15,7 +15,7 @@ class Index extends Component {
     const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
     if (ruleNo) {
       let res = await getDetail({
-        conditionNo: ruleNo,
+        selectorNo: ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {
@@ -27,11 +27,18 @@ class Index extends Component {
     })
   }
   render() {
-    const { goto } = this.props
+    const { goto, eventPointWrite, userInfo } = this.props
     const { details } = this.state
     return (
       <div className="main-con">
-        {details && <View goto={goto} details={details}></View>}
+        {details && (
+          <View
+            goto={goto}
+            details={details}
+            eventPointWrite={eventPointWrite}
+            roles={userInfo?.roles}
+          />
+        )}
       </div>
     )
   }

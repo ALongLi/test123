@@ -58,9 +58,12 @@ function TableList(props) {
     },
     {
       title: '关联子契约',
-      dataIndex: 'subContractName',
+      dataIndex: 'contracts',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, { contracts }) => {
+        return contracts?.map((item) => <div key={item}>{item}</div>)
+      },
     },
 
     {
@@ -101,7 +104,7 @@ function TableList(props) {
               key="view"
               onClick={() => {
                 window.open(
-                  `/cp-manager/sub-contract-condition/detailsView?ruleNo=${record.conditionNo}`
+                  `/cp-manager/sub-contract-condition/detailsView?ruleNo=${record.epNo}`
                 )
               }}>
               查看
@@ -112,7 +115,7 @@ function TableList(props) {
               key="edit"
               onClick={() => {
                 window.open(
-                  `/cp-manager/sub-contract-condition/details?ruleNo=${record.conditionNo}&type=edit`
+                  `/cp-manager/sub-contract-condition/details?ruleNo=${record.epNo}&type=edit`
                 )
               }}>
               编辑
@@ -144,7 +147,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         let res = await deleteById({
-          nos: selectedRowKeys,
+          selectorNos: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
@@ -235,7 +238,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="conditionNo"
+        rowKey="epNo"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params) => {
@@ -265,11 +268,7 @@ function TableList(props) {
           selectedRowKeys,
           onChange: onSelectChange,
         }}
-        tableAlertRender={({ selectedRowKeys }) => (
-          <Space size={24}>
-            <span>已选 {selectedRowKeys.length} 项</span>
-          </Space>
-        )}
+        tableAlertRender={false}
         pagination={{
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}

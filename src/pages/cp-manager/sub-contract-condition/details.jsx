@@ -15,7 +15,7 @@ class Index extends Component {
     const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
     if (ruleNo) {
       let res = await getDetail({
-        conditionNo: ruleNo,
+        selectorNo: ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {
@@ -41,7 +41,6 @@ class Index extends Component {
             goto={goto}
             details={details}
             type={type}
-            eventPointWrite={eventPointWrite}
           ></View>
         )}
       </div>
