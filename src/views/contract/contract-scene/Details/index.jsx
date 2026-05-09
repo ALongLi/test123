@@ -562,14 +562,9 @@ const Details = (props) => {
                 <Input disabled={type == 'edit'} />
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <FormItem label="父级契约编码:" name="parentConfigNo">
-                {/* <Select
-                  placeholder="父级契约编码"
-                  showSearch
-                  options={faScene}
-                  style={{ width: '100%' }}
-                  allowClear></Select> */}
+               
                 <TreeSelect
                   showSearch
                   style={{ width: '100%' }}
@@ -588,7 +583,7 @@ const Details = (props) => {
                   disabled={true}
                 />
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
               <FormItem
                 label="业务契约描述:"
@@ -599,11 +594,11 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        <Card title="条件配置">
+        {/* <Card title="条件配置">
           <FormItem name="condition" {...formItemLayout}>
             <Expression title="" name="condition" type={type} />
           </FormItem>
-        </Card>
+        </Card> */}
         <Card className="flex justify-right">
           <Button
             type="primary"
