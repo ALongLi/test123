@@ -48,7 +48,7 @@ const Details = (props) => {
       return
     }
     // 查询非禁用的契约
-    const res = await queryList({ epNo, pageSize: 1000, status: 'NON_DISABLED' })
+    const res = await queryList({ epNos:[epNo], pageSize: 1000, status: 'NON_DISABLED' })
     if (res.code === '0') {
       setSubContractOptions(res.body.data || [])
     } else {
