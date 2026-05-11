@@ -102,6 +102,12 @@ function createMockPlugin(): import('vite').Plugin {
         }
       }
 
+      function parseQueryString(url: string) {
+        const q = (url || '').split('?')[1]
+        if (!q) return {}
+        return Object.fromEntries(new URLSearchParams(q).entries())
+      }
+
       server.middlewares.use(async (req: any, res: any, next: any) => {
         const urlPath = (req.url || '').split('?')[0]
         const method = (req.method || 'GET').toUpperCase()
@@ -109,8 +115,10 @@ function createMockPlugin(): import('vite').Plugin {
           (h) => urlPath.endsWith(h.url) && h.method.toUpperCase() === method
         )
         if (handler) {
-          const body = method === 'POST' ? await readBody(req) : {}
-          const result = handler.response(body)
+          const query = parseQueryString(req.url || '')
+          const postBody = method === 'POST' ? await readBody(req) : {}
+          const payload = { ...postBody, query }
+          const result = handler.response(payload)
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
           res.setHeader('Access-Control-Allow-Origin', '*')
           res.statusCode = 200
