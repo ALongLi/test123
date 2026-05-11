@@ -15,7 +15,7 @@ export async function queryFieldList(param) {
 }
 export async function queryFieldListBySameLevel(param) {
   return post({
-    url: 'bizContract/queryFieldListBySameLevel',
+    url: 'bizSceneContract/queryFieldListBySameLevel',
     param,
     showMsg: 'notification',
   })
