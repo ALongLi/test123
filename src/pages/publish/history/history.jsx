@@ -6,7 +6,7 @@ import { Button, Input, Select } from 'antd'
 // const { TextArea } = Input
 import { SearchOutlined } from '@ant-design/icons'
 import { SelectView, ProTableView } from '@/components/antdView'
-import { publishTypeOpt } from '@/config/bypass'
+import { publishTypeOpt, isAutoCreatedOptions } from '@/config/bypass'
 import { filterRuleGroup } from '@/model/common'
 import { listColumn, listForNSEColumn } from '@/model/history/table'
 import { getPublishUrl } from '@/utils/publish'
@@ -33,6 +33,7 @@ class History extends MyBasePage {
     team: '',
     publishUserName: '',
     changeText: '',
+    isAutoCreated: '',
   }
   MyModalRef = React.createRef()
   state = {
@@ -353,16 +354,25 @@ class History extends MyBasePage {
               </div>
             </div>
           </div>
-          {publishType == '0' && (
-            <div className="df mt30">
+          <div className="df mt30">
+            {publishType == '0' && (
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">属性名称</label>
                 <div className="w80b pl10 pr10">
                   <Input onChange={(e) => this.onEnumChange(e.target.value, 'changeText')} />
                 </div>
               </div>
+            )}
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">是否自动创建</label>
+              <div className="w80b pl10 pr10">
+                <SelectView
+                  option={isAutoCreatedOptions}
+                  onChange={(val) => this.onEnumChange(val, 'isAutoCreated')}
+                />
+              </div>
             </div>
-          )}
+          </div>
           <div className="mt30 tac borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
               搜索
