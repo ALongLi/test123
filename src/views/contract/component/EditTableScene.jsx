@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, message, TreeSelect, Tooltip } from 'antd'
+import { Form, Button, message, Input, Tag, Tooltip } from 'antd'
 import { PlusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
+import { debounce } from 'lodash-es'
 import { getDetail } from '@/services/business-contract/bizScene'
-import { queryFieldList } from '@/services/business-contract'
+import { queryFieldListBySameLevel } from '@/services/business-contract'
 // import { contractType } from './config' // Unused
 import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
@@ -24,14 +25,12 @@ function Index(props) {
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   // 只允许单个key进入编辑
   const [editableKey, setEditableKey] = useState(null)
-  const [treeData, setTreeData] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [fieldTypeEnum, setFieldTypeEnum] = useState([])
   const [hasUserInteracted, setHasUserInteracted] = useState(false) // 标记用户是否已经交互过
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
-  const treeSelectRef = useRef()
   const [tableForm] = Form.useForm()
 
   useEffect(() => {
@@ -97,6 +96,21 @@ function Index(props) {
     return traverse(data, null)
   }
 
+  // 查找目标节点的父节点（用于计算 path：一级节点 name===path；多级节点 path = parentPath.name）
+  const findParentNode = (data, targetId) => {
+    const traverse = (nodes, parent) => {
+      for (const node of nodes) {
+        if (node.id === targetId) return parent
+        if (node.children) {
+          const found = traverse(node.children, node)
+          if (found) return found
+        }
+      }
+      return null
+    }
+    return traverse(data, null)
+  }
+
   function collectChildKeys(node, keys) {
     if (node.children) {
       node.children.forEach((child) => {
@@ -141,174 +155,146 @@ function Index(props) {
 
     return [loopDataSource(data), addId]
   }
-  /*
-    将多层嵌套的数组转换成平铺的map结像
-  */
-  const loopConvertDataToMap = (data, parent = {}, map = {}) => {
-    for (let i = 0; i < data.length; i++) {
-      const item = data[i]
-      map[item.path] = {
-        desc: item.desc,
-        level: item.level,
-        name: item.name,
-        remark: item.remark,
-        required: item.required,
-        type: item.type,
-        parent: parent,
-        path: item.path,
-        configNo: item.configNo,
-        id: item.id,
-        jsonFormatted: item.jsonFormatted,
-      }
-      if (item.children) {
-        //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
-        loopConvertDataToMap(item.children, { ...item, children: null }, map)
+
+  // 从接口返回的字段树中，按 path 精确匹配目标字段
+  const findFieldByPath = (nodes, targetPath) => {
+    if (!Array.isArray(nodes)) return null
+    for (const node of nodes) {
+      if (node.path === targetPath) return node
+      if (node.children?.length) {
+        const found = findFieldByPath(node.children, targetPath)
+        if (found) return found
       }
     }
-    return map
+    return null
   }
 
-  const treeChange = (value, label, extra, options) => {
-    // 移除 debugger 语句
-    let tmpPathArr = value.split('.')
-    const isExistParent = () => {
-      if (options.record.level == 0) {
-        //是一级目录，返回false，直接新增
-        return false
-      }
-      return true
-    }
-
-    const addStep = () => {
-      let newPath = []
-      for (let i = 0; i < tmpPathArr.length; i++) {
-        if (i == 0) {
-          newPath.push(tmpPathArr[0])
-        }
-        if (i == 1) {
-          newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}`)
-        }
-        if (i == 2) {
-          newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}`)
-        }
-        if (i == 3) {
-          newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}`)
-        }
-        if (i == 4) {
-          newPath.push(
-            `${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}..${tmpPathArr[4]}`
-          )
-        }
-      }
-
-      const map = loopConvertDataToMap(treeData)
-      let tabledata = []
-      let root = [] //根节点
-      let newExpandKey = []
-
-      for (let i = 0; i < newPath.length; i++) {
-        const mapItem = map[newPath[i]]
-        const id = generateUUID()
-        const item = {
-          configNo: mapItem.configNo,
-          required: mapItem.required,
-          content: '',
-          desc: mapItem.desc,
-          name: mapItem.name,
-          path: mapItem.path,
-          remark: mapItem.remark,
-          type: mapItem.type,
-          validate: null,
-          level: mapItem.level,
-          id,
-          disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
-          jsonFormatted: mapItem.jsonFormatted,
-        }
-        newExpandKey.push(id)
-        if (i == 0) {
-          root = item
-        }
-        if (i == 1) {
-          root.children = [item]
-        }
-        if (i == 2) {
-          root.children[0].children = [item]
-        }
-        if (i == 3) {
-          root.children[0].children[0].children = [item]
-        }
-        if (i == 4) {
-          root.children[0].children[0].children[0].children = [item]
-        }
-      }
-      tabledata.push(root)
-      const dsFilt = dataSource.filter((item) => {
-        //dataSource里的当前行去掉，把剩余的行拼接在一起
-        return item.id != options.recordKey
-      })
-      tabledata = tabledata.concat(dsFilt)
-      setTimeout(() => {
-        // 获取所有新节点的ID用于展开
-        const allNewIds = []
-        const traverse = (nodes) => {
-          nodes.forEach((node) => {
-            allNewIds.push(node.id)
-            if (node.children) traverse(node.children)
-          })
-        }
-        traverse(tabledata)
-        // 保留原有展开状态中仍然存在的ID，并合并新ID
-        const preservedExpanded = expandedRowKeys.filter((k) =>
-          dsFilt.some((item) => item.id === k)
-        )
-        const newExpandedKeys = [...new Set([...preservedExpanded, ...newExpandKey])]
-        const lastNewKey = newExpandKey[newExpandKey.length - 1]
-        setDataSource(tabledata)
-        setExpandedRowKeys(newExpandedKeys)
-        setEditableKey(lastNewKey)
-        onChange(tabledata)
-      }, 100)
-    }
-    const isExist = isExistParent(dataSource)
-    if (!isExist) {
-      addStep()
-    }
+  // 计算节点的 path：一级节点 name===path；多级节点 path = parentPath.name
+  const computePath = (parentNode, name) => {
+    if (!parentNode) return name
+    const parentPath = parentNode.path || parentNode.name || ''
+    return parentPath ? `${parentPath}.${name}` : name
   }
-  const treeSelectSearch = async (value, options) => {
-    const rootConfigNo = findRootConfigNo(dataSource, options.record?.id)
-    const namelist = await queryFieldList({
-      epNo,
-      name: value,
-      isOnline: true,
-      validateType,
-      rootConfigNo,
+
+  // 根据后端返回的字段数据，合并到当前行（自动填充）或标记为新增
+  const applyFieldLookupResult = (recordId, inputName, remoteField) => {
+    setDataSource((prevData) => {
+      const updateNode = (nodes) => {
+        return nodes.map((item) => {
+          if (item.id === recordId) {
+            const parent = findParentNode(prevData, recordId)
+            const path = computePath(parent, inputName)
+            if (remoteField) {
+              // 后端命中已有字段：自动填充
+              const merged = {
+                ...item,
+                name: remoteField.name ?? inputName,
+                path: remoteField.path ?? path,
+                type: remoteField.type ?? item.type,
+                required:
+                  typeof remoteField.required === 'boolean'
+                    ? remoteField.required
+                      ? 'Y'
+                      : 'N'
+                    : (remoteField.required ?? item.required),
+                desc: remoteField.desc ?? item.desc,
+                remark: remoteField.remark ?? item.remark,
+                configNo: remoteField.configNo ?? item.configNo,
+                validate:
+                  remoteField.validate !== undefined ? remoteField.validate : item.validate,
+                validatorConfigList:
+                  remoteField.validatorConfigList !== undefined
+                    ? remoteField.validatorConfigList
+                    : item.validatorConfigList,
+                jsonFormatted:
+                  typeof remoteField.jsonFormatted === 'boolean'
+                    ? remoteField.jsonFormatted
+                    : item.jsonFormatted,
+                manualInput: false,
+                // 后端命中后锁定：字段名称、类型、是否必填 不再允许修改
+                locked: true,
+              }
+              // 同步到编辑表单
+              formRef.current?.setRowData?.(recordId, {
+                name: merged.name,
+                type: merged.type,
+                required: merged.required,
+                desc: merged.desc,
+                remark: merged.remark,
+                validate: merged.validate,
+                validatorConfigList: merged.validatorConfigList,
+                jsonFormatted: merged.jsonFormatted,
+              })
+              return merged
+            }
+            // 后端未命中：标记此行为新增，解除锁定允许用户继续录入
+            return {
+              ...item,
+              name: inputName,
+              path,
+              manualInput: true,
+              locked: false,
+            }
+          }
+          if (item.children) {
+            return { ...item, children: updateNode(item.children) }
+          }
+          return item
+        })
+      }
+      const next = updateNode(prevData)
+      onChange(next)
+      return next
     })
-    const loopTree = (data) => {
-      return data.map((item) => {
-        if (item.children) {
-          const newChildren = loopTree(item.children)
-          return {
-            ...item,
-            label: item.name,
-            value: item.path, // 使用完整的path而不是name
-            required: item.required ? 'Y' : 'N',
-            children: newChildren.length > 0 ? newChildren : undefined,
-          }
-        } else {
-          return {
-            ...item,
-            label: item.name,
-            value: item.path, // 使用完整的path而不是name
-            required: item.required ? 'Y' : 'N',
-          }
-        }
-      })
-    }
-    if (namelist.code == '0') {
-      const data = loopTree(namelist.body)
-      setTreeData(data)
-    }
   }
+
+  // 防抖调用 queryFieldList 进行字段自动填充；每一行独立防抖实例
+  const debouncedLookupMapRef = useRef(new Map())
+  const getDebouncedLookup = (recordId) => {
+    if (!debouncedLookupMapRef.current.has(recordId)) {
+      const fn = debounce(async (inputName, record) => {
+        const trimmed = (inputName || '').trim()
+        if (!trimmed) return
+        const rootConfigNo = findRootConfigNo(dataSource, recordId)
+        const parent = findParentNode(dataSource, recordId)
+        const targetPath = computePath(parent, trimmed)
+        try {
+          const res = await queryFieldListBySameLevel({
+            epNo,
+            name: trimmed,
+            isOnline: true,
+            validateType,
+            path: targetPath,
+            rootConfigNo,
+          })
+          if (res?.code === '0') {
+            const list = res.body || []
+            // 一级节点 name===path；多级节点 path=parentPath.name —— 按 path 精确匹配
+            const matched =
+              findFieldByPath(list, targetPath) ||
+              // 兜底：若接口返回的结构没带 path，尝试按 name 匹配同层级
+              list.find((n) => n.name === trimmed && (record?.level ?? 0) === (n.level ?? 0))
+            applyFieldLookupResult(recordId, trimmed, matched || null)
+          } else {
+            applyFieldLookupResult(recordId, trimmed, null)
+          }
+        } catch (e) {
+          // 异常时标记为新增，避免阻断用户录入
+          applyFieldLookupResult(recordId, trimmed, null)
+        }
+      }, 500)
+      debouncedLookupMapRef.current.set(recordId, fn)
+    }
+    return debouncedLookupMapRef.current.get(recordId)
+  }
+
+  // 组件卸载时取消所有防抖
+  useEffect(() => {
+    return () => {
+      debouncedLookupMapRef.current.forEach((fn) => fn.cancel?.())
+      debouncedLookupMapRef.current.clear()
+    }
+  }, [])
 
   // 自动展开逻辑 - 仅在初始化时触发，避免编辑时频繁展开
   useEffect(() => {
@@ -344,31 +330,34 @@ function Index(props) {
       width: 200,
       ellipsis: true,
       renderFormItem: (_, options) => {
+        const record = options.record || {}
+        const isLocked = record?.disabled || record?.locked
         return (
-          <TreeSelect
-            showSearch
-            className="tree-select"
-            value={options.record.name || ''}
-            styles={{
-              popup: {
-                root: {
-                  maxHeight: 400,
-                  overflow: 'auto',
-                },
-              },
+          <Input
+            placeholder="请输入字段名称"
+            defaultValue={record.name || ''}
+            disabled={isLocked ? true : false}
+            onChange={(e) => {
+              const inputVal = e.target.value
+              // 将用户输入同步到表单，避免被覆盖
+              formRef.current?.setRowData?.(record.id, { name: inputVal })
+              // 防抖调用 queryFieldList 自动填充或标记为新增
+              getDebouncedLookup(record.id)(inputVal, record)
             }}
-            ref={treeSelectRef}
-            placeholder="Please select"
-            allowClear
-            treeDefaultExpandAll
-            disabled={options.record?.disabled ? true : false}
-            onFocus={() => treeSelectSearch('', options)}
-            onSearch={(value) => treeSelectSearch(value, options)}
-            onChange={(value, label, extra) => {
-              treeChange(value, label, extra, options)
-            }}
-            treeData={treeData}
           />
+        )
+      },
+      render: (text, record) => {
+        if (!text) return null
+        return (
+          <span>
+            {text}
+            {record?.manualInput && (
+              <Tag color="orange" style={{ marginLeft: 8 }}>
+                新增
+              </Tag>
+            )}
+          </span>
         )
       },
       formItemProps: () => {
@@ -392,7 +381,7 @@ function Index(props) {
       fieldProps: (form, { entity }) => ({
         showSearch: true,
         allowClear: false,
-        // disabled: true,
+        disabled: entity?.locked ? true : false,
         options: fieldTypeEnum.map((item) => ({ label: item.value, value: item.value })),
         onChange: () => {
           formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
@@ -412,6 +401,9 @@ function Index(props) {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      fieldProps: (form, { entity }) => ({
+        disabled: entity?.locked ? true : false,
+      }),
     },
     {
       title: '字段描述',
@@ -481,7 +473,6 @@ function Index(props) {
                 return item.id ? item : { ...item, id: generateUUID() }
               })
 
-              debugger
               return (
                 <ValidatorInput
                   value={validateList}
@@ -785,48 +776,15 @@ function Index(props) {
             // 标记用户已交互，避免自动展开干扰编辑
             setHasUserInteracted(true)
 
-            const map = loopConvertDataToMap(treeData)
-
-            // 判断是否为首次选择字段名称的逻辑
-            const isFirstTimeSelectingName = (currentItem, changeRecord) => {
-              // 必须是新增行
-              if (currentItem.id.indexOf('add') === -1) return false
-              // 必须是name字段发生了变化
-              if (!changeRecord?.name) return false
-              // 必须是从空值变为有值（首次选择）
-              if (currentItem.name && currentItem.name !== changeRecord.name) return false
-              return true
-            }
             const mergeData = (data) => {
               return data.map((item) => {
                 const isCurrentRecord = item.id === editableKey
 
-                if (isCurrentRecord && isFirstTimeSelectingName(item, record)) {
-                  // 首次选择字段名称时，自动导入mapItem数据
-                  // record.name 现在包含的是完整的path，可以直接在map中查找
-                  const selectedPath = record.name // 这是完整的path，如 "eventBody.userId"
-                  const mapItem = map[selectedPath] || {}
-                  const newId = generateUUID()
+                if (isCurrentRecord) {
+                  // 仅更新用户修改的字段；字段自动填充交由 queryFieldList 的防抖回调处理
                   return {
                     ...item,
-                    ...record, // 保持表单中的所有用户输入
-                    ...mapItem, // 自动导入的字段数据，包含正确的name和path
-                    id: newId,
-                    content: '',
-                    validate: item.validate || null, // 保持用户设置的校验器
-                    validatorConfigList: item.validatorConfigList || [], // 保持校验参数
-                    level: item.level,
-                    disabled: true,
-                    // 确保name显示的是字段名，path存储完整路径
-                    name: mapItem.name || selectedPath.split('.').pop(), // 如果mapItem有name就用，否则取path的最后一段
-                    path: selectedPath, // 存储完整的path
-                    ...(item.children !== undefined && { children: item.children }),
-                  }
-                } else if (isCurrentRecord) {
-                  // 其他编辑情况，只更新用户修改的字段，不覆盖已有数据
-                  return {
-                    ...item,
-                    ...record, // 只应用用户的编辑内容
+                    ...record,
                     ...(item.children !== undefined && { children: item.children }),
                   }
                 } else {

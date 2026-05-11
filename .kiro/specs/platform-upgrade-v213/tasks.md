@@ -108,11 +108,13 @@
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. 子契约管理页面改造（ContractBusiness）
-  - [ ] 6.1 实现子契约字段自动填充与相似字段检测工具函数
-    - 在 `src/views/cp-manager/ContractBusiness/Details/` 目录下创建 `fieldUtils.js`
-    - 实现 `autoFillField(fieldCode, existingFields)` — 根据字段编码在同接入点其他子契约中查找并返回填充数据
-    - 实现 `detectSimilarFields(fieldCode, existingFields)` — 检测含义相似但编码不同的字段（如 uid vs UID）
-    - 实现 `shouldSyncField(changedAttr)` — 判断修改的属性是否需要同步（编码/类型/描述/枚举备注 → 同步；是否必填/校验规则 → 不同步）
+  - [x] 6.1 实现子契约字段自动填充与相似字段检测工具函数
+    - 在 `src/views/contract/component/EditTableScene.jsx` 文件中入参配置，出参配置，字段名称下拉框改为输入框
+    - 实现 输入框输入后，防抖调用后端接口 `/bizContract/queryFieldListBySameLevel`，后端接口返回数据了，则填充数据，否则不填充数据
+    ![alt text](img_v3_0211h_56a491d2-b53f-4b0b-a9af-5cb2449761bg.jpg) 接口参数如图
+    如果是一级节点，name 和 path 相同，二级节点，path 等于 parentName.name 例如 eventBody.user
+    - 如果后端没返回数据，则标记此行数据是新增
+   
     - _Requirements: 6.5, 6.6, 6.7, 6.8, 6.9_
 
   - [ ]* 6.2 编写字段自动填充属性测试 — Property 2
