@@ -1,7 +1,8 @@
 import { Form, Input, Select } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import { useDebounceFn } from 'ahooks'
 // import { PlusOutlined } from '@ant-design/icons'
-import { fuzzyAttributes } from '@/services/distributionPolicy'
+import { fuzzyAttributesByEpNo } from '@/services/distributionPolicy'
 import { isTeant } from '@/utils'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useRouteLoaderData } from 'react-router-dom'
@@ -9,7 +10,7 @@ import { useRouteLoaderData } from 'react-router-dom'
 const { Option } = Select
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
 function Index(props) {
-  const { value, onChange, tenantId } = props
+  const { value, onChange, tenantId, epNo, form } = props
   const tenantDomain = useRouteLoaderData('root-layout') || {}
 
   const actionRef = useRef()
@@ -22,11 +23,12 @@ function Index(props) {
     if (val) {
       const params = {
         text: val,
+        epNo,
       }
       if (isTeant) {
         params.tenantId = tenantId
       }
-      let res = await fuzzyAttributes(params)
+      let res = await fuzzyAttributesByEpNo(params)
       if (res.code === '0') {
         const { attributes = [] } = res.body
         setOptionsList([...attributes])
@@ -35,6 +37,7 @@ function Index(props) {
       }
     }
   }
+  const { run: debouncedSearch } = useDebounceFn(handleSearch, { wait: 300 })
   useEffect(() => {
     setEditableRowKeys(getEditableKeys(value))
   }, [value])
@@ -85,15 +88,26 @@ function Index(props) {
         }
       },
       valueType: 'select',
-      renderFormItem: (_, { defaultRender, recordKey, type }, form) => {
+      renderFormItem: (_, { defaultRender, recordKey, type }, _tableForm) => {
         if (type === 'form') {
           return (
-            <Select showSearch onSearch={handleSearch} notFoundContent={null} allowClear>
-              {optionsList.map((item, i) => (
-                <Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${Object.values(item)?.[0]
-                  }`}</Option>
-              ))}
-            </Select>
+              <Select
+                showSearch
+                onSearch={debouncedSearch}
+                notFoundContent={null}
+                allowClear
+                disabled={!epNo}
+                onClick={() => {
+                    if (!epNo) {
+                      form?.validateFields(['epNo'])
+                    }
+                  }}
+              >
+                {optionsList.map((item, i) => (
+                  <Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${Object.values(item)?.[0]
+                    }`}</Option>
+                ))}
+              </Select>
           )
         }
         return defaultRender(_)
