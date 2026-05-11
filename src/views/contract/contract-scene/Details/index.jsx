@@ -27,7 +27,7 @@ import SimilarFieldModal from '@/views/contract/component/SimilarFieldModal'
 import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
 import { save, allScene, exportSceneField } from '@/services/business-contract/bizScene'
-import { queryFieldListAll, suggestReuseField } from '@/services/business-contract'
+import { queryFieldListAll, suggestReuseField, jsonParse } from '@/services/business-contract'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { test } from '@/services/business-contract/bizScene'
 import { generateUUID, generateNoPrefix } from '@/utils'
@@ -186,6 +186,8 @@ const Details = (props) => {
   const [similarFieldModalVisible, setSimilarFieldModalVisible] = useState(false)
   const [similarFieldData, setSimilarFieldData] = useState([])
   const [pendingSaveParam, setPendingSaveParam] = useState(null)
+  const [isJsonImportModalOpen, setIsJsonImportModalOpen] = useState(false)
+  const jsonImportAreaRef = useRef()
   const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
   const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
 
@@ -738,6 +740,14 @@ const Details = (props) => {
             type="primary"
             className="mr10"
             onClick={() => {
+              setIsJsonImportModalOpen(true)
+            }}>
+            报文导入
+          </Button>
+          <Button
+            type="primary"
+            className="mr10"
+            onClick={() => {
               exportField()
             }}>
             契约导出
@@ -940,6 +950,62 @@ const Details = (props) => {
         onConfirm={handleSimilarFieldConfirm}
         onCancel={handleSimilarFieldCancel}
       />
+      <Modal
+        width={'40%'}
+        title="报文导入"
+        open={isJsonImportModalOpen}
+        destroyOnClose
+        onOk={async () => {
+          const epNo = form.getFieldValue('epNo') || currentEpNo
+          if (!epNo) {
+            message.error('请先选择接入点')
+            return
+          }
+          const value = jsonImportAreaRef.current?.resizableTextArea?.textArea?.value
+          if (!value || !value.trim()) {
+            message.error('请输入JSON报文内容')
+            return
+          }
+          const res = await jsonParse({ epNo, jsonStr: value })
+          if (res.code == '0') {
+            const requestFields = res.body?.requestFields || []
+            const resultFields = res.body?.resultFields || []
+            const {
+              newdata: newRequestData,
+              ids: requestIds,
+              expandIds: requestExpandIds,
+            } = loopDataForimport(requestFields)
+            const {
+              newdata: newResultData,
+              ids: resultIds,
+              expandIds: resultExpandIds,
+            } = loopDataForimport(resultFields)
+            const processedRequest = processInputValidators(newRequestData || [])
+            const processedResult = processInputValidators(newResultData || [])
+            form.setFieldsValue({
+              requestFields: processedRequest,
+              resultFields: processedResult,
+            })
+            inputTableRef.current.update(processedRequest, requestIds, requestExpandIds)
+            outputTableRef.current.update(processedResult, resultIds, resultExpandIds)
+            Modal.success({
+              title: '导入成功',
+              content: <div>导入成功</div>,
+              onOk: () => {
+                setIsJsonImportModalOpen(false)
+              },
+            })
+          }
+        }}
+        onCancel={() => {
+          setIsJsonImportModalOpen(false)
+        }}>
+        <TextArea
+          ref={jsonImportAreaRef}
+          placeholder="请输入JSON报文"
+          autoSize={{ minRows: 10, maxRows: 10 }}
+        />
+      </Modal>
     </div>
   )
 }
