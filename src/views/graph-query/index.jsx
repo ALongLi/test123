@@ -3,7 +3,7 @@ import { getVertices, getAllConfigIds } from '@/services/graph-config'
 import { queryData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { isCanOption } from '@/utils/member'
 import {  PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Space, message, Modal, Upload, Tooltip, Tag } from 'antd'
+import { Button, Form, Input, Radio, Select, Space, message, Modal, Upload, Tooltip, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
 
@@ -249,6 +249,18 @@ export default function Index(props) {
       title: '团ID',
       dataIndex: 'clusterId',
       hideInTable: true,
+    },
+    {
+      title: '数据源',
+      dataIndex: 'region',
+      hideInTable: true,
+      valueType: 'radio',
+      fieldProps: {
+        options: [
+          { label: 'SHA', value: 'SHA' },
+          { label: 'SGP', value: 'SGP' },
+        ],
+      },
     },
     {
       title: '介质',
@@ -806,6 +818,18 @@ export default function Index(props) {
                 label: item,
                 value: item,
               }))}
+            />
+          </Form.Item>
+          
+          <Form.Item
+            label="数据源"
+            name="region"
+            rules={[{ required: true, message: '请选择数据源' }]}>
+            <Radio.Group
+              options={[
+                { label: 'SHA', value: 'SHA' },
+                { label: 'SGP', value: 'SGP' },
+              ]}
             />
           </Form.Item>
           <Form.Item label="批量录入模板" name="template">
