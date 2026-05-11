@@ -23,21 +23,20 @@ import ProForm from '@ant-design/pro-form'
 const { TextArea } = Input
 import { Expression } from '@/components/index'
 import { EditTableScene, TestModal, Alert, Comparison } from '../../component'
+import SimilarFieldModal from '@/views/contract/component/SimilarFieldModal'
 import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
 import { save, allScene, exportSceneField } from '@/services/business-contract/bizScene'
-import { queryFieldListAll } from '@/services/business-contract'
+import { queryFieldListAll, suggestReuseField } from '@/services/business-contract'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { test } from '@/services/business-contract/bizScene'
-import { generateUUID,generateNoPrefix } from '@/utils'
+import { generateUUID, generateNoPrefix } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { getNSEFetchUrl } from '@/config'
 import { markSafeNavigation } from '@/utils/navigationGuard'
 import styles from './index.module.scss'
 
 const FormItem = Form.Item
-
-
 
 /** 单条越权：描述 + NewAndOr，ref 按行 index 注册到 refsArr */
 function UnauthorizedRuleRow({ index, dataStr, epNo, configNo, refsArr }) {
@@ -61,8 +60,6 @@ function UnauthorizedRuleRow({ index, dataStr, epNo, configNo, refsArr }) {
     />
   )
 }
-
-
 
 const layout = {
   labelCol: {
@@ -116,9 +113,9 @@ export const processOutputValidators = (fields) => {
     // 同时过滤掉 validate 字段中的空配置
     const filteredValidate = Array.isArray(field.validate)
       ? field.validate.filter((item) => {
-        const configNo = typeof item === 'string' ? item : item.configNo
-        return configNo && configNo.trim() !== ''
-      })
+          const configNo = typeof item === 'string' ? item : item.configNo
+          return configNo && configNo.trim() !== ''
+        })
       : field.validate
 
     const result = {
@@ -186,6 +183,9 @@ const Details = (props) => {
   const outputTableRef = useRef()
   const [isTestModalOpen, setIsTestModalOpen] = useState(false)
   const [testDetails, setTestDetails] = useState(null)
+  const [similarFieldModalVisible, setSimilarFieldModalVisible] = useState(false)
+  const [similarFieldData, setSimilarFieldData] = useState([])
+  const [pendingSaveParam, setPendingSaveParam] = useState(null)
   const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
   const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
 
@@ -216,7 +216,6 @@ const Details = (props) => {
     }
   }
 
-
   const submit = async () => {
     const values = form.getFieldsValue()
     if (type == 'edit' && !values.comment) {
@@ -245,7 +244,6 @@ const Details = (props) => {
     const processedRequestFields = processOutputValidators(requestFields || [])
     const processedResultFields = processOutputValidators(resultFields || [])
 
-
     let param = {
       epNo: values.epNo,
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
@@ -257,12 +255,142 @@ const Details = (props) => {
       resultFields: loopConvertField(processedResultFields),
       unauthorizedCondition: unauthorizedConditionPayload,
       comment: values.comment,
-      decisionConsistencyConfigs:values.decisionConsistencyConfigs,
-      exceptionRequestAlertConfig:values.exceptionRequestAlertConfig,
+      decisionConsistencyConfigs: values.decisionConsistencyConfigs,
+      exceptionRequestAlertConfig: values.exceptionRequestAlertConfig,
     }
     if (type == 'edit') {
       param['id'] = details.id
     }
+    // 保存前调用 suggestReuseField 检查相似字段
+    await doSaveWithSimilarCheck(param)
+  }
+
+  // 收集标记为 manualInput 的字段（后端未命中的新增字段）
+  const collectNewFields = (fields, parentPath = '') => {
+    const result = []
+    if (!fields) return result
+    for (const field of fields) {
+      const currentPath = parentPath ? `${parentPath}.${field.name}` : field.name
+      if (field.manualInput) {
+        result.push({ name: field.name, path: currentPath })
+      }
+      if (field.children?.length) {
+        result.push(...collectNewFields(field.children, currentPath))
+      }
+    }
+    return result
+  }
+
+  // 调用 suggestReuseField 接口，有相似字段则弹窗，否则直接保存
+  const doSaveWithSimilarCheck = async (param) => {
+    const formValues = form.getFieldsValue()
+    const requestFields = formValues?.requestFields || []
+    const resultFields = formValues?.resultFields || []
+    const newFields = [...collectNewFields(requestFields), ...collectNewFields(resultFields)]
+
+    if (newFields.length === 0) {
+      // 没有新增字段，直接保存
+      await doSave(param)
+      return
+    }
+
+    try {
+      const res = await suggestReuseField(param)
+
+      if (res?.code === '0' && res.body?.length > 0) {
+        // 后端返回了相似字段建议，弹窗让用户选择
+        setSimilarFieldData(res.body)
+        setPendingSaveParam(param)
+        setSimilarFieldModalVisible(true)
+      } else {
+        // 没有相似字段，直接保存
+        await doSave(param)
+      }
+    } catch (e) {
+      // 接口异常不阻断保存
+      await doSave(param)
+    }
+  }
+
+  // 用户在相似字段弹窗中点击"复用"：只替换下拉框有选择的行，未选择的不替换
+  const handleSimilarFieldConfirm = async (selectedMappings) => {
+    setSimilarFieldModalVisible(false)
+    const param = pendingSaveParam
+    if (!param) return
+
+    if (!selectedMappings || selectedMappings.length === 0) {
+      // 没有任何选择，直接保存
+      await doSave(param)
+      setPendingSaveParam(null)
+      setSimilarFieldData([])
+      return
+    }
+
+    // 将选中的相似字段替换到表单数据中（按 path 匹配）
+    const formValues = form.getFieldsValue()
+    const replaceFields = (fields, parentPath = '') => {
+      if (!fields) return fields
+      return fields.map((field) => {
+        const currentPath = parentPath ? `${parentPath}.${field.name}` : field.name
+        const mapping = selectedMappings.find((m) => m.path === currentPath)
+        if (mapping && mapping.selectedField) {
+          // 用选中的相似字段替换当前字段
+          return {
+            ...field,
+            name: mapping.selectedField.name,
+            path: mapping.selectedField.path || currentPath,
+            type: mapping.selectedField.type || field.type,
+            desc: mapping.selectedField.desc || field.desc,
+            remark: mapping.selectedField.remark || field.remark,
+            required:
+              mapping.selectedField.required != null
+                ? mapping.selectedField.required === true || mapping.selectedField.required === 'Y'
+                  ? 'Y'
+                  : 'N'
+                : field.required,
+            manualInput: false,
+            locked: true,
+            children: field.children ? replaceFields(field.children, currentPath) : field.children,
+          }
+        }
+        if (field.children) {
+          return { ...field, children: replaceFields(field.children, currentPath) }
+        }
+        return field
+      })
+    }
+
+    const newRequestFields = replaceFields(formValues?.requestFields || [])
+    const newResultFields = replaceFields(formValues?.resultFields || [])
+    form.setFieldsValue({ requestFields: newRequestFields, resultFields: newResultFields })
+
+    // 重新构建保存参数中的字段
+    const processedRequestFields = processOutputValidators(newRequestFields || [])
+    const processedResultFields = processOutputValidators(newResultFields || [])
+    const newParam = {
+      ...param,
+      requestFields: loopConvertField(processedRequestFields),
+      resultFields: loopConvertField(processedResultFields),
+    }
+
+    await doSave(newParam)
+    setPendingSaveParam(null)
+    setSimilarFieldData([])
+  }
+
+  // 用户在相似字段弹窗中点击"跳过，继续保存"
+  const handleSimilarFieldCancel = async () => {
+    setSimilarFieldModalVisible(false)
+    const param = pendingSaveParam
+    if (param) {
+      await doSave(param)
+    }
+    setPendingSaveParam(null)
+    setSimilarFieldData([])
+  }
+
+  // 实际执行保存
+  const doSave = async (param) => {
     const result = await save(param)
     let resMsg = ''
     if (result.code == '0') {
@@ -460,25 +588,31 @@ const Details = (props) => {
           ...details,
           configNo: type === 'copy' ? `${details.configNo || ''}_copy` : details.configNo,
           // decisionCompareList 结构: [{ ruleName, enumFields: string[], ... }]，如 [{ ruleName: 'flag1', enumFields: ['1','2','3'] }]
-          decisionConsistencyConfigs:details?.decisionConsistencyConfigs?.length ? details.decisionConsistencyConfigs : [],
+          decisionConsistencyConfigs: details?.decisionConsistencyConfigs?.length
+            ? details.decisionConsistencyConfigs
+            : [],
           // 请求异常告警：无数据时给默认值
           exceptionRequestAlertConfig: details?.exceptionRequestAlertConfig?.length
             ? details.exceptionRequestAlertConfig
             : [
                 {
-                  alertConditions: [{ id:generateNoPrefix(), type: 'GTE_VALUE', nparam:"", xparam:"" }],
+                  alertConditions: [
+                    { id: generateNoPrefix(), type: 'GTE_VALUE', nparam: '', xparam: '' },
+                  ],
                   emails: null,
                   mobiles: null,
                   chatGroups: [],
                   tpGroups: null,
-                  level: "4",
+                  level: '4',
                   accounts: [],
                   owner: '',
                   frequency: 'ONE_HOUR',
                   timeRange: [],
                 },
               ],
-          unauthorizedCondition:details?.unauthorizedCondition?.length ? details.unauthorizedCondition : [{ desc: '', unauthorizedCondition: '' }],
+          unauthorizedCondition: details?.unauthorizedCondition?.length
+            ? details.unauthorizedCondition
+            : [{ desc: '', unauthorizedCondition: '' }],
         }}
         onFinish={submit}>
         <Card title="基础信息">
@@ -679,15 +813,19 @@ const Details = (props) => {
                               title={`越权规则 ${index + 1}`}
                               extra={
                                 <>
-                                <Button
-                                type="link"
-                                icon={<PlusOutlined />}
-                                onClick={() => add({ desc: '', unauthorizedCondition: '' })}>
-                                新增越权规则
-                              </Button>
-                                <Button type="link" danger size="small" onClick={() => remove(field.name)}>
-                                  删除
-                                </Button>
+                                  <Button
+                                    type="link"
+                                    icon={<PlusOutlined />}
+                                    onClick={() => add({ desc: '', unauthorizedCondition: '' })}>
+                                    新增越权规则
+                                  </Button>
+                                  <Button
+                                    type="link"
+                                    danger
+                                    size="small"
+                                    onClick={() => remove(field.name)}>
+                                    删除
+                                  </Button>
                                 </>
                               }>
                               <Row gutter={[16, 12]}>
@@ -698,13 +836,19 @@ const Details = (props) => {
                                     style={{ marginBottom: 8 }}
                                     labelCol={{ span: 2 }}
                                     wrapperCol={{ span: 10 }}>
-                                    <Input placeholder="请输入描述" allowClear style={{width: 200}} />
+                                    <Input
+                                      placeholder="请输入描述"
+                                      allowClear
+                                      style={{ width: 200 }}
+                                    />
                                   </FormItem>
                                 </Col>
                                 <Col span={24}>
                                   <UnauthorizedRuleRow
                                     index={index}
-                                    dataStr={unauthorizedConditionList[index]?.unauthorizedCondition}
+                                    dataStr={
+                                      unauthorizedConditionList[index]?.unauthorizedCondition
+                                    }
                                     epNo={details?.epNo}
                                     configNo={details?.configNo}
                                     refsArr={unauthorizedAndOrRefs}
@@ -725,7 +869,7 @@ const Details = (props) => {
                 forceRender: true,
                 children: (
                   <div>
-                    <Comparison name="decisionConsistencyConfigs" form={form} mode='edit' />
+                    <Comparison name="decisionConsistencyConfigs" form={form} mode="edit" />
                   </div>
                 ),
               },
@@ -735,10 +879,10 @@ const Details = (props) => {
                 forceRender: true,
                 children: (
                   <Card>
-                    <Alert name="exceptionRequestAlertConfig" mode='edit' />
+                    <Alert name="exceptionRequestAlertConfig" mode="edit" />
                   </Card>
                 ),
-              }
+              },
             ]}
           />
         </Card>
@@ -789,6 +933,12 @@ const Details = (props) => {
         isTestModalOpen={isTestModalOpen}
         setIsTestModalOpen={setIsTestModalOpen}
         details={testDetails || props.details}
+      />
+      <SimilarFieldModal
+        visible={similarFieldModalVisible}
+        similarFields={similarFieldData}
+        onConfirm={handleSimilarFieldConfirm}
+        onCancel={handleSimilarFieldCancel}
       />
     </div>
   )
