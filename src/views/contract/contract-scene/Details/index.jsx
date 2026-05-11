@@ -315,28 +315,32 @@ const Details = (props) => {
   }
 
   // 用户在相似字段弹窗中点击"复用"：只替换下拉框有选择的行，未选择的不替换
+  // 用户在相似字段弹窗中点击"复用"：只替换下拉框有选择的行，未选择的不替换
+  // 复用后不调用保存接口，仅更新页面数据，用户确认后再主动点保存
   const handleSimilarFieldConfirm = async (selectedMappings) => {
     setSimilarFieldModalVisible(false)
-    const param = pendingSaveParam
-    if (!param) return
 
     if (!selectedMappings || selectedMappings.length === 0) {
-      // 没有任何选择，直接保存
-      await doSave(param)
+      // 没有任何选择，不做任何操作
       setPendingSaveParam(null)
       setSimilarFieldData([])
       return
     }
 
-    // 将选中的相似字段替换到表单数据中（按 path 匹配）
-    const formValues = form.getFieldsValue()
+    // 使用保存时构建的参数中的字段数据
+    const param = pendingSaveParam
+    if (!param) return
+    const currentRequestFields = param.requestFields || []
+    const currentResultFields = param.resultFields || []
+
+    // 递归替换匹配的字段（按 path 匹配）
     const replaceFields = (fields, parentPath = '') => {
       if (!fields) return fields
       return fields.map((field) => {
-        const currentPath = parentPath ? `${parentPath}.${field.name}` : field.name
+        // 优先使用字段自身的 path 属性
+        const currentPath = field.path || (parentPath ? `${parentPath}.${field.name}` : field.name)
         const mapping = selectedMappings.find((m) => m.path === currentPath)
         if (mapping && mapping.selectedField) {
-          // 用选中的相似字段替换当前字段
           return {
             ...field,
             name: mapping.selectedField.name,
@@ -362,22 +366,37 @@ const Details = (props) => {
       })
     }
 
-    const newRequestFields = replaceFields(formValues?.requestFields || [])
-    const newResultFields = replaceFields(formValues?.resultFields || [])
-    form.setFieldsValue({ requestFields: newRequestFields, resultFields: newResultFields })
+    const newRequestFields = replaceFields(currentRequestFields)
+    const newResultFields = replaceFields(currentResultFields)
 
-    // 重新构建保存参数中的字段
-    const processedRequestFields = processOutputValidators(newRequestFields || [])
-    const processedResultFields = processOutputValidators(newResultFields || [])
-    const newParam = {
-      ...param,
-      requestFields: loopConvertField(processedRequestFields),
-      resultFields: loopConvertField(processedResultFields),
+    // 收集所有节点 id 和需要展开的节点 id
+    const collectIds = (fields) => {
+      const ids = []
+      const expandIds = []
+      const traverse = (nodes) => {
+        nodes.forEach((node) => {
+          if (node.id) ids.push(node.id)
+          if (node.children?.length > 0) {
+            expandIds.push(node.id)
+            traverse(node.children)
+          }
+        })
+      }
+      traverse(fields)
+      return { ids, expandIds }
     }
 
-    await doSave(newParam)
+    const { ids: requestIds, expandIds: requestExpandIds } = collectIds(newRequestFields)
+    const { ids: resultIds, expandIds: resultExpandIds } = collectIds(newResultFields)
+
+    // 参考"带入契约字段默认值"的方式，用 update 更新表格
+    form.setFieldsValue({ requestFields: newRequestFields, resultFields: newResultFields })
+    inputTableRef.current.update(newRequestFields, requestIds, requestExpandIds)
+    outputTableRef.current.update(newResultFields, resultIds, resultExpandIds)
+
     setPendingSaveParam(null)
     setSimilarFieldData([])
+    message.success('已复用相似字段，请确认后再点击保存')
   }
 
   // 用户在相似字段弹窗中点击"跳过，继续保存"
