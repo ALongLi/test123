@@ -73,6 +73,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           body.riskFact.finalResultGroupByScene4Async
         )
       }
+      body.riskFact = body.riskFact || {}
       body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
         (a, b) => b.indicators.length - a.indicators.length
       )
