@@ -466,13 +466,13 @@ function Index(props) {
       return false
     }
     /**
-     * 不是金融租户：不走仿真那一套，不调 simulateValidate；只要表格里至少有一条规则，就直接保存。
-     * 是金融租户：要先跑一遍仿真校验接口，再看结果：
+     * 仅「执行平台 = 仿真平台」时在保存前调 simulateValidate；选 nse 等其它平台不落仿真校验，直接保存。
+     * 仿真校验流程：
      * - 校验没通过 → 提示「仿真校验未通过」，先别保存；
      * - 校验通过，且没有「以前在别的版本里已经做过仿真的特征/属性」→ 直接保存；
      * - 有这类重复数据 → 弹出「已仿真数据校验」，问你要不要把其中一些从本次规则里去掉再保存（减少重复仿真）。
      */
-    if (!isFinanceTenant) {
+    if (params.executePlatform !== 'SIMULATION') {
       if (!assertSavePayloadHasRules(params)) return
       await runSaveCompletionRule(params)
       return

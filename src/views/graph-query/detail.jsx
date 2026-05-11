@@ -858,12 +858,13 @@ export default function GraphDataDetail(props) {
     // 转换节点数据
     const nodes = detailData.nodes.map((node) => {
       const displayValue = node.displayValue || node.value
-      const [type, id] = displayValue.split(':')
+      const [type, ...idParts] = displayValue.split(':')
+      const id = idParts.join(':')
       const mockElementStyle = isMockMode ? getMockElementStyle(type) : null
       
       return {
         id: node.value,
-        label: `${type}\n${id}`,
+        label: id ? `${type}\n${id}` : type,
         type: node.type,
         size: nodeSize,
         style: {
