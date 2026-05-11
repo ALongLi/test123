@@ -38,19 +38,19 @@ function TableList(props) {
       valueEnum: eventPointRead.selectMap,
       hideInSearch: true,
     },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 150,
-      valueEnum: {
-        DRAFT: '草稿',
-        OFFLINE: '已下线',
-        ONLINE: '已上线',
-      },
-      render: (_, record) => {
-        return <CommonStatus record={record} />
-      },
-    },
+    // {
+    //   title: '状态',
+    //   dataIndex: 'status',
+    //   width: 150,
+    //   valueEnum: {
+    //     DRAFT: '草稿',
+    //     OFFLINE: '已下线',
+    //     ONLINE: '已上线',
+    //   },
+    //   render: (_, record) => {
+    //     return <CommonStatus record={record} />
+    //   },
+    // },
     {
       title: '描述',
       dataIndex: 'desc',

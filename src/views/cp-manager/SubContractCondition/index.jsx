@@ -127,7 +127,7 @@ function TableList(props) {
               key="shopping"
               ruleCartType={'CONTRACT_FLOW_SELECTOR'}
               reload={reload}
-              ruleNo={record?.conditionNo}
+              ruleNo={record?.epNo}
             />
           </AuthWrapper>,
         ]

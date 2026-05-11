@@ -89,7 +89,7 @@ const DetailsView = (props) => {
         </Card>
       )}
 
-      <History goto={goto} query={query} />
+      {/* <History goto={goto} query={query} /> */}
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
