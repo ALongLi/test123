@@ -177,7 +177,7 @@ const DetailsView = (props) => {
               desc: currentNode.data.busiData.desc,
               contractName: currentNode.data.busiData.contractName,
             }}>
-            <div className="font-bold mb10">基本信息</div>
+            {/* <div className="font-bold mb10">基本信息</div>
             <Row gutter={16} className="borderBottom1">
               <Col span={12}>
                 <Form.Item name="name" label="节点名称">
@@ -189,13 +189,13 @@ const DetailsView = (props) => {
                   <Input readOnly />
                 </Form.Item>
               </Col>
-            </Row>
+            </Row> */}
             <div className="font-bold mb10">配置信息</div>
             <Form.Item name="contractName" label="关联子契约">
               <Select disabled showSearch optionFilterProp="children">
                 {subContractOptions.map((item) => (
                   <Select.Option key={item.configNo} value={item.configNo}>
-                    {item.name || item.configNo}
+                    { item.configNo + "("+item.desc +")" }  
                   </Select.Option>
                 ))}
               </Select>

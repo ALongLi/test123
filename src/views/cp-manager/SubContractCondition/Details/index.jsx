@@ -248,7 +248,7 @@ const Details = (props) => {
     // )
     flowChart.updateNodeData(nodeId, {
       name: values.name || `SUB_CONTRACT_${Date.now()}`,
-      desc: values.desc || '子契约',
+      desc: values.contractName || '子契约',
       contractName: values.contractName,
     })
     onCloseDrawer()
@@ -404,22 +404,15 @@ const Details = (props) => {
         }}>
         {subContractVisible && (
           <Form form={subContractForm} layout="horizontal">
-            <div className="font-bold mb10">基本信息</div>
-            <Row gutter={16} className="borderBottom1">
+            {/* <div className="font-bold mb10">基本信息</div> */}
+            {/* <Row gutter={16} className="borderBottom1" >
               <Col span={12}>
                 <Form.Item name="name" label="节点名称">
                   <Input readOnly placeholder="节点名称自动生成" />
                 </Form.Item>
               </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="desc"
-                  label="节点描述"
-                  rules={[{ required: true, message: '请输入节点描述' }]}>
-                  <Input placeholder="请输入节点描述" />
-                </Form.Item>
-              </Col>
-            </Row>
+           
+            </Row> */}
             <div className="font-bold mb10">配置信息</div>
             <Form.Item
               name="contractName"
@@ -428,7 +421,7 @@ const Details = (props) => {
               <Select placeholder="请选择子契约" showSearch optionFilterProp="children">
                 {subContractOptions.map((item) => (
                   <Select.Option key={item.configNo} value={item.configNo}>
-                    {item.name || item.configNo}
+                    { item.configNo + "("+item.desc +")" }  
                   </Select.Option>
                 ))}
               </Select>

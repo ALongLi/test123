@@ -75,12 +75,24 @@ function TableList(props) {
       },
     },
     {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+      width: 100,
+    },
+    {
       title: '创建时间',
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.createAt - b.createAt,
       ellipsis: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+      width: 100,
     },
     {
       title: '更新时间',
@@ -103,9 +115,7 @@ function TableList(props) {
             <LinkButton
               key="view"
               onClick={() => {
-                window.open(
-                  `/cp-manager/sub-contract-condition/detailsView?ruleNo=${record.epNo}`
-                )
+                window.open(`/cp-manager/sub-contract-condition/detailsView?ruleNo=${record.epNo}`)
               }}>
               查看
             </LinkButton>
