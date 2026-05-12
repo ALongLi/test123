@@ -62,7 +62,6 @@ export async function saveExperiment(param) {
     experimentDesc,
     epNo,
     experimentType,
-    subjectNos,
     mode,
     conditionExpression,
     configInfos,
@@ -73,17 +72,16 @@ export async function saveExperiment(param) {
   } = param
 
   const requestParam = {
-    id,
-    comment,
     experimentNo,
     experimentDesc,
     epNos: epNo ? [epNo] : [],
     experimentType,
-    subjectNos: Array.isArray(subjectNos) ? subjectNos : [],
     priority,
     mode,
     conditionExpression,
     configInfos: configInfos || [],
+    ...(id != null && id !== '' ? { id } : {}),
+    ...(comment != null ? { comment } : {}),
   }
 
   return request({

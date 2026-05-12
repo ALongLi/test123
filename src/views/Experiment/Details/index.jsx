@@ -704,6 +704,9 @@ const Details = (props) => {
       mode: configMode === 'YES' ? 'SYNC' : 'NO_SYNC',
       conditionExpression: andOrData.graphJSON,
       configInfos,
+      ...(type === 'edit' && (values.id != null || details?.id != null)
+        ? { id: values.id ?? details.id }
+        : {}),
       ...(type === 'edit' && values.comment != null ? { comment: values.comment } : {}),
     }
     const res = await saveExperiment(requestData)
@@ -831,11 +834,8 @@ const Details = (props) => {
           <NewAndOr
             andOrRef={andOrRef}
             data={details?.conditionExpression || ''}
-            configNo={experimentNo}
-            configVersion={ruleVersion}
             epNo={epNo}
             highlightID={[]}
-            isRuleFlag
             mode={isView ? 'view' : 'edit'}
           />
         </Card>
