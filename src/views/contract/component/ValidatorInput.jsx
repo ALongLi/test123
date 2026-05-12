@@ -245,8 +245,9 @@ const ValidatorInput = ({
               // 我们需要按类型过滤参数以找到对应索引的参数
               const typeParams = params.filter(p => p.type === typePrefix)
               const paramDef = typeParams[index]
-              
-              const placeholder = paramDef?.example || paramDef?.desc || '请输入'
+              // 标准属性脚本校验器，placeholder 提示词
+             const  placeholder=   fieldQueryFn?paramDef.type=="expression"? "请输入属性名称":paramDef?.example || paramDef?.desc || '请输入': paramDef?.example || paramDef?.desc || '请输入'
+              // const placeholder = paramDef?.example || paramDef?.desc || '请输入'
               const labelDesc = paramDef?.desc || ''
               
               // 在查看模式(readOnly)下，如果使用了validatorDetailTemplate，我们希望展示自然语言
