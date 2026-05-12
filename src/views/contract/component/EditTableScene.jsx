@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, message, Input, Tag, Tooltip } from 'antd'
+import { Form, Button, message, Tag, Tooltip, AutoComplete } from 'antd'
 import { PlusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
 import { debounce } from 'lodash-es'
 import { getDetail } from '@/services/business-contract/bizScene'
@@ -28,6 +28,8 @@ function Index(props) {
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const [fieldTypeEnum, setFieldTypeEnum] = useState([])
   const [hasUserInteracted, setHasUserInteracted] = useState(false) // 标记用户是否已经交互过
+  // 每行字段名称的下拉选项（key 为 recordId，value 为选项数组）
+  const [fieldNameOptions, setFieldNameOptions] = useState({})
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
@@ -156,19 +158,6 @@ function Index(props) {
     return [loopDataSource(data), addId]
   }
 
-  // 从接口返回的字段树中，按 path 精确匹配目标字段
-  const findFieldByPath = (nodes, targetPath) => {
-    if (!Array.isArray(nodes)) return null
-    for (const node of nodes) {
-      if (node.path === targetPath) return node
-      if (node.children?.length) {
-        const found = findFieldByPath(node.children, targetPath)
-        if (found) return found
-      }
-    }
-    return null
-  }
-
   // 计算节点的 path：一级节点 name===path；多级节点 path = parentPath.name
   const computePath = (parentNode, name) => {
     if (!parentNode) return name
@@ -248,13 +237,16 @@ function Index(props) {
     })
   }
 
-  // 防抖调用 queryFieldList 进行字段自动填充；每一行独立防抖实例
+  // 防抖调用 queryFieldListBySameLevel 获取下拉选项；每一行独立防抖实例
   const debouncedLookupMapRef = useRef(new Map())
   const getDebouncedLookup = (recordId) => {
     if (!debouncedLookupMapRef.current.has(recordId)) {
-      const fn = debounce(async (inputName, record) => {
+      const fn = debounce(async (inputName) => {
         const trimmed = (inputName || '').trim()
-        if (!trimmed) return
+        if (!trimmed) {
+          setFieldNameOptions((prev) => ({ ...prev, [recordId]: [] }))
+          return
+        }
         const rootConfigNo = findRootConfigNo(dataSource, recordId)
         const parent = findParentNode(dataSource, recordId)
         const targetPath = computePath(parent, trimmed)
@@ -269,23 +261,33 @@ function Index(props) {
           })
           if (res?.code === '0') {
             const list = res.body || []
-            // 一级节点 name===path；多级节点 path=parentPath.name —— 按 path 精确匹配
-            const matched =
-              findFieldByPath(list, targetPath) ||
-              // 兜底：若接口返回的结构没带 path，尝试按 name 匹配同层级
-              list.find((n) => n.name === trimmed && (record?.level ?? 0) === (n.level ?? 0))
-            applyFieldLookupResult(recordId, trimmed, matched || null)
+            // 将接口返回的字段列表转为下拉选项
+            const options = list.map((field) => ({
+              value: field.name,
+              label: `${field.name}${field.desc ? ' - ' + field.desc : ''}${field.type ? ' (' + field.type + ')' : ''}`,
+              fieldData: field,
+            }))
+            setFieldNameOptions((prev) => ({ ...prev, [recordId]: options }))
           } else {
-            applyFieldLookupResult(recordId, trimmed, null)
+            setFieldNameOptions((prev) => ({ ...prev, [recordId]: [] }))
           }
         } catch (e) {
-          // 异常时标记为新增，避免阻断用户录入
-          applyFieldLookupResult(recordId, trimmed, null)
+          setFieldNameOptions((prev) => ({ ...prev, [recordId]: [] }))
         }
       }, 500)
       debouncedLookupMapRef.current.set(recordId, fn)
     }
     return debouncedLookupMapRef.current.get(recordId)
+  }
+
+  // 用户从下拉框选择了一个字段：自动填充
+  const handleFieldNameSelect = (recordId, value, option) => {
+    const fieldData = option?.fieldData
+    if (fieldData) {
+      applyFieldLookupResult(recordId, fieldData.name, fieldData)
+    }
+    // 选择后清空下拉选项
+    setFieldNameOptions((prev) => ({ ...prev, [recordId]: [] }))
   }
 
   // 组件卸载时取消所有防抖
@@ -333,16 +335,46 @@ function Index(props) {
         const record = options.record || {}
         const isLocked = record?.disabled || record?.locked
         return (
-          <Input
+          <AutoComplete
             placeholder="请输入字段名称"
             defaultValue={record.name || ''}
             disabled={isLocked ? true : false}
-            onChange={(e) => {
-              const inputVal = e.target.value
-              // 将用户输入同步到表单，避免被覆盖
+            options={fieldNameOptions[record.id] || []}
+            onSearch={(inputVal) => {
+              // 将用户输入同步到表单
               formRef.current?.setRowData?.(record.id, { name: inputVal })
-              // 防抖调用 queryFieldList 自动填充或标记为新增
-              getDebouncedLookup(record.id)(inputVal, record)
+              // 防抖调用接口获取下拉选项
+              getDebouncedLookup(record.id)(inputVal)
+            }}
+            onSelect={(value, option) => {
+              handleFieldNameSelect(record.id, value, option)
+            }}
+            onChange={(inputVal) => {
+              // 同步输入值到表单（包括手动输入和选择）
+              formRef.current?.setRowData?.(record.id, { name: inputVal })
+            }}
+            onBlur={(e) => {
+              // 失焦时，如果用户没有选择下拉项，标记为手动输入
+              const inputVal = e.target?.value || ''
+              if (inputVal && !record.locked) {
+                const parent = findParentNode(dataSource, record.id)
+                const path = computePath(parent, inputVal)
+                setDataSource((prev) => {
+                  const updateNode = (nodes) =>
+                    nodes.map((item) => {
+                      if (item.id === record.id && !item.locked) {
+                        return { ...item, name: inputVal, path, manualInput: true }
+                      }
+                      if (item.children) {
+                        return { ...item, children: updateNode(item.children) }
+                      }
+                      return item
+                    })
+                  const next = updateNode(prev)
+                  onChange(next)
+                  return next
+                })
+              }
             }}
           />
         )
