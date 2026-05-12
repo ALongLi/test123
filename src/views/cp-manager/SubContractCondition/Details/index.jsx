@@ -22,6 +22,7 @@ import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import customClog from '@/utils/clogging'
 import { queryList } from '@/services/business-contract/bizScene'
+import ReadonlyFieldWithActions from '@/components/ReadonlyFieldWithActions'
 
 const { warning } = Modal
 
@@ -418,13 +419,23 @@ const Details = (props) => {
               name="contractName"
               label="关联子契约"
               rules={[{ required: true, message: '请选择子契约' }]}>
-              <Select placeholder="请选择子契约" showSearch optionFilterProp="children">
+              {/* <Select placeholder="请选择子契约" showSearch optionFilterProp="children">
                 {subContractOptions.map((item) => (
                   <Select.Option key={item.configNo} value={item.configNo}>
                     { item.configNo + "("+item.desc +")" }  
                   </Select.Option>
                 ))}
-              </Select>
+              </Select> */}
+
+                  <ReadonlyFieldWithActions
+                options={subContractOptions.map((item) => ({
+                  value: item.configNo,
+                  label: item.configNo + '(' + item.desc + ')',
+                }))}
+                getLinkUrl={(val) =>
+                  val ? `/business-contract/scene/detailsView?ruleNo=${val}` : undefined
+                }
+              />
             </Form.Item>
             <div className="justify-end mt10 flex">
               <Button className="mr10" onClick={onCloseDrawer}>
