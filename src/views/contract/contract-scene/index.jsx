@@ -336,7 +336,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="epNo"
+        rowKey="configNo"
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
