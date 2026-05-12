@@ -30,6 +30,11 @@ function Index(props) {
   const [hasUserInteracted, setHasUserInteracted] = useState(false) // 标记用户是否已经交互过
   // 每行字段名称的下拉选项（key 为 recordId，value 为选项数组）
   const [fieldNameOptions, setFieldNameOptions] = useState({})
+  // 用 ref 保存最新的 epNo，避免 debounce 闭包捕获旧值
+  const epNoRef = useRef(epNo)
+  useEffect(() => {
+    epNoRef.current = epNo
+  }, [epNo])
   const actionRef = useRef()
   const formRef = useRef()
   const deletingRef = useRef(false)
@@ -205,10 +210,12 @@ function Index(props) {
               }
               // 同步到编辑表单
               formRef.current?.setRowData?.(recordId, {
+                ...merged,
                 name: merged.name,
                 type: merged.type,
                 required: merged.required,
                 desc: merged.desc,
+                path:merged.path,
                 remark: merged.remark,
                 validate: merged.validate,
                 validatorConfigList: merged.validatorConfigList,
@@ -252,7 +259,7 @@ function Index(props) {
         const targetPath = computePath(parent, trimmed)
         try {
           const res = await queryFieldListBySameLevel({
-            epNo,
+            epNo: epNoRef.current,
             name: trimmed,
             isOnline: true,
             validateType,
@@ -410,15 +417,19 @@ function Index(props) {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      fieldProps: (form, { entity }) => ({
+      fieldProps: (form, { entity }) => {
+       const realData=   formRef.current?.getRowData?.(entity.id)
+        console.log('realData',realData)
+        return {
         showSearch: true,
         allowClear: false,
-        disabled: entity?.locked ? true : false,
+        disabled: realData?.locked ? true : false,
         options: fieldTypeEnum.map((item) => ({ label: item.value, value: item.value })),
         onChange: () => {
           formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
         },
-      }),
+      }
+      },
     },
     {
       title: '是否必填',
@@ -433,9 +444,7 @@ function Index(props) {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      fieldProps: (form, { entity }) => ({
-        disabled: entity?.locked ? true : false,
-      }),
+     
     },
     {
       title: '字段描述',
@@ -814,9 +823,13 @@ function Index(props) {
 
                 if (isCurrentRecord) {
                   // 仅更新用户修改的字段；字段自动填充交由 queryFieldList 的防抖回调处理
+                  // 保留 locked/manualInput/path 等状态，不让 record 覆盖
                   return {
                     ...item,
                     ...record,
+                    locked: item.locked,
+                    manualInput: item.manualInput,
+                    path: item.path,
                     ...(item.children !== undefined && { children: item.children }),
                   }
                 } else {
@@ -852,7 +865,7 @@ function Index(props) {
                 newEditableKey = editableKey
               }
             }
-
+         const vals =  formRef.current.getRowsData()
             // 更新状态
             setDataSource(newRecordList)
             setEditableKey(newEditableKey)
