@@ -20,7 +20,10 @@ function Index(props) {
     value,
     onChange,
     epNo,
+    query
   } = props
+
+  const {type:urlType} =query
   const [dataSource, setDataSource] = useState(value)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   // 只允许单个key进入编辑
@@ -399,6 +402,9 @@ function Index(props) {
           </span>
         )
       },
+      editable: () => {
+        return urlType!='edit';
+      },
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -412,6 +418,9 @@ function Index(props) {
       ellipsis: true,
       // valueEnum: contractType,
       valueType: 'select',
+      editable: () => {
+        return urlType!='edit';
+      },
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
