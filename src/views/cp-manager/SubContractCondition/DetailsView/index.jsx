@@ -2,7 +2,7 @@
  * @Description: 子契约路由-查看页（只读，与编辑页相同结构）
  */
 import React, { useEffect, useState } from 'react'
-import { Button, Card, Col, Drawer, Form, Input, Row, Select, Space } from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Row, Space } from 'antd'
 import ProForm, { ProFormSelect } from '@ant-design/pro-form'
 import { connect } from 'react-redux'
 import FlowChart from '@/components/FlowChart'
@@ -15,6 +15,7 @@ import { convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import { queryList } from '@/services/business-contract/bizScene'
+import ReadonlyFieldWithActions from '@/components/ReadonlyFieldWithActions'
 
 const DetailsView = (props) => {
   const { details, goto, eventPointWrite, nodeDetail, roles } = props
@@ -192,13 +193,16 @@ const DetailsView = (props) => {
             </Row> */}
             <div className="font-bold mb10">配置信息</div>
             <Form.Item name="contractName" label="关联子契约">
-              <Select disabled showSearch optionFilterProp="children">
-                {subContractOptions.map((item) => (
-                  <Select.Option key={item.configNo} value={item.configNo}>
-                    { item.configNo + "("+item.desc +")" }  
-                  </Select.Option>
-                ))}
-              </Select>
+              <ReadonlyFieldWithActions
+                disabled
+                options={subContractOptions.map((item) => ({
+                  value: item.configNo,
+                  label: item.configNo + '(' + item.desc + ')',
+                }))}
+                getLinkUrl={(val) =>
+                  val ? `/business-contract/scene/detailsView?ruleNo=${val}` : undefined
+                }
+              />
             </Form.Item>
             <div className="justify-end mt10 flex">
               <Button onClick={onCloseDrawer}>关闭</Button>
