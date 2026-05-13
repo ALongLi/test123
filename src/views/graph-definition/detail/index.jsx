@@ -492,6 +492,11 @@ function Detail({ goto, query }) {
     const draftSnapshot = {
       vertices: sortedVertices,
       status: true,
+      evictionPolicy: values.evictionPolicy || '',
+    }
+
+    if (values.evictionPolicy === 'CUSTOMIZE') {
+      draftSnapshot.ttlDay = values.ttlDay || 0
     }
 
     if (!isModelType) {
@@ -500,10 +505,6 @@ function Detail({ goto, query }) {
         name: item.name || '',
         desc: item.desc || '',
       }))
-      draftSnapshot.evictionPolicy = values.evictionPolicy || ''
-      if (values.evictionPolicy === 'CUSTOMIZE') {
-        draftSnapshot.ttlDay = values.ttlDay || 0
-      }
     }
 
     const params = {
