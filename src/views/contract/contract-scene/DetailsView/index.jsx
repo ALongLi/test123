@@ -50,6 +50,7 @@ function UnauthorizedRuleRow({ index, dataStr, epNo, configNo }) {
       configVersion=""
       configType="BIZ_SCENE_CONTRACT"
       highlightID={[]}
+      mode='view'
     />
   )
 }

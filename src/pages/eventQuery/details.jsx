@@ -5,7 +5,7 @@ import { getDetailByEpNo, view } from '@/services/event-query'
 import { getFatEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
-import { Button, Card, Empty, Table, Tabs, Tag, Typography } from 'antd'
+import { Button, Card, Empty, Table, Tabs, Tag, Typography, Spin } from 'antd'
 import { useEffect, useState } from 'react'
 import ReactJson from 'react-json-view'
 import Attribute from './components/Attributes'
@@ -49,55 +49,65 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
   const userInfo = useSelector((state) => state.common?.userInfo)
 
+  const [detailFetchDone, setDetailFetchDone] = useState(false)
+
   useAsyncEffect(async () => {
-    // qconfig请求日志折叠的上限
-    const { code: limitCode, data: limitData } = await getQConfig('logLimit')
-    setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
+    try {
+      // qconfig请求日志折叠的上限
+      const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+      setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
 
-    const { eventId } = query || {}
-    let details = {}
-    // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
-    const { body } = await view(eventId)
-    body.riskFact.finalResult = JSON.stringify(body?.riskFact?.finalResult)
-    body.riskFact.finalResultGroupByScene = JSON.stringify(body?.riskFact?.finalResultGroupByScene)
-    body.riskFact.finalResult4Async = JSON.stringify(body?.riskFact?.finalResult4Async)
-    body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
-      body?.riskFact?.finalResultGroupByScene4Async
-    )
-    body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
-      (a, b) => b.indicators.length - a.indicators.length
-    )
-    details = body
-    const { nse_switch_async_request, syncEngineByPass } = details.riskFact.ext
-    const { eventPoint = '' } = details?.riskFact || {}
-    const res = await getDetailByEpNo(eventPoint)
-    if (res.code == '0') {
-      console.log(res?.body?.descriptions)
-      const decisionList = res?.body?.descriptions.map((item) => ({
-        value: item.code,
-        label: item.name,
-      }))
-      setDecisionResult(decisionList)
-    }
-    if (nse_switch_async_request) {
-      // 场景迁移
-      setEvenType('(场景迁移)')
-    } else if (syncEngineByPass) {
-      // 旁路
-      setEvenType('(旁路)')
-    } else {
-      // 正式
-      setEvenType('(正式)')
-    }
+      const { eventId } = query || {}
+      let details = {}
+      // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
+      const { body } = await view(eventId)
+      if (body?.riskFact) {
+        body.riskFact.finalResult = JSON.stringify(body.riskFact.finalResult)
+        body.riskFact.finalResultGroupByScene = JSON.stringify(body.riskFact.finalResultGroupByScene)
+        body.riskFact.finalResult4Async = JSON.stringify(body.riskFact.finalResult4Async)
+        body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
+          body.riskFact.finalResultGroupByScene4Async
+        )
+      }
+      body.riskFact = body.riskFact || {}
+      body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
+        (a, b) => b.indicators.length - a.indicators.length
+      )
+      details = body
+      const ext = details.riskFact?.ext || {}
+      const { nse_switch_async_request, syncEngineByPass } = ext
+      const { eventPoint = '' } = details?.riskFact || {}
+      const res = await getDetailByEpNo(eventPoint)
+      if (res.code == '0') {
+        console.log(res?.body?.descriptions)
+        const decisionList = res?.body?.descriptions.map((item) => ({
+          value: item.code,
+          label: item.name,
+        }))
+        setDecisionResult(decisionList)
+      }
+      if (nse_switch_async_request) {
+        // 场景迁移
+        setEvenType('(场景迁移)')
+      } else if (syncEngineByPass) {
+        // 旁路
+        setEvenType('(旁路)')
+      } else {
+        // 正式
+        setEvenType('(正式)')
+      }
 
-    setDetails(details)
+      setDetails(details)
 
-    // const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
-    // setMergeCell({ ...celldata })
+      // const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
+      // setMergeCell({ ...celldata })
 
-    if (actionKey != '1') {
-      //如果跳过来是其它选项卡，手动触发下切换事件
-      callback(actionKey)
+      if (actionKey != '1') {
+        //如果跳过来是其它选项卡，手动触发下切换事件
+        callback(actionKey)
+      }
+    } finally {
+      setDetailFetchDone(true)
     }
   }, [])
 
@@ -115,6 +125,30 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
     return data
   }
+
+  const [loading,setLoading] = useState(true); //接入请求的loading
+  const [requestInfo, setRequestInfo] = useState({});
+
+  // 监听details的变化,数据加载完成后更新状态
+  useEffect(() => {
+    if (!detailFetchDone) {
+      setLoading(true)
+      return
+    }
+    // 详情已返回但 riskFact 为空：不再转圈，展示空对象即可
+    if (!details?.riskFact) {
+      setRequestInfo({})
+      setLoading(false)
+      return
+    }
+
+    setLoading(true) //开始处理数据前显示loading
+
+    const data = genRequestInfo()
+    setRequestInfo(data)
+
+    setLoading(false)
+  }, [details, detailFetchDone])
 
   const genRequestAndProp = () => {
     const { riskFact = {} } = details
@@ -153,7 +187,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               复制报文(含属性和特征)
             </Paragraph>
           </div>
-          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
+          {/* <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} /> */}
+          <Spin spinning={loading}>
+            <ReactJson src={requestInfo} style={{ wordBreak: 'break-all' }} />
+          </Spin>
         </>
       ),
     },

@@ -67,6 +67,7 @@ const Index = () => {
   const goto = useNavigate()
   const query = Object.fromEntries(useSearchParams()[0].entries())
   const [form] = Form.useForm()
+  const epNo = Form.useWatch('epNo', form)
   const [loading, setLoading] = useState(true)
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [details, setDetails] = useState({})
@@ -230,7 +231,7 @@ const Index = () => {
                   tooltip="持久化保存，不允许使用明文字段!"
                   name="databaseColumns"
                   {...layout2}>
-                  <DistributeCondition tenantId={details?.tenantId} />
+                  <DistributeCondition tenantId={details?.tenantId} epNo={epNo} form={form} />
                 </FormItem>
               </Col>
               <Col span={24}>

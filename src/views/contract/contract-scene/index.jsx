@@ -131,7 +131,7 @@ function TableList(props) {
             arr.push(
               <a
                 key="monitor"
-                href={`/fact-monitor/dashboard/graph?id=${record.monitorId}&bypass=formal`}
+                href={`/fact-monitor/dashboard/general/graph?id=${record.monitorId}&bypass=formal`}
                 target="_blank"
                 rel="noreferrer"
               >

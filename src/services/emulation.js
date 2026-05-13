@@ -1,5 +1,5 @@
 //仿真相关接口
-import { post,get } from './request'
+import { post, get } from './request'
 
 import { platform, platformEnum } from '@/utils'
 
@@ -13,9 +13,10 @@ export function getSimReport(data) {
 
 //仿真深度规则
 export function getSimEventDetail(data) {
-    let url = `nse-sim/sim/getAuditPath?eventId=${data.eventId}`
-    return get({
-      url,
-    })
+  let url = `sim/getAuditPath?eventId=${data.eventId}`
+  return get({
+    url,
+    //走 nse 主域名 default
+    urlType: 'default',
+  })
 }
-  

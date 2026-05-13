@@ -3,7 +3,7 @@ import { getVertices, getAllConfigIds } from '@/services/graph-config'
 import { queryData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { isCanOption } from '@/utils/member'
 import {  PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Space, message, Modal, Upload, Tooltip, Tag } from 'antd'
+import { Button, Form, Input, Radio, Select, Space, message, Modal, Upload, Tooltip, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
 
@@ -251,6 +251,18 @@ export default function Index(props) {
       hideInTable: true,
     },
     {
+      title: '数据源',
+      dataIndex: 'region',
+      hideInTable: true,
+      valueType: 'radio',
+      fieldProps: {
+        options: [
+          { label: 'SHA', value: 'SHA' },
+          { label: 'SGP', value: 'SGP' },
+        ],
+      },
+    },
+    {
       title: '介质',
       dataIndex: 'customCondition',
       valueType: 'select',
@@ -475,7 +487,14 @@ export default function Index(props) {
         rowSpan: record._rowSpan,
       }),
     },
-    
+    {
+      title: '组',
+      dataIndex: 'groupId',
+      hideInSearch: true,
+      onCell: (record) => ({
+        rowSpan: record._groupRowSpan,
+      }),
+    },
     {
       title: '介质名称',
       dataIndex: 'vertexName',
@@ -654,34 +673,56 @@ export default function Index(props) {
 
             // 对数据按团ID进行分组处理
             const rows = body?.rows || []
-            const groupedData = {}
-            
+            const groupedByCluster = {}
+
             // 按团ID分组
             rows.forEach(item => {
               const clusterId = item.clusterId
-              if (!groupedData[clusterId]) {
-                groupedData[clusterId] = []
+              if (!groupedByCluster[clusterId]) {
+                groupedByCluster[clusterId] = []
               }
-              groupedData[clusterId].push(item)
+              groupedByCluster[clusterId].push(item)
             })
-            
+
             // 将分组数据转换为表格数据,添加rowSpan标记
             const tableData = []
-            Object.keys(groupedData).forEach(clusterId => {
-              const group = groupedData[clusterId]
-              
-              // 对组内数据排序:是顶点的排在前面
-              const sortedGroup = group.sort((a, b) => {
-                if (a.isRootVertex === b.isRootVertex) return 0
-                return a.isRootVertex ? -1 : 1
+            Object.keys(groupedByCluster).forEach(clusterId => {
+              const clusterItems = groupedByCluster[clusterId]
+
+              // 按groupId子分组
+              const groupedByGroup = {}
+              clusterItems.forEach(item => {
+                const groupId = item.groupId
+                if (!groupedByGroup[groupId]) {
+                  groupedByGroup[groupId] = []
+                }
+                groupedByGroup[groupId].push(item)
               })
-              
-              sortedGroup.forEach((item, index) => {
-                tableData.push({
-                  ...item,
-                  _rowSpan: index === 0 ? sortedGroup.length : 0, // 第一行显示rowSpan,其他行为0
-                  _isFirstInGroup: index === 0, // 标记是否是组内第一行
-                  graphServiceNo: `${item.clusterId}_${item.vertexName}_${index}`, // 生成唯一key
+
+              // 对每个groupId内的数据排序：根顶点优先
+              Object.keys(groupedByGroup).forEach(groupId => {
+                groupedByGroup[groupId].sort((a, b) => {
+                  if (a.isRootVertex === b.isRootVertex) return 0
+                  return a.isRootVertex ? -1 : 1
+                })
+              })
+
+              const clusterRowCount = clusterItems.length
+              let isFirstInCluster = true
+              let rowIndexInCluster = 0
+
+              Object.keys(groupedByGroup).forEach(groupId => {
+                const groupItems = groupedByGroup[groupId]
+                groupItems.forEach((item, indexInGroup) => {
+                  tableData.push({
+                    ...item,
+                    _rowSpan: isFirstInCluster ? clusterRowCount : 0,
+                    _groupRowSpan: indexInGroup === 0 ? groupItems.length : 0,
+                    _isFirstInGroup: isFirstInCluster,
+                    graphServiceNo: `${item.clusterId}_${item.groupId}_${item.vertexName}_${rowIndexInCluster}`,
+                  })
+                  isFirstInCluster = false
+                  rowIndexInCluster++
                 })
               })
             })
@@ -777,6 +818,18 @@ export default function Index(props) {
                 label: item,
                 value: item,
               }))}
+            />
+          </Form.Item>
+          
+          <Form.Item
+            label="数据源"
+            name="region"
+            rules={[{ required: true, message: '请选择数据源' }]}>
+            <Radio.Group
+              options={[
+                { label: 'SHA', value: 'SHA' },
+                { label: 'SGP', value: 'SGP' },
+              ]}
             />
           </Form.Item>
           <Form.Item label="批量录入模板" name="template">
