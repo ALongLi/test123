@@ -39,6 +39,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   const oldLink = `http://configs.infosec.ctripcorp.com/event/${eventId}`
 
+    const [notice, setNotice] = useState({})
+  
   const [tabKey, setTabKey] = useState(actionKey)
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
@@ -398,16 +400,26 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {tabKey == 7 && (
-            <SynclogDetails
-              attributeAndFeature={{
-                ...details?.riskFact?.attributes,
-                ...details?.riskFact?.features,
-              }}
-              requestReceive={details?.riskFact?.requestReceive}
-              roles={roles}
-              collapseLimit={logContentCollapseLimit}
-              showChat={showChat}
-            />
+            <>
+              {notice.eventNotice && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 12 }}
+                  message={notice.eventNotice}
+                />
+              )}
+              <SynclogDetails
+                attributeAndFeature={{
+                  ...details?.riskFact?.attributes,
+                  ...details?.riskFact?.features,
+                }}
+                requestReceive={details?.riskFact?.requestReceive}
+                roles={roles}
+                collapseLimit={logContentCollapseLimit}
+                showChat={showChat}
+              />
+            </>
           )}
         </>
       ),
@@ -420,16 +432,26 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {tabKey == 8 && (
-            <AsynclogDetails
-              attributeAndFeature={{
-                ...details?.riskFact?.attributes,
-                ...details?.riskFact?.features,
-              }}
-              requestReceive={details?.riskFact?.requestReceive}
-              roles={roles}
-              collapseLimit={logContentCollapseLimit}
-              showChat={showChat}
-            />
+            <>
+              {notice.eventNotice && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 12 }}
+                  message={notice.eventNotice}
+                />
+              )}
+              <AsynclogDetails
+                attributeAndFeature={{
+                  ...details?.riskFact?.attributes,
+                  ...details?.riskFact?.features,
+                }}
+                requestReceive={details?.riskFact?.requestReceive}
+                roles={roles}
+                collapseLimit={logContentCollapseLimit}
+                showChat={showChat}
+              />
+            </>
           )}
         </>
       ),
@@ -505,6 +527,13 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
     isAllow()
   }, [])
+
+  useAsyncEffect(async()=>{
+      const { code, data } = await getQConfig('notice')
+
+      setNotice(data)
+
+  },[])
 
   return (
     <>
