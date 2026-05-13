@@ -340,6 +340,7 @@ const Details = (props) => {
         const currentPath = field.path || (parentPath ? `${parentPath}.${field.name}` : field.name)
         const mapping = selectedMappings.find((m) => m.path === currentPath)
         if (mapping && mapping.selectedField) {
+          debugger
           return {
             ...field,
             name: mapping.selectedField.name,
@@ -353,6 +354,9 @@ const Details = (props) => {
                   ? 'Y'
                   : 'N'
                 : field.required,
+
+                validatorConfigList:mapping.selectedField.validatorConfigList,
+                validate:mapping.selectedField.validatorConfigList,
             manualInput: false,
             locked: true,
             children: field.children ? replaceFields(field.children, currentPath) : field.children,
@@ -409,7 +413,7 @@ const Details = (props) => {
 
     const { ids: requestIds, expandIds: requestExpandIds } = collectIds(dedupedRequestFields)
     const { ids: resultIds, expandIds: resultExpandIds } = collectIds(dedupedResultFields)
-
+debugger
     // 参考"带入契约字段默认值"的方式，用 update 更新表格
     form.setFieldsValue({ requestFields: dedupedRequestFields, resultFields: dedupedResultFields })
     inputTableRef.current.update(dedupedRequestFields, requestIds, requestExpandIds)
@@ -708,6 +712,7 @@ const Details = (props) => {
                               requestIds,
                               requestExpandIds
                             )
+                            debugger
                             // 更新出参表格
                             outputTableRef.current.update(newResultData, resultIds, resultExpandIds)
                           } else {

@@ -23,6 +23,11 @@ function Index(props) {
   } = props
 
   const [dataSource, setDataSource] = useState(value)
+  // 用 ref 始终保存最新的 dataSource，供闭包内读取
+  const dataSourceRef = useRef(dataSource)
+  useEffect(() => {
+    dataSourceRef.current = dataSource
+  }, [dataSource])
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   // 只允许单个key进入编辑
   const [editableKey, setEditableKey] = useState(null)
@@ -195,8 +200,18 @@ function Index(props) {
                 desc: remoteField.desc ?? item.desc,
                 remark: remoteField.remark ?? item.remark,
                 configNo: remoteField.configNo ?? item.configNo,
-                validate:
-                  remoteField.validate !== undefined ? remoteField.validate : item.validate,
+                validate: (() => {
+                  // 优先使用后端返回的 validate
+                  if (remoteField.validate !== undefined) return remoteField.validate
+                  // 如果后端没返回 validate 但有 validatorConfigList，自动生成 validate 数组
+                  if (remoteField.validatorConfigList?.length > 0) {
+                    return remoteField.validatorConfigList.map((config) => ({
+                      id: generateUUID(),
+                      configNo: config.configNo,
+                    }))
+                  }
+                  return item.validate
+                })(),
                 validatorConfigList:
                   remoteField.validatorConfigList !== undefined
                     ? remoteField.validatorConfigList
@@ -863,9 +878,9 @@ function Index(props) {
               })
             }
 
-            const validRecords = recordList.filter((r) => dataSource.some((d) => d.id === r.id))
-
-            const newRecordList = mergeData(validRecords)
+            // 使用 ref 获取最新的 dataSource，避免闭包捕获旧值
+            const latestDataSource = dataSourceRef.current
+            const newRecordList = mergeData(latestDataSource)
 
             // 只保持当前编辑行的状态
             let newEditableKey = null
@@ -882,7 +897,6 @@ function Index(props) {
                 newEditableKey = editableKey
               }
             }
-         const vals =  formRef.current.getRowsData()
             // 更新状态
             setDataSource(newRecordList)
             setEditableKey(newEditableKey)
