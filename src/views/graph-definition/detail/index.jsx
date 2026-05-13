@@ -553,6 +553,7 @@ function Detail({ goto, query }) {
                 label="图类型"
                 placeholder="请选择图类型"
                 options={graphTypeOptions}
+                disabled={type === 'edit'}
                 rules={[{ required: true, message: '请选择图类型' }]}
               />
             </Col>
