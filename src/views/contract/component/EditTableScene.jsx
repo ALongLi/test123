@@ -425,21 +425,21 @@ function Index(props) {
         }
       },
       fieldProps: (form, { entity }) => {
-       const realData=   formRef.current?.getRowData?.(entity.id)
-       const mergeData= {
-        ...entity,
-        ...realData
-       }
+        const realData = formRef.current?.getRowData?.(entity.id)
+        const mergeData = {
+          ...entity,
+          ...realData,
+        }
         const isLocked = mergeData?.disabled || mergeData?.locked
         return {
-        showSearch: true,
-        allowClear: false,
-        disabled: isLocked ? true : false,
-        options: fieldTypeEnum.map((item) => ({ label: item.value, value: item.value })),
-        onChange: () => {
-          formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
-        },
-      }
+          showSearch: true,
+          allowClear: false,
+          disabled: isLocked ? true : false,
+          options: fieldTypeEnum.map((item) => ({ label: item.value, value: item.value })),
+          onChange: () => {
+            formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })
+          },
+        }
       },
     },
     {
@@ -455,7 +455,6 @@ function Index(props) {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-     
     },
     {
       title: '字段描述',
@@ -604,8 +603,15 @@ function Index(props) {
         const currentType = entity.type
         const fieldType = fieldTypeEnum.find((item) => item.value === currentType)
         const isNType = fieldType?.key === 'N'
+        const realData = formRef.current?.getRowData?.(entity.id)
+        const mergeData = {
+          ...entity,
+          ...realData,
+        }
+        const isLocked = mergeData?.disabled || mergeData?.locked
         return {
           allowClear: true,
+          disabled: isLocked ? true : false,
           options: [
             {
               label: '是',
