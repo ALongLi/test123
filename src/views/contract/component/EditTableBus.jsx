@@ -12,26 +12,30 @@ function Index(props) {
     validateType, //两个值REQUEST、RESPONSE
   } = props
   const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
-  let ids = []
+
   const recursion = (dataSource) => {
-    return dataSource?.map((item) => {
+  const ids = []
+  const format = (list) => {
+    return list?.map((item) => {
       if (item?.children?.length > 0) {
         ids.push(item?.configNo)
-        const newchildren = recursion(item?.children)
         return {
           ...item,
           required: item.required ? 'Y' : 'N',
-          children: newchildren,
+          children: format(item.children),
         }
-      } else {
-        return {
-          ...item,
-          required: item.required ? 'Y' : 'N',
-        }
+      }
+      return {
+        ...item,
+        required: item.required ? 'Y' : 'N',
       }
     })
   }
-  const newfieldsData = recursion(fieldsData)
+  const data = format(dataSource)
+  return [ data, ids ]
+}
+const [newfieldsData,ids] = recursion(fieldsData)
+
   console.log('🚀 ~ Index ~ newfieldsData:', newfieldsData)
 
   const [dataSource, setDataSource] = useState(newfieldsData)
@@ -583,10 +587,10 @@ function Index(props) {
     }
     param['isEdit'] = type == 'view' ? false : true
     const res = await queryFieldListAgg(param)
-    const newdata = recursion(res.body)
-    debugger
+
+    const [newdata,ids] = recursion(res.body)
     setDataSource(newdata)
-    setExpandedRowKeys([])
+    setExpandedRowKeys(ids)
   }
 
   return (
