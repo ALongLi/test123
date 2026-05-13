@@ -11,7 +11,6 @@ function Index(props) {
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
   } = props
-  const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
 
   const recursion = (dataSource) => {
   const ids = []
@@ -25,6 +24,7 @@ function Index(props) {
           children: format(item.children),
         }
       }
+      delete item.children
       return {
         ...item,
         required: item.required ? 'Y' : 'N',

@@ -20,10 +20,8 @@ function Index(props) {
     value,
     onChange,
     epNo,
-    query
   } = props
 
-  const {type:urlType} =query
   const [dataSource, setDataSource] = useState(value)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   // 只允许单个key进入编辑
@@ -432,7 +430,6 @@ function Index(props) {
         ...entity,
         ...realData
        }
-       debugger
         const isLocked = mergeData?.disabled || mergeData?.locked
         return {
         showSearch: true,
