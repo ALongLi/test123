@@ -315,7 +315,6 @@ const Details = (props) => {
   }
 
   // 用户在相似字段弹窗中点击"复用"：只替换下拉框有选择的行，未选择的不替换
-  // 用户在相似字段弹窗中点击"复用"：只替换下拉框有选择的行，未选择的不替换
   // 复用后不调用保存接口，仅更新页面数据，用户确认后再主动点保存
   const handleSimilarFieldConfirm = async (selectedMappings) => {
     setSimilarFieldModalVisible(false)
@@ -369,6 +368,28 @@ const Details = (props) => {
     const newRequestFields = replaceFields(currentRequestFields)
     const newResultFields = replaceFields(currentResultFields)
 
+    // 去重：复用后如果同层级已存在相同 name 的字段，移除重复项（保留先出现的）
+    const dedup = (fields) => {
+      if (!fields) return fields
+      const seen = new Set()
+      return fields
+        .map((field) => {
+          const newField = field.children
+            ? { ...field, children: dedup(field.children) }
+            : field
+          return newField
+        })
+        .filter((field) => {
+          if (!field.name) return true
+          if (seen.has(field.name)) return false
+          seen.add(field.name)
+          return true
+        })
+    }
+
+    const dedupedRequestFields = dedup(newRequestFields)
+    const dedupedResultFields = dedup(newResultFields)
+
     // 收集所有节点 id 和需要展开的节点 id
     const collectIds = (fields) => {
       const ids = []
@@ -386,13 +407,13 @@ const Details = (props) => {
       return { ids, expandIds }
     }
 
-    const { ids: requestIds, expandIds: requestExpandIds } = collectIds(newRequestFields)
-    const { ids: resultIds, expandIds: resultExpandIds } = collectIds(newResultFields)
+    const { ids: requestIds, expandIds: requestExpandIds } = collectIds(dedupedRequestFields)
+    const { ids: resultIds, expandIds: resultExpandIds } = collectIds(dedupedResultFields)
 
     // 参考"带入契约字段默认值"的方式，用 update 更新表格
-    form.setFieldsValue({ requestFields: newRequestFields, resultFields: newResultFields })
-    inputTableRef.current.update(newRequestFields, requestIds, requestExpandIds)
-    outputTableRef.current.update(newResultFields, resultIds, resultExpandIds)
+    form.setFieldsValue({ requestFields: dedupedRequestFields, resultFields: dedupedResultFields })
+    inputTableRef.current.update(dedupedRequestFields, requestIds, requestExpandIds)
+    outputTableRef.current.update(dedupedResultFields, resultIds, resultExpandIds)
 
     setPendingSaveParam(null)
     setSimilarFieldData([])
