@@ -13,6 +13,14 @@ export async function queryFieldList(param) {
     showMsg: 'notification',
   })
 }
+
+export  function queryFieldListAgg(param) {
+  return post({
+    url: 'bizContract/queryFieldListAgg',
+    param,
+    showMsg: 'notification',
+  })
+}
 export async function queryFieldListBySameLevel(param) {
   return post({
     url: 'bizSceneContract/queryFieldListBySameLevel',

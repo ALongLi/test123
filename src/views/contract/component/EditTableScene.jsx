@@ -402,9 +402,9 @@ function Index(props) {
           </span>
         )
       },
-      editable: () => {
-        return urlType!='edit';
-      },
+      // editable: () => {
+      //   return urlType!='edit';
+      // },
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -418,9 +418,9 @@ function Index(props) {
       ellipsis: true,
       // valueEnum: contractType,
       valueType: 'select',
-      editable: () => {
-        return urlType!='edit';
-      },
+      // editable: () => {
+      //   return urlType!='edit';
+      // },
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -428,11 +428,16 @@ function Index(props) {
       },
       fieldProps: (form, { entity }) => {
        const realData=   formRef.current?.getRowData?.(entity.id)
-        console.log('realData',realData)
+       const mergeData= {
+        ...entity,
+        ...realData
+       }
+       debugger
+        const isLocked = mergeData?.disabled || mergeData?.locked
         return {
         showSearch: true,
         allowClear: false,
-        disabled: realData?.locked ? true : false,
+        disabled: isLocked ? true : false,
         options: fieldTypeEnum.map((item) => ({ label: item.value, value: item.value })),
         onChange: () => {
           formRef.current?.setRowData?.(entity.id, { jsonFormatted: false })

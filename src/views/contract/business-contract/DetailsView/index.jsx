@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react'
-import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table } from 'antd'
-import { connect, useSelector } from 'react-redux'
 import MyEditor from '@/components/MyEditor'
-import { EditTableBus, History } from '../../component'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import { Button, Card, Space } from 'antd'
+import { useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { EditTableBus } from '../../component'
 
 import styles from './index.module.scss'
 
