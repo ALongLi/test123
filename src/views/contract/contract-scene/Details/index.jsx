@@ -340,7 +340,6 @@ const Details = (props) => {
         const currentPath = field.path || (parentPath ? `${parentPath}.${field.name}` : field.name)
         const mapping = selectedMappings.find((m) => m.path === currentPath)
         if (mapping && mapping.selectedField) {
-          debugger
           return {
             ...field,
             name: mapping.selectedField.name,

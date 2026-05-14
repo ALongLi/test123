@@ -853,6 +853,12 @@ function Index(props) {
               return data.map((item) => {
                 const isCurrentRecord = item.id === editableKey
 
+                if(!item.manualInput){
+                  // 带出来的
+                  return  item
+
+                }
+
                 if (isCurrentRecord) {
                   // 仅更新用户修改的字段；字段自动填充交由 queryFieldList 的防抖回调处理
                   // 保留 locked/manualInput/path 等状态，不让 record 覆盖
