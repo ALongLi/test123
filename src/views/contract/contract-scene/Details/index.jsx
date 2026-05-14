@@ -1,40 +1,35 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { UploadOutlined } from '@ant-design/icons'
-import { useSelector } from 'react-redux'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  TreeSelect,
-  Modal,
-  Tabs,
-  Upload,
-  message,
-  Table,
-} from 'antd'
-import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-const { Option } = Select
-import ProForm from '@ant-design/pro-form'
-const { TextArea } = Input
-import { Expression } from '@/components/index'
-import { EditTableScene, TestModal, Alert, Comparison } from '../../component'
-import SimilarFieldModal from '@/views/contract/component/SimilarFieldModal'
-import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
-import { save, allScene, exportSceneField } from '@/services/business-contract/bizScene'
-import { queryFieldListAll, suggestReuseField, jsonParse } from '@/services/business-contract'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import { test } from '@/services/business-contract/bizScene'
-import { generateUUID, generateNoPrefix } from '@/utils'
-import { checkQualified } from '@/utils/common'
+import NewAndOr from '@/components/NewAndOr'
 import { getNSEFetchUrl } from '@/config'
+import { jsonParse, queryFieldListAll, suggestReuseField } from '@/services/business-contract'
+import { allScene, exportSceneField, save } from '@/services/business-contract/bizScene'
+import { generateNoPrefix, generateUUID } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { markSafeNavigation } from '@/utils/navigationGuard'
+import SimilarFieldModal from '@/views/contract/component/SimilarFieldModal'
+import { PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import ProForm from '@ant-design/pro-form'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  message,
+  Modal,
+  Row,
+  Select,
+  Space,
+  Tabs,
+  Upload
+} from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Alert, Comparison, EditTableScene, TestModal } from '@/views/contract/component'
 import styles from './index.module.scss'
+const { Option } = Select
+const { TextArea } = Input
 
 const FormItem = Form.Item
 
@@ -412,7 +407,6 @@ const Details = (props) => {
 
     const { ids: requestIds, expandIds: requestExpandIds } = collectIds(dedupedRequestFields)
     const { ids: resultIds, expandIds: resultExpandIds } = collectIds(dedupedResultFields)
-debugger
     // 参考"带入契约字段默认值"的方式，用 update 更新表格
     form.setFieldsValue({ requestFields: dedupedRequestFields, resultFields: dedupedResultFields })
     inputTableRef.current.update(dedupedRequestFields, requestIds, requestExpandIds)
@@ -711,7 +705,6 @@ debugger
                               requestIds,
                               requestExpandIds
                             )
-                            debugger
                             // 更新出参表格
                             outputTableRef.current.update(newResultData, resultIds, resultExpandIds)
                           } else {
