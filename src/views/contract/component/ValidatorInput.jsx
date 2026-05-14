@@ -146,12 +146,17 @@ const ValidatorInput = ({
     
     // 抽取渲染单个输入框的逻辑
     const renderInput = (type, index, placeholder, labelDesc) => {
-        const inputProps = {
-            placeholder,
-            disabled: readOnly,
-            style: { width: '100%' }
-        }
 
+        const inputProps = {
+          // 属性校验器  placeholder 区分
+          placeholder: fieldQueryFn
+            ? type == 'expression'
+              ? '请输入属性名称'
+              : placeholder || '请输入'
+            : placeholder || '请输入',
+          disabled: readOnly,
+          style: { width: '100%' },
+        }
         if (type === 'constant') {
             return (
                 <div key={`${type}-${index}`} className="param-item">
