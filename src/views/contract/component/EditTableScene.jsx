@@ -23,6 +23,7 @@ function Index(props) {
   } = props
 
   const [dataSource, setDataSource] = useState(value)
+  debugger
   // 用 ref 始终保存最新的 dataSource，供闭包内读取
   const dataSourceRef = useRef(dataSource)
   useEffect(() => {
@@ -192,11 +193,7 @@ function Index(props) {
                 path: remoteField.path ?? path,
                 type: remoteField.type ?? item.type,
                 required:
-                  typeof remoteField.required === 'boolean'
-                    ? remoteField.required
-                      ? 'Y'
-                      : 'N'
-                    : (remoteField.required ?? item.required),
+                  remoteField.required ?? item.required,
                 desc: remoteField.desc ?? item.desc,
                 remark: remoteField.remark ?? item.remark,
                 configNo: remoteField.configNo ?? item.configNo,
@@ -461,9 +458,21 @@ function Index(props) {
       title: '是否必填',
       dataIndex: 'required',
       width: 120,
-      valueEnum: {
-        Y: '是',
-        N: '否',
+      valueType: 'select',
+
+      fieldProps: (form, { entity }) => {
+        return {
+          options: [
+            {
+              label: '是',
+              value: true,
+            },
+            {
+              label: '否',
+              value: false,
+            },
+          ],
+        }
       },
       formItemProps: () => {
         return {

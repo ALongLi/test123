@@ -135,17 +135,18 @@ const loopDataSource = (data) => {
     const id = item.id || generateUUID()
     if (item.children?.length > 0) {
       const newChildren = loopDataSource(item.children)
+      debugger
       return {
         ...item,
         id,
-        required: item.required ? 'Y' : 'N',
+        required: item.required,
         children: newChildren,
       }
     } else {
       return {
         ...item,
         id,
-        required: item.required ? 'Y' : 'N',
+        required: item.required ,
         disabled: true,
       }
     }
@@ -326,7 +327,7 @@ const Details = (props) => {
     if (!param) return
     const currentRequestFields = param.requestFields || []
     const currentResultFields = param.resultFields || []
-
+    debugger
     // 递归替换匹配的字段（按 path 匹配）
     const replaceFields = (fields, parentPath = '') => {
       if (!fields) return fields
@@ -343,11 +344,7 @@ const Details = (props) => {
             desc: mapping.selectedField.desc || field.desc,
             remark: mapping.selectedField.remark || field.remark,
             required:
-              mapping.selectedField.required != null
-                ? mapping.selectedField.required === true || mapping.selectedField.required === 'Y'
-                  ? 'Y'
-                  : 'N'
-                : field.required,
+              mapping.selectedField.required ?? field.required,
 
                 validatorConfigList:mapping.selectedField.validatorConfigList,
                 validate:mapping.selectedField.validatorConfigList,
@@ -405,6 +402,7 @@ const Details = (props) => {
       return { ids, expandIds }
     }
 
+    debugger
     const { ids: requestIds, expandIds: requestExpandIds } = collectIds(dedupedRequestFields)
     const { ids: resultIds, expandIds: resultExpandIds } = collectIds(dedupedResultFields)
     // 参考"带入契约字段默认值"的方式，用 update 更新表格
@@ -475,13 +473,13 @@ const Details = (props) => {
           const newChildren = loopData(row.children, row)
           return {
             ...row,
-            required: row.required == 'Y' ? true : false,
+            required: row.required ,
             children: newChildren,
           }
         } else {
           return {
             ...row,
-            required: row.required == 'Y' ? true : false,
+            required: row.required ,
           }
         }
       })
@@ -504,7 +502,7 @@ const Details = (props) => {
           ...item,
           id,
           level, // 设置当前层级
-          required: item.required ? 'Y' : 'N',
+          required: item.required ,
         }
 
         // 处理子节点
