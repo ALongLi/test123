@@ -39,8 +39,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
   const oldLink = `http://configs.infosec.ctripcorp.com/event/${eventId}`
 
-    const [notice, setNotice] = useState({})
-  
+  const [notice, setNotice] = useState({})
+
   const [tabKey, setTabKey] = useState(actionKey)
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
@@ -69,7 +69,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       const { body } = await view(eventId)
       if (body?.riskFact) {
         body.riskFact.finalResult = JSON.stringify(body.riskFact.finalResult)
-        body.riskFact.finalResultGroupByScene = JSON.stringify(body.riskFact.finalResultGroupByScene)
+        body.riskFact.finalResultGroupByScene = JSON.stringify(
+          body.riskFact.finalResultGroupByScene
+        )
         body.riskFact.finalResult4Async = JSON.stringify(body.riskFact.finalResult4Async)
         body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
           body.riskFact.finalResultGroupByScene4Async
@@ -132,8 +134,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return data
   }
 
-  const [loading,setLoading] = useState(true); //接入请求的loading
-  const [requestInfo, setRequestInfo] = useState({});
+  const [loading, setLoading] = useState(true) //接入请求的loading
+  const [requestInfo, setRequestInfo] = useState({})
 
   // 监听details的变化,数据加载完成后更新状态
   useEffect(() => {
@@ -528,12 +530,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     isAllow()
   }, [])
 
-  useAsyncEffect(async()=>{
-      const { code, data } = await getQConfig('notice')
+  useAsyncEffect(async () => {
+    const { code, data } = await getQConfig('notice')
 
-      setNotice(data)
-
-  },[])
+    setNotice(data)
+  }, [])
 
   return (
     <>
