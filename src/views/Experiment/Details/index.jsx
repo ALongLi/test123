@@ -279,6 +279,66 @@ function mergeDetailRulesIntoOptions(prevOptions, data) {
   return Array.from(map.values())
 }
 
+/** 解析「规则编号.规则集编号」单行（与展示文案「规则名称.规则集名称」对应同一格式） */
+function parseRuleNoRuleSetLine(line) {
+  const t = String(line ?? '').trim()
+  const dot = t.indexOf('.')
+  if (dot <= 0 || dot === t.length - 1) return null
+  const ruleNo = t.slice(0, dot).trim()
+  const ruleSetNo = t.slice(dot + 1).trim()
+  if (!ruleNo || !ruleSetNo) return null
+  return { ruleNo, ruleSetNo }
+}
+
+/** 规则集编号 = 实验主体编号：用实验主体配置（fuzzySubject）接口校验是否存在 */
+async function validateRuleSetAsExperimentSubject(experimentType, ruleSetNoInput) {
+  const raw = String(ruleSetNoInput ?? '').trim()
+  if (!experimentType) {
+    return { ok: false, message: '请先选择实验主体类型' }
+  }
+  if (!raw) return { ok: false, message: '规则集编号为空' }
+  const res = await getSceneList({ experimentType, text: raw })
+  if (res.code !== '0') {
+    return { ok: false, message: res.message || '实验主体配置校验失败' }
+  }
+  const list = Array.isArray(res.body) ? res.body : []
+  const hit = list.find((item) => String(item.code ?? '').trim() === raw)
+  if (!hit) {
+    return {
+      ok: false,
+      message: `规则集不存在：${raw}`,
+    }
+  }
+  const code = String(hit.code).trim()
+  return { ok: true, code, name: hit.name != null ? String(hit.name) : code }
+}
+
+/** 按实验主体编号定位已有「实验配置」行；无则返回 -1 */
+function findSceneIndexByExperimentSubjectCode(scenes, subjectCode) {
+  const code = String(subjectCode ?? '').trim()
+  if (!code) return -1
+  const list = scenes || []
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i]
+    const subj =
+      s?.subjectNo != null && String(s.subjectNo).trim() !== '' ? String(s.subjectNo).trim() : ''
+    if (subj === code) return i
+    const codes = normalizeSceneCodesForForm(s?.sceneCodes)
+    if (codes.some((c) => String(c).trim() === code)) return i
+  }
+  return -1
+}
+
+function createSceneRowForExperimentSubject({ subjectCode, subjectName }) {
+  return {
+    subjectNo: subjectCode,
+    sceneCodes: [subjectCode],
+    addRuleNos: [],
+    removeRuleNos: [],
+    deepRuleNos: [],
+  }
+}
+
 const Details = (props) => {
   const { goto, eventPointWrite } = props
 
@@ -305,6 +365,8 @@ const Details = (props) => {
   const [asyncMode, setAsyncMode] = useState('add')
   const [asyncText, setAsyncText] = useState('')
   const [asyncBatchError, setAsyncBatchError] = useState('')
+  /** true：配置信息卡片下批量（按 规则编号.规则集编号 写入下方对应实验配置）；false：某一维「实验配置信息」内批量 */
+  const [batchFromCard, setBatchFromCard] = useState(false)
   const [scenes, setScenes] = useState([])
   const [sceneSearchResults, setSceneSearchResults] = useState([])
   /** 场景编码 -> 展示名，保证 Select 选中后显示名称而非仅编码 */
@@ -435,7 +497,7 @@ const Details = (props) => {
     }
   }
 
-  const handleSyncBatch = () => {
+  const handleSyncBatch = async () => {
     setSyncBatchError('')
     const lines = syncText
       .split('\n')
@@ -443,39 +505,123 @@ const Details = (props) => {
       .filter(Boolean)
 
     if (!lines.length) {
-      setSyncBatchError('请输入规则编号')
+      setSyncBatchError(batchFromCard ? '请输入规则及规则集' : '请输入规则编号')
+      return Promise.reject()
+    }
+
+    if (batchFromCard) {
+      const experimentType = form.getFieldValue('experimentType')
+      const parsed = []
+      const lineErrs = []
+      for (const line of lines) {
+        const p = parseRuleNoRuleSetLine(line)
+        if (!p) {
+          lineErrs.push(`「${line}」格式应为：规则名称.规则集名称`)
+          continue
+        }
+        const opt = ruleOptions.find((r) => r.value === p.ruleNo)
+        if (!opt) {
+          lineErrs.push(`规则不存在: ${p.ruleNo}`)
+          continue
+        }
+        parsed.push(p)
+      }
+      if (lineErrs.length) {
+        setSyncBatchError(lineErrs.join('；'))
+        return Promise.reject()
+      }
+
+      const uniqueSubjects = [...new Set(parsed.map((x) => String(x.ruleSetNo).trim()))]
+      const subjectMap = new Map()
+      for (const rs of uniqueSubjects) {
+        const v = await validateRuleSetAsExperimentSubject(experimentType, rs)
+        if (!v.ok) {
+          setSyncBatchError(v.message)
+          return Promise.reject()
+        }
+        subjectMap.set(rs, { code: v.code, name: v.name })
+      }
+
+      let working = (form.getFieldValue('scenesGroupConfigures') || []).map((s) => ({ ...s }))
+      const lineOps = []
+      for (const p of parsed) {
+        const key = String(p.ruleSetNo).trim()
+        const { code, name } = subjectMap.get(key)
+        let sceneIdx = findSceneIndexByExperimentSubjectCode(working, code)
+        if (sceneIdx < 0) {
+          working.push(
+            createSceneRowForExperimentSubject({ subjectCode: code, subjectName: name })
+          )
+          sceneIdx = working.length - 1
+          setSceneCodeLabels((prev) => (prev[code] === name ? prev : { ...prev, [code]: name }))
+        }
+        lineOps.push({ ruleNo: p.ruleNo, sceneIdx })
+      }
+
+      for (const { ruleNo, sceneIdx } of lineOps) {
+        const cur = working[sceneIdx]
+        const existingAddRuleNos = cur.addRuleNos || []
+        const existingRemoveRuleNos = cur.removeRuleNos || []
+        if (syncMode === 'increment') {
+          if (existingRemoveRuleNos.includes(ruleNo)) {
+            setSyncBatchError(`规则 ${ruleNo} 已在第 ${sceneIdx + 1} 套配置的不执行列表中`)
+            return Promise.reject()
+          }
+          working[sceneIdx] = {
+            ...cur,
+            addRuleNos: [...new Set([...existingAddRuleNos, ruleNo])],
+          }
+        } else {
+          if (existingAddRuleNos.includes(ruleNo)) {
+            setSyncBatchError(`规则 ${ruleNo} 已在第 ${sceneIdx + 1} 套配置的增量规则列表中`)
+            return Promise.reject()
+          }
+          working[sceneIdx] = {
+            ...cur,
+            removeRuleNos: [...new Set([...existingRemoveRuleNos, ruleNo])],
+          }
+        }
+      }
+      form.setFieldsValue({ scenesGroupConfigures: working })
+      setSyncText('')
+      setBatchVisible(false)
+      setBatchFromCard(false)
       return
     }
 
-    const selectedRuleNos = lines.map(line => {
+    const scenes = form.getFieldValue('scenesGroupConfigures') || []
+    if (!scenes.length) {
+      setSyncBatchError('请先添加实验配置')
+      return Promise.reject()
+    }
+
+    const selectedRuleNos = lines.map((line) => {
       const parts = line.split('.')
       return parts[0].trim()
     })
 
-    const scenes = form.getFieldValue('scenesGroupConfigures') || []
     if (currentSceneIndex !== null && scenes[currentSceneIndex]) {
       const currentScene = scenes[currentSceneIndex]
       const existingAddRuleNos = currentScene.addRuleNos || []
       const existingRemoveRuleNos = currentScene.removeRuleNos || []
 
-      const notFound = selectedRuleNos.filter(ruleNo => !ruleOptions.find(r => r.value === ruleNo))
+      const notFound = selectedRuleNos.filter((ruleNo) => !ruleOptions.find((r) => r.value === ruleNo))
       if (notFound.length > 0) {
         setSyncBatchError(`以下规则编号不存在: ${notFound.join(', ')}`)
-        return
+        return Promise.reject()
       }
 
-      // 检查冲突：同一规则是否同时在增量和不执行中
       if (syncMode === 'increment') {
-        const conflict = selectedRuleNos.filter(ruleNo => existingRemoveRuleNos.includes(ruleNo))
+        const conflict = selectedRuleNos.filter((ruleNo) => existingRemoveRuleNos.includes(ruleNo))
         if (conflict.length > 0) {
           setSyncBatchError(`以下规则已在不执行列表中，不能重复添加: ${conflict.join(', ')}`)
-          return
+          return Promise.reject()
         }
       } else {
-        const conflict = selectedRuleNos.filter(ruleNo => existingAddRuleNos.includes(ruleNo))
+        const conflict = selectedRuleNos.filter((ruleNo) => existingAddRuleNos.includes(ruleNo))
         if (conflict.length > 0) {
           setSyncBatchError(`以下规则已在增量规则列表中，不能重复添加: ${conflict.join(', ')}`)
-          return
+          return Promise.reject()
         }
       }
 
@@ -494,10 +640,13 @@ const Details = (props) => {
       form.setFieldsValue({ scenesGroupConfigures: updatedScenes })
       setSyncText('')
       setBatchVisible(false)
+    } else {
+      setSyncBatchError('未选择实验配置')
+      return Promise.reject()
     }
   }
 
-  const handleAsyncBatch = () => {
+  const handleAsyncBatch = async () => {
     setAsyncBatchError('')
     const lines = asyncText
       .split('\n')
@@ -505,30 +654,114 @@ const Details = (props) => {
       .filter(Boolean)
 
     if (!lines.length) {
-      setAsyncBatchError('请输入规则编号')
+      setAsyncBatchError(batchFromCard ? '请输入规则及规则集' : '请输入规则编号')
+      return Promise.reject()
+    }
+
+    if (batchFromCard) {
+      const experimentType = form.getFieldValue('experimentType')
+      const parsed = []
+      const lineErrs = []
+      for (const line of lines) {
+        const p = parseRuleNoRuleSetLine(line)
+        if (!p) {
+          lineErrs.push(`「${line}」格式应为：规则名称.规则集名称`)
+          continue
+        }
+        const opt = ruleOptions.find((r) => r.value === p.ruleNo)
+        if (!opt) {
+          lineErrs.push(`规则不存在: ${p.ruleNo}`)
+          continue
+        }
+        parsed.push(p)
+      }
+      if (lineErrs.length) {
+        setAsyncBatchError(lineErrs.join('；'))
+        return Promise.reject()
+      }
+
+      const uniqueSubjects = [...new Set(parsed.map((x) => String(x.ruleSetNo).trim()))]
+      const subjectMap = new Map()
+      for (const rs of uniqueSubjects) {
+        const v = await validateRuleSetAsExperimentSubject(experimentType, rs)
+        if (!v.ok) {
+          setAsyncBatchError(v.message)
+          return Promise.reject()
+        }
+        subjectMap.set(rs, { code: v.code, name: v.name })
+      }
+
+      let working = (form.getFieldValue('scenesGroupConfigures') || []).map((s) => ({ ...s }))
+      const lineOps = []
+      for (const p of parsed) {
+        const key = String(p.ruleSetNo).trim()
+        const { code, name } = subjectMap.get(key)
+        let sceneIdx = findSceneIndexByExperimentSubjectCode(working, code)
+        if (sceneIdx < 0) {
+          working.push(
+            createSceneRowForExperimentSubject({ subjectCode: code, subjectName: name })
+          )
+          sceneIdx = working.length - 1
+          setSceneCodeLabels((prev) => (prev[code] === name ? prev : { ...prev, [code]: name }))
+        }
+        lineOps.push({ ruleNo: p.ruleNo, sceneIdx })
+      }
+
+      for (const { ruleNo, sceneIdx } of lineOps) {
+        const cur = working[sceneIdx]
+        const currentDeepRuleNos = cur.deepRuleNos || []
+        if (asyncMode === 'add') {
+          if (currentDeepRuleNos.includes(ruleNo)) {
+            setAsyncBatchError(`规则 ${ruleNo} 已在第 ${sceneIdx + 1} 套配置的已选列表中`)
+            return Promise.reject()
+          }
+          working[sceneIdx] = {
+            ...cur,
+            deepRuleNos: [...new Set([...currentDeepRuleNos, ruleNo])],
+          }
+        } else {
+          if (!currentDeepRuleNos.includes(ruleNo)) {
+            setAsyncBatchError(`规则 ${ruleNo} 未在第 ${sceneIdx + 1} 套配置的已选列表中`)
+            return Promise.reject()
+          }
+          working[sceneIdx] = {
+            ...cur,
+            deepRuleNos: currentDeepRuleNos.filter((r) => r !== ruleNo),
+          }
+        }
+      }
+      form.setFieldsValue({ scenesGroupConfigures: working })
+      setAsyncText('')
+      setBatchVisible(false)
+      setBatchFromCard(false)
       return
     }
 
-    const selectedRuleNos = lines.map(line => {
+    const scenes = form.getFieldValue('scenesGroupConfigures') || []
+    if (!scenes.length) {
+      setAsyncBatchError('请先添加实验配置')
+      return Promise.reject()
+    }
+
+    const selectedRuleNos = lines.map((line) => {
       const parts = line.split('.')
       return parts[0].trim()
     })
 
-    const scenes = form.getFieldValue('scenesGroupConfigures') || []
     if (currentSceneIndex !== null && scenes[currentSceneIndex]) {
       const currentScene = scenes[currentSceneIndex]
       const currentDeepRuleNos = currentScene.deepRuleNos || []
 
       if (asyncMode === 'add') {
-        const notFound = selectedRuleNos.filter(ruleNo => !ruleOptions.find(r => r.value === ruleNo))
-        const alreadyExists = selectedRuleNos.filter(ruleNo => currentDeepRuleNos.includes(ruleNo))
+        const notFound = selectedRuleNos.filter((ruleNo) => !ruleOptions.find((r) => r.value === ruleNo))
+        const alreadyExists = selectedRuleNos.filter((ruleNo) => currentDeepRuleNos.includes(ruleNo))
 
         if (notFound.length > 0 || alreadyExists.length > 0) {
           const parts = []
           if (notFound.length > 0) parts.push(`以下规则编号不存在: ${notFound.join(', ')}`)
           if (alreadyExists.length > 0) parts.push(`以下规则已存在: ${alreadyExists.join(', ')}`)
           setAsyncBatchError(parts.join('；'))
-          return
+          return Promise.reject()
         }
 
         const updatedScenes = [...scenes]
@@ -538,23 +771,26 @@ const Details = (props) => {
         }
         form.setFieldsValue({ scenesGroupConfigures: updatedScenes })
       } else {
-        const notFound = selectedRuleNos.filter(ruleNo => !currentDeepRuleNos.includes(ruleNo))
+        const notFound = selectedRuleNos.filter((ruleNo) => !currentDeepRuleNos.includes(ruleNo))
 
         if (notFound.length > 0) {
           setAsyncBatchError(`以下规则未在已选列表中: ${notFound.join(', ')}`)
-          return
+          return Promise.reject()
         }
 
         const updatedScenes = [...scenes]
         updatedScenes[currentSceneIndex] = {
           ...currentScene,
-          deepRuleNos: currentDeepRuleNos.filter(ruleNo => !selectedRuleNos.includes(ruleNo)),
+          deepRuleNos: currentDeepRuleNos.filter((ruleNo) => !selectedRuleNos.includes(ruleNo)),
         }
         form.setFieldsValue({ scenesGroupConfigures: updatedScenes })
       }
 
       setAsyncText('')
       setBatchVisible(false)
+    } else {
+      setAsyncBatchError('未选择实验配置')
+      return Promise.reject()
     }
   }
 
@@ -841,6 +1077,26 @@ const Details = (props) => {
         </Card>
 
         <Card title="配置信息">
+          {!isView && (
+            <div style={{ marginBottom: 16 }}>
+              <Button
+                type="primary"
+                onClick={() => {
+                  const experimentType = form.getFieldValue('experimentType')
+                  if (!experimentType) {
+                    message.warning('请先选择实验主体类型')
+                    return
+                  }
+                  setBatchFromCard(true)
+                  setCurrentSceneIndex(null)
+                  setSyncBatchError('')
+                  setAsyncBatchError('')
+                  setBatchVisible(true)
+                }}>
+                批量操作
+              </Button>
+            </div>
+          )}
           <FormItem label="" {...formItemLayout2}>
             <ProFormList
               className="propCodeList"
@@ -967,7 +1223,10 @@ const Details = (props) => {
                       <Panel header="实验配置信息" key="1">
                         <Col span={21} offset={3} style={{marginBottom: '10px'}}>
                             <Button type="primary" onClick={() => {
+                              setBatchFromCard(false)
                               setCurrentSceneIndex(index)
+                              setSyncBatchError('')
+                              setAsyncBatchError('')
                               setBatchVisible(true)
                             }}>
                               批量操作
@@ -1038,12 +1297,14 @@ const Details = (props) => {
           </Card>
         )}
 
+        {/* 实验配置批量操作：卡片「配置信息」下按规则集写入对应维度；各维度「实验配置信息」内仅写当前列表 */}
         <Modal
           title="批量操作"
           open={batchVisible}
-          onOk={() => syncWithOnline === 'YES' ? handleSyncBatch() : handleAsyncBatch()}
+          onOk={() => (syncWithOnline === 'YES' ? handleSyncBatch() : handleAsyncBatch())}
           onCancel={() => {
             setBatchVisible(false)
+            setBatchFromCard(false)
             setSyncMode('increment')
             setSyncText('')
             setSyncBatchError('')
@@ -1057,7 +1318,11 @@ const Details = (props) => {
             <div>
               <Radio.Group
                 value={syncMode}
-                onChange={(e) => { setSyncMode(e.target.value); setSyncText(''); setSyncBatchError('') }}
+                onChange={(e) => {
+                  setSyncMode(e.target.value)
+                  setSyncText('')
+                  setSyncBatchError('')
+                }}
                 style={{ marginBottom: 12 }}>
                 <Radio value="increment">增量规则</Radio>
                 <Radio value="skip">不执行规则</Radio>
@@ -1066,7 +1331,15 @@ const Details = (props) => {
                 rows={8}
                 value={syncText}
                 onChange={(e) => setSyncText(e.target.value)}
-                placeholder="请输入要新增的规则编号，多个编号请换行"
+                placeholder={
+                  batchFromCard
+                    ? syncMode === 'increment'
+                      ? '每行「规则编号.规则集编号」（规则集编号=实验主体配置编号，与实验主体配置接口校验）；无需先添加实验配置，将自动创建对应维度'
+                      : '每行「规则编号.规则集编号」（规则集编号=实验主体配置编号）；将写入对应实验配置的不执行列表'
+                    : syncMode === 'increment'
+                      ? '请输入要新增的规则编号，多个编号请换行'
+                      : '请输入不执行的规则编号，多个编号请换行'
+                }
               />
               {syncBatchError && <div style={{ color: '#ff4d4f', marginTop: 8 }}>{syncBatchError}</div>}
             </div>
@@ -1074,7 +1347,11 @@ const Details = (props) => {
             <div>
               <Radio.Group
                 value={asyncMode}
-                onChange={(e) => { setAsyncMode(e.target.value); setAsyncText(''); setAsyncBatchError('') }}
+                onChange={(e) => {
+                  setAsyncMode(e.target.value)
+                  setAsyncText('')
+                  setAsyncBatchError('')
+                }}
                 style={{ marginBottom: 12 }}>
                 <Radio value="add">导入</Radio>
                 <Radio value="remove">移除</Radio>
@@ -1084,9 +1361,13 @@ const Details = (props) => {
                 value={asyncText}
                 onChange={(e) => setAsyncText(e.target.value)}
                 placeholder={
-                  asyncMode === 'add'
-                    ? '请输入要导入的规则编号，多个编号请换行'
-                    : '请输入要移除的规则编号，多个编号请换行'
+                  batchFromCard
+                    ? asyncMode === 'add'
+                      ? '每行「规则编号.规则集编号」（规则集编号=实验主体配置编号）；无需先添加实验配置，将自动创建对应维度'
+                      : '每行「规则编号.规则集编号」，从对应实验配置的已选列表移除'
+                    : asyncMode === 'add'
+                      ? '请输入要导入的规则编号，多个编号请换行'
+                      : '请输入要移除的规则编号，多个编号请换行'
                 }
               />
               {asyncBatchError && <div style={{ color: '#ff4d4f', marginTop: 8 }}>{asyncBatchError}</div>}

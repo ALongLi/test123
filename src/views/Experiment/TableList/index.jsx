@@ -107,7 +107,7 @@ function TableList(props) {
 
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => ({
-      ruleCartType: 'EXPERIMENT',
+      ruleCartType: 'EXPERIMENT_CONFIG',
       ruleNo: item,
     }))
     Modal.confirm({
