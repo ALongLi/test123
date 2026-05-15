@@ -18,7 +18,6 @@ import {
   WarningOutlined,
   DeploymentUnitOutlined,
   GatewayOutlined,
-  PullRequestOutlined,
 } from '@ant-design/icons'
 import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
@@ -63,27 +62,6 @@ const nseRouteList = [
       },
       IndexRouteItem,
       ...EventQueryModule,
-      {
-        path: 'experiment',
-        label: '实验平台',
-        role: ['M00000139'],
-        icon: <PullRequestOutlined />,
-        element: lazyLoad(() => import('@/pages/experiment')),
-      },
-      {
-        path: 'experiment/detailsView',
-        label: '实验平台-查看',
-        role: ['B00000367'],
-        hidden: true,
-        element: lazyLoad(() => import('@/pages/experiment/detailsView')),
-      },
-      {
-        path: 'experiment/details',
-        label: '实验平台-编辑',
-        role: ['B00000368'],
-        hidden: true,
-        element: lazyLoad(() => import('@/pages/experiment/details')),
-      },
       {
         path: 'app-list',
         label: '事件聚合查询',
@@ -741,6 +719,26 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
               },
             ],
+          },
+          {
+            path: 'experiment',
+            label: '实验平台',
+            role: ['M00000139'],
+            element: lazyLoad(() => import('@/pages/experiment')),
+          },
+          {
+            path: 'experiment/detailsView',
+            label: '实验平台-查看',
+            role: ['B00000367'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/experiment/detailsView')),
+          },
+          {
+            path: 'experiment/details',
+            label: '实验平台-编辑',
+            role: ['B00000368'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/experiment/details')),
           },
           {
             path: 'strategy-manage/completion/rule',
