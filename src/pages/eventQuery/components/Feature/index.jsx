@@ -21,17 +21,20 @@ function Index(props) {
   const { tenantDomain, details, query } = props
   const { simId, eventId } = query
   const { rsk_tenant_id } = tenantDomain
+  const isFinanceTenant = rsk_tenant_id === 'finance'
 
   const [mergeCell, setMergeCell] = useState({})
   const [featureList, setFeatureList] = useState({
     sync: [],
     async: [],
     all: [],
+    simulation: [],
   })
   const [switchFeatureVal, setSwitchFeatureVal] = useState({
     sync: { isEmpty: true, isDefault: true, onlyDefault: false },
     async: { isEmpty: true, isDefault: true, onlyDefault: false },
     all: { isEmpty: true, isDefault: true, onlyDefault: false },
+    simulation: { isEmpty: true, isDefault: true, onlyDefault: false },
   })
   const [featureTypeShow, setFeatureTypeShow] = useState('all') //默认展示正式
   const [featureMatchText, setFeatureMatchText] = useState('') //特征名称匹配文本
@@ -40,12 +43,14 @@ function Index(props) {
     sync: [],
     async: [],
     all: [],
+    simulation: [],
   })
   const [featureTreeCollapsed, setFeatureTreeCollapsed] = useState({
     //记录特征tree展开/收缩
     sync: false,
     async: false,
     all: false,
+    simulation: false,
   })
   const [simReport, setSimReport] = useState({ source: {}, filter: {} })
 
@@ -72,12 +77,12 @@ function Index(props) {
     selectedKeys
   ) => {
     const { onlyDefault, isEmpty, isDefault } = switchValMap
-    const ftList =
-      (type == 'sync'
-        ? details.featureMap?.[0]
-        : type == 'all'
-        ? details.featureMap?.[2]
-        : details.featureMap?.[1]) || []
+    const fm = details.featureMap
+    let ftList = []
+    if (type === 'sync') ftList = fm?.[0] || []
+    else if (type === 'all') ftList = fm?.[2] || []
+    else if (type === 'async') ftList = fm?.[1] || []
+    else if (type === 'simulation') ftList = fm?.['-1'] ?? fm?.[-1] ?? []
     let filteredList = ftList
     //step1:特征名称文本匹配
     if (matchText && matchText.length != 0) {
@@ -219,7 +224,8 @@ function Index(props) {
     function featureOpt() {
       let sync = {},
         async = {},
-        all = {}
+        all = {},
+        simulation = {}
       featureArr.sync.forEach((item, index) => {
         if (!sync[item.categoryName]) {
           sync[item.categoryName] = {
@@ -250,17 +256,28 @@ function Index(props) {
           }
         }
       })
-      return { sync, async, all }
+      ;(featureArr.simulation || []).forEach((item, index) => {
+        if (!simulation[item.categoryName]) {
+          simulation[item.categoryName] = {
+            index,
+            length: featureArr.simulation.filter((fil) => {
+              return fil.categoryName == item.categoryName
+            }).length,
+          }
+        }
+      })
+      return { sync, async, all, simulation }
     }
     if (type == 'all') {
       const prop = propOpt()
-      const { sync, async, all } = featureOpt()
+      const { sync, async, all, simulation } = featureOpt()
       return {
         ...mergeCell,
         property: prop,
         sync,
         async,
         all,
+        simulation,
       }
     } else if (type == 'property') {
       const prop = propOpt()
@@ -269,12 +286,13 @@ function Index(props) {
         property: prop,
       }
     } else if (type == 'feature') {
-      const { sync, async, all } = featureOpt()
+      const { sync, async, all, simulation } = featureOpt()
       return {
         ...mergeCell,
         sync,
         async,
         all,
+        simulation,
       }
     }
   }
@@ -290,10 +308,18 @@ function Index(props) {
     const newFeatureAll = (featureMap?.[2] || []).filter(
       (item) => item.value + '' != '' && item.value + '' != 'null' && item.isDefaultValue == false
     )
+    const simRaw = featureMap?.['-1'] ?? featureMap?.[-1] ?? []
+    const newFeatureSimulation = isFinanceTenant
+      ? simRaw.filter(
+          (item) =>
+            item.value + '' != '' && item.value + '' != 'null' && item.isDefaultValue == false
+        )
+      : []
     let filteredFeatureList = {
       sync: newFeatureSync,
       async: newFeatureAsync,
       all: newFeatureAll,
+      simulation: newFeatureSimulation,
     }
 
     //初始特征列表-如果存在当前风险域，数据过滤掉非当前风险域的
@@ -341,6 +367,7 @@ function Index(props) {
             { label: '全部', value: 'all' },
             { label: '正式', value: 'sync' },
             { label: '观察', value: 'async' },
+            ...(isFinanceTenant ? [{ label: '仿真', value: 'simulation' }] : []),
           ]}
           defaultValue="all"
           onChange={(e) => {
@@ -903,6 +930,208 @@ function Index(props) {
                         return {
                           props: {
                             rowSpan: mergeCell.async[row.categoryName].length,
+                          },
+                          children: <span>{row.categoryName}</span>,
+                        }
+                      } else {
+                        return {
+                          props: {
+                            rowSpan: 0,
+                          },
+                          children: <span>{row.categoryName}</span>,
+                        }
+                      }
+                    },
+                  },
+                  {
+                    title: '特征名称',
+                    dataIndex: 'name',
+                    width: '20%',
+                    render: (_, { name }) => {
+                      return (
+                        <a
+                          href={`/feature-manage/feature/detailsView?ruleNo=${name}`}
+                          target="_blank"
+                          style={{ wordBreak: 'break-word' }}
+                          rel="noreferrer">
+                          {name}
+                        </a>
+                      )
+                    },
+                  },
+                  {
+                    title: '特征描述',
+                    dataIndex: 'desc',
+                    valueType: 'select',
+                    width: '20%',
+                    render: (_, { desc }) => {
+                      return desc && desc.length != 0 ? (
+                        <CollapseText content={desc} maxLength={50} />
+                      ) : (
+                        <></>
+                      )
+                    },
+                  },
+                  {
+                    title: '特征值',
+                    dataIndex: 'value',
+                    width: '35%',
+                    render: (text) => text?.toString(),
+                  },
+                  {
+                    title: '默认值',
+                    dataIndex: 'isDefaultValue',
+                    width: 80,
+                    fixed: 'right',
+                    render: (text) => (text.toString() == 'true' ? '是' : '否'),
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {isFinanceTenant && featureTypeShow == 'simulation' && (
+        <Card
+          title="仿真："
+          variant="borderless"
+          style={{
+            marginTop: '20px',
+          }}
+          extra={
+            <div className="df jcfe aic">
+              <span className="mr5">特征名称</span>
+              <Input
+                style={{ width: '200px' }}
+                placeholder="请输入"
+                onChange={(e) => {
+                  const value = e.target.value.trim()
+                  setFeatureMatchText(value)
+                  handleFeatureFilterSearch(
+                    value,
+                    'simulation',
+                    switchFeatureVal['simulation'],
+                    featureTreeSelected['simulation']
+                  )
+                }}
+              />
+              <span className="ml20 mr5">只看默认值</span>
+              <Switch
+                checked={switchFeatureVal['simulation']['onlyDefault']}
+                onChange={(checked) => {
+                  let newSwitchVal = switchFeatureVal.simulation
+                  newSwitchVal = {
+                    ...newSwitchVal,
+                    onlyDefault: checked,
+                    isDefault: checked ? false : newSwitchVal.isDefault,
+                  }
+                  handleFeatureFilterSearch(
+                    featureMatchText,
+                    'simulation',
+                    newSwitchVal,
+                    featureTreeSelected['simulation']
+                  )
+                  setSwitchFeatureVal({
+                    ...switchFeatureVal,
+                    simulation: newSwitchVal,
+                  })
+                }}
+              />
+              <span className="ml20 mr5">不看空值</span>
+              <Switch
+                checked={switchFeatureVal['simulation']['isEmpty']}
+                onChange={(checked) => {
+                  let newSwitchVal = switchFeatureVal.simulation
+                  newSwitchVal = {
+                    ...newSwitchVal,
+                    isEmpty: checked,
+                  }
+                  handleFeatureFilterSearch(
+                    featureMatchText,
+                    'simulation',
+                    newSwitchVal,
+                    featureTreeSelected['simulation']
+                  )
+                  setSwitchFeatureVal({
+                    ...switchFeatureVal,
+                    simulation: newSwitchVal,
+                  })
+                }}
+              />
+              <span className="ml20 mr5">不看默认值</span>
+              <Switch
+                checked={switchFeatureVal['simulation']['isDefault']}
+                onChange={(checked) => {
+                  let newSwitchVal = switchFeatureVal.simulation
+                  newSwitchVal = {
+                    ...newSwitchVal,
+                    isDefault: checked,
+                    onlyDefault: checked ? false : newSwitchVal.onlyDefault,
+                  }
+                  handleFeatureFilterSearch(
+                    featureMatchText,
+                    'simulation',
+                    newSwitchVal,
+                    featureTreeSelected['simulation']
+                  )
+                  setSwitchFeatureVal({
+                    ...switchFeatureVal,
+                    simulation: newSwitchVal,
+                  })
+                }}
+              />
+            </div>
+          }>
+          <div className="df">
+            <div className="feature_tree_container">
+              {featureTreeCollapsed.simulation && (
+                <Tree
+                  defaultExpandAll
+                  selectedKeys={featureTreeSelected['simulation']}
+                  onSelect={(selectedKeys) => {
+                    handleTreeSelected('simulation', selectedKeys)
+                  }}
+                  treeData={details?.featureCategoryTreeMap?.['-1'] ?? []}
+                  fieldNames={{ title: 'path', key: 'path', children: 'children' }}
+                  titleRender={(nodeData) => {
+                    return nodeData.level == 1 ? (
+                      <div style={{ fontWeight: '600' }}>{nodeData?.path}</div>
+                    ) : (
+                      <div>{nodeData?.path}</div>
+                    )
+                  }}
+                />
+              )}
+              <div onClick={() => handleFeatureCollapse('simulation')}>
+                {featureTreeCollapsed.simulation ? (
+                  <LeftOutlined title="收缩" className="collase_icon" />
+                ) : (
+                  <RightOutlined title="展开" className="collase_icon" />
+                )}
+              </div>
+            </div>
+            <div
+              className={
+                featureTreeCollapsed.simulation
+                  ? 'feature_list_container'
+                  : 'feature_list_container_allwidth'
+              }>
+              <Table
+                dataSource={featureList.simulation}
+                pagination={false}
+                rowKey="name"
+                scroll={{ y: window.innerHeight - 350 }}
+                bordered
+                columns={[
+                  {
+                    title: '特征分类',
+                    dataIndex: 'categoryName',
+                    render(_, row, index) {
+                      if (mergeCell.simulation?.[row.categoryName]?.index == index) {
+                        return {
+                          props: {
+                            rowSpan: mergeCell.simulation[row.categoryName].length,
                           },
                           children: <span>{row.categoryName}</span>,
                         }
