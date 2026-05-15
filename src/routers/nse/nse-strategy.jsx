@@ -18,6 +18,7 @@ import {
   WarningOutlined,
   DeploymentUnitOutlined,
   GatewayOutlined,
+  ApiOutlined,
 } from '@ant-design/icons'
 import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
@@ -213,6 +214,36 @@ const nseRouteList = [
                 ),
               },
             ],
+          },
+        ],
+      },
+
+      {
+        icon: <ApiOutlined />,
+        path: '',
+        label: 'API 平台',
+        role: ['P00000006'],
+        key: 'api-platform',
+        children: [
+          {
+            path: 'api-platform/api-manage',
+            label: 'API 管理',
+            role: ['P00000006'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage')),
+          },
+          {
+            path: 'api-platform/api-manage/detailsView',
+            label: 'API 管理-查看',
+            hidden: true,
+            role: ['P00000006'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage/detailsView')),
+          },
+          {
+            path: 'api-platform/api-manage/details',
+            label: 'API 管理-编辑',
+            hidden: true,
+            role: ['P00000006'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage/details')),
           },
         ],
       },
@@ -856,7 +887,7 @@ const nseRouteList = [
         key: 'data-product',
         role: ['P00000026'],
         children: [
-         
+
           {
             path: 'decision-table',
             label: '决策表管理',
@@ -1091,7 +1122,7 @@ const nseRouteList = [
         key: 'graph-config-service',
         role: ['P00000068'],
         children: [
-         
+
           {
             path: 'graph-config-service/definition',
             label: '图配置定义',
@@ -1138,7 +1169,7 @@ const nseRouteList = [
             role: ['M00000136'],
             element: lazyLoad(() => import('@/pages/graphConfig-log')),
           },
-         
+
         ],
       },
       {
