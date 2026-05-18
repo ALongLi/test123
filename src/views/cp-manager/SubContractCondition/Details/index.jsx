@@ -459,11 +459,21 @@ const Details = (props) => {
         afterOpenChange={(open) => {
           if (open) {
             const RouteConditionInitial = getRouteConditionInitial()
+            if (RouteConditionInitial.conditions.length == 0) {
+              RouteConditionInitial.conditions.push({
+                field_type: 'STRING',
+                field_value: '',
+                id: 'A',
+                predicate: 'EQUAL',
+                values_type: 'FIXED',
+                values_value: '',
+              })
+            }
             routeForm.setFieldsValue({
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
               condition: RouteConditionInitial,
-              condition_condition: RouteConditionInitial.conditions,
+              condition_condition: RouteConditionInitial.conditions ,
               condition_expr: RouteConditionInitial.expr,
             })
           }
