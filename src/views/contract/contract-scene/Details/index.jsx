@@ -135,7 +135,6 @@ const loopDataSource = (data) => {
     const id = item.id || generateUUID()
     if (item.children?.length > 0) {
       const newChildren = loopDataSource(item.children)
-      debugger
       return {
         ...item,
         id,
@@ -327,7 +326,6 @@ const Details = (props) => {
     if (!param) return
     const currentRequestFields = param.requestFields || []
     const currentResultFields = param.resultFields || []
-    debugger
     // 递归替换匹配的字段（按 path 匹配）
     const replaceFields = (fields, parentPath = '') => {
       if (!fields) return fields
@@ -402,7 +400,6 @@ const Details = (props) => {
       return { ids, expandIds }
     }
 
-    debugger
     const { ids: requestIds, expandIds: requestExpandIds } = collectIds(dedupedRequestFields)
     const { ids: resultIds, expandIds: resultExpandIds } = collectIds(dedupedResultFields)
     // 参考"带入契约字段默认值"的方式，用 update 更新表格

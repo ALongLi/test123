@@ -23,7 +23,6 @@ function Index(props) {
   } = props
 
   const [dataSource, setDataSource] = useState(value)
-  debugger
   // 用 ref 始终保存最新的 dataSource，供闭包内读取
   const dataSourceRef = useRef(dataSource)
   useEffect(() => {
