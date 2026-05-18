@@ -65,14 +65,14 @@ const Details = (props) => {
         return {
           ...item,
           id,
-          required: item.required ? 'Y' : 'N',
+          required: item.required ,
           children: newChildren,
         }
       } else {
         return {
           ...item,
           id,
-          required: item.required ? 'Y' : 'N',
+          required: item.required ,
           disabled: true,
         }
       }
