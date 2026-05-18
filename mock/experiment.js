@@ -78,6 +78,48 @@ const mockExperimentList = [
     createAt: '2024-02-20T14:00:00.000Z',
     updateAt: '2024-03-01T16:45:00.000Z',
   },
+  {
+    id: '999',
+    experimentNo: 'EXP_BIG_DATA_001',
+    experimentType: 'ATTRIBUTE_MAKEUP',
+    experimentDesc: '大数据压力测试：50个配置 + 每个配置200-500条规则',
+    runtimeStatus: 'DRAFT',
+    draftEnable: true,
+    canAddCart: true,
+    canDel: true,
+    freezingEnable: false,
+    onlineEnable: false,
+    epNos: ['CP0001001'],
+    subjectNos: Array.from({ length: 50 }, (_, i) => `${mockSubjects[i % mockSubjects.length].code}_BIG_${i}`),
+    mode: 'SYNC',
+    createUserName: '性能测试',
+    createUserId: 'perf_test',
+    updateUserName: '性能测试',
+    updateUserId: 'perf_test',
+    createAt: '2024-05-01T10:00:00.000Z',
+    updateAt: '2024-05-18T10:00:00.000Z',
+  },
+  {
+    id: '9999',
+    experimentNo: 'EXP_VERY_BIG_DATA_001',
+    experimentType: 'FEATURE_MAKEUP',
+    experimentDesc: '超大数据压力测试：300个配置 + 100,000+条规则',
+    runtimeStatus: 'DRAFT',
+    draftEnable: true,
+    canAddCart: true,
+    canDel: true,
+    freezingEnable: false,
+    onlineEnable: false,
+    epNos: ['CP0001001'],
+    subjectNos: Array.from({ length: 300 }, (_, i) => `${mockSubjects[i % mockSubjects.length].code}_VERY_BIG_${i}`),
+    mode: 'NO_SYNC',
+    createUserName: '性能压测',
+    createUserId: 'perf_stress_test',
+    updateUserName: '性能压测',
+    updateUserId: 'perf_stress_test',
+    createAt: '2024-05-01T10:00:00.000Z',
+    updateAt: '2024-05-18T10:00:00.000Z',
+  },
 ]
 
 /** 详情：优先 subjectDetails[].subjectNo + configDetail（addRules/removeRules/deepRules 对象数组） */
@@ -233,10 +275,114 @@ function buildDetailExp20240003() {
   }
 }
 
+/** 大数据场景：多个实验配置 + 大量规则 */
+function buildDetailExpBigData() {
+  const generateRules = (count, prefix) => {
+    return Array.from({ length: count }, (_, i) => ({
+      ruleNo: `${prefix}_${i + 1}`,
+      ruleDesc: `${prefix}规则${i + 1}-风险识别规则`,
+      ruleSetNo: `RS${Math.floor(i / 50) + 1}`,
+      riskLevel: 30 + Math.random() * 70,
+      decisionCode: [],
+      decisionCodePaths: ['REJECT', 'REVIEW', 'APPROVED'][Math.floor(Math.random() * 3)] ? ['REJECT', 'REVIEW', 'APPROVED'] : [],
+    }))
+  }
+
+  // 生成 50 个实验配置行，每行有 200-500 条规则
+  const subjectDetails = Array.from({ length: 50 }, (_, i) => {
+    const subject = mockSubjects[i % mockSubjects.length]
+    const addRuleCount = 200 + Math.floor(Math.random() * 200)
+    const removeRuleCount = 50 + Math.floor(Math.random() * 150)
+    const deepRuleCount = 100 + Math.floor(Math.random() * 200)
+
+    return {
+      subjectNo: `${subject.code}_BIG_${i}`,
+      sceneCodes: [`SCENE_BIG_${i}`],
+      configDetail: {
+        addRules: generateRules(addRuleCount, 'ADD'),
+        removeRules: generateRules(removeRuleCount, 'REMOVE'),
+        deepRules: generateRules(deepRuleCount, 'DEEP'),
+      },
+    }
+  })
+
+  return {
+    id: '999',
+    experimentNo: 'EXP_BIG_DATA_001',
+    epNos: ['CP0001001'],
+    experimentType: 'ATTRIBUTE_MAKEUP',
+    subjectNos: subjectDetails.map((s) => s.subjectNo),
+    experimentDesc: '大数据压力测试：50个配置 + 每个配置200-500条规则',
+    mode: 'SYNC',
+    priority: 99,
+    conditionExpression: '',
+    subjectDetails,
+    createUserName: '性能测试',
+    createUserId: 'perf_test',
+    updateUserName: '性能测试',
+    updateUserId: 'perf_test',
+    createAt: '2024-05-01T10:00:00.000Z',
+    updateAt: '2024-05-18T10:00:00.000Z',
+  }
+}
+
+/** 超大数据场景：300+个实验配置 + 100,000+条规则 */
+function buildDetailExpVeryBigData() {
+  const generateRules = (count, prefix) => {
+    return Array.from({ length: count }, (_, i) => ({
+      ruleNo: `${prefix}_${i + 1}`,
+      ruleDesc: `${prefix}规则${i + 1}-${['支付风控', '欺诈检测', '合规审查', '信用评分'][i % 4]}`,
+      ruleSetNo: `RS${(i % 20) + 1}`,
+      riskLevel: 30 + Math.random() * 70,
+      decisionCode: [],
+      decisionCodePaths: ['REJECT', 'REVIEW', 'APPROVED'][i % 3] ? ['REJECT', 'REVIEW', 'APPROVED'] : [],
+    }))
+  }
+
+  // 生成 300 个实验配置行，每行有 500-1000 条规则（总计 100,000+ 条规则）
+  const subjectDetails = Array.from({ length: 300 }, (_, i) => {
+    const subject = mockSubjects[i % mockSubjects.length]
+    const addRuleCount = 300 + Math.floor(Math.random() * 400)
+    const removeRuleCount = 100 + Math.floor(Math.random() * 300)
+    const deepRuleCount = 200 + Math.floor(Math.random() * 400)
+
+    return {
+      subjectNo: `${subject.code}_VERY_BIG_${i}`,
+      sceneCodes: [`SCENE_VERY_BIG_${i}`],
+      configDetail: {
+        addRules: generateRules(addRuleCount, `ADD_VB${i}`),
+        removeRules: generateRules(removeRuleCount, `REMOVE_VB${i}`),
+        deepRules: generateRules(deepRuleCount, `DEEP_VB${i}`),
+      },
+    }
+  })
+
+  return {
+    id: '9999',
+    experimentNo: 'EXP_VERY_BIG_DATA_001',
+    epNos: ['CP0001001'],
+    experimentType: 'FEATURE_MAKEUP',
+    subjectNos: subjectDetails.map((s) => s.subjectNo),
+    experimentDesc: '超大数据压力测试：300个配置 + 每个配置500-1000条规则（总计100,000+条规则）',
+    mode: 'NO_SYNC',
+    priority: 98,
+    conditionExpression: '',
+    subjectDetails,
+    createUserName: '性能压测',
+    createUserId: 'perf_stress_test',
+    updateUserName: '性能压测',
+    updateUserId: 'perf_stress_test',
+    createAt: '2024-05-01T10:00:00.000Z',
+    updateAt: '2024-05-18T10:00:00.000Z',
+  }
+}
+
 const mockDetailByExperimentNo = {
   EXP20240001: buildDetailExp20240001,
   EXP20240002: buildDetailExp20240002,
   EXP20240003: buildDetailExp20240003,
+  EXP_BIG_DATA_001: buildDetailExpBigData,
+  EXP_VERY_BIG_DATA_001: buildDetailExpVeryBigData,
 }
 
 const mockDeepRules = [
@@ -289,6 +435,14 @@ const mockDeepRules = [
     riskLevel: 55,
     decisionCodePaths: [],
   },
+  // 大数据场景：生成 1000+ 条规则
+  ...Array.from({ length: 1000 }, (_, i) => ({
+    ruleNo: `PERF_RULE_${i + 1}`,
+    ruleDesc: `性能测试规则${i + 1}-${['支付风控', '欺诈识别', '信用评分', '合规检查'][i % 4]}`,
+    ruleSetNo: `RS${(i % 10) + 1}`,
+    riskLevel: 30 + Math.random() * 70,
+    decisionCodePaths: ['REJECT', 'REVIEW', 'APPROVED'][i % 3] ? ['REJECT', 'REVIEW', 'APPROVED'] : [],
+  })),
 ]
 
 const mockRuleSets = [
@@ -301,16 +455,22 @@ const success = (body) => ({ code: '0', message: '操作成功', body, success: 
 
 const mockVersionList = {
   EXP20240001: [
-    { ruleVersion: 'v3', status: 'DRAFT', comment: '调整优先级至50', updateUserName: '张三', updateAt: '2024-04-10 15:30:00', canAddCart: false },
-    { ruleVersion: 'v2', status: 'ONLINE', comment: '新增深度规则DR002', updateUserName: '张三', updateAt: '2024-04-05 10:00:00', canAddCart: true },
-    { ruleVersion: 'v1', status: 'RELEASE', comment: '初始版本', updateUserName: '张三', updateAt: '2024-04-01 10:00:00', canAddCart: false },
+    { expVersion: 'v3', status: 'DRAFT', comment: '调整优先级至50', updateUserName: '张三', updateAt: '2024-04-10 15:30:00', canAddCart: false },
+    { expVersion: 'v2', status: 'ONLINE', comment: '新增深度规则DR002', updateUserName: '张三', updateAt: '2024-04-05 10:00:00', canAddCart: true },
+    { expVersion: 'v1', status: 'RELEASE', comment: '初始版本', updateUserName: '张三', updateAt: '2024-04-01 10:00:00', canAddCart: false },
   ],
   EXP20240002: [
-    { ruleVersion: 'v2', status: 'ONLINE', comment: '线上稳定版本', updateUserName: '李四', updateAt: '2024-04-08 11:00:00', canAddCart: true },
-    { ruleVersion: 'v1', status: 'RELEASE', comment: '初始版本', updateUserName: '李四', updateAt: '2024-03-15 09:00:00', canAddCart: false },
+    { expVersion: 'v2', status: 'ONLINE', comment: '线上稳定版本', updateUserName: '李四', updateAt: '2024-04-08 11:00:00', canAddCart: true },
+    { expVersion: 'v1', status: 'RELEASE', comment: '初始版本', updateUserName: '李四', updateAt: '2024-03-15 09:00:00', canAddCart: false },
   ],
   EXP20240003: [
-    { ruleVersion: 'v1', status: 'RELEASE', comment: '初始版本', updateUserName: '王五', updateAt: '2024-02-20 14:00:00', canAddCart: false },
+    { expVersion: 'v1', status: 'RELEASE', comment: '初始版本', updateUserName: '王五', updateAt: '2024-02-20 14:00:00', canAddCart: false },
+  ],
+  EXP_BIG_DATA_001: [
+    { expVersion: 'v1', status: 'DRAFT', comment: '50个配置 + 1000+条规则的性能测试版本', updateUserName: '性能测试', updateAt: '2024-05-18 10:00:00', canAddCart: true },
+  ],
+  EXP_VERY_BIG_DATA_001: [
+    { expVersion: 'v1', status: 'DRAFT', comment: '300个配置 + 100,000+条规则的超大数据压力测试版本', updateUserName: '性能压测', updateAt: '2024-05-18 10:00:00', canAddCart: true },
   ],
 }
 
@@ -408,7 +568,11 @@ export default [
   { url: '/history/list/EXPERIMENT_CONFIG/EXP20240001', method: 'get', response: () => success(mockVersionList.EXP20240001) },
   { url: '/history/list/EXPERIMENT_CONFIG/EXP20240002', method: 'get', response: () => success(mockVersionList.EXP20240002) },
   { url: '/history/list/EXPERIMENT_CONFIG/EXP20240003', method: 'get', response: () => success(mockVersionList.EXP20240003) },
+  { url: '/history/list/EXPERIMENT_CONFIG/EXP_BIG_DATA_001', method: 'get', response: () => success(mockVersionList.EXP_BIG_DATA_001) },
+  { url: '/history/list/EXPERIMENT_CONFIG/EXP_VERY_BIG_DATA_001', method: 'get', response: () => success(mockVersionList.EXP_VERY_BIG_DATA_001) },
   { url: '/history/list/EXPERIMENT/EXP20240001', method: 'get', response: () => success(mockVersionList.EXP20240001) },
   { url: '/history/list/EXPERIMENT/EXP20240002', method: 'get', response: () => success(mockVersionList.EXP20240002) },
   { url: '/history/list/EXPERIMENT/EXP20240003', method: 'get', response: () => success(mockVersionList.EXP20240003) },
+  { url: '/history/list/EXPERIMENT/EXP_BIG_DATA_001', method: 'get', response: () => success(mockVersionList.EXP_BIG_DATA_001) },
+  { url: '/history/list/EXPERIMENT/EXP_VERY_BIG_DATA_001', method: 'get', response: () => success(mockVersionList.EXP_VERY_BIG_DATA_001) },
 ]
