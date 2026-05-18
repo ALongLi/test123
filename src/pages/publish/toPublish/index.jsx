@@ -42,9 +42,9 @@ import { setPublishEnum } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
 import { uploadFileWithUrl, batchUploadFile } from '@/utils/file'
+import { canSkipBypass } from '@/services/publish/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
-import { async } from '@antv/x6/lib/registry/marker/async'
 import { getTenants } from '@/services/common'
 import * as clogging from '@/utils/clogging'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
@@ -75,6 +75,7 @@ class Index extends MyBasePage {
     reportFile: {},
     tenantList: [],
     selectedBypPass: '3',
+    canSkipCurrentBypass: true,
     newRuleGroup: [],
     selectedBypDataSource: 'REALTIME_FLOW',
     columnsStateMap: {
@@ -404,6 +405,31 @@ class Index extends MyBasePage {
     //
     this['releaseVerifyRemark'] = ''
   }
+  getDefaultBypassPass = async (shoppingCartIds = [], publishType) => {
+    if (publishType == '1') {
+      return {
+        canSkipCurrentBypass: true,
+        selectedBypPass: '3',
+      }
+    }
+    try {
+      const { body } = await canSkipBypass(shoppingCartIds)
+      return {
+        canSkipCurrentBypass: body === true,
+        selectedBypPass: body === true ? '5' : '3',
+      }
+    } catch (e) {
+      clogging.custom({
+        type: 'error',
+        title: 'publish.toPublish页面canSkipBypass方法出错',
+        message: e.message,
+      })
+      return {
+        canSkipCurrentBypass: true,
+        selectedBypPass: '3',
+      }
+    }
+  }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
     const {
@@ -414,6 +440,7 @@ class Index extends MyBasePage {
       this.setState({
         offlineType: '0',
         selectedBypPass: '3',
+        canSkipCurrentBypass: true,
         cartQuery,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
@@ -427,6 +454,7 @@ class Index extends MyBasePage {
       this.setState({
         offlineType: '0',
         selectedBypPass: '3',
+        canSkipCurrentBypass: true,
         cartQuery: shoppingCart,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
@@ -741,6 +769,9 @@ class Index extends MyBasePage {
   }
 
   onCreate = async () => {
+    const {
+      publishRedux: { publishType },
+    } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
     let isctrip = false,
       isqunar = false,
@@ -835,12 +866,15 @@ class Index extends MyBasePage {
       }) ||
       (newCartList?.length > 0 &&
         newCartList?.every((item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false))
+    const shoppingCartIds = newCartList?.map((item) => item?.id).filter(Boolean) || []
+    const { selectedBypPass, canSkipCurrentBypass } = await this.getDefaultBypassPass(shoppingCartIds, publishType)
 
     this.setState({
       shoppingCart: newCartList,
       isNoopFlow,
       selectedBypDataSource: isNoopFlow ? 'NOOP_FLOW' : 'REALTIME_FLOW',
-      selectedBypPass: isNoopFlow ? '5' : '3',
+      selectedBypPass,
+      canSkipCurrentBypass,
     })
     this.MyModalRef.current.show()
   }
@@ -863,6 +897,9 @@ class Index extends MyBasePage {
   checkPlatform() {
     console.log('thisstate---', this.state)
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
     console.log('🚀 ~ Index ~ checkPlatform ~ shoppingCart:', shoppingCart)
     let isctrip = false,
       isqunar = false,
@@ -900,7 +937,8 @@ class Index extends MyBasePage {
     if (isctrip == false && isqunar && selectedBypPass != '5') {
       title.push('只有Q端策略，请选择跳过旁路')
     }
-    if (isctrip) {
+    //C端特有判断（决策引擎保留，NSE 使用 canSkipBypass 接口校验不需要）
+    if (publishType == '1' && isctrip) {
       if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
         title.push('观察规则，请选择跳过旁路')
       }
@@ -952,9 +990,16 @@ class Index extends MyBasePage {
       selectedBypDataSource,
       isNoopFlow,
       selectedBypPass,
+      canSkipCurrentBypass,
       selectedTenantIds,
       tenantList,
     } = this.state
+    const byPassConfigOption = canSkipCurrentBypass
+      ? byPassConfig
+      : byPassConfig.map((item) => ({
+          ...item,
+          disabled: item.value === '5',
+        }))
     //选了离线验证，隐藏其它参数
     if (offlineBypass == '1') return <></>
     return (
@@ -996,7 +1041,7 @@ class Index extends MyBasePage {
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">旁路配置：</div>
             <SelectView
-              option={byPassConfig}
+              option={byPassConfigOption}
               style={{ width: 200 }}
               // defaultValue={selectedBypPass}
               value={selectedBypPass}

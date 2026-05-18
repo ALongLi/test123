@@ -55,7 +55,7 @@ function TableList(props) {
 
   const handleSearch = debounce(async (value) => {
     if (!value) setActionsList([])
-    const { code, body } = await getFuzzyActions(value)
+    const { code, body } = await getFuzzyActions(value,'push_rule')
     setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
   const initColumns = [
