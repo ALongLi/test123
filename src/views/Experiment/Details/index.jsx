@@ -345,7 +345,7 @@ const Details = (props) => {
   const [searchParams] = useSearchParams()
   const experimentNo = searchParams.get('experimentNo') || searchParams.get('ruleNo') || ''
   const type = searchParams.get('type') || 'add'
-  const expVersion = searchParams.get('expVersion') || ''
+  const ruleVersion = searchParams.get('ruleVersion') || ''
 
   const [form] = Form.useForm()
   const andOrRef = useRef()
@@ -398,7 +398,7 @@ const Details = (props) => {
   useEffect(() => {
     if (!experimentNo) return
     setLoading(true)
-    const param = expVersion ? { experimentNo, expVersion } : { experimentNo }
+    const param = ruleVersion ? { experimentNo, ruleVersion } : { experimentNo }
     getExperimentDetail(param).then((res) => {
       if (res.code === '0') {
         const data = res.body

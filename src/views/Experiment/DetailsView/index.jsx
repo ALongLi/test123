@@ -17,7 +17,7 @@ const EXEC_TYPE_LABEL = {
 function DetailsView({ goto, roles }) {
   const [searchParams] = useSearchParams()
   const experimentNo = searchParams.get('experimentNo') || searchParams.get('ruleNo') || ''
-  const expVersion = searchParams.get('expVersion') || ''
+  const ruleVersion = searchParams.get('ruleVersion') || ''
 
   const [details, setDetails] = useState({})
   const [ruleOptions, setRuleOptions] = useState([])
@@ -30,7 +30,7 @@ function DetailsView({ goto, roles }) {
 
   useEffect(() => {
     if (!experimentNo) return
-    const param = expVersion ? { experimentNo, expVersion } : { experimentNo }
+    const param = ruleVersion ? { experimentNo, ruleVersion } : { experimentNo }
     getExperimentDetail(param).then((res) => {
       if (res.code === '0') {
         setDetails(res.body)
@@ -50,7 +50,7 @@ function DetailsView({ goto, roles }) {
         }
       }
     })
-  }, [experimentNo, expVersion])
+  }, [experimentNo, ruleVersion])
 
   const syncMode = details.mode === 'SYNC' ? 'YES' : 'NO'
 
