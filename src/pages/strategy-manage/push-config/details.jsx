@@ -59,6 +59,7 @@ const Details = (props) => {
   const [formRiskLabelWideTable] = Form.useForm() // 标签平台实时宽表
   const [formIvr] = Form.useForm() // IVR外呼
   const [formGraphConfig] = Form.useForm() // 推送图配置服务
+  const [formIdentityVerification] = Form.useForm() // 风险核身决策
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -86,6 +87,7 @@ const Details = (props) => {
       dataSourceHandlerTip = [],
       dataSourceIvr = [],
       dataSourceGraphConfig = [],
+      dataSourceIdentityVerification = [],
     } = dataSource
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
@@ -119,7 +121,6 @@ const Details = (props) => {
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
     }
-
     if (dataSourceHandlerTip.length > 0) {
       arr.push('PROCESS_TIPS')
     }
@@ -128,6 +129,9 @@ const Details = (props) => {
     }
     if (dataSourceGraphConfig.length > 0) {
       arr.push('PUSH_GRAPH_CONFIG')
+    }
+    if (dataSourceIdentityVerification.length > 0) {
+      arr.push('PUSH_IDENTITY_VERIFICATION')
     }
     return arr
   })
@@ -169,13 +173,13 @@ const Details = (props) => {
           dataSourceVARIABLE = [],
           dataSourceWIDETABLE,
           dataSourceRiskLabelWideTable = [],
-
           dataSourceMerchant,
           dataSourceWorkOrder,
           dataSourceAutoMatic = [],
           dataSourceHandlerTip = [],
           dataSourceIvr = [],
           dataSourceGraphConfig = [],
+          dataSourceIdentityVerification = [],
         } = dataSource
         // 推送实时宽表
         if (dataSourceWIDETABLE.length > 0) {
@@ -218,6 +222,9 @@ const Details = (props) => {
         }
         if (dataSourceGraphConfig.length > 0) {
           arr.push('PUSH_GRAPH_CONFIG')
+        }
+        if (dataSourceIdentityVerification.length > 0) {
+          arr.push('PUSH_IDENTITY_VERIFICATION')
         }
         setActionsType(arr)
       }
@@ -299,6 +306,9 @@ const Details = (props) => {
     }
     if (actionsType.includes('IVR_OUTBOUND_CALL')) {
       await formIvr.validateFields()
+    }
+    if (actionsType.includes('PUSH_IDENTITY_VERIFICATION')) {
+      await formIdentityVerification.validateFields()
     }
 
     await handleSubmit(values)
@@ -408,6 +418,7 @@ const Details = (props) => {
                     formHandlerTip={formHandlerTip}
                     formIvr={formIvr}
                     formGraphConfig={formGraphConfig}
+                    formIdentityVerification={formIdentityVerification}
                   />
                 </FormItem>
               )}

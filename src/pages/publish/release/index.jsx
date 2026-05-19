@@ -335,6 +335,9 @@ class List extends MyBasePage {
   checkPlatform(selectedRowKeys) {
     // const { selectedRowKeys } = this.ProTableRef.current.state
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
     console.log('🚀 ~ List ~ checkPlatform ~ shoppingCart:', shoppingCart)
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
@@ -372,8 +375,8 @@ class List extends MyBasePage {
       title.push(`一个${this.pageTitle}只允许发布同一团队的规则，不允许跨团队`)
     }
 
-    //C端特有判断
-    if (isctrip) {
+    //C端特有判断（决策引擎保留，NSE 使用 canSkipBypass 接口校验不需要）
+    if (publishType == '1' && isctrip) {
       if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
         //异步规则必须跳过旁路(计算规则除外)
         title.push('观察规则，请选择跳过旁路')

@@ -448,7 +448,7 @@ const Details = (props) => {
 
   const handleSearch = debounce(async (value) => {
     // if (!value) setActionsList([])
-    const { code, body } = await getFuzzyActions()
+    const { code, body } = await getFuzzyActions(undefined, 'fast_rule')
     setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
 

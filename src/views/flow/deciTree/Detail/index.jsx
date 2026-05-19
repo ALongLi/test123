@@ -898,7 +898,7 @@ function Detail(props) {
 
   const handleActionSearch = debounce(async (value) => {
     // if (!value) setActionsList([])
-    const { code, body } = await getFuzzyActions()
+    const { code, body } = await getFuzzyActions(undefined, 'decision_tree')
     setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
 
