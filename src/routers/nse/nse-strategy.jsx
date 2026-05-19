@@ -190,20 +190,20 @@ const nseRouteList = [
               {
                 path: 'cp-manager/sub-contract-condition',
                 label: '子契约条件',
-                // role: ['sub_contract_condition:view'],
+                role: ['M00000140','B00000370'],
                 element: lazyLoad(() => import('@/pages/cp-manager/sub-contract-condition')),
               },
               {
                 path: 'cp-manager/sub-contract-condition/detailsView',
                 label: '子契约条件-查看',
-                // role: ['sub_contract_condition:view'],
+                role: ['B00000371'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/sub-contract-condition/detailsView')),
               },
               {
                 path: 'cp-manager/sub-contract-condition/details',
                 label: '子契约条件-编辑',
-                // role: ['sub_contract_condition:edit'],
+                role: ['B00000370'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/sub-contract-condition/details')),
               },
