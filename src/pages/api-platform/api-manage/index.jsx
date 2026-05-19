@@ -16,7 +16,7 @@ function ApiManageList({ goto }) {
   const [batching, setBatching] = useState(false)
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const res = await getApiIdList()
       if (res?.code === '0' && Array.isArray(res.body)) {
         setApiIdOptions(
@@ -51,7 +51,7 @@ function ApiManageList({ goto }) {
     if (res?.code === '0' && res.body) {
       window.open(res.body, '_blank', 'noopener,noreferrer')
     } else {
-      message.error(res?.message || '数据抽样失败，请确认 SOA 服务编码与操作名称是否已配置')
+      message.error(res?.message || '数据抽样失败，请确认操作名称等配置是否完整')
     }
   }
 
@@ -73,13 +73,13 @@ function ApiManageList({ goto }) {
         title: 'appid',
         dataIndex: 'appId',
         hideInTable: true,
-        fieldProps: { allowClear: true, placeholder: '精确匹配' },
+        fieldProps: { allowClear: true },
       },
       {
         title: '接口名',
         dataIndex: 'serviceName',
         hideInTable: true,
-        fieldProps: { allowClear: true, placeholder: 'service_name 模糊匹配' },
+        fieldProps: { allowClear: true },
       },
       {
         title: 'API 唯一标识',
@@ -232,10 +232,7 @@ function ApiManageList({ goto }) {
         }}
         toolBarRender={() => [
           <Button key="batch" loading={batching} onClick={onBatchUpdateTags}>
-            批量更新标签
-          </Button>,
-          <Button key="add" type="primary" onClick={() => goto('/api-platform/api-manage/details?type=add')}>
-            新建
+            批量更新画像标签
           </Button>,
         ]}
       />

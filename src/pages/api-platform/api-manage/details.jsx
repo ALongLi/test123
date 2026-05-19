@@ -1,57 +1,44 @@
-import { Button, Card, Form, Select, Space, Spin, message } from 'antd'
+import { Button, Card, Form, Space, Spin, TreeSelect, message } from 'antd'
 import React, { useEffect, useState } from 'react'
-import { ProForm, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { ProForm, ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import { useLocation } from 'react-router-dom'
 import { MyHocPage } from '@/components/BasePage'
 import {
-  batchUpdateApiTags,
+  apiTypeOptions,
+  layout,
+  mergeTagTreeData,
+  normalizeTagCodesList,
+  tagPathsForMerge,
+} from '@/pages/api-platform/api-manage/formShared'
+import {
+  batchAiAnalysis,
   createApiManagement,
-  flattenPortraitTagOptions,
   getApiManagementDetail,
-  getPortraitTagCatalog,
+  getTagTreeData,
+  mapTreeDataToTreeSelectNodes,
   updateApiManagement,
 } from '@/services/api-platform'
 
-const apiTypeOptions = [
-  { label: 'SOA', value: 'SOA' },
-  { label: 'REST', value: 'REST' },
-]
-
-const layout = {
-  labelCol: { span: 6 },
-  wrapperCol: { span: 14 },
-}
-
-function mergeTagOptions(catalogOpts, detail) {
-  const map = new Map()
-  catalogOpts.forEach((o) => map.set(o.value, o))
-  const codes = detail?.tagCodes || []
-  const paths = detail?.tagPaths || []
-  codes.forEach((code, i) => {
-    const key = String(code)
-    if (!map.has(key)) {
-      map.set(key, {
-        value: key,
-        label: paths[i] || key,
-      })
-    }
-  })
-  return [...map.values()]
-}
-
 function ApiManageDetails({ goto, query }) {
+  const location = useLocation()
+  const isViewMode =
+    location.pathname.includes('detailsView') || query?.mode === 'view'
+
   const [form] = Form.useForm()
   const { apiId: apiIdRaw, type } = query || {}
   const apiId = apiIdRaw ? decodeURIComponent(apiIdRaw) : ''
   const isAdd = type === 'add'
   const [loading, setLoading] = useState(!isAdd)
   const [saving, setSaving] = useState(false)
-  const [tagOptions, setTagOptions] = useState([])
+  const [tagTreeData, setTagTreeData] = useState([])
   const [recommendLoading, setRecommendLoading] = useState(false)
+  /** 仅查看模式：详情接口失败时为 false，用于短路渲染 */
+  const [detailOk, setDetailOk] = useState(isAdd || !isViewMode)
 
   const loadCatalog = async () => {
-    const res = await getPortraitTagCatalog()
-    if (res?.code === '0' && res.body != null) {
-      return flattenPortraitTagOptions(res.body)
+    const res = await getTagTreeData()
+    if (res?.code === '0' && res.body?.treeData?.length) {
+      return mapTreeDataToTreeSelectNodes(res.body.treeData)
     }
     return []
   }
@@ -59,33 +46,40 @@ function ApiManageDetails({ goto, query }) {
   const refreshDetail = async () => {
     if (!apiId) return
     setLoading(true)
-    const res = await getApiManagementDetail(apiId)
-    setLoading(false)
-    if (res?.code === '0' && res.body) {
-      form.setFieldsValue({
-        apiId: res.body.apiId,
-        appId: res.body.appId,
-        serviceCode: res.body.serviceCode,
-        serviceName: res.body.serviceName,
-        operationName: res.body.operationName,
-        method: res.body.method,
-        bu: res.body.bu,
-        apiType: res.body.apiType,
-        tagCodes: res.body.tagCodes || [],
-      })
-      const catalog = await loadCatalog()
-      setTagOptions(mergeTagOptions(catalog, res.body))
-    } else if (!isAdd) {
-      message.error(res?.message || '加载失败')
+    try {
+      const res = await getApiManagementDetail(apiId)
+      if (res?.code === '0' && res.body) {
+        const tc = normalizeTagCodesList(res.body.tagCodes || [])
+        const tp = tagPathsForMerge(tc, res.body.tagPaths)
+        const catalog = await loadCatalog()
+        setTagTreeData(mergeTagTreeData(catalog, { ...res.body, tagCodes: tc, tagPaths: tp }))
+        form.setFieldsValue({
+          apiId: res.body.apiId,
+          appId: res.body.appId,
+          serviceName: res.body.serviceName,
+          operationName: res.body.operationName,
+          method: res.body.method,
+          bu: res.body.bu,
+          apiType: String(res.body.apiType ?? '').toUpperCase() === 'REST' ? 'REST' : 'SOA',
+          remark: res.body.remark ?? '',
+          tagCodes: tc,
+        })
+        if (isViewMode) setDetailOk(true)
+      } else if (!isAdd) {
+        message.error(res?.message || '加载失败')
+      }
+    } finally {
+      setLoading(false)
     }
   }
 
   useEffect(() => {
     if (isAdd) {
       setLoading(false)
+      setDetailOk(true)
       ;(async () => {
         const catalog = await loadCatalog()
-        setTagOptions(mergeTagOptions(catalog, {}))
+        setTagTreeData(mergeTagTreeData(catalog, {}))
       })()
       return
     }
@@ -105,33 +99,64 @@ function ApiManageDetails({ goto, query }) {
     }
     setRecommendLoading(true)
     try {
-      const res = await batchUpdateApiTags({ apiIds: [id] })
-      if (res?.code === '0') {
-        message.success(typeof res.body === 'string' ? res.body : '已开始模型推荐打标，请稍后刷新')
-        setTimeout(() => {
-          if (!isAdd) {
-            refreshDetail()
-          }
-        }, 1500)
+      const res = await batchAiAnalysis({ apiIds: [id] })
+      const ok = res?.code === '0' || res?.success === true
+      if (!ok || res.body == null) {
+        message.error(res?.message || 'AI 分析失败')
+        return
       }
+      let row
+      if (Array.isArray(res.body)) {
+        const nid = String(id ?? '').trim()
+        row =
+          res.body.find((r) => String(r?.apiId ?? '').trim() === nid) ||
+          res.body[0]
+        if (!row) {
+          message.warning('未返回推荐结果')
+          return
+        }
+      } else {
+        row = res.body
+      }
+      if (row.error) {
+        message.error(row.error)
+        return
+      }
+      const codes = normalizeTagCodesList(row.aiTagCodes || row.tagCodes || [])
+      if (!codes.length) {
+        message.warning('未返回推荐标签')
+        return
+      }
+      const pathsForMerge = tagPathsForMerge(codes, row.tagPaths)
+      setTagTreeData((prev) =>
+        mergeTagTreeData(prev, {
+          tagCodes: codes,
+          tagPaths: pathsForMerge,
+        })
+      )
+      window.setTimeout(() => {
+        form.setFieldsValue({ tagCodes: codes })
+      }, 0)
+      message.success('已填入推荐画像标签，请确认后保存')
     } finally {
       setRecommendLoading(false)
     }
   }
 
   const onFinish = async (values) => {
+    if (isViewMode) return
     setSaving(true)
     try {
       const payload = {
         apiId: values.apiId,
         appId: values.appId,
-        serviceCode: values.serviceCode || '',
         serviceName: values.serviceName,
         operationName: values.operationName || '',
         method: values.method,
         bu: values.bu || '',
         apiType: values.apiType,
-        tagCodes: values.tagCodes || [],
+        remark: values.remark ?? '',
+        tagCodes: normalizeTagCodesList(values.tagCodes || []),
       }
       const res = isAdd
         ? await createApiManagement(payload)
@@ -145,7 +170,7 @@ function ApiManageDetails({ goto, query }) {
     }
   }
 
-  const title = isAdd ? '新建 API' : '编辑 API'
+  const cardTitle = isViewMode ? 'API 详情' : isAdd ? '新建 API' : '编辑 API'
 
   if (loading) {
     return (
@@ -155,21 +180,26 @@ function ApiManageDetails({ goto, query }) {
     )
   }
 
+  if (isViewMode && !detailOk) {
+    return null
+  }
+
   return (
     <div className="main-con">
       <ProForm
         form={form}
+        disabled={isViewMode}
         {...layout}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
         onFinish={onFinish}>
-        <Card title={title} style={{ marginBottom: 16 }}>
+        <Card title={cardTitle} style={{ marginBottom: 16 }}>
           <ProFormText
             name="apiId"
             label="API 唯一标识"
-            placeholder="请输入系统分配的唯一流水号"
-            disabled={!isAdd}
+            placeholder={isViewMode ? undefined : '请输入系统分配的唯一流水号'}
+            disabled={isViewMode || !isAdd}
             rules={[{ required: true, message: '请输入 API 唯一标识' }]}
           />
           <ProFormText
@@ -183,7 +213,11 @@ function ApiManageDetails({ goto, query }) {
             rules={[{ required: true, message: '请输入接口名' }]}
           />
           <ProFormText name="operationName" label="操作名称" />
-          <ProFormText name="method" label="请求方法" rules={[{ required: true, message: '请输入请求方法' }]} />
+          <ProFormText
+            name="method"
+            label="请求方法"
+            rules={[{ required: true, message: '请输入请求方法' }]}
+          />
           <ProFormText name="bu" label="接口所属 BU" />
           <ProFormSelect
             name="apiType"
@@ -191,49 +225,89 @@ function ApiManageDetails({ goto, query }) {
             options={apiTypeOptions}
             rules={[{ required: true, message: '请选择接口类型' }]}
           />
-          <ProFormText
-            name="serviceCode"
-            label="SOA 服务编码"
-            tooltip="非必填，数据抽样等服务依赖 serviceCode / operationName"
+          <ProFormTextArea
+            name="remark"
+            label="备注"
+            placeholder={isViewMode ? undefined : '请输入备注'}
+            fieldProps={{ rows: 4 }}
           />
         </Card>
 
         <Card title="画像信息">
-          <Form.Item
-            label="API 画像标签"
-            name="tagCodes"
-            rules={[{ required: true, message: '请选择画像标签' }]}>
-            <Space.Compact style={{ width: '100%', maxWidth: 720 }}>
-              <Select
-                mode="multiple"
-                allowClear
-                showSearch
-                optionFilterProp="label"
-                style={{ width: 'calc(100% - 100px)' }}
-                placeholder="请选择画像标签"
-                options={tagOptions}
-              />
-              <Button type="default" loading={recommendLoading} onClick={handleRecommend}>
-                模型推荐
-              </Button>
-            </Space.Compact>
+          <Form.Item label="API 画像标签" required>
+            {isViewMode ? (
+              <Form.Item
+                name="tagCodes"
+                noStyle
+                normalize={normalizeTagCodesList}
+                getValueProps={(value) => ({
+                  value: Array.isArray(value) && value.length ? value[0] : undefined,
+                })}
+                rules={[{ required: true, message: '请选择画像标签' }]}
+                getValueFromEvent={(v) => {
+                  if (v == null || v === '') return []
+                  return normalizeTagCodesList([v])
+                }}>
+                <TreeSelect
+                  treeData={tagTreeData}
+                  showSearch
+                  treeNodeLabelProp="fullPath"
+                  treeNodeFilterProp="fullPath"
+                  placeholder="请选择画像标签（单选）"
+                  style={{ width: '100%', maxWidth: 720 }}
+                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                />
+              </Form.Item>
+            ) : (
+              <Space.Compact style={{ width: '100%', maxWidth: 720 }}>
+                <Form.Item
+                  name="tagCodes"
+                  noStyle
+                  normalize={normalizeTagCodesList}
+                  getValueProps={(value) => ({
+                    value: Array.isArray(value) && value.length ? value[0] : undefined,
+                  })}
+                  rules={[{ required: true, message: '请选择画像标签' }]}
+                  getValueFromEvent={(v) => {
+                    if (v == null || v === '') return []
+                    return normalizeTagCodesList([v])
+                  }}>
+                  <TreeSelect
+                    treeData={tagTreeData}
+                    allowClear
+                    showSearch
+                    treeNodeLabelProp="fullPath"
+                    treeNodeFilterProp="fullPath"
+                    placeholder="请选择画像标签（单选）"
+                    style={{ width: 'calc(100% - 100px)' }}
+                    dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  />
+                </Form.Item>
+                <Button type="default" loading={recommendLoading} onClick={handleRecommend}>
+                  模型推荐
+                </Button>
+              </Space.Compact>
+            )}
           </Form.Item>
         </Card>
+      </ProForm>
 
-        <div className="details_footer" style={{ marginTop: 16 }}>
-          <Space size="large">
-            <Button type="primary" htmlType="submit" loading={saving}>
+      <div className="details_footer" style={{ marginTop: 16 }}>
+        <Space size="large">
+          {!isViewMode && (
+            <Button type="primary" loading={saving} onClick={() => form.submit()}>
               保存
             </Button>
-            <Button
-              onClick={() => {
-                goto('/api-platform/api-manage')
-              }}>
-              取消
-            </Button>
-          </Space>
-        </div>
-      </ProForm>
+          )}
+          <Button
+            type="default"
+            onClick={() => {
+              goto('/api-platform/api-manage')
+            }}>
+            返回列表
+          </Button>
+        </Space>
+      </div>
     </div>
   )
 }

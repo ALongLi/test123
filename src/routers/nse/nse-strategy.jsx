@@ -232,11 +232,17 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/api-platform/api-manage')),
           },
           {
+            path: 'api-platform/tag-library',
+            label: 'API 标签库',
+            role: ['P00000006'],
+            element: lazyLoad(() => import('@/pages/api-platform/tag-library')),
+          },
+          {
             path: 'api-platform/api-manage/detailsView',
             label: 'API 管理-查看',
             hidden: true,
             role: ['P00000006'],
-            element: lazyLoad(() => import('@/pages/api-platform/api-manage/detailsView')),
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage/details')),
           },
           {
             path: 'api-platform/api-manage/details',
