@@ -334,7 +334,8 @@ const Details = (props) => {
 
         <div className="details_footer">
           <Space size="large">
-            <ModalForm
+            {/* todo: 此版本先去掉这个功能 */}
+            {/* <ModalForm
               title="测试配置"
               trigger={<Button type="primary">测试</Button>}
               width={600}
@@ -380,7 +381,7 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请输入报文' }]}
                 fieldProps={{ rows: 10 }}
               />
-            </ModalForm>
+            </ModalForm> */}
             <Button type="primary" htmlType="submit">
               保存
             </Button>
