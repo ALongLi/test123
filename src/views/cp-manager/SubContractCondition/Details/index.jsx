@@ -95,9 +95,11 @@ const Details = (props) => {
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.ROUTE:
+        routeForm.resetFields()
         setVisible(true)
         break
       case NODE_TYPE.SUB_CONTRACT:
+        subContractForm.resetFields()
         setSubContractVisible(true)
         break
     }
@@ -456,30 +458,24 @@ const Details = (props) => {
         destroyOnClose
         onClose={onCloseDrawer}
         open={visible}
-        afterOpenChange={(open) => {
-          if (open) {
-            const RouteConditionInitial = getRouteConditionInitial()
-            if (RouteConditionInitial.conditions.length == 0) {
-              RouteConditionInitial.conditions.push({
-                field_type: 'STRING',
-                field_value: '',
-                id: 'A',
-                predicate: 'EQUAL',
-                values_type: 'FIXED',
-                values_value: '',
-              })
-            }
-            routeForm.setFieldsValue({
+      >
+        {visible && (
+          <Form
+            // key={currentNode.nodeId}
+            form={routeForm}
+            layout="horizontal"
+            initialValues={{
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
-              condition: RouteConditionInitial,
-              condition_condition: RouteConditionInitial.conditions ,
-              condition_expr: RouteConditionInitial.expr,
-            })
-          }
-        }}>
-        {visible && (
-          <Form form={routeForm} layout="horizontal">
+              condition: (() => {
+                const init = getRouteConditionInitial()
+                if (init.conditions.length === 0) {
+                  init.conditions.push({})
+                }
+                return init
+              })(),
+            }}
+          >
             <div className="font-bold mb10">基本信息</div>
             <Row gutter={16} className="borderBottom1">
               <Col span={12}>
