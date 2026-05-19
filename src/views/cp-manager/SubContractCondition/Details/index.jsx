@@ -49,7 +49,7 @@ const Details = (props) => {
       return
     }
     // 查询非禁用的契约
-    const res = await queryList({ epNos:[epNo], pageSize: 1000, status: 'NON_DISABLED' })
+    const res = await queryList({ epNos: [epNo], pageSize: 1000, status: 'NON_DISABLED' })
     if (res.code === '0') {
       setSubContractOptions(res.body.data || [])
     } else {
@@ -429,7 +429,7 @@ const Details = (props) => {
                 ))}
               </Select> */}
 
-                  <ReadonlyFieldWithActions
+              <ReadonlyFieldWithActions
                 options={subContractOptions.map((item) => ({
                   value: item.configNo,
                   label: item.configNo + '(' + item.desc + ')',
@@ -458,24 +458,31 @@ const Details = (props) => {
         destroyOnClose
         onClose={onCloseDrawer}
         open={visible}
-      >
-        {visible && (
-          <Form
-            // key={currentNode.nodeId}
-            form={routeForm}
-            layout="horizontal"
-            initialValues={{
+        afterOpenChange={(open) => {
+          if (open) {
+            const RouteConditionInitial = getRouteConditionInitial()
+            if (RouteConditionInitial.conditions.length == 0) {
+              RouteConditionInitial.conditions.push({
+                // field_type: 'STRING',
+                // field_value: '',
+                // id: 'A',
+                // predicate: 'EQUAL',
+                // values_type: 'FIXED',
+                // values_value: '',
+              })
+            }
+
+            routeForm.setFieldsValue({
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
-              condition: (() => {
-                const init = getRouteConditionInitial()
-                if (init.conditions.length === 0) {
-                  init.conditions.push({})
-                }
-                return init
-              })(),
-            }}
-          >
+              condition: RouteConditionInitial,
+              condition_condition: RouteConditionInitial.conditions,
+              condition_expr: RouteConditionInitial.expr,
+            })
+          }
+        }}>
+        {visible && (
+          <Form form={routeForm} layout="horizontal">
             <div className="font-bold mb10">基本信息</div>
             <Row gutter={16} className="borderBottom1">
               <Col span={12}>
