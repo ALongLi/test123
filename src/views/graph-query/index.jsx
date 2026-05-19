@@ -549,7 +549,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}`}
+              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}&region=${record.region}`}
               target="_blank"
               rel="noreferrer">
               查看

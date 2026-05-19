@@ -34,6 +34,7 @@ export default function GraphDataDetail(props) {
   const urlParams = new URLSearchParams(window.location.search)
   const configId = urlParams.get('configId')
   const clusterId = urlParams.get('clusterId')
+  const region = urlParams.get('region')
 
   // 配置 message 的 z-index，确保在全屏模式下也能显示
   useEffect(() => {
@@ -46,13 +47,13 @@ export default function GraphDataDetail(props) {
   }, [])
 
   useEffect(() => {
-    if (configId && clusterId) {
+    if (configId && clusterId && region) {
       fetchDetail()
       fetchLabelList()
     } else {
       message.error('缺少必要参数')
     }
-  }, [configId, clusterId, mockMode])
+  }, [configId, clusterId, region, mockMode])
 
   const buildMockBaseData = () => {
     const nodes = []
@@ -262,6 +263,7 @@ export default function GraphDataDetail(props) {
         const res = await getGraphDataDetail({
           configId,
           clusterId,
+          region,
         })
         if (res.code === '0') {
           setDetailData(res.body)
@@ -600,6 +602,7 @@ export default function GraphDataDetail(props) {
         try {
           const res = await deleteNode({
             configId,
+            region,
             vertexIds: [nodeValue], // 使用节点的 value 值
           })
           if (res.code === '0' || res.code === 0 || res.code === "000000") {
@@ -635,6 +638,7 @@ export default function GraphDataDetail(props) {
         try {
           const res = await deleteNodeSingle({
             configId,
+            region,
             vertexIds: [nodeValue], // 使用节点的 value 值
           })
           if (res.code === '0' || res.code === 0 || res.code === "000000") {
@@ -667,6 +671,7 @@ export default function GraphDataDetail(props) {
       
       const res = await markSample({
         configId,
+        region,
         groupVertexId: currentNodeValue,
         labelName: values.labels, // 多选标签
       })
@@ -712,6 +717,7 @@ export default function GraphDataDetail(props) {
       
       const res = await deleteSample({
         configId,
+        region,
         requests: [
           {
             groupVertexId: currentNodeValue,
