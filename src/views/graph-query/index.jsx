@@ -146,9 +146,20 @@ export default function Index(props) {
     headers: {
       ...window.cusReqHeads,
     },
+    data: () => {
+      const { configId, region } = importForm.getFieldsValue()
+      return {
+        configId,
+        region,
+      }
+    },
     beforeUpload: async (file) => {
       if (!batchConfigId) {
         message.error('图配置服务编号不可为空')
+        return false
+      }
+      if (!importForm.getFieldValue('region')) {
+        message.error('数据源不可为空')
         return false
       }
       const pattern = /^.*\.(?:xls|xlsx)$/i
