@@ -771,6 +771,7 @@ class List extends MyBasePage {
 
       const isLink = urlForLink.includes(ruleCartType)
       const linkUrl = getPublishUrl(ruleRootUrl, { ...item, ruleCartType, epNos }, isLink)
+      debugger
       data.push({
         ...item,
         key: 'histories_' + index,
