@@ -95,13 +95,25 @@ function sceneCodeFromSubjectDetail(item, rowFromBuild) {
 }
 
 function resolveSubjectNoForSceneRow(scene) {
-  if (scene?.subjectNo != null && String(scene.subjectNo).trim() !== '') {
-    return String(scene.subjectNo).trim()
-  }
   const sc = scene?.sceneCodes
   if (typeof sc === 'string' && String(sc).trim() !== '') return String(sc).trim()
   if (Array.isArray(sc) && sc.length) return String(sc[0]).trim()
+  if (scene?.subjectNo != null && String(scene.subjectNo).trim() !== '') {
+    return String(scene.subjectNo).trim()
+  }
   return ''
+}
+
+function syncSceneRowSubjectNo(form, listIndex, sceneCode) {
+  const list = form.getFieldValue('scenesGroupConfigures') || []
+  if (!list[listIndex]) return
+  const next = [...list]
+  const code =
+    sceneCode === undefined || sceneCode === null || sceneCode === ''
+      ? undefined
+      : String(sceneCode).trim()
+  next[listIndex] = { ...next[listIndex], subjectNo: code }
+  form.setFieldsValue({ scenesGroupConfigures: next })
 }
 
 function mergeSceneSelectOptions(selectedCodes, searchResults, labelByCode = {}) {
@@ -1125,6 +1137,13 @@ const Details = (props) => {
                                     return lab.includes(q) || val.includes(q)
                                   }}
                                   onSearch={(val) => debouncedSceneSearchRef.current?.(val)}
+                                  onChange={(value) => {
+                                    let code = value
+                                    if (code && typeof code === 'object' && 'value' in code) {
+                                      code = code.value
+                                    }
+                                    syncSceneRowSubjectNo(form, index, code)
+                                  }}
                                   onSelect={(selected, option) => {
                                     const raw =
                                       selected && typeof selected === 'object' && 'value' in selected
@@ -1141,6 +1160,7 @@ const Details = (props) => {
                                         prev[raw] === label ? prev : { ...prev, [raw]: label }
                                       )
                                     }
+                                    syncSceneRowSubjectNo(form, index, raw)
                                   }}
                                 />
                               </Form.Item>

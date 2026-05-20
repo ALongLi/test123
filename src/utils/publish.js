@@ -75,6 +75,8 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       linkUrl = `${getConfigInfosec(env)}/${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
     }
     return linkUrl
+  } else if (ruleCartType === 'EXPERIMENT_CONFIG') {
+    linkUrl = `${urlConfig.EXPERIMENT_CONFIG}?ruleNo=${ruleNo}&actionNo=${ruleNo}&ruleVersion=${ruleVersion}`
   } else if (
     [
       'FUNCTION',
