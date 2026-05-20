@@ -1,4 +1,5 @@
-import { Button, message } from 'antd'
+import { SyncOutlined } from '@ant-design/icons'
+import { Button, message, Tag, Typography } from 'antd'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { MyHocPage } from '@/components/BasePage'
@@ -85,10 +86,28 @@ function ApiManageList({ goto }) {
         title: 'API 唯一标识',
         dataIndex: 'apiId',
         hideInSearch: true,
-        width: 240,
-        copyable: true,
-        ellipsis: true,
+        width: 260,
         fixed: 'left',
+        ellipsis: false,
+        render: (_, record) => (
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              flexWrap: 'wrap',
+              maxWidth: '100%',
+            }}>
+            <Typography.Text copyable ellipsis={{ tooltip: record.apiId }} style={{ marginBottom: 0 }}>
+              {record.apiId}
+            </Typography.Text>
+            {record.updating ? (
+              <Tag icon={<SyncOutlined spin />} color="processing">
+                正在更新
+              </Tag>
+            ) : null}
+          </span>
+        ),
       },
       {
         title: 'appid',
@@ -194,6 +213,9 @@ function ApiManageList({ goto }) {
         scroll={{ x: 1800 }}
         rowSelection={{
           selectedRowKeys,
+          getCheckboxProps: (record) => ({
+            disabled: !!record.updating,
+          }),
           onChange: setSelectedRowKeys,
         }}
         tableAlertRender={false}
@@ -207,8 +229,16 @@ function ApiManageList({ goto }) {
           }
           const res = await apiManagementPage(body)
           if (res?.code === '0' && res.body) {
+            const data = res.body.rows || []
+            // 后端异步写库进行中时不可勾选；刷新列表后顺带移除此类已选项（仅当前分页内的行）
+            setSelectedRowKeys((prev) =>
+              prev.filter((id) => {
+                const hit = data.find((r) => r.apiId === id)
+                return !(hit && hit.updating)
+              })
+            )
             return {
-              data: res.body.rows || [],
+              data,
               success: true,
               total: res.body.totalResults ?? 0,
             }
