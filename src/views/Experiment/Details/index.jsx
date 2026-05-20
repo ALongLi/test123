@@ -86,36 +86,14 @@ function normalizeSceneCodesForForm(raw) {
   return out
 }
 
-/** 合并接口可能分散在不同字段的场景编码（与后端字段对齐） */
-function resolveSceneCodesForRow(item, configDetail, rowFromBuild) {
-  const cd = configDetail || {}
-  const merged = []
-  const seen = new Set()
-  const tryAdd = (raw) => {
-    normalizeSceneCodesForForm(raw).forEach((c) => {
-      if (c != null && !seen.has(c)) {
-        seen.add(c)
-        merged.push(c)
-      }
-    })
+function sceneCodeFromSubjectDetail(item, rowFromBuild) {
+  if (item.subjectNo != null && String(item.subjectNo).trim() !== '') {
+    return String(item.subjectNo).trim()
   }
-  tryAdd(item.sceneCodes)
-  tryAdd(item.sceneCodeList)
-  tryAdd(item.experimentSceneCodes)
-  tryAdd(cd.sceneCodes)
-  tryAdd(cd.sceneCodeList)
-  tryAdd(cd.experimentSceneCodes)
-  tryAdd(cd.scenes)
-  tryAdd(rowFromBuild.sceneCodes)
-  // 详情接口常在 subjectDetails 行上给 subjectNo，configDetail 内无 sceneCodes，实验主体配置需回退用主体编号展示
-  if (!merged.length && item.subjectNo != null && item.subjectNo !== '') {
-    tryAdd(item.subjectNo)
-  }
-  return merged
+  const fromConfig = normalizeSceneCodesForForm(rowFromBuild?.sceneCodes)
+  return fromConfig[0] ?? undefined
 }
 
-/** labelByCode：编码 -> 展示名称（选择后、搜索结果同步而来），避免选中后只显示 code */
-/** 提交时每一套配置必须有 subjectNo；详情回填在行上，新建行可用实验主体配置(sceneCodes) 作为主体编号 */
 function resolveSubjectNoForSceneRow(scene) {
   if (scene?.subjectNo != null && String(scene.subjectNo).trim() !== '') {
     return String(scene.subjectNo).trim()
@@ -186,34 +164,17 @@ function buildSceneFormRow(configBlock, isSync) {
   }
 }
 
-/** 与 DetailsView 一致：configInfos / subjectDetails / 顶层 configDetail */
 function buildScenesGroupConfiguresFromDetail(data) {
   const isSync = data?.mode === 'SYNC'
   if (Array.isArray(data?.scenesGroupConfigures) && data.scenesGroupConfigures.length > 0) {
-    return data.scenesGroupConfigures.map((row) => ({
-      subjectNo: row.subjectNo,
-      sceneCodes: normalizeSceneCodesForForm(row.sceneCodes),
-      addRuleNos: [...(row.addRuleNos || [])],
-      removeRuleNos: [...(row.removeRuleNos || [])],
-      deepRuleNos: [...(row.deepRuleNos || [])],
-    }))
-  }
-  if (data?.configInfos?.length) {
-    return data.configInfos.map((item) => {
-      const row = buildSceneFormRow(item.configInfo, isSync)
+    return data.scenesGroupConfigures.map((row) => {
+      const codes = normalizeSceneCodesForForm(row.sceneCodes ?? row.subjectNo)
       return {
-        ...row,
-        subjectNo: item.subjectNo,
-        sceneCodes: resolveSceneCodesForRow(
-          {
-            sceneCodes: item.sceneCodes ?? item.configInfo?.sceneCodes,
-            sceneCodeList: item.sceneCodeList ?? item.configInfo?.sceneCodeList,
-            experimentSceneCodes:
-              item.experimentSceneCodes ?? item.configInfo?.experimentSceneCodes,
-          },
-          item.configInfo,
-          row
-        ),
+        subjectNo: row.subjectNo,
+        sceneCodes: codes[0],
+        addRuleNos: [...(row.addRuleNos || [])],
+        removeRuleNos: [...(row.removeRuleNos || [])],
+        deepRuleNos: [...(row.deepRuleNos || [])],
       }
     })
   }
@@ -223,30 +184,9 @@ function buildScenesGroupConfiguresFromDetail(data) {
       return {
         ...row,
         subjectNo: item.subjectNo,
-        sceneCodes: resolveSceneCodesForRow(item, item.configDetail, row),
+        sceneCodes: sceneCodeFromSubjectDetail(item, row),
       }
     })
-  }
-  if (data?.configDetail) {
-    const row = buildSceneFormRow(data.configDetail, isSync)
-    const fallbackSubject =
-      (Array.isArray(data.subjectNos) && data.subjectNos[0]) ||
-      data.subjectDetails?.[0]?.subjectNo
-    return [
-      {
-        ...row,
-        subjectNo: fallbackSubject,
-        sceneCodes: resolveSceneCodesForRow(
-          {
-            sceneCodes: data.sceneCodes,
-            sceneCodeList: data.sceneCodeList,
-            experimentSceneCodes: data.experimentSceneCodes,
-          },
-          data.configDetail,
-          row
-        ),
-      },
-    ]
   }
   return []
 }
@@ -262,14 +202,8 @@ function mergeDetailRulesIntoOptions(prevOptions, data) {
     })
   }
   const configs = []
-  if (data?.configInfos?.length) {
-    data.configInfos.forEach((item) => item.configInfo && configs.push(item.configInfo))
-  }
   if (data?.subjectDetails?.length) {
     data.subjectDetails.forEach((item) => item.configDetail && configs.push(item.configDetail))
-  }
-  if (data?.configDetail && !data?.subjectDetails?.length && !data?.configInfos?.length) {
-    configs.push(data.configDetail)
   }
   configs.forEach((c) => {
     ;(c.addRules || []).forEach(addRule)
@@ -329,10 +263,10 @@ function findSceneIndexByExperimentSubjectCode(scenes, subjectCode) {
   return -1
 }
 
-function createSceneRowForExperimentSubject({ subjectCode, subjectName }) {
+function createSceneRowForExperimentSubject({ subjectCode }) {
   return {
     subjectNo: subjectCode,
-    sceneCodes: [subjectCode],
+    sceneCodes: subjectCode,
     addRuleNos: [],
     removeRuleNos: [],
     deepRuleNos: [],

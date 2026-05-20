@@ -20,7 +20,6 @@ function DetailsView({ goto, roles }) {
   const ruleVersion = searchParams.get('ruleVersion') || ''
 
   const [details, setDetails] = useState({})
-  const [ruleOptions, setRuleOptions] = useState([])
   const [experimentTypeList, setExperimentTypeList] = useState([])
   const andOrRef = useRef()
 
@@ -34,20 +33,6 @@ function DetailsView({ goto, roles }) {
     getExperimentDetail(param).then((res) => {
       if (res.code === '0') {
         setDetails(res.body)
-        const firstConfig =
-          res.body.configInfos?.[0]?.configInfo ||
-          res.body.subjectDetails?.[0]?.configDetail
-        if (firstConfig) {
-          const allRules = [
-            ...(firstConfig.addRuleNos || []).map((no) => ({ ruleNo: no, execType: 'INCREMENT' })),
-            ...(firstConfig.removeRuleNos || []).map((no) => ({ ruleNo: no, execType: 'SKIP' })),
-            ...(firstConfig.deepRuleNos || []).map((no) => ({ ruleNo: no })),
-            ...(firstConfig.addRules || []).map((r) => ({ ...r, execType: 'INCREMENT' })),
-            ...(firstConfig.removeRules || []).map((r) => ({ ...r, execType: 'SKIP' })),
-            ...(firstConfig.deepRules || []).map((r) => ({ ...r })),
-          ]
-          setRuleOptions(allRules)
-        }
       }
     })
   }, [experimentNo, ruleVersion])
@@ -122,42 +107,14 @@ function DetailsView({ goto, roles }) {
     return deepRuleNos.map((no) => ({ ruleNo: no }))
   }
 
-  // configInfos（保存结构）/ subjectDetails（详情接口）/ 顶层 configDetail 兼容
-  const scenesData = (() => {
-    if (details.configInfos?.length) {
-      return details.configInfos.map((item, index) => ({
+  const scenesData = details.subjectDetails?.length
+    ? details.subjectDetails.map((item, index) => ({
         sceneIndex: index,
-        sceneName: `场景 ${index + 1}`,
-        configInfo: item.configInfo,
-        sceneCodes: item.configInfo?.sceneCodes ?? item.sceneCodes ?? [],
+        sceneName: item.subjectNo || '-',
+        configInfo: item.configDetail || {},
+        referenceVersion: item.referenceVersion,
       }))
-    }
-    if (details.subjectDetails?.length) {
-      return details.subjectDetails.map((item, index) => {
-        const fromFields = item.sceneCodes ?? item.configDetail?.sceneCodes
-        const arr = Array.isArray(fromFields) ? fromFields : []
-        const sceneCodes =
-          arr.length > 0 ? arr : item.subjectNo ? [item.subjectNo] : []
-        return {
-          sceneIndex: index,
-          sceneName: item.subjectNo || '-',
-          configInfo: item.configDetail || {},
-          sceneCodes,
-        }
-      })
-    }
-    if (details.configDetail) {
-      return [
-        {
-          sceneIndex: 0,
-          sceneName: '场景 1',
-          configInfo: details.configDetail,
-          sceneCodes: details.configDetail.sceneCodes ?? [],
-        },
-      ]
-    }
-    return []
-  })()
+    : []
 
   return (
     <>
@@ -222,13 +179,7 @@ function DetailsView({ goto, roles }) {
 
       <Card title="配置信息">
         {scenesData.length > 0 &&
-             scenesData.map((scene, index) => {
-              const codes = scene.sceneCodes ?? []
-              const renderSceneLabel = (c) =>
-                typeof c === 'object' && c !== null
-                  ? c.sceneDesc ?? c.name ?? c.sceneCode ?? c.code ?? '-'
-                  : c ?? '-'
-              return (
+             scenesData.map((scene, index) => (
                 <>
                   <Row gutter={[8, 8]} style={{ marginBottom: 16, marginTop: index > 0 ? 16 : 0 }}>
                     <Col span={24} style={{ display: 'flex', alignItems: 'center' }}>
@@ -248,6 +199,17 @@ function DetailsView({ goto, roles }) {
                         </Tag>
                       ) : (
                         <span style={{ color: 'rgba(0,0,0,.45)', lineHeight: '32px' }}>-</span>
+                      )}
+                      {details.mode === 'SYNC' && (
+                        <Button type="link" onClick={() => {
+                          if (scene.referenceVersion) {
+                            window.open(`/strategy-manage/rule-depths/detailsView?ruleNo=${scene.sceneName}&actionNo=${scene.sceneName}&ruleVersion=${scene.referenceVersion}`)
+                          } else {
+                            message.warning('参照版本缺失')
+                          }
+                        }}>
+                          查看参照配置
+                        </Button>
                       )}
                     </Col>
                   </Row>
@@ -272,8 +234,7 @@ function DetailsView({ goto, roles }) {
                     </Panel>
                   </Collapse>
                 </>
-              )
-            })}
+            ))}
       </Card>
 
       <CommonHistoryList

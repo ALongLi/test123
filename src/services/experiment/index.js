@@ -8,6 +8,7 @@ export async function getExperimentTypeList() {
   const res = await request({
     url: 'common/expHistoryType',
     method: 'GET',
+    showMsg: true,
   })
   if (res.code === '0') {
     return res.body || []
@@ -97,6 +98,7 @@ export async function getExperimentDetail(param) {
     url: 'experimentConfig/detail',
     method: 'GET',
     param,
+    showMsg: true,
   })
 }
 
@@ -105,6 +107,7 @@ export async function fuzzySearchSubject(param) {
     url: 'experimentConfig/fuzzySubject',
     method: 'GET',
     param,
+    showMsg: true,
   })
 }
 
@@ -113,5 +116,6 @@ export async function getSceneList(param) {
     url: 'experimentConfig/fuzzySubject',
     method: 'GET',
     param,
+    showMsg: true,
   })
 }
