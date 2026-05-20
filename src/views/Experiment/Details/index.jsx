@@ -307,6 +307,22 @@ const Details = (props) => {
   const [sceneCodeLabels, setSceneCodeLabels] = useState({})
   const [currentSceneIndex, setCurrentSceneIndex] = useState(null)
 
+  const resetBatchModalState = () => {
+    setSyncMode('increment')
+    setSyncText('')
+    setSyncBatchError('')
+    setAsyncMode('add')
+    setAsyncText('')
+    setAsyncBatchError('')
+    setBatchFromCard(false)
+    setCurrentSceneIndex(null)
+  }
+
+  const closeBatchModal = () => {
+    setBatchVisible(false)
+    resetBatchModalState()
+  }
+
   useEffect(() => {
     queryEnableDeepRuleByDomain().then((res) => {
       if (res.code === '0') {
@@ -517,9 +533,7 @@ const Details = (props) => {
         }
       }
       form.setFieldsValue({ scenesGroupConfigures: working })
-      setSyncText('')
-      setBatchVisible(false)
-      setBatchFromCard(false)
+      closeBatchModal()
       return
     }
 
@@ -572,8 +586,7 @@ const Details = (props) => {
         }
       }
       form.setFieldsValue({ scenesGroupConfigures: updatedScenes })
-      setSyncText('')
-      setBatchVisible(false)
+      closeBatchModal()
     } else {
       setSyncBatchError('未选择实验配置')
       return Promise.reject()
@@ -665,9 +678,7 @@ const Details = (props) => {
         }
       }
       form.setFieldsValue({ scenesGroupConfigures: working })
-      setAsyncText('')
-      setBatchVisible(false)
-      setBatchFromCard(false)
+      closeBatchModal()
       return
     }
 
@@ -720,8 +731,7 @@ const Details = (props) => {
         form.setFieldsValue({ scenesGroupConfigures: updatedScenes })
       }
 
-      setAsyncText('')
-      setBatchVisible(false)
+      closeBatchModal()
     } else {
       setAsyncBatchError('未选择实验配置')
       return Promise.reject()
@@ -1236,15 +1246,9 @@ const Details = (props) => {
           title="批量操作"
           open={batchVisible}
           onOk={() => (syncWithOnline === 'YES' ? handleSyncBatch() : handleAsyncBatch())}
-          onCancel={() => {
-            setBatchVisible(false)
-            setBatchFromCard(false)
-            setSyncMode('increment')
-            setSyncText('')
-            setSyncBatchError('')
-            setAsyncBatchError('')
-            setCurrentSceneIndex(null)
-          }}
+          onCancel={closeBatchModal}
+          afterClose={resetBatchModalState}
+          destroyOnClose
           okText="确定"
           cancelText="取消"
           width={560}>
