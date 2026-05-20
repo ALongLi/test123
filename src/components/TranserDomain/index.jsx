@@ -3,7 +3,6 @@ const CheckboxGroup = Checkbox.Group
 import React, { useState, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import './index.scss'
-import './index.ctc.css'
 
 export default function Index(props) {
   const { okText, cancelText, type, isModalOpen = false, handleOk, handleCancel } = props
@@ -71,10 +70,10 @@ export default function Index(props) {
   }
   return (
     <Modal width={'50%'} title="风险域信息" open={isModalOpen} onOk={onOk} onCancel={handleCancel}>
-      <div className="fwb fs20 tac">选择需要迁移的风险域</div>
-      <div className="df">
-        <div className="fwb">
-          <span className="cd67878">*</span>风险域：
+      <div className="font-bold font-size-20 text-center">选择需要迁移的风险域</div>
+      <div className="flex">
+        <div className="font-bold">
+          <span className="c-#d67878">*</span>风险域：
         </div>
         <div>
           {teamRiskDomainSelect?.map((item) => {
@@ -82,7 +81,7 @@ export default function Index(props) {
               return null
             }
             return (
-              <div className="df mb20" key={item.teamName}>
+              <div className="flex mb20" key={item.teamName}>
                 <div className="w100">{item.teamName}：</div>
                 <div>
                   <Radio.Group onChange={(e) => onRadioChange(e)} value={radioValue}>
@@ -104,7 +103,7 @@ export default function Index(props) {
 
           {/* {userInfo.authDomainTree?.map((item) => {
             return (
-              <div className="df mb20">
+              <div className="flex mb20">
                 <div className="w100">{item.title}：</div>
                 <div>
                   <Radio.Group onChange={(e) => onRadioChange(e, item.code)} value={radioValue}>
@@ -130,8 +129,8 @@ export default function Index(props) {
         </Checkbox>
       )}
       {type == 'fastRule' && (
-        <div className="df aic">
-          <span className="mr10 fwb">复制规则命名后缀：</span>
+        <div className="flex items-center">
+          <span className="mr10 font-bold">复制规则命名后缀：</span>
           <Input
             value={suffixVal}
             style={{ width: '50%' }}

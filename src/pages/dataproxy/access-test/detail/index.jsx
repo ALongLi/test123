@@ -12,11 +12,11 @@ import ProForm, {
 
 import { withNavigation } from '@/components/BasePage'
 import { CodeEditor } from '@/components/CodeEditor'
-import { saveAccessGroup } from '@/services/userGroup'
+import CommonHistoryList from '@/pages/dataproxy/access-test/CommonHistoryList'
+import { getConfigDetail, saveConfig } from '@/services/dataproxy'
+import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
-import { getConfig, getConfigDetail, saveConfig } from '@/services/dataproxy'
-import { useAsyncEffect } from 'ahooks'
 
 const layout = {
   labelCol: {
@@ -24,14 +24,6 @@ const layout = {
   },
   wrapperCol: {
     span: 10,
-  },
-}
-const customLayout = {
-  labelCol: {
-    span: 3,
-  },
-  wrapperCol: {
-    span: 20,
   },
 }
 
@@ -48,7 +40,7 @@ function Detail({ goto, query }) {
 
   useAsyncEffect(async () => {
     if (ruleNo) {
-      let { body } = await getConfigDetail(ruleNo)
+      let { body } = await getConfigDetail(ruleNo, ruleVersion)
       setDetails({
         ...body,
       })
@@ -76,7 +68,7 @@ function Detail({ goto, query }) {
 
     if (res.code === '0') {
       message.success('保存成功')
-      // goto('/accessManage/accessGroup')
+      goto('/dataproxy/access/test')
     }
   }
 
@@ -86,6 +78,7 @@ function Detail({ goto, query }) {
         form={form}
         formRef={formRef}
         {...layout}
+        readonly={type === 'view'}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
@@ -138,6 +131,7 @@ function Detail({ goto, query }) {
                 label="服务名称"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
+                disabled={type === 'edit'}
               />
             </Col>
             <Col span={24}>
@@ -147,7 +141,7 @@ function Detail({ goto, query }) {
               <ProFormSwitch name="isCharged" label="计费标识" />
             </Col>
             <Col span={24}>
-              <ProFormTextArea name="comments" label="备注" placeholder="请输入" />
+              <ProFormTextArea name="remark" label="备注" placeholder="请输入" />
             </Col>
           </Row>
         </Card>
@@ -227,11 +221,11 @@ function Detail({ goto, query }) {
                           options={[
                             {
                               label: 'json',
-                              value: 'json',
+                              value: 'JSON',
                             },
                             {
                               label: 'form-data',
-                              value: 'form-data',
+                              value: 'FORM',
                             },
                           ]}
                         />
@@ -257,6 +251,7 @@ function Detail({ goto, query }) {
                   // side={{ dataSource: dataSource, width: 404,showTags:[false, false, false, false, false] }}
                   // originalScript={details?.scriptContent}
                   historyType="BACKSTOP_RULE"
+                  showAICompletionButton={false}
                   ruleNo={details?.ruleNo}
                   showFooter={false}></CodeEditor>
               </ProForm.Item>
@@ -275,18 +270,43 @@ function Detail({ goto, query }) {
                   side={false}
                   // side={{ dataSource: dataSource, width: 404,showTags:[false, false, false, false, false] }}
                   // originalScript={details?.scriptContent}
+                  showAICompletionButton={false}
                   historyType="BACKSTOP_RULE"
                   ruleNo={details?.ruleNo}
                   showFooter={false}></CodeEditor>
               </ProForm.Item>
             </Col>
+
+            {type == 'edit' && (
+              <Col span={24}>
+                <ProFormTextArea
+                  label="变更描述:"
+                  name="comment"
+                  placeholder="请输入变更描述"
+                  rules={[{ required: true, message: '请输入变更描述' }]}
+                  rows={4}
+                  maxLength={256}
+                />
+              </Col>
+            )}
           </Row>
         </Card>
+
+        {type == 'view' && (
+          <>
+            <CommonHistoryList ruleNo={ruleNo} editAuth={true} />
+          </>
+        )}
         <div className="details_footer">
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
-              保存
-            </Button>
+            {type !== 'view' && (
+              <>
+                <Button type="primary" htmlType="submit">
+                  保存
+                </Button>
+              </>
+            )}
+
             <Button
               onClick={() => {
                 goto('/dataproxy/access/test')

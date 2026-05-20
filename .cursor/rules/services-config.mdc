@@ -1,0 +1,18 @@
+---
+description: 请求与配置封装约定
+globs: 'src/services/**/*.js,src/config/**/*.js'
+alwaysApply: false
+---
+
+# 请求与配置约定
+
+## 请求封装
+
+- 业务侧统一使用 `src/services/request.jsx` 的 axios 实例或从 `@/config/request.js` re-export 的 `get`、`post`、`requestNSE`、`getRequest`、`postRequest` 等。
+- 请求配置常用字段：method、url、data/params/param、loading、customHead、urlType 等；拦截器会处理租户/风险域等 header 与错误提示。
+- 不要在本项目内新建全局 axios 实例或重复封装通用请求逻辑，优先在现有 request 上扩展或传参。
+
+## 配置
+
+- 接口域名/环境：`@/config/serviceUrl`（如 getFetchUrl）、`@/utils/env`（getEnv）。
+- 业务配置：`src/config/` 下按功能拆分（如 serviceUrl.js、common.js、strategyManager.js）；qconfig 相关在 `src/config/qconfig/`。

@@ -117,40 +117,41 @@ function Comparison(props) {
 
 
     useEffect(() => {
+        if(!epNo) return
         const getEnum = async () => {
             const res = await decisionConsistencyEnum({epNo})
             if (res.code === '0') {
-                const nseSGPTable = res.body.nseSGPTable.map((item) => {
+                const nseSGPTable = res.body.nseSGPTable?.map((item) => {
                     return {
                         label: item,
                         value: item
                     }
-                })
-                const nseSHATable = res.body.nseSHATable.map((item) => {
+                })||[]
+                const nseSHATable = res.body.nseSHATable?.map((item) => {
                     return {
                         label: item,
                         value: item
                     }
-                })
-                const offlineTable = res.body.offlineTable.map((item) => {
+                })||[]
+                const offlineTable = res.body.offlineTable?.map((item) => {
                     return {
                         label: item,
                         value: item
                     }
-                })
-                const oldTable = res.body.oldTable.map((item) => {
+                })||[]
+                const oldTable = res.body.oldTable?.map((item) => {
                     return {
                         label: item,
                         value: item
                     }
-                })
+                }) ||[]
                 setEnumList({ ...res.body, nseSGPTable, nseSHATable, offlineTable, oldTable })
             }
         }
 
 
         getEnum()
-    }, [])
+    }, [epNo])
     useEffect(() => {
         if (enumList.length == 0 || decisionCompareList.length == 0) return
         decisionCompareList.forEach(async (row, index) => {

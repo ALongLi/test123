@@ -1,69 +1,88 @@
-<html>
-
-<body>
-    <div id="mian_div">
-        <li id="time_li">time</li>
-        <li>geekbang</li>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div
+      id="drag-container"
+      style="position: absolute; width: 300px; height: 200px; border: 1px solid #000"
+    >
+      <iframe
+        id="draggable-iframe"
+        src="http://nse.risk.ctripcorp.com/"
+        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none"
+      ></iframe>
+      <!-- 拖拽手柄区域 - 在容器顶部居中，宽度一半，透明 -->
+      <div
+        id="drag-handle"
+        style="
+          position: absolute;
+          top: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 50%;
+          height: 30px;
+          cursor: move;
+          user-select: none;
+          z-index: 10;
+        "
+      ></div>
     </div>
+  </body>
 
-    <p id="demo">强制布局demo</p>
-    <button onclick="foo()">添加新元素111</button>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var dragContainer = document.getElementById('drag-container')
+      var dragHandle = document.getElementById('drag-handle')
+      var isDragging = false
+      var startX, startY, containerX, containerY
 
-    <script>
-        // function foo() {
-        //     let main_div = document.getElementById("mian_div")
-        //     let new_node = document.createElement("li")
-        //     let textnode = document.createTextNode("time.geekbang")
-        //     new_node.appendChild(textnode);
-        //     document.getElementById("mian_div").appendChild(new_node);
-        //     //由于要获取到offsetHeight，
-        //     //但是此时的offsetHeight还是老的数据，
-        //     //所以需要立即执行布局操作
-        //     console.log(main_div.offsetHeight)
-        // }
+      // 鼠标按下事件 - 只在拖拽手柄上触发
+      dragHandle.addEventListener('mousedown', function (e) {
+        isDragging = true
+        startX = e.clientX
+        startY = e.clientY
 
-        function foo() {
-            let time_li = document.getElementById("time_li")
-            for (let i = 0; i < 100; i++) {
-                let main_div = document.getElementById("mian_div")
-                let new_node = document.createElement("li")
-                let textnode = document.createTextNode("time.geekbang")
-                new_node.appendChild(textnode);
-                 new_node.offsetHeight = time_li.offsetHeight;
-                document.getElementById("mian_div").appendChild(new_node);
-            }
+        // 获取容器当前的位置
+        var rect = dragContainer.getBoundingClientRect()
+        containerX = rect.left
+        containerY = rect.top
+
+        // 防止选中文本
+        e.preventDefault()
+      })
+
+      // 鼠标移动事件
+      function handleMouseMove(e) {
+        if (isDragging) {
+          // 计算鼠标移动的距离
+          var dx = e.clientX - startX
+          var dy = e.clientY - startY
+
+          // 更新容器的位置
+          dragContainer.style.left = containerX + dx + 'px'
+          dragContainer.style.top = containerY + dy + 'px'
+          e.preventDefault()
         }
+      }
 
-        // foo()
-        // function foo(){
-        //     console.log('1111')
-        // }
-        // function Bromise(executor) {
-        //     var onResolve_ = null
-        //     var onReject_ = null
-        //     //模拟实现resolve和then，暂不支持rejcet
-        //     this.then = function (onResolve, onReject) {
-        //         onResolve_ = onResolve
-        //     };
-        //     function resolve(value) {
-        //         setTimeout(() => {
-        //             onResolve_(value)
-        //         }, 0)
-        //     }
-        //     executor(resolve, null);
-        // }
-        // function executor(resolve, reject) {
-        //     resolve(100)
-        // }
-        // //将Promise改成我们自己的Bromsie
-        // let demo = new Bromise(executor)
+      // 鼠标释放事件
+      function handleMouseUp(e) {
+        isDragging = false
+      }
 
-        // function onResolve(value) {
-        //     console.log(value)
-        // }
-        // demo.then(onResolve)
+      // 在 document 上监听移动和释放事件
+      document.addEventListener('mousemove', handleMouseMove)
+      document.addEventListener('mouseup', handleMouseUp)
+      window.addEventListener('mouseup', handleMouseUp)
 
-    </script>
-</body>
-
+      // 防止拖拽时选中文本
+      dragHandle.addEventListener('selectstart', function (e) {
+        e.preventDefault()
+      })
+    })
+  </script>
 </html>

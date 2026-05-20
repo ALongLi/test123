@@ -14,7 +14,6 @@ import { getInitConditions, formItemLayout, onFinish } from './service'
 import { initValue } from '@/components/Expression/service'
 
 import './index.scss'
-import './index.ctc.css'
 
 @MyHocPage
 export default class More extends MyBasePage {
@@ -75,7 +74,7 @@ export default class More extends MyBasePage {
     return (
       <div>
         {/* <span className="c697882 fs22 mb20">接入点配置</span> */}
-        <div className="p24 bgcfff search">
+        <div className="p24 bg-#fff search">
           <Spin spinning={loading}>
             <Form
               name="advanced_search"

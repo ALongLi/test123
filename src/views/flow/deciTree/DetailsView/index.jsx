@@ -32,7 +32,6 @@ import {
 import { cloneDeep } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-import './index.ctc.css'
 import styles from './index.module.scss'
 import './index.scss'
 const { Option } = Select
@@ -244,7 +243,7 @@ function DetailsView(props) {
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
-          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.message.join('\n\r')}</div>,
         })
         return
       }
@@ -370,7 +369,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={styles.borderBottom1}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -386,7 +385,7 @@ function DetailsView(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
@@ -397,7 +396,7 @@ function DetailsView(props) {
               attrFeature={attrFeature}
             />
           </Col>
-          <div className="jcfe mt10 df">
+          <div className="justify-end mt10 flex">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -422,7 +421,7 @@ function DetailsView(props) {
             ...currentNode.data.busiData,
             pushActionCodes: currentNode.data.busiData?.pushActionCodes || undefined,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Col span={24}>
             <Form.Item name="name" label="节点名称" {...customLayout}>
               <Input readOnly placeholder="节点名称自动生成" />
@@ -438,7 +437,7 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <Form.Item
               {...customLayout}
@@ -523,7 +522,7 @@ function DetailsView(props) {
             </>
           )}
 
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>

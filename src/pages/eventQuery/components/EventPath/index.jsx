@@ -19,7 +19,7 @@ import {
 import React, { useEffect, useState } from 'react'
 import { isCanOption } from '@/utils/member'
 import FastRule from '../FastRule'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 
 // DF: '决策流',
@@ -421,7 +421,7 @@ export default function Index(props) {
     const dom = selectornode.flowSelectorNodeResults.map((item, index) => {
       if (item.nodeId.match('RO')) {
         return (
-          <div className="mr25 df aic selectBoder p10 fl bgc1" key={item.nodeId}>
+          <div className="mr25 flex items-center selectBoder p10 float-left bgc1" key={item.nodeId}>
             <span>{item.nodeDesc + ' '}</span>
             {renderBadgeTimeUsage(item)}
             <a
@@ -447,7 +447,7 @@ export default function Index(props) {
         )
       } else if (item.nodeId.match('RT')) {
         return (
-          <div className="mr25 df aic selectBoder p10 fl bgc5" key={item.nodeId}>
+          <div className="mr25 flex items-center selectBoder p10 float-left bgc5" key={item.nodeId}>
             <span>{item.nodeDesc + ' '}</span>
             {renderBadgeTimeUsage(item)}
             <Popover
@@ -464,7 +464,9 @@ export default function Index(props) {
         )
       } else {
         return (
-          <div className="mr25 df aic selectBoder p10 fl maindeciflownode_color" key={item.nodeId}>
+          <div
+            className="mr25 flex items-center selectBoder p10 float-left maindeciflownode_color"
+            key={item.nodeId}>
             <span
               style={{ color: 'blue', cursor: 'pointer', fontWeight: '600' }}
               onClick={() => {
@@ -503,7 +505,7 @@ export default function Index(props) {
         <div className="flowwrapper">
           <Tag color="#108ee9">选择器</Tag>
         </div>
-        <div className="df aic">
+        <div className="flex items-center">
           <a
             className="pl8 pt6 pb10"
             style={{ color: 'blue', cursor: 'pointer', fontWeight: '600' }}
@@ -535,7 +537,7 @@ export default function Index(props) {
             <InfoCircleOutlined twoToneColor="#0049b0" className="infocircleout_css" />
           </Popover>
         </div>
-        <div className="df jcc">{dom}</div>
+        <div className="flex justify-center">{dom}</div>
       </div>
     )
   }
@@ -561,7 +563,7 @@ export default function Index(props) {
       return (
         <div className="mb15 pb10 selectBoder bgcwhite2" key={item.nodeId}>
           {renderwrapper(item)}
-          <div className="df aic ">
+          <div className="flex items-center ">
             <span className="pl8 pt6 pb10">{item.nodeDesc + ' '}</span>
             {renderOuterBadge(item)}
             <Popover
@@ -589,7 +591,7 @@ export default function Index(props) {
     const dom = item.map((treeitem, index) => {
       return (
         <div className="pb8 selectBoder treecolor treenode_margin" key={treeitem.flowId}>
-          <div className="df aic">
+          <div className="flex items-center">
             <a
               className="pl8 pt6 pb10"
               style={{ color: 'blue', cursor: 'pointer', fontWeight: '600' }}
@@ -627,7 +629,9 @@ export default function Index(props) {
               <InfoCircleOutlined twoToneColor="#0049b0" className="infocircleout_css" />
             </Popover>
           </div>
-          <div className="df jcc">{renderRouteNode(treeitem, domain, executeEngine)}</div>
+          <div className="flex justify-center">
+            {renderRouteNode(treeitem, domain, executeEngine)}
+          </div>
         </div>
       )
     })
@@ -638,7 +642,7 @@ export default function Index(props) {
     const dom = item.identificationFlowNodeList.map((item, index) => {
       if (item.nodeId.match('RO')) {
         return (
-          <div className="m10 df aic p10 selectBoder fl bgc1 " key={item.nodeId}>
+          <div className="m10 flex items-center p10 selectBoder float-left bgc1 " key={item.nodeId}>
             <span className=".desc " href={'#' + item.nodeDesc + domain}>
               {item.nodeDesc + ' '}
             </span>
@@ -666,7 +670,7 @@ export default function Index(props) {
         )
       } else if (item.nodeId.match('DI')) {
         return (
-          <div className="m10 df aic p10 selectBoder fl bgc3" key={item.nodeId}>
+          <div className="m10 flex items-center p10 selectBoder float-left bgc3" key={item.nodeId}>
             <span href={'#' + item.nodeDesc + domain}>{item.nodeDesc + ' '}</span>
             {renderBadge(item)}
             <a
@@ -692,7 +696,7 @@ export default function Index(props) {
         )
       } else if (item.nodeId.match('DE')) {
         return (
-          <div className="m10 df aic p10 selectBoder fl bgc4" key={item.nodeId}>
+          <div className="m10 flex items-center p10 selectBoder float-left bgc4" key={item.nodeId}>
             <span href={'#' + item.nodeDesc + domain}>{item.nodeDesc + ' '}</span>
             {renderBadge(item)}
             {renderRiskLevel(item)}
@@ -720,7 +724,7 @@ export default function Index(props) {
         )
       } else if (item.nodeId.match('RT')) {
         return (
-          <div className="m10 df aic p10 selectBoder fl bgc5" key={item.nodeId}>
+          <div className="m10 flex items-center p10 selectBoder float-left bgc5" key={item.nodeId}>
             <span href={'#' + item.nodeDesc + domain}>{item.nodeDesc + ' '}</span>
             {renderBadge(item)}
             <Popover
@@ -738,7 +742,7 @@ export default function Index(props) {
       } else {
         //RuleSet
         return (
-          <div className="m10 df aic p10 selectBoder fl bgc2" key={item.nodeId}>
+          <div className="m10 flex items-center p10 selectBoder float-left bgc2" key={item.nodeId}>
             <span
               style={{ color: 'blue', cursor: 'pointer', fontWeight: '600' }}
               onClick={() => {

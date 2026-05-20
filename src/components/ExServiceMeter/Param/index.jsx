@@ -12,7 +12,7 @@ import { getRequest } from '@/config/request'
 import { isShow, onInputValueChange } from './service'
 
 import './index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import { cloneDeep } from 'lodash-es'
@@ -245,7 +245,7 @@ export const Param = (props) => {
             defaultValue={value ? value.fixValues : ''}
             onChange={(e) => onInputValueChange(e.target.value, 'fixValues', value, onChange)}
           />
-          <span className="ml1 cFF0000">（输入多个请用空格分隔）</span>
+          <span className="ml-1px c-#FF0000">（输入多个请用空格分隔）</span>
         </>
       )}
       <div className="dynamic-operate-button ">

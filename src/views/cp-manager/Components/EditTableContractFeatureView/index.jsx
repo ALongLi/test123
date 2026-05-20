@@ -13,7 +13,6 @@ import { getAllRiskDomains } from '@/services/common'
 
 // import { useSetState } from 'ahooks'
 import './index.scss'
-import './index.ctc.css'
 
 const { Option } = Select
 
@@ -94,7 +93,7 @@ const EditTableView = (props) => {
       title: title,
       dataIndex: dataIndex,
       render: (_, row) => {
-        return row[dataIndex] == true ? <span className="fwb">true</span> : <span>false</span>
+        return row[dataIndex] == true ? <span className="font-bold">true</span> : <span>false</span>
       },
       valueType: 'switch',
       width: 100,

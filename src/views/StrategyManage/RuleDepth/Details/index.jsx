@@ -35,7 +35,7 @@ import { cloneDeep, debounce } from 'lodash-es'
 import { connect } from 'react-redux'
 import { replaceAndOrSubmit } from '../../RuleSpeed/Details'
 import { actionsToParams, paramsToActions } from '../../utils'
-import './index.ctc.css'
+// import './index.ctc.css'
 import styles from './index.module.scss'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
@@ -228,7 +228,7 @@ const Details = (props) => {
         Modal.warning({
           title: '缺少列数据',
           width: '500px',
-          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+          content: <span className="whitespace-break-spaces">{errTitle.join('\n\r')}</span>,
         })
         return
       }

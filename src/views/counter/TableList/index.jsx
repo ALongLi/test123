@@ -11,7 +11,6 @@ import CommonStatus from '@/components/CommonStatus'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import './index.scss'
-import './index.ctc.css'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
 export const getEnumMap = (enumMap = []) => {

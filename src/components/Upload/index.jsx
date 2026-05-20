@@ -5,7 +5,6 @@ import { UploadOutlined } from '@ant-design/icons'
 import { InfoView } from '@/components/Confirm'
 
 import './index.less'
-import './index.ctc.css'
 
 /**
  * @description
@@ -95,7 +94,7 @@ export const UploadFile = (props) => {
           {msgList &&
             msgList.map((msg) => (
               <>
-                <span className="ml10 fs14 fwn mb5">{msg}</span>
+                <span className="ml10 font-size-14 fwn mb5">{msg}</span>
                 <br />
               </>
             ))}

@@ -3,7 +3,6 @@ import { Input } from 'antd'
 import { onInputValueChange } from './service'
 
 import './index.scss'
-import './index.ctc.css'
 
 /**
  * @author ziqian.wang
@@ -13,7 +12,7 @@ export const NameSpace = (props) => {
   let { onChange, value } = props
 
   return (
-    <span className="fww">
+    <span className="flex-wrap">
       <Input
         placeholder="分组名"
         style={{ width: '40%', marginRight: '3%' }}

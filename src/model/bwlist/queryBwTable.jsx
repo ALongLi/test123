@@ -1,5 +1,4 @@
 import { Space, Button } from 'antd'
-import './queryBwTable.ctc.css'
 
 /**
  * @description QueryBwList of Home Page
@@ -28,7 +27,7 @@ export const queryBwListColumns = (bwScenesQueryRule) => {
       title: '值',
       dataIndex: 'value',
       width: 300,
-      render: (value) => <span className="wbba wsbs">{value}</span>,
+      render: (value) => <span className="break-all whitespace-break-spaces">{value}</span>,
     },
     {
       title: '名单库编号',
@@ -40,7 +39,7 @@ export const queryBwListColumns = (bwScenesQueryRule) => {
       title: '名单库名称',
       dataIndex: 'bwName',
       width: 200,
-      render: (bwName) => <span className="wbba wsbs">{bwName}</span>,
+      render: (bwName) => <span className="break-all whitespace-break-spaces">{bwName}</span>,
       sorter: (a, b) => a.bwName.localeCompare(b.bwName, 'zh-CN'),
     },
     {
@@ -64,7 +63,9 @@ export const queryBwListColumns = (bwScenesQueryRule) => {
         const bDesc = b.desc || ''
         return aDesc.localeCompare(bDesc, 'zh-CN')
       },
-      render: (record) => <span className="wbba wsbs maw200">{record}</span>,
+      render: (record) => (
+        <span className="break-all whitespace-break-spaces max-w-200">{record}</span>
+      ),
     },
     {
       title: '数据来源',

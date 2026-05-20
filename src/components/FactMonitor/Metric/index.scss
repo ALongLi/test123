@@ -1,285 +1,284 @@
 .borderD9D9D9 {
-    border: 1px solid #D9D9D9;
+  border: 1px solid #d9d9d9;
 }
 
 .borderD9D9D9 .left {
-    border-right: 1px solid #D9D9D9;
+  border-right: 1px solid #d9d9d9;
 }
 
 .metric-container .condition-row .dynamic-add-button,
 .metric-container .condition-row .dynamic-delete-button {
-    position: absolute;
-    top: 4px;
-    margin: 0;
+  position: absolute;
+  top: 4px;
+  margin: 0;
 }
 
 .metric-container .condition-row .dynamic-add-button {
-    right: 40px;
+  right: 40px;
 }
 
 .metric-container .condition-row .dynamic-delete-button {
-    right: 0;
+  right: 0;
 }
 
 @media (max-width: 1200px) {
-    .metric-container .df {
-        flex-direction: column;
-        align-items: stretch;
-    }
+  .metric-container .flex {
+    flex-direction: column;
+    align-items: stretch;
+  }
 
-    .metric-container .condition-row {
-        flex-direction: column;
-    }
+  .metric-container .condition-row {
+    flex-direction: column;
+  }
 
-    .metric-container .condition-row input[disabled] {
-        width: 100% !important;
-    }
+  .metric-container .condition-row input[disabled] {
+    width: 100% !important;
+  }
 
-    .metric-container .condition-row .ant-input,
-    .metric-container .condition-row .ant-select {
-        width: 100% !important;
-        margin-right: 0 !important;
-    }
+  .metric-container .condition-row .ant-input,
+  .metric-container .condition-row .ant-select {
+    width: 100% !important;
+    margin-right: 0 !important;
+  }
 
-    .metric-container .condition-row .ant-btn {
-        margin-top: 8px;
-    }
+  .metric-container .condition-row .ant-btn {
+    margin-top: 8px;
+  }
 
-    .metric-container .ant-input-group-wrapper {
-        width: 100% !important;
-    }
+  .metric-container .ant-input-group-wrapper {
+    width: 100% !important;
+  }
 
-    .metric-container .condition-row .dynamic-add-button,
-    .metric-container .condition-row .dynamic-delete-button {
-        position: static;
-        margin-top: 5px;
-    }
+  .metric-container .condition-row .dynamic-add-button,
+  .metric-container .condition-row .dynamic-delete-button {
+    position: static;
+    margin-top: 5px;
+  }
 
-    .metric-container .w70,
-    .metric-container .w80 {
-        width: 100% !important;
-        text-align: left;
-        margin-bottom: 8px;
-    }
+  .metric-container .w70,
+  .metric-container .w80 {
+    width: 100% !important;
+    text-align: left;
+    margin-bottom: 8px;
+  }
 
-    .metric-container .w90b,
-    .metric-container .w95b,
-    .metric-container .w100b,
-    .metric-container .w50b,
-    .metric-container .w10b {
-        width: 100% !important;
-    }
+  .metric-container .w90b,
+  .metric-container .w95b,
+  .metric-container .w100b,
+  .metric-container .w50b,
+  .metric-container .w10b {
+    width: 100% !important;
+  }
 
-    .metric-container .p20 {
-        padding: 12px;
-    }
+  .metric-container .p20 {
+    padding: 12px;
+  }
 
-    .metric-container .mr20 {
-        margin-right: 0 !important;
-    }
+  .metric-container .mr20 {
+    margin-right: 0 !important;
+  }
 
-    .metric-container .mb20 {
-        margin-bottom: 12px;
-    }
+  .metric-container .mb20 {
+    margin-bottom: 12px;
+  }
 
-    .metric-container .borderD9D9D9 .left {
-        border-right: none;
-        border-bottom: 1px solid #D9D9D9;
-    }
+  .metric-container .borderD9D9D9 .left {
+    border-right: none;
+    border-bottom: 1px solid #d9d9d9;
+  }
 
-    /* 让输入与选择在移动端占满宽度 */
-    .metric-container .ant-select,
-    .metric-container .ant-input {
-        width: 100% !important;
-    }
+  /* 让输入与选择在移动端占满宽度 */
+  .metric-container .ant-select,
+  .metric-container .ant-input {
+    width: 100% !important;
+  }
 }
 
 /* MonitorCon 移动端布局适配 */
 @media (max-width: 768px) {
+  /* 移动端布局调整 - 垂直堆叠 */
+  .flex {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
 
-    /* 移动端布局调整 - 垂直堆叠 */
-    .df {
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
+  /* 标签区域移动端适配 */
+  .w70 {
+    width: 100% !important;
+    text-align: left !important;
+    margin-bottom: 8px !important;
+  }
 
-    /* 标签区域移动端适配 */
-    .w70 {
-        width: 100% !important;
-        text-align: left !important;
-        margin-bottom: 8px !important;
-    }
+  /* 输入区域移动端适配 */
+  .w95b {
+    width: 100% !important;
+  }
 
-    /* 输入区域移动端适配 */
-    .w95b {
-        width: 100% !important;
-    }
+  /* 操作按钮区域移动端适配 */
+  .w10b {
+    width: 100% !important;
+    margin: 6px;
+  }
 
-    /* 操作按钮区域移动端适配 */
-    .w10b {
-        width: 100% !important;
-        margin: 6px;
-    }
+  /* 按钮组移动端适配 - 保持水平排列 */
+  .w10b .ant-space {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
 
-    /* 按钮组移动端适配 - 保持水平排列 */
-    .w10b .ant-space {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 8px !important;
-    }
+  .w10b .ant-btn {
+    flex: 1 !important;
+    max-width: 120px !important;
+  }
 
-    .w10b .ant-btn {
-        flex: 1 !important;
-        max-width: 120px !important;
-    }
+  /* 表达式组件容器移动端适配 */
+  .borderD9D9D9 .left {
+    border-right: none !important;
+    border-bottom: 1px solid #d9d9d9;
+  }
 
-    /* 表达式组件容器移动端适配 */
-    .borderD9D9D9 .left {
-        border-right: none !important;
-        border-bottom: 1px solid #D9D9D9;
-    }
+  /* 新增指标按钮移动端适配 */
+  .ant-btn[type='primary'] {
+    width: 100% !important;
+    margin-top: 12px;
+  }
 
-    /* 新增指标按钮移动端适配 */
-    .ant-btn[type="primary"] {
-        width: 100% !important;
-        margin-top: 12px;
-    }
+  /* Expression 组件条件部分移动端适配 */
+  .borderD9D9D9 .expression-container .flex {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
 
-    /* Expression 组件条件部分移动端适配 */
-    .borderD9D9D9 .expression-container .df {
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
+  .borderD9D9D9 .expression-container .condition-row {
+    flex-direction: column !important;
+  }
 
-    .borderD9D9D9 .expression-container .condition-row {
-        flex-direction: column !important;
-    }
+  /* 让标签单独占一行 */
+  .borderD9D9D9 .expression-container .ant-form-item-label {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 8px !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
 
-    /* 让标签单独占一行 */
-    .borderD9D9D9 .expression-container .ant-form-item-label {
-        display: block !important;
-        width: 100% !important;
-        margin-bottom: 8px !important;
-        height: auto !important;
-        min-height: auto !important;
-        overflow: visible !important;
-    }
+  .borderD9D9D9 .expression-container .ant-form-item-label .ant-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
 
-    .borderD9D9D9 .expression-container .ant-form-item-label .ant-col {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 0 0 100% !important;
-        height: auto !important;
-        min-height: auto !important;
-        overflow: visible !important;
-    }
+  /* 表单项行在响应式下的布局 */
+  .borderD9D9D9 .expression-container .ant-form-item-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
 
-    /* 表单项行在响应式下的布局 */
-    .borderD9D9D9 .expression-container .ant-form-item-row {
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
+  .borderD9D9D9 .expression-container .ant-form-item-control {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
 
-    .borderD9D9D9 .expression-container .ant-form-item-control {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 0 0 100% !important;
-    }
+  .borderD9D9D9 .expression-container .condition-row input[disabled] {
+    width: 100% !important;
+  }
 
-    .borderD9D9D9 .expression-container .condition-row input[disabled] {
-        width: 100% !important;
-    }
+  .borderD9D9D9 .expression-container .condition-row .ant-input,
+  .borderD9D9D9 .expression-container .condition-row .ant-select {
+    width: 100% !important;
+    margin-right: 0 !important;
+  }
 
-    .borderD9D9D9 .expression-container .condition-row .ant-input,
-    .borderD9D9D9 .expression-container .condition-row .ant-select {
-        width: 100% !important;
-        margin-right: 0 !important;
-    }
+  .borderD9D9D9 .expression-container .condition-row .ant-btn {
+    margin-top: 8px !important;
+  }
 
-    .borderD9D9D9 .expression-container .condition-row .ant-btn {
-        margin-top: 8px !important;
-    }
+  .borderD9D9D9 .expression-container .ant-input-group-wrapper {
+    width: 100% !important;
+  }
 
-    .borderD9D9D9 .expression-container .ant-input-group-wrapper {
-        width: 100% !important;
-    }
+  .borderD9D9D9 .expression-container .condition-row .dynamic-add-button,
+  .borderD9D9D9 .expression-container .condition-row .dynamic-delete-button {
+    position: static !important;
+    margin-top: 5px !important;
+  }
 
-    .borderD9D9D9 .expression-container .condition-row .dynamic-add-button,
-    .borderD9D9D9 .expression-container .condition-row .dynamic-delete-button {
-        position: static !important;
-        margin-top: 5px !important;
-    }
+  /* Space组件包裹的按钮样式 */
+  .borderD9D9D9 .expression-container .condition-row .ant-space {
+    margin-top: 8px !important;
+  }
 
-    /* Space组件包裹的按钮样式 */
-    .borderD9D9D9 .expression-container .condition-row .ant-space {
-        margin-top: 8px !important;
-    }
+  .borderD9D9D9 .expression-container .condition-row .ant-form-item {
+    margin-bottom: 0 !important;
+  }
 
-    .borderD9D9D9 .expression-container .condition-row .ant-form-item {
-        margin-bottom: 0 !important;
-    }
+  .borderD9D9D9 .expression-container .operation-row .ant-form-item {
+    margin-bottom: 0 !important;
+  }
 
-    .borderD9D9D9 .expression-container .operation-row .ant-form-item {
-        margin-bottom: 0 !important;
-    }
+  .borderD9D9D9 .expression-container .ant-col-xs-offset-3 {
+    margin-left: 0 !important;
+  }
 
-    .borderD9D9D9 .expression-container .ant-col-xs-offset-3 {
-        margin-left: 0 !important;
-    }
+  /* 让输入与选择在移动端占满宽度 */
+  .borderD9D9D9 .expression-container .ant-select,
+  .borderD9D9D9 .expression-container .ant-input {
+    width: 100% !important;
+  }
 
-    /* 让输入与选择在移动端占满宽度 */
-    .borderD9D9D9 .expression-container .ant-select,
-    .borderD9D9D9 .expression-container .ant-input {
-        width: 100% !important;
-    }
+  /* 条件行按钮在中等屏幕下向下换行并靠左 */
+  .borderD9D9D9 .expression-container .dynamic-add-button,
+  .borderD9D9D9 .expression-container .dynamic-delete-button {
+    position: static !important;
+    display: inline-block !important;
+    margin-top: 8px !important;
+    margin-right: 12px !important;
+  }
 
-    /* 条件行按钮在中等屏幕下向下换行并靠左 */
-    .borderD9D9D9 .expression-container .dynamic-add-button,
-    .borderD9D9D9 .expression-container .dynamic-delete-button {
-        position: static !important;
-        display: inline-block !important;
-        margin-top: 8px !important;
-        margin-right: 12px !important;
-    }
+  /* 运算输入框和测试按钮在中等屏幕下换行 */
+  .borderD9D9D9 .expression-container .ant-form-item:last-child .ant-form-item-control {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
 
-    /* 运算输入框和测试按钮在中等屏幕下换行 */
-    .borderD9D9D9 .expression-container .ant-form-item:last-child .ant-form-item-control {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
+  .borderD9D9D9 .expression-container .ant-form-item:last-child .ant-input {
+    width: 100% !important;
+  }
 
-    .borderD9D9D9 .expression-container .ant-form-item:last-child .ant-input {
-        width: 100% !important;
-    }
+  .borderD9D9D9 .expression-container .operation-test-button {
+    position: static !important;
+    width: 100% !important;
+    margin-bottom: 8px !important;
+  }
 
-    .borderD9D9D9 .expression-container .operation-test-button {
-        position: static !important;
-        width: 100% !important;
-        margin-bottom: 8px !important;
-    }
+  /* 运算行在中等屏幕下的布局 */
+  .borderD9D9D9 .expression-container .operation-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
 
-    /* 运算行在中等屏幕下的布局 */
-    .borderD9D9D9 .expression-container .operation-row {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
+  .borderD9D9D9 .expression-container .operation-row .ant-form-item {
+    width: 100% !important;
+  }
 
-    .borderD9D9D9 .expression-container .operation-row .ant-form-item {
-        width: 100% !important;
-    }
+  .borderD9D9D9 .expression-container .operation-row .ant-input {
+    width: 100% !important;
+    margin-bottom: 8px !important;
+  }
 
-    .borderD9D9D9 .expression-container .operation-row .ant-input {
-        width: 100% !important;
-        margin-bottom: 8px !important;
-    }
-
-    .borderD9D9D9 .expression-container .operation-row .operation-test-button {
-        position: static !important;
-        width: 100% !important;
-        margin-bottom: 8px !important;
-    }
+  .borderD9D9D9 .expression-container .operation-row .operation-test-button {
+    position: static !important;
+    width: 100% !important;
+    margin-bottom: 8px !important;
+  }
 }

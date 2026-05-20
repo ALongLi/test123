@@ -1,4 +1,3 @@
-import './table.ctc.css'
 const listColumn = [
   {
     title: '规则编号',
@@ -9,7 +8,7 @@ const listColumn = [
     title: '规则描述',
     dataIndex: 'ruleDesc',
     ellipsis: true,
-    render: (ruleDesc) => <span className="wbba">{ruleDesc}</span>,
+    render: (ruleDesc) => <span className="break-all">{ruleDesc}</span>,
   },
   {
     title: '版本',
@@ -34,7 +33,7 @@ const listColumn = [
     ellipsis: true,
     render: (_, record) => {
       return record.ruleType != 'D_FLOW' ? (
-        <span className="wspre">{record?.enable ? '启用' : '禁用'}</span>
+        <span className="whitespace-pre">{record?.enable ? '启用' : '禁用'}</span>
       ) : (
         '-'
       )
@@ -44,7 +43,7 @@ const listColumn = [
     title: '发布单名称',
     dataIndex: 'releaseTarName',
     ellipsis: true,
-    render: (releaseTarName) => <span className="wbba">{releaseTarName}</span>,
+    render: (releaseTarName) => <span className="break-all">{releaseTarName}</span>,
   },
   {
     title: '发布单编号',
@@ -181,7 +180,7 @@ const listForNSEColumn = [
       return record?.enable !== undefined &&
         record?.enable !== null &&
         record?.ruleType != 'D_FLOW' ? (
-        <span className="wspre">{record?.enable ? '启用' : '禁用'}</span>
+        <span className="whitespace-pre">{record?.enable ? '启用' : '禁用'}</span>
       ) : (
         '-'
       )
@@ -191,7 +190,7 @@ const listForNSEColumn = [
     title: '发布单名称',
     dataIndex: 'releaseTarName',
     ellipsis: true,
-    render: (releaseTarName) => <span className="wbba">{releaseTarName}</span>,
+    render: (releaseTarName) => <span className="break-all">{releaseTarName}</span>,
   },
   {
     title: '发布单编号',

@@ -3,17 +3,13 @@ import { saveModel, updateModel } from '@/services/model-platform'
 import * as clogging from '@/utils/clogging'
 import { checkQualified, deepClone } from '@/utils/common'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
-import {
-  CopyTwoTone,
-  DeleteTwoTone,
-  QuestionCircleOutlined
-} from '@ant-design/icons'
+import { CopyTwoTone, DeleteTwoTone, QuestionCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormList,
   ProFormSelect,
   ProFormText,
   ProFormTextArea,
-  ProFormUploadButton
+  ProFormUploadButton,
 } from '@ant-design/pro-form'
 import {
   Button,
@@ -26,7 +22,7 @@ import {
   notification,
   Row,
   Space,
-  Tooltip
+  Tooltip,
 } from 'antd'
 import { debounce } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
@@ -35,7 +31,6 @@ import BatchInputModal from '../Modal/BatchInputModal'
 import BatchInputValues from '../Modal/BatchInputValues'
 import TestModal from '../Modal/TestModal'
 import UniformModal from '../Modal/UniformModal'
-import './index.ctc.css'
 import styles from './index.module.scss'
 const { Panel } = Collapse
 
@@ -61,7 +56,7 @@ const paramLayout = {
 
 const Details = (props) => {
   const { goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
-  const filteredDataType = dataTypeSelect?.filter(item => item.key !== 'MAP') || []
+  const filteredDataType = dataTypeSelect?.filter((item) => item.key !== 'MAP') || []
   const [details, setDetail] = useState(props.details || {})
   const formRef = useRef()
   const actionRef = useRef()
@@ -75,13 +70,14 @@ const Details = (props) => {
   const [uniformFileName, setUniformFileName] = useState(props.details?.uniformFileName || '')
   const [targetUniformParam, setTargetUniformParam] = useState('')
   const [targetUniformParamType, setTargetUniformParamType] = useState('')
-  const [isUniformModalOpen, setUniformModalOpen] = useState(false);
+  const [isUniformModalOpen, setUniformModalOpen] = useState(false)
   const uploadProps = {
     name: 'file',
     action: getNSEFetchUrl('model/parseAndCheckPmml'),
     title: '添加文件',
     label: '模型文件上传',
-    accept: '.pb,.pb.gz,.pb.zip,.pb.tar,.pb.tar.gz,.pmml,.pmml.gz,.pmml.tar.gz,.xml,.xml.gz,.xml.tar.gz',
+    accept:
+      '.pb,.pb.gz,.pb.zip,.pb.tar,.pb.tar.gz,.pmml,.pmml.gz,.pmml.tar.gz,.xml,.xml.gz,.xml.tar.gz',
     // headers:{
     //   'rsk_tenant_id':'finance',
     //  // ...window.cusReqHeads,
@@ -92,7 +88,10 @@ const Details = (props) => {
       withCredentials: true,
       listType: 'text',
       onDownload: (file) => {
-        return downloadNSEFFileWithUrl(`modelFile/download?fileId=${file?.fileId}&fileName=${file?.name}`, file)
+        return downloadNSEFFileWithUrl(
+          `modelFile/download?fileId=${file?.fileId}&fileName=${file?.name}`,
+          file
+        )
       },
       showUploadList: {
         showDownloadIcon: true,
@@ -147,7 +146,7 @@ const Details = (props) => {
           outputs: [],
           fileId: '',
           fileName: '',
-          fileVersion: ''
+          fileVersion: '',
         })
       }
     },
@@ -163,7 +162,10 @@ const Details = (props) => {
       withCredentials: true,
       listType: 'text',
       onDownload: (uniformFile) => {
-        return downloadNSEFFileWithUrl(`model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFileName}`, uniformFile)
+        return downloadNSEFFileWithUrl(
+          `model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFileName}`,
+          uniformFile
+        )
       },
       showUploadList: {
         showDownloadIcon: true,
@@ -334,9 +336,9 @@ const Details = (props) => {
         })
         .catch((error) => {
           clogging.custom({
-            type: "error",
-            title: "复制失败",
-            message: error.message
+            type: 'error',
+            title: '复制失败',
+            message: error.message,
           })
           message.error('复制失败', error)
         })
@@ -352,7 +354,7 @@ const Details = (props) => {
   }
 
   const uniformModalClick = async (key, type) => {
-    console.log("🚀 ~ uniformModalClick ~ key:", key)
+    console.log('🚀 ~ uniformModalClick ~ key:', key)
     switch (type) {
       case 'INPUT':
         setTargetUniformParam(key)
@@ -410,14 +412,16 @@ const Details = (props) => {
             {...uploadProps}
             rules={[{ required: true, message: '请上传文件' }]}
           />
-          <ProFormUploadButton
-            {...uploadUniformProps}
-          />
+          <ProFormUploadButton {...uploadUniformProps} />
           <ProFormText
             width="md"
             label="归一化模板"
             disabled={true}
-            value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
+            value={
+              <a href={'/static/入出参归一化模板.json'} download>
+                下载
+              </a>
+            }
             readonly
           />
           <ProFormText hidden={true} name="fileId" />
@@ -439,7 +443,7 @@ const Details = (props) => {
               </Button>
             </Space>
           }>
-          <div className="tar mb10">
+          <div className="text-right mb10">
             <Button
               type="primary"
               onClick={() => {
@@ -464,8 +468,7 @@ const Details = (props) => {
             <Col span={24}>
               <Collapse
                 defaultActiveKey={(type == 'add' || details?.inputs?.length) < 20 ? '1' : ''}
-                className="mb20"
-              >
+                className="mb20">
                 <Panel header="入参明细" key="1" forceRender>
                   <ProFormList
                     name="inputs"
@@ -539,18 +542,17 @@ const Details = (props) => {
                                 allowClear
                                 {...paramLayout}
                                 labelCol={{
-                                  span: 6
+                                  span: 6,
                                 }}
                                 wrapperCol={{
-                                  span: 18
+                                  span: 18,
                                 }}
                                 addonAfter={
-                                     <CopyTwoTone
-                                    className="ml-8 pt5 zi100"
+                                  <CopyTwoTone
+                                    className="ml-8 pt5 z100"
                                     onClick={() => {
                                       copyToPaste(index)
-                                    }
-                                    }
+                                    }}
                                   />
                                 }
                                 rules={[{ required: true, message: '引擎参数名称' }]}
@@ -598,7 +600,7 @@ const Details = (props) => {
 
                             {details?.inputs[index]?.source == 'manual' ? (
                               <a
-                                className="fs16"
+                                className="font-size-16"
                                 onClick={() => {
                                   action.remove(index)
                                   const newdata = deepClone(details)
@@ -612,14 +614,15 @@ const Details = (props) => {
                                 <QuestionCircleOutlined />
                               </Tooltip>
                             )}
-                            {
-                              uniformFileId
-                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')}>归一化</a>
-                                : null
-                            }
-
-
-
+                            {uniformFileId ? (
+                              <a
+                                style={{ position: 'relative', top: '-2px', left: '10px' }}
+                                onClick={() =>
+                                  uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')
+                                }>
+                                归一化
+                              </a>
+                            ) : null}
                           </Row>
                           {/* <Col span={2}>
                       {row.source == 'manual' && (
@@ -639,8 +642,7 @@ const Details = (props) => {
           <Row>
             <Col span={24}>
               <Collapse
-                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}
-              >
+                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}>
                 <Panel header="出参明细" key="1" forceRender>
                   <ProFormList
                     name="outputs"
@@ -657,7 +659,7 @@ const Details = (props) => {
                     }}>
                     {(f, index, action) => {
                       const row = actionRef2.current?.get(index)
-                      console.log("🚀 ~ Details ~ row:", row)
+                      console.log('🚀 ~ Details ~ row:', row)
                       return (
                         <ProForm.Group key="outputsGroup">
                           <Row
@@ -692,7 +694,7 @@ const Details = (props) => {
                               />
                             </Col>
                             <a
-                              className="fs16"
+                              className="font-size-16"
                               onClick={() => {
                                 delOutput(index, action)
                                 const newdata = deepClone(details)
@@ -701,11 +703,15 @@ const Details = (props) => {
                               }}>
                               <DeleteTwoTone />
                             </a>
-                            {
-                              uniformFileId
-                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
-                                : null
-                            }
+                            {uniformFileId ? (
+                              <a
+                                style={{ position: 'relative', top: '-2px', left: '10px' }}
+                                onClick={() =>
+                                  uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')
+                                }>
+                                归一化
+                              </a>
+                            ) : null}
                           </Row>
                         </ProForm.Group>
                       )
@@ -765,7 +771,7 @@ const Details = (props) => {
           type: targetUniformParamType,
         }}
       />
-    </div >
+    </div>
   )
 }
 function mapStateToProps(state) {

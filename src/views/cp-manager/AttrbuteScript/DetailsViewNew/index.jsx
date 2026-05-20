@@ -7,7 +7,7 @@
  */
 import React, { useRef, useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table, Tag, Tooltip, Collapse } from 'antd'
+import { Button, Space, Card, Modal, message, Table, Tag, Tooltip, Collapse, Tabs } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -22,6 +22,7 @@ import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details
 import { getAttributeCategoryEnumTree, getAllCategories } from '@/services/cp-manager'
 import { convertCategoriesToTreeData } from '@/views/cp-manager/Attrbute/TableListNew'
 import { showCompileFailWithAI } from '@/utils/aiAnalyze'
+import AttributeValidationConfig from '@/views/cp-manager/Components/AttributeValidationConfig'
 import './index.scss'
 const attributeType = 'Single'
 const { Panel } = Collapse
@@ -309,24 +310,48 @@ const DetailsView = (props) => {
         }}>
         <Collapse className='mb20' defaultActiveKey='1' style={{ marginBottom: '20px' }}>
           <Panel header="default脚本" key="1">
-            <CodeEditor
-              side={false}
-              value={details?.valueScript}
-              onTest={onTest}
-              showFooter={true}
-              onCompile={onCompile}
-              historyType="STANDARD_ATTRIBUTE"
-              originalScript={details?.valueScript}
-              ruleNo={details?.code}
-              configName={details?.attributeCode}
-              configDesc={details?.attributeName}
-              configRemark={details?.remark}
-              eventPoint={details?.epNo}
-              configDataType={details?.attributeDataType}
-              showAICompletionButton={false}
-              needDSLConvert={needDSLConvert}
-              onDSLConvertChange={setNeedDSLConvert}
-              onGetCompileParams={onGetCompileParams}
+            <Tabs
+              type="card"
+              size="small"
+              items={[
+                {
+                  key: '1',
+                  label: '脚本信息',
+                  children: (
+                    <CodeEditor
+                      side={false}
+                      value={details?.valueScript}
+                      onTest={onTest}
+                      showFooter={true}
+                      onCompile={onCompile}
+                      historyType="STANDARD_ATTRIBUTE"
+                      originalScript={details?.valueScript}
+                      ruleNo={details?.code}
+                      configName={details?.attributeCode}
+                      configDesc={details?.attributeName}
+                      configRemark={details?.remark}
+                      eventPoint={details?.epNo}
+                      configDataType={details?.attributeDataType}
+                      showAICompletionButton={false}
+                      needDSLConvert={needDSLConvert}
+                      onDSLConvertChange={setNeedDSLConvert}
+                      onGetCompileParams={onGetCompileParams}
+                    />
+                  ),
+                },
+                {
+                  key: '2',
+                  label: '属性校验',
+                  children: (
+                    <AttributeValidationConfig
+                      value={details?.validatorConfigList}
+                      readOnly={true}
+                      epNo={details?.epNo}
+                      validateType="REQUEST"
+                    />
+                  ),
+                },
+              ]}
             />
           </Panel>
         </Collapse>
@@ -353,25 +378,49 @@ const DetailsView = (props) => {
               </div>
               <Collapse className='mb20' style={{ marginBottom: '20px' }}>
                 <Panel header="场景脚本信息" key="1">
-                  <CodeEditor
-                    side={false}
-                    value={item?.valueScript}
-                    onTest={onTest}
-                    showFooter={true}
-                    onCompile={onCompile}
-                    historyType="STANDARD_ATTRIBUTE"
-                    originalScript={item?.valueScript}
-                    ruleNo={details?.code}
-                    sceneNos={item?.sceneCodes}
-                    configName={details?.attributeCode}
-                    configDesc={details?.attributeName}
-                    configRemark={details?.remark}
-                    eventPoint={details?.epNo}
-                    configDataType={details?.attributeDataType}
-                    showAICompletionButton={false}
-                    needDSLConvert={needDSLConvert}
-                    onDSLConvertChange={setNeedDSLConvert}
-                    onGetCompileParams={onGetCompileParams}
+                  <Tabs
+                    type="card"
+                    size="small"
+                    items={[
+                      {
+                        key: '1',
+                        label: '脚本信息',
+                        children: (
+                          <CodeEditor
+                            side={false}
+                            value={item?.valueScript}
+                            onTest={onTest}
+                            showFooter={true}
+                            onCompile={onCompile}
+                            historyType="STANDARD_ATTRIBUTE"
+                            originalScript={item?.valueScript}
+                            ruleNo={details?.code}
+                            sceneNos={item?.sceneCodes}
+                            configName={details?.attributeCode}
+                            configDesc={details?.attributeName}
+                            configRemark={details?.remark}
+                            eventPoint={details?.epNo}
+                            configDataType={details?.attributeDataType}
+                            showAICompletionButton={false}
+                            needDSLConvert={needDSLConvert}
+                            onDSLConvertChange={setNeedDSLConvert}
+                            onGetCompileParams={onGetCompileParams}
+                          />
+                        ),
+                      },
+                      {
+                        key: '2',
+                        label: '属性校验',
+                        children: (
+                          <AttributeValidationConfig
+                            value={item?.validatorConfigList}
+                            readOnly={true}
+                            epNo={details?.epNo}
+                            validateType="REQUEST"
+                          />
+                        ),
+                      },
+                    ]}
                   />
                 </Panel>
               </Collapse>

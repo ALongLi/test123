@@ -3,17 +3,17 @@ import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 // import { Table} from 'antd';
 import './index.less'
-import './index.ctc.css'
+// import './index.ctc.css'
 
 export class ProTableView extends Component {
   state = {
     selectedRowKeys: [],
     globalCartQuery: [],
     selectedRows: [],
-    currentPage:1,
-    pageSize:20,
+    currentPage: 1,
+    pageSize: 20,
   }
-    // componentDidMount() {}
+  // componentDidMount() {}
   selectRow = (record) => {
     let selectedRowKeys = [...this.state.selectedRowKeys]
     let { selectedRows } = this.state
@@ -68,13 +68,13 @@ export class ProTableView extends Component {
       selectedRowKeys: [],
     })
   }
-setPageStatus = (curPage,size) =>{
-   
+  setPageStatus = (curPage, size) => {
+
     this.setState({
-      pageSize :size,
-      currentPage : curPage
-  })
-    
+      pageSize: size,
+      currentPage: curPage
+    })
+
   }
   render() {
     const { selectedRowKeys, globalCartQuery } = this.state
@@ -83,19 +83,19 @@ setPageStatus = (curPage,size) =>{
     const pagination = {
       // simple: true,
       //  defaultCurrent: 1,
-//  current: this.state.currentPage,
-    // hideOnSinglePage: true,
+      //  current: this.state.currentPage,
+      // hideOnSinglePage: true,
       total: this.props.dataSource.length,
       pageSize: this.state.pageSize,
-     
-     pageSizeOptions:['10', '20', '50', '100','500','1000'],
-     onChange: (current, pageSize) => {
-        console.log("current--",current,pageSize)
-        this.setPageStatus(current,pageSize)
+
+      pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+      onChange: (current, pageSize) => {
+        console.log("current--", current, pageSize)
+        this.setPageStatus(current, pageSize)
       },
       onShowSizeChange: (current, size) => {
-        console.log("current每页查询数量切换--",current,size)
-        this.setPageStatus(current,size)
+        console.log("current每页查询数量切换--", current, size)
+        this.setPageStatus(current, size)
       },
 
     }
@@ -114,12 +114,12 @@ setPageStatus = (curPage,size) =>{
     const rowSelection = {
       selectedRowKeys: selectedRowKeys,
       onChange: (selectedRowKeys, rows) => {
-         // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
-         let isNoopFlowNew = rows?.every((item) => {
+        // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
+        let isNoopFlowNew = rows?.every((item) => {
           return ['RISK_CONTRACT', 'CONTRACT_ATTRIBUTES'].includes(item?.ruleCartType)
         })
         this.props?.setState?.(isNoopFlowNew)
-        this.setState({ selectedRowKeys, selectedRows: rows})
+        this.setState({ selectedRowKeys, selectedRows: rows })
       },
     }
     return (
@@ -135,9 +135,9 @@ setPageStatus = (curPage,size) =>{
             ' '
           ) : (
             <>
-              <MenuUnfoldOutlined className="mr5" />
-              <span className="dib fs16 fwb mr5">查询结果</span>
-              <span className="fs13 c9eacb4">最多显示1000条数据</span>
+              <MenuUnfoldOutlined className="mr5px" />
+              <span className="inline-block font-size-16 font-bold mr5px">查询结果</span>
+              <span className="font-size-13 c-#9eacb4">最多显示1000条数据</span>
             </>
           )
         }
@@ -162,9 +162,9 @@ setPageStatus = (curPage,size) =>{
             onDoubleClick: (event) => {
               console.log(222)
             },
-            onContextMenu: (event) => {},
-            onMouseEnter: (event) => {}, // 鼠标移入行
-            onMouseLeave: (event) => {},
+            onContextMenu: (event) => { },
+            onMouseEnter: (event) => { }, // 鼠标移入行
+            onMouseLeave: (event) => { },
           }
         }}
         expandable={expandable}
