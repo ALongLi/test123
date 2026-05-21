@@ -25,7 +25,6 @@ import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
 import { getCpPre } from '@/config/cpConfig'
 
 import './detail.scss'
-import './detail.ctc.css'
 
 const { Option } = Select
 const { TextArea } = Input
@@ -71,9 +70,13 @@ export default class CreateEventPoint extends MyBasePage {
     const actionType = searchParams.get('type')
     const oldEpNo = searchParams.get('epNo')
     const env = getEnv()
-    const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns(env,false,this.props.userInfo.roles)
+    const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns(
+      env,
+      false,
+      this.props.userInfo.roles
+    )
     const oldEventPoint = actionType === 'edit' ? await this.getEventPoint(oldEpNo) : {}
-    
+
     const oldUrl = getFetchUrl('eventPoint')
     let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
     this.getCreateParamFromEventPoint(oldEventPoint, actionType)
@@ -269,7 +272,7 @@ export default class CreateEventPoint extends MyBasePage {
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
-        <div className="p24 bgcfff mt20">
+        <div className="p24 bg-#fff mt20">
           <Form labelCol={{ span: 2 }} wrapperCol={{ span: 22 }} name="basic" ref={this.formRef}>
             <Title level={5}>接入点管理</Title>
             <Divider />

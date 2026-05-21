@@ -2,7 +2,6 @@ import { deepClone, generateUUID } from '@/utils/common'
 import { Button, Select } from 'antd'
 import { PlusCircleOutlined, MinusCircleOutlined } from '@ant-design/icons'
 import React, { useRef, useState, useImperativeHandle, useEffect } from 'react'
-import './index.ctc.css'
 import './index.scss'
 /*
   dimensionList右侧的值
@@ -11,8 +10,14 @@ import './index.scss'
   localDimension左侧值对应key-value格式
 */
 function Index(props) {
-  console.log("props--",props)
-  const { dimensionList, dimensionNew = [], localDimension={}, query2Local, multiRef = {} } = props
+  console.log('props--', props)
+  const {
+    dimensionList,
+    dimensionNew = [],
+    localDimension = {},
+    query2Local,
+    multiRef = {},
+  } = props
   const [dimenList, setDimenList] = useState([])
   const addRow = () => {
     const data = deepClone(dimenList)
@@ -39,8 +44,8 @@ function Index(props) {
     setDimenList(data)
   }
   useEffect(() => {
-    if (dimensionNew.length == 0) return 
-    if(Object.keys(localDimension).length==0) return
+    if (dimensionNew.length == 0) return
+    if (Object.keys(localDimension).length == 0) return
     const data = dimensionNew.map((item) => {
       const rightList = item.newCode.split('&&')
       const leftList = item.localCode.split('&&')
@@ -61,17 +66,17 @@ function Index(props) {
     dimenList.forEach((item) => {
       if (item.rightDimen.length == 0) {
         isOK = false
-        return 
+        return
       }
     })
     if (isOK == false) {
       return {
         code: '-1',
-        message:"查询维度不可为空"
+        message: '查询维度不可为空',
       }
     }
     return {
-      code:'0'
+      code: '0',
     }
   }
   useImperativeHandle(multiRef, () => ({
@@ -103,16 +108,16 @@ function Index(props) {
       })
       return {
         code: '0',
-        data
+        data,
       }
     },
   }))
   const renderDimen = () => {
     const view = dimenList.map((item, index) => {
       return (
-        <div className="row df mt10 aic pb10 mulitRow" key={item.key}>
-          <div className="w50b mulitRowLeft wbba">{item.leftDimen}</div>
-          <div className="w50b pl20">
+        <div className="row flex mt10 items-center pb10 mulitRow" key={item.key}>
+          <div className="w50% mulitRowLeft break-all">{item.leftDimen}</div>
+          <div className="w50% pl20">
             <Select
               value={item.rightDimen}
               style={{ marginRight: '10px', marginBottom: '5px' }}
@@ -123,7 +128,10 @@ function Index(props) {
               options={dimensionList.list}
             />
           </div>
-          <MinusCircleOutlined className="fs18 ml5 cff0000" onClick={() => delRow(index)} />
+          <MinusCircleOutlined
+            className="font-size-18 ml5 c-#ff0000"
+            onClick={() => delRow(index)}
+          />
         </div>
       )
     })
@@ -131,12 +139,12 @@ function Index(props) {
   }
   return (
     <>
-      <div className="mulitBorder w80b pl10 pr10">
+      <div className="mulitBorder w80% pl10 pr10">
         <div className="mulitTitle">
-          <span className="dib w50b tac fwb">本地维度</span>
-          <span className="dib w50b tac fwb">查询维度</span>
+          <span className="inline-block w50% text-center font-bold">本地维度</span>
+          <span className="inline-block w50% text-center font-bold">查询维度</span>
         </div>
-        <div className="ofa h400">{renderDimen()}</div>
+        <div className="overflow-auto h400">{renderDimen()}</div>
       </div>
       <Button className="mt10" type="primary" onClick={addRow}>
         新增一行

@@ -4,14 +4,13 @@
  * @LastEditors: binbinyu
  * @LastEditTime: 2025-12-12 13:59:44
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideInput.jsx
- * @Description: 
- * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ * @Description:
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
  */
 import React from 'react'
 import { Col, Row, Select, Form, Checkbox, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import LeftInput from '@/components/LeftInput'
-import './VarInput.ctc.css'
 
 const { Option } = Select
 
@@ -19,17 +18,17 @@ const WideInput = ({ value, onChange, tableObj, recordKey, attrFeature, columnsD
   const handSelectVal = (obj, index) => {
     console.log('obj选择特征----', obj)
     console.log('obj选择特征值----', obj.value, obj.ruleType)
-    
+
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
       columnValue: obj.value,
-      columnValueType: obj.ruleType
+      columnValueType: obj.ruleType,
     }
-    
+
     console.log('value选择特征----', newValue)
     onChange(newValue)
   }
@@ -37,29 +36,29 @@ const WideInput = ({ value, onChange, tableObj, recordKey, attrFeature, columnsD
   const handSelectName = (val, index) => {
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
-      columnName: val
+      columnName: val,
     }
-    
+
     onChange(newValue)
   }
 
   const checkBoxChange = (val, index) => {
     const { target } = val || {}
     const { checked } = target || {}
-    
+
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
-      splitKey: checked
+      splitKey: checked,
     }
-    
+
     console.log('选择的value', newValue)
     onChange(newValue)
   }
@@ -104,20 +103,26 @@ const WideInput = ({ value, onChange, tableObj, recordKey, attrFeature, columnsD
                   {field.key === 0 && (
                     <>
                       <Col>
-                        <Form.Item
-                          {...field}
-                          name={[field.name, 'splitKey']}>
+                        <Form.Item {...field} name={[field.name, 'splitKey']}>
                           <Checkbox
                             defaultChecked={columnsData?.[index].splitKey}
-                            style={{ marginLeft: '10px', marginTop: '2px', verticalAlign: 'middle' }}
-                            onChange={(val) => checkBoxChange(val, index)}>
-                          </Checkbox>
+                            style={{
+                              marginLeft: '10px',
+                              marginTop: '2px',
+                              verticalAlign: 'middle',
+                            }}
+                            onChange={(val) => checkBoxChange(val, index)}></Checkbox>
                         </Form.Item>
                       </Col>
                       <Col>
                         <Tooltip title="勾选后将按照list格式拆分为多条">
                           <div
-                            style={{ marginLeft: '2px', marginTop: '5px', verticalAlign: 'middle', cursor: 'pointer' }}>
+                            style={{
+                              marginLeft: '2px',
+                              marginTop: '5px',
+                              verticalAlign: 'middle',
+                              cursor: 'pointer',
+                            }}>
                             <span style={{ marginRight: '2px' }}>拆</span>
                             <QuestionCircleOutlined />
                           </div>
@@ -138,4 +143,3 @@ const WideInput = ({ value, onChange, tableObj, recordKey, attrFeature, columnsD
 }
 
 export default WideInput
-

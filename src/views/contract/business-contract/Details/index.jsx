@@ -11,7 +11,7 @@ import { getNSEFetchUrl } from '@/config'
 import { EditTableBus } from '../../component'
 import MyEditor from '@/components/MyEditor'
 import { v4 as uuidv4 } from 'uuid'
-import './index.ctc.css'
+// import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -286,7 +286,7 @@ const Details = (props) => {
           </Row>
         </Card>
         {(type === 'edit' || type === 'add') && (
-          <Card className="df jcr">
+          <Card className="flex justify-right">
             <Button
               type="primary"
               className="mr10"

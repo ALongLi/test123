@@ -13,15 +13,14 @@ import {
   TreeSelect,
   Modal,
 } from 'antd'
-import { add,edit } from '@/services/list-rule'
-import { checkQualified,deepClone } from '@/utils/common'
+import { add, edit } from '@/services/list-rule'
+import { checkQualified, deepClone } from '@/utils/common'
 import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { validUnitList } from '@/config/bwconfig'
 import { querystring } from '@ctrip/nfes-util'
 import styles from './index.module.scss'
-import './index.ctc.css'
 import { useSetState } from 'ahooks'
 import index from '@/components/CodeEditor/CodeEditorModal'
 
@@ -62,8 +61,6 @@ const formItemLayout2 = {
 // const { Option } = Select
 const { TextArea } = Input
 
-
-
 const Details = (props) => {
   const { details, goto, type = 'add', ruleVersion } = props
   const [form] = Form.useForm()
@@ -75,24 +72,24 @@ const Details = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: null,
-    ruleNo:type=='edit'?querystring('ruleNo', location.href):'',
-    ruleVersion:querystring('ruleVersion', location.href)
+    ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
+    ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
   const [hisCurrent, setHisCurrent] = useState({ index: 0, code: '' })
-  
+
   useEffect(() => {
-     historyChange(0)
+    historyChange(0)
   }, [])
   const historyText = (index) => {
     if (!details.historyVos || !details.historyVos[index]) {
       return {
         index,
-        code:''
+        code: '',
       }
     }
-    const deepData=deepClone( details.historyVos)
-    const { updateUserName, common, type, version, valid,validUnit, scriptBody } = deepData[index]
+    const deepData = deepClone(details.historyVos)
+    const { updateUserName, common, type, version, valid, validUnit, scriptBody } = deepData[index]
     return {
       index,
       code: `/*
@@ -104,10 +101,9 @@ const Details = (props) => {
       *时间单位：${validUnit}
        */
       ${scriptBody}
-      `
+      `,
     }
   }
-
 
   const historyChange = (index) => {
     const obj = historyText(index)
@@ -123,13 +119,13 @@ const Details = (props) => {
     if (type === 'edit') {
       res = await edit({
         ...values,
-        valid:parseInt(values.valid),
-        hisId:props.query.ruleVersion
+        valid: parseInt(values.valid),
+        hisId: props.query.ruleVersion,
       })
     } else if (type === 'add' || type === 'copy') {
       res = await add({
         ...values,
-        valid:parseInt(values.valid),
+        valid: parseInt(values.valid),
       })
     }
     if (res.code === '0') {
@@ -239,10 +235,7 @@ const Details = (props) => {
         <Card title="基础信息">
           <Row gutter={16}>
             <Col span={24}>
-              <FormItem
-                label="配置编号:"
-                name="ruleNo"
-              >
+              <FormItem label="配置编号:" name="ruleNo">
                 <Input placeholder="请输入配置编号" disabled={type === 'edit'} />
               </FormItem>
             </Col>
@@ -250,9 +243,7 @@ const Details = (props) => {
               <FormItem
                 label="名单库编号:"
                 name="listNo"
-                rules={[
-                  { required: true, message: '请输入名单库编号' },
-                ]}>
+                rules={[{ required: true, message: '请输入名单库编号' }]}>
                 <Input placeholder="请输入名单库编号" disabled={type === 'edit'} />
               </FormItem>
             </Col>
@@ -265,7 +256,7 @@ const Details = (props) => {
             )}
 
             <Col span={24}>
-              <div className="df">
+              <div className="flex">
                 <FormItem
                   {...layoutValid}
                   label="有效期:"
@@ -313,17 +304,17 @@ const Details = (props) => {
         )}
         <Card title="历史记录" name="historyVos">
           {details.historyVos?.length > 0 && (
-            <div className="df">
-              <div className="w70b mr30">
+            <div className="flex">
+              <div className="w70% mr30">
                 <CodeEditor
-                 // options={{readOnly:true}}
+                  // options={{readOnly:true}}
                   showFooter={false}
                   showHead={false}
                   side={false}
                   value={hisCurrent.code}
                 />
               </div>
-              <div className="w25b">
+              <div className="w25%">
                 {details.historyVos.map((item, index) => {
                   const { type, updateUserName, updateTime } = item
                   return (
@@ -331,9 +322,9 @@ const Details = (props) => {
                       key={`history+${index}`}
                       style={{ backgroundColor: hisCurrent.index == index ? '#e8e8e8' : null }}
                       className={styles.hisRight}
-                      onClick={() =>historyChange(index)}>
+                      onClick={() => historyChange(index)}>
                       <span
-                        className="fwb"
+                        className="font-bold"
                         style={{ color: type == '线上版本' ? '#088000' : '#6d6d6d' }}>
                         {type}
                       </span>

@@ -1,11 +1,10 @@
 import React, { useState } from 'react'
-import { Button, Upload,message  } from 'antd'
+import { Button, Upload, message } from 'antd'
 import { downloadFileWithBlobUrl, downloadFileWithUrl } from '@/utils/file'
 import { UploadOutlined } from '@ant-design/icons'
 import { InfoView } from '@/components/Confirm'
 
 import './index.less'
-import './index.ctc.css'
 
 /**
  * @description
@@ -30,26 +29,25 @@ export const UploadBatch = (props) => {
   } = props
 
   // 新增状态以管理文件列表
-  const [fileList, setFileList] = useState(defaultFileList);
-  const [uploadedFiles, setUploadedFiles] = useState([]);
-  const [totalSize, setTotalSize] = useState(0);
-  const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+  const [fileList, setFileList] = useState(defaultFileList)
+  const [uploadedFiles, setUploadedFiles] = useState([])
+  const [totalSize, setTotalSize] = useState(0)
+  const MAX_SIZE = 10 * 1024 * 1024 // 10MB
   // 计算总大小
   const calculateTotalSize = (files) => {
-    return files.reduce((sum, file) => sum + (file.size || 0), 0);
-  };
-
+    return files.reduce((sum, file) => sum + (file.size || 0), 0)
+  }
 
   const beforeUploadFile = async (file, fileListFromAntd) => {
     if (!file) {
       return false
     }
-    const newSize = totalSize + file.size;
+    const newSize = totalSize + file.size
     if (newSize > MAX_SIZE) {
       InfoView('上传文件总大小超过限制！最大可上传10M。', 'error')
-        file.response = '文件大小超过限制！'
-       file.status = 'error'
-      return false  // 阻止上传
+      file.response = '文件大小超过限制！'
+      file.status = 'error'
+      return false // 阻止上传
     }
     // 判断文件数量是否超过限制
     if (fileList.length >= maxCount) {
@@ -63,7 +61,6 @@ export const UploadBatch = (props) => {
     //   return false
     // }
 
-    
     if (maxSize && file.size > maxSize) {
       file.response = '文件大小超过限制！'
       file.status = 'error'
@@ -76,15 +73,15 @@ export const UploadBatch = (props) => {
     file.blobUrl = window.URL.createObjectURL(file)
     file.status = 'done'
     // 手动将文件添加至文件列表，并触发 onChange 回调
-    setFileList(prev => {
+    setFileList((prev) => {
       const newList = [...prev, file]
       onChange && onChange({ file, fileList: newList })
       return newList
     })
-    
+
     onUpload && onUpload(file, fileListFromAntd)
     // 上传后文件
-    console.log("fileList---",fileList)
+    console.log('fileList---', fileList)
     return false
   }
 
@@ -100,7 +97,7 @@ export const UploadBatch = (props) => {
     if (file && file.blobUrl) {
       window.URL.revokeObjectURL(file.blobUrl) // 修复 typo
     }
-    setFileList(prev => prev.filter(item => item.uid !== file.uid))
+    setFileList((prev) => prev.filter((item) => item.uid !== file.uid))
     onFileRemove && onFileRemove(file)
     onUpload && onUpload({}, [])
   }
@@ -120,32 +117,26 @@ export const UploadBatch = (props) => {
     },
   }
   const handleChange = (info) => {
-    console.log("上传info---",info)
-    const newFileList = [...info.fileList];
+    console.log('上传info---', info)
+    const newFileList = [...info.fileList]
     // 过滤掉已移除的文件
-    const filteredList = newFileList.filter(file => 
-      file.status !== 'removed' && file.status !== 'error' 
-    );
-    setFileList(filteredList);
-    setTotalSize(calculateTotalSize(filteredList));
-    // 
-    const uploadList = filteredList.map(file => {
-     
-      return file?.originFileObj;
-    });
+    const filteredList = newFileList.filter(
+      (file) => file.status !== 'removed' && file.status !== 'error'
+    )
+    setFileList(filteredList)
+    setTotalSize(calculateTotalSize(filteredList))
+    //
+    const uploadList = filteredList.map((file) => {
+      return file?.originFileObj
+    })
     onUpload && onUpload(info?.file, uploadList)
-  };
+  }
   const handleSuccess = (response, file) => {
-    message.success(`${file.name} 上传成功`);
-    setUploadedFiles(prev => [...prev, { name: file.name, url: response.url }]);
-  };
+    message.success(`${file.name} 上传成功`)
+    setUploadedFiles((prev) => [...prev, { name: file.name, url: response.url }])
+  }
   return (
-    <Upload
-     {...uploadProps}
-     multiple
-     onChange={handleChange}
-     onSuccess={handleSuccess}
-    >
+    <Upload {...uploadProps} multiple onChange={handleChange} onSuccess={handleSuccess}>
       {showUploadButton && (
         <>
           <Button className="mb8" disabled={disabled} icon={<UploadOutlined />}>
@@ -154,7 +145,7 @@ export const UploadBatch = (props) => {
           {msgList &&
             msgList.map((msg) => (
               <>
-                <span className="ml10 fs14 fwn mb5">{msg}</span>
+                <span className="ml10 font-size-14 fwn mb5">{msg}</span>
                 <br />
               </>
             ))}

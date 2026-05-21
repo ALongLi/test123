@@ -1,0 +1,232 @@
+.dynamic-delete-button {
+  position: absolute;
+  top: 4px;
+  margin: 0 10px 0 0;
+  color: #999;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+  right: 0px;
+  width: 40px;
+}
+
+.dynamic-add-button {
+  position: absolute;
+  top: 4px;
+  margin: 0 8px 0 40px;
+  color: #999;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+  right: 40px;
+  width: 40px;
+}
+
+.dynamic-delete-button:hover {
+  color: #777;
+}
+
+.dynamic-delete-button[disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+// .ant-row .ant-form-item {
+//   margin-bottom: 10px;
+// }
+.operation-test-button {
+  position: absolute;
+  top: 1px;
+  color: rgb(34, 204, 204);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+  right: 8px;
+  width: 80px;
+  height: 30px;
+}
+
+@media (max-width: 1000px) {
+  .expression-container .flex {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .expression-container .condition-row {
+    flex-direction: column;
+  }
+
+  /* 让标签单独占一行 */
+  .expression-container .ant-form-item-label {
+    display: block;
+    width: 100% !important;
+    margin-bottom: 8px;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .expression-container .ant-form-item-label .ant-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* 表单项行在响应式下的布局 */
+  .expression-container .ant-form-item-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .expression-container .ant-form-item-control {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  .expression-container .condition-row input[disabled] {
+    width: 100% !important;
+  }
+
+  .expression-container .condition-row .ant-input,
+  .expression-container .condition-row .ant-select {
+    width: 100% !important;
+    margin-right: 0 !important;
+  }
+
+  .expression-container .condition-row .ant-btn {
+    margin-top: 8px;
+  }
+
+  .expression-container .ant-input-group-wrapper {
+    width: 100% !important;
+  }
+
+  .expression-container .condition-row .dynamic-add-button,
+  .expression-container .condition-row .dynamic-delete-button {
+    position: static;
+    margin-top: 5px;
+  }
+
+  /* Space组件包裹的按钮样式 */
+  .expression-container .condition-row .ant-space {
+    margin-top: 8px;
+  }
+
+  .expression-container .condition-row .ant-space .anticon {
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+    transition: all 0.3s;
+  }
+
+  .expression-container .condition-row .ant-space .anticon:hover {
+    color: #777;
+  }
+
+  .expression-container .condition-row .ant-form-item {
+    margin-bottom: 0;
+  }
+
+  .expression-container .operation-row .ant-form-item {
+    margin-bottom: 0;
+  }
+
+  .expression-container .ant-col-xs-offset-3 {
+    margin-left: 0 !important;
+  }
+
+  .expression-container .w70,
+  .expression-container .w80 {
+    width: 100% !important;
+    text-align: left;
+    margin-bottom: 8px;
+  }
+
+  .expression-container .w90b,
+  .expression-container .w95b,
+  .expression-container .w100b,
+  .expression-container .w50b,
+  .expression-container .w10b {
+    width: 100% !important;
+  }
+
+  .expression-container .p20 {
+    padding: 12px;
+  }
+
+  .expression-container .mr20 {
+    margin-right: 0 !important;
+  }
+
+  .expression-container .mb20 {
+    margin-bottom: 12px;
+  }
+
+  .expression-container .borderD9D9D9 .left {
+    border-right: none;
+    border-bottom: 1px solid #d9d9d9;
+  }
+
+  /* 让输入与选择在移动端占满宽度 */
+  .expression-container .ant-select,
+  .expression-container .ant-input {
+    width: 100% !important;
+  }
+
+  /* 条件行按钮在中等屏幕下向下换行并靠左 */
+  .expression-container .dynamic-add-button,
+  .expression-container .dynamic-delete-button {
+    position: static;
+    display: inline-block;
+    margin-top: 8px;
+    margin-right: 12px;
+  }
+
+  /* 运算输入框和测试按钮在中等屏幕下换行 */
+  .expression-container .ant-form-item:last-child .ant-form-item-control {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .expression-container .ant-form-item:last-child .ant-input {
+    width: 100% !important;
+  }
+
+  .expression-container .operation-test-button {
+    position: static;
+    width: 100% !important;
+    margin-bottom: 8px;
+  }
+
+  /* 运算行在中等屏幕下的布局 */
+  .expression-container .operation-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .expression-container .operation-row .ant-form-item {
+    width: 100%;
+  }
+
+  .expression-container .operation-row .ant-input {
+    width: 100% !important;
+    margin-bottom: 8px;
+  }
+
+  .expression-container .operation-row .operation-test-button {
+    position: static;
+    width: 100% !important;
+    margin-bottom: 8px;
+  }
+}
+
+.expression-container .condition-row .ant-form-item-explain-error {
+  position: absolute;
+  width: 200px;
+}

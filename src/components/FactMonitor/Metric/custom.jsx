@@ -4,7 +4,7 @@ import { useEffect, useImperativeHandle, useState } from 'react'
 import { Expression } from '@/components/Expression'
 import { deepClone } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 
 let tempMetricData = []
@@ -17,32 +17,28 @@ export const MonitorCon = (props) => {
 
   const [data, setMetricData] = useState(value)
 
-
   useEffect(() => {
     if (value && value.length > 0) {
       console.log('value回显-----', value)
       tempMetricData = value
-      console.log("deepClone(value)--", deepClone(value))
+      console.log('deepClone(value)--', deepClone(value))
       setMetricData(deepClone(value))
     } else {
-
       const newPushData = [
         {
-          "code": "M1",
-          "name": "",
-          "condition": "",
+          code: 'M1',
+          name: '',
+          condition: '',
 
-          "checkExpType": null
-        }
+          checkExpType: null,
+        },
       ]
       let tempdata = deepClone(newPushData)
 
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
-
     }
-
   }, [])
 
   /*
@@ -82,23 +78,23 @@ export const MonitorCon = (props) => {
 
   //新建一个指标规则
   const metricOpt = (type, index) => {
-    console.log("countIndex---", countIndex)
+    console.log('countIndex---', countIndex)
     let tempdata = deepClone(tempMetricData)
     if (type == 'add') {
       tempdata.push({
         code: `M${countIndex}`,
         condition: '',
         name: '',
-        checkExpType: null
+        checkExpType: null,
       })
-      console.log("tempdata---", tempdata)
+      console.log('tempdata---', tempdata)
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
     } else if (type == 'del') {
       tempdata.splice(index, 1)
       setMetricData(tempdata)
     } else if (type == 'copy') {
-      console.log("tempdata", tempdata)
+      console.log('tempdata', tempdata)
       tempdata.splice(index + 1, 0, {
         ...tempdata[index],
         code: `M${countIndex}`,
@@ -123,7 +119,6 @@ export const MonitorCon = (props) => {
     setMetricData(deepClone(tempMetricData))
   }
 
-
   const renderMetric = () => {
     const view = data.map((item, index) => {
       //const title=
@@ -131,20 +126,20 @@ export const MonitorCon = (props) => {
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>
-          <div className="df mb20 aic">
-            <div className="w70 tac">名称：</div>
+          <div className="flex mb20 items-center">
+            <div className="w70 text-center">名称：</div>
             <div className={`w95b`}>
               <Input
                 defaultValue={name}
                 onChange={(e) => baseChange('name', index, e.target.value)}
-                disabled={type === "view"}
+                disabled={type === 'view'}
               />
             </div>
           </div>
 
-          <div className="df mb20 aic">
-            <div className="w70 tac">指标：</div>
-            <div className="w95b p20 borderD9D9D9">
+          <div className="flex mb20 items-center">
+            <div className="w70 text-center">指标：</div>
+            <div className="w95% p20 border-#D9D9D9">
               <Expression
                 key={`condition_${item.code}`}
                 value={formatCondit}
@@ -156,18 +151,17 @@ export const MonitorCon = (props) => {
               />
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w70 tac">校验规则：</div>
-            <div className={`w95b`}>
+          <div className="flex mb20 items-center">
+            <div className="w70 text-center">校验规则：</div>
+            <div className="w95%">
               <Select
                 placeholder="请选择校验规则"
                 showSearch
                 style={{ width: '100%' }}
                 allowClear
                 defaultValue={checkExpType}
-                disabled={type === "view"}
-                onChange={(e) => baseChange('checkExpType', index, e)}
-              >
+                disabled={type === 'view'}
+                onChange={(e) => baseChange('checkExpType', index, e)}>
                 {enumData?.attrExpType?.map((v) => {
                   return (
                     <Option key={v.key} value={v.value}>
@@ -183,15 +177,14 @@ export const MonitorCon = (props) => {
       return (
         <>
           <div
-            className="df mb20 borderD9D9D9"
+            className="flex mb20 border-#D9D9D9"
             style={{ borderColor: '#565656' }}
             key={`${item.code}`}>
-            <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
-
+            <div className="w90% left p20" style={{ borderRightColor: '#565656' }}>
               {listView}
             </div>
-            {type != "view" && (
-              <div className="w10b df aic jcc">
+            {type != 'view' && (
+              <div className="w10% flex items-center justify-center">
                 <Space>
                   <Button type="primary" danger onClick={() => metricOpt('del', index)}>
                     删除
@@ -202,7 +195,6 @@ export const MonitorCon = (props) => {
                 </Space>
               </div>
             )}
-
           </div>
         </>
       )
@@ -211,14 +203,12 @@ export const MonitorCon = (props) => {
   }
   return (
     <div>
-
       {renderMetric()}
-      {type != "view" && (
+      {type != 'view' && (
         <Button className="" type="primary" onClick={() => metricOpt('add')}>
           新增指标
         </Button>
       )}
-
     </div>
   )
 }

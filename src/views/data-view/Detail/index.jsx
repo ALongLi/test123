@@ -38,7 +38,6 @@ import { useSelector } from 'react-redux'
 //test
 import { getEditorData } from '@/services/feature-manage'
 import { useAsyncEffect, useSetState } from 'ahooks'
-import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -613,7 +612,7 @@ export default function Detail(props) {
       render: (_, record, rowIndex) => {
         return (
           <MinusCircleOutlined
-            className="fs16 cFF0000"
+            className="font-size-16 c-#FF0000"
             onClick={() => delField('input', rowIndex)}
           />
         )
@@ -672,7 +671,7 @@ export default function Detail(props) {
       render: (_, record, rowIndex) => {
         return (
           <MinusCircleOutlined
-            className="fs16 cFF0000"
+            className="font-size-16 c-#FF0000"
             onClick={() => delField('output', rowIndex)}
           />
         )
@@ -1074,7 +1073,7 @@ export default function Detail(props) {
               <ProFormDependency name={['runMode']}>
                 {({ runMode }) => {
                   return runMode ? (
-                    <div className="mb24 cff0000 fwb">
+                    <div className="mb24 c-#ff0000 font-bold">
                       配制收费视图请注意，需在视图脚本中对视图运行状态进行判断，保证同步引擎直接查征信，异步引擎查缓存或不查！！！
                     </div>
                   ) : null
@@ -1157,7 +1156,7 @@ export default function Detail(props) {
                     新增入参
                   </Button>
                 )}
-                <div className="w100b">
+                <div className="w100%">
                   {inputParam.length > 0 && (
                     <ProTable
                       pagination={false}
@@ -1200,7 +1199,7 @@ export default function Detail(props) {
 
             <Col span={24}>
               <FormItem label="出参路径设置:" name="fname">
-                <div className="df">
+                <div className="flex">
                   {
                     <Button
                       id="btnAddOutput"
@@ -1221,7 +1220,7 @@ export default function Detail(props) {
                   />
                 </div>
 
-                <div className="w68b">
+                <div className="w68%">
                   {outputParam.length > 0 && (
                     <ProTable
                       pagination={false}

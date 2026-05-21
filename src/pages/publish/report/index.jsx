@@ -20,7 +20,7 @@ import { connect } from 'react-redux'
 import ByPassResWithChart from './components/ByPassResWithChart'
 import SceneTable from './components/SceneTable'
 import CurrreleaseTarDiff from './components/CurrreleaseTarDiff'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.less'
 
 @MyHocPage
@@ -216,7 +216,7 @@ class Index extends MyBasePage {
           onRowClick={this.onRowLikeDiff}
         />
         {leftDiff && rightDiff && (
-          <div className="mt20 diffBorder ofa mah600">
+          <div className="mt20 diffBorder overflow-auto max-h600">
             <ReactDiffViewer
               showDiffOnly={false}
               leftTitle={'生产版本'}
@@ -346,7 +346,7 @@ class Index extends MyBasePage {
           onRowClick={this.onRowLikeDiff}
         />
         {leftDiff && rightDiff && (
-          <div className="mt20 diffBorder ofa mah600">
+          <div className="mt20 diffBorder overflow-auto max-h600">
             <ReactDiffViewer
               showDiffOnly={false}
               leftTitle={'生产版本'}
@@ -427,7 +427,7 @@ class Index extends MyBasePage {
       platformEnum.SC == platform
         ? 'configs/bypass/report/query/' + this.releaseTarNo
         : // : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
-        'bypass_monitor/configs/bypass/report/queryV2'
+          'bypass_monitor/configs/bypass/report/queryV2'
 
     let params = {
       includeDetail: true,
@@ -466,7 +466,7 @@ class Index extends MyBasePage {
       url: url,
       method: 'GET',
     })
-    if(body){
+    if (body) {
       this.genSceneTableData(body)
     }
     return {}
@@ -712,7 +712,7 @@ class Index extends MyBasePage {
     })
   }
   renderShowDivide = (siteReport) => {
-    const {divideRadioValue}=this.state
+    const { divideRadioValue } = this.state
     const flag =
       siteReport?.summaryReport?.totalDiffCount == 0 &&
       siteReport?.summaryReport?.resultValidateFailCount == 0
@@ -723,7 +723,7 @@ class Index extends MyBasePage {
     if (!flag) {
       return (
         <div className="mb10">
-          <span className="fs16 mr10 c000000">划分依据:</span>
+          <span className="font-size-16 mr10 c-#000000">划分依据:</span>
           <Radio.Group
             onChange={this.divideRadioChange}
             defaultValue={divideRadioValue}
@@ -824,7 +824,7 @@ class Index extends MyBasePage {
       siteReport?.summaryReport?.resultValidateFailCount == 0
 
     return (
-      <div className="bgcffffff p24">
+      <div className="bg-#ffffff p24">
         <>
           {isTeant && (
             <div>
@@ -837,7 +837,7 @@ class Index extends MyBasePage {
             </div>
           )}
 
-          <div className="mb10 fs16 fwb flex justify-between text-[#1890ff]">
+          <div className="mb10 font-size-16 font-bold flex justify-between text-[#1890ff]">
             旁路验证报告
             <div className="flex  cursor-pointer  feedback-btn ">
               内容是否对您有用？
@@ -885,17 +885,17 @@ class Index extends MyBasePage {
               </Popconfirm>
             </div>
           </div>
-          <div className="mt10 mb20 df">
+          <div className="mt10 mb20 flex">
             <div className="mr100">
-              <span className="fwb">发布单号：</span>
+              <span className="font-bold">发布单号：</span>
               <span>{reportData.releaseTarNo}</span>
             </div>
             <div className="mr100">
-              <span className="fwb">验证开始时间：</span>
+              <span className="font-bold">验证开始时间：</span>
               <span>{reportData.verifyStartTime}</span>
             </div>
             <div className="">
-              <span className="fwb">验证结束时间：</span>
+              <span className="font-bold">验证结束时间：</span>
               <span>{reportData.verifyEndTime}</span>
             </div>
           </div>

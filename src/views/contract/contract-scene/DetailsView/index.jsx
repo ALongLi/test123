@@ -1,22 +1,19 @@
-import React, { useState,useEffect,useRef } from 'react'
-import { Form, Card, Row, Col, Select, Input, Space, Button, Modal, Tabs } from 'antd'
-import ProForm from '@ant-design/pro-form'
-const { TextArea } = Input
-import { Expression } from '@/components/index'
-import { EditTableScene, TestModal,Alert,Comparison } from '../../component'
-import NewAndOr from '@/components/NewAndOr'
+import CommonHistoryList from '@/components/CommonHistoryList'
 import MyEditor from '@/components/MyEditor'
+import NewAndOr from '@/components/NewAndOr'
+import { generateNoPrefix, generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { convertStrToExpression } from '@/utils/expression'
-import CommonHistoryList from '@/components/CommonHistoryList'
-import { generateUUID,generateNoPrefix } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { test } from '@/services/business-contract/bizScene'
-import styles from './index.module.scss'
 import {
-  processInputValidators,
-  processOutputValidators,
+  processInputValidators
 } from '@/views/contract/contract-scene/Details'
+import ProForm from '@ant-design/pro-form'
+import { Button, Card, Col, Form, Input, Row, Select, Space, Tabs } from 'antd'
+import { useState } from 'react'
+import { Alert, Comparison, EditTableScene, TestModal } from '@/views/contract/component'
+import styles from './index.module.scss'
+const { TextArea } = Input
 
 const FormItem = Form.Item
 const layout = {
@@ -68,14 +65,14 @@ const Details = (props) => {
         return {
           ...item,
           id,
-          required: item.required ? 'Y' : 'N',
+          required: item.required ,
           children: newChildren,
         }
       } else {
         return {
           ...item,
           id,
-          required: item.required ? 'Y' : 'N',
+          required: item.required ,
           disabled: true,
         }
       }
@@ -162,7 +159,7 @@ const Details = (props) => {
                 <Input disabled={true} />
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <FormItem label="父级契约编码:" name="parentConfigNo">
                 <Select
                   placeholder="父级契约编码"
@@ -171,7 +168,7 @@ const Details = (props) => {
                   allowClear
                   disabled={true}></Select>
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
               <FormItem
                 label="业务契约描述:"
@@ -187,11 +184,11 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        <Card title="条件配置">
+        {/* <Card title="条件配置">
           <FormItem name="condition" {...formItemLayout}>
             <Expression title="" name="scene" type={'view'} />
           </FormItem>
-        </Card>
+        </Card> */}
         <Card
           title={
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>

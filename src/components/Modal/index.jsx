@@ -3,7 +3,7 @@ import { Modal } from 'antd'
 // import ReactDOM from 'react-dom'
 import ReactDOM from 'react-dom/client'
 import './index.less'
-import './index.ctc.css'
+// import './index.ctc.css'
 class ModalView extends Component {
   constructor(props) {
     super(props)

@@ -2,12 +2,9 @@
  * 自定义决策相关接口
  */
 
-import { post } from './request'
 import { genFullURL } from '@/config/serviceUrl'
-import { getCookie } from '@ctrip/nfes-util'
-import { getAuthDomainKey } from '@/utils'
+import { post } from './request'
 
-import { platform, platformEnum } from '@/utils'
 
 //  获取表格列表
 export function getPageList(data) {

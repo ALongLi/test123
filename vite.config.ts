@@ -1,26 +1,38 @@
 import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import Unocss from 'unocss/vite'
+
 import * as path from 'path'
 import fs from 'fs'
 import { dynamicBase } from 'vite-plugin-dynamic-base'
-import monacoEditorPlugin from 'vite-plugin-monaco-editor'
-// import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
+import monacoEditorPluginModule from 'vite-plugin-monaco-editor'
 // import zipPlugin from './plugin/zip.mjs'
 
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 
-// import vitePluginImp from 'vite-plugin-imp' // 按需引入
-
 // import { dependencies } from './package.json'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
-
+function modifyPackageJson() {
+  return {
+    name: 'vite-plugin-modify-package',
+    closeBundle() {
+      const packageJsonPath = path.resolve('./package.json')
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'))
+      packageJson.type = 'commonjs' // 修改 type 为 commonjs
+      fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2))
+    },
+  }
+}
 /** 构建时把空 CSS 填成最小内容，避免 0 字节文件不被 CDN 上传导致 preload 404 */
 function ensureNonEmptyCssPlugin(): import('vite').Plugin {
   return {
     name: 'ensure-non-empty-css',
     apply: 'build',
-    generateBundle(_, bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>) {
+    generateBundle(
+      _,
+      bundle: Record<string, { type: string; fileName?: string; source?: string | Uint8Array }>
+    ) {
       for (const output of Object.values(bundle)) {
         if (output.type === 'asset' && output.fileName?.endsWith('.css')) {
           const source = output.source
@@ -88,64 +100,46 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         publicPath: 'window.SERVERLESS_INJECT_PUBLIC_PATH',
       }),
       // basicSsl(),
+      Unocss(),
+
       react({
         babel: {
           parserOpts: {
             plugins: ['decorators-legacy', 'classProperties'],
           },
-          plugins: [
-            [
-              '@ctrip/babel-plugin-class-to-css',
-              {
-                rules: [
-                  // 文本
-                  { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
-                  { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
-                  { reg: /^jcr($|_.*)/, to: 'justify-content:right' },
-                ],
-                imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
-                units: { '/pages/two12/': 'rem' },
-              },
-            ],
-          ],
+          // plugins: [
+          //   [
+          //     '@ctrip/babel-plugin-class-to-css',
+          //     {
+          //       rules: [
+          //         // 文本
+          //         { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
+          //         { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
+          //         { reg: /^jcr($|_.*)/, to: 'justify-content:right' },
+          //       ],
+          //       imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
+          //       units: { '/pages/two12/': 'rem' },
+          //     },
+          //   ],
+          // ],
         },
       }),
 
-      // splitVendorChunkPlugin(),
-
-      // {
-      //   ...vitePluginImp({
-      //     libList: [
-      //       {
-      //         libName: 'antd',
-      //         style: (name) => {
-      //           return `antd/dist/antd.css`
-      //         },
-      //       },
-      //     ],
-      //   }),
-      //   apply: 'serve',
-      // },
-      monacoEditorPlugin({
+      ((monacoEditorPluginModule as any).default || monacoEditorPluginModule)({
         languageWorkers: ['editorWorkerService', 'json'],
         // 输出到 dist/monacoeditorwork/，与默认 publicPath 一致，注入路径含 __dynamic_base__ 以便服务端替换
         customDistPath: (root, buildOutDir) => path.join(root, buildOutDir, 'monacoeditorwork'),
       }),
 
       ensureNonEmptyCssPlugin(),
-
-      // {
-      //   ...styleImport({
-      //     resolves: [AntdResolve()],
-      //   }),
-      //   apply: 'build',
-      // },
-
+      {
+        ...modifyPackageJson(),
+        apply: 'build',
+      },
       // zipPlugin(),
       fixCssAssetUrlPlugin(),
     ],
     esbuild: {
-      pure: ['debugger'],
       drop: mode === 'production' ? ['console', 'debugger'] : [],
       loader: 'tsx',
     },
@@ -175,6 +169,15 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       },
     },
     server: {
+      allowedHosts: [
+        'localhost.qa.nt.ctripcorp.com', // 添加被拦截的域名
+        'test.fws.qa.nt.ctripcorp.com',
+        'test.nse.fat78.qa.nt.ctripcorp.com',
+        'risk.sgp.tripw.com',
+        'localhost.nse.qa.nt.ctripcorp.com',
+        'test.nse.risk.ctripcorp.com',
+        'risk.sgp.ctripcorp.com',
+      ],
       // port: 8080, // 你需要定义的端口号
       // https: true,
       // proxy: {

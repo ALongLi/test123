@@ -27,7 +27,7 @@ import {
 import { checkOneCondition, checkExpr } from './check'
 
 import './index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 
 // const { Option } = Select
 const { Title } = Typography
@@ -80,7 +80,7 @@ export const Expression = (props) => {
                     ]}>
                     <Condition
                       disabled={type === 'view'}
-                      className="fww"
+                      className="flex-wrap"
                       onChange={(val) =>
                         onConditionChange(val, index, value, onChange)
                       }></Condition>

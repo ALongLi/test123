@@ -6,7 +6,6 @@
  * @Description: 迁移到京东云部署
  */
 import { Space, Button, Tag, Popover } from 'antd'
-import './eventPointTable.ctc.css'
 import { getThousandNum, platformEnum, platform } from '@/utils'
 import { Link } from 'react-router-dom'
 import { isCanOption } from '@/components/AuthWrapper'
@@ -28,7 +27,9 @@ export const eventPointListColumns = (env, basicConfigEditRule, roles) => {
       dataIndex: 'epNo',
       width: 100,
       sorter: (a, b) => a.epNo > b.epNo,
-      render: (epNo, record) => <span className="wbba maw400">{epNo + '-' + record.epName}</span>,
+      render: (epNo, record) => (
+        <span className="break-all max-h400">{epNo + '-' + record.epName}</span>
+      ),
     },
     // {
     //   title: '引擎分组',
@@ -228,7 +229,7 @@ export const eventPointListColumns = (env, basicConfigEditRule, roles) => {
                 <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
                   <Button
                     type="primary"
-                    className="bgcF1C40F bdcF1C40F mr0"
+                    className="bg-#F1C40F border-#F1C40F mr0"
                     size="small"
                     // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
                   >
@@ -240,7 +241,7 @@ export const eventPointListColumns = (env, basicConfigEditRule, roles) => {
                 <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
                   <Button
                     type="primary"
-                    className="bgcF1C40F bdcF1C40F mr0"
+                    className="bg-#F1C40F border-#F1C40F mr0"
                     size="small"
                     // href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}
                   >

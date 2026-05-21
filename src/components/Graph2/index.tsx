@@ -11,7 +11,7 @@ import {
 import AndOrBus from '@/components/AndOrBus'
 import { filterGraphData, getData, subtrfixGraphData, extractLightOfflineObjs } from './util'
 import './index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 import { SafetyOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { cloneDeep, rest } from 'lodash-es'
@@ -325,8 +325,8 @@ const GraphView = memo((props) => {
     const { code, message } = await getGraphData()
     WarningView({
       title: '校验结果',
-      // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
-      content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
+      // content: <div className="whitespace-break-spaces">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+      content: <div className="whitespace-break-spaces">{code === '0' ? '校验通过' : message}</div>,
     })
   }
 
@@ -455,8 +455,10 @@ const GraphView = memo((props) => {
     } else {
       WarningView({
         title: '校验结果',
-        // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
-        content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
+        // content: <div className="whitespace-break-spaces">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+        content: (
+          <div className="whitespace-break-spaces">{code === '0' ? '校验通过' : message}</div>
+        ),
       })
     }
   }
@@ -536,7 +538,7 @@ const GraphView = memo((props) => {
     <>
       <div id={`${id}-container`} className={className}></div>
       {mode !== 'view' && (
-        <div className="mt20 tac">
+        <div className="mt20 text-center">
           <Button type="primary" className="mr10" onClick={allCheck}>
             条件校验
           </Button>

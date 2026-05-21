@@ -134,6 +134,7 @@ function ManualEntry({ goto }) {
 
     const params = {
       configId: values.configId,
+      region: values.region,
       vertices,
       labelNames,
     }
