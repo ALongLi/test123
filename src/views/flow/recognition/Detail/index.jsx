@@ -1212,7 +1212,9 @@ function Detail(props) {
         // onClose={onClose}
         open={metricVisible}
         onClose={onClose}>
-        <Form ref={drawFormRef} onFinish={onOK} initialValues={{}}>
+        <Form ref={drawFormRef} onFinish={onOK} initialValues={{
+          ...currentNode.data.busiData,
+        }}>
           <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
