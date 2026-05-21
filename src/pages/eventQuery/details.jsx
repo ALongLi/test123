@@ -322,9 +322,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                           title: '指标值',
                           dataIndex: 'value',
                           width: '35%',
-                          render: (text) => {
-                            return text ? text.toString() : ''
-                          },
+                          render: (text) => text?.toString(),
+
                         },
                         {
                           title: '是否为默认值',
