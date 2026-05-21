@@ -29,7 +29,7 @@ function TableList(props) {
       dataIndex: 'experimentNo',
     },
     {
-      title: '实验类型',
+      title: '实验主体类型',
       dataIndex: 'experimentType',
       hideInSearch: true,
     },
