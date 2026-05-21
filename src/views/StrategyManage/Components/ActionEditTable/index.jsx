@@ -32,6 +32,8 @@ import DimensionInput from './DimensionInput'
 import IvrBasicInfo from './IvrBasicInfo'
 import IvrStrategy from './IvrStrategy'
 import IvrExtended from './IvrExtended'
+import IdentityBasicInfo from './IdentityBasicInfo'
+import IdentityVerificationItems from './IdentityVerificationItems'
 import { getIvrUuis } from '@/services/common'
 import './index.scss'
 import MerchatInput from './MerchatInput'
@@ -63,6 +65,7 @@ const Index = (props) => {
     formHandlerTip,
     formIvr,
     formGraphConfig,
+    formIdentityVerification,
   } = props
   const [extForm] = Form.useForm()
   const editorFormRefTP = useRef()
@@ -79,6 +82,7 @@ const Index = (props) => {
     dataSourceWorkOrder,
     dataSourceIvr,
     dataSourceGraphConfig = [],
+    dataSourceIdentityVerification = [], // 风险核身决策
   } = dataSource
   console.log('dataSourceWIDETABLE', dataSourceWIDETABLE)
   const [state, setState] = useSetState({
@@ -2098,6 +2102,77 @@ const columnsRiskLabelWidetable = [
     },
   ]
 
+  // 风险核身决策
+  const columnsIdentityVerification = [
+    {
+      title: '核身基本信息',
+      dataIndex: 'uid',
+      width: 340,
+      renderFormItem: (_, { recordKey }) => (
+        <IdentityBasicInfo
+          recordKey={recordKey}
+          attrFeature={state.attrFeature}
+        />
+      ),
+      render: (_, record) => (
+        <IdentityBasicInfo
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '核身验证项',
+      dataIndex: 'validList',
+      width: 420,
+      renderFormItem: (_, { recordKey }) => (
+        <IdentityVerificationItems
+          recordKey={recordKey}
+          attrFeature={state.attrFeature}
+          form={formIdentityVerification}
+        />
+      ),
+      render: (_, record) => (
+        <IdentityVerificationItems
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 80,
+      fixed: 'right',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}
+        >
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            setDataSource({
+              dataSourceIdentityVerification: dataSourceIdentityVerification.filter(
+                (item) => item.id !== record.id
+              ),
+            })
+          }}
+        >
+          删除
+        </a>,
+      ],
+    },
+  ]
+
   // 存储编辑的key值
   useUpdateEffect(() => {
     const { dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, dataSourceAutoMatic, dataSourceIvr } =
@@ -2140,6 +2215,9 @@ const columnsRiskLabelWidetable = [
     })
     setEditableRowKeys({
       editableKeysGraphConfig: dataSourceGraphConfig?.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysIdentityVerification: dataSourceIdentityVerification?.map((item) => item.id),
     })
   }, [actionsType])
 
@@ -2908,6 +2986,54 @@ const columnsRiskLabelWidetable = [
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysIvr: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
+      {/* 风险核身决策 */}
+      {actionsType.includes('PUSH_IDENTITY_VERIFICATION') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSourceIdentityVerification}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceIdentityVerification: val,
+            })
+          }}
+          headerTitle="风险核身决策"
+          maxLength={1}
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'PUSH_IDENTITY_VERIFICATION',
+              uid: null,
+              platform: null,
+              serverFrom: null,
+              clientVersion: null,
+              multipleRequired: false,
+              validList: [],
+            }),
+            creatorButtonText: '新增风险核身决策',
+            newRecordType: 'dataSource',
+          }}
+          scroll={{ x: 900 }}
+          toolBarRender={() => []}
+          columns={columnsIdentityVerification}
+          editable={{
+            type: 'multiple',
+            form: formIdentityVerification,
+            editableKeys: editableKeys?.editableKeysIdentityVerification,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysIdentityVerification: val,
               })
             },
             actionRender: (row, config, defaultDom) => {

@@ -12,6 +12,8 @@ import { getAttrFeature } from '@/services/graph'
 import IvrBasicInfo from '../ActionEditTable/IvrBasicInfo'
 import IvrStrategy from '../ActionEditTable/IvrStrategy'
 import IvrExtended from '../ActionEditTable/IvrExtended'
+import IdentityBasicInfo from '../ActionEditTable/IdentityBasicInfo'
+import IdentityVerificationItems from '../ActionEditTable/IdentityVerificationItems'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
 import './index.ctc.css'
@@ -648,6 +650,36 @@ const Index = (props) => {
       ),
     },
   ]
+  // 风险核身决策
+  const columnsIdentityVerification = [
+    {
+      title: '核身基本信息',
+      dataIndex: 'uid',
+      width: 340,
+      render: (_, record) => (
+        <IdentityBasicInfo
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '核身验证项',
+      dataIndex: 'validList',
+      width: 420,
+      render: (_, record) => (
+        <IdentityVerificationItems
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+  ]
+
   return (
     <div className="action-table mt10">
       {dataSource?.dataSourceTP?.length > 0 && (
@@ -801,6 +833,18 @@ const Index = (props) => {
           columns={columnsIvr}
           headerTitle="IVR外呼"
           dataSource={dataSource?.dataSourceIvr}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceIdentityVerification?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsIdentityVerification}
+          headerTitle="风险核身决策"
+          dataSource={dataSource?.dataSourceIdentityVerification}
           search={false}
           options={false}
           pagination={false}

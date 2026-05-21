@@ -5,7 +5,7 @@ import { EditableProTable } from '@ant-design/pro-table'
 import styles from './EditAction.module.scss'
 import { ProFormSelect } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { getTenants } from '@/services/common'
+import { getTenants, getPushableConfigType } from '@/services/common'
 
 // import { useSetState } from 'ahooks'
 const FormItem = Form.Item
@@ -22,6 +22,7 @@ function CreateForm(props) {
   const { createModalVisible, onSubmit, onCancel, type, actionsList, demandFormValues } = props
 
   const [tenantList, setTenantList] = React.useState([])
+  const [pushableConfigTypeOptions, setPushableConfigTypeOptions] = React.useState([])
   const [actionOptions, setActionOptions] = React.useState([])
   // const  filerActions = actionsList.filter(function(v){ return .indexOf(v.key) > -1 })
 
@@ -68,6 +69,12 @@ function CreateForm(props) {
   useAsyncEffect(async () => {
     const { body } = await getTenants()
     setTenantList(body.map((item) => ({ label: item.value, value: item.key })))
+    const pushableRes = await getPushableConfigType()
+    if (pushableRes?.body && Array.isArray(pushableRes.body)) {
+      setPushableConfigTypeOptions(
+        pushableRes.body.map((item) => ({ label: item.desc, value: item.code })),
+      )
+    }
     const actionRes = await getActions()
     if (actionRes.code === '0' && actionRes.body) {
       const options = Object.keys(actionRes.body).map((key) => ({
@@ -81,11 +88,12 @@ function CreateForm(props) {
     if (createModalVisible) {
       demandForm.setFieldsValue({
         ...demandFormValues,
+        pushableConfigTypes: demandFormValues?.pushableConfigTypes ?? [],
       })
     }
 
     // demandForm.resetFields()
-  }, [demandFormValues, createModalVisible])
+  }, [demandFormValues, createModalVisible, pushableConfigTypeOptions])
   /**
    * 提交
    */
@@ -166,6 +174,19 @@ function CreateForm(props) {
             mode: 'multiple',
           }}
           rules={[{ required: true, message: '请选择' }]}></ProFormSelect>
+
+        <ProFormSelect
+          name="pushableConfigTypes"
+          label="可引用节点"
+          showSearch
+          tooltip="全部/深度规则/快速规则/决策子流/推送规则"
+          fieldProps={{
+            options: pushableConfigTypeOptions,
+            mode: 'multiple',
+            placeholder: '请选择',
+            allowClear: true,
+          }}
+        />
 
         <FormItem name="remark" label="备注" rules={[{ required: false, message: '请输入' }]}>
           <TextArea rows={4} placeholder="请输入"></TextArea>
