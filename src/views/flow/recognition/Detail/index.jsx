@@ -1292,7 +1292,7 @@ function Detail(props) {
               />
             </ProForm>
           </div>
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px ">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
