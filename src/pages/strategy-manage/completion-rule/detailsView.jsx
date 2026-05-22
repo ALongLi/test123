@@ -18,6 +18,10 @@ import { withNavigation } from '@/components/BasePage'
 import NewAndOr from '@/components/NewAndOr'
 import { getCompletionRuleDetail } from '@/services/rule-completion'
 import { useAsyncEffect } from 'ahooks'
+import {
+  SimulationEventQueryExpireTip,
+  useSimulationEventQueryExpireDaysFromQConfig,
+} from '@/pages/strategy-manage/completion-rule/simulationEventQueryHint'
 
 const EXECUTE_PLATFORM_LABEL = {
   SIMULATION: '仿真平台',
@@ -63,6 +67,7 @@ const Details = (props) => {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const [scenes, setScenes] = useState({})
   const [details, setDetails] = useState({})
+  const simulationEventQueryExpireDays = useSimulationEventQueryExpireDaysFromQConfig()
 
   const featureAsyncRef = useRef()
   // const [featureAsync, setFeatureAsync] = useState({ feature: [], scenes: {} })
@@ -151,9 +156,19 @@ const Details = (props) => {
               title: '任务有效期',
               dataIndex: 'validHours',
               render: (_, entity) =>
-                entity.executePlatform === 'SIMULATION'
-                  ? displayValidTimeExpr(entity.validTimeExpr, entity.validHours)
-                  : '-',
+                entity.executePlatform === 'SIMULATION' ? (
+                  <div>
+                    <div>
+                      {displayValidTimeExpr(entity.validTimeExpr, entity.validHours)}
+                    </div>
+                    <SimulationEventQueryExpireTip
+                      days={simulationEventQueryExpireDays}
+                      marginTop={6}
+                    />
+                  </div>
+                ) : (
+                  '-'
+                ),
             },
           ]}></ProDescriptions>
       </Card>
