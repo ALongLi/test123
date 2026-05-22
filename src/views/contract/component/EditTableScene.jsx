@@ -822,6 +822,23 @@ function Index(props) {
                 }
                 const newDataSource = [newRecord, ...dataSource]
                 setDataSource(newDataSource)
+                // setDataSource((prev) => {
+                //   // const updateNode = (nodes) =>
+                //   //   nodes.map((item) => {
+                //   //     if (item.id === record.id && !item.locked) {
+                //   //       return { ...item, name: inputVal, path, manualInput: true }
+                //   //     }
+                //   //     if (item.children) {
+                //   //       return { ...item, children: updateNode(item.children) }
+                //   //     }
+                //   //     return item
+                //   //   })
+                //   // const next = updateNode(prev)
+                //   const newDataSource = [newRecord, ...prev]
+                //   debugger
+                //   onChange(newDataSource)
+                //   return newDataSource
+                // })
                 setEditableKey(id)
                 onChange(newDataSource)
               }}
@@ -872,6 +889,9 @@ function Index(props) {
                     ...record,
                     locked: item.locked,
                     manualInput: item.manualInput,
+                         type: record.type ?? item.type,
+                required:
+                  record.required ?? item.required,
                     path: item.path,
                     desc: record.desc || item.desc,
                     remark: record.remark || item.remark,
@@ -897,7 +917,6 @@ function Index(props) {
             // 使用 ref 获取最新的 dataSource，避免闭包捕获旧值
             const latestDataSource = dataSourceRef.current
             const newRecordList = mergeData(latestDataSource)
-
             // 只保持当前编辑行的状态
             let newEditableKey = null
             // 如果当前有编辑行
