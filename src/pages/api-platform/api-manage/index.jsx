@@ -251,7 +251,9 @@ function ApiManageList({ goto }) {
           collapseRender: false,
         }}
         pagination={{
-          pageSize: 20,
+          // 勿用固定 pageSize，否则分页条数切换会被每次渲染拉回 20
+          defaultPageSize: 20,
+          pageSizeOptions: ['10', '20', '50', '100'],
           showSizeChanger: true,
         }}
         options={{
