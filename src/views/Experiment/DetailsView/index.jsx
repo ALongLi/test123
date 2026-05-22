@@ -201,15 +201,18 @@ function DetailsView({ goto, roles }) {
                         <span style={{ color: 'rgba(0,0,0,.45)', lineHeight: '32px' }}>-</span>
                       )}
                       {details.mode === 'SYNC' && (
-                        <Button type="link" onClick={() => {
-                          if (scene.referenceVersion) {
-                            window.open(`/strategy-manage/rule-depths/detailsView?ruleNo=${scene.sceneName}&actionNo=${scene.sceneName}&ruleVersion=${scene.referenceVersion}`)
-                          } else {
-                            message.warning('参照版本缺失')
-                          }
-                        }}>
-                          查看参照配置
-                        </Button>
+                        <div style={{ display: 'flex', alignItems: 'center', marginLeft: 15 }}>
+                          参照配置：
+                          <Button type="link" style={{ paddingLeft: 0 }} onClick={() => {
+                            if (scene.referenceVersion) {
+                              window.open(`/strategy-manage/rule-depths/detailsView?ruleNo=${scene.sceneName}&actionNo=${scene.sceneName}&ruleVersion=${scene.referenceVersion}`)
+                            } else {
+                              message.warning('参照版本缺失')
+                            }
+                          }}>
+                            {scene.referenceVersion}
+                          </Button>
+                        </div>
                       )}
                     </Col>
                   </Row>
