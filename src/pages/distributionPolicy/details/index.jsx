@@ -5,7 +5,7 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 数据分发策略
  */
-import React, { useState, useRef } from 'react'
+import React, { useState } from 'react'
 import {
   Form,
   Card,
@@ -27,7 +27,7 @@ import DistributeCondition from '../components/DistributeCondition'
 import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { isTeant, platform, platformEnum } from '@/utils'
+import { isTeant } from '@/utils'
 
 const FormItem = Form.Item
 const { TextArea } = Input
@@ -52,7 +52,7 @@ const layout2 = {
     sm: { span: 21 },
   },
 }
-const DATABASE_COLUMNS_MAX_COUNT = 15
+const DATABASE_COLUMNS_MAX_COUNT = 30
 const databaseColumnsDefault = []
 const Index = () => {
   // const { goto, query } = props
@@ -64,19 +64,26 @@ const Index = () => {
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [details, setDetails] = useState({})
 
-  const [storageDaysReadOnly, setStorageDaysReadOnly] = useState(true)
-
   const onFinish = async () => {
     let values = await form.validateFields()
+    const {
+      eventDataRulesEnabled,
+      eventDataScenesEnabled,
+      core,
+      useRollingIndex,
+      useMix,
+      mixScan,
+      ...submitValues
+    } = values
     const databaseColumns = values.databaseColumns || []
     if (databaseColumns.length > DATABASE_COLUMNS_MAX_COUNT) {
       message.warning(`数据库字段映射最多可配置${DATABASE_COLUMNS_MAX_COUNT}条`)
-      return
     }
     let res = await createOrUpdate({
-      ...values,
+      ...submitValues,
       databaseColumns: databaseColumns.map((item) => ({
         ...item,
+        sensitive: false,
         index: false,
         display: false,
       })),
@@ -123,60 +130,6 @@ const Index = () => {
       })
     }
   }, [form])
-
-  const storageDaysJudge = () => {
-    let useRollingIndex = form.getFieldValue('useRollingIndex')
-    let useMix = form.getFieldValue('useMix')
-    let core = form.getFieldValue('core')
-
-    if (!useRollingIndex) {
-      setStorageDaysReadOnly(true)
-    } else {
-      if (useRollingIndex && useMix) {
-        setStorageDaysReadOnly(true)
-      } else {
-        setStorageDaysReadOnly(false)
-      }
-    }
-
-    if (useRollingIndex) {
-      if (useMix) {
-        if (core) {
-          form.setFieldValue('storageDays', 180)
-        } else {
-          form.setFieldValue('storageDays', 30)
-        }
-      }
-    } else {
-      if (core) {
-        form.setFieldValue('storageDays', 180)
-      } else {
-        form.setFieldValue('storageDays', 30)
-      }
-    }
-  }
-
-  const mixChange = (checked) => {
-    if (checked) {
-      form.setFieldsValue({
-        useRollingIndex: true,
-      })
-    }
-    storageDaysJudge()
-  }
-
-  const rollingIndexChange = (checked) => {
-    if (!checked) {
-      form.setFieldsValue({
-        useMix: false,
-      })
-    }
-    storageDaysJudge()
-  }
-
-  const onCoreChange = (checked) => {
-    storageDaysJudge()
-  }
 
   return (
     <div>
@@ -246,27 +199,6 @@ const Index = () => {
                   <TextArea placeholder="请输入" rows={4} />
                 </FormItem>
               </Col>
-              {isTeant && (
-                <>
-                  <Col span={24}>
-                    <FormItem
-                      label="风险事件-Rules表"
-                      name="eventDataRulesEnabled"
-                      valuePropName="checked">
-                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                    </FormItem>
-                  </Col>
-                  <Col span={24}>
-                    <FormItem
-                      label="风险事件-Scenes表"
-                      name="eventDataScenesEnabled"
-                      valuePropName="checked">
-                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                    </FormItem>
-                  </Col>
-                </>
-              )}
-
               <Col span={24}>
                 <FormItem label="是否启用" name="enabled" valuePropName="checked">
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
@@ -274,38 +206,6 @@ const Index = () => {
               </Col>
               {isTeant && (
                 <>
-                  <Col span={24}>
-                    <FormItem label="是否为核心" name="core" valuePropName="checked">
-                      <Switch
-                        checkedChildren="核心"
-                        unCheckedChildren="非核心"
-                        onChange={onCoreChange}
-                      />
-                    </FormItem>
-                  </Col>
-                  <Col span={24}>
-                    <FormItem label="索引滚动" name="useRollingIndex" valuePropName="checked">
-                      <Switch
-                        checkedChildren="是"
-                        unCheckedChildren="否"
-                        onChange={rollingIndexChange}
-                      />
-                    </FormItem>
-                  </Col>
-                  <Col span={24}>
-                    <FormItem label="MIX索引" name="useMix" valuePropName="checked">
-                      <Switch checkedChildren="是" unCheckedChildren="否" onChange={mixChange} />
-                    </FormItem>
-                  </Col>
-                  <Col span={24}>
-                    <FormItem
-                      label="混合扫描"
-                      name="mixScan"
-                      valuePropName="checked"
-                      tooltip="注:事件存储方式切换时，开启此开关可以兼容旧版数据，但会损耗一定的系统性能!">
-                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                    </FormItem>
-                  </Col>
                   <Col span={24}>
                     <FormItem
                       label="外卡备份（集群双写）"
@@ -321,7 +221,7 @@ const Index = () => {
                       rules={[{ required: true, message: '请选择存储时间' }]}
                       wrapperCol={{ span: 4 }}
                       initialValue={30}>
-                      <Select placeholder="请选择" disabled={storageDaysReadOnly}>
+                      <Select placeholder="请选择" disabled>
                         <Option value={3}>3天</Option>
                         <Option value={10}>10天</Option>
                         <Option value={30}>30天</Option>

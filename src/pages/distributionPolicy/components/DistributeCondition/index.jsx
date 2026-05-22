@@ -1,4 +1,4 @@
-import { Form, Input, Select, Space } from 'antd'
+import { Form, Input, message, Select, Space } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { useDebounceFn } from 'ahooks'
 // import { PlusOutlined } from '@ant-design/icons'
@@ -8,7 +8,7 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { useRouteLoaderData } from 'react-router-dom'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
-const DEFAULT_MAX_COUNT = 15
+const DEFAULT_MAX_COUNT = 30
 const formatColumnName = (index) => (index < 10 ? `column0${index}` : `column${index}`)
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
 const getNextColumnIndex = (value = [], maxCount = DEFAULT_MAX_COUNT) => {
@@ -30,6 +30,7 @@ const createDatabaseColumn = (index) => ({
   id: `0${index}`,
   display: false,
   index: false,
+  sensitive: false,
   newColumnSource: '',
 })
 function Index(props) {
@@ -148,22 +149,6 @@ function Index(props) {
         return defaultRender(_)
       },
     },
-    {
-      title: '列名',
-      dataIndex: 'columnName',
-      align: 'center',
-      readonly: true,
-      width: '10%',
-      hideInTable: isTeant == true ? false : true,
-    },
-    {
-      title: '敏感字段',
-      dataIndex: 'sensitive',
-      align: 'center',
-      valueType: 'switch',
-      width: '10%',
-      hideInTable: isTeant == true ? false : true,
-    },
   ]
 
   columns.push(...otherColumn)
@@ -175,16 +160,17 @@ function Index(props) {
         formRef={formRef}
         rowKey="columnName"
         headerTitle=""
-        recordCreatorProps={
-          dataSource.length >= maxCount
-            ? false
-            : {
-                position: 'bottom',
-                newRecordType: 'dataSource',
-                creatorButtonText: `新增字段映射（最多${maxCount}条）`,
-                record: () => createDatabaseColumn(getNextColumnIndex(dataSource, maxCount)),
-              }
-        }
+        recordCreatorProps={{
+          position: 'bottom',
+          newRecordType: 'dataSource',
+          creatorButtonText: `新增字段映射（最多${maxCount}条）`,
+          record: () => {
+            if (dataSource.length >= maxCount) {
+              message.warning(`数据库字段映射最多可配置${maxCount}条`)
+            }
+            return createDatabaseColumn(getNextColumnIndex(dataSource, maxCount))
+          },
+        }}
         columns={columns}
         value={dataSource}
         onChange={onChange}
