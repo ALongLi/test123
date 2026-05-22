@@ -883,21 +883,23 @@ function Index(props) {
                 if (isCurrentRecord) {
                   // 仅更新用户修改的字段；字段自动填充交由 queryFieldList 的防抖回调处理
                   // 保留 locked/manualInput/path 等状态，不让 record 覆盖
-                  // 字段描述、枚举备注、校验规则、是否json：record 有值则用 record，否则保留 item
+                  // 字段描述、枚举备注、校验规则、是否json、是否必填、数据类型：record 有值则用 record，否则保留 item
                   return {
                     ...item,
                     ...record,
                     locked: item.locked,
                     manualInput: item.manualInput,
-                         type: record.type ?? item.type,
-                required:
-                  record.required ?? item.required,
+                    type: record.type ?? item.type,
+                    required: record.required ?? item.required,
                     path: item.path,
                     desc: record.desc || item.desc,
                     remark: record.remark || item.remark,
                     validate: record.validate || item.validate,
                     validatorConfigList: record.validatorConfigList || item.validatorConfigList,
-                    jsonFormatted: record.jsonFormatted !== undefined ? record.jsonFormatted : item.jsonFormatted,
+                    jsonFormatted:
+                      record.jsonFormatted !== undefined
+                        ? record.jsonFormatted
+                        : item.jsonFormatted,
                     ...(item.children !== undefined && { children: item.children }),
                   }
                 } else {
