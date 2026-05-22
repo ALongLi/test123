@@ -1,6 +1,9 @@
 import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import Unocss from 'unocss/vite'
+import postcssImport from 'postcss-import'
+import postcssNested from 'postcss-nested'
+import autoprefixer from 'autoprefixer'
 
 import * as path from 'path'
 import fs from 'fs'
@@ -162,6 +165,9 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       },
     },
     css: {
+      postcss: {
+        plugins: [postcssImport(), postcssNested(), autoprefixer()],
+      },
       preprocessorOptions: {
         less: {
           javascriptEnabled: true,
@@ -177,6 +183,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         'localhost.nse.qa.nt.ctripcorp.com',
         'test.nse.risk.ctripcorp.com',
         'risk.sgp.ctripcorp.com',
+        'test.tenant.fat78.qa.nt.ctripcorp.com',
       ],
       // port: 8080, // 你需要定义的端口号
       // https: true,

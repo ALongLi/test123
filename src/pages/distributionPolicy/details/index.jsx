@@ -52,16 +52,8 @@ const layout2 = {
     sm: { span: 21 },
   },
 }
-let databaseColumnsDefault = []
-for (let i = 1; i <= 15; i++) {
-  databaseColumnsDefault.push({
-    columnName: i < 10 ? `column0${i}` : `column${i}`,
-    id: `0${i}`,
-    display: false,
-    index: false,
-    newColumnSource: '',
-  })
-}
+const DATABASE_COLUMNS_MAX_COUNT = 15
+const databaseColumnsDefault = []
 const Index = () => {
   // const { goto, query } = props
   const goto = useNavigate()
@@ -76,8 +68,18 @@ const Index = () => {
 
   const onFinish = async () => {
     let values = await form.validateFields()
+    const databaseColumns = values.databaseColumns || []
+    if (databaseColumns.length > DATABASE_COLUMNS_MAX_COUNT) {
+      message.warning(`数据库字段映射最多可配置${DATABASE_COLUMNS_MAX_COUNT}条`)
+      return
+    }
     let res = await createOrUpdate({
       ...values,
+      databaseColumns: databaseColumns.map((item) => ({
+        ...item,
+        index: false,
+        display: false,
+      })),
       // 隐藏，默认为true
       eventDataRulesEnabled: true,
       eventDataScenesEnabled: true,
@@ -231,7 +233,12 @@ const Index = () => {
                   tooltip="持久化保存，不允许使用明文字段!"
                   name="databaseColumns"
                   {...layout2}>
-                  <DistributeCondition tenantId={details?.tenantId} epNo={epNo} form={form} />
+                  <DistributeCondition
+                    tenantId={details?.tenantId}
+                    epNo={epNo}
+                    form={form}
+                    maxCount={DATABASE_COLUMNS_MAX_COUNT}
+                  />
                 </FormItem>
               </Col>
               <Col span={24}>

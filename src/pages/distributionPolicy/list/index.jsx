@@ -63,21 +63,6 @@ const TableList = () => {
       valueEnum: eventPointSelectEnum,
     },
     {
-      title: '存储的字段',
-      dataIndex: 'filedNum',
-      hideInSearch: true,
-      render: (_, record) => (
-        <Space>
-          <Tag style={{ width: 50, textAlign: 'center' }} color={'#096dd9'}>
-            {record?.filedNum}
-          </Tag>
-          <Tag style={{ width: 50, textAlign: 'center' }} color={'#ff4d4f'}>
-            {record?.indexedFieldNum}
-          </Tag>
-        </Space>
-      ),
-    },
-    {
       title: '启用状态',
       dataIndex: 'enabled',
       render: (_, record) => {
