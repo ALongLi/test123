@@ -5,10 +5,10 @@ import TableList from '@/views/Experiment/TableList'
 @MyHocPage
 class Index extends BasePage {
   render() {
-    const { userInfo: { roles }, goto } = this.props
+    const { userInfo: { roles }, goto, eventPointRead } = this.props
     return (
       <div className="main-con">
-        <TableList goto={goto} roles={roles} />
+        <TableList goto={goto} roles={roles} eventPointRead={eventPointRead} />
       </div>
     )
   }

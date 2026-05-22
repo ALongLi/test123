@@ -2,6 +2,7 @@ import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import { batchAddRelease } from '@/services/strategy-manage'
 import { getExperimentList, batchDeleteExperiment, applyExperimentEnable } from '@/services/experiment'
+import { getNewEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import CommonStatus from '@/components/CommonStatus'
 import { runtimeStatus } from '@/utils/enum'
@@ -12,7 +13,8 @@ import React, { useCallback, useRef, useState } from 'react'
 import Apply from '@/components/Apply'
 
 function TableList(props) {
-  const { roles, goto } = props
+  const { roles, goto, eventPointRead } = props
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -25,12 +27,30 @@ function TableList(props) {
 
   const initColumns = [
     {
+      title: '接入点',
+      dataIndex: 'epNos',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: eventPointSelectMap,
+      render: (_, record) => {
+        return record.epNos?.map((item) => <div key={item}>{item}</div>) || '-'
+      },
+    },
+    {
       title: '实验编号',
       dataIndex: 'experimentNo',
     },
     {
       title: '实验主体类型',
       dataIndex: 'experimentType',
+      hideInSearch: true,
+    },
+    {
+      title: '优先级',
+      dataIndex: 'priority',
       hideInSearch: true,
     },
     {
@@ -208,6 +228,9 @@ function TableList(props) {
               relParams[key] = params[key]
             }
           })
+          if (relParams.epNos) {
+            relParams.epNos = Array.isArray(relParams.epNos) ? relParams.epNos : [relParams.epNos]
+          }
           return getExperimentList(relParams)
         }}
         columns={initColumns}
@@ -230,7 +253,7 @@ function TableList(props) {
           ],
         }}
         manualRequest={false}
-        scroll={{ x: 1300 }}
+        scroll={{ x: 1500 }}
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
