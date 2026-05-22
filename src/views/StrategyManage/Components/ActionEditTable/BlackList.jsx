@@ -4,17 +4,14 @@
  * @LastEditors: binbinyu
  * @LastEditTime: 2026-02-10 15:30:00
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\BlackList.jsx
- * @Description: 
- * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ * @Description:
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
  */
 import React from 'react'
 import { Col, Row, Select, Form, Button } from 'antd'
 import LeftInput from '@/components/LeftInput'
-import './VarInput.ctc.css'
-import {
-  MinusCircleOutlined,
-  PlusCircleOutlined,
-} from '@ant-design/icons'
+// import './VarInput.ctc.css'
+import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 
 const { Option } = Select
 
@@ -23,15 +20,15 @@ const BlackList = ({ value, onChange, tableList, recordKey, attrFeature, columns
   const handSelectName = (val, index) => {
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     if (newValue[index]) {
       newValue[index] = {
         ...newValue[index],
-        columnName: val
+        columnName: val,
       }
     }
-    
+
     onChange(newValue)
   }
 
@@ -42,16 +39,16 @@ const BlackList = ({ value, onChange, tableList, recordKey, attrFeature, columns
 
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     if (newValue[index]) {
       newValue[index] = {
         ...newValue[index],
         columnValue: obj.value,
-        columnValueType: obj.ruleType
+        columnValueType: obj.ruleType,
       }
     }
-    
+
     onChange(newValue)
   }
 
@@ -61,31 +58,31 @@ const BlackList = ({ value, onChange, tableList, recordKey, attrFeature, columns
     } else {
       add()
     }
-    
+
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     if (!newValue[index + 1]) {
       newValue[index + 1] = { columnName: undefined, columnValue: undefined }
     }
-  
+
     onChange(newValue)
   }
-  
+
   const removeRow = (onChange, remove, field, value, index) => {
     remove(field.name)
-    
+
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 使用splice删除指定下标的元素
     if (newValue && newValue.length > 0) {
       newValue.splice(index, 1)
     }
-    
+
     onChange(newValue)
   }
-  
+
   const tableView = () => {
     return (
       <Form.List name={[recordKey, 'blackColumns']} initialValue={value || []}>

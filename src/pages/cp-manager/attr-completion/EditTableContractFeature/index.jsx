@@ -18,7 +18,7 @@ import { getAllRiskDomains } from '@/services/common'
 
 // import { useSetState } from 'ahooks'
 import './index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 import { dvDataSource } from '@/views/data-view/operate'
 
 const { Option } = Select
@@ -245,7 +245,7 @@ const EditTable = (props) => {
       title: title,
       dataIndex: dataIndex,
       render: (_, row) => {
-        return row[dataIndex] == true ? <span className="fwb">true</span> : <span>false</span>
+        return row[dataIndex] == true ? <span className="font-bold">true</span> : <span>false</span>
       },
       valueType: 'switch',
       width: 100,
@@ -330,7 +330,7 @@ const EditTable = (props) => {
       if (result.code == '-1') {
         Modal.error({
           title: '特征名不可为空',
-          content: <div className="wsbs">{result.errTitle.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.errTitle.join('\n\r')}</div>,
         })
         return result
       }
@@ -364,7 +364,7 @@ const EditTable = (props) => {
     <div className="editTableInput">
       <Card title={title}>
         {type != 'look' && (
-          <div className="mb10 df jcsb pl20 pr20">
+          <div className="mb10 flex justify-between pl20 pr20">
             <div>
               <Button type="primary" target="_blank" onClick={onAdd}>
                 添加

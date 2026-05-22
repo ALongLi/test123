@@ -4,28 +4,36 @@
  * @LastEditors: binbinyu
  * @LastEditTime: 2026-02-10 15:30:00
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\AutoMatic.jsx
- * @Description: 
- * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ * @Description:
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
  */
 import React from 'react'
 import { Col, Row, Select, Form, Input } from 'antd'
 import LeftInput from '@/components/LeftInput'
-import './VarInput.ctc.css'
+// import './VarInput.ctc.css'
 
 const { Option } = Select
 
-const AutoMatic = ({ value, onChange, tableList, recordKey, attrFeature, blackTypeList, columnsData }) => {
+const AutoMatic = ({
+  value,
+  onChange,
+  tableList,
+  recordKey,
+  attrFeature,
+  blackTypeList,
+  columnsData,
+}) => {
   // 前一项的key选择
   const handSelectName = (val, index) => {
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
-      columnName: val
+      columnName: val,
     }
-    
+
     onChange(newValue)
   }
 
@@ -36,12 +44,12 @@ const AutoMatic = ({ value, onChange, tableList, recordKey, attrFeature, blackTy
 
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
       columnValue: obj.value,
-      columnValueType: obj.ruleType
+      columnValueType: obj.ruleType,
     }
 
     onChange(newValue)
@@ -51,14 +59,14 @@ const AutoMatic = ({ value, onChange, tableList, recordKey, attrFeature, blackTy
   const handBlackSelect = (code, val, index) => {
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
       columnValue: code,
-      columnValueType: 'RAW'
+      columnValueType: 'RAW',
     }
-    
+
     onChange(newValue)
   }
 
@@ -66,17 +74,17 @@ const AutoMatic = ({ value, onChange, tableList, recordKey, attrFeature, blackTy
   const handleInputChange = (e, index) => {
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
       columnValue: e?.target?.value,
-      columnValueType: 'SCRIPT'
+      columnValueType: 'SCRIPT',
     }
-    
+
     onChange(newValue)
   }
-  
+
   const tableView = () => {
     return (
       <Form.List name={[recordKey, 'columns']}>
@@ -90,9 +98,7 @@ const AutoMatic = ({ value, onChange, tableList, recordKey, attrFeature, blackTy
                       {...field}
                       name={[field.name, 'columnName']}
                       rules={[{ required: true, message: '此项为必填项' }]}>
-                      <Select
-                        disabled
-                        onChange={(val) => handSelectName(val, index)}>
+                      <Select disabled onChange={(val) => handSelectName(val, index)}>
                         {tableList?.map((colItem) => (
                           <Option key={colItem.key} value={colItem.value}>
                             {colItem.label}
@@ -102,15 +108,18 @@ const AutoMatic = ({ value, onChange, tableList, recordKey, attrFeature, blackTy
                     </Form.Item>
                   </Col>
                   <Col span={11}>
-                    {(value?.[index]?.columnName === 'blackRemark' || 
-                      value?.[index]?.columnName === 'riskLevel'
-                    ) ? (
+                    {value?.[index]?.columnName === 'blackRemark' ||
+                    value?.[index]?.columnName === 'riskLevel' ? (
                       <Form.Item
                         {...field}
                         name={[field.name, 'columnValue']}
                         rules={[{ required: true, message: '此项为必填项' }]}>
-                        <Input 
-                          placeholder={`${(value?.[index]?.columnName === 'blackRemark') ? '黑名单备注' : '黑名单分值如195、196'}`}
+                        <Input
+                          placeholder={`${
+                            value?.[index]?.columnName === 'blackRemark'
+                              ? '黑名单备注'
+                              : '黑名单分值如195、196'
+                          }`}
                           onChange={(e) => handleInputChange(e, index)}
                         />
                       </Form.Item>

@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { getAttrByEpNo, saveDefinition, getMonitorEnums } from '@/services/fact-monitor/attribute'
 
-import './details.ctc.css'
 import './details.css'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
@@ -39,13 +38,7 @@ const formItemLayout = {
 const { Option } = Select
 
 const Details = (props) => {
-  const {
-    details,
-    goto,
-    type = 'add',
-    eventPointWrite = {},
-    id,
-  } = props
+  const { details, goto, type = 'add', eventPointWrite = {}, id } = props
   const { writeList = [] } = eventPointWrite
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
@@ -72,7 +65,7 @@ const Details = (props) => {
   const [alertVisibleCode, setAlertVisibleCode] = useState(null)
 
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       const monitorEnum = await getMonitorEnum()
       const enums = monitorEnum.body || {}
       const groupRes = await queryFeiShuGroupList()
@@ -85,7 +78,7 @@ const Details = (props) => {
   }, [])
 
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (details && details?.epNo) {
         const { monitorItems = [] } = details || {}
 
@@ -363,7 +356,7 @@ const Details = (props) => {
     setPageSize(size)
   }
   return (
-    <div >
+    <div>
       <Form
         form={form}
         {...layout}

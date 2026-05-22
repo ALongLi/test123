@@ -4,7 +4,6 @@ import GraphView from '@/views/bwgraph'
 import { bwAtlas } from '@/config/bwconfig'
 import { queryGraph } from '@/services/bwlist/graph'
 
-import './index.ctc.css'
 @MyHocPage
 export default class Index extends MyBasePage {
   constructor(props) {
@@ -13,7 +12,7 @@ export default class Index extends MyBasePage {
   state = {}
   async getInitialState() {
     let { id, corp, listNo, type, value, disable } = this.props.query
-    const result = await queryGraph({ ids: [id], corp, step: 3})
+    const result = await queryGraph({ ids: [id], corp, step: 3 })
     console.log('result---', result)
     const { nodes = [], types = [] } = result.body[id] || {}
     type = decodeURIComponent(type)
@@ -45,12 +44,12 @@ export default class Index extends MyBasePage {
     const { id, listNo, type, value, disable, corp } = this.props.query
     return (
       <>
-        <span className="dib mr20">{`id：${id}`}</span>
-        <span className="dib mr20">{`站点：${corp == '0' ? 'CN' : 'SG'}`}</span>
-        <span className="dib mr20">{`名单库编号：${listNo}`}</span>
-        <span className="dib mr20">{`类型：${type}`}</span>
-        <span className="dib mr20">{`值：${value}`}</span>
-        <span className="dib mr20">{`状态：${disable == 'true' ? '无效' : '有效'}`}</span>
+        <span className="inline-block mr20">{`id：${id}`}</span>
+        <span className="inline-block mr20">{`站点：${corp == '0' ? 'CN' : 'SG'}`}</span>
+        <span className="inline-block mr20">{`名单库编号：${listNo}`}</span>
+        <span className="inline-block mr20">{`类型：${type}`}</span>
+        <span className="inline-block mr20">{`值：${value}`}</span>
+        <span className="inline-block mr20">{`状态：${disable == 'true' ? '无效' : '有效'}`}</span>
       </>
     )
   }
@@ -62,7 +61,7 @@ export default class Index extends MyBasePage {
           background: '#fff',
           padding: '30px',
         }}>
-        <div className="fwb">查询条件</div>
+        <div className="font-bold">查询条件</div>
         <div className="mb10">{this.renderSearch()}</div>
         {detail && <GraphView query={query} detail={detail} />}
       </div>

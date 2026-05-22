@@ -28,7 +28,12 @@ import {
   UploadBatch,
 } from '@/components/antdView'
 import { uploadFileWithUrl } from '@/utils/file'
-import { checkBeforeReCreate, reCreateAndAddCart,quickRollBackFrom,getRequiredRollbackNos } from '@/services/feature-manage'
+import {
+  checkBeforeReCreate,
+  reCreateAndAddCart,
+  quickRollBackFrom,
+  getRequiredRollbackNos,
+} from '@/services/feature-manage'
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
 import { filterRuleGroup } from '@/model/common'
@@ -42,7 +47,7 @@ import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { detail, shoppingCartColumns } from '@/model/shoppingCart/table'
 import { getTenants } from '@/services/common'
 import './index.less'
-import './index.ctc.css'
+// import './index.ctc.css'
 import customClog from '@/utils/clogging'
 import DiffCompare from '../list/components/DiffCompare'
 import DiffViewer from '../list/components/DiffViewer'
@@ -330,6 +335,9 @@ class List extends MyBasePage {
   checkPlatform(selectedRowKeys) {
     // const { selectedRowKeys } = this.ProTableRef.current.state
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
     console.log('🚀 ~ List ~ checkPlatform ~ shoppingCart:', shoppingCart)
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
@@ -367,8 +375,8 @@ class List extends MyBasePage {
       title.push(`一个${this.pageTitle}只允许发布同一团队的规则，不允许跨团队`)
     }
 
-    //C端特有判断
-    if (isctrip) {
+    //C端特有判断（决策引擎保留，NSE 使用 canSkipBypass 接口校验不需要）
+    if (publishType == '1' && isctrip) {
       if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
         //异步规则必须跳过旁路(计算规则除外)
         title.push('观察规则，请选择跳过旁路')
@@ -384,7 +392,7 @@ class List extends MyBasePage {
     if (title.length > 0) {
       WarningView({
         title: '警告:验证提醒',
-        content: <div className="mt20 wsbs">{title.join('\n\r')}</div>,
+        content: <div className="mt20 whitespace-break-spaces">{title.join('\n\r')}</div>,
       })
       return false
     }
@@ -475,7 +483,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback','batchRollback'].includes(className)) {
+    if (!['lookrow', 'updaterow', 'cancelAudit', 'rollback', 'batchRollback'].includes(className)) {
       return
     }
     let { releaseTar: result } = await this.getReleaseTarList({ releaseTarNo })
@@ -626,7 +634,7 @@ class List extends MyBasePage {
         //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
         //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
         diffList.push(
-          <div className="mb20 diffBorder ofa mah500">
+          <div className="mb20 diffBorder overflow-auto max-h500">
             <ReactDiffViewer
               leftTitle={`${diffDesc[key] || key}(线上)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
@@ -763,6 +771,7 @@ class List extends MyBasePage {
 
       const isLink = urlForLink.includes(ruleCartType)
       const linkUrl = getPublishUrl(ruleRootUrl, { ...item, ruleCartType, epNos }, isLink)
+      debugger
       data.push({
         ...item,
         key: 'histories_' + index,
@@ -790,16 +799,16 @@ class List extends MyBasePage {
     }
     if (currentTar.status == 'PENDING') {
       return (
-        <div className="mb10 fs15">
-          <span className="fwb w140 dib">旁路结果：</span>
-          <span className="fwb c008243">旁路验证通过</span>
+        <div className="mb10  font-size-15">
+          <span className="font-bold w140 inline-block">旁路结果：</span>
+          <span className="font-bold c-#008243">旁路验证通过</span>
         </div>
       )
     } else if (currentTar.status == 'CANCELED') {
       return (
-        <div className="mb10 fs15">
-          <span className="fwb w140 dib">旁路结果：</span>
-          <span className="fwb cE21225">旁路验证失败</span>
+        <div className="mb10 font-size-15">
+          <span className="font-bold w140 inline-block">旁路结果：</span>
+          <span className="font-bold cE21225">旁路验证失败</span>
         </div>
       )
     }
@@ -933,9 +942,9 @@ class List extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const uploadView = (
-      <div className="mt10  df">
-        <div className="fwb w140 fs15">
-          上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
+      <div className="mt10  flex">
+        <div className="font-bold w140 font-size-15">
+          上线申请报告<span className="c-#FF0000 ml4 mr4">*</span>：
         </div>
         <UploadBatch
           accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
@@ -948,20 +957,20 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFiles && currentTar.reportFiles.length > 0
               ? currentTar?.reportFiles?.map((item) => {
-                return {
-                  key: item.fileId,
-                  uid: item.fileId,
-                  name: item.fileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
-                      : getFetchUrlOld(
-                        this.env,
-                        `configs/rule/release-tar/downloadReport/${item.fileId}`
-                      ),
-                }
-              })
+                  return {
+                    key: item.fileId,
+                    uid: item.fileId,
+                    name: item.fileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${item.fileId}`
+                          ),
+                  }
+                })
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -971,8 +980,8 @@ class List extends MyBasePage {
     )
     return (
       <>
-        <div className="mt10  df">
-          <div className="fwb fs15 w140">旁路验证小结：</div>
+        <div className="mt10  flex">
+          <div className="font-bold font-size-15 w140">旁路验证小结：</div>
           <TextArea
             style={{ height: 50, width: '90%' }}
             value={currentTar.releaseVerifyRemark}
@@ -988,9 +997,9 @@ class List extends MyBasePage {
     const { currentTar } = this.state
     if (!currentTar.auditRecords || currentTar.auditRecords.length == 0) return <></>
     return (
-      <div className="mt10 df">
-        <span className="fwb fs15 w140 dib">审核日志：</span>
-        <span className="w50b">
+      <div className="mt10 flex">
+        <span className="font-bold font-size-15 w140 inline-block">审核日志：</span>
+        <span className="w50%">
           <ProTableView
             columns={[
               {
@@ -1083,7 +1092,7 @@ class List extends MyBasePage {
     if (report == true) {
       return (
         <a href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}`} target="blank">
-          <span className="fwb">查看报告</span>
+          <span className="font-bold">查看报告</span>
         </a>
       )
     }
@@ -1143,37 +1152,37 @@ class List extends MyBasePage {
           {isReportView &&
             currentTar.verifyStartTime &&
             currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-              <div className="df mb10 aic mt20">
-                <span className="fwb fs15 w140 dib">验证报告：</span>
+              <div className="flex mb10 items-center mt20">
+                <span className="font-bold font-size-15 w140 inline-block">验证报告：</span>
                 {this.renderReport()}
               </div>
             )}
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">数据来源：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">数据来源：</span>
             {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
             {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
               ?.desc || '-'}
           </div>
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">{this.pageTitle}名称：</span>
             {currentTar.releaseTarName}
           </div>
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">{this.pageTitle}描述：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">{this.pageTitle}描述：</span>
             {currentTar.releaseDesc}
           </div>
-          <div className="fwb  mb10 fs15">
-            <span className="w140 dib">{this.pageTitle}状态：</span>
-            <span className="cFF0000">{this.renderTitle()}</span>
+          <div className="font-bold  mb10 font-size-15">
+            <span className="w140 inline-block">{this.pageTitle}状态：</span>
+            <span className="c-#FF0000">{this.renderTitle()}</span>
           </div>
           <div className="mb10">
-            <span className="fwb fs15 w140 dib">旁路时间：</span>
+            <span className="font-bold font-size-15 w140 inline-block">旁路时间：</span>
             {currentTar.verifyStartTime ? (
-              <span className="fwb">
+              <span className="font-bold">
                 {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
               </span>
             ) : (
-              <span className="fwb c00860D">跳过旁路</span>
+              <span className="font-bold c-#00860D">跳过旁路</span>
             )}
           </div>
           {this.renderByPassResult()}
@@ -1212,37 +1221,37 @@ class List extends MyBasePage {
           {isReportView &&
             currentTar.verifyStartTime &&
             currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-              <div className="df mb10 aic mt20">
-                <span className="fwb fs15 w140 dib">验证报告：</span>
+              <div className="flex mb10 items-center mt20">
+                <span className="font-bold font-size-15 w140 inline-block">验证报告：</span>
                 {this.renderReport()}
               </div>
             )}
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">数据来源：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">数据来源：</span>
             {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
             {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
               ?.desc || '-'}
           </div>
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">{this.pageTitle}名称：</span>
             {currentTar.releaseTarName}
           </div>
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">{this.pageTitle}描述：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">{this.pageTitle}描述：</span>
             {currentTar.releaseDesc}
           </div>
-          <div className="fwb  mb10 fs15">
-            <span className="w140 dib">{this.pageTitle}状态：</span>
-            <span className="cFF0000">{this.renderTitle()}</span>
+          <div className="font-bold  mb10 font-size-15">
+            <span className="w140 inline-block">{this.pageTitle}状态：</span>
+            <span className="c-#FF0000">{this.renderTitle()}</span>
           </div>
           <div className="mb10">
-            <span className="fwb fs15 w140 dib">旁路时间：</span>
+            <span className="font-bold font-size-15 w140 inline-block">旁路时间：</span>
             {currentTar.verifyStartTime ? (
-              <span className="fwb">
+              <span className="font-bold">
                 {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
               </span>
             ) : (
-              <span className="fwb c00860D">跳过旁路</span>
+              <span className="font-bold c-#00860D">跳过旁路</span>
             )}
           </div>
           {this.renderByPassResult()}
@@ -1275,37 +1284,37 @@ class List extends MyBasePage {
           {isReportView &&
             currentTar.verifyStartTime &&
             currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-              <div className="df mb10 aic mt20">
-                <span className="fwb fs15 w140 dib">验证报告：</span>
+              <div className="flex mb10 items-center mt20">
+                <span className="font-bold font-size-15 w140 inline-block">验证报告：</span>
                 {this.renderReport()}
               </div>
             )}
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">数据来源：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">数据来源：</span>
             {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
             {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
               ?.desc || '-'}
           </div>
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">{this.pageTitle}名称：</span>
             {currentTar.releaseTarName}
           </div>
-          <div className="df mb10 aic">
-            <span className="fwb fs15 w140 dib">{this.pageTitle}描述：</span>
+          <div className="flex mb10 items-center">
+            <span className="font-bold font-size-15 w140 inline-block">{this.pageTitle}描述：</span>
             {currentTar.releaseDesc}
           </div>
-          <div className="fwb  mb10 fs15">
-            <span className="w140 dib">{this.pageTitle}状态：</span>
-            <span className="cFF0000">{this.renderTitle()}</span>
+          <div className="font-bold  mb10 font-size-15">
+            <span className="w140 inline-block">{this.pageTitle}状态：</span>
+            <span className="c-#FF0000">{this.renderTitle()}</span>
           </div>
           <div className="mb10">
-            <span className="fwb fs15 w140 dib">旁路时间：</span>
+            <span className="font-bold font-size-15 w140 inline-block">旁路时间：</span>
             {currentTar.verifyStartTime ? (
-              <span className="fwb">
+              <span className="font-bold">
                 {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
               </span>
             ) : (
-              <span className="fwb c00860D">跳过旁路</span>
+              <span className="font-bold c-#00860D">跳过旁路</span>
             )}
           </div>
           {this.renderByPassResult()}
@@ -1397,13 +1406,13 @@ class List extends MyBasePage {
     } = this.props
     return (
       <>
-        <div className="p24 bgcfff search">
+        <div className="p24 bg-#fff search">
           {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
             <>
-              <div className="df">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">发布类型</label>
-                  <div className="w80b pl10 pr10">
+              <div className="flex">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">发布类型</label>
+                  <div className="w80% pl10 pr10">
                     <SelectView
                       option={publishTypeOpt}
                       defaultValue={publishType}
@@ -1414,12 +1423,12 @@ class List extends MyBasePage {
               </div>
             </>
           )}
-          <div className="df " style={{ flexWrap: 'wrap' }}>
+          <div className="flex " style={{ flexWrap: 'wrap' }}>
             {!isTeant && (
               <>
-                <div className="df aic searchItem w30b mt-[20px]">
-                  <label className="w20b tar">接入点</label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30% mt-[20px]">
+                  <label className="w20% text-right">接入点</label>
+                  <div className="w80% pl10 pr10">
                     <SelectView
                       value={epNo}
                       option={eventPointRead?.readList}
@@ -1430,9 +1439,9 @@ class List extends MyBasePage {
 
                 {publishType == '0' ? (
                   <>
-                    <div className="df aic searchItem w30b mt-[20px]">
-                      <label className="w20b tar">所属风险域 </label>
-                      <div className="w80b pl10 pr10">
+                    <div className="flex items-center searchItem w30% mt-[20px]">
+                      <label className="w20% text-right">所属风险域 </label>
+                      <div className="w80% pl10 pr10">
                         <Select
                           style={{ width: '100%' }}
                           value={riskDomain}
@@ -1447,9 +1456,9 @@ class List extends MyBasePage {
                   </>
                 ) : (
                   <>
-                    <div className="df aic searchItem w30b mt-[20px]">
-                      <label className="w20b tar">所属团队 </label>
-                      <div className="w80b pl10 pr10">
+                    <div className="flex items-center searchItem w30% mt-[20px]">
+                      <label className="w20% text-right">所属团队 </label>
+                      <div className="w80% pl10 pr10">
                         <Select
                           style={{ width: '100%' }}
                           value={team}
@@ -1466,9 +1475,9 @@ class List extends MyBasePage {
               </>
             )}
 
-            <div className="df aic searchItem w30b mt-[20px]">
-              <label className="w22b tar">{this.pageTitle}名称 </label>
-              <div className="w78b pl10 pr10">
+            <div className="flex items-center searchItem w30% mt-[20px]">
+              <label className="w22% text-right">{this.pageTitle}名称 </label>
+              <div className="w78% pl10 pr10">
                 <Input
                   value={releaseTarName}
                   onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')}
@@ -1477,9 +1486,9 @@ class List extends MyBasePage {
             </div>
 
             {this.pageFlag == 'releaseHis' && (
-              <div className="df aic searchItem w30b mt-[20px]">
-                <label className="w22b tar">{this.pageTitle}状态 </label>
-                <div className="w78b pl10 pr10">
+              <div className="flex items-center searchItem w30% mt-[20px]">
+                <label className="w22% text-right">{this.pageTitle}状态 </label>
+                <div className="w78% pl10 pr10">
                   <SelectView
                     value={status}
                     mode={'multiple'}
@@ -1490,9 +1499,9 @@ class List extends MyBasePage {
               </div>
             )}
 
-            <div className="df aic searchItem w30b mt-[20px]">
-              <label className="w22b tar">{this.pageTitle}编号 </label>
-              <div className="w78b pl10 pr10">
+            <div className="flex items-center searchItem w30% mt-[20px]">
+              <label className="w22% text-right">{this.pageTitle}编号 </label>
+              <div className="w78% pl10 pr10">
                 <Input
                   value={releaseTarNo}
                   onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')}
@@ -1501,10 +1510,10 @@ class List extends MyBasePage {
             </div>
           </div>
 
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">查看范围</label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt30">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">查看范围</label>
+              <div className="w80% pl10 pr10">
                 <Radio.Group
                   onChange={(e) => this.onEnumChange(e.target.value, 'onlyCareMine')}
                   //url带了releaseTarNo默认显示全部
@@ -1515,14 +1524,14 @@ class List extends MyBasePage {
               </div>
             </div>
           </div>
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={() => this.handleSearch()}>
               搜索
             </Button>
           </div>
         </div>
 
-        <div className="content bgcfff mt30">
+        <div className="content bg-#fff mt30">
           <PageQueryProTableView
             columns={publishColumns.list(publishType)}
             dataSource={releaseTar.body || []}
@@ -1652,102 +1661,139 @@ class List extends MyBasePage {
       return
     }
   }
-onBatchRollback = async (releaseTarNo) => {
-  try {
-    // 获取预计回滚的发布单列表
-    const rollbackListRes = await getRequiredRollbackNos({ 
-      releaseOrderNo: releaseTarNo 
-    });
-    
-    if (!rollbackListRes?.success) {
-      message.error('获取回滚列表失败');
-      return;
-    }
-    
-    const rollbackList = rollbackListRes?.body || [];
-    
-    // 如果没有需要回滚的发布单，给出提示
-    if (!rollbackList || rollbackList.length === 0) {
-      message.info('没有需要回滚的发布单');
-      return;
-    }
-    
-    Modal.confirm({
-      title: '确认批量回滚',
-      width: 800, 
-      content: (
-        <>
-          <div style={{ marginBottom: 12 }}>
-            点击确认后，系统将回滚当前发布单以及之后发布的所有变更，并立即在线上生效。
-          </div>
-            <div style={{ marginTop: '12px', color: '#ff4d4f' }}>
-            注意：此操作将立即生效，请谨慎操作！
-          </div>
-          <div>预计将回滚以下发布单:</div>
-          <div style={{ 
-            background: '#f5f5f5', 
-            padding: '12px', 
-            marginTop: '8px',
-            borderRadius: '4px',
-            maxHeight: '300px',
-            overflow: 'auto'
-          }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-              <thead>
-                <tr style={{ background: '#e8e8e8', fontWeight: 'bold' }}>
-                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '100px' }}>发布单编号</th>
-                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '120px' }}>风险域</th>
-                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '140px' }}>发布时间</th>
-                  <th style={{ padding: '8px', border: '1px solid #ddd', textAlign: 'left', minWidth: '100px' }}>发布人</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rollbackList.map((item, index) => (
-                  <tr key={index} style={{ background: index % 2 === 0 ? '#fff' : '#fafafa' }}>
-                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.releaseTarNo || '-'}</td>
-                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.riskDomain || '-'}</td>
-                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.updateAt || '-'}</td>
-                    <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.updateUserName || '-'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+  onBatchRollback = async (releaseTarNo) => {
+    try {
+      // 获取预计回滚的发布单列表
+      const rollbackListRes = await getRequiredRollbackNos({
+        releaseOrderNo: releaseTarNo,
+      })
 
-        </>
-      ),
-      okText: '确认',
-      cancelText: '取消',
-      okType: 'danger',
-      onOk: async (close) => {
-        try {
-          // 批量回滚
-          const rollbackRes = await quickRollBackFrom({ 
-            releaseOrderNo: releaseTarNo 
-          });
-          
-          if (rollbackRes?.success) {
-            message.success(`批量回滚成功，共回滚 ${rollbackList.length} 个发布单`);
-            //更新列表
-            this.setState({ current: 1 })
-            await this.search(this.state.selectParam, 1, this.state.pageSize)
-            
-          } else {
-            message.error(rollbackRes?.message || '批量回滚失败');
+      if (!rollbackListRes?.success) {
+        message.error('获取回滚列表失败')
+        return
+      }
+
+      const rollbackList = rollbackListRes?.body || []
+
+      // 如果没有需要回滚的发布单，给出提示
+      if (!rollbackList || rollbackList.length === 0) {
+        message.info('没有需要回滚的发布单')
+        return
+      }
+
+      Modal.confirm({
+        title: '确认批量回滚',
+        width: 800,
+        content: (
+          <>
+            <div style={{ marginBottom: 12 }}>
+              点击确认后，系统将回滚当前发布单以及之后发布的所有变更，并立即在线上生效。
+            </div>
+            <div style={{ marginTop: '12px', color: '#ff4d4f' }}>
+              注意：此操作将立即生效，请谨慎操作！
+            </div>
+            <div>预计将回滚以下发布单:</div>
+            <div
+              style={{
+                background: '#f5f5f5',
+                padding: '12px',
+                marginTop: '8px',
+                borderRadius: '4px',
+                maxHeight: '300px',
+                overflow: 'auto',
+              }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                <thead>
+                  <tr style={{ background: '#e8e8e8', fontWeight: 'bold' }}>
+                    <th
+                      style={{
+                        padding: '8px',
+                        border: '1px solid #ddd',
+                        textAlign: 'left',
+                        minWidth: '100px',
+                      }}>
+                      发布单编号
+                    </th>
+                    <th
+                      style={{
+                        padding: '8px',
+                        border: '1px solid #ddd',
+                        textAlign: 'left',
+                        minWidth: '120px',
+                      }}>
+                      风险域
+                    </th>
+                    <th
+                      style={{
+                        padding: '8px',
+                        border: '1px solid #ddd',
+                        textAlign: 'left',
+                        minWidth: '140px',
+                      }}>
+                      发布时间
+                    </th>
+                    <th
+                      style={{
+                        padding: '8px',
+                        border: '1px solid #ddd',
+                        textAlign: 'left',
+                        minWidth: '100px',
+                      }}>
+                      发布人
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rollbackList.map((item, index) => (
+                    <tr key={index} style={{ background: index % 2 === 0 ? '#fff' : '#fafafa' }}>
+                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>
+                        {item.releaseTarNo || '-'}
+                      </td>
+                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>
+                        {item.riskDomain || '-'}
+                      </td>
+                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>
+                        {item.updateAt || '-'}
+                      </td>
+                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>
+                        {item.updateUserName || '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ),
+        okText: '确认',
+        cancelText: '取消',
+        okType: 'danger',
+        onOk: async (close) => {
+          try {
+            // 批量回滚
+            const rollbackRes = await quickRollBackFrom({
+              releaseOrderNo: releaseTarNo,
+            })
+
+            if (rollbackRes?.success) {
+              message.success(`批量回滚成功，共回滚 ${rollbackList.length} 个发布单`)
+              //更新列表
+              this.setState({ current: 1 })
+              await this.search(this.state.selectParam, 1, this.state.pageSize)
+            } else {
+              message.error(rollbackRes?.message || '批量回滚失败')
+            }
+          } catch (error) {
+            message.error('批量回滚操作异常')
+          } finally {
+            close()
           }
-          
-        } catch (error) {
-          message.error('批量回滚操作异常');
-        } finally {
-          close();
-        }
-      },
-    });
-    
-  } catch (error) {
-    message.error('获取回滚列表失败，请稍后重试');
+        },
+      })
+    } catch (error) {
+      message.error('获取回滚列表失败，请稍后重试')
+    }
   }
-}
   submitByPass = async () => {
     const {
       publishRedux: { publishType },
@@ -1906,8 +1952,8 @@ onBatchRollback = async (releaseTarNo) => {
     return (
       <>
         {isTeant && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">数据来源租户：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">数据来源租户：</div>
             <Select
               allowClear
               options={tenantList}
@@ -1925,8 +1971,8 @@ onBatchRollback = async (releaseTarNo) => {
             />
           </div>
         )}
-        <div className="df mb10 aic mt20">
-          <div className="fwb w120 fs15">数据来源：</div>
+        <div className="flex mb10 items-center mt20">
+          <div className="font-bold w120 font-size-15">数据来源：</div>
           <SelectBox
             allowClear={false}
             options={dataSourceSelectArr}
@@ -1938,8 +1984,8 @@ onBatchRollback = async (releaseTarNo) => {
           />
         </div>
         {selectedBypDataSource != 'AUTONOMOUS_PUSH' && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">旁路配置：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">旁路配置：</div>
             <SelectView
               option={byPassConfig}
               style={{ width: 200 }}
@@ -1948,19 +1994,19 @@ onBatchRollback = async (releaseTarNo) => {
               disabled={isNoopFlow}
               onChange={(val) => this.onBypassChange(val)}
             />
-            {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
+            {!isNoopFlow && <span className="ml10 c-#FF0000">设置时间后会接入生产流量</span>}
           </div>
         )}
         {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">旁路配置：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">旁路配置：</div>
             <SelectView style={{ width: 200 }} defaultValue="120分钟" disabled={true} />
           </div>
         )}
         {selectedBypPass == '5' && (
           <>
-            <div className="mt10 fwb df">
-              <div className="fwb w120 fs15">旁路验证小结：</div>
+            <div className="mt10 font-bold flex">
+              <div className="font-bold w120 font-size-15">旁路验证小结：</div>
               <TextArea
                 style={{ height: 50, width: '90%' }}
                 onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
@@ -1968,8 +2014,8 @@ onBatchRollback = async (releaseTarNo) => {
             </div>
             {isCanOption(this.props.roles, ['B00000078', 'FP31954']) && (
               <>
-                <div className="mt10 fwb df">
-                  <div className="fwb w120 fs15">上线申请报告：</div>
+                <div className="mt10 font-bold flex">
+                  <div className="font-bold w120 font-size-15">上线申请报告：</div>
                   <UploadBatch
                     accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
@@ -2000,10 +2046,10 @@ onBatchRollback = async (releaseTarNo) => {
         ref={this.byPassModalRef}
         onCancel={this.destroy}
         onOk={this.submitByPass}>
-        <div className="df mb10 aic w80b">
-          <div className="fwb w16b fs15">旁路验证任务编号：</div>
+        <div className="flex mb10 items-center w80%">
+          <div className="font-bold w16% font-size-15">旁路验证任务编号：</div>
           <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
-          <div className="fwb w16b fs15" style={{ marginLeft: '6%' }}>
+          <div className="font-bold w16% font-size-15" style={{ marginLeft: '6%' }}>
             旁路验证任务名称：
           </div>
           <Input
@@ -2011,8 +2057,8 @@ onBatchRollback = async (releaseTarNo) => {
             onChange={(e) => this.onDescChange(e, 'releaseTarName')}
           />
         </div>
-        <div className="df mb10 aic w80b">
-          <div className="fwb w16b fs15">旁路验证任务描述：</div>
+        <div className="flex mb10 items-center w80%">
+          <div className="font-bold w16% font-size-15">旁路验证任务描述：</div>
           <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
         <ProTableView
@@ -2023,8 +2069,8 @@ onBatchRollback = async (releaseTarNo) => {
         />
         {/* B00000076   管理平台去掉这项表单 */}
         {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">离线验证：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">离线验证：</div>
             <Radio.Group
               onChange={(e) => this.onOfflineTypeChange(e.target.value)}
               value={offlineBypass}

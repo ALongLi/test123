@@ -2,14 +2,14 @@ import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { Button, Input, Select, Space, Modal, Form } from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
 import { deepClone, generateUUID } from '@/utils'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 const { Option } = Select
 import { createFeiShuGroup, queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 let tempMetricData = []
 export const AlertCon = (props) => {
   const { value = [], metricRef = {}, enumData, type, attrList = [] } = props
-  console.log("🚀 ~ AlertCon ~ enumData:", enumData)
+  console.log('🚀 ~ AlertCon ~ enumData:', enumData)
   const [data, setMetricData] = useState(value)
   const [fsModalOpen, setFsModalOpen] = useState(false)
   const [fsForm] = Form.useForm()
@@ -18,21 +18,22 @@ export const AlertCon = (props) => {
       tempMetricData = value
       setMetricData(deepClone(value))
     } else {
-
       const newPushData = [
         {
-          alertConfigs: [{
-            alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-            owner: '',
-            accounts: [],
-            level: '',
-            chatGroups: [],
-            frequency: 'FIVE_MINUTE',
-            timeRange: [],
-            attrExpType: ''
-          }
-          ]
-        }]
+          alertConfigs: [
+            {
+              alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
+              owner: '',
+              accounts: [],
+              level: '',
+              chatGroups: [],
+              frequency: 'FIVE_MINUTE',
+              timeRange: [],
+              attrExpType: '',
+            },
+          ],
+        },
+      ]
       // tempdata.push({
       //   alertConfigs: [{
       //     alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
@@ -49,7 +50,6 @@ export const AlertCon = (props) => {
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
     }
-
   }, [value])
 
   /*
@@ -86,8 +86,6 @@ export const AlertCon = (props) => {
     },
   }))
 
-
-
   const userSearch = (inputValue, option) => {
     //console.log(inputValue, option)
     if (option.value.indexOf(inputValue) > -1 || option.label.indexOf(inputValue) > -1) {
@@ -95,7 +93,6 @@ export const AlertCon = (props) => {
     }
     return false
   }
-
 
   //报警设置操作
   const alarmOpt = (type, rowIndex, alarmIndex, key, value) => {
@@ -113,7 +110,7 @@ export const AlertCon = (props) => {
         chatGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
-        attrExpType: ''
+        attrExpType: '',
       })
     } else if (type == 'del') {
       tempdata[rowIndex].alertConfigs.splice(alarmIndex, 1)
@@ -165,21 +162,30 @@ export const AlertCon = (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, owner, accounts, level, frequency, timeRange, attrExpType, chatGroups } = item
+      const {
+        alertConditions,
+        owner,
+        accounts,
+        level,
+        frequency,
+        timeRange,
+        attrExpType,
+        chatGroups,
+      } = item
       const alarmView = (
         <>
-          <div className="df mb20 aic">
+          <div className="flex mb20 items-center">
             <div className="w80">统计项：</div>
-            <div className="w100b">
+            <div className="w100%">
               <Select
                 showSearch
                 style={{ width: '100%' }}
                 allowClear
                 defaultValue={attrExpType}
-                disabled={type === "view"}
+                disabled={type === 'view'}
                 onChange={(value) =>
-                  alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)}
-              >
+                  alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)
+                }>
                 {attrList?.map((v) => {
                   return (
                     <Option key={v.key} value={v.value}>
@@ -190,12 +196,15 @@ export const AlertCon = (props) => {
               </Select>
             </div>
           </div>
-          <div className="df mb20 aic">
+          <div className="flex mb20 items-center">
             <div className="w80">条件：</div>
-            <div className="w100b borderD9D9D9 p20 ">
+            <div className="w100% border-#D9D9D9 p20 ">
               {alertConditions?.map((containerItem, containerIndex) => {
                 return (
-                  <div className="condition-row df pr mb20" key={`container_${generateUUID()}`} style={{ width: '100%' }}>
+                  <div
+                    className="condition-row flex relative mb20"
+                    key={`container_${generateUUID()}`}
+                    style={{ width: '100%' }}>
                     <Input
                       defaultValue="类型"
                       disabled
@@ -208,14 +217,14 @@ export const AlertCon = (props) => {
                       style={{ width: '30%', marginRight: '20px' }}
                       defaultValue={containerItem.type}
                       options={enumData.alertConditionType}
-                      disabled={type === "view"}
+                      disabled={type === 'view'}
                       onChange={(val) =>
                         containerOpt('change', rowIndex, alertIndex, containerIndex, 'type', val)
                       }></Select>
                     <Input
                       addonBefore="N"
                       defaultValue={containerItem.nparam}
-                      disabled={type === "view"}
+                      disabled={type === 'view'}
                       onChange={(e) =>
                         containerOpt(
                           'change',
@@ -230,7 +239,7 @@ export const AlertCon = (props) => {
                     />
                     <Input
                       addonBefore="X"
-                      disabled={type === "view"}
+                      disabled={type === 'view'}
                       defaultValue={containerItem.xparam}
                       onChange={(e) =>
                         containerOpt(
@@ -245,7 +254,7 @@ export const AlertCon = (props) => {
                       style={{ width: '20%', marginRight: '20px' }}
                     />
                     {/* {type != "view" && ()} */}
-                    {type != "view" && (
+                    {type != 'view' && (
                       <Space>
                         <PlusCircleOutlined
                           onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
@@ -257,37 +266,35 @@ export const AlertCon = (props) => {
                         />
                       </Space>
                     )}
-
                   </div>
                 )
               })}
-              {type != "view" && (
+              {type != 'view' && (
                 <Button type="dashed" onClick={() => containerOpt('add', rowIndex, alertIndex)}>
                   新增条件
                 </Button>
               )}
-
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">Owner：</div>
-            <div className="w100b">
+          <div className="flex mb20 items-center">
+            <div className="w80 text-center">Owner：</div>
+            <div className="w100%">
               <Select
                 showSearch
                 filterOption={userSearch}
                 style={{ width: '100%' }}
                 options={enumData.allUser}
                 defaultValue={owner || []}
-                disabled={type === "view"}
+                disabled={type === 'view'}
                 allowClear
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'owner', value)
                 }></Select>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">通知：</div>
-            <div className="w100b">
+          <div className="flex mb20 items-center">
+            <div className="w80 text-center">通知：</div>
+            <div className="w100%">
               <Select
                 showSearch
                 mode="multiple"
@@ -295,69 +302,67 @@ export const AlertCon = (props) => {
                 style={{ width: '100%' }}
                 options={enumData.allUser}
                 defaultValue={accounts || []}
-                disabled={type === "view"}
+                disabled={type === 'view'}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'accounts', value)
                 }></Select>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">群通知：</div>
-            <div className="w100b">
-              <div className="df aic">
+          <div className="flex mb20 items-center">
+            <div className="w80 text-center">群通知：</div>
+            <div className="w100%">
+              <div className="flex items-center">
                 <Select
                   mode="multiple"
                   style={{ flex: 1, minWidth: 0, marginRight: 8 }}
                   options={enumData.allFSGroup}
                   defaultValue={chatGroups || []}
-                  disabled={type === "view"}
+                  disabled={type === 'view'}
                   onChange={(value) =>
                     alarmOpt('change', rowIndex, alertIndex, 'chatGroups', value)
-                  }>
-                </Select>
+                  }></Select>
                 <Button
-                  type='primary'
+                  type="primary"
                   style={{ whiteSpace: 'nowrap' }}
-                  onClick={() => setFsModalOpen(true)}
-                >
+                  onClick={() => setFsModalOpen(true)}>
                   新建群聊
                 </Button>
               </div>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">告警等级：</div>
-            <div className="w100b">
+          <div className="flex mb20 items-center">
+            <div className="w80 text-center">告警等级：</div>
+            <div className="w100%">
               <Select
                 style={{ width: '100%' }}
                 options={enumData?.alertLevel}
-                defaultValue={level + "" || []}
+                defaultValue={level + '' || []}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'level', value)
                 }></Select>
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w80 tac">通知频率：</div>
-            <div className="w100b">
+          <div className="flex mb20 items-center">
+            <div className="w80 text-center">通知频率：</div>
+            <div className="w100%">
               <Select
                 style={{ width: '100%' }}
                 options={enumData.alertFrequency}
                 defaultValue={frequency || 'FIVE_MINUTE'}
-                disabled={type === "view"}
+                disabled={type === 'view'}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'frequency', value)
                 }></Select>
             </div>
           </div>
-          <div className="df aic">
-            <div className="w80 tac">通知时段：</div>
-            <div className="w100b">
+          <div className="flex items-center">
+            <div className="w80 text-center">通知时段：</div>
+            <div className="w100%">
               <Select
                 mode="multiple"
                 style={{ width: '100%' }}
                 options={enumData.alertTimeRange}
-                disabled={type === "view"}
+                disabled={type === 'view'}
                 defaultValue={timeRange || []}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'timeRange', value)
@@ -367,16 +372,15 @@ export const AlertCon = (props) => {
         </>
       )
       return (
-        <div className="df mb20 borderD9D9D9" key={`alarm_${generateUUID()}`}>
-          <div className="w90b left p20">{alarmView}</div>
-          {type != "view" && (
-            <div className="w10b df aic jcc">
+        <div className="flex mb20 border-#D9D9D9" key={`alarm_${generateUUID()}`}>
+          <div className="w90% left p20">{alarmView}</div>
+          {type != 'view' && (
+            <div className="w10% flex items-center justify-center">
               <Button type="primary" danger onClick={() => alarmOpt('del', rowIndex, alertIndex)}>
                 删除
               </Button>
             </div>
           )}
-
         </div>
       )
     })
@@ -388,29 +392,27 @@ export const AlertCon = (props) => {
       const { alertConfigs = [] } = item
       const listView = (
         <>
-          <div className="df aic">
-            <div className="w70 tac">报警：</div>
-            <div className="w95b borderD9D9D9 p20">
+          <div className="flex items-center">
+            <div className="w70 text-center">报警：</div>
+            <div className="w95% border-#D9D9D9 p20">
               {renderAlarm(index, alertConfigs)}
-              {type != "view" && (
+              {type != 'view' && (
                 <Button type="dashed" onClick={() => alarmOpt('add', index)}>
                   新增报警
                 </Button>
               )}
-
             </div>
           </div>
         </>
       )
       return (
         <div
-          className="df mb20 borderD9D9D9"
+          className="flex mb20 border-#D9D9D9"
           style={{ borderColor: '#565656' }}
           key={`${item.code}`}>
-          <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
+          <div className="w90% left p20" style={{ borderRightColor: '#565656' }}>
             {listView}
           </div>
-
         </div>
       )
     })
@@ -425,21 +427,32 @@ export const AlertCon = (props) => {
         onCancel={() => setFsModalOpen(false)}
         onOk={async () => {
           const values = await fsForm.validateFields()
-          const res = await createFeiShuGroup({ groupId: values.groupId, groupName: values.groupName })
+          const res = await createFeiShuGroup({
+            groupId: values.groupId,
+            groupName: values.groupName,
+          })
           if (res?.code === '0') {
             const refresh = await queryFeiShuGroupList()
-            const feishuGroups = (refresh?.body || []).map((g) => ({ value: g.groupId, label: g.groupName }))
+            const feishuGroups = (refresh?.body || []).map((g) => ({
+              value: g.groupId,
+              label: g.groupName,
+            }))
             enumData.allFSGroup = feishuGroups
             setFsModalOpen(false)
             fsForm.resetFields()
           }
-        }}
-      >
+        }}>
         <Form form={fsForm} layout="vertical">
-          <Form.Item name="groupId" label="群ID" rules={[{ required: true, message: '请输入群ID' }]}>
+          <Form.Item
+            name="groupId"
+            label="群ID"
+            rules={[{ required: true, message: '请输入群ID' }]}>
             <Input placeholder="请输入群ID" />
           </Form.Item>
-          <Form.Item name="groupName" label="群名称" rules={[{ required: true, message: '请输入群名称' }]}>
+          <Form.Item
+            name="groupName"
+            label="群名称"
+            rules={[{ required: true, message: '请输入群名称' }]}>
             <Input placeholder="请输入群名称" />
           </Form.Item>
         </Form>

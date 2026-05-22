@@ -23,7 +23,7 @@ import { useEffect, useState } from 'react'
 import { withNavigation } from '@/components/BasePage'
 import LoadingButton from '@/components/LoadingButton'
 import { useSetState } from 'ahooks'
-import './index.ctc.css'
+// import './index.ctc.css'
 import styles from './index.module.scss'
 const FormItem = Form.Item
 
@@ -210,7 +210,7 @@ const Details = (props) => {
               <Col span={24} className="">
                 <FormItem label="自动失效次数:" name="maxRunTimes">
                   <InputNumber
-                    className="w30b"
+                    className="w-30%"
                     min={1}
                     max={1000}
                     // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
@@ -222,7 +222,7 @@ const Details = (props) => {
               <Col span={24} className="">
                 <FormItem label="自动失效天数:" name="maxRunDays">
                   <InputNumber
-                    className="w30b"
+                    className="w-30%"
                     min={1}
                     max={1000}
                     // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}

@@ -40,7 +40,7 @@ Array.prototype.myForEach = async function (callback, thisArg) {
     await callback.call(thisArg, this[i], i, this)
   }
 }
-import './index.ctc.css'
+// import './index.ctc.css'
 import styles from './index.module.scss'
 import RuleConfig from '../Detail/RuleConfig'
 import { formatBackDomData } from '../Detail/transform'
@@ -235,7 +235,7 @@ function DetailsView(props) {
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
-          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.message.join('\n\r')}</div>,
         })
         return
       }
@@ -386,7 +386,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -402,7 +402,7 @@ function DetailsView(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
@@ -415,7 +415,7 @@ function DetailsView(props) {
               mode="view"
             />
           </Col>
-          <div className="jcfe mt10 df">
+          <div className="justify-end mt10 flex">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -439,7 +439,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -455,21 +455,21 @@ function DetailsView(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <Popover content={<AssignmentContent />} title="输入说明">
-              <span className="c1890ff mb10">赋值说明</span>
+              <span className="c-#1890ff mb10">赋值说明</span>
             </Popover>
             {currentNode.data.busiData?.assignList?.map((item) => {
               return (
                 <>
-                  {/* <div key={item.id} className="mb10 df aic"> */}
+                  {/* <div key={item.id} className="mb10 flex aic"> */}
                   <Row key={item.id} gutter={16} className="mb10">
                     <Col span={12}>
-                      <span className="dib w70b">
+                      <span className="inline-block w70%">
                         <Select
                           labelInValue
-                          className="w100b"
+                          className="w100%"
                           defaultValue={{ value: item.leftValue }}
                           placeholder="请选择识别节点"
                           options={indicator}
@@ -479,7 +479,7 @@ function DetailsView(props) {
                         <Select
                           defaultValue={item?.rightType || 'script'}
                           placeholder="请选择赋值格式"
-                          className="w100b"
+                          className="w100%"
                           open={false}>
                           <Option value="script">脚本</Option>
                           <Option value="decision_table">决策表</Option>
@@ -487,7 +487,7 @@ function DetailsView(props) {
                       </span>
                     </Col>
                     <Col span={8}>
-                      <span className="w100b">
+                      <span className="w100%">
                         {item.rightType != 'decision_table' ? (
                           <Input
                             placeholder="指标赋值"
@@ -499,7 +499,7 @@ function DetailsView(props) {
                           // 选择决策表decisionTableList
                           <Select
                             // labelInValue
-                            className="w100b"
+                            className="w100%"
                             open={false}
                             defaultValue={item.rightValue?.tableNo}
                             // defaultValue={{ value: item.rightValue?.val }}
@@ -534,7 +534,7 @@ function DetailsView(props) {
                         <Card size="small" title="决策表出参">
                           <Select
                             // labelInValue
-                            className="w100b"
+                            className="w100%"
                             open={false}
                             value={item.rightValue?.output}
                             placeholder="请选择出参"
@@ -547,7 +547,7 @@ function DetailsView(props) {
               )
             })}
           </Col>
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>

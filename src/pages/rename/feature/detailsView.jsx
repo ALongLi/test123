@@ -10,7 +10,6 @@ import { getReleaseStatus } from '@/services/publish/enum'
 import { useSelector } from 'react-redux'
 import { useAsyncEffect } from 'ahooks'
 import './detailsView.scss'
-import './detailsView.ctc.css'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import ProTable from '@ant-design/pro-table'
@@ -72,7 +71,7 @@ function Details({ roles, query, goto }) {
 
         const showDiffOnly = key == 'scriptBody' ? true : false
         diffList.push(
-          <div className="mb20 diffBorder ofa mah500 wbba">
+          <div className="mb20 diffBorder overflow-auto max-h500 break-all">
             <ReactDiffViewer
               showDiffOnly={showDiffOnly}
               leftTitle={`${diffDesc[key] || key}(线上)`}
@@ -288,30 +287,30 @@ function Details({ roles, query, goto }) {
 
   const renderRenameItem = () => {
     if (renameList.length == 0) {
-      return <span className="fs20 mb10">没有需要特征批量替换的特征，请检查特征列表</span>
+      return <span className="font-size-20 mb10">没有需要特征批量替换的特征，请检查特征列表</span>
     }
     return renameList.map((item, index) => {
       return (
-        <div className="w100b mb10 df aic" key={item.key}>
+        <div className="w100% mb10 flex items-center" key={item.key}>
           <span>
             规则类型：
             <Select defaultValue="feature" style={{ width: 120 }} disabled options={renameType} />
           </span>
-          <div className="df w30b aic ml20">
-            <span className="w14b">旧特征：</span>
+          <div className="flex w30% items-center ml20">
+            <span className="w14%">旧特征：</span>
             <Input
               placeholder="Basic usage"
               disabled
-              className="w88b"
+              className="w88%"
               defaultValue={item.oldName}
             />
           </div>
-          <div className="df w30b aic ml20">
-            <span className="w14b">新特征：</span>
+          <div className="flex w30% items-center ml20">
+            <span className="w14%">新特征：</span>
             <Input
               placeholder="Basic usage"
               disabled
-              className="w88b"
+              className="w88%"
               defaultValue={item.newName}
             />
           </div>
@@ -325,7 +324,7 @@ function Details({ roles, query, goto }) {
     return (
       <>
         <div className="borderCor1 p10 mb10">
-          <div className="fs16 fwb c0055f4 mb10">关联特征</div>
+          <div className="font-size-16 font-bold c-#0055f4 mb10">关联特征</div>
           <ProTable
             className="mt10"
             columns={depFeatureColumn}
@@ -344,7 +343,7 @@ function Details({ roles, query, goto }) {
     return (
       <>
         <div className="borderCor1 p10 mb10">
-          <div className="fs16 fwb c0055f4 mb10">关联规则</div>
+          <div className="font-size-16 font-bold c-#0055f4 mb10">关联规则</div>
           <ProTable
             className="mt10"
             columns={depFeatureColumn}
@@ -363,8 +362,8 @@ function Details({ roles, query, goto }) {
       {Object.keys(details).length > 0 && (
         <>
           <Card title="特征批量替换" headStyle={{ fontWeight: 'bold' }}>
-            <div className="fs18 mb10 fwb c008000">任务编号:{taskNo}</div>
-            <div className="fs18 mb10 fwb c008000">
+            <div className="font-size-18 mb10 font-bold c-#008000">任务编号:{taskNo}</div>
+            <div className="font-size-18 mb10 font-bold c-#008000">
               当前任务状态:{details.status && fieldStatus.map?.[details.status]}
             </div>
             <div className="borderCor1 pl10 pr10 pt10 mb10">{renderRenameItem()}</div>

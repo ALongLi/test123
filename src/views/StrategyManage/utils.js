@@ -22,9 +22,10 @@ export const paramsToActions = (actions) => {
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
     dataSourceAutoMatic: [], // 自动定性且录黑服务
-    dataSourceHandlerTip: [], // 自动定性且录黑服务
+    dataSourceHandlerTip: [], // 处理提示
     dataSourceIvr: [], // IVR外呼
     dataSourceGraphConfig: [], // 推送图配置服务
+    dataSourceIdentityVerification: [], // 风险核身决策
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -234,6 +235,30 @@ export const paramsToActions = (actions) => {
             mediums: subjectJson?.mediums || [],
           })
           break
+        case 'PUSH_IDENTITY_VERIFICATION': {
+          // API 使用 dataType 字段，内部（AttrFeatureSelect）使用 columnName，此处做转换
+          const ivFieldFromApi = (f) =>
+            f ? { columnName: f.dataType ?? null, columnValue: f.columnValue, columnValueType: f.columnValueType } : null
+          newActions.dataSourceIdentityVerification.push({
+            action: item.action,
+            id: `00${i}`,
+            uid: ivFieldFromApi(subjectJson?.uid),
+            platform: ivFieldFromApi(subjectJson?.platform),
+            serverFrom: ivFieldFromApi(subjectJson?.serverFrom),
+            clientVersion: ivFieldFromApi(subjectJson?.clientVersion),
+            multipleRequired: subjectJson?.multipleRequired ?? false,
+            validList: (subjectJson?.validList || []).map((v, idx) => ({
+              priority: v.priority ?? idx + 1,
+              verificationType: v.verificationType,
+              userName: ivFieldFromApi(v.userName),
+              userIdNo: ivFieldFromApi(v.userIdNo),
+              userEmail: ivFieldFromApi(v.userEmail),
+              userMobile: ivFieldFromApi(v.userMobile),
+              countryCode: ivFieldFromApi(v.countryCode),
+            })),
+          })
+          break
+        }
         default:
           break
       }
@@ -260,9 +285,10 @@ export const actionsToParams = (
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
     dataSourceAutoMatic = [], // 自动定性且录黑服务
-    dataSourceHandlerTip = [], // 自动定性且录黑服务
+    dataSourceHandlerTip = [], // 处理提示
     dataSourceIvr = [], // IVR外呼
     dataSourceGraphConfig = [], // 推送图配置服务
+    dataSourceIdentityVerification = [], // 风险核身决策
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -278,6 +304,7 @@ export const actionsToParams = (
     'PROCESS_TIPS', // 处理提示
     'IVR_OUTBOUND_CALL', // IVR外呼
     'PUSH_GRAPH_CONFIG', // 推送图配置服务
+    'PUSH_IDENTITY_VERIFICATION', // 风险核身决策
   ]
 ) => {
   let actions = []
@@ -526,6 +553,33 @@ export const actionsToParams = (
         tts1: item.tts1,
         uui: item.uui,
         extData: item.extData,
+      }
+      actions.push({
+        action: item.action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  // 风险核身决策：内部使用 columnName，API 使用 dataType，提交时做转换
+  actionsType.includes('PUSH_IDENTITY_VERIFICATION') &&
+    dataSourceIdentityVerification?.forEach((item) => {
+      const ivFieldToApi = (f) =>
+        f ? { dataType: f.columnName ?? null, columnValue: f.columnValue, columnValueType: f.columnValueType } : null
+      const validList = (item.validList || []).map((v, idx) => ({
+        priority: idx + 1,
+        verificationType: v.verificationType,
+        userName: v.verificationType === 'face' ? ivFieldToApi(v.userName) : null,
+        userIdNo: v.verificationType === 'face' ? ivFieldToApi(v.userIdNo) : null,
+        userEmail: v.verificationType === 'email' ? ivFieldToApi(v.userEmail) : null,
+        userMobile: v.verificationType === 'mobile' ? ivFieldToApi(v.userMobile) : null,
+        countryCode: v.verificationType === 'mobile' ? ivFieldToApi(v.countryCode) : null,
+      }))
+      const subjectJson = {
+        uid: ivFieldToApi(item.uid),
+        platform: ivFieldToApi(item.platform),
+        serverFrom: ivFieldToApi(item.serverFrom),
+        clientVersion: ivFieldToApi(item.clientVersion),
+        multipleRequired: item.multipleRequired ?? false,
+        validList,
       }
       actions.push({
         action: item.action,

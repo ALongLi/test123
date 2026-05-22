@@ -42,8 +42,9 @@ import { setPublishEnum } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
 import { uploadFileWithUrl, batchUploadFile } from '@/utils/file'
+import { canSkipBypass } from '@/services/publish/enum'
 import AuthWrapper from '@/components/AuthWrapper'
-import './index.ctc.css'
+// import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
 import { getTenants } from '@/services/common'
 import * as clogging from '@/utils/clogging'
@@ -75,6 +76,7 @@ class Index extends MyBasePage {
     reportFile: {},
     tenantList: [],
     selectedBypPass: '3',
+    canSkipCurrentBypass: true,
     newRuleGroup: [],
     selectedBypDataSource: 'REALTIME_FLOW',
     columnsStateMap: {
@@ -404,6 +406,31 @@ class Index extends MyBasePage {
     //
     this['releaseVerifyRemark'] = ''
   }
+  getDefaultBypassPass = async (shoppingCartIds = [], publishType) => {
+    if (publishType == '1') {
+      return {
+        canSkipCurrentBypass: true,
+        selectedBypPass: '3',
+      }
+    }
+    try {
+      const { body } = await canSkipBypass(shoppingCartIds)
+      return {
+        canSkipCurrentBypass: body === true,
+        selectedBypPass: body === true ? '5' : '3',
+      }
+    } catch (e) {
+      clogging.custom({
+        type: 'error',
+        title: 'publish.toPublish页面canSkipBypass方法出错',
+        message: e.message,
+      })
+      return {
+        canSkipCurrentBypass: true,
+        selectedBypPass: '3',
+      }
+    }
+  }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
     const {
@@ -414,6 +441,7 @@ class Index extends MyBasePage {
       this.setState({
         offlineType: '0',
         selectedBypPass: '3',
+        canSkipCurrentBypass: true,
         cartQuery,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
@@ -427,6 +455,7 @@ class Index extends MyBasePage {
       this.setState({
         offlineType: '0',
         selectedBypPass: '3',
+        canSkipCurrentBypass: true,
         cartQuery: shoppingCart,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
@@ -568,7 +597,7 @@ class Index extends MyBasePage {
             //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
             //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
             diffList.push(
-              <div className="mb20 diffBorder ofa mah500">
+              <div className="mb20 diffBorder overflow-auto max-h500">
                 <ReactDiffViewer
                   leftTitle={`${diffDesc[key] || key}(线上)`}
                   rightTitle={`${diffDesc[key] || key}(旁路)`}
@@ -741,6 +770,9 @@ class Index extends MyBasePage {
   }
 
   onCreate = async () => {
+    const {
+      publishRedux: { publishType },
+    } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
     let isctrip = false,
       isqunar = false,
@@ -835,12 +867,15 @@ class Index extends MyBasePage {
       }) ||
       (newCartList?.length > 0 &&
         newCartList?.every((item) => item?.ruleCartType === 'POST_ROUTE' && item?.isSync === false))
+    const shoppingCartIds = newCartList?.map((item) => item?.id).filter(Boolean) || []
+    const { selectedBypPass, canSkipCurrentBypass } = await this.getDefaultBypassPass(shoppingCartIds, publishType)
 
     this.setState({
       shoppingCart: newCartList,
       isNoopFlow,
       selectedBypDataSource: isNoopFlow ? 'NOOP_FLOW' : 'REALTIME_FLOW',
-      selectedBypPass: isNoopFlow ? '5' : '3',
+      selectedBypPass,
+      canSkipCurrentBypass,
     })
     this.MyModalRef.current.show()
   }
@@ -863,6 +898,9 @@ class Index extends MyBasePage {
   checkPlatform() {
     console.log('thisstate---', this.state)
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
     console.log('🚀 ~ Index ~ checkPlatform ~ shoppingCart:', shoppingCart)
     let isctrip = false,
       isqunar = false,
@@ -900,7 +938,8 @@ class Index extends MyBasePage {
     if (isctrip == false && isqunar && selectedBypPass != '5') {
       title.push('只有Q端策略，请选择跳过旁路')
     }
-    if (isctrip) {
+    //C端特有判断（决策引擎保留，NSE 使用 canSkipBypass 接口校验不需要）
+    if (publishType == '1' && isctrip) {
       if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
         title.push('观察规则，请选择跳过旁路')
       }
@@ -915,7 +954,7 @@ class Index extends MyBasePage {
     if (title.length > 0) {
       WarningView({
         title: '警告:验证提醒',
-        content: <div className="mt20 wsbs">{title.join('\n\r')}</div>,
+        content: <div className="mt20 whitespace-break-spaces">{title.join('\n\r')}</div>,
       })
       return false
     }
@@ -952,16 +991,23 @@ class Index extends MyBasePage {
       selectedBypDataSource,
       isNoopFlow,
       selectedBypPass,
+      canSkipCurrentBypass,
       selectedTenantIds,
       tenantList,
     } = this.state
+    const byPassConfigOption = canSkipCurrentBypass
+      ? byPassConfig
+      : byPassConfig.map((item) => ({
+          ...item,
+          disabled: item.value === '5',
+        }))
     //选了离线验证，隐藏其它参数
     if (offlineBypass == '1') return <></>
     return (
       <>
         {isTeant && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">数据来源租户：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">数据来源租户：</div>
 
             <Select
               allowClear
@@ -980,8 +1026,8 @@ class Index extends MyBasePage {
             />
           </div>
         )}
-        <div className="df mb10 aic mt20">
-          <div className="fwb w120 fs15">数据来源：</div>
+        <div className="flex mb10 items-center mt20">
+          <div className="font-bold w120 font-size-15">数据来源：</div>
           <SelectBox
             allowClear={false}
             options={dataSourceSelectArr}
@@ -993,22 +1039,22 @@ class Index extends MyBasePage {
           />
         </div>
         {selectedBypDataSource != 'AUTONOMOUS_PUSH' && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">旁路配置：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">旁路配置：</div>
             <SelectView
-              option={byPassConfig}
+              option={byPassConfigOption}
               style={{ width: 200 }}
               // defaultValue={selectedBypPass}
               value={selectedBypPass}
               //disabled={isNoopFlow}
               onChange={(val) => this.onBypassChange(val)}
             />
-            {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
+            {!isNoopFlow && <span className="ml10 c-#FF0000">设置时间后会接入生产流量</span>}
           </div>
         )}
         {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">旁路配置：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">旁路配置：</div>
             <SelectView
               style={{ width: 200 }}
               value={selectedBypPass}
@@ -1019,8 +1065,8 @@ class Index extends MyBasePage {
         )}
         {selectedBypPass == '5' && (
           <>
-            <div className="mt10 fwb df">
-              <div className="fwb w120 fs15">旁路验证小结：</div>
+            <div className="mt10 font-bold flex">
+              <div className="font-bold w120 font-size-15">旁路验证小结：</div>
               <TextArea
                 style={{ height: 50, width: '90%' }}
                 onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
@@ -1028,8 +1074,8 @@ class Index extends MyBasePage {
             </div>
             {isCanOption(this.props.roles, ['B00000078', 'FP31954']) && (
               <>
-                <div className="mt10 fwb df">
-                  <div className="fwb w120 fs15">上线申请报告：</div>
+                <div className="mt10 font-bold flex">
+                  <div className="font-bold w120 font-size-15">上线申请报告：</div>
                   <UploadBatch
                     accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
                     msgList={[
@@ -1066,10 +1112,10 @@ class Index extends MyBasePage {
         ref={this.MyModalRef}
         onOk={this.onOk}
         onCancel={this.destroy}>
-        <div className="df mb10 aic w80b">
-          <div className="fwb w16b fs15">旁路验证任务编号：</div>
+        <div className="flex mb10 items-center w80%">
+          <div className="font-bold w16% font-size-15">旁路验证任务编号：</div>
           <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
-          <div className="fwb w16b fs15" style={{ marginLeft: '6%' }}>
+          <div className="font-bold w16% font-size-15" style={{ marginLeft: '6%' }}>
             旁路验证任务名称：
           </div>
           <Input
@@ -1077,8 +1123,8 @@ class Index extends MyBasePage {
             onChange={(e) => this.onDescChange(e, 'releaseTarName')}
           />
         </div>
-        <div className="df mb10 aic w80b">
-          <div className="fwb w16b fs15">旁路验证任务描述：</div>
+        <div className="flex mb10 items-center w80%">
+          <div className="font-bold w16% font-size-15">旁路验证任务描述：</div>
           <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
         <ProTableView
@@ -1090,8 +1136,8 @@ class Index extends MyBasePage {
         {/* B00000076   管理平台去掉这项表单 */}
         {/* 产品说离线验证去掉 */}
         {/* {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
-          <div className="df mb10 aic mt20">
-            <div className="fwb w120 fs15">离线验证：</div>
+          <div className="flex mb10 items-center mt20">
+            <div className="font-bold w120 font-size-15">离线验证：</div>
             <Radio.Group
               onChange={(e) => this.onOfflineTypeChange(e.target.value)}
               value={offlineBypass}
@@ -1116,12 +1162,12 @@ class Index extends MyBasePage {
     console.log('thisprops2Nse', this.props)
     return (
       <>
-        <div className="p24 bgcfff search">
+        <div className="p24 bg-#fff search">
           {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
-            <div className="df">
-              <div className="df aic searchItem w30b">
-                <label className="w20b tar">发布类型</label>
-                <div className="w80b pl10 pr10">
+            <div className="flex">
+              <div className="flex items-center searchItem w30%">
+                <label className="w20% text-right">发布类型</label>
+                <div className="w80% pl10 pr10">
                   <SelectView
                     option={publishTypeOpt}
                     defaultValue={publishType}
@@ -1133,11 +1179,11 @@ class Index extends MyBasePage {
           )}
           {publishType == '0' && (
             <>
-              <div className="df mt30">
+              <div className="flex mt30">
                 {!isTeant && (
-                  <div className="df aic searchItem w30b">
-                    <label className="w20b tar">接入点</label>
-                    <div className="w80b pl10 pr10">
+                  <div className="flex items-center searchItem w30%">
+                    <label className="w20% text-right">接入点</label>
+                    <div className="w80% pl10 pr10">
                       <SelectView
                         option={eventPointRead?.readList}
                         onChange={(val) => this.onEnumChange(val, 'epNos')}
@@ -1145,26 +1191,26 @@ class Index extends MyBasePage {
                     </div>
                   </div>
                 )}
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">规则类型 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">规则类型 </label>
+                  <div className="w80% pl10 pr10">
                     <SelectView
                       option={commEnum?.cartType || []}
                       onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
                     />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">名称 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">名称 </label>
+                  <div className="w80% pl10 pr10">
                     <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
                   </div>
                 </div>
               </div>
-              <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">查看范围</label>
-                  <div className="w80b pl10 pr10">
+              <div className="flex mt30">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">查看范围</label>
+                  <div className="w80% pl10 pr10">
                     <Radio.Group
                       onChange={(e) => this.onEnumChange(e.target.value, 'onlyCareMine')}
                       defaultValue={this?.selectParam?.onlyCareMine}>
@@ -1174,7 +1220,7 @@ class Index extends MyBasePage {
                   </div>
                 </div>
               </div>
-              <div className="mt30 tac borderTSearch">
+              <div className="mt30 text-center borderTSearch">
                 <Button
                   type="primary"
                   icon={<SearchOutlined />}
@@ -1187,28 +1233,28 @@ class Index extends MyBasePage {
 
           {publishType == '1' && (
             <>
-              <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">接入点</label>
-                  <div className="w80b pl10 pr10">
+              <div className="flex mt30">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">接入点</label>
+                  <div className="w80% pl10 pr10">
                     <SelectView
                       option={eventPointRead?.readList}
                       onChange={(val) => this.onEnumChange(val, 'epNos')}
                     />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">所属平台 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">所属平台 </label>
+                  <div className="w80% pl10 pr10">
                     <SelectView
                       option={commEnum.platForm || []}
                       onChange={(val) => this.onEnumChange(val, 'platform')}
                     />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">规则类型 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">规则类型 </label>
+                  <div className="w80% pl10 pr10">
                     <SelectView
                       option={commEnum.cartType || []}
                       onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
@@ -1216,16 +1262,16 @@ class Index extends MyBasePage {
                   </div>
                 </div>
               </div>
-              <div className="df mt20">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">规则编号 </label>
-                  <div className="w80b pl10 pr10">
+              <div className="flex mt20">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">规则编号 </label>
+                  <div className="w80% pl10 pr10">
                     <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">所属团队 </label>
-                  <div className="w80b pl10 pr10">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">所属团队 </label>
+                  <div className="w80% pl10 pr10">
                     <SelectView
                       option={newRuleGroup}
                       onChange={(val) => this.onEnumChange(val, 'team')}
@@ -1233,10 +1279,10 @@ class Index extends MyBasePage {
                   </div>
                 </div>
               </div>
-              <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">查看范围</label>
-                  <div className="w80b pl10 pr10">
+              <div className="flex mt30">
+                <div className="flex items-center searchItem w30%">
+                  <label className="w20% text-right">查看范围</label>
+                  <div className="w80% pl10 pr10">
                     <Radio.Group
                       onChange={(e) => this.onEnumChange(e.target.value, 'onlyCareMine')}
                       defaultValue={this?.selectParam?.onlyCareMine}>
@@ -1246,7 +1292,7 @@ class Index extends MyBasePage {
                   </div>
                 </div>
               </div>
-              <div className="mt30 tac borderTSearch">
+              <div className="mt30 text-center borderTSearch">
                 <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
                   搜索
                 </Button>
@@ -1254,8 +1300,8 @@ class Index extends MyBasePage {
             </>
           )}
         </div>
-        <div className="content bgcfff mt30">
-          <div className="tar pr20 pt10">
+        <div className="content bg-#fff mt30">
+          <div className="text-right pr20 pt10">
             {/* <AuthWrapper auth={['release_order_bypass_verify:create', 'FP30644', 'B00000076']}> */}
             <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
               创建旁路验证任务单

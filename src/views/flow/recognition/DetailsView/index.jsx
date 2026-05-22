@@ -24,7 +24,6 @@ import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import { updateBusiData } from '@/utils/flow'
-import './index.ctc.css'
 import styles from './index.module.scss'
 import ProForm from '@ant-design/pro-form'
 import RuleConfig from '../../indicator/Detail/RuleConfig'
@@ -53,7 +52,7 @@ const initColumns = [
     width: 200,
     render: (code, record) => {
       if (code != '-' && code.length > 0) {
-        return <span className="wsbs">{code.join('\n\r')}</span>
+        return <span className="whitespace-break-spaces">{code.join('\n\r')}</span>
       }
     },
   },
@@ -173,7 +172,9 @@ function DetailsView(props) {
       dataIndex: 'assignedIndicators',
       ellipsis: true,
       render: (_, record) => {
-        return <span className="wsbs">{record.assignedIndicators.join('\n\r')}</span>
+        return (
+          <span className="whitespace-break-spaces">{record.assignedIndicators.join('\n\r')}</span>
+        )
       },
     },
     {
@@ -228,7 +229,7 @@ function DetailsView(props) {
         },
         mode: 'view',
         onNodeClick: (nodeId, data) => {
-          if(data.nodeData.type=="SELECT_GROUP"){
+          if (data.nodeData.type == 'SELECT_GROUP') {
             //框选组件不处理点击
             return
           }
@@ -256,11 +257,11 @@ function DetailsView(props) {
               return (
                 <div className="pt10 pb10">
                   <div className="mt10 mb10">{data.busiData.desc}</div>
-                  <div className="c006705 fwb">指标明细</div>
+                  <div className="c-#006705 font-bold">指标明细</div>
                   {decisionIndicatorRules?.map((item, index) => {
                     return (
                       <a
-                        className="db custom-event"
+                        className="block custom-event"
                         key={`indicatorList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
@@ -391,7 +392,7 @@ function DetailsView(props) {
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
-          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.message.join('\n\r')}</div>,
         })
         return
       }
@@ -514,7 +515,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -530,7 +531,7 @@ function DetailsView(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
@@ -543,7 +544,7 @@ function DetailsView(props) {
               mode="view"
             />
           </Col>
-          <div className="jcfe mt10 df">
+          <div className="justify-end mt10 flex">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -569,7 +570,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -585,10 +586,10 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <Form.Item label="深度规则集">
-              <div className="df aic">
+              <div className="flex items-center">
                 <Form.Item
                   name="ruleSetNo"
                   style={{ width: '90%' }}
@@ -601,7 +602,7 @@ function DetailsView(props) {
                     onChange={ruleSetListChange}
                   />
                 </Form.Item>
-                <span className="ml10 mb24 w10b">
+                <span className="ml10 mb24 w10%">
                   <a className="mr5" onClick={onView}>
                     查看
                   </a>
@@ -623,7 +624,7 @@ function DetailsView(props) {
               </>
             )}
           </Col>
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -648,7 +649,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -664,7 +665,7 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             {/* {currentNode.data.busiData?.indicator?.length > 0 && ( */}
             <>

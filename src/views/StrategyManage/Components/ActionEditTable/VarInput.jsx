@@ -4,13 +4,13 @@
  * @LastEditors: binbinyu
  * @LastEditTime: 2026-02-10 15:00:00
  * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\VarInput.jsx
- * @Description: 
- * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ * @Description:
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved.
  */
 import React from 'react'
 import { Col, Row, Select, Checkbox, Form } from 'antd'
 import LeftInput from '@/components/LeftInput'
-import './VarInput.ctc.css'
+// import './VarInput.ctc.css'
 
 const { Option } = Select
 
@@ -21,43 +21,43 @@ const VariableInput = ({ value, onChange, tableObj, recordKey, attrFeature, colu
 
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
       columnValue: obj.value,
-      columnValueType: obj.ruleType
+      columnValueType: obj.ruleType,
     }
-    
+
     onChange(newValue)
   }
 
   const handSelectName = (val, index) => {
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
-      columnName: val
+      columnName: val,
     }
-    
+
     onChange(newValue)
   }
 
   const checkBoxChange = (val, index) => {
     const { target } = val || {}
     const { checked } = target || {}
-    
+
     // 创建新数组，避免直接修改原数组
     const newValue = Array.isArray(value) ? [...value] : []
-    
+
     // 创建新对象，避免直接修改原对象
     newValue[index] = {
       ...newValue[index],
-      splitKey: checked
+      splitKey: checked,
     }
-    
+
     console.log('选择的value', newValue)
     onChange(newValue)
   }
@@ -109,18 +109,22 @@ const VariableInput = ({ value, onChange, tableObj, recordKey, attrFeature, colu
                   {value?.[index]?.columnName === 'data_key' && (
                     <>
                       <Col>
-                        <Form.Item
-                          {...field}
-                          name={[field.name, 'splitKey']}>
-                          <Checkbox 
+                        <Form.Item {...field} name={[field.name, 'splitKey']}>
+                          <Checkbox
                             defaultChecked={columnsData?.[index]?.splitKey}
-                            style={{ marginLeft: '10px', marginTop: '2px', verticalAlign: 'middle' }}
-                            onChange={(val) => checkBoxChange(val, index)}>
-                          </Checkbox>
+                            style={{
+                              marginLeft: '10px',
+                              marginTop: '2px',
+                              verticalAlign: 'middle',
+                            }}
+                            onChange={(val) => checkBoxChange(val, index)}></Checkbox>
                         </Form.Item>
                       </Col>
                       <Col>
-                        <div style={{ marginLeft: '2px', marginTop: '10px', verticalAlign: 'middle' }}>拆</div>
+                        <div
+                          style={{ marginLeft: '2px', marginTop: '10px', verticalAlign: 'middle' }}>
+                          拆
+                        </div>
                       </Col>
                     </>
                   )}

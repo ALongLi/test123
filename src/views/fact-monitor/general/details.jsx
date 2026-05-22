@@ -5,7 +5,7 @@ import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
 import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/general'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import './details.ctc.css'
+// import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
@@ -38,13 +38,7 @@ const formItemLayout = {
 const { Option } = Select
 
 const Details = (props) => {
-  const {
-    details,
-    goto,
-    type = 'add',
-    eventPointWrite = {},
-    id,
-  } = props
+  const { details, goto, type = 'add', eventPointWrite = {}, id } = props
   const { writeList = [] } = eventPointWrite
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
@@ -53,7 +47,7 @@ const Details = (props) => {
 
   const metricRef = useRef(null)
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       const monitorEnum = await getMonitorEnum()
       const enums = monitorEnum.body || {}
       const groupRes = await queryFeiShuGroupList()
@@ -70,6 +64,7 @@ const Details = (props) => {
    */
   const submit = async (values) => {
     const { epNos, enabled, desc, name, ruleGroup, sitemonConfig } = values
+    debugger
     let condition = convertExpressionToStr(values.identifyCondition)
     //{ expr: values.condition.expr, conditions: [] }
     // values.condition.conditions.forEach((item, index) => {

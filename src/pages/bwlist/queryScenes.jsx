@@ -4,17 +4,21 @@ import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { Button, Input, message, Checkbox, Spin } from 'antd'
 const { TextArea } = Input
 import { SearchOutlined } from '@ant-design/icons'
-import { SelectView, ModalView, ConfirmView, WarningView, ProTableView } from '@/components/antdView'
+import {
+  SelectView,
+  ModalView,
+  ConfirmView,
+  WarningView,
+  ProTableView,
+} from '@/components/antdView'
 
 import { scenesColumns } from '@/model/bwlist/scenes'
 import { scenesStatus, enctyType } from '@/config/bwconfig'
 import { isCanOption } from '@/utils/member'
 
 import './queryScenes.scss'
-import './queryScenes.ctc.css'
 
-
- class List extends MyBasePage {
+class List extends MyBasePage {
   // Initial Page
   static menuRule = ['list_library:view']
   pageName = 'query-Scene'
@@ -22,8 +26,8 @@ import './queryScenes.ctc.css'
   MyModalRef = React.createRef()
   ProTableRef = React.createRef()
   selectParam = { listNo: '', scenesName: '', scenesNo: '', status: '', pageNo: 1, pageSize: 100 }
-   addParam = {
-    enType:'sd'
+  addParam = {
+    enType: 'sd',
   }
   clickIndex = 0
   comment = ''
@@ -50,10 +54,13 @@ import './queryScenes.ctc.css'
     }
   }
   componentDidMount = async () => {
-    const {scenesList,bwListconfig} = await this.getInitialState()
-    let {bwScenesConfigEdit, bwScenesConfigDisable } = this.state
-    bwScenesConfigEdit = isCanOption(this.props.userInfo.roles,bwListconfig.bwScenesConfigEdit)
-    bwScenesConfigDisable = isCanOption(this.props.userInfo.roles,bwListconfig.bwScenesConfigDisable)
+    const { scenesList, bwListconfig } = await this.getInitialState()
+    let { bwScenesConfigEdit, bwScenesConfigDisable } = this.state
+    bwScenesConfigEdit = isCanOption(this.props.userInfo.roles, bwListconfig.bwScenesConfigEdit)
+    bwScenesConfigDisable = isCanOption(
+      this.props.userInfo.roles,
+      bwListconfig.bwScenesConfigDisable
+    )
     const columns = scenesColumns(bwScenesConfigEdit)
     this.setState({
       scenesList,
@@ -104,13 +111,13 @@ import './queryScenes.ctc.css'
         //item.queryDimension = queryDimensionList.join("\n\r")
         //}
         if (item.enType == 'sd') {
-          item['enTypeDesc']='神盾加密'
+          item['enTypeDesc'] = '神盾加密'
         } else if (item.enType == 'tc') {
-          item['enTypeDesc']='TC加密'
+          item['enTypeDesc'] = 'TC加密'
         } else if (item.enType == 'plain') {
-          item['enTypeDesc']='明文'
+          item['enTypeDesc'] = '明文'
         } else {
-          item['enTypeDesc']=''
+          item['enTypeDesc'] = ''
         }
         let newQueryDimension = []
         for (let key in item.queryDimension) {
@@ -152,7 +159,11 @@ import './queryScenes.ctc.css'
     //        return item.key==selectedRowKeys
     //    })
     const param = { invokeScenes: '2', listNos: selectedRowKeys, status }
-    const result = await this.fetchData({ url: 'bw/changeBWListStatus', param: param,loading:true })
+    const result = await this.fetchData({
+      url: 'bw/changeBWListStatus',
+      param: param,
+      loading: true,
+    })
     //Loading.hide()
     WarningView({
       title: '更新结果',
@@ -173,7 +184,7 @@ import './queryScenes.ctc.css'
     })
   }
   onSave = async () => {
-    const { listNos, scenesDesc, scenesName, scenesNo, status,enType } = this.addParam
+    const { listNos, scenesDesc, scenesName, scenesNo, status, enType } = this.addParam
     const that = this
     const param = {
       listNos,
@@ -181,7 +192,7 @@ import './queryScenes.ctc.css'
       scenesName,
       scenesNo,
       status,
-      enType
+      enType,
     }
 
     // verify
@@ -206,9 +217,9 @@ import './queryScenes.ctc.css'
       })
       return
     }
-   // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
 
-    const result = await this.fetchData({ url: 'bw/addScenesConfig', param: param,loading:true })
+    const result = await this.fetchData({ url: 'bw/addScenesConfig', param: param, loading: true })
     //Loading.hide()
     const scenesList = await this.queryScenesConfig()
     this.setState({
@@ -231,7 +242,8 @@ import './queryScenes.ctc.css'
     })
   }
   onEdit = async () => {
-    const { listNos, scenesDesc, scenesName, scenesNo, status, id,enType } = this.state.currentScenes
+    const { listNos, scenesDesc, scenesName, scenesNo, status, id, enType } =
+      this.state.currentScenes
     const that = this
     const param = {
       listNos,
@@ -240,7 +252,7 @@ import './queryScenes.ctc.css'
       scenesNo,
       status,
       id,
-      enType
+      enType,
     }
     // verify
     let errTitle = []
@@ -299,7 +311,7 @@ import './queryScenes.ctc.css'
     this.setState({
       currentScenes: newRowData,
       modalViewType: 'edit',
-      bwList
+      bwList,
     })
     this.MyModalRef.current.show()
   }
@@ -324,9 +336,9 @@ import './queryScenes.ctc.css'
   }
   onClose = () => {
     this.setState({
-      bwList:[]
+      bwList: [],
     })
-    this.addParam={}
+    this.addParam = {}
     this.MyModalRef.current.hide()
   }
 
@@ -341,67 +353,66 @@ import './queryScenes.ctc.css'
           okText={'保存'}
           cancelText={'取消'}
           onOk={this.onSave}
-          onClose={this.onClose }
-          onModalClose={this.onClose}
-        >
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">场景编号：</div>
+          onClose={this.onClose}
+          onModalClose={this.onClose}>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">场景编号：</div>
             <Input
-              className="w86b"
+              className="w86%"
               onChange={(e) => this.onDescChange(e.target.value, 'scenesNo')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">场景名称：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">场景名称：</div>
             <Input
-              className="w86b"
+              className="w86%"
               onChange={(e) => this.onDescChange(e.target.value, 'scenesName')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">场景描述：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">场景描述：</div>
             <Input
               className="h50"
               style={{ width: '84.5%' }}
               onChange={(e) => this.onDescChange(e.target.value, 'scenesDesc')}
             />
-            <span className="ml5 cFF0000"> </span>
+            <span className="ml5 c-#FF0000"> </span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">状态：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">状态：</div>
             <SelectView
               style={{ width: '86%' }}
               option={scenesStatus}
               onChange={(val) => this.onDescChange(val, 'status')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
 
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">加密方式：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">加密方式：</div>
             <SelectView
               style={{ width: '86%' }}
               option={enctyType}
               onChange={this.getBwListByChange}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-            <div className="df aic">
-              <div className="fwb w14b fs15">名单库配置：</div>
-              <SelectView
-                mode="multiple"
-                style={{ width: '86%' }}
-                option={bwList}
-                onChange={(val) => this.onDescChange(val, 'listNos')}
-              />
-              <span className="ml5 cFF0000">*</span>
-            </div>
+          <div className="flex items-center">
+            <div className="font-bold w14% font-size-15">名单库配置：</div>
+            <SelectView
+              mode="multiple"
+              style={{ width: '86%' }}
+              option={bwList}
+              onChange={(val) => this.onDescChange(val, 'listNos')}
+            />
+            <span className="ml5 c-#FF0000">*</span>
+          </div>
         </ModalView>
       )
     } else if (modalViewType == 'edit') {
-      const { scenesNo, scenesName, scenesDesc, listNos, status,enType } = currentScenes
+      const { scenesNo, scenesName, scenesDesc, listNos, status, enType } = currentScenes
       return (
         <ModalView
           title={'编辑服务场景'}
@@ -410,50 +421,49 @@ import './queryScenes.ctc.css'
           okText={'保存'}
           cancelText={'取消'}
           onOk={() => this.onEdit()}
-          onClose={this.onClose }
-          onModalClose={this.onClose}
-        >
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">场景编号：</div>
+          onClose={this.onClose}
+          onModalClose={this.onClose}>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">场景编号：</div>
             <Input
-              className="w86b"
+              className="w86%"
               value={scenesNo}
               disabled
               onChange={(e) => this.onDescChange(e.target.value, 'scenesNo')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">场景名称：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">场景名称：</div>
             <Input
-              className="w86b"
+              className="w86%"
               value={scenesName}
               onChange={(e) => this.onDescChange(e.target.value, 'scenesName')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">场景描述：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">场景描述：</div>
             <Input
               className="h50"
               value={scenesDesc}
               style={{ width: '84.5%' }}
               onChange={(e) => this.onDescChange(e.target.value, 'scenesDesc')}
             />
-            <span className="ml5 cFF0000"> </span>
+            <span className="ml5 c-#FF0000"> </span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">状态：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">状态：</div>
             <SelectView
               style={{ width: '86%' }}
               value={status}
               option={scenesStatus}
               onChange={(val) => this.onDescChange(val, 'status')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w14b fs15">加密方式：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w14% font-size-15">加密方式：</div>
             <SelectView
               value={enType}
               style={{ width: '86%' }}
@@ -461,10 +471,10 @@ import './queryScenes.ctc.css'
               disabled
               onChange={this.getBwListByChange}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df aic">
-            <div className="fwb w14b fs15">名单库配置：</div>
+          <div className="flex items-center">
+            <div className="font-bold w14% font-size-15">名单库配置：</div>
             <SelectView
               mode="multiple"
               value={listNos}
@@ -472,7 +482,7 @@ import './queryScenes.ctc.css'
               option={bwList}
               onChange={(val) => this.onDescChange(val, 'listNos')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
         </ModalView>
       )
@@ -494,11 +504,11 @@ import './queryScenes.ctc.css'
     this.addParam['enType'] = value
     const bwList = await this.getBWListNo(value)
     if (modalViewType == 'edit') {
-      currentScenes['listNos'] = []  //切换加密方式后,已选中的listNos要清空
-      currentScenes['enType']=value
+      currentScenes['listNos'] = [] //切换加密方式后,已选中的listNos要清空
+      currentScenes['enType'] = value
       this.setState({
         bwList,
-        currentScenes
+        currentScenes,
       })
     } else if (modalViewType == 'add') {
       this.setState({
@@ -532,40 +542,40 @@ import './queryScenes.ctc.css'
     } = this.state
     return (
       <div>
-        <span className="c697882 fs22 mb20">服务场景配置</span>
-        <div className="p24 bgcfff search">
-          <div className="df jcsb title">
-            <div className="fs16 fwb"></div>
+        <span className="c-#697882 font-size-22 mb20">服务场景配置</span>
+        <div className="p24 bg-#fff search">
+          <div className="flex justify-between title">
+            <div className="font-size-16 font-bold">服务场景列表</div>
             {bwScenesConfigEdit && (
               <Button type="primary" className="ml20" onClick={this.onAdd.bind(this)}>
                 新增
               </Button>
             )}
           </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">名单库编号 </label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt20">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">名单库编号 </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'listNo')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">场景名称 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">场景名称 </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'scenesName')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">场景编号</label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">场景编号</label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'scenesNo')} />
               </div>
             </div>
           </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">状态</label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt20">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">状态</label>
+              <div className="w80% pl10 pr10">
                 <SelectView
                   option={scenesStatus}
                   onChange={(val) => this.onEnumChange(val, 'status')}
@@ -573,7 +583,7 @@ import './queryScenes.ctc.css'
               </div>
             </div>
           </div>
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button
               type="primary"
               className="ml100"
@@ -584,19 +594,19 @@ import './queryScenes.ctc.css'
           </div>
         </div>
 
-        <div className="content bgcfff mt30">
-            <div className="tar pt20 pr20">
-              {bwScenesConfigDisable && (
-                <>
-                  <Button type="primary" className="mr10" onClick={() => this.onAuditBatch('1')}>
-                    标记为启用
-                  </Button>
-                  <Button type="primary" danger onClick={() => this.onAuditBatch('0')}>
-                    标记为禁用
-                  </Button>
-                </>
-              )}
-            </div>
+        <div className="content bg-#fff mt30">
+          <div className="text-right pt20 pr20">
+            {bwScenesConfigDisable && (
+              <>
+                <Button type="primary" className="mr10" onClick={() => this.onAuditBatch('1')}>
+                  标记为启用
+                </Button>
+                <Button type="primary" danger onClick={() => this.onAuditBatch('0')}>
+                  标记为禁用
+                </Button>
+              </>
+            )}
+          </div>
 
           {
             // <ProTableView columns={columns.list} globleSearch={this.globalSearch}  dataSource={searchType=='global'?globalSearchRelease.body:releaseTar.body || []} onRowClick={(record,e)=>this.onRowClick(record,e)} selectedRowKeys={selectedRowKeys} onSelectChange={this.onSelectChange}  />

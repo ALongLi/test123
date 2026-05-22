@@ -146,9 +146,20 @@ export default function Index(props) {
     headers: {
       ...window.cusReqHeads,
     },
+    data: () => {
+      const { configId, region } = importForm.getFieldsValue()
+      return {
+        configId,
+        region,
+      }
+    },
     beforeUpload: async (file) => {
       if (!batchConfigId) {
         message.error('图配置服务编号不可为空')
+        return false
+      }
+      if (!importForm.getFieldValue('region')) {
+        message.error('数据源不可为空')
         return false
       }
       const pattern = /^.*\.(?:xls|xlsx)$/i
@@ -255,6 +266,7 @@ export default function Index(props) {
       dataIndex: 'region',
       hideInTable: true,
       valueType: 'radio',
+      initialValue: 'SHA',
       fieldProps: {
         options: [
           { label: 'SHA', value: 'SHA' },
@@ -549,7 +561,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}`}
+              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}&region=${record.region}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -803,6 +815,7 @@ export default function Index(props) {
           wrapperCol={{ span: 14 }}
           initialValues={{
             type: 'upload',
+            region: 'SHA',
           }}>
           <Form.Item
             label="图配置服务编号"

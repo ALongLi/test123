@@ -15,7 +15,6 @@ import { ProTableView } from '@/components/index'
 import { actionLogListColumns } from '@/model/basicconfig/actionLogTable'
 
 import './actionlog.scss'
-import './actionlog.ctc.css'
 
 const { RangePicker } = DatePicker
 @MyHocPage
@@ -96,14 +95,14 @@ export default class ActionLog extends MyBasePage {
     return (
       <div>
         {/* <span className="c697882 fs22 mb20">操作日志</span> */}
-        <div className="p24 bgcfff search">
-          <div className="df jcsb title">
-            <div className="fs16 fwb">查询条件</div>
+        <div className="p24 bg-#fff search">
+          <div className="flex justify-between title">
+            <div className="font-size-16 font-bold">查询条件</div>
           </div>
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">操作时间 </label>
-              <div className="w80b  pl10 pr10">
+          <div className="flex mt30">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">操作时间 </label>
+              <div className="w80%  pl10 pr10">
                 {/* <LocaleProvider locale={zh_CN}> */}
                 <Space direction="vertical" size={12}>
                   <RangePicker onChange={this.onDateChange} allowClear />
@@ -111,9 +110,9 @@ export default class ActionLog extends MyBasePage {
                 {/* </LocaleProvider> */}
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">操作人 </label>
-              <div className="w80b  pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">操作人 </label>
+              <div className="w80%  pl10 pr10">
                 <Input
                   onChange={(e) => this.onSearchParamChange(e.target.value, 'updateUserName')}
                   onPressEnter={this.search}
@@ -121,14 +120,14 @@ export default class ActionLog extends MyBasePage {
               </div>
             </div>
           </div>
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
               搜索
             </Button>
           </div>
         </div>
 
-        <div className="content bgcfff mt30">
+        <div className="content bg-#fff mt30">
           <Spin spinning={loading}>
             <ProTableView
               columns={actionLogColumns}

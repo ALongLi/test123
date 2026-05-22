@@ -4,7 +4,7 @@ import { chunk } from 'lodash-es'
 import dayjs from 'dayjs'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import LineChart from './LineChart'
-import './Graph.ctc.css'
+// import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
 import isEqual from 'lodash/isEqual'
 import { getDeviceType } from '@/utils/hooks/useMediaQuery'
@@ -111,7 +111,7 @@ export default function Graph(props) {
           </div>
         </AuthWrapper>
         {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
-          <div className="tar mb10">
+          <div className="text-right mb10">
             {/* <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span> */}
             {/* <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button> */}
             <Segmented

@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import './index.ctc.css'
 export const ActionContent = (props) => {
   return (
     <div>

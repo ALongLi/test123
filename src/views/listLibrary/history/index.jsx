@@ -5,7 +5,7 @@ import { queryHistoryList } from '@/services/bwlist/rule'
 import { convertListToMap } from '@/utils/common'
 import { MenuUnfoldOutlined } from '@ant-design/icons'
 import AuthWrapper from '@/components/AuthWrapper'
-import './index.ctc.css'
+// import './index.ctc.css'
 
 function TableList({ goto, allEnumObj }) {
   const statusEnum = convertListToMap('code', 'name', allEnumObj?.statusList)
@@ -148,8 +148,8 @@ function TableList({ goto, allEnumObj }) {
         headerTitle={
           <>
             <MenuUnfoldOutlined className="mr5" />
-            <span className="dib fs16 fwb mr5">查询结果</span>
-            <span className="fs13 c9eacb4">最多显示1000条数据</span>
+            <span className="inline-block font-size-16 font-bold mr5">查询结果</span>
+            <span className="font-size-13 c-#9eacb4">最多显示1000条数据</span>
           </>
         }
         manualRequest={true}

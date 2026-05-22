@@ -1,5 +1,4 @@
 import { MinusCircleOutlined } from '@ant-design/icons'
-import './columns.ctc.css'
 export function getColumns(obj) {
   const initColumns = [
     {
@@ -23,7 +22,7 @@ export function getColumns(obj) {
       width: 200,
       render: (code, record) => {
         if (code != '-' && code.length > 0) {
-          return <span className="wsbs">{code.join('\n\r')}</span>
+          return <span className="whitespace-break-spaces">{code.join('\n\r')}</span>
         }
       },
     },

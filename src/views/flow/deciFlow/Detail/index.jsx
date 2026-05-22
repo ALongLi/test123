@@ -37,7 +37,7 @@ import ChildFlowView from '@/views/flow/component/childFlow'
 import { compareNodeData, updateBusiData } from '@/utils/flow'
 import IndicatorImport from './IndicatorImport/importIndex'
 import { getNewEnumMap } from '@/utils'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 
 function Detail(props) {
@@ -185,11 +185,11 @@ function Detail(props) {
               return (
                 <div className="pt10 pb10">
                   <div className="mt10 mb10">{data.busiData.desc}</div>
-                  {/* <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
+                  {/* <div className="whitespace-break-spaces cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
                   {data.busiData?.recogniList.map((item, index) => {
                     return (
                       <a
-                        className="db custom-event"
+                        className="flex custom-event"
                         key={`treeNoDescList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
@@ -227,7 +227,9 @@ function Detail(props) {
         if (!recogniList[rowIndex].treeNo) {
           warning({
             title: `缺少必填项`,
-            content: <div className="wsbs">{`没有选中识别子流，识别子流ID不能为空`}</div>,
+            content: (
+              <div className="whitespace-break-spaces">{`没有选中识别子流，识别子流ID不能为空`}</div>
+            ),
           })
           return
         }
@@ -240,7 +242,9 @@ function Detail(props) {
         if (!recogniList[rowIndex].treeNo) {
           warning({
             title: `缺少必填项`,
-            content: <div className="wsbs">{`没有选中识别子流，识别子流ID不能为空`}</div>,
+            content: (
+              <div className="whitespace-break-spaces">{`没有选中识别子流，识别子流ID不能为空`}</div>
+            ),
           })
           return
         }
@@ -250,7 +254,7 @@ function Detail(props) {
         if (recogniList.length == 1) {
           warning({
             title: `不可删除`,
-            content: <div className="wsbs">{`识别子流至少有一项`}</div>,
+            content: <div className="whitespace-break-spaces">{`识别子流至少有一项`}</div>,
           })
           return
         }
@@ -373,7 +377,7 @@ function Detail(props) {
         flowChart.highlight(errNodeIds)
         warning({
           title: `流组件校验错误`,
-          content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{errTitle.join('\n\r')}</div>,
         })
         return
       }
@@ -559,7 +563,7 @@ function Detail(props) {
     if (errTitle.length > 0) {
       warning({
         title: '参数错误',
-        content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+        content: <div className="whitespace-break-spaces">{errTitle.join('\n\r')}</div>,
       })
       return false
     }
@@ -690,7 +694,7 @@ function Detail(props) {
         </Card>
         {isOpen == true && (
           <Card>
-            <div className="fwb mb10 fs16">决策指标</div>
+            <div className="font-bold mb10 font-size-16">决策指标</div>
             <div className="editpro-body">
               <EditableProTable
                 headerTitle=""
@@ -790,7 +794,7 @@ function Detail(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -806,10 +810,10 @@ function Detail(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <Form.Item label="决策子流">
-              <div className="df aic">
+              <div className="flex items-center">
                 <Form.Item
                   name="treeNo"
                   style={{ width: '80%' }}
@@ -830,7 +834,7 @@ function Detail(props) {
             </Form.Item>
           </Col>
           <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={visible} />
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px ">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -855,7 +859,7 @@ function Detail(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -871,7 +875,7 @@ function Detail(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <div className="mb20">
             <a className="mr20" onClick={() => recogniOpt('add')}>
               添加一行
@@ -881,11 +885,11 @@ function Detail(props) {
             {currentNode.data.busiData?.recogniList?.map((item, index) => {
               return (
                 <div key={item.key} className="mb10">
-                  <span className="w7b dib">识别子流：</span>
-                  <span className="dib mr10 w63b">
+                  <span className="w7% inline-block">识别子流：</span>
+                  <span className="inline-block mr10 w63%">
                     <Select
                       labelInValue
-                      className="w100b"
+                      className="w100%"
                       defaultValue={{ value: item.treeNo }}
                       placeholder="请选择识别子流"
                       options={recognTreelist}
@@ -905,7 +909,7 @@ function Detail(props) {
             })}
           </Col>
           <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={recogniVisible} />
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>

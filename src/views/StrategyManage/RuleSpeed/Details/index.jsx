@@ -34,7 +34,7 @@ import { cloneDeep, debounce } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import { actionsToParams, paramsToActions } from '../../utils'
-import './index.ctc.css'
+// import './index.ctc.css'
 import styles from './index.module.scss'
 import { findDecisionCodeByScore } from '@/utils/riskLevel'
 const FormItem = Form.Item
@@ -348,7 +348,7 @@ const Details = (props) => {
         Modal.warning({
           title: '缺少列数据',
           width: '500px',
-          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+          content: <span className="whitespace-break-spaces">{errTitle.join('\n\r')}</span>,
         })
         return
       }
@@ -448,7 +448,7 @@ const Details = (props) => {
 
   const handleSearch = debounce(async (value) => {
     // if (!value) setActionsList([])
-    const { code, body } = await getFuzzyActions()
+    const { code, body } = await getFuzzyActions(undefined, 'fast_rule')
     setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
 

@@ -17,6 +17,8 @@ export enum FLOW_TYPE {
   DECISION_METRICS = 'DECISION_METRICS',
   /** 决策子流 */
   DECISION_TREE = 'DECISION_TREE',
+  /** 子契约条件 */
+  SUB_CONTRACT_CONDITION = 'SUB_CONTRACT_CONDITION',
 }
 // 每个画布都会有个开始节点
 // 默认规则 会跟下面的规则做merge
@@ -796,6 +798,140 @@ export const FLOW_CONFIG: IFLOW_CONFIG = {
           ],
         },
         [NODE_TYPE.DECISION]: {
+          connectInMax: Infinity,
+          connectOutMax: 0,
+          parentNode: [
+            {
+              type: NODE_TYPE.START,
+              limit: [0, 1],
+            },
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, Infinity],
+            },
+            {
+              type: NODE_TYPE.ROUTE_DEFAULT,
+              limit: [0, Infinity],
+            },
+          ],
+          childNode: [],
+          siblingNode: [],
+        },
+      },
+    },
+  },
+  [FLOW_TYPE.SUB_CONTRACT_CONDITION]: {
+    name: '子契约条件',
+    type: FLOW_TYPE.SUB_CONTRACT_CONDITION,
+    rule: {
+      nodeType: [NODE_TYPE.ROUTE, NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.SUB_CONTRACT],
+      leafNode: [NODE_TYPE.SUB_CONTRACT],
+      nodesRule: {
+        [NODE_TYPE.START]: {
+          connectInMax: 0,
+          connectOutMax: Infinity,
+          parentNode: [],
+          childNode: [
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, Infinity],
+            },
+            {
+              type: NODE_TYPE.ROUTE_DEFAULT,
+              limit: [0, 1],
+              canAddedManually: false,
+            },
+            {
+              type: NODE_TYPE.SUB_CONTRACT,
+              limit: [0, 1],
+            },
+          ],
+          siblingNode: [],
+        },
+        [NODE_TYPE.ROUTE]: {
+          maxLimitForPath: 3,
+          connectInMax: 1,
+          connectOutMax: Infinity,
+          parentNode: [
+            {
+              type: NODE_TYPE.START,
+              limit: [0, 1],
+            },
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, 1],
+            },
+            {
+              type: NODE_TYPE.ROUTE_DEFAULT,
+              limit: [0, 1],
+            },
+          ],
+          childNode: [
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, Infinity],
+            },
+            {
+              type: NODE_TYPE.ROUTE_DEFAULT,
+              limit: [0, 1],
+              canAddedManually: false,
+            },
+            {
+              type: NODE_TYPE.SUB_CONTRACT,
+              limit: [0, 1],
+            },
+          ],
+          siblingNode: [
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, Infinity],
+            },
+            {
+              type: NODE_TYPE.ROUTE_DEFAULT,
+              limit: [1, 1],
+            },
+          ],
+        },
+        [NODE_TYPE.ROUTE_DEFAULT]: {
+          connectInMax: 1,
+          connectOutMax: Infinity,
+          parentNode: [
+            {
+              type: NODE_TYPE.START,
+              limit: [0, 1],
+            },
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, 1],
+            },
+            {
+              type: NODE_TYPE.ROUTE_DEFAULT,
+              limit: [0, 1],
+            },
+          ],
+          childNode: [
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, Infinity],
+            },
+            {
+              type: NODE_TYPE.ROUTE_DEFAULT,
+              limit: [0, 1],
+              canAddedManually: false,
+            },
+            {
+              type: NODE_TYPE.SUB_CONTRACT,
+              limit: [0, 1],
+            },
+          ],
+          siblingNode: [
+            {
+              type: NODE_TYPE.ROUTE,
+              limit: [0, Infinity],
+            },
+          ],
+        },
+        [NODE_TYPE.SUB_CONTRACT]: {
           connectInMax: Infinity,
           connectOutMax: 0,
           parentNode: [

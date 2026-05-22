@@ -6,7 +6,6 @@
  * @Description: 迁移到京东云部署
  */
 import { Space, Button } from 'antd'
-import './bizTable.ctc.css'
 
 export const bizListColumns = (basicConfigEditRule, basicConfigDeleteRule) => {
   const bizColumns = [
@@ -31,7 +30,7 @@ export const bizListColumns = (basicConfigEditRule, basicConfigDeleteRule) => {
         <div className="w40">
           <Space>
             {basicConfigEditRule && (
-              <Button type="primary" className="bgcF1C40F bdcF1C40F mr0" size="small" name="edit">
+              <Button type="primary" className="bg-#F1C40F bd-#F1C40F mr0" size="small" name="edit">
                 <a className="lookrow" name="edit">
                   修改
                 </a>

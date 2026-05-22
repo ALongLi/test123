@@ -29,7 +29,6 @@ import {
 } from 'antd'
 import { memo, useState } from 'react'
 import './AssignConfig.scss'
-import './index.ctc.css'
 
 const { Option } = Select
 const { warning } = Modal
@@ -76,7 +75,7 @@ function AssignConfig({
         if (assignList.length == 1) {
           warning({
             title: `不可删除`,
-            content: <div className="wsbs">{`赋值条件至少有一项`}</div>,
+            content: <div className="whitespace-break-spaces">{`赋值条件至少有一项`}</div>,
           })
           return
         }
@@ -228,7 +227,7 @@ function AssignConfig({
     // findItem
     const { dataType, ruleType } = findItem(v, attrList) || {}
     rowData.valueCode = v
-    ;(rowData.valueType = ruleType), (rowData.valueDataType = dataType)
+    ;((rowData.valueType = ruleType), (rowData.valueDataType = dataType))
     console.log({ currentNode })
     const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
     // let isEqualBegin = false
@@ -361,7 +360,7 @@ function AssignConfig({
                   <Select
                     labelInValue
                     showSearch
-                    className="w100b"
+                    className="w100%"
                     defaultValue={{ value: item.leftValue }}
                     value={item.leftValue}
                     placeholder="请选择识别节点"
@@ -370,12 +369,12 @@ function AssignConfig({
                     onChange={(val) => assignOpt('change', index, val, '', 'left')}></Select>
                 </span>
                 {/* <span className="ml10 mr10 fs18 fwb c2100C7">=</span> */}
-                <span className="ml10 mr8 w15b">
+                <span className="ml10 mr8 w15%">
                   <Select
                     defaultValue={item?.rightType || 'script'}
                     value={item?.rightType || 'script'}
                     placeholder="请选择赋值格式"
-                    className="w100b"
+                    className="w100%"
                     disabled={mode != 'edit'}
                     onChange={(val) => assignOpt('rightType', index, val, '', '')}>
                     <Option value="script">脚本</Option>
@@ -383,7 +382,7 @@ function AssignConfig({
                   </Select>
                 </span>
 
-                <span className="w35b ml8 ">
+                <span className="w35% ml8 ">
                   {/* 比对模式决策表也显示文本框 */}
                   {item.rightType != 'decision_table' || mode == 'diff' ? (
                     <Input
@@ -412,7 +411,7 @@ function AssignConfig({
                   )}
                 </span>
 
-                <span className="w15b ml10">
+                <span className="w15% ml10">
                   <Space
                     style={{
                       color: 'rgba(0, 0, 0, 0.6)',
@@ -502,7 +501,7 @@ function AssignConfig({
                     <Card size="small" title="决策表出参">
                       <Select
                         // labelInValue
-                        className="w100b"
+                        className="w100%"
                         value={item.rightValue?.output}
                         placeholder="请选择出参"
                         disabled={mode != 'edit'}

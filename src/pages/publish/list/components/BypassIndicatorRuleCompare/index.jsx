@@ -720,7 +720,7 @@ export default function BypassIndicatorRuleCompare({
                   const { _diffType } = item
                   return (
                     <>
-                      {/* <div key={item.id} className="mb10 df aic"> */}
+                      {/* <div key={item.id} className="mb10 flex aic"> */}
                       <Row key={item.id} gutter={16} className={'mb-[10px] diffcolor_' + _diffType}>
                         <Col span={12}>
                           <span className="inline-block w-[70%]">
@@ -801,7 +801,7 @@ export default function BypassIndicatorRuleCompare({
                   const { _diffType } = item
                   return (
                     <>
-                      {/* <div key={item.id} className="mb10 df aic"> */}
+                      {/* <div key={item.id} className="mb10 flex aic"> */}
                       <Row key={item.id} gutter={16} className={'mb-[10px] diffcolor_' + _diffType}>
                         <Col span={12}>
                           <span className="inline-block w-[70%]">

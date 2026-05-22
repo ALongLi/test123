@@ -12,9 +12,11 @@ import { getAttrFeature } from '@/services/graph'
 import IvrBasicInfo from '../ActionEditTable/IvrBasicInfo'
 import IvrStrategy from '../ActionEditTable/IvrStrategy'
 import IvrExtended from '../ActionEditTable/IvrExtended'
+import IdentityBasicInfo from '../ActionEditTable/IdentityBasicInfo'
+import IdentityVerificationItems from '../ActionEditTable/IdentityVerificationItems'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 const Index = (props) => {
   console.log('props--', props)
@@ -32,7 +34,7 @@ const Index = (props) => {
   useAsyncEffect(async () => {
     // 变量表用到的指标特征数据 特征、属性、指标 下拉框
     const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
-    
+
     // 获取IVR UUI Keys
     const ivrUuisRes = await getIvrUuis()
     const ivrUuiKeys = ivrUuisRes.body || []
@@ -648,8 +650,38 @@ const Index = (props) => {
       ),
     },
   ]
+  // 风险核身决策
+  const columnsIdentityVerification = [
+    {
+      title: '核身基本信息',
+      dataIndex: 'uid',
+      width: 340,
+      render: (_, record) => (
+        <IdentityBasicInfo
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+    {
+      title: '核身验证项',
+      dataIndex: 'validList',
+      width: 420,
+      render: (_, record) => (
+        <IdentityVerificationItems
+          recordKey=""
+          attrFeature={state.attrFeature}
+          disabled={true}
+          value={record}
+        />
+      ),
+    },
+  ]
+
   return (
-    <div className="action-table mt10">
+    <div className="action-table mt-10px">
       {dataSource?.dataSourceTP?.length > 0 && (
         <ProTable
           rowKey="id"
@@ -801,6 +833,18 @@ const Index = (props) => {
           columns={columnsIvr}
           headerTitle="IVR外呼"
           dataSource={dataSource?.dataSourceIvr}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceIdentityVerification?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsIdentityVerification}
+          headerTitle="风险核身决策"
+          dataSource={dataSource?.dataSourceIdentityVerification}
           search={false}
           options={false}
           pagination={false}

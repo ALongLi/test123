@@ -18,7 +18,6 @@ import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import './index.ctc.css'
 import './index.scss'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 import customClog from '@/utils/clogging'
@@ -190,7 +189,7 @@ function Detail(props) {
         flowChart.highlight(errNodeIds)
         warning({
           title: `流组件校验错误`,
-          content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{errTitle.join('\n\r')}</div>,
         })
         return
       }
@@ -299,7 +298,7 @@ function Detail(props) {
       if (result.code == '-1') {
         Modal.confirm({
           title: '条件校验不通过',
-          content: <span className="wsbs">{result.message.join('\r\n')}</span>,
+          content: <span className="whitespace-break-spaces">{result.message.join('\r\n')}</span>,
           okText: '检查一遍',
           cancelText: '放弃修改',
           onCancel: () => {
@@ -365,7 +364,7 @@ function Detail(props) {
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
-          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.message.join('\n\r')}</div>,
         })
         return
       }
@@ -585,7 +584,7 @@ function Detail(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -601,7 +600,7 @@ function Detail(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
@@ -613,7 +612,7 @@ function Detail(props) {
               andOrRef={andOrRef}
             />
           </Col>
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -638,7 +637,7 @@ function Detail(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -654,10 +653,10 @@ function Detail(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <Form.Item label="主决策流">
-              <div className="df aic">
+              <div className="flex items-center">
                 <Form.Item
                   name="flowNo"
                   style={{ width: '80%' }}
@@ -678,7 +677,7 @@ function Detail(props) {
             </Form.Item>
           </Col>
           <ChildFlowView childFlowData={childFlowData} isShow={flowVisible} />
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
