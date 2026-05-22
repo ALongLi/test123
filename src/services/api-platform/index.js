@@ -15,10 +15,12 @@ export function apiManagementPage(param) {
   })
 }
 
-/** API 唯一标识下拉列表 */
-export function getApiIdList() {
+/** API 唯一标识模糊搜索，query 为空时后端返回 [] */
+export function searchApiIds(params) {
   return get({
-    url: 'flowAdmin/api/management/apiIdList',
+    url: 'flowAdmin/api/management/searchApiIds',
+    params: { query: params?.query ?? '' },
+    showMsg: false,
   })
 }
 

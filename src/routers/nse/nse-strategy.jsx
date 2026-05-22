@@ -17,8 +17,6 @@ import {
   ToolOutlined,
   UsergroupAddOutlined,
   WarningOutlined,
-  DeploymentUnitOutlined,
-  GatewayOutlined,
   ApiOutlined,
 } from '@ant-design/icons'
 

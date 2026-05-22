@@ -4,6 +4,7 @@ import { ProForm, ProFormSelect, ProFormText, ProFormTextArea } from '@ant-desig
 import { useLocation } from 'react-router-dom'
 import { MyHocPage } from '@/components/BasePage'
 import {
+  apiRegionOptions,
   apiTypeOptions,
   layout,
   mergeTagTreeData,
@@ -61,6 +62,7 @@ function ApiManageDetails({ goto, query }) {
           method: res.body.method,
           bu: res.body.bu,
           apiType: String(res.body.apiType ?? '').toUpperCase() === 'REST' ? 'REST' : 'SOA',
+          region: res.body.region || undefined,
           remark: res.body.remark ?? '',
           tagCodes: tc,
         })
@@ -155,6 +157,7 @@ function ApiManageDetails({ goto, query }) {
         method: values.method,
         bu: values.bu || '',
         apiType: values.apiType,
+        region: values.region || undefined,
         remark: values.remark ?? '',
         tagCodes: normalizeTagCodesList(values.tagCodes || []),
       }
@@ -224,6 +227,13 @@ function ApiManageDetails({ goto, query }) {
             label="接口类型"
             options={apiTypeOptions}
             rules={[{ required: true, message: '请选择接口类型' }]}
+          />
+          <ProFormSelect
+            name="region"
+            label="区域"
+            options={apiRegionOptions}
+            placeholder={isViewMode ? undefined : '请选择接口来源区域'}
+            fieldProps={{ allowClear: true }}
           />
           <ProFormTextArea
             name="remark"

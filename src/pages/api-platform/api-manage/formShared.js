@@ -5,6 +5,38 @@ export const apiTypeOptions = [
   { label: 'REST', value: 'REST' },
 ]
 
+/** 接口区域（与分页筛选、创建/更新一致） */
+export const apiRegionOptions = [
+  { label: 'SHA', value: 'SHA' },
+  { label: 'SGP', value: 'SGP' },
+]
+
+/**
+ * 从 /api/tag/treeData 的 treeData 中提取一级分类（level === 0）的 name，去重
+ */
+export function extractLevelOneNameOptions(treeData) {
+  const seen = new Set()
+  const out = []
+  const walk = (nodes) => {
+    if (!Array.isArray(nodes)) return
+    for (const n of nodes) {
+      if (!n || typeof n !== 'object') continue
+      const lv = n.level
+      const isL0 = lv === 0 || lv === '0' || Number(lv) === 0
+      if (isL0) {
+        const name = String(n.name ?? n.label ?? '').trim()
+        if (name && !seen.has(name)) {
+          seen.add(name)
+          out.push({ label: name, value: name })
+        }
+      }
+      if (n.children?.length) walk(n.children)
+    }
+  }
+  walk(treeData)
+  return out
+}
+
 export const layout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 14 },

@@ -1,31 +1,54 @@
 import { SyncOutlined } from '@ant-design/icons'
 import { Button, message, Tag, Typography } from 'antd'
+import { debounce } from 'lodash-es'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { MyHocPage } from '@/components/BasePage'
+import { apiRegionOptions, extractLevelOneNameOptions } from '@/pages/api-platform/api-manage/formShared'
 import {
   apiManagementPage,
   batchUpdateApiTags,
-  getApiIdList,
   getApiSampleUrl,
+  getTagTreeData,
+  searchApiIds,
 } from '@/services/api-platform'
 
 function ApiManageList({ goto }) {
   const actionRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [apiIdOptions, setApiIdOptions] = useState([])
+  const [levelOneOptions, setLevelOneOptions] = useState([])
   const [batching, setBatching] = useState(false)
+
+  const debouncedSearchApiIds = useMemo(
+    () =>
+      debounce((keyword) => {
+        ; (async () => {
+          const query = String(keyword ?? '').trim()
+          if (!query) {
+            setApiIdOptions([])
+            return
+          }
+          const res = await searchApiIds({ query })
+          if (res?.code === '0' && Array.isArray(res.body)) {
+            setApiIdOptions(res.body.map((id) => ({ label: id, value: id })))
+          } else {
+            setApiIdOptions([])
+          }
+        })()
+      }, 300),
+    []
+  )
+
+  useEffect(() => {
+    return () => debouncedSearchApiIds.cancel()
+  }, [debouncedSearchApiIds])
 
   useEffect(() => {
     ; (async () => {
-      const res = await getApiIdList()
-      if (res?.code === '0' && Array.isArray(res.body)) {
-        setApiIdOptions(
-          res.body.map((id) => ({
-            label: id,
-            value: id,
-          }))
-        )
+      const res = await getTagTreeData()
+      if (res?.code === '0' && Array.isArray(res.body?.treeData)) {
+        setLevelOneOptions(extractLevelOneNameOptions(res.body.treeData))
       }
     })()
   }, [])
@@ -66,8 +89,10 @@ function ApiManageList({ goto }) {
         fieldProps: {
           showSearch: true,
           allowClear: true,
-          placeholder: '请选择',
+          placeholder: '输入关键词搜索',
           options: apiIdOptions,
+          filterOption: false,
+          onSearch: debouncedSearchApiIds,
         },
       },
       {
@@ -81,6 +106,37 @@ function ApiManageList({ goto }) {
         dataIndex: 'serviceName',
         hideInTable: true,
         fieldProps: { allowClear: true },
+      },
+      {
+        title: '一级分类',
+        dataIndex: 'levelOne',
+        hideInTable: true,
+        valueType: 'select',
+        fieldProps: {
+          allowClear: true,
+          showSearch: true,
+          options: levelOneOptions,
+        },
+      },
+      {
+        title: '二级分类',
+        dataIndex: 'levelTwo',
+        hideInTable: true,
+        valueType: 'text',
+        fieldProps: {
+          allowClear: true,
+        },
+      },
+      {
+        title: '区域',
+        dataIndex: 'region',
+        hideInTable: true,
+        valueType: 'select',
+        fieldProps: {
+          allowClear: true,
+          placeholder: '请选择',
+          options: apiRegionOptions,
+        },
       },
       {
         title: 'API 唯一标识',
@@ -122,6 +178,14 @@ function ApiManageList({ goto }) {
         hideInSearch: true,
         width: 160,
         ellipsis: true,
+      },
+      {
+        title: '区域',
+        dataIndex: 'region',
+        hideInSearch: true,
+        width: 88,
+        ellipsis: true,
+        render: (_, record) => (record.region != null && record.region !== '' ? record.region : '-'),
       },
       {
         title: '操作名称',
@@ -200,7 +264,7 @@ function ApiManageList({ goto }) {
         ],
       },
     ],
-    [apiIdOptions, goto]
+    [apiIdOptions, debouncedSearchApiIds, goto, levelOneOptions]
   )
 
   return (
@@ -224,6 +288,9 @@ function ApiManageList({ goto }) {
             apiId: params.apiId || undefined,
             appId: params.appId || undefined,
             serviceName: params.serviceName || undefined,
+            levelOne: params.levelOne || undefined,
+            levelTwo: params.levelTwo || undefined,
+            region: params.region || undefined,
             pageNo: params.current || 1,
             pageSize: params.pageSize || 20,
           }
