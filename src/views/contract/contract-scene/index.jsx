@@ -341,8 +341,7 @@ function TableList(props) {
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
-          const sorterKey = Object.keys(sorter)[0]
-          const sorterVal = Object.values(sorter)[0]
+     
           const relParams = {
             ...params,
             pageNo: 1,

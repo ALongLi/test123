@@ -37,6 +37,9 @@ const Assign = () => {
 const Decision = () => {
   return <div className="base_contain border-l-#3118FF!">决策节点</div>
 }
+const SubContract = () => {
+  return <div className="base_contain border-l-#FFb6ea!">子契约节点</div>
+}
 
 const FlowDescView = (props: IProps) => {
   let dom = (<></>) as JSX.Element
@@ -97,6 +100,16 @@ const FlowDescView = (props: IProps) => {
           <Router />
           <Default />
           <Assign />
+        </div>
+      )
+      break
+    case FLOW_TYPE.SUB_CONTRACT_CONDITION:
+      dom = (
+        <div className="flex items-center">
+          <div>节点类型：</div>
+          <Router />
+          <Default />
+          <SubContract />
         </div>
       )
       break

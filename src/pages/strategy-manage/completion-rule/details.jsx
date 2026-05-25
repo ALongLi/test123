@@ -21,6 +21,10 @@ import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-desig
 import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
 import EditTableContractFeature from './EditTableContractFeature/index'
+import {
+  SimulationEventQueryExpireTip,
+  useSimulationEventQueryExpireDaysFromQConfig,
+} from '@/pages/strategy-manage/completion-rule/simulationEventQueryHint'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 import { isCanOption } from '@/utils/member'
 // import './index.less'
@@ -234,6 +238,7 @@ function Index(props) {
     epNo,
   })
   const [scenes, setScenes] = useState({})
+  const simulationEventQueryExpireDays = useSimulationEventQueryExpireDaysFromQConfig()
 
   useAsyncEffect(async () => {
     if (ruleNo) {
@@ -660,55 +665,58 @@ function Index(props) {
                     <FormItem
                       label="任务有效期"
                       style={{ marginBottom: 0 }}>
-                      <Space.Compact style={{ width: '100%' }}>
-                        <Form.Item
-                          noStyle
-                          shouldUpdate={(prev, curr) => prev.validUnit !== curr.validUnit}>
-                          {() => {
-                            const unit = form.getFieldValue('validUnit') || 'HOUR'
-                            const maxDur = VALID_UNIT_MAX_DURATION[unit]
-                            return (
-                              <FormItem
-                                name="validDuration"
-                                noStyle
-                                rules={[
-                                  { required: true, message: '请填写有效期时长' },
-                                  {
-                                    validator: async (_, value) => {
-                                      const u = form.getFieldValue('validUnit') || 'HOUR'
-                                      if (value == null || value <= 0) {
-                                        return Promise.reject(new Error('请输入正整数'))
-                                      }
-                                      const hours = value * (VALID_UNIT_TO_HOURS[u] || 1)
-                                      if (hours > MAX_VALID_HOURS) {
-                                        return Promise.reject(
-                                          new Error(`不可超过 3 个月（${MAX_VALID_HOURS} 小时）`)
-                                        )
-                                      }
+                      <>
+                        <Space.Compact style={{ width: '100%' }}>
+                          <Form.Item
+                            noStyle
+                            shouldUpdate={(prev, curr) => prev.validUnit !== curr.validUnit}>
+                            {() => {
+                              const unit = form.getFieldValue('validUnit') || 'HOUR'
+                              const maxDur = VALID_UNIT_MAX_DURATION[unit]
+                              return (
+                                <FormItem
+                                  name="validDuration"
+                                  noStyle
+                                  rules={[
+                                    { required: true, message: '请填写有效期时长' },
+                                    {
+                                      validator: async (_, value) => {
+                                        const u = form.getFieldValue('validUnit') || 'HOUR'
+                                        if (value == null || value <= 0) {
+                                          return Promise.reject(new Error('请输入正整数'))
+                                        }
+                                        const hours = value * (VALID_UNIT_TO_HOURS[u] || 1)
+                                        if (hours > MAX_VALID_HOURS) {
+                                          return Promise.reject(
+                                            new Error(`不可超过 3 个月（${MAX_VALID_HOURS} 小时）`)
+                                          )
+                                        }
+                                      },
                                     },
-                                  },
-                                ]}>
-                                <InputNumber
-                                  min={1}
-                                  max={maxDur}
-                                  precision={0}
-                                  placeholder="请输入"
-                                  style={{ width: 140 }}
-                                />
-                              </FormItem>
-                            )
-                          }}
-                        </Form.Item>
-                        <FormItem name="validUnit" noStyle initialValue="HOUR">
-                          <Select
-                            options={VALID_UNIT_OPTIONS}
-                            style={{ width: 80 }}
-                            onChange={() => {
-                              form.validateFields(['validDuration']).catch(() => undefined)
+                                  ]}>
+                                  <InputNumber
+                                    min={1}
+                                    max={maxDur}
+                                    precision={0}
+                                    placeholder="请输入"
+                                    style={{ width: 140 }}
+                                  />
+                                </FormItem>
+                              )
                             }}
-                          />
-                        </FormItem>
-                      </Space.Compact>
+                          </Form.Item>
+                          <FormItem name="validUnit" noStyle initialValue="HOUR">
+                            <Select
+                              options={VALID_UNIT_OPTIONS}
+                              style={{ width: 80 }}
+                              onChange={() => {
+                                form.validateFields(['validDuration']).catch(() => undefined)
+                              }}
+                            />
+                          </FormItem>
+                        </Space.Compact>
+                        <SimulationEventQueryExpireTip days={simulationEventQueryExpireDays} />
+                      </>
                     </FormItem>
                   </Col>
                 ) : null

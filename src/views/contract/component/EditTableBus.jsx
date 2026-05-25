@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Button, Select, message, Modal, Input, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import { queryFieldList, save, getFieldTypeEnum } from '@/services/business-contract'
+import { queryFieldList, save, getFieldTypeEnum, queryFieldListAgg } from '@/services/business-contract'
 
 function Index(props) {
   const {
@@ -11,27 +11,31 @@ function Index(props) {
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
   } = props
-  const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
-  let ids = []
+
   const recursion = (dataSource) => {
-    return dataSource?.map((item) => {
+  const ids = []
+  const format = (list) => {
+    return list?.map((item) => {
       if (item?.children?.length > 0) {
-        ids.push(item?.id)
-        const newchildren = recursion(item?.children)
+        ids.push(item?.configNo)
         return {
           ...item,
           required: item.required ? 'Y' : 'N',
-          children: newchildren,
+          children: format(item.children),
         }
-      } else {
-        return {
-          ...item,
-          required: item.required ? 'Y' : 'N',
-        }
+      }
+      delete item.children
+      return {
+        ...item,
+        required: item.required ? 'Y' : 'N',
       }
     })
   }
-  const newfieldsData = recursion(fieldsData)
+  const data = format(dataSource)
+  return [ data, ids ]
+}
+const [newfieldsData,ids] = recursion(fieldsData)
+
   console.log('🚀 ~ Index ~ newfieldsData:', newfieldsData)
 
   const [dataSource, setDataSource] = useState(newfieldsData)
@@ -139,42 +143,42 @@ function Index(props) {
   }
   //根据父节点编辑查下一层级子节点
   const expandRootConfig = async (action, record) => {
-    const childNode = await queryFieldList({
-      epNo,
-      rootConfigNo: record.configNo,
-      isDraft: true,
-      isEdit: type == 'view' ? false : true,
-    })
-    if (childNode.body?.length == 0) {
-      return
-    }
-    const newChildrenData = recursion(childNode.body)
-    const mergeData = (data) => {
-      return data.map((item) => {
-        if (item.id === record.id) {
-          return {
-            ...item,
-            isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
-            children:
-              item?.children?.length > 0
-                ? [...item.children, ...newChildrenData]
-                : [...newChildrenData],
-          }
-        } else {
-          if (item.children) {
-            const newChildren = mergeData(item.children)
-            return {
-              ...item,
-              children: newChildren,
-            }
-          }
-          return item
-        }
-      })
-    }
-    const newDataSource = mergeData(dataSource)
-    setDataSource(newDataSource)
-    setExpandedRowKeys([...expandedRowKeys, record?.id])
+    // const childNode = await queryFieldList({
+    //   epNo,
+    //   rootConfigNo: record.configNo,
+    //   isDraft: true,
+    //   isEdit: type == 'view' ? false : true,
+    // })
+    // if (childNode.body?.length == 0) {
+    //   return
+    // }
+    // const newChildrenData = recursion(childNode.body)
+    // const mergeData = (data) => {
+    //   return data.map((item) => {
+    //     if (item.id === record.id) {
+    //       return {
+    //         ...item,
+    //         isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
+    //         children:
+    //           item?.children?.length > 0
+    //             ? [...item.children, ...newChildrenData]
+    //             : [...newChildrenData],
+    //       }
+    //     } else {
+    //       if (item.children) {
+    //         const newChildren = mergeData(item.children)
+    //         return {
+    //           ...item,
+    //           children: newChildren,
+    //         }
+    //       }
+    //       return item
+    //     }
+    //   })
+    // }
+    // const newDataSource = mergeData(dataSource)
+    // setDataSource(newDataSource)
+    // setExpandedRowKeys([...expandedRowKeys, record?.id])
   }
   const columns = [
     {
@@ -302,7 +306,7 @@ function Index(props) {
     {
       title: '操作',
       valueType: 'option',
-      width: 250,
+      width: 100,
       align: 'center',
       fixed: 'right',
       render: (text, record, _, action) => {
@@ -339,7 +343,7 @@ function Index(props) {
             </a>
           )
         }
-        if (record.isDefault == false || record.isDefault == undefined) {
+        if (type !== 'view' && (record.isDefault == false || record.isDefault == undefined)) {
           //非默认字段可删除
           arr.push(
             <a
@@ -356,17 +360,6 @@ function Index(props) {
       },
     },
   ]
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: (newSelectedRowKeys) => {
-      setSelectedRowKeys(newSelectedRowKeys)
-    },
-    getCheckboxProps: (record) => {
-      return {
-        disabled: record.isDefault, // 将所在行的选择框禁用，默认字段的话
-      }
-    },
-  }
 
   // const delRow = async (ids) => {
   //   let delPostIdList = []
@@ -487,8 +480,8 @@ function Index(props) {
         setSelectedRowKeys([])
       },
       onCancel: () => {
-        console.log('用户取消删除');
-      }
+        console.log('用户取消删除')
+      },
     })
   }
 
@@ -593,12 +586,11 @@ function Index(props) {
       param.required = required == 'Y' ? true : false
     }
     param['isEdit'] = type == 'view' ? false : true
-    const res = await queryFieldList(param)
-    const newdata = recursion(res.body)
+    const res = await queryFieldListAgg(param)
+
+    const [newdata,ids] = recursion(res.body)
     setDataSource(newdata)
-    setEditableRowKeys([])
-    setSelectedRowKeys([])
-    setExpandedRowKeys([])
+    setExpandedRowKeys(ids)
   }
 
   return (
@@ -677,9 +669,9 @@ function Index(props) {
           expandedRowKeys,
           onExpand: (expanded, record) => {
             if (expanded) {
-              setExpandedRowKeys([...expandedRowKeys, record?.id])
+              setExpandedRowKeys([...expandedRowKeys, record?.configNo])
             } else {
-              setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
+              setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.configNo))
             }
           },
           // rowExpandable:(record)=>{
@@ -700,7 +692,7 @@ function Index(props) {
         bordered
         actionRef={actionRef}
         editableFormRef={formRef}
-        rowKey="id"
+        rowKey="configNo"
         headerTitle=""
         maxLength={5}
         recordCreatorProps={false}
@@ -778,7 +770,6 @@ function Index(props) {
             return arr
           },
         }}
-        rowSelection={rowSelection}
       />
     </div>
   )

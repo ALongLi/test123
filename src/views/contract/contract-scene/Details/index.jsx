@@ -1,43 +1,37 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { UploadOutlined } from '@ant-design/icons'
-import { useSelector } from 'react-redux'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  TreeSelect,
-  Modal,
-  Tabs,
-  Upload,
-  message,
-  Table,
-} from 'antd'
-import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-const { Option } = Select
-import ProForm from '@ant-design/pro-form'
-const { TextArea } = Input
-import { Expression } from '@/components/index'
-import { EditTableScene, TestModal, Alert, Comparison } from '../../component'
-import NewAndOr from '@/components/NewAndOr'
 import MyEditor from '@/components/MyEditor'
-import { save, allScene, exportSceneField } from '@/services/business-contract/bizScene'
-import { queryFieldListAll } from '@/services/business-contract'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import { test } from '@/services/business-contract/bizScene'
-import { generateUUID,generateNoPrefix } from '@/utils'
-import { checkQualified } from '@/utils/common'
+import NewAndOr from '@/components/NewAndOr'
 import { getNSEFetchUrl } from '@/config'
+import { jsonParse, queryFieldListAll, suggestReuseField } from '@/services/business-contract'
+import { allScene, exportSceneField, save } from '@/services/business-contract/bizScene'
+import { generateNoPrefix, generateUUID } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { markSafeNavigation } from '@/utils/navigationGuard'
+import SimilarFieldModal from '@/views/contract/component/SimilarFieldModal'
+import { PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import ProForm from '@ant-design/pro-form'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  message,
+  Modal,
+  Row,
+  Select,
+  Space,
+  Tabs,
+  Upload
+} from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Alert, Comparison, EditTableScene, TestModal } from '@/views/contract/component'
 import styles from './index.module.scss'
+const { Option } = Select
+const { TextArea } = Input
 
 const FormItem = Form.Item
-
-
 
 /** 单条越权：描述 + NewAndOr，ref 按行 index 注册到 refsArr */
 function UnauthorizedRuleRow({ index, dataStr, epNo, configNo, refsArr }) {
@@ -61,8 +55,6 @@ function UnauthorizedRuleRow({ index, dataStr, epNo, configNo, refsArr }) {
     />
   )
 }
-
-
 
 const layout = {
   labelCol: {
@@ -116,9 +108,9 @@ export const processOutputValidators = (fields) => {
     // 同时过滤掉 validate 字段中的空配置
     const filteredValidate = Array.isArray(field.validate)
       ? field.validate.filter((item) => {
-        const configNo = typeof item === 'string' ? item : item.configNo
-        return configNo && configNo.trim() !== ''
-      })
+          const configNo = typeof item === 'string' ? item : item.configNo
+          return configNo && configNo.trim() !== ''
+        })
       : field.validate
 
     const result = {
@@ -146,14 +138,14 @@ const loopDataSource = (data) => {
       return {
         ...item,
         id,
-        required: item.required ? 'Y' : 'N',
+        required: item.required,
         children: newChildren,
       }
     } else {
       return {
         ...item,
         id,
-        required: item.required ? 'Y' : 'N',
+        required: item.required ,
         disabled: true,
       }
     }
@@ -186,6 +178,11 @@ const Details = (props) => {
   const outputTableRef = useRef()
   const [isTestModalOpen, setIsTestModalOpen] = useState(false)
   const [testDetails, setTestDetails] = useState(null)
+  const [similarFieldModalVisible, setSimilarFieldModalVisible] = useState(false)
+  const [similarFieldData, setSimilarFieldData] = useState([])
+  const [pendingSaveParam, setPendingSaveParam] = useState(null)
+  const [isJsonImportModalOpen, setIsJsonImportModalOpen] = useState(false)
+  const jsonImportAreaRef = useRef()
   const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
   const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
 
@@ -216,7 +213,6 @@ const Details = (props) => {
     }
   }
 
-
   const submit = async () => {
     const values = form.getFieldsValue()
     if (type == 'edit' && !values.comment) {
@@ -245,7 +241,6 @@ const Details = (props) => {
     const processedRequestFields = processOutputValidators(requestFields || [])
     const processedResultFields = processOutputValidators(resultFields || [])
 
-
     let param = {
       epNo: values.epNo,
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
@@ -257,12 +252,179 @@ const Details = (props) => {
       resultFields: loopConvertField(processedResultFields),
       unauthorizedCondition: unauthorizedConditionPayload,
       comment: values.comment,
-      decisionConsistencyConfigs:values.decisionConsistencyConfigs,
-      exceptionRequestAlertConfig:values.exceptionRequestAlertConfig,
+      decisionConsistencyConfigs: values.decisionConsistencyConfigs,
+      exceptionRequestAlertConfig: values.exceptionRequestAlertConfig,
     }
     if (type == 'edit') {
       param['id'] = details.id
     }
+    // 保存前调用 suggestReuseField 检查相似字段
+    await doSaveWithSimilarCheck(param)
+  }
+
+  // 收集标记为 manualInput 的字段（后端未命中的新增字段）
+  const collectNewFields = (fields, parentPath = '') => {
+    const result = []
+    if (!fields) return result
+    for (const field of fields) {
+      const currentPath = parentPath ? `${parentPath}.${field.name}` : field.name
+      if (field.manualInput) {
+        result.push({ name: field.name, path: currentPath })
+      }
+      if (field.children?.length) {
+        result.push(...collectNewFields(field.children, currentPath))
+      }
+    }
+    return result
+  }
+
+  // 调用 suggestReuseField 接口，有相似字段则弹窗，否则直接保存
+  const doSaveWithSimilarCheck = async (param) => {
+    const formValues = form.getFieldsValue()
+    const requestFields = formValues?.requestFields || []
+    const resultFields = formValues?.resultFields || []
+    const newFields = [...collectNewFields(requestFields), ...collectNewFields(resultFields)]
+
+    if (newFields.length === 0) {
+      // 没有新增字段，直接保存
+      await doSave(param)
+      return
+    }
+
+    try {
+      const res = await suggestReuseField(param)
+
+      if (res?.code === '0' && res.body?.length > 0) {
+        // 后端返回了相似字段建议，弹窗让用户选择
+        setSimilarFieldData(res.body)
+        setPendingSaveParam(param)
+        setSimilarFieldModalVisible(true)
+      } else {
+        // 没有相似字段，直接保存
+        await doSave(param)
+      }
+    } catch (e) {
+      // 接口异常不阻断保存
+      await doSave(param)
+    }
+  }
+
+  // 用户在相似字段弹窗中点击"复用"：只替换下拉框有选择的行，未选择的不替换
+  // 复用后不调用保存接口，仅更新页面数据，用户确认后再主动点保存
+  const handleSimilarFieldConfirm = async (selectedMappings) => {
+    setSimilarFieldModalVisible(false)
+
+    if (!selectedMappings || selectedMappings.length === 0) {
+      // 没有任何选择，不做任何操作
+      setPendingSaveParam(null)
+      setSimilarFieldData([])
+      return
+    }
+
+    // 使用保存时构建的参数中的字段数据
+    const param = pendingSaveParam
+    if (!param) return
+    const currentRequestFields = param.requestFields || []
+    const currentResultFields = param.resultFields || []
+    // 递归替换匹配的字段（按 path 匹配）
+    const replaceFields = (fields, parentPath = '') => {
+      if (!fields) return fields
+      return fields.map((field) => {
+        // 优先使用字段自身的 path 属性
+        const currentPath = field.path || (parentPath ? `${parentPath}.${field.name}` : field.name)
+        const mapping = selectedMappings.find((m) => m.path === currentPath)
+        if (mapping && mapping.selectedField) {
+          return {
+            ...field,
+            name: mapping.selectedField.name,
+            path: mapping.selectedField.path || currentPath,
+            type: mapping.selectedField.type || field.type,
+            desc: mapping.selectedField.desc || field.desc,
+            remark: mapping.selectedField.remark || field.remark,
+            required:
+              mapping.selectedField.required ?? field.required,
+
+                validatorConfigList:mapping.selectedField.validatorConfigList,
+                validate:mapping.selectedField.validatorConfigList,
+            manualInput: false,
+            locked: true,
+            children: field.children ? replaceFields(field.children, currentPath) : field.children,
+          }
+        }
+        if (field.children) {
+          return { ...field, children: replaceFields(field.children, currentPath) }
+        }
+        return field
+      })
+    }
+
+    const newRequestFields = replaceFields(currentRequestFields)
+    const newResultFields = replaceFields(currentResultFields)
+
+    // 去重：复用后如果同层级已存在相同 name 的字段，移除重复项（保留先出现的）
+    const dedup = (fields) => {
+      if (!fields) return fields
+      const seen = new Set()
+      return fields
+        .map((field) => {
+          const newField = field.children
+            ? { ...field, children: dedup(field.children) }
+            : field
+          return newField
+        })
+        .filter((field) => {
+          if (!field.name) return true
+          if (seen.has(field.name)) return false
+          seen.add(field.name)
+          return true
+        })
+    }
+
+    const dedupedRequestFields = dedup(newRequestFields)
+    const dedupedResultFields = dedup(newResultFields)
+
+    // 收集所有节点 id 和需要展开的节点 id
+    const collectIds = (fields) => {
+      const ids = []
+      const expandIds = []
+      const traverse = (nodes) => {
+        nodes.forEach((node) => {
+          if (node.id) ids.push(node.id)
+          if (node.children?.length > 0) {
+            expandIds.push(node.id)
+            traverse(node.children)
+          }
+        })
+      }
+      traverse(fields)
+      return { ids, expandIds }
+    }
+
+    const { ids: requestIds, expandIds: requestExpandIds } = collectIds(dedupedRequestFields)
+    const { ids: resultIds, expandIds: resultExpandIds } = collectIds(dedupedResultFields)
+    // 参考"带入契约字段默认值"的方式，用 update 更新表格
+    form.setFieldsValue({ requestFields: dedupedRequestFields, resultFields: dedupedResultFields })
+    inputTableRef.current.update(dedupedRequestFields, requestIds, requestExpandIds)
+    outputTableRef.current.update(dedupedResultFields, resultIds, resultExpandIds)
+
+    setPendingSaveParam(null)
+    setSimilarFieldData([])
+    message.success('已复用相似字段，请确认后再点击保存')
+  }
+
+  // 用户在相似字段弹窗中点击"跳过，继续保存"
+  const handleSimilarFieldCancel = async () => {
+    setSimilarFieldModalVisible(false)
+    const param = pendingSaveParam
+    if (param) {
+      await doSave(param)
+    }
+    setPendingSaveParam(null)
+    setSimilarFieldData([])
+  }
+
+  // 实际执行保存
+  const doSave = async (param) => {
     const result = await save(param)
     let resMsg = ''
     if (result.code == '0') {
@@ -308,13 +470,13 @@ const Details = (props) => {
           const newChildren = loopData(row.children, row)
           return {
             ...row,
-            required: row.required == 'Y' ? true : false,
+            required: row.required ,
             children: newChildren,
           }
         } else {
           return {
             ...row,
-            required: row.required == 'Y' ? true : false,
+            required: row.required ,
           }
         }
       })
@@ -337,7 +499,7 @@ const Details = (props) => {
           ...item,
           id,
           level, // 设置当前层级
-          required: item.required ? 'Y' : 'N',
+          required: item.required ,
         }
 
         // 处理子节点
@@ -460,25 +622,31 @@ const Details = (props) => {
           ...details,
           configNo: type === 'copy' ? `${details.configNo || ''}_copy` : details.configNo,
           // decisionCompareList 结构: [{ ruleName, enumFields: string[], ... }]，如 [{ ruleName: 'flag1', enumFields: ['1','2','3'] }]
-          decisionConsistencyConfigs:details?.decisionConsistencyConfigs?.length ? details.decisionConsistencyConfigs : [],
+          decisionConsistencyConfigs: details?.decisionConsistencyConfigs?.length
+            ? details.decisionConsistencyConfigs
+            : [],
           // 请求异常告警：无数据时给默认值
           exceptionRequestAlertConfig: details?.exceptionRequestAlertConfig?.length
             ? details.exceptionRequestAlertConfig
             : [
                 {
-                  alertConditions: [{ id:generateNoPrefix(), type: 'GTE_VALUE', nparam:"", xparam:"" }],
+                  alertConditions: [
+                    { id: generateNoPrefix(), type: 'GTE_VALUE', nparam: '', xparam: '' },
+                  ],
                   emails: null,
                   mobiles: null,
                   chatGroups: [],
                   tpGroups: null,
-                  level: "4",
+                  level: '4',
                   accounts: [],
                   owner: '',
                   frequency: 'ONE_HOUR',
                   timeRange: [],
                 },
               ],
-          unauthorizedCondition:details?.unauthorizedCondition?.length ? details.unauthorizedCondition : [{ desc: '', unauthorizedCondition: '' }],
+          unauthorizedCondition: details?.unauthorizedCondition?.length
+            ? details.unauthorizedCondition
+            : [{ desc: '', unauthorizedCondition: '' }],
         }}
         onFinish={submit}>
         <Card title="基础信息">
@@ -562,14 +730,9 @@ const Details = (props) => {
                 <Input disabled={type == 'edit'} />
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <FormItem label="父级契约编码:" name="parentConfigNo">
-                {/* <Select
-                  placeholder="父级契约编码"
-                  showSearch
-                  options={faScene}
-                  style={{ width: '100%' }}
-                  allowClear></Select> */}
+               
                 <TreeSelect
                   showSearch
                   style={{ width: '100%' }}
@@ -588,7 +751,7 @@ const Details = (props) => {
                   disabled={true}
                 />
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
               <FormItem
                 label="业务契约描述:"
@@ -599,12 +762,20 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        <Card title="条件配置">
+        {/* <Card title="条件配置">
           <FormItem name="condition" {...formItemLayout}>
             <Expression title="" name="condition" type={type} />
           </FormItem>
-        </Card>
+        </Card> */}
         <Card className="flex justify-right">
+          <Button
+            type="primary"
+            className="mr10"
+            onClick={() => {
+              setIsJsonImportModalOpen(true)
+            }}>
+            报文导入
+          </Button>
           <Button
             type="primary"
             className="mr10"
@@ -684,15 +855,19 @@ const Details = (props) => {
                               title={`越权规则 ${index + 1}`}
                               extra={
                                 <>
-                                <Button
-                                type="link"
-                                icon={<PlusOutlined />}
-                                onClick={() => add({ desc: '', unauthorizedCondition: '' })}>
-                                新增越权规则
-                              </Button>
-                                <Button type="link" danger size="small" onClick={() => remove(field.name)}>
-                                  删除
-                                </Button>
+                                  <Button
+                                    type="link"
+                                    icon={<PlusOutlined />}
+                                    onClick={() => add({ desc: '', unauthorizedCondition: '' })}>
+                                    新增越权规则
+                                  </Button>
+                                  <Button
+                                    type="link"
+                                    danger
+                                    size="small"
+                                    onClick={() => remove(field.name)}>
+                                    删除
+                                  </Button>
                                 </>
                               }>
                               <Row gutter={[16, 12]}>
@@ -703,13 +878,19 @@ const Details = (props) => {
                                     style={{ marginBottom: 8 }}
                                     labelCol={{ span: 2 }}
                                     wrapperCol={{ span: 10 }}>
-                                    <Input placeholder="请输入描述" allowClear style={{width: 200}} />
+                                    <Input
+                                      placeholder="请输入描述"
+                                      allowClear
+                                      style={{ width: 200 }}
+                                    />
                                   </FormItem>
                                 </Col>
                                 <Col span={24}>
                                   <UnauthorizedRuleRow
                                     index={index}
-                                    dataStr={unauthorizedConditionList[index]?.unauthorizedCondition}
+                                    dataStr={
+                                      unauthorizedConditionList[index]?.unauthorizedCondition
+                                    }
                                     epNo={details?.epNo}
                                     configNo={details?.configNo}
                                     refsArr={unauthorizedAndOrRefs}
@@ -730,7 +911,7 @@ const Details = (props) => {
                 forceRender: true,
                 children: (
                   <div>
-                    <Comparison name="decisionConsistencyConfigs" form={form} mode='edit' />
+                    <Comparison name="decisionConsistencyConfigs" form={form} mode="edit" />
                   </div>
                 ),
               },
@@ -740,10 +921,10 @@ const Details = (props) => {
                 forceRender: true,
                 children: (
                   <Card>
-                    <Alert name="exceptionRequestAlertConfig" mode='edit' />
+                    <Alert name="exceptionRequestAlertConfig" mode="edit" />
                   </Card>
                 ),
-              }
+              },
             ]}
           />
         </Card>
@@ -795,6 +976,68 @@ const Details = (props) => {
         setIsTestModalOpen={setIsTestModalOpen}
         details={testDetails || props.details}
       />
+      <SimilarFieldModal
+        visible={similarFieldModalVisible}
+        similarFields={similarFieldData}
+        onConfirm={handleSimilarFieldConfirm}
+        onCancel={handleSimilarFieldCancel}
+      />
+      <Modal
+        width={'40%'}
+        title="报文导入"
+        open={isJsonImportModalOpen}
+        destroyOnClose
+        onOk={async () => {
+          const epNo = form.getFieldValue('epNo') || currentEpNo
+          if (!epNo) {
+            message.error('请先选择接入点')
+            return
+          }
+          const value = jsonImportAreaRef.current?.resizableTextArea?.textArea?.value
+          if (!value || !value.trim()) {
+            message.error('请输入JSON报文内容')
+            return
+          }
+          const res = await jsonParse({ epNo, jsonStr: value })
+          if (res.code == '0') {
+            const requestFields = res.body?.requestFields || []
+            const resultFields = res.body?.resultFields || []
+            const {
+              newdata: newRequestData,
+              ids: requestIds,
+              expandIds: requestExpandIds,
+            } = loopDataForimport(requestFields)
+            const {
+              newdata: newResultData,
+              ids: resultIds,
+              expandIds: resultExpandIds,
+            } = loopDataForimport(resultFields)
+            const processedRequest = processInputValidators(newRequestData || [])
+            const processedResult = processInputValidators(newResultData || [])
+            form.setFieldsValue({
+              requestFields: processedRequest,
+              resultFields: processedResult,
+            })
+            inputTableRef.current.update(processedRequest, requestIds, requestExpandIds)
+            outputTableRef.current.update(processedResult, resultIds, resultExpandIds)
+            Modal.success({
+              title: '导入成功',
+              content: <div>导入成功</div>,
+              onOk: () => {
+                setIsJsonImportModalOpen(false)
+              },
+            })
+          }
+        }}
+        onCancel={() => {
+          setIsJsonImportModalOpen(false)
+        }}>
+        <TextArea
+          ref={jsonImportAreaRef}
+          placeholder="请输入JSON报文"
+          autoSize={{ minRows: 10, maxRows: 10 }}
+        />
+      </Modal>
     </div>
   )
 }

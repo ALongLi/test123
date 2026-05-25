@@ -52,17 +52,20 @@ const ValidatorInput = ({
   readOnly = false,
   epNo,
   validateType,
+  fieldQueryFn, // 可选：自定义字段查询函数，返回 { code, body } 格式，body 为树形数据
 }) => {
   const [treeData, setTreeData] = useState([])
 
   // 加载表达式的树形数据
   const treeSelectSearch = async (val) => {
-    const namelist = await queryFieldList({
-      epNo,
-      name: val,
-      isOnline: true,
-      validateType,
-    })
+    const namelist = fieldQueryFn
+      ? await fieldQueryFn(val)
+      : await queryFieldList({
+          epNo,
+          name: val,
+          isOnline: true,
+          validateType,
+        })
 
     const loopTree = (data) => {
       return data.map((item) => ({
@@ -143,12 +146,17 @@ const ValidatorInput = ({
     
     // 抽取渲染单个输入框的逻辑
     const renderInput = (type, index, placeholder, labelDesc) => {
-        const inputProps = {
-            placeholder,
-            disabled: readOnly,
-            style: { width: '100%' }
-        }
 
+        const inputProps = {
+          // 属性校验器  placeholder 区分
+          placeholder: fieldQueryFn
+            ? type == 'expression'
+              ? '请输入属性名称'
+              : placeholder || '请输入'
+            : placeholder || '请输入',
+          disabled: readOnly,
+          style: { width: '100%' },
+        }
         if (type === 'constant') {
             return (
                 <div key={`${type}-${index}`} className="param-item">
@@ -242,8 +250,9 @@ const ValidatorInput = ({
               // 我们需要按类型过滤参数以找到对应索引的参数
               const typeParams = params.filter(p => p.type === typePrefix)
               const paramDef = typeParams[index]
-              
-              const placeholder = paramDef?.example || paramDef?.desc || '请输入'
+              // 标准属性脚本校验器，placeholder 提示词
+             const  placeholder=   fieldQueryFn?paramDef.type=="expression"? "请输入属性名称":paramDef?.example || paramDef?.desc || '请输入': paramDef?.example || paramDef?.desc || '请输入'
+              // const placeholder = paramDef?.example || paramDef?.desc || '请输入'
               const labelDesc = paramDef?.desc || ''
               
               // 在查看模式(readOnly)下，如果使用了validatorDetailTemplate，我们希望展示自然语言

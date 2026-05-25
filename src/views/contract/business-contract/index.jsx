@@ -1,12 +1,6 @@
-import { offline, online, queryList } from '@/services/business-contract'
-import { isCanOption } from '@/utils/member'
-import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { queryList } from '@/services/business-contract'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal } from 'antd'
-import { useCallback, useRef, useState } from 'react'
-const { confirm } = Modal
-// import BloodLine from '../Modal/BloodLine'
-import AuthWrapper from '@/components/AuthWrapper'
+import { useCallback, useRef } from 'react'
 import CommonStatus from '@/components/CommonStatus'
 import { useSelector } from 'react-redux'
 // import './index.ctc.css'
@@ -17,9 +11,7 @@ function TableList(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
-  const [scenes, setScenes] = useState({})
 
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const initColumns = [
     {
       title: 'CP名称',
@@ -46,19 +38,19 @@ function TableList(props) {
       valueEnum: eventPointRead.selectMap,
       hideInSearch: true,
     },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 150,
-      valueEnum: {
-        DRAFT: '草稿',
-        OFFLINE: '已下线',
-        ONLINE: '已上线',
-      },
-      render: (_, record) => {
-        return <CommonStatus record={record} />
-      },
-    },
+    // {
+    //   title: '状态',
+    //   dataIndex: 'status',
+    //   width: 150,
+    //   valueEnum: {
+    //     DRAFT: '草稿',
+    //     OFFLINE: '已下线',
+    //     ONLINE: '已上线',
+    //   },
+    //   render: (_, record) => {
+    //     return <CommonStatus record={record} />
+    //   },
+    // },
     {
       title: '描述',
       dataIndex: 'desc',
@@ -87,81 +79,25 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 150,
+      width: 100,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        let arr = []
-        if (isCanOption(roles, ['B00000270'])) {
-          arr = [
-            <a
-              key="view"
-              href={`/business-contract/detailsView?epNo=${record.epNo}&type=view`}
-              target="_blank"
-              rel="noreferrer"
-              id="btnFeatureDetail">
-              查看
-            </a>,
-            <AuthWrapper auth={['B00000271']} key="edit">
-              <a
-                key="edit"
-                href={`/business-contract/details?epNo=${record.epNo}&type=edit`}
-                target="_blank"
-                rel="noreferrer"
-                id="btnFeatureDetail">
-                编辑
-              </a>
-              <a
-                key="copy"
-                href={`/business-contract/details?epNo=${record.epNo}&type=copy`}
-                target="_blank"
-                rel="noreferrer"
-                id="btnFeatureDetail"
-                style={{ marginLeft: '16px' }}>
-                复制
-              </a>
-            </AuthWrapper>,
-          ]
-        }
-
-        return arr
+        return [
+          <a
+            key="view"
+            href={`/business-contract/detailsView?epNo=${record.epNo}&type=view`}
+            target="_blank"
+            rel="noreferrer"
+            id="btnFeatureDetail">
+            查看
+          </a>,
+        ]
       },
     },
   ]
 
-  /**
-   * 批量申请上线/下线
-   */
-  const handleBatchONOFF = (type) => {
-    confirm({
-      title: type == 'online' ? '确认上线吗?' : '确认下线吗？',
-      icon: <ExclamationCircleOutlined />,
-      onOk: async () => {
-        let res = {}
-        if (type == 'online') {
-          res = await online({ epNos: selectedRowKeys })
-        } else {
-          res = await offline({ epNos: selectedRowKeys })
-        }
-        if (res.code === '0') {
-          message.success(res.message || '操作成功')
-          setSelectedRowKeys([])
-          reload()
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          setSelectedRowKeys([])
-          reload()
-        }
-      },
-      onCancel() {
-        console.log('Cancel')
-      },
-    })
-  }
-  const onSelectChange = (selectedRowKeys) => {
-    setSelectedRowKeys(selectedRowKeys)
-  }
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
@@ -193,58 +129,13 @@ function TableList(props) {
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-            <Button
-              icon={<PlusOutlined />}
-              key="create"
-              type="primary"
-              id="btnFeatureAdd"
-              disabled={!isCanOption(roles, ['B00000271'])}
-              onClick={() => {
-                window.open(`/business-contract/details?type=add`)
-              }}>
-              新建
-            </Button>,
-          ],
+          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
         }}
         manualRequest={false}
         scroll={{
           x: 1500,
         }}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: onSelectChange,
-        }}
-        tableAlertRender={false}
-        toolBarRender={() => {
-          let arr = []
-          if (isCanOption(roles, ['B00000271'])) {
-            arr.push(
-              ...[
-                <Button
-                  key="show"
-                  id="btnBatchOnline"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={() => {
-                    handleBatchONOFF('online')
-                  }}>
-                  批量申请上线
-                </Button>,
-                <Button
-                  key="out"
-                  id="btnBatchOffline"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={() => {
-                    handleBatchONOFF('offline')
-                  }}>
-                  批量申请下线
-                </Button>,
-              ]
-            )
-          }
-          return arr
-        }}
+        toolBarRender={() => []}
         pagination={{
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}

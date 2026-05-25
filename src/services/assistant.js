@@ -1,4 +1,3 @@
-import { getCategory } from './cp-manager/risk-label'
 import { get, post } from './request'
 
 //  获取表格列表

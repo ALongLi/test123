@@ -114,6 +114,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'RISK_LABEL',
       'RISK_LEVEL',
       'EVENT_POINT_CACHE_CONFIG',
+      'CONTRACT_FLOW_SELECTOR',
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`

@@ -64,6 +64,7 @@ const Details = (props) => {
    */
   const submit = async (values) => {
     const { epNos, enabled, desc, name, ruleGroup, sitemonConfig } = values
+    debugger
     let condition = convertExpressionToStr(values.identifyCondition)
     //{ expr: values.condition.expr, conditions: [] }
     // values.condition.conditions.forEach((item, index) => {
