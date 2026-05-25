@@ -822,6 +822,23 @@ function Index(props) {
                 }
                 const newDataSource = [newRecord, ...dataSource]
                 setDataSource(newDataSource)
+                // setDataSource((prev) => {
+                //   // const updateNode = (nodes) =>
+                //   //   nodes.map((item) => {
+                //   //     if (item.id === record.id && !item.locked) {
+                //   //       return { ...item, name: inputVal, path, manualInput: true }
+                //   //     }
+                //   //     if (item.children) {
+                //   //       return { ...item, children: updateNode(item.children) }
+                //   //     }
+                //   //     return item
+                //   //   })
+                //   // const next = updateNode(prev)
+                //   const newDataSource = [newRecord, ...prev]
+                //   debugger
+                //   onChange(newDataSource)
+                //   return newDataSource
+                // })
                 setEditableKey(id)
                 onChange(newDataSource)
               }}
@@ -866,18 +883,23 @@ function Index(props) {
                 if (isCurrentRecord) {
                   // 仅更新用户修改的字段；字段自动填充交由 queryFieldList 的防抖回调处理
                   // 保留 locked/manualInput/path 等状态，不让 record 覆盖
-                  // 字段描述、枚举备注、校验规则、是否json：record 有值则用 record，否则保留 item
+                  // 字段描述、枚举备注、校验规则、是否json、是否必填、数据类型：record 有值则用 record，否则保留 item
                   return {
                     ...item,
                     ...record,
                     locked: item.locked,
                     manualInput: item.manualInput,
+                    type: record.type ?? item.type,
+                    required: record.required ?? item.required,
                     path: item.path,
                     desc: record.desc || item.desc,
                     remark: record.remark || item.remark,
                     validate: record.validate || item.validate,
                     validatorConfigList: record.validatorConfigList || item.validatorConfigList,
-                    jsonFormatted: record.jsonFormatted !== undefined ? record.jsonFormatted : item.jsonFormatted,
+                    jsonFormatted:
+                      record.jsonFormatted !== undefined
+                        ? record.jsonFormatted
+                        : item.jsonFormatted,
                     ...(item.children !== undefined && { children: item.children }),
                   }
                 } else {
@@ -897,7 +919,6 @@ function Index(props) {
             // 使用 ref 获取最新的 dataSource，避免闭包捕获旧值
             const latestDataSource = dataSourceRef.current
             const newRecordList = mergeData(latestDataSource)
-
             // 只保持当前编辑行的状态
             let newEditableKey = null
             // 如果当前有编辑行
