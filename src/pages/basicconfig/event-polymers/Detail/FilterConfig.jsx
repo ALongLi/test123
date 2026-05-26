@@ -199,6 +199,10 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
                               </ProFormDependency>
                               <ProFormText
                                 name="queryKey"
+                                fieldProps={{
+                                  hidden:true
+                                }
+                                }
                                 hidden // 隐藏表单项（不显示）
                                 noStyle // 不渲染额外的样式容器
                               />
@@ -276,7 +280,11 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
                                   <ProFormText {...customLayout} name="rhs" label="过滤值" />
                                   <ProFormText
                                     hidden
-                                    {...customLayout}
+                                    fieldProps={{
+                                      hidden:true
+                                    }}
+                                    // {...customLayout}
+                                    noStyle
                                     name="op"
                                     label="操作"
                                     defaultValue="="
