@@ -1,5 +1,5 @@
 import { Button, Form, Input, Modal, TreeSelect, message } from 'antd'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { MyHocPage } from '@/components/BasePage'
 import AuthWrapper from '@/components/AuthWrapper'
@@ -180,6 +180,17 @@ function ApiTagLibraryPage() {
   const [editingRecord, setEditingRecord] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
+  const refreshTagTreeData = useCallback(async () => {
+    const res = await getTagTreeData()
+    if (res?.code === '0' && res.body) {
+      const { treeData, newData: nd } = res.body
+      setLevelOneOptions(
+        Array.isArray(treeData) ? treeData.map((n) => ({ label: n.name, value: n.name })) : []
+      )
+      setNewData(Array.isArray(nd) ? nd : [])
+    }
+  }, [])
+
   const parentTreeData = useMemo(() => {
     if (!newData?.length) return []
     if (modalMode === 'create') return mapNewDataToParentTreeSelectCreate(newData)
@@ -190,17 +201,8 @@ function ApiTagLibraryPage() {
   }, [modalMode, editingRecord, newData])
 
   useEffect(() => {
-    ; (async () => {
-      const res = await getTagTreeData()
-      if (res?.code === '0' && res.body) {
-        const { treeData, newData: nd } = res.body
-        if (Array.isArray(treeData)) {
-          setLevelOneOptions(treeData.map((n) => ({ label: n.name, value: n.name })))
-        }
-        setNewData(Array.isArray(nd) ? nd : [])
-      }
-    })()
-  }, [])
+    refreshTagTreeData()
+  }, [refreshTagTreeData])
 
   /** newData 异步到达后，若仍在编辑且父级未改，刷新为名称全路径展示 */
   useEffect(() => {
@@ -248,7 +250,7 @@ function ApiTagLibraryPage() {
     if (!values) return
     setSubmitting(true)
     try {
-        if (modalMode === 'create') {
+      if (modalMode === 'create') {
         const res = await saveApiTag({
           code: '',
           name: values.name,
@@ -258,6 +260,7 @@ function ApiTagLibraryPage() {
         if (res?.code === '0') {
           message.success(typeof res.body === 'string' ? `已创建，编码：${res.body}` : '保存成功')
           setModalOpen(false)
+          await refreshTagTreeData()
           actionRef.current?.reload()
         } else {
           message.error(res?.message || '保存失败')
@@ -276,6 +279,7 @@ function ApiTagLibraryPage() {
         if (res?.code === '0') {
           message.success('保存成功')
           setModalOpen(false)
+          await refreshTagTreeData()
           actionRef.current?.reload()
         } else {
           message.error(res?.message || '保存失败')
@@ -297,6 +301,7 @@ function ApiTagLibraryPage() {
         const res = await deleteApiTag(record.code)
         if (res?.code === '0') {
           message.success('删除成功')
+          await refreshTagTreeData()
           actionRef.current?.reload()
         } else {
           message.error(res?.message || '删除失败')
