@@ -143,6 +143,13 @@ const Details = (props) => {
     if (res.code === '0') {
       message.success('保存成功')
       goto(gotoUrl)
+    } else {
+      showCompileFailWithAI({
+        errMsg: res.message,
+        req: { ...scriptInfo, scriptBody: values.valueScript },
+        canUseAIChat,
+        title: '保存失败',
+      })
     }
   }
   /**

@@ -9,7 +9,6 @@ import {
   Space,
   Button,
   message,
-  notification,
   TreeSelect,
   Modal,
   Table,
@@ -255,11 +254,11 @@ const Details = (props) => {
           },
         })
       } else {
-        notification['error']({
-          message: '保存失败!!!',
-          description: res.message,
-          duration: 5,
-          key: 'error',
+        showCompileFailWithAI({
+          errMsg: res.message,
+          req: { ...scriptInfo, scriptBody: values.scriptBody },
+          canUseAIChat,
+          title: '保存失败',
         })
       }
     } finally {
