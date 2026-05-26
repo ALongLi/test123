@@ -331,7 +331,9 @@ const Details = (props) => {
                           <Form.Item
                             name={[name, 'type']}
                             initialValue="constant"
-                            hidden></Form.Item>
+                            hidden
+                            className='hidden'
+                            ></Form.Item>
                           {fields.length > 0 && (
                             <MinusCircleOutlined onClick={() => remove(name)} />
                           )}
@@ -371,7 +373,8 @@ const Details = (props) => {
                           <Form.Item
                             name={[name, 'type']}
                             initialValue="expression"
-                            hidden></Form.Item>
+                            hidden
+                            className='hidden'></Form.Item>
                           {fields.length > 0 && (
                             <MinusCircleOutlined onClick={() => remove(name)} />
                           )}

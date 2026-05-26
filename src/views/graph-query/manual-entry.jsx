@@ -290,7 +290,7 @@ function ManualEntry({ goto }) {
                                               />
                                             </Form.Item>
                                             {/* 隐藏的 type 字段 */}
-                                            <Form.Item name={[field.name, 'type']} hidden>
+                                            <Form.Item name={[field.name, 'type']} hidden  className='hidden'>
                                               <Input />
                                             </Form.Item>
                                           </Col>

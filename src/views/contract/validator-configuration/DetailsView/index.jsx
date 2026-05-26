@@ -330,7 +330,9 @@ const Details = (props) => {
                           <Form.Item
                             name={[name, 'type']}
                             initialValue="constant"
-                            hidden></Form.Item>
+                            hidden
+                            className='hidden'
+                            ></Form.Item>
                         </Space>
                       ))}
                     </div>
@@ -360,7 +362,9 @@ const Details = (props) => {
                           <Form.Item
                             name={[name, 'type']}
                             initialValue="expression"
-                            hidden></Form.Item>
+                            hidden
+                             className='hidden'
+                            ></Form.Item>
                         </Space>
                       ))}
                     </div>

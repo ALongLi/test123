@@ -424,11 +424,11 @@ const Details = (props) => {
             }
             readonly
           />
-          <ProFormText hidden={true} name="fileId" />
-          <ProFormText hidden={true} name="fileName" />
-          <ProFormText hidden={true} name="fileVersion" />
-          <ProFormText hidden={true} name="uniformFileId" />
-          <ProFormText hidden={true} name="uniformFileName" />
+          <ProFormText hidden={true} name="fileId" fieldProps={{hidden:true}} noStyle />
+          <ProFormText hidden={true} name="fileName" fieldProps={{hidden:true}} noStyle />
+          <ProFormText hidden={true} name="fileVersion" fieldProps={{hidden:true}} noStyle />
+          <ProFormText hidden={true} name="uniformFileId" fieldProps={{hidden:true}} noStyle />
+          <ProFormText hidden={true} name="uniformFileName" fieldProps={{hidden:true}} noStyle />
         </Card>
         <Card
           title="配置信息"
