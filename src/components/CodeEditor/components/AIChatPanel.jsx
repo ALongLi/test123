@@ -547,6 +547,10 @@ const AIChatPanel = ({
 
     // 自动发送：用于"编译失败 -> AI分析"这种场景
     const processedAutoSendIdRef = useRef(0)
+    // 用 ref 持有最新的 handleSend，避免将其加入 effect 依赖导致初始化时 conversationId
+    // 变化重建 handleSend 后 cleanup 取消定时器、effect 因已标记而跳过的竞态问题
+    const handleSendRef = useRef(handleSend)
+    useEffect(() => { handleSendRef.current = handleSend }, [handleSend])
 
     // 处理自动发送请求：只在 autoSendId 变化时处理
     useEffect(() => {
@@ -558,20 +562,18 @@ const AIChatPanel = ({
             processedAutoSendIdRef.current = autoSendId
             const text = String(autoSendPrompt || '')
 
-            // 延迟 0.5s 发送，让组件加载完成
+            // 延迟发送，让组件加载完成
             const timer = setTimeout(() => {
-                // 直接发送，handleSend 会自动中止上一个问题
-                handleSend(text).catch((e) => {
+                handleSendRef.current(text).catch((e) => {
                     console.error('自动发送失败:', e)
                 })
             }, 1000)
 
-            // 清理定时器
             return () => {
                 clearTimeout(timer)
             }
         }
-    }, [autoSendId, autoSendPrompt, visible, handleSend])
+    }, [autoSendId, autoSendPrompt, visible])
 
     // 停止对话
     const handleStop = () => {
