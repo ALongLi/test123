@@ -355,7 +355,7 @@ const Details = (props) => {
       } else {
         showCompileFailWithAI({
           errMsg: res.message,
-          req: { ...scriptInfo, scriptBody: values.valueScript },
+          req: { ...scriptInfo, scriptBody: values.valueScript, valueType: values.attributeDataType || scriptInfo.valueType },
           canUseAIChat,
           title: '保存失败',
         })
