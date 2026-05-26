@@ -133,7 +133,7 @@ const Details = (props) => {
                 <Input placeholder="请输入场景中文名" disabled={type === 'view'} />
               </FormItem>
 
-              <FormItem label="场景版本:" name="sceneVersion" hidden>
+              <FormItem label="场景版本:" name="sceneVersion" className='hidden'>
                 <Input placeholder="场景版本" hidden />
               </FormItem>
             </Col>
