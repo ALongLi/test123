@@ -4,6 +4,7 @@ import { debounce } from 'lodash-es'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { MyHocPage } from '@/components/BasePage'
+import AuthWrapper from '@/components/AuthWrapper'
 import { apiRegionOptions, extractLevelOneNameOptions } from '@/pages/api-platform/api-manage/formShared'
 import {
   apiManagementPage,
@@ -251,13 +252,14 @@ function ApiManageList({ goto }) {
             }>
             查看
           </a>,
-          <a
-            key="edit"
-            onClick={() =>
-              goto(`/api-platform/api-manage/details?apiId=${encodeURIComponent(record.apiId)}`)
-            }>
-            编辑
-          </a>,
+          <AuthWrapper key="edit" auth={['B00000029']}>
+            <a
+              onClick={() =>
+                goto(`/api-platform/api-manage/details?apiId=${encodeURIComponent(record.apiId)}`)
+              }>
+              编辑
+            </a>
+          </AuthWrapper>,
           <a key="sample" onClick={() => onSample(record)}>
             数据抽样
           </a>,
@@ -330,9 +332,11 @@ function ApiManageList({ goto }) {
           density: true,
         }}
         toolBarRender={() => [
-          <Button key="batch" loading={batching} onClick={onBatchUpdateTags}>
-            批量更新画像标签
-          </Button>,
+          <AuthWrapper key="batch" auth={['B00000029']}>
+            <Button loading={batching} onClick={onBatchUpdateTags}>
+              批量更新画像标签
+            </Button>
+          </AuthWrapper>,
         ]}
       />
     </div>

@@ -2,6 +2,7 @@ import { Button, Form, Input, Modal, TreeSelect, message } from 'antd'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { MyHocPage } from '@/components/BasePage'
+import AuthWrapper from '@/components/AuthWrapper'
 
 import '@/pages/api-platform/tag-library/index.less'
 import {
@@ -394,15 +395,19 @@ function ApiTagLibraryPage() {
         fixed: 'right',
         render: (_, record) => {
           const nodes = [
-            <a key="edit" onClick={() => openEdit(record)}>
-              编辑
-            </a>,
+            <AuthWrapper key="edit" auth={['B00000029']}>
+              <a onClick={() => openEdit(record)}>
+                编辑
+              </a>
+            </AuthWrapper>,
           ]
           if (record.level !== 0) {
             nodes.push(
-              <a key="del" onClick={() => onDelete(record)}>
-                删除
-              </a>
+              <AuthWrapper key="del" auth={['B00000029']}>
+                <a onClick={() => onDelete(record)}>
+                  删除
+                </a>
+              </AuthWrapper>
             )
           }
           return nodes
@@ -445,9 +450,11 @@ function ApiTagLibraryPage() {
           density: true,
         }}
         toolBarRender={() => [
-          <Button key="add" type="primary" onClick={openCreate}>
-            新建
-          </Button>,
+          <AuthWrapper key="add" auth={['B00000029']}>
+            <Button type="primary" onClick={openCreate}>
+              新建
+            </Button>
+          </AuthWrapper>,
         ]}
         request={async (params) => {
           const body = {
