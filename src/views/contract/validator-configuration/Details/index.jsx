@@ -342,7 +342,7 @@ const Details = (props) => {
                       <Button
                         type="dashed"
                         onClick={() => add()}
-                        disabled={fields.length >= 2}
+                        disabled={fields.length >= 3}
                         icon={<PlusOutlined />}>
                         添加参数
                       </Button>
@@ -383,7 +383,7 @@ const Details = (props) => {
                       <Button
                         type="dashed"
                         onClick={() => add()}
-                        disabled={fields.length >= 2}
+                        disabled={fields.length >= 3}
                         icon={<PlusOutlined />}>
                         添加参数
                       </Button>
