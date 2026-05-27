@@ -15,6 +15,9 @@ import {
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
+  UsergroupAddOutlined,
+  WarningOutlined,
+  ApiOutlined,
 } from '@ant-design/icons'
 
 // NSE菜单(决策引擎策略平台)
@@ -190,7 +193,7 @@ const nseRouteList = [
               {
                 path: 'cp-manager/sub-contract-condition',
                 label: '子契约条件',
-                role: ['M00000140','B00000370'],
+                role: ['M00000140', 'B00000370'],
                 element: lazyLoad(() => import('@/pages/cp-manager/sub-contract-condition')),
               },
               {
@@ -228,6 +231,42 @@ const nseRouteList = [
                 ),
               },
             ],
+          },
+        ],
+      },
+
+      {
+        icon: <ApiOutlined />,
+        path: '',
+        label: 'API 平台',
+        role: ['B00000373'],
+        key: 'api-platform',
+        children: [
+          {
+            path: 'api-platform/api-manage',
+            label: 'API 管理',
+            role: ['B00000373'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage')),
+          },
+          {
+            path: 'api-platform/tag-library',
+            label: 'API 标签库',
+            role: ['B00000373'],
+            element: lazyLoad(() => import('@/pages/api-platform/tag-library')),
+          },
+          {
+            path: 'api-platform/api-manage/detailsView',
+            label: 'API 管理-查看',
+            hidden: true,
+            role: ['B00000373'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage/details')),
+          },
+          {
+            path: 'api-platform/api-manage/details',
+            label: 'API 管理-编辑',
+            hidden: true,
+            role: ['B00000374'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage/details')),
           },
         ],
       },

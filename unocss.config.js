@@ -4,10 +4,10 @@ import {
   presetAttributify,
   presetWind3,
   transformerDirectives,
-  transformerAttributifyJsx,
+  // transformerAttributifyJsx,
 } from 'unocss'
 
 export default defineConfig({
   presets: [presetWind3(), presetAttributify(), presetRemToPx({ baseFontSize: 4 })],
-  transformers: [transformerDirectives(), transformerAttributifyJsx()],
+  transformers: [transformerDirectives()],
 })
