@@ -155,6 +155,15 @@ function Detail({ goto, query }) {
                     <>
                       <Col span={24}>
                         <ProFormText
+                          name="soaServiceName"
+                          label="soaServiceName"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                          disabled={type === 'edit'}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText
                           name="nameSpace"
                           label="nameSpace"
                           placeholder="请输入"
@@ -171,22 +180,19 @@ function Detail({ goto, query }) {
                           disabled={type === 'edit'}
                         />
                       </Col>
-
-                      <Col span={24}>
-                        <ProFormText
-                          name="soaServiceName"
-                          label="soaServiceName"
-                          placeholder="请输入"
-                          rules={[{ required: true, message: '请输入' }]}
-                          disabled={type === 'edit'}
-                        />
-                      </Col>
                     </>
                   )
                 } else if (proxyType === 'DUBBO') {
                   return (
                     <>
-                 
+                      <Col span={24}>
+                        <ProFormText
+                          name="dubboServiceId"
+                          label="dubboServiceId"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                        />
+                      </Col>
                       <Col span={24}>
                         <ProFormText
                           name="interfaceName"
