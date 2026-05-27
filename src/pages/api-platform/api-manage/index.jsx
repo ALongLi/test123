@@ -252,7 +252,7 @@ function ApiManageList({ goto }) {
             }>
             查看
           </a>,
-          <AuthWrapper key="edit" auth={['B00000029']}>
+          <AuthWrapper key="edit" auth={['B00000374']}>
             <a
               onClick={() =>
                 goto(`/api-platform/api-manage/details?apiId=${encodeURIComponent(record.apiId)}`)
@@ -332,7 +332,7 @@ function ApiManageList({ goto }) {
           density: true,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="batch" auth={['B00000029']}>
+          <AuthWrapper key="batch" auth={['B00000374']}>
             <Button loading={batching} onClick={onBatchUpdateTags}>
               批量更新画像标签
             </Button>
