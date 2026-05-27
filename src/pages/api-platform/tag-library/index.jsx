@@ -400,7 +400,7 @@ function ApiTagLibraryPage() {
         fixed: 'right',
         render: (_, record) => {
           const nodes = [
-            <AuthWrapper key="edit" auth={['B00000029']}>
+            <AuthWrapper key="edit" auth={['B00000374']}>
               <a onClick={() => openEdit(record)}>
                 编辑
               </a>
@@ -408,7 +408,7 @@ function ApiTagLibraryPage() {
           ]
           if (record.level !== 0) {
             nodes.push(
-              <AuthWrapper key="del" auth={['B00000029']}>
+              <AuthWrapper key="del" auth={['B00000374']}>
                 <a onClick={() => onDelete(record)}>
                   删除
                 </a>
@@ -455,7 +455,7 @@ function ApiTagLibraryPage() {
           density: true,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="add" auth={['B00000029']}>
+          <AuthWrapper key="add" auth={['B00000374']}>
             <Button type="primary" onClick={openCreate}>
               新建
             </Button>
