@@ -173,6 +173,7 @@ const approvelistColumn = (publishType) => [
         <Space>
           <span className="wspre">{text}</span>
           {record?.isRollbackOrder && <Tag color="red">回滚</Tag>}
+          {record?.isAutoCreated === '1' && <Tag color="blue">自动创建</Tag>}
         </Space>
       )
     },
