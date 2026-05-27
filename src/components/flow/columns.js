@@ -7,8 +7,7 @@
  * @Description: 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
  */
-import { MinusCircleOutlined } from '@ant-design/icons'
-import './columns.ctc.css'
+
 export function getColumns(obj) {
   const initColumns = [
     {

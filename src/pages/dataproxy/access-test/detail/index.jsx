@@ -171,11 +171,22 @@ function Detail({ goto, query }) {
                           disabled={type === 'edit'}
                         />
                       </Col>
+
+                      <Col span={24}>
+                        <ProFormText
+                          name="soaServiceName"
+                          label="soaServiceName"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                          disabled={type === 'edit'}
+                        />
+                      </Col>
                     </>
                   )
                 } else if (proxyType === 'DUBBO') {
                   return (
                     <>
+                 
                       <Col span={24}>
                         <ProFormText
                           name="interfaceName"
@@ -185,7 +196,18 @@ function Detail({ goto, query }) {
                         />
                       </Col>
                       <Col span={24}>
-                        <ProFormText name="method" label="method" placeholder="请输入" />
+                        <ProFormText
+                          name="method"
+                          label="method"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText name="group" label="group" placeholder="请输入" />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText name="version" label="version" placeholder="请输入" />
                       </Col>
                     </>
                   )
