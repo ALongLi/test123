@@ -429,18 +429,20 @@ export default function Index(props) {
                     return (
                       <>
                         {nodeData.type}
-                        <Tag
-                          color="processing"
-                          style={{ margin: '0 4px', cursor: 'pointer' }}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            const { no, version } = nodeData.experimentInfo
-                            window.open(
-                              `/experiment/detailsView?ruleNo=${no}&actionNo=${no}&ruleVersion=${version}`
-                            )
-                          }}>
-                          实验
-                        </Tag>
+                        {execEngine === 'sync' && (
+                          <Tag
+                            color="processing"
+                            style={{ margin: '0 4px', cursor: 'pointer' }}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              const { no, version } = nodeData.experimentInfo
+                              window.open(
+                                `/experiment/detailsView?ruleNo=${no}&actionNo=${no}&ruleVersion=${version}`
+                              )
+                            }}>
+                            实验
+                          </Tag>
+                        )}
                         ({nodeData.id}){hitSuffix}
                       </>
                     )
