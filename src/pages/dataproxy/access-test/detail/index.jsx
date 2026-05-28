@@ -106,8 +106,8 @@ function Detail({ goto, query }) {
                     value: 'DUBBO',
                   },
                   {
-                    label: 'RESTFUL',
-                    value: 'RESTFUL',
+                    label: 'REST',
+                    value: 'REST',
                   },
                 ]}
                 rules={[{ required: true, message: '请选择' }]}
@@ -217,7 +217,7 @@ function Detail({ goto, query }) {
                       </Col>
                     </>
                   )
-                } else if (proxyType === 'RESTFUL') {
+                } else if (proxyType === 'REST') {
                   return (
                     <>
                       <Col span={24}>
