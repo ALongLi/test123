@@ -3,43 +3,50 @@
  */
 import { requestNSE as request, post } from '@/config/request'
 
+const URL_TYPE = 'seagod'
+
 //  更新/创建
 export function createOrUpdate(param) {
   return post({
-    url: 'distribution/createOrUpdate',
+    url: 'dataDistPolicy/createOrUpdate',
     param,
+    urlType: URL_TYPE,
     showMsg: 'notification',
   })
 }
 //删除
 export function deleteById(param) {
   return post({
-    url: `distribution/delete/${param?.id}`,
+    url: `dataDistPolicy/delete/${param?.id}`,
     param,
+    urlType: URL_TYPE,
     showMsg: 'notification',
   })
 }
 //  批量启用/禁用
 export function handleEnable(param) {
   return post({
-    url: 'distribution/enable',
+    url: 'dataDistPolicy/enable',
     param,
+    urlType: URL_TYPE,
     showMsg: 'notification',
   })
 }
 // 详情
 export function getDetail(param) {
   return post({
-    url: `distribution/find/${param?.id}`,
+    url: `dataDistPolicy/detail/${param?.id}`,
     param,
+    urlType: URL_TYPE,
     showMsg: 'notification',
   })
 }
 //  列表
 export function getList(param) {
   return post({
-    url: 'distribution/list',
+    url: 'dataDistPolicy/list',
     param,
+    urlType: URL_TYPE,
     showMsg: 'notification',
   })
 }

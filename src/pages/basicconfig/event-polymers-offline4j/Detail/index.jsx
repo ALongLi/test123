@@ -3,7 +3,9 @@ import ProForm, { ProFormList, ProFormText } from '@ant-design/pro-form'
 import React, { useRef, useState } from 'react'
 
 import { create, edit, getFieldsByEventPoint, view } from '@/services/aggregate-offline4j'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 import '@/pages/basicconfig/event-polymers/Detail/index.scss'
+import './index.scss'
 
 import { withNavigation } from '@/components/BasePage'
 import { getEnumMap } from '@/utils'
@@ -19,6 +21,15 @@ const layout = {
   },
   wrapperCol: {
     span: 10,
+  },
+}
+
+const fieldLayout = {
+  labelCol: {
+    span: 2,
+  },
+  wrapperCol: {
+    span: 22,
   },
 }
 
@@ -66,6 +77,7 @@ function Detail(props) {
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const fieldsMapRef = useRef(new Map())
   const [, setFieldsVersion] = useState(0)
+  const [allUser, setAllUser] = useState([])
 
   const loadFields = async (eventPoint) => {
     if (!eventPoint || fieldsMapRef.current.has(eventPoint)) return
@@ -83,6 +95,9 @@ function Detail(props) {
   }
 
   useAsyncEffect(async () => {
+    const monitorEnum = await getMonitorEnum()
+    setAllUser(monitorEnum?.body?.allUser || [])
+
     const id = searchParams.get('id')
     if (!id) {
       form.setFieldsValue({
@@ -115,6 +130,12 @@ function Detail(props) {
       aggregationProcessDetails,
     })
   }, [])
+
+  const userSearch = (inputValue, option) => {
+    const val = option?.value ?? ''
+    const label = option?.label ?? ''
+    return String(val).indexOf(inputValue) > -1 || String(label).indexOf(inputValue) > -1
+  }
 
   const validateDetails = (details = []) => {
     if (!details.length) {
@@ -190,7 +211,7 @@ function Detail(props) {
   }
 
   return (
-    <div>
+    <div className="event-polymers-offline4j-detail">
       <ProForm
         form={form}
         formRef={formRef}
@@ -221,36 +242,51 @@ function Detail(props) {
             <Col span={24}>
               <Form.Item name="visibleUserList" label="可见员工">
                 <Select
-                  mode="tags"
-                  placeholder="请输入员工ID，回车添加"
-                  tokenSeparators={[',', '，']}
+                  mode="multiple"
+                  showSearch
+                  allowClear
+                  options={allUser}
+                  filterOption={userSearch}
+                  placeholder="请选择可见员工"
                 />
               </Form.Item>
             </Col>
           </Row>
         </Card>
 
-        <Card title="字段信息">
-          <ProFormList
-            name="aggregationProcessDetails"
-            copyIconProps={false}
-            deleteIconProps={{ tooltipText: '删除查询关键字' }}
-            creatorButtonProps={{ creatorButtonText: '新增查询关键字', type: 'primary' }}
-            creatorRecord={{
-              keywordName: '',
-              fieldMappings: [
-                {
-                  eventPoint: '',
-                  name: '',
-                  filterName: '',
-                  filterValue: '',
-                },
-              ],
-            }}>
-            {(field, keywordIndex) => (
-              <Card style={{ marginBottom: 16 }}>
+        <Card title="字段信息" className="offline4j-field-card">
+          <Form.Item label="字段配置:" {...fieldLayout}>
+            <ProFormList
+              name="aggregationProcessDetails"
+              className="offline4j-keyword-list"
+              copyIconProps={false}
+              deleteIconProps={{ tooltipText: '删除查询关键字' }}
+              creatorButtonProps={{
+                creatorButtonText: '新增查询关键字',
+                type: 'primary',
+                block: true,
+              }}
+              itemRender={({ listDom, action }) => (
+                <div className="offline4j-list-item">
+                  <div className="offline4j-list-content">{listDom}</div>
+                  <div className="offline4j-list-action">{action}</div>
+                </div>
+              )}
+              creatorRecord={{
+                keywordName: '',
+                fieldMappings: [
+                  {
+                    eventPoint: '',
+                    name: '',
+                    filterName: '',
+                    filterValue: '',
+                  },
+                ],
+              }}>
+              {(field, keywordIndex) => (
+                <Card className="offline4j-keyword-card">
                 <Row>
-                  <Col span={12}>
+                  <Col span={24}>
                     <ProFormText
                       name="keywordName"
                       label="查询关键字"
@@ -260,9 +296,19 @@ function Detail(props) {
                 </Row>
                 <ProFormList
                   name="fieldMappings"
+                  className="offline4j-field-list"
                   copyIconProps={false}
                   deleteIconProps={{ tooltipText: '删除字段映射' }}
-                  creatorButtonProps={{ creatorButtonText: '新增字段映射' }}
+                  creatorButtonProps={{
+                    creatorButtonText: '新增字段映射',
+                    block: true,
+                  }}
+                  itemRender={({ listDom, action }) => (
+                    <div className="offline4j-list-item">
+                      <div className="offline4j-list-content">{listDom}</div>
+                      <div className="offline4j-list-action">{action}</div>
+                    </div>
+                  )}
                   creatorRecord={{
                     eventPoint: '',
                     name: '',
@@ -270,9 +316,9 @@ function Detail(props) {
                     filterValue: '',
                   }}>
                   {(mappingField, mappingIndex) => (
-                    <Card size="small" style={{ marginBottom: 12 }}>
-                      <Row gutter={16}>
-                        <Col span={6}>
+                    <Card size="small" className="offline4j-field-mapping-card">
+                      <Row gutter={16} className="offline4j-field-row">
+                        <Col flex="2 1 0">
                           <Form.Item
                             name="eventPoint"
                             label="接入点"
@@ -301,7 +347,7 @@ function Detail(props) {
                             />
                           </Form.Item>
                         </Col>
-                        <Col span={6}>
+                        <Col flex="1.4 1 0">
                           <Form.Item shouldUpdate noStyle>
                             {() => {
                               const details =
@@ -320,7 +366,7 @@ function Detail(props) {
                             }}
                           </Form.Item>
                         </Col>
-                        <Col span={6}>
+                        <Col flex="1.4 1 0">
                           <Form.Item shouldUpdate noStyle>
                             {() => {
                               const details =
@@ -336,16 +382,17 @@ function Detail(props) {
                             }}
                           </Form.Item>
                         </Col>
-                        <Col span={6}>
+                        <Col flex="1 1 0">
                           <ProFormText name="filterValue" label="过滤值" />
                         </Col>
                       </Row>
                     </Card>
                   )}
                 </ProFormList>
-              </Card>
-            )}
-          </ProFormList>
+                </Card>
+              )}
+            </ProFormList>
+          </Form.Item>
         </Card>
 
         <div className="details_footer">

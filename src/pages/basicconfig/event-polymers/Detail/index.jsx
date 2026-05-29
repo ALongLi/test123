@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react'
 
 import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
 
-import { edit, view } from '@/services/aggregate'
+import { create, edit, view } from '@/services/aggregate'
 import './index.scss'
 
 import { withNavigation } from '@/components/BasePage'
@@ -82,9 +82,11 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    const { code } = await edit({
+    const id = searchParams.get('id')
+    const save = type === 'edit' ? edit : create
+    const { code } = await save({
       ...values,
-      id: searchParams.get('id'),
+      ...(type === 'edit' ? { id } : {}),
     })
 
     if (code === '0') {

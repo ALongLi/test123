@@ -3,11 +3,24 @@
  */
 import { get, post } from '@/config/request'
 
+const URL_TYPE = 'seagod'
+
 //  获取表格列表
 export function getList(param) {
-  return get({
+  return post({
     url: 'aggregate/list',
     param,
+    urlType: URL_TYPE,
+  })
+}
+
+// 新增
+export function create(param) {
+  return post({
+    url: 'aggregate/create',
+    param,
+    urlType: URL_TYPE,
+    showMsg: true,
   })
 }
 
@@ -16,6 +29,7 @@ export function edit(param) {
   return post({
     url: 'aggregate/edit',
     param,
+    urlType: URL_TYPE,
     showMsg: true,
   })
 }
@@ -28,6 +42,7 @@ export function getIndexFieldsByEpNo(epNo) {
     param: {
       epNo,
     },
+    urlType: URL_TYPE,
   })
 }
 // 删除
@@ -35,6 +50,7 @@ export function del(id) {
   return get({
     url: `/aggregate/delete/${id}`,
     param: {},
+    urlType: URL_TYPE,
   })
 }
 
@@ -43,6 +59,7 @@ export function view(id) {
   return get({
     url: `/aggregate/detail/${id}`,
     param: {},
+    urlType: URL_TYPE,
   })
 }
 // 申请上下线

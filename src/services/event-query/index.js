@@ -3,6 +3,8 @@
  */
 import { get, post } from '@/config/request'
 
+const URL_TYPE = 'seagod'
+
 //  获取表格列表
 export function getPageList(param) {
   return post({
@@ -14,8 +16,9 @@ export function getPageList(param) {
 //  获取表格列表
 export function getEventList(data) {
   return post({
-    url: 'events/list ',
+    url: 'events/list',
     data,
+    urlType: URL_TYPE,
     showMsg: true,
   })
 }
@@ -25,6 +28,7 @@ export function downloadDump(data) {
   return post({
     url: 'events/dump',
     data,
+    urlType: URL_TYPE,
     showMsg: true,
   })
 }
@@ -55,6 +59,7 @@ export function getDynamicCriteria(eventPoint) {
     params: {
       eventPoint,
     },
+    urlType: URL_TYPE,
   })
 }
 
@@ -62,6 +67,7 @@ export function getDynamicCriteria(eventPoint) {
 export function getOperatorsGroupByDataType() {
   return get({
     url: `events/dataTypeOperatorsMapping`,
+    urlType: URL_TYPE,
   })
 }
 
@@ -69,6 +75,7 @@ export function getOperatorsGroupByDataType() {
 export function getAllOperators() {
   return get({
     url: `events/allOperators`,
+    urlType: URL_TYPE,
   })
 }
 
