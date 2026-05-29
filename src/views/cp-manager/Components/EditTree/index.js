@@ -44,7 +44,7 @@ class EditableTree extends Component {
     }
   }
 
-  componentWillReceiveProps(nextProps) {
+  UNSAFE_componentWillReceiveProps(nextProps) {
     const { data, maxLevel = 50, enableYaml, lang = 'zh_CN' } = nextProps
 
     this.setState({ enableYaml: !!enableYaml, lang, maxLevel })
