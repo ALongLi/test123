@@ -229,7 +229,6 @@ function DetailsView({ goto, roles }) {
                             rowKey={(record, idx) =>
                               `${record.ruleNo}-${record.execType ?? 'deep'}-${idx}`
                             }
-                            pagination={{ pageSize: 10 }}
                             size="small"
                           />
                         </Col>
