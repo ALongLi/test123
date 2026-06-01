@@ -141,10 +141,14 @@ export default withNavigation(function Detail({ query }) {
       try {
         const reqData = {
           ...buildBaseParams(),
-          timeStamp: date,
+          ts: date,
           type: sampleType,
         }
-        const { body } = await billingSample(reqData)
+        const { body,code ,message:msg} = await billingSample(reqData)
+        if (code !== '0') {
+          message.warning(msg)
+          return
+        }
         const eventId = body?.eventId || ''
         if (!eventId) {
           message.warning('暂无抽样数据')
