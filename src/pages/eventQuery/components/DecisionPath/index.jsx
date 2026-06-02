@@ -174,6 +174,7 @@ export default function Index(props) {
     decisionFlowIndicators,
     decisionResult = [],
     finalRiskDomain,
+    configToExperimentMap,
   } = props
   // const [details, setDetail] = useState(props.details)
   const querystr = queryString.parse(location.search)
@@ -412,7 +413,7 @@ export default function Index(props) {
             let isHitRL = false //是否存在命中
             if (nodeData.typeCode == 'RL') {
               const { ruleResults } = nodeData
-              isHitRL = ruleResults.some((item) => item.riskResult != null)
+              isHitRL = ruleResults?.some((item) => item.riskResult != null)
             }
             return (
               <div
@@ -420,7 +421,33 @@ export default function Index(props) {
                 onClick={() =>
                   onSelect([nodeData.key], execEngine == 'sync' ? syncdata : aSyncdata)
                 }>
-                {nodeData.title}
+                {(() => {
+                  if (nodeData.typeCode == 'RL' && nodeData.experimentInfo?.no) {
+                    const hitSuffix =
+                      nodeData.hitCount != null ? ` （命中数量:${nodeData.hitCount})` : ''
+                    return (
+                      <>
+                        {nodeData.type}
+                        {execEngine === 'sync' && (
+                          <Tag
+                            color="processing"
+                            style={{ margin: '0 4px', cursor: 'pointer' }}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              const { no, version } = nodeData.experimentInfo
+                              window.open(
+                                `/experiment/detailsView?ruleNo=${no}&actionNo=${no}&ruleVersion=${version}`
+                              )
+                            }}>
+                            实验
+                          </Tag>
+                        )}
+                        ({nodeData.id}){hitSuffix}
+                      </>
+                    )
+                  }
+                  return nodeData.title
+                })()}
               </div>
             )
           }}
@@ -920,7 +947,14 @@ export default function Index(props) {
   }, [node?.key])
 
   useEffect(() => {
-    const [domainsTreePath, routerList] = generateTree('', details, [])
+    const [domainsTreePath, routerList] = generateTree(
+      '',
+      details,
+      [],
+      [],
+      undefined,
+      configToExperimentMap || {}
+    )
     setGraphNodeObj({
       routerList,
     })

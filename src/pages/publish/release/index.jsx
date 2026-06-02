@@ -99,6 +99,7 @@ class List extends MyBasePage {
       team: '',
       status: [],
       onlyCareMine: 'false',
+      isAutoCreated: '',
     },
     reportFile: {},
     // 和分页查询有关
@@ -1505,6 +1506,15 @@ class List extends MyBasePage {
                 <Input
                   value={releaseTarNo}
                   onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')}
+                />
+              </div>
+            </div>
+            <div className="df aic searchItem w30b mt-[20px]">
+              <label className="w20b tar">是否自动创建</label>
+              <div className="w80b pl10 pr10">
+                <SelectView
+                  option={isAutoCreatedOptions}
+                  onChange={(val) => this.onEnumChange(val, 'isAutoCreated')}
                 />
               </div>
             </div>

@@ -23,6 +23,14 @@ import DecisionScore from './DecisionScore'
 import './index.scss'
 
 let bypassEnum = {}
+const DATE_TIME_MS_FORMAT = 'YYYY-MM-DD HH:mm:ss.SSS'
+
+const formatDateTimeMs = (value) => {
+  if (value == null || value === '') return '-'
+  const parsed = dayjs(value)
+  return parsed.isValid() ? parsed.format(DATE_TIME_MS_FORMAT) : String(value)
+}
+
 const quickOptions = [
   {
     key: '24h',
@@ -223,9 +231,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       hideInSearch: true,
       sorter: true,
       width: 200,
-      render: (_, record) => {
-        return record?.date ? dayjs(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
-      },
+      render: (_, record) => formatDateTimeMs(record?.date),
     },
     {
       title: '时间区间',

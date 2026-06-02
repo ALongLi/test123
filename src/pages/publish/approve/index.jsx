@@ -10,7 +10,7 @@ import {
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
-import { dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import { dataSourceSelectArr, publishTypeOpt, isAutoCreatedOptions } from '@/config/bypass'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import { approvelistColumn, detailColumn, detailForNSEColumn } from '@/model/approve/table'
 import { filterRuleGroup } from '@/model/common'
@@ -52,6 +52,7 @@ class Index extends MyBasePage {
     releaseTarNo: '',
     team: '',
     status: [],
+    isAutoCreated: '',
   }
   env = getEnv()
   clickIndex = 0
@@ -1052,6 +1053,15 @@ class Index extends MyBasePage {
                     },
                   ]}
                   onChange={(val) => this.onEnumChange(val, 'status')}
+                />
+              </div>
+            </div>
+            <div className="df aic searchItem w30b mt-[20px]">
+              <label className="w20b tar">是否自动创建</label>
+              <div className="w80b pl10 pr10">
+                <SelectView
+                  option={isAutoCreatedOptions}
+                  onChange={(val) => this.onEnumChange(val, 'isAutoCreated')}
                 />
               </div>
             </div>

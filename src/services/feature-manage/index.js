@@ -225,7 +225,7 @@ export async function quickRollBackFrom(param) {
     url: 'release/rollback/releaseOrder/quickRollBackFrom',
     method: 'GET',
     param,
-    showMsg: true,
+    showMsg: false,
   })
 }
 
@@ -235,6 +235,6 @@ export async function getRequiredRollbackNos(param) {
     url: 'release/rollback/releaseOrder/getRequiredRollbackNos',
     method: 'GET',
     param,
-    showMsg: true,
+    showMsg: false,
   })
 }

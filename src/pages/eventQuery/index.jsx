@@ -595,6 +595,13 @@ function Index({ roles, tenantDomain }) {
         hideInTable: true,
         hideInSearch: conditionCollapsd,
       },
+      {
+        title: '实验编号',
+        dataIndex: 'experimentNo',
+        initialValue: urlState?.experimentNo,
+        hideInTable: true,
+        hideInSearch: conditionCollapsd,
+      },
       // {
       //   title: '规则引擎',
       //   dataIndex: 'async',
@@ -1423,6 +1430,7 @@ function Index({ roles, tenantDomain }) {
                 sceneMaxLevel: params?.sceneRisklevel?.[1] || '',
                 startDate: params?.dateRange?.[0],
                 endDate: params?.dateRange?.[1],
+                experimentNo: params?.experimentNo || '',
                 ruleRisklevel: undefined,
                 sceneRisklevel: undefined,
                 flowType: 'real',
