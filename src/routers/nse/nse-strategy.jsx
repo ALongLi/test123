@@ -1,26 +1,24 @@
 import LayoutPage from '@/layout'
-import { getQConfig } from '@/services/common'
+import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '@/routers/common'
+import { lazyLoad } from '@/routers/lazyload'
 import { getTenantAndDomain } from '@/services/tenant/tenAndUser'
 import {
-  AimOutlined,
   AlignCenterOutlined,
-  BankOutlined,
-  InteractionOutlined,
-  RobotOutlined,
   BlockOutlined,
   BranchesOutlined,
+  DeploymentUnitOutlined,
   FunctionOutlined,
+  GatewayOutlined,
+  InteractionOutlined,
   MenuOutlined,
+  RobotOutlined,
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
   UsergroupAddOutlined,
   WarningOutlined,
-  DeploymentUnitOutlined,
-  GatewayOutlined,
+  ApiOutlined,
 } from '@ant-design/icons'
-import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
-import { lazyLoad } from '../lazyload'
 
 // NSE菜单(决策引擎策略平台)
 const nseRouteList = [
@@ -176,21 +174,41 @@ const nseRouteList = [
               },
               {
                 path: 'business-contract/scene',
-                label: '业务契约管理',
+                label: '子契约管理',
                 role: ['M00000091'],
                 element: lazyLoad(() => import('@/pages/contract/contract-scene')),
               },
               {
                 path: 'business-contract/scene/detailsView',
-                label: '业务契约详情',
+                label: '子契约管理-查看',
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/detailsView')),
               },
               {
                 path: 'business-contract/scene/details',
-                label: '业务契约编辑',
+                label: '子契约管理-编辑',
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
+              },
+              {
+                path: 'cp-manager/sub-contract-condition',
+                label: '子契约条件',
+                role: ['M00000140', 'B00000370'],
+                element: lazyLoad(() => import('@/pages/cp-manager/sub-contract-condition')),
+              },
+              {
+                path: 'cp-manager/sub-contract-condition/detailsView',
+                label: '子契约条件-查看',
+                role: ['B00000371'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/sub-contract-condition/detailsView')),
+              },
+              {
+                path: 'cp-manager/sub-contract-condition/details',
+                label: '子契约条件-编辑',
+                role: ['B00000370'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/sub-contract-condition/details')),
               },
               {
                 path: 'strategy-manage/decision-point',
@@ -208,11 +226,47 @@ const nseRouteList = [
                 path: 'strategy-manage/decision-point/detailsView',
                 label: '决策分查看',
                 hidden: true,
-                element: lazyLoad(() =>
-                  import('@/pages/strategy-manage/decision-point/detailsView')
+                element: lazyLoad(
+                  () => import('@/pages/strategy-manage/decision-point/detailsView')
                 ),
               },
             ],
+          },
+        ],
+      },
+
+      {
+        icon: <ApiOutlined />,
+        path: '',
+        label: 'API 平台',
+        role: ['B00000373'],
+        key: 'api-platform',
+        children: [
+          {
+            path: 'api-platform/api-manage',
+            label: 'API 管理',
+            role: ['B00000373'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage')),
+          },
+          {
+            path: 'api-platform/tag-library',
+            label: 'API 标签库',
+            role: ['B00000373'],
+            element: lazyLoad(() => import('@/pages/api-platform/tag-library')),
+          },
+          {
+            path: 'api-platform/api-manage/detailsView',
+            label: 'API 管理-查看',
+            hidden: true,
+            role: ['B00000373'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage/details')),
+          },
+          {
+            path: 'api-platform/api-manage/details',
+            label: 'API 管理-编辑',
+            hidden: true,
+            role: ['B00000374'],
+            element: lazyLoad(() => import('@/pages/api-platform/api-manage/details')),
           },
         ],
       },
@@ -407,8 +461,8 @@ const nseRouteList = [
             label: '特征补齐详情',
             hidden: true,
 
-            element: lazyLoad(() =>
-              import('@/pages/feature-manage/feature-completion/detailsView')
+            element: lazyLoad(
+              () => import('@/pages/feature-manage/feature-completion/detailsView')
             ),
             role: ['feature_makeup:view', 'B00000036'],
           },
@@ -876,7 +930,7 @@ const nseRouteList = [
         key: 'data-product',
         role: ['P00000026'],
         children: [
-         
+
           {
             path: 'decision-table',
             label: '决策表管理',
@@ -1100,10 +1154,99 @@ const nseRouteList = [
                 role: ['M00000132'],
                 element: lazyLoad(() => import('@/pages/user-profile/dimension')),
               },
-            ]
-          }
+            ],
+          },
         ],
       },
+      // dataProxy 服务入口先注掉
+      // {
+      //   icon: <RobotOutlined />,
+      //   label: 'dataproxy服务',
+      //   path: 'dataproxy',
+      //   key: 'dataproxy',
+      //   role: ['M00000124'],
+
+      //   children: [
+      //     {
+      //       path: 'access/test',
+      //       label: '接入及测试',
+      //       element: lazyLoad(() => import('@/pages/dataproxy/access-test')),
+      //       role: ['M00000124'],
+      //     },
+
+      //     {
+      //       path: 'access/test/detail',
+      //       label: '接入及测试',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/dataproxy/access-test/detail')),
+      //       role: ['M00000124'],
+      //     },
+      //     {
+      //       path: 'access/test/account-info',
+      //       label: '账号信息',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/dataproxy/access-test/account-info')),
+      //       role: ['M00000124'],
+      //     },
+      //     {
+      //       path: 'access/test/security-config',
+      //       label: '安全配置',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/dataproxy/access-test/security-config')),
+      //       role: ['M00000124'],
+      //     },
+      //     {
+      //       path: 'access/test/service-test',
+      //       label: '服务测试',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/dataproxy/access-test/service-test')),
+      //       role: ['M00000124'],
+      //     },
+      //     {
+      //       path: 'access/test/cache-config',
+      //       label: '缓存配置',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/dataproxy/access-test/cache-config')),
+      //       role: ['M00000124'],
+      //     },
+
+      //     {
+      //       path: 'access/test/circuit-config',
+      //       label: '熔断配置',
+      //       hidden: true,
+      //       element: lazyLoad(() => import('@/pages/dataproxy/access-test/circuit-config')),
+      //       role: ['M00000124'],
+      //     },
+      //     {
+      //       path: 'call-quantity/query',
+      //       label: '调用量查询',
+      //       element: lazyLoad(() => import('@/pages/dataproxy/call-query')),
+      //       role: ['B00000347', 'B00000346'],
+      //     },
+      //     {
+      //       path: 'call-quantity/detail',
+      //       label: '调用量查询详情',
+      //       hidden: true,
+
+      //       element: lazyLoad(() => import('@/pages/dataproxy/call-query/detail')),
+      //       role: ['B00000347', 'B00000346'],
+      //     },
+      //     {
+      //       path: 'bill/query',
+      //       label: '计费查询',
+      //       element: lazyLoad(() => import('@/pages/dataproxy/billing-query')),
+      //       role: ['B00000347', 'B00000346'],
+      //     },
+      //     {
+      //       path: 'bill/detail',
+      //       label: '计费查询详情',
+      //       hidden: true,
+
+      //       element: lazyLoad(() => import('@/pages/dataproxy/billing-query/detail')),
+      //       role: ['B00000347', 'B00000346'],
+      //     },
+      //   ],
+      // },
       {
         icon: <InteractionOutlined />,
         label: '图配置服务',
@@ -1111,7 +1254,7 @@ const nseRouteList = [
         key: 'graph-config-service',
         role: ['P00000068'],
         children: [
-         
+
           {
             path: 'graph-config-service/definition',
             label: '图配置定义',
@@ -1158,7 +1301,7 @@ const nseRouteList = [
             role: ['M00000136'],
             element: lazyLoad(() => import('@/pages/graphConfig-log')),
           },
-         
+
         ],
       },
       {

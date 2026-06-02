@@ -20,7 +20,6 @@ import LinkButton from '@/components/LinkButton'
 import Apply from '@/components/Apply'
 import TransDomain from '@/components/TranserDomain'
 import './index.scss'
-import './index.ctc.css'
 import { runtimeStatus } from '@/utils/enum'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
@@ -376,7 +375,7 @@ function TableList(props) {
     })
     Modal.warning({
       title: '迁移结果',
-      content: <div className="wsbs wbba">{result.message}</div>,
+      content: <div className="whitespace-break-spaces break-all">{result.message}</div>,
       onOk: () => {
         if (result.code == '0') {
           reload()

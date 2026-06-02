@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
@@ -17,7 +17,7 @@
   </script>
 
   <script>
-    window.SITE_ENV = { subEnv: 'FAT17432', env: 'fws' }
+    window.SITE_ENV = { subEnv: 'FAT254', env: 'fws' }
     const { subEnv, env } = window.SITE_ENV
     const DOMAIN_MAP_DATA = {
       monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
@@ -34,6 +34,7 @@
       sim: 'http://risk.simulation.backend.fat78.qa.nt.ctripcorp.com',
       dataproxy: 'http://rsk-proxy.fat78.qa.nt.ctripcorp.com',
       graphAdmin: 'http://rsk.graph.admin.fat78.qa.nt.ctripcorp.com',
+      flowAdmin: 'http://rsk.flow.admin.fws.qa.nt.ctripcorp.com',
       default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
     }
     for (const key in DOMAIN_MAP_DATA) {
@@ -97,6 +98,7 @@
         bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
         slef: 'http://nse.risk.ctripcorp.com',
         clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+        flowAdmin: 'http://rsk.taf.admin.risk.ctripcorp.com',
         default: 'http://nseconfig.backend.risk.ctripcorp.com',
       }
     }
@@ -136,8 +138,9 @@
         justify-content: center;
         margin-top: 90px;
         font-size: 20px;
-        font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode',
-          Geneva, Verdana, sans-serif;
+        font-family:
+          'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva,
+          Verdana, sans-serif;
       }
 
       .noscript-enableJS {
@@ -170,7 +173,8 @@
         -webkit-transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
         transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
         transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-        transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
+        transition:
+          transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
           -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
         -webkit-font-feature-settings: 'tnum';
         font-feature-settings: 'tnum';
@@ -318,6 +322,14 @@
     window.__bfi = window.__bfi || []
     window.__bfi.push(['_config', 'markting', false]) //是否开启加载营销的脚本,默认为true加载营销脚本
     window.__bfi.push(['_config', 'rms', false])
+  </script>
+  <!-- <script src="/embed.js" id="gxeCEQeBJld4aKIJ" defer></script> -->
+  <script>
+    document.write(
+      '<script defer src="https://static.fws.qa.nt.ctripcorp.com/packages/risk/rsk-ai-help/*/embed.js?t=' +
+      new Date().getTime() +
+      '"><\/script>'
+    )
   </script>
   <!-- <script src="//webresource.fws.qa.nt.ctripcorp.com/ares2/risk/ubtrms/2.1.61/default/rms.js"></script> -->
 </body>

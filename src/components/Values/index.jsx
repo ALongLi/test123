@@ -13,7 +13,6 @@ import { MinusCircleOutlined, PlusOutlined, PlusCircleOutlined } from '@ant-desi
 import { getDefaultLayout, getDefaultLayoutWithOutLabel } from './service'
 
 import './index.scss'
-import './index.ctc.css'
 
 // const { Option } = Select
 const { Title } = Typography
@@ -46,7 +45,7 @@ export const Values = (props) => {
                   {...field}
                   validateTrigger={['onChange', 'onBlur']}
                   rules={[{ required: true, message: '请输入表达式！' }]}>
-                  <Input className="w90b"></Input>
+                  <Input className="w90%"></Input>
                 </Form.Item>
 
                 <PlusCircleOutlined

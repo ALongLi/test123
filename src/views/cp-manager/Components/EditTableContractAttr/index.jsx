@@ -12,7 +12,6 @@ import { getEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 // import { useSetState } from 'ahooks'
 import './index.scss'
-import './index.ctc.css'
 
 const EditTable = (props) => {
   const {
@@ -33,7 +32,7 @@ const EditTable = (props) => {
 
   const columns2 = [
     {
-      title:'属性英文名',
+      title: '属性英文名',
       dataIndex: 'attributeCode',
       width: 200,
       fixed: 'left',
@@ -90,7 +89,7 @@ const EditTable = (props) => {
       title: title,
       dataIndex: dataIndex,
       render: (_, row) => {
-        return row[dataIndex] == true ? <span className='fwb'>true</span> : <span>false</span>
+        return row[dataIndex] == true ? <span className="font-bold">true</span> : <span>false</span>
       },
       // render: (_, row) => {
       //   return <Switch disabled={true} checked={row?.[dataIndex]} key={dataIndex}></Switch>
@@ -116,7 +115,7 @@ const EditTable = (props) => {
             编辑
           </a>,
         ]
-      }
+      },
     })
   }
   //全选
@@ -184,8 +183,7 @@ const EditTable = (props) => {
             actionRender: (row, config, defaultDom) => {
               return [defaultDom.cancel]
             },
-          } 
-          }
+          }}
           rowClassName={(record) => {
             if (record.nodeType === 'CATEGORY') {
               return 'gategory-row'
@@ -194,7 +192,6 @@ const EditTable = (props) => {
             }
           }}
           pagination={false}
-          
         />
       </Card>
     </div>

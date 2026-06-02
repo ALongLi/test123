@@ -37,11 +37,11 @@ import {
   Input,
   message,
   Modal,
-  notification,
   Row,
   Select,
   Space,
   Table,
+  Tabs,
   Tooltip,
   TreeSelect,
 } from 'antd'
@@ -50,6 +50,7 @@ import { connect } from 'react-redux'
 import './index.scss'
 import { isCanOption } from '@/utils/member'
 import { showCompileFailWithAI } from '@/utils/aiAnalyze'
+import AttributeValidationConfig from '@/views/cp-manager/Components/AttributeValidationConfig'
 // import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
 const FormItem = Form.Item
 const { Panel } = Collapse
@@ -276,7 +277,7 @@ const Details = (props) => {
 
   // 模糊查询属性字典 --end
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
@@ -352,11 +353,11 @@ const Details = (props) => {
           },
         })
       } else {
-        notification['error']({
-          message: '保存失败!!!',
-          description: res.message,
-          duration: 5,
-          key: 'error',
+        showCompileFailWithAI({
+          errMsg: res.message,
+          req: { ...scriptInfo, scriptBody: values.valueScript, valueType: values.attributeDataType || scriptInfo.valueType },
+          canUseAIChat,
+          title: '保存失败',
         })
       }
     } finally {
@@ -756,32 +757,62 @@ const Details = (props) => {
                   const attributeDataType = getFieldValue('attributeDataType')
 
                   return (
-                    <FormItem
-                      label=""
-                      name="valueScript"
-                      {...formItemLayout2}
-                      rules={[{ required: true, message: '请输入脚本信息' }]}>
-                      <CodeEditor
-                        side={{
-                          dataSource: dataSource,
-                          width: 404,
-                          showTags: [true, true, false, true, false],
-                        }}
-                        onCompile={onCompile}
-                        onTest={onTest}
-                        historyType="STANDARD_ATTRIBUTE"
-                        originalScript={details?.valueScript}
-                        ruleNo={details?.code}
-                        configName={attributeCode}
-                        configDesc={attributeName}
-                        configRemark={remark}
-                        eventPoint={epNo}
-                        configDataType={attributeDataType}
-                        needDSLConvert={needDSLConvert}
-                        onDSLConvertChange={setNeedDSLConvert}
-                        onGetCompileParams={onGetCompileParams}
+                    <>
+                      <Tabs
+                        type="card"
+                        size="small"
+                        items={[
+                          {
+                            key: '1',
+                            label: '脚本信息',
+                            children: (
+                              <FormItem
+                                label=""
+                                name="valueScript"
+                                {...formItemLayout2}
+                                rules={[{ required: true, message: '请输入脚本信息' }]}>
+                                <CodeEditor
+                                  side={{
+                                    dataSource: dataSource,
+                                    width: 404,
+                                    showTags: [true, true, false, true, false],
+                                  }}
+                                  onCompile={onCompile}
+                                  onTest={onTest}
+                                  historyType="STANDARD_ATTRIBUTE"
+                                  originalScript={details?.valueScript}
+                                  ruleNo={details?.code}
+                                  configName={attributeCode}
+                                  configDesc={attributeName}
+                                  configRemark={remark}
+                                  eventPoint={epNo}
+                                  configDataType={attributeDataType}
+                                  needDSLConvert={needDSLConvert}
+                                  onDSLConvertChange={setNeedDSLConvert}
+                                  onGetCompileParams={onGetCompileParams}
+                                />
+                              </FormItem>
+                            ),
+                          },
+                          {
+                            key: '2',
+                            label: '属性校验',
+                            children: (
+                              <FormItem
+                                label=""
+                                name="validatorConfigList"
+                                {...formItemLayout2}>
+                                <AttributeValidationConfig
+                                  readOnly={false}
+                                  epNo={epNo}
+                                  validateType="REQUEST"
+                                />
+                              </FormItem>
+                            ),
+                          },
+                        ]}
                       />
-                    </FormItem>
+                    </>
                   )
                 }}
               </FormItem>
@@ -801,7 +832,7 @@ const Details = (props) => {
               // min={1}
               copyIconProps={false}
               deleteIconProps={false}
-            // deleteIconProps={{tooltipText: '删除' }}
+              // deleteIconProps={{tooltipText: '删除' }}
             >
               {(f, index, action) => {
                 console.log('详情回显', f, index, action)
@@ -855,33 +886,64 @@ const Details = (props) => {
                             const attributeName = formInstance.getFieldValue('attributeName')
                             const remark = formInstance.getFieldValue('remark')
                             const epNo = formInstance.getFieldValue('epNo')
-                            const attributeDataType = formInstance.getFieldValue('attributeDataType')
+                            const attributeDataType =
+                              formInstance.getFieldValue('attributeDataType')
 
                             return (
-                              <FormItem name={[f.name, 'valueScript']}>
-                                <CodeEditor
-                                  side={{
-                                    dataSource: dataSource,
-                                    width: 404,
-                                    showTags: [true, true, false, true, false],
-                                  }}
-                                  style={{ width: '100%' }}
-                                  onCompile={onCompile}
-                                  onTest={onTest}
-                                  historyType="STANDARD_ATTRIBUTE"
-                                  sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
-                                  originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
-                                  ruleNo={details?.code}
-                                  configName={attributeCode}
-                                  configDesc={attributeName}
-                                  configRemark={remark}
-                                  eventPoint={epNo}
-                                  configDataType={attributeDataType}
-                                  needDSLConvert={needDSLConvert}
-                                  onDSLConvertChange={setNeedDSLConvert}
-                                  onGetCompileParams={onGetCompileParams}
-                                />
-                              </FormItem>
+                              <Tabs
+                                type="card"
+                                size="small"
+                                items={[
+                                  {
+                                    key: '1',
+                                    label: '脚本信息',
+                                    children: (
+                                      <FormItem name={[f.name, 'valueScript']}>
+                                        <CodeEditor
+                                          side={{
+                                            dataSource: dataSource,
+                                            width: 404,
+                                            showTags: [true, true, false, true, false],
+                                          }}
+                                          style={{ width: '100%' }}
+                                          onCompile={onCompile}
+                                          onTest={onTest}
+                                          historyType="STANDARD_ATTRIBUTE"
+                                          sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
+                                          originalScript={
+                                            details?.scenesGroupConfigures?.[index]?.valueScript
+                                          }
+                                          ruleNo={details?.code}
+                                          configName={attributeCode}
+                                          configDesc={attributeName}
+                                          configRemark={remark}
+                                          eventPoint={epNo}
+                                          configDataType={attributeDataType}
+                                          needDSLConvert={needDSLConvert}
+                                          onDSLConvertChange={setNeedDSLConvert}
+                                          onGetCompileParams={onGetCompileParams}
+                                        />
+                                      </FormItem>
+                                    ),
+                                  },
+                                  {
+                                    key: '2',
+                                    label: '属性校验',
+                                    children: (
+                                      <FormItem
+                                        label=""
+                                        name={[f.name, 'validatorConfigList']}
+                                        {...formItemLayout2}>
+                                        <AttributeValidationConfig
+                                          readOnly={false}
+                                          epNo={epNo}
+                                          validateType="REQUEST"
+                                        />
+                                      </FormItem>
+                                    ),
+                                  },
+                                ]}
+                              />
                             )
                           }}
                         </FormItem>
@@ -913,7 +975,9 @@ const Details = (props) => {
             <Button type="primary" htmlType="submit" loading={saveLoading}>
               保存
             </Button>
-            <Button onClick={holdSubmit} loading={saveLoading}>暂存</Button>
+            <Button onClick={holdSubmit} loading={saveLoading}>
+              暂存
+            </Button>
             <Button
               onClick={() => {
                 goto(gotoUrl)

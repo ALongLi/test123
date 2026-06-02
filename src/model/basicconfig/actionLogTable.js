@@ -6,7 +6,6 @@
  * @Description: 迁移到京东云部署
  */
 // import { Space, Button, AutoComplete } from 'antd'
-import './actionLogTable.ctc.css'
 // import { getEnv } from '@/utils'
 // import { getFetchUrl } from '@/config'
 

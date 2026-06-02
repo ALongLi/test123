@@ -5,7 +5,7 @@ import { getDetailByEpNo, view } from '@/services/event-query'
 import { getFatEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
-import { Button, Card, Empty, Table, Tabs, Tag, Typography, Spin } from 'antd'
+import { Alert, Button, Card, Empty, Table, Tabs, Tag, Typography, Spin } from 'antd'
 import { useEffect, useState } from 'react'
 import ReactJson from 'react-json-view'
 import Attribute from './components/Attributes'
@@ -35,26 +35,32 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   }
 
   // risklabel默认actionKey设置为7
-  const { eventId, actionKey = rsk_tenant_id === 'risklabel' ? '7' : '1', simId } = query || {}
+  const { eventId, actionKey = rsk_tenant_id === 'risklabel' ? '7' : '1' } = query || {}
 
   const oldLink = `http://configs.infosec.ctripcorp.com/event/${eventId}`
+
+  const [notice, setNotice] = useState({})
 
   const [tabKey, setTabKey] = useState(actionKey)
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [showChat, setShowChat] = useState(false)
+  const [contractValidationTab, setContractValidationTab] = useState('request')
 
   //日志大文件上限
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
   const userInfo = useSelector((state) => state.common?.userInfo)
 
   const [detailFetchDone, setDetailFetchDone] = useState(false)
+  const detailExpired = detailFetchDone && !details?.riskFact
+  const detailRetentionDays =
+    details?.detailStorageDays || details?.retainDays || details?.eventDetailRetainDays || '--'
 
   useAsyncEffect(async () => {
     try {
       // qconfig请求日志折叠的上限
-      const { code: limitCode, data: limitData } = await getQConfig('logLimit')
+      const { data: limitData } = await getQConfig('logLimit')
       setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
 
       const { eventId } = query || {}
@@ -63,12 +69,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       const { body } = await view(eventId)
       if (body?.riskFact) {
         body.riskFact.finalResult = JSON.stringify(body.riskFact.finalResult)
-        body.riskFact.finalResultGroupByScene = JSON.stringify(body.riskFact.finalResultGroupByScene)
+        body.riskFact.finalResultGroupByScene = JSON.stringify(
+          body.riskFact.finalResultGroupByScene
+        )
         body.riskFact.finalResult4Async = JSON.stringify(body.riskFact.finalResult4Async)
         body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
           body.riskFact.finalResultGroupByScene4Async
         )
       }
+      body.riskFact = body.riskFact || {}
       body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
         (a, b) => b.indicators.length - a.indicators.length
       )
@@ -125,8 +134,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return data
   }
 
-  const [loading,setLoading] = useState(true); //接入请求的loading
-  const [requestInfo, setRequestInfo] = useState({});
+  const [loading, setLoading] = useState(true) //接入请求的loading
+  const [requestInfo, setRequestInfo] = useState({})
 
   // 监听details的变化,数据加载完成后更新状态
   useEffect(() => {
@@ -163,6 +172,63 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
 
     return data
+  }
+
+  const renderValidationSection = (title, list, type) => {
+    const sectionData = list || []
+    return (
+      <Card title={title} variant="borderless" style={{ marginBottom: '20px' }}>
+        {sectionData.length > 0 ? (
+          sectionData.map((contract, contractIndex) => (
+            <Card
+              key={`${type}-${contractIndex}`}
+              title={`${contract.scene || '-'}`}
+              size="small"
+              style={{ marginBottom: '16px' }}
+              type="inner">
+              <Table
+                dataSource={contract.itemResults || []}
+                pagination={false}
+                rowKey={(record, index) => `${contract.scene}-${type}-${index}`}
+                size="small"
+                columns={[
+                  {
+                    title: '字段路径',
+                    dataIndex: 'path',
+                    width: '40%',
+                    sorter: (a, b) => (a?.path || '').localeCompare(b?.path || ''),
+                    render: (text) => <span style={{ fontFamily: 'monospace' }}>{text}</span>,
+                  },
+                  {
+                    title: '校验结果',
+                    dataIndex: 'result',
+                    width: '20%',
+                    sorter: (a, b) => {
+                      if (a.result === b.result) {
+                        return (a?.path || '').localeCompare(b?.path || '')
+                      }
+                      return a.result ? 1 : -1
+                    },
+                    defaultSortOrder: 'ascend',
+                    render: (result) => (
+                      <Tag color={result ? 'green' : 'red'}>{result ? '通过' : '拒绝'}</Tag>
+                    ),
+                  },
+                  {
+                    title: '错误描述',
+                    dataIndex: 'errorMessage',
+                    width: '40%',
+                    render: (text) => text || '-',
+                  },
+                ]}
+              />
+            </Card>
+          ))
+        ) : (
+          <Empty description={`暂无${title}数据`} />
+        )}
+      </Card>
+    )
   }
 
   const items = [
@@ -256,9 +322,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                           title: '指标值',
                           dataIndex: 'value',
                           width: '35%',
-                          render: (text) => {
-                            return text ? text.toString() : ''
-                          },
+                          render: (text) => text?.toString(),
+
                         },
                         {
                           title: '是否为默认值',
@@ -336,16 +401,26 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {tabKey == 7 && (
-            <SynclogDetails
-              attributeAndFeature={{
-                ...details?.riskFact?.attributes,
-                ...details?.riskFact?.features,
-              }}
-              requestReceive={details?.riskFact?.requestReceive}
-              roles={roles}
-              collapseLimit={logContentCollapseLimit}
-              showChat={showChat}
-            />
+            <>
+              {notice.eventNotice && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 12 }}
+                  message={notice.eventNotice}
+                />
+              )}
+              <SynclogDetails
+                attributeAndFeature={{
+                  ...details?.riskFact?.attributes,
+                  ...details?.riskFact?.features,
+                }}
+                requestReceive={details?.riskFact?.requestReceive}
+                roles={roles}
+                collapseLimit={logContentCollapseLimit}
+                showChat={showChat}
+              />
+            </>
           )}
         </>
       ),
@@ -358,16 +433,26 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {tabKey == 8 && (
-            <AsynclogDetails
-              attributeAndFeature={{
-                ...details?.riskFact?.attributes,
-                ...details?.riskFact?.features,
-              }}
-              requestReceive={details?.riskFact?.requestReceive}
-              roles={roles}
-              collapseLimit={logContentCollapseLimit}
-              showChat={showChat}
-            />
+            <>
+              {notice.eventNotice && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 12 }}
+                  message={notice.eventNotice}
+                />
+              )}
+              <AsynclogDetails
+                attributeAndFeature={{
+                  ...details?.riskFact?.attributes,
+                  ...details?.riskFact?.features,
+                }}
+                requestReceive={details?.riskFact?.requestReceive}
+                roles={roles}
+                collapseLimit={logContentCollapseLimit}
+                showChat={showChat}
+              />
+            </>
           )}
         </>
       ),
@@ -379,109 +464,39 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
       children: (
         <>
-          {/* 请求校验 */}
-          <Card title="请求校验" variant="borderless" style={{ marginBottom: '20px' }}>
-            {details?.riskFact?.contractValidationResults?.request?.length > 0 ? (
-              details.riskFact.contractValidationResults.request.map((contract, contractIndex) => (
-                <Card
-                  key={contractIndex}
-                  title={`${contract.scene}`}
-                  size="small"
-                  style={{ marginBottom: '16px' }}
-                  type="inner">
-                  <Table
-                    dataSource={contract.itemResults || []}
-                    pagination={false}
-                    rowKey={(record, index) => `${contract.scene}-request-${index}`}
-                    size="small"
-                    columns={[
-                      {
-                        title: '字段路径',
-                        dataIndex: 'path',
-                        width: '40%',
-                        sorter: (a, b) => a.path.localeCompare(b.path),
-                        render: (text) => <span style={{ fontFamily: 'monospace' }}>{text}</span>,
-                      },
-                      {
-                        title: '校验结果',
-                        dataIndex: 'result',
-                        width: '20%',
-                        sorter: (a, b) => {
-                          // false排在true前面（错误在前）
-                          if (a.result === b.result) return a?.path?.localeCompare(b?.path)
-                          return a.result ? 1 : -1
-                        },
-                        defaultSortOrder: 'ascend',
-                        render: (result) => (
-                          <Tag color={result ? 'green' : 'red'}>{result ? '通过' : '拒绝'}</Tag>
-                        ),
-                      },
-                      {
-                        title: '错误描述',
-                        dataIndex: 'errorMessage',
-                        width: '40%',
-                        render: (text) => text || '-',
-                      },
-                    ]}
-                  />
-                </Card>
-              ))
-            ) : (
-              <Empty description="暂无请求校验数据" />
-            )}
-          </Card>
-
-          {/* 结果校验 */}
-          <Card title="结果校验" variant="borderless">
-            {details?.riskFact?.contractValidationResults?.result?.length > 0 ? (
-              details.riskFact.contractValidationResults.result.map((contract, contractIndex) => (
-                <Card
-                  key={contractIndex}
-                  title={`${contract.scene}`}
-                  size="small"
-                  style={{ marginBottom: '16px' }}
-                  type="inner">
-                  <Table
-                    dataSource={contract.itemResults || []}
-                    pagination={false}
-                    rowKey={(record, index) => `${contract.scene}-result-${index}`}
-                    size="small"
-                    columns={[
-                      {
-                        title: '字段路径',
-                        dataIndex: 'path',
-                        width: '40%',
-                        sorter: (a, b) => a.path.localeCompare(b.path),
-                        render: (text) => <span style={{ fontFamily: 'monospace' }}>{text}</span>,
-                      },
-                      {
-                        title: '校验结果',
-                        dataIndex: 'result',
-                        width: '20%',
-                        sorter: (a, b) => {
-                          // false排在true前面（错误在前）
-                          if (a.result === b.result) return a.path.localeCompare(b.path)
-                          return a.result ? 1 : -1
-                        },
-                        defaultSortOrder: 'ascend',
-                        render: (result) => (
-                          <Tag color={result ? 'green' : 'red'}>{result ? '通过' : '拒绝'}</Tag>
-                        ),
-                      },
-                      {
-                        title: '错误描述',
-                        dataIndex: 'errorMessage',
-                        width: '40%',
-                        render: (text) => text || '-',
-                      },
-                    ]}
-                  />
-                </Card>
-              ))
-            ) : (
-              <Empty description="暂无结果校验数据" />
-            )}
-          </Card>
+          <Tabs
+            activeKey={contractValidationTab}
+            onChange={setContractValidationTab}
+            items={[
+              {
+                key: 'request',
+                label: '入参校验',
+                children: renderValidationSection(
+                  '入参校验',
+                  details?.riskFact?.contractValidationResults?.request,
+                  'request'
+                ),
+              },
+              {
+                key: 'result',
+                label: '出参校验',
+                children: renderValidationSection(
+                  '出参校验',
+                  details?.riskFact?.contractValidationResults?.result,
+                  'result'
+                ),
+              },
+              {
+                key: 'attribute',
+                label: '属性校验',
+                children: renderValidationSection(
+                  '属性校验',
+                  details?.riskFact?.contractValidationResults?.attribute,
+                  'attribute'
+                ),
+              },
+            ]}
+          />
         </>
       ),
     },
@@ -490,7 +505,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           label: '数据分析助手',
           key: 'dataAssistant',
           destroyInactiveTabPane: false,
-          children: <DataAssistant eventId={eventId} />,
+          children: <DataAssistant eventId={eventId} tabKey={tabKey} />,
         }
       : null,
   ].filter(Boolean)
@@ -512,6 +527,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       }
     }
     isAllow()
+  }, [])
+
+  useAsyncEffect(async () => {
+    const { code, data } = await getQConfig('notice')
+
+    setNotice(data)
   }, [])
 
   return (
@@ -607,6 +628,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </div>
         </h3>
         <div className="con-bg event-detail">
+          {detailExpired && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 12 }}
+              message={`当前事件详情存储时长为 ${detailRetentionDays} 天，已过期`}
+            />
+          )}
           <Tabs
             defaultActiveKey={actionKey}
             onChange={callback}

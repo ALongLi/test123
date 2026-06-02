@@ -1,6 +1,11 @@
-import { message } from 'antd';
+import { message } from 'antd'
 import * as clogging from '@/utils/clogging'
 
+/**
+ * 转换表达式为字符串
+ * @param {Object} value { expr: ..., conditions: ... }
+ * @returns {string} 转换后的字符串
+ */
 export function convertExpressionToStr(value) {
   if (!value) {
     return `{"expr":"","conditions":[]}`
@@ -19,7 +24,7 @@ export function convertExpressionToStr(value) {
   return JSON.stringify(obj)
 }
 export function convertExpressionToStrEmpty(value) {
-  if (!value || !value?.expr  || value?.conditions?.length == 0 ) {
+  if (!value || !value?.expr || value?.conditions?.length == 0) {
     return '{}'
   }
   let obj = {
@@ -70,9 +75,9 @@ export function convertStrToExpression(str) {
     obj = JSON.parse(str)
   } catch (error) {
     clogging.custom({
-      type: "error",
-      title: "工具expression.convertStrToExpression出错",
-      message: error.message
+      type: 'error',
+      title: '工具expression.convertStrToExpression出错',
+      message: error.message,
     })
     console.log(`error:'${str}!!!${error}`)
     obj = { expr: '', conditions: [] }
@@ -125,22 +130,22 @@ export const formatAndOrLeft = (data = []) => {
   let list = [],
     map = {}
   const children = data.map((item) => {
-    let { value, label,dataType } = item
-    dataType=item?.dataType?.toLowerCase()
+    let { value, label, dataType } = item
+    dataType = item?.dataType?.toLowerCase()
     const elem = {
-      children:[],
+      children: [],
       dataType,
       desc: null,
       ruleType: 'ATTRIBUTE',
       shared: false,
       title: `${label}(${dataType})`,
-      value:`attr-${value}`,
+      value: `attr-${value}`,
       type: 'node',
     }
-    map[`attr-${value}`]={
+    map[`attr-${value}`] = {
       dataType,
       desc: null,
-      name:label,
+      name: label,
       ruleType: 'ATTRIBUTE',
       shared: false,
       title: `${label}(${dataType})`,
@@ -159,7 +164,7 @@ export const formatAndOrLeft = (data = []) => {
     shared: false,
     title: '属性',
     type: 'root',
-    value:"prop",
+    value: 'prop',
     children,
   })
   return {
@@ -168,38 +173,38 @@ export const formatAndOrLeft = (data = []) => {
   }
 }
 // 复制方法
-export  const  handleCopyInfo = (text,permission) => {
-  if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(text) //https下才能用
-    .then(() => {
-      message.destroy()
-      if(permission == 'permission'){
-        message.success('权限申请链接复制成功，请粘贴给申请人员使用');
-      }else{
-        message.success('复制成功');
-      }
-     
-    })
-    .catch((error) => {
-      clogging.custom({
-        type: "error",
-        title: "工具expression.handleCopyInfo出错",
-        message: error.message
+export const handleCopyInfo = (text, permission) => {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard
+      .writeText(text) //https下才能用
+      .then(() => {
+        message.destroy()
+        if (permission == 'permission') {
+          message.success('权限申请链接复制成功，请粘贴给申请人员使用')
+        } else {
+          message.success('复制成功')
+        }
       })
-      message.error('复制失败', error);
-    });
-  }else{
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand('copy');
-    document.body.removeChild(textarea);
+      .catch((error) => {
+        clogging.custom({
+          type: 'error',
+          title: '工具expression.handleCopyInfo出错',
+          message: error.message,
+        })
+        message.error('复制失败', error)
+      })
+  } else {
+    const textarea = document.createElement('textarea')
+    textarea.value = text
+    document.body.appendChild(textarea)
+    textarea.select()
+    document.execCommand('copy')
+    document.body.removeChild(textarea)
     message.destroy()
-    if(permission == 'permission'){
-      message.success('权限申请链接复制成功，请粘贴给申请人员使用');
-    }else{
-      message.success('复制成功');
+    if (permission == 'permission') {
+      message.success('权限申请链接复制成功，请粘贴给申请人员使用')
+    } else {
+      message.success('复制成功')
     }
-  }   
+  }
 }

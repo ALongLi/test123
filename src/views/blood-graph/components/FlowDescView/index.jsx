@@ -1,6 +1,6 @@
 import './index.scss'
 import { Tooltip } from 'antd'
-import './index.ctc.css'
+// import './index.ctc.css'
 const FlowDescView = ({
   relatedTypes,
   typeEnumRef,
@@ -9,9 +9,9 @@ const FlowDescView = ({
   hideTypeItem,
 }) => {
   return (
-    <div className="df aic">
+    <div className="flex items-center">
       <div>节点类型：</div>
-      <div className="df aic" style={{ flexWrap: 'wrap', maxWidth: '70vw' }}>
+      <div className="flex items-center" style={{ flexWrap: 'wrap', maxWidth: '70vw' }}>
         {Object.keys(relatedTypes).map((item) => {
           return (
             <Tooltip title="单击高亮同类节点，双击启/禁用同类节点" color="blue" key={item}>

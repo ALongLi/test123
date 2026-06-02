@@ -629,7 +629,7 @@ function Index({ roles, tenantDomain }) {
     Boolean
   ) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (urlState?.eventPoint) {
         const res = await getDetailByEpNo(urlState?.eventPoint)
         if (res.code == '0') {
@@ -736,10 +736,6 @@ function Index({ roles, tenantDomain }) {
           rowKey="code"
           actionRef={actionRef}
           formRef={formRef}
-          columnsState={{
-            persistenceKey: 'event2Table',
-            persistenceType: 'localStorage'
-          }}
           form={{
             ignoreRules: false,
             onValuesChange: (changedValues) => {

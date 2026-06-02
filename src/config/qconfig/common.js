@@ -39,6 +39,7 @@ export const common = {
     'RISK_LABEL',
     'RISK_LEVEL',
     'EXPERIMENT_CONFIG',
+    'CONTRACT_FLOW_SELECTOR',
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -91,6 +92,7 @@ export const common = {
     RISK_LABEL: 'cp-manager/risk-label/detailsView',
     RISK_LEVEL: 'strategy-manage/decision-point/detailsView',
     EXPERIMENT_CONFIG: 'experiment/detailsView',
+    CONTRACT_FLOW_SELECTOR: 'cp-manager/sub-contract-condition/detailsView',
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -146,6 +148,7 @@ export const common = {
     RISK_LABEL: 'cp-manager/risk-label/detailsView',
     RISK_LEVEL: 'strategy-manage/decision-point/detailsView',
     EXPERIMENT_CONFIG: 'experiment/detailsView',
+    CONTRACT_FLOW_SELECTOR: 'cp-manager/sub-contract-condition/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=

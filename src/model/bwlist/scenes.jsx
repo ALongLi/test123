@@ -1,5 +1,4 @@
 import { Space, Button } from 'antd'
-import './scenes.ctc.css'
 export const scenesColumns = (rule) => {
   const list = [
     {
@@ -14,7 +13,9 @@ export const scenesColumns = (rule) => {
       width: 200,
       render: (listNos) => {
         if (listNos.length < 1) return <></>
-        return <span className="wbba wsbs maw200">{listNos.join(' , ')}</span>
+        return (
+          <span className="break-all whitespace-break-spaces max-w200">{listNos.join(' , ')}</span>
+        )
       },
     },
     {
@@ -27,7 +28,9 @@ export const scenesColumns = (rule) => {
       title: '场景描述',
       dataIndex: 'scenesDesc',
       width: 200,
-      render: (record) => <span className="wbba wsbs maw200">{record}</span>,
+      render: (record) => (
+        <span className="break-all whitespace-break-spaces max-w200">{record}</span>
+      ),
     },
     {
       title: '在线状态',
@@ -41,7 +44,7 @@ export const scenesColumns = (rule) => {
       width: 200,
       render: (newQueryDimension) => {
         const text = newQueryDimension.length > 0 ? newQueryDimension.join('，') : ''
-        return <span className="wbba wsbs maw200">{text}</span>
+        return <span className="break-all whitespace-break-spaces max-w200">{text}</span>
       },
     },
     {

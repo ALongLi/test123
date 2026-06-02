@@ -15,7 +15,6 @@ import { ModalView, ConfirmView, WarningView, ProTableView } from '@/components/
 import { bizListColumns } from '@/model/basicconfig/bizTable'
 
 import './biz.scss'
-import './biz.ctc.css'
 import { isCanOption } from '@/components/AuthWrapper'
 
 const { TextArea } = Input
@@ -202,26 +201,26 @@ export default class Biz extends MyBasePage {
     if (modalViewType === 'add') {
       childElem = (
         <ModalView title={'业务线添加'} width={'40%'} ref={this.MyModalRef} onOk={this.onCreate}>
-          <div className="df mb20 aic">
-            <div className="fwb w20b fs15">业务线名称：</div>
+          <div className="flex mb-20px items-center items-center">
+            <div className="font-bold w-20%  font-size-15 ">业务线名称：</div>
             <Input
-              className="w78b"
+              className="w-78%"
               onChange={(e) => this.onSaveBizParamChange(e.target.value, 'bizName')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w20b fs15">业务线数字编号：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w-20%  font-size-15 ">业务线数字编号：</div>
             <Input
-              className="w78b"
+              className="w-78%"
               onChange={(e) => this.onSaveBizParamChange(e.target.value, 'bizNo')}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w20b fs15">备注：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w-20%  font-size-15 ">备注：</div>
             <TextArea
-              className="w78b"
+              className="w-78%"
               onChange={(e) => this.onSaveBizParamChange(e.target.value, 'memo')}
             />
           </div>
@@ -230,23 +229,23 @@ export default class Biz extends MyBasePage {
     } else if (modalViewType === 'edit') {
       childElem = (
         <ModalView title={'业务线修改'} width={'40%'} ref={this.MyModalRef} onOk={this.onCreate}>
-          <div className="df mb20 aic">
-            <div className="fwb w20b fs15">业务线名称：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w-20%  font-size-15 ">业务线名称：</div>
             <Input
-              className="w78b"
+              className="w-78%"
               onChange={(e) => this.onSaveBizParamChange(e.target.value, 'bizName')}
               defaultValue={this.saveBizParam.bizName}
             />
-            <span className="ml5 cFF0000">*</span>
+            <span className="ml5 c-#FF0000">*</span>
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w20b fs15">业务线数字编号：</div>
-            <Input className="w78b" defaultValue={this.saveBizParam.bizNo} disabled />
+          <div className="flex mb20 items-center">
+            <div className="font-bold w-20%  font-size-15 ">业务线数字编号：</div>
+            <Input className="w-78%" defaultValue={this.saveBizParam.bizNo} disabled />
           </div>
-          <div className="df mb20 aic">
-            <div className="fwb w20b fs15">备注：</div>
+          <div className="flex mb20 items-center">
+            <div className="font-bold w-20%  font-size-15 ">备注：</div>
             <TextArea
-              className="w78b"
+              className="w-78%"
               onChange={(e) => this.onSaveBizParamChange(e.target.value, 'memo')}
               defaultValue={this.saveBizParam.memo}
             />
@@ -263,9 +262,9 @@ export default class Biz extends MyBasePage {
     return (
       <div>
         {/* <span className="c697882 fs22 mb20">业务线管理</span> */}
-        <div className="p24 bgcfff search">
-          <div className="df jcsb title">
-            <div className="fs16 fwb">
+        <div className="p24 bg-#fff search">
+          <div className="flex justify-between title">
+            <div className="font-size-16 font-bold">
               <SettingOutlined /> 业务线管理
             </div>
           </div>

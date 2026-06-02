@@ -1,6 +1,5 @@
 import { Space, Button } from 'antd'
 import AuthWrapper from '@/components/AuthWrapper'
-import './table.ctc.css'
 import { isTeant } from '@/utils/index'
 //export const shoppingList = (req, anyRule) => {
 const columns = [
@@ -23,7 +22,7 @@ const columns = [
     render: (epNosDesc) => {
       //epNos=['fasdfasdfsdaf','rqwerqwerqwe']
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   {
@@ -39,7 +38,7 @@ const columns = [
     dataIndex: 'comment',
     width: 300,
     render: (comment) => {
-      return <span className="wsbs wbba">{comment}</span>
+      return <span className="whitespace-break-spaces break-all">{comment}</span>
     },
   },
   {
@@ -101,7 +100,7 @@ const columnsNSE = [
     render: (epNosDesc) => {
       //epNos=['fasdfasdfsdaf','rqwerqwerqwe']
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
     hideInTable: isTeant,
   },
@@ -120,7 +119,7 @@ const columnsNSE = [
     dataIndex: 'comment',
     width: 300,
     render: (comment) => {
-      return <span className="wsbs wbba">{comment}</span>
+      return <span className="whitespace-break-spaces break-all">{comment}</span>
     },
   },
   {
@@ -187,10 +186,10 @@ const oldPublishColumns = [
     render: (epNosDesc) => {
       // //epNos=['fasdfasdfsdaf','rqwerqwerqwe']
       //   const text=epNosDesc.props && epNos.props.text &&  epNos.props.text.length>0 && epNos.props.text.join('\n\r')
-      // //return <span className="wspre">{text}</span>
+      // //return <span className="whitespace-pre">{text}</span>
       // return <>{text}</>
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
-      return <span className="wbba wsbs">{text}</span>
+      return <span className="break-all whitespace-break-spaces">{text}</span>
     },
   },
   {
@@ -209,7 +208,7 @@ const oldPublishColumns = [
     title: '变更描述',
     dataIndex: 'comment',
     render: (comment) => {
-      return <span className="dib w100">{comment}</span>
+      return <span className="inline-block w100">{comment}</span>
     },
   },
   {
@@ -244,10 +243,10 @@ const nsePublishColumns = [
     render: (epNosDesc) => {
       // //epNos=['fasdfasdfsdaf','rqwerqwerqwe']
       //   const text=epNosDesc.props && epNos.props.text &&  epNos.props.text.length>0 && epNos.props.text.join('\n\r')
-      // //return <span className="wspre">{text}</span>
+      // //return <span className="whitespace-pre">{text}</span>
       // return <>{text}</>
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
-      return <span className="wbba wsbs">{text}</span>
+      return <span className="break-all whitespace-break-spaces">{text}</span>
     },
     hideInTable: isTeant,
   },
@@ -269,7 +268,7 @@ const nsePublishColumns = [
     title: '变更描述',
     dataIndex: 'comment',
     render: (comment) => {
-      return <span className="dib w100">{comment}</span>
+      return <span className="inline-block w100">{comment}</span>
     },
   },
   {
@@ -291,7 +290,7 @@ const detailForCart = [
     title: '规则类型',
     dataIndex: 'ruleCartType',
     render: (text) => {
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   {
@@ -320,7 +319,7 @@ const nseDetailForCart = [
     title: '类型',
     dataIndex: 'ruleCartTypeDesc',
     render: (text) => {
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   {

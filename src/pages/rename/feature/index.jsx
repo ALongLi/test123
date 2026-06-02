@@ -1,27 +1,25 @@
 import ProTable from '@ant-design/pro-table'
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, Modal, message, Popconfirm, Space, Tag } from 'antd'
-const { confirm } = Modal;
+const { confirm } = Modal
 import React, { useRef, useState, useCallback } from 'react'
 import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
-import { getFieldStatus, getFieldEvents, fieldList,batchCancel } from '@/services/rename'
+import { getFieldStatus, getFieldEvents, fieldList, batchCancel } from '@/services/rename'
 import { isCanOption } from '@/utils/member'
 import { convertListToMap } from '@/utils/common'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { MyHocPage } from '@/components/BasePage'
-import './index.ctc.css'
 import './index.scss'
 
 function TableList(props) {
-  const {goto,roles}=props
+  const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPoint = useSelector(({ common }) => common?.eventPoint)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [fieldStatus,setFieldStatus]=useState({})
-  
+  const [fieldStatus, setFieldStatus] = useState({})
 
   const initColumns = [
     {
@@ -33,28 +31,28 @@ function TableList(props) {
       dataIndex: 'oldName',
       width: 200,
       render: (val, record) => {
-        const name = val.replaceAll(',','\r\n')
-        return <span className='wsbs'>{ name}</span>
-      }
+        const name = val.replaceAll(',', '\r\n')
+        return <span className="whitespace-break-spaces">{name}</span>
+      },
     },
     {
       title: '新特征名',
       dataIndex: 'newName',
       width: 200,
       render: (val, record) => {
-        const name = val.replaceAll(',','\r\n')
-        return <span className='wsbs'>{ name}</span>
-      }
+        const name = val.replaceAll(',', '\r\n')
+        return <span className="whitespace-break-spaces">{name}</span>
+      },
     },
     {
       title: '规则描述',
       dataIndex: 'ruleDesc',
-      hideInSearch:true
+      hideInSearch: true,
     },
     {
       title: '风险域',
       dataIndex: 'riskDomains',
-      hideInSearch:true
+      hideInSearch: true,
     },
     {
       title: '创建人',
@@ -63,7 +61,7 @@ function TableList(props) {
     {
       title: '创建时间',
       dataIndex: 'createAt',
-      hideInSearch:true
+      hideInSearch: true,
     },
     {
       title: '更新人',
@@ -72,7 +70,7 @@ function TableList(props) {
     {
       title: '更新时间',
       dataIndex: 'updateAt',
-      hideInSearch:true
+      hideInSearch: true,
     },
     {
       title: '任务状态',
@@ -81,11 +79,11 @@ function TableList(props) {
       valueEnum: fieldStatus.map,
       fieldProps: {
         showSearch: true,
-        mode:"multiple"
+        mode: 'multiple',
       },
-      render: (_,record) => {
-        return <span>{fieldStatus.map[record.status] }</span>
-      }
+      render: (_, record) => {
+        return <span>{fieldStatus.map[record.status]}</span>
+      },
     },
     {
       title: '操作',
@@ -97,13 +95,13 @@ function TableList(props) {
       render: (_, record) => {
         return [
           <>
-           
-              <LinkButton
-                key="edit"
-                onClick={() => { window.open(`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=view`) }}
-              >
-                查看
-              </LinkButton>
+            <LinkButton
+              key="edit"
+              onClick={() => {
+                window.open(`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=view`)
+              }}>
+              查看
+            </LinkButton>
           </>,
         ]
       },
@@ -115,10 +113,9 @@ function TableList(props) {
       const map = convertListToMap('name', 'desc', body)
       setFieldStatus({
         list: body,
-        map
+        map,
       })
     }
- 
   }, [])
   const onCancel = () => {
     Modal.confirm({
@@ -127,8 +124,8 @@ function TableList(props) {
       content: '确认取消重命名任务吗',
       okText: '确认',
       cancelText: '取消',
-      onOk: async() => {
-        const res = await batchCancel({taskNos:selectedRowKeys })
+      onOk: async () => {
+        const res = await batchCancel({ taskNos: selectedRowKeys })
         if (res.code == '0') {
           message.success(res.message)
           setSelectedRowKeys([])
@@ -136,8 +133,8 @@ function TableList(props) {
         } else {
           message.warning(res?.message)
         }
-      }
-    });
+      },
+    })
   }
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
@@ -156,14 +153,13 @@ function TableList(props) {
           ignoreRules: false,
         }}
         request={async (params) => {
-      
           const relParams = {
             ...params,
             pageNo: params.current,
             pageSize: params.pageSize,
           }
           const { body } = await fieldList(relParams)
-         // const { body } = executelogData
+          // const { body } = executelogData
           return {
             data: body?.data || [],
             success: true,

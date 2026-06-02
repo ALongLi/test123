@@ -7,7 +7,7 @@ import { MinusCircleOutlined, PlusOutlined, PlusCircleOutlined } from '@ant-desi
 import { getDefaultLayout, getDefaultLayoutWithOutLabel, addField } from './service'
 
 import './index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 
 const { Title } = Typography
 

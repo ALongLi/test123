@@ -1,0 +1,37 @@
+---
+description: cloudweb 项目通用约定与路径
+alwaysApply: true
+---
+
+# cloudweb 项目通用规则
+
+## 语言与沟通
+
+- 永远用中文回复用户。
+- 修改完成后直接输出修改总结，不要主动创建测试或验证步骤。
+- 不要删除代码中用户未要求修改的注释。
+
+## 路径别名
+
+- `@/` 指向 `src/`，例如：`@/components`、`@/pages`、`@/config`、`@/services`、`@/utils`。
+- 引用组件、配置、服务、工具时统一使用 `@/` 别名。
+- 基于 Vite 开发，导入路径统一使用配置的别名 `@/`，禁止使用相对路径 `../../`。
+
+## 技术栈
+
+- 构建：Vite 6，React 18，React Router 6。
+- UI：Ant Design 5，@ant-design/pro-form、@ant-design/pro-table 等 Pro 组件。
+- 状态：Redux Toolkit，react-redux；全局状态在 `src/store/stateSlice/`。
+- 样式：SCSS/Less，与组件同目录或同名。
+- 请求：axios 封装在 `src/services/request.jsx`，业务通过 `@/config/request` 或直接 `@/services/request` 使用 get/post/requestNSE 等。
+
+## 目录结构
+
+- 页面：`src/pages/`，按业务模块分子目录（如 dataproxy、eventQuery、cp-manager）。
+- 组件：`src/components/` 公共组件，页面内私有组件放在对应 page 子目录如 `components/`。
+- 路由：`src/routers/`，按 nse/vl/sc 等拆分，使用 lazyLoad 懒加载页面。
+- 接口与配置：`src/services/`、`src/config/`（如 serviceUrl、request）。
+
+## 格式化
+
+- 除非用户明确要求，否则不主动修复格式化问题。

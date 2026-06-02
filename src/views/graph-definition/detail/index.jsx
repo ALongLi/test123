@@ -73,10 +73,8 @@ function Detail({ goto, query }) {
 
   useEffect(() => {
     getGraphServiceEnum().then((res) => {
-      if (res.code === '0' && Array.isArray(res.body)) {
-        // 接口返回 {key, value}，转成 ProFormSelect 需要的 {value, label} 格式
-        // value 存 key（如 'model'），label 显示 value（如 '图分析服务'）
-        setGraphTypeOptions(res.body.map((item) => ({ value: item.key, label: item.value })))
+      if (res.code === '0' && Array.isArray(res.body?.graphServiceTypes)) {
+        setGraphTypeOptions(res.body.graphServiceTypes.map((item) => ({ value: item.key, label: item.value })))
       }
     })
   }, [])
@@ -494,6 +492,11 @@ function Detail({ goto, query }) {
     const draftSnapshot = {
       vertices: sortedVertices,
       status: true,
+      evictionPolicy: values.evictionPolicy || '',
+    }
+
+    if (values.evictionPolicy === 'CUSTOMIZE') {
+      draftSnapshot.ttlDay = values.ttlDay || 0
     }
 
     if (!isModelType) {
@@ -502,10 +505,6 @@ function Detail({ goto, query }) {
         name: item.name || '',
         desc: item.desc || '',
       }))
-      draftSnapshot.evictionPolicy = values.evictionPolicy || ''
-      if (values.evictionPolicy === 'CUSTOMIZE') {
-        draftSnapshot.ttlDay = values.ttlDay || 0
-      }
     }
 
     const params = {
@@ -554,6 +553,7 @@ function Detail({ goto, query }) {
                 label="图类型"
                 placeholder="请选择图类型"
                 options={graphTypeOptions}
+                disabled={type === 'edit'}
                 rules={[{ required: true, message: '请选择图类型' }]}
               />
             </Col>
@@ -732,7 +732,7 @@ function Detail({ goto, query }) {
             </Col>
           </Row>
         </Card>}
-        {!isModelType && <Card title="有效期设置">
+        <Card title="有效期设置">
           <Row>
             <Col span={24}>
               <ProFormSelect
@@ -763,7 +763,7 @@ function Detail({ goto, query }) {
               </>
             )}
           </Row>
-        </Card>}
+        </Card>
         {type === 'edit' && (
           <Card>
             <Row>

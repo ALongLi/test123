@@ -14,7 +14,7 @@ import { queryGraph, removeGraph, disableGraph } from '@/services/bwlist/graph'
 import { nodeColorConfig } from '@/config/bwconfig'
 import { uniqueArr } from '@/utils/common'
 import { defaultLabelCfg, defaultStyle } from './config'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 function Index(props) {
   console.log("propssGraph---",props)
@@ -92,13 +92,13 @@ function Index(props) {
               const { id, listNo, type } = node
               if (attrType == 'del') {
                 const result = await removeGraph({ id, corp })
-                if(result.code!='0')return 
+                if(result.code!='0')return
                 if (node.id == queryId) {
                   graph.clear();
                 } else {
                   graph.removeChild(node.id)
                 }
-               
+
               } else if (attrType == 'disable') {
                 const result = await disableGraph({ id, listNo, dimension: type })
                 if (result.code == '0') {
@@ -235,7 +235,7 @@ function Index(props) {
         const item = evt.item
         const model = item.getModel()
         const {id,collapsed}=model
-        if (collapsed != true) { 
+        if (collapsed != true) {
           setLastId([id])
           return //缩起来的时候就不调接口了
         }
@@ -299,10 +299,10 @@ function Index(props) {
     let view = []
     typeAll.forEach((item) => {
       view.push(
-        <div className="df aic mr20">
+        <div className="flex items-center mr-20px">
           <span>{item}：</span>
           <span
-            className="dib w15 h15 br50b"
+            className="inline-block w15px h15px border-rd-50%"
             style={{
               backgroundColor: `${
                 nodeColorConfig[item] ? nodeColorConfig[item] : nodeColorConfig['default']
@@ -349,13 +349,13 @@ function Index(props) {
   }
   return (
     <div>
-      <div className="fwb">节点颜色</div>
-      <div className="df fww mb10">{nodeColor()}</div>
+      <div className="font-bold">节点颜色</div>
+      <div className="flex flex-wrap mb-10px">{nodeColor()}</div>
       {detail.children?.length == 0 && (
-        <div className="cff0000 mb10">查无结果，该节点在名单图谱中没有子节点</div>
+        <div className="c-#ff0000 mb-10px">查无结果，该节点在名单图谱中没有子节点</div>
       )}
       {detail.children.length > 0 && (
-        <div className="tar mb10">
+        <div className="text-right mb10px">
           <Button type="primary" onClick={showNextChild}>
             查看下一层关联关系
           </Button>

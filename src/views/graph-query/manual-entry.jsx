@@ -134,6 +134,7 @@ function ManualEntry({ goto }) {
 
     const params = {
       configId: values.configId,
+      region: values.region,
       vertices,
       labelNames,
     }
@@ -176,6 +177,19 @@ function ManualEntry({ goto }) {
                   },
                 }}
               />
+            </Col>
+            <Col span={24}>
+              <Form.Item
+                label="数据源"
+                name="region"
+                rules={[{ required: true, message: '请选择数据源' }]}
+              >
+              
+                <Select
+                  placeholder="请选择数据源"
+                  options={[{ label: 'SHA', value: 'SHA' }, { label: 'SGP', value: 'SGP' }]}
+                />
+              </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item

@@ -1,25 +1,18 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 
-import { Button, Input, message, Select,InputNumber  } from 'antd'
+import { Button, Input, message, Select, InputNumber } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
-import {
-  SelectBox,
-  ModalView,
-  ConfirmView,
-  WarningView,
-  ProTableView,
-} from '@/components/antdView'
-import {Required} from '@/components/index'
+import { SelectBox, ModalView, ConfirmView, WarningView, ProTableView } from '@/components/antdView'
+import { Required } from '@/components/index'
 
-import {getBWEnum} from '@/services/bwlist'
+import { getBWEnum } from '@/services/bwlist'
 import { bwListColumns } from '@/model/bwlist/bwTable'
 import { queryDimensionColumns } from '@/model/bwlist/queryDimensionTable'
 import { existRepeatingElement } from '@/utils/common'
 import { isCanOption } from '@/utils/member'
-import {enctyType} from '@/config/bwconfig'
+import { enctyType } from '@/config/bwconfig'
 import './bwList.scss'
-import './bwList.ctc.css'
 
 const { Option } = Select
 
@@ -43,7 +36,7 @@ class BwList extends MyBasePage {
     createListNo: '',
     createOriginListNo: '',
     createSource: '2',
-    enType:'sd'
+    enType: 'sd',
   }
   createQueryDimension = {}
   state = {
@@ -58,7 +51,7 @@ class BwList extends MyBasePage {
     bwScenesConfigDisable: false,
     bwScenesConfigEdit: false,
     bwListForm: [],
-    bwEnumObj:{}
+    bwEnumObj: {},
   }
 
   constructor(props) {
@@ -70,26 +63,29 @@ class BwList extends MyBasePage {
   async getInitialState() {
     let bwListconfig = await this.getQConfig('bwList')
     //const sourceList = this.getSourceList(bwListconfig)
-    const sourceList=bwListconfig.sourceList
+    const sourceList = bwListconfig.sourceList
     const queryDimensionForm = queryDimensionColumns({}, this)
     const bwEnumObj = await getBWEnum()
-    console.log("bwEnumObj----",bwEnumObj)
+    console.log('bwEnumObj----', bwEnumObj)
     return {
       bwListconfig,
       sourceList,
       queryDimensionForm,
-      bwEnumObj
+      bwEnumObj,
     }
   }
 
   componentDidMount = async () => {
     const { bwListconfig, sourceList, queryDimensionForm, bwEnumObj } = await this.getInitialState()
-    let {bwScenesConfigEdit, bwScenesConfigDisable } = this.state
-    const bwList = await this.getAllBwLists({},bwEnumObj)
+    let { bwScenesConfigEdit, bwScenesConfigDisable } = this.state
+    const bwList = await this.getAllBwLists({}, bwEnumObj)
     const scenesFileds = await this.getScenesFileds()
     //let bwScenesDefineRule = isCanOption(this.props.userInfo.roles, JSON.parse(bwListconfig.bwScenesDefineRule))
-    bwScenesConfigEdit = isCanOption(this.props.userInfo.roles,bwListconfig.bwScenesConfigEdit)
-    bwScenesConfigDisable = isCanOption(this.props.userInfo.roles,bwListconfig.bwScenesConfigDisable)
+    bwScenesConfigEdit = isCanOption(this.props.userInfo.roles, bwListconfig.bwScenesConfigEdit)
+    bwScenesConfigDisable = isCanOption(
+      this.props.userInfo.roles,
+      bwListconfig.bwScenesConfigDisable
+    )
     const bwListForm = bwListColumns(bwScenesConfigEdit)
     this.setState({
       bwListconfig,
@@ -103,8 +99,6 @@ class BwList extends MyBasePage {
       bwListForm,
     })
   }
-
-
 
   /**
    *
@@ -122,8 +116,8 @@ class BwList extends MyBasePage {
    * @param {*} param criteria of posting a search request
    * @returns A BwList that meets the criteria
    */
-  getAllBwLists = async (param = {},bwEnum) => {
-    const bwEnumObj=bwEnum?bwEnum:this.state.bwEnumObj
+  getAllBwLists = async (param = {}, bwEnum) => {
+    const bwEnumObj = bwEnum ? bwEnum : this.state.bwEnumObj
     this.ProTableRef.current && this.ProTableRef.current.destroyAll()
     let bwList = await this.fetchData({ url: 'bw/queryBWListDefine', param: param })
     if (bwList.code == '0') {
@@ -134,13 +128,13 @@ class BwList extends MyBasePage {
         item['riskSceneDesc'] = bwEnumObj.body['1'][item.riskScene] //风险场景
         item['riskLabelDesc'] = bwEnumObj.body['2'][item.riskLabel] //风险标签
         if (item.enType == 'sd') {
-          item['enTypeDesc']='神盾加密'
+          item['enTypeDesc'] = '神盾加密'
         } else if (item.enType == 'tc') {
-          item['enTypeDesc']='TC加密'
+          item['enTypeDesc'] = 'TC加密'
         } else if (item.enType == 'plain') {
-          item['enTypeDesc']='明文'
+          item['enTypeDesc'] = '明文'
         } else {
-          item['enTypeDesc']=''
+          item['enTypeDesc'] = ''
         }
       })
     }
@@ -236,10 +230,10 @@ class BwList extends MyBasePage {
       //     newCode
       // }
       item.key = `queryDimension_${index}`
-      ;(item.dataFieldDesc = `${originCode}(${originDesc})`),
+      ;((item.dataFieldDesc = `${originCode}(${originDesc})`),
         (item.dimensionList = flag
           ? this.formartObjToList(scenesFileds[flag])
-          : this.formartObjToList(scenesFileds['default']))
+          : this.formartObjToList(scenesFileds['default'])))
     })
     //return queryDimension
   }
@@ -412,7 +406,7 @@ class BwList extends MyBasePage {
 
     let queryDimension = []
     //6:count黑名单,8:offline业务名单库，12：MAXX变量库
-    if (['6','8','12'].includes(createSource)) {
+    if (['6', '8', '12'].includes(createSource)) {
       if (!createOriginListNo || createOriginListNo.replace(/\s/g, '').length === 0) {
         return { queryDimension, sourceFileds: {} }
       } else {
@@ -461,10 +455,11 @@ class BwList extends MyBasePage {
     }
     return list
   }
- 
+
   onCreate = () => {
     const { createQueryDimension } = this
-    const { createListName, createListNo, createOriginListNo, createSource,enType } = this.createListParam
+    const { createListName, createListNo, createOriginListNo, createSource, enType } =
+      this.createListParam
     let errTitle = [],
       test = []
     let isTwoDimension = false //是否二维数组标识，带了flag标识即二维数组
@@ -484,12 +479,12 @@ class BwList extends MyBasePage {
       }
     }
     if (!enType) {
-        errTitle.push(<div>加密方式不能为空</div>)
+      errTitle.push(<div>加密方式不能为空</div>)
     }
     if (!createQueryDimension || Object.keys(createQueryDimension).length === 0) {
       errTitle.push(<div>请至少选择一个查询维度</div>)
     }
-    if (parseInt(createSource) >0 && parseInt(createSource) <4) {
+    if (parseInt(createSource) > 0 && parseInt(createSource) < 4) {
       if (!createQueryDimension['mobile'] && !createQueryDimension['identity_code']) {
         errTitle.push(<div>身份证号、手机号二者不可同时为空</div>)
       }
@@ -519,7 +514,17 @@ class BwList extends MyBasePage {
   saveBwList = async () => {
     const { sourceFileds, scenesFileds } = this.state
     const { createQueryDimension } = this
-    const { createListName, createListNo, createOriginListNo, createSource,accuracy,bizLine,enType,riskLabel,riskScene} = this.createListParam
+    const {
+      createListName,
+      createListNo,
+      createOriginListNo,
+      createSource,
+      accuracy,
+      bizLine,
+      enType,
+      riskLabel,
+      riskScene,
+    } = this.createListParam
 
     // param
     //let createDimensionDesc = this.getDimensionDesc(createQueryDimension, sourceFileds, scenesFileds)
@@ -555,7 +560,7 @@ class BwList extends MyBasePage {
       bizLine,
       enType,
       riskLabel,
-      riskScene,  
+      riskScene,
       queryDimension,
     }
     if (createOriginListNo) {
@@ -564,7 +569,7 @@ class BwList extends MyBasePage {
     addModel['expression'] = expression
 
     // add
-    const result = await this.fetchData({ url: 'bw/addBWList', param: addModel,loading:true })
+    const result = await this.fetchData({ url: 'bw/addBWList', param: addModel, loading: true })
     WarningView({
       title: '创建名单库',
       content: (
@@ -582,7 +587,7 @@ class BwList extends MyBasePage {
   }
 
   onEdit = (e) => {
-    const { listName,enType } = this.createListParam
+    const { listName, enType } = this.createListParam
     const { currentBwList } = this.state
     let dimensionNew = [],
       test = [],
@@ -595,7 +600,7 @@ class BwList extends MyBasePage {
     }
     if (!enType) {
       errTitle.push(<div>加密方式不能为空</div>)
-  }
+    }
 
     currentBwList.dimensionNew.forEach((item) => {
       if (!!item.newCode) {
@@ -649,7 +654,7 @@ class BwList extends MyBasePage {
     const {
       currentBwList: { id, listNo, source, originName = '', dimensionNew },
     } = this.state
-    const { listName,accuracy,bizLine,enType,riskLabel,riskScene } = this.createListParam
+    const { listName, accuracy, bizLine, enType, riskLabel, riskScene } = this.createListParam
     let queryDimension = []
     let expression = ''
     dimensionNew.forEach((item) => {
@@ -679,9 +684,9 @@ class BwList extends MyBasePage {
       bizLine,
       enType,
       riskLabel,
-      riskScene,  
+      riskScene,
     }
-    const result = await this.fetchData({ url: 'bw/editBWList', param,loading:true })
+    const result = await this.fetchData({ url: 'bw/editBWList', param, loading: true })
     WarningView({
       title: '编辑名单库',
       content: <div>{result.message}</div>,
@@ -724,7 +729,7 @@ class BwList extends MyBasePage {
       currentBwList,
       originNameSelect,
       filedToDimens,
-      bwEnumObj
+      bwEnumObj,
     } = this.state
     let childElem
     if (modalViewType == 'add') {
@@ -736,15 +741,21 @@ class BwList extends MyBasePage {
           onOk={() => this.onCreate()}
           onClose={() => this.refresh()}
           onModalClose={() => this.refresh()}>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15"><Required/>名单库编号：</div>
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">
+              <Required />
+              名单库编号：
+            </div>
             <Input
-              className="w80b"
+              className="w80%"
               onChange={(e) => this.onCreateListPramChange(e.target.value, 'createListNo')}
             />
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15"><Required/>来源：</div>
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">
+              <Required />
+              来源：
+            </div>
             <div className="w35b">
               <SelectBox
                 options={sourceList || []}
@@ -752,54 +763,64 @@ class BwList extends MyBasePage {
               />
             </div>
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15"><Required/>名单库名称：</div>
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">
+              <Required />
+              名单库名称：
+            </div>
             <Input
-              className="w80b"
+              className="w80%"
               onChange={(e) => this.onCreateListPramChange(e.target.value, 'createListName')}
             />
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15">业务线：</div>
-            <div   className='w30b'>
-            <SelectBox
-                    options={bwEnumObj.businsee}
-                    onChange={(val) => this.onCreateListPramChange(val, 'bizLine')}
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">业务线：</div>
+            <div className="w30%">
+              <SelectBox
+                options={bwEnumObj.businsee}
+                onChange={(val) => this.onCreateListPramChange(val, 'bizLine')}
               />
-              </div>
-            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>准确率(%)：</div>
-            <InputNumber 
-              className='w30b'
+            </div>
+            <div className="font-bold w15b fs15" style={{ marginLeft: '6%' }}>
+              准确率(%)：
+            </div>
+            <InputNumber
+              className="w30%"
               min={1}
               max={100}
               onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
             />
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15">风险场景：</div>
-            <div   className='w30b'>
-            <SelectBox
-                    options={bwEnumObj.riskScene}
-                    onChange={(val) => this.onCreateListPramChange(val, 'riskScene')}
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">风险场景：</div>
+            <div className="w30%">
+              <SelectBox
+                options={bwEnumObj.riskScene}
+                onChange={(val) => this.onCreateListPramChange(val, 'riskScene')}
               />
-              </div>
-            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>风险标签：</div>
-            <div   className='w30b'>
-            <SelectBox
-                    options={bwEnumObj.riskLabel}
-                    onChange={(val) => this.onCreateListPramChange(val, 'riskLabel')}
+            </div>
+            <div className="font-bold w15b fs15" style={{ marginLeft: '6%' }}>
+              风险标签：
+            </div>
+            <div className="w30%">
+              <SelectBox
+                options={bwEnumObj.riskLabel}
+                onChange={(val) => this.onCreateListPramChange(val, 'riskLabel')}
               />
-              </div>
+            </div>
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15"><Required/>加密方式：</div>
-            <div   className='w30b'>
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">
+              <Required />
+              加密方式：
+            </div>
+            <div className="w30%">
               <SelectBox
                 options={enctyType}
                 defaultValue={'sd'}
-                    onChange={(val) => this.onCreateListPramChange(val, 'enType')}
+                onChange={(val) => this.onCreateListPramChange(val, 'enType')}
               />
-              </div>
+            </div>
           </div>
           {
             queryDimension && queryDimension.length > 0 && this.renderForDimension(queryDimension)
@@ -817,22 +838,22 @@ class BwList extends MyBasePage {
           onOk={this.onEdit}
           onClose={() => this.refresh()}
           onModalClose={() => this.refresh()}>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15">名单库编号：</div>
-            <Input className="w80b" defaultValue={currentBwList.listNo} disabled />
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">名单库编号：</div>
+            <Input className="w80%" defaultValue={currentBwList.listNo} disabled />
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15">来源：</div>
-            <div className="w30b">
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">来源：</div>
+            <div className="w30%">
               <SelectBox options={[]} defaultValue={currentBwList.source} disabled />
             </div>
             {currentBwList.originName && (
-              <div className="fwb w15b fs15" style={{ marginLeft: '6%' }}>
+              <div className="font-bold w15b fs15" style={{ marginLeft: '6%' }}>
                 原始名单库：
               </div>
             )}
             {currentBwList.originName && (
-              <div className="w30b">
+              <div className="w30%">
                 <SelectBox
                   options={[]}
                   key={currentBwList.originName}
@@ -842,61 +863,68 @@ class BwList extends MyBasePage {
               </div>
             )}
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15">名单库名称：</div>
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">名单库名称：</div>
             <Input
-              className="w80b"
+              className="w80%"
               defaultValue={currentBwList.listName}
               onChange={(e) => this.onCreateListPramChange(e.target.value, 'listName')}
               disabled={modalViewType == 'edit' ? false : true}
             />
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15">业务线：</div>
-            <div   className='w30b'>
-            <SelectBox
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">业务线：</div>
+            <div className="w30%">
+              <SelectBox
                 options={bwEnumObj.businsee}
                 defaultValue={currentBwList.bizLine}
-                    onChange={(val) => this.onCreateListPramChange(val, 'bizLine')}
+                onChange={(val) => this.onCreateListPramChange(val, 'bizLine')}
               />
-              </div>
-            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>准确率(%)：</div>
-            <InputNumber 
-              className='w30b'
+            </div>
+            <div className="font-bold w15b fs15" style={{ marginLeft: '6%' }}>
+              准确率(%)：
+            </div>
+            <InputNumber
+              className="w30%"
               min={1}
               max={100}
               defaultValue={currentBwList.accuracy}
               onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
             />
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15">风险场景：</div>
-            <div   className='w30b'>
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">风险场景：</div>
+            <div className="w30%">
               <SelectBox
-                      defaultValue={currentBwList.riskScene}
-                    options={bwEnumObj.riskScene}
-                    onChange={(val) => this.onCreateListPramChange(val, 'riskScene')}
+                defaultValue={currentBwList.riskScene}
+                options={bwEnumObj.riskScene}
+                onChange={(val) => this.onCreateListPramChange(val, 'riskScene')}
               />
-              </div>
-            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>风险标签：</div>
-            <div   className='w30b'>
+            </div>
+            <div className="font-bold w15b fs15" style={{ marginLeft: '6%' }}>
+              风险标签：
+            </div>
+            <div className="w30%">
               <SelectBox
-                       defaultValue={currentBwList.riskLabel}
-                    options={bwEnumObj.riskLabel}
-                    onChange={(val) => this.onCreateListPramChange(val, 'riskLabel')}
+                defaultValue={currentBwList.riskLabel}
+                options={bwEnumObj.riskLabel}
+                onChange={(val) => this.onCreateListPramChange(val, 'riskLabel')}
               />
-              </div>
+            </div>
           </div>
-          <div className="df mb10 aic">
-            <div className="fwb w15b fs15"><Required/>加密方式：</div>
-            <div   className='w30b'>
+          <div className="flex mb10 items-center">
+            <div className="font-bold w15b fs15">
+              <Required />
+              加密方式：
+            </div>
+            <div className="w30%">
               <SelectBox
-                  defaultValue={currentBwList.enType}
+                defaultValue={currentBwList.enType}
                 options={enctyType}
                 disabled
-                    onChange={(val) => this.onCreateListPramChange(val, 'enType')}
+                onChange={(val) => this.onCreateListPramChange(val, 'enType')}
               />
-              </div>
+            </div>
           </div>
           {
             currentBwList.dimensionNew &&
@@ -1053,56 +1081,56 @@ class BwList extends MyBasePage {
     } = this.state
     return (
       <div>
-        <span className="c697882 fs22 mb20">名单库定义</span>
-        <div className="p24 bgcfff search">
-          <div className="df jcsb title">
-            <div className="fs16 fwb">查询条件</div>
+        <span className="c-#697882 font-size-22 mb20">名单库定义</span>
+        <div className="p24 bg-#fff search">
+          <div className="flex justify-between title">
+            <div className="font-size-16 font-bold">查询条件</div>
             {bwScenesConfigEdit && (
               <Button type="primary" onClick={this.onAdd}>
                 新建
               </Button>
             )}
           </div>
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">名单库编号</label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt30">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">名单库编号</label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'listNo')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">来源 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">来源 </label>
+              <div className="w80% pl10 pr10">
                 <SelectBox
                   options={sourceList || []}
                   onChange={(val) => this.onEnumChange(val, 'source')}
                 />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">名单库名称 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">名单库名称 </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'listName')} />
               </div>
             </div>
           </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">创建人 </label>
-              <div className="w80b pl10 pr10">
+          <div className="flex mt20">
+            <div className="flex items-center searchItem w30%">
+              <label className="w20% text-right">创建人 </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'dataCreatedName')} />
               </div>
             </div>
           </div>
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
           </div>
         </div>
 
-        <div className="content bgcfff mt30 mytable">
-          <div className="tar pt20 pr20">
+        <div className="content bg-#fff mt30 mytable">
+          <div className="text-right pt20 pr20">
             {bwScenesConfigDisable && (
               <>
                 <Button type="primary" className="mr10" onClick={() => this.batchOperation(1)}>

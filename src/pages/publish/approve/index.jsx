@@ -32,7 +32,6 @@ import rehypeHighlight from 'rehype-highlight' // 代码高亮
 import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import customClog, * as clogging from '@/utils/clogging'
-import './index.ctc.css'
 import './index.less'
 import ByPassRes from '../report/components/ByPassRes'
 import { getPuhlishEvent, getPuhlishEventForOld } from '../utils'
@@ -494,7 +493,7 @@ class Index extends MyBasePage {
           past = String(leftValue[key])
         }
         diffList.push(
-          <div className="mb20 diffBorder ofa mah500">
+          <div className="mb20 diffBorder overflow-auto max-h500">
             <ReactDiffViewer
               leftTitle={`${diffDesc[key] || key}(线上)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
@@ -649,23 +648,23 @@ class Index extends MyBasePage {
       //跳过旁路
       return (
         <div className="mt10 ">
-          <span className="dib fwb w100">旁路验证结果：</span>
-          <span className="c00710D fwb">跳过旁路</span>
+          <span className="inline-block font-bold w100">旁路验证结果：</span>
+          <span className="c-#00710D font-bold">跳过旁路</span>
         </div>
       )
     }
     if (currentTar.status == 'PENDING') {
       return (
         <div className="mt10 ">
-          <span className="dib fwb w100">旁路验证结果：</span>
-          <span className="c00710D fwb">旁路验证通过</span>
+          <span className="inline-block font-bold w100">旁路验证结果：</span>
+          <span className="c-#00710D font-bold">旁路验证通过</span>
         </div>
       )
     } else if (currentTar.status == 'CANCELED') {
       return (
         <div className="mt10">
-          <span className="dib fwb w100">旁路验证结果：</span>
-          <span className="cFF0000 fwb">旁路验证失败</span>
+          <span className="inline-block font-bold w100">旁路验证结果：</span>
+          <span className="c-#FF0000 font-bold">旁路验证失败</span>
         </div>
       )
     }
@@ -678,8 +677,8 @@ class Index extends MyBasePage {
     } = this.props
     return (
       <>
-        <div className="df mt10">
-          <div className="fwb w100">旁路验证总结：</div>
+        <div className="flex mt10">
+          <div className="font-bold w100">旁路验证总结：</div>
           <TextArea
             style={{ height: 50, width: '90%' }}
             value={currentTar.releaseVerifyRemark}
@@ -689,8 +688,8 @@ class Index extends MyBasePage {
         {currentTar?.reportFiles &&
           currentTar?.reportFiles?.length > 0 &&
           isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
-            <div className="df mt10">
-              <div className="fwb w100">上线申请报告：</div>
+            <div className="flex mt10">
+              <div className="font-bold w100">上线申请报告：</div>
               <UploadBatch
                 showUploadButton={false}
                 showRemoveIcon={false}
@@ -814,29 +813,29 @@ class Index extends MyBasePage {
 
         <div className="mb10">
           {/* 待审核表单 */}
-          <span className="fwb fs15 w100 dib">数据来源：</span>
+          <span className="font-bold font-size-15 w100 inline-block">数据来源：</span>
           {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
           {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]?.desc ||
             '-'}
         </div>
         <div className="mb10">
-          <span className="fwb w100 fs15 dib">发布单名称：</span>
+          <span className="font-bold w100 font-size-15 inline-block">发布单名称：</span>
           {currentTar.releaseTarName}
         </div>
         <div className="mb10">
-          <span className="fwb w100 fs15 dib">发布单描述：</span>
+          <span className="font-bold w100 font-size-15 inline-block">发布单描述：</span>
           {currentTar.releaseDesc}
         </div>
-        <div className="fwb mb10">
-          <span className="dib fwb w100 fs15">发布单状态：</span>
+        <div className="font-bold mb10">
+          <span className="inline-block font-bold w100 font-size-15">发布单状态：</span>
           <span className="cFF0000">{this.renderTitle()}</span>
         </div>
         <div className="mb10">
-          <span className="fwb fs15 w100 dib">旁路时间：</span>
+          <span className="font-bold font-size-15 w100 inline-block">旁路时间：</span>
           {currentTar.verifyStartTime ? (
             <>
               {currentTar.verifyStartTime}
-              <span className="fwb"> 至 </span>
+              <span className="font-bold"> 至 </span>
               {currentTar.verifyEndTime}
             </>
           ) : (
@@ -847,7 +846,7 @@ class Index extends MyBasePage {
         {this.renderRemark()}
         {/* 旁路报告结论显示出来了，这个不需要了 */}
         {/* {isDiffCountRate && (
-          <div className="mb10 cFF0000 fwb mt10">旁路验证差异量较大，请谨慎发布！！！</div>
+          <div className="mb10 cFF0000 font-bold mt10">旁路验证差异量较大，请谨慎发布！！！</div>
         )} */}
       </ModalView>
     )
@@ -959,12 +958,12 @@ class Index extends MyBasePage {
     } = this.props
     return (
       <>
-        <div className="p24 bgcfff search">
+        <div className="p24 bg-#fff search">
           {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
-            <div className="df">
-              <div className="df aic searchItem w30b">
-                <label className="w20b tar">发布类型</label>
-                <div className="w80b pl10 pr10">
+            <div className="flex">
+              <div className="flex items-center searchItem w30%">
+                <label className="w20% text-right">发布类型</label>
+                <div className="w80% pl10 pr10">
                   <SelectView
                     option={publishTypeOpt}
                     defaultValue={publishType}
@@ -974,11 +973,11 @@ class Index extends MyBasePage {
               </div>
             </div>
           )}
-          <div className="df " style={{ flexWrap: 'wrap' }}>
+          <div className="flex " style={{ flexWrap: 'wrap' }}>
             {!isTeant && (
-              <div className="df aic searchItem w30b mt-[20px]">
-                <label className="w20b tar">接入点</label>
-                <div className="w80b pl10 pr10">
+              <div className="flex items-center searchItem w30% mt-[20px]">
+                <label className="w20% text-right">接入点</label>
+                <div className="w80% pl10 pr10">
                   <SelectView
                     option={eventPointRead?.readList}
                     onChange={(val) => this.onEnumChange(val, 'epNos')}
@@ -987,18 +986,18 @@ class Index extends MyBasePage {
               </div>
             )}
 
-            <div className="df aic searchItem w30b mt-[20px]">
-              <label className="w20b tar">发布单名称 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30% mt-[20px]">
+              <label className="w20% text-right">发布单名称 </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
               </div>
             </div>
             {!isTeant &&
               (publishType == '0' ? (
                 <>
-                  <div className="df aic searchItem w30b mt-[20px]">
-                    <label className="w20b tar">所属风险域 </label>
-                    <div className="w80b pl10 pr10">
+                  <div className="flex items-center searchItem w30% mt-[20px]">
+                    <label className="w20% text-right">所属风险域 </label>
+                    <div className="w80% pl10 pr10">
                       <Select
                         style={{ width: '100%' }}
                         // value={riskDomain}
@@ -1013,9 +1012,9 @@ class Index extends MyBasePage {
                 </>
               ) : (
                 <>
-                  <div className="df aic searchItem w30b mt-[20px]">
-                    <label className="w20b tar">所属团队 </label>
-                    <div className="w80b pl10 pr10">
+                  <div className="flex items-center searchItem w30% mt-[20px]">
+                    <label className="w20% text-right">所属团队 </label>
+                    <div className="w80% pl10 pr10">
                       <Select
                         style={{ width: '100%' }}
                         // value={team}
@@ -1030,15 +1029,15 @@ class Index extends MyBasePage {
                 </>
               ))}
 
-            <div className="df aic searchItem w30b mt-[20px]">
-              <label className="w20b tar">发布单编号 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30% mt-[20px]">
+              <label className="w20% text-right">发布单编号 </label>
+              <div className="w80% pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b mt-[20px]">
-              <label className="w20b tar">发布单状态 </label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30% mt-[20px]">
+              <label className="w20% text-right">发布单状态 </label>
+              <div className="w80% pl10 pr10">
                 <SelectView
                   mode={'multiple'}
                   option={[
@@ -1067,14 +1066,14 @@ class Index extends MyBasePage {
               </div>
             </div>
           </div>
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={() => this.handleSearch()}>
               搜索
             </Button>
           </div>
         </div>
 
-        <div className="content bgcfff mt30">
+        <div className="content bg-#fff mt30">
           <PageQueryProTableView
             columns={approvelistColumn(publishType)}
             dataSource={releaseTar.body || []}

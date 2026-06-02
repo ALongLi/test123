@@ -11,10 +11,7 @@ import ReactDOM from 'react-dom/client'
 
 import { ConfigProvider } from 'antd'
 import zh_CN from 'antd/es/locale/zh_CN'
-// import moment from 'moment'
-// import 'moment/locale/zh-cn'
-// import 'moment/dist/locale/zh-cn'
-// moment.locale('zh')
+
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 dayjs.locale('zh-cn')
@@ -22,6 +19,9 @@ import {
   defaultTheme, // 默认主题
 } from '@ant-design/compatible'
 import './index.css'
+// import '@unocss/reset/tailwind-v4.css'
+import '@unocss/reset/normalize.css'
+import 'uno.css'
 // import './style/app.less'
 // import 'antd/dist/antd.css'
 // import '@ant-design/pro-form/dist/form.css'

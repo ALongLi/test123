@@ -4,7 +4,7 @@ import { Modal } from 'antd'
 import { PlusSquareTwoTone, MinusSquareTwoTone, DeleteTwoTone } from '@ant-design/icons'
 import { generateUUID } from '@/utils/common'
 import './index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 import { NODE_TYPE } from '../../config/nodes'
 
 function Index(props) {
@@ -20,13 +20,17 @@ function Index(props) {
   //这些是高亮的ID
   const getHilightIds = () => {
     let ids = []
-    const edgeHight = edges.filter((item) => {
-      const data = item.getData()
-      if (data.isHighLight == true) {
-        return true
-      }
-      return false
-    }).map((item) => { return item.id })
+    const edgeHight = edges
+      .filter((item) => {
+        const data = item.getData()
+        if (data.isHighLight == true) {
+          return true
+        }
+        return false
+      })
+      .map((item) => {
+        return item.id
+      })
     ids = [...edgeHight]
     return Array.from(new Set(ids))
   }
@@ -42,11 +46,17 @@ function Index(props) {
       allEdge.forEach((item) => {
         const source = graphRef.getCellById(item.source.cell)
         const target = graphRef.getCellById(item.target.cell)
-        if (source.data.nodeData.type == NODE_TYPE.SELECT_GROUP && source.getProp('isCollapsed') == true) {
+        if (
+          source.data.nodeData.type == NODE_TYPE.SELECT_GROUP &&
+          source.getProp('isCollapsed') == true
+        ) {
           //收缩状态入度节点，先临时保存
           selectInAndOut.source.push(source)
         }
-        if (target.data.nodeData.type == NODE_TYPE.SELECT_GROUP && target.getProp('isCollapsed') == true) {
+        if (
+          target.data.nodeData.type == NODE_TYPE.SELECT_GROUP &&
+          target.getProp('isCollapsed') == true
+        ) {
           //收缩状态的出度节点，先临时保存
           selectInAndOut.target.push(target)
         }
@@ -65,7 +75,7 @@ function Index(props) {
           graphRef.addEdge({
             id: uuid,
             source: item.id,
-            target: node.id
+            target: node.id,
           })
         }
       })
@@ -80,32 +90,33 @@ function Index(props) {
           graphRef.addEdge({
             id: uuid,
             source: node.id,
-            target: item.id
+            target: item.id,
           })
         }
       })
       //点了按钮成展开，用原始尺寸填充
       node.setProp('size', { ...busiData.originalSize })
-      const hilightIds = getHilightIds()  //再获取下高亮的ID
+      const hilightIds = getHilightIds() //再获取下高亮的ID
       if (hilightIds.length > 0) {
         //展开时，把高亮的节点再高亮下
         flowRef.highlight(hilightIds, {
           borderColor: '#fe941b',
         })
       }
-
-
     } else {
       //当前是false，即展开状态，点击后变收缩
-      node.setProp('size', { width: SELECTGROUP_NODE.defaultWidth, height: SELECTGROUP_NODE.defaultHeight })
+      node.setProp('size', {
+        width: SELECTGROUP_NODE.defaultWidth,
+        height: SELECTGROUP_NODE.defaultHeight,
+      })
 
-      const outInEdge = getAllOutAndInEdges()  //获取节点中元素，输入边和输出边
+      const outInEdge = getAllOutAndInEdges() //获取节点中元素，输入边和输出边
       outInEdge.in.forEach((id) => {
         const uuid = generateUUID()
         graphRef.addEdge({
           id: uuid,
           source: id,
-          target: node.id
+          target: node.id,
         })
       })
       outInEdge.out.forEach((id) => {
@@ -113,7 +124,7 @@ function Index(props) {
         graphRef.addEdge({
           id: uuid,
           source: node.id,
-          target: id
+          target: id,
         })
       })
 
@@ -136,8 +147,7 @@ function Index(props) {
       })
     }
 
-    positionHandle && positionHandle()  //展开时提前将相临节点往下移，腾出空间
-
+    positionHandle && positionHandle() //展开时提前将相临节点往下移，腾出空间
   }
   const del = () => {
     console.log(node)
@@ -168,7 +178,7 @@ function Index(props) {
     })
     let outInEdge = {
       out: [],
-      in: []
+      in: [],
     }
 
     child.forEach((item) => {
@@ -192,14 +202,17 @@ function Index(props) {
         return true
       })
       if (inEdge.length > 0) {
-        const inId = inEdge.map((i) => { return i.source.cell })
+        const inId = inEdge.map((i) => {
+          return i.source.cell
+        })
         outInEdge['in'].push(...inId)
       }
       if (outEdge.length > 0) {
-        const outId = outEdge.map((i) => { return i.target.cell })
+        const outId = outEdge.map((i) => {
+          return i.target.cell
+        })
         outInEdge['out'].push(...outId)
       }
-
     })
 
     //去重下
@@ -212,17 +225,14 @@ function Index(props) {
     <div className="select_group">
       <div>
         {collapsed == false ? (
-          <MinusSquareTwoTone className="fs16" onClick={toggleCollapse} />
+          <MinusSquareTwoTone className="font-size-16" onClick={toggleCollapse} />
         ) : (
-          <PlusSquareTwoTone className="fs16" onClick={toggleCollapse} />
+          <PlusSquareTwoTone className="font-size-16" onClick={toggleCollapse} />
         )}
-        <span className="ml5">{busiData.desc}</span>
+        <span className="ml5px">{busiData.desc}</span>
       </div>
       {/* 编辑模式下才显示删除按钮 */}
-      {
-        mode == 'edit' && <DeleteTwoTone twoToneColor="#ff0000" className="del" onClick={del} />
-      }
-
+      {mode == 'edit' && <DeleteTwoTone twoToneColor="#ff0000" className="del" onClick={del} />}
     </div>
   )
 }

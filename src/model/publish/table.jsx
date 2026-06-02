@@ -2,10 +2,9 @@ import { Space, Button, Tag, Tooltip } from 'antd'
 // import { getEnv, platformEnum,platform } from '@/utils'
 import { isPublishMenu } from '@/utils/publish'
 import { dataSourceSelectArr } from '@/config/bypass'
-import './table.ctc.css'
 import './table.less'
 import { isTeant } from '@/utils/index'
-import AuthWrapper from '@/components/AuthWrapper';
+import AuthWrapper from '@/components/AuthWrapper'
 const publishTtitle = isPublishMenu() ? '发布单' : '旁路验证任务'
 
 const list = (publishType) => {
@@ -16,7 +15,7 @@ const list = (publishType) => {
       render: (text, record) => {
         return (
           <Space>
-            <span className="wspre">{text}</span>
+            <span className="whitespace-pre">{text}</span>
             {record?.isRollbackOrder && <Tag color="red">回滚</Tag>}
             {record?.isAutoCreated === '1' && <Tag color="blue">自动创建</Tag>}
           </Space>
@@ -28,7 +27,7 @@ const list = (publishType) => {
       width: 200,
       dataIndex: 'releaseTarName',
       render: (releaseTarName) => {
-        return <span className="wwbw wbba">{releaseTarName}</span>
+        return <span className="break-words break-all">{releaseTarName}</span>
       },
     },
     {
@@ -57,7 +56,7 @@ const list = (publishType) => {
       width: 150,
       render: (epNosDesc) => {
         const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
-        return <span className="wbba wsbs dib w150">{text}</span>
+        return <span className="break-all whitespace-break-spaces inline-block w150">{text}</span>
       },
       hideInTable: isTeant,
     },
@@ -69,14 +68,16 @@ const list = (publishType) => {
         if (relatedEpNosDesc == '-' || relatedEpNosDesc.length == 0) return <></>
         const text = relatedEpNosDesc.join('\n\r')
         if (relatedEpNosDesc.length <= 5) {
-          return <span className="wbba wsbs dib w150">{text}</span>
+          return <span className="break-all whitespace-break-spaces inline-block w150">{text}</span>
         } else if (relatedEpNosDesc.length > 5) {
           //血缘关联CP点太多的话，只取5个，鼠标移上去显示更多
           const sortDesc = relatedEpNosDesc.slice(0, 5).join('\n\r')
           return (
             <div className="relateEpTip">
               <Tooltip title={text}>
-                <span className="wbba wsbs dib w150">{sortDesc}</span>
+                <span className="break-all whitespace-break-spaces inline-block w150">
+                  {sortDesc}
+                </span>
               </Tooltip>
             </div>
           )
@@ -140,8 +141,7 @@ const list = (publishType) => {
       dataIndex: 'statusDesc',
       width: 120,
       render: (text) => {
-        return <span className="wspre">{text}</span>
-
+        return <span className="whitespace-pre">{text}</span>
       },
     },
   ]
@@ -153,7 +153,7 @@ const list = (publishType) => {
     list.push({
       title: '操作',
       key: 'action',
-      width:300,
+      width: 300,
       render: (text, record) => (
         <div className="w140">
           <Space size="middle">
@@ -165,25 +165,20 @@ const list = (publishType) => {
                 <a className="cancelAudit">终止发布</a>
               </Button>
             )}
-            {record?.canRollBack===true&& (
-              <Tooltip
-                title='回滚当前发布单。默认将配置回滚到上一个版本，若无历史版本，则会禁用当前版本。'
-
-              >
+            {record?.canRollBack === true && (
+              <Tooltip title="回滚当前发布单。默认将配置回滚到上一个版本，若无历史版本，则会禁用当前版本。">
                 <Button type="primary" size="small">
                   <a className="rollback">回滚</a>
                 </Button>
               </Tooltip>
             )}
-            {record?.canRollBack===true&& (
-              <AuthWrapper  auth={['M00000122']}>
-              <Tooltip
-                title='回滚当前发布单以及之后发布的所有变更。'
-              >
-                <Button type="primary" size="small">
-                  <a className="batchRollback">批量回滚</a>
-                </Button>
-              </Tooltip>
+            {record?.canRollBack === true && (
+              <AuthWrapper auth={['M00000122']}>
+                <Tooltip title="回滚当前发布单以及之后发布的所有变更。">
+                  <Button type="primary" size="small">
+                    <a className="batchRollback">批量回滚</a>
+                  </Button>
+                </Tooltip>
               </AuthWrapper>
             )}
           </Space>
@@ -225,12 +220,12 @@ const detail = [
         }
       }
       return record.level ? (
-        <span className="wspre fwb">
+        <span className="whitespace-pre font-bold">
           {whitespace}
           <Tag color="blue">{ruleNo}</Tag>
         </span>
       ) : (
-        <Tag color="blue" className="fwb">
+        <Tag color="blue" className="font-bold">
           {ruleNo}
         </Tag>
       )
@@ -240,7 +235,7 @@ const detail = [
     title: '规则类型',
     dataIndex: 'ruleCartTypeDesc',
     render: (text) => {
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   // {
@@ -294,7 +289,7 @@ const detail = [
   },
 ]
 
-const detailForNSE=(recordClickState={})=>{
+const detailForNSE = (recordClickState = {}) => {
   return [
     {
       title: '名称',
@@ -307,12 +302,12 @@ const detailForNSE=(recordClickState={})=>{
           }
         }
         return record.level ? (
-          <span className="wspre fwb">
+          <span className="whitespace-pre font-bold">
             {whitespace}
             <Tag color="blue">{ruleNo}</Tag>
           </span>
         ) : (
-          <Tag color="blue" className="fwb">
+          <Tag color="blue" className="font-bold">
             {ruleNo}
           </Tag>
         )
@@ -322,7 +317,7 @@ const detailForNSE=(recordClickState={})=>{
       title: '类型',
       dataIndex: 'ruleCartTypeDesc',
       render: (text) => {
-        return <span className="wspre">{text}</span>
+        return <span className="whitespace-pre">{text}</span>
       },
     },
     // {
@@ -365,16 +360,23 @@ const detailForNSE=(recordClickState={})=>{
       title: '操作',
       key: 'action',
       render: (text, record) => (
-      <div className="w120">
-          <Space size="middle" >
+        <div className="w120">
+          <Space size="middle">
             {record.ruleCartType != 'D_FLOW' && (
-              <Button type="primary" size="small" style={recordClickState?.[record?.key||record?.id] == true ? { backgroundColor: 'red',borderColor:'red' } : null}>
+              <Button
+                type="primary"
+                size="small"
+                style={
+                  recordClickState?.[record?.key || record?.id] == true
+                    ? { backgroundColor: 'red', borderColor: 'red' }
+                    : null
+                }>
                 <a className="rowdiff">规则差异</a>
               </Button>
             )}
           </Space>
         </div>
-      )
+      ),
     },
   ]
 }
@@ -388,7 +390,7 @@ const detailForCart = [
     title: '规则类型',
     dataIndex: 'ruleCartType',
     render: (text) => {
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   // {

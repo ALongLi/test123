@@ -1,6 +1,5 @@
 import { Space, Button, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import './table.ctc.css'
 import { getEnv, isTeant } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
 const isRiskLabelTenant = window.tenantAndDomain?.rsk_tenant_id === 'risklabel'
@@ -41,7 +40,7 @@ export const reportColumns = (req, isNSETarNO) => {
       ),
       dataIndex: 'totalCount',
       render: (text) => {
-        return <span className="fwb">{text}</span>
+        return <span className="font-bold">{text}</span>
       },
     },
     {
@@ -56,7 +55,7 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'diffCount',
       render: (text) => {
         return (
-          <span className="fwb " style={{ color: text == 0 ? '' : 'red' }}>
+          <span className="font-bold " style={{ color: text == 0 ? '' : 'red' }}>
             {text}
           </span>
         )
@@ -73,7 +72,7 @@ export const reportColumns = (req, isNSETarNO) => {
       ),
       dataIndex: 'onlineRejectRate',
       render: (onlineRejectRate) => {
-        return <span className="fwb">{onlineRejectRate}</span>
+        return <span className="font-bold">{onlineRejectRate}</span>
       },
     },
     {
@@ -89,7 +88,7 @@ export const reportColumns = (req, isNSETarNO) => {
       render: (text, { onlineRejectRate, bypassRejectRate }) => {
         return (
           <span
-            className="fwb "
+            className="font-bold "
             style={{ color: onlineRejectRate == bypassRejectRate ? '' : 'red' }}>
             {bypassRejectRate}
           </span>
@@ -179,7 +178,7 @@ export const reportColumns = (req, isNSETarNO) => {
       ),
       dataIndex: 'totalCount',
       render: (text) => {
-        return <span className="fwb">{text}</span>
+        return <span className="font-bold">{text}</span>
       },
     },
     {
@@ -194,7 +193,7 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'diffCount',
       render: (text) => {
         return (
-          <span className="fwb " style={{ color: text == 0 ? '' : 'red' }}>
+          <span className="font-bold " style={{ color: text == 0 ? '' : 'red' }}>
             {text}
           </span>
         )
@@ -239,7 +238,7 @@ export const reportColumns = (req, isNSETarNO) => {
           key: 'resultValidateFailCount',
 
           render: (record) => (
-            <span className="fwb" style={{ color: '#ff0033' }}>
+            <span className="font-bold" style={{ color: '#ff0033' }}>
               {record?.resultValidateFailCount}
             </span>
           ),
@@ -314,44 +313,44 @@ export const reportColumns = (req, isNSETarNO) => {
     },
     ...(!isRiskLabelTenant
       ? [
-        {
-          title: '分值(生产)',
-          dataIndex: '',
-          render: (_, text) => {
-            if (text.originMutiRiskLevel)
+          {
+            title: '分值(生产)',
+            dataIndex: '',
+            render: (_, text) => {
+              if (text.originMutiRiskLevel)
+                return (
+                  <span>
+                    {text.originMutiRiskLevel}/{text.originRiskLevel}
+                  </span>
+                )
+              return <span>{text.originRiskLevel}</span>
+            },
+          },
+          {
+            title: '分值(旁路)',
+            dataIndex: '',
+            render: (_, text) => {
+              if (text.bypassMutiRiskLevel)
+                return (
+                  <span>
+                    {text.bypassMutiRiskLevel}/{text.bypassRiskLevel}
+                  </span>
+                )
+              return <span>{text.bypassRiskLevel}</span>
+            },
+          },
+          {
+            title: '差异明细',
+            dataIndex: '',
+            render: (_, text) => {
               return (
-                <span>
-                  {text.originMutiRiskLevel}/{text.originRiskLevel}
-                </span>
+                <Button type="primary" size="small">
+                  <a className="lookrow">查看</a>
+                </Button>
               )
-            return <span>{text.originRiskLevel}</span>
+            },
           },
-        },
-        {
-          title: '分值(旁路)',
-          dataIndex: '',
-          render: (_, text) => {
-            if (text.bypassMutiRiskLevel)
-              return (
-                <span>
-                  {text.bypassMutiRiskLevel}/{text.bypassRiskLevel}
-                </span>
-              )
-            return <span>{text.bypassRiskLevel}</span>
-          },
-        },
-        {
-          title: '差异明细',
-          dataIndex: '',
-          render: (_, text) => {
-            return (
-              <Button type="primary" size="small">
-                <a className="lookrow">查看</a>
-              </Button>
-            )
-          },
-        },
-      ]
+        ]
       : []),
   ]
 
@@ -413,14 +412,14 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '抽样总量',
       dataIndex: 'totalCount',
       render: (text, { totalCount, tripTotalCount, releaseTarNo, ...rest }) => {
-        return releaseTarNo && <span className="fwb cFF0000">{text}</span>
+        return releaseTarNo && <span className="font-bold c-#FF0000">{text}</span>
       },
     },
     {
       title: '差异总量',
       dataIndex: 'diffCount',
       render: (text, { diffCount, tripDiffCount, releaseTarNo, ...rest }) => {
-        return releaseTarNo && <span className="fwb cFF0000">{text}</span>
+        return releaseTarNo && <span className="font-bold c-#FF0000">{text}</span>
       },
     },
     {
@@ -463,7 +462,7 @@ export const reportColumns = (req, isNSETarNO) => {
       title: 'CP点',
       dataIndex: 'epNos',
       render: (val) => {
-        return <span className="wspre">{val.join('\n\r')}</span>
+        return <span className="whitespace-pre">{val.join('\n\r')}</span>
       },
     },
   ]

@@ -3,7 +3,7 @@ import { getVertices, getAllConfigIds } from '@/services/graph-config'
 import { queryData, getOperatorsGroupByDataType, exportTemplate } from '@/services/graph-data'
 import { isCanOption } from '@/utils/member'
 import {  PlusOutlined, UploadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select, Space, message, Modal, Upload, Tooltip, Tag } from 'antd'
+import { Button, Form, Input, Radio, Select, Space, message, Modal, Upload, Tooltip, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState, useEffect } from 'react'
 
@@ -146,9 +146,20 @@ export default function Index(props) {
     headers: {
       ...window.cusReqHeads,
     },
+    data: () => {
+      const { configId, region } = importForm.getFieldsValue()
+      return {
+        configId,
+        region,
+      }
+    },
     beforeUpload: async (file) => {
       if (!batchConfigId) {
         message.error('图配置服务编号不可为空')
+        return false
+      }
+      if (!importForm.getFieldValue('region')) {
+        message.error('数据源不可为空')
         return false
       }
       const pattern = /^.*\.(?:xls|xlsx)$/i
@@ -249,6 +260,19 @@ export default function Index(props) {
       title: '团ID',
       dataIndex: 'clusterId',
       hideInTable: true,
+    },
+    {
+      title: '数据源',
+      dataIndex: 'region',
+      hideInTable: true,
+      valueType: 'radio',
+      initialValue: 'SHA',
+      fieldProps: {
+        options: [
+          { label: 'SHA', value: 'SHA' },
+          { label: 'SGP', value: 'SGP' },
+        ],
+      },
     },
     {
       title: '介质',
@@ -537,7 +561,7 @@ export default function Index(props) {
           arr.push(
             <a
               key="view"
-              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}`}
+              href={`/graph-config-service/query/detail?configId=${record.configId}&clusterId=${record.clusterId}&region=${record.region}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -791,6 +815,7 @@ export default function Index(props) {
           wrapperCol={{ span: 14 }}
           initialValues={{
             type: 'upload',
+            region: 'SHA',
           }}>
           <Form.Item
             label="图配置服务编号"
@@ -806,6 +831,18 @@ export default function Index(props) {
                 label: item,
                 value: item,
               }))}
+            />
+          </Form.Item>
+          
+          <Form.Item
+            label="数据源"
+            name="region"
+            rules={[{ required: true, message: '请选择数据源' }]}>
+            <Radio.Group
+              options={[
+                { label: 'SHA', value: 'SHA' },
+                { label: 'SGP', value: 'SGP' },
+              ]}
             />
           </Form.Item>
           <Form.Item label="批量录入模板" name="template">

@@ -16,7 +16,7 @@ import { Card, Col, Input, Modal, Radio, Row, Segmented, Select, Table, Tag, Tre
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { findHilightIds, findTreeNode, generateTree } from './helper'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 
 import { useAsyncEffect, useSetState } from 'ahooks'
@@ -33,7 +33,6 @@ import ProForm from '@ant-design/pro-form'
 import RenderTitle from './RenderTitle'
 import { intersection } from 'lodash-es'
 import queryString from 'query-string'
-
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -178,7 +177,7 @@ export default function Index(props) {
     configToExperimentMap,
   } = props
   // const [details, setDetail] = useState(props.details)
-  const querystr=queryString.parse(location.search)
+  const querystr = queryString.parse(location.search)
   propertiesMap = properties
   const ruleFormRef = useRef()
   const treeDataRef = useRef()
@@ -211,7 +210,7 @@ export default function Index(props) {
   const [treeData, setTreeData] = useState({ sync: [], async: [] })
   const [domainsTreeData, setDomainsTreeData] = useState([])
   const [noDomainAuth, setNoDomainAuth] = useState(false)
-  const [execEngine, setExecEngine] = useState(querystr.simId?'async':'sync') //切换正式sync、观察async标识, 仿真过来的默认async,其它默认正式
+  const [execEngine, setExecEngine] = useState(querystr.simId ? 'async' : 'sync') //切换正式sync、观察async标识, 仿真过来的默认async,其它默认正式
   const [ruleHit, setRuleHit] = useState('hit') //切换全部all、选中标识hit, 默认命中
   // const [isModalVisible, setIsModalVisible] = useState(false)
   const [graphNodeObj, setGraphNodeObj] = useSetState({
@@ -812,10 +811,10 @@ export default function Index(props) {
                                 <>
                                   <Row key={item.id} gutter={16} className="mb10">
                                     <Col span={12}>
-                                      <span className="dib w70b">
+                                      <span className="inline-block w70%">
                                         <Input
                                           labelInValue
-                                          className="w100b"
+                                          className="w100%"
                                           defaultValue={item.leftValue}
                                           placeholder="识别节点"
                                           readOnly></Input>
@@ -826,7 +825,7 @@ export default function Index(props) {
                                         <Select
                                           defaultValue={item?.rightType || 'script'}
                                           placeholder="请选择赋值格式"
-                                          className="w100b"
+                                          className="w100%"
                                           open={false}>
                                           <Select.Option value="script">脚本</Select.Option>
                                           <Select.Option value="decision_table">
@@ -836,7 +835,7 @@ export default function Index(props) {
                                       </span>
                                     </Col>
                                     <Col span={8}>
-                                      <span className="w100b">
+                                      <span className="w100%">
                                         <Input
                                           placeholder="指标赋值"
                                           defaultValue={item.rightValue}
@@ -845,7 +844,7 @@ export default function Index(props) {
                                       </span>
                                     </Col>
                                     <Col span={4}>
-                                      <span className="w100b">
+                                      <span className="w100%">
                                         <Input
                                           placeholder="运行值"
                                           defaultValue={item.runtimeValue}
@@ -884,7 +883,9 @@ export default function Index(props) {
                     return (
                       <div className="pt10 pb10 pl10 pr10">
                         <div className="mt10 mb10">{data.busiData.desc}</div>
-                        <div className="wsbs cB9B9B9" style={{ wordBreak: 'break-all' }}>
+                        <div
+                          className="whitespace-break-spaces c-#B9B9B9"
+                          style={{ wordBreak: 'break-all' }}>
                           {treeNoDescList.join('\n\r')}
                         </div>
                       </div>
@@ -1022,7 +1023,7 @@ export default function Index(props) {
       async: aSyncdata[0]?.key,
     })
     //end
-    const nodedata=execEngine=='sync'?syncdata[0]:aSyncdata[0] 
+    const nodedata = execEngine == 'sync' ? syncdata[0] : aSyncdata[0]
     setNode(nodedata)
     nodeRef.current = {
       nodeData: syncdata[0],
@@ -1091,9 +1092,15 @@ export default function Index(props) {
         </Col>
         <Col className="gutter-row" span={isExpand == false ? 16 : 22}>
           {isExpand == false ? (
-            <LeftCircleTwoTone className="fs24 pl20 fwb" onClick={() => setExpand(!isExpand)} />
+            <LeftCircleTwoTone
+              className="font-size-24 pl20 font-bold"
+              onClick={() => setExpand(!isExpand)}
+            />
           ) : (
-            <RightCircleTwoTone className="fs24 pl20 fwb" onClick={() => setExpand(!isExpand)} />
+            <RightCircleTwoTone
+              className="font-size-24 pl20 font-bold"
+              onClick={() => setExpand(!isExpand)}
+            />
           )}
 
           {!noDomainAuth && (
@@ -1201,7 +1208,7 @@ export default function Index(props) {
                     graphData={DRObj?.graphData}
                     highlightID={DRObj?.highlightID}
                     mode={'view'}
-                    className="mih500 graphBorder w100b graph-strategy-event-container"
+                    className="min-h-500 graphBorder w100% graph-strategy-event-container"
                   />
 
                   {/* {DRObj?.graphData}

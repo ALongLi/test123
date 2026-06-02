@@ -1,16 +1,15 @@
-
 import { PluginOption } from 'vite'
 import fs from 'fs'
 import path from 'path'
 import JSZip from 'jszip'
-import moment from 'moment'
+import dayjs from 'dayjs'
 export interface Options {
   fileName?: string
 }
 export default function zipPack(options?: Options): PluginOption {
   let fileName = options?.fileName || 'dist'
   const output = path.resolve(__dirname, '../dist')
-  fileName += moment().format('YYYYMMDDHHmmss') + '.zip'
+  fileName += dayjs().format('YYYYMMDDHHmmss') + '.zip'
 
   const makeZip = function () {
     const html = fs.readFileSync(path.resolve(output, './index.html'), 'utf-8')

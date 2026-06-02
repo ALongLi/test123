@@ -1,6 +1,5 @@
 import { isTeant } from '@/utils/index'
 import { Space, Button, Tag } from 'antd'
-import './table.ctc.css'
 
 const detailColumn = [
   {
@@ -14,12 +13,12 @@ const detailColumn = [
         }
       }
       return record.level ? (
-        <span className="wspre fwb">
+        <span className="whitespace-pre font-bold">
           {whitespace}
           <Tag color="blue">{ruleNo}</Tag>
         </span>
       ) : (
-        <Tag color="blue" className="fwb">
+        <Tag color="blue" className="font-bold">
           {ruleNo}
         </Tag>
       )
@@ -29,7 +28,7 @@ const detailColumn = [
     title: '规则类型',
     dataIndex: 'ruleCartTypeDesc',
     render: (text) => {
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   // {
@@ -82,7 +81,7 @@ const detailColumn = [
     ),
   },
 ]
-const detailForNSEColumn = (recordClickState={})=>[
+const detailForNSEColumn = (recordClickState = {}) => [
   {
     title: '名称',
     dataIndex: 'ruleNo',
@@ -94,12 +93,12 @@ const detailForNSEColumn = (recordClickState={})=>[
         }
       }
       return record.level ? (
-        <span className="wspre fwb">
+        <span className="whitespace-pre font-bold">
           {whitespace}
           <Tag color="blue">{ruleNo}</Tag>
         </span>
       ) : (
-        <Tag color="blue" className="fwb">
+        <Tag color="blue" className="font-bold">
           {ruleNo}
         </Tag>
       )
@@ -109,7 +108,7 @@ const detailForNSEColumn = (recordClickState={})=>[
     title: '规则',
     dataIndex: 'ruleCartTypeDesc',
     render: (text) => {
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   // {
@@ -155,7 +154,14 @@ const detailForNSEColumn = (recordClickState={})=>[
       <div className="w120">
         <Space size="middle">
           {record.ruleCartType != 'D_FLOW' && (
-            <Button type="primary" size="small" style={recordClickState?.[record?.key||record?.id] == true ? { backgroundColor: 'red',borderColor:'red' } : null}>
+            <Button
+              type="primary"
+              size="small"
+              style={
+                recordClickState?.[record?.key || record?.id] == true
+                  ? { backgroundColor: 'red', borderColor: 'red' }
+                  : null
+              }>
               <a className="rowdiff">规则差异</a>
             </Button>
           )}
@@ -171,7 +177,7 @@ const approvelistColumn = (publishType) => [
     render: (text, record) => {
       return (
         <Space>
-          <span className="wspre">{text}</span>
+          <span className="whitespace-pre">{text}</span>
           {record?.isRollbackOrder && <Tag color="red">回滚</Tag>}
           {record?.isAutoCreated === '1' && <Tag color="blue">自动创建</Tag>}
         </Space>
@@ -183,7 +189,7 @@ const approvelistColumn = (publishType) => [
     width: 200,
     dataIndex: 'releaseTarName',
     render: (releaseTarName) => {
-      return <span className="wwbw wbba">{releaseTarName}</span>
+      return <span className="break-words break-all">{releaseTarName}</span>
     },
   },
   {
@@ -191,7 +197,7 @@ const approvelistColumn = (publishType) => [
     dataIndex: 'epNosDesc',
     render: (epNosDesc) => {
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
     hideInTable: isTeant,
   },
@@ -243,7 +249,7 @@ const approvelistColumn = (publishType) => [
     dataIndex: 'statusDesc',
     width: 120,
     render: (text) => {
-      return <span className="wspre">{text}</span>
+      return <span className="whitespace-pre">{text}</span>
     },
   },
   {

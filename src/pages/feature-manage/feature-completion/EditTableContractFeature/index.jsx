@@ -17,7 +17,7 @@ import { connect } from 'react-redux'
 
 // import { useSetState } from 'ahooks'
 import { ModalForm, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.scss'
 const layout = {
   labelCol: {
@@ -257,7 +257,7 @@ const EditTable = (props) => {
       title: title,
       dataIndex: dataIndex,
       render: (_, row) => {
-        return row[dataIndex] == true ? <span className="fwb">true</span> : <span>false</span>
+        return row[dataIndex] == true ? <span className="font-bold">true</span> : <span>false</span>
       },
       valueType: 'switch',
       width: 100,
@@ -369,7 +369,7 @@ const EditTable = (props) => {
       if (result.code == '-1') {
         Modal.error({
           title: '特征名不可为空',
-          content: <div className="wsbs">{result.errTitle.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.errTitle.join('\n\r')}</div>,
         })
         return result
       }
@@ -403,7 +403,7 @@ const EditTable = (props) => {
     <div className="editTableInput">
       <Card title={title}>
         {type != 'look' && (
-          <div className="mb10 df jcsb pl20 pr20">
+          <div className="mb10 flex justify-between pl20 pr20">
             <Space>
               <Button type="primary" target="_blank" onClick={onAdd}>
                 添加

@@ -9,7 +9,7 @@ import {
 import { queryList, batchEnable, deleteListRule } from '@/services/bwlist/rule'
 import { msgTip } from '@/utils/common'
 import { convertListToMap } from '@/utils/common'
-import './index.ctc.css'
+// import './index.ctc.css'
 import * as clogging from '@/utils/clogging'
 
 const { confirm } = Modal
@@ -196,7 +196,7 @@ function TableList(props) {
     setDraftRuleNoMap(Object.keys(body?.draftRuleMap) || [])
   }
 
-  /** 
+  /**
   * 启用/禁用
   */
   const batchOperation = async (enable) => {
@@ -221,7 +221,7 @@ function TableList(props) {
             type: "error",
             title: "启用|禁用失败",
             message: error.message
-          })    
+          })
           console.log(error)
         }
       }
@@ -276,8 +276,8 @@ function TableList(props) {
         headerTitle={
           <>
             <MenuUnfoldOutlined className="mr5" />
-            <span className="dib fs16 fwb mr5">查询结果</span>
-            <span className="fs13 c9eacb4">最多显示1000条数据</span>
+             <span className="inline-block font-size-16 font-bold mr5">查询结果</span>
+            <span className="font-size-13 c-#9eacb4">最多显示1000条数据</span>
           </>
         }
         options={{

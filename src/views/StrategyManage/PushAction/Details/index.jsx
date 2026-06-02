@@ -11,7 +11,7 @@ import { Button, Card, Col, Form, Input, message, Modal, Row, Select, Space } fr
 import { debounce } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
 import { replaceAndOrSubmit } from '../../RuleSpeed/Details'
-import './index.ctc.css'
+// import './index.ctc.css'
 import styles from './index.module.scss'
 const FormItem = Form.Item
 const { warning } = Modal
@@ -134,7 +134,7 @@ const Details = (props) => {
 
   const handleSearch = debounce(async (value) => {
     if (!value) setActionsList([])
-    const { code, body } = await getFuzzyActions(value)
+    const { code, body } = await getFuzzyActions(value,'push_rule')
     setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
   return (

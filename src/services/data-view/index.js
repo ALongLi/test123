@@ -54,51 +54,51 @@ export function getDetail(param) {
 //视图数据类型枚举
 export async function viewDataType(param) {
   const result = await get({ url: 'common/viewDvParamDataType' })
-  let map={}
+  let map = {}
   if (result.code == '0') {
     result.body.forEach((item) => {
-      item.key =item.value= item.code
+      item.key = item.value = item.code
       item.label = item.desc
-      map[item.code]=item.desc
+      map[item.code] = item.desc
     })
   }
   return {
     list: result.body || [],
-    map
+    map,
   }
 }
 
 //视图类型枚举
 export async function viewDvScopeType(param) {
   const result = await get({ url: 'common/viewDvScopeType' })
-  let map={}
+  let map = {}
   if (result.code == '0') {
     result.body.forEach((item) => {
-      item.key =item.value= item.code
+      item.key = item.value = item.code
       item.label = item.desc
-      map[item.code]=item.desc
+      map[item.code] = item.desc
     })
   }
   return {
     list: result.body || [],
-    map
+    map,
   }
 }
 
 //视图类型枚举
 export async function viewDvType(param) {
   const result = await get({ url: 'common/viewDvType' })
-  let map={}
+  let map = {}
   if (result.code == '0') {
     result.body.forEach((item) => {
-      item.key =item.value= item.code
-      item.label=item.text = item.desc
-      map[item.code]=item.desc
+      item.key = item.value = item.code
+      item.label = item.text = item.desc
+      map[item.code] = item.desc
     })
   }
   return {
     list: result.body || [],
-    map
+    map,
   }
 }
 

@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { Input, Form } from 'antd'
 
-import './VarInput.ctc.css'
+// import './VarInput.ctc.css'
 
 interface IVarParam {
   order_id?: string

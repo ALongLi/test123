@@ -692,7 +692,7 @@ export default function IndicatorRuleCompare({
                     const { _diffType } = item
                     return (
                       <>
-                        {/* <div key={item.id} className="mb10 df aic"> */}
+                        {/* <div key={item.id} className="mb10 flex aic"> */}
                         <Row
                           key={item.id}
                           gutter={16}
@@ -807,7 +807,7 @@ export default function IndicatorRuleCompare({
                     const { _diffType } = item
                     return (
                       <>
-                        {/* <div key={item.id} className="mb10 df aic"> */}
+                        {/* <div key={item.id} className="mb10 flex aic"> */}
                         <Row
                           key={item.id}
                           gutter={16}

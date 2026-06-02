@@ -1,5 +1,4 @@
 import { Space, Button, AutoComplete } from 'antd'
-import './bwTable.ctc.css'
 
 /**
  * @description BwList of Home Page
@@ -98,7 +97,7 @@ export const bwListColumns = (bwScenesDefineRule) => {
         <div className="w40">
           <Space size="middle">
             {bwScenesDefineRule && (
-              <Button type="primary" size="small" className="bgcF1C40F bdcF1C40F">
+              <Button type="primary" size="small" className="bg-#F1C40F border-#F1C40F">
                 <a className="lookrow" name="edit">
                   编辑
                 </a>

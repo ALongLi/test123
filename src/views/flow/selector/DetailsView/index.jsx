@@ -16,7 +16,7 @@ import FlowChart from '@/components/FlowChart'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import { updateBusiData } from '@/utils/flow'
 
-import './index.ctc.css'
+// import './index.ctc.css'
 import './index.module.scss'
 import styles from './index.module.scss'
 
@@ -130,7 +130,7 @@ function DetailsView(props) {
       if (result.code == '-1') {
         warning({
           title: `条件表达式验证错误`,
-          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+          content: <div className="whitespace-break-spaces">{result.message.join('\n\r')}</div>,
         })
         return
       }
@@ -235,7 +235,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           <Row gutter={16} className={'borderBottom1'}>
             <Col span={12}>
               <Form.Item name="name" label="节点名称">
@@ -251,7 +251,7 @@ function DetailsView(props) {
               </Form.Item>
             </Col>
           </Row>
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             <NewAndOr
               data={currentNode.data.busiData.expressionJson}
@@ -263,7 +263,7 @@ function DetailsView(props) {
               mode="view"
             />
           </Col>
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
@@ -285,7 +285,7 @@ function DetailsView(props) {
           initialValues={{
             ...currentNode.data.busiData,
           }}>
-          <div className="fwb mb10">基本信息</div>
+          <div className="font-bold mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
             <Form.Item name="name" label="节点名称">
@@ -301,7 +301,7 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
+          <div className="font-bold mb10">配置信息</div>
           <Col span={24}>
             {/* <Form.Item
               name="flowNo"
@@ -312,7 +312,7 @@ function DetailsView(props) {
             </Form.Item> */}
 
             <Form.Item label="主决策流">
-              <div className="df aic">
+              <div className="flex items-center">
                 <Form.Item
                   name="flowNo"
                   style={{ width: '85%' }}
@@ -332,7 +332,7 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           <ChildFlowView childFlowData={childFlowData} isShow={flowVisible} />
-          <div className="jcfe mt10 df pa b0 r10">
+          <div className="justify-end mt10 flex absolute bottom-0 right-10px">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>

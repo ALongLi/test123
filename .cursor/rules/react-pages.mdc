@@ -1,0 +1,39 @@
+---
+description: React 页面与组件约定（JSX、ProForm、路由）
+globs: '**/*.jsx'
+alwaysApply: false
+---
+
+# React 页面与组件约定
+
+## 页面组件
+
+- 优先使用函数组件；需要时使用 hooks（useState、useEffect、useNavigate、useSelector 等）。
+- 需要路由跳转和全局状态时，用 `withNavigation` 包裹页面组件，从 `@/components/BasePage` 引入：
+  - 会注入 `goto`（即 useNavigate）、`userInfo`、`roles`、`searchParams`、`query`、`tenantDomain`、`eventPoint` 等。
+
+```jsx
+import { withNavigation } from '@/components/BasePage'
+
+function MyPage({ goto, userInfo, query }) {
+  // ...
+}
+export default withNavigation(MyPage)
+```
+
+## 表单与表格
+
+- 表单：使用 `@ant-design/pro-form` 的 ProForm、ProFormList、ProFormText 等，与 antd Form 搭配；布局常用 `labelCol`/`wrapperCol`、`layout="horizontal"`、`labelAlign="right"`。
+- 表格/列表：使用 ProTable 或项目内 `@/components/ProTable`、`PageQueryProtable` 等封装。
+- 图标从 `@ant-design/icons` 引入；消息提示用 antd 的 `message`。
+
+## 请求
+
+- 接口调用使用 `@/services/request` 或 `@/config/request` 导出的方法（如 get、post、requestNSE）。
+- 需要全屏 loading 时在请求配置里传 `loading: true`（具体以 request 拦截器约定为准）。
+- 错误用 antd `message` 或 `notification` 提示；与 BasePage 相关的可配合 `@/utils/clogging` 打点。
+
+## 路由与导航
+
+- 跳转使用注入的 `goto(path)` 或 react-router 的 `useNavigate()`。
+- 新页面需在 `src/routers/` 对应模块（如 nse-strategy.jsx）中增加 route 配置（path、label、element: lazyLoad(() => import('@/pages/...'))）。

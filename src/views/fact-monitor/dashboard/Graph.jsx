@@ -6,7 +6,6 @@ import dayjs from 'dayjs'
 
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LineChart from './LineChart'
-import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
 import { RollbackOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -104,7 +103,7 @@ export default function Graph({ roles, query }) {
           </Space>
         }>
         <AuthWrapper auth={['biz_monitor:edit', 'B00000233']}>
-          <div className="tar mb10">
+          <div className="text-right mb10">
             <Button
               size={isMobile ? 'small' : 'middle'}
               target="_blank"
@@ -114,7 +113,7 @@ export default function Graph({ roles, query }) {
           </div>
         </AuthWrapper>
         {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
-          <div className="tar mb10">
+          <div className="text-right mb10">
             {/* <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span> */}
             {/* <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button> */}
             <Segmented

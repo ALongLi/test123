@@ -8,7 +8,6 @@ import { Button, message, Modal } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
-import './index.ctc.css'
 import '../common-mobile.css'
 import { isMobile } from '@/utils/hooks/useMediaQuery'
 
@@ -41,9 +40,9 @@ function Index(props) {
       ellipsis: true,
       render: (_, record) => {
         if (record.enabled == true) {
-          return <span className="pl4 pr4 bgc36c6d3 cffffff">已启用</span>
+          return <span className="pl4 pr4 bg-#36c6d3 c-#ffffff">已启用</span>
         }
-        return <span className="pl4 pr4 bgcbac3d0 cffffff">未启用</span>
+        return <span className="pl4 pr4 bg-#bac3d0 c-#ffffff">未启用</span>
       },
     },
     {
@@ -80,24 +79,29 @@ function Index(props) {
             <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
-                onClick={() => window.open(`/fact-monitor/dashboard/attrGraph?id=${record.id}&epNo=${record.epNo}`)}
-              >
+                onClick={() =>
+                  window.open(
+                    `/fact-monitor/dashboard/attrGraph?id=${record.id}&epNo=${record.epNo}`
+                  )
+                }>
                 图表
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
-                onClick={() => window.open(`/fact-monitor/attribute/details?type=view&id=${record.id}`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/attribute/details?type=view&id=${record.id}`)
+                }>
                 查看
               </LinkButton>
             </AuthWrapper>
             <AuthWrapper auth={['attr_monitor:edit', 'B00000111']}>
               <LinkButton
                 key="edit"
-                onClick={() => window.open(`/fact-monitor/attribute/details?type=edit&id=${record.id}`)}
-              >
+                onClick={() =>
+                  window.open(`/fact-monitor/attribute/details?type=edit&id=${record.id}`)
+                }>
                 修改
               </LinkButton>
             </AuthWrapper>

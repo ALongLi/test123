@@ -20,7 +20,7 @@ import {
 const { Option } = Select
 
 import './index.scss'
-import './index.ctc.css'
+// import './index.ctc.css'
 
 export const Condition = (props) => {
   let { onChange, value, className, disabled = false } = props

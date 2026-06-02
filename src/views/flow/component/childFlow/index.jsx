@@ -3,7 +3,6 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
-import './index.ctc.css'
 import './index.scss'
 export default function ChildFlowView(props) {
   const { type, id, details } = props.childFlowData
@@ -46,10 +45,10 @@ export default function ChildFlowView(props) {
             return (
               <div className="pt10 pb10">
                 <div className="mt10 mb10">{data.busiData.desc}</div>
-                <div className="c006705 fwb">识别子流明细</div>
+                <div className="c-#006705 font-bold">识别子流明细</div>
                 {data.busiData?.recogniList.map((item, index) => {
                   return (
-                    <div className="db custom-event" key={`treeNoDescList_${index}`}>
+                    <div className="block custom-event" key={`treeNoDescList_${index}`}>
                       {`${item.treeNo}`}
                     </div>
                   )
@@ -73,7 +72,7 @@ export default function ChildFlowView(props) {
             return (
               <div className="pt10 pb10">
                 <div className="mt10 mb10">{data.busiData.desc}</div>
-                <div className="c006705 fwb">指标明细</div>
+                <div className="c-#006705 font-bold">指标明细</div>
                 {indicatorRuleNoList?.map((item, index) => {
                   return <div key={item.indicatorRuleNo}>{item.indicatorRuleNo}</div>
                 })}
@@ -98,7 +97,7 @@ export default function ChildFlowView(props) {
         // return (
         //   <div>
         //     <div className="mb20">{data.busiData.desc || '决策指标'}</div>
-        //     <span className="c006705 db fwb">指标明细</span>
+        //     <span className="c006705 db font-bold">指标明细</span>
         //     {indicatorNodes[0]?.decisionIndicatorRules?.map((item) => {
         //       return (
         //         <a
@@ -143,9 +142,9 @@ export default function ChildFlowView(props) {
     <div className={className}>
       {id && (
         <>
-          <div className="df aic jcsb mb10">
+          <div className="flex items-center justify-between mb10">
             <FlowDescView type={type} />
-            <a className="fs18 fwb" onClick={view}>
+            <a className="font-size-18 font-bold" onClick={view}>
               查看完整配置
             </a>
           </div>

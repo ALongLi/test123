@@ -7,7 +7,6 @@ import { operateAsyncTask, handUpQuery } from '@/services/asyncrisk'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
-import './hangupTask.ctc.css'
 
 function TableList({ goto }) {
   const actionRef = useRef()
@@ -112,7 +111,7 @@ function TableList({ goto }) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="edit" auth={["async_risk_handle_up:edit","B00000216"]}>
+            <AuthWrapper key="edit" auth={['async_risk_handle_up:edit', 'B00000216']}>
               <Button
                 key="show"
                 disabled={selectedRowKeys.length === 0}
@@ -120,7 +119,7 @@ function TableList({ goto }) {
                 批量挂起
               </Button>
             </AuthWrapper>,
-            <AuthWrapper key="edit" auth={["async_risk_handle_up:edit","B00000216"]}>
+            <AuthWrapper key="edit" auth={['async_risk_handle_up:edit', 'B00000216']}>
               <Button
                 key="out"
                 disabled={selectedRowKeys.length === 0}
