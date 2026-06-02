@@ -200,7 +200,7 @@ const Index = () => {
                 </FormItem>
               </Col>
               <Col span={24}>
-                <FormItem label="是否启用" name="enabled" valuePropName="checked">
+                <FormItem label="是否启用" name="enable" valuePropName="checked">
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </FormItem>
               </Col>

@@ -64,9 +64,9 @@ const TableList = () => {
     },
     {
       title: '启用状态',
-      dataIndex: 'enabled',
+      dataIndex: 'enable',
       render: (_, record) => {
-        return record?.enabled ? <Tag color={'green'}>启用</Tag> : <Tag color={'magenta'}>禁用</Tag>
+        return record?.enable ? <Tag color={'green'}>启用</Tag> : <Tag color={'magenta'}>禁用</Tag>
       },
       hideInSearch: true,
     },
@@ -199,9 +199,9 @@ const TableList = () => {
         }}
         tableAlertRender={({ onCleanSelected }) => {
           const open_num = selectedRows.reduce((pre, item) =>
-            (item?.enabled ? pre + 1 : pre), 0)
+            (item?.enable ? pre + 1 : pre), 0)
           const close_num = selectedRows.reduce((pre, item) =>
-            (!item?.enabled ? pre + 1 : pre), 0)
+            (!item?.enable ? pre + 1 : pre), 0)
           return (
             <div style={{ display: 'flex' }}>
               <Space size={24} style={{ flex: 1 }}>
@@ -220,7 +220,7 @@ const TableList = () => {
                     onClick={async () => {
                       let arr = []
                       selectedRows.forEach((item) => {
-                        if (!item?.enabled) {
+                        if (!item?.enable) {
                           arr.push(item.id)
                         }
                       })
@@ -235,7 +235,7 @@ const TableList = () => {
                     onClick={async () => {
                       let arr = []
                       selectedRows.forEach((item) => {
-                        if (item?.enabled) {
+                        if (item?.enable) {
                           arr.push(item.id)
                         }
                       })
