@@ -51,22 +51,22 @@ export const submitToken = (data) => {
 }
 
 // 发布Token（上线状态）
-export const publishToken = (data) => {
+export const publishToken = (params) => {
   return request({
     url: '/nseOfflineToken/publish',
     method: 'POST',
-    data, // 改为 data
+    params,
     showMsg: true
   })
 }
 
 
 // 下线Token
-export const offlineToken = (data) => {
+export const offlineToken = (params) => {
   return request({
-    url: '/nseOfflineToken/offline', 
+    url: '/nseOfflineToken/offline',
     method: 'POST',
-    data, // 改为 data
+    params,
     showMsg: true
   })
 }
