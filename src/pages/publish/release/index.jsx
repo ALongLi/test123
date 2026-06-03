@@ -1509,9 +1509,9 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-            <div className="df aic searchItem w30b mt-[20px]">
-              <label className="w20b tar">是否自动创建</label>
-              <div className="w80b pl10 pr10">
+            <div className="flex items-center searchItem w30% mt-[20px]">
+              <label className="w20% text-right">是否自动创建</label>
+              <div className="w80% pl10 pr10">
                 <SelectView
                   option={isAutoCreatedOptions}
                   onChange={(val) => this.onEnumChange(val, 'isAutoCreated')}
