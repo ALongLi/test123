@@ -34,7 +34,7 @@ import {
   quickRollBackFrom,
   getRequiredRollbackNos,
 } from '@/services/feature-manage'
-import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt, isAutoCreatedOptions } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
 import { filterRuleGroup } from '@/model/common'
 import { isCanOption } from '@/utils/member'
