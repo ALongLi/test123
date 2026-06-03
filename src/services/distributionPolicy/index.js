@@ -1,7 +1,7 @@
 /**
  * 事件分发策略相关相关接口
  */
-import { requestNSE as request, post } from '@/config/request'
+import { requestNSE as request, get, post } from '@/config/request'
 
 const URL_TYPE = 'seagod'
 
@@ -34,7 +34,7 @@ export function handleEnable(param) {
 }
 // 详情
 export function getDetail(param) {
-  return post({
+  return get({
     url: `dataDistPolicy/detail/${param?.id}`,
     param,
     urlType: URL_TYPE,
