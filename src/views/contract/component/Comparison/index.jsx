@@ -153,30 +153,42 @@ function Comparison(props) {
         getEnum()
     }, [epNo])
     useEffect(() => {
-        if (enumList.length == 0 || decisionCompareList.length == 0) return
-        decisionCompareList.forEach(async (row, index) => {
-            //新引擎直接用枚举值
-            if (row.sourceRegion === 'CTRIP' && row.targetChannel == 'nse') {
-                form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
+        if (!enumList || decisionCompareList.length == 0) return
+        const fillFieldOptions = async () => {
+            for (let index = 0; index < decisionCompareList.length; index++) {
+                const row = decisionCompareList[index]
+                if (!row) continue
+                //已有 field_option 的跳过，避免编辑页反复刷
+                if (row.field_option && row.field_option.length) continue
+
+                //新引擎直接用枚举值
+                if (row.sourceRegion === 'CTRIP' && row.targetChannel == 'nse') {
+                    form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
+                    continue
+                }
+                if (row.sourceRegion === 'TRIP' && row.targetChannel == 'nse') {
+                    form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
+                    continue
+                }
+                //旧引擎/自定义离线表，需要按表查字段
+                if (row.targetChannel === 'old' || row.targetChannel === 'offline') {
+                    const tableValue = row.targetChannel === 'offline' ? row.targetTable : row.targetEpNo
+                    if (!tableValue || !row.sourceRegion) continue
+                    const res = await getHiveTable({
+                        eventPoint: tableValue,
+                        region: row.sourceRegion,
+                        source: row.targetChannel,
+                        tableName: tableValue,
+                    })
+                    if (res?.code === '0' && Array.isArray(res.body)) {
+                        const opt = res.body.map((item) => ({ label: item, value: item }))
+                        form.setFieldValue([name, index, 'field_option'], opt)
+                    }
+                }
             }
-            if (row.sourceRegion === 'TRIP' && row.targetChannel == 'nse') {
-                form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
-            }
-            // if (row.targetChannel == 'old') {
-            //     //旧引擎还需要调接口
-            //     const res = await getHiveTable({ eventPoint: row.targetEpNo, region: 'SHA', source: row.targetChannel })
-            //     if (res.code === '0') {
-            //         const opt = res.body.map((item) => {
-            //             return {
-            //                 label: item,
-            //                 value: item
-            //             }
-            //         })
-            //         form.setFieldValue([name, index, 'field_option'], opt)
-            //     }
-            // }
-        })
-    }, [decisionCompareList.length, enumList.length])
+        }
+        fillFieldOptions()
+    }, [decisionCompareList.length, enumList])
 
     return (
         <>
