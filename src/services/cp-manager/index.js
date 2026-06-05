@@ -222,6 +222,16 @@ export async function saveSceneContract(param) {
   })
 }
 
+// 场景管理-测试
+export async function testSceneContract(param) {
+  return request({
+    url: 'eventRouteConfig/debugMatch',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
 // 场景锲约-模糊查询属性字典
 export async function fuzzyQueryAttribute(param) {
   return request({

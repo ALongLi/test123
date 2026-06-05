@@ -172,6 +172,7 @@ function Index({ roles, tenantDomain }) {
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [expandedPostContent, setExpandedPostContent] = useState(new Set()) // 管理 post_content 的展开状态
 
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
@@ -636,7 +637,7 @@ function Index({ roles, tenantDomain }) {
         },
         render: (_, record) => {
           const arr = record?.sceneRisklevel?.split(',')
-          return arr.map((item, i) => (
+          return arr?.map((item, i) => (
             <p key={i} style={{ margin: 0 }}>
               {item}
             </p>
@@ -1245,7 +1246,39 @@ function Index({ roles, tenantDomain }) {
         dataIndex: key,
         initialValue: urlState?.[key],
         hideInSearch: true,
-        render: (_, record) => record['dataColumn']?.[key] || '-',
+        render: (_, record) => {
+          const content = record['dataColumn']?.[key] || '-'
+          // post_content 列内容超长自动折叠
+          if (key === 'post_content' && typeof content === 'string') {
+            const isExpanded = expandedPostContent.has(record.eventId)
+            const maxHeight = 218
+
+            return (
+              <div>
+                <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: isExpanded ? 'none' : `${maxHeight}px`, overflow: 'hidden' }}>
+                  {content}
+                </div>
+                <a
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setExpandedPostContent((prev) => {
+                      const newSet = new Set(prev)
+                      if (isExpanded) {
+                        newSet.delete(record.eventId)
+                      } else {
+                        newSet.add(record.eventId)
+                      }
+                      return newSet
+                    })
+                  }}
+                  style={{ marginTop: '4px', display: 'block', cursor: 'pointer', color: '#1890ff' }}>
+                  {isExpanded ? '收起' : '展开'}
+                </a>
+              </div>
+            )
+          }
+          return content
+        },
       }
     }
   })

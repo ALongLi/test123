@@ -26,6 +26,7 @@ import CommonShoping from '@/components/CommonShoping'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
+import SceneManageTest from '@/components/SceneManageTest'
 function TableList(props) {
   const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite, roles } = props
   const actionRef = useRef()
@@ -37,6 +38,7 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const [testModalOpen, setTestModalOpen] = useState(false)
   const { tenantId } = useParams()
   console.log('tenantId', window.tenantAndDomain?.rsk_tenant_id)
   // 批量上下线 --end
@@ -333,6 +335,9 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
+  const onTest = () => {
+    setTestModalOpen(true)
+  }
   return (
     <>
       <ProTable
@@ -387,6 +392,11 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
+          <AuthWrapper key="handle" auth={['scene_contract:edit']}>
+            <Button key="test" onClick={onTest}>
+              测试
+            </Button>
+          </AuthWrapper>,
           <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000013']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
@@ -415,6 +425,11 @@ function TableList(props) {
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
+      />
+      <SceneManageTest
+        open={testModalOpen}
+        onClose={() => setTestModalOpen(false)}
+        epNoEnum={eventPointRead.selectMap}
       />
     </>
   )

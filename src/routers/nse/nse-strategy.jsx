@@ -78,6 +78,26 @@ const nseRouteList = [
         id: 'contract-manage',
         children: [
           {
+            path: 'cp-manager/engine-switch',
+            label: '引擎切流',
+            role: ['M00000008'],
+            element: lazyLoad(() => import('@/pages/cp-manager/engine-switch')),
+          },
+          {
+            path: 'cp-manager/engine-switch/detailsView',
+            label: '引擎切流-查看',
+            hidden: true,
+            role: ['M00000008'],
+            element: lazyLoad(() => import('@/pages/cp-manager/engine-switch/detailsView')),
+          },
+          {
+            path: 'cp-manager/engine-switch/details',
+            label: '引擎切流-详情',
+            role: ['M00000008'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/engine-switch/details')),
+          },
+          {
             path: 'cp-manager/scene-manage',
             label: '场景管理',
             role: ['M00000008'],
