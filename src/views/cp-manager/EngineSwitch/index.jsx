@@ -161,21 +161,21 @@ function TableList(props) {
       content: '',
       okText: '确认',
       cancelText: '取消',
-      onOk: async () => {
+      onOk: async (close) => {
         let res = await batchDelete({
           ids: selectedRow.map((item) => item.id) || [],
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
+          setSelectedRowKeys([])
           reload()
         } else if (res.code === '1') {
           message.warning(res?.message)
+          setSelectedRowKeys([])
           reload()
         } else {
           close()
         }
-        setSelectedRowKeys([])
-        setSelectedRow([])
       },
     })
   }
@@ -204,8 +204,6 @@ function TableList(props) {
         } else {
           close()
         }
-        setSelectedRowKeys([])
-        setSelectedRow([])
       },
     })
   }

@@ -181,9 +181,9 @@ function TableList(props) {
       onOk: async (close) => {
         let res = await batchDeleteExperiment({ experimentNos: selectedRowKeys })
         if (res.code === '0') {
-          message.success(res.message)
-          actionRef.current.reload()
+          message.success(res?.message || '删除成功')
           setSelectedRowKeys([])
+          reload()
         } else if (res.code == 1) {
           message.warning(res?.message)
           setSelectedRowKeys([])
