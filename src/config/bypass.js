@@ -30,6 +30,12 @@ export function getPassTime(name) {
 //旁路时间下拉框配置，具体分钟
 export const byPassConfigMap = { 1: 10, 2: 30, 3: 60, 4: 24 * 60, 5: 0, 6: 7 * 24 * 60,7:60*2 }
 
+//是否自动创建枚举
+export const isAutoCreatedOptions = [
+  { desc: '是', value: '1', key: 'isAutoCreated_1' },
+  { desc: '否', value: '0', key: 'isAutoCreated_0' },
+]
+
 //旁路时间下拉框配置
 export const dataSourceSelectArr = [
   { desc: '实时流量', value: 'REALTIME_FLOW', key: 'REALTIME_FLOW' },

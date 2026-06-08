@@ -318,6 +318,7 @@ export const ruleTypeEnum = {
   completionRule: { text: '补齐规则', link: '/strategy-manage/completion/rule' },
   pushAction: { text: 'Action推送规则', link: '/strategy-manage/push-action' },
   commonPushAction: { text: '统一Action推送配置', link: '/strategy-manage/push-config' },
+  experimentConfig: { text: '实验配置', link: '/experiment' },
 }
 
 export function deepClone(data) {

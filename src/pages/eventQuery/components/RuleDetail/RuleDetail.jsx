@@ -267,6 +267,7 @@ export default function Ruledetail(props) {
             oldLink={props.oldLink}
             decisionResult={decisionResult}
             finalRiskDomain={dataSource?.finalRiskDomain}
+            configToExperimentMap={dataSource?.configToExperimentMap}
           />
         )}
       </Card>
