@@ -171,7 +171,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="EVENT_ROUTE_CONFIG"
           ruleNo={details?.code}
-          editAuth={isCanOption(roles, ['engine_switch:edit', 'B00000012'])}
+          editAuth={isCanOption(roles, ['B00000376'])}
         />
       </div>
     </div>

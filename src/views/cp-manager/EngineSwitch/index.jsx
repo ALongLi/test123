@@ -83,7 +83,7 @@ function TableList(props) {
       ellipsis: true,
     },
     {
-      label: '流量比例',
+      title: '流量比例',
       dataIndex: 'flowRatio',
       hideInSearch: true,
       ellipsis: true,
@@ -121,7 +121,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper key="handle" auth={['scene_contract:view', 'B00000011']}>
+          <AuthWrapper key="handle" auth={['B00000375']}>
             <LinkButton
               key="view"
               onClick={() => { window.open(`/cp-manager/engine-switch/detailsView?ruleNo=${record.code}`) }}
@@ -268,7 +268,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="create"
               type="primary"
-              disabled={!isCanOption(roles, ['scene_contract:edit'])}
+              disabled={!isCanOption(roles, ['B00000376'])}
               onClick={() => {
                 window.open('/cp-manager/engine-switch/details')
               }}>
@@ -288,17 +288,17 @@ function TableList(props) {
           x: 1800,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['scene_contract:edit']}>
+          <AuthWrapper key="handle" auth={['B00000376']}>
             <Button key="test" onClick={onTest}>
               测试
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000013']}>
+          <AuthWrapper key="handle" auth={['B00000377']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000012']}>
+          <AuthWrapper key="handle" auth={['B00000376']}>
             <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
               批量申请上线
             </Button>
