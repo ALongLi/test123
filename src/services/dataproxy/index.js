@@ -113,11 +113,11 @@ export function getRequestSchema(serviceId) {
   })
 }
 
-// 更新用例：保存请求报文 schema
-export function setRequestSchema(serviceId, requestSchema) {
+// 更新用例：保存请求报文 schema (body: { serviceId, requestSchema })
+export function setRequestSchema(data) {
   return post({
     url: 'test/setRequestSchema',
-    data: { serviceId, requestSchema },
+    data,
     urlType: 'dataproxy',
     showMsg: 'msg',
   })

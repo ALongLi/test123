@@ -94,7 +94,9 @@ function ServiceTest({ goto, query }) {
       onOk: async () => {
         setUpdateLoading(true)
         try {
-          await setRequestSchema(serviceId, requestPayload)
+          await setRequestSchema({ serviceId, requestSchema: requestPayload })
+          message
+          .success('用例已更新')
         } finally {
           setUpdateLoading(false)
         }
@@ -125,7 +127,10 @@ function ServiceTest({ goto, query }) {
         serviceId,
         params: values.requestPayload,
       })
-      const responsePayload = res?.body ?? res
+      // getResponse 返回结构：res.body 为 ProxyTestResp { code, message, body, mac }
+      // 真正的服务响应内容在 res.body.body
+      const proxyResp = res?.body ?? {}
+      const responsePayload = proxyResp?.body ?? proxyResp
       let formatted = responsePayload
       if (typeof responsePayload === 'string') {
         try {
