@@ -14,6 +14,7 @@ import {
   getAttributeCategoryEnumTree,
 } from '@/services/cp-manager'
 import { getAllScenesInCp, getEditorData, save } from '@/services/cp-manager/attrbute-script'
+import { viewParamAiSuggestion } from '@/services/data-view'
 import { compile, parse } from '@/services/script'
 import { debounce } from '@/utils'
 import { getEnumList } from '@/utils/common'
@@ -51,7 +52,9 @@ import './index.scss'
 import { isCanOption } from '@/utils/member'
 import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 import AttributeValidationConfig from '@/views/cp-manager/Components/AttributeValidationConfig'
+import ViewParamAiSuggestionModal from '@/components/ViewParamAiSuggestionModal'
 // import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
+const VIEW_PARAM_INVALID_CODE = 'VIEW_PARAM_INVALID'
 const FormItem = Form.Item
 const { Panel } = Collapse
 const layout = {
@@ -225,6 +228,12 @@ const Details = (props) => {
   const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   const [saveLoading, setSaveLoading] = useState(false)
+  const [viewParamSuggestion, setViewParamSuggestion] = useState({
+    open: false,
+    data: null,
+    originalCode: '',
+  })
+  const [scriptRollback, setScriptRollback] = useState(null)
   // 脚本测试 --end
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
@@ -307,6 +316,58 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
+  const showViewParamSuggestion = async (values, errMsg) => {
+    const scriptNo = details?.code || values?.attributeCode
+    const res = await viewParamAiSuggestion({
+      scriptSceneType: 'Attribute',
+      scriptNo,
+      scriptBody: values?.valueScript || '',
+    })
+    if (res.code === '0') {
+      setViewParamSuggestion({
+        open: true,
+        data: {
+          ...res.body,
+          reason: res.body?.reason || '',
+        },
+        requestParams: {
+          scriptSceneType: 'Attribute',
+          scriptNo,
+          scriptBody: values?.valueScript || '',
+          reason: res.body?.reason || '',
+        },
+        originalCode: values?.valueScript || '',
+      })
+      return
+    }
+  }
+
+  const handleReplaceViewParamSuggestion = (suggestionCode) => {
+    setScriptRollback({
+      valueScript: form.getFieldValue('valueScript'),
+    })
+    form.setFieldsValue({
+      valueScript: suggestionCode,
+    })
+    setViewParamSuggestion({
+      open: false,
+      data: null,
+      originalCode: '',
+    })
+    message.success('已替换为 AI 建议代码，可点击脚本回退恢复')
+  }
+
+  const handleRollbackScript = () => {
+    if (!scriptRollback) {
+      return
+    }
+    form.setFieldsValue({
+      valueScript: scriptRollback.valueScript,
+    })
+    setScriptRollback(null)
+    message.success('已回退脚本')
+  }
+
   const submit = replaceSubmit(async (values, replaceScript) => {
     setSaveLoading(true)
     try {
@@ -352,6 +413,8 @@ const Details = (props) => {
             goto(gotoUrl)
           },
         })
+      } else if (res.code === VIEW_PARAM_INVALID_CODE) {
+        await showViewParamSuggestion(values, res.message)
       } else {
         showCompileFailWithAI({
           errMsg: res.message,
@@ -972,6 +1035,11 @@ const Details = (props) => {
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
+            {scriptRollback ? (
+              <Button onClick={handleRollbackScript}>
+                脚本回退
+              </Button>
+            ) : null}
             <Button type="primary" htmlType="submit" loading={saveLoading}>
               保存
             </Button>
@@ -992,6 +1060,20 @@ const Details = (props) => {
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
         inputParams={inputParams}></ModalTest>
+      <ViewParamAiSuggestionModal
+        open={viewParamSuggestion.open}
+        data={viewParamSuggestion.data}
+        originalCode={viewParamSuggestion.originalCode}
+        approvalParams={viewParamSuggestion.requestParams}
+        onReplace={handleReplaceViewParamSuggestion}
+        onReturn={() => {
+          setViewParamSuggestion({
+            open: false,
+            data: null,
+            originalCode: '',
+          })
+        }}
+      />
     </div>
   )
 }

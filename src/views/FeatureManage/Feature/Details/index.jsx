@@ -44,9 +44,12 @@ import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details
 import AuthWrapper from '@/components/AuthWrapper/index'
 import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 import { replaceScript } from '@/services/common'
+import { viewParamAiSuggestion } from '@/services/data-view'
 import { showCompileFailWithAI } from '@/utils/aiAnalyze'
+import ViewParamAiSuggestionModal from '@/components/ViewParamAiSuggestionModal'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
+const VIEW_PARAM_INVALID_CODE = 'VIEW_PARAM_INVALID'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -154,6 +157,12 @@ const Details = (props) => {
   const [inputParams, setInputParams] = useState([])
   const [allUserOpt, setAllUserOpt] = useState([])
   const [saveLoading, setSaveLoading] = useState(false)
+  const [viewParamSuggestion, setViewParamSuggestion] = useState({
+    open: false,
+    data: null,
+    originalCode: '',
+  })
+  const [scriptRollback, setScriptRollback] = useState(null)
 
   // 脚本测试 --end
   useEffect(() => {
@@ -196,6 +205,58 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
+  const showViewParamSuggestion = async (values, errMsg) => {
+    const scriptNo = details?.fname || values?.fname
+    const res = await viewParamAiSuggestion({
+      scriptSceneType: 'Feature',
+      scriptNo,
+      scriptBody: values?.scriptBody || '',
+    })
+    if (res.code === '0') {
+      setViewParamSuggestion({
+        open: true,
+        data: {
+          ...res.body,
+          reason: res.body?.reason || '',
+        },
+        requestParams: {
+          scriptSceneType: 'Feature',
+          scriptNo,
+          scriptBody: values?.scriptBody || '',
+          reason: res.body?.reason || '',
+        },
+        originalCode: values?.scriptBody || '',
+      })
+      return
+    }
+  }
+
+  const handleReplaceViewParamSuggestion = (suggestionCode) => {
+    setScriptRollback({
+      scriptBody: form.getFieldValue('scriptBody'),
+    })
+    form.setFieldsValue({
+      scriptBody: suggestionCode,
+    })
+    setViewParamSuggestion({
+      open: false,
+      data: null,
+      originalCode: '',
+    })
+    message.success('已替换为 AI 建议代码，可点击脚本回退恢复')
+  }
+
+  const handleRollbackScript = () => {
+    if (!scriptRollback) {
+      return
+    }
+    form.setFieldsValue({
+      scriptBody: scriptRollback.scriptBody,
+    })
+    setScriptRollback(null)
+    message.success('已回退脚本')
+  }
+
   const submit = replaceSubmit(async (values, publish = false, replaceScript) => {
     setSaveLoading(true)
     try {
@@ -253,6 +314,8 @@ const Details = (props) => {
             goto('/feature-manage/feature')
           },
         })
+      } else if (res.code === VIEW_PARAM_INVALID_CODE) {
+        await showViewParamSuggestion(values, res.message)
       } else {
         showCompileFailWithAI({
           errMsg: res.message,
@@ -734,6 +797,11 @@ const Details = (props) => {
         )}
         <div className="details_footer">
           <Space size={'large'}>
+            {scriptRollback ? (
+              <Button onClick={handleRollbackScript}>
+                脚本回退
+              </Button>
+            ) : null}
             <AuthWrapper auth="B00000074">
               <Button
                 type="primary"
@@ -761,6 +829,20 @@ const Details = (props) => {
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
         inputParams={inputParams}></ModalTest>
+      <ViewParamAiSuggestionModal
+        open={viewParamSuggestion.open}
+        data={viewParamSuggestion.data}
+        originalCode={viewParamSuggestion.originalCode}
+        approvalParams={viewParamSuggestion.requestParams}
+        onReplace={handleReplaceViewParamSuggestion}
+        onReturn={() => {
+          setViewParamSuggestion({
+            open: false,
+            data: null,
+            originalCode: '',
+          })
+        }}
+      />
     </div>
   )
 }
