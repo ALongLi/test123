@@ -112,6 +112,7 @@ const Details = (props) => {
   const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   const [saveLoading, setSaveLoading] = useState(false)
+  const [temporarySubmitLoading, setTemporarySubmitLoading] = useState(false)
   const [viewParamSuggestion, setViewParamSuggestion] = useState({
     open: false,
     data: null,
@@ -275,10 +276,12 @@ const Details = (props) => {
    */
   const holdSubmit = async () => {
     let values = await form.validateFields()
+    setTemporarySubmitLoading(true)
     await submit({
       ...values,
       temporaryTag: true,
     })
+    setTemporarySubmitLoading(false)
   }
   /**
    * 获取编译参数（用于一键转DSL）
@@ -779,7 +782,7 @@ const Details = (props) => {
             <Button type="primary" htmlType="submit" loading={saveLoading}>
               保存
             </Button>
-            <Button onClick={holdSubmit} loading={saveLoading}>暂存</Button>
+            <Button onClick={holdSubmit} loading={temporarySubmitLoading}>暂存</Button>
             <Button
               onClick={() => {
                 goto(gotoUrl)

@@ -157,6 +157,7 @@ const Details = (props) => {
   const [inputParams, setInputParams] = useState([])
   const [allUserOpt, setAllUserOpt] = useState([])
   const [saveLoading, setSaveLoading] = useState(false)
+  const [temporarySubmitLoading, setTemporarySubmitLoading] = useState(false)
   const [viewParamSuggestion, setViewParamSuggestion] = useState({
     open: false,
     data: null,
@@ -358,6 +359,18 @@ const Details = (props) => {
     } else {
       submit(values, publish)
     }
+  }
+  /**
+   * 暂存
+   */
+  const holdSubmit = async () => {
+    const values = await form.validateFields()
+    setTemporarySubmitLoading(true)
+    await submit({
+      ...values,
+      temporaryTag: true,
+    })
+    setTemporarySubmitLoading(false)
   }
 
   /**
@@ -814,6 +827,9 @@ const Details = (props) => {
             </AuthWrapper>
             <Button type="primary" htmlType="submit" id="btnSubmit" loading={saveLoading}>
               保存
+            </Button>
+            <Button onClick={holdSubmit} loading={temporarySubmitLoading}>
+              暂存
             </Button>
             <Button
               onClick={() => {

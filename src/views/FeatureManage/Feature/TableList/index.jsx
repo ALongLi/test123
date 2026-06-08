@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Alert, Button, message, Modal, Table, TreeSelect } from 'antd'
+import { Alert, Button, message, Modal, Table, Tag, TreeSelect } from 'antd'
 import {
   getFeatureList,
   deleteFeature,
@@ -61,6 +61,16 @@ function TableList(props) {
       title: '特征名称',
       dataIndex: 'fname',
       width: 200,
+      render: (_, record) => {
+        return (
+          <>
+            {record?.temporaryTag && <Tag color="purple" style={{ marginRight: '4px' }}>暂存</Tag>}
+            <span>
+              {record?.fname}
+            </span>
+          </>
+        )
+      },
     },
     {
       title: '特征描述',
