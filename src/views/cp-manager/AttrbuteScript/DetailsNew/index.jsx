@@ -370,7 +370,10 @@ const Details = (props) => {
   }
 
   const submit = replaceSubmit(async (values, replaceScript) => {
-    setSaveLoading(true)
+    const isTemporary = values?.temporaryTag
+    if (!isTemporary) {
+      setSaveLoading(true)
+    }
     try {
       if (replaceScript) {
         form.setFieldsValue({
@@ -425,20 +428,25 @@ const Details = (props) => {
         })
       }
     } finally {
-      setSaveLoading(false)
+      if (!isTemporary) {
+        setSaveLoading(false)
+      }
     }
   })
   /**
    * 暂存
    */
   const holdSubmit = async () => {
-    let values = await form.validateFields()
-    setTemporarySubmitLoading(true)
-    await submit({
-      ...values,
-      temporaryTag: true,
-    })
-    setTemporarySubmitLoading(false)
+    try {
+      const values = await form.validateFields()
+      setTemporarySubmitLoading(true)
+      await submit({
+        ...values,
+        temporaryTag: true,
+      })
+    } finally {
+      setTemporarySubmitLoading(false)
+    }
   }
   /**
    * 获取编译参数（用于一键转DSL）
