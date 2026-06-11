@@ -140,6 +140,12 @@ function ApiManageList({ goto }) {
         },
       },
       {
+        title: 'requestPath',
+        dataIndex: 'requestPath',
+        hideInTable: true,
+        fieldProps: { allowClear: true },
+      },
+      {
         title: 'API 唯一标识',
         dataIndex: 'apiId',
         hideInSearch: true,
@@ -200,6 +206,18 @@ function ApiManageList({ goto }) {
         dataIndex: 'method',
         hideInSearch: true,
         width: 100,
+      },
+      {
+        title: 'requestPath',
+        dataIndex: 'requestPath',
+        hideInSearch: true,
+        width: 200,
+        render: (_, record) =>
+          record.requestPath ? (
+            <Typography.Text ellipsis={{ tooltip: record.requestPath }}>
+              {record.requestPath}
+            </Typography.Text>
+          ) : '-',
       },
       {
         title: '接口所属 BU',
@@ -293,6 +311,7 @@ function ApiManageList({ goto }) {
             levelOne: params.levelOne || undefined,
             levelTwo: params.levelTwo || undefined,
             region: params.region || undefined,
+            requestPath: params.requestPath || undefined,
             pageNo: params.current || 1,
             pageSize: params.pageSize || 20,
           }
