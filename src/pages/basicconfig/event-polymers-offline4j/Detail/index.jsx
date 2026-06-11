@@ -1,6 +1,6 @@
 import { Button, Card, Col, Form, Input, message, Modal, Row, Select, Space } from 'antd'
-import ProForm, { ProFormList, ProFormText } from '@ant-design/pro-form'
-import React, { useRef, useState } from 'react'
+import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import React, { useCallback, useRef, useState } from 'react'
 
 import { create, edit, getFieldsByEventPoint, view } from '@/services/aggregate-offline4j'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
@@ -70,29 +70,26 @@ const parseDetails = (value) => {
 function Detail(props) {
   const { goto } = props
   const [form] = Form.useForm()
-  const formRef = useRef()
   const [searchParams] = useSearchParams()
   const type = searchParams.get('type')
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
-  const fieldsMapRef = useRef(new Map())
-  const [, setFieldsVersion] = useState(0)
+  const fieldsCacheRef = useRef({})
   const [allUser, setAllUser] = useState([])
+  const aggregationProcessDetails = Form.useWatch('aggregationProcessDetails', form) || []
 
-  const loadFields = async (eventPoint) => {
-    if (!eventPoint || fieldsMapRef.current.has(eventPoint)) return
+  const loadFields = useCallback(async (eventPoint) => {
+    if (!eventPoint) return []
+    if (fieldsCacheRef.current[eventPoint]) {
+      return fieldsCacheRef.current[eventPoint]
+    }
     const { body } = await getFieldsByEventPoint(eventPoint)
-    const options =
-      body?.map((item) => {
-        const value = item.displayName || item.name || item.columnName || item.key
-        return {
-          label: item.displayName || item.name || item.value || value,
-          value,
-        }
-      }) || []
-    fieldsMapRef.current.set(eventPoint, options)
-    setFieldsVersion((version) => version + 1)
-  }
+    const options = (Array.isArray(body) ? body : [])
+      .filter((item) => item?.displayName)
+      .map((item) => ({ label: item.displayName, value: item.displayName }))
+    fieldsCacheRef.current[eventPoint] = options
+    return options
+  }, [])
 
   useAsyncEffect(async () => {
     const monitorEnum = await getMonitorEnum()
@@ -108,16 +105,13 @@ function Detail(props) {
     }
 
     const { body } = await view(id)
-    const aggregationProcessDetails = parseDetails(body?.aggregationProcessDetails)
+    const parsedDetails = parseDetails(body?.aggregationProcessDetails)
     const eventPoints = new Set()
-    aggregationProcessDetails.forEach((item) => {
-      item?.fieldMappings?.forEach((field) => {
-        if (field?.eventPoint) {
-          eventPoints.add(field.eventPoint)
-        }
-      })
-    })
+    parsedDetails.forEach((item) =>
+      item?.fieldMappings?.forEach((m) => m?.eventPoint && eventPoints.add(m.eventPoint))
+    )
     await Promise.all(Array.from(eventPoints).map(loadFields))
+
     form.setFieldsValue({
       ...body,
       processDesc: body?.processDesc || body?.desc,
@@ -127,7 +121,13 @@ function Detail(props) {
         : body?.visibleUserList
           ? String(body.visibleUserList).split(',')
           : [],
-      aggregationProcessDetails,
+      aggregationProcessDetails: parsedDetails.map((item) => ({
+        ...item,
+        fieldMappings: (item.fieldMappings || []).map((m) => ({
+          ...m,
+          _fieldOptions: m.eventPoint ? fieldsCacheRef.current[m.eventPoint] || [] : [],
+        })),
+      })),
     })
   }, [])
 
@@ -182,7 +182,10 @@ function Detail(props) {
 
   const submit = async (values) => {
     const id = searchParams.get('id')
-    const aggregationProcessDetails = values.aggregationProcessDetails || []
+    const aggregationProcessDetails = (values.aggregationProcessDetails || []).map((item) => ({
+      ...item,
+      fieldMappings: (item.fieldMappings || []).map(({ _fieldOptions, ...mapping }) => mapping),
+    }))
     if (!validateDetails(aggregationProcessDetails)) return
 
     const save = type === 'edit' ? edit : create
@@ -214,11 +217,13 @@ function Detail(props) {
     <div className="event-polymers-offline4j-detail">
       <ProForm
         form={form}
-        formRef={formRef}
         {...layout}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
+        initialValues={{
+          aggregationProcessDetails: defaultAggregationProcessDetails,
+        }}
         onFinish={submit}>
         <Card title="基本信息">
           <Row>
@@ -283,7 +288,7 @@ function Detail(props) {
                   },
                 ],
               }}>
-              {(field, keywordIndex) => (
+              {(field) => (
                 <Card className="offline4j-keyword-card">
                 <Row>
                   <Col span={24}>
@@ -315,79 +320,67 @@ function Detail(props) {
                     filterName: '',
                     filterValue: '',
                   }}>
-                  {(mappingField, mappingIndex) => (
+                  {(mappingField) => {
+                    const fieldOptions =
+                      aggregationProcessDetails?.[field.name]?.fieldMappings?.[mappingField.name]
+                        ?._fieldOptions || []
+
+                    return (
                     <Card size="small" className="offline4j-field-mapping-card">
                       <Row gutter={16} className="offline4j-field-row">
                         <Col flex="2 1 0">
-                          <Form.Item
+                          <ProFormSelect
                             name="eventPoint"
                             label="接入点"
-                            rules={[{ required: true, message: '请选择接入点' }]}>
-                            <Select
-                              showSearch
-                              allowClear
-                              options={Object.entries(eventPointSelectEnum || {}).map(
-                                ([value, option]) => ({
-                                  value,
-                                  label: option?.text || value,
-                                })
-                              )}
-                              onChange={(value) => {
-                                loadFields(value)
-                                const details =
-                                  formRef.current?.getFieldValue('aggregationProcessDetails') || []
+                            showSearch
+                            valueEnum={eventPointSelectEnum}
+                            rules={[{ required: true, message: '请选择接入点' }]}
+                            fieldProps={{
+                              onChange: async (value) => {
+                                const options = value ? await loadFields(value) : []
+                                const details = form.getFieldValue('aggregationProcessDetails') || []
                                 const mapping =
-                                  details?.[keywordIndex]?.fieldMappings?.[mappingIndex]
+                                  details?.[field.name]?.fieldMappings?.[mappingField.name]
                                 if (mapping) {
                                   mapping.name = undefined
                                   mapping.filterName = undefined
-                                  formRef.current?.setFieldValue('aggregationProcessDetails', details)
+                                  mapping._fieldOptions = options
+                                  form.setFieldsValue({ aggregationProcessDetails: [...details] })
                                 }
-                              }}
-                            />
-                          </Form.Item>
+                              },
+                            }}
+                          />
                         </Col>
                         <Col flex="1.4 1 0">
-                          <Form.Item shouldUpdate noStyle>
-                            {() => {
-                              const details =
-                                formRef.current?.getFieldValue('aggregationProcessDetails') || []
-                              const eventPoint =
-                                details?.[keywordIndex]?.fieldMappings?.[mappingIndex]?.eventPoint
-                              const options = fieldsMapRef.current.get(eventPoint) || []
-                              return (
-                                <Form.Item
-                                  name="name"
-                                  label="字段"
-                                  rules={[{ required: true, message: '请选择字段' }]}>
-                                  <Select showSearch allowClear options={options} />
-                                </Form.Item>
-                              )
+                          <ProFormSelect
+                            name="name"
+                            label="字段"
+                            showSearch
+                            rules={[{ required: true, message: '请选择字段' }]}
+                            options={fieldOptions}
+                            fieldProps={{
+                              optionFilterProp: 'label',
                             }}
-                          </Form.Item>
+                          />
                         </Col>
                         <Col flex="1.4 1 0">
-                          <Form.Item shouldUpdate noStyle>
-                            {() => {
-                              const details =
-                                formRef.current?.getFieldValue('aggregationProcessDetails') || []
-                              const eventPoint =
-                                details?.[keywordIndex]?.fieldMappings?.[mappingIndex]?.eventPoint
-                              const options = fieldsMapRef.current.get(eventPoint) || []
-                              return (
-                                <Form.Item name="filterName" label="过滤字段">
-                                  <Select showSearch allowClear options={options} />
-                                </Form.Item>
-                              )
+                          <ProFormSelect
+                            name="filterName"
+                            label="过滤字段"
+                            showSearch
+                            options={fieldOptions}
+                            fieldProps={{
+                              optionFilterProp: 'label',
                             }}
-                          </Form.Item>
+                          />
                         </Col>
                         <Col flex="1 1 0">
                           <ProFormText name="filterValue" label="过滤值" />
                         </Col>
                       </Row>
                     </Card>
-                  )}
+                    )
+                  }}
                 </ProFormList>
                 </Card>
               )}
