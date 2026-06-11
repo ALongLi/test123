@@ -5,7 +5,7 @@
  * @LastEditors: zhenwangYang
  * @Description: 属性管理
  */
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   Form,
   Card,
@@ -119,6 +119,20 @@ const Details = (props) => {
     originalCode: '',
   })
   const [scriptRollback, setScriptRollback] = useState(null)
+  const codeEditorRef = useRef(null)
+
+  const mergeEditorScript = (values) => {
+    const valueScript = codeEditorRef.current?.getValue?.()
+    if (valueScript != null) {
+      return { ...values, valueScript }
+    }
+    return values
+  }
+
+  const getSubmitValues = async () => {
+    return mergeEditorScript(await form.validateFields())
+  }
+
   // 脚本测试 --end
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
@@ -201,7 +215,7 @@ const Details = (props) => {
           scriptSceneType: 'Attribute',
           scriptNo,
           scriptBody: values?.valueScript || '',
-          reason: res.body?.reason || '',
+          details: res.body?.details || [],
         },
         originalCode: values?.valueScript || '',
       })
@@ -233,6 +247,24 @@ const Details = (props) => {
     })
     setScriptRollback(null)
     message.success('回退脚本成功')
+  }
+
+  const handleBeforeWhitelistApproval = async () => {
+    const values = await getSubmitValues()
+    const res = await save({
+      ...values,
+      needDSLConvert,
+      code: type === 'edit' ? details?.code : undefined,
+      id: type === 'edit' ? details?.id : undefined,
+      temporaryTag: true,
+    })
+    if (res.code === '0' || res.code === '-5') {
+      return true
+    }
+    if (res.code === VIEW_PARAM_INVALID_CODE) {
+      message.warning('暂存失败，无法提交审批')
+    }
+    return false
   }
 
   const submit = async (values) => {
@@ -281,10 +313,9 @@ const Details = (props) => {
    */
   const holdSubmit = async () => {
     try {
-      const values = await form.validateFields()
       setTemporarySubmitLoading(true)
       await submit({
-        ...values,
+        ...(await getSubmitValues()),
         temporaryTag: true,
       })
     } finally {
@@ -439,7 +470,7 @@ const Details = (props) => {
         labelAlign="right"
         submitter={false}
         {...layout}
-        onFinish={submit}
+        onFinish={(values) => submit(mergeEditorScript(values))}
         initialValues={{
           ...details,
           comment: '',
@@ -646,6 +677,7 @@ const Details = (props) => {
                       {...formItemLayout2}
                       rules={[{ required: true, message: '请输入脚本信息' }]}>
                       <CodeEditor
+                        ref={codeEditorRef}
                         side={{
                           dataSource: dataSource,
                           width: 404,
@@ -810,6 +842,7 @@ const Details = (props) => {
         data={viewParamSuggestion.data}
         originalCode={viewParamSuggestion.originalCode}
         approvalParams={viewParamSuggestion.requestParams}
+        onBeforeApproval={handleBeforeWhitelistApproval}
         onReplace={handleReplaceViewParamSuggestion}
         onReturn={() => {
           setViewParamSuggestion({

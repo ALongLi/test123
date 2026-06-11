@@ -46,7 +46,7 @@ import {
   Tooltip,
   TreeSelect,
 } from 'antd'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import './index.scss'
 import { isCanOption } from '@/utils/member'
@@ -235,6 +235,20 @@ const Details = (props) => {
     originalCode: '',
   })
   const [scriptRollback, setScriptRollback] = useState(null)
+  const codeEditorRef = useRef(null)
+
+  const mergeEditorScript = (values) => {
+    const valueScript = codeEditorRef.current?.getValue?.()
+    if (valueScript != null) {
+      return { ...values, valueScript }
+    }
+    return values
+  }
+
+  const getSubmitValues = async () => {
+    return mergeEditorScript(await form.validateFields())
+  }
+
   // 脚本测试 --end
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
@@ -335,7 +349,7 @@ const Details = (props) => {
           scriptSceneType: 'Attribute',
           scriptNo,
           scriptBody: values?.valueScript || '',
-          reason: res.body?.reason || '',
+          details: res.body?.details || [],
         },
         originalCode: values?.valueScript || '',
       })
@@ -367,6 +381,35 @@ const Details = (props) => {
     })
     setScriptRollback(null)
     message.success('已回退脚本')
+  }
+
+  const handleBeforeWhitelistApproval = async () => {
+    const values = await getSubmitValues()
+    const processCategoryCode = (path) => {
+      if (!path) return null
+      const levels = path.split('/').filter(Boolean)
+      return {
+        firstLevel: levels[0] || undefined,
+        secondLevel: levels[1] || undefined,
+        thirdLevel: levels[2] || undefined,
+      }
+    }
+    const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+    const res = await save({
+      ...values,
+      needDSLConvert,
+      code: type === 'edit' ? details?.code : undefined,
+      id: type === 'edit' ? details?.id : undefined,
+      multiLevelCategory,
+      temporaryTag: true,
+    })
+    if (res.code === '0' || res.code === '-5') {
+      return true
+    }
+    if (res.code === VIEW_PARAM_INVALID_CODE) {
+      message.warning('暂存失败，无法提交审批')
+    }
+    return false
   }
 
   const submit = replaceSubmit(async (values, replaceScript) => {
@@ -438,10 +481,9 @@ const Details = (props) => {
    */
   const holdSubmit = async () => {
     try {
-      const values = await form.validateFields()
       setTemporarySubmitLoading(true)
       await submit({
-        ...values,
+        ...(await getSubmitValues()),
         temporaryTag: true,
       })
     } finally {
@@ -621,7 +663,7 @@ const Details = (props) => {
         labelAlign="right"
         submitter={false}
         {...layout}
-        onFinish={submit}
+        onFinish={(values) => submit(mergeEditorScript(values))}
         initialValues={{
           ...details,
           comment: '',
@@ -846,6 +888,7 @@ const Details = (props) => {
                                 {...formItemLayout2}
                                 rules={[{ required: true, message: '请输入脚本信息' }]}>
                                 <CodeEditor
+                                  ref={codeEditorRef}
                                   side={{
                                     dataSource: dataSource,
                                     width: 404,
@@ -1076,6 +1119,7 @@ const Details = (props) => {
         data={viewParamSuggestion.data}
         originalCode={viewParamSuggestion.originalCode}
         approvalParams={viewParamSuggestion.requestParams}
+        onBeforeApproval={handleBeforeWhitelistApproval}
         onReplace={handleReplaceViewParamSuggestion}
         onReturn={() => {
           setViewParamSuggestion({

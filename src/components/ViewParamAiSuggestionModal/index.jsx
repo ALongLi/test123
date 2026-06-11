@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Empty, message, Modal } from 'antd'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
-import { whitelistApproval } from '@/services/data-view'
+import { viewWhitelistApproval } from '@/services/data-view'
 
 const COLLAPSED_TEXT_HEIGHT = 44
 
@@ -43,6 +43,7 @@ export default function ViewParamAiSuggestionModal({
   onReplace,
   onReturn,
   approvalParams,
+  onBeforeApproval,
 }) {
   const { reason, suggestion, suggestionCode } = data || {}
   const hasSuggestionCode = Boolean(suggestionCode)
@@ -55,7 +56,13 @@ export default function ViewParamAiSuggestionModal({
     }
     setApprovalLoading(true)
     try {
-      const res = await whitelistApproval(approvalParams)
+      if (onBeforeApproval) {
+        const saved = await onBeforeApproval()
+        if (!saved) {
+          return
+        }
+      }
+      const res = await viewWhitelistApproval(approvalParams)
       if (res.code === '0') {
         message.success('白名单配置审批提交成功')
         onReturn?.()

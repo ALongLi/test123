@@ -59,11 +59,12 @@ export default [
         reason: buildLargeReason(configName, invalidParam),
         suggestion: buildLargeSuggestion(),
         suggestionCode: buildLargeSuggestionCode(scriptSceneType),
+        details: [],
       })
     },
   },
   {
-    url: '/view/whitelistApproval',
+    url: '/view/viewWhitelistApproval',
     method: 'post',
     response: () => ok(true),
   },

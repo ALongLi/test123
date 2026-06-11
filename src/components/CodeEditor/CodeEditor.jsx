@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-escape */
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import AuthWrapper from '@/components/AuthWrapper'
 import {
   RedoOutlined,
@@ -406,7 +406,7 @@ monaco.editor.defineTheme('myCoolTheme', {
     'editor.selectionHighlightBackground': '#ADD6FF26',
   },
 })
-export default function CodeEditor(props) {
+function CodeEditor(props, ref) {
   const {
     style,
     className,
@@ -444,8 +444,12 @@ export default function CodeEditor(props) {
     onGetCompileParams, // 获取编译参数的函数，用于一键转DSL
     showAICompletionButton = true, // 是否显示 AI 补全按钮
   } = props
-  console.log('props', props)
   const { dataSource } = side
+
+  const syncFormValue = (editorInstance) => {
+    if (!editorInstance) return
+    props?.onChange?.(editorInstance.getValue())
+  }
 
   const { userInfo } = useSelector(({ common }) => {
     return { userInfo: common.userInfo || {} }
@@ -459,6 +463,15 @@ export default function CodeEditor(props) {
 
   const [editor, setEditor] = useState(null)
   const [isEditorReady, setIsEditorReady] = useState(false)
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      getValue: () => editor?.getValue?.() ?? value ?? '',
+    }),
+    [editor, value]
+  )
+
   const [funcType, setFuncType] = useState('1')
   const [isMaxScreen, setIsMaxScreen] = useState(false)
   const [isCompletionLoading, setIsCompletionLoading] = useState(false) // 补全加载状态
@@ -548,6 +561,9 @@ export default function CodeEditor(props) {
 
     editorInstance.onDidChangeModelContent((event) => {
       props?.onChange && props?.onChange(editorInstance.getValue(), event)
+    })
+    editorInstance.onDidBlurEditorText(() => {
+      syncFormValue(editorInstance)
     })
     editorDidMount(editorInstance)
     setIsEditorReady(true)
@@ -873,6 +889,7 @@ export default function CodeEditor(props) {
   const handleCompile = async () => {
     try {
       setCompileLoading(true)
+      syncFormValue(editor)
       props?.onCompile && (await props.onCompile(editor.getValue()))
     } finally {
       setCompileLoading(false)
@@ -893,6 +910,7 @@ export default function CodeEditor(props) {
   const handleTest = async () => {
     try {
       setTestLoading(true)
+      syncFormValue(editor)
       props?.onTest && (await props?.onTest(editor.getValue()))
     } finally {
       setTestLoading(false)
@@ -1609,3 +1627,5 @@ export default function CodeEditor(props) {
     </>
   )
 }
+
+export default forwardRef(CodeEditor)

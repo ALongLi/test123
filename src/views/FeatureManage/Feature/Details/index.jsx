@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
 import {
   Form,
   Card,
@@ -164,6 +164,16 @@ const Details = (props) => {
     originalCode: '',
   })
   const [scriptRollback, setScriptRollback] = useState(null)
+  const codeEditorRef = useRef(null)
+
+  const getSubmitValues = async () => {
+    const values = await form.validateFields()
+    const scriptBody = codeEditorRef.current?.getValue?.()
+    if (scriptBody != null) {
+      return { ...values, scriptBody }
+    }
+    return values
+  }
 
   // 脚本测试 --end
   useEffect(() => {
@@ -224,7 +234,7 @@ const Details = (props) => {
           scriptSceneType: 'Feature',
           scriptNo,
           scriptBody: values?.scriptBody || '',
-          reason: res.body?.reason || '',
+          details: res.body?.details || [],
         },
         originalCode: values?.scriptBody || '',
       })
@@ -256,6 +266,36 @@ const Details = (props) => {
     })
     setScriptRollback(null)
     message.success('已回退脚本')
+  }
+
+  const handleBeforeWhitelistApproval = async () => {
+    const values = await getSubmitValues()
+    const saveValues = { ...values, temporaryTag: true }
+    if (values.configMark == 'Deprecated') {
+      const [configType, configNo] = values.replaceConfigNo.split('-')
+      saveValues.replaceConfigNo = configNo
+      saveValues.replaceConfigType = configType == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
+    }
+    let res
+    if (type === 'edit') {
+      res = await updateFeature({
+        ...saveValues,
+        needDSLConvert,
+      })
+    } else {
+      res = await saveFeature({
+        ...saveValues,
+        needDSLConvert,
+        fname: values?.fname?.toLowerCase(),
+      })
+    }
+    if (res.code === '0' || res.code === '-5') {
+      return true
+    }
+    if (res.code === VIEW_PARAM_INVALID_CODE) {
+      message.warning('暂存失败，请先根据 AI 建议修改脚本后再提交审批')
+    }
+    return false
   }
 
   const submit = replaceSubmit(async (values, publish = false, replaceScript) => {
@@ -338,7 +378,7 @@ const Details = (props) => {
    * 保存并加入待发布清单
    */
   const submitAndPublish = async (publish = false) => {
-    const values = await form.validateFields()
+    const values = await getSubmitValues()
     const endAt = dayjs().format('YYYY-MM-DD HH:mm:ss')
     const startAt = dayjs(endAt).subtract(1, 'days').format('YYYY-MM-DD HH:mm:ss')
     const { body } = await testHis({
@@ -370,10 +410,9 @@ const Details = (props) => {
    */
   const holdSubmit = async () => {
     try {
-      const values = await form.validateFields()
       setTemporarySubmitLoading(true)
       await submit({
-        ...values,
+        ...(await getSubmitValues()),
         temporaryTag: true,
       })
     } finally {
@@ -769,6 +808,7 @@ const Details = (props) => {
                   {...formItemLayout2}
                   rules={[{ required: true, message: '请输入脚本信息' }]}>
                   <CodeEditor
+                    ref={codeEditorRef}
                     side={{ dataSource: dataSource, width: 404 }}
                     onCompile={onCompile}
                     historyType="FEATURE"
@@ -858,6 +898,7 @@ const Details = (props) => {
         data={viewParamSuggestion.data}
         originalCode={viewParamSuggestion.originalCode}
         approvalParams={viewParamSuggestion.requestParams}
+        onBeforeApproval={handleBeforeWhitelistApproval}
         onReplace={handleReplaceViewParamSuggestion}
         onReturn={() => {
           setViewParamSuggestion({

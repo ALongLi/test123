@@ -61,9 +61,9 @@ export function viewParamAiSuggestion(param) {
 }
 
 // 视图入参白名单审批
-export function whitelistApproval(param) {
+export function viewWhitelistApproval(param) {
   return post({
-    url: 'view/whitelistApproval',
+    url: 'view/viewWhitelistApproval',
     param,
     showMsg: true,
   })
