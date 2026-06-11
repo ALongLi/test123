@@ -1,5 +1,5 @@
 import ProForm, { ProFormList, ProFormSelect, ProFormText, ProFormDependency } from '@ant-design/pro-form'
-import { Col, Row, Tooltip } from 'antd'
+import { Col, Form, Input, Row, Tooltip } from 'antd'
 import React, { useRef } from 'react'
 
 import { getIndexFieldsByEpNo } from '@/services/aggregate'
@@ -55,9 +55,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
         try {
           const { body } = await getIndexFieldsByEpNo(epNo)
           const data =
-            body?.map(({ key, value }) => ({
+            body?.map(({ value }) => ({
               label: value,
-              value: key,
+              value,
             })) || []
           epNoFieldListMapRef.current.set(epNo, data)
         } catch (error) {
@@ -83,9 +83,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
     }
     const { body } = await getIndexFieldsByEpNo(value)
     const data =
-      body?.map(({ key, value }) => ({
-        label: value,
-        value: key,
+      body?.map(({ value: v }) => ({
+        label: v,
+        value: v,
       })) || []
 
     epNoFieldListMapRef.current.set(value, data)
@@ -197,11 +197,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
                                   )
                                 }}
                               </ProFormDependency>
-                              <ProFormText
-                                name="queryKey"
-                                hidden // 隐藏表单项（不显示）
-                                noStyle // 不渲染额外的样式容器
-                              />
+                              <Form.Item name="queryKey" hidden>
+                                <Input type="hidden" />
+                              </Form.Item>
                             </Col>
                           </Row>
                         </Col>
