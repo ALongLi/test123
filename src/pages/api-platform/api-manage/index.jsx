@@ -245,16 +245,24 @@ function ApiManageList({ goto }) {
         dataIndex: ['aiFields', 'ai_description'],
         hideInSearch: true,
         width: 200,
-        ellipsis: true,
-        render: (_, record) => record?.aiFields?.ai_description ?? '-',
+        render: (_, record) => {
+          const val = record?.aiFields?.ai_description
+          return val ? (
+            <Typography.Text ellipsis={{ tooltip: val }}>{val}</Typography.Text>
+          ) : '-'
+        },
       },
       {
         title: '接口描述理由',
         dataIndex: ['aiFields', 'ai_analysis'],
         hideInSearch: true,
         width: 200,
-        ellipsis: true,
-        render: (_, record) => record?.aiFields?.ai_analysis ?? '-',
+        render: (_, record) => {
+          const val = record?.aiFields?.ai_analysis
+          return val ? (
+            <Typography.Text ellipsis={{ tooltip: val }}>{val}</Typography.Text>
+          ) : '-'
+        },
       },
       {
         title: '操作',
