@@ -21,6 +21,7 @@ import LinkButton from '@/components/LinkButton'
 import SceneManageTest from '@/components/SceneManageTest'
 import Apply from '@/components/Apply'
 import CommonShoping from '@/components/CommonShoping'
+import { sourceChannelOrig } from '@/components/flow/config'
 function TableList(props) {
   const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite, roles } = props
   const actionRef = useRef()
@@ -33,6 +34,10 @@ function TableList(props) {
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   const { tenantId } = useParams()
+  const decisionRegionMap = sourceChannelOrig.reduce((acc, curr) => {
+    acc[curr.value] = curr.label
+    return acc
+  }, {})
   const initColumns = [
     {
       title: 'CP名称',
@@ -74,6 +79,17 @@ function TableList(props) {
       hideInSearch: true,
       render: (_, record) => {
         return <CommonStatus record={record} />
+      },
+    },
+    {
+      title: '决策区域',
+      dataIndex: 'decisionRegion',
+      hideInSearch: true,
+      render: (_, record) => {
+        if (record?.decisionRegion) {
+          return decisionRegionMap[record.decisionRegion] || record.decisionRegion
+        }
+        return '-'
       },
     },
     {
