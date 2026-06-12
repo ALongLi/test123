@@ -333,9 +333,11 @@ const Details = (props) => {
    */
   const showViewParamSuggestion = async (values, errMsg) => {
     const scriptNo = details?.code || values?.attributeCode
+    const epNo = values?.epNo || details?.epNo
     const res = await viewParamAiSuggestion({
       scriptSceneType: 'Attribute',
       scriptNo,
+      epNo,
       scriptBody: values?.valueScript || '',
     })
     if (res.code === '0') {
@@ -348,6 +350,7 @@ const Details = (props) => {
         requestParams: {
           scriptSceneType: 'Attribute',
           scriptNo,
+          epNo,
           scriptBody: values?.valueScript || '',
           details: res.body?.details || [],
         },
