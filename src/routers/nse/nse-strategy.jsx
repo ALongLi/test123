@@ -15,8 +15,6 @@ import {
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
-  UsergroupAddOutlined,
-  WarningOutlined,
   ApiOutlined,
 } from '@ant-design/icons'
 
@@ -26,7 +24,7 @@ const nseRouteList = [
     path: '',
     element: <LayoutPage />,
     id: 'root-layout',
-    loader: async ({ params, ...rest }) => {
+    loader: async () => {
       // const { data } = await getQConfig()
       // window.domainMap = data
       if (window.tenantAndDomain?.rsk_tenant_id) {
