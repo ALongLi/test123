@@ -3,7 +3,7 @@ import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pr
 import React, { useCallback, useRef, useState } from 'react'
 
 import { create, edit, getFieldsByEventPoint, view } from '@/services/aggregate-offline4j'
-import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
+import { getAllUserOption } from '@/services/user'
 import '@/pages/basicconfig/event-polymers/Detail/index.scss'
 import './index.scss'
 
@@ -92,8 +92,13 @@ function Detail(props) {
   }, [])
 
   useAsyncEffect(async () => {
-    const monitorEnum = await getMonitorEnum()
-    setAllUser(monitorEnum?.body?.allUser || [])
+    const userRes = await getAllUserOption()
+    setAllUser(
+      (userRes?.body || []).map((item) => ({
+        label: `${item.value}(${item.desc})`,
+        value: item.value,
+      }))
+    )
 
     const id = searchParams.get('id')
     if (!id) {

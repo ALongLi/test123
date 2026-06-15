@@ -23,7 +23,7 @@ const getNextColumnIndex = (value = [], maxCount = DEFAULT_MAX_COUNT) => {
       return index
     }
   }
-  return value.length + 1
+  return null
 }
 const createDatabaseColumn = (index) => ({
   columnName: formatColumnName(index),
@@ -153,6 +153,9 @@ function Index(props) {
 
   columns.push(...otherColumn)
 
+  const isMaxReached = dataSource.length >= maxCount
+  const maxCountTip = `数据库字段映射最多可配置${maxCount}条`
+
   return (
     <div>
       <EditableProTable
@@ -163,12 +166,32 @@ function Index(props) {
         recordCreatorProps={{
           position: 'bottom',
           newRecordType: 'dataSource',
-          creatorButtonText: `新增字段映射（最多${maxCount}条）`,
+          creatorButtonText: isMaxReached
+            ? `已达上限（最多${maxCount}条）`
+            : `新增字段映射（最多${maxCount}条）`,
+          creatorButtonProps: {
+            // disabled 按钮无法触发 onClick，达上限时用样式模拟禁用，点击时再弹 warning
+            style: isMaxReached
+              ? { color: 'rgba(0, 0, 0, 0.25)', borderColor: '#d9d9d9', cursor: 'not-allowed' }
+              : undefined,
+            title: isMaxReached ? maxCountTip : undefined,
+            onClick: (e) => {
+              if (isMaxReached) {
+                e.preventDefault()
+                e.stopPropagation()
+                message.warning(maxCountTip)
+              }
+            },
+          },
           record: () => {
-            if (dataSource.length >= maxCount) {
-              message.warning(`数据库字段映射最多可配置${maxCount}条`)
+            if (isMaxReached) {
+              return false
             }
-            return createDatabaseColumn(getNextColumnIndex(dataSource, maxCount))
+            const nextIndex = getNextColumnIndex(dataSource, maxCount)
+            if (nextIndex == null) {
+              return false
+            }
+            return createDatabaseColumn(nextIndex)
           },
         }}
         columns={columns}

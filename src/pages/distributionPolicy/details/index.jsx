@@ -78,6 +78,7 @@ const Index = () => {
     const databaseColumns = values.databaseColumns || []
     if (databaseColumns.length > DATABASE_COLUMNS_MAX_COUNT) {
       message.warning(`数据库字段映射最多可配置${DATABASE_COLUMNS_MAX_COUNT}条`)
+      return
     }
     let res = await createOrUpdate({
       ...submitValues,
