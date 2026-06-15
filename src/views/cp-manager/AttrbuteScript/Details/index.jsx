@@ -264,9 +264,6 @@ const Details = (props) => {
     if (res.code === '0' || res.code === '-5') {
       return true
     }
-    if (res.code === VIEW_PARAM_INVALID_CODE) {
-      message.warning('暂存失败，无法提交审批')
-    }
     return false
   }
 
@@ -283,11 +280,11 @@ const Details = (props) => {
         id: type === 'edit' ? details?.id : undefined,
       })
       if (res.code === '0') {
-        message.success('保存成功')
+        message.success(isTemporary ? '暂存成功' : '保存成功')
         goto(gotoUrl)
       } else if (res.code == '-5') {
         Modal.info({
-          title: "保存成功",
+        title: isTemporary ? '暂存成功' : '保存成功',
           content: <div>
             <div> {res.message} </div>
           </div>,
@@ -296,6 +293,7 @@ const Details = (props) => {
           }
         })
       } else if (res.code === VIEW_PARAM_INVALID_CODE) {
+        message.warning('由于触发视图入参不规范，AI修改建议生成中，请耐心等待')
         await showViewParamSuggestion(values, res.message)
       } else {
         notification['error']({

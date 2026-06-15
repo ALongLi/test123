@@ -292,9 +292,6 @@ const Details = (props) => {
     if (res.code === '0' || res.code === '-5') {
       return true
     }
-    if (res.code === VIEW_PARAM_INVALID_CODE) {
-      message.warning('暂存失败，请先根据 AI 建议修改脚本后再提交审批')
-    }
     return false
   }
 
@@ -343,12 +340,12 @@ const Details = (props) => {
             goto('/feature-manage/feature')
           }
         } else {
-          message.success('保存成功')
+          message.success(isTemporary ? '暂存成功' : '保存成功')
           goto('/feature-manage/feature')
         }
       } else if (res.code == '-5') {
         Modal.info({
-          title: '保存成功',
+          title: isTemporary ? '暂存成功' : '保存成功',
           content: (
             <div>
               <div> {res.message} </div>
@@ -359,6 +356,7 @@ const Details = (props) => {
           },
         })
       } else if (res.code === VIEW_PARAM_INVALID_CODE) {
+        message.warning('由于触发视图入参不规范，AI修改建议生成中，请耐心等待')
         await showViewParamSuggestion(values, res.message)
       } else {
         showCompileFailWithAI({
