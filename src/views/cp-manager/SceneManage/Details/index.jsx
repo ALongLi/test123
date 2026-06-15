@@ -176,6 +176,7 @@ const Details = (props) => {
                 >
                   <Select
                     showSearch
+                    allowClear
                     placeholder="请选择"
                     // disabled={type === 'view' || type === 'edit'}
                     options={webSite.list}></Select>
