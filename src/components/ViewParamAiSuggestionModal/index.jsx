@@ -89,6 +89,7 @@ export default function ViewParamAiSuggestionModal({
   confirmLoading,
   onReplace,
   onReturn,
+  onApprovalSuccess,
   approvalParams,
   onBeforeApproval,
 }) {
@@ -112,7 +113,11 @@ export default function ViewParamAiSuggestionModal({
       const res = await viewWhitelistApproval(approvalParams)
       if (res.code === '0') {
         message.success('白名单配置审批提交成功')
-        onReturn?.()
+        if (onApprovalSuccess) {
+          onApprovalSuccess()
+        } else {
+          onReturn?.()
+        }
       }
     } finally {
       setApprovalLoading(false)

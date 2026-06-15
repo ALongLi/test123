@@ -1129,6 +1129,14 @@ const Details = (props) => {
             originalCode: '',
           })
         }}
+        onApprovalSuccess={() => {
+          setViewParamSuggestion({
+            open: false,
+            data: null,
+            originalCode: '',
+          })
+          goto(gotoUrl)
+        }}
       />
     </div>
   )
