@@ -1,27 +1,74 @@
-import React, { useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import { Button, Empty, message, Modal } from 'antd'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { viewWhitelistApproval } from '@/services/data-view'
 
 const COLLAPSED_TEXT_HEIGHT = 44
 
-function CollapsibleText({ content }) {
+const collapsiblePreStyle = {
+  whiteSpace: 'pre-wrap',
+  wordBreak: 'break-word',
+  lineHeight: '22px',
+  margin: 0,
+}
+
+function CollapsibleText({ content, active = true }) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const [needsCollapse, setNeedsCollapse] = useState(false)
+  const measureRef = useRef(null)
+
+  useLayoutEffect(() => {
+    setIsExpanded(false)
+    const el = measureRef.current
+    if (!active || !el || !content) {
+      setNeedsCollapse(false)
+      return
+    }
+
+    const measure = () => {
+      if (!measureRef.current || !content) {
+        setNeedsCollapse(false)
+        return
+      }
+      setNeedsCollapse(measureRef.current.offsetHeight > COLLAPSED_TEXT_HEIGHT)
+    }
+
+    measure()
+
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [content, active])
+
+  const displayContent = content || '暂无'
 
   return (
-    <div style={{ margin: '8px 0 16px' }}>
+    <div style={{ margin: '8px 0 16px', position: 'relative' }}>
+      <pre
+        ref={measureRef}
+        aria-hidden
+        style={{
+          ...collapsiblePreStyle,
+          position: 'absolute',
+          visibility: 'hidden',
+          pointerEvents: 'none',
+          height: 'auto',
+          maxHeight: 'none',
+          overflow: 'visible',
+          left: 0,
+          right: 0,
+        }}>
+        {displayContent}
+      </pre>
       <pre
         style={{
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word',
-          lineHeight: '22px',
+          ...collapsiblePreStyle,
           maxHeight: isExpanded ? 'none' : `${COLLAPSED_TEXT_HEIGHT}px`,
           overflow: 'hidden',
-          margin: 0,
         }}>
-        {content || '暂无'}
+        {displayContent}
       </pre>
-      {content ? (
+      {content && needsCollapse ? (
         <a
           onClick={(e) => {
             e.preventDefault()
@@ -95,12 +142,12 @@ export default function ViewParamAiSuggestionModal({
       <div style={{ lineHeight: 1.8 }}>
         <div>
           <strong>触发不规范校验的原因：</strong>
-          <CollapsibleText content={reason} />
+          <CollapsibleText content={reason} active={open} />
         </div>
         {suggestion ? (
           <div>
             <strong>修改意见：</strong>
-            <CollapsibleText content={suggestion} />
+            <CollapsibleText content={suggestion} active={open} />
           </div>
         ) : null}
         {hasSuggestionCode ? (
