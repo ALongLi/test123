@@ -179,7 +179,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await batchDelete({
-          ids: selectedRow.map((item) => item.id) || [],
+          nos: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
