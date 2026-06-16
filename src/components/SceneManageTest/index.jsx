@@ -62,11 +62,6 @@ const SceneManageTest = ({ open, onClose, epNoEnum }) => {
       const response = await testSceneContract(params)
       if (response.code === '0') {
         setTestResult(response.body)
-        if (!response.body?.configNo) {
-          setTimeout(() => {
-            window.open('http://configs.infosec.ctripcorp.com/event/list', '_blank')
-          }, 3000)
-        }
       }
     } catch (error) {
       console.error('测试失败:', error)
