@@ -87,10 +87,10 @@ const Details = (props) => {
             </Col>
             <Col span={8}>
               <FormItem
-                label="场景中文名:"
+                label="切流中文:"
                 name="name"
-                rules={[{ required: true, message: '请输入场景中文名' }]}>
-                <Input placeholder="请输入场景中文名" disabled={true} />
+                rules={[{ required: true, message: '请输入切流中文' }]}>
+                <Input placeholder="请输入切流中文" disabled={true} />
               </FormItem>
 
               <FormItem label="场景版本:" name="sceneVersion" hidden>
@@ -99,12 +99,12 @@ const Details = (props) => {
             </Col>
             <Col span={8}>
               <FormItem
-                label="场景英文名:"
+                label="切流英文:"
                 name="code"
                 rules={[
-                  { required: true, message: '请输入场景英文名' },
+                  { required: true, message: '请输入切流英文' },
                 ]}>
-                <Input placeholder="请输入场景英文名" disabled={true} />
+                <Input placeholder="请输入切流英文" disabled={true} />
               </FormItem>
             </Col>
             <Col span={8}>

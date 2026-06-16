@@ -225,7 +225,7 @@ export async function saveSceneContract(param) {
 // 场景管理-测试
 export async function testSceneContract(param) {
   return request({
-    url: 'eventRouteConfig/debugMatch',
+    url: 'sceneContract/debugMatch',
     method: 'POST',
     param,
     showMsg: true,

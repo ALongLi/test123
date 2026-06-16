@@ -168,7 +168,7 @@ export default function ViewParamAiSuggestionModal({
             </div>
           </div>
         ) : (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无 AI 建议代码" />
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无 AI 建议代码，请自行修改" />
         )}
       </div>
     </Modal>

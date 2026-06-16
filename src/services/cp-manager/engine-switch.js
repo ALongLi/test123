@@ -62,3 +62,13 @@ export async function enable(param) {
     showMsg: true,
   })
 }
+
+// 引擎切流-测试
+export async function testEngineSwitch(param) {
+  return request({
+    url: 'eventRouteConfig/debugMatch',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

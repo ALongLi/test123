@@ -59,7 +59,7 @@ function TableList(props) {
       width: 150,
     },
     {
-      title: '场景中文名',
+      title: '切流中文',
       dataIndex: 'name',
       hideInSearch: true,
     },
@@ -70,7 +70,7 @@ function TableList(props) {
       valueEnum: runtimeStatus,
     },
     {
-      title: '场景英文名',
+      title: '切流英文',
       dataIndex: 'code',
     },
     {
@@ -340,6 +340,7 @@ function TableList(props) {
         open={testModalOpen}
         onClose={() => setTestModalOpen(false)}
         epNoEnum={eventPointRead.selectMap}
+        testType="engineSwitch"
       />
     </>
   )

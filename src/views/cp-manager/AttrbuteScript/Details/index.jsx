@@ -293,7 +293,7 @@ const Details = (props) => {
           }
         })
       } else if (res.code === VIEW_PARAM_INVALID_CODE) {
-        message.warning('由于触发视图入参不规范，AI修改建议生成中，请耐心等待')
+        message.warning('由于触发视图入参不规范，AI修改建议生成中，请耐心等待（超时时间一分钟）')
         await showViewParamSuggestion(values, res.message)
       } else {
         notification['error']({

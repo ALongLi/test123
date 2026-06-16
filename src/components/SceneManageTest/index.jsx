@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
-import { Modal, Form, Input, Button, message, Spin } from 'antd'
+import { Modal, Form, Input, Button, Spin } from 'antd'
 import { testSceneContract } from '@/services/cp-manager'
+import { testEngineSwitch } from '@/services/cp-manager/engine-switch'
 
 const { TextArea } = Input
 
@@ -21,7 +22,13 @@ const { TextArea } = Input
  * - open: boolean - 模态框是否打开
  * - onClose: function - 关闭模态框的回调
  * - epNoEnum: object - 接入点枚举映射（预留，暂未使用）
+ * - testType: 'scene' | 'engineSwitch' - 测试类型，默认 scene
  */
+
+const TEST_TYPE = {
+  scene: 'scene',
+  engineSwitch: 'engineSwitch',
+}
 
 const isValidJSON = (str) => {
   try {
@@ -32,13 +39,12 @@ const isValidJSON = (str) => {
   }
 }
 
-const SceneManageTest = ({ open, onClose, epNoEnum }) => {
+const SceneManageTest = ({ open, onClose, epNoEnum, testType = TEST_TYPE.scene }) => {
   const [form] = Form.useForm()
   const [testValue, setTestValue] = useState('')
   const [jsonError, setJsonError] = useState('')
   const [loading, setLoading] = useState(false)
   const [testResult, setTestResult] = useState(null)
-  const [resultVisible, setResultVisible] = useState(false)
 
   const handleModalTest = async () => {
     try {
@@ -59,7 +65,9 @@ const SceneManageTest = ({ open, onClose, epNoEnum }) => {
       const params = {
         text: testValue,
       }
-      const response = await testSceneContract(params)
+      const testRequest =
+        testType === TEST_TYPE.engineSwitch ? testEngineSwitch : testSceneContract
+      const response = await testRequest(params)
       if (response.code === '0') {
         setTestResult(response.body)
       }
@@ -115,16 +123,28 @@ const SceneManageTest = ({ open, onClose, epNoEnum }) => {
                   ⚠️ {jsonError}
                 </div>
               )}
-              {testResult ? (testResult?.configNo ? (
-                <div style={{ marginTop: 8 }}>
-                  命中场景
-                  <a href={`/cp-manager/scene-manage/detailsView?ruleNo=${testResult.configNo}`} target="_blank" rel="noreferrer">{testResult.configNo}</a>
-                </div>
-              ) : (
-                <div style={{ marginTop: 8 }}>
-                  未命中场景将自动路由至旧引擎
-                </div>
-              )) : null}
+              {testResult ? (() => {
+                const matchedNo = testResult?.configNo || testResult?.code
+                if (matchedNo) {
+                  const detailUrl =
+                    testType === TEST_TYPE.engineSwitch
+                      ? `/cp-manager/engine-switch/detailsView?ruleNo=${matchedNo}`
+                      : `/cp-manager/scene-manage/detailsView?ruleNo=${matchedNo}`
+                  return (
+                    <div style={{ marginTop: 8 }}>
+                      命中{testType === TEST_TYPE.engineSwitch ? '切流配置' : '场景'}
+                      <a href={detailUrl} target="_blank" rel="noreferrer">
+                        {matchedNo}
+                      </a>
+                    </div>
+                  )
+                }
+                return (
+                  <div style={{ marginTop: 8 }}>
+                    未命中{testType === TEST_TYPE.engineSwitch ? '切流配置' : '场景'}将自动路由至旧引擎
+                  </div>
+                )
+              })() : null}
             </Form.Item>
           </Form>
         </Spin>
