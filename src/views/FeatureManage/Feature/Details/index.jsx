@@ -217,7 +217,7 @@ const Details = (props) => {
    * @param {Object} values
    */
   const showViewParamSuggestion = async (values, errMsg) => {
-    const scriptNo = details?.fname || values?.fname
+    const scriptNo = values?.fname || details?.fname
     const res = await viewParamAiSuggestion({
       scriptSceneType: 'Feature',
       scriptNo,
