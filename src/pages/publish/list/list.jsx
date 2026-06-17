@@ -33,7 +33,7 @@ import rehypeRaw from 'rehype-raw' // 支持 HTML 标签
 import remarkGfm from 'remark-gfm' // 支持表格、任务列表
 import AuthWrapper from '@/components/AuthWrapper'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
-import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt, isAutoCreatedOptions } from '@/config/bypass'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import { filterRuleGroup } from '@/model/common'
 import { publishColumns } from '@/model/publish/table'
@@ -95,6 +95,7 @@ class List extends MyBasePage {
       team: '',
       status: [],
       onlyCareMine: 'false',
+      isAutoCreated: '',
     },
     reportFile: {},
     isNoopFlow: false,
@@ -2042,6 +2043,15 @@ class List extends MyBasePage {
                   mode={'multiple'}
                   option={statusForSearch || []}
                   onChange={(val) => this.onEnumChange(val, 'status')}
+                />
+              </div>
+            </div>
+            <div className="flex items-center searchItem w30% mt-[20px]">
+            <label className="w20% text-right">是否自动创建</label>
+              <div className="w80% pl10 pr10">
+                <SelectView
+                  option={isAutoCreatedOptions}
+                  onChange={(val) => this.onEnumChange(val, 'isAutoCreated')}
                 />
               </div>
             </div>

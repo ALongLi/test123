@@ -21,7 +21,7 @@ function normalizeText(text) {
     return s
 }
 
-export function buildCompileFailPrompt({ req, errMsg }) {
+export function buildCompileFailPrompt({ req, errMsg, intro = '编译脚本失败' }) {
     // 只提取需要的四个参数
     const params = {
         sceneType: req?.sceneType || null,
@@ -38,7 +38,7 @@ export function buildCompileFailPrompt({ req, errMsg }) {
     }
 
     const err = normalizeText(errMsg) || '（无）'
-    return `编译脚本失败，请帮我分析原因并给出修复建议。\n\n### 编译入参\n\`\`\`json\n${reqText}\n\`\`\`\n\n### 报错信息\n${err}\n`
+    return `${intro}，请帮我分析原因并给出修复建议。\n\n### 入参\n\`\`\`json\n${reqText}\n\`\`\`\n\n### 报错信息\n${err}\n`
 }
 
 /**
@@ -46,12 +46,12 @@ export function buildCompileFailPrompt({ req, errMsg }) {
  * - 没权限：保持原来的 Modal.error
  * - 有权限：Modal.confirm，提供 “AI分析”
  */
-export function showCompileFailWithAI({ errMsg, req, canUseAIChat }) {
+export function showCompileFailWithAI({ errMsg, req, canUseAIChat, title = '编译失败' }) {
     const displayErr = normalizeText(errMsg)
     if (!canUseAIChat) {
         Modal.error({
             width: '50%',
-            title: '编译失败',
+            title,
             content: createElement('pre', { className: 'code' }, displayErr),
             okText: '知道了',
             zIndex: 1100,
@@ -59,10 +59,10 @@ export function showCompileFailWithAI({ errMsg, req, canUseAIChat }) {
         return
     }
 
-    const prompt = buildCompileFailPrompt({ req, errMsg: displayErr })
+    const prompt = buildCompileFailPrompt({ req, errMsg: displayErr, intro: title })
     Modal.confirm({
         width: '50%',
-        title: '编译失败',
+        title,
         content: createElement('pre', { className: 'code' }, displayErr),
         okText: '知道了',
         cancelText: 'AI分析',

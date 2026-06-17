@@ -30,6 +30,19 @@ let typeEnum = {
   DR: '深度规则',
 }
 
+/** configToExperimentMap 的 key 与树节点 typeCode 的对应，后续类型在此扩充 */
+export const EXPERIMENT_CONFIG_KEY_BY_TYPE_CODE = {
+  RL: 'ruleSet',
+}
+
+export function getExperimentForResource(typeCode, resourceNo, configToExperimentMap) {
+  const mapKey = EXPERIMENT_CONFIG_KEY_BY_TYPE_CODE[typeCode]
+  if (!mapKey || resourceNo == null || resourceNo === '') return null
+  const item = configToExperimentMap?.[mapKey]?.[resourceNo]
+  if (item?.no == null || String(item.no).trim() === '') return null
+  return item
+}
+
 const calcHilightEdgesMap = (nodeResults, hilightEdgesMap = []) => {
   for (const key in nodeResults) {
     if (Object.prototype.hasOwnProperty.call(nodeResults, key)) {
@@ -58,7 +71,8 @@ export const generateTree = (
   data,
   result = [],
   routeList = [],
-  rootMainFLowId = undefined
+  rootMainFLowId = undefined,
+  configToExperimentMap = {}
 ) => {
   if (Array.isArray(data)) {
     data.forEach(
@@ -92,7 +106,14 @@ export const generateTree = (
           result.push(newItem)
 
           if (nodeResults) {
-            generateTree(flowId, nodeResults, newItem.children, routeList, rootMainFLowId)
+            generateTree(
+              flowId,
+              nodeResults,
+              newItem.children,
+              routeList,
+              rootMainFLowId,
+              configToExperimentMap
+            )
           }
         }
       }
@@ -149,7 +170,8 @@ export const generateTree = (
                 element.nodeResults,
                 [],
                 routeList,
-                rootMainFLowId
+                rootMainFLowId,
+                configToExperimentMap
               )
             }
             if (element.flowResults) {
@@ -158,7 +180,8 @@ export const generateTree = (
                 element.flowResults[0].nodeResults,
                 [],
                 routeList,
-                rootMainFLowId
+                rootMainFLowId,
+                configToExperimentMap
               )
             }
             if (element.ruleSetResults) {
@@ -167,7 +190,8 @@ export const generateTree = (
                 element.ruleSetResults[0].ruleResults,
                 [],
                 routeList,
-                rootMainFLowId
+                rootMainFLowId,
+                configToExperimentMap
               )
             }
             if (key.startsWith('RO_')) {
@@ -241,10 +265,12 @@ export const generateTree = (
               return item.riskResult != null
             })
             title += ` （命中数量:${count})`
+            const experimentInfo = getExperimentForResource('RL', id, configToExperimentMap)
             newItem = {
               ...newItem,
               title: newItem.title,
               ruleResults: element.ruleSetResults[0]?.ruleResults || [],
+              ...(experimentInfo ? { experimentInfo } : {}),
             }
           }
           if (typeCode == 'DT') {
@@ -263,7 +289,8 @@ export const generateTree = (
                 element.nodeResults,
                 newItem.children,
                 routeList,
-                rootMainFLowId
+                rootMainFLowId,
+                configToExperimentMap
               )
             }
             if (element.flowResults && typeCode != 'DT') {
@@ -274,7 +301,8 @@ export const generateTree = (
                   newItem.children,
                   routeList,
                   // newItem,
-                  rootMainFLowId
+                  rootMainFLowId,
+                  configToExperimentMap
                 )
               } else {
                 element.flowResults.forEach((flow) => {
@@ -288,7 +316,8 @@ export const generateTree = (
                     newItem.children,
                     routeList,
                     // newItem,
-                    rootMainFLowId
+                    rootMainFLowId,
+                    configToExperimentMap
                   )
                 })
                 newItem.children.forEach((item) => {
@@ -304,7 +333,8 @@ export const generateTree = (
                 element.ruleSetResults[0].ruleResults,
                 newItem.children,
                 routeList,
-                rootMainFLowId
+                rootMainFLowId,
+                configToExperimentMap
               )
             }
             if (typeCode == 'DT') {
@@ -316,7 +346,8 @@ export const generateTree = (
                     flow.nodeResults,
                     [],
                     routeList,
-                    rootMainFLowId
+                    rootMainFLowId,
+                    configToExperimentMap
                   )
                 })
               }
