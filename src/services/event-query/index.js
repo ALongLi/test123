@@ -54,7 +54,7 @@ export function getCPQuery(epNo) {
 
 //  获取自定义条件
 export function getDynamicCriteria(eventPoint) {
-  return post({
+  return get({
     url: `events/dynamicCriteria`,
     params: {
       eventPoint,

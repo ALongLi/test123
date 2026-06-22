@@ -1,9 +1,6 @@
 import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import Unocss from 'unocss/vite'
-import postcssImport from 'postcss-import'
-import postcssNested from 'postcss-nested'
-import autoprefixer from 'autoprefixer'
 
 import * as path from 'path'
 import fs from 'fs'
@@ -236,9 +233,6 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
       },
     },
     css: {
-      postcss: {
-        plugins: [postcssImport(), postcssNested(), autoprefixer()],
-      },
       preprocessorOptions: {
         less: {
           javascriptEnabled: true,

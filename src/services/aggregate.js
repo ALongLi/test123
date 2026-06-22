@@ -48,7 +48,7 @@ export function getIndexFieldsByEpNo(epNo) {
 // 删除
 export function del(id) {
   return get({
-    url: `/aggregate/delete/${id}`,
+    url: `aggregate/delete/${id}`,
     param: {},
     urlType: URL_TYPE,
   })
@@ -57,7 +57,7 @@ export function del(id) {
 // 详情
 export function view(id) {
   return get({
-    url: `/aggregate/detail/${id}`,
+    url: `aggregate/detail/${id}`,
     param: {},
     urlType: URL_TYPE,
   })

@@ -887,12 +887,13 @@ function Index({ roles, tenantDomain }) {
                   cacheOpts[condition] || cpQueryMapRef.current?.[condition]
                 const {
                   key,
-                  props: { dataType },
+                  props = {},
                   operator,
                   value,
                   rangeStart,
                   rangeEnd,
                 } = selectedConditionOpts
+                const { dataType } = props
                 const operatorList = dataTypeOperRef.current[dataType]
                 const selectedOperator = operatorList.find((op) => op.code === operator)
                 const needsValue = selectedOperator?.paramsLength > 0
@@ -1214,41 +1215,26 @@ function Index({ roles, tenantDomain }) {
     },
   ]
 
-  // const queryColumns = cpQuery?.map(({ key, value, label, props }) => {
-  //   if (props.isIndex) {
-  //     return {
-  //       title: value,
-  //       dataIndex: key,
-  //       initialValue: urlState?.[key],
-  //       hideInTable: true,
-  //     }
-  //   }
-  // })
-
-  const tableColumns = cpQuery?.map(({ key, value, label, props }) => {
-    if (props.isDisplay) {
-      return {
-        title: label ? (
-          <span>
-            {label}
-            {props.isSensitive ? (
-              <Tooltip className="ml5" title="敏感字段不显示">
-                <QuestionCircleTwoTone />
-              </Tooltip>
-            ) : (
-              ''
-            )}
-          </span>
+  const tableColumns = cpQuery?.map(({ key, value, label, props = {} }) => ({
+    title: label ? (
+      <span>
+        {label}
+        {props.isSensitive ? (
+          <Tooltip className="ml5" title="敏感字段不显示">
+            <QuestionCircleTwoTone />
+          </Tooltip>
         ) : (
-          value
-        ),
-        dataIndex: key,
-        initialValue: urlState?.[key],
-        hideInSearch: true,
-        render: (_, record) => record['dataColumn']?.[key] || '-',
-      }
-    }
-  })
+          ''
+        )}
+      </span>
+    ) : (
+      value
+    ),
+    dataIndex: key,
+    initialValue: urlState?.[key],
+    hideInSearch: true,
+    render: (_, record) => record['dataColumn']?.[key] || '-',
+  }))
   let initColumns = [...staticColumns, ...tableColumns, ...lastColumns].filter(Boolean) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
     ;(async () => {

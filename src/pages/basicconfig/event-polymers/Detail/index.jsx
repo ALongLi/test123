@@ -217,7 +217,7 @@ function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto(-1)
+                goto('/basicconfig/event/polymers')
               }}>
               返回列表页
             </Button>
