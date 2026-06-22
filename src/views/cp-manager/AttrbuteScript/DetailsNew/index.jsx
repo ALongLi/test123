@@ -339,6 +339,7 @@ const Details = (props) => {
       scriptNo,
       epNo,
       scriptBody: values?.valueScript || '',
+      scenesGroupConfigures: values?.scenesGroupConfigures,
     })
     if (res.code === '0') {
       setViewParamSuggestion({
