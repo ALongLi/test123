@@ -141,7 +141,7 @@ const SceneManageTest = ({ open, onClose, epNoEnum, testType = TEST_TYPE.scene }
                 }
                 return (
                   <div style={{ marginTop: 8 }}>
-                    未命中{testType === TEST_TYPE.engineSwitch ? '切流配置' : '场景'}将自动路由至旧引擎
+                    未命中{testType === TEST_TYPE.engineSwitch ? '切流配置' : '场景'}
                   </div>
                 )
               })() : null}

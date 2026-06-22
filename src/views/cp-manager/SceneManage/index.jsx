@@ -317,6 +317,11 @@ function TableList(props) {
       setSelectedRowKeys([])
       setSelectedRow([])
       reload()
+    } else if (res.code === '1') {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      setSelectedRow([])
+      reload()
     }
     setBatchVisible(false)
   }
@@ -392,7 +397,7 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['scene_contract:edit']}>
+          <AuthWrapper key="handle" auth={['scene_contract:view', 'B00000011']}>
             <Button key="test" onClick={onTest}>
               测试
             </Button>

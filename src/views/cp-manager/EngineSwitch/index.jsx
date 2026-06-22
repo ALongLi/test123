@@ -235,6 +235,11 @@ function TableList(props) {
       setSelectedRowKeys([])
       setSelectedRow([])
       reload()
+    } else if (res.code === '1') {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      setSelectedRow([])
+      reload()
     }
     setBatchVisible(false)
   }
@@ -302,7 +307,7 @@ function TableList(props) {
           x: 1800,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['B00000376']}>
+          <AuthWrapper key="handle" auth={['B00000375']}>
             <Button key="test" onClick={onTest}>
               测试
             </Button>
