@@ -264,7 +264,7 @@ function TableList(props) {
       onOk: async (close) => {
         let res = await batchAddRelease(param)
         if (res.code === '0') {
-          message.success(res?.message || '操作成功')
+          message.success(res?.body || '操作成功')
           reload()
           setSelectedRowKeys([])
         } else if (res.code == 1) {
