@@ -1,3 +1,22 @@
+/**
+ * 聚合查询配置-offline4j 详情页（新建 / 编辑）
+ * 路由：/basicconfig/event/polymers-offline4j/details?type=add|edit&id=xxx
+ * 接口：seagod/offlineAgg/*
+ *
+ * ========== REVIEW：本次改动（offlineAgg 保存）==========
+ * 背景：save 请求体与 Swagger 不一致，返回 400。
+ *
+ * 1. POST offlineAgg/save（submit）
+ *    - configId -> id（仅编辑且 URL 有 id 时传）
+ *    - aggregationProcessDetails：JSON 字符串 -> 对象数组
+ *    - 表单 fieldMappings -> API aggregationProcessDetailFields
+ *
+ * 2. 未传 Swagger 可选字段（待与后端确认是否必填）
+ *    - enableFlag、updateUser、updatedAt、creatUser、createdAt
+ *
+ * 表单仍用 fieldMappings；_fieldOptions 仅前端下拉缓存，提交前剔除
+ * =====================================================
+ */
 import { Button, Card, Col, Form, Input, message, Modal, Row, Select, Space } from 'antd'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import React, { useCallback, useRef, useState } from 'react'
@@ -48,6 +67,7 @@ const defaultAggregationProcessDetails = [
 ]
 
 const parseDetails = (value) => {
+  // 兼容接口历史字段名（keyWord/keyConfigs 等），view 回填后作兜底
   const normalize = (list) =>
     list.map((item) => ({
       keywordName: item.keywordName || item.keyWord || '',
@@ -74,10 +94,12 @@ function Detail(props) {
   const type = searchParams.get('type')
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  /** 按接入点缓存 getPolicy 结果，避免同一 eventPoint 重复请求 */
   const fieldsCacheRef = useRef({})
   const [allUser, setAllUser] = useState([])
   const aggregationProcessDetails = Form.useWatch('aggregationProcessDetails', form) || []
 
+  /** 拉取接入点可选字段，供「字段 / 过滤字段」下拉使用 */
   const loadFields = useCallback(async (eventPoint) => {
     if (!eventPoint) return []
     if (fieldsCacheRef.current[eventPoint]) {
@@ -130,6 +152,7 @@ function Detail(props) {
         ...item,
         fieldMappings: (item.fieldMappings || []).map((m) => ({
           ...m,
+          // 仅前端表单用，提交 save 前会剔除
           _fieldOptions: m.eventPoint ? fieldsCacheRef.current[m.eventPoint] || [] : [],
         })),
       })),
@@ -142,6 +165,7 @@ function Detail(props) {
     return String(val).indexOf(inputValue) > -1 || String(label).indexOf(inputValue) > -1
   }
 
+  /** 提交前业务校验：关键字非空不重复；每关键字至少一条映射且接入点不重复 */
   const validateDetails = (details = []) => {
     if (!details.length) {
       message.warning('至少配置一个查询关键字')
@@ -187,6 +211,7 @@ function Detail(props) {
 
   const submit = async (values) => {
     const id = searchParams.get('id')
+    // 剥离 _fieldOptions，避免把前端下拉缓存提交给 offlineAgg/save
     const aggregationProcessDetails = (values.aggregationProcessDetails || []).map((item) => ({
       ...item,
       fieldMappings: (item.fieldMappings || []).map(({ _fieldOptions, ...mapping }) => mapping),
@@ -194,12 +219,16 @@ function Detail(props) {
     if (!validateDetails(aggregationProcessDetails)) return
 
     const save = type === 'edit' ? edit : create
+    // 表单 fieldMappings -> Swagger aggregationProcessDetailFields；新建不传 id
     const { code, message: msg } = await save({
-      configId: id,
+      ...(id ? { id } : {}),
       processName: values.processName?.trim?.(),
       processDesc: values.processDesc,
       visibleUserList: values.visibleUserList || [],
-      aggregationProcessDetails: JSON.stringify(aggregationProcessDetails),
+      aggregationProcessDetails: aggregationProcessDetails.map(({ keywordName, fieldMappings }) => ({
+        keywordName,
+        aggregationProcessDetailFields: fieldMappings,
+      })),
     })
 
     if (code === '0') {

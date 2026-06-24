@@ -1,3 +1,17 @@
+/**
+ * 聚合查询配置-offline4j 列表页
+ * 路由：/basicconfig/event/polymers-offline4j
+ *
+ * ========== REVIEW：本次改动（offlineAgg 启停）==========
+ * 背景：enableConfig Swagger 要求 query 传 id、updateUser、enableFlag。
+ *
+ * 1. 启用/禁用：enableConfig / disableConfig 改为传 { id, updateUser }
+ *    - id 取自 record.id || record.configId
+ *    - updateUser 取自 Redux common.userInfo.account || userName
+ *
+ * 未改：getList 仍走 aggregate-offline4j.js（分页参数待后续对 Swagger）
+ * =====================================================
+ */
 import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
@@ -11,6 +25,9 @@ import { useSelector } from 'react-redux'
 
 function Index() {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
+  const updateUser = useSelector(
+    ({ common }) => common?.userInfo?.account || common?.userInfo?.userName || ''
+  )
   const actionRef = useRef()
   const formRef = useRef()
 
@@ -93,8 +110,8 @@ function Index() {
               cancelText="取消"
               onConfirm={async () => {
                 const { code } = enabled
-                  ? await disableConfig(configId)
-                  : await enableConfig(configId)
+                  ? await disableConfig({ id: configId, updateUser })
+                  : await enableConfig({ id: configId, updateUser })
                 if (code === '0') {
                   message.success('操作成功')
                   reload()

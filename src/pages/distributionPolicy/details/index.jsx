@@ -4,6 +4,22 @@
  * @LastEditTime: 2022-10-08
  * @LastEditors:Zhenwang Yang
  * @Description: 数据分发策略
+ *
+ * ========== REVIEW：本次改动（数据分发策略详情）==========
+ * 背景：seagod 接口字段与旧前端不一致，保存报 dbMappingFields is null；字段映射表有多处交互 bug。
+ *
+ * 1. 接口字段对齐（create / createOrUpdate / detail）
+ *    - 新建：POST dataDistPolicy/create；编辑：POST dataDistPolicy/createOrUpdate
+ *    - 表单仍用 databaseColumns / enable；请求体为 dbMappingFields / enabled
+ *    - 项内仅提交 displayName、antiFraudPath、nseProperty
+ *    - bloodLineNode 详情带回、保存原样透传（表单无编辑项）
+ *
+ * 2. 详情回填补 rowKey（配合 DistributeCondition 删除修复）
+ *    - 接口不回 columnName，normalizeDatabaseColumns 补 column01、column02...
+ *
+ * 涉及：onFinish 提交、useAsyncEffect 拉详情
+ * 子组件：DistributeCondition（属性下拉、删除等见该文件 REVIEW）
+ * =====================================================
  */
 import React, { useState } from 'react'
 import {
@@ -24,7 +40,7 @@ import {
 import { useSelector } from 'react-redux'
 import DistributeCondition from '../components/DistributeCondition'
 // import SqlMap from '../components/SqlMap'
-import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
+import { create, createOrUpdate, getDetail, mapSaveToApi } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { isTeant } from '@/utils'
@@ -54,6 +70,34 @@ const layout2 = {
 }
 const DATABASE_COLUMNS_MAX_COUNT = 30
 const databaseColumnsDefault = []
+
+// --- 接口字段映射（表单 <-> seagod dataDistPolicy）---
+// 保存请求体组装见 services/distributionPolicy mapSaveToApi / toDbMappingField
+
+/** EditableProTable 行唯一键；详情接口不回 columnName，需前端补齐否则删除会误删全部行 */
+const formatColumnName = (index) => (index < 10 ? `column0${index}` : `column${index}`)
+
+/** 为详情回填的映射行补全 columnName / id，供 rowKey 与单行删除使用 */
+const normalizeDatabaseColumns = (columns = []) =>
+  columns.map((item, index) => ({
+    display: false,
+    index: false,
+    sensitive: false,
+    newColumnSource: '',
+    antiFraudColumnSource: '',
+    displayName: '',
+    ...item,
+    columnName: item.columnName || formatColumnName(index + 1),
+    id: item.id || `0${index + 1}`,
+  }))
+
+/** 详情响应 dbMappingFields 单项 -> 表单行 */
+const toDatabaseColumn = ({ nseProperty, antiFraudPath, newColumnSource, antiFraudColumnSource, ...rest }) => ({
+  ...rest,
+  newColumnSource: nseProperty ?? newColumnSource,
+  antiFraudColumnSource: antiFraudPath ?? antiFraudColumnSource,
+})
+
 const Index = () => {
   // const { goto, query } = props
   const goto = useNavigate()
@@ -66,33 +110,18 @@ const Index = () => {
 
   const onFinish = async () => {
     let values = await form.validateFields()
-    const {
-      eventDataRulesEnabled,
-      eventDataScenesEnabled,
-      core,
-      useRollingIndex,
-      useMix,
-      mixScan,
-      ...submitValues
-    } = values
-    const databaseColumns = values.databaseColumns || []
-    if (databaseColumns.length > DATABASE_COLUMNS_MAX_COUNT) {
+    const mappingFields = values.databaseColumns || []
+    if (mappingFields.length > DATABASE_COLUMNS_MAX_COUNT) {
       message.warning(`数据库字段映射最多可配置${DATABASE_COLUMNS_MAX_COUNT}条`)
       return
     }
-    let res = await createOrUpdate({
-      ...submitValues,
-      databaseColumns: databaseColumns.map((item) => ({
-        ...item,
-        sensitive: false,
-        index: false,
-        display: false,
-      })),
-      // 隐藏，默认为true
-      eventDataRulesEnabled: true,
-      eventDataScenesEnabled: true,
+    const isEdit = Boolean(query?.id)
+    const payload = mapSaveToApi(values, {
       id: query?.id,
+      bloodLineNode: details?.bloodLineNode,
     })
+    const saveRequest = isEdit ? createOrUpdate : create
+    let res = await saveRequest(payload)
     if (res.code === '0') {
       message.success('保存成功')
       goto('/distributionPolicy/list')
@@ -112,13 +141,16 @@ const Index = () => {
       })
       setLoading(false)
       if (res.code === '0') {
-        setDetails({
-          ...res?.body,
-        })
+        const { dbMappingFields, enabled, enable, ...restBody } = res?.body ?? {}
+        const detailValues = {
+          ...restBody,
+          enable: enabled ?? enable,
+          // dbMappingFields -> databaseColumns，并补 columnName 供表格 rowKey
+          databaseColumns: normalizeDatabaseColumns((dbMappingFields || []).map(toDatabaseColumn)),
+        }
+        setDetails(detailValues)
         // form.resetFields()
-        form.setFieldsValue({
-          ...res?.body,
-        })
+        form.setFieldsValue(detailValues)
       }
     } else {
       setLoading(false)
