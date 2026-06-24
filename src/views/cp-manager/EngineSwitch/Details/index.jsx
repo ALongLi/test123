@@ -20,6 +20,7 @@ import AuthWrapper from '@/components/AuthWrapper/index'
 import { getAllDomains } from '@/services/userGroup'
 import { save, getDetail } from '@/services/cp-manager/engine-switch'
 import { useAsyncEffect } from 'ahooks'
+import { ProFormSwitch } from '@ant-design/pro-form'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {
@@ -178,13 +179,25 @@ const Details = (props) => {
                 name="flowRatio"
                 rules={[{ required: true, message: '请输入流量比例' }]}>
                   <InputNumber
-                    placeholder="请输入"
+                    placeholder="请输入流量比例"
                     min={0}
                     max={100}
-                    precision={0}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
                     style={{ width: '100%' }}
                   />
                 </FormItem>
+            </Col>
+            <Col span={8}>
+              <ProFormSwitch
+                name="isForwardVerifyFlow"
+                layout="vertical"
+                label="新老引擎验证转发"
+                fieldProps={{
+                  checkedChildren: '启用',
+                  unCheckedChildren: '停用',
+                }}
+              />
             </Col>
           </Row>
         </Card>

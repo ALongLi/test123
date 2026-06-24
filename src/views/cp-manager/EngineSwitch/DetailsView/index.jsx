@@ -17,6 +17,7 @@ import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import './index.scss'
+import { ProFormSwitch } from '@ant-design/pro-form'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -148,16 +149,28 @@ const Details = (props) => {
                 name="flowRatio"
                 rules={[{ required: true, message: '请输入流量比例' }]}>
                   <InputNumber
-                    placeholder="请输入"
-                    disabled={true}
+                    placeholder="请输入流量比例"
                     min={0}
                     max={100}
-                    precision={0}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
                     style={{ width: '100%' }}
+                    disabled={true}
                   />
                 </FormItem>
             </Col>
-
+            <Col span={8}>
+              <ProFormSwitch
+                name="isForwardVerifyFlow"
+                layout="vertical"
+                label="新老引擎验证转发"
+                disabled={true}
+                fieldProps={{
+                  checkedChildren: '启用',
+                  unCheckedChildren: '停用',
+                }}
+              />
+            </Col>
           </Row>
         </Card>
 
