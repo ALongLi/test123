@@ -5,8 +5,9 @@ import { getDetailByEpNo, view } from '@/services/event-query'
 import { getFatEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
-import { Alert, Button, Card, Empty, Table, Tabs, Tag, Typography, Spin } from 'antd'
-import { lazy, Suspense, startTransition, useEffect, useRef, useState } from 'react'
+import { LoadingOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Empty, Modal, Table, Tabs, Tag, Typography, Spin } from 'antd'
+import { lazy, Suspense, startTransition, useEffect, useMemo, useRef, useState } from 'react'
 // 性能优化(1a)：非默认 Tab 的子组件按需加载，减少详情页首屏 JS 体积
 const ReactJson = lazy(() => import('react-json-view'))
 const Attribute = lazy(() => import('./components/Attributes'))
@@ -24,6 +25,33 @@ import { useSelector } from 'react-redux'
 import { serializeRiskFactAuditFields } from './utils/serializeRiskFactAudit'
 // import './details.ctc.css'
 import './index.scss'
+
+/** qconfig logLimit.json 未配置 eventR-limit 时，按约 15KB 折算（与旧硬编码阈值一致） */
+const DEFAULT_EVENT_REQUEST_LIMIT_MB = 15 / 1024
+
+/** 「全部展开」弹窗确认阈值（写死 100KB；折叠判定用 QConfig eventR-limit） */
+const JSON_EXPAND_CONFIRM_LIMIT = 100 * 1024
+
+/** 仅估算 eventBody + ext 的字符长度，用于判断是否为大报文 */
+function estimateRequestJsonSize(riskFact) {
+  if (!riskFact) return 0
+  let size = 0
+  if (riskFact.eventBody !== undefined) {
+    try {
+      size += JSON.stringify(riskFact.eventBody).length
+    } catch {
+      /* 不可序列化字段跳过 */
+    }
+  }
+  if (riskFact.ext !== undefined) {
+    try {
+      size += JSON.stringify(riskFact.ext).length
+    } catch {
+      /* 不可序列化字段跳过 */
+    }
+  }
+  return size
+}
 
 /** 懒加载 Tab 内容：配合 destroyInactiveTabPane，仅激活 Tab 才下载对应 chunk */
 function LazyTabPane({ children }) {
@@ -59,8 +87,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [showChat, setShowChat] = useState(false)
   const [contractValidationTab, setContractValidationTab] = useState('request')
 
-  //日志大文件上限
+  // 日志 Tab 折叠阈值（logLimit.json → up-limit）
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
+  // 接入请求大报文阈值（logLimit.json → eventR-limit，单位 MB）
+  const [eventRequestLimitMb, setEventRequestLimitMb] = useState(DEFAULT_EVENT_REQUEST_LIMIT_MB)
+  // 大报文下「全部展开 / 全部折叠」；切换 eventId 时重置
+  const [requestJsonExpandedAll, setRequestJsonExpandedAll] = useState(false)
+  const [requestExpandConfirmOpen, setRequestExpandConfirmOpen] = useState(false)
+  const [requestExpandConfirmLoading, setRequestExpandConfirmLoading] = useState(false)
   const userInfo = useSelector((state) => state.common?.userInfo)
 
   const [detailFetchDone, setDetailFetchDone] = useState(false)
@@ -73,6 +107,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   // 性能优化(1d)：切换 eventId 时重置，新事件需重新 stringify
   useEffect(() => {
     auditFieldsSerializedRef.current = false
+    setRequestJsonExpandedAll(false)
   }, [eventId])
 
   // 性能优化(1d)：仅打开稽核 Tab（5/6）时再 stringify，配合 1b 去掉首屏 stringify
@@ -103,7 +138,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         getQConfig('logLimit').catch(() => ({ data: {} })),
         view(eventId),
       ])
-      setLogContentCollapseLimit(Number(limitResult?.data?.['up-limit']) || 0.03)
+      const logLimitConfig = limitResult?.data || {}
+      setLogContentCollapseLimit(Number(logLimitConfig['up-limit']) || 0.03)
+      // eventR-limit：接入请求大报文阈值（MB），未配置时使用 DEFAULT_EVENT_REQUEST_LIMIT_MB
+      const eventRLimitMb = Number(logLimitConfig['eventR-limit'])
+      setEventRequestLimitMb(
+        Number.isFinite(eventRLimitMb) && eventRLimitMb > 0
+          ? eventRLimitMb
+          : DEFAULT_EVENT_REQUEST_LIMIT_MB
+      )
 
       const { body } = detailResult
       // 不在此处 stringify finalResult 等字段，由 1d 在稽核 Tab 打开时处理
@@ -203,6 +246,49 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return data
   }
 
+  // 复制报文：text 传函数，点击时才 stringify（避免大报文每次渲染都序列化）。
+  // 须用 copyable.text，勿用 onCopy + clipboard——未设 text 时 antd 只会复制「复制报文」字样。
+  const getRequestText = () => JSON.stringify(genRequestInfo())
+  const getRequestWithPropsText = () => JSON.stringify(genRequestAndProp())
+
+  const requestJsonSize = useMemo(
+    () => estimateRequestJsonSize(details?.riskFact),
+    [details]
+  )
+  const isLargeRequestJson = requestJsonSize > eventRequestLimitMb * 1024 * 1024
+
+  const handleToggleRequestJsonExpand = () => {
+    if (requestJsonExpandedAll) {
+      setRequestJsonExpandedAll(false)
+      return
+    }
+    // 超过 100KB 才弹窗；介于 eventR-limit 与 100KB 之间可直接展开
+    if (requestJsonSize > JSON_EXPAND_CONFIRM_LIMIT) {
+      setRequestExpandConfirmLoading(false)
+      setRequestExpandConfirmOpen(true)
+      return
+    }
+    setRequestJsonExpandedAll(true)
+  }
+
+  const handleConfirmRequestJsonExpand = () => {
+    if (requestExpandConfirmLoading) return
+    setRequestExpandConfirmLoading(true)
+    setTimeout(() => {
+      setRequestJsonExpandedAll(true)
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setRequestExpandConfirmOpen(false)
+        })
+      })
+    }, 50)
+  }
+
+  const handleCancelRequestJsonExpand = () => {
+    if (requestExpandConfirmLoading) return
+    setRequestExpandConfirmOpen(false)
+  }
+
   const renderValidationSection = (title, list, type) => {
     const sectionData = list || []
     return (
@@ -271,22 +357,61 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             <Paragraph
               className="mr10 font-size-14 font-bold"
               style={{ color: '#0909e1' }}
-              copyable={{ text: JSON.stringify(genRequestInfo()) }}>
+              copyable={{
+                tooltips: ['复制', '复制成功'],
+                text: getRequestText,
+              }}>
               复制报文
             </Paragraph>
             <Paragraph
               className="mr10  font-size-14 font-bold"
               style={{ color: '#0909e1' }}
-              copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
+              copyable={{
+                tooltips: ['复制', '复制成功'],
+                text: getRequestWithPropsText,
+              }}>
               复制报文(含属性和特征)
             </Paragraph>
+            {isLargeRequestJson && (
+              <Button type="primary" size="small" onClick={handleToggleRequestJsonExpand}>
+                {requestJsonExpandedAll ? '全部折叠' : '全部展开'}
+              </Button>
+            )}
+            <Modal
+              open={requestExpandConfirmOpen}
+              title="报文较大，可能导致页面卡顿"
+              okText={requestExpandConfirmLoading ? <LoadingOutlined spin /> : '继续展开'}
+              cancelText="取消"
+              onOk={handleConfirmRequestJsonExpand}
+              onCancel={handleCancelRequestJsonExpand}
+              afterClose={() => setRequestExpandConfirmLoading(false)}
+              maskClosable={!requestExpandConfirmLoading}
+              keyboard={!requestExpandConfirmLoading}
+              closable={!requestExpandConfirmLoading}
+              cancelButtonProps={{ disabled: requestExpandConfirmLoading }}
+              okButtonProps={{ disabled: requestExpandConfirmLoading }}
+            />
           </div>
-          {/* <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} /> */}
           <Spin spinning={loading}>
             {!loading && (
               <Suspense
                 fallback={<div style={{ padding: 16, color: '#999' }}>加载 JSON 查看器…</div>}>
-                <ReactJson src={requestInfo} style={{ wordBreak: 'break-all' }} />
+                <ReactJson
+                  key={isLargeRequestJson ? (requestJsonExpandedAll ? 'expanded' : 'collapsed') : 'normal'}
+                  src={requestInfo}
+                  name={false}
+                  style={{ wordBreak: 'break-all' }}
+                  {...(isLargeRequestJson
+                    ? {
+                        collapsed: requestJsonExpandedAll ? false : 1,
+                        collapseStringsAfterLength: requestJsonExpandedAll ? false : 256,
+                        groupArraysAfterLength: requestJsonExpandedAll ? 1000000 : 100,
+                        shouldCollapse: requestJsonExpandedAll
+                          ? false
+                          : (field) => field.name === 'eventBody' || field.name === 'ext',
+                      }
+                    : {})}
+                />
               </Suspense>
             )}
           </Spin>
