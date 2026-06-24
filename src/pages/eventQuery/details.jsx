@@ -6,22 +6,33 @@ import { getFatEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
 import { Alert, Button, Card, Empty, Table, Tabs, Tag, Typography, Spin } from 'antd'
-import { useEffect, useState } from 'react'
-import ReactJson from 'react-json-view'
-import Attribute from './components/Attributes'
-import EventPath from './components/EventPath'
-import Feature from './components/Feature'
-import RuleDetail from './components/RuleDetail'
-import AsynclogDetails from './components/RunlogDetails/async'
-import SynclogDetails from './components/RunlogDetails/sync'
+import { lazy, Suspense, startTransition, useEffect, useRef, useState } from 'react'
+// 性能优化(1a)：非默认 Tab 的子组件按需加载，减少详情页首屏 JS 体积
+const ReactJson = lazy(() => import('react-json-view'))
+const Attribute = lazy(() => import('./components/Attributes'))
+const EventPath = lazy(() => import('./components/EventPath'))
+const Feature = lazy(() => import('./components/Feature'))
+const RuleDetail = lazy(() => import('./components/RuleDetail'))
+const AsynclogDetails = lazy(() => import('./components/RunlogDetails/async'))
+const SynclogDetails = lazy(() => import('./components/RunlogDetails/sync'))
+const DataAssistant = lazy(() => import('./components/DataAssistant'))
+const EventSplit = lazy(() => import('./components/EventSplit'))
 const { Paragraph } = Typography
 // const { TabPane } = Tabs
 import * as clogging from '@/utils/clogging'
 import { useSelector } from 'react-redux'
-import DataAssistant from './components/DataAssistant'
-import EventSplit from './components/EventSplit'
+import { serializeRiskFactAuditFields } from './utils/serializeRiskFactAudit'
 // import './details.ctc.css'
 import './index.scss'
+
+/** 懒加载 Tab 内容：配合 destroyInactiveTabPane，仅激活 Tab 才下载对应 chunk */
+function LazyTabPane({ children }) {
+  return (
+    <Suspense fallback={<div style={{ padding: 16, color: '#999' }}>加载中...</div>}>
+      {children}
+    </Suspense>
+  )
+}
 
 export const frontSiteType = () => {
   const hostname = location.hostname.split('.')
@@ -53,30 +64,49 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const userInfo = useSelector((state) => state.common?.userInfo)
 
   const [detailFetchDone, setDetailFetchDone] = useState(false)
+  // 性能优化(1d)：标记当前 eventId 下决策结果大字段是否已 stringify
+  const auditFieldsSerializedRef = useRef(false)
   const detailExpired = detailFetchDone && !details?.riskFact
   const detailRetentionDays =
     details?.detailStorageDays || details?.retainDays || details?.eventDetailRetainDays || '--'
 
+  // 性能优化(1d)：切换 eventId 时重置，新事件需重新 stringify
+  useEffect(() => {
+    auditFieldsSerializedRef.current = false
+  }, [eventId])
+
+  // 性能优化(1d)：仅打开稽核 Tab（5/6）时再 stringify，配合 1b 去掉首屏 stringify
+  useEffect(() => {
+    if (!detailFetchDone) return
+    if (tabKey !== '5' && tabKey !== '6') return
+    if (!details?.riskFact || auditFieldsSerializedRef.current) return
+
+    const riskFact = { ...details.riskFact }
+    if (!serializeRiskFactAuditFields(riskFact)) {
+      auditFieldsSerializedRef.current = true
+      return
+    }
+
+    auditFieldsSerializedRef.current = true
+    startTransition(() => {
+      setDetails((prev) => ({ ...prev, riskFact }))
+    })
+  }, [tabKey, details, detailFetchDone])
+
   useAsyncEffect(async () => {
     try {
-      // qconfig请求日志折叠的上限
-      const { data: limitData } = await getQConfig('logLimit')
-      setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
-
       const { eventId } = query || {}
       let details = {}
-      // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
-      const { body } = await view(eventId)
-      if (body?.riskFact) {
-        body.riskFact.finalResult = JSON.stringify(body.riskFact.finalResult)
-        body.riskFact.finalResultGroupByScene = JSON.stringify(
-          body.riskFact.finalResultGroupByScene
-        )
-        body.riskFact.finalResult4Async = JSON.stringify(body.riskFact.finalResult4Async)
-        body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
-          body.riskFact.finalResultGroupByScene4Async
-        )
-      }
+
+      // 性能优化(1b)：日志配置与详情接口并行，缩短首屏等待
+      const [limitResult, detailResult] = await Promise.all([
+        getQConfig('logLimit').catch(() => ({ data: {} })),
+        view(eventId),
+      ])
+      setLogContentCollapseLimit(Number(limitResult?.data?.['up-limit']) || 0.03)
+
+      const { body } = detailResult
+      // 不在此处 stringify finalResult 等字段，由 1d 在稽核 Tab 打开时处理
       body.riskFact = body.riskFact || {}
       body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
         (a, b) => b.indicators.length - a.indicators.length
@@ -85,33 +115,32 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       const ext = details.riskFact?.ext || {}
       const { nse_switch_async_request, syncEngineByPass } = ext
       const { eventPoint = '' } = details?.riskFact || {}
-      const res = await getDetailByEpNo(eventPoint)
-      if (res.code == '0') {
-        console.log(res?.body?.descriptions)
-        const decisionList = res?.body?.descriptions.map((item) => ({
-          value: item.code,
-          label: item.name,
-        }))
-        setDecisionResult(decisionList)
-      }
+
       if (nse_switch_async_request) {
-        // 场景迁移
         setEvenType('(场景迁移)')
       } else if (syncEngineByPass) {
-        // 旁路
         setEvenType('(旁路)')
       } else {
-        // 正式
         setEvenType('(正式)')
       }
 
       setDetails(details)
 
-      // const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
-      // setMergeCell({ ...celldata })
+      // 性能优化(1b)：决策枚举不阻塞详情主数据渲染
+      if (eventPoint) {
+        getDetailByEpNo(eventPoint).then((res) => {
+          if (res.code == '0' && res?.body?.descriptions) {
+            setDecisionResult(
+              res.body.descriptions.map((item) => ({
+                value: item.code,
+                label: item.name,
+              }))
+            )
+          }
+        })
+      }
 
       if (actionKey != '1') {
-        //如果跳过来是其它选项卡，手动触发下切换事件
         callback(actionKey)
       }
     } finally {
@@ -254,7 +283,12 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           </div>
           {/* <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} /> */}
           <Spin spinning={loading}>
-            <ReactJson src={requestInfo} style={{ wordBreak: 'break-all' }} />
+            {!loading && (
+              <Suspense
+                fallback={<div style={{ padding: 16, color: '#999' }}>加载 JSON 查看器…</div>}>
+                <ReactJson src={requestInfo} style={{ wordBreak: 'break-all' }} />
+              </Suspense>
+            )}
           </Spin>
         </>
       ),
@@ -265,9 +299,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           <Attribute tenantDomain={tenantDomain} query={query} details={details} />
-        </>
+        </LazyTabPane>
       ),
     },
     // 后端说这个权限是sc的，直接去掉
@@ -278,9 +312,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           <Feature query={query} tenantDomain={tenantDomain} details={details} />
-        </>
+        </LazyTabPane>
       ),
     },
     rsk_tenant_id == 'finance'
@@ -345,7 +379,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           {tabKey == 5 && (
             <RuleDetail
               tabKey={tabKey}
@@ -355,7 +389,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               decisionResult={decisionResult}
               roles={roles}></RuleDetail>
           )}
-        </>
+        </LazyTabPane>
       ),
     },
 
@@ -366,9 +400,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           destroyInactiveTabPane: true,
 
           children: (
-            <>
+            <LazyTabPane>
               <EventSplit eventId={eventId} />
-            </>
+            </LazyTabPane>
           ),
         }
       : null,
@@ -380,7 +414,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           destroyInactiveTabPane: true,
 
           children: (
-            <>
+            <LazyTabPane>
               <EventPath
                 tabKey={tabKey}
                 oldLink={oldLink}
@@ -389,7 +423,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 decisionResult={decisionResult}
                 roles={roles}
               />
-            </>
+            </LazyTabPane>
           ),
         }
       : null,
@@ -399,7 +433,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           {tabKey == 7 && (
             <>
               {notice.eventNotice && (
@@ -422,7 +456,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               />
             </>
           )}
-        </>
+        </LazyTabPane>
       ),
     },
     {
@@ -431,7 +465,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           {tabKey == 8 && (
             <>
               {notice.eventNotice && (
@@ -454,7 +488,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               />
             </>
           )}
-        </>
+        </LazyTabPane>
       ),
     },
     {
@@ -505,7 +539,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           label: '数据分析助手',
           key: 'dataAssistant',
           destroyInactiveTabPane: false,
-          children: <DataAssistant eventId={eventId} tabKey={tabKey} />,
+          children: (
+            <LazyTabPane>
+              <DataAssistant eventId={eventId} tabKey={tabKey} />
+            </LazyTabPane>
+          ),
         }
       : null,
   ].filter(Boolean)
