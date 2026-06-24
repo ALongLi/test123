@@ -105,6 +105,18 @@ function TableList(props) {
       ellipsis: true,
     },
     {
+      title: '新老引擎验证转发',
+      dataIndex: 'isForwardVerifyFlow',
+      hideInSearch: true,
+      ellipsis: true,
+      valueType: 'select',
+      valueEnum: {
+        true: '启用',
+        false: '停用',
+      },
+      hideInTable: !isCanOption(roles, 'B00000162'),
+    },
+    {
       title: '创建时间',
       dataIndex: 'createAt',
       hideInSearch: true,
