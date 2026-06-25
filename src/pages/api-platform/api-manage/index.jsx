@@ -140,6 +140,12 @@ function ApiManageList({ goto }) {
         },
       },
       {
+        title: 'requestPath',
+        dataIndex: 'requestPath',
+        hideInTable: true,
+        fieldProps: { allowClear: true },
+      },
+      {
         title: 'API 唯一标识',
         dataIndex: 'apiId',
         hideInSearch: true,
@@ -202,6 +208,18 @@ function ApiManageList({ goto }) {
         width: 100,
       },
       {
+        title: 'requestPath',
+        dataIndex: 'requestPath',
+        hideInSearch: true,
+        width: 200,
+        render: (_, record) =>
+          record.requestPath ? (
+            <Typography.Text ellipsis={{ tooltip: record.requestPath }}>
+              {record.requestPath}
+            </Typography.Text>
+          ) : '-',
+      },
+      {
         title: '接口所属 BU',
         dataIndex: 'bu',
         hideInSearch: true,
@@ -227,16 +245,24 @@ function ApiManageList({ goto }) {
         dataIndex: ['aiFields', 'ai_description'],
         hideInSearch: true,
         width: 200,
-        ellipsis: true,
-        render: (_, record) => record?.aiFields?.ai_description ?? '-',
+        render: (_, record) => {
+          const val = record?.aiFields?.ai_description
+          return val ? (
+            <Typography.Text ellipsis={{ tooltip: val }}>{val}</Typography.Text>
+          ) : '-'
+        },
       },
       {
         title: '接口描述理由',
         dataIndex: ['aiFields', 'ai_analysis'],
         hideInSearch: true,
         width: 200,
-        ellipsis: true,
-        render: (_, record) => record?.aiFields?.ai_analysis ?? '-',
+        render: (_, record) => {
+          const val = record?.aiFields?.ai_analysis
+          return val ? (
+            <Typography.Text ellipsis={{ tooltip: val }}>{val}</Typography.Text>
+          ) : '-'
+        },
       },
       {
         title: '操作',
@@ -293,6 +319,7 @@ function ApiManageList({ goto }) {
             levelOne: params.levelOne || undefined,
             levelTwo: params.levelTwo || undefined,
             region: params.region || undefined,
+            requestPath: params.requestPath || undefined,
             pageNo: params.current || 1,
             pageSize: params.pageSize || 20,
           }

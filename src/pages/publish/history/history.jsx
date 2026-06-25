@@ -363,7 +363,7 @@ class History extends MyBasePage {
               </div>
             </div>
           )}
-          <div className="mt30 tac borderTSearch">
+          <div className="mt30 text-center borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
               搜索
             </Button>
