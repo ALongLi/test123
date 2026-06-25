@@ -82,17 +82,6 @@ function TableList(props) {
       },
     },
     {
-      title: '决策区域',
-      dataIndex: 'decisionRegion',
-      hideInSearch: true,
-      render: (_, record) => {
-        if (record?.decisionRegion) {
-          return decisionRegionMap[record.decisionRegion] || record.decisionRegion
-        }
-        return '-'
-      },
-    },
-    {
       title: '优先级',
       dataIndex: 'priority',
       hideInSearch: true,
@@ -101,6 +90,12 @@ function TableList(props) {
     {
       title: '流量比例',
       dataIndex: 'flowRatio',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
+      title: 'Trip流量比例',
+      dataIndex: 'tripFlowRatio',
       hideInSearch: true,
       ellipsis: true,
     },

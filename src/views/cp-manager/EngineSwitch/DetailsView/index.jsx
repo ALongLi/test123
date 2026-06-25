@@ -125,28 +125,25 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={8}>
-              <FormItem
-                label="决策区域:"
-                name="decisionRegion"
-                rules={[{ required: true, message: '请选择决策区域' }]}>
-                  <Select
-                    placeholder="请选择决策区域"
-                    showSearch
-                    disabled={true}>
-                    {sourceChannelOrig.map((item) => {
-                      return (
-                        <Option key={item.value} value={item.value}>
-                          {item.label}
-                        </Option>
-                      )
-                    })}
-                  </Select>
+                <FormItem
+                label="流量比例:"
+                name="flowRatio"
+                rules={[{ required: true, message: '请输入流量比例' }]}>
+                  <InputNumber
+                    placeholder="请输入流量比例"
+                    min={0}
+                    max={100}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
+                    style={{ width: '100%' }}
+                    disabled={true}
+                  />
                 </FormItem>
             </Col>
             <Col span={8}>
                 <FormItem
-                label="流量比例:"
-                name="flowRatio"
+                label="Trip流量比例:"
+                name="tripFlowRatio"
                 rules={[{ required: true, message: '请输入流量比例' }]}>
                   <InputNumber
                     placeholder="请输入流量比例"
