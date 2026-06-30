@@ -60,7 +60,7 @@ export function compile(param) {
 //测试历史
 export function testHis(param) {
   return requestNSE({
-    url: '/script/testHistory',
+    url: 'script/testHistory',
     method: 'POST',
     showMsg: false,
     param,
