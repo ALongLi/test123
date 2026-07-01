@@ -76,9 +76,10 @@ function Comparison(props) {
     const { name, mode, form } = props
     const webSite = useSelector(({ common }) => common?.webSite || { list: [] })
     const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
-    const decisionCompareList = Form.useWatch('decisionConsistencyConfigs', form) || []
+    const decisionCompareList = Form.useWatch(name, form) || []
     const epNo = form.getFieldValue('epNo')
-    const [enumList, setEnumList] = useState([])
+    const [enumList, setEnumList] = useState(null)
+    const [rowFieldOptionsMap, setRowFieldOptionsMap] = useState({})
     const [sqlModalOpen, setSqlModalOpen] = useState(false)
     /** 当前 SQL 预览对应的 decisionConsistencyConfigs 行下标 */
     const [sqlPreviewRowIndex, setSqlPreviewRowIndex] = useState(null)
@@ -113,6 +114,101 @@ function Comparison(props) {
         form.setFieldValue([name, sqlPreviewRowIndex, 'targetTableSql'], draft.targetTableSql ?? '')
         message.success('已写入当前行')
         closeSqlModal()
+    }
+
+    const setRowFieldOptionsAt = (index, opt) => {
+        form.setFieldValue([name, index, 'field_option'], opt)
+        setRowFieldOptionsMap((prev) => ({ ...prev, [index]: opt }))
+    }
+
+    const clearRowFieldOptionsAt = (index) => {
+        form.setFieldValue([name, index, 'field_option'], [])
+        setRowFieldOptionsMap((prev) => {
+            const next = { ...prev }
+            delete next[index]
+            return next
+        })
+    }
+
+    const getRowFieldOptions = (index, row) =>
+        rowFieldOptionsMap[index] || row?.field_option || []
+
+    const loadRowFieldOptions = async (index, row) => {
+        if (!row?.sourceRegion || !enumList) return
+
+        if (row.sourceRegion === 'CTRIP' && row.targetChannel === 'nse') {
+            setRowFieldOptionsAt(index, enumList.nseSHATable || [])
+            return
+        }
+        if (row.sourceRegion === 'TRIP' && row.targetChannel === 'nse') {
+            setRowFieldOptionsAt(index, enumList.nseSGPTable || [])
+            return
+        }
+        if (row.targetChannel === 'offline') {
+            if (!row.targetTable) return
+            const res = await getHiveTable({
+                region: row.sourceRegion,
+                source: row.targetChannel,
+                tableName: row.targetTable,
+            })
+            if (res?.code === '0' && Array.isArray(res.body)) {
+                setRowFieldOptionsAt(
+                    index,
+                    res.body.map((item) => ({ label: item, value: item }))
+                )
+            } else {
+                setRowFieldOptionsAt(index, [])
+            }
+            return
+        }
+        if (row.targetChannel === 'old') {
+            if (!row.targetEpNo) return
+            const res = await getHiveTable({
+                eventPoint: row.targetEpNo,
+                region: row.sourceRegion,
+                source: row.targetChannel,
+                tableName: row.targetEpNo,
+            })
+            if (res?.code === '0' && Array.isArray(res.body)) {
+                setRowFieldOptionsAt(
+                    index,
+                    res.body.map((item) => ({ label: item, value: item }))
+                )
+            } else {
+                setRowFieldOptionsAt(index, [])
+            }
+        }
+    }
+
+    /** 切换比对用底表：清空比对侧下游字段（源侧、关联字段名不动） */
+    const resetAfterTargetChannelChange = (index, row, value) => {
+        if (value === row?.targetChannel) return
+
+        form.setFieldValue([name, index, 'targetEpNo'], undefined)
+        form.setFieldValue([name, index, 'targetTable'], undefined)
+        form.setFieldValue([name, index, 'targetField'], '')
+        form.setFieldValue([name, index, 'targetPath'], '')
+        clearRowFieldOptionsAt(index)
+        form.setFieldValue([name, index, 'diffSql'], '')
+        form.setFieldValue([name, index, 'sourceTableSql'], '')
+        form.setFieldValue([name, index, 'targetTableSql'], '')
+
+        const relatedConfigs = row?.relatedConfigs
+        if (relatedConfigs?.length) {
+            form.setFieldValue(
+                [name, index, 'relatedConfigs'],
+                relatedConfigs.map((item) => ({
+                    ...item,
+                    targetField: '',
+                    targetValue: '',
+                }))
+            )
+        }
+
+        if (!value) return
+        if (value === 'nse') {
+            loadRowFieldOptions(index, { ...row, targetChannel: value })
+        }
     }
 
 
@@ -152,43 +248,26 @@ function Comparison(props) {
 
         getEnum()
     }, [epNo])
+
+    const fieldOptionDeps = decisionCompareList
+        .map(
+            (r) =>
+                `${r?.targetChannel || ''}:${r?.targetTable || ''}:${r?.targetEpNo || ''}:${r?.sourceRegion || ''}`
+        )
+        .join('|')
+
     useEffect(() => {
-        if (!enumList || decisionCompareList.length == 0) return
+        if (enumList == null || decisionCompareList.length === 0) return
         const fillFieldOptions = async () => {
             for (let index = 0; index < decisionCompareList.length; index++) {
                 const row = decisionCompareList[index]
                 if (!row) continue
-                //已有 field_option 的跳过，避免编辑页反复刷
-                if (row.field_option && row.field_option.length) continue
-
-                //新引擎直接用枚举值
-                if (row.sourceRegion === 'CTRIP' && row.targetChannel == 'nse') {
-                    form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
-                    continue
-                }
-                if (row.sourceRegion === 'TRIP' && row.targetChannel == 'nse') {
-                    form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
-                    continue
-                }
-                //旧引擎/自定义离线表，需要按表查字段
-                if (row.targetChannel === 'old' || row.targetChannel === 'offline') {
-                    const tableValue = row.targetChannel === 'offline' ? row.targetTable : row.targetEpNo
-                    if (!tableValue || !row.sourceRegion) continue
-                    const res = await getHiveTable({
-                        eventPoint: tableValue,
-                        region: row.sourceRegion,
-                        source: row.targetChannel,
-                        tableName: tableValue,
-                    })
-                    if (res?.code === '0' && Array.isArray(res.body)) {
-                        const opt = res.body.map((item) => ({ label: item, value: item }))
-                        form.setFieldValue([name, index, 'field_option'], opt)
-                    }
-                }
+                if (Object.prototype.hasOwnProperty.call(rowFieldOptionsMap, index)) continue
+                await loadRowFieldOptions(index, row)
             }
         }
         fillFieldOptions()
-    }, [decisionCompareList.length, enumList])
+    }, [fieldOptionDeps, enumList])
 
     return (
         <>
@@ -282,7 +361,7 @@ function Comparison(props) {
                                                 placeholder="请选择"
                                                 allowClear
                                                 style={{ width: 120 }}
-                                                options={enumList.extractTypeEnums}
+                                                options={enumList?.extractTypeEnums || []}
                                             />
                                         </Form.Item>
                                     ),
@@ -343,13 +422,7 @@ function Comparison(props) {
                                                         message.warning('请先选择站点')
                                                         return
                                                     }
-                                                    //只有比对用底表是nse才从枚举中取值，其他情况不取
-                                                    if (row.sourceRegion === 'CTRIP' && value == 'nse') {
-                                                        form.setFieldValue([name, index, 'field_option'], enumList.nseSHATable)
-                                                    }
-                                                    if (row.sourceRegion === 'TRIP' && value == 'nse') {
-                                                        form.setFieldValue([name, index, 'field_option'], enumList.nseSGPTable)
-                                                    }
+                                                    resetAfterTargetChannelChange(index, row, value)
                                                 }}
                                             />
                                         </Form.Item>
@@ -361,12 +434,10 @@ function Comparison(props) {
                                     width: 180,
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
-                                        const relatedConfigs = row.relatedConfigs
                                         let options = []
                                         let field_name = ''
                                         if (row.targetChannel === 'offline') {
-                                            //选择了自定义离线表，使用到的下拉框内容和字段名
-                                            options = enumList.offlineTable
+                                            options = enumList?.offlineTable || []
                                             field_name = 'targetTable'
 
                                             // return <Form.Item name={[index, 'targetEpNo']} style={{ marginBottom: 0 }}>
@@ -399,62 +470,35 @@ function Comparison(props) {
                                                     options={options}
                                                     showSearch
                                                     onChange={async (value) => {
-                                                        //   const listName = name || 'decisionCompareList'
-                                                        //   const row = decisionCompareList[index] || {}
-                                                        //先清下比对字段值
                                                         form.setFieldValue([name, index, 'targetField'], '')
-                                                        if (row.targetChannel == 'nse') {
-                                                            //新引擎不用处理，取枚举中的值
+                                                        const currentRow = form.getFieldValue([name, index]) || {}
+                                                        const mergedRow = {
+                                                            ...currentRow,
+                                                            ...(field_name === 'targetTable'
+                                                                ? { targetTable: value }
+                                                                : { targetEpNo: value }),
+                                                        }
+                                                        if (mergedRow.targetChannel === 'nse') {
                                                             return
                                                         }
-                                                        if (!row.sourceRegion) {
+                                                        if (!mergedRow.sourceRegion) {
                                                             message.error('请先选择站点')
                                                             return
                                                         }
-                                                       
-                                                            //比对用底表是自定义离线表、旧引擎时，才需调接口
-                                                            const res = await getHiveTable({
-                                                                eventPoint:value,
-                                                                region: row.sourceRegion,
-                                                                source: row.targetChannel,
-                                                                tableName: value
-                                                            })
-                                                            const opt = res.body.map((item) => {
-                                                                return {
-                                                                    label: item,
-                                                                    value: item
-                                                                }
-                                                            })
-                                                            form.setFieldValue([name, index, 'field_option'], opt)
-                                                        
 
-                                                        //这个是关联字段中源接入点取值下拉框用
-                                                        // const res_sourceField = await getHiveTable({
-                                                        //     eventPoint:row.sourceChannel=='old'? epNo:'',
-                                                        //     region: row.sourceRegion,
-                                                        //     source: row.sourceChannel,
-                                                        //     tableName: value
-                                                        // })
-                                                        // if (res.code === '0' && res_sourceField.code === '0') {
+                                                        await loadRowFieldOptions(index, mergedRow)
 
-                                                        //     const opt_sourceField = res_sourceField.body.map((item) => {
-                                                        //         return {
-                                                        //             label: item,
-                                                        //             value: item
-                                                        //         }
-                                                        //     })
-
-                                                        //     form.setFieldValue([name, index, 'field_option_sourceField'], opt_sourceField)
-
-
-                                                        // }
-
-                                                        //修改了表名，把关联字段中的下拉框清空
-                                                        relatedConfigs.forEach(item => {
-                                                            item['sourceField'] = ''
-                                                            item['targetField'] = ''
-                                                        })
-                                                        form.setFieldValue([name, index, 'relatedConfigs'], relatedConfigs)
+                                                        const relatedConfigs = mergedRow.relatedConfigs || []
+                                                        if (relatedConfigs.length) {
+                                                            form.setFieldValue(
+                                                                [name, index, 'relatedConfigs'],
+                                                                relatedConfigs.map((item) => ({
+                                                                    ...item,
+                                                                    sourceField: '',
+                                                                    targetField: '',
+                                                                }))
+                                                            )
+                                                        }
                                                     }}
                                                 />
                                             </Form.Item>
@@ -492,7 +536,7 @@ function Comparison(props) {
                                                     placeholder="请选择比对离线表名"
                                                     allowClear
                                                     style={{ width: 120 }}
-                                                    options={enumList.compareTypeEnums}
+                                                    options={enumList?.compareTypeEnums || []}
                                                     onChange={(value) => {
                                                         if (value == 'not_in') {
                                                             form.setFieldValue([name, index, 'targetField'], '')
@@ -519,7 +563,7 @@ function Comparison(props) {
                                         //   enumList?.fieldOptionsByTable?.[tableKey] ||
                                         //   SPECIFIED_FIELD_TYPE_OPTIONS
                                         // const loading = tableKey && compareFieldLoading[tableKey]
-                                        const fieldOptions = row['field_option'] || []
+                                        const fieldOptions = getRowFieldOptions(index, row)
                                         return (
                                             <Space.Compact style={{ width: '100%' }}>
                                                 <Form.Item name={[index, 'targetField']} style={{ marginBottom: 0 }}>
@@ -586,19 +630,17 @@ function Comparison(props) {
                                     width: 400,
                                     render: (_, __, index) => {
                                         const row = decisionCompareList[index] || {}
-                                        const fieldOptions = row['field_option'] || []
+                                        const fieldOptions = getRowFieldOptions(index, row)
                                         let sourceFieldOptions = []
                                         if (row.sourceChannel == 'old') {
-                                            //原接入点底表为旧引擎时的取值
-                                            sourceFieldOptions = enumList.oldTable || []
+                                            sourceFieldOptions = enumList?.oldTable || []
                                         }
                                         if (row.sourceChannel == 'nse') {
-                                            //原接入点底表为新引擎时的取值
-                                            if(row.sourceRegion === 'CTRIP'){
-                                                sourceFieldOptions = enumList.nseSHATable
+                                            if (row.sourceRegion === 'CTRIP') {
+                                                sourceFieldOptions = enumList?.nseSHATable || []
                                             }
-                                            if(row.sourceRegion === 'TRIP'){
-                                                sourceFieldOptions = enumList.nseSGPTable
+                                            if (row.sourceRegion === 'TRIP') {
+                                                sourceFieldOptions = enumList?.nseSGPTable || []
                                             }
                                         }
 
