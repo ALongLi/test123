@@ -114,5 +114,13 @@
   },
   "engines": {
     "node": ">=14.16.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@ctrip/ares-agent": "6.3.9"
+    }
+  },
+  "overrides": {
+    "@ctrip/ares-agent": "6.3.9"
   }
 }
