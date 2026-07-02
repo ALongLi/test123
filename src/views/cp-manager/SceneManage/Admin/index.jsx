@@ -207,7 +207,7 @@ const Details = (props) => {
                 <ProFormSwitch
                   name="isForwardVerifyFlow"
                   layout="vertical"
-                  label="验证流量转发"
+                  label="新老引擎验证转发"
                   disabled={isView}
                   fieldProps={{
                     checkedChildren: '启用',

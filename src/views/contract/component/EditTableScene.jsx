@@ -58,12 +58,12 @@ function Index(props) {
   }, [])
 
   const onAdd = async (action, record) => {
-    const isAdd = Number(record?.level) < 3
+    const isAdd = Number(record?.level) < 5
     if (isAdd) {
       setExpandedRowKeys((prev) => [...new Set([...prev, record.id])]) //去重
       await handleAdd(action, record)
     } else {
-      message.warning('默认支持最多4层嵌套')
+      message.warning('默认支持最多6层嵌套')
     }
   }
   const handleAdd = async (action, record) => {
@@ -663,7 +663,7 @@ function Index(props) {
           arr = [
             <a
               key="addChildrenItem"
-              disabled={record?.level > 3 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
+              disabled={record?.level > 4 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
               onClick={(e) => {
                 e.stopPropagation() // 阻止冒泡
                 onAdd(action, record)
@@ -953,7 +953,7 @@ function Index(props) {
             let arr = [
               <a
                 key="addChildrenItem"
-                disabled={row?.level > 3 || !/List<Map>|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
+                disabled={row?.level > 4 || !/List<Map>|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
                 onClick={(e) => {
                   e.stopPropagation()
                   onAdd(actionRef, row)

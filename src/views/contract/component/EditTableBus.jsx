@@ -59,12 +59,12 @@ const [newfieldsData,ids] = recursion(fieldsData)
     fetchFieldTypeEnum()
   }, [])
   const onAdd = async (action, record) => {
-    const isAdd = Number(record?.level) < 3
+    const isAdd = Number(record?.level) < 5
     if (isAdd) {
       setExpandedRowKeys([...expandedRowKeys, record?.id])
       await handleAdd(action, record)
     } else {
-      message.warning('默认支持最多4层嵌套')
+      message.warning('默认支持最多6层嵌套')
     }
   }
   const handleAdd = async (action, record) => {
@@ -315,7 +315,7 @@ const [newfieldsData,ids] = recursion(fieldsData)
           arr = [
             <a
               key="addChildrenItem"
-              disabled={record?.level > 3 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
+              disabled={record?.level > 4 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
               onClick={() => {
                 onAdd(action, record)
               }}>
@@ -725,7 +725,7 @@ const [newfieldsData,ids] = recursion(fieldsData)
             let arr = [
               <a
                 key="addChildrenItem"
-                disabled={row?.level > 3 || !/List<Map>|Map/.test(row?.type)}
+                disabled={row?.level > 4 || !/List<Map>|Map/.test(row?.type)}
                 onClick={() => {
                   onAdd(actionRef, row)
                 }}>
