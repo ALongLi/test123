@@ -1182,14 +1182,14 @@ const nseRouteList = [
         label: 'dataproxy服务',
         path: 'dataproxy',
         key: 'dataproxy',
-        role: ['M00000124'],
+        role: ['M00000143','P00000072'],
 
         children: [
           {
             path: 'access/test',
             label: '接入及测试',
             element: lazyLoad(() => import('@/pages/dataproxy/access-test')),
-            role: ['M00000124'],
+            role: ['M00000143'],
           },
 
           {
@@ -1197,35 +1197,35 @@ const nseRouteList = [
             label: '接入及测试',
             hidden: true,
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/detail')),
-            role: ['M00000124'],
+            role: ['M00000143'],
           },
           {
             path: 'access/test/account-info',
             label: '账号信息',
             hidden: true,
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/account-info')),
-            role: ['M00000124'],
+            role: ['M00000143'],
           },
           {
             path: 'access/test/security-config',
             label: '安全配置',
             hidden: true,
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/security-config')),
-            role: ['M00000124'],
+            role: ['M00000143'],
           },
           {
             path: 'access/test/service-test',
             label: '服务测试',
             hidden: true,
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/service-test')),
-            role: ['M00000124'],
+            role: ['M00000143'],
           },
           {
             path: 'access/test/cache-config',
             label: '缓存配置',
             hidden: true,
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/cache-config')),
-            role: ['M00000124'],
+            role: ['M00000143'],
           },
 
           {
@@ -1233,13 +1233,13 @@ const nseRouteList = [
             label: '熔断配置',
             hidden: true,
             element: lazyLoad(() => import('@/pages/dataproxy/access-test/circuit-config')),
-            role: ['M00000124'],
+            role: ['M00000143'],
           },
           {
             path: 'call-quantity/query',
             label: '调用量查询',
             element: lazyLoad(() => import('@/pages/dataproxy/call-query')),
-            role: ['B00000347', 'B00000346'],
+            role: ['M00000144'],
           },
           {
             path: 'call-quantity/detail',
@@ -1247,13 +1247,13 @@ const nseRouteList = [
             hidden: true,
 
             element: lazyLoad(() => import('@/pages/dataproxy/call-query/detail')),
-            role: ['B00000347', 'B00000346'],
+            role: ['M00000144'],
           },
           {
             path: 'bill/query',
             label: '计费查询',
             element: lazyLoad(() => import('@/pages/dataproxy/billing-query')),
-            role: ['B00000347', 'B00000346'],
+            role: ['M00000145'],
           },
           {
             path: 'bill/detail',
@@ -1261,7 +1261,7 @@ const nseRouteList = [
             hidden: true,
 
             element: lazyLoad(() => import('@/pages/dataproxy/billing-query/detail')),
-            role: ['B00000347', 'B00000346'],
+            role: ['M00000145'],
           },
         ],
       },
