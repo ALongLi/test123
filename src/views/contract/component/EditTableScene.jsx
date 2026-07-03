@@ -514,6 +514,8 @@ function Index(props) {
         // 在编辑模式下，希望 ValidatorInput 能够响应表单值的实时变化
         // 因为 EditableProTable 的 record 属性在编辑期间是静态的快照
         // 使用 Form.Item noStyle shouldUpdate 来订阅表单值的变化
+          const parentNode = findParentNode(dataSource, record.id)
+        // const targetPath = computePath(parent, trimmed)
         return (
           <Form.Item
             noStyle
@@ -528,7 +530,6 @@ function Index(props) {
             {(form) => {
               // 从表单中获取当前行的最新值
               const rowValues = form.getFieldValue(record.id) || {}
-
               let validateList =
                 rowValues.validate !== undefined ? rowValues.validate : record.validate || []
               let configList =
@@ -583,6 +584,7 @@ function Index(props) {
                       validatorConfigList: newConfigList,
                     })
                   }}
+                  parentPath={parentNode.path}
                   epNo={epNo}
                   validateType={validateType}
                 />

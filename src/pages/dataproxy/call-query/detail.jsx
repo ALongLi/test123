@@ -51,8 +51,8 @@ let oldLink = location.origin + '/event-query/detailsView?eventId='
 const CHART_SERIES_CONFIG = [
   { name: '服务查询量(成功)', key: 'success', sampleType: 'QUERY_SUCCESS' },
   { name: '命中缓存量', key: 'cache', sampleType: 'CACHE_HIT' },
-  { name: '外查成功量', key: 'externalSuccess', sampleType: 'QUERY_MISS' },
-  { name: '外查失败量', key: 'externalFail', sampleType: 'FAIL' },
+  { name: '外查成功量', key: 'externalSuccess', sampleType: 'QUERY_SUCCESS' },
+  { name: '外查失败量', key: 'externalFail', sampleType: 'QUERY_MISS' },
 ]
 
 const hasConditionValue = (value) => typeof value === 'string' && value.trim().length > 0

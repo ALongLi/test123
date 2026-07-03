@@ -106,8 +106,8 @@ function Detail({ goto, query }) {
                     value: 'DUBBO',
                   },
                   {
-                    label: 'RESTFUL',
-                    value: 'RESTFUL',
+                    label: 'REST',
+                    value: 'REST',
                   },
                 ]}
                 rules={[{ required: true, message: '请选择' }]}
@@ -155,6 +155,15 @@ function Detail({ goto, query }) {
                     <>
                       <Col span={24}>
                         <ProFormText
+                          name="soaServiceName"
+                          label="soaServiceName"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                          disabled={type === 'edit'}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText
                           name="nameSpace"
                           label="nameSpace"
                           placeholder="请输入"
@@ -178,6 +187,14 @@ function Detail({ goto, query }) {
                     <>
                       <Col span={24}>
                         <ProFormText
+                          name="dubboServiceId"
+                          label="dubboServiceId"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText
                           name="interfaceName"
                           label="interfaceName"
                           placeholder="请输入"
@@ -185,11 +202,22 @@ function Detail({ goto, query }) {
                         />
                       </Col>
                       <Col span={24}>
-                        <ProFormText name="method" label="method" placeholder="请输入" />
+                        <ProFormText
+                          name="method"
+                          label="method"
+                          placeholder="请输入"
+                          rules={[{ required: true, message: '请输入' }]}
+                        />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText name="group" label="group" placeholder="请输入" />
+                      </Col>
+                      <Col span={24}>
+                        <ProFormText name="version" label="version" placeholder="请输入" />
                       </Col>
                     </>
                   )
-                } else if (proxyType === 'RESTFUL') {
+                } else if (proxyType === 'REST') {
                   return (
                     <>
                       <Col span={24}>

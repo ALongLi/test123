@@ -1,9 +1,22 @@
-import { Button, Card, Col, Form, Input, message, Row, Select, Space, Typography } from 'antd'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  message,
+  Modal,
+  Row,
+  Select,
+  Space,
+  Typography,
+} from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as echarts from 'echarts'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { withNavigation } from '@/components/BasePage'
 import {
+  billingSample,
   getBillingAlertThreshold,
   getBillingServiceDetails,
   queryBillingStats,
@@ -11,6 +24,8 @@ import {
 } from '@/services/dataproxy'
 import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
+
+const oldLink = location.origin + '/event-query/detailsView?eventId='
 
 const STAT_UNIT_OPTIONS = [
   { label: '天', value: 'DAY' },
@@ -36,10 +51,10 @@ const STAT_PERIOD_OPTIONS = {
 }
 
 const CHART_SERIES_CONFIG = [
-  { name: '计费量', key: 'billingCount' },
-  { name: '总费用', key: 'billingAmount' },
-  { name: '外查成功量', key: 'externalSuccessCount' },
-  { name: '外查失败量', key: 'externalFailedCount' },
+  { name: '计费量', key: 'billingCount' }, //不抽样
+  { name: '总费用', key: 'billingAmount' }, //不抽样
+  { name: '外查成功量', key: 'externalSuccessCount', sampleType: 'QUERY_SUCCESS' },
+  { name: '外查失败量', key: 'externalFailedCount', sampleType: 'QUERY_MISS' },
 ]
 
 const hasConditionValue = (value) => typeof value === 'string' && value.trim().length > 0
@@ -99,12 +114,6 @@ export default withNavigation(function Detail({ query }) {
     externalFailedCount: [],
   })
 
-  const handleBarClick = useCallback((seriesName, date, value) => {
-    message.info(`统计明细：${seriesName}，${date}，数量 ${value}`)
-  }, [])
-  const handleBarClickRef = useRef(handleBarClick)
-  handleBarClickRef.current = handleBarClick
-
   const buildBaseParams = useCallback(
     () => ({
       thirdPartyDataSourceName: ruleNo,
@@ -123,6 +132,47 @@ export default withNavigation(function Detail({ query }) {
     }),
     [buildBaseParams, statPeriod, statUnit]
   )
+
+  const handleBarClick = useCallback(
+    async (seriesName, date, value, seriesIndex) => {
+      if (!ruleNo) return
+      const sampleType = CHART_SERIES_CONFIG[seriesIndex]?.sampleType
+      if (!sampleType) return
+      try {
+        const reqData = {
+          ...buildBaseParams(),
+          ts: date,
+          type: sampleType,
+        }
+        const { body,code ,message:msg} = await billingSample(reqData)
+        if (code !== '0') {
+          message.warning(msg)
+          return
+        }
+        const eventId = body?.eventId || ''
+        if (!eventId) {
+          message.warning('暂无抽样数据')
+          return
+        }
+        Modal.info({
+          title: '抽样',
+          okText: '确定',
+          content: (
+            <div>
+              <Typography.Link href={oldLink + eventId} target="_blank">
+                {eventId}
+              </Typography.Link>
+            </div>
+          ),
+        })
+      } catch (error) {
+        message.error('获取抽样数据失败')
+      }
+    },
+    [buildBaseParams, ruleNo]
+  )
+  const handleBarClickRef = useRef(handleBarClick)
+  handleBarClickRef.current = handleBarClick
 
   const customFilterOption = (inputValue, option) => {
     const v = inputValue?.toLowerCase() || ''
@@ -252,7 +302,7 @@ export default withNavigation(function Detail({ query }) {
     const chart = (chartInstanceRef.current = echarts.init(chartRef.current))
     chart.on('click', (params) => {
       if (params.componentSubType === 'bar') {
-        handleBarClickRef.current(params.seriesName, params.name, params.value)
+        handleBarClickRef.current(params.seriesName, params.name, params.value, params.seriesIndex)
       }
     })
     const handleResize = () => chart.resize()

@@ -50,7 +50,6 @@ class ModalView extends Component {
     const {
       title,
       width,
-      isShow,
       okText,
       cancelText,
       isButtonShow,
