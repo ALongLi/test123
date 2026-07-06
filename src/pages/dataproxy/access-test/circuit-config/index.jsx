@@ -219,14 +219,15 @@ function CircuitConfig({ goto, query }) {
                 fieldProps={{ min: 0 }}
               />
             </Col>
-            <Col span={24}>
+            {/* 本期不做，先隐藏 */}
+            {/* <Col span={24}>
               <ProFormText
                 name="fallbackValue"
                 readonly={type === 'view'}
                 label="熔断兜底值"
                 placeholder="请输入"
               />
-            </Col>
+            </Col> */}
           </Row>
         </Card>
 
