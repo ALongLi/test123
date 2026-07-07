@@ -42,7 +42,7 @@ import TimeInput from './TimeInput'
 import VarInput from './VarInput'
 import WideInput from './WideInput'
 import WideOutput from './WideOutput'
-import ActionPop from '../ActionPopover'
+import ActionPop from '@/views/StrategyManage/Components/ActionPopover'
 import GraphMediumsEditor from './GraphMediumsEditor'
 
 const Index = (props) => {

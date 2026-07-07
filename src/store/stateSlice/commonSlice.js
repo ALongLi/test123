@@ -347,7 +347,7 @@ export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_toke
     rsk_tenant_id,
     rsk_domain_token,
     rsk_domain_id,
-  } = window.tenantAndDomain
+  } = window.tenantAndDomain || {}
 
   enableRskChatbot({
     title: '决策引擎智能小助手',

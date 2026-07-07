@@ -5,7 +5,18 @@ import { get, post } from './request'
 import { getUserImg } from '@/utils/member'
 import { getAuthDomainKey, platform, platformEnum } from '@/utils'
 import { getCookie, setCookie } from '@ctrip/nfes-util'
-import { getTenantUserInfo } from './common'
+
+const getPermissionCodes = (permissions = []) => {
+  if (!Array.isArray(permissions)) return []
+  return permissions
+    .map((item) => {
+      if (typeof item === 'string') return item
+      return item?.code
+    })
+    .filter(Boolean)
+}
+
+const uniqueRoles = (roles = []) => Array.from(new Set(roles.filter(Boolean)))
 
 //  获取表格列表
 export function getPageList(data) {
@@ -27,14 +38,17 @@ export async function getUserInfo(rsk_tenant_token) {
   let userInfo = {}
   let currentDomain = {}
   if (!rsk_tenant_token) {
-    const { body, code } = await getTenantUserInfo()
-    if (code === '0') {
-      userInfo = body
-      userInfo.userImg = getUserImg(userInfo.employeeNo)
-      userInfo.roles = body.permissions.map(({ code }) => code) || []
-      const { administrator, roles } = userInfo
-     
-      if (administrator) roles.push('administrator','notBlankUser')
+    const userdata = await get({
+      url: 'access-manage/user-access/userInfo/ignoreToken',
+    })
+    if (userdata.code == '0') {
+      userInfo = userdata.body || {}
+      userInfo.userImg = getUserImg(userInfo.employeeNo || userInfo.eid)
+      userInfo.administrator = userInfo.administrator ?? userInfo.admin
+      const roles = getPermissionCodes(userInfo.permissions)
+
+      if (userInfo.administrator) roles.push('administrator', 'notBlankUser')
+      userInfo.roles = uniqueRoles(roles)
     }
     return userInfo
   } else {
@@ -51,10 +65,11 @@ export async function getUserInfo(rsk_tenant_token) {
     })
     if (userdata.code == '0') {
       let isCheckDomain = false
-      userInfo = userdata.body
+      userInfo = userdata.body || {}
       //取用户头像
       userInfo.userImg = getUserImg(userInfo.employeeNo)
-      userInfo?.authDomainTree?.forEach((item) => {
+      const authDomainTree = userInfo?.authDomainTree || []
+      authDomainTree.forEach((item) => {
         item.children?.forEach((childrenItem) => {
           if (childrenItem.code == currentDomain.code) {
             //检查下cookie中的值是否在风险域列表中
@@ -63,17 +78,18 @@ export async function getUserInfo(rsk_tenant_token) {
           }
         })
       })
-      if (userInfo.authDomainTree.length == 0) {
+      if (authDomainTree.length == 0) {
         //用户没配分风险域
         userInfo.currentDomain = { code: '', title: '' }
-      } else if (userInfo.authDomainTree.length > 0 && isCheckDomain) {
+      } else if (authDomainTree.length > 0 && isCheckDomain) {
         //用户有风险域，且cookie中的值在列表中，用cookie中的值
         userInfo.currentDomain = currentDomain
       } else {
         //用户有风险域，但cookie中的值不在列表中，用数组中第一条
+        const defaultDomain = authDomainTree[0]?.children?.[0]
         userInfo.currentDomain = {
-          code: userInfo.authDomainTree[0].children[0].code,
-          title: userInfo.authDomainTree[0].children[0].title,
+          code: defaultDomain?.code || '',
+          title: defaultDomain?.title || '',
         }
       }
 
@@ -84,13 +100,14 @@ export async function getUserInfo(rsk_tenant_token) {
         '/',
         ''
       )
-      let { administrator, roles } = userInfo
-      if (window.tenantAndDomain.rsk_tenant_id != 'finance') {
+      let { administrator, roles = [] } = userInfo
+      roles = getPermissionCodes(roles)
+      if (window.tenantAndDomain?.rsk_tenant_id != 'finance') {
         roles = roles.filter((item) => /^(M|B|P)[0-9]+/.test(item))
       }
       roles.push('notBlankUser')
       if (administrator) roles.push('administrator')
-      userInfo.roles = roles
+      userInfo.roles = uniqueRoles(roles)
       return userInfo
     }
   }
