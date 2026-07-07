@@ -584,7 +584,7 @@ function Index(props) {
                       validatorConfigList: newConfigList,
                     })
                   }}
-                  parentPath={parentNode.path}
+                  parentPath={parentNode?.path}
                   epNo={epNo}
                   validateType={validateType}
                 />
