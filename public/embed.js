@@ -300,7 +300,6 @@ function enableRskChatbot(config) {
       isExpanded = !isExpanded
       const targetIframe = document.getElementById(iframeContainerId)
       if (!targetIframe) return
-      debugger
       if (isExpanded) {
         targetIframe.style.cssText = expandedIframeStyleText
       } else {

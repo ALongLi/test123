@@ -2,6 +2,7 @@ import { Button, Card, Col, Form, Input, message, Modal, Row, Select, Space } fr
 import { useEffect, useState } from 'react'
 
 import ProForm, {
+  ProFormDependency,
   ProFormDigit,
   ProFormSelect,
   ProFormText,
@@ -163,14 +164,20 @@ function CircuitConfig({ goto, query }) {
               />
             </Col>
             <Col span={24}>
-              <ProFormDigit
-                name="slidingWindowSize"
-                readonly={type === 'view'}
-                label="熔断窗口大小"
-                rules={[{ required: true, message: '不能为空' }]}
-                placeholder="请输入"
-                fieldProps={{ min: 0 }}
-              />
+              <ProFormDependency name={['slidingWindowType']}>
+                {({ slidingWindowType }) => {
+                  return (
+                    <ProFormDigit
+                      name="slidingWindowSize"
+                      readonly={type === 'view'}
+                      label={`熔断窗口大小(${slidingWindowType == 1 ? '次' : '秒'})`}
+                      rules={[{ required: true, message: '不能为空' }]}
+                      placeholder="请输入"
+                      fieldProps={{ min: 0 }}
+                    />
+                  )
+                }}
+              </ProFormDependency>
             </Col>
             <Col span={24}>
               <ProFormDigit

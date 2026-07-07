@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Alert, Button, message, Modal, Table, TreeSelect } from 'antd'
+import { Alert, Button, message, Modal, Table, Tag, TreeSelect } from 'antd'
 import {
   getFeatureList,
   deleteFeature,
@@ -61,6 +61,16 @@ function TableList(props) {
       title: '特征名称',
       dataIndex: 'fname',
       width: 200,
+      render: (_, record) => {
+        return (
+          <>
+            {record?.temporaryTag && <Tag color="purple" style={{ marginRight: '4px' }}>暂存</Tag>}
+            <span>
+              {record?.fname}
+            </span>
+          </>
+        )
+      },
     },
     {
       title: '特征描述',
@@ -254,7 +264,7 @@ function TableList(props) {
       onOk: async (close) => {
         let res = await batchAddRelease(param)
         if (res.code === '0') {
-          message.success(res?.message || '操作成功')
+          message.success(res?.body || '操作成功')
           reload()
           setSelectedRowKeys([])
         } else if (res.code == 1) {

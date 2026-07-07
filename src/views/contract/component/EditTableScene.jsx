@@ -58,12 +58,12 @@ function Index(props) {
   }, [])
 
   const onAdd = async (action, record) => {
-    const isAdd = Number(record?.level) < 3
+    const isAdd = Number(record?.level) < 5
     if (isAdd) {
       setExpandedRowKeys((prev) => [...new Set([...prev, record.id])]) //去重
       await handleAdd(action, record)
     } else {
-      message.warning('默认支持最多4层嵌套')
+      message.warning('默认支持最多6层嵌套')
     }
   }
   const handleAdd = async (action, record) => {
@@ -514,6 +514,8 @@ function Index(props) {
         // 在编辑模式下，希望 ValidatorInput 能够响应表单值的实时变化
         // 因为 EditableProTable 的 record 属性在编辑期间是静态的快照
         // 使用 Form.Item noStyle shouldUpdate 来订阅表单值的变化
+          const parentNode = findParentNode(dataSource, record.id)
+        // const targetPath = computePath(parent, trimmed)
         return (
           <Form.Item
             noStyle
@@ -528,7 +530,6 @@ function Index(props) {
             {(form) => {
               // 从表单中获取当前行的最新值
               const rowValues = form.getFieldValue(record.id) || {}
-
               let validateList =
                 rowValues.validate !== undefined ? rowValues.validate : record.validate || []
               let configList =
@@ -583,6 +584,7 @@ function Index(props) {
                       validatorConfigList: newConfigList,
                     })
                   }}
+                  parentPath={parentNode.path}
                   epNo={epNo}
                   validateType={validateType}
                 />
@@ -661,7 +663,7 @@ function Index(props) {
           arr = [
             <a
               key="addChildrenItem"
-              disabled={record?.level > 3 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
+              disabled={record?.level > 4 || !/List<Map>|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
               onClick={(e) => {
                 e.stopPropagation() // 阻止冒泡
                 onAdd(action, record)
@@ -951,7 +953,7 @@ function Index(props) {
             let arr = [
               <a
                 key="addChildrenItem"
-                disabled={row?.level > 3 || !/List<Map>|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
+                disabled={row?.level > 4 || !/List<Map>|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
                 onClick={(e) => {
                   e.stopPropagation()
                   onAdd(actionRef, row)

@@ -110,7 +110,7 @@ const Details = (props) => {
                 <Input placeholder="请输入场景中文名" disabled={true} />
               </FormItem>
 
-              <FormItem label="场景版本:" name="sceneVersion" hidden>
+              <FormItem label="场景版本:" name="sceneVersion" className='hidden'>
                 <Input placeholder="场景版本" hidden />
               </FormItem>
             </Col>
@@ -207,7 +207,7 @@ const Details = (props) => {
                 <ProFormSwitch
                   name="isForwardVerifyFlow"
                   layout="vertical"
-                  label="验证流量转发"
+                  label="新老引擎验证转发"
                   disabled={isView}
                   fieldProps={{
                     checkedChildren: '启用',

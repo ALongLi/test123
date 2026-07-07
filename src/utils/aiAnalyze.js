@@ -41,6 +41,30 @@ export function buildCompileFailPrompt({ req, errMsg, intro = '编译脚本失�
     return `${intro}，请帮我分析原因并给出修复建议。\n\n### 入参\n\`\`\`json\n${reqText}\n\`\`\`\n\n### 报错信息\n${err}\n`
 }
 
+function renderErrorContent(displayErr) {
+    return createElement(
+        'div',
+        {
+            style: {
+                maxHeight: '60vh',
+                overflow: 'auto',
+            },
+        },
+        createElement(
+            'pre',
+            {
+                className: 'code',
+                style: {
+                    margin: 0,
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                },
+            },
+            displayErr
+        )
+    )
+}
+
 /**
  * 编译失败统一弹窗：
  * - 没权限：保持原来的 Modal.error
@@ -52,7 +76,7 @@ export function showCompileFailWithAI({ errMsg, req, canUseAIChat, title = '编�
         Modal.error({
             width: '50%',
             title,
-            content: createElement('pre', { className: 'code' }, displayErr),
+            content: renderErrorContent(displayErr),
             okText: '知道了',
             zIndex: 1100,
         })
@@ -63,7 +87,7 @@ export function showCompileFailWithAI({ errMsg, req, canUseAIChat, title = '编�
     Modal.confirm({
         width: '50%',
         title,
-        content: createElement('pre', { className: 'code' }, displayErr),
+        content: renderErrorContent(displayErr),
         okText: '知道了',
         cancelText: 'AI分析',
         zIndex: 1100,
