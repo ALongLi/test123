@@ -75,6 +75,7 @@ const Details = (props) => {
         ...values,
         identifyCondition: convertExpressionToStr(values?.identifyCondition),
         id: details?.id,
+        isForwardVerifyFlow: values.isForwardVerifyFlow ?? false,
       })
       if (res.code === '0') {
         message.success('保存成功')
@@ -96,6 +97,7 @@ const Details = (props) => {
           cacheKeys: details?.cacheKeys || [],
           riskDomain: details?.riskDomain || [],
           identifyCondition: convertStrToExpression(details?.identifyCondition),
+          isForwardVerifyFlow: details?.isForwardVerifyFlow ?? false,
         }}>
         <Card title="基本信息">
           <Row gutter={16}>
