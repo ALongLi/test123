@@ -582,3 +582,11 @@ export function isGoogleTrans() {
   }
   return false
 }
+
+export const waitTime = (time) => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(true)
+    }, time)
+  })
+}
