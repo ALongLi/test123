@@ -17,77 +17,67 @@
       window.SERVERLESS_INJECT_PUBLIC_PATH
     </script>
 
-    <script>
-      window.SITE_ENV = { subEnv: 'FAT254', env: 'fws' }
-      const { subEnv, env } = window.SITE_ENV
-      const DOMAIN_MAP_DATA = {
-        monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
-        'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
-        'circuit-breaker': 'http://circuit.break.fws.qa.nt.ctripcorp.com',
-        old: 'http://configs.background.fws.qa.nt.ctripcorp.com',
-        'rsk-bwlist': 'http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com',
-        bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
-        assistant: 'http://nse.ai.fat0.qa.nt.ctripcorp.com',
-        slef: 'http://nse.fws.qa.nt.ctripcorp.com',
-        profile: 'http://user.profile.config.fws.qa.nt.ctripcorp.com',
-        clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
-        lark: 'http://nse.lark.platform.fat78.qa.nt.ctripcorp.com',
-        sim: 'http://risk.simulation.backend.fat78.qa.nt.ctripcorp.com',
-        dataproxy: 'http://rsk-proxy.fat78.qa.nt.ctripcorp.com',
-        graphAdmin: 'http://rsk.graph.admin.fat78.qa.nt.ctripcorp.com',
-        flowAdmin: 'http://rsk.flow.admin.fws.qa.nt.ctripcorp.com',
-        default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
+  <script>
+    window.SITE_ENV = { subEnv: 'FAT1305', env: 'fws' }
+    const { subEnv, env } = window.SITE_ENV
+    const DOMAIN_MAP_DATA = {
+      monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
+      'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
+      'circuit-breaker': 'http://circuit.break.fws.qa.nt.ctripcorp.com',
+      old: 'http://configs.background.fws.qa.nt.ctripcorp.com',
+      'rsk-bwlist': 'http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com',
+      bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
+      assistant: 'http://nse.ai.fat0.qa.nt.ctripcorp.com',
+      slef: 'http://nse.fws.qa.nt.ctripcorp.com',
+      profile: 'http://user.profile.config.fws.qa.nt.ctripcorp.com',
+      clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
+      lark: 'http://nse.lark.platform.fat78.qa.nt.ctripcorp.com',
+      sim: 'http://risk.simulation.backend.fat78.qa.nt.ctripcorp.com',
+      dataproxy: 'http://rsk-proxy.fat78.qa.nt.ctripcorp.com',
+      graphAdmin: 'http://rsk.graph.admin.fat78.qa.nt.ctripcorp.com',
+      flowAdmin: 'http://rsk.flow.admin.fws.qa.nt.ctripcorp.com',
+      default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
+    }
+    for (const key in DOMAIN_MAP_DATA) {
+      if (subEnv && env == 'fws') {
+        DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
+          '.fws.',
+          '.' + subEnv.toLocaleLowerCase() + '.'
+        )
       }
-      for (const key in DOMAIN_MAP_DATA) {
-        if (subEnv && env == 'fws') {
-          DOMAIN_MAP_DATA[key] = DOMAIN_MAP_DATA[key].replace(
-            '.fws.',
-            '.' + subEnv.toLocaleLowerCase() + '.'
-          )
-        }
-      }
-      window.DOMAIN_MAP = DOMAIN_MAP_DATA
-      var port = window.location.port
-      if (/\d+/.test(port)) {
-        // 本地调生产环境
-
-        // window.SITE_ENV = { env: 'pro', AppID: '100040417' }
-        // window.DOMAIN_MAP = {
-        //   monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
-        //   'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
-        //   'access-manage': 'http://tac.web.risk.ctripcorp.com',
-        //   old: 'http://configs.background.risk.ctripcorp.com',
-        //   assistant: 'http://assistant.web.risk.ctripcorp.com',
-        //   'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
-        //   bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
-        //   slef: 'http://nse.risk.ctripcorp.com',
-        //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-        //   lark: 'http://nse.lark.platform.risk.ctripcorp.com',
-        //   sim: 'http://simulation.backend.risk.ctripcorp.com',
-        //   profile: 'http://user.profile.config.ctripcorp.com',
-        //   'nse-sim': 'http://nseconfig.sim.backend.risk.ctripcorp.com',
-        //   graphAdmin: 'http://rsk.graph.admin.risk.ctripcorp.com',
-        //   dataproxy: 'http://rsk-proxy.risk.ctripcorp.com',
-        //   flowAdmin: 'http://rsk.taf.admin.risk.ctripcorp.com',
-        //   default: 'http://nseconfig.backend.risk.ctripcorp.com',
-        // }
-
-        // // 本地调租户环境
-        // window.DOMAIN_MAP = {
-        //   monitor: 'http://rsk.monitor.fat4058.qa.nt.ctripcorp.com',
-        //   'circuit-breaker': 'http://circuit.break.fat4058.qa.nt.ctripcorp.com',
-        //   auth: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/auth',
-        //   bypass_monitor:
-        //     'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/bypass_monitor/manage/platform',
-        //   'access-manage': 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
-        //   tacWeb: 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
-        //   'data-proxy': 'http://tenantdataproxy.fat4058.qa.nt.ctripcorp.com',
-        //   slef: 'http://tenant.fws.qa.nt.ctripcorp.com',
-        //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
-        //   default: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/manage/platform',
-        // }
-      }
-    </script>
+    }
+    window.DOMAIN_MAP = DOMAIN_MAP_DATA
+    var port = window.location.port
+    if (/\d+/.test(port)) {
+      // 本地调生产环境
+      // window.SITE_ENV = { env: 'pro', AppID: '100040417' }
+      // window.DOMAIN_MAP = {
+      //   monitor: 'http://job.biz-monitor.risk.ctripcorp.com',
+      //   'circuit-breaker': 'http://circuit.break.risk.ctripcorp.com',
+      //   'access-manage': 'http://tac.web.risk.ctripcorp.com',
+      //   old: 'http://configs.background.risk.ctripcorp.com',
+      //   'rsk-bwlist': 'http://bwlist.config.risk.ctripcorp.com',
+      //   bypass_monitor: 'http://nseconfig.backend.risk.ctripcorp.com/bypass_monitor',
+      //   slef: 'http://nse.risk.ctripcorp.com',
+      //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+      //   default: 'http://nseconfig.backend.risk.ctripcorp.com',
+      // }
+      // // 本地调租户环境
+      // window.DOMAIN_MAP = {
+      //   monitor: 'http://rsk.monitor.fat4058.qa.nt.ctripcorp.com',
+      //   'circuit-breaker': 'http://circuit.break.fat4058.qa.nt.ctripcorp.com',
+      //   auth: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/auth',
+      //   bypass_monitor:
+      //     'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/bypass_monitor/manage/platform',
+      //   'access-manage': 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
+      //   tacWeb: 'http://tac.web.fat4058.qa.nt.ctripcorp.com',
+      //   'data-proxy': 'http://tenantdataproxy.fat4058.qa.nt.ctripcorp.com',
+      //   slef: 'http://tenant.fws.qa.nt.ctripcorp.com',
+      //   clogging: 'http://rsk-bff-function.faas.ctripcorp.com',
+      //   default: 'http://nseconfig.backend.fat4058.qa.nt.ctripcorp.com/manage/platform',
+      // }
+    }
+  </script>
 
     <script>
       // 覆盖默认配置serverless自动注入到这里，不能删除此脚本

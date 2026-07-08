@@ -50,7 +50,7 @@ function TableList(props) {
     {
       title: '深度规则集名称',
       dataIndex: 'ruleSetNo',
-      // ellipsis: true,
+      width: 160,
     },
     {
       title: '描述',
@@ -72,6 +72,7 @@ function TableList(props) {
     {
       title: '关联接入点',
       dataIndex: 'epNos',
+      width: 180,
       fieldProps: {
         mode: 'multiple',
         showSearch: true,
@@ -83,7 +84,6 @@ function TableList(props) {
 
       valueEnum: eventPointSelectEnum,
       // hideInSearch: true,
-      // ellipsis: true,
     },
     {
       title: '关联主决策流',
@@ -102,7 +102,7 @@ function TableList(props) {
       title: '关联主决策流',
       dataIndex: 'relationFlow',
       hideInSearch: true,
-      // ellipsis: true,
+      width: 280,
     },
     {
       title: '状态',
@@ -117,8 +117,7 @@ function TableList(props) {
       title: '风险域',
       dataIndex: 'riskDomainCn',
       hideInSearch: true,
-      width: 80,
-      // ellipsis: true,
+      width: 100,
     },
     {
       title: '创建人',
