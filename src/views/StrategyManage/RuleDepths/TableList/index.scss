@@ -1,6 +1,12 @@
 .myProTable {
-    .ant-tag {
-      margin: 3px 0;
-    }
+  .ant-tag {
+    margin: 3px 0;
   }
+
+  /* 定宽列内自然换行，行高随内容；缩放窗口时列宽不变，避免行高被反复顶高 */
+  .ant-table-cell {
+    white-space: normal;
+    word-break: break-word;
+  }
+}
   

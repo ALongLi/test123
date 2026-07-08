@@ -3,10 +3,8 @@ import {message} from 'antd'
 import React, { useState, useEffect } from 'react'
 import { DomEditor } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-react'
-import {getEnv} from '@/utils'
 import { getFetchUrl } from '@/config/serviceUrl'
 function Index(props) {
-  const env=getEnv()
   const serviceUrl=getFetchUrl('file/eros/upload','default')
   const { value, onChange,readOnly=false } = props
   // const toolbar=  DomEditor.getToolbar(editor)

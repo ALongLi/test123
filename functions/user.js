@@ -1,5 +1,4 @@
 const { CtripCas2: CtripCas } = require('tripcore').cas
-import {mock_UserInfo} from '../mock/userinfo'
 const cas = new CtripCas({
   detail: false,
 })

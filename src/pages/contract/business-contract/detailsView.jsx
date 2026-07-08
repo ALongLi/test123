@@ -8,7 +8,7 @@
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import DetailsView from '@/views/contract/business-contract/DetailsView'
-import { getDetail,queryFieldList, queryFieldListAgg } from '@/services/business-contract'
+import { getDetail, queryFieldListAgg } from '@/services/business-contract'
 @MyHocPage
 class Index extends Component {
   static menuRule = ['B00000270'] //菜单权限所用字段
@@ -23,7 +23,6 @@ class Index extends Component {
         isDraft: true,
       })
       const fieldList=await queryFieldListAgg({ epNo,isDraft:true,isEdit:false})
-debugger
       if (res.code === '0' && fieldList.code=='0') {
         details={
           ...res.body,
