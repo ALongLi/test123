@@ -23,6 +23,8 @@ import EventSplit from './components/EventSplit'
 // import './details.ctc.css'
 import './index.scss'
 
+
+
 export const frontSiteType = () => {
   const hostname = location.hostname.split('.')
   return hostname[0]
@@ -66,6 +68,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       const { eventId } = query || {}
       let details = {}
       // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
+
       const { body } = await view(eventId)
       if (body?.riskFact) {
         body.riskFact.finalResult = JSON.stringify(body.riskFact.finalResult)
@@ -82,6 +85,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         (a, b) => b.indicators.length - a.indicators.length
       )
       details = body
+      
       const ext = details.riskFact?.ext || {}
       const { nse_switch_async_request, syncEngineByPass } = ext
       const { eventPoint = '' } = details?.riskFact || {}
@@ -323,7 +327,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                           dataIndex: 'value',
                           width: '35%',
                           render: (text) => text?.toString(),
-
                         },
                         {
                           title: '是否为默认值',
@@ -347,13 +350,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <>
           {tabKey == 5 && (
-            <RuleDetail
-              tabKey={tabKey}
-              dataSource={details}
-              sync={0}
-              oldLink={oldLink}
-              decisionResult={decisionResult}
-              roles={roles}></RuleDetail>
+            <Spin spinning={loading}>
+              <RuleDetail
+                tabKey={tabKey}
+                dataSource={details}
+                sync={0}
+                oldLink={oldLink}
+                decisionResult={decisionResult}
+                roles={roles}></RuleDetail>
+            </Spin>
           )}
         </>
       ),
