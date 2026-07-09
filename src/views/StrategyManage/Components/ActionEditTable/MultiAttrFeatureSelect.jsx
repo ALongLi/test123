@@ -97,7 +97,6 @@ const MultiAttrFeatureSelect = (props) => {
       value={selectedValues}
       showSearch
       allowClear
-      maxTagCount="responsive"
       styles={{
         popup: { root: { maxHeight: 600, overflow: 'auto' } },
       }}
