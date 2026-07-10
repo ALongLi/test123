@@ -2227,7 +2227,29 @@ const columnsRiskLabelWidetable = [
       valueType: 'text',
       formItemProps: () => ({
         label: '名单ID',
-        rules: [{ required: true, message: '此项为必填项' }],
+        rules: [
+          { required: true, message: '此项为必填项' },
+          {
+            validator: (_, value) => {
+              if (value === undefined || value === null || value === '') return Promise.resolve()
+              const str = String(value).trim()
+              if (!/^-?\d+$/.test(str)) {
+                return Promise.reject(new Error('请输入整数'))
+              }
+              try {
+                const n = BigInt(str)
+                const MIN = -9223372036854775808n
+                const MAX = 9223372036854775807n
+                if (n < MIN || n > MAX) {
+                  return Promise.reject(new Error('超出 long 范围'))
+                }
+              } catch {
+                return Promise.reject(new Error('请输入合法的整数'))
+              }
+              return Promise.resolve()
+            },
+          },
+        ],
         ...whaleGuardItemLayout,
         style: { marginBottom: 0 },
       }),
