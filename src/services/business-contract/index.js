@@ -28,6 +28,14 @@ export async function queryFieldListBySameLevel(param) {
     showMsg: 'notification',
   })
 }
+
+export async function queryFieldListByName(param) {
+  return post({
+    url: 'bizSceneContract/queryFieldListByName',
+    param,
+    showMsg: 'notification',
+  })
+}
 export async function suggestReuseField(param) {
   return post({
     url: 'bizSceneContract/suggestReuseFields',

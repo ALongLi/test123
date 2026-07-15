@@ -22,7 +22,7 @@ import {
   Select,
   Space,
   Tabs,
-  Upload
+  Upload,
 } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
@@ -145,7 +145,7 @@ const loopDataSource = (data) => {
       return {
         ...item,
         id,
-        required: item.required ,
+        required: item.required,
         disabled: true,
       }
     }
@@ -341,11 +341,10 @@ const Details = (props) => {
             type: mapping.selectedField.type || field.type,
             desc: mapping.selectedField.desc || field.desc,
             remark: mapping.selectedField.remark || field.remark,
-            required:
-              mapping.selectedField.required ?? field.required,
+            required: mapping.selectedField.required ?? field.required,
 
-                validatorConfigList:mapping.selectedField.validatorConfigList,
-                validate:mapping.selectedField.validatorConfigList,
+            validatorConfigList: mapping.selectedField.validatorConfigList,
+            validate: mapping.selectedField.validatorConfigList,
             manualInput: false,
             locked: true,
             children: field.children ? replaceFields(field.children, currentPath) : field.children,
@@ -367,9 +366,7 @@ const Details = (props) => {
       const seen = new Set()
       return fields
         .map((field) => {
-          const newField = field.children
-            ? { ...field, children: dedup(field.children) }
-            : field
+          const newField = field.children ? { ...field, children: dedup(field.children) } : field
           return newField
         })
         .filter((field) => {
@@ -470,13 +467,13 @@ const Details = (props) => {
           const newChildren = loopData(row.children, row)
           return {
             ...row,
-            required: row.required ,
+            required: row.required,
             children: newChildren,
           }
         } else {
           return {
             ...row,
-            required: row.required ,
+            required: row.required,
           }
         }
       })
@@ -499,7 +496,7 @@ const Details = (props) => {
           ...item,
           id,
           level, // 设置当前层级
-          required: item.required ,
+          required: item.required,
         }
 
         // 处理子节点
@@ -1000,26 +997,49 @@ const Details = (props) => {
           }
           const res = await jsonParse({ epNo, jsonStr: value })
           if (res.code == '0') {
-            const requestFields = res.body?.requestFields || []
-            const resultFields = res.body?.resultFields || []
-            const {
-              newdata: newRequestData,
-              ids: requestIds,
-              expandIds: requestExpandIds,
-            } = loopDataForimport(requestFields)
-            const {
-              newdata: newResultData,
-              ids: resultIds,
-              expandIds: resultExpandIds,
-            } = loopDataForimport(resultFields)
-            const processedRequest = processInputValidators(newRequestData || [])
-            const processedResult = processInputValidators(newResultData || [])
-            form.setFieldsValue({
-              requestFields: processedRequest,
-              resultFields: processedResult,
+            // const requestFields = res.body?.requestFields || []
+            // const resultFields = res.body?.resultFields || []
+            // const {
+            //   newdata: newRequestData,
+            //   ids: requestIds,
+            //   expandIds: requestExpandIds,
+            // } = loopDataForimport(requestFields)
+            // const {
+            //   newdata: newResultData,
+            //   ids: resultIds,
+            //   expandIds: resultExpandIds,
+            // } = loopDataForimport(resultFields)
+            // const processedRequest = processInputValidators(newRequestData || [])
+            // const processedResult = processInputValidators(newResultData || [])
+            // debugger
+            // form.setFieldsValue({
+            //   requestFields: processedRequest,
+            //   resultFields: processedResult,
+            // })
+            // inputTableRef.current.update(processedRequest, requestIds, requestExpandIds)
+            // outputTableRef.current.update(processedResult, resultIds, resultExpandIds)
+
+            let inputData = [],
+              outputData = []
+            res.body.forEach((item) => {
+              if (item.validateType == 'REQUEST') {
+                inputData.push(item)
+              } else {
+                outputData.push(item)
+              }
             })
-            inputTableRef.current.update(processedRequest, requestIds, requestExpandIds)
-            outputTableRef.current.update(processedResult, resultIds, resultExpandIds)
+            const { newdata, ids, expandIds } = loopDataForimport(inputData)
+            const {
+              newdata: outData,
+              ids: outIds,
+              expandIds: outExpandIds,
+            } = loopDataForimport(outputData)
+            form.setFieldsValue({
+              requestFields: newdata,
+              resultFields: outData,
+            })
+            inputTableRef.current.update(newdata, ids, expandIds)
+            outputTableRef.current.update(outData, outIds, outExpandIds)
             Modal.success({
               title: '导入成功',
               content: <div>导入成功</div>,

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import { queryFieldList, queryFieldListBySameLevel } from '@/services/business-contract'
+import { queryFieldList, queryFieldListByName, queryFieldListBySameLevel } from '@/services/business-contract'
 import { generateUUID } from '@/utils'
 import './ValidatorInput.scss'
 
@@ -62,7 +62,7 @@ const ValidatorInput = ({
     if(!val) return
     const namelist = fieldQueryFn
       ? await fieldQueryFn(val)
-      : await queryFieldListBySameLevel({
+      : await queryFieldListByName({
           epNo,
           name: val,
           path:parentPath ? `${parentPath}.${val}` : val,
