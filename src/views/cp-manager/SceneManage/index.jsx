@@ -121,38 +121,12 @@ function TableList(props) {
       ellipsis: true,
     },
     {
-      title: '流量比例',
-      dataIndex: 'flowRatio',
-      hideInSearch: true,
-      hideInTable: !isCanOption(roles, 'B00000159'),
-      ellipsis: true,
-    },
-    {
-      title: 'Trip流量比例',
-      dataIndex: 'tripFlowRatio',
-      hideInSearch: true,
-      hideInTable: !isCanOption(roles, 'B00000160'),
-      ellipsis: true,
-    },
-    {
       title: '旁路笔数上限（每分钟）',
       dataIndex: 'bypassQpm',
       hideInSearch: true,
       ellipsis: true,
       hideInTable: !isCanOption(roles, 'B00000161'),
       width: 170,
-    },
-    {
-      title: '新老引擎验证转发',
-      dataIndex: 'isForwardVerifyFlow',
-      hideInSearch: true,
-      ellipsis: true,
-      valueType: 'select',
-      valueEnum: {
-        true: '启用',
-        false: '停用',
-      },
-      hideInTable: !isCanOption(roles, 'B00000162'),
     },
     {
       title: '创建时间',
