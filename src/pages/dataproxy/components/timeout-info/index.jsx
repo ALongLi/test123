@@ -5,7 +5,6 @@ import ProForm, {
   ProFormDigit,
   ProFormList,
   ProFormSelect,
-  ProFormText,
 } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Col, message, Row, Space, Tooltip } from 'antd'
