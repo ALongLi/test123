@@ -58,6 +58,7 @@ import * as metric from '@/utils/metric'
 import { getFCP, getLCP } from '@/utils/performance'
 import { querystring, setCookie } from '@ctrip/nfes-util'
 import './index.less'
+import { isCanOption } from '@/components/AuthWrapper'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
