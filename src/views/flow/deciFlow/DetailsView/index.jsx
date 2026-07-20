@@ -40,6 +40,19 @@ const fieldsColumns = [
     title: '指标默认值',
     dataIndex: 'defaultValue',
   },
+  {
+    title: '操作',
+    key: 'option',
+    width: 180,
+    render: (_, record) => {
+      return [
+        <a key="edit" onClick={() => {
+          // 要实现为弹窗，不是跳转，后续改进
+          window.open(`/feature-manage/blood-line/list?nodeType=masterDecisionFlow&ruleNo=${details.flowNo}`)
+        }}>决策流血缘</a>,
+      ]
+    },
+  },
 ]
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail, eventPoint } = props
@@ -104,7 +117,7 @@ function DetailsView(props) {
   ]
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const dentiList = await identifTreeQueryEnable({ flowNo: details.flowNo })
       dentiList.body?.forEach((item) => {
         item.label = `${item.value}(${item.desc})`
@@ -393,7 +406,18 @@ function DetailsView(props) {
       </Card>
       {isOpen == true && (
         <ProTable
-          headerTitle="决策指标"
+          headerTitle={
+            // 要实现为弹窗，不是跳转，后续改进
+            <div>
+              <a
+                href={`/feature-manage/blood-line/list?nodeType=masterDecisionFlow&ruleNo=${details.flowNo}`}
+                target="_blank"
+                rel="noreferrer">
+                决策流血缘关系查询
+              </a>
+              <div style={{ marginTop: '16px' }}>决策指标</div>
+            </div>
+          }
           rowKey="name"
           dataSource={details.decisionIndicators}
           columns={fieldsColumns}
