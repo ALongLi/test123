@@ -155,6 +155,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         (a, b) => b.indicators.length - a.indicators.length
       )
       details = body
+      
       const ext = details.riskFact?.ext || {}
       const { nse_switch_async_request, syncEngineByPass } = ext
       const { eventPoint = '' } = details?.riskFact || {}
@@ -482,7 +483,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                           dataIndex: 'value',
                           width: '35%',
                           render: (text) => text?.toString(),
-
                         },
                         {
                           title: '是否为默认值',
@@ -506,13 +506,15 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       children: (
         <LazyTabPane>
           {tabKey == 5 && (
-            <RuleDetail
-              tabKey={tabKey}
-              dataSource={details}
-              sync={0}
-              oldLink={oldLink}
-              decisionResult={decisionResult}
-              roles={roles}></RuleDetail>
+            <Spin spinning={loading}>
+              <RuleDetail
+                tabKey={tabKey}
+                dataSource={details}
+                sync={0}
+                oldLink={oldLink}
+                decisionResult={decisionResult}
+                roles={roles}></RuleDetail>
+            </Spin>
           )}
         </LazyTabPane>
       ),
