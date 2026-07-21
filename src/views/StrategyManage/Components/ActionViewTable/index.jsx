@@ -679,7 +679,44 @@ const Index = (props) => {
       ),
     },
   ]
-
+  // 鲸盾封禁解封
+  const WHALE_GUARD_DIMENSION_MAP = { IP: 'IP', UID: 'UID', CID: 'CID', VID: 'VID' }
+  const WHALE_GUARD_ACTION_MAP = { BLOCK: '拦截', CAPTCHA: '验证码' }
+  const columnsWhaleGuard = [
+    {
+      title: '更新方式',
+      dataIndex: 'operation',
+      width: 120,
+      render: (_, record) => (
+        <Tag>{record?.operation === 'unblock' ? '解封' : '封禁'}</Tag>
+      ),
+    },
+    {
+      title: '封锁名单信息',
+      dataIndex: 'listId',
+      ellipsis: true,
+    },
+    {
+      title: '处置信息',
+      dataIndex: 'disposalInfo',
+      render: (_, record) => {
+        const valuesText = Array.isArray(record?.values)
+          ? record.values.map((v) => v?.columnValue ?? v).filter(Boolean).join(', ')
+          : record?.values || '-'
+        if ((record?.operation ?? 'block') !== 'block') {
+          return <div>处置名单：{valuesText}</div>
+        }
+        return (
+          <div>
+            <div>处置维度：{WHALE_GUARD_DIMENSION_MAP[record?.dimension] || '-'}</div>
+            <div>处置动作：{WHALE_GUARD_ACTION_MAP[record?.action] || '-'}</div>
+            <div>处置时长：{record?.durationSecond ?? '-'}秒</div>
+            <div>处置名单：{valuesText}</div>
+          </div>
+        )
+      },
+    },
+  ]
   return (
     <div className="action-table mt-10px">
       {dataSource?.dataSourceTP?.length > 0 && (
@@ -845,6 +882,18 @@ const Index = (props) => {
           columns={columnsIdentityVerification}
           headerTitle="风险核身决策"
           dataSource={dataSource?.dataSourceIdentityVerification}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceWhaleGuard?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsWhaleGuard}
+          headerTitle="鲸盾封禁解封"
+          dataSource={dataSource?.dataSourceWhaleGuard}
           search={false}
           options={false}
           pagination={false}
