@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space, Checkbox, Modal } from 'antd'
+import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space, Checkbox } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { queryFieldList, queryFieldListByName, queryFieldListBySameLevel } from '@/services/business-contract'
 import { generateUUID } from '@/utils'
@@ -405,19 +405,7 @@ const ValidatorInput = ({
         {!readOnly && showPendingOffline && (
           <Checkbox
             checked={!!pendingOffline}
-            onChange={(e) => {
-              const checked = e.target.checked
-              if (!checked) {
-                onPendingOfflineChange?.(checked)
-                return
-              }
-              Modal.confirm({
-                title: '确认标记当前字段为待下线吗？',
-                okText: '确认',
-                cancelText: '取消',
-                onOk: () => onPendingOfflineChange?.(checked),
-              })
-            }}
+            onChange={(e) => onPendingOfflineChange?.(e.target.checked)}
             onClick={(e) => e.stopPropagation()}>
             待下线
           </Checkbox>
