@@ -1,9 +1,13 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, message, Tag, Tooltip, AutoComplete } from 'antd'
+import { Form, Button, message, Tag, Tooltip, AutoComplete, Modal } from 'antd'
 import { PlusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
 import { debounce } from 'lodash-es'
-import { getDetail } from '@/services/business-contract/bizScene'
+import {
+  autoMarkFieldsPendingOffline,
+  getDetail,
+  pendingOfflineMark,
+} from '@/services/business-contract/bizScene'
 import { queryFieldListBySameLevel } from '@/services/business-contract'
 // import { contractType } from './config' // Unused
 import { queryList } from '@/services/business-contract/validator-configuration'
@@ -20,6 +24,8 @@ function Index(props) {
     value,
     onChange,
     epNo,
+    form: contractForm,
+    onRefreshFields,
   } = props
 
   const [dataSource, setDataSource] = useState(value)
@@ -27,6 +33,9 @@ function Index(props) {
   const dataSourceRef = useRef(dataSource)
   useEffect(() => {
     dataSourceRef.current = dataSource
+  }, [dataSource])
+  useEffect(() => {
+    console.log('hxl[EditTableScene] dataSource:', dataSource)
   }, [dataSource])
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   // 只允许单个key进入编辑
@@ -227,7 +236,7 @@ function Index(props) {
                 type: merged.type,
                 required: merged.required,
                 desc: merged.desc,
-                path:merged.path,
+                path: merged.path,
                 remark: merged.remark,
                 validate: merged.validate,
                 validatorConfigList: merged.validatorConfigList,
@@ -514,7 +523,8 @@ function Index(props) {
         // 在编辑模式下，希望 ValidatorInput 能够响应表单值的实时变化
         // 因为 EditableProTable 的 record 属性在编辑期间是静态的快照
         // 使用 Form.Item noStyle shouldUpdate 来订阅表单值的变化
-          const parentNode = findParentNode(dataSource, record.id)
+        const parentNode = findParentNode(dataSource, record.id)
+        const isRootNode = !parentNode
         // const targetPath = computePath(parent, trimmed)
         return (
           <Form.Item
@@ -524,7 +534,9 @@ function Index(props) {
               const currRow = curr[record.id] || {}
               return (
                 prevRow.validate !== currRow.validate ||
-                prevRow.validatorConfigList !== currRow.validatorConfigList
+                prevRow.validatorConfigList !== currRow.validatorConfigList ||
+                prevRow.required !== currRow.required ||
+                prevRow.pendingOffline !== currRow.pendingOffline
               )
             }}>
             {(form) => {
@@ -536,6 +548,12 @@ function Index(props) {
                 rowValues.validatorConfigList !== undefined
                   ? rowValues.validatorConfigList
                   : record.validatorConfigList || []
+              const rowRequired =
+                rowValues.required !== undefined ? rowValues.required : record.required
+              const rowPendingOffline =
+                rowValues.pendingOffline !== undefined
+                  ? rowValues.pendingOffline
+                  : record.pendingOffline
 
               // 数据格式化
               validateList = Array.isArray(validateList)
@@ -584,6 +602,68 @@ function Index(props) {
                       validatorConfigList: newConfigList,
                     })
                   }}
+                  showPendingOffline={
+                    isRootNode &&
+                    rowRequired === false &&
+                    !String(record.id).startsWith('add_')
+                  }
+                  pendingOffline={!!rowPendingOffline}
+                  onPendingOfflineChange={async (checked) => {
+                    const currentRow = {
+                      ...record,
+                      ...formRef.current?.getRowData?.(record.id),
+                    }
+                    const configNo = contractForm?.getFieldValue('configNo')
+                    const path = currentRow?.path
+
+                    if (!configNo) {
+                      message.error('请先填写契约编码')
+                      return
+                    }
+                    if (!path) {
+                      message.warning('当前父节点缺少path')
+                      return
+                    }
+
+                    const res = await pendingOfflineMark({
+                      configNo,
+                      paths: [path],
+                      pendingOffline: checked,
+                    })
+
+                    if (res?.code !== '0') {
+                      message.error(res?.message || (checked ? '设置待下线失败' : '取消待下线失败'))
+                      return
+                    }
+                    const successMessage =
+                      res?.message || (checked ? '设置待下线成功' : '取消待下线成功')
+
+                    const updateDataSource = (data) => {
+                      return data.map((item) => {
+                        if (item.id === record.id) {
+                          return {
+                            ...item,
+                            pendingOffline: checked,
+                          }
+                        }
+                        if (item.children) {
+                          return {
+                            ...item,
+                            children: updateDataSource(item.children),
+                          }
+                        }
+                        return item
+                      })
+                    }
+                    const newDataSource = updateDataSource(dataSource)
+                    setDataSource(newDataSource)
+                    onChange(newDataSource)
+                    formRef.current?.setRowData?.(record.id, {
+                      pendingOffline: checked,
+                    })
+                    await onRefreshFields?.()
+                    message.success(successMessage)
+                  }}
                   parentPath={parentNode?.path}
                   epNo={epNo}
                   validateType={validateType}
@@ -594,6 +674,7 @@ function Index(props) {
         )
       },
       render: (_, record) => {
+        const isRootNode = !findParentNode(dataSource, record.id)
         let validateList = record.validate || []
         validateList = Array.isArray(validateList)
           ? validateList
@@ -611,6 +692,8 @@ function Index(props) {
             validatorConfigList={record.validatorConfigList || []}
             validatorList={enumVal.list?.data || []}
             readOnly={true}
+            showPendingOffline={isRootNode && record.required === false}
+            pendingOffline={!!record.pendingOffline}
             epNo={epNo}
             validateType={validateType}
           />
@@ -796,6 +879,35 @@ function Index(props) {
         value={dataSource}
         onChange={setDataSource}
         toolBarRender={() => [
+          type !== 'view' && (<Button
+            type="primary"
+            size="middle"
+            onClick={() => {
+              Modal.confirm({
+                title: '批量添加为待下线',
+                content: '确认后将针对无校验器的非必填字段标记为待下线',
+                okText: '确认',
+                cancelText: '取消',
+                onOk: async () => {
+                  const configNo = contractForm?.getFieldValue('configNo')
+                  if (!configNo) {
+                    // message.warning('请先填写契约编码')
+                    return Promise.reject(new Error('契约编码不能为空'))
+                  }
+
+                  const res = await autoMarkFieldsPendingOffline({ configNo })
+                  if (res?.code !== '0') {
+                    const errorMessage = res?.message || '批量添加为待下线失败'
+                    message.error(errorMessage)
+                    return Promise.reject(new Error(errorMessage))
+                  }
+                  await onRefreshFields?.()
+                  message.success(res?.message)
+                },
+              })
+            }}>
+            批量添加为待下线
+          </Button>),
           <Button.Group key="expand-buttons">
             <Button
               type="default"
@@ -880,7 +992,7 @@ function Index(props) {
               return data.map((item) => {
                 const isCurrentRecord = item.id === editableKey
 
-        
+
 
                 if (isCurrentRecord) {
                   // 仅更新用户修改的字段；字段自动填充交由 queryFieldList 的防抖回调处理

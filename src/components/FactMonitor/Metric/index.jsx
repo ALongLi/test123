@@ -89,6 +89,12 @@ export const Metric = (props) => {
     }
     return false
   }
+  const groupNotionSearch = (inputValue, option) => {
+    if (option.label.indexOf(inputValue) > -1) {
+      return true
+    }
+    return false
+  }
   const baseChange = (key, index, value) => {
     tempMetricData[index][key] = value
     setMetricData(deepClone(tempMetricData))
@@ -288,6 +294,8 @@ export const Metric = (props) => {
             <div className="w100%">
               <div className="flex items-center">
                 <Select
+                  showSearch
+                  filterOption={groupNotionSearch}
                   mode="multiple"
                   style={{ flex: 1, minWidth: 0, marginRight: 8 }}
                   options={enumData.allFSGroup}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space } from 'antd'
+import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space, Checkbox, Modal } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { queryFieldList, queryFieldListByName, queryFieldListBySameLevel } from '@/services/business-contract'
 import { generateUUID } from '@/utils'
@@ -54,6 +54,9 @@ const ValidatorInput = ({
   parentPath,
   validateType,
   fieldQueryFn, // 可选：自定义字段查询函数，返回 { code, body } 格式，body 为树形数据
+  showPendingOffline = false,
+  pendingOffline = false,
+  onPendingOfflineChange,
 }) => {
   const [treeData, setTreeData] = useState([])
 
@@ -392,12 +395,34 @@ const ValidatorInput = ({
           </Card>
         )
       })}
-      
-      {!readOnly && (
-        <Button type="dashed" block onClick={handleAddValidator} icon={<PlusOutlined />}>
-          添加校验器
-        </Button>
-      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        {!readOnly && !pendingOffline && (
+          <Button type="dashed" block onClick={handleAddValidator} icon={<PlusOutlined />}>
+            添加校验器
+          </Button>
+        )}
+        {!readOnly && showPendingOffline && (
+          <Checkbox
+            checked={!!pendingOffline}
+            onChange={(e) => {
+              const checked = e.target.checked
+              if (!checked) {
+                onPendingOfflineChange?.(checked)
+                return
+              }
+              Modal.confirm({
+                title: '确认标记当前字段为待下线吗？',
+                okText: '确认',
+                cancelText: '取消',
+                onOk: () => onPendingOfflineChange?.(checked),
+              })
+            }}
+            onClick={(e) => e.stopPropagation()}>
+            待下线
+          </Checkbox>
+        )}
+      </div>
     </div>
   )
 }
