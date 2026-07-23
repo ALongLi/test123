@@ -22,7 +22,7 @@ import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pr
 import React, { useCallback, useRef, useState } from 'react'
 
 import { create, edit, getFieldsByEventPoint, view } from '@/services/aggregate-offline4j'
-import { getAllUserOption } from '@/services/user'
+import { getUserByAccount } from '@/services/userGroup'
 import '@/pages/basicconfig/event-polymers/Detail/index.scss'
 import './index.scss'
 
@@ -114,14 +114,6 @@ function Detail(props) {
   }, [])
 
   useAsyncEffect(async () => {
-    const userRes = await getAllUserOption()
-    setAllUser(
-      (userRes?.body || []).map((item) => ({
-        label: `${item.value}(${item.desc})`,
-        value: item.value,
-      }))
-    )
-
     const id = searchParams.get('id')
     if (!id) {
       form.setFieldsValue({
@@ -159,10 +151,30 @@ function Detail(props) {
     })
   }, [])
 
-  const userSearch = (inputValue, option) => {
-    const val = option?.value ?? ''
-    const label = option?.label ?? ''
-    return String(val).indexOf(inputValue) > -1 || String(label).indexOf(inputValue) > -1
+  let userSearchTimer
+  const handleUserSearch = (value) => {
+    if (userSearchTimer) {
+      clearTimeout(userSearchTimer)
+      userSearchTimer = null
+    }
+    if (!value) {
+      setAllUser([])
+      return
+    }
+    userSearchTimer = setTimeout(async () => {
+      try {
+        const { body } = await getUserByAccount(value)
+        const { name, account, empCode } = body || {}
+        if (name && account && empCode) {
+          const optionStr = `${empCode}-${account}(${name})`
+          setAllUser([{ label: optionStr, value: optionStr }])
+        } else {
+          setAllUser([])
+        }
+      } catch {
+        setAllUser([])
+      }
+    }, 300)
   }
 
   /** 提交前业务校验：关键字非空不重复；每关键字至少一条映射且接入点不重复 */
@@ -284,9 +296,12 @@ function Detail(props) {
                   mode="multiple"
                   showSearch
                   allowClear
+                  filterOption={false}
+                  notFoundContent={null}
+                  defaultActiveFirstOption={false}
+                  onSearch={handleUserSearch}
                   options={allUser}
-                  filterOption={userSearch}
-                  placeholder="请选择可见员工"
+                  placeholder="请输入域账户名搜索"
                 />
               </Form.Item>
             </Col>
