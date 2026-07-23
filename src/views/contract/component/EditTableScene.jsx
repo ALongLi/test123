@@ -35,9 +35,6 @@ function Index(props) {
   useEffect(() => {
     dataSourceRef.current = dataSource
   }, [dataSource])
-  useEffect(() => {
-    console.log('hxl[EditTableScene] dataSource:', dataSource)
-  }, [dataSource])
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   // 只允许单个key进入编辑
   const [editableKey, setEditableKey] = useState(null)
