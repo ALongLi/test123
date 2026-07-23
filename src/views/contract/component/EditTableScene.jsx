@@ -26,6 +26,7 @@ function Index(props) {
     epNo,
     form: contractForm,
     onRefreshFields,
+    persistedDataSource = [],
   } = props
 
   const [dataSource, setDataSource] = useState(value)
@@ -131,6 +132,16 @@ function Index(props) {
       return null
     }
     return traverse(data, null)
+  }
+
+  // 从父组件传入的数据库数据中查找当前行，避免编辑态数据影响待下线入口的显示
+  const findPersistedNode = (nodes, targetId) => {
+    for (const node of nodes || []) {
+      if (node.id === targetId) return node
+      const matchedNode = findPersistedNode(node.children, targetId)
+      if (matchedNode) return matchedNode
+    }
+    return undefined
   }
 
   function collectChildKeys(node, keys) {
@@ -524,7 +535,6 @@ function Index(props) {
         // 因为 EditableProTable 的 record 属性在编辑期间是静态的快照
         // 使用 Form.Item noStyle shouldUpdate 来订阅表单值的变化
         const parentNode = findParentNode(dataSource, record.id)
-        const isRootNode = !parentNode
         // const targetPath = computePath(parent, trimmed)
         return (
           <Form.Item
@@ -548,12 +558,14 @@ function Index(props) {
                 rowValues.validatorConfigList !== undefined
                   ? rowValues.validatorConfigList
                   : record.validatorConfigList || []
-              const rowRequired =
-                rowValues.required !== undefined ? rowValues.required : record.required
               const rowPendingOffline =
                 rowValues.pendingOffline !== undefined
                   ? rowValues.pendingOffline
                   : record.pendingOffline
+              const persistedRow = findPersistedNode(persistedDataSource, record.id)
+              const persistedConfigList = Array.isArray(persistedRow?.validatorConfigList)
+                ? persistedRow.validatorConfigList
+                : []
 
               // 数据格式化
               validateList = Array.isArray(validateList)
@@ -603,9 +615,7 @@ function Index(props) {
                     })
                   }}
                   showPendingOffline={
-                    isRootNode &&
-                    rowRequired === false &&
-                    !String(record.id).startsWith('add_')
+                    persistedRow?.required === false && persistedConfigList.length === 0
                   }
                   pendingOffline={!!rowPendingOffline}
                   onPendingOfflineChange={async (checked) => {
@@ -615,15 +625,6 @@ function Index(props) {
                     }
                     const configNo = contractForm?.getFieldValue('configNo')
                     const path = currentRow?.path
-
-                    if (!configNo) {
-                      message.error('请先填写契约编码')
-                      return
-                    }
-                    if (!path) {
-                      message.warning('当前父节点缺少path')
-                      return
-                    }
 
                     const res = await pendingOfflineMark({
                       configNo,
@@ -674,7 +675,6 @@ function Index(props) {
         )
       },
       render: (_, record) => {
-        const isRootNode = !findParentNode(dataSource, record.id)
         let validateList = record.validate || []
         validateList = Array.isArray(validateList)
           ? validateList
@@ -692,7 +692,11 @@ function Index(props) {
             validatorConfigList={record.validatorConfigList || []}
             validatorList={enumVal.list?.data || []}
             readOnly={true}
-            showPendingOffline={isRootNode && record.required === false}
+            showPendingOffline={
+              record.required === false &&
+              validateList.length === 0 &&
+              (record.validatorConfigList || []).length === 0
+            }
             pendingOffline={!!record.pendingOffline}
             epNo={epNo}
             validateType={validateType}
@@ -890,10 +894,6 @@ function Index(props) {
                 cancelText: '取消',
                 onOk: async () => {
                   const configNo = contractForm?.getFieldValue('configNo')
-                  if (!configNo) {
-                    // message.warning('请先填写契约编码')
-                    return Promise.reject(new Error('契约编码不能为空'))
-                  }
 
                   const res = await autoMarkFieldsPendingOffline({ configNo })
                   if (res?.code !== '0') {

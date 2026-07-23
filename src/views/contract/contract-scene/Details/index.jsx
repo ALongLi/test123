@@ -835,6 +835,7 @@ const Details = (props) => {
                   <div>
                     <FormItem label="" name="requestFields" {...formItemLayout}>
                       <EditTableScene
+                        persistedDataSource={details.requestFields}
                         tableRef={inputTableRef}
                         validateType="REQUEST"
                         query={query}
@@ -854,6 +855,7 @@ const Details = (props) => {
                   <div>
                     <FormItem label="" name="resultFields" {...formItemLayout}>
                       <EditTableScene
+                        persistedDataSource={details.resultFields}
                         tableRef={outputTableRef}
                         validateType="RESPONSE"
                         query={query}
