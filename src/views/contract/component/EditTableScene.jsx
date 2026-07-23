@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, message, Tag, Tooltip, AutoComplete, Modal } from 'antd'
+import { Form, Button, message, Tag, Tooltip, AutoComplete, Modal, Checkbox } from 'antd'
 import { PlusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
 import { debounce } from 'lodash-es'
 import {
@@ -364,6 +364,50 @@ function Index(props) {
     }
   }, [dataSource, hasUserInteracted, expandedRowKeys])
 
+  const handlePendingOfflineChange = async (record, checked) => {
+    const currentRow = {
+      ...record,
+      ...formRef.current?.getRowData?.(record.id),
+    }
+    const configNo = contractForm?.getFieldValue('configNo')
+    const res = await pendingOfflineMark({
+      configNo,
+      paths: [currentRow?.path],
+      pendingOffline: checked,
+    })
+
+    if (res?.code !== '0') {
+      message.error(res?.message || (checked ? '设置待下线失败' : '取消待下线失败'))
+      return
+    }
+
+    const updateDataSource = (data) =>
+      data.map((item) => {
+        if (item.id === record.id) {
+          return {
+            ...item,
+            pendingOffline: checked,
+          }
+        }
+        if (item.children) {
+          return {
+            ...item,
+            children: updateDataSource(item.children),
+          }
+        }
+        return item
+      })
+
+    const newDataSource = updateDataSource(dataSource)
+    setDataSource(newDataSource)
+    onChange(newDataSource)
+    formRef.current?.setRowData?.(record.id, {
+      pendingOffline: checked,
+    })
+    await onRefreshFields?.()
+    message.success(res?.message || (checked ? '设置待下线成功' : '取消待下线成功'))
+  }
+
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
@@ -579,96 +623,57 @@ function Index(props) {
               })
 
               return (
-                <ValidatorInput
-                  value={validateList}
-                  validatorConfigList={configList}
-                  validatorList={enumVal.list?.data || []}
-                  onChange={(newValidate, newConfigList) => {
-                    // 1. Update DataSource (React State)
-                    const updateDataSource = (data) => {
-                      return data.map((item) => {
-                        if (item.id === record.id) {
-                          return {
-                            ...item,
-                            validate: newValidate,
-                            validatorConfigList: newConfigList,
+                <div>
+                  <ValidatorInput
+                    value={validateList}
+                    validatorConfigList={configList}
+                    validatorList={enumVal.list?.data || []}
+                    onChange={(newValidate, newConfigList) => {
+                      // 1. Update DataSource (React State)
+                      const updateDataSource = (data) => {
+                        return data.map((item) => {
+                          if (item.id === record.id) {
+                            return {
+                              ...item,
+                              validate: newValidate,
+                              validatorConfigList: newConfigList,
+                            }
                           }
-                        }
-                        if (item.children) {
-                          return {
-                            ...item,
-                            children: updateDataSource(item.children),
+                          if (item.children) {
+                            return {
+                              ...item,
+                              children: updateDataSource(item.children),
+                            }
                           }
-                        }
-                        return item
+                          return item
+                        })
+                      }
+
+                      const newDataSource = updateDataSource(dataSource)
+                      setDataSource(newDataSource)
+                      onChange(newDataSource)
+
+                      // 2. Update Form (ProTable Internal State)
+                      formRef.current?.setRowData?.(record.id, {
+                        validate: newValidate,
+                        validatorConfigList: newConfigList,
                       })
-                    }
-
-                    const newDataSource = updateDataSource(dataSource)
-                    setDataSource(newDataSource)
-                    onChange(newDataSource)
-
-                    // 2. Update Form (ProTable Internal State)
-                    formRef.current?.setRowData?.(record.id, {
-                      validate: newValidate,
-                      validatorConfigList: newConfigList,
-                    })
-                  }}
-                  showPendingOffline={
-                    persistedRow?.required === false && persistedConfigList.length === 0
-                  }
-                  pendingOffline={!!rowPendingOffline}
-                  onPendingOfflineChange={async (checked) => {
-                    const currentRow = {
-                      ...record,
-                      ...formRef.current?.getRowData?.(record.id),
-                    }
-                    const configNo = contractForm?.getFieldValue('configNo')
-                    const path = currentRow?.path
-
-                    const res = await pendingOfflineMark({
-                      configNo,
-                      paths: [path],
-                      pendingOffline: checked,
-                    })
-
-                    if (res?.code !== '0') {
-                      message.error(res?.message || (checked ? '设置待下线失败' : '取消待下线失败'))
-                      return
-                    }
-                    const successMessage =
-                      res?.message || (checked ? '设置待下线成功' : '取消待下线成功')
-
-                    const updateDataSource = (data) => {
-                      return data.map((item) => {
-                        if (item.id === record.id) {
-                          return {
-                            ...item,
-                            pendingOffline: checked,
-                          }
-                        }
-                        if (item.children) {
-                          return {
-                            ...item,
-                            children: updateDataSource(item.children),
-                          }
-                        }
-                        return item
-                      })
-                    }
-                    const newDataSource = updateDataSource(dataSource)
-                    setDataSource(newDataSource)
-                    onChange(newDataSource)
-                    formRef.current?.setRowData?.(record.id, {
-                      pendingOffline: checked,
-                    })
-                    await onRefreshFields?.()
-                    message.success(successMessage)
-                  }}
-                  parentPath={parentNode?.path}
-                  epNo={epNo}
-                  validateType={validateType}
-                />
+                    }}
+                    pendingOffline={!!rowPendingOffline}
+                    parentPath={parentNode?.path}
+                    epNo={epNo}
+                    validateType={validateType}
+                  />
+                  {persistedRow?.required === false && persistedConfigList.length === 0 && (
+                    <Checkbox
+                      style={!rowPendingOffline ? { marginTop: 12 } : undefined}
+                      checked={!!rowPendingOffline}
+                      onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
+                      onClick={(e) => e.stopPropagation()}>
+                      待下线
+                    </Checkbox>
+                  )}
+                </div>
               )
             }}
           </Form.Item>
@@ -685,22 +690,31 @@ function Index(props) {
           if (typeof item === 'string') return { id: generateUUID(), configNo: item }
           return item.id ? item : { ...item, id: generateUUID() }
         })
+        const persistedRow = findPersistedNode(persistedDataSource, record.id)
+        const persistedConfigList = Array.isArray(persistedRow?.validatorConfigList)
+          ? persistedRow.validatorConfigList
+          : []
 
         return (
-          <ValidatorInput
-            value={validateList}
-            validatorConfigList={record.validatorConfigList || []}
-            validatorList={enumVal.list?.data || []}
-            readOnly={true}
-            showPendingOffline={
-              record.required === false &&
-              validateList.length === 0 &&
-              (record.validatorConfigList || []).length === 0
-            }
-            pendingOffline={!!record.pendingOffline}
-            epNo={epNo}
-            validateType={validateType}
-          />
+          <div>
+            <ValidatorInput
+              value={validateList}
+              validatorConfigList={record.validatorConfigList || []}
+              validatorList={enumVal.list?.data || []}
+              readOnly={true}
+              pendingOffline={!!record.pendingOffline}
+              epNo={epNo}
+              validateType={validateType}
+            />
+            {persistedRow?.required === false && persistedConfigList.length === 0 && (
+              <Checkbox
+                checked={!!record.pendingOffline}
+                onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
+                onClick={(e) => e.stopPropagation()}>
+                待下线
+              </Checkbox>
+            )}
+          </div>
         )
       },
     },

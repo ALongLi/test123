@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space, Checkbox } from 'antd'
+import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { queryFieldList, queryFieldListByName, queryFieldListBySameLevel } from '@/services/business-contract'
 import { generateUUID } from '@/utils'
@@ -54,9 +54,7 @@ const ValidatorInput = ({
   parentPath,
   validateType,
   fieldQueryFn, // 可选：自定义字段查询函数，返回 { code, body } 格式，body 为树形数据
-  showPendingOffline = false,
   pendingOffline = false,
-  onPendingOfflineChange,
 }) => {
   const [treeData, setTreeData] = useState([])
 
@@ -401,14 +399,6 @@ const ValidatorInput = ({
           <Button type="dashed" block onClick={handleAddValidator} icon={<PlusOutlined />}>
             添加校验器
           </Button>
-        )}
-        {!readOnly && showPendingOffline && (
-          <Checkbox
-            checked={!!pendingOffline}
-            onChange={(e) => onPendingOfflineChange?.(e.target.checked)}
-            onClick={(e) => e.stopPropagation()}>
-            待下线
-          </Checkbox>
         )}
       </div>
     </div>
