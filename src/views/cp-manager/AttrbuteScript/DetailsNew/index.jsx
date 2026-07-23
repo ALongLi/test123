@@ -14,6 +14,7 @@ import {
   getAttributeCategoryEnumTree,
 } from '@/services/cp-manager'
 import { getAllScenesInCp, getEditorData, save } from '@/services/cp-manager/attrbute-script'
+import { viewParamAiSuggestion } from '@/services/data-view'
 import { compile, parse } from '@/services/script'
 import { debounce } from '@/utils'
 import { getEnumList } from '@/utils/common'
@@ -45,13 +46,15 @@ import {
   Tooltip,
   TreeSelect,
 } from 'antd'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import './index.scss'
 import { isCanOption } from '@/utils/member'
 import { showCompileFailWithAI } from '@/utils/aiAnalyze'
 import AttributeValidationConfig from '@/views/cp-manager/Components/AttributeValidationConfig'
+import ViewParamAiSuggestionModal from '@/components/ViewParamAiSuggestionModal'
 // import { replaceSubmit } from '@/views/FeatureManage/Feature/Details'
+const VIEW_PARAM_INVALID_CODE = 'VIEW_PARAM_INVALID'
 const FormItem = Form.Item
 const { Panel } = Collapse
 const layout = {
@@ -225,6 +228,27 @@ const Details = (props) => {
   const [needDSLConvert, setNeedDSLConvert] = useState(false)
   const [inputParams, setInputParams] = useState([])
   const [saveLoading, setSaveLoading] = useState(false)
+  const [temporarySubmitLoading, setTemporarySubmitLoading] = useState(false)
+  const [viewParamSuggestion, setViewParamSuggestion] = useState({
+    open: false,
+    data: null,
+    originalCode: '',
+  })
+  const [scriptRollback, setScriptRollback] = useState(null)
+  const codeEditorRef = useRef(null)
+
+  const mergeEditorScript = (values) => {
+    const valueScript = codeEditorRef.current?.getValue?.()
+    if (valueScript != null) {
+      return { ...values, valueScript }
+    }
+    return values
+  }
+
+  const getSubmitValues = async () => {
+    return mergeEditorScript(await form.validateFields())
+  }
+
   // 脚本测试 --end
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
@@ -307,8 +331,93 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
+  const showViewParamSuggestion = async (values, errMsg) => {
+    const scriptNo = values?.attributeCode || details?.code
+    const epNo = values?.epNo || details?.epNo
+    const res = await viewParamAiSuggestion({
+      scriptSceneType: 'Attribute',
+      scriptNo,
+      epNo,
+      scriptBody: values?.valueScript || '',
+      scenesGroupConfigures: values?.scenesGroupConfigures,
+    })
+    if (res.code === '0') {
+      setViewParamSuggestion({
+        open: true,
+        data: {
+          ...res.body,
+          reason: res.body?.reason || '',
+        },
+        requestParams: {
+          scriptSceneType: 'Attribute',
+          scriptNo,
+          epNo,
+          scriptBody: values?.valueScript || '',
+          details: res.body?.details || [],
+        },
+        originalCode: values?.valueScript || '',
+      })
+      return
+    }
+  }
+
+  const handleReplaceViewParamSuggestion = (suggestionCode) => {
+    setScriptRollback({
+      valueScript: form.getFieldValue('valueScript'),
+    })
+    form.setFieldsValue({
+      valueScript: suggestionCode,
+    })
+    setViewParamSuggestion({
+      open: false,
+      data: null,
+      originalCode: '',
+    })
+    message.success('已替换为 AI 建议代码，可点击脚本回退恢复')
+  }
+
+  const handleRollbackScript = () => {
+    if (!scriptRollback) {
+      return
+    }
+    form.setFieldsValue({
+      valueScript: scriptRollback.valueScript,
+    })
+    setScriptRollback(null)
+    message.success('已回退脚本')
+  }
+
+  const handleBeforeWhitelistApproval = async () => {
+    const values = await getSubmitValues()
+    const processCategoryCode = (path) => {
+      if (!path) return null
+      const levels = path.split('/').filter(Boolean)
+      return {
+        firstLevel: levels[0] || undefined,
+        secondLevel: levels[1] || undefined,
+        thirdLevel: levels[2] || undefined,
+      }
+    }
+    const multiLevelCategory = processCategoryCode(values?.multiLevelCategory)
+    const res = await save({
+      ...values,
+      needDSLConvert,
+      code: type === 'edit' ? details?.code : undefined,
+      id: type === 'edit' ? details?.id : undefined,
+      multiLevelCategory,
+      temporaryTag: true,
+    })
+    if (res.code === '0' || res.code === '-5') {
+      return true
+    }
+    return false
+  }
+
   const submit = replaceSubmit(async (values, replaceScript) => {
-    setSaveLoading(true)
+    const isTemporary = values?.temporaryTag
+    if (!isTemporary) {
+      setSaveLoading(true)
+    }
     try {
       if (replaceScript) {
         form.setFieldsValue({
@@ -338,11 +447,11 @@ const Details = (props) => {
         multiLevelCategory,
       })
       if (res.code === '0') {
-        message.success('保存成功')
+        message.success(isTemporary ? '暂存成功' : '保存成功')
         goto(gotoUrl)
       } else if (res.code == '-5') {
         Modal.info({
-          title: '保存成功',
+          title: isTemporary ? '暂存成功' : '保存成功',
           content: (
             <div>
               <div> {res.message} </div>
@@ -352,6 +461,9 @@ const Details = (props) => {
             goto(gotoUrl)
           },
         })
+      } else if (res.code === VIEW_PARAM_INVALID_CODE) {
+        message.warning('由于触发视图入参不规范，AI修改建议生成中，请耐心等待（超时时间一分钟）')
+        await showViewParamSuggestion(values, res.message)
       } else {
         showCompileFailWithAI({
           errMsg: res.message,
@@ -361,18 +473,24 @@ const Details = (props) => {
         })
       }
     } finally {
-      setSaveLoading(false)
+      if (!isTemporary) {
+        setSaveLoading(false)
+      }
     }
   })
   /**
    * 暂存
    */
   const holdSubmit = async () => {
-    let values = await form.validateFields()
-    await submit({
-      ...values,
-      temporaryTag: true,
-    })
+    try {
+      setTemporarySubmitLoading(true)
+      await submit({
+        ...(await getSubmitValues()),
+        temporaryTag: true,
+      })
+    } finally {
+      setTemporarySubmitLoading(false)
+    }
   }
   /**
    * 获取编译参数（用于一键转DSL）
@@ -547,7 +665,7 @@ const Details = (props) => {
         labelAlign="right"
         submitter={false}
         {...layout}
-        onFinish={submit}
+        onFinish={(values) => submit(mergeEditorScript(values))}
         initialValues={{
           ...details,
           comment: '',
@@ -772,6 +890,7 @@ const Details = (props) => {
                                 {...formItemLayout2}
                                 rules={[{ required: true, message: '请输入脚本信息' }]}>
                                 <CodeEditor
+                                  ref={codeEditorRef}
                                   side={{
                                     dataSource: dataSource,
                                     width: 404,
@@ -972,10 +1091,15 @@ const Details = (props) => {
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
+            {scriptRollback ? (
+              <Button onClick={handleRollbackScript}>
+                脚本回退
+              </Button>
+            ) : null}
             <Button type="primary" htmlType="submit" loading={saveLoading}>
               保存
             </Button>
-            <Button onClick={holdSubmit} loading={saveLoading}>
+            <Button onClick={holdSubmit} loading={temporarySubmitLoading}>
               暂存
             </Button>
             <Button
@@ -992,6 +1116,29 @@ const Details = (props) => {
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
         inputParams={inputParams}></ModalTest>
+      <ViewParamAiSuggestionModal
+        open={viewParamSuggestion.open}
+        data={viewParamSuggestion.data}
+        originalCode={viewParamSuggestion.originalCode}
+        approvalParams={viewParamSuggestion.requestParams}
+        onBeforeApproval={handleBeforeWhitelistApproval}
+        onReplace={handleReplaceViewParamSuggestion}
+        onReturn={() => {
+          setViewParamSuggestion({
+            open: false,
+            data: null,
+            originalCode: '',
+          })
+        }}
+        onApprovalSuccess={() => {
+          setViewParamSuggestion({
+            open: false,
+            data: null,
+            originalCode: '',
+          })
+          goto(gotoUrl)
+        }}
+      />
     </div>
   )
 }

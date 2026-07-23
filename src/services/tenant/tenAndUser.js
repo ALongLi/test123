@@ -105,7 +105,7 @@ export async function getTenantAndDomain() {
     }
   } else {
     // 没有租户权限，是个白户
-    return {
+    const blankTenantAndDomain = {
       rsk_tenant_token: '',
       rsk_tenant_id: '',
       rsk_domain_token: '',
@@ -114,5 +114,13 @@ export async function getTenantAndDomain() {
       tenantList: [],
       currentDomain: '',
     }
+    window.tenantAndDomain = blankTenantAndDomain
+    window.cusReqHeads = {
+      rsk_tenant_token: '',
+      rsk_tenant_id: '',
+      rsk_domain_token: '',
+      rsk_domain_id: '',
+    }
+    return blankTenantAndDomain
   }
 }

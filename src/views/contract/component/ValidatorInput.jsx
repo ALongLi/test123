@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import { queryFieldList } from '@/services/business-contract'
+import { queryFieldList, queryFieldListByName, queryFieldListBySameLevel } from '@/services/business-contract'
 import { generateUUID } from '@/utils'
 import './ValidatorInput.scss'
 
@@ -51,6 +51,7 @@ const ValidatorInput = ({
   validatorList = [], // 所有可用的校验器定义 (enumVal.list.data)
   readOnly = false,
   epNo,
+  parentPath,
   validateType,
   fieldQueryFn, // 可选：自定义字段查询函数，返回 { code, body } 格式，body 为树形数据
 }) => {
@@ -58,11 +59,13 @@ const ValidatorInput = ({
 
   // 加载表达式的树形数据
   const treeSelectSearch = async (val) => {
+    if(!val) return
     const namelist = fieldQueryFn
       ? await fieldQueryFn(val)
-      : await queryFieldList({
+      : await queryFieldListByName({
           epNo,
           name: val,
+          path:parentPath ? `${parentPath}.${val}` : val,
           isOnline: true,
           validateType,
         })

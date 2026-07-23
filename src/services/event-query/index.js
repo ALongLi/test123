@@ -8,7 +8,7 @@ const URL_TYPE = 'seagod'
 //  获取表格列表
 export function getPageList(param) {
   return post({
-    url: 'eventquery/getEventList ',
+    url: 'eventquery/getEventList',
     param,
   })
 }

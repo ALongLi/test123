@@ -2,7 +2,7 @@ import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum } from '
 import { DownOutlined, QuestionCircleTwoTone, UpOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, Input, Select, Space, Tag, Tooltip, message } from 'antd'
-import { useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import Apply from './components/Apply'
 
@@ -30,9 +30,49 @@ import DecisionScore from './components/DecisionScore'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
 import { withNavigation } from '@/components/BasePage'
-import { useEffect } from 'react'
 import DownloadModal from './components/DownloadModal'
 import './index.scss'
+
+const POST_CONTENT_MAX_HEIGHT = 220
+
+function CollapsiblePostContent({ content, eventId, isExpanded, onToggle }) {
+  const contentRef = useRef(null)
+  const [needsCollapse, setNeedsCollapse] = useState(false)
+
+  useLayoutEffect(() => {
+    const el = contentRef.current
+    if (!el || !content) {
+      setNeedsCollapse(false)
+      return
+    }
+    setNeedsCollapse(el.scrollHeight > POST_CONTENT_MAX_HEIGHT)
+  }, [content])
+
+  return (
+    <div>
+      <div
+        ref={contentRef}
+        style={{
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+          maxHeight: isExpanded ? 'none' : `${POST_CONTENT_MAX_HEIGHT}px`,
+          overflow: 'hidden',
+        }}>
+        {content}
+      </div>
+      {needsCollapse ? (
+        <a
+          onClick={(e) => {
+            e.preventDefault()
+            onToggle(eventId, isExpanded)
+          }}
+          style={{ marginTop: '4px', display: 'block', cursor: 'pointer', color: '#1890ff' }}>
+          {isExpanded ? '收起' : '展开'}
+        </a>
+      ) : null}
+    </div>
+  )
+}
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -172,6 +212,7 @@ function Index({ roles, tenantDomain }) {
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [expandedPostContent, setExpandedPostContent] = useState(new Set()) // 管理 post_content 的展开状态
 
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
@@ -636,7 +677,7 @@ function Index({ roles, tenantDomain }) {
         },
         render: (_, record) => {
           const arr = record?.sceneRisklevel?.split(',')
-          return arr.map((item, i) => (
+          return arr?.map((item, i) => (
             <p key={i} style={{ margin: 0 }}>
               {item}
             </p>
@@ -887,13 +928,12 @@ function Index({ roles, tenantDomain }) {
                   cacheOpts[condition] || cpQueryMapRef.current?.[condition]
                 const {
                   key,
-                  props = {},
+                  props: { dataType },
                   operator,
                   value,
                   rangeStart,
                   rangeEnd,
                 } = selectedConditionOpts
-                const { dataType } = props
                 const operatorList = dataTypeOperRef.current[dataType]
                 const selectedOperator = operatorList.find((op) => op.code === operator)
                 const needsValue = selectedOperator?.paramsLength > 0
@@ -1215,26 +1255,67 @@ function Index({ roles, tenantDomain }) {
     },
   ]
 
-  const tableColumns = cpQuery?.map(({ key, value, label, props = {} }) => ({
-    title: label ? (
-      <span>
-        {label}
-        {props.isSensitive ? (
-          <Tooltip className="ml5" title="敏感字段不显示">
-            <QuestionCircleTwoTone />
-          </Tooltip>
+  // const queryColumns = cpQuery?.map(({ key, value, label, props }) => {
+  //   if (props.isIndex) {
+  //     return {
+  //       title: value,
+  //       dataIndex: key,
+  //       initialValue: urlState?.[key],
+  //       hideInTable: true,
+  //     }
+  //   }
+  // })
+
+  const tableColumns = cpQuery?.map(({ key, value, label, props }) => {
+    if (props.isDisplay) {
+      return {
+        title: label ? (
+          <span>
+            {label}
+            {props.isSensitive ? (
+              <Tooltip className="ml5" title="敏感字段不显示">
+                <QuestionCircleTwoTone />
+              </Tooltip>
+            ) : (
+              ''
+            )}
+          </span>
         ) : (
-          ''
-        )}
-      </span>
-    ) : (
-      value
-    ),
-    dataIndex: key,
-    initialValue: urlState?.[key],
-    hideInSearch: true,
-    render: (_, record) => record['dataColumn']?.[key] || '-',
-  }))
+          value
+        ),
+        dataIndex: key,
+        initialValue: urlState?.[key],
+        hideInSearch: true,
+        render: (_, record) => {
+          const content = record['dataColumn']?.[key] || '-'
+          // post_content 列内容超长自动折叠
+          if (key === 'post_content' && typeof content === 'string') {
+            const isExpanded = expandedPostContent.has(record.eventId)
+
+            return (
+              <CollapsiblePostContent
+                content={content}
+                eventId={record.eventId}
+                isExpanded={isExpanded}
+                onToggle={(eventId, expanded) => {
+                  setExpandedPostContent((prev) => {
+                    const newSet = new Set(prev)
+                    if (expanded) {
+                      newSet.delete(eventId)
+                    } else {
+                      newSet.add(eventId)
+                    }
+                    return newSet
+                  })
+                }}
+              />
+            )
+          }
+          return content
+        },
+      }
+    }
+  })
   let initColumns = [...staticColumns, ...tableColumns, ...lastColumns].filter(Boolean) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
     ;(async () => {

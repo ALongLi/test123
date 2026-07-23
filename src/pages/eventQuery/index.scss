@@ -54,6 +54,18 @@
     }
   }
 
+  .attribute_filter_bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .attribute_content {
+    display: flex;
+    align-items: flex-start;
+  }
+
   .feature_list_container {
     flex: 1;
     max-width: calc(100% - 300px);

@@ -1,5 +1,5 @@
 import ProForm, { ProFormList, ProFormSelect, ProFormText, ProFormDependency } from '@ant-design/pro-form'
-import { Col, Form, Input, Row, Tooltip } from 'antd'
+import { Col, Row, Tooltip } from 'antd'
 import React, { useRef } from 'react'
 
 import { getIndexFieldsByEpNo } from '@/services/aggregate'
@@ -55,9 +55,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
         try {
           const { body } = await getIndexFieldsByEpNo(epNo)
           const data =
-            body?.map(({ value }) => ({
+            body?.map(({ key, value }) => ({
               label: value,
-              value,
+              value: key,
             })) || []
           epNoFieldListMapRef.current.set(epNo, data)
         } catch (error) {
@@ -83,9 +83,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
     }
     const { body } = await getIndexFieldsByEpNo(value)
     const data =
-      body?.map(({ value: v }) => ({
-        label: v,
-        value: v,
+      body?.map(({ key, value }) => ({
+        label: value,
+        value: key,
       })) || []
 
     epNoFieldListMapRef.current.set(value, data)
@@ -197,9 +197,15 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
                                   )
                                 }}
                               </ProFormDependency>
-                              <Form.Item name="queryKey" hidden>
-                                <Input type="hidden" />
-                              </Form.Item>
+                              <ProFormText
+                                name="queryKey"
+                                fieldProps={{
+                                  hidden:true
+                                }
+                                }
+                                hidden // 隐藏表单项（不显示）
+                                noStyle // 不渲染额外的样式容器
+                              />
                             </Col>
                           </Row>
                         </Col>
@@ -274,7 +280,11 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
                                   <ProFormText {...customLayout} name="rhs" label="过滤值" />
                                   <ProFormText
                                     hidden
-                                    {...customLayout}
+                                    fieldProps={{
+                                      hidden:true
+                                    }}
+                                    // {...customLayout}
+                                    noStyle
                                     name="op"
                                     label="操作"
                                     defaultValue="="

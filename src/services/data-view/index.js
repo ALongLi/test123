@@ -51,6 +51,24 @@ export function getDetail(param) {
   })
 }
 
+// 视图入参规则 AI 建议
+export function viewParamAiSuggestion(param) {
+  return post({
+    url: 'view/viewParamAiSuggestion',
+    param,
+    showMsg: true,
+  })
+}
+
+// 视图入参白名单审批
+export function viewWhitelistApproval(param) {
+  return post({
+    url: 'view/viewWhitelistApproval',
+    param,
+    showMsg: true,
+  })
+}
+
 //视图数据类型枚举
 export async function viewDataType(param) {
   const result = await get({ url: 'common/viewDvParamDataType' })
