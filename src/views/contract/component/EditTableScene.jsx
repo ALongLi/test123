@@ -1,9 +1,13 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, message, Tag, Tooltip, AutoComplete } from 'antd'
+import { Form, Button, message, Tag, Tooltip, AutoComplete, Modal, Checkbox } from 'antd'
 import { PlusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
 import { debounce } from 'lodash-es'
-import { getDetail } from '@/services/business-contract/bizScene'
+import {
+  autoMarkFieldsPendingOffline,
+  getDetail,
+  pendingOfflineMark,
+} from '@/services/business-contract/bizScene'
 import { queryFieldListBySameLevel } from '@/services/business-contract'
 // import { contractType } from './config' // Unused
 import { queryList } from '@/services/business-contract/validator-configuration'
@@ -20,6 +24,9 @@ function Index(props) {
     value,
     onChange,
     epNo,
+    form: contractForm,
+    onRefreshFields,
+    persistedDataSource = [],
   } = props
 
   const [dataSource, setDataSource] = useState(value)
@@ -122,6 +129,16 @@ function Index(props) {
       return null
     }
     return traverse(data, null)
+  }
+
+  // 从父组件传入的数据库数据中查找当前行，避免编辑态数据影响待下线入口的显示
+  const findPersistedNode = (nodes, targetId) => {
+    for (const node of nodes || []) {
+      if (node.id === targetId) return node
+      const matchedNode = findPersistedNode(node.children, targetId)
+      if (matchedNode) return matchedNode
+    }
+    return undefined
   }
 
   function collectChildKeys(node, keys) {
@@ -227,7 +244,7 @@ function Index(props) {
                 type: merged.type,
                 required: merged.required,
                 desc: merged.desc,
-                path:merged.path,
+                path: merged.path,
                 remark: merged.remark,
                 validate: merged.validate,
                 validatorConfigList: merged.validatorConfigList,
@@ -343,6 +360,50 @@ function Index(props) {
       setExpandedRowKeys([dataSource[0].id])
     }
   }, [dataSource, hasUserInteracted, expandedRowKeys])
+
+  const handlePendingOfflineChange = async (record, checked) => {
+    const currentRow = {
+      ...record,
+      ...formRef.current?.getRowData?.(record.id),
+    }
+    const configNo = contractForm?.getFieldValue('configNo')
+    const res = await pendingOfflineMark({
+      configNo,
+      paths: [currentRow?.path],
+      pendingOffline: checked,
+    })
+
+    if (res?.code !== '0') {
+      message.error(res?.message || (checked ? '设置待下线失败' : '取消待下线失败'))
+      return
+    }
+
+    const updateDataSource = (data) =>
+      data.map((item) => {
+        if (item.id === record.id) {
+          return {
+            ...item,
+            pendingOffline: checked,
+          }
+        }
+        if (item.children) {
+          return {
+            ...item,
+            children: updateDataSource(item.children),
+          }
+        }
+        return item
+      })
+
+    const newDataSource = updateDataSource(dataSource)
+    setDataSource(newDataSource)
+    onChange(newDataSource)
+    formRef.current?.setRowData?.(record.id, {
+      pendingOffline: checked,
+    })
+    await onRefreshFields?.()
+    message.success(res?.message || (checked ? '设置待下线成功' : '取消待下线成功'))
+  }
 
   const columns = [
     {
@@ -514,7 +575,7 @@ function Index(props) {
         // 在编辑模式下，希望 ValidatorInput 能够响应表单值的实时变化
         // 因为 EditableProTable 的 record 属性在编辑期间是静态的快照
         // 使用 Form.Item noStyle shouldUpdate 来订阅表单值的变化
-          const parentNode = findParentNode(dataSource, record.id)
+        const parentNode = findParentNode(dataSource, record.id)
         // const targetPath = computePath(parent, trimmed)
         return (
           <Form.Item
@@ -524,7 +585,9 @@ function Index(props) {
               const currRow = curr[record.id] || {}
               return (
                 prevRow.validate !== currRow.validate ||
-                prevRow.validatorConfigList !== currRow.validatorConfigList
+                prevRow.validatorConfigList !== currRow.validatorConfigList ||
+                prevRow.required !== currRow.required ||
+                prevRow.pendingOffline !== currRow.pendingOffline
               )
             }}>
             {(form) => {
@@ -536,6 +599,14 @@ function Index(props) {
                 rowValues.validatorConfigList !== undefined
                   ? rowValues.validatorConfigList
                   : record.validatorConfigList || []
+              const rowPendingOffline =
+                rowValues.pendingOffline !== undefined
+                  ? rowValues.pendingOffline
+                  : record.pendingOffline
+              const persistedRow = findPersistedNode(persistedDataSource, record.id)
+              const persistedConfigList = Array.isArray(persistedRow?.validatorConfigList)
+                ? persistedRow.validatorConfigList
+                : []
 
               // 数据格式化
               validateList = Array.isArray(validateList)
@@ -549,45 +620,57 @@ function Index(props) {
               })
 
               return (
-                <ValidatorInput
-                  value={validateList}
-                  validatorConfigList={configList}
-                  validatorList={enumVal.list?.data || []}
-                  onChange={(newValidate, newConfigList) => {
-                    // 1. Update DataSource (React State)
-                    const updateDataSource = (data) => {
-                      return data.map((item) => {
-                        if (item.id === record.id) {
-                          return {
-                            ...item,
-                            validate: newValidate,
-                            validatorConfigList: newConfigList,
+                <div>
+                  <ValidatorInput
+                    value={validateList}
+                    validatorConfigList={configList}
+                    validatorList={enumVal.list?.data || []}
+                    onChange={(newValidate, newConfigList) => {
+                      // 1. Update DataSource (React State)
+                      const updateDataSource = (data) => {
+                        return data.map((item) => {
+                          if (item.id === record.id) {
+                            return {
+                              ...item,
+                              validate: newValidate,
+                              validatorConfigList: newConfigList,
+                            }
                           }
-                        }
-                        if (item.children) {
-                          return {
-                            ...item,
-                            children: updateDataSource(item.children),
+                          if (item.children) {
+                            return {
+                              ...item,
+                              children: updateDataSource(item.children),
+                            }
                           }
-                        }
-                        return item
+                          return item
+                        })
+                      }
+
+                      const newDataSource = updateDataSource(dataSource)
+                      setDataSource(newDataSource)
+                      onChange(newDataSource)
+
+                      // 2. Update Form (ProTable Internal State)
+                      formRef.current?.setRowData?.(record.id, {
+                        validate: newValidate,
+                        validatorConfigList: newConfigList,
                       })
-                    }
-
-                    const newDataSource = updateDataSource(dataSource)
-                    setDataSource(newDataSource)
-                    onChange(newDataSource)
-
-                    // 2. Update Form (ProTable Internal State)
-                    formRef.current?.setRowData?.(record.id, {
-                      validate: newValidate,
-                      validatorConfigList: newConfigList,
-                    })
-                  }}
-                  parentPath={parentNode?.path}
-                  epNo={epNo}
-                  validateType={validateType}
-                />
+                    }}
+                    pendingOffline={!!rowPendingOffline}
+                    parentPath={parentNode?.path}
+                    epNo={epNo}
+                    validateType={validateType}
+                  />
+                  {persistedRow?.required === false && persistedConfigList.length === 0 && (
+                    <Checkbox
+                      style={!rowPendingOffline ? { marginTop: 12 } : undefined}
+                      checked={!!rowPendingOffline}
+                      onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
+                      onClick={(e) => e.stopPropagation()}>
+                      待下线
+                    </Checkbox>
+                  )}
+                </div>
               )
             }}
           </Form.Item>
@@ -604,16 +687,31 @@ function Index(props) {
           if (typeof item === 'string') return { id: generateUUID(), configNo: item }
           return item.id ? item : { ...item, id: generateUUID() }
         })
+        const persistedRow = findPersistedNode(persistedDataSource, record.id)
+        const persistedConfigList = Array.isArray(persistedRow?.validatorConfigList)
+          ? persistedRow.validatorConfigList
+          : []
 
         return (
-          <ValidatorInput
-            value={validateList}
-            validatorConfigList={record.validatorConfigList || []}
-            validatorList={enumVal.list?.data || []}
-            readOnly={true}
-            epNo={epNo}
-            validateType={validateType}
-          />
+          <div>
+            <ValidatorInput
+              value={validateList}
+              validatorConfigList={record.validatorConfigList || []}
+              validatorList={enumVal.list?.data || []}
+              readOnly={true}
+              pendingOffline={!!record.pendingOffline}
+              epNo={epNo}
+              validateType={validateType}
+            />
+            {persistedRow?.required === false && persistedConfigList.length === 0 && (
+              <Checkbox
+                checked={!!record.pendingOffline}
+                onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
+                onClick={(e) => e.stopPropagation()}>
+                待下线
+              </Checkbox>
+            )}
+          </div>
         )
       },
     },
@@ -796,6 +894,31 @@ function Index(props) {
         value={dataSource}
         onChange={setDataSource}
         toolBarRender={() => [
+          type !== 'view' && (<Button
+            type="primary"
+            size="middle"
+            onClick={() => {
+              Modal.confirm({
+                title: '批量添加为待下线',
+                content: '确认后将针对无校验器的非必填字段标记为待下线',
+                okText: '确认',
+                cancelText: '取消',
+                onOk: async () => {
+                  const configNo = contractForm?.getFieldValue('configNo')
+
+                  const res = await autoMarkFieldsPendingOffline({ configNo })
+                  if (res?.code !== '0') {
+                    const errorMessage = res?.message || '批量添加为待下线失败'
+                    message.error(errorMessage)
+                    return Promise.reject(new Error(errorMessage))
+                  }
+                  await onRefreshFields?.()
+                  message.success(res?.message)
+                },
+              })
+            }}>
+            批量添加为待下线
+          </Button>),
           <Button.Group key="expand-buttons">
             <Button
               type="default"
@@ -880,7 +1003,7 @@ function Index(props) {
               return data.map((item) => {
                 const isCurrentRecord = item.id === editableKey
 
-        
+
 
                 if (isCurrentRecord) {
                   // 仅更新用户修改的字段；字段自动填充交由 queryFieldList 的防抖回调处理

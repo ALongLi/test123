@@ -84,14 +84,17 @@ const columnsNSE = [
   {
     title: '名称',
     dataIndex: 'ruleNo',
+    width: 200,
   },
   {
     title: '类型',
     dataIndex: 'ruleCartTypeDesc',
+    width: 140,
   },
   {
     title: '版本号',
     dataIndex: 'ruleVersion',
+    width: 150,
   },
   {
     title: '接入点',
@@ -107,6 +110,7 @@ const columnsNSE = [
   {
     title: '风险域',
     dataIndex: 'riskDomain',
+    width: 300,
     hideInTable: isTeant,
   },
   // {
@@ -125,10 +129,12 @@ const columnsNSE = [
   {
     title: '操作人',
     dataIndex: 'createUserName',
+    width: 120,
   },
   {
     title: '操作时间',
     dataIndex: 'createAt',
+    width: 170,
   },
   {
     title: '操作',
