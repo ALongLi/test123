@@ -212,6 +212,7 @@ const Details = (props) => {
                         validateType="REQUEST"
                         query={query}
                         epNo={details.epNo}
+                        form={form}
                         type={'view'}
                       />
                     </FormItem>
@@ -228,6 +229,7 @@ const Details = (props) => {
                         validateType="RESPONSE"
                         query={query}
                         epNo={details.epNo}
+                        form={form}
                         type={'view'}
                       />
                     </FormItem>
