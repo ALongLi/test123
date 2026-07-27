@@ -26,6 +26,7 @@ function Index(props) {
     epNo,
     form: contractForm,
     onRefreshFields,
+    onSaveBeforeRefresh,
   } = props
 
   const [dataSource, setDataSource] = useState(value)
@@ -355,6 +356,7 @@ function Index(props) {
       ...formRef.current?.getRowData?.(record.id),
     }
     const configNo = contractForm?.getFieldValue('configNo')
+    await onSaveBeforeRefresh()
     const res = await pendingOfflineMark({
       configNo,
       paths: [currentRow?.path],
@@ -889,6 +891,8 @@ function Index(props) {
                 cancelText: '取消',
                 onOk: async () => {
                   const configNo = contractForm?.getFieldValue('configNo')
+
+                  await onSaveBeforeRefresh?.(false)
 
                   const res = await autoMarkFieldsPendingOffline({ configNo })
                   if (res?.code !== '0') {

@@ -289,6 +289,53 @@ const Details = (props) => {
     await doSaveWithSimilarCheck(param)
   }
 
+  const saveBeforeRefreshFields = async () => {
+    const values = form.getFieldsValue()
+    const uwRows = values.unauthorizedCondition || []
+    const unauthorizedConditionPayload = []
+    for (let i = 0; i < uwRows.length; i++) {
+      const refObj = unauthorizedAndOrRefs.current[i]
+      const andOrData = await refObj?.current?.getData?.()
+      if (andOrData?.code === '-1') {
+        const errorMessage = `越权规则第 ${i + 1} 条：${
+          andOrData?.message?.join('\n\r') || '校验失败'
+        }`
+        message.error(errorMessage)
+        throw new Error(errorMessage)
+      }
+      unauthorizedConditionPayload.push({
+        desc: uwRows[i]?.desc ?? '',
+        unauthorizedCondition: andOrData?.graphJSON ?? uwRows[i]?.unauthorizedCondition ?? '',
+      })
+    }
+
+    const processedRequestFields = processOutputValidators(values?.requestFields || [])
+    const processedResultFields = processOutputValidators(values?.resultFields || [])
+    const param = {
+      epNo: values.epNo,
+      path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
+      configNo: values.configNo,
+      desc: values.desc,
+      richTextDesc: values.richTextDesc,
+      condition: convertExpressionToStr(values.condition),
+      requestFields: loopConvertField(processedRequestFields),
+      resultFields: loopConvertField(processedResultFields),
+      unauthorizedCondition: unauthorizedConditionPayload,
+      decisionConsistencyConfigs: values.decisionConsistencyConfigs,
+      exceptionRequestAlertConfig: values.exceptionRequestAlertConfig,
+    }
+    if (type == 'edit') {
+      param.id = details.id
+    }
+
+    const result = await save(param)
+    if (result?.code !== '0') {
+      const errorMessage = result?.message || '保存失败'
+      message.error(errorMessage)
+      throw new Error(errorMessage)
+    }
+  }
+
   // 收集标记为 manualInput 的字段（后端未命中的新增字段）
   const collectNewFields = (fields, parentPath = '') => {
     const result = []
@@ -841,6 +888,7 @@ const Details = (props) => {
                         epNo={currentEpNo}
                         form={form}
                         onRefreshFields={refreshFieldTables}
+                        onSaveBeforeRefresh={saveBeforeRefreshFields}
                       />
                     </FormItem>
                   </div>
@@ -860,6 +908,7 @@ const Details = (props) => {
                         epNo={currentEpNo}
                         form={form}
                         onRefreshFields={refreshFieldTables}
+                        onSaveBeforeRefresh={saveBeforeRefreshFields}
                       />
                     </FormItem>
                   </div>
