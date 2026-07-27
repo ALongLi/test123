@@ -26,11 +26,14 @@ import {
 } from 'antd'
 import { debounce } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
+import { useAsyncEffect } from 'ahooks'
 import { connect } from 'react-redux'
+import { getOperators } from '@/services/graph'
 import BatchInputModal from '../Modal/BatchInputModal'
 import BatchInputValues from '../Modal/BatchInputValues'
 import TestModal from '../Modal/TestModal'
 import UniformModal from '../Modal/UniformModal'
+import UniformRuleConfig, { getDefaultEndNode } from './UniformRuleConfig'
 import styles from './index.module.scss'
 const { Panel } = Collapse
 
@@ -66,11 +69,27 @@ const Details = (props) => {
   const [batchInputsModalVisible, setBatchInputsModalVisible] = useState(false)
   const [testModalVisible, setTestModalVisible] = useState(false)
   // 归一化参数
-  const [uniformFileId, setUniformFileId] = useState(props.details?.uniformFileId || '')
-  const [uniformFileName, setUniformFileName] = useState(props.details?.uniformFileName || '')
   const [targetUniformParam, setTargetUniformParam] = useState('')
   const [targetUniformParamType, setTargetUniformParamType] = useState('')
   const [isUniformModalOpen, setUniformModalOpen] = useState(false)
+  // 归一化条件树运算符 & 左值所属决策流（模型无流，留空由后端返回通用特征/属性树）
+  const [uniformOperResult, setUniformOperResult] = useState()
+  const masterFlowNo = ''
+  useAsyncEffect(async () => {
+    if (!uniformOperResult) {
+      const res = await getOperators()
+      setUniformOperResult(res)
+    }
+  }, [])
+  // default 块的 endNode，供入/出参「归一化」链接与映射弹窗使用
+  const getDefaultUniformFile = (detail) => {
+    const endNode = getDefaultEndNode(detail?.uniformFlow)
+    return {
+      fileId: endNode?.uniformFileId || detail?.uniformFileId || '',
+      fileName: endNode?.uniformFileName || detail?.uniformFileName || '',
+    }
+  }
+  const [defaultUniformFile, setDefaultUniformFile] = useState(() => getDefaultUniformFile(props.details))
   const uploadProps = {
     name: 'file',
     action: getNSEFetchUrl('model/parseAndCheckPmml'),
@@ -151,66 +170,6 @@ const Details = (props) => {
       }
     },
   }
-  const uploadUniformProps = {
-    name: 'uniformFile',
-    action: getNSEFetchUrl('model-uniform-file/parse'),
-    title: '添加文件',
-    label: '归一化文件',
-    accept: '.json',
-    fieldProps: {
-      maxCount: 1,
-      withCredentials: true,
-      listType: 'text',
-      onDownload: (uniformFile) => {
-        return downloadNSEFFileWithUrl(
-          `model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFileName}`,
-          uniformFile
-        )
-      },
-      showUploadList: {
-        showDownloadIcon: true,
-      },
-      headers: {
-        ...window.cusReqHeads,
-      },
-    },
-    labelCol: {
-      span: 2,
-    },
-    wrapperCol: {
-      span: 8,
-    },
-    onChange(info) {
-      if (info.file.status === 'done') {
-        const res = info.file.response
-        if (res.code === '0' && res.success) {
-          info.file.fileId = res?.body?.fileId
-          info.file.fileName = res?.body?.fileName
-          formRef.current.setFieldsValue({
-            uniformFileId: res?.body?.fileId,
-            uniformFileName: res?.body?.fileName,
-          })
-          setUniformFileId(res?.body?.fileId)
-          setUniformFileName(res?.body?.fileName)
-        } else {
-          info.file.status = 'error'
-          notification['error']({
-            message: '上传失败!!!',
-            description: res?.message,
-            duration: 5,
-            key: 'error',
-          })
-        }
-      } else if (info.file.status === 'removed') {
-        formRef.current.setFieldsValue({
-          uniformFileId: '',
-          uniformFileName: '',
-        })
-        setUniformFileId('')
-        setUniformFileName('')
-      }
-    },
-  }
   useEffect(() => {
     if (details && details.modelName) {
       details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
@@ -256,6 +215,22 @@ const Details = (props) => {
       input.valueType = input.valueSelect[0]
       input.value = input.valueSelect[1]
     })
+    // uniformFlow 的 expressionJson 在 form 里是对象（AndOrConfig 读写），提交前转为 JSON 字符串；同时剔除前端上传组件的 uniformFile 字段（后端不需要）
+    // 递归处理所有层级的 expressionJson 和 ruleNode
+    const stringifyExpressionJson = (items) => {
+      if (!Array.isArray(items)) return items
+      return items.map(({ uniformFile, ruleNode, expressionJson, ...item }) => ({
+        ...item,
+        expressionJson:
+          expressionJson && typeof expressionJson !== 'string'
+            ? JSON.stringify(expressionJson)
+            : expressionJson || '',
+        ruleNode: ruleNode ? stringifyExpressionJson(ruleNode) : [],
+      }))
+    }
+    if (Array.isArray(values?.uniformFlow)) {
+      values.uniformFlow = stringifyExpressionJson(values.uniformFlow)
+    }
     // try {
     //   const canSave = await draftPreCheck('MODEL', values.modelName)
     //   if (canSave) {
@@ -412,23 +387,15 @@ const Details = (props) => {
             {...uploadProps}
             rules={[{ required: true, message: '请上传文件' }]}
           />
-          <ProFormUploadButton {...uploadUniformProps} />
-          <ProFormText
-            width="md"
-            label="归一化模板"
-            disabled={true}
-            value={
-              <a href={'/static/入出参归一化模板.json'} download>
-                下载
-              </a>
-            }
-            readonly
-          />
           <ProFormText hidden={true} name="fileId" />
           <ProFormText hidden={true} name="fileName" />
           <ProFormText hidden={true} name="fileVersion" />
-          <ProFormText hidden={true} name="uniformFileId" />
-          <ProFormText hidden={true} name="uniformFileName" />
+          <UniformRuleConfig
+            masterFlowNo={masterFlowNo}
+            operResult={uniformOperResult}
+            mode="edit"
+            onUniformFileChange={setDefaultUniformFile}
+          />
         </Card>
         <Card
           title="配置信息"
@@ -614,7 +581,7 @@ const Details = (props) => {
                                 <QuestionCircleOutlined />
                               </Tooltip>
                             )}
-                            {uniformFileId ? (
+                            {defaultUniformFile?.fileId ? (
                               <a
                                 style={{ position: 'relative', top: '-2px', left: '10px' }}
                                 onClick={() =>
@@ -703,7 +670,7 @@ const Details = (props) => {
                               }}>
                               <DeleteTwoTone />
                             </a>
-                            {uniformFileId ? (
+                            {defaultUniformFile?.fileId ? (
                               <a
                                 style={{ position: 'relative', top: '-2px', left: '10px' }}
                                 onClick={() =>
@@ -765,8 +732,8 @@ const Details = (props) => {
         isUniformModalOpen={isUniformModalOpen}
         setUniformModalOpen={setUniformModalOpen}
         params={{
-          fileId: uniformFileId,
-          fileName: uniformFileName,
+          fileId: defaultUniformFile?.fileId,
+          fileName: defaultUniformFile?.fileName,
           name: targetUniformParam,
           type: targetUniformParamType,
         }}
