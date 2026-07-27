@@ -646,7 +646,7 @@ function Index(props) {
                     epNo={epNo}
                     validateType={validateType}
                   />
-                  {rowRequired === false && configList.length === 0 && (
+                  {type !== 'view' && rowRequired === false && configList.length === 0 && (
                     <Checkbox
                       style={!rowPendingOffline ? { marginTop: 12 } : undefined}
                       checked={!!rowPendingOffline}
@@ -687,7 +687,7 @@ function Index(props) {
               epNo={epNo}
               validateType={validateType}
             />
-            {record.required === false && configList.length === 0 && (
+            {type !== 'view' && record.required === false && configList.length === 0 && (
               <Checkbox
                 checked={!!record.pendingOffline}
                 onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
