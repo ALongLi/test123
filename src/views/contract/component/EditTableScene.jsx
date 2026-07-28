@@ -27,9 +27,13 @@ function Index(props) {
     form: contractForm,
     onRefreshFields,
     onSaveBeforeRefresh,
+    showBatchPendingOffline = false,
   } = props
 
   const [dataSource, setDataSource] = useState(value)
+  useEffect(() => {
+    setDataSource(value || [])
+  }, [value])
   // 用 ref 始终保存最新的 dataSource，供闭包内读取
   const dataSourceRef = useRef(dataSource)
   useEffect(() => {
@@ -356,7 +360,6 @@ function Index(props) {
       ...formRef.current?.getRowData?.(record.id),
     }
     const configNo = contractForm?.getFieldValue('configNo')
-    await onSaveBeforeRefresh()
     const res = await pendingOfflineMark({
       configNo,
       paths: [currentRow?.path],
@@ -648,15 +651,15 @@ function Index(props) {
                     epNo={epNo}
                     validateType={validateType}
                   />
-                  {type !== 'view' && rowRequired === false && configList.length === 0 && (
-                    <Checkbox
-                      style={!rowPendingOffline ? { marginTop: 12 } : undefined}
-                      checked={!!rowPendingOffline}
-                      onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
-                      onClick={(e) => e.stopPropagation()}>
-                      待下线
-                    </Checkbox>
-                  )}
+                   {type !== 'view' && rowRequired === false && configList.length === 0 && (
+                      <Checkbox
+                        style={!rowPendingOffline ? {marginTop: 12} : undefined}
+                        checked={!!rowPendingOffline}
+                        onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
+                        onClick={(e) => e.stopPropagation()}>
+                        待下线
+                      </Checkbox>
+                    )}
                 </div>
               )
             }}
@@ -689,14 +692,16 @@ function Index(props) {
               epNo={epNo}
               validateType={validateType}
             />
-            {type !== 'view' && record.required === false && configList.length === 0 && (
+            {(type !== 'view' || showBatchPendingOffline) &&
+              record.required === false &&
+              configList.length === 0 && (
               <Checkbox
                 checked={!!record.pendingOffline}
                 onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
                 onClick={(e) => e.stopPropagation()}>
                 待下线
               </Checkbox>
-            )}
+              )}
           </div>
         )
       },
@@ -880,7 +885,7 @@ function Index(props) {
         value={dataSource}
         onChange={setDataSource}
         toolBarRender={() => [
-          type !== 'view' && (<Button
+          type === 'view' &&  showBatchPendingOffline && (<Button
             type="primary"
             size="middle"
             onClick={() => {
@@ -891,8 +896,6 @@ function Index(props) {
                 cancelText: '取消',
                 onOk: async () => {
                   const configNo = contractForm?.getFieldValue('configNo')
-
-                  await onSaveBeforeRefresh?.(false)
 
                   const res = await autoMarkFieldsPendingOffline({ configNo })
                   if (res?.code !== '0') {

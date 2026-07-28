@@ -1,6 +1,7 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
 import MyEditor from '@/components/MyEditor'
 import NewAndOr from '@/components/NewAndOr'
+import { getDetail } from '@/services/business-contract/bizScene'
 import { generateNoPrefix, generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { convertStrToExpression } from '@/utils/expression'
@@ -122,6 +123,27 @@ const Details = (props) => {
     setIsTestModalOpen(true)
   }
 
+  // 调取后端detail接口，获取“批量添加为待下线”操作后的数据
+  const refreshFieldTables = async () => {
+    const res = await getDetail({
+      configNo: details.configNo || query.ruleNo,
+      version: '',
+    })
+    if (res?.code !== '0') return
+
+    const requestFields = loopDataSource(processInputValidators(res.body?.requestFields || []))
+    const resultFields = loopDataSource(processInputValidators(res.body?.resultFields || []))
+    setDetail((prev) => ({
+      ...prev,
+      requestFields,
+      resultFields,
+    }))
+    form.setFieldsValue({
+      requestFields,
+      resultFields,
+    })
+  }
+
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -214,6 +236,10 @@ const Details = (props) => {
                         epNo={details.epNo}
                         form={form}
                         type={'view'}
+                        showBatchPendingOffline={
+                          !query?.ruleVersion && isCanOption(roles, ['B00000274'])
+                        }
+                        onRefreshFields={refreshFieldTables}
                       />
                     </FormItem>
                   </div>
@@ -231,6 +257,10 @@ const Details = (props) => {
                         epNo={details.epNo}
                         form={form}
                         type={'view'}
+                        showBatchPendingOffline={
+                          !query?.ruleVersion && isCanOption(roles, ['B00000274'])
+                        }
+                        onRefreshFields={refreshFieldTables}
                       />
                     </FormItem>
                   </div>

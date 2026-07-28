@@ -186,33 +186,6 @@ const Details = (props) => {
   const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
   const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
 
-  const refreshFieldTables = async () => {
-    const configNo = form.getFieldValue('configNo') || ruleNo
-    const res = await getDetail({
-      configNo,
-      version: ruleVersion,
-    })
-    if (res?.code !== '0') {
-      message.error(res?.message || '刷新字段数据失败')
-      return
-    }
-
-    const requestFields = loopDataSource(processInputValidators(res.body?.requestFields || []))
-    const resultFields = loopDataSource(processInputValidators(res.body?.resultFields || []))
-    const refreshedDetails = {
-      ...res.body,
-      condition: res.body?.condition ? convertStrToExpression(res.body.condition) : {},
-      requestFields,
-      resultFields,
-    }
-
-    setDetail(refreshedDetails)
-    setEpNo(res.body?.epNo || '')
-    form.setFieldsValue({ requestFields, resultFields })
-    inputTableRef.current?.update(requestFields, [], [])
-    outputTableRef.current?.update(resultFields, [], [])
-  }
-
   useEffect(() => {
     if (!details.epNo) {
       return
@@ -287,53 +260,6 @@ const Details = (props) => {
     }
     // 保存前调用 suggestReuseField 检查相似字段
     await doSaveWithSimilarCheck(param)
-  }
-
-  const saveBeforeRefreshFields = async () => {
-    const values = form.getFieldsValue()
-    const uwRows = values.unauthorizedCondition || []
-    const unauthorizedConditionPayload = []
-    for (let i = 0; i < uwRows.length; i++) {
-      const refObj = unauthorizedAndOrRefs.current[i]
-      const andOrData = await refObj?.current?.getData?.()
-      if (andOrData?.code === '-1') {
-        const errorMessage = `越权规则第 ${i + 1} 条：${
-          andOrData?.message?.join('\n\r') || '校验失败'
-        }`
-        message.error(errorMessage)
-        throw new Error(errorMessage)
-      }
-      unauthorizedConditionPayload.push({
-        desc: uwRows[i]?.desc ?? '',
-        unauthorizedCondition: andOrData?.graphJSON ?? uwRows[i]?.unauthorizedCondition ?? '',
-      })
-    }
-
-    const processedRequestFields = processOutputValidators(values?.requestFields || [])
-    const processedResultFields = processOutputValidators(values?.resultFields || [])
-    const param = {
-      epNo: values.epNo,
-      path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
-      configNo: values.configNo,
-      desc: values.desc,
-      richTextDesc: values.richTextDesc,
-      condition: convertExpressionToStr(values.condition),
-      requestFields: loopConvertField(processedRequestFields),
-      resultFields: loopConvertField(processedResultFields),
-      unauthorizedCondition: unauthorizedConditionPayload,
-      decisionConsistencyConfigs: values.decisionConsistencyConfigs,
-      exceptionRequestAlertConfig: values.exceptionRequestAlertConfig,
-    }
-    if (type == 'edit') {
-      param.id = details.id
-    }
-
-    const result = await save(param)
-    if (result?.code !== '0') {
-      const errorMessage = result?.message || '保存失败'
-      message.error(errorMessage)
-      throw new Error(errorMessage)
-    }
   }
 
   // 收集标记为 manualInput 的字段（后端未命中的新增字段）
@@ -887,8 +813,6 @@ const Details = (props) => {
                         query={query}
                         epNo={currentEpNo}
                         form={form}
-                        onRefreshFields={refreshFieldTables}
-                        onSaveBeforeRefresh={saveBeforeRefreshFields}
                       />
                     </FormItem>
                   </div>
@@ -907,8 +831,6 @@ const Details = (props) => {
                         query={query}
                         epNo={currentEpNo}
                         form={form}
-                        onRefreshFields={refreshFieldTables}
-                        onSaveBeforeRefresh={saveBeforeRefreshFields}
                       />
                     </FormItem>
                   </div>
