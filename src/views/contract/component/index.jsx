@@ -4,6 +4,7 @@ import History from './history'
 import TestModal from './TestModal'
 import Alert from './Alert'
 import Comparison from './Comparison'
+import ContractAddAiModal from './ContractAddAi'
 
 export {
     EditTableBus,
@@ -11,5 +12,6 @@ export {
     History,
     TestModal,
     Alert,
-    Comparison
+    Comparison,
+    ContractAddAiModal
 }

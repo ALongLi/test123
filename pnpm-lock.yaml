@@ -50,6 +50,9 @@ importers:
       '@ctrip/nfes-util':
         specifier: ^3.1.7
         version: 3.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+      '@ctrip/web-core':
+        specifier: 2.1.7
+        version: 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       '@dnd-kit/core':
         specifier: ^6.1.0
         version: 6.3.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -1267,6 +1270,11 @@ packages:
   '@ctrip/ares-agent@5.8.10':
     resolution: {integrity: sha512-XhsnDSCxCAezHErmIJhRazjq0WsqUon3dx0UU5R4QPIR8qUM3Z1kP1cnVfgUt/QpMbPHwtvkR8zDqstWlu4QHQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/ares-agent/-/@ctrip/ares-agent-5.8.10.tgz}
     engines: {node: '>=14.16.0'}
+    deprecated: |-
+      因@ctrip/ares-agent不支持多版本共存，将于 6 月 3 日起，在 Node 镜像构建环节拦截 5.x 版本。
+      请提前完成适配处理（6.x完全兼容5.x）：
+      1. 将项目内 v5.x 版本组件升级至 v6.x；
+      2. 通过本地 override 强制锁定为 6.x 版本
 
   '@ctrip/ares-agent@6.3.9':
     resolution: {integrity: sha512-/oPUuJw9RmKjKOM4IW9SiCApzBFns74Z0ZWyj8OXxpBPsyXI7kcMCBFmUZGlg529UPTra2dit+Sg/ItrjM/yKg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/ares-agent/-/@ctrip/ares-agent-6.3.9.tgz}
@@ -1673,9 +1681,6 @@ packages:
   '@ctrip/node-vampire-pkglist@2.0.0':
     resolution: {integrity: sha512-3/3G6iv7VUbuild3QzrkhClvXnkJl5FRckrp+jJ/QmKc4EAqQNtbbwJJy+F/j5i5dRCV9UI5cvQ8uIJCyek6Sg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/node-vampire-pkglist/-/@ctrip/node-vampire-pkglist-2.0.0.tgz}
     hasBin: true
-
-  '@ctrip/node-vampire-pm2@1.0.0':
-    resolution: {integrity: sha512-kf9tyrTEoSn1CPf34v8S2MFhEB4Fw3PUfVAPQ/Rab1H0quCot0cOTEpu0/gdxsqudX1OC4/hftojRN+MxzMkxg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/node-vampire-pm2/download/@ctrip/node-vampire-pm2-1.0.0.tgz}
 
   '@ctrip/node-vampire-pm2@1.0.2':
     resolution: {integrity: sha512-4V0wSR3p2zwnmbKxXERFvfJSV1myfUvXDTy/ZNLe4AKqkHfh8MHNzfk5zmxWuhly1JcQkYfbtpdU6iQFCXV6Jw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/node-vampire-pm2/download/@ctrip/node-vampire-pm2-1.0.2.tgz}
@@ -10003,15 +10008,37 @@ snapshots:
       babel-preset-react: 6.24.1
       react: 16.14.0
 
-  '@ctrip/bbz-accounts-adapter@0.1.11':
+  '@ctrip/bbz-accounts-adapter@0.1.11(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
       '@ctrip/bbz-accounts-types': 1.1.8
       '@ctrip/nfes-util': 3.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+    transitivePeerDependencies:
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+      - bufferutil
+      - encoding
+      - react
+      - request
+      - rollup
+      - supports-color
+      - utf-8-validate
+      - webpack
 
-  '@ctrip/bbz-accounts-env@1.0.10':
+  '@ctrip/bbz-accounts-env@1.0.10(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
       '@ctrip/bbz-accounts-types': 1.1.8
       '@ctrip/nfes-util': 3.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+    transitivePeerDependencies:
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+      - bufferutil
+      - encoding
+      - react
+      - request
+      - rollup
+      - supports-color
+      - utf-8-validate
+      - webpack
 
   '@ctrip/bbz-accounts-log@1.0.20':
     dependencies:
@@ -10019,7 +10046,7 @@ snapshots:
 
   '@ctrip/bbz-accounts-loginsdk@1.0.5(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
-      '@ctrip/bbz-accounts-env': 1.0.10
+      '@ctrip/bbz-accounts-env': 1.0.10(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       '@ctrip/bbz-accounts-log': 1.0.20
       '@ctrip/bbz-accounts-service': 2.5.57
       '@ctrip/bbz-accounts-service-adapter-web': 2.5.58(@ctrip/bbz-accounts-service@2.5.57)(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
@@ -10038,7 +10065,7 @@ snapshots:
 
   '@ctrip/bbz-accounts-service-adapter-web@2.5.58(@ctrip/bbz-accounts-service@2.5.57)(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
-      '@ctrip/bbz-accounts-adapter': 0.1.11
+      '@ctrip/bbz-accounts-adapter': 0.1.11(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       '@ctrip/bbz-accounts-log': 1.0.20
       '@ctrip/bbz-accounts-service': 2.5.57
       '@ctrip/bbz-accounts-types': 1.1.8
@@ -10562,11 +10589,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@ctrip/node-vampire-pm2@1.0.0':
-    dependencies:
-      '@ctrip/node-vampire-lifecycle': 1.0.0
-      '@ctrip/node-vampire-util': 1.0.19
-
   '@ctrip/node-vampire-pm2@1.0.2':
     dependencies:
       '@ctrip/node-vampire-lifecycle': 1.0.0
@@ -10680,7 +10702,7 @@ snapshots:
       '@ctrip/node-vampire-http': 1.0.14
       '@ctrip/node-vampire-locker': 1.0.20
       '@ctrip/node-vampire-metric': 1.0.8
-      '@ctrip/node-vampire-pm2': 1.0.0
+      '@ctrip/node-vampire-pm2': 1.0.2
       '@ctrip/node-vampire-util': 1.0.19
       '@grpc/grpc-js': 1.8.22
       google-protobuf: 3.21.2
@@ -10768,7 +10790,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-abtest@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-abtest@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/node-vampire-abtest': 1.0.32(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
@@ -10779,7 +10801,6 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
-      - encoding
       - supports-color
       - utf-8-validate
 
@@ -10793,7 +10814,7 @@ snapshots:
       '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-foundation': 2.1.7
       '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-store': 2.1.7
+      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
@@ -10822,7 +10843,7 @@ snapshots:
       '@ctrip/ares-agent': 5.8.10
       '@ctrip/node-vampire-cat': 1.1.11
       '@ctrip/node-vampire-foundation-framework': 1.1.2
-      '@ctrip/trip-abtest': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-abtest': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
       '@ctrip/trip-blind-watermark': 2.1.7
       '@ctrip/trip-coffeebean': 2.1.7
       '@ctrip/trip-datachannel': 2.1.7
@@ -10841,13 +10862,6 @@ snapshots:
       - encoding
       - supports-color
       - utf-8-validate
-
-  '@ctrip/trip-cookie@2.1.7':
-    dependencies:
-      '@babel/runtime': 7.28.4
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7
 
   '@ctrip/trip-cookie@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
@@ -10891,7 +10905,7 @@ snapshots:
       '@babel/runtime': 7.28.4
       '@ctrip/node-vampire-foundation-framework': 1.1.2
       '@ctrip/trip-foundation': 2.1.7
-      acorn: 8.15.0
+      acorn: 8.16.0
       acorn-walk: 8.3.5
       caporal: 1.4.0
       dayjs: 1.11.19
@@ -10926,12 +10940,12 @@ snapshots:
       '@ctrip/node-vampire-standard-soa-client': 1.0.27
       '@ctrip/trip-aes': 2.1.7
       '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-cookie': 2.1.7
+      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-datachannel': 2.1.7
       '@ctrip/trip-foundation': 2.1.7
       '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-store': 2.1.7
-      '@ctrip/trip-util': 2.1.7
+      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       js-md5: 0.8.3
     transitivePeerDependencies:
       - '@emnapi/core'
@@ -10966,8 +10980,8 @@ snapshots:
       '@ctrip/nfes-weixin': 1.1.0
       '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-store': 2.1.7
-      '@ctrip/trip-util': 2.1.7
+      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -10991,7 +11005,7 @@ snapshots:
       '@babel/runtime': 7.28.4
       '@ctrip/trip-datachannel': 2.1.7
       '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-store': 2.1.7
+      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
@@ -11009,10 +11023,10 @@ snapshots:
       '@ctrip/shark-l10n': 4.2.9
       '@ctrip/shark-sdk': 5.8.2
       '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-cookie': 2.1.7
+      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-datachannel': 2.1.7
       '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7
+      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11043,12 +11057,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-store@2.1.7':
-    dependencies:
-      '@babel/runtime': 7.28.4
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7
-
   '@ctrip/trip-store@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
@@ -11067,7 +11075,7 @@ snapshots:
       '@babel/runtime': 7.28.4
       '@ctrip/node-vampire-foundation-framework': 1.1.2
       '@ctrip/node-vampire-hermes': 1.0.49(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-cookie': 2.1.7
+      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-foundation': 2.1.7
     transitivePeerDependencies:
       - '@emnapi/core'
@@ -11080,8 +11088,8 @@ snapshots:
       '@ctrip/trip-foundation': 2.1.7
       '@ctrip/trip-mconfig': 2.1.7
       '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-store': 2.1.7
-      '@ctrip/trip-util': 2.1.7
+      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11114,14 +11122,6 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@ctrip/trip-util@2.1.7':
-    dependencies:
-      '@babel/runtime': 7.28.4
-      '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-cookie': 2.1.7
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-
   '@ctrip/trip-util@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
@@ -11139,7 +11139,7 @@ snapshots:
 
   '@ctrip/web-core@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
-      '@ctrip/trip-abtest': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-abtest': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
       '@ctrip/trip-aes': 2.1.7
       '@ctrip/trip-asr': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@ctrip/trip-blind-watermark': 2.1.7
@@ -13144,7 +13144,7 @@ snapshots:
 
   acorn-walk@8.3.5:
     dependencies:
-      acorn: 8.15.0
+      acorn: 8.16.0
 
   acorn@8.15.0: {}
 
@@ -16274,7 +16274,7 @@ snapshots:
 
   mlly@1.8.0:
     dependencies:
-      acorn: 8.15.0
+      acorn: 8.16.0
       pathe: 2.0.3
       pkg-types: 1.3.1
       ufo: 1.6.1
@@ -18567,7 +18567,7 @@ snapshots:
   webpack-bundle-analyzer@4.10.2:
     dependencies:
       '@discoveryjs/json-ext': 0.5.7
-      acorn: 8.15.0
+      acorn: 8.16.0
       acorn-walk: 8.3.5
       commander: 7.2.0
       debounce: 1.2.1
