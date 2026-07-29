@@ -87,80 +87,97 @@ function UniformRuleConfig(props) {
     }
   }, [])
 
-  const getRowUploadProps = (action, isDefault) => ({
-    name: 'uniformFile',
-    action: getNSEFetchUrl('model-uniform-file/parse'),
-    title: '添加文件',
-    label: '',
-    accept: '.json',
-    fieldProps: {
-      maxCount: 1,
-      withCredentials: true,
-      listType: 'text',
-      disabled: mode !== 'edit',
-      onDownload: (file) => {
-        return downloadNSEFFileWithUrl(
-          `model-uniform-file/download?fileId=${file?.fileId}&fileName=${file?.name}`,
-          file
-        )
+  const getRowUploadProps = (action, isDefault, endNode) => {
+    // 根据 endNode 数据回显文件列表
+    const fileList = endNode?.uniformFileId
+      ? [
+          {
+            uid: '-1',
+            name: endNode.uniformFileName || '文件',
+            status: 'done',
+            fileId: endNode.uniformFileId,
+            fileName: endNode.uniformFileName,
+            fileVersion: endNode.uniformFileVersion,
+          },
+        ]
+      : []
+
+    return {
+      name: 'uniformFile',
+      action: getNSEFetchUrl('model-uniform-file/parse'),
+      title: '添加文件',
+      label: '',
+      accept: '.json',
+      fieldProps: {
+        maxCount: 1,
+        withCredentials: true,
+        listType: 'text',
+        disabled: mode !== 'edit',
+        defaultFileList: fileList,
+        onDownload: (file) => {
+          return downloadNSEFFileWithUrl(
+            `model-uniform-file/download?fileId=${file?.fileId || endNode?.uniformFileId}&fileName=${file?.name || endNode?.uniformFileName}`,
+            file
+          )
+        },
+        showUploadList: {
+          showDownloadIcon: true,
+          showRemoveIcon: mode === 'edit',
+        },
+        headers: {
+          ...window.cusReqHeads,
+        },
       },
-      showUploadList: {
-        showDownloadIcon: true,
-        showRemoveIcon: mode === 'edit',
-      },
-      headers: {
-        ...window.cusReqHeads,
-      },
-    },
-    labelCol: { span: 0 },
-    wrapperCol: { span: 24 },
-    onChange(info) {
-      if (info.file.status === 'done') {
-        const res = info.file.response
-        if (res.code === '0' && res.success) {
-          info.file.fileId = res?.body?.fileId
-          info.file.fileName = res?.body?.fileName
+      labelCol: { span: 0 },
+      wrapperCol: { span: 24 },
+      onChange(info) {
+        if (info.file.status === 'done') {
+          const res = info.file.response
+          if (res.code === '0' && res.success) {
+            info.file.fileId = res?.body?.fileId
+            info.file.fileName = res?.body?.fileName
+            action?.setCurrentRowData({
+              endNode: {
+                name: generateid(),
+                desc: '',
+                uniformFileId: res?.body?.fileId,
+                uniformFileName: res?.body?.fileName,
+                uniformFileVersion: res?.body?.fileVersion ?? 0,
+              },
+            })
+            if (isDefault) {
+              onUniformFileChange?.({
+                fileId: res?.body?.fileId,
+                fileName: res?.body?.fileName,
+                version: res?.body?.fileVersion,
+              })
+            }
+          } else {
+            info.file.status = 'error'
+            notification['error']({
+              message: '上传失败!!!',
+              description: res?.message,
+              duration: 5,
+              key: 'error',
+            })
+          }
+        } else if (info.file.status === 'removed') {
           action?.setCurrentRowData({
             endNode: {
-              name: generateid(),
+              name: '',
               desc: '',
-              uniformFileId: res?.body?.fileId,
-              uniformFileName: res?.body?.fileName,
-              uniformFileVersion: res?.body?.fileVersion ?? 0,
+              uniformFileId: '',
+              uniformFileName: '',
+              uniformFileVersion: 0,
             },
           })
           if (isDefault) {
-            onUniformFileChange?.({
-              fileId: res?.body?.fileId,
-              fileName: res?.body?.fileName,
-              version: res?.body?.fileVersion,
-            })
+            onUniformFileChange?.({ fileId: '', fileName: '', version: 0 })
           }
-        } else {
-          info.file.status = 'error'
-          notification['error']({
-            message: '上传失败!!!',
-            description: res?.message,
-            duration: 5,
-            key: 'error',
-          })
         }
-      } else if (info.file.status === 'removed') {
-        action?.setCurrentRowData({
-          endNode: {
-            name: '',
-            desc: '',
-            uniformFileId: '',
-            uniformFileName: '',
-            uniformFileVersion: 0,
-          },
-        })
-        if (isDefault) {
-          onUniformFileChange?.({ fileId: '', fileName: '', version: 0 })
-        }
-      }
-    },
-  })
+      },
+    }
+  }
 
   return (
     <>
@@ -208,7 +225,7 @@ function UniformRuleConfig(props) {
       }}>
       {(f, index, action, count) => {
         const rowData = action?.getCurrentRowData() || {}
-        const { name: rowName, collapsed, expressionJson, type, _diffType, ...rest } = rowData
+        const { name: rowName, collapsed, expressionJson, type, _diffType, endNode, ...rest } = rowData
         const logical = expressionJson?.logical
         const isDefault = count - 1 === index
 
@@ -524,7 +541,7 @@ function UniformRuleConfig(props) {
                   if (type === 'END' || !type) {
                     return (
                       <Col style={{ marginLeft: '16px' }}>
-                        <ProFormUploadButton {...getRowUploadProps(action, isDefault)} />
+                        <ProFormUploadButton {...getRowUploadProps(action, isDefault, endNode)} />
                       </Col>
                     )
                   }

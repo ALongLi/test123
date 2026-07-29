@@ -51,6 +51,25 @@ const paramLayout = {
   },
 }
 
+const parseExpressionJson = (raw) => {
+  if (!raw) return ''
+  if (typeof raw === 'object') return raw
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return ''
+  }
+}
+
+const parseUniformFlowExpressionJson = (items) => {
+  if (!Array.isArray(items)) return items
+  return items.map(({ ruleNode, expressionJson, ...item }) => ({
+    ...item,
+    expressionJson: parseExpressionJson(expressionJson),
+    ruleNode: ruleNode ? parseUniformFlowExpressionJson(ruleNode) : [],
+  }))
+}
+
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles, modelInputValueMap = [] } = props
   console.log("🚀 ~ DetailsView ~ details:", details)
@@ -99,7 +118,10 @@ const DetailsView = (props) => {
   const defaultUniformFile = getDefaultUniformFile(details)
   useEffect(() => {
     ; (async () => {
-      formRef.current.setFieldsValue({ ...details })
+      formRef.current.setFieldsValue({
+        ...details,
+        uniformFlow: parseUniformFlowExpressionJson(details?.uniformFlow),
+      })
     })()
   }, [details?.modelName])
 
@@ -215,7 +237,7 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
-          <UniformRuleConfig masterFlowNo="" mode="edit" />
+          <UniformRuleConfig masterFlowNo="" mode="view" />
         </Card>
         <Card
           title="配置信息"

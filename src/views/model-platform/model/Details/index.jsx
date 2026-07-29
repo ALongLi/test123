@@ -48,6 +48,25 @@ const layout = {
   },
 }
 
+const parseExpressionJson = (raw) => {
+  if (!raw) return ''
+  if (typeof raw === 'object') return raw
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return ''
+  }
+}
+
+const parseUniformFlowExpressionJson = (items) => {
+  if (!Array.isArray(items)) return items
+  return items.map(({ ruleNode, expressionJson, ...item }) => ({
+    ...item,
+    expressionJson: parseExpressionJson(expressionJson),
+    ruleNode: ruleNode ? parseUniformFlowExpressionJson(ruleNode) : [],
+  }))
+}
+
 const paramLayout = {
   labelCol: {
     span: 8,
@@ -173,7 +192,10 @@ const Details = (props) => {
   useEffect(() => {
     if (details && details.modelName) {
       details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
-      formRef.current.setFieldsValue({ ...details })
+      formRef.current.setFieldsValue({
+        ...details,
+        uniformFlow: parseUniformFlowExpressionJson(details?.uniformFlow),
+      })
     }
   }, [])
 
