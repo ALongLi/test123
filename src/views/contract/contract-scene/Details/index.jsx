@@ -2,7 +2,7 @@ import MyEditor from '@/components/MyEditor'
 import NewAndOr from '@/components/NewAndOr'
 import { getNSEFetchUrl } from '@/config'
 import { jsonParse, queryFieldListAll, suggestReuseField } from '@/services/business-contract'
-import { allScene, exportSceneField, save } from '@/services/business-contract/bizScene'
+import { allScene, exportSceneField, getDetail, save } from '@/services/business-contract/bizScene'
 import { generateNoPrefix, generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
@@ -830,6 +830,7 @@ const Details = (props) => {
                         validateType="RESPONSE"
                         query={query}
                         epNo={currentEpNo}
+                        form={form}
                       />
                     </FormItem>
                   </div>

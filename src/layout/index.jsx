@@ -11,7 +11,6 @@ import {
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
 import {
-  BackTop,
   Dropdown,
   FloatButton,
   Form,
@@ -19,7 +18,6 @@ import {
   Menu,
   message,
   Modal,
-  Select,
   Space,
 } from 'antd'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -34,13 +32,10 @@ import {
   useRouteLoaderData,
 } from 'react-router-dom'
 
-import AIHelper from '@/components/AIChat'
-import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import ScrollBar from '@/components/ScrollBar'
 import multiplePlatformText from '@/config/multiplePlatformText'
 import { getOpenSite } from '@/config/website'
-import AIChat from '@/pages/eventQuery/components/AI-chat'
 import NoForbidden from '@/pages/forbidden'
 import { isStrategyRouter, routeList } from '@/routers'
 import { getQConfig } from '@/services/common'
@@ -63,6 +58,7 @@ import * as metric from '@/utils/metric'
 import { getFCP, getLCP } from '@/utils/performance'
 import { querystring, setCookie } from '@ctrip/nfes-util'
 import './index.less'
+import { isCanOption } from '@/components/AuthWrapper'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -465,14 +461,12 @@ export default function Index() {
         const newOriginUrl = trimUrl(location.href)
         console.log('newOriginUrl', newOriginUrl)
         location.href = newOriginUrl
-      
+
         close()
       },
     })
   }
   const renderRiskDomain = () => {
-   
-
     let riskDomain = []
     userInfo?.authDomainTree?.forEach((item) => {
       const children = item.children.map((childItem) => {
@@ -954,10 +948,10 @@ export default function Index() {
             <ArrowUpOutlined />
           </div>
         </FloatButton.BackTop>
-
-        <AuthWrapper auth={['B00000352']}>
+        {/* 不在需要了，采用脚本引入的 */}
+        {/* <AuthWrapper auth={['B00000352']}>
           <AIHelper />
-        </AuthWrapper>
+        </AuthWrapper> */}
       </section>
       <Modal title="升级通知" open={notice.showModel} footer={null} closable={false}>
         <div>

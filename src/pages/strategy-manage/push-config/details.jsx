@@ -60,6 +60,7 @@ const Details = (props) => {
   const [formIvr] = Form.useForm() // IVR外呼
   const [formGraphConfig] = Form.useForm() // 推送图配置服务
   const [formIdentityVerification] = Form.useForm() // 风险核身决策
+  const [formWhaleGuard] = Form.useForm() // 鲸盾封禁解封
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -88,6 +89,7 @@ const Details = (props) => {
       dataSourceIvr = [],
       dataSourceGraphConfig = [],
       dataSourceIdentityVerification = [],
+      dataSourceWhaleGuard = [],
     } = dataSource
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
@@ -133,13 +135,16 @@ const Details = (props) => {
     if (dataSourceIdentityVerification.length > 0) {
       arr.push('PUSH_IDENTITY_VERIFICATION')
     }
+    if (dataSourceWhaleGuard.length > 0) {
+      arr.push('ANTIBOT_BLOCK_UNBLOCK')
+    }
     return arr
   })
 
   const [ruleActions, setRuleActions] = useState([])
   useAsyncEffect(async () => {
     const { code, body } = await getRuleActions()
-    setRuleActions(body)
+    setRuleActions(body || [])
   }, [])
   useAsyncEffect(async () => {
     if (ruleNo) {
@@ -180,6 +185,7 @@ const Details = (props) => {
           dataSourceIvr = [],
           dataSourceGraphConfig = [],
           dataSourceIdentityVerification = [],
+          dataSourceWhaleGuard = [],
         } = dataSource
         // 推送实时宽表
         if (dataSourceWIDETABLE.length > 0) {
@@ -225,6 +231,9 @@ const Details = (props) => {
         }
         if (dataSourceIdentityVerification.length > 0) {
           arr.push('PUSH_IDENTITY_VERIFICATION')
+        }
+        if (dataSourceWhaleGuard.length > 0) {
+          arr.push('ANTIBOT_BLOCK_UNBLOCK')
         }
         setActionsType(arr)
       }
@@ -310,14 +319,30 @@ const Details = (props) => {
     if (actionsType.includes('PUSH_IDENTITY_VERIFICATION')) {
       await formIdentityVerification.validateFields()
     }
+    if (actionsType.includes('ANTIBOT_BLOCK_UNBLOCK')) {
+      await formWhaleGuard.validateFields()
+    }
 
-    await handleSubmit(values)
+    // 合并鲸盾表格编辑态中的字段回 dataSource（EditableProTable 在未保存本行时值只在 form 里）
+    let effectiveDataSource = dataSource
+    if (actionsType.includes('ANTIBOT_BLOCK_UNBLOCK')) {
+      const wg = formWhaleGuard.getFieldsValue()
+      effectiveDataSource = {
+        ...dataSource,
+        dataSourceWhaleGuard: (dataSource.dataSourceWhaleGuard || []).map((row) => ({
+          ...row,
+          ...(wg?.[row.id] || {}),
+        })),
+      }
+    }
+
+    await handleSubmit(values, effectiveDataSource)
   }
   // 推送Action保存
-  const handleSubmit = async (values) => {
+  const handleSubmit = async (values, effectiveDataSource = dataSource) => {
     // const graphData = await myGraphRef.current.getGraphData() //已注释
-    console.log('values保存--', dataSource,actionsType)
-    const  actions = actionsToParams(dataSource, actionsType)
+    console.log('values保存--', effectiveDataSource, actionsType)
+    const  actions = actionsToParams(effectiveDataSource, actionsType)
     console.log('values保存actions--', actions)
     let res = await savePushConfig({
       ...values,
@@ -419,6 +444,7 @@ const Details = (props) => {
                     formIvr={formIvr}
                     formGraphConfig={formGraphConfig}
                     formIdentityVerification={formIdentityVerification}
+                    formWhaleGuard={formWhaleGuard}
                   />
                 </FormItem>
               )}

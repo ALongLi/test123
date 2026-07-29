@@ -1316,6 +1316,7 @@ class Index extends MyBasePage {
           {publishType == '0' && (
             <PageQueryProTableView
               columns={shoppingCartColumns.nse}
+              scroll={{ x: 1760 }}
               pagination={{
                 showSizeChanger: true,
               }}

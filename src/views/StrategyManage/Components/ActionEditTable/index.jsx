@@ -23,7 +23,7 @@ import {
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Checkbox, Form, Popover, Radio, Space, Tag, Tooltip, Select, Input, Button, Modal } from 'antd'
+import { Checkbox, Form, Popover, Radio, Space, Tag, Tooltip, Select, Input, InputNumber, Button, Modal } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { queryFeiShuGroupList, createFeiShuGroup } from '@/services/fact-monitor/definition'
 import AutoMatic from './AutoMatic'
@@ -44,6 +44,7 @@ import WideInput from './WideInput'
 import WideOutput from './WideOutput'
 import ActionPop from '@/views/StrategyManage/Components/ActionPopover'
 import GraphMediumsEditor from './GraphMediumsEditor'
+import MultiAttrFeatureSelect from './MultiAttrFeatureSelect'
 
 const Index = (props) => {
   const {
@@ -66,6 +67,7 @@ const Index = (props) => {
     formIvr,
     formGraphConfig,
     formIdentityVerification,
+    formWhaleGuard,
   } = props
   const [extForm] = Form.useForm()
   const editorFormRefTP = useRef()
@@ -83,6 +85,7 @@ const Index = (props) => {
     dataSourceIvr,
     dataSourceGraphConfig = [],
     dataSourceIdentityVerification = [], // 风险核身决策
+    dataSourceWhaleGuard = [], // 鲸盾封禁解封
   } = dataSource
   console.log('dataSourceWIDETABLE', dataSourceWIDETABLE)
   const [state, setState] = useSetState({
@@ -2173,6 +2176,226 @@ const columnsRiskLabelWidetable = [
     },
   ]
 
+  // 鲸盾封禁解封
+  const whaleGuardItemLayout = {
+    labelCol: { flex: '80px' },
+    wrapperCol: { flex: 'auto' },
+    labelAlign: 'right',
+  }
+  const WHALE_GUARD_DIMENSION_OPTIONS = [
+    { label: 'IP', value: 'IP' },
+    { label: 'UID', value: 'UID' },
+    { label: 'CID', value: 'CID' },
+    { label: 'VID', value: 'VID' },
+  ]
+  const WHALE_GUARD_ACTION_OPTIONS = [
+    { label: '拦截', value: 'BLOCK' },
+    { label: '验证码', value: 'CAPTCHA' },
+  ]
+  const columnsWhaleGuard = [
+    {
+      title: '更新方式',
+      dataIndex: 'operation',
+      width: 180,
+      renderFormItem: () => (
+        <Radio.Group
+          options={[
+            { label: '封禁', value: 'block' },
+            { label: '解封', value: 'unblock' },
+          ]}
+          defaultValue={'block'}
+        />
+      ),
+      render: (_, record) => (
+        <Radio.Group
+          options={[
+            { label: '封禁', value: 'block' },
+            { label: '解封', value: 'unblock' },
+          ]}
+          value={record?.operation}
+          disabled
+        />
+      ),
+      formItemProps: () => ({
+        rules: [{ required: true, message: '此项为必选项' }],
+      }),
+    },
+    {
+      title: '封锁名单信息',
+      dataIndex: 'listId',
+      width: 320,
+      valueType: 'text',
+      formItemProps: () => ({
+        label: '名单ID',
+        rules: [
+          { required: true, message: '此项为必填项' },
+          {
+            validator: (_, value) => {
+              if (value === undefined || value === null || value === '') return Promise.resolve()
+              const str = String(value).trim()
+              if (!/^-?\d+$/.test(str)) {
+                return Promise.reject(new Error('请输入整数'))
+              }
+              try {
+                const n = BigInt(str)
+                const MIN = -9223372036854775808n
+                const MAX = 9223372036854775807n
+                if (n < MIN || n > MAX) {
+                  return Promise.reject(new Error('超出 long 范围'))
+                }
+              } catch {
+                return Promise.reject(new Error('请输入合法的整数'))
+              }
+              return Promise.resolve()
+            },
+          },
+        ],
+        ...whaleGuardItemLayout,
+        style: { marginBottom: 0 },
+      }),
+      fieldProps: {
+        placeholder: '请输入',
+      },
+      ellipsis: true,
+    },
+    {
+      title: '处置信息',
+      dataIndex: 'disposalInfo',
+      renderFormItem: (_, { record }) => {
+        const isBan = (record?.operation ?? 'block') === 'block'
+        if (!isBan) {
+          return (
+            <div style={{ padding: '0 24px' }}>
+              <Form.Item
+                label="处置名单"
+                name={[record?.id, 'values']}
+                rules={[{ required: true, message: '请选择处置名单' }]}
+                {...whaleGuardItemLayout}
+                style={{ marginBottom: 0 }}
+              >
+                <MultiAttrFeatureSelect attrFeature={state.attrFeature} />
+              </Form.Item>
+            </div>
+          )
+        }
+        return (
+          <div style={{ padding: '0 24px' }}>
+            <Form.Item
+              label="处置维度"
+              name={[record?.id, 'dimension']}
+              rules={[{ required: true, message: '请选择处置维度' }]}
+              {...whaleGuardItemLayout}
+              style={{ marginBottom: 12 }}
+            >
+              <Select placeholder="请选择" options={WHALE_GUARD_DIMENSION_OPTIONS} />
+            </Form.Item>
+            <Form.Item
+              label="处置动作"
+              name={[record?.id, 'action']}
+              rules={[{ required: true, message: '请选择处置动作' }]}
+              {...whaleGuardItemLayout}
+              style={{ marginBottom: 12 }}
+            >
+              <Select placeholder="请选择" options={WHALE_GUARD_ACTION_OPTIONS} />
+            </Form.Item>
+            <Form.Item
+              label="处置时长"
+              name={[record?.id, 'durationSecond']}
+              rules={[{ required: true, message: '请输入处置时长' }]}
+              {...whaleGuardItemLayout}
+              style={{ marginBottom: 12 }}
+            >
+              <InputNumber placeholder="请输入" min={0} addonAfter="秒" style={{ width: '100%' }} />
+            </Form.Item>
+            <Form.Item
+              label="处置名单"
+              name={[record?.id, 'values']}
+              rules={[{ required: true, message: '请选择处置名单' }]}
+              {...whaleGuardItemLayout}
+              style={{ marginBottom: 0 }}
+            >
+              <MultiAttrFeatureSelect attrFeature={state.attrFeature} />
+            </Form.Item>
+          </div>
+        )
+      },
+      render: (_, record) => {
+        const rowStyle = { display: 'flex', lineHeight: '24px' }
+        const labelStyle = {
+          flex: '0 0 80px',
+          textAlign: 'right',
+          color: 'rgba(0,0,0,0.65)',
+          paddingRight: 8,
+        }
+        const dimensionLabel =
+          WHALE_GUARD_DIMENSION_OPTIONS.find((o) => o.value === record?.dimension)?.label
+        const actionLabel =
+          WHALE_GUARD_ACTION_OPTIONS.find((o) => o.value === record?.action)?.label
+        const valuesText = Array.isArray(record?.values)
+          ? record.values.map((v) => v?.columnValue ?? v).filter(Boolean).join(', ')
+          : record?.values || '-'
+        if ((record?.operation ?? 'block') !== 'block') {
+          return (
+            <div style={{ padding: '0 24px' }}>
+              <div style={rowStyle}>
+                <span style={labelStyle}>处置名单：</span>
+                <span>{valuesText}</span>
+              </div>
+            </div>
+          )
+        }
+        return (
+          <div style={{ padding: '0 24px' }}>
+            <div style={rowStyle}>
+              <span style={labelStyle}>处置维度：</span>
+              <span>{dimensionLabel || '-'}</span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>处置动作：</span>
+              <span>{actionLabel || '-'}</span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>处置时长：</span>
+              <span>{record?.durationSecond ?? '-'}秒</span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>处置名单：</span>
+              <span>{valuesText}</span>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 80,
+      fixed: 'right',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}
+        >
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            setDataSource({
+              dataSourceWhaleGuard: dataSourceWhaleGuard.filter(
+                (item) => item.id !== record.id
+              ),
+            })
+          }}
+        >
+          删除
+        </a>,
+      ],
+    },
+  ]
+
   // 存储编辑的key值
   useUpdateEffect(() => {
     const { dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, dataSourceAutoMatic, dataSourceIvr } =
@@ -2218,6 +2441,9 @@ const columnsRiskLabelWidetable = [
     })
     setEditableRowKeys({
       editableKeysIdentityVerification: dataSourceIdentityVerification?.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysWhaleGuard: dataSourceWhaleGuard?.map((item) => item.id),
     })
   }, [actionsType])
 
@@ -3034,6 +3260,47 @@ const columnsRiskLabelWidetable = [
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysIdentityVerification: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
+      {/* 鲸盾封禁解封 */}
+      {actionsType.includes('ANTIBOT_BLOCK_UNBLOCK') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSourceWhaleGuard}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceWhaleGuard: val,
+            })
+          }}
+          headerTitle="鲸盾封禁解封"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({
+              id: `0${Date.now()}`,
+              operation: 'block',
+            }),
+            creatorButtonText: '鲸盾封禁解封',
+            newRecordType: 'dataSource',
+          }}
+          scroll={{ x: 900 }}
+          toolBarRender={() => []}
+          columns={columnsWhaleGuard}
+          editable={{
+            type: 'multiple',
+            form: formWhaleGuard,
+            editableKeys: editableKeys?.editableKeysWhaleGuard,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysWhaleGuard: val,
               })
             },
             actionRender: (row, config, defaultDom) => {
