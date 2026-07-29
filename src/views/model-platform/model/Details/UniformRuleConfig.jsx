@@ -17,8 +17,9 @@ import {
   DownCircleOutlined,
   PlusCircleOutlined,
   RightCircleOutlined,
+  UploadOutlined,
 } from '@ant-design/icons'
-import { Card, Col, Popconfirm, Row, Space, Tag, Tooltip, message, notification } from 'antd'
+import { Button, Card, Col, Form, Popconfirm, Row, Space, Tag, Tooltip, message, notification } from 'antd'
 import { useAsyncEffect } from 'ahooks'
 import { cloneDeep } from 'lodash-es'
 import { useRef, useState } from 'react'
@@ -44,7 +45,13 @@ const buildExpressionJson = () => ({
       alias: '',
       id: generateid(),
       logical: 'OR',
-      conditions: [{ id: generateid() }],
+      conditions: [{
+        id: generateid(),
+        leftType: '',
+        leftValue: '',
+        operator: '',
+        rightValue: '',
+      }],
     },
   ],
   logical: 'AND',
@@ -76,9 +83,11 @@ function UniformRuleConfig(props) {
     level = 1,
     name = 'uniformFlow',
     label = '归一化文件',
+    initEnabled = true,
   } = props
   const actionRef = useRef()
   const [operResult, setOperResult] = useState(() => initOperResult)
+  const [enabled, setEnabled] = useState(level === 1 ? initEnabled : true)
 
   useAsyncEffect(async () => {
     if (!initOperResult) {
@@ -89,7 +98,7 @@ function UniformRuleConfig(props) {
 
   const getRowUploadProps = (action, isDefault, endNode) => {
     // 根据 endNode 数据回显文件列表
-    const fileList = endNode?.uniformFileId
+    const defaultFileList = endNode?.uniformFileId
       ? [
           {
             uid: '-1',
@@ -108,12 +117,13 @@ function UniformRuleConfig(props) {
       title: '添加文件',
       label: '',
       accept: '.json',
+      key: endNode?.uniformFileId || 'empty',
       fieldProps: {
         maxCount: 1,
         withCredentials: true,
         listType: 'text',
         disabled: mode !== 'edit',
-        fileList: fileList,
+        defaultFileList: defaultFileList,
         onDownload: (file) => {
           return downloadNSEFFileWithUrl(
             `model-uniform-file/download?fileId=${file?.fileId || endNode?.uniformFileId}&fileName=${file?.name || endNode?.uniformFileName}`,
@@ -179,52 +189,68 @@ function UniformRuleConfig(props) {
     }
   }
 
-  return (
+  const listContent = (
     <>
+      {level === 1 && mode === 'edit' && (
+        <div className="uniform-rule-box-actions">
+          <Popconfirm
+            title="删除后将清空归一化文件配置，确认删除？"
+            okText="确定"
+            cancelText="取消"
+            onConfirm={() => {
+              setEnabled(false)
+              onUniformFileChange?.({ fileId: '', fileName: '', version: 0 })
+            }}
+          >
+            <DeleteOutlined style={{ fontSize: '14px', color: '#ff4d4f' }} />
+          </Popconfirm>
+        </div>
+      )}
       <ProFormList
-        {...customLayout}
-        name={name}
-        className="pro-form-list uniform-rule-list"
-        label={label}
-      creatorButtonProps={false}
-      min={1}
-      actionRef={actionRef}
-      copyIconProps={false}
-      deleteIconProps={false}
-      initialValue={
-        level === 1
-          ? [
-              {
-                desc: '默认执行文件',
-                name: generateid(),
-                type: 'END',
-                expressionJson: '',
-                ruleNode: [],
-                endNode: {
-                  desc: '',
-                  name: '',
-                  uniformFileId: '',
-                  uniformFileName: '',
-                  uniformFileVersion: 0,
+              {...customLayout}
+              name={name}
+              className="pro-form-list uniform-rule-list"
+              label=""
+              creatorButtonProps={false}
+              min={1}
+              actionRef={actionRef}
+              copyIconProps={false}
+              deleteIconProps={false}
+              initialValue={
+                level === 1
+                  ? [
+                      {
+                        desc: '默认执行文件',
+                        name: generateid(),
+                        type: 'END',
+                        collapsed: true,
+                        expressionJson: '',
+                        ruleNode: [],
+                        endNode: {
+                          desc: '',
+                          name: '',
+                          uniformFileId: '',
+                          uniformFileName: '',
+                          uniformFileVersion: 0,
+                        },
+                      },
+                    ]
+                  : undefined
+              }
+              actionGuard={{
+                beforeRemoveRow: async (index, count) => {
+                  return new Promise((resolve) => {
+                    if (index === count - 1) {
+                      message.error('这行不能删')
+                      resolve(false)
+                      return
+                    }
+                    setTimeout(() => resolve(true), 100)
+                  })
                 },
-              },
-            ]
-          : undefined
-      }
-      actionGuard={{
-        beforeRemoveRow: async (index, count) => {
-          return new Promise((resolve) => {
-            if (index === count - 1) {
-              message.error('这行不能删')
-              resolve(false)
-              return
-            }
-            setTimeout(() => resolve(true), 100)
-          })
-        },
-      }}>
-      {(f, index, action, count) => {
-        const rowData = action?.getCurrentRowData() || {}
+              }}>
+              {(f, index, action, count) => {
+                const rowData = action?.getCurrentRowData() || {}
         const { name: rowName, collapsed, expressionJson, type, _diffType, endNode, ...rest } = rowData
         const logical = expressionJson?.logical
         const isDefault = count - 1 === index
@@ -279,6 +305,7 @@ function UniformRuleConfig(props) {
                                   desc: '',
                                   name: generateid(),
                                   type: 'END',
+                                  collapsed: true,
                                   expressionJson: buildExpressionJson(),
                                   ruleNode: [],
                                   endNode: {
@@ -297,6 +324,7 @@ function UniformRuleConfig(props) {
                                   desc: '',
                                   name: generateid(),
                                   type: 'END',
+                                  collapsed: true,
                                   expressionJson: buildExpressionJson(),
                                   ruleNode: [],
                                   endNode: {
@@ -477,6 +505,7 @@ function UniformRuleConfig(props) {
                           desc: '',
                           name: generateid(),
                           type: 'END',
+                          collapsed: true,
                           expressionJson: buildExpressionJson(),
                           ruleNode: [],
                           endNode: {
@@ -491,6 +520,7 @@ function UniformRuleConfig(props) {
                           desc: '默认执行文件',
                           name: generateid(),
                           type: 'END',
+                          collapsed: true,
                           expressionJson: '',
                           ruleNode: [],
                           endNode: {
@@ -554,8 +584,37 @@ function UniformRuleConfig(props) {
             </Row>
           </Card>
         )
-      }}
-    </ProFormList>
+              }}
+          </ProFormList>
+        </>
+  )
+
+  return (
+    <>
+      {level === 1 ? (
+        enabled ? (
+          <Form.Item
+            {...customLayout}
+            label={label}
+            className="uniform-rule-box-form-item"
+          >
+            <div className="uniform-rule-box">
+              {listContent}
+            </div>
+          </Form.Item>
+        ) : (
+          mode === 'edit' && (
+            <Form.Item {...customLayout} label={label}>
+              <Button onClick={() => setEnabled(true)}>
+                <UploadOutlined />
+                <span style={{ marginLeft: 4 }}>添加文件</span>
+              </Button>
+            </Form.Item>
+          )
+        )
+      ) : (
+        listContent
+      )}
     </>
   )
 }

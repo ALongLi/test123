@@ -1,3 +1,24 @@
+.uniform-rule-box-form-item {
+  margin-bottom: 14px !important;
+}
+
+.uniform-rule-box {
+  position: relative;
+  max-width: 1200px;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  background: #fafafa;
+  padding: 8px 14px 8px;
+  padding-top: 32px;
+
+  .uniform-rule-box-actions {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    z-index: 1;
+  }
+}
+
 .pro-form-list.uniform-rule-list {
   &.ant-form-item {
     margin-bottom: 0px !important;

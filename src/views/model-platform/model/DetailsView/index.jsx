@@ -117,10 +117,13 @@ const DetailsView = (props) => {
   const defaultUniformFile = getDefaultUniformFile(details)
   useEffect(() => {
     ; (async () => {
-      formRef.current.setFieldsValue({
-        ...details,
-        uniformFlow: parseUniformFlowExpressionJson(details?.uniformFlow),
-      })
+      const values = { ...details }
+      if (Array.isArray(details?.uniformFlow)) {
+        values.uniformFlow = parseUniformFlowExpressionJson(details.uniformFlow)
+      } else {
+        delete values.uniformFlow
+      }
+      formRef.current.setFieldsValue(values)
     })()
   }, [details?.modelName])
 
@@ -236,7 +239,13 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
-          <UniformRuleConfig masterFlowNo="" mode="view" />
+          {Array.isArray(details?.uniformFlow) && details.uniformFlow.length > 0 ? (
+            <UniformRuleConfig masterFlowNo="" mode="view" initEnabled={true} />
+          ) : (
+            <ProFormText label="归一化文件" readonly>
+              <span>无</span>
+            </ProFormText>
+          )}
         </Card>
         <Card
           title="配置信息"

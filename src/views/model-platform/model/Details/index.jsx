@@ -58,11 +58,36 @@ const parseExpressionJson = (raw) => {
   }
 }
 
+const treePrefixMap = {
+  FEATURE: 'feature',
+  ATTRIBUTE: 'attr',
+  DECISION_INDICATOR: 'indicator',
+}
+
 const parseUniformFlowExpressionJson = (items) => {
   if (!Array.isArray(items)) return items
   return items.map(({ ruleNode, expressionJson, ...item }) => ({
     ...item,
-    expressionJson: parseExpressionJson(expressionJson),
+    expressionJson: (() => {
+      const parsed = parseExpressionJson(expressionJson)
+      if (!parsed || typeof parsed !== 'object' || !parsed.conditions) return parsed
+      return {
+        ...parsed,
+        conditions: parsed.conditions.map((group) => ({
+          ...group,
+          conditions: (group.conditions || []).map((cond) => {
+            const lv = cond.leftValue || ''
+            const lt = cond.leftType || ''
+            const prefix = treePrefixMap[lt]
+            // 后端数据无前缀时，根据 leftType 补上前缀供 AttrFeatTreeSelect 回显
+            if (prefix && lv && lv.indexOf('-') === -1) {
+              return { ...cond, leftValue: `${prefix}-${lv}` }
+            }
+            return cond
+          }),
+        })),
+      }
+    })(),
     ruleNode: ruleNode ? parseUniformFlowExpressionJson(ruleNode) : [],
   }))
 }
@@ -192,10 +217,14 @@ const Details = (props) => {
   useEffect(() => {
     if (details && details.modelName) {
       details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
-      formRef.current.setFieldsValue({
-        ...details,
-        uniformFlow: parseUniformFlowExpressionJson(details?.uniformFlow),
-      })
+      const values = { ...details }
+      // 只有 uniformFlow 为数组时才设置，否则由 ProFormList 的 initialValue 处理
+      if (Array.isArray(details?.uniformFlow)) {
+        values.uniformFlow = parseUniformFlowExpressionJson(details.uniformFlow)
+      } else {
+        delete values.uniformFlow
+      }
+      formRef.current.setFieldsValue(values)
     }
   }, [])
 
@@ -239,13 +268,30 @@ const Details = (props) => {
     })
     // uniformFlow 的 expressionJson 在 form 里是对象（AndOrConfig 读写），提交前转为 JSON 字符串；同时剔除前端上传组件的 uniformFile 字段（后端不需要）
     // 递归处理所有层级的 expressionJson 和 ruleNode
+    // 提交前去除 leftValue 的前缀（如 "feature-xxx" → "xxx"），与指标规则处理逻辑一致
+    const stripLeftValuePrefix = (expr) => {
+      if (!expr || typeof expr !== 'object' || !expr.conditions) return expr
+      return {
+        ...expr,
+        conditions: expr.conditions.map((group) => ({
+          ...group,
+          conditions: (group.conditions || []).map((cond) => {
+            const lv = cond.leftValue || ''
+            return {
+              ...cond,
+              leftValue: lv.indexOf('-') > -1 ? lv.split('-').slice(1).join('-') : lv,
+            }
+          }),
+        })),
+      }
+    }
     const stringifyExpressionJson = (items) => {
       if (!Array.isArray(items)) return items
       return items.map(({ uniformFile, ruleNode, expressionJson, ...item }) => ({
         ...item,
         expressionJson:
           expressionJson && typeof expressionJson !== 'string'
-            ? JSON.stringify(expressionJson)
+            ? JSON.stringify(stripLeftValuePrefix(expressionJson))
             : expressionJson || '',
         ruleNode: ruleNode ? stringifyExpressionJson(ruleNode) : [],
       }))
@@ -416,6 +462,7 @@ const Details = (props) => {
             masterFlowNo={masterFlowNo}
             operResult={uniformOperResult}
             mode="edit"
+            initEnabled={Array.isArray(details?.uniformFlow) && details.uniformFlow.length > 0}
             onUniformFileChange={setDefaultUniformFile}
           />
           <ProFormText

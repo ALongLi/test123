@@ -72,26 +72,8 @@ class Index extends BasePage {
               expressionJson: '',
             },
           ]
-        } else {
-          // 既没有 uniformFlow 也没有 uniformFileId → 初始化一个空的 default 块
-          details.uniformFlow = [
-            {
-              name: generateid(),
-              desc: '默认执行文件',
-              type: 'END',
-              ruleNode: [],
-              endNode: {
-                desc: '',
-                name: '',
-                uniformFileId: '',
-                uniformFileName: '',
-                uniformFileVersion: 0,
-                uniformFile: [],
-              },
-              expressionJson: '',
-            },
-          ]
         }
+        // 既没有 uniformFlow 也没有 uniformFileId → 不创建默认块
         details?.inputs.map(input => input.valueSelect = [input?.valueType, input?.value])
       }
     }

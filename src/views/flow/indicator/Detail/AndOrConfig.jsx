@@ -292,9 +292,10 @@ function AndOrConfig({
     }
   }
 
-  const handleSelectLeft = (v, rowIndex, action) => {
+  const handleSelectLeft = (v, rowIndex, action, item) => {
     // findItem
-    const { dataType, ruleType } = findItem(v, attrList) || {}
+    const found = item || findItem(v, attrList) || {}
+    const { dataType, ruleType } = found
     // rowData.valueCode = v
     // ;(rowData.valueType = ruleType), (rowData.valueDataType = dataType)
     // // console.log({ currentNode })
@@ -537,7 +538,7 @@ function AndOrConfig({
                                   }}
                                   masterDecisionFlowNo={masterFlowNo}
                                   placeholder="请选择左值(特征、属性、指标)"
-                                  onChange={(val) => handleSelectLeft(val, index, action)}
+                                  onChange={(val, item) => handleSelectLeft(val, index, action, item)}
                                   allowClear
                                   disabled={mode != 'edit'}
                                 />
