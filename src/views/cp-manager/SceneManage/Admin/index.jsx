@@ -110,7 +110,7 @@ const Details = (props) => {
                 <Input placeholder="请输入场景中文名" disabled={true} />
               </FormItem>
 
-              <FormItem label="场景版本:" name="sceneVersion" hidden>
+              <FormItem label="场景版本:" name="sceneVersion" className='hidden'>
                 <Input placeholder="场景版本" hidden />
               </FormItem>
             </Col>
@@ -139,43 +139,6 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
-            <AuthWrapper auth="B00000159">
-              <Col span={8}>
-                <FormItem
-                  label="流量比例"
-                  name="flowRatio"
-                  rules={[{ required: true, message: '请输入流量比例' }]}>
-                  <InputNumber
-                    placeholder="请输入流量比例"
-                    min={0}
-                    max={100}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => value.replace('%', '')}
-                    style={{ width: '100%' }}
-                    disabled={isView}
-                  />
-                </FormItem>
-              </Col>
-            </AuthWrapper>
-            <AuthWrapper auth="B00000160">
-              {/* {platform == platformEnum.NSE && ( */}
-              <Col span={8}>
-                <FormItem
-                  label="Trip流量比例"
-                  name="tripFlowRatio"
-                  rules={[{ required: true, message: '请输入Trip流量比例' }]}>
-                  <InputNumber
-                    placeholder="请输入Trip流量比例"
-                    min={0}
-                    max={100}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => value.replace('%', '')}
-                    style={{ width: '100%' }}
-                    disabled={isView}
-                  />
-                </FormItem>
-              </Col>
-            </AuthWrapper>
             {/* <AuthWrapper auth="B00000255">
               <Col span={8}>
                 <FormItem label="补齐全量属性" name="isCompleteAllAttributes">
@@ -202,20 +165,6 @@ const Details = (props) => {
               />
             </Col>
             {/* {platform == platformEnum.NSE && <Col span={8}></Col>} */}
-            <AuthWrapper auth="B00000162">
-              <Col span={8}>
-                <ProFormSwitch
-                  name="isForwardVerifyFlow"
-                  layout="vertical"
-                  label="验证流量转发"
-                  disabled={isView}
-                  fieldProps={{
-                    checkedChildren: '启用',
-                    unCheckedChildren: '停用',
-                  }}
-                />
-              </Col>
-            </AuthWrapper>
             {/* <AuthWrapper auth="B00000161">
               <Col span={8}>
                 <FormItem

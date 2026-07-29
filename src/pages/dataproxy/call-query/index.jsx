@@ -123,13 +123,13 @@ function Index() {
           rel="noreferrer">
           查看
         </a>,
-        <a
-          id="btnPinToTop"
-          key="btnPinToTop"
-          onClick={() => handlePinToTop(record)}
-          style={{ marginLeft: 8 }}>
-          置顶
-        </a>,
+        // <a
+        //   id="btnPinToTop"
+        //   key="btnPinToTop"
+        //   onClick={() => handlePinToTop(record)}
+        //   style={{ marginLeft: 8 }}>
+        //   置顶
+        // </a>,
       ],
     },
   ]

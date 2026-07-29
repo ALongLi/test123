@@ -5,23 +5,62 @@ import { getDetailByEpNo, view } from '@/services/event-query'
 import { getFatEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
-import { Alert, Button, Card, Empty, Table, Tabs, Tag, Typography, Spin } from 'antd'
-import { useEffect, useState } from 'react'
-import ReactJson from 'react-json-view'
-import Attribute from './components/Attributes'
-import EventPath from './components/EventPath'
-import Feature from './components/Feature'
-import RuleDetail from './components/RuleDetail'
-import AsynclogDetails from './components/RunlogDetails/async'
-import SynclogDetails from './components/RunlogDetails/sync'
+import { LoadingOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Empty, Modal, Table, Tabs, Tag, Typography, Spin } from 'antd'
+import { lazy, Suspense, startTransition, useEffect, useMemo, useRef, useState } from 'react'
+// 性能优化(1a)：非默认 Tab 的子组件按需加载，减少详情页首屏 JS 体积
+const ReactJson = lazy(() => import('react-json-view'))
+const Attribute = lazy(() => import('./components/Attributes'))
+const EventPath = lazy(() => import('./components/EventPath'))
+const Feature = lazy(() => import('./components/Feature'))
+const RuleDetail = lazy(() => import('./components/RuleDetail'))
+const AsynclogDetails = lazy(() => import('./components/RunlogDetails/async'))
+const SynclogDetails = lazy(() => import('./components/RunlogDetails/sync'))
+const DataAssistant = lazy(() => import('./components/DataAssistant'))
+const EventSplit = lazy(() => import('./components/EventSplit'))
 const { Paragraph } = Typography
 // const { TabPane } = Tabs
 import * as clogging from '@/utils/clogging'
 import { useSelector } from 'react-redux'
-import DataAssistant from './components/DataAssistant'
-import EventSplit from './components/EventSplit'
+import { serializeRiskFactAuditFields } from './utils/serializeRiskFactAudit'
 // import './details.ctc.css'
 import './index.scss'
+
+/** qconfig logLimit.json 未配置 eventR-limit 时，按约 15KB 折算（与旧硬编码阈值一致） */
+const DEFAULT_EVENT_REQUEST_LIMIT_MB = 15 / 1024
+
+/** 「全部展开」弹窗确认阈值（写死 100KB；折叠判定用 QConfig eventR-limit） */
+const JSON_EXPAND_CONFIRM_LIMIT = 100 * 1024
+
+/** 仅估算 eventBody + ext 的字符长度，用于判断是否为大报文 */
+function estimateRequestJsonSize(riskFact) {
+  if (!riskFact) return 0
+  let size = 0
+  if (riskFact.eventBody !== undefined) {
+    try {
+      size += JSON.stringify(riskFact.eventBody).length
+    } catch {
+      /* 不可序列化字段跳过 */
+    }
+  }
+  if (riskFact.ext !== undefined) {
+    try {
+      size += JSON.stringify(riskFact.ext).length
+    } catch {
+      /* 不可序列化字段跳过 */
+    }
+  }
+  return size
+}
+
+/** 懒加载 Tab 内容：配合 destroyInactiveTabPane，仅激活 Tab 才下载对应 chunk */
+function LazyTabPane({ children }) {
+  return (
+    <Suspense fallback={<div style={{ padding: 16, color: '#999' }}>加载中...</div>}>
+      {children}
+    </Suspense>
+  )
+}
 
 export const frontSiteType = () => {
   const hostname = location.hostname.split('.')
@@ -48,70 +87,104 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [showChat, setShowChat] = useState(false)
   const [contractValidationTab, setContractValidationTab] = useState('request')
 
-  //日志大文件上限
+  // 日志 Tab 折叠阈值（logLimit.json → up-limit）
   const [logContentCollapseLimit, setLogContentCollapseLimit] = useState()
+  // 接入请求大报文阈值（logLimit.json → eventR-limit，单位 MB）
+  const [eventRequestLimitMb, setEventRequestLimitMb] = useState(DEFAULT_EVENT_REQUEST_LIMIT_MB)
+  // 大报文下「全部展开 / 全部折叠」；切换 eventId 时重置
+  const [requestJsonExpandedAll, setRequestJsonExpandedAll] = useState(false)
+  const [requestExpandConfirmOpen, setRequestExpandConfirmOpen] = useState(false)
+  const [requestExpandConfirmLoading, setRequestExpandConfirmLoading] = useState(false)
   const userInfo = useSelector((state) => state.common?.userInfo)
 
   const [detailFetchDone, setDetailFetchDone] = useState(false)
+  // 性能优化(1d)：标记当前 eventId 下决策结果大字段是否已 stringify
+  const auditFieldsSerializedRef = useRef(false)
   const detailExpired = detailFetchDone && !details?.riskFact
   const detailRetentionDays =
     details?.detailStorageDays || details?.retainDays || details?.eventDetailRetainDays || '--'
 
+  // 性能优化(1d)：切换 eventId 时重置，新事件需重新 stringify
+  useEffect(() => {
+    auditFieldsSerializedRef.current = false
+    setRequestJsonExpandedAll(false)
+  }, [eventId])
+
+  // 性能优化(1d)：仅打开稽核 Tab（5/6）时再 stringify，配合 1b 去掉首屏 stringify
+  useEffect(() => {
+    if (!detailFetchDone) return
+    if (tabKey !== '5' && tabKey !== '6') return
+    if (!details?.riskFact || auditFieldsSerializedRef.current) return
+
+    const riskFact = { ...details.riskFact }
+    if (!serializeRiskFactAuditFields(riskFact)) {
+      auditFieldsSerializedRef.current = true
+      return
+    }
+
+    auditFieldsSerializedRef.current = true
+    startTransition(() => {
+      setDetails((prev) => ({ ...prev, riskFact }))
+    })
+  }, [tabKey, details, detailFetchDone])
+
   useAsyncEffect(async () => {
     try {
-      // qconfig请求日志折叠的上限
-      const { data: limitData } = await getQConfig('logLimit')
-      setLogContentCollapseLimit(Number(limitData['up-limit']) || 0.03)
-
       const { eventId } = query || {}
       let details = {}
-      // const eventId ="b9493e74-d817-4b3f-ade0-7a55fd201db4"
-      const { body } = await view(eventId)
-      if (body?.riskFact) {
-        body.riskFact.finalResult = JSON.stringify(body.riskFact.finalResult)
-        body.riskFact.finalResultGroupByScene = JSON.stringify(
-          body.riskFact.finalResultGroupByScene
-        )
-        body.riskFact.finalResult4Async = JSON.stringify(body.riskFact.finalResult4Async)
-        body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
-          body.riskFact.finalResultGroupByScene4Async
-        )
-      }
+
+      // 性能优化(1b)：日志配置与详情接口并行，缩短首屏等待
+      const [limitResult, detailResult] = await Promise.all([
+        getQConfig('logLimit').catch(() => ({ data: {} })),
+        view(eventId),
+      ])
+      const logLimitConfig = limitResult?.data || {}
+      setLogContentCollapseLimit(Number(logLimitConfig['up-limit']) || 0.03)
+      // eventR-limit：接入请求大报文阈值（MB），未配置时使用 DEFAULT_EVENT_REQUEST_LIMIT_MB
+      const eventRLimitMb = Number(logLimitConfig['eventR-limit'])
+      setEventRequestLimitMb(
+        Number.isFinite(eventRLimitMb) && eventRLimitMb > 0
+          ? eventRLimitMb
+          : DEFAULT_EVENT_REQUEST_LIMIT_MB
+      )
+
+      const { body } = detailResult
+      // 不在此处 stringify finalResult 等字段，由 1d 在稽核 Tab 打开时处理
       body.riskFact = body.riskFact || {}
       body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
         (a, b) => b.indicators.length - a.indicators.length
       )
       details = body
+      
       const ext = details.riskFact?.ext || {}
       const { nse_switch_async_request, syncEngineByPass } = ext
       const { eventPoint = '' } = details?.riskFact || {}
-      const res = await getDetailByEpNo(eventPoint)
-      if (res.code == '0') {
-        console.log(res?.body?.descriptions)
-        const decisionList = res?.body?.descriptions.map((item) => ({
-          value: item.code,
-          label: item.name,
-        }))
-        setDecisionResult(decisionList)
-      }
+
       if (nse_switch_async_request) {
-        // 场景迁移
         setEvenType('(场景迁移)')
       } else if (syncEngineByPass) {
-        // 旁路
         setEvenType('(旁路)')
       } else {
-        // 正式
         setEvenType('(正式)')
       }
 
       setDetails(details)
 
-      // const celldata = cellMergeOpt(filteredPropertyList, filteredFeatureList, 'all')
-      // setMergeCell({ ...celldata })
+      // 性能优化(1b)：决策枚举不阻塞详情主数据渲染
+      if (eventPoint) {
+        getDetailByEpNo(eventPoint).then((res) => {
+          if (res.code == '0' && res?.body?.descriptions) {
+            setDecisionResult(
+              res.body.descriptions.map((item) => ({
+                value: item.code,
+                label: item.name,
+              }))
+            )
+          }
+        })
+      }
 
       if (actionKey != '1') {
-        //如果跳过来是其它选项卡，手动触发下切换事件
         callback(actionKey)
       }
     } finally {
@@ -172,6 +245,49 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
 
     return data
+  }
+
+  // 复制报文：text 传函数，点击时才 stringify（避免大报文每次渲染都序列化）。
+  // 须用 copyable.text，勿用 onCopy + clipboard——未设 text 时 antd 只会复制「复制报文」字样。
+  const getRequestText = () => JSON.stringify(genRequestInfo())
+  const getRequestWithPropsText = () => JSON.stringify(genRequestAndProp())
+
+  const requestJsonSize = useMemo(
+    () => estimateRequestJsonSize(details?.riskFact),
+    [details]
+  )
+  const isLargeRequestJson = requestJsonSize > eventRequestLimitMb * 1024 * 1024
+
+  const handleToggleRequestJsonExpand = () => {
+    if (requestJsonExpandedAll) {
+      setRequestJsonExpandedAll(false)
+      return
+    }
+    // 超过 100KB 才弹窗；介于 eventR-limit 与 100KB 之间可直接展开
+    if (requestJsonSize > JSON_EXPAND_CONFIRM_LIMIT) {
+      setRequestExpandConfirmLoading(false)
+      setRequestExpandConfirmOpen(true)
+      return
+    }
+    setRequestJsonExpandedAll(true)
+  }
+
+  const handleConfirmRequestJsonExpand = () => {
+    if (requestExpandConfirmLoading) return
+    setRequestExpandConfirmLoading(true)
+    setTimeout(() => {
+      setRequestJsonExpandedAll(true)
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setRequestExpandConfirmOpen(false)
+        })
+      })
+    }, 50)
+  }
+
+  const handleCancelRequestJsonExpand = () => {
+    if (requestExpandConfirmLoading) return
+    setRequestExpandConfirmOpen(false)
   }
 
   const renderValidationSection = (title, list, type) => {
@@ -242,19 +358,63 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             <Paragraph
               className="mr10 font-size-14 font-bold"
               style={{ color: '#0909e1' }}
-              copyable={{ text: JSON.stringify(genRequestInfo()) }}>
+              copyable={{
+                tooltips: ['复制', '复制成功'],
+                text: getRequestText,
+              }}>
               复制报文
             </Paragraph>
             <Paragraph
               className="mr10  font-size-14 font-bold"
               style={{ color: '#0909e1' }}
-              copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
+              copyable={{
+                tooltips: ['复制', '复制成功'],
+                text: getRequestWithPropsText,
+              }}>
               复制报文(含属性和特征)
             </Paragraph>
+            {isLargeRequestJson && (
+              <Button type="primary" size="small" onClick={handleToggleRequestJsonExpand}>
+                {requestJsonExpandedAll ? '全部折叠' : '全部展开'}
+              </Button>
+            )}
+            <Modal
+              open={requestExpandConfirmOpen}
+              title="报文较大，可能导致页面卡顿"
+              okText={requestExpandConfirmLoading ? <LoadingOutlined spin /> : '继续展开'}
+              cancelText="取消"
+              onOk={handleConfirmRequestJsonExpand}
+              onCancel={handleCancelRequestJsonExpand}
+              afterClose={() => setRequestExpandConfirmLoading(false)}
+              maskClosable={!requestExpandConfirmLoading}
+              keyboard={!requestExpandConfirmLoading}
+              closable={!requestExpandConfirmLoading}
+              cancelButtonProps={{ disabled: requestExpandConfirmLoading }}
+              okButtonProps={{ disabled: requestExpandConfirmLoading }}
+            />
           </div>
-          {/* <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} /> */}
           <Spin spinning={loading}>
-            <ReactJson src={requestInfo} style={{ wordBreak: 'break-all' }} />
+            {!loading && (
+              <Suspense
+                fallback={<div style={{ padding: 16, color: '#999' }}>加载 JSON 查看器…</div>}>
+                <ReactJson
+                  key={isLargeRequestJson ? (requestJsonExpandedAll ? 'expanded' : 'collapsed') : 'normal'}
+                  src={requestInfo}
+                  name={false}
+                  style={{ wordBreak: 'break-all' }}
+                  {...(isLargeRequestJson
+                    ? {
+                        collapsed: requestJsonExpandedAll ? false : 1,
+                        collapseStringsAfterLength: requestJsonExpandedAll ? false : 256,
+                        groupArraysAfterLength: requestJsonExpandedAll ? 1000000 : 100,
+                        shouldCollapse: requestJsonExpandedAll
+                          ? false
+                          : (field) => field.name === 'eventBody' || field.name === 'ext',
+                      }
+                    : {})}
+                />
+              </Suspense>
+            )}
           </Spin>
         </>
       ),
@@ -265,9 +425,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           <Attribute tenantDomain={tenantDomain} query={query} details={details} />
-        </>
+        </LazyTabPane>
       ),
     },
     // 后端说这个权限是sc的，直接去掉
@@ -278,9 +438,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           <Feature query={query} tenantDomain={tenantDomain} details={details} />
-        </>
+        </LazyTabPane>
       ),
     },
     rsk_tenant_id == 'finance'
@@ -323,7 +483,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                           dataIndex: 'value',
                           width: '35%',
                           render: (text) => text?.toString(),
-
                         },
                         {
                           title: '是否为默认值',
@@ -345,17 +504,19 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           {tabKey == 5 && (
-            <RuleDetail
-              tabKey={tabKey}
-              dataSource={details}
-              sync={0}
-              oldLink={oldLink}
-              decisionResult={decisionResult}
-              roles={roles}></RuleDetail>
+            <Spin spinning={loading}>
+              <RuleDetail
+                tabKey={tabKey}
+                dataSource={details}
+                sync={0}
+                oldLink={oldLink}
+                decisionResult={decisionResult}
+                roles={roles}></RuleDetail>
+            </Spin>
           )}
-        </>
+        </LazyTabPane>
       ),
     },
 
@@ -366,9 +527,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           destroyInactiveTabPane: true,
 
           children: (
-            <>
+            <LazyTabPane>
               <EventSplit eventId={eventId} />
-            </>
+            </LazyTabPane>
           ),
         }
       : null,
@@ -380,7 +541,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           destroyInactiveTabPane: true,
 
           children: (
-            <>
+            <LazyTabPane>
               <EventPath
                 tabKey={tabKey}
                 oldLink={oldLink}
@@ -389,7 +550,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 decisionResult={decisionResult}
                 roles={roles}
               />
-            </>
+            </LazyTabPane>
           ),
         }
       : null,
@@ -399,7 +560,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           {tabKey == 7 && (
             <>
               {notice.eventNotice && (
@@ -422,7 +583,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               />
             </>
           )}
-        </>
+        </LazyTabPane>
       ),
     },
     {
@@ -431,7 +592,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       destroyInactiveTabPane: true,
 
       children: (
-        <>
+        <LazyTabPane>
           {tabKey == 8 && (
             <>
               {notice.eventNotice && (
@@ -454,7 +615,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               />
             </>
           )}
-        </>
+        </LazyTabPane>
       ),
     },
     {
@@ -505,7 +666,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           label: '数据分析助手',
           key: 'dataAssistant',
           destroyInactiveTabPane: false,
-          children: <DataAssistant eventId={eventId} tabKey={tabKey} />,
+          children: (
+            <LazyTabPane>
+              <DataAssistant eventId={eventId} tabKey={tabKey} />
+            </LazyTabPane>
+          ),
         }
       : null,
   ].filter(Boolean)

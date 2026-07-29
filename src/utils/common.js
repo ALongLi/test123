@@ -319,6 +319,7 @@ export const ruleTypeEnum = {
   pushAction: { text: 'Action推送规则', link: '/strategy-manage/push-action' },
   commonPushAction: { text: '统一Action推送配置', link: '/strategy-manage/push-config' },
   experimentConfig: { text: '实验配置', link: '/experiment' },
+  eventRouteConfig: { text: '事件路由配置', link: '/cp-manager/engine-switch' },
 }
 
 export function deepClone(data) {
@@ -580,4 +581,12 @@ export function isGoogleTrans() {
     return true
   }
   return false
+}
+
+export const waitTime = (time) => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(true)
+    }, time)
+  })
 }

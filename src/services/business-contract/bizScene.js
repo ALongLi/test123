@@ -101,6 +101,22 @@ export async function generateSql(param) {
   })
 }
 
+// 待下线打标：提交父节点 configNo 与非必填子节点 path 列表
+export async function pendingOfflineMark(param) {
+  return post({
+    url: 'bizSceneContract/markFieldsPendingOffline',
+    param,
+  })
+}
+
+// 自动打标：按父节点 configNo 自动标记无校验器且非必填字段为待下线
+export async function autoMarkFieldsPendingOffline(param) {
+  return post({
+    url: 'bizSceneContract/autoMarkFieldsPendingOffline',
+    param,
+  })
+}
+
 /** 契约数据生成 */
 export async function generateContractData(param) {
   return post({

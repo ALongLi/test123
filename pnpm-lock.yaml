@@ -51,8 +51,8 @@ importers:
         specifier: ^3.1.7
         version: 3.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       '@ctrip/web-core':
-        specifier: 2.1.7
-        version: 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+        specifier: 2.2.1
+        version: 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       '@dnd-kit/core':
         specifier: ^6.1.0
         version: 6.3.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -1267,21 +1267,12 @@ packages:
   '@chevrotain/utils@11.0.3':
     resolution: {integrity: sha512-YslZMgtJUyuMbZ+aKvfF3x1f5liK4mWNxghFRv7jqRR9C3R3fAOGTTKvxXDa2Y1s9zSbcpuO0cAxDYsc9SrXoQ==}
 
-  '@ctrip/ares-agent@5.8.10':
-    resolution: {integrity: sha512-XhsnDSCxCAezHErmIJhRazjq0WsqUon3dx0UU5R4QPIR8qUM3Z1kP1cnVfgUt/QpMbPHwtvkR8zDqstWlu4QHQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/ares-agent/-/@ctrip/ares-agent-5.8.10.tgz}
-    engines: {node: '>=14.16.0'}
-    deprecated: |-
-      因@ctrip/ares-agent不支持多版本共存，将于 6 月 3 日起，在 Node 镜像构建环节拦截 5.x 版本。
-      请提前完成适配处理（6.x完全兼容5.x）：
-      1. 将项目内 v5.x 版本组件升级至 v6.x；
-      2. 通过本地 override 强制锁定为 6.x 版本
-
   '@ctrip/ares-agent@6.3.9':
     resolution: {integrity: sha512-/oPUuJw9RmKjKOM4IW9SiCApzBFns74Z0ZWyj8OXxpBPsyXI7kcMCBFmUZGlg529UPTra2dit+Sg/ItrjM/yKg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/ares-agent/-/@ctrip/ares-agent-6.3.9.tgz}
     engines: {node: '>=14.16.0'}
 
   '@ctrip/babel-plugin-class-to-css@2.0.2':
-    resolution: {integrity: sha512-wXWVMCBAARMDsk2fJqRi5Krd8TGtpj9T28uQjLv0VZcTRlft9sKLJAZBbaJ1iDawHwdX/Ho549JTYRkMvTxbeA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/babel-plugin-class-to-css/-/@ctrip/babel-plugin-class-to-css-2.0.2.tgz}
+    resolution: {integrity: sha512-wXWVMCBAARMDsk2fJqRi5Krd8TGtpj9T28uQjLv0VZcTRlft9sKLJAZBbaJ1iDawHwdX/Ho549JTYRkMvTxbeA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/babel-plugin-class-to-css/download/@ctrip/babel-plugin-class-to-css-2.0.2.tgz}
 
   '@ctrip/bbz-accounts-adapter@0.1.11':
     resolution: {integrity: sha512-EWjNyUn7GEJu1YiaSi0OCxPkdktwlAsIxvqWp4wD3WoailslYHQjjT/hTJjOMKGAsA3cgJhPJel+pK4nrVX6Fw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/bbz-accounts-adapter/-/@ctrip/bbz-accounts-adapter-0.1.11.tgz}
@@ -1741,94 +1732,94 @@ packages:
   '@ctrip/shark-sdk@5.8.2':
     resolution: {integrity: sha512-AvqiDfIDWJhyt5bHsHBrcl/ZK0cGAf8Sd32v9x7ZDe/UJf5qGQ7jZmVv3mGmJgCjGdQjqnfUKkMASzqy10uJhA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/shark-sdk/-/@ctrip/shark-sdk-5.8.2.tgz}
 
-  '@ctrip/trip-abtest@2.1.7':
-    resolution: {integrity: sha512-l8IlCv5Fy0dNvG3u18trMpskUmaGAt0TDThMCgqffGgeiXhqjfDfJB6oWDpz210iHrqD6O2Po3lw4dAZMOm2YQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-abtest/-/@ctrip/trip-abtest-2.1.7.tgz}
+  '@ctrip/trip-abtest@2.2.1':
+    resolution: {integrity: sha512-Dj2AXXygBrN75NkwrCp/nteLE8sx/Xy6hmpNDFLSqHrHP/QVfBWaABAJfszQjc6H/XQKIdSnSNsara8Q2rd0vQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-abtest/-/@ctrip/trip-abtest-2.2.1.tgz}
 
-  '@ctrip/trip-aes@2.1.7':
-    resolution: {integrity: sha512-ikAZ7HP0WS0hfz2EF9Z1saEe5FbD+3aInEIp8T0qlGPek203aj1y0qit/+dJ9vEBCFmgv8ciC4LvE3yryV2Khg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-aes/-/@ctrip/trip-aes-2.1.7.tgz}
+  '@ctrip/trip-aes@2.2.1':
+    resolution: {integrity: sha512-eatbzhpzpLIfPYgDz0ehu7Fqudw+k6FHz2hYHk3yUgsl/7fUeaIO4fdt73IjxAne7/FNSErcjtca8dHP5iwx/w==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-aes/-/@ctrip/trip-aes-2.2.1.tgz}
 
-  '@ctrip/trip-asr@2.1.7':
-    resolution: {integrity: sha512-iX2RbVIMEkgtO0f8kmxK+5jqSp0qXhPYR5PpfmoonlCxUhG64DBn/yYFJxlPlDcMnKsC/iKH6eyfmIQcN6OBcw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-asr/-/@ctrip/trip-asr-2.1.7.tgz}
+  '@ctrip/trip-asr@2.2.1':
+    resolution: {integrity: sha512-hzhWT7BUOU3SruZr/Vt6AyiN5jr7veo7PoXi6/2FMhwglOGWWAjSD4GftYbcZG+3bg3dRrsW/3U21BE7CeGgxw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-asr/-/@ctrip/trip-asr-2.2.1.tgz}
 
-  '@ctrip/trip-blind-watermark@2.1.7':
-    resolution: {integrity: sha512-E0uNK//94fPIpIgb1sWpxmPI3K3QnonDWQQA4XHWUYWiXhTi62H/2ccFQRZGFjTO7/jS+hQ6cHPnSIptt7+qmg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-blind-watermark/-/@ctrip/trip-blind-watermark-2.1.7.tgz}
+  '@ctrip/trip-blind-watermark@2.2.1':
+    resolution: {integrity: sha512-bpifoUqxlBugZA649nu2QY1noWxzyuY3UFNz1JqhkIo/PpujYLdgjgut1H7lUxAKmTS7s0QlMgta+r6wX0ePgw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-blind-watermark/-/@ctrip/trip-blind-watermark-2.2.1.tgz}
 
-  '@ctrip/trip-caniuse@2.1.7':
-    resolution: {integrity: sha512-e0i3WkFthhmc53sgDCwZbOPEHGDAi0y/jLE9AtJ4tfdT6LuCWUy58EbvMd6Vl/GfUCWaVmfr/kzsfMGZwj3xdg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-caniuse/-/@ctrip/trip-caniuse-2.1.7.tgz}
+  '@ctrip/trip-caniuse@2.2.1':
+    resolution: {integrity: sha512-5NSwF5HXQfzHTJxnQPssD0Vs4dFIqmkFzi2eEiKVMXzhlnwHwRuy7lTKphY7iHW2qnD9gyXw6s8Okkp3Emlqsg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-caniuse/-/@ctrip/trip-caniuse-2.2.1.tgz}
 
   '@ctrip/trip-cargo-context@1.0.2':
     resolution: {integrity: sha512-Q8SLwsgFePr2FzA5dfdLchpMa1fXViMI0fe955B9VBneQU2pNolbVh+ZAcQ5tx8jpZxikiVusMDjJ3LDW8GjaA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-cargo-context/-/@ctrip/trip-cargo-context-1.0.2.tgz}
 
-  '@ctrip/trip-coffeebean@2.1.7':
-    resolution: {integrity: sha512-OJ5Hl3fVTI2yDr2mz3O3G/TzUmyyYH88rthM/DVCK/1flcKmrJUhUsv5yk3umOKJhXoLa6rhQ2XaqzbzixwX4Q==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-coffeebean/-/@ctrip/trip-coffeebean-2.1.7.tgz}
+  '@ctrip/trip-coffeebean@2.2.1':
+    resolution: {integrity: sha512-WBhYMSlivktv09DMbgq8Cx75auAqUtdlAwTPvp1u/lmnyUbhRxh83xnrvXC3B89rj8b7FtphqSridGzsBtvzXQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-coffeebean/-/@ctrip/trip-coffeebean-2.2.1.tgz}
 
-  '@ctrip/trip-config@2.1.7':
-    resolution: {integrity: sha512-tmfS4/KsYS4yyPaNSaL9VgNQoDqn4aPwuXa2x7zruPEq5mUnJZoh4ysf4ylWiMamUCuc+npTePEoUjfe9JcWqA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-config/-/@ctrip/trip-config-2.1.7.tgz}
+  '@ctrip/trip-config@2.2.1':
+    resolution: {integrity: sha512-DH1pN221AL+4l9Tvq1fw7ZrrGWiHdqYjeyiDT2Uaihw+pKlEyGYcsoq53uI+/YZIVfIisIeOvCjaF6ojOr/aNw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-config/-/@ctrip/trip-config-2.2.1.tgz}
 
-  '@ctrip/trip-cookie@2.1.7':
-    resolution: {integrity: sha512-iAeBKaECaTZ/evXmsdENb51lSWO5VqU+rmE1LyAEDX0djaUwbxMiVVVE8b+4ZTrvmbPSLRCnGOGXjNxbULMI5A==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-cookie/-/@ctrip/trip-cookie-2.1.7.tgz}
+  '@ctrip/trip-cookie@2.2.1':
+    resolution: {integrity: sha512-GvnjLqt48d/WUEq3O8PCMQ4uJdEBx03h9VvQnoI3E4qyzoDm9gocNCk1DHQfpZg67pWoIoNlgZxtPnrVuiTieg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-cookie/-/@ctrip/trip-cookie-2.2.1.tgz}
 
-  '@ctrip/trip-datachannel@2.1.7':
-    resolution: {integrity: sha512-VIs3fhRiaSR0mZVfKM/xXjUx6h4wRBqefYqi29kAAThWHq6fD3CIQoe9LbfW+FuW4QGBwiNioU/p3WDdGwS71g==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-datachannel/-/@ctrip/trip-datachannel-2.1.7.tgz}
+  '@ctrip/trip-datachannel@2.2.1':
+    resolution: {integrity: sha512-+DiD4OpeJYgt51/GD3rh7SxaxK6ZfEyFBl/zgkKb0YOIKJWmEkVoehiMug8ixX7dhpbjF3s+2FoWFqNLHc5+vw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-datachannel/-/@ctrip/trip-datachannel-2.2.1.tgz}
 
-  '@ctrip/trip-datastore@2.1.7':
-    resolution: {integrity: sha512-vlodgxz5u1lQEHzYrP8iNkgjTwRlYm0NUP5F2uKR4+EQWTv0YqaQiW//UXMg7RwJbNKjGqReDVwxTL8t45PniA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-datastore/-/@ctrip/trip-datastore-2.1.7.tgz}
+  '@ctrip/trip-datastore@2.2.1':
+    resolution: {integrity: sha512-4/L2OnhLIh185jdSeNRBX67+bR9/6DjQS/5obnD2KnGQ2Yz6KHGE7crDQzZrennn0ABD3+o1REcLevdZ7aOHTw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-datastore/-/@ctrip/trip-datastore-2.2.1.tgz}
 
-  '@ctrip/trip-egg-plugin@2.1.7':
-    resolution: {integrity: sha512-BBPl71BGSfCryir5u7BpyRxiGaY/iuNJkM5LvJqt9U/VzzILjDLDy1ULmYJWTvUS7FnNUvvtbotPprYgW9C1cA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-egg-plugin/-/@ctrip/trip-egg-plugin-2.1.7.tgz}
+  '@ctrip/trip-egg-plugin@2.2.1':
+    resolution: {integrity: sha512-OBaAQr8fhjjBnr1eZ2pIjEGysqfJvbxtabosqRMXfb+WtRCxLlbriyuVe3fAlwIpyXzwnH69rd9hlkAtYF+vuQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-egg-plugin/-/@ctrip/trip-egg-plugin-2.2.1.tgz}
 
-  '@ctrip/trip-escheck@2.1.7':
-    resolution: {integrity: sha512-KnMS5PLKQyEdcSn6usdeCG8XoeQtfIuPTGI5VOA9+WRGJb6qgjCM7KRT2zyq5a9knBvG/t/0yHIP7tuOClRXGA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-escheck/-/@ctrip/trip-escheck-2.1.7.tgz}
+  '@ctrip/trip-escheck@2.2.1':
+    resolution: {integrity: sha512-KoUUbzAvSRqJmfqbvaJeWNoRCOesASRJkK8/Il5MV+re+bmD8DLR1FRTtAhRbuI2MWO/piN5DG9WQhHqJdOEzQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-escheck/-/@ctrip/trip-escheck-2.2.1.tgz}
     hasBin: true
 
-  '@ctrip/trip-exposure@2.1.7':
-    resolution: {integrity: sha512-xQMXKuizLQasLUCwHYxVnPEznpTnvesPsg/hPChgXCCTkLTfhA3eWTQagBEzaHYakdRpTRzeIjVDzpGVgRBeug==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-exposure/-/@ctrip/trip-exposure-2.1.7.tgz}
+  '@ctrip/trip-exposure@2.2.1':
+    resolution: {integrity: sha512-Frk/jcMcDXSPa/qK6uWc2Zfvsb1VoblY/Mt2dNJfNpj4O2RySPlocYB2n35Q9AMK62TOge4QsYvOmBJ4mC7mVA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-exposure/-/@ctrip/trip-exposure-2.2.1.tgz}
 
-  '@ctrip/trip-fetch@2.1.7':
-    resolution: {integrity: sha512-IK/C37xO0Jiyq8S+A4xn1Sp9VEGw5Rs1CooLibgzkx3FNUiP9ihkinI/BGWTDP0RvgvP4oy6gFdUyqwLjvUw5g==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-fetch/-/@ctrip/trip-fetch-2.1.7.tgz}
+  '@ctrip/trip-fetch@2.2.1':
+    resolution: {integrity: sha512-uuOPcl2ChPQUwI/KaRDVvKCgahCoru5judJYhWe8ROemV/j46/ALYOySwQnm72Px9EJd9x/rocQzKiz+w0d76Q==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-fetch/-/@ctrip/trip-fetch-2.2.1.tgz}
 
-  '@ctrip/trip-foundation@2.1.7':
-    resolution: {integrity: sha512-rkx55HFpR8+QMIafuv1CNrsfmTXYGEYpCnUVjR0+U5SV5QgWmSWKINEAoZ2xLjQ4mUl22iow5c2yV0gsucGcyw==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-foundation/-/@ctrip/trip-foundation-2.1.7.tgz}
+  '@ctrip/trip-foundation@2.2.1':
+    resolution: {integrity: sha512-Vauovuo+d+mZqzwZAeR07veO/zOsVxwoFKTvgk0Lu5LQ/JvLw61CV5hJ7Dgj+sIrRXSzH5oPHOHRT9aL1sb1rg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-foundation/-/@ctrip/trip-foundation-2.2.1.tgz}
 
-  '@ctrip/trip-image@2.1.7':
-    resolution: {integrity: sha512-mgk6WZ2nlM3OCyqV15DSeJy6k6+34oD6ViOR3eFH9CmHtXiJM4uVEsm9MWLpsn8O7QkLo4c9QLn85x6Zo2j0eA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-image/-/@ctrip/trip-image-2.1.7.tgz}
+  '@ctrip/trip-image@2.2.1':
+    resolution: {integrity: sha512-DaYAQdSZdktn8aZRDkIK2py5smdwnJk3t+Xjnz+NDz2sfmot/uDdZxUKJl88O7R5qv5UsCi4RDsHEQAVzcp3CA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-image/-/@ctrip/trip-image-2.2.1.tgz}
     peerDependencies:
       react: '>=18'
 
-  '@ctrip/trip-locate@2.1.7':
-    resolution: {integrity: sha512-3Re/xZ+cBd+ll77PsWn7oQbnmaAaQWKdatwVvOsmzbp4iOWXPILfDgmWcw44SYZmRkSRuViczXBRjbdVdfJx3A==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-locate/-/@ctrip/trip-locate-2.1.7.tgz}
+  '@ctrip/trip-locate@2.2.1':
+    resolution: {integrity: sha512-waHAkPFEVMKmtDA9LxuRNGepxbLUku2sruxzYK05DyVIm0tqbEKtlHzB2gavNqdyOHYyYwuIxgfCchvwE0qdAA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-locate/-/@ctrip/trip-locate-2.2.1.tgz}
 
-  '@ctrip/trip-mconfig@2.1.7':
-    resolution: {integrity: sha512-1ZuRZgYRPZ3lDeEFeIcacblUeGa57TA/B/y9fns+6G//czzFRINxhFahEuMSYyVJLyQ0T5KS2y7KL4ipt8FyqQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-mconfig/-/@ctrip/trip-mconfig-2.1.7.tgz}
+  '@ctrip/trip-mconfig@2.2.1':
+    resolution: {integrity: sha512-OU3wT4PAibEDzk8b0CYhEqCb4HXi+sBIKyp9HlQHNJcUxxvErOnAK9yGXXhsNe5iV+oYvzwz1FEqnQRbN5NdTA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-mconfig/-/@ctrip/trip-mconfig-2.2.1.tgz}
 
-  '@ctrip/trip-serviceworker@2.1.7':
-    resolution: {integrity: sha512-lelxYrLHML9Q0Vzm5V0pKwoc+KaM78aEhghwPplSiyW6sGTeBeVnN6Hp6hBvqs22uhB0kpt6XvYND+1Hnh+a/Q==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-serviceworker/-/@ctrip/trip-serviceworker-2.1.7.tgz}
+  '@ctrip/trip-serviceworker@2.2.1':
+    resolution: {integrity: sha512-Cp2SQgMciLidG2Az+SIM916IStOf8a0H1tveNsVi2xsj335dXP5uxNF2vz41ydvvHk5Dv43igUPXHhpkujXVGA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-serviceworker/-/@ctrip/trip-serviceworker-2.2.1.tgz}
 
-  '@ctrip/trip-shark@2.1.7':
-    resolution: {integrity: sha512-ACyyI00xmtJi82Q1GmAg9gylFY9k7j+EKUAP8SvNgdvQy/8XaZhXhK4sFrlBfqQZRWWYSNpPewAn6KU9q98b6A==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-shark/-/@ctrip/trip-shark-2.1.7.tgz}
+  '@ctrip/trip-shark@2.2.1':
+    resolution: {integrity: sha512-jPRkFqclGD+Ij7rZx5z2muSwHExvpdSjOjXWSV2Xq/BVrRE2I/Z0o3U94yb4QYH2rkk2lvw7VGtXqoILdeD/4w==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-shark/-/@ctrip/trip-shark-2.2.1.tgz}
 
-  '@ctrip/trip-source@2.1.7':
-    resolution: {integrity: sha512-QeMRs48/wEPAR1ycpLa/3p69uuiQA+VEr/vP53a+MhmO6ZhNUqIw+jmJMsEYW1FLJpX3LpaUL8QiFCd6BP9/Mg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-source/-/@ctrip/trip-source-2.1.7.tgz}
+  '@ctrip/trip-source@2.2.1':
+    resolution: {integrity: sha512-OXfCNyriKamraLSyyRXp7GOmAlz5MHolqIHP5THfgFnI6A/M7N/HWYaP+YcaRtexSRVZQ3gi+ArDL3wtwgIWNQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-source/-/@ctrip/trip-source-2.2.1.tgz}
     peerDependencies:
       webpack: '>=4'
 
-  '@ctrip/trip-store@2.1.7':
-    resolution: {integrity: sha512-MMZv3xpEVIobXoCOOeEW1/kuIeQ9aG2OOVP/1ECMpS8zXfp4vlzwXEUBJ8Em/5V3m8nrktahAPznUYsK0TDVqQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-store/-/@ctrip/trip-store-2.1.7.tgz}
+  '@ctrip/trip-store@2.2.1':
+    resolution: {integrity: sha512-A3H1pUmqEIeRpGifHBBZYiYE+PuHla04e7ik2NqMAdubgJ9lE4zc0t9WsBgDRLh+3q1zRAIwMykl4khMY9QBbQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-store/-/@ctrip/trip-store-2.2.1.tgz}
 
-  '@ctrip/trip-ubt@2.1.7':
-    resolution: {integrity: sha512-iNWppyhwXLRBKsmmaNTWa/CG6cpFZDGxui1L+241NYpdgK4cKDMVCeYHl05gc2GukV2Uy/MRJ6kcm3vDj5e5DA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-ubt/-/@ctrip/trip-ubt-2.1.7.tgz}
+  '@ctrip/trip-ubt@2.2.1':
+    resolution: {integrity: sha512-oVySKTBVxU1q+zfRIfsO9J4i/MuWp+Gg0fOCkEUXzImBH5XAtSElN5fuRCCCpSRQqI49GHuQcbim7g06vBkc+Q==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-ubt/-/@ctrip/trip-ubt-2.2.1.tgz}
 
-  '@ctrip/trip-ui-inspector@2.1.7':
-    resolution: {integrity: sha512-oiSeXA22IVszzbGg0wR1uZCv/ZGXtK09VD069DOBO/FWF/iNlGXyo7SJiPiUFFlsCpbj4UJ3mnHcTAEo8+RWhQ==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-ui-inspector/-/@ctrip/trip-ui-inspector-2.1.7.tgz}
+  '@ctrip/trip-ui-inspector@2.2.1':
+    resolution: {integrity: sha512-Px2jAjocAfL7bY1jRCScvx0zU5y0OwPVsLcBej0qockPl/I9o3iFilT/a2KW5++XufM3EKrnV/qo+3ajXNQ6hA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-ui-inspector/-/@ctrip/trip-ui-inspector-2.2.1.tgz}
 
-  '@ctrip/trip-user@2.1.7':
-    resolution: {integrity: sha512-vkFQ5dVnhLDl6w+Bxk2nB9RRUaYHZ+zrm0lpLu5ojoZ2M3GjAM5TF8F6FpLt4JXUNwx2YROTYrYQKCK+mMYssA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-user/-/@ctrip/trip-user-2.1.7.tgz}
+  '@ctrip/trip-user@2.2.1':
+    resolution: {integrity: sha512-wr6skL4lgjA0M5Mtn6pmzbY02mgth4E74S2o3msb1AWc1rcUfw/WEePQYx/Ict0081QOWV08+P5TolTTt462nA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-user/-/@ctrip/trip-user-2.2.1.tgz}
 
-  '@ctrip/trip-util@2.1.7':
-    resolution: {integrity: sha512-ridg8w77SAH8mVLdn7pdvmkXgDeDVVwpu9u1wewSC2m+tO6r8xm04F4KAFrSGUq0sYoEvmfpJ2OByy2dsNKTKg==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-util/-/@ctrip/trip-util-2.1.7.tgz}
+  '@ctrip/trip-util@2.2.1':
+    resolution: {integrity: sha512-K/e1JivN0LyHvzs6J0OPbSHJ9aoYYEEoFN+nPR7qbukhfN8rF2C5uV7lKTNSS0s3AswzN/0Q9Cq36RR0GwCbDA==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/trip-util/-/@ctrip/trip-util-2.2.1.tgz}
 
-  '@ctrip/web-core@2.1.7':
-    resolution: {integrity: sha512-pO093i4Qauzpu1j0BlXWy5yT9ON2ZKqPFnV1eWBYSf37GRDgYi+1D6qefaw89zFGsI3DCtIGA9zsVDwjMJGK1w==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/web-core/-/@ctrip/web-core-2.1.7.tgz}
+  '@ctrip/web-core@2.2.1':
+    resolution: {integrity: sha512-Ekhb2HqG6NDfdV0Afih3ECSp8oC0+Wj6rO+pm7grwh42LA4tzPsUtjMolJosWgmjDIGt0LPu1I/jSGNN5EfO8Q==, tarball: https://artifactory.release.ctripcorp.com/artifactory/api/npm/trip-npm-prod/@ctrip/web-core/-/@ctrip/web-core-2.2.1.tgz}
 
   '@ctrl/tinycolor@3.6.1':
     resolution: {integrity: sha512-SITSV6aIXsuVNV3f3O0f2n/cgyEDWoSqtZMYiAmcsYHydcKrOz3gUxB/iXd/Qf08+IZX4KpgNbvUdMBmWz+kcA==}
@@ -2140,6 +2131,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@larksuiteoapi/node-sdk@1.69.0':
+    resolution: {integrity: sha512-4OIXPIvY+cpWt+3GuO8DV8OOxTL0hHe8oBv95jxhRELhcfE8ToBtgwWl6oRRQ5SqSklp/QUZI/raxZ1ZQfiM9Q==}
 
   '@mermaid-js/parser@0.6.3':
     resolution: {integrity: sha512-lnjOhe7zyHjc+If7yT4zoedx2vo4sHaTmtkl1+or8BRTnCtDmcTpAjpzDSfCZrshM5bCoz0GyidzadJAH1xobA==}
@@ -3874,6 +3868,9 @@ packages:
   axios@0.27.2:
     resolution: {integrity: sha512-t+yRIyySRTp/wua5xEr+z1q60QmLq8ABsS5O9Me1AsE5dfKqgnCFzwiCZZ/cGNd1lq4/7akDWMxdhVlucjmnOQ==}
 
+  axios@1.13.6:
+    resolution: {integrity: sha512-ChTCHMouEe2kn713WHbQGcuYrr6fXTBiu460OTwWrWob16g1bXn4vtz07Ope7ewMozJAnEquLk5lWQWtBig9DQ==}
+
   babel-helper-builder-react-jsx@6.26.0:
     resolution: {integrity: sha512-02I9jDjnVEuGy2BR3LRm9nPRb/+Ja0pvZVLr1eI5TYAA/dB0Xoc+WBo50+aDfhGDLhlBY1+QURjn9uvcFd8gzg==}
 
@@ -5213,6 +5210,7 @@ packages:
 
   glob@10.5.0:
     resolution: {integrity: sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     hasBin: true
 
   glob@11.1.0:
@@ -5897,6 +5895,9 @@ packages:
   lodash.foreach@4.5.0:
     resolution: {integrity: sha512-aEXTF4d+m05rVOAUG3z4vZZ4xVexLKZGF0lIxuHZ1Hplpk/3B6Z1+/ICICYRLm7c41Z2xiejbkCkJoTlypoXhQ==}
 
+  lodash.identity@3.0.0:
+    resolution: {integrity: sha512-AupTIzdLQxJS5wIYUQlgGyk2XRTfGXA+MCghDHqZk0pzUNYvd3EESS6dkChNauNYVIutcb0dfHw1ri9Q1yPV8Q==}
+
   lodash.isequal@4.5.0:
     resolution: {integrity: sha512-pDo3lu8Jhfjqls6GkMgpahsF9kCyayhgykjyLMNFTKWrpVdAQtYyB4muAMWozBB4ig/dtWAmsMxLEI8wuz+DYQ==}
     deprecated: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
@@ -5912,6 +5913,9 @@ packages:
 
   lodash.padstart@4.6.1:
     resolution: {integrity: sha512-sW73O6S8+Tg66eY56DBk85aQzzUJDtpoXFBgELMd5P/SotAguo+1kYO6RuYgXxA4HJH3LFTFPASX6ET6bjfriw==}
+
+  lodash.pickby@4.6.0:
+    resolution: {integrity: sha512-AZV+GsS/6ckvPOVQPXSiFFacKvKB4kOQu6ynt9wz0F3LO4R9Ij4K1ddYsIytDpSgLz88JHd9P+oaLeej5/Sl7Q==}
 
   lodash.throttle@4.1.1:
     resolution: {integrity: sha512-wIkUCfVKpVsWo3JSZlc+8MB5it+2AN5W8J7YVMST30UrvcQNZ1Okbj+rbVniijTWE6FGYy4XJq/rHkas8qJMLQ==}
@@ -6713,6 +6717,9 @@ packages:
     resolution: {integrity: sha512-LtESOsMPTZgyYtwxhvdgdjGL0HmXEaRA/hVD6sol4zA60hVXXXP/SGmxnqDbgGE8gy7pYex7cym+5vYPcmaXBQ==}
     engines: {node: '>=12.0.0'}
 
+  proxy-from-env@1.1.0:
+    resolution: {integrity: sha512-D+zkORCbA9f1tdWRK0RaCR3GPv50cMxcrz4X8k5LTSUD1Dkw47mKJEZQNunItRTkWwgtaUSo1RVFRIG9ZXiFYg==}
+
   prr@1.0.1:
     resolution: {integrity: sha512-yPw4Sng1gWghHQWj0B3ZggWUm4qVbPwPFcRG8KyxiU7J2OHFSoEHKS+EZ3fv5l1t9CyCiop6l/ZYeWbrgoQejw==}
 
@@ -6730,6 +6737,10 @@ packages:
     resolution: {integrity: sha512-1ca71Zgiu6ORjHqFBDpnSMTR2ReToX4l1Au1VFLyVeBTFavzQnv5JxMFr3ukHVKpSrSA2MCk0lNJSykjUfz7Zg==}
     engines: {node: '>=10.13.0'}
     hasBin: true
+
+  qs@6.15.3:
+    resolution: {integrity: sha512-O9gl3zCl5h5blw1KGUzQKhA5oUXSl8rwUIM5o0S3nCXMliSvy5Dzx7/DJcI+SwgICv+IneSZwhBh1oSyEHA71A==}
+    engines: {node: '>=0.6'}
 
   qs@6.5.5:
     resolution: {integrity: sha512-mzR4sElr1bfCaPJe7m8ilJ6ZXdDaGoObcYR0ZHSsktM/Lt21MVHj5De30GQH2eiZ1qGRTO7LCAzQsUeXTNexWQ==}
@@ -7465,6 +7476,10 @@ packages:
     resolution: {integrity: sha512-FCLHtRD/gnpCiCHEiJLOwdmFP+wzCmDEkc9y7NsYxeF4u7Btsn1ZuwgwJGxImImHicJArLP4R0yX4c2KCrMrTA==}
     engines: {node: '>= 0.4'}
 
+  side-channel-list@1.0.1:
+    resolution: {integrity: sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==}
+    engines: {node: '>= 0.4'}
+
   side-channel-map@1.0.1:
     resolution: {integrity: sha512-VCjCNfgMsby3tTdo02nbjtM/ewra6jPHmpThenkTYh8pG9ucZ/1P8So4u4FGBek/BjpOVsDCMoLA/iuBKIFXRA==}
     engines: {node: '>= 0.4'}
@@ -7475,6 +7490,10 @@ packages:
 
   side-channel@1.1.0:
     resolution: {integrity: sha512-ZX99e6tRweoUXqR+VBrslhda51Nh5MTQwou5tnUDgbtyM0dBgmhEDtWGP/xbKn6hqfPRHujUNwz5fy/wbbhnpw==}
+    engines: {node: '>= 0.4'}
+
+  side-channel@1.1.1:
+    resolution: {integrity: sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ==}
     engines: {node: '>= 0.4'}
 
   signal-exit@3.0.7:
@@ -9976,17 +9995,6 @@ snapshots:
 
   '@chevrotain/utils@11.0.3': {}
 
-  '@ctrip/ares-agent@5.8.10':
-    dependencies:
-      '@ctrip/no-kit': 1.0.1
-      '@ctrip/node-vampire-cat': 1.1.11
-      '@ctrip/node-vampire-foundation-framework': 1.1.2
-      tslib: 2.8.1
-      ws: 8.20.1
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-
   '@ctrip/ares-agent@6.3.9(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
       '@ctrip/no-kit': 1.0.1
@@ -10016,6 +10024,7 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -10032,6 +10041,7 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -10055,6 +10065,7 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -10077,6 +10088,7 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -10122,12 +10134,13 @@ snapshots:
 
   '@ctrip/nfes-aes@1.0.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
-      '@ctrip/web-core': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+      '@ctrip/web-core': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -10145,12 +10158,13 @@ snapshots:
 
   '@ctrip/nfes-model@4.1.6(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
-      '@ctrip/web-core': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+      '@ctrip/web-core': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -10163,12 +10177,13 @@ snapshots:
 
   '@ctrip/nfes-util@3.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
-      '@ctrip/web-core': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+      '@ctrip/web-core': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -10790,32 +10805,33 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-abtest@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
+  '@ctrip/trip-abtest@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/node-vampire-abtest': 1.0.32(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - encoding
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-aes@2.1.7':
+  '@ctrip/trip-aes@2.2.1':
     dependencies:
       crypto-js: 3.1.8
 
-  '@ctrip/trip-asr@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-asr@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-fetch': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-shark': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -10824,37 +10840,37 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-blind-watermark@2.1.7':
+  '@ctrip/trip-blind-watermark@2.2.1':
     dependencies:
       qrcode: 1.5.4
 
-  '@ctrip/trip-caniuse@2.1.7': {}
+  '@ctrip/trip-caniuse@2.2.1': {}
 
   '@ctrip/trip-cargo-context@1.0.2': {}
 
-  '@ctrip/trip-coffeebean@2.1.7':
+  '@ctrip/trip-coffeebean@2.2.1':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-datachannel': 2.1.7
+      '@ctrip/trip-datachannel': 2.2.1
 
-  '@ctrip/trip-config@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-config@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/ares-agent': 5.8.10
+      '@ctrip/ares-agent': 6.3.9(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
       '@ctrip/node-vampire-cat': 1.1.11
       '@ctrip/node-vampire-foundation-framework': 1.1.2
-      '@ctrip/trip-abtest': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-blind-watermark': 2.1.7
-      '@ctrip/trip-coffeebean': 2.1.7
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-locate': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-ubt': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-ui-inspector': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-abtest': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-blind-watermark': 2.2.1
+      '@ctrip/trip-coffeebean': 2.2.1
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-fetch': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-locate': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-shark': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-ubt': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
+      '@ctrip/trip-ui-inspector': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -10863,12 +10879,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-cookie@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-cookie@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -10877,34 +10893,35 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-datachannel@2.1.7':
+  '@ctrip/trip-datachannel@2.2.1':
     dependencies:
-      '@ctrip/trip-datastore': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
+      '@ctrip/trip-datastore': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
 
-  '@ctrip/trip-datastore@2.1.7':
+  '@ctrip/trip-datastore@2.2.1':
     dependencies:
       '@ctrip/node-vampire-cat': 1.1.11
 
-  '@ctrip/trip-egg-plugin@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-egg-plugin@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/ares-agent': 5.8.10
-      '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/ares-agent': 6.3.9(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
+      '@ctrip/trip-config': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
-      - encoding
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-escheck@2.1.7(encoding@0.1.13)':
+  '@ctrip/trip-escheck@2.2.1(encoding@0.1.13)':
     dependencies:
       '@babel/code-frame': 7.27.1
       '@babel/runtime': 7.28.4
       '@ctrip/node-vampire-foundation-framework': 1.1.2
-      '@ctrip/trip-foundation': 2.1.7
+      '@ctrip/trip-aes': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
+      '@larksuiteoapi/node-sdk': 1.69.0
       acorn: 8.16.0
       acorn-walk: 8.3.5
       caporal: 1.4.0
@@ -10912,17 +10929,21 @@ snapshots:
       ejs: 3.1.10
       form-data: 4.0.5
       glob: 11.1.0
+      https-proxy-agent: 7.0.6
       node-fetch: 2.7.0(encoding@0.1.13)
       source-map: 0.7.6
     transitivePeerDependencies:
+      - bufferutil
+      - debug
       - encoding
       - supports-color
+      - utf-8-validate
 
-  '@ctrip/trip-exposure@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-exposure@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -10931,21 +10952,21 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-fetch@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-fetch@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/nfes-isomorphic-unfetch': 1.0.4(encoding@0.1.13)
       '@ctrip/node-vampire-cat': 1.1.11
       '@ctrip/node-vampire-foundation-framework': 1.1.2
       '@ctrip/node-vampire-standard-soa-client': 1.0.27
-      '@ctrip/trip-aes': 2.1.7
-      '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-aes': 2.2.1
+      '@ctrip/trip-config': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-cookie': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-shark': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       js-md5: 0.8.3
     transitivePeerDependencies:
       - '@emnapi/core'
@@ -10955,16 +10976,16 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-foundation@2.1.7':
+  '@ctrip/trip-foundation@2.2.1':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/node-vampire-foundation-framework': 1.1.2
 
-  '@ctrip/trip-image@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)':
+  '@ctrip/trip-image@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       react: 18.2.0
     transitivePeerDependencies:
       - '@emnapi/core'
@@ -10974,14 +10995,14 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-locate@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-locate@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/nfes-weixin': 1.1.0
-      '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-fetch': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -10990,23 +11011,23 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-mconfig@2.1.7':
+  '@ctrip/trip-mconfig@2.2.1':
     dependencies:
       '@ctrip/node-vampire-standard-soa-client': 1.0.27
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-datastore': 2.1.7
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-datastore': 2.2.1
     transitivePeerDependencies:
       - bufferutil
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-serviceworker@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-serviceworker@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11015,18 +11036,18 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-shark@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-shark@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/cargo-nodejs': 3.8.12
       '@ctrip/shark-js-sdk': 5.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
       '@ctrip/shark-l10n': 4.2.9
       '@ctrip/shark-sdk': 5.8.2
-      '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-config': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-cookie': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11035,11 +11056,11 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-source@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
+  '@ctrip/trip-source@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
       '@ctrip/shark-sdk': 5.8.2
-      '@ctrip/trip-escheck': 2.1.7(encoding@0.1.13)
-      '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-escheck': 2.2.1(encoding@0.1.13)
+      '@ctrip/trip-fetch': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
       '@rollup/plugin-node-resolve': 16.0.3(rollup@4.57.0)
       crypto-js: 4.2.0
       gzip-size: 6.0.0
@@ -11051,17 +11072,18 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - request
       - rollup
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-store@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-store@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11070,26 +11092,26 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-ubt@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
+  '@ctrip/trip-ubt@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/node-vampire-foundation-framework': 1.1.2
       '@ctrip/node-vampire-hermes': 1.0.49(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-foundation': 2.1.7
+      '@ctrip/trip-cookie': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@ctrip/trip-ui-inspector@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
+  '@ctrip/trip-ui-inspector@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-mconfig': 2.1.7
-      '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-mconfig': 2.2.1
+      '@ctrip/trip-shark': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11097,23 +11119,24 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/trip-user@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
+  '@ctrip/trip-user@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
       '@babel/runtime': 7.28.4
       '@ctrip/bbz-accounts-loginsdk': 1.0.5(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
       '@ctrip/i18n.core': 1.0.11
       '@ctrip/node-vampire-appconfig': 1.1.0
       '@ctrip/node-vampire-cas': 1.0.32
-      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-cookie': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-fetch': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -11122,13 +11145,13 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@ctrip/trip-util@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
+  '@ctrip/trip-util@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)':
     dependencies:
       '@babel/runtime': 7.28.4
-      '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-foundation': 2.1.7
+      '@ctrip/trip-config': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-cookie': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-foundation': 2.2.1
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11137,35 +11160,36 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@ctrip/web-core@2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
+  '@ctrip/web-core@2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))':
     dependencies:
-      '@ctrip/trip-abtest': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-aes': 2.1.7
-      '@ctrip/trip-asr': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-blind-watermark': 2.1.7
-      '@ctrip/trip-caniuse': 2.1.7
-      '@ctrip/trip-config': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-cookie': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-datachannel': 2.1.7
-      '@ctrip/trip-datastore': 2.1.7
-      '@ctrip/trip-egg-plugin': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-exposure': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-fetch': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-foundation': 2.1.7
-      '@ctrip/trip-image': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)
-      '@ctrip/trip-locate': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-serviceworker': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-shark': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-source': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
-      '@ctrip/trip-store': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
-      '@ctrip/trip-ubt': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-ui-inspector': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
-      '@ctrip/trip-user': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
-      '@ctrip/trip-util': 2.1.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-abtest': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-aes': 2.2.1
+      '@ctrip/trip-asr': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-blind-watermark': 2.2.1
+      '@ctrip/trip-caniuse': 2.2.1
+      '@ctrip/trip-config': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-cookie': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-datachannel': 2.2.1
+      '@ctrip/trip-datastore': 2.2.1
+      '@ctrip/trip-egg-plugin': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
+      '@ctrip/trip-exposure': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-fetch': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-foundation': 2.2.1
+      '@ctrip/trip-image': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)
+      '@ctrip/trip-locate': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-serviceworker': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-shark': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-source': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+      '@ctrip/trip-store': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
+      '@ctrip/trip-ubt': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
+      '@ctrip/trip-ui-inspector': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
+      '@ctrip/trip-user': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)(react@18.2.0)(request@2.88.2)(rollup@4.57.0)(webpack@5.106.2(postcss@8.4.16))
+      '@ctrip/trip-util': 2.2.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(encoding@0.1.13)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - bufferutil
+      - debug
       - encoding
       - react
       - request
@@ -11454,6 +11478,20 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@larksuiteoapi/node-sdk@1.69.0':
+    dependencies:
+      axios: 1.13.6
+      lodash.identity: 3.0.0
+      lodash.merge: 4.6.2
+      lodash.pickby: 4.6.0
+      protobufjs: 7.6.0
+      qs: 6.15.3
+      ws: 8.20.1
+    transitivePeerDependencies:
+      - bufferutil
+      - debug
+      - utf-8-validate
 
   '@mermaid-js/parser@0.6.3':
     dependencies:
@@ -13422,6 +13460,14 @@ snapshots:
     dependencies:
       follow-redirects: 1.15.11
       form-data: 4.0.5
+    transitivePeerDependencies:
+      - debug
+
+  axios@1.13.6:
+    dependencies:
+      follow-redirects: 1.15.11
+      form-data: 4.0.5
+      proxy-from-env: 1.1.0
     transitivePeerDependencies:
       - debug
 
@@ -15707,6 +15753,8 @@ snapshots:
 
   lodash.foreach@4.5.0: {}
 
+  lodash.identity@3.0.0: {}
+
   lodash.isequal@4.5.0: {}
 
   lodash.merge@4.6.2: {}
@@ -15716,6 +15764,8 @@ snapshots:
   lodash.padend@4.6.1: {}
 
   lodash.padstart@4.6.1: {}
+
+  lodash.pickby@4.6.0: {}
 
   lodash.throttle@4.1.1: {}
 
@@ -16274,7 +16324,7 @@ snapshots:
 
   mlly@1.8.0:
     dependencies:
-      acorn: 8.16.0
+      acorn: 8.15.0
       pathe: 2.0.3
       pkg-types: 1.3.1
       ufo: 1.6.1
@@ -16809,6 +16859,8 @@ snapshots:
       '@types/node': 18.7.14
       long: 5.3.2
 
+  proxy-from-env@1.1.0: {}
+
   prr@1.0.1:
     optional: true
 
@@ -16825,6 +16877,11 @@ snapshots:
       dijkstrajs: 1.0.3
       pngjs: 5.0.0
       yargs: 15.4.1
+
+  qs@6.15.3:
+    dependencies:
+      es-define-property: 1.0.1
+      side-channel: 1.1.1
 
   qs@6.5.5: {}
 
@@ -17802,6 +17859,11 @@ snapshots:
       es-errors: 1.3.0
       object-inspect: 1.13.4
 
+  side-channel-list@1.0.1:
+    dependencies:
+      es-errors: 1.3.0
+      object-inspect: 1.13.4
+
   side-channel-map@1.0.1:
     dependencies:
       call-bound: 1.0.4
@@ -17822,6 +17884,14 @@ snapshots:
       es-errors: 1.3.0
       object-inspect: 1.13.4
       side-channel-list: 1.0.0
+      side-channel-map: 1.0.1
+      side-channel-weakmap: 1.0.2
+
+  side-channel@1.1.1:
+    dependencies:
+      es-errors: 1.3.0
+      object-inspect: 1.13.4
+      side-channel-list: 1.0.1
       side-channel-map: 1.0.1
       side-channel-weakmap: 1.0.2
 
