@@ -135,7 +135,7 @@ const ContractAddAiModal = ({
         <Form.Item label="导入类型">
           <Select value={inputType} onChange={handleSelect}>
             <Option value="1">飞书文档导入</Option>
-            <Option value="2">Excel文件导入</Option>
+            <Option value="2">JSON文件导入</Option>
           </Select>
         </Form.Item>
         {inputType === '1' ? (
