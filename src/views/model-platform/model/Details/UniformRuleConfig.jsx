@@ -113,7 +113,7 @@ function UniformRuleConfig(props) {
         withCredentials: true,
         listType: 'text',
         disabled: mode !== 'edit',
-        defaultFileList: fileList,
+        fileList: fileList,
         onDownload: (file) => {
           return downloadNSEFFileWithUrl(
             `model-uniform-file/download?fileId=${file?.fileId || endNode?.uniformFileId}&fileName=${file?.name || endNode?.uniformFileName}`,
