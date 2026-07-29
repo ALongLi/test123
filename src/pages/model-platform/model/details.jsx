@@ -43,11 +43,8 @@ class Index extends BasePage {
                 expressionJson = ''
               }
             }
-            // 补全上传文件回显（放在行顶层，供 ProFormUploadButton 读取）
+            // 补全上传文件回显
             const endNode = item?.endNode || {}
-            const uniformFile = endNode?.uniformFileId
-              ? [{ name: endNode?.uniformFileName, status: 'done', fileId: endNode?.uniformFileId }]
-              : []
             // 确保 type 和 ruleNode 字段存在
             return {
               ...item,
@@ -55,7 +52,6 @@ class Index extends BasePage {
               ruleNode: item?.ruleNode || [],
               expressionJson,
               endNode,
-              uniformFile,
             }
           })
         } else if (details?.uniformFileId) {

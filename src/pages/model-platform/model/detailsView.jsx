@@ -44,16 +44,12 @@ class Index extends BasePage {
               }
             }
             const endNode = item?.endNode || {}
-            const uniformFile = endNode?.uniformFileId
-              ? [{ name: endNode?.uniformFileName, status: 'done', fileId: endNode?.uniformFileId }]
-              : []
             return {
               ...item,
               type: item?.type || (endNode?.uniformFileId && !expressionJson ? 'END' : 'RULE'),
               ruleNode: item?.ruleNode || [],
               expressionJson,
               endNode,
-              uniformFile,
             }
           })
         } else if (details?.uniformFileId) {

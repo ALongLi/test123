@@ -524,6 +524,7 @@ function UniformRuleConfig(props) {
                       <Col span={24} offset={1} style={{ marginTop: '10px' }}>
                         <UniformRuleConfig
                           {...props}
+                          onUniformFileChange={undefined}
                           name="ruleNode"
                           label=""
                           level={level + 1}

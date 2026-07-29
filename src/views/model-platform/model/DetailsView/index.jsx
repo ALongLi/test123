@@ -72,7 +72,6 @@ const parseUniformFlowExpressionJson = (items) => {
 
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles, modelInputValueMap = [] } = props
-  console.log("🚀 ~ DetailsView ~ details:", details)
 
   const [testModalVisible, setTestModalVisible] = useState(false)
   const [targetUniformParam, setTargetUniformParam] = useState('')
