@@ -32,22 +32,22 @@ class Index extends BasePage {
         // 后端返回 expressionJson 为 JSON 字符串，前端需要解析为对象供 AndOrConfig 使用
         if (Array.isArray(details?.uniformFlow) && details.uniformFlow.length > 0) {
           details.uniformFlow = details.uniformFlow.map((item) => {
-            // expressionJson 字符串 → 对象
+            // expressionJson 字符串 → 对象（null/undefined 转为空字符串）
             let expressionJson = item?.expressionJson
-            if (typeof expressionJson === 'string' && expressionJson) {
+            if (!expressionJson) {
+              expressionJson = ''
+            } else if (typeof expressionJson === 'string') {
               try {
                 expressionJson = JSON.parse(expressionJson)
               } catch {
                 expressionJson = ''
               }
             }
-            // 补全 endNode 的上传文件回显
+            // 补全上传文件回显（放在行顶层，供 ProFormUploadButton 读取）
             const endNode = item?.endNode || {}
-            if (endNode?.uniformFileId) {
-              endNode.uniformFile = [
-                { name: endNode?.uniformFileName, status: 'done', fileId: endNode?.uniformFileId },
-              ]
-            }
+            const uniformFile = endNode?.uniformFileId
+              ? [{ name: endNode?.uniformFileName, status: 'done', fileId: endNode?.uniformFileId }]
+              : []
             // 确保 type 和 ruleNode 字段存在
             return {
               ...item,
@@ -55,6 +55,7 @@ class Index extends BasePage {
               ruleNode: item?.ruleNode || [],
               expressionJson,
               endNode,
+              uniformFile,
             }
           })
         } else if (details?.uniformFileId) {

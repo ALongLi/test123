@@ -163,11 +163,12 @@ function UniformRuleConfig(props) {
   })
 
   return (
-    <ProFormList
-      {...customLayout}
-      name={name}
-      className="pro-form-list uniform-rule-list"
-      label={label}
+    <>
+      <ProFormList
+        {...customLayout}
+        name={name}
+        className="pro-form-list uniform-rule-list"
+        label={label}
       creatorButtonProps={false}
       min={1}
       actionRef={actionRef}
@@ -207,7 +208,7 @@ function UniformRuleConfig(props) {
       }}>
       {(f, index, action, count) => {
         const rowData = action?.getCurrentRowData() || {}
-        const { name: rowName, collapsed, expressionJson, _diffType, ...rest } = rowData
+        const { name: rowName, collapsed, expressionJson, type, _diffType, ...rest } = rowData
         const logical = expressionJson?.logical
         const isDefault = count - 1 === index
 
@@ -522,14 +523,9 @@ function UniformRuleConfig(props) {
                 {({ type }) => {
                   if (type === 'END' || !type) {
                     return (
-                      <>
-                        <Col style={{ marginLeft: '16px' }}>
-                          <ProFormUploadButton {...getRowUploadProps(action, isDefault)} />
-                        </Col>
-                        <Col style={{ marginLeft: '16px', lineHeight: '32px' }}>
-                          归一化模板：<a href={TEMPLATE_URL} download>下载</a>
-                        </Col>
-                      </>
+                      <Col style={{ marginLeft: '16px' }}>
+                        <ProFormUploadButton {...getRowUploadProps(action, isDefault)} />
+                      </Col>
                     )
                   }
                   return null
@@ -542,6 +538,7 @@ function UniformRuleConfig(props) {
         )
       }}
     </ProFormList>
+    </>
   )
 }
 

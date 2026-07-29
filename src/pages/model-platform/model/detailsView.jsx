@@ -33,7 +33,10 @@ class Index extends BasePage {
         if (Array.isArray(details?.uniformFlow) && details.uniformFlow.length > 0) {
           details.uniformFlow = details.uniformFlow.map((item) => {
             let expressionJson = item?.expressionJson
-            if (typeof expressionJson === 'string' && expressionJson) {
+            // null/undefined 转为空字符串
+            if (!expressionJson) {
+              expressionJson = ''
+            } else if (typeof expressionJson === 'string') {
               try {
                 expressionJson = JSON.parse(expressionJson)
               } catch {
@@ -41,17 +44,16 @@ class Index extends BasePage {
               }
             }
             const endNode = item?.endNode || {}
-            if (endNode?.uniformFileId) {
-              endNode.uniformFile = [
-                { name: endNode?.uniformFileName, status: 'done', fileId: endNode?.uniformFileId },
-              ]
-            }
+            const uniformFile = endNode?.uniformFileId
+              ? [{ name: endNode?.uniformFileName, status: 'done', fileId: endNode?.uniformFileId }]
+              : []
             return {
               ...item,
               type: item?.type || (endNode?.uniformFileId && !expressionJson ? 'END' : 'RULE'),
               ruleNode: item?.ruleNode || [],
               expressionJson,
               endNode,
+              uniformFile,
             }
           })
         } else if (details?.uniformFileId) {

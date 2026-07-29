@@ -214,6 +214,8 @@ function AndOrConfig({
 
   const filterOperator = (dataType) => {
     if (mode == 'diff') return operResult?.list || []
+    // 没有 dataType 时返回所有运算符
+    if (!dataType) return operResult?.list || []
     const operatorList =
       operResult?.list?.filter((v) => {
         const { dataTypes } = v
@@ -229,9 +231,10 @@ function AndOrConfig({
   // }, [])
 
   useAsyncEffect(async () => {
-    console.log('initoperResult', initoperResult)
-    if (Array.isArray(initoperResult) && initoperResult.length == 0) {
+    console.log('[AndOrConfig] initoperResult:', initoperResult)
+    if (!initoperResult || (Array.isArray(initoperResult) && initoperResult.length == 0)) {
       const operResult = await getOperators()
+      console.log('[AndOrConfig] fetched operResult:', operResult)
       setOperResult(operResult)
     }
   }, [])
@@ -583,8 +586,13 @@ function AndOrConfig({
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
                                 const dataItem = attrResult?.map?.[leftValue] || {}
-                                // debugger
                                 const filterList = filterOperator(dataItem.dataType) || []
+                                console.log('[AndOrConfig] operator dropdown:', {
+                                  leftValue,
+                                  dataType: dataItem.dataType,
+                                  filterList,
+                                  operResult,
+                                })
                                 return (
                                   <ProFormSelect
                                     name="operator"
@@ -621,14 +629,6 @@ function AndOrConfig({
                               }}
                             </ProFormDependency>
 
-                            {mode == 'view' && (
-                              <ProFormText
-                                name="runtimeValue"
-                                disabled
-                                style={{ width: '200px' }}
-                                placeholder={'快照值'}
-                              />
-                            )}
 
                             {mode == 'edit' && (
                               <Space

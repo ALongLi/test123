@@ -215,7 +215,7 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
-          <UniformRuleConfig masterFlowNo="" mode="view" />
+          <UniformRuleConfig masterFlowNo="" mode="edit" />
         </Card>
         <Card
           title="配置信息"
