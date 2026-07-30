@@ -65,6 +65,7 @@ const parseUniformFlowExpressionJson = (items) => {
   if (!Array.isArray(items)) return items
   return items.map(({ ruleNode, expressionJson, ...item }) => ({
     ...item,
+    collapsed: true,
     expressionJson: parseExpressionJson(expressionJson),
     ruleNode: ruleNode ? parseUniformFlowExpressionJson(ruleNode) : [],
   }))
