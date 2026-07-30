@@ -36,3 +36,30 @@
 .rowClass2:hover{
   text-decoration:underline;
 }
+
+.bloodLineSearchForm {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 16px;
+  margin: 24px 0 24px;
+
+  :global(.ant-form-item) {
+    flex: 1;
+    margin-inline-end: 0;
+  }
+}
+
+.bloodLineCategory,
+.bloodLineName {
+  width: 100%;
+}
+
+.bloodLineSearchButton {
+  flex: none !important;
+}
+
+.bloodLineTable {
+  :global(.ant-pro-card-body) {
+    padding-inline: 0;
+  }
+}

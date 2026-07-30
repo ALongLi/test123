@@ -54,6 +54,22 @@ const fieldsColumns = [
     },
   },
 ]
+
+const bloodLineColumns = [
+  {
+    title: '识别子流',
+    dataIndex: 'recognitionFlow',
+  },
+  {
+    title: '决策指标节点',
+    dataIndex: 'decisionIndicatorNode',
+  },
+  {
+    title: '指标规则',
+    dataIndex: 'indicatorRule',
+  },
+]
+
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail, eventPoint } = props
   const actionRef = useRef()
@@ -65,6 +81,7 @@ function DetailsView(props) {
   const [deciTreeList, setDeciTreeList] = useState([]) //决策树列表
   const [recognTreelist, setRecognTreeList] = useState([]) //识别树列表
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
+  const [bloodLineVisible, setBloodLineVisible] = useState(false) //决策流血缘关系查询弹窗显示的状态标识
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
@@ -407,12 +424,8 @@ function DetailsView(props) {
       {isOpen == true && (
         <ProTable
           headerTitle={
-            // 要实现为弹窗，不是跳转，后续改进
             <div>
-              <a
-                href={`/feature-manage/blood-line/list?nodeType=masterDecisionFlow&ruleNo=${details.flowNo}`}
-                target="_blank"
-                rel="noreferrer">
+              <a onClick={() => setBloodLineVisible(true)}>
                 决策流血缘关系查询
               </a>
               <div style={{ marginTop: '16px' }}>决策指标</div>
@@ -425,6 +438,50 @@ function DetailsView(props) {
           manualRequest={false}
         />
       )}
+
+      <Modal
+        width={1000}
+        open={bloodLineVisible}
+        footer={null}
+        destroyOnHidden
+        onCancel={() => setBloodLineVisible(false)}>
+        <Form
+          layout="inline"
+          className={styles.bloodLineSearchForm}
+          onFinish={() => {}}>
+          <Form.Item
+            label="类别"
+            name="category"
+            rules={[{ required: true, message: '请选择类别' }]}>
+            <Select
+              className={styles.bloodLineCategory}
+              options={[{ label: '指标', value: 'indicator' },{ label: '特征', value: 'feature' },{ label: '属性', value: 'attribute' }]}
+              allowClear
+            />
+          </Form.Item>
+          <Form.Item
+            label="名称"
+            name="name"
+            rules={[{ required: true, message: '请输入名称' }]}>
+            <Input className={styles.bloodLineName} placeholder="请输入名称" allowClear />
+          </Form.Item>
+          <Form.Item className={styles.bloodLineSearchButton}>
+            <Button type="primary" htmlType="submit">
+              搜索
+            </Button>
+          </Form.Item>
+        </Form>
+        <ProTable
+          className={styles.bloodLineTable}
+          rowKey="id"
+          dataSource={[]}
+          columns={bloodLineColumns}
+          search={false}
+          options={false}
+          pagination={false}
+          toolBarRender={false}
+        />
+      </Modal>
 
       <Drawer
         title="决策子流节点详情"
