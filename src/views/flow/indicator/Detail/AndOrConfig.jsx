@@ -214,8 +214,6 @@ function AndOrConfig({
 
   const filterOperator = (dataType) => {
     if (mode == 'diff') return operResult?.list || []
-    // 没有 dataType 时返回所有运算符
-    if (!dataType) return operResult?.list || []
     const operatorList =
       operResult?.list?.filter((v) => {
         const { dataTypes } = v
@@ -231,7 +229,8 @@ function AndOrConfig({
   // }, [])
 
   useAsyncEffect(async () => {
-    if (!initoperResult || (Array.isArray(initoperResult) && initoperResult.length == 0)) {
+    console.log('initoperResult', initoperResult)
+    if (Array.isArray(initoperResult) && initoperResult.length == 0) {
       const operResult = await getOperators()
       setOperResult(operResult)
     }
@@ -292,10 +291,9 @@ function AndOrConfig({
     }
   }
 
-  const handleSelectLeft = (v, rowIndex, action, item) => {
+  const handleSelectLeft = (v, rowIndex, action) => {
     // findItem
-    const found = item || findItem(v, attrList) || {}
-    const { dataType, ruleType } = found
+    const { dataType, ruleType } = findItem(v, attrList) || {}
     // rowData.valueCode = v
     // ;(rowData.valueType = ruleType), (rowData.valueDataType = dataType)
     // // console.log({ currentNode })
@@ -538,7 +536,7 @@ function AndOrConfig({
                                   }}
                                   masterDecisionFlowNo={masterFlowNo}
                                   placeholder="请选择左值(特征、属性、指标)"
-                                  onChange={(val, item) => handleSelectLeft(val, index, action, item)}
+                                  onChange={(val) => handleSelectLeft(val, index, action)}
                                   allowClear
                                   disabled={mode != 'edit'}
                                 />
@@ -585,6 +583,7 @@ function AndOrConfig({
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
                                 const dataItem = attrResult?.map?.[leftValue] || {}
+                                // debugger
                                 const filterList = filterOperator(dataItem.dataType) || []
                                 return (
                                   <ProFormSelect
@@ -602,15 +601,6 @@ function AndOrConfig({
                                 )
                               }}
                             </ProFormDependency>
-
-                            {mode == 'view' && masterFlowNo && (
-                              <ProFormText
-                                name="runtimeValue"
-                                disabled
-                                style={{ width: '200px' }}
-                                placeholder={'快照值'}
-                              />
-                            )}
 
                             <ProFormDependency key="remark" name={['operator']}>
                               {({ operator }) => {
@@ -630,6 +620,15 @@ function AndOrConfig({
                                 )
                               }}
                             </ProFormDependency>
+
+                            {mode == 'view' && (
+                              <ProFormText
+                                name="runtimeValue"
+                                disabled
+                                style={{ width: '200px' }}
+                                placeholder={'快照值'}
+                              />
+                            )}
 
                             {mode == 'edit' && (
                               <Space

@@ -22,8 +22,8 @@ import {
 import { Button, Card, Col, Form, Popconfirm, Row, Space, Tag, Tooltip, message, notification } from 'antd'
 import { useAsyncEffect } from 'ahooks'
 import { cloneDeep } from 'lodash-es'
-import { useRef, useState } from 'react'
-import AndOrConfig from '@/views/flow/indicator/Detail/AndOrConfig'
+import { useRef, useState, useMemo } from 'react'
+import ModelAndOrConfig from './ModelAndOrConfig'
 import './uniformRule.scss'
 
 const customLayout = {
@@ -47,7 +47,7 @@ const buildExpressionJson = () => ({
       logical: 'OR',
       conditions: [{
         id: generateid(),
-        leftType: '',
+        leftType: 'CUSTOM',
         leftValue: '',
         operator: '',
         rightValue: '',
@@ -88,6 +88,19 @@ function UniformRuleConfig(props) {
   const actionRef = useRef()
   const [operResult, setOperResult] = useState(() => initOperResult)
   const [enabled, setEnabled] = useState(level === 1 ? initEnabled : true)
+
+  // 监听模型入参，供归一化条件树左值选择使用
+  const formInputs = Form.useWatch('inputs')
+  const modelInputOptions = useMemo(() => {
+    if (!Array.isArray(formInputs) || formInputs.length === 0) return null
+    return formInputs
+      .filter((item) => item?.key)
+      .map((item) => ({
+        label: item.key,
+        value: item.key,
+        dataType: item.dataType,
+      }))
+  }, [formInputs])
 
   useAsyncEffect(async () => {
     if (!initOperResult) {
@@ -467,13 +480,14 @@ function UniformRuleConfig(props) {
                   overflow: 'hidden',
                   transition: 'height 0.3s',
                 }}>
-                <AndOrConfig
+                <ModelAndOrConfig
                   masterFlowNo={masterFlowNo}
                   operResult={operResult}
                   mode={mode}
                   action={action}
                   logical={logical}
                   index={index}
+                  modelInputOptions={modelInputOptions}
                 />
               </div>
             )}
@@ -496,6 +510,7 @@ function UniformRuleConfig(props) {
                   if (val === 'END') {
                     action.setCurrentRowData({
                       type: 'END',
+                      ruleNode: [],
                     })
                   } else {
                     action.setCurrentRowData({
