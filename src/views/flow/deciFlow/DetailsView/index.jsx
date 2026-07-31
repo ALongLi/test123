@@ -23,38 +23,6 @@ import { updateBusiData } from '@/utils/flow'
 import styles from './index.module.scss'
 const { warning } = Modal
 
-const fieldsColumns = [
-  {
-    title: '指标名称',
-    dataIndex: 'name',
-  },
-  {
-    title: '指标描述',
-    dataIndex: 'desc',
-  },
-  {
-    title: '指标类型',
-    dataIndex: 'dataType',
-  },
-  {
-    title: '指标默认值',
-    dataIndex: 'defaultValue',
-  },
-  {
-    title: '操作',
-    key: 'option',
-    width: 180,
-    render: (_, record) => {
-      return [
-        <a key="edit" onClick={() => {
-          // 要实现为弹窗，不是跳转，后续改进
-          window.open(`/feature-manage/blood-line/list?nodeType=masterDecisionFlow&ruleNo=${details.flowNo}`)
-        }}>决策流血缘</a>,
-      ]
-    },
-  },
-]
-
 const bloodLineColumns = [
   {
     title: '识别子流',
@@ -82,11 +50,51 @@ function DetailsView(props) {
   const [recognTreelist, setRecognTreeList] = useState([]) //识别树列表
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
   const [bloodLineVisible, setBloodLineVisible] = useState(false) //决策流血缘关系查询弹窗显示的状态标识
+  const [bloodLineForm] = Form.useForm()
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+
+  const fieldsColumns = [
+    {
+      title: '指标名称',
+      dataIndex: 'name',
+    },
+    {
+      title: '指标描述',
+      dataIndex: 'desc',
+    },
+    {
+      title: '指标类型',
+      dataIndex: 'dataType',
+    },
+    {
+      title: '指标默认值',
+      dataIndex: 'defaultValue',
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 180,
+      render: (_, record) => {
+        return [
+          <a
+            key="edit"
+            onClick={() => {
+              bloodLineForm.setFieldsValue({
+                category: 'indicator',
+                name: record.name,
+              })
+              setBloodLineVisible(true)
+            }}>
+            决策流血缘
+          </a>,
+        ]
+      },
+    },
+  ]
 
   const regonColumns = [
     {
@@ -446,6 +454,7 @@ function DetailsView(props) {
         destroyOnHidden
         onCancel={() => setBloodLineVisible(false)}>
         <Form
+          form={bloodLineForm}
           layout="inline"
           className={styles.bloodLineSearchForm}
           onFinish={() => {}}>
