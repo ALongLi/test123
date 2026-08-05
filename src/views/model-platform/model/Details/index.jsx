@@ -242,6 +242,28 @@ const Details = (props) => {
       input.valueType = input.valueSelect[0]
       input.value = input.valueSelect[1]
     })
+    // 校验：选择了归一化(type=END)的节点必须上传归一化文件
+    const findMissingUniformFile = (items) => {
+      if (!Array.isArray(items)) return null
+      for (const item of items) {
+        if (item?.type === 'END' && !item?.endNode?.uniformFileId) {
+          return item
+        }
+        const found = findMissingUniformFile(item?.ruleNode)
+        if (found) return found
+      }
+      return null
+    }
+    const missingUniformFileNode = findMissingUniformFile(values?.uniformFlow)
+    if (missingUniformFileNode) {
+      const nodeDesc = missingUniformFileNode?.desc
+      message.warning(
+        nodeDesc
+          ? `归一化节点「${nodeDesc}」未上传归一化文件，请上传后再保存`
+          : '存在已选择归一化但未上传归一化文件的节点，请上传后再保存'
+      )
+      return
+    }
     // uniformFlow 的 expressionJson 在 form 里是对象（AndOrConfig 读写），提交前转为 JSON 字符串；同时剔除前端上传组件的 uniformFile 字段（后端不需要）
     // 递归处理所有层级的 expressionJson 和 ruleNode
     // 提交时转换：与指标规则 transform.js 的 subtrfixGraphData 保持一致
