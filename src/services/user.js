@@ -3,8 +3,9 @@
  */
 import { get, post } from './request'
 import { getUserImg } from '@/utils/member'
-import { getAuthDomainKey, platform, platformEnum } from '@/utils'
+import { getAuthDomainKey, isTeant, platform, platformEnum } from '@/utils'
 import { getCookie, setCookie } from '@ctrip/nfes-util'
+import { getTenantUserInfo } from './common'
 
 const getPermissionCodes = (permissions = []) => {
   if (!Array.isArray(permissions)) return []
@@ -38,9 +39,15 @@ export async function getUserInfo(rsk_tenant_token) {
   let userInfo = {}
   let currentDomain = {}
   if (!rsk_tenant_token) {
-    const userdata = await get({
-      url: 'access-manage/user-access/userInfo/ignoreToken',
-    })
+    let userdata
+    if (isTeant) {
+      userdata = await getTenantUserInfo()
+    } else {
+      userdata = await get({
+        url: 'access-manage/user-access/userInfo/ignoreToken',
+      })
+    }
+
     if (userdata.code == '0') {
       userInfo = userdata.body || {}
       userInfo.userImg = getUserImg(userInfo.employeeNo || userInfo.eid)
@@ -52,7 +59,6 @@ export async function getUserInfo(rsk_tenant_token) {
     }
     return userInfo
   } else {
-
     const authDomainKey = getAuthDomainKey() //取风险域的key名
     currentDomain = getCookie(authDomainKey)
     if (currentDomain) {
