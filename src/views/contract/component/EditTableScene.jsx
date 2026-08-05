@@ -26,10 +26,14 @@ function Index(props) {
     epNo,
     form: contractForm,
     onRefreshFields,
-    persistedDataSource = [],
+    onSaveBeforeRefresh,
+    showBatchPendingOffline = false,
   } = props
 
   const [dataSource, setDataSource] = useState(value)
+  useEffect(() => {
+    setDataSource(value || [])
+  }, [value])
   // 用 ref 始终保存最新的 dataSource，供闭包内读取
   const dataSourceRef = useRef(dataSource)
   useEffect(() => {
@@ -63,7 +67,6 @@ function Index(props) {
     }
     fetchFieldTypeEnum()
   }, [])
-
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 5
     if (isAdd) {
@@ -129,16 +132,6 @@ function Index(props) {
       return null
     }
     return traverse(data, null)
-  }
-
-  // 从父组件传入的数据库数据中查找当前行，避免编辑态数据影响待下线入口的显示
-  const findPersistedNode = (nodes, targetId) => {
-    for (const node of nodes || []) {
-      if (node.id === targetId) return node
-      const matchedNode = findPersistedNode(node.children, targetId)
-      if (matchedNode) return matchedNode
-    }
-    return undefined
   }
 
   function collectChildKeys(node, keys) {
@@ -401,7 +394,6 @@ function Index(props) {
     formRef.current?.setRowData?.(record.id, {
       pendingOffline: checked,
     })
-    await onRefreshFields?.()
     message.success(res?.message || (checked ? '设置待下线成功' : '取消待下线成功'))
   }
 
@@ -603,10 +595,8 @@ function Index(props) {
                 rowValues.pendingOffline !== undefined
                   ? rowValues.pendingOffline
                   : record.pendingOffline
-              const persistedRow = findPersistedNode(persistedDataSource, record.id)
-              const persistedConfigList = Array.isArray(persistedRow?.validatorConfigList)
-                ? persistedRow.validatorConfigList
-                : []
+              const rowRequired =
+                rowValues.required !== undefined ? rowValues.required : record.required
 
               // 数据格式化
               validateList = Array.isArray(validateList)
@@ -661,15 +651,15 @@ function Index(props) {
                     epNo={epNo}
                     validateType={validateType}
                   />
-                  {persistedRow?.required === false && persistedConfigList.length === 0 && (
-                    <Checkbox
-                      style={!rowPendingOffline ? { marginTop: 12 } : undefined}
-                      checked={!!rowPendingOffline}
-                      onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
-                      onClick={(e) => e.stopPropagation()}>
-                      待下线
-                    </Checkbox>
-                  )}
+                   {type !== 'view' && rowRequired === false && configList.length === 0 && (
+                      <Checkbox
+                        style={!rowPendingOffline ? {marginTop: 12} : undefined}
+                        checked={!!rowPendingOffline}
+                        onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
+                        onClick={(e) => e.stopPropagation()}>
+                        待下线
+                      </Checkbox>
+                    )}
                 </div>
               )
             }}
@@ -687,9 +677,8 @@ function Index(props) {
           if (typeof item === 'string') return { id: generateUUID(), configNo: item }
           return item.id ? item : { ...item, id: generateUUID() }
         })
-        const persistedRow = findPersistedNode(persistedDataSource, record.id)
-        const persistedConfigList = Array.isArray(persistedRow?.validatorConfigList)
-          ? persistedRow.validatorConfigList
+        const configList = Array.isArray(record.validatorConfigList)
+          ? record.validatorConfigList
           : []
 
         return (
@@ -703,14 +692,16 @@ function Index(props) {
               epNo={epNo}
               validateType={validateType}
             />
-            {persistedRow?.required === false && persistedConfigList.length === 0 && (
+            {(type !== 'view' || showBatchPendingOffline) &&
+              record.required === false &&
+              configList.length === 0 && (
               <Checkbox
                 checked={!!record.pendingOffline}
                 onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
                 onClick={(e) => e.stopPropagation()}>
                 待下线
               </Checkbox>
-            )}
+              )}
           </div>
         )
       },
@@ -894,7 +885,7 @@ function Index(props) {
         value={dataSource}
         onChange={setDataSource}
         toolBarRender={() => [
-          type !== 'view' && (<Button
+          type === 'view' &&  showBatchPendingOffline && (<Button
             type="primary"
             size="middle"
             onClick={() => {
