@@ -236,7 +236,7 @@ function UniformRuleConfig(props) {
                         desc: '默认执行文件',
                         name: generateid(),
                         type: 'END',
-                        collapsed: true,
+                        collapsed: false,
                         expressionJson: '',
                         ruleNode: [],
                         endNode: {
@@ -318,7 +318,7 @@ function UniformRuleConfig(props) {
                                   desc: '',
                                   name: generateid(),
                                   type: 'END',
-                                  collapsed: true,
+                                  collapsed: false,
                                   expressionJson: buildExpressionJson(),
                                   ruleNode: [],
                                   endNode: {
@@ -337,7 +337,7 @@ function UniformRuleConfig(props) {
                                   desc: '',
                                   name: generateid(),
                                   type: 'END',
-                                  collapsed: true,
+                                  collapsed: false,
                                   expressionJson: buildExpressionJson(),
                                   ruleNode: [],
                                   endNode: {
@@ -520,7 +520,7 @@ function UniformRuleConfig(props) {
                           desc: '',
                           name: generateid(),
                           type: 'END',
-                          collapsed: true,
+                          collapsed: false,
                           expressionJson: buildExpressionJson(),
                           ruleNode: [],
                           endNode: {
@@ -535,7 +535,7 @@ function UniformRuleConfig(props) {
                           desc: '默认执行文件',
                           name: generateid(),
                           type: 'END',
-                          collapsed: true,
+                          collapsed: false,
                           expressionJson: '',
                           ruleNode: [],
                           endNode: {
