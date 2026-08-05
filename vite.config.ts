@@ -246,6 +246,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         'test.nse.fat78.qa.nt.ctripcorp.com',
         'risk.sgp.tripw.com',
         'localhost.nse.qa.nt.ctripcorp.com',
+        'localhost.tenant.qa.nt.ctripcorp.com',
         'test.nse.risk.ctripcorp.com',
         'risk.sgp.ctripcorp.com',
         'test.tenant.fat78.qa.nt.ctripcorp.com',
