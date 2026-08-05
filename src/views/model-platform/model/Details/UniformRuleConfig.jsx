@@ -1,6 +1,5 @@
 import { getNSEFetchUrl } from '@/config'
 import { generateid } from '@/components/AndOr/utility'
-import { getOperators } from '@/services/graph'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
 import ProForm, {
   ProFormDependency,
@@ -20,7 +19,6 @@ import {
   UploadOutlined,
 } from '@ant-design/icons'
 import { Button, Card, Col, Form, Popconfirm, Row, Space, Tag, Tooltip, message, notification } from 'antd'
-import { useAsyncEffect } from 'ahooks'
 import { cloneDeep } from 'lodash-es'
 import { useRef, useState, useMemo } from 'react'
 import ModelAndOrConfig from './ModelAndOrConfig'
@@ -86,7 +84,6 @@ function UniformRuleConfig(props) {
     initEnabled = true,
   } = props
   const actionRef = useRef()
-  const [operResult, setOperResult] = useState(() => initOperResult)
   const [enabled, setEnabled] = useState(level === 1 ? initEnabled : true)
 
   // 监听模型入参，供归一化条件树左值选择使用
@@ -101,13 +98,6 @@ function UniformRuleConfig(props) {
         dataType: item.dataType,
       }))
   }, [formInputs])
-
-  useAsyncEffect(async () => {
-    if (!initOperResult) {
-      const res = await getOperators()
-      setOperResult(res)
-    }
-  }, [])
 
   const getRowUploadProps = (action, isDefault, endNode) => {
     // 根据 endNode 数据回显文件列表
@@ -482,7 +472,7 @@ function UniformRuleConfig(props) {
                 }}>
                 <ModelAndOrConfig
                   masterFlowNo={masterFlowNo}
-                  operResult={operResult}
+                  operResult={initOperResult}
                   mode={mode}
                   action={action}
                   logical={logical}

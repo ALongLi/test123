@@ -31,6 +31,8 @@ import TestModal from '../Modal/TestModal'
 import UniformModal from '../Modal/UniformModal'
 import UniformRuleConfig, { getDefaultEndNode } from '@/views/model-platform/model/Details/UniformRuleConfig'
 import { FileTextOutlined, CopyTwoTone, InfoCircleOutlined } from '@ant-design/icons'
+import { getOperators } from '@/services/graph'
+import { useAsyncEffect } from 'ahooks'
 import * as clogging from '@/utils/clogging'
 
 const layout = {
@@ -78,9 +80,16 @@ const DetailsView = (props) => {
   const [targetUniformParam, setTargetUniformParam] = useState('')
   const [targetUniformParamType, setTargetUniformParamType] = useState('')
   const [isUniformModalOpen, setUniformModalOpen] = useState(false);
+  const [uniformOperResult, setUniformOperResult] = useState()
   const formRef = useRef()
   const actionRef = useRef()
   const actionRef2 = useRef()
+  useAsyncEffect(async () => {
+    if (!uniformOperResult) {
+      const res = await getOperators()
+      setUniformOperResult(res)
+    }
+  }, [])
   const uploadProps = {
     name: 'file',
     label: '模型文件上传',
@@ -241,7 +250,7 @@ const DetailsView = (props) => {
           />
           <ProFormUploadButton {...uploadProps} />
           {Array.isArray(details?.uniformFlow) && details.uniformFlow.length > 0 ? (
-            <UniformRuleConfig masterFlowNo="" mode="view" initEnabled={true} />
+            <UniformRuleConfig masterFlowNo="" mode="view" operResult={uniformOperResult} initEnabled={true} />
           ) : (
             <ProFormText label="归一化文件" readonly>
               <span>无</span>

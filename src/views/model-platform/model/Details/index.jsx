@@ -244,13 +244,24 @@ const Details = (props) => {
     })
     // uniformFlow 的 expressionJson 在 form 里是对象（AndOrConfig 读写），提交前转为 JSON 字符串；同时剔除前端上传组件的 uniformFile 字段（后端不需要）
     // 递归处理所有层级的 expressionJson 和 ruleNode
+    // 提交时转换：与指标规则 transform.js 的 subtrfixGraphData 保持一致
+    // 组内 logical 设为顶层相反值，避免 AND(AND)/OR(OR) 冗余嵌套
+    const subtrfixGraphData = (graphData) => {
+      if (!graphData || !graphData.conditions) return graphData
+      const logical = graphData.logical
+      const newConditions = graphData.conditions.map((item) => ({
+        ...item,
+        logical: logical === 'AND' ? 'OR' : 'AND',
+      }))
+      return { ...graphData, conditions: newConditions }
+    }
     const stringifyExpressionJson = (items) => {
       if (!Array.isArray(items)) return items
       return items.map(({ uniformFile, ruleNode, expressionJson, ...item }) => ({
         ...item,
         expressionJson:
           expressionJson && typeof expressionJson !== 'string'
-            ? JSON.stringify(expressionJson)
+            ? JSON.stringify(subtrfixGraphData(expressionJson))
             : expressionJson || '',
         ruleNode: ruleNode ? stringifyExpressionJson(ruleNode) : [],
       }))

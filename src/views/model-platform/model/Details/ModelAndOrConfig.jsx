@@ -12,16 +12,13 @@ import { Popconfirm, Space, Tooltip, Select, message, Button } from 'antd'
 import { memo, useRef } from 'react'
 
 import { generateid } from '@/components/AndOr/utility'
-import { getOperators } from '@/services/graph'
 import {
   CopyOutlined,
   DeleteOutlined,
   PlusCircleOutlined,
   FileTextOutlined,
 } from '@ant-design/icons'
-import { useAsyncEffect } from 'ahooks'
 import { cloneDeep } from 'lodash-es'
-import { useState } from 'react'
 import '@/views/flow/indicator/Detail/AndOrConfig.scss'
 import * as clogging from '@/utils/clogging'
 
@@ -44,17 +41,21 @@ function ModelAndOrConfig({
   ...props
 }) {
   const sourceAction = action
-  const [operResult, setOperResult] = useState(() => initOperResult)
   const actionRef = useRef()
 
-  useAsyncEffect(async () => {
-    if (!initOperResult || (Array.isArray(initOperResult) && initOperResult.length === 0)) {
-      const res = await getOperators()
-      setOperResult(res)
-    }
-  }, [])
+  const operatorList = initOperResult?.list || []
 
-  const operatorList = operResult?.list || []
+  // 模型入参 key -> dataType 映射，用于运算符过滤
+  const inputDataTypeMap = {}
+  ;(modelInputOptions || []).forEach((item) => {
+    inputDataTypeMap[item.value] = item.dataType
+  })
+
+  const filterOperator = (dataType) => {
+    if (!dataType) return operatorList
+    const lowerType = dataType.toLowerCase()
+    return operatorList.filter((v) => v.dataTypes?.includes(lowerType)) || []
+  }
 
   const handleSelectLeft = (v, rowIndex, rowAction) => {
     rowAction?.setCurrentRowData({
@@ -237,17 +238,25 @@ function ModelAndOrConfig({
                               </ProFormDependency>
                             </div>
 
-                            <ProFormSelect
-                              name="operator"
-                              style={{ width: '100px' }}
-                              placeholder={'运算符'}
-                              disabled={mode !== 'edit'}
-                              rules={[{ required: true, message: '不能为空' }]}
-                              fieldProps={{
-                                options: operatorList,
-                                fieldNames: { label: 'name', value: 'code' },
+                            <ProFormDependency name={['leftValue']}>
+                              {({ leftValue }) => {
+                                const dataType = inputDataTypeMap[leftValue]
+                                const options = filterOperator(dataType).map((op) => ({
+                                  label: op.name,
+                                  value: op.code,
+                                }))
+                                return (
+                                  <ProFormSelect
+                                    name="operator"
+                                    style={{ width: '100px' }}
+                                    placeholder={'运算符'}
+                                    disabled={mode !== 'edit'}
+                                    rules={[{ required: true, message: '不能为空' }]}
+                                    options={options}
+                                  />
+                                )
                               }}
-                            />
+                            </ProFormDependency>
 
                             {mode === 'view' && masterFlowNo && (
                               <ProFormText
