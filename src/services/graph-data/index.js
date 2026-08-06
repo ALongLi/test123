@@ -12,8 +12,6 @@
  */
 import { get, post,requestNSEBlob as requestBlob  } from '@/config/request'
 
-const URL_TYPE = 'seagod'
-
 
 // 查询图数据列表
 export function queryData(param) {
@@ -26,14 +24,14 @@ export function queryData(param) {
 export function getAllOperators() {
   return get({
     url: `events/allOperators`,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
   })
 }
 //  获取类型运算符
 export function getOperatorsGroupByDataType() {
   return get({
     url: `events/dataTypeOperatorsMapping`,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
   })
 }
 

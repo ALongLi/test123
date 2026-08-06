@@ -12,8 +12,6 @@
  */
 import { get, post } from '@/config/request'
 
-const URL_TYPE = 'seagod'
-
 // 图配置服务列表
 export function getList(param) {
   return post({
@@ -26,14 +24,14 @@ export function getList(param) {
 export function getAllOperators() {
   return get({
     url: `events/allOperators`,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
   })
 }
 //  获取类型运算符
 export function getOperatorsGroupByDataType() {
   return get({
     url: `events/dataTypeOperatorsMapping`,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
   })
 }
 // 图配置服务保存

@@ -12,14 +12,12 @@
  */
 import { get, post } from './request'
 
-const URL_TYPE = 'seagod'
-
 //  获取表格列表
 export function getPageList(data) {
   return post({
     url: 'eventAggQuery/queryAggList',
     data,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -30,7 +28,7 @@ export function getQuery(processCode) {
     params: {
       processCode,
     },
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
     // showbody: false,
   })
@@ -42,7 +40,7 @@ export function getEventPoints(processCode) {
     params: {
       processCode,
     },
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
     // showbody: false,
   })
@@ -53,6 +51,6 @@ export function getAggProcesses() {
   return get({
     url: `eventAggQuery/getAggProcesses`,
     data: {},
-    urlType: URL_TYPE,
+    urlType: 'seagod',
   })
 }

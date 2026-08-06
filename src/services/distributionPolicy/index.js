@@ -1,22 +1,7 @@
 /**
  * 事件分发策略相关接口
- *
- * ========== REVIEW：本次改动（service 层字段映射）==========
- * 背景：与详情页 REVIEW 配套；表单字段名与 seagod dataDistPolicy Swagger 不一致。
- *
- * 1. mapSaveToApi / toDbMappingField
- *    - databaseColumns -> dbMappingFields
- *    - newColumnSource -> nseProperty，antiFraudColumnSource -> antiFraudPath
- *    - enabled <- enable；新建 POST create，编辑 POST createOrUpdate
- *    - bloodLineNode 详情带回、保存原样透传
- *
- * 涉及：distributionPolicy/details/index.jsx onFinish、详情回填 toDatabaseColumn
- * 页面 REVIEW：details/index.jsx、DistributeCondition/index.jsx
- * =====================================================
  */
 import { requestNSE as request, get, post } from '@/config/request'
-
-const URL_TYPE = 'seagod'
 
 /** 表单 databaseColumns 单项 -> Swagger dbMappingFields 单项（仅 3 个字段） */
 export function toDbMappingField(item = {}) {
@@ -67,9 +52,9 @@ export function mapSaveToApi(values = {}, { id, bloodLineNode } = {}) {
 // 新增
 export function create(param) {
   return post({
-    url: 'dataDistPolicy/create',
+    url: 'distribution/create',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -77,9 +62,9 @@ export function create(param) {
 // 编辑
 export function createOrUpdate(param) {
   return post({
-    url: 'dataDistPolicy/createOrUpdate',
+    url: 'distribution/createOrUpdate',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -87,36 +72,36 @@ export function createOrUpdate(param) {
 //删除
 export function deleteById(param) {
   return post({
-    url: `dataDistPolicy/delete/${param?.id}`,
+    url: `distribution/delete/${param?.id}`,
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
 //  批量启用/禁用
 export function handleEnable(param) {
   return post({
-    url: 'dataDistPolicy/enable',
+    url: 'distribution/enable',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
 // 详情
 export function getDetail(param) {
   return get({
-    url: `dataDistPolicy/detail/${param?.id}`,
+    url: `distribution/detail/${param?.id}`,
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
 //  列表
 export function getList(param) {
   return post({
-    url: 'dataDistPolicy/list',
+    url: 'distribution/list',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }

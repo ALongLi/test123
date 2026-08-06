@@ -15,13 +15,11 @@
  */
 import { get, post } from '@/config/request'
 
-const URL_TYPE = 'seagod'
-
 export function getList(param) {
   return post({
     url: 'offlineAgg/list',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -30,7 +28,7 @@ export function create(param) {
   return post({
     url: 'offlineAgg/save',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: true,
   })
 }
@@ -39,7 +37,7 @@ export function edit(param) {
   return post({
     url: 'offlineAgg/save',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: true,
   })
 }
@@ -50,7 +48,7 @@ export function getFieldsByEventPoint(eventPoint) {
     param: {
       eventPoint,
     },
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -61,7 +59,7 @@ export function view(id) {
     param: {
       id,
     },
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -70,7 +68,7 @@ export function del(configId) {
   return post({
     url: `offlineAgg/delete/${configId}`,
     param: {},
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -83,7 +81,7 @@ export function toggleEnableConfig({ id, updateUser, enableFlag }) {
       updateUser,
       enableFlag,
     },
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -100,7 +98,7 @@ export function getKeyWords(param) {
   return get({
     url: 'offlineAgg/getKeyWords',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -109,7 +107,7 @@ export function getEnabledProcess(param) {
   return get({
     url: 'offlineAgg/enabledProcess',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -118,7 +116,7 @@ export function aggQuery(param) {
   return post({
     url: 'offlineAgg/aggQuery',
     param,
-    urlType: URL_TYPE,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
