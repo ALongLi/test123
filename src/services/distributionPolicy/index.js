@@ -3,52 +3,6 @@
  */
 import { requestNSE as request, get, post } from '@/config/request'
 
-/** 表单 databaseColumns 单项 -> Swagger dbMappingFields 单项（仅 3 个字段） */
-export function toDbMappingField(item = {}) {
-  return {
-    displayName: item.displayName,
-    antiFraudPath: item.antiFraudColumnSource ?? item.antiFraudPath ?? '',
-    nseProperty: item.newColumnSource ?? item.nseProperty ?? '',
-  }
-}
-
-/** 表单值 -> create / createOrUpdate 请求体（对齐 Swagger） */
-export function mapSaveToApi(values = {}, { id, bloodLineNode } = {}) {
-  const {
-    databaseColumns,
-    enable,
-    enabled,
-    epNo,
-    desc,
-    useFCardBackup,
-    eventDataRulesEnabled,
-    eventDataScenesEnabled,
-    core,
-    useRollingIndex,
-    useMix,
-    mixScan,
-  } = values
-
-  const payload = {
-    epNo,
-    desc,
-    enabled: enabled ?? enable ?? false,
-    dbMappingFields: (databaseColumns || []).map(toDbMappingField),
-  }
-
-  if (id) {
-    payload.id = id
-  }
-  if (useFCardBackup !== undefined) {
-    payload.useFCardBackup = useFCardBackup
-  }
-  if (bloodLineNode) {
-    payload.bloodLineNode = bloodLineNode
-  }
-
-  return payload
-}
-
 // 新增
 export function create(param) {
   return post({

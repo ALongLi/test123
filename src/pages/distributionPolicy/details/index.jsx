@@ -38,9 +38,9 @@ import {
 } from 'antd'
 // import { useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import DistributeCondition from '../components/DistributeCondition'
+import DistributeCondition from '@/pages/distributionPolicy/components/DistributeCondition'
 // import SqlMap from '../components/SqlMap'
-import { create, createOrUpdate, getDetail, mapSaveToApi } from '@/services/distributionPolicy'
+import { create, createOrUpdate, getDetail } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { isTeant } from '@/utils'
@@ -71,8 +71,9 @@ const layout2 = {
 const DATABASE_COLUMNS_MAX_COUNT = 30
 const databaseColumnsDefault = []
 
-// --- 接口字段映射（表单 <-> seagod dataDistPolicy）---
-// 保存请求体组装见 services/distributionPolicy mapSaveToApi / toDbMappingField
+// --- 接口字段映射（表单 <-> distribution）---
+// 正向 mapSaveToApi / toDbMappingField（表单 -> 后端，保存用）
+// 反向 toDatabaseColumn（后端 -> 表单，详情回填用）
 
 /** EditableProTable 行唯一键；详情接口不回 columnName，需前端补齐否则删除会误删全部行 */
 const formatColumnName = (index) => (index < 10 ? `column0${index}` : `column${index}`)
@@ -97,6 +98,37 @@ const toDatabaseColumn = ({ nseProperty, antiFraudPath, newColumnSource, antiFra
   newColumnSource: nseProperty ?? newColumnSource,
   antiFraudColumnSource: antiFraudPath ?? antiFraudColumnSource,
 })
+
+/** 表单 databaseColumns 单项 -> 后端 dbMappingFields 单项（仅 3 个字段） */
+const toDbMappingField = (item = {}) => ({
+  displayName: item.displayName,
+  antiFraudPath: item.antiFraudColumnSource ?? item.antiFraudPath ?? '',
+  nseProperty: item.newColumnSource ?? item.nseProperty ?? '',
+})
+
+/** 表单值 -> create / createOrUpdate 请求体 */
+const mapSaveToApi = (values = {}, { id, bloodLineNode } = {}) => {
+  const { databaseColumns, enable, enabled, epNo, desc, useFCardBackup } = values
+
+  const payload = {
+    epNo,
+    desc,
+    enabled: enabled ?? enable ?? false,
+    dbMappingFields: (databaseColumns || []).map(toDbMappingField),
+  }
+
+  if (id) {
+    payload.id = id
+  }
+  if (useFCardBackup !== undefined) {
+    payload.useFCardBackup = useFCardBackup
+  }
+  if (bloodLineNode) {
+    payload.bloodLineNode = bloodLineNode
+  }
+
+  return payload
+}
 
 const Index = () => {
   // const { goto, query } = props
