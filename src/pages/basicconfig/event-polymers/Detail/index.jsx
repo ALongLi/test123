@@ -47,7 +47,7 @@ function Detail(props) {
         keyConfigs: [
           {
             epNo: '',
-            fieldName: '',
+            queryKey: '',
             filterConditions: [],
           },
         ],
@@ -84,6 +84,10 @@ function Detail(props) {
   const submit = async (values) => {
     const id = searchParams.get('id')
     const save = type === 'edit' ? edit : create
+    // 前后端不再使用 fieldName，提交前清掉
+    ;(values.processConditions || []).forEach((it) =>
+      it.keyConfigs?.forEach((kc) => delete kc.fieldName)
+    )
     const { code } = await save({
       ...values,
       ...(type === 'edit' ? { id } : {}),
