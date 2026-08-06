@@ -1,7 +1,7 @@
 import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum } from '@/utils'
-import { DownOutlined, QuestionCircleTwoTone, UpOutlined } from '@ant-design/icons'
+import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, Input, Select, Space, Tag, Tooltip, message } from 'antd'
+import { Button, Input, Select, Space, Tag, message } from 'antd'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import Apply from './components/Apply'
@@ -354,16 +354,16 @@ function Index({ roles, tenantDomain }) {
         }
       }
       cpQueryMapRef.current = body || {}
-      for(const key in body){
-        const urlKeyVal=urlState[key]
-        if(urlKeyVal){
+      for (const key in body) {
+        const urlKeyVal = urlState[key]
+        if (urlKeyVal) {
           //url中带了参数，则从url中获取,用于在输入框中回显
-          try{
-            const urlKeyValObj=JSON.parse(urlKeyVal)
-            cpQueryMapRef.current[key].value=urlKeyValObj.value
-            cpQueryMapRef.current[key].operator=urlKeyValObj.operator
-          }catch(error){
-            console.error('解析url中带了参数失败',error)
+          try {
+            const urlKeyValObj = JSON.parse(urlKeyVal)
+            cpQueryMapRef.current[key].value = urlKeyValObj.value
+            cpQueryMapRef.current[key].operator = urlKeyValObj.operator
+          } catch (error) {
+            console.error('解析url中带了参数失败', error)
           }
 
         }
@@ -922,7 +922,7 @@ function Index({ roles, tenantDomain }) {
               {selectedCustomConditions.map((condition) => {
                 const cacheOpts = JSON.parse(
                   localStorage.getItem(`eventQuery_customConditions_opts_${currentEventPoint}`) ||
-                    '{}'
+                  '{}'
                 )
                 const selectedConditionOpts =
                   cacheOpts[condition] || cpQueryMapRef.current?.[condition]
@@ -1106,38 +1106,38 @@ function Index({ roles, tenantDomain }) {
                             onKeyPress={
                               isNumberType(dataType)
                                 ? (e) => {
-                                    const allowedKeys = [
-                                      '0',
-                                      '1',
-                                      '2',
-                                      '3',
-                                      '4',
-                                      '5',
-                                      '6',
-                                      '7',
-                                      '8',
-                                      '9',
-                                      '.',
-                                      '-',
-                                      'Backspace',
-                                      'Delete',
-                                      'Tab',
-                                      'Enter',
-                                      'ArrowLeft',
-                                      'ArrowRight',
-                                      'ArrowUp',
-                                      'ArrowDown',
-                                    ]
-                                    if (!allowedKeys.includes(e.key)) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '.' && e.target.value.includes('.')) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '-' && e.target.value.includes('-')) {
-                                      e.preventDefault()
-                                    }
+                                  const allowedKeys = [
+                                    '0',
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                    '.',
+                                    '-',
+                                    'Backspace',
+                                    'Delete',
+                                    'Tab',
+                                    'Enter',
+                                    'ArrowLeft',
+                                    'ArrowRight',
+                                    'ArrowUp',
+                                    'ArrowDown',
+                                  ]
+                                  if (!allowedKeys.includes(e.key)) {
+                                    e.preventDefault()
                                   }
+                                  if (e.key === '.' && e.target.value.includes('.')) {
+                                    e.preventDefault()
+                                  }
+                                  if (e.key === '-' && e.target.value.includes('-')) {
+                                    e.preventDefault()
+                                  }
+                                }
                                 : undefined
                             }
                           />
@@ -1166,38 +1166,38 @@ function Index({ roles, tenantDomain }) {
                             onKeyPress={
                               isNumberType(dataType)
                                 ? (e) => {
-                                    const allowedKeys = [
-                                      '0',
-                                      '1',
-                                      '2',
-                                      '3',
-                                      '4',
-                                      '5',
-                                      '6',
-                                      '7',
-                                      '8',
-                                      '9',
-                                      '.',
-                                      '-',
-                                      'Backspace',
-                                      'Delete',
-                                      'Tab',
-                                      'Enter',
-                                      'ArrowLeft',
-                                      'ArrowRight',
-                                      'ArrowUp',
-                                      'ArrowDown',
-                                    ]
-                                    if (!allowedKeys.includes(e.key)) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '.' && e.target.value.includes('.')) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '-' && e.target.value.includes('-')) {
-                                      e.preventDefault()
-                                    }
+                                  const allowedKeys = [
+                                    '0',
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                    '.',
+                                    '-',
+                                    'Backspace',
+                                    'Delete',
+                                    'Tab',
+                                    'Enter',
+                                    'ArrowLeft',
+                                    'ArrowRight',
+                                    'ArrowUp',
+                                    'ArrowDown',
+                                  ]
+                                  if (!allowedKeys.includes(e.key)) {
+                                    e.preventDefault()
                                   }
+                                  if (e.key === '.' && e.target.value.includes('.')) {
+                                    e.preventDefault()
+                                  }
+                                  if (e.key === '-' && e.target.value.includes('-')) {
+                                    e.preventDefault()
+                                  }
+                                }
                                 : undefined
                             }
                           />
@@ -1266,59 +1266,42 @@ function Index({ roles, tenantDomain }) {
   //   }
   // })
 
-  const tableColumns = cpQuery?.map(({ key, value, label, props }) => {
-    if (props.isDisplay) {
-      return {
-        title: label ? (
-          <span>
-            {label}
-            {props.isSensitive ? (
-              <Tooltip className="ml5" title="敏感字段不显示">
-                <QuestionCircleTwoTone />
-              </Tooltip>
-            ) : (
-              ''
-            )}
-          </span>
-        ) : (
-          value
-        ),
-        dataIndex: key,
-        initialValue: urlState?.[key],
-        hideInSearch: true,
-        render: (_, record) => {
-          const content = record['dataColumn']?.[key] || '-'
-          // post_content 列内容超长自动折叠
-          if (key === 'post_content' && typeof content === 'string') {
-            const isExpanded = expandedPostContent.has(record.eventId)
+  const tableColumns = cpQuery?.map(({ key, value, label }) => ({
+    title: label || value,
+    dataIndex: key,
+    initialValue: urlState?.[key],
+    hideInSearch: true,
+    render: (_, record) => {
+      const content = record['dataColumn']?.[key] || '-'
+      // post_content 列内容超长自动折叠
+      if (key === 'post_content' && typeof content === 'string') {
+        const isExpanded = expandedPostContent.has(record.eventId)
 
-            return (
-              <CollapsiblePostContent
-                content={content}
-                eventId={record.eventId}
-                isExpanded={isExpanded}
-                onToggle={(eventId, expanded) => {
-                  setExpandedPostContent((prev) => {
-                    const newSet = new Set(prev)
-                    if (expanded) {
-                      newSet.delete(eventId)
-                    } else {
-                      newSet.add(eventId)
-                    }
-                    return newSet
-                  })
-                }}
-              />
-            )
-          }
-          return content
-        },
+        return (
+          <CollapsiblePostContent
+            content={content}
+            eventId={record.eventId}
+            isExpanded={isExpanded}
+            onToggle={(eventId, expanded) => {
+              setExpandedPostContent((prev) => {
+                const newSet = new Set(prev)
+                if (expanded) {
+                  newSet.delete(eventId)
+                } else {
+                  newSet.add(eventId)
+                }
+                return newSet
+              })
+            }}
+          />
+        )
       }
-    }
-  })
+      return content
+    },
+  }))
   let initColumns = [...staticColumns, ...tableColumns, ...lastColumns].filter(Boolean) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (urlState?.eventPoint) {
         handleEpChange(urlState?.eventPoint)
         // const res = await getDetailByEpNo(urlState?.eventPoint)
@@ -1558,8 +1541,8 @@ function Index({ roles, tenantDomain }) {
               setRealParams(dowanParams)
 
               delete params.customCondition
-              conditions.map((item)=>{
-                params[item.key] =JSON.stringify({value:item.value,operator:item.operator})
+              conditions.map((item) => {
+                params[item.key] = JSON.stringify({ value: item.value, operator: item.operator })
               })
               setUrlState(params)
               // setRiskDomain(params?.riskDomain || '')
