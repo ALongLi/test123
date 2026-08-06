@@ -55,9 +55,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
         try {
           const { body } = await getIndexFieldsByEpNo(epNo)
           const data =
-            body?.map(({ key, value }) => ({
+            body?.map(({ value }) => ({
               label: value,
-              value: key,
+              value,
             })) || []
           epNoFieldListMapRef.current.set(epNo, data)
         } catch (error) {
@@ -83,9 +83,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
     }
     const { body } = await getIndexFieldsByEpNo(value)
     const data =
-      body?.map(({ key, value }) => ({
+      body?.map(({ value }) => ({
         label: value,
-        value: key,
+        value,
       })) || []
 
     epNoFieldListMapRef.current.set(value, data)
