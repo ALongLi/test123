@@ -1342,7 +1342,7 @@ const nseRouteList = [
             role: ['M00000021'],
           },
           {
-            path: 'feature-manage/blood-line/graph',
+            path: '-',
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
             role: ['M00000020'], //保持和血缘关系一致

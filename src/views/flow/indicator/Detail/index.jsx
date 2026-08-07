@@ -44,6 +44,7 @@ import { useAsyncEffect } from 'ahooks'
 import { trim } from 'lodash-es'
 import './index.scss'
 import RuleConfig from './RuleConfig'
+import { IndicatorRuleTest } from '@/components/ScriptTest'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 
@@ -84,6 +85,7 @@ function Detail(props) {
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
   const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
   const [decisionName, setDecisionName] = useState([])
+  const [indicatorTestVisible, setIndicatorTestVisible] = useState(false)
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
@@ -946,7 +948,12 @@ function Detail(props) {
         <Card
           title="配置信息"
           extra={
-            graphVersion == 1 && (
+            <Space>
+              <Button type="primary" onClick={() => setIndicatorTestVisible(true)}>
+                测试
+              </Button>
+
+            {graphVersion == 1 && (
               <>
                 <FlowDescView
                   showSwitch={!details?.temporaryTag}
@@ -1008,7 +1015,8 @@ function Detail(props) {
                   type={FLOW_TYPE.DECISION_METRICS}
                 />
               </>
-            )
+            )}
+            </Space>
           }>
           <Row>
             <Col span={24} style={{ paddingBottom: '30px' }}>
@@ -1064,6 +1072,12 @@ function Detail(props) {
           </Space>
         </div>
       </ProForm>
+      <IndicatorRuleTest
+        visible={indicatorTestVisible}
+        setVisible={setIndicatorTestVisible}
+        inputParams={indicator}
+        ruleConfig={form.getFieldsValue()}
+      />
 
       <Drawer
         title="路由节点详情"
