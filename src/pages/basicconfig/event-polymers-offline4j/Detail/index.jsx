@@ -71,7 +71,7 @@ const parseDetails = (value) => {
   const normalize = (list) =>
     list.map((item) => ({
       keywordName: item.keywordName || item.keyWord || '',
-      fieldMappings: (item.fieldMappings || item.keyConfigs || []).map((field) => ({
+      fieldMappings: (item.aggregationProcessDetailFields || item.fieldMappings || item.keyConfigs || []).map((field) => ({
         eventPoint: field.eventPoint || field.epNo || '',
         name: field.name || field.fieldName || '',
         filterName: field.filterName || field.filterConditions?.[0]?.lhs || '',
