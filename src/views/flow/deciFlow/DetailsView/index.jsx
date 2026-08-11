@@ -9,11 +9,12 @@ import {
   identiDetail,
   deciTreeDetail,
 } from '@/services/flow'
+import { queryMasterFlowBloodLine } from '@/services/blood-line'
 import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space, Spin, Tag } from 'antd'
+import { Button, Card, Col, Drawer, Empty, Form, Input, Modal, Row, Select, Space, Spin, Tag, Tooltip, Tree } from 'antd'
 import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
@@ -23,20 +24,63 @@ import { updateBusiData } from '@/utils/flow'
 import styles from './index.module.scss'
 const { warning } = Modal
 
-const bloodLineColumns = [
-  {
-    title: '识别子流',
-    dataIndex: 'recognitionFlow',
-  },
-  {
-    title: '决策指标节点',
-    dataIndex: 'decisionIndicatorNode',
-  },
-  {
-    title: '指标规则',
-    dataIndex: 'indicatorRule',
-  },
+const BLOOD_LINE_CATEGORY_OPTIONS = [
+  { label: '指标', value: 'decisionIndicator' },
+  { label: '特征', value: 'feature' },
+  { label: '属性', value: 'attribute' },
 ]
+
+/** 树虚拟滚动高度 */
+const BLOOD_LINE_TREE_HEIGHT = 480
+
+const renderBloodLineTooltip = (data = {}) => {
+  if (!data.desc) return null
+  return data.desc
+}
+
+const getBloodLineNodeLink = (data = {}) => {
+  const { type, name, version } = data
+  if (!name) return ''
+  const versionQuery =
+    version !== undefined && version !== null && version !== '' ? `&ruleVersion=${version}` : ''
+  switch (type) {
+    case 'MASTER_FLOW':
+      return `/flow/deciFlow/detailsView?ruleNo=${name}${versionQuery}`
+    case 'IDENTIFICATION_TREE':
+      return `/flow/recognition/detailsView?ruleNo=${name}${versionQuery}`
+    case 'DECISION_TREE':
+      return `/flow/deciTree/detailsView?ruleNo=${name}${versionQuery}`
+    default:
+      return ''
+  }
+}
+
+const formatBloodLineTreeData = (nodes = [], path = '0') =>
+  nodes.filter(Boolean).map((item, index) => {
+    const name = item.data?.name || item.title || '-'
+    const key = item.id || `${path}-${index}`
+    const children = formatBloodLineTreeData(item.children || [], key)
+    return {
+      key,
+      name,
+      data: item.data,
+      isLeaf: item.isLeaf ?? children.length === 0,
+      children: children.length ? children : undefined,
+    }
+  })
+
+const renderBloodLineTitle = (node) => {
+  const tip = renderBloodLineTooltip(node.data)
+  const link = getBloodLineNodeLink(node.data)
+  const nameNode = link ? (
+    <a href={link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+      {node.name}
+    </a>
+  ) : (
+    node.name
+  )
+  return tip ? <Tooltip title={tip}>{nameNode}</Tooltip> : nameNode
+}
 
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail, eventPoint } = props
@@ -51,6 +95,8 @@ function DetailsView(props) {
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
   const [bloodLineVisible, setBloodLineVisible] = useState(false) //决策流血缘关系查询弹窗显示的状态标识
   const [bloodLineForm] = Form.useForm()
+  const [bloodLineTreeData, setBloodLineTreeData] = useState([])
+  const [bloodLineLoading, setBloodLineLoading] = useState(false)
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
@@ -83,11 +129,10 @@ function DetailsView(props) {
           <a
             key="edit"
             onClick={() => {
-              bloodLineForm.setFieldsValue({
-                category: 'indicator',
+              openBloodLineModal({
+                category: 'decisionIndicator',
                 name: record.name,
               })
-              setBloodLineVisible(true)
             }}>
             决策流血缘
           </a>,
@@ -339,6 +384,49 @@ function DetailsView(props) {
     setVisible(false)
     setRecogniVisible(false)
   }
+
+  const openBloodLineModal = (initialValues) => {
+    bloodLineForm.resetFields()
+    setBloodLineTreeData([])
+    if (initialValues) {
+      bloodLineForm.setFieldsValue(initialValues)
+    }
+    setBloodLineVisible(true)
+    if (initialValues?.category && initialValues?.name) {
+      onBloodLineSearch(initialValues)
+    }
+  }
+
+  const closeBloodLineModal = () => {
+    setBloodLineVisible(false)
+    bloodLineForm.resetFields()
+    setBloodLineTreeData([])
+  }
+
+  const onBloodLineSearch = async (values) => {
+    setBloodLineLoading(true)
+    try {
+      const res = await queryMasterFlowBloodLine({
+        flowNo: details.flowNo,
+        targets: [
+          {
+            name: values.name,
+            type: values.category,
+          },
+        ],
+      })
+      if (res?.code === '0' || res?.success) {
+        const body = res.body
+        const rawNodes = Array.isArray(body) ? body : body ? [body] : []
+        setBloodLineTreeData(formatBloodLineTreeData(rawNodes))
+      } else {
+        setBloodLineTreeData([])
+      }
+    } finally {
+      setBloodLineLoading(false)
+    }
+  }
+
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -433,7 +521,7 @@ function DetailsView(props) {
         <ProTable
           headerTitle={
             <div>
-              <a onClick={() => setBloodLineVisible(true)}>
+              <a onClick={() => openBloodLineModal()}>
                 决策流血缘关系查询
               </a>
               <div style={{ marginTop: '16px' }}>决策指标</div>
@@ -449,22 +537,23 @@ function DetailsView(props) {
 
       <Modal
         width={1000}
+        title="决策流血缘关系查询"
         open={bloodLineVisible}
         footer={null}
         destroyOnHidden
-        onCancel={() => setBloodLineVisible(false)}>
+        onCancel={closeBloodLineModal}>
         <Form
           form={bloodLineForm}
           layout="inline"
           className={styles.bloodLineSearchForm}
-          onFinish={() => {}}>
+          onFinish={onBloodLineSearch}>
           <Form.Item
             label="类别"
             name="category"
             rules={[{ required: true, message: '请选择类别' }]}>
             <Select
               className={styles.bloodLineCategory}
-              options={[{ label: '指标', value: 'indicator' },{ label: '特征', value: 'feature' },{ label: '属性', value: 'attribute' }]}
+              options={BLOOD_LINE_CATEGORY_OPTIONS}
               allowClear
             />
           </Form.Item>
@@ -475,21 +564,27 @@ function DetailsView(props) {
             <Input className={styles.bloodLineName} placeholder="请输入名称" allowClear />
           </Form.Item>
           <Form.Item className={styles.bloodLineSearchButton}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={bloodLineLoading}>
               搜索
             </Button>
           </Form.Item>
         </Form>
-        <ProTable
-          className={styles.bloodLineTable}
-          rowKey="id"
-          dataSource={[]}
-          columns={bloodLineColumns}
-          search={false}
-          options={false}
-          pagination={false}
-          toolBarRender={false}
-        />
+        <Spin spinning={bloodLineLoading}>
+          <div className={styles.bloodLineTree}>
+            {bloodLineTreeData.length > 0 ? (
+              <Tree
+                key={bloodLineTreeData[0]?.key}
+                height={BLOOD_LINE_TREE_HEIGHT}
+                virtual
+                treeData={bloodLineTreeData}
+                titleRender={renderBloodLineTitle}
+                defaultExpandAll
+              />
+            ) : (
+              <Empty description="暂无血缘数据" />
+            )}
+          </div>
+        </Spin>
       </Modal>
 
       <Drawer
