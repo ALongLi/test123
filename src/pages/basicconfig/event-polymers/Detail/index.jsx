@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react'
 
 import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
 
-import { create, edit, view } from '@/services/aggregate'
+import { edit, view } from '@/services/aggregate'
 import './index.scss'
 
 import { withNavigation } from '@/components/BasePage'
@@ -83,7 +83,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     const id = searchParams.get('id')
-    const save = type === 'edit' ? edit : create
+    const save = edit
     // 前后端不再使用 fieldName，提交前清掉
     ;(values.processConditions || []).forEach((it) =>
       it.keyConfigs?.forEach((kc) => delete kc.fieldName)
