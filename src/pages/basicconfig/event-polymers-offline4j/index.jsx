@@ -71,12 +71,12 @@ function Index() {
     },
     {
       title: '最后修改人',
-      dataIndex: 'updateUser',
+      dataIndex: 'updateUserName',
       hideInSearch: true,
     },
     {
       title: '最后修改时间',
-      dataIndex: 'updatedAt',
+      dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
     },
