@@ -164,10 +164,9 @@ function Detail(props) {
     userSearchTimer = setTimeout(async () => {
       try {
         const { body } = await getUserByAccount(value)
-        const { name, account, empCode } = body || {}
-        if (name && account && empCode) {
-          const optionStr = `${empCode}-${account}(${name})`
-          setAllUser([{ label: optionStr, value: optionStr }])
+        const { account } = body || {}
+        if (account) {
+          setAllUser([{ label: account, value: account }])
         } else {
           setAllUser([])
         }
