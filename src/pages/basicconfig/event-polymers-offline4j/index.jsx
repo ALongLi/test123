@@ -148,9 +148,6 @@ function Index() {
       request={async (params) => {
         const relParams = {
           processName: params.processName?.trim?.() || undefined,
-          page: params.current || 1,
-          pageSize: params.pageSize || 20,
-          current: undefined,
         }
         const { body } = await getList(relParams)
         const data = Array.isArray(body) ? body : body?.data || body?.list || []

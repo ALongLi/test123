@@ -7,7 +7,7 @@ import { get, post } from '@/config/request'
 export function getList(param) {
   return post({
     url: 'aggregate/list',
-    param,
+    params: param,
     urlType: 'seagod',
   })
 }

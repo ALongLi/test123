@@ -18,7 +18,7 @@ import { get, post } from '@/config/request'
 export function getList(param) {
   return post({
     url: 'offlineAgg/list',
-    param,
+    params: param,
     urlType: 'seagod',
     showMsg: 'notification',
   })
