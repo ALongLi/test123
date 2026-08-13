@@ -1300,6 +1300,12 @@ function Index({ roles, tenantDomain }) {
     },
   }))
   let initColumns = [...staticColumns, ...tableColumns, ...lastColumns].filter(Boolean) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
+  // 统一给未设置 width 的列补默认宽度，避免列多时被挤压
+  initColumns = initColumns.map((col) => {
+    if (col.hideInTable) return col
+    if (col.width != null) return col
+    return { ...col, width: 150 }
+  })
   useEffect(() => {
     ; (async () => {
       if (urlState?.eventPoint) {
@@ -1608,7 +1614,7 @@ function Index({ roles, tenantDomain }) {
           // }}
           manualRequest={true}
           scroll={{
-            x: 2000,
+            x: 'max-content',
             y: 1000,
           }}
           // rowSelection={{
