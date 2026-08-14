@@ -56,7 +56,6 @@ const TableList = () => {
       render: (text, record) => (
         <Space>
           {text}
-          {record.core && <Tag color="#cd201f">核心</Tag>}
         </Space>
       ),
       hideInSearch: true,
@@ -69,19 +68,6 @@ const TableList = () => {
         return record?.enable ? <Tag color={'green'}>启用</Tag> : <Tag color={'magenta'}>禁用</Tag>
       },
       hideInSearch: true,
-    },
-    {
-      title: '核心',
-      dataIndex: 'core',
-      fieldProps: {
-        allowClear: true,
-      },
-      hideInTable: true,
-      hideInSearch: !isTeant,
-      valueEnum: {
-        true: { text: '是' },
-        false: { text: '否 ' },
-      },
     },
   ]
   initColumns.push(

@@ -43,7 +43,6 @@ import DistributeCondition from '@/pages/distributionPolicy/components/Distribut
 import { create, createOrUpdate, getDetail } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { isTeant } from '@/utils'
 
 const FormItem = Form.Item
 const { TextArea } = Input
@@ -198,17 +197,7 @@ const Index = () => {
 
   return (
     <div>
-      <Card
-        title={
-          <>
-            数据分发策略
-            {!isTeant && (
-              <span style={{ fontSize: 13, color: 'red', marginLeft: 10 }}>
-                默认存储时间30天，如需修改请联系管理员
-              </span>
-            )}
-          </>
-        }>
+      <Card title="数据分发策略">
         <Spin spinning={loading}>
           <Form
             form={form}
@@ -269,36 +258,14 @@ const Index = () => {
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </FormItem>
               </Col>
-              {isTeant && (
-                <>
-                  <Col span={24}>
-                    <FormItem
-                      label="外卡备份（集群双写）"
-                      name="useFCardBackup"
-                      valuePropName="checked">
-                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                    </FormItem>
-                  </Col>
-                  <Col span={24}>
-                    <FormItem
-                      label="存储时间"
-                      name="storageDays"
-                      rules={[{ required: true, message: '请选择存储时间' }]}
-                      wrapperCol={{ span: 4 }}
-                      initialValue={30}>
-                      <Select placeholder="请选择" disabled>
-                        <Option value={3}>3天</Option>
-                        <Option value={10}>10天</Option>
-                        <Option value={30}>30天</Option>
-                        <Option value={60}>60天</Option>
-                        <Option value={90}>90天</Option>
-                        <Option value={365}>120天</Option>
-                        <Option value={180}>180天</Option>
-                      </Select>
-                    </FormItem>
-                  </Col>
-                </>
-              )}
+              <Col span={24}>
+                <FormItem
+                  label="外卡备份（集群双写）"
+                  name="useFCardBackup"
+                  valuePropName="checked">
+                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
             </Row>
           </Form>
           <div className="details_footer">
