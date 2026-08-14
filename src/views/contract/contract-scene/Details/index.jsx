@@ -152,6 +152,20 @@ const loopDataSource = (data) => {
   })
 }
 
+const createDefaultEventBodyField = () => ({
+  id: `add_0${Date.now()}`,
+  name: 'eventBody',
+  path: 'eventBody',
+  level: 0,
+  type: 'Map',
+  required: true,
+  desc: '请求入参',
+  jsonFormatted: false,
+  manualInput: true,
+  disabled: false,
+  locked: false,
+})
+
 const Details = (props) => {
   const { query, goto } = props
   console.log('🚀 ~ Details ~ props:', props)
@@ -160,10 +174,15 @@ const Details = (props) => {
     const requestFields = processInputValidators(props.details.requestFields || [])
     console.log('🚀 ~ const[details,setDetail]=useState ~ requestFields:', requestFields)
     const resultFields = processInputValidators(props.details.resultFields || [])
+    let nextRequestFields = loopDataSource(requestFields || [])
+    // 新建且无入参时，默认带上 eventBody 根节点且必填
+    if (type === 'add' && nextRequestFields.length === 0) {
+      nextRequestFields = [createDefaultEventBodyField()]
+    }
     return {
       ...props.details,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
-      requestFields: loopDataSource(requestFields || []),
+      requestFields: nextRequestFields,
       resultFields: loopDataSource(resultFields || []),
     }
   })
@@ -185,6 +204,147 @@ const Details = (props) => {
   const jsonImportAreaRef = useRef()
   const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
   const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
+  const [fieldsTabKey, setFieldsTabKey] = useState('1')
+
+  /** 表单字段 → 所属 Tab/区域 */
+  const FIELD_SECTION_MAP = {
+    epNo: { key: null, label: '基础信息' },
+    parentConfigNo: { key: null, label: '基础信息' },
+    configNo: { key: null, label: '基础信息' },
+    desc: { key: null, label: '基础信息' },
+    comment: { key: null, label: '基础信息' },
+    requestFields: { key: '1', label: '入参配置' },
+    resultFields: { key: '2', label: '出参配置' },
+    unauthorizedCondition: { key: '3', label: '越权请求配置' },
+    decisionConsistencyConfigs: { key: '4', label: '决策结果一致率比对' },
+    exceptionRequestAlertConfig: { key: '5', label: '请求异常告警' },
+    richTextDesc: { key: null, label: '契约备注' },
+  }
+
+  const COMPARISON_FIELD_LABEL = {
+    name: '规则名称',
+    originEpNo: '原接入点底表',
+    site: '站点',
+    originOfflineTable: '原离线表',
+    compareEpNo: '比对接入点',
+    compareOfflineTable: '比对离线表名',
+  }
+
+  const pushSectionError = (sectionErrors, section, messageText) => {
+    if (!sectionErrors[section.label]) {
+      sectionErrors[section.label] = { key: section.key, messages: [] }
+    }
+    sectionErrors[section.label].messages.push(messageText)
+  }
+
+  const formatFormFieldError = (namePath, errors) => {
+    const path = Array.isArray(namePath) ? namePath : [namePath]
+    const root = path[0]
+    const section = FIELD_SECTION_MAP[root] || { key: null, label: '其他' }
+    let label = errors?.[0] || '未填写'
+
+    if (root === 'decisionConsistencyConfigs') {
+      const idx = path[1]
+      const fieldKey = path[path.length - 1]
+      const fieldLabel = COMPARISON_FIELD_LABEL[fieldKey] || String(fieldKey)
+      label = `第 ${(Number(idx) || 0) + 1} 条 - ${fieldLabel}：${(errors || []).join('、')}`
+    } else if (root === 'unauthorizedCondition') {
+      const idx = path[1]
+      const fieldKey = path[2]
+      if (fieldKey === 'desc') {
+        label = `越权规则第 ${(Number(idx) || 0) + 1} 条 - 描述：${(errors || []).join('、')}`
+      } else {
+        label = `越权规则第 ${(Number(idx) || 0) + 1} 条：${(errors || []).join('、')}`
+      }
+    } else if (root === 'exceptionRequestAlertConfig') {
+      label = `告警配置：${(errors || []).join('、')}`
+    } else if (FIELD_SECTION_MAP[root]?.label === '基础信息') {
+      const basicLabel = {
+        epNo: '接入点',
+        parentConfigNo: '父契约',
+        configNo: '契约编码',
+        desc: '业务契约描述',
+        comment: '变更描述',
+      }[root]
+      label = `${basicLabel || root}：${(errors || []).join('、')}`
+    }
+
+    return { section, label }
+  }
+
+  const showRequiredErrorModal = (sectionErrors) => {
+    const entries = Object.entries(sectionErrors).filter(([, v]) => v.messages?.length)
+    if (!entries.length) return
+
+    const firstWithTab = entries.find(([, v]) => v.key)
+    if (firstWithTab?.[1]?.key) {
+      setFieldsTabKey(String(firstWithTab[1].key))
+    }
+
+    Modal.warning({
+      title: '请完善必填项',
+      width: 560,
+      content: (
+        <div style={{ maxHeight: 420, overflowY: 'auto' }}>
+          {entries.map(([sectionLabel, { messages }]) => (
+            <div key={sectionLabel} style={{ marginBottom: 12 }}>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>{sectionLabel}</div>
+              <ul style={{ margin: 0, paddingLeft: 20 }}>
+                {messages.map((msg, idx) => (
+                  <li key={`${sectionLabel}-${idx}`}>{msg}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ),
+    })
+  }
+
+  const collectSaveRequiredErrors = async () => {
+    const sectionErrors = {}
+
+    try {
+      await form.validateFields()
+    } catch (e) {
+      ;(e?.errorFields || []).forEach(({ name, errors }) => {
+        const { section, label } = formatFormFieldError(name, errors)
+        pushSectionError(sectionErrors, section, label)
+      })
+    }
+
+    const inputResult = await inputTableRef?.current?.checkForm?.()
+    if (inputResult && inputResult.ok === false) {
+      inputResult.errors?.forEach((msg) => {
+        pushSectionError(sectionErrors, FIELD_SECTION_MAP.requestFields, msg)
+      })
+    }
+
+    const outputResult = await outputTableRef?.current?.checkForm?.()
+    if (outputResult && outputResult.ok === false) {
+      outputResult.errors?.forEach((msg) => {
+        pushSectionError(sectionErrors, FIELD_SECTION_MAP.resultFields, msg)
+      })
+    }
+
+    const uwRows = form.getFieldValue('unauthorizedCondition') || []
+    for (let i = 0; i < uwRows.length; i++) {
+      const refObj = unauthorizedAndOrRefs.current[i]
+      const andOrData = await refObj?.current?.getData?.()
+      if (andOrData?.code === '-1') {
+        const detail = Array.isArray(andOrData?.message)
+          ? andOrData.message.join('；')
+          : andOrData?.message || '校验失败'
+        pushSectionError(
+          sectionErrors,
+          FIELD_SECTION_MAP.unauthorizedCondition,
+          `越权规则第 ${i + 1} 条：${detail}`
+        )
+      }
+    }
+
+    return sectionErrors
+  }
 
   useEffect(() => {
     if (!details.epNo) {
@@ -214,20 +374,18 @@ const Details = (props) => {
   }
 
   const submit = async () => {
-    const values = form.getFieldsValue()
-    if (type == 'edit' && !values.comment) {
-      message.error('变更描述不可为空')
+    const sectionErrors = await collectSaveRequiredErrors()
+    if (Object.keys(sectionErrors).length > 0) {
+      showRequiredErrorModal(sectionErrors)
+      return
     }
-    await form.validateFields()
+
+    const values = form.getFieldsValue()
     const uwRows = values.unauthorizedCondition || []
     const unauthorizedConditionPayload = []
     for (let i = 0; i < uwRows.length; i++) {
       const refObj = unauthorizedAndOrRefs.current[i]
       const andOrData = await refObj?.current?.getData?.()
-      if (andOrData?.code === '-1') {
-        message.error(`越权规则第 ${i + 1} 条：${andOrData?.message?.join('\n\r') || '校验失败'}`)
-        return
-      }
       unauthorizedConditionPayload.push({
         desc: uwRows[i]?.desc ?? '',
         unauthorizedCondition: andOrData?.graphJSON ?? uwRows[i]?.unauthorizedCondition ?? '',
@@ -235,7 +393,6 @@ const Details = (props) => {
     }
     const requestFields = values?.requestFields || []
     const resultFields = values?.resultFields || []
-    await inputTableRef?.current?.checkForm()
 
     // 处理字段，确保validatorConfigs为空对象
     const processedRequestFields = processOutputValidators(requestFields || [])
@@ -686,14 +843,25 @@ const Details = (props) => {
                               ids: resultIds,
                               expandIds: resultExpandIds,
                             } = loopDataForimport(resultFields)
+                            const hasEventBody = (nodes = []) =>
+                              (nodes || []).some(
+                                (n) =>
+                                  n.name === 'eventBody' ||
+                                  n.path === 'eventBody' ||
+                                  (n.children?.length && hasEventBody(n.children))
+                              )
+                            const finalRequest =
+                              type === 'add' && !hasEventBody(newRequestData)
+                                ? [createDefaultEventBodyField(), ...newRequestData]
+                                : newRequestData
                             // 设置表单字段
                             form.setFieldsValue({
-                              requestFields: newRequestData,
+                              requestFields: finalRequest,
                               resultFields: newResultData,
                             })
                             // 更新入参表格
                             inputTableRef.current.update(
-                              newRequestData,
+                              finalRequest,
                               requestIds,
                               requestExpandIds
                             )
@@ -797,7 +965,8 @@ const Details = (props) => {
             </div>
           }>
           <Tabs
-            defaultActiveKey="1"
+            activeKey={fieldsTabKey}
+            onChange={setFieldsTabKey}
             type="card"
             items={[
               {

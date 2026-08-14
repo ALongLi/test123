@@ -101,6 +101,16 @@ export async function generateSql(param) {
   })
 }
 
+/** 关联字段采样 */
+export async function relatedSample(param) {
+  return post({
+    url: 'bizSceneContract/relatedSample',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+
 // 待下线打标：提交父节点 configNo 与非必填子节点 path 列表
 export async function pendingOfflineMark(param) {
   return post({

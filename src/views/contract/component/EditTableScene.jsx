@@ -684,6 +684,7 @@ function Index(props) {
                     parentPath={parentNode?.path}
                     epNo={epNo}
                     validateType={validateType}
+                    draftFields={dataSource}
                   />
                    {type !== 'view' && rowRequired === false && configList.length === 0 && (
                       <Checkbox
@@ -836,7 +837,32 @@ function Index(props) {
       setDataSource(param)
     },
     checkForm: async () => {
-      await tableForm?.validateFields()
+      const dataErrors = []
+      const walkRequired = (nodes) => {
+        ;(nodes || []).forEach((node) => {
+          const label = node?.path || node?.name || '未命名字段'
+          if (node?.name === undefined || node?.name === null || node?.name === '') {
+            dataErrors.push(`${label}：字段名称未填`)
+          }
+          if (node?.type === undefined || node?.type === null || node?.type === '') {
+            dataErrors.push(`${label}：类型未填`)
+          }
+          if (node?.required === undefined || node?.required === null) {
+            dataErrors.push(`${label}：是否必填未填`)
+          }
+          if (node.children?.length) walkRequired(node.children)
+        })
+      }
+      walkRequired(dataSourceRef.current)
+
+      try {
+        await tableForm?.validateFields()
+      } catch (e) {
+        console.error(e)
+      }
+
+      const errors = [...new Set(dataErrors)]
+      return { ok: errors.length === 0, errors }
     },
     update: (data, ids, expandIds) => {
       setDataSource(data)

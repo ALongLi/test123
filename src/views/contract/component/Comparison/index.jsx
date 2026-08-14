@@ -4,7 +4,18 @@ import { MinusCircleOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/i
 import { Button, Form, Input, Select, Modal, Table, Space, message, Tabs, Tooltip } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import { generateUUID, generateNoPrefix } from '@/utils'
-import { decisionConsistencyEnum, getHiveTable, generateSql } from '@/services/business-contract/bizScene'
+import {
+  decisionConsistencyEnum,
+  getHiveTable,
+  generateSql,
+  relatedSample,
+} from '@/services/business-contract/bizScene'
+
+/** 抽样结果列中文标题 */
+const SAMPLE_COLUMN_LABEL = {
+  eventid: '事件ID',
+  rid: '关联字段值',
+}
 
 // 决策结果一致率比对 - 表格枚举
 const SITE_OPTIONS = [
@@ -91,6 +102,60 @@ function Comparison(props) {
     })
     /** 与编辑器同步写入，确定时读取（含未 re-render 前的最新输入） */
     const sqlPreviewDraftRef = useRef(sqlPreview)
+    const [sampleModalOpen, setSampleModalOpen] = useState(false)
+    const [sampleLoadingIndex, setSampleLoadingIndex] = useState(null)
+    const [sampleResult, setSampleResult] = useState({ columns: [], rows: [], executedSql: '' })
+    const sampleReqSeqRef = useRef(0)
+
+    const handleRelatedSample = async (index) => {
+        // 已有抽样进行中时不允许再点其它行，避免并发结果互相覆盖
+        if (sampleLoadingIndex != null) {
+            message.warning('正在抽样执行中，请稍候')
+            return
+        }
+        const value = form.getFieldsValue()
+        const decisionConsistencyConfig = decisionCompareList[index]
+        if (!decisionConsistencyConfig) {
+            message.warning('请先完善当前行配置')
+            return
+        }
+        const reqSeq = ++sampleReqSeqRef.current
+        setSampleLoadingIndex(index)
+        try {
+            const res = await relatedSample({
+                contractNo: value.configNo,
+                epNo: value.epNo,
+                decisionConsistencyConfig,
+            })
+            // 过期请求（理论上已拦截并发，双保险）
+            if (reqSeq !== sampleReqSeqRef.current) return
+            if (res.code === '0' || res.success) {
+                const body = res.body || {}
+                let columns =
+                    body.columns?.length > 0
+                        ? [...body.columns]
+                        : Object.keys(body.rows?.[0] || {})
+                // 优先展示：事件ID、关联字段值
+                const preferred = ['eventid', 'rid']
+                columns = [
+                    ...preferred.filter((k) => columns.includes(k)),
+                    ...columns.filter((k) => !preferred.includes(k)),
+                ]
+                setSampleResult({
+                    columns,
+                    rows: body.rows || [],
+                    executedSql: body.executedSql || '',
+                })
+                setSampleModalOpen(true)
+            } else {
+                message.error(res.message || '抽样执行失败')
+            }
+        } finally {
+            if (reqSeq === sampleReqSeqRef.current) {
+                setSampleLoadingIndex(null)
+            }
+        }
+    }
 
     const closeSqlModal = () => {
         setSqlModalOpen(false)
@@ -713,35 +778,52 @@ function Comparison(props) {
                                 },
                                 {
                                     title: '操作',
-                                    width: 80,
+                                    width: 100,
                                     fixed: 'right',
                                     render: (_, __, index) => {
-                                        const elem = [<Button type="link" onClick={async () => {
-                                            const decisionConsistencyConfig = decisionCompareList[index]
-                                            const nextPreview = {
-                                                code: '0',
-                                                diffSql: decisionConsistencyConfig.diffSql || '',
-                                                sourceTableSql: decisionConsistencyConfig.sourceTableSql || '',
-                                                targetTableSql: decisionConsistencyConfig.targetTableSql || '',
-
-                                            }
-                                            setSqlPreviewRowIndex(index)
-                                            sqlPreviewDraftRef.current = nextPreview
-                                            setSqlPreview(nextPreview)
-                                            setSqlModalOpen(true)
-                                        }}> SQL预览</Button>]
-                                        if (mode === 'edit') {
-                                            elem.push(...[
+                                        return (
+                                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                                                 <Button
                                                     type="link"
-                                                    danger
-                                                    icon={<DeleteOutlined />}
-                                                    onClick={() => remove(index)}
-                                                >
-                                                    删除
-                                                </Button>])
-                                        }
-                                        return elem
+                                                    style={{ padding: 0, height: 'auto' }}
+                                                    onClick={async () => {
+                                                        const decisionConsistencyConfig = decisionCompareList[index]
+                                                        const nextPreview = {
+                                                            code: '0',
+                                                            diffSql: decisionConsistencyConfig.diffSql || '',
+                                                            sourceTableSql: decisionConsistencyConfig.sourceTableSql || '',
+                                                            targetTableSql: decisionConsistencyConfig.targetTableSql || '',
+                                                        }
+                                                        setSqlPreviewRowIndex(index)
+                                                        sqlPreviewDraftRef.current = nextPreview
+                                                        setSqlPreview(nextPreview)
+                                                        setSqlModalOpen(true)
+                                                    }}>
+                                                    SQL预览
+                                                </Button>
+                                                <Button
+                                                    type="link"
+                                                    style={{ padding: 0, height: 'auto' }}
+                                                    loading={sampleLoadingIndex === index}
+                                                    disabled={
+                                                        sampleLoadingIndex != null &&
+                                                        sampleLoadingIndex !== index
+                                                    }
+                                                    onClick={() => handleRelatedSample(index)}>
+                                                    抽样执行
+                                                </Button>
+                                                {mode === 'edit' ? (
+                                                    <Button
+                                                        type="link"
+                                                        danger
+                                                        style={{ padding: 0, height: 'auto' }}
+                                                        icon={<DeleteOutlined />}
+                                                        onClick={() => remove(index)}>
+                                                        删除
+                                                    </Button>
+                                                ) : null}
+                                            </div>
+                                        )
                                     },
                                 },
                             ]}
@@ -876,6 +958,36 @@ function Comparison(props) {
                             ),
                         },
                     ]}
+                />
+            </Modal>
+
+            <Modal
+                title="抽样执行结果"
+                open={sampleModalOpen}
+                onCancel={() => setSampleModalOpen(false)}
+                footer={[
+                    <Button key="close" type="primary" onClick={() => setSampleModalOpen(false)}>
+                        关闭
+                    </Button>,
+                ]}
+                width={720}
+                destroyOnClose>
+                <Table
+                    size="small"
+                    rowKey={(_, idx) => String(idx)}
+                    pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                    dataSource={sampleResult.rows}
+                    locale={{ emptyText: '暂无抽样数据' }}
+                    columns={(sampleResult.columns?.length
+                        ? sampleResult.columns
+                        : ['eventid', 'rid']
+                    ).map((col) => ({
+                        title: SAMPLE_COLUMN_LABEL[col] || col,
+                        dataIndex: col,
+                        key: col,
+                        ellipsis: true,
+                        render: (text) => (text == null || text === '' ? '-' : String(text)),
+                    }))}
                 />
             </Modal>
 
