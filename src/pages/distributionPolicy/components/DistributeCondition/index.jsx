@@ -5,6 +5,7 @@ import { fuzzyAttributesByEpNo } from '@/services/distributionPolicy'
 import { isTeant } from '@/utils'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useRouteLoaderData } from 'react-router-dom'
+import './index.scss'
 
 /**
  * ========== REVIEW：本次改动（数据库字段映射表）==========
@@ -286,6 +287,7 @@ function Index(props) {
             ? `已达上限（最多${maxCount}条）`
             : `新增字段映射（最多${maxCount}条）`,
           creatorButtonProps: {
+            className: 'db-mapping-add-btn',
             style: isMaxReached
               ? { color: 'rgba(0, 0, 0, 0.25)', borderColor: '#d9d9d9', cursor: 'not-allowed' }
               : undefined,
