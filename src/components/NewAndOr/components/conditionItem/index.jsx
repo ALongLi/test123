@@ -398,12 +398,20 @@ function Index(props) {
         //为空、不为空，不展示右值
         <span className="inline-block" style={{ width: screenSize[sceeenType].right }}></span>
       ) : (
-        <Tooltip placement="top" title={value.rightValue}>
-          <Input
+        <Tooltip
+          placement="top"
+          overlayClassName="condition-item-right-value-tooltip"
+          title={
+            value.rightValue ? (
+              <div className="condition-item-right-value-tooltip-content">{value.rightValue}</div>
+            ) : null
+          }>
+          <Input.TextArea
+            className="condition-item-right-value"
             style={{ width: screenSize[sceeenType].right, border: styleBorderColor }}
-            // defaultValue={value.rightValue}
             value={value.rightValue}
             placeholder="请输入右值"
+            autoSize={{ minRows: 1, maxRows: 4 }}
             onChange={(e) => {
               edit(e.target.value, 'rightValue', groupIndex, index)
             }}

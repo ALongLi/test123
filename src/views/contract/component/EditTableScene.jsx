@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
+import React, { useState, useRef, useEffect, useImperativeHandle, useMemo } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Button, message, Tag, Tooltip, AutoComplete, Modal, Checkbox } from 'antd'
 import { PlusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
@@ -14,6 +14,13 @@ import { queryList } from '@/services/business-contract/validator-configuration'
 import { generateUUID } from '@/utils'
 import ValidatorInput from './ValidatorInput'
 import { getFieldTypeEnum } from '@/services/business-contract'
+import {
+  DragHandle,
+  SortableBodyRow,
+  TreeTableDndProvider,
+  flattenTreeKeys,
+  reorderSameLevelTree,
+} from './TreeTableDragSort'
 import './EditTableScene.scss'
 
 function Index(props) {
@@ -398,6 +405,27 @@ function Index(props) {
   }
 
   const columns = [
+    ...(type !== 'view'
+      ? [
+          {
+            title: '',
+            dataIndex: '__drag__',
+            width: 44,
+            align: 'center',
+            fixed: 'left',
+            editable: false,
+            className: 'drag-handle-cell',
+            render: () => (
+              <span
+                className="drag-handle-wrap"
+                onClick={(e) => e.stopPropagation()}
+                onMouseDown={(e) => e.stopPropagation()}>
+                <DragHandle />
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
@@ -454,14 +482,20 @@ function Index(props) {
       render: (text, record) => {
         if (!text) return null
         return (
-          <span>
-            {text}
-            {record?.manualInput && (
-              <Tag color="orange" style={{ marginLeft: 8 }}>
-                新增
-              </Tag>
-            )}
-          </span>
+          <Tooltip
+            title={text}
+            overlayClassName="tree-field-name-tooltip"
+            overlayStyle={{ maxWidth: 600 }}
+            mouseEnterDelay={0.3}>
+            <span className="tree-field-name">
+              <span className="tree-field-name-text">{text}</span>
+              {record?.manualInput && (
+                <Tag color="orange" style={{ marginLeft: 8 }}>
+                  新增
+                </Tag>
+              )}
+            </span>
+          </Tooltip>
         )
       },
       // editable: () => {
@@ -847,14 +881,58 @@ function Index(props) {
     setHasUserInteracted(true) // 标记用户已交互
   }
 
+  const canDrag = type !== 'view'
+  const sortableItems = useMemo(() => flattenTreeKeys(dataSource, (n) => n.id), [dataSource])
+
+  const onDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return
+    const { nextTree, changed } = reorderSameLevelTree(
+      dataSource,
+      active.id,
+      over.id,
+      (n) => n.id
+    )
+    if (changed) {
+      setDataSource(nextTree)
+      onChange?.(nextTree)
+      setHasUserInteracted(true)
+    }
+  }
+
   return (
     <div className="edit-table-scene">
+      <TreeTableDndProvider enabled={canDrag} items={sortableItems} onDragEnd={onDragEnd}>
       <EditableProTable
         scroll={{ x: 1200 }}
         tableLayout="fixed"
         expandable={{
-          indentSize: 10,
+          indentSize: 20,
+          // 编辑态首列为拖拽列，展开图标放在字段名称列
+          expandIconColumnIndex: canDrag ? 1 : 0,
           expandedRowKeys,
+          rowExpandable: (record) => Array.isArray(record?.children) && record.children.length > 0,
+          expandIcon: ({ expanded, onExpand, record }) => {
+            const hasChildren = Array.isArray(record?.children) && record.children.length > 0
+            if (!hasChildren) {
+              return null
+            }
+            return (
+              <button
+                type="button"
+                className={`ant-table-row-expand-icon ${
+                  expanded
+                    ? 'ant-table-row-expand-icon-expanded'
+                    : 'ant-table-row-expand-icon-collapsed'
+                }`}
+                aria-label={expanded ? '关闭行' : '展开行'}
+                aria-expanded={expanded}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onExpand(record, e)
+                }}
+              />
+            )
+          },
           onExpand: (expanded, record) => {
             if (expanded) {
               setExpandedRowKeys([...expandedRowKeys, record?.id])
@@ -864,6 +942,12 @@ function Index(props) {
             setHasUserInteracted(true) // 标记用户已交互
           },
         }}
+        className="edit-table-scene-tree"
+        rowClassName={(record) =>
+          `tree-row-level-${Number(record?.level) || 0}${
+            record?.children?.length ? ' tree-row-has-children' : ''
+          }`
+        }
         onRow={(record) => {
           return {
             onClick: () => {
@@ -884,6 +968,15 @@ function Index(props) {
         columns={columns}
         value={dataSource}
         onChange={setDataSource}
+        components={
+          canDrag
+            ? {
+                body: {
+                  row: SortableBodyRow,
+                },
+              }
+            : undefined
+        }
         toolBarRender={() => [
           type === 'view' &&  showBatchPendingOffline && (<Button
             type="primary"
@@ -1093,6 +1186,7 @@ function Index(props) {
           },
         }}
       />
+      </TreeTableDndProvider>
     </div>
   )
 }

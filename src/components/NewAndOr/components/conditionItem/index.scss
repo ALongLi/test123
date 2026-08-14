@@ -22,3 +22,46 @@
   padding: 3px;
   margin-bottom: 5px;
 }
+
+.condition-item-right-value {
+  max-height: 96px;
+  overflow-y: auto !important;
+  resize: none;
+  word-break: break-all;
+}
+
+.condition-item-right-value-tooltip {
+  max-width: 420px !important;
+
+  .ant-tooltip-inner {
+    padding: 8px 10px;
+  }
+
+  .condition-item-right-value-tooltip-content {
+    max-height: 120px;
+    overflow-y: auto;
+    word-break: break-all;
+    white-space: pre-wrap;
+    padding-right: 4px;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  }
+}

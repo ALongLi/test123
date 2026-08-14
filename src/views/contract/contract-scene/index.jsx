@@ -78,7 +78,6 @@ function TableList(props) {
     {
       title: '创建人',
       dataIndex: 'createUserName',
-      hideInSearch: true,
     },
     {
       title: '创建时间',
@@ -88,7 +87,6 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      hideInSearch: true,
     },
     {
       title: '更新时间',

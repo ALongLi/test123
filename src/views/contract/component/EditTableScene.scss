@@ -1,4 +1,7 @@
 .edit-table-scene {
+  $tree-indent: 20px;
+  $tree-line: #c9cdd4;
+
   .field-description {
     max-width: 200px;
     white-space: nowrap;
@@ -137,5 +140,83 @@
 
   .validator-container {
     width: 100%;
+  }
+
+  // 树形层级视觉：每层一个档位 + 垂直引导线
+  .edit-table-scene-tree {
+    .ant-table-tbody > tr > td.ant-table-cell-with-append,
+    .ant-table-tbody > tr > td:first-child {
+      position: relative;
+    }
+
+    // antd 缩进占位：按档位画竖线（indentSize = 20）
+    .ant-table-row-indent {
+      position: relative;
+      display: inline-block;
+      height: 1.6em;
+      margin-right: 10px;
+      vertical-align: middle;
+      box-sizing: border-box;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(#{$tree-indent} - 1px),
+        #{$tree-line} calc(#{$tree-indent} - 1px),
+        #{$tree-line} #{$tree-indent}
+      );
+    }
+
+    .ant-table-row-expand-icon {
+      position: relative;
+      z-index: 1;
+    }
+
+    // 无子节点时不占位展开按钮，避免竖线与名称之间出现空 button
+    .ant-table-row-expand-icon-spaced {
+      display: none !important;
+    }
+
+    .tree-field-name {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      vertical-align: middle;
+    }
+
+    .tree-field-name-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-row-has-children {
+      .tree-field-name-text {
+        font-weight: 500;
+      }
+    }
+
+    .drag-handle-cell {
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
+
+    .drag-handle-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 22px;
+    }
+  }
+}
+
+.tree-field-name-tooltip {
+  .ant-tooltip-inner {
+    color: #fff;
+  }
+
+  .ant-typography {
+    color: #fff !important;
   }
 }
