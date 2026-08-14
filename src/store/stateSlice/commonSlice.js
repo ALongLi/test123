@@ -340,7 +340,24 @@ export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async 
 })
 // 获取用户信息 rsk_tenant_token 存在租户获取，不存在则白户或者管理平台获取
 export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_token) => {
-  const userData = await getUserInfo(rsk_tenant_token)
+  const tag = '[getInfo]'
+  console.log(tag, 'start', {
+    hasToken: !!rsk_tenant_token,
+    tenantId: window.tenantAndDomain?.rsk_tenant_id,
+    SITE_ENV: window.SITE_ENV,
+  })
+  let userData = {}
+  try {
+    userData = (await getUserInfo(rsk_tenant_token)) || {}
+    console.log(tag, 'after getUserInfo', {
+      account: userData?.account,
+      userName: userData?.userName,
+      rolesLen: userData?.roles?.length,
+    })
+  } catch (e) {
+    console.error(tag, 'getUserInfo throw', e)
+    throw e
+  }
 
   const {
     rsk_tenant_token: rsk_token,
@@ -349,17 +366,36 @@ export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_toke
     rsk_domain_id,
   } = window.tenantAndDomain || {}
 
-  enableRskChatbot({
-    title: '决策引擎智能小助手',
-    // baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
-    isDev: window.SITE_ENV.env != 'pro',
-    headers: {
-      rsk_system_id: 'nse',
-      rsk_tenant_token: rsk_token,
-      rsk_tenant_id,
-      rsk_domain_token,
-      rsk_domain_id,
-    },
+  try {
+    console.log(tag, 'enableRskChatbot before', {
+      typeofFn: typeof enableRskChatbot,
+      hasSITE_ENV: !!window.SITE_ENV,
+      env: window.SITE_ENV?.env,
+    })
+    enableRskChatbot({
+      title: '决策引擎智能小助手',
+      // baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
+      isDev: window.SITE_ENV?.env != 'pro',
+      headers: {
+        rsk_system_id: 'nse',
+        rsk_tenant_token: rsk_token,
+        rsk_tenant_id,
+        rsk_domain_token,
+        rsk_domain_id,
+      },
+    })
+    console.log(tag, 'enableRskChatbot after(sync ok)')
+  } catch (e) {
+    console.error(tag, 'enableRskChatbot throw', e)
+    clogging.custom({
+      type: 'error',
+      title: 'enableRskChatbot失败',
+      message: e?.message || String(e),
+    })
+  }
+  console.log(tag, 'return userData', {
+    account: userData?.account,
+    userName: userData?.userName,
   })
   return userData
 })
@@ -485,17 +521,36 @@ export const commonSlice = createSlice({
       state.ruleCategoryList = action.payload
     },
     [getInfo.fulfilled]: (state, action) => {
-      state.userInfo = action.payload
+      console.log('[getInfo.fulfilled]', {
+        hasPayload: !!action.payload,
+        account: action.payload?.account,
+        userName: action.payload?.userName,
+      })
+      if (action.payload) {
+        state.userInfo = action.payload
+      } else {
+        console.warn('[getInfo.fulfilled] empty payload, skip write userInfo')
+      }
     },
-    [getWebSite.fulfilled]: (state, action) => {
-      state.webSite = action.payload
+    [getInfo.rejected]: (state, action) => {
+      console.error('[getInfo.rejected]', action?.error?.message || action?.error, action)
     },
     [getEnumAndEP.fulfilled]: (state, action) => {
+      console.log('[getEnumAndEP.fulfilled]', {
+        eventPointCode: action.payload?.eventPoint?.code,
+        epListLen: action.payload?.eventPoint?.list?.length,
+      })
       state.eventPoint = action.payload.eventPoint
       state.enumList = action.payload.enumList
       state.eventPointRead = action.payload.eventPointRead
       state.eventPointWrite = action.payload.eventPointWrite
       state.eventPointRisk = action.payload.eventPointRisk
+    },
+    [getEnumAndEP.rejected]: (state, action) => {
+      console.error('[getEnumAndEP.rejected]', action?.error?.message || action?.error, action)
+    },
+    [getWebSite.fulfilled]: (state, action) => {
+      state.webSite = action.payload
     },
   },
 })

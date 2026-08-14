@@ -35,23 +35,35 @@ export function getAllUserOption() {
 
 //  获取用户信息
 export async function getUserInfo(rsk_tenant_token) {
+  const tag = '[getUserInfo]'
+  console.log(tag, 'start', { hasToken: !!rsk_tenant_token })
   let userInfo = {}
   let currentDomain = {}
-  if (!rsk_tenant_token) {
-    const userdata = await get({
-      url: 'access-manage/user-access/userInfo/ignoreToken',
-    })
-    if (userdata.code == '0') {
-      userInfo = userdata.body || {}
-      userInfo.userImg = getUserImg(userInfo.employeeNo || userInfo.eid)
-      userInfo.administrator = userInfo.administrator ?? userInfo.admin
-      const roles = getPermissionCodes(userInfo.permissions)
+  try {
+    if (!rsk_tenant_token) {
+      const userdata = await get({
+        url: 'access-manage/user-access/userInfo/ignoreToken',
+      })
+      console.log(tag, 'ignoreToken res', {
+        code: userdata?.code,
+        account: userdata?.body?.account,
+        userName: userdata?.body?.userName,
+      })
+      if (userdata.code == '0') {
+        userInfo = userdata.body || {}
+        userInfo.userImg = getUserImg(userInfo.employeeNo || userInfo.eid)
+        userInfo.administrator = userInfo.administrator ?? userInfo.admin
+        const roles = getPermissionCodes(userInfo.permissions)
 
-      if (userInfo.administrator) roles.push('administrator', 'notBlankUser')
-      userInfo.roles = uniqueRoles(roles)
+        if (userInfo.administrator) roles.push('administrator', 'notBlankUser')
+        userInfo.roles = uniqueRoles(roles)
+      }
+      console.log(tag, 'return', {
+        account: userInfo?.account,
+        rolesLen: userInfo?.roles?.length,
+      })
+      return userInfo
     }
-    return userInfo
-  } else {
 
     const authDomainKey = getAuthDomainKey() //取风险域的key名
     currentDomain = getCookie(authDomainKey)
@@ -62,6 +74,13 @@ export async function getUserInfo(rsk_tenant_token) {
     }
     const userdata = await get({
       url: 'user/info',
+    })
+    console.log(tag, 'user/info res', {
+      code: userdata?.code,
+      account: userdata?.body?.account,
+      userName: userdata?.body?.userName,
+      employeeNo: userdata?.body?.employeeNo,
+      rolesLen: userdata?.body?.roles?.length,
     })
     if (userdata.code == '0') {
       let isCheckDomain = false
@@ -108,8 +127,18 @@ export async function getUserInfo(rsk_tenant_token) {
       roles.push('notBlankUser')
       if (administrator) roles.push('administrator')
       userInfo.roles = uniqueRoles(roles)
+      console.log(tag, 'processed ok', {
+        account: userInfo.account,
+        userName: userInfo.userName,
+        rolesLen: userInfo.roles?.length,
+        currentDomain: userInfo.currentDomain,
+      })
       return userInfo
     }
+    console.warn(tag, 'user/info not success, return undefined')
+  } catch (e) {
+    console.error(tag, 'throw', e)
+    throw e
   }
 }
 

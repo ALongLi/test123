@@ -223,12 +223,42 @@ export default function Index() {
   }
 
   useEffect(() => {
+    console.log('[layout] dispatch getInfo/getEnumAndEP', {
+      hasTenantToken: !!tenantDomain?.rsk_tenant_token,
+      tenantId: tenantDomain?.rsk_tenant_id,
+      tenantListLen: tenantDomain?.tenantList?.length,
+    })
     dispatch(getInfo(tenantDomain?.rsk_tenant_token))
     dispatch(getEnumAndEP())
     // if (!isTeant) {
     dispatch(getWebSite())
     // }
   }, [])
+
+  // 白屏排查：门禁条件变化时打印
+  useEffect(() => {
+    const canRender =
+      !(tenantDomain.tenantList?.length > 0) ||
+      (!!userInfo?.account && eventPoint?.code == '0')
+    console.log('[layout] content gate', {
+      canRender,
+      hasTenantList: tenantDomain.tenantList?.length > 0,
+      account: userInfo?.account,
+      userName: userInfo?.userName,
+      rolesLen: userInfo?.roles?.length,
+      eventPointCode: eventPoint?.code,
+      forbidden,
+      path: uselocation.pathname,
+    })
+  }, [
+    userInfo?.account,
+    userInfo?.userName,
+    userInfo?.roles?.length,
+    eventPoint?.code,
+    tenantDomain?.tenantList?.length,
+    forbidden,
+    uselocation.pathname,
+  ])
 
   useEffect(() => {
     try {
@@ -597,6 +627,15 @@ export default function Index() {
       if (userInfo.account && eventPoint?.code == '0') {
         return <Outlet key={location.pathname + location.search} />
       }
+      console.warn('[layout] renderContent blank', {
+        account: userInfo?.account,
+        eventPointCode: eventPoint?.code,
+        reason: !userInfo?.account
+          ? 'missing userInfo.account'
+          : eventPoint?.code != '0'
+            ? 'eventPoint.code != 0'
+            : 'unknown',
+      })
     } else {
       //没有租户，可直接显示
       return <Outlet key={location.pathname + location.search} />
