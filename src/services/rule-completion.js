@@ -61,6 +61,7 @@ export async function getFuzzyCompletionRules(text) {
     url: 'completionRule/fuzzyCompletionRules',
     params: {
       text,
+      executePlatform: 'SIMULATION',
     },
     showMsg: true,
   })
