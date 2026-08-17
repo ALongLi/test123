@@ -85,6 +85,7 @@ function SourcePathInput({ value, onChange, style, ...rest }) {
 
 function Comparison(props) {
     const { name, mode, form } = props
+    const readOnly = mode === 'view'
     const webSite = useSelector(({ common }) => common?.webSite || { list: [] })
     const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
     const decisionCompareList = Form.useWatch(name, form) || []
@@ -355,7 +356,7 @@ function Comparison(props) {
                                             rules={[{ required: true, message: '请输入规则名称' }]}
                                             style={{ marginBottom: 0 }}
                                         >
-                                            <Input placeholder="请输入规则名称" style={{ width: 150 }} />
+                                            <Input placeholder="请输入规则名称" style={{ width: 150 }} disabled={readOnly} />
                                         </Form.Item>
                                     ),
                                 },
@@ -374,6 +375,7 @@ function Comparison(props) {
                                                 allowClear
                                                 style={{ width: 150 }}
                                                 options={ORIGINAL_CP_OPTIONS}
+                                                disabled={readOnly}
                                                 onChange={(value) => {
                                                     if (!!value) {
                                                         form.setFieldValue([name, index, 'sourceRegion'], 'CTRIP')
@@ -402,7 +404,7 @@ function Comparison(props) {
                                                 placeholder="请选择"
                                                 allowClear
                                                 style={{ width: 80 }}
-                                                disabled={row.sourceChannel === 'old'}
+                                                disabled={readOnly || row.sourceChannel === 'old'}
                                                 options={webSite.list}
                                                 onChange={(value) => {
                                                     //targetRegion 跟着 sourceRegion 走
@@ -427,6 +429,7 @@ function Comparison(props) {
                                                 allowClear
                                                 style={{ width: 120 }}
                                                 options={enumList?.extractTypeEnums || []}
+                                                disabled={readOnly}
                                             />
                                         </Form.Item>
                                     ),
@@ -442,10 +445,10 @@ function Comparison(props) {
                                             // <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                                             <Space.Compact style={{ width: '100%' }}>
                                                 <Form.Item name={[index, 'sourceField']} style={{ marginBottom: 0 }}>
-                                                    <Select placeholder="请选择" allowClear style={{ width: 150 }} options={fieldOptions} />
+                                                    <Select placeholder="请选择" allowClear style={{ width: 150 }} options={fieldOptions} disabled={readOnly} />
                                                 </Form.Item>
                                                 <Form.Item name={[index, 'sourcePath']} style={{ marginBottom: 0 }}>
-                                                    <SourcePathInput />
+                                                    <SourcePathInput disabled={readOnly} />
                                                 </Form.Item>
                                             </Space.Compact>
                                             // </div>
@@ -460,7 +463,7 @@ function Comparison(props) {
                                         const row = decisionCompareList[index] || {}
                                         if (row.sourceExtractType === 'value' || row.sourceExtractType === 'enum') {
                                             return <Form.Item name={[index, 'sourceEnums']} style={{ marginBottom: 0 }}>
-                                                <Input placeholder="请输入数值/枚举值" style={{ width: 140 }} />
+                                                <Input placeholder="请输入数值/枚举值" style={{ width: 140 }} disabled={readOnly} />
                                             </Form.Item>
                                         }
                                         return null
@@ -482,6 +485,7 @@ function Comparison(props) {
                                                 allowClear
                                                 style={{ width: 130 }}
                                                 options={COMPARE_TABLE_OPTIONS}
+                                                disabled={readOnly}
                                                 onChange={(value) => {
                                                     if (!row.sourceRegion) {
                                                         message.warning('请先选择站点')
@@ -534,6 +538,7 @@ function Comparison(props) {
                                                     style={{ width: 180 }}
                                                     options={options}
                                                     showSearch
+                                                    disabled={readOnly}
                                                     onChange={async (value) => {
                                                         form.setFieldValue([name, index, 'targetField'], '')
                                                         const currentRow = form.getFieldValue([name, index]) || {}
@@ -602,6 +607,7 @@ function Comparison(props) {
                                                     allowClear
                                                     style={{ width: 120 }}
                                                     options={enumList?.compareTypeEnums || []}
+                                                    disabled={readOnly}
                                                     onChange={(value) => {
                                                         if (value == 'not_in') {
                                                             form.setFieldValue([name, index, 'targetField'], '')
@@ -640,13 +646,14 @@ function Comparison(props) {
                                                         // disabled={!tableKey}
                                                         // loading={!!loading}
                                                         options={fieldOptions}
+                                                        disabled={readOnly}
                                                     // onDropdownVisibleChange={(open) => {
                                                     //   if (open && tableKey) loadCompareFieldOptions(tableKey)
                                                     // }}
                                                     />
                                                 </Form.Item>
                                                 <Form.Item name={[index, 'targetPath']} style={{ marginBottom: 0 }}>
-                                                    <Input placeholder="请输入" style={{ width: 120 }} />
+                                                    <Input placeholder="请输入" style={{ width: 120 }} disabled={readOnly} />
                                                 </Form.Item>
                                             </Space.Compact>
                                         )
@@ -670,8 +677,9 @@ function Comparison(props) {
                                                                 {...subField}
                                                                 style={{ marginBottom: 0, flex: 1 }}
                                                             >
-                                                                <Input placeholder="请输入枚举字段" style={{ width: 200 }} />
+                                                                <Input placeholder="请输入枚举字段" style={{ width: 200 }} disabled={readOnly} />
                                                             </Form.Item>
+                                                            {!readOnly && (
                                                             <Button
                                                                 type="text"
                                                                 danger
@@ -680,10 +688,13 @@ function Comparison(props) {
                                                                 onClick={() => subRemove(subIndex)}
                                                                 disabled={subFields.length <= 1}
                                                             />
+                                                            )}
                                                         </div>
                                                     ))}
+                                                    {!readOnly && (
                                                     <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
                                                     </Button>
+                                                    )}
                                                 </div>
                                             )}
                                         </Form.List>
@@ -722,7 +733,7 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'relatedField']} style={{ marginBottom: 0 }}>
-                                                                        <Input placeholder="请输入" style={{ width: 270 }} />
+                                                                        <Input placeholder="请输入" style={{ width: 270 }} disabled={readOnly} />
                                                                     </Form.Item>
                                                                 </Space.Compact>
                                                             </Form.Item>
@@ -734,10 +745,10 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'sourceField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={sourceFieldOptions} />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={sourceFieldOptions} disabled={readOnly} />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'sourceValue']} style={{ marginBottom: 0 }}>
-                                                                        <Input placeholder="请输入" style={{ width: 100 }} />
+                                                                        <Input placeholder="请输入" style={{ width: 100 }} disabled={readOnly} />
                                                                     </Form.Item>
                                                                 </Space.Compact>
                                                             </Form.Item>
@@ -749,13 +760,14 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'targetField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} showSearch />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} showSearch disabled={readOnly} />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'targetValue']} style={{ marginBottom: 0 }}>
-                                                                        <Input placeholder="请输入" style={{ width: 100 }} />
+                                                                        <Input placeholder="请输入" style={{ width: 100 }} disabled={readOnly} />
                                                                     </Form.Item>
                                                                 </Space.Compact>
                                                             </Form.Item>
+                                                            {!readOnly && (
                                                             <Button
                                                                 type="text"
                                                                 danger
@@ -764,10 +776,11 @@ function Comparison(props) {
                                                                 onClick={() => subRemove(subIndex)}
                                                                 disabled={relevanceFields.length <= 1}
                                                             />
+                                                            )}
                                                         </div>
                                                     ))}
                                                     {
-                                                        mode === 'view' ? null :
+                                                        readOnly ? null :
                                                             <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
                                                             </Button>
                                                     }
@@ -812,7 +825,7 @@ function Comparison(props) {
                                                     onClick={() => handleRelatedSample(index)}>
                                                     抽样执行
                                                 </Button>
-                                                {mode === 'edit' ? (
+                                                {!readOnly ? (
                                                     <Button
                                                         type="link"
                                                         danger
@@ -831,7 +844,7 @@ function Comparison(props) {
                         />
                         <Form.Item style={{ marginTop: 8, display: "flex" }}>
                             {
-                                mode === 'view' ? null : <Button
+                                readOnly ? null : <Button
                                     type="primary"
                                     onClick={() => add({ ruleName: `flag${decisionCompareList.length + 1}`, targetEnums: [''], relevanceFields: [{}] })}
                                     // block
@@ -852,14 +865,15 @@ function Comparison(props) {
                 open={sqlModalOpen}
                 onCancel={closeSqlModal}
                 onOk={handleSqlModalOk}
-                okText="确定"
+                okText={readOnly ? '关闭' : '确定'}
+                cancelButtonProps={readOnly ? { style: { display: 'none' } } : undefined}
                 cancelText="取消"
                 width="70%"
                 style={{ top: 24 }}
                 destroyOnClose
                 styles={{ body: { maxHeight: 'calc(100vh - 120px)', overflow: 'auto' } }}>
                 {
-                    mode === 'edit' ? <Button
+                    !readOnly ? <Button
                         type="primary"
                         onClick={async () => {
                             const value = form.getFieldsValue()
@@ -902,7 +916,9 @@ function Comparison(props) {
                                     showHead={false}
                                     height={420}
                                     language="sql"
+                                    readOnly={readOnly}
                                     onChange={(v) => {
+                                        if (readOnly) return
                                         sqlPreviewDraftRef.current = {
                                             ...sqlPreviewDraftRef.current,
                                             diffSql: v,
@@ -924,7 +940,9 @@ function Comparison(props) {
                                     showHead={false}
                                     height={420}
                                     language="sql"
+                                    readOnly={readOnly}
                                     onChange={(v) => {
+                                        if (readOnly) return
                                         sqlPreviewDraftRef.current = {
                                             ...sqlPreviewDraftRef.current,
                                             sourceTableSql: v,
@@ -946,7 +964,9 @@ function Comparison(props) {
                                     showHead={false}
                                     height={420}
                                     language="sql"
+                                    readOnly={readOnly}
                                     onChange={(v) => {
+                                        if (readOnly) return
                                         sqlPreviewDraftRef.current = {
                                             ...sqlPreviewDraftRef.current,
                                             targetTableSql: v,

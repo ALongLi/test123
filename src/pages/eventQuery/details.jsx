@@ -348,47 +348,60 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     )
   }
 
+  const normalizeUnauthorizedResults = (raw) => {
+    if (!raw) return []
+    if (Array.isArray(raw)) return raw
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw)
+        return Array.isArray(parsed) ? parsed : []
+      } catch {
+        return []
+      }
+    }
+    return []
+  }
+
+  const normalizeConditionData = (condition) => {
+    if (condition == null || condition === '') return ''
+    if (typeof condition === 'string') return condition
+    try {
+      return JSON.stringify(condition)
+    } catch {
+      return ''
+    }
+  }
+
   const renderUnauthorizedSection = (list) => {
-    const sectionData = list || []
-    if (!sectionData.length) {
+    const sectionData = Array.isArray(list) ? list : []
+    const epNo = details?.riskFact?.eventPoint
+    const rules = []
+
+    // 仅从 request[].unauthorizedResults 取越权结果，不回落到 itemResults
+    sectionData.forEach((item, idx) => {
+      const results = normalizeUnauthorizedResults(item?.unauthorizedResults)
+      results.forEach((rule, ruleIdx) => {
+        const finalResult = rule?.result?.finalResult
+        rules.push({
+          key: `${item.scene || idx}-${ruleIdx}`,
+          scene: item.scene,
+          desc: rule?.desc,
+          unauthorizedCondition: normalizeConditionData(rule?.condition),
+          configNo: item.configNo || rule?.configNo,
+          result: finalResult,
+          highlightID: rule?.result?.conditionResults || {},
+          errorMessage: rule?.errorMessage,
+        })
+      })
+    })
+
+    if (!rules.length) {
       return (
         <Card title="越权校验" variant="borderless" style={{ marginBottom: '20px' }}>
           <Empty description="暂无越权校验数据" />
         </Card>
       )
     }
-
-    if (sectionData.some((item) => Array.isArray(item?.itemResults))) {
-      return renderValidationSection('越权校验', sectionData, 'unauthorized')
-    }
-
-    const epNo = details?.riskFact?.eventPoint
-    const rules = []
-    sectionData.forEach((item, idx) => {
-      if (Array.isArray(item?.unauthorizedCondition)) {
-        item.unauthorizedCondition.forEach((rule, ruleIdx) => {
-          rules.push({
-            key: `${item.scene || idx}-${ruleIdx}`,
-            scene: item.scene,
-            desc: rule?.desc,
-            unauthorizedCondition: rule?.unauthorizedCondition,
-            configNo: item.configNo || rule?.configNo,
-            result: rule?.result,
-            errorMessage: rule?.errorMessage,
-          })
-        })
-      } else {
-        rules.push({
-          key: String(idx),
-          scene: item.scene,
-          desc: item.desc,
-          unauthorizedCondition: item.unauthorizedCondition,
-          configNo: item.configNo,
-          result: item.result,
-          errorMessage: item.errorMessage,
-        })
-      }
-    })
 
     return (
       <Card title="越权校验" variant="borderless" style={{ marginBottom: '20px' }}>
@@ -425,7 +438,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 configNo={rule.configNo}
                 configVersion=""
                 configType="BIZ_SCENE_CONTRACT"
-                highlightID={[]}
+                highlightID={rule.highlightID || {}}
                 mode="view"
               />
             </Card>
@@ -738,8 +751,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               {
                 key: 'unauthorized',
                 label: '越权校验',
+                forceRender: true,
                 children: renderUnauthorizedSection(
-                  details?.riskFact?.contractValidationResults?.unauthorized
+                  details?.contractValidationResults?.request
                 ),
               },
               {
