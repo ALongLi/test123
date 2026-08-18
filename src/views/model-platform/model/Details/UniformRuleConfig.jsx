@@ -103,15 +103,15 @@ function UniformRuleConfig(props) {
     // 根据 endNode 数据回显文件列表
     const defaultFileList = endNode?.uniformFileId
       ? [
-          {
-            uid: '-1',
-            name: endNode.uniformFileName || '文件',
-            status: 'done',
-            fileId: endNode.uniformFileId,
-            fileName: endNode.uniformFileName,
-            fileVersion: endNode.uniformFileVersion,
-          },
-        ]
+        {
+          uid: '-1',
+          name: endNode.uniformFileName || '文件',
+          status: 'done',
+          fileId: endNode.uniformFileId,
+          fileName: endNode.uniformFileName,
+          fileVersion: endNode.uniformFileVersion,
+        },
+      ]
       : []
 
     return {
@@ -149,6 +149,7 @@ function UniformRuleConfig(props) {
           if (res.code === '0' && res.success) {
             info.file.fileId = res?.body?.fileId
             info.file.fileName = res?.body?.fileName
+            info.file.response = undefined
             action?.setCurrentRowData({
               endNode: {
                 name: generateid(),
@@ -210,207 +211,191 @@ function UniformRuleConfig(props) {
         </div>
       )}
       <ProFormList
-              {...customLayout}
-              name={name}
-              className="pro-form-list uniform-rule-list"
-              label=""
-              creatorButtonProps={false}
-              min={1}
-              actionRef={actionRef}
-              copyIconProps={false}
-              deleteIconProps={false}
-              initialValue={
-                level === 1
-                  ? [
-                      {
-                        desc: '默认执行文件',
-                        name: generateid(),
-                        type: 'END',
-                        collapsed: false,
-                        expressionJson: '',
-                        ruleNode: [],
-                        endNode: {
-                          desc: '',
-                          name: '',
-                          uniformFileId: '',
-                          uniformFileName: '',
-                          uniformFileVersion: 0,
-                        },
-                      },
-                    ]
-                  : undefined
-              }
-              actionGuard={{
-                beforeRemoveRow: async (index, count) => {
-                  return new Promise((resolve) => {
-                    if (index === count - 1) {
-                      message.error('这行不能删')
-                      resolve(false)
-                      return
-                    }
-                    setTimeout(() => resolve(true), 100)
-                  })
+        {...customLayout}
+        name={name}
+        className="pro-form-list uniform-rule-list"
+        label=""
+        creatorButtonProps={false}
+        min={1}
+        actionRef={actionRef}
+        copyIconProps={false}
+        deleteIconProps={false}
+        initialValue={
+          level === 1
+            ? [
+              {
+                desc: '默认执行文件',
+                name: generateid(),
+                type: 'END',
+                collapsed: false,
+                expressionJson: '',
+                ruleNode: [],
+                endNode: {
+                  desc: '',
+                  name: '',
+                  uniformFileId: '',
+                  uniformFileName: '',
+                  uniformFileVersion: 0,
                 },
-              }}>
-              {(f, index, action, count) => {
-                const rowData = action?.getCurrentRowData() || {}
-        const { name: rowName, collapsed, expressionJson, type, _diffType, endNode, ...rest } = rowData
-        const logical = expressionJson?.logical
-        const isDefault = count - 1 === index
+              },
+            ]
+            : undefined
+        }
+        actionGuard={{
+          beforeRemoveRow: async (index, count) => {
+            return new Promise((resolve) => {
+              if (index === count - 1) {
+                message.error('这行不能删')
+                resolve(false)
+                return
+              }
+              setTimeout(() => resolve(true), 100)
+            })
+          },
+        }}>
+        {(f, index, action, count) => {
+          const rowData = action?.getCurrentRowData() || {}
+          const { name: rowName, collapsed, expressionJson, type, _diffType, endNode, ...rest } = rowData
+          const logical = expressionJson?.logical
+          const isDefault = count - 1 === index
 
-        return (
-          <Card
-            style={{
-              border: '1px solid #eee',
-              marginBottom: '10px',
-            }}
-            bodyStyle={{ padding: '14px' }}>
-            <Row>
-              <div>
-                <Tag
-                  color={colorList[level - 1]}
-                  style={{
-                    position: 'relative',
-                    top: '5px',
-                  }}>
-                  {isDefault ? 'default' : index === 0 ? 'if' : 'else if'}
-                </Tag>
-              </div>
-              <Col span={6} style={{ minWidth: '320px' }}>
-                <ProFormText
-                  name="desc"
-                  label="规则名称"
-                  disabled={mode !== 'edit'}
-                  rules={[{ required: true, message: '不能为空' }]}
-                />
-              </Col>
-              <Col>
-                <Space
-                  style={{
-                    color: 'rgba(0, 0, 0, 0.6)',
-                    marginLeft: '8px',
-                  }}>
-                  {mode === 'edit' && (
-                    <>
-                      <Tooltip title="新增一条">
-                        <PlusCircleOutlined
-                          style={{
-                            fontSize: '18px',
-                            marginTop: '8px',
-                          }}
-                          onClick={() => {
-                            if (count >= 30) {
-                              return message.error('最多只能有30条规则')
-                            }
-                            if (count - 1 === index) {
-                              action.add?.(
-                                {
-                                  desc: '',
-                                  name: generateid(),
-                                  type: 'END',
-                                  collapsed: false,
-                                  expressionJson: buildExpressionJson(),
-                                  ruleNode: [],
-                                  endNode: {
+          return (
+            <Card
+              style={{
+                border: '1px solid #eee',
+                marginBottom: '10px',
+              }}
+              bodyStyle={{ padding: '14px' }}>
+              <Row>
+                <div>
+                  <Tag
+                    color={colorList[level - 1]}
+                    style={{
+                      position: 'relative',
+                      top: '5px',
+                    }}>
+                    {isDefault ? 'default' : index === 0 ? 'if' : 'else if'}
+                  </Tag>
+                </div>
+                <Col span={6} style={{ minWidth: '320px' }}>
+                  <ProFormText
+                    name="desc"
+                    label="规则名称"
+                    disabled={mode !== 'edit'}
+                    rules={[{ required: true, message: '不能为空' }]}
+                  />
+                </Col>
+                <Col>
+                  <Space
+                    style={{
+                      color: 'rgba(0, 0, 0, 0.6)',
+                      marginLeft: '8px',
+                    }}>
+                    {mode === 'edit' && (
+                      <>
+                        <Tooltip title="新增一条">
+                          <PlusCircleOutlined
+                            style={{
+                              fontSize: '18px',
+                              marginTop: '8px',
+                            }}
+                            onClick={() => {
+                              if (count >= 30) {
+                                return message.error('最多只能有30条规则')
+                              }
+                              if (count - 1 === index) {
+                                action.add?.(
+                                  {
                                     desc: '',
-                                    name: '',
-                                    uniformFileId: '',
-                                    uniformFileName: '',
-                                    uniformFileVersion: 0,
+                                    name: generateid(),
+                                    type: 'END',
+                                    collapsed: false,
+                                    expressionJson: buildExpressionJson(),
+                                    ruleNode: [],
+                                    endNode: {
+                                      desc: '',
+                                      name: '',
+                                      uniformFileId: '',
+                                      uniformFileName: '',
+                                      uniformFileVersion: 0,
+                                    },
                                   },
-                                },
-                                index
-                              )
-                            } else {
-                              action.add?.(
-                                {
-                                  desc: '',
-                                  name: generateid(),
-                                  type: 'END',
-                                  collapsed: false,
-                                  expressionJson: buildExpressionJson(),
-                                  ruleNode: [],
-                                  endNode: {
+                                  index
+                                )
+                              } else {
+                                action.add?.(
+                                  {
                                     desc: '',
-                                    name: '',
-                                    uniformFileId: '',
-                                    uniformFileName: '',
-                                    uniformFileVersion: 0,
+                                    name: generateid(),
+                                    type: 'END',
+                                    collapsed: false,
+                                    expressionJson: buildExpressionJson(),
+                                    ruleNode: [],
+                                    endNode: {
+                                      desc: '',
+                                      name: '',
+                                      uniformFileId: '',
+                                      uniformFileName: '',
+                                      uniformFileVersion: 0,
+                                    },
                                   },
-                                },
-                                index + 1
-                              )
-                            }
-                          }}
-                        />
-                      </Tooltip>
-                      {count - 1 !== index && (
-                        <>
-                          <Tooltip title="上移一条">
-                            <ArrowUpOutlined
-                              style={{
-                                marginTop: '8px',
-                                fontSize: '18px',
-                              }}
-                              onClick={() => action.move?.(index, index - 1)}
-                            />
-                          </Tooltip>
-                          <Tooltip title="下移一条">
-                            <ArrowDownOutlined
-                              style={{
-                                marginTop: '8px',
-                                fontSize: '18px',
-                              }}
-                              onClick={() => {
-                                if (index + 1 === count - 1) {
-                                  message.error('这行不能下移')
-                                  return
-                                }
-                                action.move?.(index, index + 1)
-                              }}
-                            />
-                          </Tooltip>
-                          <Tooltip title="复制">
-                            <CopyOutlined
-                              style={{
-                                marginTop: '8px',
-                                fontSize: '18px',
-                              }}
-                              onClick={() => {
-                                if (count >= 30) {
-                                  return message.error('最多只能有30条规则')
-                                }
-                                const cloneData = cloneDeep(rowData)
-                                cloneData.name = generateid()
-                                const expr = typeof cloneData.expressionJson === 'string'
-                                  ? parseExpressionJson(cloneData.expressionJson)
-                                  : cloneData.expressionJson
-                                expr?.conditions?.forEach((item) => {
-                                  item.id = generateid()
-                                })
-                                cloneData.expressionJson = expr
-                                action.add?.({ ...cloneData }, index + 1)
-                              }}
-                            />
-                          </Tooltip>
-                          {/* 二层后面的删除必须有if default */}
-                          {level === 1 ? (
-                            <Tooltip title="删除">
-                              <Popconfirm
-                                title="确认删除吗?"
-                                okText="确定"
-                                cancelText="取消"
-                                onConfirm={() => action.remove?.(index)}>
-                                <DeleteOutlined
-                                  style={{
-                                    marginTop: '8px',
-                                    fontSize: '18px',
-                                  }}
-                                />
-                              </Popconfirm>
+                                  index + 1
+                                )
+                              }
+                            }}
+                          />
+                        </Tooltip>
+                        {count - 1 !== index && (
+                          <>
+                            <Tooltip title="上移一条">
+                              <ArrowUpOutlined
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '18px',
+                                }}
+                                onClick={() => action.move?.(index, index - 1)}
+                              />
                             </Tooltip>
-                          ) : (
-                            count > 2 && (
+                            <Tooltip title="下移一条">
+                              <ArrowDownOutlined
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '18px',
+                                }}
+                                onClick={() => {
+                                  if (index + 1 === count - 1) {
+                                    message.error('这行不能下移')
+                                    return
+                                  }
+                                  action.move?.(index, index + 1)
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip title="复制">
+                              <CopyOutlined
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '18px',
+                                }}
+                                onClick={() => {
+                                  if (count >= 30) {
+                                    return message.error('最多只能有30条规则')
+                                  }
+                                  const cloneData = cloneDeep(rowData)
+                                  cloneData.name = generateid()
+                                  const expr = typeof cloneData.expressionJson === 'string'
+                                    ? parseExpressionJson(cloneData.expressionJson)
+                                    : cloneData.expressionJson
+                                  expr?.conditions?.forEach((item) => {
+                                    item.id = generateid()
+                                  })
+                                  cloneData.expressionJson = expr
+                                  action.add?.({ ...cloneData }, index + 1)
+                                }}
+                              />
+                            </Tooltip>
+                            {/* 二层后面的删除必须有if default */}
+                            {level === 1 ? (
                               <Tooltip title="删除">
                                 <Popconfirm
                                   title="确认删除吗?"
@@ -425,173 +410,189 @@ function UniformRuleConfig(props) {
                                   />
                                 </Popconfirm>
                               </Tooltip>
-                            )
-                          )}
-                        </>
-                      )}
-                    </>
-                  )}
-                  {collapsed ? (
-                    <RightCircleOutlined
-                      style={{
-                        marginTop: '8px',
-                        fontSize: '18px',
-                        marginRight: '18px',
-                      }}
-                      onClick={() => {
-                        action.setCurrentRowData({
-                          collapsed: !collapsed,
-                        })
-                      }}
-                    />
-                  ) : (
-                    <DownCircleOutlined
-                      style={{
-                        marginTop: '8px',
-                        fontSize: '18px',
-                        marginRight: '18px',
-                      }}
-                      onClick={() => {
-                        action.setCurrentRowData({
-                          collapsed: !collapsed,
-                        })
-                      }}
-                    />
-                  )}
-                </Space>
-              </Col>
-            </Row>
+                            ) : (
+                              count > 2 && (
+                                <Tooltip title="删除">
+                                  <Popconfirm
+                                    title="确认删除吗?"
+                                    okText="确定"
+                                    cancelText="取消"
+                                    onConfirm={() => action.remove?.(index)}>
+                                    <DeleteOutlined
+                                      style={{
+                                        marginTop: '8px',
+                                        fontSize: '18px',
+                                      }}
+                                    />
+                                  </Popconfirm>
+                                </Tooltip>
+                              )
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                    {collapsed ? (
+                      <RightCircleOutlined
+                        style={{
+                          marginTop: '8px',
+                          fontSize: '18px',
+                          marginRight: '18px',
+                        }}
+                        onClick={() => {
+                          action.setCurrentRowData({
+                            collapsed: !collapsed,
+                          })
+                        }}
+                      />
+                    ) : (
+                      <DownCircleOutlined
+                        style={{
+                          marginTop: '8px',
+                          fontSize: '18px',
+                          marginRight: '18px',
+                        }}
+                        onClick={() => {
+                          action.setCurrentRowData({
+                            collapsed: !collapsed,
+                          })
+                        }}
+                      />
+                    )}
+                  </Space>
+                </Col>
+              </Row>
 
-            {/* 非默认块：且/或条件树（所有非默认块都显示） */}
-            {count - 1 !== index && (
-              <div
+              {/* 非默认块：且/或条件树（所有非默认块都显示） */}
+              {count - 1 !== index && (
+                <div
+                  style={{
+                    height: collapsed ? '0px' : 'auto',
+                    overflow: 'hidden',
+                    transition: 'height 0.3s',
+                  }}>
+                  <ModelAndOrConfig
+                    masterFlowNo={masterFlowNo}
+                    operResult={initOperResult}
+                    mode={mode}
+                    action={action}
+                    logical={logical}
+                    index={index}
+                    modelInputOptions={modelInputOptions}
+                  />
+                </div>
+              )}
+
+              <Row
                 style={{
                   height: collapsed ? '0px' : 'auto',
                   overflow: 'hidden',
+                  paddingTop: '5px',
                   transition: 'height 0.3s',
                 }}>
-                <ModelAndOrConfig
-                  masterFlowNo={masterFlowNo}
-                  operResult={initOperResult}
-                  mode={mode}
-                  action={action}
-                  logical={logical}
-                  index={index}
-                  modelInputOptions={modelInputOptions}
-                />
-              </div>
-            )}
-
-            <Row
-              style={{
-                height: collapsed ? '0px' : 'auto',
-                overflow: 'hidden',
-                paddingTop: '5px',
-                transition: 'height 0.3s',
-              }}>
-              {/* 类型选择器 */}
-              <ProFormSelect
-                name="type"
-                style={{ width: '100px' }}
-                allowClear={false}
-                placeholder={'归一化'}
-                disabled={mode !== 'edit'}
-                onChange={(val) => {
-                  if (val === 'END') {
-                    action.setCurrentRowData({
-                      type: 'END',
-                      ruleNode: [],
-                    })
-                  } else {
-                    action.setCurrentRowData({
-                      type: 'RULE',
-                      ruleNode: [
-                        {
-                          desc: '',
-                          name: generateid(),
-                          type: 'END',
-                          collapsed: false,
-                          expressionJson: buildExpressionJson(),
-                          ruleNode: [],
-                          endNode: {
+                {/* 类型选择器 */}
+                <ProFormSelect
+                  name="type"
+                  style={{ width: '100px' }}
+                  allowClear={false}
+                  placeholder={'归一化'}
+                  disabled={mode !== 'edit'}
+                  onChange={(val) => {
+                    if (val === 'END') {
+                      action.setCurrentRowData({
+                        type: 'END',
+                        ruleNode: [],
+                      })
+                    } else {
+                      action.setCurrentRowData({
+                        type: 'RULE',
+                        ruleNode: [
+                          {
                             desc: '',
-                            name: '',
-                            uniformFileId: '',
-                            uniformFileName: '',
-                            uniformFileVersion: 0,
+                            name: generateid(),
+                            type: 'END',
+                            collapsed: false,
+                            expressionJson: buildExpressionJson(),
+                            ruleNode: [],
+                            endNode: {
+                              desc: '',
+                              name: '',
+                              uniformFileId: '',
+                              uniformFileName: '',
+                              uniformFileVersion: 0,
+                            },
                           },
-                        },
-                        {
-                          desc: '默认执行文件',
-                          name: generateid(),
-                          type: 'END',
-                          collapsed: false,
-                          expressionJson: '',
-                          ruleNode: [],
-                          endNode: {
-                            desc: '',
-                            name: '',
-                            uniformFileId: '',
-                            uniformFileName: '',
-                            uniformFileVersion: 0,
+                          {
+                            desc: '默认执行文件',
+                            name: generateid(),
+                            type: 'END',
+                            collapsed: false,
+                            expressionJson: '',
+                            ruleNode: [],
+                            endNode: {
+                              desc: '',
+                              name: '',
+                              uniformFileId: '',
+                              uniformFileName: '',
+                              uniformFileVersion: 0,
+                            },
                           },
-                        },
-                      ],
-                    })
-                  }
-                }}
-                valueEnum={
-                  level >= 3
-                    ? {
+                        ],
+                      })
+                    }
+                  }}
+                  valueEnum={
+                    level >= 3
+                      ? {
                         END: '归一化',
                       }
-                    : {
+                      : {
                         RULE: '规则',
                         END: '归一化',
                       }
-                }
-              />
-              {/* 根据类型显示不同内容 */}
-              <ProFormDependency name={['type']}>
-                {({ type }) => {
-                  if (type === 'RULE') {
-                    return (
-                      <Col span={24} offset={1} style={{ marginTop: '10px' }}>
-                        <UniformRuleConfig
-                          {...props}
-                          onUniformFileChange={undefined}
-                          name="ruleNode"
-                          label=""
-                          level={level + 1}
-                          {...nestLayout}
-                        />
-                      </Col>
-                    )
                   }
-                  return null
-                }}
-              </ProFormDependency>
-              {/* 归一化类型：上传文件 */}
-              <ProFormDependency name={['type']}>
-                {({ type }) => {
-                  if (type === 'END' || !type) {
-                    return (
-                      <Col style={{ marginLeft: '16px' }}>
-                        <ProFormUploadButton {...getRowUploadProps(action, isDefault, endNode)} />
-                      </Col>
-                    )
-                  }
-                  return null
-                }}
-              </ProFormDependency>
-              <ProFormText hidden name={['endNode', 'uniformFileId']} />
-              <ProFormText hidden name={['endNode', 'uniformFileName']} />
-            </Row>
-          </Card>
-        )
-              }}
-          </ProFormList>
-        </>
+                />
+                {/* 根据类型显示不同内容 */}
+                <ProFormDependency name={['type']}>
+                  {({ type }) => {
+                    if (type === 'RULE') {
+                      return (
+                        <Col span={24} offset={1} style={{ marginTop: '10px' }}>
+                          <UniformRuleConfig
+                            {...props}
+                            onUniformFileChange={undefined}
+                            name="ruleNode"
+                            label=""
+                            level={level + 1}
+                            {...nestLayout}
+                          />
+                        </Col>
+                      )
+                    }
+                    return null
+                  }}
+                </ProFormDependency>
+                {/* 归一化类型：上传文件 */}
+                <ProFormDependency name={['type']}>
+                  {({ type }) => {
+                    if (type === 'END' || !type) {
+                      return (
+                        <Col style={{ marginLeft: '16px' }}>
+                          <ProFormUploadButton {...getRowUploadProps(action, isDefault, endNode)} />
+                        </Col>
+                      )
+                    }
+                    return null
+                  }}
+                </ProFormDependency>
+                <ProFormText hidden name={['endNode', 'uniformFileId']} />
+                <ProFormText hidden name={['endNode', 'uniformFileName']} />
+              </Row>
+            </Card>
+          )
+        }}
+      </ProFormList>
+    </>
   )
 
   return (
