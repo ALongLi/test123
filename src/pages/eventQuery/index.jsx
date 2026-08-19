@@ -81,6 +81,11 @@ const isNumberType = (dataType) => {
 
 const quickOptions = [
   {
+    key: '5min',
+    label: '5min',
+    getRange: () => [dayjs().subtract(5, 'minutes'), dayjs()],
+  },
+  {
     key: '24h',
     label: '24小时',
     getRange: () => [dayjs().subtract(24, 'hours'), dayjs()],

@@ -26,6 +26,11 @@ import ReadonlyFieldWithActions from '@/components/ReadonlyFieldWithActions'
 
 const { warning } = Modal
 
+const ROUTE_REGION_OPTIONS = [
+  { label: 'Ctrip', value: 'Ctrip' },
+  { label: 'Trip', value: 'Trip' },
+]
+
 const Details = (props) => {
   const { details, goto, type, eventPointWrite, nodeDetail } = props
 
@@ -226,10 +231,13 @@ const Details = (props) => {
     } = currentNode
     const values = routeForm.getFieldsValue()
     const conditionStr = convertExpressionToStr(values.condition)
+    const { busiData: prevBusiData = {} } = currentNode.data
 
     flowChart.updateNodeData(nodeId, {
+      ...prevBusiData,
       name: values.name || `${NODE_NAME_TYPE[nodeData.type] || 'ROUTE'}_${Date.now()}`,
       desc: values.desc,
+      region: values.region,
       expressionJson: conditionStr,
     })
     onCloseDrawer()
@@ -476,6 +484,7 @@ const Details = (props) => {
             routeForm.setFieldsValue({
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
+              region: currentNode.data.busiData.region,
               condition: RouteConditionInitial,
               condition_condition: RouteConditionInitial.conditions,
               condition_expr: RouteConditionInitial.expr,
@@ -497,6 +506,23 @@ const Details = (props) => {
                   label="节点描述"
                   rules={[{ required: true, message: '请输入节点描述' }]}>
                   <Input placeholder="请输入节点描述" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="请求站点">
+                  <Space align="center">
+                    <Form.Item name="region" noStyle>
+                      <Select
+                        allowClear
+                        placeholder="请选择"
+                        options={ROUTE_REGION_OPTIONS}
+                        style={{ width: 200 }}
+                      />
+                    </Form.Item>
+                    <span style={{ color: '#999', fontSize: 12, whiteSpace: 'nowrap' }}>
+                      不选即全部站点
+                    </span>
+                  </Space>
                 </Form.Item>
               </Col>
             </Row>

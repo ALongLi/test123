@@ -469,8 +469,8 @@ export default function NewAndOr(props) {
           <div className="pl20 mb10 relative">
             {mode == 'exec' && (
               <>
-                <span className="c-#09aa00">绿色代表执行结果true,</span>
-                <span className="c-#ff0000">红色代表执行结果false,</span>
+                <span className="c-#008736 font-bold">绿色代表执行结果true,</span>
+                <span className="c-#cf1322 font-bold">红色代表执行结果false,</span>
                 <span className="">无颜色代表未执行到</span>
               </>
             )}

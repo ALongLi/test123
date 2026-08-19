@@ -64,15 +64,23 @@ function Index(props) {
     leftOptions, // 外部传入的左值选项
   } = props
 
-  //根据执行情况，给行设置个className
-  //let className = 'conditionItem_default' //默认
-  let styleBorderColor = ''
-  if (highlightID[value.id] != undefined) {
-    if (highlightID[value.id] == true) {
-      styleBorderColor = '2px solid #09aa00' //执行通过用绿色
-    } else {
-      styleBorderColor = '2px solid #e8a689' //执行错误用红色
+  // 执行结果高亮：加粗边框，便于色弱识别
+  const getExecHighlightStyle = (executed) => {
+    if (executed === true) {
+      return {
+        border: '3px solid #008736',
+        boxShadow: '0 0 0 1px rgba(0, 135, 54, 0.45)',
+      }
     }
+    return {
+      border: '3px solid #cf1322',
+      boxShadow: '0 0 0 1px rgba(207, 19, 34, 0.45)',
+    }
+  }
+
+  let execHighlightStyle = {}
+  if (highlightID[value.id] != undefined) {
+    execHighlightStyle = getExecHighlightStyle(highlightID[value.id])
   }
   /*
     判断是否大尺寸，标准尺寸诸如快速规则、深度规则，父容器整个屏幕
@@ -353,7 +361,7 @@ function Index(props) {
             // 如果有外部传入的左值选项，使用普通Select组件
             <Select
               showSearch
-              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+              style={{ width: screenSize[sceeenType].left, ...execHighlightStyle }}
               value={value.leftValue}
               options={leftOptions}
               placeholder={leftTitle()}
@@ -367,7 +375,7 @@ function Index(props) {
           ) : (
             // 默认使用特征/属性树选择器
             <AttrFeatTreeSelect
-              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+              style={{ width: screenSize[sceeenType].left, ...execHighlightStyle }}
               value={value.leftValue}
               masterDecisionFlowNo={masterFlowNo}
               //数据合并显示文案略有差异
@@ -386,7 +394,7 @@ function Index(props) {
       </div>
       <Select
         className="ml5 mr5"
-        style={{ width: 100, border: styleBorderColor }}
+        style={{ width: 100, ...execHighlightStyle }}
         value={value.operator}
         options={operFilter}
         placeholder="请选择表达式"
@@ -408,7 +416,7 @@ function Index(props) {
           }>
           <Input.TextArea
             className="condition-item-right-value"
-            style={{ width: screenSize[sceeenType].right, border: styleBorderColor }}
+            style={{ width: screenSize[sceeenType].right, ...execHighlightStyle }}
             value={value.rightValue}
             placeholder="请输入右值"
             autoSize={{ minRows: 1, maxRows: 4 }}
