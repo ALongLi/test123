@@ -48,7 +48,7 @@
         )
       }
     }
-    // 本地/测试租户环境（hostname 含 tenant）：
+    // 本地租户环境（hostname 含 tenant）：
     // default、bypass_monitor、seagod 挂到 /manage/platform 下。
     if (location.host.indexOf('tenant') > -1) {
       DOMAIN_MAP_DATA['default'] += '/manage/platform'
