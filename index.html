@@ -45,6 +45,13 @@
         )
       }
     }
+    // 本地租户环境（hostname 含 tenant）：
+    // default、bypass_monitor、seagod 挂到 /manage/platform 下。
+    if (location.host.indexOf('tenant') > -1 && /\d+/.test(location.port)) {
+      DOMAIN_MAP_DATA['default'] += '/manage/platform'
+      DOMAIN_MAP_DATA['bypass_monitor'] += '/manage/platform'
+      DOMAIN_MAP_DATA['seagod'] += '/manage/platform'
+    }
     window.DOMAIN_MAP = DOMAIN_MAP_DATA
     var port = window.location.port
     if (/\d+/.test(port)) {
