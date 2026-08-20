@@ -391,7 +391,7 @@ function Index({ roles, tenantDomain }) {
     } else {
       message.error(msg)
       cpQueryMapRef.current = null
-
+      setSelectedCustomConditions([])
       setCPQuery([])
     }
     //获取决策分结果
@@ -917,6 +917,7 @@ function Index({ roles, tenantDomain }) {
                 )
                 const selectedConditionOpts =
                   cacheOpts[condition] || cpQueryMapRef.current?.[condition]
+                if (!selectedConditionOpts) return null
                 const {
                   key,
                   props: { dataType },
@@ -925,7 +926,7 @@ function Index({ roles, tenantDomain }) {
                   rangeStart,
                   rangeEnd,
                 } = selectedConditionOpts
-                const operatorList = dataTypeOperRef.current[dataType]
+                const operatorList = dataTypeOperRef.current?.[dataType] || []
                 const selectedOperator = operatorList.find((op) => op.code === operator)
                 const needsValue = selectedOperator?.paramsLength > 0
                 const isRange = selectedOperator?.paramsLength == 2 //两个参数
