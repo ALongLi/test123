@@ -496,6 +496,7 @@ function Index({ roles, tenantDomain }) {
       title: riskDomain ? '风险域决策分' : '总决策分',
       dataIndex: 'risklevel',
       initialValue: urlState?.risklevel,
+      width: 100,
       renderFormItem: () => {
         // 这里应该是改后
         return <DecisionScore key="risklevel" />
@@ -505,6 +506,7 @@ function Index({ roles, tenantDomain }) {
       title: riskDomain ? '风险域决策结果' : '决策结果',
       dataIndex: 'decisionResult',
       initialValue: urlState?.decisionResult,
+      width: 100,
 
       valueType: 'select',
       fieldProps: {
@@ -663,6 +665,7 @@ function Index({ roles, tenantDomain }) {
         title: riskDomain ? '风险域决策码' : '决策码',
         dataIndex: 'decisionCode',
         initialValue: urlState?.decisionCode,
+        width: 100,
         hideInSearch: conditionCollapsd,
       },
 
@@ -670,6 +673,7 @@ function Index({ roles, tenantDomain }) {
         title: riskDomain ? '风险域场景决策分' : '场景决策分',
         dataIndex: 'sceneRisklevel',
         initialValue: urlState?.sceneRisklevel,
+        width: 100,
         hideInSearch: conditionCollapsd,
 
         renderFormItem: () => {
@@ -694,25 +698,12 @@ function Index({ roles, tenantDomain }) {
         title: riskDomain ? '风险域规则决策分' : '规则决策分',
         dataIndex: 'ruleRisklevel',
         initialValue: urlState?.ruleRisklevel,
+        width: 100,
         hideInSearch: conditionCollapsd,
-
         ellipsis: true,
         renderFormItem: () => {
           return <DecisionScore key="ruleRisklevel" />
         },
-        // render: (_, record) => {
-        //   const arr = record?.ruleRisklevel?.split(',')
-        //   return (
-        //     <span className="ant-typography ant-typography-ellipsis ant-typography-single-line ant-typography-ellipsis-single-line">
-        //       {record?.ruleRisklevel}
-        //     </span>
-        //   )
-        //   return arr.map((item, i) => (
-        //     <p key={i} style={{ margin: 0 }}>
-        //       {item}
-        //     </p>
-        //   ))
-        // },
       },
       {
         title: '命中缓存',
@@ -1300,11 +1291,11 @@ function Index({ roles, tenantDomain }) {
     },
   }))
   let initColumns = [...staticColumns, ...tableColumns, ...lastColumns].filter(Boolean) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
-  // 统一给未设置 width 的列补默认宽度，避免列多时被挤压
+  // 未显式设置 width 的列补默认宽度，避免列多时被挤压
   initColumns = initColumns.map((col) => {
     if (col.hideInTable) return col
     if (col.width != null) return col
-    return { ...col, width: 150 }
+    return { ...col, width: 100 }
   })
   useEffect(() => {
     ; (async () => {
@@ -1614,7 +1605,7 @@ function Index({ roles, tenantDomain }) {
           // }}
           manualRequest={true}
           scroll={{
-            x: 'max-content',
+            x: 2500,
             y: 1000,
           }}
           // rowSelection={{
