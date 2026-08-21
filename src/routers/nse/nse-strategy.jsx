@@ -209,6 +209,12 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
               {
+                path: 'business-contract/scene/analysis',
+                label: '子契约管理-请求分析',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/contract/contract-scene/analysis')),
+              },
+              {
                 path: 'cp-manager/sub-contract-condition',
                 label: '子契约条件',
                 role: ['M00000140', 'B00000370'],

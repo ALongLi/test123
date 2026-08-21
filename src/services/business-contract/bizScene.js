@@ -126,3 +126,30 @@ export async function autoMarkFieldsPendingOffline(param) {
     param,
   })
 }
+
+/** 查询契约一定时间段内的总事件数和请求异常事件数 */
+export async function monitorEventCount(param) {
+  return get({
+    url: 'bizSceneContract/monitorEventCount',
+    param,
+    loading: false,
+  })
+}
+
+/** 契约 cvl 日志统计报告（appid / path 两个维度） */
+export async function dataLogCount(param) {
+  return post({
+    url: 'bizSceneContract/dataLogCount',
+    param,
+    loading: false,
+  })
+}
+
+/** 统计契约具体 path 下 errorMessage 的分组计数 */
+export async function dataLogErrorDetail(param) {
+  return post({
+    url: 'bizSceneContract/dataLogErrorDetail',
+    param,
+    loading: false,
+  })
+}

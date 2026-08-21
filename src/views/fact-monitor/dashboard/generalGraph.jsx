@@ -9,9 +9,51 @@ import { platform, platformEnum } from '@/utils'
 import isEqual from 'lodash/isEqual'
 import { getDeviceType } from '@/utils/hooks/useMediaQuery'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
-import LinkButton from '@/components/LinkButton'
 function disabledDate(current) {
   return current && current > dayjs().endOf('day')
+}
+
+const TIME_FORMAT = 'YYYY-MM-DD HH:mm:ss'
+const CONTRACT_MONITOR_TYPES = ['BIZ_SCENE_CONTRACT', 'CONTRACT_VALIDATION', 'CONTRACT_CHECK']
+
+const isContractValidationMonitor = (basicInfo, queryConfigNo) => {
+  if (queryConfigNo) {
+    return true
+  }
+  if (!basicInfo) {
+    return false
+  }
+  const { monitorType, monitorBizType, configNo, bizSceneConfigNo, name, desc } = basicInfo
+  if (configNo || bizSceneConfigNo) {
+    return true
+  }
+  const type = monitorType || monitorBizType
+  if (type && (CONTRACT_MONITOR_TYPES.includes(type) || String(type).includes('CONTRACT'))) {
+    return true
+  }
+  return !!(name?.includes('契约校验') || desc?.includes('契约校验'))
+}
+
+const resolveConfigNo = (basicInfo, queryConfigNo) => {
+  if (queryConfigNo) {
+    return queryConfigNo
+  }
+  if (basicInfo?.configNo) {
+    return basicInfo.configNo
+  }
+  if (basicInfo?.bizSceneConfigNo) {
+    return basicInfo.bizSceneConfigNo
+  }
+  const nameMatch = basicInfo?.name?.match(/cp\d+[\w-]*/i)
+  return nameMatch?.[0] || ''
+}
+
+const buildAnalysisUrl = (configNo) => {
+  const endTime = dayjs().format(TIME_FORMAT)
+  const startTime = dayjs().subtract(15, 'minutes').format(TIME_FORMAT)
+  return `/business-contract/scene/analysis?configNo=${encodeURIComponent(
+    configNo
+  )}&startTime=${encodeURIComponent(startTime)}&endTime=${encodeURIComponent(endTime)}`
 }
 
 export default function Graph(props) {
@@ -19,10 +61,12 @@ export default function Graph(props) {
   const [date, setDate] = useState(dayjs(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
   const [bypass, setByPass] = useState(props.query?.bypass || 'formal')
+  const [monitorBasicInfo, setMonitorBasicInfo] = useState(null)
   const graphDataRef = useRef()
   const nameRef = useRef()
   const searchParams = new URL(location.href).searchParams
   const id = searchParams.get('id') || ''
+  const queryConfigNo = props.query?.configNo || searchParams.get('configNo') || ''
 
   // 检测设备类型
   const deviceType = getDeviceType()
@@ -30,6 +74,7 @@ export default function Graph(props) {
   const handleGraphData = useCallback(
     async (bypass) => {
       const { body: basicInfo } = await getDefInfo({ id })
+      setMonitorBasicInfo(basicInfo || null)
       const label = searchParams.get('label') || basicInfo?.name || ''
       nameRef.current = label
       const { body } = await getGraphData({
@@ -85,6 +130,9 @@ export default function Graph(props) {
     }
   }, [handleGraphData, bypass])
 
+  const configNo = resolveConfigNo(monitorBasicInfo, queryConfigNo)
+  const showAiAnalysis = isContractValidationMonitor(monitorBasicInfo, queryConfigNo) && !!configNo
+
   return (
     <>
       <Card
@@ -112,28 +160,38 @@ export default function Graph(props) {
         </AuthWrapper>
         {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
           <div className="text-right mb10">
-            {/* <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span> */}
-            {/* <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button> */}
-            <Segmented
-              value={bypass}
-              options={[
-                {
-                  label: '正式',
-                  value: 'formal',
-                },
-                {
-                  label: '验证',
-                  value: 'verify',
-                },
-                {
-                  label: '旁路',
-                  value: 'bypass',
-                },
-              ]}
-              onChange={(value) => {
-                setByPass(value)
-              }}
-            />
+            <Space>
+              {showAiAnalysis && (
+                <Button
+                  type="primary"
+                  size={isMobile ? 'small' : 'middle'}
+                  target="_blank"
+                  href={buildAnalysisUrl(configNo)}>
+                  AI分析
+                </Button>
+              )}
+              <Segmented
+                value={bypass}
+                size={isMobile ? 'small' : 'middle'}
+                options={[
+                  {
+                    label: '正式',
+                    value: 'formal',
+                  },
+                  {
+                    label: '验证',
+                    value: 'verify',
+                  },
+                  {
+                    label: '旁路',
+                    value: 'bypass',
+                  },
+                ]}
+                onChange={(value) => {
+                  setByPass(value)
+                }}
+              />
+            </Space>
           </div>
         )}
 
