@@ -35,7 +35,7 @@ const ContractAddAiModal = ({
     // 需要弹出确认弹框
     Modal.confirm({
       title: '契约导入成功',
-      content: '契约导入成功,请等待几分钟后刷新列表页面查看最新更新的记录',
+      content: '已发起导入请求，agent执行完成后会收到消息通知',
       onOk: () => {
         resetForm()
         setIsContractAddOpen(false)
