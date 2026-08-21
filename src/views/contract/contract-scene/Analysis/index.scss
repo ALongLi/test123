@@ -324,23 +324,6 @@
     text-align: center;
     color: #bfbfbf;
   }
-
-  .sample-list {
-    max-height: 480px;
-    overflow: auto;
-  }
-
-  .sample-item {
-    padding: 10px 12px;
-    border-bottom: 1px solid #f0f0f0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
-    word-break: break-all;
-
-    a {
-      color: #1677ff;
-    }
-  }
 }
 
 @media (max-width: 1200px) {

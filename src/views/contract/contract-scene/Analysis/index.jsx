@@ -1,3 +1,4 @@
+import EventSampleModal from '@/components/EventSampleModal'
 import {
   dataLogCount,
   dataLogErrorDetail,
@@ -12,7 +13,7 @@ import {
   TeamOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
-import { Button, DatePicker, Modal, Spin, Tag, message } from 'antd'
+import { Button, DatePicker, Spin, Tag, message } from 'antd'
 import dayjs from 'dayjs'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import './index.scss'
@@ -89,7 +90,6 @@ function Analysis({ goto, query = {} }) {
   const [pathErrorLoading, setPathErrorLoading] = useState({})
   const [sampleModal, setSampleModal] = useState({
     open: false,
-    title: '',
     samples: [],
   })
 
@@ -205,11 +205,17 @@ function Analysis({ goto, query = {} }) {
     await loadPathErrorDetail(path)
   }
 
-  const openSampleModal = (title, samples = []) => {
+  const openSampleModal = (samples = []) => {
     setSampleModal({
       open: true,
-      title,
       samples: samples || [],
+    })
+  }
+
+  const closeSampleModal = () => {
+    setSampleModal({
+      open: false,
+      samples: [],
     })
   }
 
@@ -257,14 +263,12 @@ function Analysis({ goto, query = {} }) {
                 <Tag.CheckableTag
                   key={opt.key}
                   checked={timePreRangeOpt === opt.key}
-                  onChange={(checked) => {
-                    if (checked) {
-                      const range = opt.getRange()
-                      setTimePreRangeOpt(opt.key)
-                      setTimeRange(range)
-                      setPickerOpen(false)
-                      syncUrl(range)
-                    }
+                  onClick={() => {
+                    const range = opt.getRange()
+                    setTimePreRangeOpt(opt.key)
+                    setTimeRange(range)
+                    setPickerOpen(false)
+                    syncUrl(range)
                   }}
                   style={{
                     cursor: 'pointer',
@@ -369,9 +373,9 @@ function Analysis({ goto, query = {} }) {
                                   icon={<ExportOutlined />}
                                   onClick={(event) => {
                                     event.stopPropagation()
-                                    openSampleModal(`${item.key} - ${detail.key}`, detail.samples)
+                                    openSampleModal(detail.samples)
                                   }}>
-                                  查看全部样本
+                                  事件抽样
                                 </Button>
                               </div>
                             ))
@@ -445,29 +449,11 @@ function Analysis({ goto, query = {} }) {
         </div>
       </Spin>
 
-      <Modal
-        title="样本事件"
+      <EventSampleModal
         open={sampleModal.open}
-        footer={null}
-        width={760}
-        onCancel={() => setSampleModal({ open: false, title: '', samples: [] })}>
-        <div className="sample-list">
-          {sampleModal.samples.length === 0 ? (
-            <div className="empty-block">暂无样本数据</div>
-          ) : (
-            sampleModal.samples.map((sample, index) => (
-              <div className="sample-item" key={`${sample}-${index}`}>
-                <a
-                  href={`/event-query/detailsView?eventId=${encodeURIComponent(sample)}`}
-                  target="_blank"
-                  rel="noreferrer">
-                  {sample}
-                </a>
-              </div>
-            ))
-          )}
-        </div>
-      </Modal>
+        samples={sampleModal.samples}
+        onClose={closeSampleModal}
+      />
     </div>
   )
 }
