@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button, Input, message, Modal, Radio, Space, Table } from 'antd'
 import ProForm from '@ant-design/pro-form'
 import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
+import { cloneDeep } from '@/components/ScriptTest/ScriptTest'
 import './IndicatorRuleTest.scss'
 
 const { TextArea } = Input
@@ -24,6 +25,7 @@ export default function IndicatorRuleTest({
   setVisible,
   inputParams = [],
   onTest,
+  getRuleConfig,
   ruleConfig,
   width = '1200px',
 }) {
@@ -77,6 +79,13 @@ export default function IndicatorRuleTest({
     } finally {
       setTestLoading(false)
     }
+  }
+
+  const openExecutionPath = (record) => {
+    setDebugData({
+      ...record,
+      ruleConfig: record.ruleConfig || getRuleConfig?.() || ruleConfig || {},
+    })
   }
 
   const columns = [
@@ -136,15 +145,12 @@ export default function IndicatorRuleTest({
       dataIndex: 'traceLog',
       width: 120,
       render: (traceLog, record) =>
-        true ? (
+        traceLog ? (
           <Button
             size="small"
             type="primary"
             onClick={() => {
-              setDebugData({
-                ...record,
-                ruleConfig,
-              })
+              openExecutionPath(cloneDeep(record))
             }}>
             点击查看
           </Button>
@@ -233,6 +239,7 @@ export default function IndicatorRuleTest({
             attrResult={{}}
             assignList={[]}
             indicatorList={inputParams}
+            hilightNodes={debugData?.traceLog?.hilightNodes || []}
           />
         </ProForm>
       </Modal>

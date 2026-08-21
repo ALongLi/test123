@@ -161,6 +161,16 @@ export function identiRuleV2Save(param) {
   })
 }
 
+// 指标规则测试
+export function testDecisionIndicatorRuleV2(param) {
+  return post({
+    url: 'identificationTree/testDecisionIndicatorRuleV2',
+    param,
+    showMsg: false,
+    loading: true,
+  })
+}
+
 //识别树启用禁用
 export function identiEnable(param) {
   return post({

@@ -23,7 +23,7 @@ const { warning } = Modal
 
 import { connect } from 'react-redux'
 
-import { identiRuleV2Save, identiSave, masterFlowIndicator } from '@/services/flow'
+import { identiRuleV2Save, identiSave, masterFlowIndicator, testDecisionIndicatorRuleV2 } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
@@ -86,6 +86,49 @@ function Detail(props) {
   const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
   const [decisionName, setDecisionName] = useState([])
   const [indicatorTestVisible, setIndicatorTestVisible] = useState(false)
+  const getIndicatorRuleConfig = () => formRef.current?.getFieldsValue?.() || form.getFieldsValue()
+
+  const buildIndicatorRuleTestParam = (dataSource) => {
+    const ruleConfig = getIndicatorRuleConfig()
+    return {
+      treeNo: ruleNo,
+      treeVersion: ruleVersion,
+      indicatorRuleNo: ruleConfig.indicatorRuleNo,
+      indicatorNodeCode: ruleConfig.decisionName,
+      masterDecisionFlowNo: details.masterDecisionFlowNo,
+      graphVersion,
+      ruleNode: ruleConfig.ruleNode,
+      paramGroupList: dataSource.map(({ testPlatform, inputParams }) => ({
+        testPlatform,
+        paramDtoList: inputParams.map(({ paramName, value }) => ({
+          paramName,
+          value,
+        })),
+      })),
+    }
+  }
+
+  const handleIndicatorRuleTest = async (dataSource) => {
+    const ruleConfig = getIndicatorRuleConfig()
+    const { body, code, message: msg } = await testDecisionIndicatorRuleV2(buildIndicatorRuleTestParam(dataSource))
+    if (code !== '0') {
+      Modal.error({
+        width: '50%',
+        title: '测试失败',
+        content: <pre className="code">{msg}</pre>,
+        zIndex: 1100,
+      })
+      return dataSource
+    }
+    return dataSource.map((item, index) => ({
+      ...item,
+      result: body[index]?.resultVal ?? '',
+      traceLog: body[index]?.traceLog ?? null,
+      localVariables: body[index]?.localVariables ?? [],
+      loopVariables: body[index]?.loopVariables ?? [],
+      ruleConfig,
+    }))
+  }
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
@@ -1076,7 +1119,8 @@ function Detail(props) {
         visible={indicatorTestVisible}
         setVisible={setIndicatorTestVisible}
         inputParams={indicator}
-        ruleConfig={form.getFieldsValue()}
+        getRuleConfig={getIndicatorRuleConfig}
+        onTest={handleIndicatorRuleTest}
       />
 
       <Drawer
