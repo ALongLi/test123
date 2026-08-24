@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect, useImperativeHandle, useMemo } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Button, message, Tag, Tooltip, AutoComplete, Modal, Checkbox } from 'antd'
+import { Form, Button, message, Tag, Tooltip, AutoComplete, Modal, Checkbox, Select } from 'antd'
 import { PlusOutlined, ExpandOutlined, ShrinkOutlined } from '@ant-design/icons'
 import { debounce } from 'lodash-es'
 import {
   autoMarkFieldsPendingOffline,
   getDetail,
+  markFieldsPriority,
   pendingOfflineMark,
 } from '@/services/business-contract/bizScene'
 import { queryFieldListBySameLevel } from '@/services/business-contract'
@@ -194,7 +195,6 @@ function Index(props) {
               {
                 id: addId,
                 level: level + 1,
-                priority: 'P0',
               },
             ],
           }
@@ -436,7 +436,57 @@ function Index(props) {
       pendingOffline: checked,
       priority: checked ? 'P3' : currentRow.priority,
     })
+    if (checked && currentRow?.path) {
+      const priorityRes = await markFieldsPriority({
+        configNo,
+        priorityMap: {
+          [currentRow.path]: 'P3',
+        },
+      })
+      if (priorityRes?.code !== '0') {
+        message.warning(priorityRes?.message || '待下线成功，但优先级同步失败')
+      }
+    }
     message.success(res?.message || (checked ? '设置待下线成功' : '取消待下线成功'))
+  }
+
+  const updateNodeInTree = (nodes, targetId, patch) =>
+    nodes.map((item) => {
+      if (item.id === targetId) {
+        return { ...item, ...patch }
+      }
+      if (item.children) {
+        return { ...item, children: updateNodeInTree(item.children, targetId, patch) }
+      }
+      return item
+    })
+
+  const handlePriorityChange = async (record, value) => {
+    const currentRow = {
+      ...record,
+      ...formRef.current?.getRowData?.(record.id),
+    }
+    const path = currentRow?.path
+    if (!path) {
+      message.warning('请先填写并保存字段路径后再设置优先级')
+      return
+    }
+    const configNo = contractForm?.getFieldValue('configNo')
+    const res = await markFieldsPriority({
+      configNo,
+      priorityMap: {
+        [path]: value || '',
+      },
+    })
+    if (res?.code !== '0') {
+      message.error(res?.message || '设置字段优先级失败')
+      return
+    }
+    const newDataSource = updateNodeInTree(dataSource, record.id, { priority: value })
+    setDataSource(newDataSource)
+    onChange(newDataSource)
+    formRef.current?.setRowData?.(record.id, { priority: value })
+    message.success(res?.message || '设置字段优先级成功')
   }
 
   const columns = [
@@ -635,23 +685,22 @@ function Index(props) {
             title: '字段优先级',
             dataIndex: 'priority',
             width: 120,
-            valueType: 'select',
-            fieldProps: (form, { entity }) => {
-              const realData = formRef.current?.getRowData?.(entity.id)
-              const mergeData = {
-                ...entity,
-                ...realData,
-              }
-              return {
-                allowClear: false,
-                disabled: !!mergeData?.pendingOffline,
-                options: FIELD_PRIORITY_OPTIONS,
-              }
+            editable: false,
+            render: (_, record) => {
+              const priorityValue = record.pendingOffline ? 'P3' : record.priority
+              return (
+                <Select
+                  allowClear
+                  placeholder="请选择"
+                  style={{ width: '100%' }}
+                  value={priorityValue || undefined}
+                  disabled={!!record.pendingOffline}
+                  options={FIELD_PRIORITY_OPTIONS}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(value) => handlePriorityChange(record, value)}
+                />
+              )
             },
-            formItemProps: () => ({
-              rules: [{ required: true, message: '请选择字段优先级' }],
-            }),
-            render: (text, record) => (record.pendingOffline ? 'P3' : text) || '-',
           },
         ]
       : []),
@@ -912,13 +961,6 @@ function Index(props) {
           }
           if (node?.required === undefined || node?.required === null) {
             dataErrors.push(`${label}：是否必填未填`)
-          }
-          if (
-            validateType === 'REQUEST' &&
-            !node?.pendingOffline &&
-            !node?.priority
-          ) {
-            dataErrors.push(`${label}：字段优先级未选`)
           }
           if (node.children?.length) walkRequired(node.children)
         })

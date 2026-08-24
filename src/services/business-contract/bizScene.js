@@ -119,6 +119,14 @@ export async function pendingOfflineMark(param) {
   })
 }
 
+/** 按路径批量标记字段优先级 */
+export async function markFieldsPriority(param) {
+  return post({
+    url: 'bizSceneContract/markFieldsPriority',
+    param,
+  })
+}
+
 // 自动打标：按父节点 configNo 自动标记无校验器且非必填字段为待下线
 export async function autoMarkFieldsPendingOffline(param) {
   return post({
