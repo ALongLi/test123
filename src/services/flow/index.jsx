@@ -171,6 +171,26 @@ export function testDecisionIndicatorRuleV2(param) {
   })
 }
 
+/** 解析规则树，返回指标规则依赖的参数列表 */
+export function parseRuleTree(param) {
+  return post({
+    url: 'parseRuleTree',
+    param,
+    showMsg: false,
+    loading: false,
+  })
+}
+
+/** 测试规则树，返回每组参数的执行结果 */
+export function testRuleTree(param) {
+  return post({
+    url: 'testRuleTree',
+    param,
+    showMsg: false,
+    loading: true,
+  })
+}
+
 //识别树启用禁用
 export function identiEnable(param) {
   return post({

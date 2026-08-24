@@ -23,7 +23,7 @@ const { warning } = Modal
 
 import { connect } from 'react-redux'
 
-import { identiRuleV2Save, identiSave, masterFlowIndicator, testDecisionIndicatorRuleV2 } from '@/services/flow'
+import { identiRuleV2Save, identiSave, masterFlowIndicator, parseRuleTree, testRuleTree } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
@@ -41,7 +41,7 @@ import { treePrefixEnum } from '@/config/common'
 import * as clogging from '@/utils/clogging'
 import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { useAsyncEffect } from 'ahooks'
-import { trim } from 'lodash-es'
+import { trim, cloneDeep } from 'lodash-es'
 import './index.scss'
 import RuleConfig from './RuleConfig'
 import { IndicatorRuleTest } from '@/components/ScriptTest'
@@ -88,20 +88,98 @@ function Detail(props) {
   const [indicatorTestVisible, setIndicatorTestVisible] = useState(false)
   const getIndicatorRuleConfig = () => formRef.current?.getFieldsValue?.() || form.getFieldsValue()
 
-  const buildIndicatorRuleTestParam = (dataSource) => {
+  /** 旧版画布转 ruleNode，逻辑与配置信息里「转换新版」一致 */
+  const buildRuleNodeFromFlowChart = () => {
+    const flowData = flowChart?.getGraphData?.()
+    if (!flowData?.nodes?.length) {
+      throw new Error('请先配置指标规则')
+    }
+    const { nodes, edges } = flowData
+    const ruleNodes = []
+    const utils = {
+      assignList: [],
+      level: 0,
+    }
+    const targetEdges = edges
+      .filter((edge) => edge.source.cell === 'start')
+      .sort((a, b) => a.data.level - (b.data.level || 999))
+    graphData2domData(targetEdges, ruleNodes, nodes, edges, utils)
+    const level = maxDepth({
+      value: 'root',
+      ruleNode: ruleNodes,
+    })
+    if (level > 4) {
+      throw new Error('3层以上不支持测试，需手动改成3层及以下')
+    }
+    return ruleNodes
+  }
+
+  const buildRuleTreeRequestBase = () => {
     const ruleConfig = getIndicatorRuleConfig()
+    let sourceRuleNode = ruleConfig.ruleNode
+    if (graphVersion === 1) {
+      // 旧版保存走 flowGraphJson，测试接口需要 ruleNode，测试时从画布实时转换
+      sourceRuleNode = buildRuleNodeFromFlowChart()
+    } else if (!sourceRuleNode?.length) {
+      throw new Error('请先配置指标规则')
+    }
+    const clonedRuleNode = cloneDeep(sourceRuleNode)
+    const { rootNode } = formatDomData(clonedRuleNode)
     return {
-      treeNo: ruleNo,
-      treeVersion: ruleVersion,
-      indicatorRuleNo: ruleConfig.indicatorRuleNo,
-      indicatorNodeCode: ruleConfig.decisionName,
       masterDecisionFlowNo: details.masterDecisionFlowNo,
-      graphVersion,
-      ruleNode: ruleConfig.ruleNode,
+      ruleNode: rootNode,
+      displayRuleNode: sourceRuleNode,
+    }
+  }
+
+  const buildTraceLogFromFlowResult = (flowResult) => {
+    if (!flowResult) {
+      return null
+    }
+    const nodeResults = flowResult.nodeResults || {}
+    const hilightNodes = new Set()
+    Object.entries(nodeResults).forEach(([key, item]) => {
+      if (key) {
+        hilightNodes.add(key)
+      }
+      if (item?.nodeId) {
+        hilightNodes.add(item.nodeId)
+      }
+      const conditionResults = item?.conditionResult?.conditionResults
+      if (conditionResults) {
+        Object.keys(conditionResults).forEach((id) => hilightNodes.add(id))
+      }
+    })
+    return {
+      ...flowResult,
+      hilightNodes: Array.from(hilightNodes),
+    }
+  }
+
+  const handleParseIndicatorRuleParams = async () => {
+    try {
+      const { body, code, message: msg } = await parseRuleTree(buildRuleTreeRequestBase())
+      if (code !== '0') {
+        message.warning(msg || '解析规则参数失败')
+        return []
+      }
+      return body?.paramDtoList || []
+    } catch (error) {
+      message.warning(error?.message || '解析规则参数失败')
+      return []
+    }
+  }
+
+  const buildIndicatorRuleTestParam = (dataSource) => {
+    const { masterDecisionFlowNo, ruleNode } = buildRuleTreeRequestBase()
+    return {
+      masterDecisionFlowNo,
+      ruleNode,
       paramGroupList: dataSource.map(({ testPlatform, inputParams }) => ({
         testPlatform,
-        paramDtoList: inputParams.map(({ paramName, value }) => ({
+        paramDtoList: inputParams.map(({ paramName, value, dataType }) => ({
           paramName,
+          ...(dataType ? { dataType } : {}),
           value,
         })),
       })),
@@ -110,24 +188,36 @@ function Detail(props) {
 
   const handleIndicatorRuleTest = async (dataSource) => {
     const ruleConfig = getIndicatorRuleConfig()
-    const { body, code, message: msg } = await testDecisionIndicatorRuleV2(buildIndicatorRuleTestParam(dataSource))
-    if (code !== '0') {
+    try {
+      const { displayRuleNode } = buildRuleTreeRequestBase()
+      const { body, code, message: msg } = await testRuleTree(buildIndicatorRuleTestParam(dataSource))
+      if (code !== '0') {
+        Modal.error({
+          width: '50%',
+          title: '测试失败',
+          content: <pre className="code">{msg}</pre>,
+          zIndex: 1100,
+        })
+        return dataSource
+      }
+      return dataSource.map((item, index) => ({
+        ...item,
+        result: body[index]?.resultVal ?? '',
+        traceLog: buildTraceLogFromFlowResult(body[index]?.flowResult),
+        ruleConfig: {
+          ...ruleConfig,
+          ruleNode: displayRuleNode,
+        },
+      }))
+    } catch (error) {
       Modal.error({
         width: '50%',
         title: '测试失败',
-        content: <pre className="code">{msg}</pre>,
+        content: <pre className="code">{error?.message || '测试失败'}</pre>,
         zIndex: 1100,
       })
       return dataSource
     }
-    return dataSource.map((item, index) => ({
-      ...item,
-      result: body[index]?.resultVal ?? '',
-      traceLog: body[index]?.traceLog ?? null,
-      localVariables: body[index]?.localVariables ?? [],
-      loopVariables: body[index]?.loopVariables ?? [],
-      ruleConfig,
-    }))
   }
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
@@ -1118,7 +1208,7 @@ function Detail(props) {
       <IndicatorRuleTest
         visible={indicatorTestVisible}
         setVisible={setIndicatorTestVisible}
-        inputParams={indicator}
+        onParseParams={handleParseIndicatorRuleParams}
         getRuleConfig={getIndicatorRuleConfig}
         onTest={handleIndicatorRuleTest}
       />

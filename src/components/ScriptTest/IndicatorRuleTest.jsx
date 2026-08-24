@@ -7,12 +7,13 @@ import './IndicatorRuleTest.scss'
 
 const { TextArea } = Input
 
-const createTestCase = (inputParams) => ({
+const createTestCase = (paramDtoList = []) => ({
   id: `${Date.now()}_${Math.random()}`,
   testPlatform: 'SHA',
-  inputParams: inputParams.map((item) => ({
+  inputParams: paramDtoList.map((item) => ({
     paramName: item.paramName || item.value || item.name || '',
-    value: item.valueText || '',
+    dataType: item.dataType,
+    value: item.value ?? item.valueText ?? '',
   })),
   result: '',
   traceLog: null,
@@ -20,32 +21,48 @@ const createTestCase = (inputParams) => ({
   loopVariables: [],
 })
 
+const normalizeParamDtoList = (inputParams = []) =>
+  inputParams.map((item) => ({
+    paramName: item.paramName || item.value || item.name || '',
+    dataType: item.dataType,
+    valueText: item.value ?? item.valueText ?? '',
+  }))
+
 export default function IndicatorRuleTest({
   visible,
   setVisible,
   inputParams = [],
+  onParseParams,
   onTest,
   getRuleConfig,
   ruleConfig,
   width = '1200px',
 }) {
-  const normalizedInputParams = useMemo(
-    () =>
-      inputParams.map((item) => ({
-        paramName: item.paramName || item.value || item.name || '',
-        valueText: item.valueText || '',
-      })),
-    [inputParams]
-  )
+  const normalizedInputParams = useMemo(() => normalizeParamDtoList(inputParams), [inputParams])
   const [dataSource, setDataSource] = useState([])
   const [testLoading, setTestLoading] = useState(false)
+  const [parseLoading, setParseLoading] = useState(false)
   const [debugData, setDebugData] = useState(null)
 
   useEffect(() => {
-    if (visible) {
+    if (!visible) {
+      return
+    }
+    const initTestCases = async () => {
+      if (onParseParams) {
+        setParseLoading(true)
+        try {
+          const paramDtoList = await onParseParams()
+          setDataSource([createTestCase(paramDtoList.length ? paramDtoList : normalizedInputParams)])
+        } finally {
+          setParseLoading(false)
+        }
+        return
+      }
       setDataSource([createTestCase(normalizedInputParams)])
     }
-  }, [visible, normalizedInputParams])
+    initTestCases()
+  }, [visible])
 
   const updateTestCase = (id, updater) => {
     setDataSource((cases) => cases.map((item) => (item.id === id ? updater(item) : item)))
@@ -192,7 +209,7 @@ export default function IndicatorRuleTest({
           <Button key="cancel" onClick={() => setVisible(false)}>
             取消
           </Button>,
-          <Button key="test" type="primary" loading={testLoading} onClick={handleTest}>
+          <Button key="test" type="primary" loading={testLoading || parseLoading} onClick={handleTest}>
             测试
           </Button>,
         ]}>
@@ -206,6 +223,7 @@ export default function IndicatorRuleTest({
         <Table
           bordered
           rowKey="id"
+          loading={parseLoading}
           columns={columns}
           dataSource={dataSource}
           pagination={false}
@@ -215,7 +233,13 @@ export default function IndicatorRuleTest({
           className="indicator-rule-test__add-case"
           type="dashed"
           block
-          onClick={() => setDataSource((cases) => [...cases, createTestCase(normalizedInputParams)])}>
+          disabled={parseLoading}
+          onClick={() =>
+            setDataSource((cases) => [
+              ...cases,
+              createTestCase(cases[0]?.inputParams || normalizedInputParams),
+            ])
+          }>
           + 添加测试case
         </Button>
       </Modal>
@@ -224,13 +248,14 @@ export default function IndicatorRuleTest({
         width={1200}
         title="执行路径"
         open={Boolean(debugData)}
+        destroyOnClose
         onCancel={() => setDebugData(null)}
         footer={[
           <Button key="close" onClick={() => setDebugData(null)}>
             关闭
           </Button>,
         ]}>
-        <ProForm initialValues={debugData?.ruleConfig} submitter={false}>
+        <ProForm key={debugData?.id} initialValues={debugData?.ruleConfig} submitter={false}>
           <RuleConfig
             key={debugData?.id}
             mode="view"
@@ -239,6 +264,7 @@ export default function IndicatorRuleTest({
             attrResult={{}}
             assignList={[]}
             indicatorList={inputParams}
+            masterDecisionFlowNo={debugData?.ruleConfig?.masterDecisionFlowNo}
             hilightNodes={debugData?.traceLog?.hilightNodes || []}
           />
         </ProForm>
