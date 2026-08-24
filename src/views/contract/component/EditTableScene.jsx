@@ -29,6 +29,13 @@ const TREE_INDENT_SIZE = 20
 const TREE_INDENT_MARGIN = 10
 const TREE_EXPAND_ICON_WIDTH = 24
 
+const FIELD_PRIORITY_OPTIONS = [
+  { label: 'P0', value: 'P0' },
+  { label: 'P1', value: 'P1' },
+  { label: 'P2', value: 'P2' },
+  { label: 'P3', value: 'P3' },
+]
+
 const getTreeFieldNameStyle = (record) => {
   const level = Number(record?.level) || 0
   const hasChildren = Array.isArray(record?.children) && record.children.length > 0
@@ -187,6 +194,7 @@ function Index(props) {
               {
                 id: addId,
                 level: level + 1,
+                priority: 'P0',
               },
             ],
           }
@@ -253,6 +261,10 @@ function Index(props) {
                   typeof remoteField.jsonFormatted === 'boolean'
                     ? remoteField.jsonFormatted
                     : item.jsonFormatted,
+                priority:
+                  remoteField.priority !== undefined
+                    ? remoteField.priority
+                    : item.priority,
                 manualInput: false,
                 // 后端命中后锁定：字段名称、类型、是否必填 不再允许修改
                 locked: true,
@@ -269,6 +281,7 @@ function Index(props) {
                 validate: merged.validate,
                 validatorConfigList: merged.validatorConfigList,
                 jsonFormatted: merged.jsonFormatted,
+                priority: merged.priority,
               })
               return merged
             }
@@ -404,6 +417,7 @@ function Index(props) {
           return {
             ...item,
             pendingOffline: checked,
+            priority: checked ? 'P3' : item.priority,
           }
         }
         if (item.children) {
@@ -420,6 +434,7 @@ function Index(props) {
     onChange(newDataSource)
     formRef.current?.setRowData?.(record.id, {
       pendingOffline: checked,
+      priority: checked ? 'P3' : currentRow.priority,
     })
     message.success(res?.message || (checked ? '设置待下线成功' : '取消待下线成功'))
   }
@@ -614,6 +629,32 @@ function Index(props) {
         )
       },
     },
+    ...(validateType === 'REQUEST'
+      ? [
+          {
+            title: '字段优先级',
+            dataIndex: 'priority',
+            width: 120,
+            valueType: 'select',
+            fieldProps: (form, { entity }) => {
+              const realData = formRef.current?.getRowData?.(entity.id)
+              const mergeData = {
+                ...entity,
+                ...realData,
+              }
+              return {
+                allowClear: false,
+                disabled: !!mergeData?.pendingOffline,
+                options: FIELD_PRIORITY_OPTIONS,
+              }
+            },
+            formItemProps: () => ({
+              rules: [{ required: true, message: '请选择字段优先级' }],
+            }),
+            render: (text, record) => (record.pendingOffline ? 'P3' : text) || '-',
+          },
+        ]
+      : []),
     {
       title: '校验规则',
       dataIndex: 'validatorConfigList',
@@ -871,6 +912,13 @@ function Index(props) {
           }
           if (node?.required === undefined || node?.required === null) {
             dataErrors.push(`${label}：是否必填未填`)
+          }
+          if (
+            validateType === 'REQUEST' &&
+            !node?.pendingOffline &&
+            !node?.priority
+          ) {
+            dataErrors.push(`${label}：字段优先级未选`)
           }
           if (node.children?.length) walkRequired(node.children)
         })
@@ -1157,6 +1205,9 @@ function Index(props) {
                       record.jsonFormatted !== undefined
                         ? record.jsonFormatted
                         : item.jsonFormatted,
+                    priority: record.pendingOffline
+                      ? 'P3'
+                      : record.priority ?? item.priority,
                     ...(item.children !== undefined && { children: item.children }),
                   }
                 } else {
