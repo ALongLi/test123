@@ -84,7 +84,7 @@ const GraphMediumsEditor = ({
               >
                 <LeftInput attrFeature={attrFeature} style={{ width: '320px' }} />
               </ProForm.Item>
-              <ProForm.Item name={['mediumValue', 'columnValueType']} hidden>
+              <ProForm.Item name={['mediumValue', 'columnValueType']} hidden fieldProps={{hidden:true}} noStyle>
                 <Input />
               </ProForm.Item>
             </Col>

@@ -427,7 +427,7 @@ class List extends MyBasePage {
     if (releaseDesc == '') {
       errTitle.push(<div>{this.pageTitle}描述不能为空</div>)
     } else if (releaseDesc.length < 2) {
-      errTitle.push(<div>{this.pageTitle}描述小能少于2位</div>)
+      errTitle.push(<div>{this.pageTitle}描述不能少于2位</div>)
     } else if (releaseDesc.length > 50) {
       errTitle.push(<div>{this.pageTitle}描述不能大于50位</div>)
     }

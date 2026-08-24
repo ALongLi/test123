@@ -287,9 +287,9 @@ class Index extends MyBasePage {
     if (releaseDesc == '') {
       errTitle.push(<div>旁路验证任务描述不能为空</div>)
     } else if (releaseDesc.length < 2) {
-      errTitle.push(<div>旁路验证任务描述小能少于2位</div>)
+      errTitle.push(<div>旁路验证任务描述不能少于2位</div>)
     } else if (releaseDesc.length > 50) {
-      errTitle.push(<div>旁路验证任务描述小能大于50位</div>)
+      errTitle.push(<div>旁路验证任务描述不能大于50位</div>)
     }
 
     if (!selectedBypPass) {
