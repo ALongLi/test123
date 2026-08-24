@@ -139,7 +139,7 @@ export default function IndicatorRuleTest({
         <Space direction="vertical" size={8} style={{ width: '100%' }}>
           {params.map((item) => (
             <div className="indicator-rule-test__param" key={item.paramName}>
-              <span>{`$${item.paramName}`}</span>
+              <span>{`${item.paramName}`}</span>
               <TextArea
                 autoSize={{ minRows: 2, maxRows: 5 }}
                 value={item.value}

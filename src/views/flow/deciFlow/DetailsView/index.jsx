@@ -57,7 +57,7 @@ const getBloodLineNodeLink = (data = {}) => {
 
 const formatBloodLineTreeData = (nodes = [], path = '0') =>
   nodes.filter(Boolean).map((item, index) => {
-    const name = item.data?.name || item.title || '-'
+    const name = item.title || item.data?.name || '-'
     const key = item.id || `${path}-${index}`
     const children = formatBloodLineTreeData(item.children || [], key)
     return {

@@ -1,4 +1,4 @@
-import { masterFlowIndicator } from '@/services/flow'
+import { masterFlowIndicator, parseRuleTree, testRuleTree } from '@/services/flow'
 import {
   Button,
   Card,
@@ -6,6 +6,7 @@ import {
   Drawer,
   Form,
   Input,
+  message,
   Modal,
   Popover,
   Row,
@@ -43,9 +44,24 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 // import './index.ctc.css'
 import styles from './index.module.scss'
 import RuleConfig from '../Detail/RuleConfig'
-import { formatBackDomData } from '../Detail/transform'
+import graphData2domData, { formatBackDomData, formatDomData } from '../Detail/transform'
 import ProForm from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
+import { cloneDeep } from 'lodash-es'
+import { IndicatorRuleTest } from '@/components/ScriptTest'
+
+const maxDepth = function (root) {
+  if (!root) {
+    return 0
+  }
+  let maxChildDepth = 0
+  const children = root.ruleNode
+  for (const child of children) {
+    const childDepth = maxDepth(child)
+    maxChildDepth = Math.max(maxChildDepth, childDepth)
+  }
+  return maxChildDepth + 1
+}
 
 function DetailsView(props) {
   const { details, goto, nodeDetail } = props
@@ -71,6 +87,139 @@ function DetailsView(props) {
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
   const [operResult, setOperResult] = useState([])
+  const [indicatorTestVisible, setIndicatorTestVisible] = useState(false)
+  const getIndicatorRuleConfig = () => formRef.current?.getFieldsValue?.() || {}
+
+  const buildRuleNodeFromFlowChart = () => {
+    const flowData = flowChart?.getGraphData?.()
+    if (!flowData?.nodes?.length) {
+      throw new Error('请先配置指标规则')
+    }
+    const { nodes, edges } = flowData
+    const ruleNodes = []
+    const utils = {
+      assignList: [],
+      level: 0,
+    }
+    const targetEdges = edges
+      .filter((edge) => edge.source.cell === 'start')
+      .sort((a, b) => a.data.level - (b.data.level || 999))
+    graphData2domData(targetEdges, ruleNodes, nodes, edges, utils)
+    const level = maxDepth({
+      value: 'root',
+      ruleNode: ruleNodes,
+    })
+    if (level > 4) {
+      throw new Error('3层以上不支持测试，需手动改成3层及以下')
+    }
+    return ruleNodes
+  }
+
+  const buildRuleTreeRequestBase = () => {
+    const ruleConfig = getIndicatorRuleConfig()
+    let sourceRuleNode = ruleConfig.ruleNode
+    if (graphVersion === 1) {
+      sourceRuleNode = buildRuleNodeFromFlowChart()
+    } else if (!sourceRuleNode?.length) {
+      throw new Error('请先配置指标规则')
+    }
+    const clonedRuleNode = cloneDeep(sourceRuleNode)
+    const { rootNode } = formatDomData(clonedRuleNode)
+    return {
+      masterDecisionFlowNo: details.masterDecisionFlowNo,
+      ruleNode: rootNode,
+      displayRuleNode: sourceRuleNode,
+    }
+  }
+
+  const buildTraceLogFromFlowResult = (flowResult) => {
+    if (!flowResult) {
+      return null
+    }
+    const nodeResults = flowResult.nodeResults || {}
+    const hilightNodes = new Set()
+    Object.entries(nodeResults).forEach(([key, item]) => {
+      if (key) {
+        hilightNodes.add(key)
+      }
+      if (item?.nodeId) {
+        hilightNodes.add(item.nodeId)
+      }
+      const conditionResults = item?.conditionResult?.conditionResults
+      if (conditionResults) {
+        Object.keys(conditionResults).forEach((id) => hilightNodes.add(id))
+      }
+    })
+    return {
+      ...flowResult,
+      hilightNodes: Array.from(hilightNodes),
+    }
+  }
+
+  const handleParseIndicatorRuleParams = async () => {
+    try {
+      const { body, code, message: msg } = await parseRuleTree(buildRuleTreeRequestBase())
+      if (code !== '0') {
+        message.warning(msg || '解析规则参数失败')
+        return []
+      }
+      return body?.paramDtoList || []
+    } catch (error) {
+      message.warning(error?.message || '解析规则参数失败')
+      return []
+    }
+  }
+
+  const buildIndicatorRuleTestParam = (dataSource) => {
+    const { masterDecisionFlowNo, ruleNode } = buildRuleTreeRequestBase()
+    return {
+      masterDecisionFlowNo,
+      ruleNode,
+      paramGroupList: dataSource.map(({ testPlatform, inputParams }) => ({
+        testPlatform,
+        paramDtoList: inputParams.map(({ paramName, value, dataType }) => ({
+          paramName,
+          ...(dataType ? { dataType } : {}),
+          value,
+        })),
+      })),
+    }
+  }
+
+  const handleIndicatorRuleTest = async (dataSource) => {
+    const ruleConfig = getIndicatorRuleConfig()
+    try {
+      const { displayRuleNode } = buildRuleTreeRequestBase()
+      const { body, code, message: msg } = await testRuleTree(buildIndicatorRuleTestParam(dataSource))
+      if (code !== '0') {
+        Modal.error({
+          width: '50%',
+          title: '测试失败',
+          content: <pre className="code">{msg}</pre>,
+          zIndex: 1100,
+        })
+        return dataSource
+      }
+      return dataSource.map((item, index) => ({
+        ...item,
+        result: body[index]?.resultVal ?? '',
+        traceLog: buildTraceLogFromFlowResult(body[index]?.flowResult),
+        ruleConfig: {
+          ...ruleConfig,
+          ruleNode: displayRuleNode,
+          masterDecisionFlowNo: details.masterDecisionFlowNo,
+        },
+      }))
+    } catch (error) {
+      Modal.error({
+        width: '50%',
+        title: '测试失败',
+        content: <pre className="code">{error?.message || '测试失败'}</pre>,
+        zIndex: 1100,
+      })
+      return dataSource
+    }
+  }
 
   useAsyncEffect(async () => {
     const operResult = await getOperators()
@@ -326,7 +475,14 @@ function DetailsView(props) {
       </Card>
       <Card
         title="配置信息"
-        extra={graphVersion == 1 && <FlowDescView type={FLOW_TYPE.DECISION_METRICS} />}>
+        extra={
+          <Space>
+            <Button type="primary" onClick={() => setIndicatorTestVisible(true)}>
+              测试
+            </Button>
+            {graphVersion == 1 && <FlowDescView type={FLOW_TYPE.DECISION_METRICS} />}
+          </Space>
+        }>
         <Row>
           <Col span={24} style={{ paddingBottom: '30px' }}>
             {/* 画布自适应 */}
@@ -360,6 +516,7 @@ function DetailsView(props) {
                   attrResult={attrResult}
                   operResult={operResult}
                   level={1}
+                  mode="view"
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={currentNode.data.busiData?.assignList || []}
                 />
@@ -557,6 +714,14 @@ function DetailsView(props) {
           </div>
         </Form>
       </Drawer>
+
+      <IndicatorRuleTest
+        visible={indicatorTestVisible}
+        setVisible={setIndicatorTestVisible}
+        onParseParams={handleParseIndicatorRuleParams}
+        getRuleConfig={getIndicatorRuleConfig}
+        onTest={handleIndicatorRuleTest}
+      />
 
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
