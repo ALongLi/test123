@@ -102,6 +102,37 @@ export function serviceTest(data) {
   })
 }
 
+// ---------------- Proxy Test API ----------------
+
+// 导入用例：获取已保存的请求报文 schema
+export function getRequestSchema(serviceId) {
+  return post({
+    url: 'test/getRequestSchema',
+    params: { serviceId },
+    urlType: 'dataproxy',
+  })
+}
+
+// 更新用例：保存请求报文 schema (body: { serviceId, requestSchema })
+export function setRequestSchema(data) {
+  return post({
+    url: 'test/setRequestSchema',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
+// 测试：执行请求并获取响应
+export function getProxyTestResponse(data) {
+  return post({
+    url: 'test/getResponse',
+    data,
+    urlType: 'dataproxy',
+    showMsg: 'msg',
+  })
+}
+
 // 获取代理配置的历史版本
 export function getConfigHistory(configId, version) {
   return get({

@@ -5,7 +5,6 @@ import ProForm, {
   ProFormDigit,
   ProFormList,
   ProFormSelect,
-  ProFormText,
 } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Button, Card, Col, message, Row, Space, Tooltip } from 'antd'
@@ -198,14 +197,15 @@ export default function TimeoutInfo({ ruleNo }) {
                   </Space.Compact>
                 </ProForm.Item>
               </Col>
-              <Col span={24}>
+              {/* 本期不做，隐藏 */}
+              {/* <Col span={24}>
                 <ProFormText
                   label="超时返回值"
                   name="timeoutReturnValue"
                   rules={[{ required: true, message: '请输入超时返回值' }]}
                   width="md"
                 />
-              </Col>
+              </Col> */}
             </Row>
           </ProFormList>
         </Card>

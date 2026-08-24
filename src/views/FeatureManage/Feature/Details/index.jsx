@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
 import {
   Form,
   Card,
@@ -44,9 +44,12 @@ import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details
 import AuthWrapper from '@/components/AuthWrapper/index'
 import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 import { replaceScript } from '@/services/common'
+import { viewParamAiSuggestion } from '@/services/data-view'
 import { showCompileFailWithAI } from '@/utils/aiAnalyze'
+import ViewParamAiSuggestionModal from '@/components/ViewParamAiSuggestionModal'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
+const VIEW_PARAM_INVALID_CODE = 'VIEW_PARAM_INVALID'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -154,6 +157,23 @@ const Details = (props) => {
   const [inputParams, setInputParams] = useState([])
   const [allUserOpt, setAllUserOpt] = useState([])
   const [saveLoading, setSaveLoading] = useState(false)
+  const [temporarySubmitLoading, setTemporarySubmitLoading] = useState(false)
+  const [viewParamSuggestion, setViewParamSuggestion] = useState({
+    open: false,
+    data: null,
+    originalCode: '',
+  })
+  const [scriptRollback, setScriptRollback] = useState(null)
+  const codeEditorRef = useRef(null)
+
+  const getSubmitValues = async () => {
+    const values = await form.validateFields()
+    const scriptBody = codeEditorRef.current?.getValue?.()
+    if (scriptBody != null) {
+      return { ...values, scriptBody }
+    }
+    return values
+  }
 
   // 脚本测试 --end
   useEffect(() => {
@@ -196,8 +216,90 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
+  const showViewParamSuggestion = async (values, errMsg) => {
+    const scriptNo = values?.fname || details?.fname
+    const res = await viewParamAiSuggestion({
+      scriptSceneType: 'Feature',
+      scriptNo,
+      scriptBody: values?.scriptBody || '',
+    })
+    if (res.code === '0') {
+      setViewParamSuggestion({
+        open: true,
+        data: {
+          ...res.body,
+          reason: res.body?.reason || '',
+        },
+        requestParams: {
+          scriptSceneType: 'Feature',
+          scriptNo,
+          scriptBody: values?.scriptBody || '',
+          details: res.body?.details || [],
+        },
+        originalCode: values?.scriptBody || '',
+      })
+      return
+    }
+  }
+
+  const handleReplaceViewParamSuggestion = (suggestionCode) => {
+    setScriptRollback({
+      scriptBody: form.getFieldValue('scriptBody'),
+    })
+    form.setFieldsValue({
+      scriptBody: suggestionCode,
+    })
+    setViewParamSuggestion({
+      open: false,
+      data: null,
+      originalCode: '',
+    })
+    message.success('已替换为 AI 建议代码，可点击脚本回退恢复')
+  }
+
+  const handleRollbackScript = () => {
+    if (!scriptRollback) {
+      return
+    }
+    form.setFieldsValue({
+      scriptBody: scriptRollback.scriptBody,
+    })
+    setScriptRollback(null)
+    message.success('已回退脚本')
+  }
+
+  const handleBeforeWhitelistApproval = async () => {
+    const values = await getSubmitValues()
+    const saveValues = { ...values, temporaryTag: true }
+    if (values.configMark == 'Deprecated') {
+      const [configType, configNo] = values.replaceConfigNo.split('-')
+      saveValues.replaceConfigNo = configNo
+      saveValues.replaceConfigType = configType == 'feature' ? 'FEATURE' : 'ATTRIBUTE'
+    }
+    let res
+    if (type === 'edit') {
+      res = await updateFeature({
+        ...saveValues,
+        needDSLConvert,
+      })
+    } else {
+      res = await saveFeature({
+        ...saveValues,
+        needDSLConvert,
+        fname: values?.fname?.toLowerCase(),
+      })
+    }
+    if (res.code === '0' || res.code === '-5') {
+      return true
+    }
+    return false
+  }
+
   const submit = replaceSubmit(async (values, publish = false, replaceScript) => {
-    setSaveLoading(true)
+    const isTemporary = values?.temporaryTag
+    if (!isTemporary) {
+      setSaveLoading(true)
+    }
     try {
       let res
       if (replaceScript) {
@@ -238,12 +340,12 @@ const Details = (props) => {
             goto('/feature-manage/feature')
           }
         } else {
-          message.success('保存成功')
+          message.success(isTemporary ? '暂存成功' : '保存成功')
           goto('/feature-manage/feature')
         }
       } else if (res.code == '-5') {
         Modal.info({
-          title: '保存成功',
+          title: isTemporary ? '暂存成功' : '保存成功',
           content: (
             <div>
               <div> {res.message} </div>
@@ -253,6 +355,9 @@ const Details = (props) => {
             goto('/feature-manage/feature')
           },
         })
+      } else if (res.code === VIEW_PARAM_INVALID_CODE) {
+        message.warning('由于触发视图入参不规范，AI修改建议生成中，请耐心等待（超时时间一分钟）')
+        await showViewParamSuggestion(values, res.message)
       } else {
         showCompileFailWithAI({
           errMsg: res.message,
@@ -262,14 +367,16 @@ const Details = (props) => {
         })
       }
     } finally {
-      setSaveLoading(false)
+      if (!isTemporary) {
+        setSaveLoading(false)
+      }
     }
   })
   /**
    * 保存并加入待发布清单
    */
   const submitAndPublish = async (publish = false) => {
-    const values = await form.validateFields()
+    const values = await getSubmitValues()
     const endAt = dayjs().format('YYYY-MM-DD HH:mm:ss')
     const startAt = dayjs(endAt).subtract(1, 'days').format('YYYY-MM-DD HH:mm:ss')
     const { body } = await testHis({
@@ -294,6 +401,20 @@ const Details = (props) => {
       })
     } else {
       submit(values, publish)
+    }
+  }
+  /**
+   * 暂存
+   */
+  const holdSubmit = async () => {
+    try {
+      setTemporarySubmitLoading(true)
+      await submit({
+        ...(await getSubmitValues()),
+        temporaryTag: true,
+      })
+    } finally {
+      setTemporarySubmitLoading(false)
     }
   }
 
@@ -685,6 +806,7 @@ const Details = (props) => {
                   {...formItemLayout2}
                   rules={[{ required: true, message: '请输入脚本信息' }]}>
                   <CodeEditor
+                    ref={codeEditorRef}
                     side={{ dataSource: dataSource, width: 404 }}
                     onCompile={onCompile}
                     historyType="FEATURE"
@@ -734,6 +856,11 @@ const Details = (props) => {
         )}
         <div className="details_footer">
           <Space size={'large'}>
+            {scriptRollback ? (
+              <Button onClick={handleRollbackScript}>
+                脚本回退
+              </Button>
+            ) : null}
             <AuthWrapper auth="B00000074">
               <Button
                 type="primary"
@@ -746,6 +873,9 @@ const Details = (props) => {
             </AuthWrapper>
             <Button type="primary" htmlType="submit" id="btnSubmit" loading={saveLoading}>
               保存
+            </Button>
+            <Button onClick={holdSubmit} loading={temporarySubmitLoading}>
+              暂存
             </Button>
             <Button
               onClick={() => {
@@ -761,6 +891,29 @@ const Details = (props) => {
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
         inputParams={inputParams}></ModalTest>
+      <ViewParamAiSuggestionModal
+        open={viewParamSuggestion.open}
+        data={viewParamSuggestion.data}
+        originalCode={viewParamSuggestion.originalCode}
+        approvalParams={viewParamSuggestion.requestParams}
+        onBeforeApproval={handleBeforeWhitelistApproval}
+        onReplace={handleReplaceViewParamSuggestion}
+        onReturn={() => {
+          setViewParamSuggestion({
+            open: false,
+            data: null,
+            originalCode: '',
+          })
+        }}
+        onApprovalSuccess={() => {
+          setViewParamSuggestion({
+            open: false,
+            data: null,
+            originalCode: '',
+          })
+          goto('/feature-manage/feature')
+        }}
+      />
     </div>
   )
 }

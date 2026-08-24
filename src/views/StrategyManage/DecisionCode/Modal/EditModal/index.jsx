@@ -86,7 +86,7 @@ function CreateForm(props) {
             name="name"
             label="分类名称"
             rules={[{ required: true, message: '请输入分类名称！' }]}>
-            <Input placeholder="请输入分类名称"></Input>
+            <Input placeholder="请输入分类名称" disabled={type === 'update'}></Input>
           </FormItem>
           <FormItem
             name="desc"

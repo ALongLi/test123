@@ -26,6 +26,7 @@ export const paramsToActions = (actions) => {
     dataSourceIvr: [], // IVR外呼
     dataSourceGraphConfig: [], // 推送图配置服务
     dataSourceIdentityVerification: [], // 风险核身决策
+    dataSourceWhaleGuard: [], // 鲸盾封禁解封
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -259,6 +260,12 @@ export const paramsToActions = (actions) => {
           })
           break
         }
+        case 'ANTIBOT_BLOCK_UNBLOCK':
+          newActions.dataSourceWhaleGuard.push({
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         default:
           break
       }
@@ -289,6 +296,7 @@ export const actionsToParams = (
     dataSourceIvr = [], // IVR外呼
     dataSourceGraphConfig = [], // 推送图配置服务
     dataSourceIdentityVerification = [], // 风险核身决策
+    dataSourceWhaleGuard = [], // 鲸盾封禁解封
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -305,6 +313,7 @@ export const actionsToParams = (
     'IVR_OUTBOUND_CALL', // IVR外呼
     'PUSH_GRAPH_CONFIG', // 推送图配置服务
     'PUSH_IDENTITY_VERIFICATION', // 风险核身决策
+    'ANTIBOT_BLOCK_UNBLOCK', // 鲸盾封禁解封
   ]
 ) => {
   let actions = []
@@ -583,6 +592,29 @@ export const actionsToParams = (
       }
       actions.push({
         action: item.action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  // 鲸盾封禁解封
+  actionsType.includes('ANTIBOT_BLOCK_UNBLOCK') &&
+    dataSourceWhaleGuard?.forEach((item) => {
+      const isBan = (item?.operation ?? 'block') === 'block'
+      const subjectJson = isBan
+        ? {
+            operation: item?.operation,
+            listId: item?.listId,
+            dimension: item?.dimension,
+            action: item?.action,
+            durationSecond: item?.durationSecond,
+            values: item?.values,
+          }
+        : {
+            operation: item?.operation,
+            listId: item?.listId,
+            values: item?.values,
+          }
+      actions.push({
+        action: 'ANTIBOT_BLOCK_UNBLOCK',
         subjectJson: JSON.stringify(subjectJson),
       })
     })

@@ -34,7 +34,7 @@ import {
   quickRollBackFrom,
   getRequiredRollbackNos,
 } from '@/services/feature-manage'
-import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt, isAutoCreatedOptions } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
 import { filterRuleGroup } from '@/model/common'
 import { isCanOption } from '@/utils/member'
@@ -99,6 +99,7 @@ class List extends MyBasePage {
       team: '',
       status: [],
       onlyCareMine: 'false',
+      isAutoCreated: '',
     },
     reportFile: {},
     // 和分页查询有关
@@ -613,7 +614,11 @@ class List extends MyBasePage {
       const { leftGraphJson, rightGraphJson } = body || {}
       let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
-      for (let key in rightValue) {
+      // 取 left/right 字段并集，保证"只存在于 leftValue 的纯删除字段"也能展示差异
+      const allKeys = Array.from(
+        new Set([...Object.keys(leftValue), ...Object.keys(rightValue)])
+      )
+      for (let key of allKeys) {
         if (['ruleContent', 'content', 'valueScript', 'scriptBody'].includes(key)) {
           //scriptBody要走codeEdit组件
           diffList.push(
@@ -622,10 +627,14 @@ class List extends MyBasePage {
           break
         }
         let past = ''
-        let current =
-          typeof rightValue[key] == 'object'
-            ? JSON.stringify(rightValue[key], null, 4)
-            : String(rightValue[key])
+        // 删除场景下 key 不在 rightValue，current 兜底为空串，让删除差异能显示
+        let current = ''
+        if (key in rightValue) {
+          current =
+            typeof rightValue[key] == 'object'
+              ? JSON.stringify(rightValue[key], null, 4)
+              : String(rightValue[key])
+        }
         if (typeof leftValue[key] == 'object') {
           past = JSON.stringify(leftValue[key], null, 4)
         } else if (leftValue[key] != undefined) {
@@ -1505,6 +1514,15 @@ class List extends MyBasePage {
                 <Input
                   value={releaseTarNo}
                   onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')}
+                />
+              </div>
+            </div>
+            <div className="flex items-center searchItem w30% mt-[20px]">
+              <label className="w20% text-right">是否自动创建</label>
+              <div className="w80% pl10 pr10">
+                <SelectView
+                  option={isAutoCreatedOptions}
+                  onChange={(val) => this.onEnumChange(val, 'isAutoCreated')}
                 />
               </div>
             </div>

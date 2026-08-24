@@ -4,8 +4,8 @@ import { platform, platformEnum } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
-import { Switch, Table, Tree } from 'antd'
-import { useState } from 'react'
+import { Switch, Table, Tree, Input } from 'antd'
+import { useMemo, useState } from 'react'
 import './index.scss'
 
 function Index(props) {
@@ -14,7 +14,31 @@ function Index(props) {
   const { rsk_tenant_id } = tenantDomain
 
   const [propertyList, setPropertyList] = useState([])
+  const [propertyMatchText, setPropertyMatchText] = useState('')
   const [mergeCell, setMergeCell] = useState({})
+
+  // 属性名称本地搜索（前端过滤，不影响 Ctrl+F）
+  const filteredPropertyList = useMemo(() => {
+    const kw = propertyMatchText.trim()
+    if (!kw) return propertyList
+    return propertyList.filter((item) => (item.name || '').indexOf(kw) > -1)
+  }, [propertyList, propertyMatchText])
+
+  // 分类列 rowSpan 随当前展示列表同步计算，避免异步 state 与搜索过滤不一致
+  const propertyMergeCell = useMemo(() => {
+    const map = {}
+    filteredPropertyList.forEach((item, index) => {
+      if (!map[item.categoryName]) {
+        map[item.categoryName] = {
+          index,
+          length: filteredPropertyList.filter(
+            (fil) => fil.categoryName === item.categoryName
+          ).length,
+        }
+      }
+    })
+    return map
+  }, [filteredPropertyList])
   const [simReport, setSimReport] = useState({ source: {}, filter: {} })
   const [attributeCollapsed, setAttributeCollapsed] = useState({
     //记录属性tree展开/收缩
@@ -420,9 +444,18 @@ function Index(props) {
       property: celldata.property,
     }))
   }
+
   return (
     <>
-      <div className="flex justify-end" style={{ marginBottom: '10px' }}>
+      <div className="attribute_filter_bar">
+        <span className="mr5">属性名称</span>
+        <Input
+          style={{ width: '200px' }}
+          placeholder="请输入"
+          value={propertyMatchText}
+          allowClear
+          onChange={(e) => setPropertyMatchText(e.target.value)}
+        />
         <span className="ml20 mr5">只看默认值</span>
         <Switch
           checked={switchVal['onlyDefault']}
@@ -436,7 +469,7 @@ function Index(props) {
           onChange={(checked) => isDefaultChange(checked, 'notDefault')}
         />
       </div>
-      <div className="flex">
+      <div className="attribute_content">
         {platformEnum.NSE == platform && rsk_tenant_id == 'finance' && (
           <div
             className="attribute_tree_container"
@@ -475,7 +508,7 @@ function Index(props) {
               : 'attribute_list_container_allwidth'
           }>
           <Table
-            dataSource={propertyList}
+            dataSource={filteredPropertyList}
             rowKey="name"
             bordered
             scroll={{ y: window.innerHeight - 350 }}
@@ -485,20 +518,20 @@ function Index(props) {
                 dataIndex: 'categoryName',
                 width: '15%',
                 render(_, row, index) {
-                  if (mergeCell.property?.[row.categoryName].index == index) {
+                  const cell = propertyMergeCell[row.categoryName]
+                  if (cell?.index === index) {
                     return {
                       props: {
-                        rowSpan: mergeCell.property[row.categoryName].length,
+                        rowSpan: cell.length,
                       },
                       children: <span>{row.categoryName}</span>,
                     }
-                  } else {
-                    return {
-                      props: {
-                        rowSpan: 0,
-                      },
-                      children: <span>{row.categoryName}</span>,
-                    }
+                  }
+                  return {
+                    props: {
+                      rowSpan: 0,
+                    },
+                    children: <span>{row.categoryName}</span>,
                   }
                 },
               },

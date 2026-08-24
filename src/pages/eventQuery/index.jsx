@@ -2,7 +2,7 @@ import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum } from '
 import { DownOutlined, QuestionCircleTwoTone, UpOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, Input, Select, Space, Tag, Tooltip, message } from 'antd'
-import { useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import Apply from './components/Apply'
 
@@ -30,9 +30,49 @@ import DecisionScore from './components/DecisionScore'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
 import { withNavigation } from '@/components/BasePage'
-import { useEffect } from 'react'
 import DownloadModal from './components/DownloadModal'
 import './index.scss'
+
+const POST_CONTENT_MAX_HEIGHT = 220
+
+function CollapsiblePostContent({ content, eventId, isExpanded, onToggle }) {
+  const contentRef = useRef(null)
+  const [needsCollapse, setNeedsCollapse] = useState(false)
+
+  useLayoutEffect(() => {
+    const el = contentRef.current
+    if (!el || !content) {
+      setNeedsCollapse(false)
+      return
+    }
+    setNeedsCollapse(el.scrollHeight > POST_CONTENT_MAX_HEIGHT)
+  }, [content])
+
+  return (
+    <div>
+      <div
+        ref={contentRef}
+        style={{
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+          maxHeight: isExpanded ? 'none' : `${POST_CONTENT_MAX_HEIGHT}px`,
+          overflow: 'hidden',
+        }}>
+        {content}
+      </div>
+      {needsCollapse ? (
+        <a
+          onClick={(e) => {
+            e.preventDefault()
+            onToggle(eventId, isExpanded)
+          }}
+          style={{ marginTop: '4px', display: 'block', cursor: 'pointer', color: '#1890ff' }}>
+          {isExpanded ? '收起' : '展开'}
+        </a>
+      ) : null}
+    </div>
+  )
+}
 
 // 判断是否为数字类型
 const isNumberType = (dataType) => {
@@ -172,6 +212,7 @@ function Index({ roles, tenantDomain }) {
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [expandedPostContent, setExpandedPostContent] = useState(new Set()) // 管理 post_content 的展开状态
 
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
@@ -595,6 +636,13 @@ function Index({ roles, tenantDomain }) {
         hideInTable: true,
         hideInSearch: conditionCollapsd,
       },
+      {
+        title: '实验编号',
+        dataIndex: 'experimentNo',
+        initialValue: urlState?.experimentNo,
+        hideInTable: true,
+        hideInSearch: conditionCollapsd,
+      },
       // {
       //   title: '规则引擎',
       //   dataIndex: 'async',
@@ -629,7 +677,7 @@ function Index({ roles, tenantDomain }) {
         },
         render: (_, record) => {
           const arr = record?.sceneRisklevel?.split(',')
-          return arr.map((item, i) => (
+          return arr?.map((item, i) => (
             <p key={i} style={{ margin: 0 }}>
               {item}
             </p>
@@ -1238,7 +1286,33 @@ function Index({ roles, tenantDomain }) {
         dataIndex: key,
         initialValue: urlState?.[key],
         hideInSearch: true,
-        render: (_, record) => record['dataColumn']?.[key] || '-',
+        render: (_, record) => {
+          const content = record['dataColumn']?.[key] || '-'
+          // post_content 列内容超长自动折叠
+          if (key === 'post_content' && typeof content === 'string') {
+            const isExpanded = expandedPostContent.has(record.eventId)
+
+            return (
+              <CollapsiblePostContent
+                content={content}
+                eventId={record.eventId}
+                isExpanded={isExpanded}
+                onToggle={(eventId, expanded) => {
+                  setExpandedPostContent((prev) => {
+                    const newSet = new Set(prev)
+                    if (expanded) {
+                      newSet.delete(eventId)
+                    } else {
+                      newSet.add(eventId)
+                    }
+                    return newSet
+                  })
+                }}
+              />
+            )
+          }
+          return content
+        },
       }
     }
   })
@@ -1423,6 +1497,7 @@ function Index({ roles, tenantDomain }) {
                 sceneMaxLevel: params?.sceneRisklevel?.[1] || '',
                 startDate: params?.dateRange?.[0],
                 endDate: params?.dateRange?.[1],
+                experimentNo: params?.experimentNo || '',
                 ruleRisklevel: undefined,
                 sceneRisklevel: undefined,
                 flowType: 'real',

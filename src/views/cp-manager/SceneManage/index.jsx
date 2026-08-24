@@ -26,6 +26,7 @@ import CommonShoping from '@/components/CommonShoping'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
+import SceneManageTest from '@/components/SceneManageTest'
 function TableList(props) {
   const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite, roles } = props
   const actionRef = useRef()
@@ -37,6 +38,7 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const [testModalOpen, setTestModalOpen] = useState(false)
   const { tenantId } = useParams()
   console.log('tenantId', window.tenantAndDomain?.rsk_tenant_id)
   // 批量上下线 --end
@@ -119,38 +121,12 @@ function TableList(props) {
       ellipsis: true,
     },
     {
-      title: '流量比例',
-      dataIndex: 'flowRatio',
-      hideInSearch: true,
-      hideInTable: !isCanOption(roles, 'B00000159'),
-      ellipsis: true,
-    },
-    {
-      title: 'Trip流量比例',
-      dataIndex: 'tripFlowRatio',
-      hideInSearch: true,
-      hideInTable: !isCanOption(roles, 'B00000160'),
-      ellipsis: true,
-    },
-    {
       title: '旁路笔数上限（每分钟）',
       dataIndex: 'bypassQpm',
       hideInSearch: true,
       ellipsis: true,
       hideInTable: !isCanOption(roles, 'B00000161'),
       width: 170,
-    },
-    {
-      title: '验证流量转发',
-      dataIndex: 'isForwardVerifyFlow',
-      hideInSearch: true,
-      ellipsis: true,
-      valueType: 'select',
-      valueEnum: {
-        true: '启用',
-        false: '停用',
-      },
-      hideInTable: !isCanOption(roles, 'B00000162'),
     },
     {
       title: '创建时间',
@@ -315,6 +291,11 @@ function TableList(props) {
       setSelectedRowKeys([])
       setSelectedRow([])
       reload()
+    } else if (res.code === '1') {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      setSelectedRow([])
+      reload()
     }
     setBatchVisible(false)
   }
@@ -333,6 +314,9 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
+  const onTest = () => {
+    setTestModalOpen(true)
+  }
   return (
     <>
       <ProTable
@@ -387,6 +371,11 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
+          <AuthWrapper key="handle" auth={['scene_contract:view', 'B00000011']}>
+            <Button key="test" onClick={onTest}>
+              测试
+            </Button>
+          </AuthWrapper>,
           <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000013']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
@@ -415,6 +404,11 @@ function TableList(props) {
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
+      />
+      <SceneManageTest
+        open={testModalOpen}
+        onClose={() => setTestModalOpen(false)}
+        epNoEnum={eventPointRead.selectMap}
       />
     </>
   )

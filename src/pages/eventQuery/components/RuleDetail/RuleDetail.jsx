@@ -10,16 +10,22 @@ import queryString from 'query-string'
 import './index.scss'
 import { platform, platformEnum } from '@/utils'
 
+// jsonCode 列类型只会格式化「字符串」，若直接传入对象/数组会被当作 React child 渲染而报错
+// （Objects are not valid as a React child），因此统一把非字符串的值 JSON.stringify 成字符串
+const jsonText = (val) => (val == null || typeof val === 'string' ? val : JSON.stringify(val, null, 2))
+
 const asyncColumns = [
   {
     title: '执行结果',
     dataIndex: 'finalResult4Async',
     valueType: 'jsonCode',
+    renderText: jsonText,
   },
   {
     title: '执行结果(场景)',
     dataIndex: 'finalResultGroupByScene4Async',
     valueType: 'jsonCode',
+    renderText: jsonText,
   },
 ]
 /**
@@ -30,17 +36,20 @@ const asyncColumns = [
 export default function Ruledetail(props) {
   const query=queryString.parse(location.search)
   const { dataSource, sync, tabKey, decisionResult } = props
+
   const syncColumns = [
     {
       title: '执行结果',
       dataIndex: 'finalResult',
       valueType: 'jsonCode',
+      renderText: jsonText,
       width: 200,
     },
     {
       title: '执行结果(场景)',
       dataIndex: 'finalResultGroupByScene',
       valueType: 'jsonCode',
+      renderText: jsonText,
     },
     {
       title: '执行结果(风险域)',
@@ -177,7 +186,10 @@ export default function Ruledetail(props) {
       },
     })
     setBaseData({ columns: baseColumns, data })
-  }, [])
+    // 依赖 dataSource：后端大数据返回较慢，dataSource 到达前组件已挂载，
+    // mount 时 riskFact 为空会算出一堆 undefined；数据到达后需重新计算请求信息，
+    // 否则空依赖数组会导致请求信息一直停留在 mount 时的空值
+  }, [dataSource])
 
 
   return (
@@ -267,6 +279,7 @@ export default function Ruledetail(props) {
             oldLink={props.oldLink}
             decisionResult={decisionResult}
             finalRiskDomain={dataSource?.finalRiskDomain}
+            configToExperimentMap={dataSource?.configToExperimentMap}
           />
         )}
       </Card>

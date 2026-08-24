@@ -1,0 +1,8 @@
+/* 树表展开列与文案列纵向对齐（避免加号相对文字上移） */
+.api-tag-library-tree-table {
+  .ant-table-tbody>tr>td {
+    vertical-align: middle;
+  }
+
+  /* 展开列与文案间距由 TagTreeExpandIcon 上 marginRight 统一控制（12px），避免仅依赖 td padding 时一级行无效 */
+}

@@ -2,12 +2,12 @@ import presetRemToPx from '@unocss/preset-rem-to-px'
 import {
   defineConfig,
   presetAttributify,
-  presetUno,
+  presetWind3,
   transformerDirectives,
-  transformerAttributifyJsx,
+  // transformerAttributifyJsx,
 } from 'unocss'
 
 export default defineConfig({
-  presets: [presetUno(), presetAttributify(), presetRemToPx({ baseFontSize: 4 })],
-  transformers: [transformerDirectives(), transformerAttributifyJsx()],
+  presets: [presetWind3(), presetAttributify(), presetRemToPx({ baseFontSize: 4 })],
+  transformers: [transformerDirectives()],
 })
