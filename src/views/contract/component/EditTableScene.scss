@@ -179,15 +179,25 @@
     .tree-field-name {
       display: inline-flex;
       align-items: center;
-      max-width: 100%;
+      min-width: 0;
+      max-width: calc(
+        var(--field-name-col-width, 200px) - var(--field-name-cell-padding, 32px) -
+          var(--field-name-tree-offset, 0px) - var(--field-name-expand-offset, 0px)
+      );
       vertical-align: middle;
     }
 
     .tree-field-name-text {
+      flex: 1;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .tree-field-name-tag {
+      flex-shrink: 0;
+      margin-left: 8px;
     }
 
     .tree-row-has-children {

@@ -23,6 +23,26 @@ import {
 } from './TreeTableDragSort'
 import './EditTableScene.scss'
 
+const FIELD_NAME_COL_WIDTH = 200
+const FIELD_NAME_CELL_PADDING_X = 32
+const TREE_INDENT_SIZE = 20
+const TREE_INDENT_MARGIN = 10
+const TREE_EXPAND_ICON_WIDTH = 24
+
+const getTreeFieldNameStyle = (record) => {
+  const level = Number(record?.level) || 0
+  const hasChildren = Array.isArray(record?.children) && record.children.length > 0
+  const treeOffset = level * TREE_INDENT_SIZE + TREE_INDENT_MARGIN
+  const expandOffset = hasChildren ? TREE_EXPAND_ICON_WIDTH : 0
+
+  return {
+    '--field-name-col-width': `${FIELD_NAME_COL_WIDTH}px`,
+    '--field-name-cell-padding': `${FIELD_NAME_CELL_PADDING_X}px`,
+    '--field-name-tree-offset': `${treeOffset}px`,
+    '--field-name-expand-offset': `${expandOffset}px`,
+  }
+}
+
 function Index(props) {
   const {
     type,
@@ -430,7 +450,9 @@ function Index(props) {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
       width: 200,
-      ellipsis: true,
+      ellipsis: {
+        showTitle: false,
+      },
       renderFormItem: (_, options) => {
         const record = options.record || {}
         const isLocked = record?.disabled || record?.locked
@@ -482,20 +504,20 @@ function Index(props) {
       render: (text, record) => {
         if (!text) return null
         return (
-          <Tooltip
-            title={text}
-            overlayClassName="tree-field-name-tooltip"
-            overlayStyle={{ maxWidth: 600 }}
-            mouseEnterDelay={0.3}>
-            <span className="tree-field-name">
+          <span className="tree-field-name" style={getTreeFieldNameStyle(record)}>
+            <Tooltip
+              title={text}
+              overlayClassName="tree-field-name-tooltip"
+              overlayStyle={{ maxWidth: 600 }}
+              mouseEnterDelay={0.3}>
               <span className="tree-field-name-text">{text}</span>
-              {record?.manualInput && (
-                <Tag color="orange" style={{ marginLeft: 8 }}>
-                  新增
-                </Tag>
-              )}
-            </span>
-          </Tooltip>
+            </Tooltip>
+            {record?.manualInput && (
+              <Tag color="orange" className="tree-field-name-tag">
+                新增
+              </Tag>
+            )}
+          </span>
         )
       },
       // editable: () => {
@@ -932,7 +954,7 @@ function Index(props) {
         scroll={{ x: 1200 }}
         tableLayout="fixed"
         expandable={{
-          indentSize: 20,
+          indentSize: TREE_INDENT_SIZE,
           // 编辑态首列为拖拽列，展开图标放在字段名称列
           expandIconColumnIndex: canDrag ? 1 : 0,
           expandedRowKeys,
