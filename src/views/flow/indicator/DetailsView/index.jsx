@@ -1,4 +1,4 @@
-import { masterFlowIndicator, parseRuleTree, testRuleTree } from '@/services/flow'
+import { masterFlowIndicator } from '@/services/flow'
 import {
   Button,
   Card,
@@ -44,10 +44,10 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 // import './index.ctc.css'
 import styles from './index.module.scss'
 import RuleConfig from '../Detail/RuleConfig'
-import graphData2domData, { formatBackDomData, formatDomData } from '../Detail/transform'
+import graphData2domData, { formatBackDomData } from '../Detail/transform'
+import { createIndicatorRuleTestHandlers } from '../Detail/indicatorRuleTest'
 import ProForm from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { cloneDeep } from 'lodash-es'
 import { IndicatorRuleTest } from '@/components/ScriptTest'
 
 const maxDepth = function (root) {
@@ -115,111 +115,13 @@ function DetailsView(props) {
     return ruleNodes
   }
 
-  const buildRuleTreeRequestBase = () => {
-    const ruleConfig = getIndicatorRuleConfig()
-    let sourceRuleNode = ruleConfig.ruleNode
-    if (graphVersion === 1) {
-      sourceRuleNode = buildRuleNodeFromFlowChart()
-    } else if (!sourceRuleNode?.length) {
-      throw new Error('请先配置指标规则')
-    }
-    const clonedRuleNode = cloneDeep(sourceRuleNode)
-    const { rootNode } = formatDomData(clonedRuleNode)
-    return {
-      masterDecisionFlowNo: details.masterDecisionFlowNo,
-      ruleNode: rootNode,
-      displayRuleNode: sourceRuleNode,
-    }
-  }
-
-  const buildTraceLogFromFlowResult = (flowResult) => {
-    if (!flowResult) {
-      return null
-    }
-    const nodeResults = flowResult.nodeResults || {}
-    const hilightNodes = new Set()
-    Object.entries(nodeResults).forEach(([key, item]) => {
-      if (key) {
-        hilightNodes.add(key)
-      }
-      if (item?.nodeId) {
-        hilightNodes.add(item.nodeId)
-      }
-      const conditionResults = item?.conditionResult?.conditionResults
-      if (conditionResults) {
-        Object.keys(conditionResults).forEach((id) => hilightNodes.add(id))
-      }
-    })
-    return {
-      ...flowResult,
-      hilightNodes: Array.from(hilightNodes),
-    }
-  }
-
-  const handleParseIndicatorRuleParams = async () => {
-    try {
-      const { body, code, message: msg } = await parseRuleTree(buildRuleTreeRequestBase())
-      if (code !== '0') {
-        message.warning(msg || '解析规则参数失败')
-        return []
-      }
-      return body?.paramDtoList || []
-    } catch (error) {
-      message.warning(error?.message || '解析规则参数失败')
-      return []
-    }
-  }
-
-  const buildIndicatorRuleTestParam = (dataSource) => {
-    const { masterDecisionFlowNo, ruleNode } = buildRuleTreeRequestBase()
-    return {
-      masterDecisionFlowNo,
-      ruleNode,
-      paramGroupList: dataSource.map(({ testPlatform, inputParams }) => ({
-        testPlatform,
-        paramDtoList: inputParams.map(({ paramName, value, dataType }) => ({
-          paramName,
-          ...(dataType ? { dataType } : {}),
-          value,
-        })),
-      })),
-    }
-  }
-
-  const handleIndicatorRuleTest = async (dataSource) => {
-    const ruleConfig = getIndicatorRuleConfig()
-    try {
-      const { displayRuleNode } = buildRuleTreeRequestBase()
-      const { body, code, message: msg } = await testRuleTree(buildIndicatorRuleTestParam(dataSource))
-      if (code !== '0') {
-        Modal.error({
-          width: '50%',
-          title: '测试失败',
-          content: <pre className="code">{msg}</pre>,
-          zIndex: 1100,
-        })
-        return dataSource
-      }
-      return dataSource.map((item, index) => ({
-        ...item,
-        result: body[index]?.resultVal ?? '',
-        traceLog: buildTraceLogFromFlowResult(body[index]?.flowResult),
-        ruleConfig: {
-          ...ruleConfig,
-          ruleNode: displayRuleNode,
-          masterDecisionFlowNo: details.masterDecisionFlowNo,
-        },
-      }))
-    } catch (error) {
-      Modal.error({
-        width: '50%',
-        title: '测试失败',
-        content: <pre className="code">{error?.message || '测试失败'}</pre>,
-        zIndex: 1100,
-      })
-      return dataSource
-    }
-  }
+  const { handleParseIndicatorRuleParams, handleIndicatorRuleTest } = createIndicatorRuleTestHandlers({
+    graphVersion,
+    masterDecisionFlowNo: details.masterDecisionFlowNo,
+    flowChart,
+    getIndicatorRuleConfig,
+    buildRuleNodeFromFlowChart,
+  })
 
   useAsyncEffect(async () => {
     const operResult = await getOperators()

@@ -181,10 +181,30 @@ export function parseRuleTree(param) {
   })
 }
 
+/** 解析流程图，返回路由节点表达式依赖的参数列表 */
+export function parseGraph(param) {
+  return post({
+    url: 'parseGraph',
+    param,
+    showMsg: false,
+    loading: false,
+  })
+}
+
 /** 测试规则树，返回每组参数的执行结果 */
 export function testRuleTree(param) {
   return post({
     url: 'testRuleTree',
+    param,
+    showMsg: false,
+    loading: true,
+  })
+}
+
+/** 测试流程图，返回每组参数的执行结果 */
+export function testGraph(param) {
+  return post({
+    url: 'testGraph',
     param,
     showMsg: false,
     loading: true,

@@ -23,7 +23,7 @@ const { warning } = Modal
 
 import { connect } from 'react-redux'
 
-import { identiRuleV2Save, identiSave, masterFlowIndicator, parseRuleTree, testRuleTree } from '@/services/flow'
+import { identiRuleV2Save, identiSave, masterFlowIndicator } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
@@ -41,11 +41,12 @@ import { treePrefixEnum } from '@/config/common'
 import * as clogging from '@/utils/clogging'
 import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { useAsyncEffect } from 'ahooks'
-import { trim, cloneDeep } from 'lodash-es'
+import { trim } from 'lodash-es'
 import './index.scss'
 import RuleConfig from './RuleConfig'
 import { IndicatorRuleTest } from '@/components/ScriptTest'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
+import { createIndicatorRuleTestHandlers } from './indicatorRuleTest'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
@@ -114,111 +115,14 @@ function Detail(props) {
     return ruleNodes
   }
 
-  const buildRuleTreeRequestBase = () => {
-    const ruleConfig = getIndicatorRuleConfig()
-    let sourceRuleNode = ruleConfig.ruleNode
-    if (graphVersion === 1) {
-      // 旧版保存走 flowGraphJson，测试接口需要 ruleNode，测试时从画布实时转换
-      sourceRuleNode = buildRuleNodeFromFlowChart()
-    } else if (!sourceRuleNode?.length) {
-      throw new Error('请先配置指标规则')
-    }
-    const clonedRuleNode = cloneDeep(sourceRuleNode)
-    const { rootNode } = formatDomData(clonedRuleNode)
-    return {
-      masterDecisionFlowNo: details.masterDecisionFlowNo,
-      ruleNode: rootNode,
-      displayRuleNode: sourceRuleNode,
-    }
-  }
+  const { handleParseIndicatorRuleParams, handleIndicatorRuleTest } = createIndicatorRuleTestHandlers({
+    graphVersion,
+    masterDecisionFlowNo: details.masterDecisionFlowNo,
+    flowChart,
+    getIndicatorRuleConfig,
+    buildRuleNodeFromFlowChart,
+  })
 
-  const buildTraceLogFromFlowResult = (flowResult) => {
-    if (!flowResult) {
-      return null
-    }
-    const nodeResults = flowResult.nodeResults || {}
-    const hilightNodes = new Set()
-    Object.entries(nodeResults).forEach(([key, item]) => {
-      if (key) {
-        hilightNodes.add(key)
-      }
-      if (item?.nodeId) {
-        hilightNodes.add(item.nodeId)
-      }
-      const conditionResults = item?.conditionResult?.conditionResults
-      if (conditionResults) {
-        Object.keys(conditionResults).forEach((id) => hilightNodes.add(id))
-      }
-    })
-    return {
-      ...flowResult,
-      hilightNodes: Array.from(hilightNodes),
-    }
-  }
-
-  const handleParseIndicatorRuleParams = async () => {
-    try {
-      const { body, code, message: msg } = await parseRuleTree(buildRuleTreeRequestBase())
-      if (code !== '0') {
-        message.warning(msg || '解析规则参数失败')
-        return []
-      }
-      return body?.paramDtoList || []
-    } catch (error) {
-      message.warning(error?.message || '解析规则参数失败')
-      return []
-    }
-  }
-
-  const buildIndicatorRuleTestParam = (dataSource) => {
-    const { masterDecisionFlowNo, ruleNode } = buildRuleTreeRequestBase()
-    return {
-      masterDecisionFlowNo,
-      ruleNode,
-      paramGroupList: dataSource.map(({ testPlatform, inputParams }) => ({
-        testPlatform,
-        paramDtoList: inputParams.map(({ paramName, value, dataType }) => ({
-          paramName,
-          ...(dataType ? { dataType } : {}),
-          value,
-        })),
-      })),
-    }
-  }
-
-  const handleIndicatorRuleTest = async (dataSource) => {
-    const ruleConfig = getIndicatorRuleConfig()
-    try {
-      const { displayRuleNode } = buildRuleTreeRequestBase()
-      const { body, code, message: msg } = await testRuleTree(buildIndicatorRuleTestParam(dataSource))
-      if (code !== '0') {
-        Modal.error({
-          width: '50%',
-          title: '测试失败',
-          content: <pre className="code">{msg}</pre>,
-          zIndex: 1100,
-        })
-        return dataSource
-      }
-      return dataSource.map((item, index) => ({
-        ...item,
-        result: body[index]?.resultVal ?? '',
-        traceLog: buildTraceLogFromFlowResult(body[index]?.flowResult),
-        ruleConfig: {
-          ...ruleConfig,
-          ruleNode: displayRuleNode,
-        },
-      }))
-    } catch (error) {
-      Modal.error({
-        width: '50%',
-        title: '测试失败',
-        content: <pre className="code">{error?.message || '测试失败'}</pre>,
-        zIndex: 1100,
-      })
-      return dataSource
-    }
-  }
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
