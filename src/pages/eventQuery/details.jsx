@@ -93,6 +93,35 @@ function buildExecConditionExpression(conditionStr, highlightID, testParameters)
   }
 }
 
+function hasUnauthorizedConditionContent(condition) {
+  if (condition == null || condition === '') return false
+  let conditionStr = condition
+  if (typeof condition !== 'string') {
+    try {
+      conditionStr = JSON.stringify(condition)
+    } catch {
+      return false
+    }
+  }
+  try {
+    const conditionObj = JSON.parse(conditionStr)
+    const groups = conditionObj?.conditions
+    if (!Array.isArray(groups) || groups.length === 0) return false
+    return groups.some(
+      (group) =>
+        Array.isArray(group?.conditions) &&
+        group.conditions.some((item) => item?.leftValue || item?.operator || item?.rightValue)
+    )
+  } catch {
+    return false
+  }
+}
+
+function isDisplayableUnauthorizedRule(rule) {
+  if (rule?.errorMessage) return true
+  return hasUnauthorizedConditionContent(rule?.condition)
+}
+
 export const frontSiteType = () => {
   const hostname = location.hostname.split('.')
   return hostname[0]
@@ -410,6 +439,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     sectionData.forEach((item, idx) => {
       const results = normalizeUnauthorizedResults(item?.unauthorizedResults)
       results.forEach((rule, ruleIdx) => {
+        if (!isDisplayableUnauthorizedRule(rule)) return
         const highlightID = rule?.result?.conditionResults || {}
         const unauthorizedCondition = normalizeConditionData(rule?.condition)
         rules.push({
@@ -419,7 +449,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           conditionExpression: buildExecConditionExpression(
             unauthorizedCondition,
             highlightID,
-            rule?.result?.testParameters
+            rule?.testParameters
           ),
           configNo: item.configNo || rule?.configNo,
           result: rule?.result?.finalResult,

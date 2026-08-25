@@ -982,6 +982,7 @@ const Details = (props) => {
                         query={query}
                         epNo={currentEpNo}
                         form={form}
+                        type={type}
                       />
                     </FormItem>
                   </div>
@@ -1000,6 +1001,7 @@ const Details = (props) => {
                         query={query}
                         epNo={currentEpNo}
                         form={form}
+                        type={type}
                       />
                     </FormItem>
                   </div>

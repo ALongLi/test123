@@ -64,6 +64,7 @@ function Index(props) {
     onSaveBeforeRefresh,
     showBatchPendingOffline = false,
   } = props
+  const showPriorityAndPendingOffline = type !== 'add'
 
   const [dataSource, setDataSource] = useState(value)
   useEffect(() => {
@@ -679,7 +680,7 @@ function Index(props) {
         )
       },
     },
-    ...(validateType === 'REQUEST'
+    ...(validateType === 'REQUEST' && showPriorityAndPendingOffline
       ? [
           {
             title: '字段优先级',
@@ -798,7 +799,10 @@ function Index(props) {
                     validateType={validateType}
                     draftFields={dataSource}
                   />
-                   {type !== 'view' && rowRequired === false && configList.length === 0 && (
+                   {showPriorityAndPendingOffline &&
+                      type !== 'view' &&
+                      rowRequired === false &&
+                      configList.length === 0 && (
                       <Checkbox
                         style={!rowPendingOffline ? {marginTop: 12} : undefined}
                         checked={!!rowPendingOffline}
@@ -839,7 +843,8 @@ function Index(props) {
               epNo={epNo}
               validateType={validateType}
             />
-            {(type !== 'view' || showBatchPendingOffline) &&
+            {showPriorityAndPendingOffline &&
+              (type !== 'view' || showBatchPendingOffline) &&
               record.required === false &&
               configList.length === 0 && (
               <Checkbox
