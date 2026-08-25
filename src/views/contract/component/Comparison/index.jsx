@@ -11,10 +11,31 @@ import {
   relatedSample,
 } from '@/services/business-contract/bizScene'
 
-/** 抽样结果列中文标题 */
-const SAMPLE_COLUMN_LABEL = {
-  eventid: '事件ID',
-  rid: '关联字段值',
+/** 抽样结果列标题：eventid → 事件ID，其余列 → 关联字段值（列名） */
+const isSampleEventIdColumn = (col) => String(col).toLowerCase() === 'eventid'
+
+const getSampleColumnTitle = (col) => {
+  const colKey = String(col)
+  if (isSampleEventIdColumn(colKey)) {
+    return '事件ID'
+  }
+  return `关联字段值（${colKey}）`
+}
+
+const renderSampleCell = (col, text) => {
+  if (text == null || text === '') return '-'
+  const value = String(text)
+  if (isSampleEventIdColumn(col)) {
+    return (
+      <a
+        href={`/event-query/detailsView?eventId=${encodeURIComponent(value)}`}
+        target="_blank"
+        rel="noreferrer">
+        {value}
+      </a>
+    )
+  }
+  return value
 }
 
 // 决策结果一致率比对 - 表格枚举
@@ -122,6 +143,7 @@ function Comparison(props) {
         }
         const reqSeq = ++sampleReqSeqRef.current
         setSampleLoadingIndex(index)
+        message.info('执行中，需等待约2分钟，请稍等')
         try {
             const res = await relatedSample({
                 contractNo: value.configNo,
@@ -136,11 +158,10 @@ function Comparison(props) {
                     body.columns?.length > 0
                         ? [...body.columns]
                         : Object.keys(body.rows?.[0] || {})
-                // 优先展示：事件ID、关联字段值
-                const preferred = ['eventid', 'rid']
+                // eventid 固定第一列，其余列保持接口顺序
                 columns = [
-                    ...preferred.filter((k) => columns.includes(k)),
-                    ...columns.filter((k) => !preferred.includes(k)),
+                    ...columns.filter((k) => isSampleEventIdColumn(k)),
+                    ...columns.filter((k) => !isSampleEventIdColumn(k)),
                 ]
                 setSampleResult({
                     columns,
@@ -150,6 +171,14 @@ function Comparison(props) {
                 setSampleModalOpen(true)
             } else {
                 message.error(res.message || '抽样执行失败')
+            }
+        } catch (err) {
+            if (reqSeq === sampleReqSeqRef.current) {
+                const isTimeout =
+                    err?.code === 'ECONNABORTED' || String(err?.message || '').includes('timeout')
+                if (isTimeout) {
+                    message.error('抽样执行超时，请稍后重试')
+                }
             }
         } finally {
             if (reqSeq === sampleReqSeqRef.current) {
@@ -1002,11 +1031,11 @@ function Comparison(props) {
                         ? sampleResult.columns
                         : ['eventid', 'rid']
                     ).map((col) => ({
-                        title: SAMPLE_COLUMN_LABEL[col] || col,
+                        title: getSampleColumnTitle(col),
                         dataIndex: col,
                         key: col,
                         ellipsis: true,
-                        render: (text) => (text == null || text === '' ? '-' : String(text)),
+                        render: (text) => renderSampleCell(col, text),
                     }))}
                 />
             </Modal>

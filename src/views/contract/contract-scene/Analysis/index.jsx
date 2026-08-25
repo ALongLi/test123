@@ -219,6 +219,15 @@ function Analysis({ goto, query = {} }) {
     })
   }
 
+  const requestComplianceRate = useMemo(() => {
+    const total = Number(monitorData.totalCount)
+    const failed = Number(monitorData.exceptionCount)
+    if (!total || Number.isNaN(total)) {
+      return null
+    }
+    return failed / total
+  }, [monitorData.totalCount, monitorData.exceptionCount])
+
   const statCards = [
     {
       title: '总事件',
@@ -227,14 +236,14 @@ function Analysis({ goto, query = {} }) {
       icon: <LineChartOutlined style={{ color: '#8c8c8c' }} />,
     },
     {
-      title: '异常事件',
+      title: '请求校验不通过事件',
       value: formatCount(monitorData.exceptionCount),
       color: '#ff4d4f',
       icon: <WarningOutlined style={{ color: '#ff4d4f' }} />,
     },
     {
-      title: '异常率',
-      value: formatRate(monitorData.exceptionRate),
+      title: '请求规范率',
+      value: formatRate(requestComplianceRate),
       color: '#ff4d4f',
       icon: <RiseOutlined style={{ color: '#ff4d4f' }} />,
     },
@@ -288,7 +297,7 @@ function Analysis({ goto, query = {} }) {
         </Button>
       </div>
 
-      <h2 className="analysis-title">子契约 {configNo || '-'} 异常分析</h2>
+      <h2 className="analysis-title">子契约 {configNo || '-'} 请求校验分析</h2>
 
       <Spin spinning={loading}>
         <div className="stat-cards">
@@ -410,7 +419,7 @@ function Analysis({ goto, query = {} }) {
             <div className="panel-header">
               <h3 className="panel-title">影响范围</h3>
               <p className="panel-subtitle">
-                共 {appIdStats.length} 个调用方 · 按异常事件占比
+                共 {appIdStats.length} 个调用方 · 按请求校验不通过事件占比
               </p>
             </div>
             <div className="impact-list">
@@ -438,7 +447,7 @@ function Analysis({ goto, query = {} }) {
                         <div className="impact-count">
                           {formatCount(item.exceptionCnt ?? item.cnt)}
                         </div>
-                        <div className="impact-count-label">异常事件</div>
+                        <div className="impact-count-label">请求校验不通过事件</div>
                       </div>
                     </div>
                   )
