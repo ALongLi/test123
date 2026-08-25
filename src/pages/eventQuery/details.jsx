@@ -6,7 +6,7 @@ import { getFatEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { useAsyncEffect } from 'ahooks'
 import { LoadingOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Empty, Modal, Space, Table, Tabs, Tag, Typography, Spin } from 'antd'
+import { Alert, Button, Card, Empty, Modal, Table, Tabs, Tag, Typography, Spin } from 'antd'
 import { lazy, Suspense, startTransition, useEffect, useMemo, useRef, useState } from 'react'
 // 性能优化(1a)：非默认 Tab 的子组件按需加载，减少详情页首屏 JS 体积
 const ReactJson = lazy(() => import('react-json-view'))
@@ -61,6 +61,36 @@ function LazyTabPane({ children }) {
       {children}
     </Suspense>
   )
+}
+
+function formatRuntimeValue(value) {
+  if (value === undefined || value === null || value === '') return '-'
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value)
+    } catch {
+      return String(value)
+    }
+  }
+  return String(value)
+}
+
+function buildExecConditionExpression(conditionStr, highlightID, testParameters) {
+  if (!conditionStr) return ''
+  try {
+    const conditionObj = JSON.parse(conditionStr)
+    conditionObj.conditions?.forEach((item) => {
+      item.conditions?.forEach((item2) => {
+        const { id, leftValue } = item2
+        if (highlightID && highlightID[id] != undefined) {
+          item2.runtimeValue = formatRuntimeValue(testParameters?.[leftValue])
+        }
+      })
+    })
+    return JSON.stringify(conditionObj)
+  } catch {
+    return conditionStr
+  }
 }
 
 export const frontSiteType = () => {
@@ -377,19 +407,23 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     const epNo = details?.riskFact?.eventPoint
     const rules = []
 
-    // 仅从 request[].unauthorizedResults 取越权结果，不回落到 itemResults
     sectionData.forEach((item, idx) => {
       const results = normalizeUnauthorizedResults(item?.unauthorizedResults)
       results.forEach((rule, ruleIdx) => {
-        const finalResult = rule?.result?.finalResult
+        const highlightID = rule?.result?.conditionResults || {}
+        const unauthorizedCondition = normalizeConditionData(rule?.condition)
         rules.push({
           key: `${item.scene || idx}-${ruleIdx}`,
           scene: item.scene,
           desc: rule?.desc,
-          unauthorizedCondition: normalizeConditionData(rule?.condition),
+          conditionExpression: buildExecConditionExpression(
+            unauthorizedCondition,
+            highlightID,
+            rule?.result?.testParameters
+          ),
           configNo: item.configNo || rule?.configNo,
-          result: finalResult,
-          highlightID: rule?.result?.conditionResults || {},
+          result: rule?.result?.finalResult,
+          highlightID,
           errorMessage: rule?.errorMessage,
         })
       })
@@ -403,44 +437,59 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       )
     }
 
+    const sceneMap = rules.reduce((acc, rule) => {
+      const sceneKey = rule.scene || '-'
+      if (!acc[sceneKey]) {
+        acc[sceneKey] = []
+      }
+      acc[sceneKey].push(rule)
+      return acc
+    }, {})
+
     return (
       <Card title="越权校验" variant="borderless" style={{ marginBottom: '20px' }}>
         <Suspense fallback={<div style={{ padding: 16, color: '#999' }}>加载中...</div>}>
-          {rules.map((rule, index) => (
+          {Object.entries(sceneMap).map(([scene, sceneRules]) => (
             <Card
-              key={rule.key}
+              key={scene}
+              title={scene}
               size="small"
-              type="inner"
-              style={{ marginBottom: 16 }}
-              title={
-                <Space wrap>
-                  <span>{rule.desc || `越权规则 ${index + 1}`}</span>
-                  {rule.scene ? <Tag>{rule.scene}</Tag> : null}
-                  {rule.result !== undefined && rule.result !== null ? (
-                    <Tag color={rule.result ? 'green' : 'red'}>
-                      {rule.result ? '通过' : '拒绝'}
-                    </Tag>
+              style={{ marginBottom: '16px' }}
+              type="inner">
+              {sceneRules.map((rule, index) => (
+                <Card
+                  key={rule.key}
+                  size="small"
+                  type="inner"
+                  style={{ marginBottom: index === sceneRules.length - 1 ? 0 : 16 }}
+                  title={
+                    <>
+                      <span>{rule.desc || `越权规则 ${index + 1}`}</span>
+                      {rule.result !== undefined && rule.result !== null ? (
+                        <Tag
+                          color={rule.result ? 'green' : 'red'}
+                          style={{ marginLeft: 8 }}>
+                          {rule.result ? '通过' : '拒绝'}
+                        </Tag>
+                      ) : null}
+                    </>
+                  }>
+                  {rule.errorMessage ? (
+                    <div style={{ marginBottom: 8, color: '#ff4d4f' }}>{rule.errorMessage}</div>
                   ) : null}
-                </Space>
-              }>
-              {rule.desc ? (
-                <div style={{ marginBottom: 8 }}>
-                  <span style={{ color: '#666' }}>描述：</span>
-                  {rule.desc}
-                </div>
-              ) : null}
-              {rule.errorMessage ? (
-                <div style={{ marginBottom: 8, color: '#ff4d4f' }}>{rule.errorMessage}</div>
-              ) : null}
-              <NewAndOr
-                data={rule.unauthorizedCondition || ''}
-                epNo={epNo}
-                configNo={rule.configNo}
-                configVersion=""
-                configType="BIZ_SCENE_CONTRACT"
-                highlightID={rule.highlightID || {}}
-                mode="view"
-              />
+                  <NewAndOr
+                    data={rule.conditionExpression}
+                    mode="exec"
+                    epNo={epNo}
+                    configNo={rule.configNo}
+                    configVersion=""
+                    configType="BIZ_SCENE_CONTRACT"
+                    highlightID={rule.highlightID}
+                    showTips={false}
+                    readOnlyDisplay
+                  />
+                </Card>
+              ))}
             </Card>
           ))}
         </Suspense>
@@ -735,7 +784,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 label: '入参校验',
                 children: renderValidationSection(
                   '入参校验',
-                  details?.riskFact?.contractValidationResults?.request,
+                  details?.contractValidationResults?.request,
                   'request'
                 ),
               },
@@ -744,7 +793,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 label: '出参校验',
                 children: renderValidationSection(
                   '出参校验',
-                  details?.riskFact?.contractValidationResults?.result,
+                  details?.contractValidationResults?.result,
                   'result'
                 ),
               },
@@ -752,16 +801,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 key: 'unauthorized',
                 label: '越权校验',
                 forceRender: true,
-                children: renderUnauthorizedSection(
-                  details?.contractValidationResults?.request
-                ),
+                children: renderUnauthorizedSection(details?.contractValidationResults?.request),
               },
               {
                 key: 'attribute',
                 label: '属性校验',
                 children: renderValidationSection(
                   '属性校验',
-                  details?.riskFact?.contractValidationResults?.attribute,
+                  details?.contractValidationResults?.attribute,
                   'attribute'
                 ),
               },

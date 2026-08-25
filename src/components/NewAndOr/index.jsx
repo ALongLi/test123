@@ -42,6 +42,7 @@ export default function NewAndOr(props) {
     configType = '',
     nodeType = '',
     showTips = true,
+    readOnlyDisplay = false,
     leftOptions, // 外部传入的左值选项列表，如果存在则使用该列表作为左值下拉框数据
   } = props
   const isShowTip = getCookie('rsk-nse-andor')
@@ -284,6 +285,7 @@ export default function NewAndOr(props) {
           configType={configType}
           masterFlowNo={masterFlowNo}
           leftOptions={leftOptions}
+          readOnlyDisplay={readOnlyDisplay}
         />
       )
     })
@@ -512,6 +514,7 @@ export default function NewAndOr(props) {
                           style={{ width: '120px' }}
                           defaultValue={item.alias}
                           placeholder="请输入描述"
+                          disabled={readOnlyDisplay}
                           onChange={(e) => {
                             const newdata = cloneDeep(conditData)
                             newdata.conditions[index]['alias'] = e.target.value

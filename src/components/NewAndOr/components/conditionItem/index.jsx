@@ -62,6 +62,7 @@ function Index(props) {
     epNo,
     configType,
     leftOptions, // 外部传入的左值选项
+    readOnlyDisplay = false,
   } = props
 
   // 执行结果高亮：加粗边框，便于色弱识别
@@ -366,7 +367,8 @@ function Index(props) {
               options={leftOptions}
               placeholder={leftTitle()}
               optionFilterProp="label"
-              allowClear
+              allowClear={!readOnlyDisplay}
+              disabled={readOnlyDisplay}
               onChange={(val, option) => {
                 // 选择后更新左值，同时清除ruleType（因为这里不是规则/特征），并保留code以便后续处理
                 edit({ ...option, code: val, ruleType: '' }, 'leftValue', groupIndex, index)
@@ -385,6 +387,7 @@ function Index(props) {
               epNo={epNo}
               configType={configType}
               onlyQueryAttribute={configType == 'mergeData' ? true : false}
+              disabled={readOnlyDisplay}
               onChange={(treeValue, itemNode) => {
                 edit(itemNode, 'leftValue', groupIndex, index)
               }}
@@ -398,6 +401,7 @@ function Index(props) {
         value={value.operator}
         options={operFilter}
         placeholder="请选择表达式"
+        disabled={readOnlyDisplay}
         onChange={(operatorValue, label) => {
           edit(operatorValue, 'operator', groupIndex, index)
         }}
@@ -420,6 +424,7 @@ function Index(props) {
             value={value.rightValue}
             placeholder="请输入右值"
             autoSize={{ minRows: 1, maxRows: 4 }}
+            readOnly={readOnlyDisplay}
             onChange={(e) => {
               edit(e.target.value, 'rightValue', groupIndex, index)
             }}
@@ -466,7 +471,12 @@ function Index(props) {
       )}
       {value.runtimeValue != undefined && (
         <Tooltip placement="top" title={value.runtimeValue}>
-          <Input className="ml10" style={{ width: '100px' }} value={value.runtimeValue} />
+          <Input
+            className="ml10"
+            style={{ width: '100px' }}
+            value={value.runtimeValue}
+            readOnly={readOnlyDisplay}
+          />
         </Tooltip>
       )}
     </div>
