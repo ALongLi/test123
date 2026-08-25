@@ -1,4 +1,4 @@
-import { Modal, message } from 'antd'
+import { Modal } from 'antd'
 import { cloneDeep } from 'lodash-es'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import { parseGraph, parseRuleTree, testGraph, testRuleTree } from '@/services/flow'
@@ -136,14 +136,12 @@ export function createIndicatorRuleTestHandlers({
   const handleParseIndicatorRuleParams = async () => {
     try {
       const parseApi = isLegacyGraph ? parseGraph : parseRuleTree
-      const { body, code, message: msg } = await parseApi(buildParsePayload())
+      const { body, code } = await parseApi(buildParsePayload())
       if (code !== '0') {
-        message.warning(msg || '解析规则参数失败')
         return []
       }
       return body?.paramDtoList || []
     } catch (error) {
-      message.warning(error?.message || '解析规则参数失败')
       return []
     }
   }

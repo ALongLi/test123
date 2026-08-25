@@ -379,9 +379,11 @@ function DetailsView(props) {
         title="配置信息"
         extra={
           <Space>
-            <Button type="primary" onClick={() => setIndicatorTestVisible(true)}>
-              测试
-            </Button>
+            {graphVersion == 2 && (
+              <Button type="primary" onClick={() => setIndicatorTestVisible(true)}>
+                测试
+              </Button>
+            )}
             {graphVersion == 1 && <FlowDescView type={FLOW_TYPE.DECISION_METRICS} />}
           </Space>
         }>

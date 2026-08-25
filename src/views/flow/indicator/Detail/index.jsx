@@ -986,9 +986,11 @@ function Detail(props) {
           title="配置信息"
           extra={
             <Space>
-              <Button type="primary" onClick={() => setIndicatorTestVisible(true)}>
-                测试
-              </Button>
+              {graphVersion == 2 && (
+                <Button type="primary" onClick={() => setIndicatorTestVisible(true)}>
+                  测试
+                </Button>
+              )}
 
             {graphVersion == 1 && (
               <>
