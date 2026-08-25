@@ -116,3 +116,13 @@ export async function autoMarkFieldsPendingOffline(param) {
     param,
   })
 }
+
+/** 契约数据生成 */
+export async function generateContractData(param) {
+  return post({
+    url: 'bizSceneContract/generateValidation',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
