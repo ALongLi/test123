@@ -1117,6 +1117,7 @@ function Detail(props) {
         onParseParams={handleParseIndicatorRuleParams}
         getRuleConfig={getIndicatorRuleConfig}
         onTest={handleIndicatorRuleTest}
+        operResult={operResult}
       />
 
       <Drawer

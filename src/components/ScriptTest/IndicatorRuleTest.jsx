@@ -36,6 +36,7 @@ export default function IndicatorRuleTest({
   onTest,
   getRuleConfig,
   ruleConfig,
+  operResult,
   width = '1200px',
 }) {
   const normalizedInputParams = useMemo(() => normalizeParamDtoList(inputParams), [inputParams])
@@ -260,12 +261,15 @@ export default function IndicatorRuleTest({
             key={debugData?.id}
             mode="view"
             level={1}
+            operResult={operResult}
             attrList={[]}
             attrResult={{}}
             assignList={[]}
             indicatorList={inputParams}
             masterDecisionFlowNo={debugData?.ruleConfig?.masterDecisionFlowNo}
             hilightNodes={debugData?.traceLog?.hilightNodes || []}
+            highlightID={debugData?.traceLog?.highlightID || {}}
+            nodeConditionMap={debugData?.traceLog?.nodeConditionMap || {}}
           />
         </ProForm>
       </Modal>

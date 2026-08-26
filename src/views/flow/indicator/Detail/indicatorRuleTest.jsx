@@ -80,12 +80,19 @@ export const buildRuleTreeRequestBase = ({ getIndicatorRuleConfig, masterDecisio
   }
 }
 
+const isDecisionNode = (item) =>
+  item?.nodeType === 'decisionNode' || item?.realNodeType === 'routeNode'
+
+/** 从 flowResult 提取执行路径高亮节点 & decisionNode 条件执行结果（对齐 NewAndOr highlightID） */
 export const buildTraceLogFromFlowResult = (flowResult) => {
   if (!flowResult) {
     return null
   }
   const nodeResults = flowResult.nodeResults || {}
   const hilightNodes = new Set()
+  const highlightID = {}
+  const nodeConditionMap = {}
+
   Object.entries(nodeResults).forEach(([key, item]) => {
     if (key) {
       hilightNodes.add(key)
@@ -93,14 +100,24 @@ export const buildTraceLogFromFlowResult = (flowResult) => {
     if (item?.nodeId) {
       hilightNodes.add(item.nodeId)
     }
-    const conditionResults = item?.conditionResult?.conditionResults
+    const conditionResult = item?.conditionResult
+    const conditionResults = conditionResult?.conditionResults
     if (conditionResults) {
       Object.keys(conditionResults).forEach((id) => hilightNodes.add(id))
+      if (isDecisionNode(item)) {
+        Object.assign(highlightID, conditionResults)
+        const mapKey = item.nodeId || key
+        if (mapKey) {
+          nodeConditionMap[mapKey] = conditionResult
+        }
+      }
     }
   })
   return {
     ...flowResult,
     hilightNodes: Array.from(hilightNodes),
+    highlightID,
+    nodeConditionMap,
   }
 }
 

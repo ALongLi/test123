@@ -200,6 +200,7 @@ function AndOrConfig({
   operResult: initoperResult,
   attrResult: initAttrResult,
   mode,
+  highlightID = {},
   ...props
 }) {
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -498,9 +499,27 @@ function AndOrConfig({
                   >
                     {(f, index, action, count) => {
                       // console.log(f, index, action, count)
-                      const { _diffType } = action?.getCurrentRowData()
+                      const rowData = action?.getCurrentRowData() || {}
+                      const { _diffType, id } = rowData
+                      const execResult = highlightID?.[id]
+                      let execStyle = {}
+                      if (execResult === true) {
+                        execStyle = {
+                          border: '1px solid #09aa00',
+                          borderRadius: 4,
+                          padding: '8px 8px 0',
+                          marginBottom: 8,
+                        }
+                      } else if (execResult === false) {
+                        execStyle = {
+                          border: '1px solid #cf1322',
+                          borderRadius: 4,
+                          padding: '8px 8px 0',
+                          marginBottom: 8,
+                        }
+                      }
                       return (
-                        <div>
+                        <div style={execStyle}>
                           <div className={'mb-[10px] flex  diffcolor_' + _diffType}>
                             <div className="calculate__con_leftselect">
                               <ProForm.Item

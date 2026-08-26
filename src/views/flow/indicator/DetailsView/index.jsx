@@ -625,6 +625,7 @@ function DetailsView(props) {
         onParseParams={handleParseIndicatorRuleParams}
         getRuleConfig={getIndicatorRuleConfig}
         onTest={handleIndicatorRuleTest}
+        operResult={operResult}
       />
 
       <div className={styles.fmDetails_footer}>
