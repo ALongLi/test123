@@ -1,7 +1,8 @@
 import React from 'react'
 import { Form, InputNumber, Radio } from 'antd'
+import AttrFeatureSelect from './AttrFeatureSelect'
 
-const IvrStrategy = ({ recordKey, disabled, value }) => {
+const IvrStrategy = ({ recordKey, attrFeature, disabled, value }) => {
   const formItemLayout = {
     labelCol: { span: 10, style: { textAlign: 'center' } },
     wrapperCol: { span: 14 },
@@ -82,6 +83,29 @@ const IvrStrategy = ({ recordKey, disabled, value }) => {
           value={disabled ? value?.retryInterval : undefined}
           disabled={disabled}
         />
+      </Form.Item>
+
+      <Form.Item
+        {...formItemLayout}
+        label="外呼开始时间"
+        name={!disabled ? [recordKey, 'planDialTime'] : undefined}
+        style={{ marginBottom: 0 }}
+      >
+        {disabled ? (
+          <AttrFeatureSelect
+            attrFeature={attrFeature}
+            dropdownMatchSelectWidth={false}
+            dropdownStyle={{ minWidth: 280, maxWidth: 800 }}
+            value={value?.planDialTime}
+            disabled
+          />
+        ) : (
+          <AttrFeatureSelect
+            attrFeature={attrFeature}
+            dropdownMatchSelectWidth={false}
+            dropdownStyle={{ minWidth: 280, maxWidth: 800 }}
+          />
+        )}
       </Form.Item>
     </div>
   )

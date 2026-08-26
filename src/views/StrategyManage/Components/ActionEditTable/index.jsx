@@ -2028,10 +2028,16 @@ const columnsRiskLabelWidetable = [
       title: '外呼策略',
       dataIndex: 'retryStrategy',
       width: 300,
-      renderFormItem: (_, { recordKey }) => <IvrStrategy recordKey={recordKey} />,
+      renderFormItem: (_, { recordKey }) => (
+        <IvrStrategy
+          recordKey={recordKey}
+          attrFeature={state.attrFeature}
+        />
+      ),
       render: (_, record) => (
         <IvrStrategy
           recordKey=""
+          attrFeature={state.attrFeature}
           disabled={true}
           value={record}
         />
