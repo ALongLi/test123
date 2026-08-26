@@ -83,6 +83,62 @@ export const buildRuleTreeRequestBase = ({ getIndicatorRuleConfig, masterDecisio
 const isDecisionNode = (item) =>
   item?.nodeType === 'decisionNode' || item?.realNodeType === 'routeNode'
 
+const getLeftValueKeys = (leftValue = '') => {
+  const keys = [leftValue]
+  if (leftValue.indexOf('-') > -1) {
+    keys.push(leftValue.split('-').slice(1).join('-'))
+  }
+  return keys.filter(Boolean)
+}
+
+/**
+ * 用 testRuleTree 返回的 inputs 回填条件 runtimeValue（快照值）
+ * inputs 形如 { "attr-order_type": "", "feature-tezheng34": "xxx" }
+ */
+export const fillRuntimeValueByInputs = (ruleNode = [], inputs = {}, highlightID) => {
+  const inputMap = inputs && typeof inputs === 'object' ? inputs : {}
+  const onlyExecuted = highlightID && Object.keys(highlightID).length > 0
+  const cloned = cloneDeep(ruleNode)
+
+  const resolveSnapshot = (leftValue) => {
+    const candidates = getLeftValueKeys(leftValue)
+    for (const key of candidates) {
+      if (Object.prototype.hasOwnProperty.call(inputMap, key)) {
+        return { found: true, value: inputMap[key] }
+      }
+    }
+    const matchedKey = Object.keys(inputMap).find((k) => {
+      const kBare = k.indexOf('-') > -1 ? k.split('-').slice(1).join('-') : k
+      return candidates.includes(k) || candidates.includes(kBare)
+    })
+    if (matchedKey !== undefined) {
+      return { found: true, value: inputMap[matchedKey] }
+    }
+    return { found: false }
+  }
+
+  const walk = (nodes) => {
+    nodes?.forEach((node) => {
+      node?.expressionJson?.conditions?.forEach((group) => {
+        group?.conditions?.forEach((cond) => {
+          if (!cond) return
+          if (onlyExecuted && highlightID[cond.id] === undefined) return
+          const snapshot = resolveSnapshot(cond.leftValue)
+          if (snapshot.found) {
+            cond.runtimeValue = snapshot.value
+          }
+        })
+      })
+      if (node?.ruleNode?.length) {
+        walk(node.ruleNode)
+      }
+    })
+  }
+
+  walk(cloned)
+  return cloned
+}
+
 /** 从 flowResult 提取执行路径高亮节点 & decisionNode 条件执行结果（对齐 NewAndOr highlightID） */
 export const buildTraceLogFromFlowResult = (flowResult) => {
   if (!flowResult) {
@@ -178,16 +234,25 @@ export function createIndicatorRuleTestHandlers({
         })
         return dataSource
       }
-      return dataSource.map((item, index) => ({
-        ...item,
-        result: body[index]?.resultVal ?? '',
-        traceLog: buildTraceLogFromFlowResult(body[index]?.flowResult),
-        ruleConfig: {
-          ...ruleConfig,
-          ruleNode: displayRuleNode,
-          masterDecisionFlowNo,
-        },
-      }))
+      return dataSource.map((item, index) => {
+        const traceLog = buildTraceLogFromFlowResult(body[index]?.flowResult)
+        const inputs = body[index]?.inputs || {}
+        return {
+          ...item,
+          result: body[index]?.resultVal ?? '',
+          traceLog,
+          inputs,
+          ruleConfig: {
+            ...ruleConfig,
+            ruleNode: fillRuntimeValueByInputs(
+              displayRuleNode,
+              inputs,
+              traceLog?.highlightID
+            ),
+            masterDecisionFlowNo,
+          },
+        }
+      })
     } catch (error) {
       Modal.error({
         width: '50%',

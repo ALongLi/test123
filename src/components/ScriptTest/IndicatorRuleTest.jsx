@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button, Input, message, Modal, Radio, Space, Table } from 'antd'
 import ProForm from '@ant-design/pro-form'
 import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
+import { fillRuntimeValueByInputs } from '@/views/flow/indicator/Detail/indicatorRuleTest'
 import { cloneDeep } from '@/components/ScriptTest/ScriptTest'
 import './IndicatorRuleTest.scss'
 
@@ -100,9 +101,17 @@ export default function IndicatorRuleTest({
   }
 
   const openExecutionPath = (record) => {
+    const baseConfig = cloneDeep(record.ruleConfig || getRuleConfig?.() || ruleConfig || {})
+    if (record.inputs && Object.keys(record.inputs).length > 0) {
+      baseConfig.ruleNode = fillRuntimeValueByInputs(
+        baseConfig.ruleNode,
+        record.inputs,
+        record.traceLog?.highlightID
+      )
+    }
     setDebugData({
       ...record,
-      ruleConfig: record.ruleConfig || getRuleConfig?.() || ruleConfig || {},
+      ruleConfig: baseConfig,
     })
   }
 

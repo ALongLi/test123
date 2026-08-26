@@ -62,6 +62,18 @@
   padding: 8px 0 16px;
 }
 
+.bloodLineHighlightTitle {
+  color: inherit;
+  font-weight: 600;
+}
+
+.bloodLineHighlightNode {
+  :global(.ant-tree-node-content-wrapper) {
+    background: #ffff00;
+    border-radius: 2px;
+  }
+}
+
 .bloodLineTable {
   :global(.ant-pro-card-body) {
     padding-inline: 0;

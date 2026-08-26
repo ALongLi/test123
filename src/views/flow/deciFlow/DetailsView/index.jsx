@@ -60,26 +60,33 @@ const formatBloodLineTreeData = (nodes = [], path = '0') =>
     const name = item.title || item.data?.name || '-'
     const key = item.id || `${path}-${index}`
     const children = formatBloodLineTreeData(item.children || [], key)
+    const containsLeaf = !!item.containsLeaf
     return {
       key,
       name,
       data: item.data,
+      containsLeaf,
       isLeaf: item.isLeaf ?? children.length === 0,
+      className: containsLeaf ? styles.bloodLineHighlightNode : undefined,
       children: children.length ? children : undefined,
     }
   })
 
 const renderBloodLineTitle = (node) => {
   const tip = renderBloodLineTooltip(node.data)
-  const link = getBloodLineNodeLink(node.data)
+  const link = node.data?.link || getBloodLineNodeLink(node.data)
   const nameNode = link ? (
     <a href={link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
       {node.name}
     </a>
   ) : (
-    node.name
+    <span>{node.name}</span>
   )
-  return tip ? <Tooltip title={tip}>{nameNode}</Tooltip> : nameNode
+  const titleContent = tip ? <Tooltip title={tip}>{nameNode}</Tooltip> : nameNode
+  if (node.containsLeaf) {
+    return <span className={styles.bloodLineHighlightTitle}>{titleContent}</span>
+  }
+  return titleContent
 }
 
 function DetailsView(props) {
