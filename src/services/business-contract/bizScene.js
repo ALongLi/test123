@@ -101,6 +101,16 @@ export async function generateSql(param) {
   })
 }
 
+/** 未匹配明细SQL生成预览 */
+export async function generateMatchDetailSql(param) {
+  return post({
+    url: 'bizSceneContract/generateMatchDetailSql',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+
 /** 关联字段采样 */
 export async function relatedSample(param) {
   return post({

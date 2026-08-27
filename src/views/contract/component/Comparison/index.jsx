@@ -8,6 +8,7 @@ import {
   decisionConsistencyEnum,
   getHiveTable,
   generateSql,
+  generateMatchDetailSql,
   relatedSample,
 } from '@/services/business-contract/bizScene'
 
@@ -68,6 +69,35 @@ const SPECIFIED_FIELD_TYPE_OPTIONS = {
     ]
 }
 
+/** SQL 预览类型：一致率 SQL / 未匹配明细 SQL */
+const SQL_PREVIEW_TYPE = {
+    MATCH: 'match',
+    UNMATCHED: 'unmatched',
+}
+
+const SQL_PREVIEW_META = {
+    [SQL_PREVIEW_TYPE.MATCH]: {
+        title: 'SQL预览',
+        generateApi: generateSql,
+        generateButtonText: '生成初始SQL',
+        fields: {
+            diffSql: 'diffSql',
+            sourceTableSql: 'sourceTableSql',
+            targetTableSql: 'targetTableSql',
+        },
+    },
+    [SQL_PREVIEW_TYPE.UNMATCHED]: {
+        title: '预览未匹配SQL',
+        generateApi: generateMatchDetailSql,
+        generateButtonText: '生成初始SQL',
+        fields: {
+            diffSql: 'unmatchedDiffSql',
+            sourceTableSql: 'unmatchedSourceTableSql',
+            targetTableSql: 'unmatchedTargetTableSql',
+        },
+    },
+}
+
 
 
 
@@ -116,6 +146,8 @@ function Comparison(props) {
     const [sqlModalOpen, setSqlModalOpen] = useState(false)
     /** 当前 SQL 预览对应的 decisionConsistencyConfigs 行下标 */
     const [sqlPreviewRowIndex, setSqlPreviewRowIndex] = useState(null)
+    /** match: 一致率 SQL；unmatched: 未匹配明细 SQL */
+    const [sqlPreviewType, setSqlPreviewType] = useState(SQL_PREVIEW_TYPE.MATCH)
     const [sqlPreview, setSqlPreview] = useState({
         code: '',
         diffSql: '',
@@ -128,6 +160,24 @@ function Comparison(props) {
     const [sampleLoadingIndex, setSampleLoadingIndex] = useState(null)
     const [sampleResult, setSampleResult] = useState({ columns: [], rows: [], executedSql: '' })
     const sampleReqSeqRef = useRef(0)
+
+    const sqlPreviewMeta = SQL_PREVIEW_META[sqlPreviewType] || SQL_PREVIEW_META[SQL_PREVIEW_TYPE.MATCH]
+
+    const openSqlPreviewModal = (index, type = SQL_PREVIEW_TYPE.MATCH) => {
+        const decisionConsistencyConfig = decisionCompareList[index] || {}
+        const fields = SQL_PREVIEW_META[type].fields
+        const nextPreview = {
+            code: '0',
+            diffSql: decisionConsistencyConfig[fields.diffSql] || '',
+            sourceTableSql: decisionConsistencyConfig[fields.sourceTableSql] || '',
+            targetTableSql: decisionConsistencyConfig[fields.targetTableSql] || '',
+        }
+        setSqlPreviewType(type)
+        setSqlPreviewRowIndex(index)
+        sqlPreviewDraftRef.current = nextPreview
+        setSqlPreview(nextPreview)
+        setSqlModalOpen(true)
+    }
 
     const handleRelatedSample = async (index) => {
         // 已有抽样进行中时不允许再点其它行，避免并发结果互相覆盖
@@ -190,6 +240,7 @@ function Comparison(props) {
     const closeSqlModal = () => {
         setSqlModalOpen(false)
         setSqlPreviewRowIndex(null)
+        setSqlPreviewType(SQL_PREVIEW_TYPE.MATCH)
     }
 
     const handleSqlModalOk = () => {
@@ -204,9 +255,10 @@ function Comparison(props) {
         }
 
         const draft = sqlPreviewDraftRef.current
-        form.setFieldValue([name, sqlPreviewRowIndex, 'diffSql'], draft.diffSql ?? '')
-        form.setFieldValue([name, sqlPreviewRowIndex, 'sourceTableSql'], draft.sourceTableSql ?? '')
-        form.setFieldValue([name, sqlPreviewRowIndex, 'targetTableSql'], draft.targetTableSql ?? '')
+        const fields = sqlPreviewMeta.fields
+        form.setFieldValue([name, sqlPreviewRowIndex, fields.diffSql], draft.diffSql ?? '')
+        form.setFieldValue([name, sqlPreviewRowIndex, fields.sourceTableSql], draft.sourceTableSql ?? '')
+        form.setFieldValue([name, sqlPreviewRowIndex, fields.targetTableSql], draft.targetTableSql ?? '')
         message.success('已写入当前行')
         closeSqlModal()
     }
@@ -287,6 +339,9 @@ function Comparison(props) {
         form.setFieldValue([name, index, 'diffSql'], '')
         form.setFieldValue([name, index, 'sourceTableSql'], '')
         form.setFieldValue([name, index, 'targetTableSql'], '')
+        form.setFieldValue([name, index, 'unmatchedDiffSql'], '')
+        form.setFieldValue([name, index, 'unmatchedSourceTableSql'], '')
+        form.setFieldValue([name, index, 'unmatchedTargetTableSql'], '')
 
         const relatedConfigs = row?.relatedConfigs
         if (relatedConfigs?.length) {
@@ -828,19 +883,9 @@ function Comparison(props) {
                                                 <Button
                                                     type="link"
                                                     style={{ padding: 0, height: 'auto' }}
-                                                    onClick={async () => {
-                                                        const decisionConsistencyConfig = decisionCompareList[index]
-                                                        const nextPreview = {
-                                                            code: '0',
-                                                            diffSql: decisionConsistencyConfig.diffSql || '',
-                                                            sourceTableSql: decisionConsistencyConfig.sourceTableSql || '',
-                                                            targetTableSql: decisionConsistencyConfig.targetTableSql || '',
-                                                        }
-                                                        setSqlPreviewRowIndex(index)
-                                                        sqlPreviewDraftRef.current = nextPreview
-                                                        setSqlPreview(nextPreview)
-                                                        setSqlModalOpen(true)
-                                                    }}>
+                                                    onClick={() =>
+                                                        openSqlPreviewModal(index, SQL_PREVIEW_TYPE.MATCH)
+                                                    }>
                                                     SQL预览
                                                 </Button>
                                                 <Button
@@ -853,6 +898,17 @@ function Comparison(props) {
                                                     }
                                                     onClick={() => handleRelatedSample(index)}>
                                                     抽样执行
+                                                </Button>
+                                                <Button
+                                                    type="link"
+                                                    style={{ padding: 0, height: 'auto' }}
+                                                    onClick={() =>
+                                                        openSqlPreviewModal(
+                                                            index,
+                                                            SQL_PREVIEW_TYPE.UNMATCHED
+                                                        )
+                                                    }>
+                                                    预览未匹配SQL
                                                 </Button>
                                                 {!readOnly ? (
                                                     <Button
@@ -890,7 +946,7 @@ function Comparison(props) {
                 )}
             </Form.List>
             <Modal
-                title="SQL预览"
+                title={sqlPreviewMeta.title}
                 open={sqlModalOpen}
                 onCancel={closeSqlModal}
                 onOk={handleSqlModalOk}
@@ -907,7 +963,7 @@ function Comparison(props) {
                         onClick={async () => {
                             const value = form.getFieldsValue()
                             const decisionConsistencyConfig = decisionCompareList[sqlPreviewRowIndex]
-                            const res = await generateSql({
+                            const res = await sqlPreviewMeta.generateApi({
                                 contractNo: value.configNo,
                                 epNo: value.epNo,
                                 decisionConsistencyConfig,
@@ -927,7 +983,7 @@ function Comparison(props) {
                             }
                         }}
                     >
-                        生成初始SQL
+                        {sqlPreviewMeta.generateButtonText}
                     </Button>
                         : null}
 
