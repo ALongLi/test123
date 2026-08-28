@@ -718,6 +718,48 @@ const Index = (props) => {
       },
     },
   ]
+  // Trip账号处置
+  const TRIP_ACCOUNT_REASON_MAP = {
+    stolen_system: '系统识别盗号',
+    infosec_low: '其他非盗号风险',
+    infosec: '黑产账号',
+    violation: '内容风险',
+  }
+  const columnsTripAccount = [
+    {
+      title: '更新方式',
+      dataIndex: 'operation',
+      width: 120,
+      render: () => <Tag>冻结</Tag>,
+    },
+    {
+      title: '处置账号信息',
+      dataIndex: 'uid',
+      render: (_, record) => {
+        const uidText = Array.isArray(record?.uid)
+          ? record.uid.map((v) => v?.columnValue ?? v).filter(Boolean).join(', ')
+          : record?.uid || '-'
+        return <div>账号UID：{uidText}</div>
+      },
+    },
+    {
+      title: '处置详情',
+      dataIndex: 'disposalDetail',
+      render: (_, record) => {
+        const contextText = Array.isArray(record?.context)
+          ? record.context.map((v) => v?.columnValue ?? v).filter(Boolean).join(', ')
+          : record?.context || '-'
+        return (
+          <div>
+            <div>处置原因：{TRIP_ACCOUNT_REASON_MAP[record?.reason] || '-'}</div>
+            <div>冻结有效期：{record?.freezeDays ? `${record.freezeDays}天` : '永久冻结'}</div>
+            <div>扩展信息：{contextText}</div>
+            <div>冻结描述：{record?.remark || '-'}</div>
+          </div>
+        )
+      },
+    },
+  ]
   return (
     <div className="action-table mt-10px">
       {dataSource?.dataSourceTP?.length > 0 && (
@@ -895,6 +937,18 @@ const Index = (props) => {
           columns={columnsWhaleGuard}
           headerTitle="鲸盾封禁解封"
           dataSource={dataSource?.dataSourceWhaleGuard}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceTripAccount?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsTripAccount}
+          headerTitle="Trip账号处置"
+          dataSource={dataSource?.dataSourceTripAccount}
           search={false}
           options={false}
           pagination={false}

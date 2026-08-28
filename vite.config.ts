@@ -96,7 +96,7 @@ function createMockPlugin(): import('vite').Plugin {
         return html.replace('</head>', script + '\n</head>')
       },
     },
-  async configureServer(server: any) {
+    async configureServer(server: any) {
       const mockDir = path.resolve(__dirname, 'mock')
       const allHandlers: any[] = []
       if (fs.existsSync(mockDir)) {
@@ -250,6 +250,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         'localhost.tenant.qa.nt.ctripcorp.com',
         'test.nse.risk.ctripcorp.com',
         'risk.sgp.ctripcorp.com',
+        'test.tenant.fat78.qa.nt.ctripcorp.com'
       ],
       // port: 8080, // 你需要定义的端口号
       // https: true,
