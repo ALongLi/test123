@@ -118,6 +118,8 @@ function DetailsView(props) {
   const { handleParseIndicatorRuleParams, handleIndicatorRuleTest } = createIndicatorRuleTestHandlers({
     graphVersion,
     masterDecisionFlowNo: details.masterDecisionFlowNo,
+    identificationTreeNo: ruleNo,
+    indicatorRuleNo,
     flowChart,
     getIndicatorRuleConfig,
     buildRuleNodeFromFlowChart,
@@ -166,9 +168,9 @@ function DetailsView(props) {
     graphData = rule.flowGraphJson
     graphData = graphData && JSON.parse(graphData)
     setIndicRule({
-      indicatorRuleNo: rule.indicatorRuleNo,
-      indicatorRuleDesc: rule.indicatorRuleDesc,
-      treeNo: details.treeNo,
+      indicatorRuleNo: rule.indicatorRuleNo || indicatorRuleNo || nodeDetail?.treeNo,
+      indicatorRuleDesc: rule.indicatorRuleDesc || nodeDetail?.flowName,
+      treeNo: details.treeNo || ruleNo,
     })
     if (graphVersion == 1) {
       const flow = new FlowChart({
@@ -194,10 +196,11 @@ function DetailsView(props) {
       debugger
       updateBusiData(flow, nodeDetail)
     } else {
-      const { flowName, ruleNode, treeNo } = nodeDetail
+      const { flowName, ruleNode, treeNo: indicatorRuleNoFromDetail } = nodeDetail
       const formatRuleNode = formatBackDomData(ruleNode || [])
-      //
       formRef.current.setFieldsValue({
+        treeNo: details.treeNo || ruleNo,
+        indicatorRuleNo: indicatorRuleNo || indicatorRuleNoFromDetail,
         ruleNode: formatRuleNode,
       })
     }
@@ -626,6 +629,8 @@ function DetailsView(props) {
         getRuleConfig={getIndicatorRuleConfig}
         onTest={handleIndicatorRuleTest}
         operResult={operResult}
+        identificationTreeNo={ruleNo}
+        indicatorRuleNo={indicatorRuleNo}
       />
 
       <div className={styles.fmDetails_footer}>

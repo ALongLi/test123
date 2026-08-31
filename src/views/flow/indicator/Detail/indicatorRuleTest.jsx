@@ -66,16 +66,36 @@ export const buildFlowGraphPayload = (flowChart) => {
   return flowParam
 }
 
-export const buildRuleTreeRequestBase = ({ getIndicatorRuleConfig, masterDecisionFlowNo }) => {
+export const INDICATOR_RULE_TREE_TYPE = 'INDICATOR_RULE'
+/** script/testHistory 接口 sceneType 枚举值 */
+export const INDICATOR_RULE_SCENE_TYPE = 'INDICATOR_RULE'
+
+export const buildRuleTreeNo = (treeNo, indicatorRuleNo) => {
+  if (treeNo && indicatorRuleNo) {
+    return `${treeNo}|${indicatorRuleNo}`
+  }
+  return indicatorRuleNo || treeNo || ''
+}
+
+export const buildRuleTreeRequestBase = ({
+  getIndicatorRuleConfig,
+  masterDecisionFlowNo,
+  identificationTreeNo,
+  indicatorRuleNo: indicatorRuleNoFromQuery,
+}) => {
   const ruleConfig = getIndicatorRuleConfig()
   if (!ruleConfig.ruleNode?.length) {
     throw new Error('请先配置指标规则')
   }
   const clonedRuleNode = cloneDeep(ruleConfig.ruleNode)
   const { rootNode } = formatDomData(clonedRuleNode)
+  const treeNo = ruleConfig.treeNo || identificationTreeNo
+  const indicatorRuleNo = ruleConfig.indicatorRuleNo || indicatorRuleNoFromQuery
   return {
     masterDecisionFlowNo,
     ruleNode: rootNode,
+    ruleTreeNo: buildRuleTreeNo(treeNo, indicatorRuleNo),
+    ruleTreeType: INDICATOR_RULE_TREE_TYPE,
     displayRuleNode: ruleConfig.ruleNode,
   }
 }
@@ -180,6 +200,8 @@ export const buildTraceLogFromFlowResult = (flowResult) => {
 export function createIndicatorRuleTestHandlers({
   graphVersion,
   masterDecisionFlowNo,
+  identificationTreeNo,
+  indicatorRuleNo,
   flowChart,
   getIndicatorRuleConfig,
   buildRuleNodeFromFlowChart,
@@ -193,7 +215,12 @@ export function createIndicatorRuleTestHandlers({
         ...buildFlowGraphPayload(flowChart),
       }
     }
-    return buildRuleTreeRequestBase({ getIndicatorRuleConfig, masterDecisionFlowNo })
+    return buildRuleTreeRequestBase({
+      getIndicatorRuleConfig,
+      masterDecisionFlowNo,
+      identificationTreeNo,
+      indicatorRuleNo,
+    })
   }
 
   const buildTestPayload = (dataSource) => ({
@@ -204,7 +231,12 @@ export function createIndicatorRuleTestHandlers({
   const getDisplayRuleNode = () =>
     isLegacyGraph
       ? buildRuleNodeFromFlowChart()
-      : buildRuleTreeRequestBase({ getIndicatorRuleConfig, masterDecisionFlowNo }).displayRuleNode
+      : buildRuleTreeRequestBase({
+          getIndicatorRuleConfig,
+          masterDecisionFlowNo,
+          identificationTreeNo,
+          indicatorRuleNo,
+        }).displayRuleNode
 
   const handleParseIndicatorRuleParams = async () => {
     try {

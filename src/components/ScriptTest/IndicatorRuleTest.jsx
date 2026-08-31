@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Button, Input, message, Modal, Radio, Space, Table } from 'antd'
+import { Button, Input, message, Modal, Popover, Radio, Space, Table } from 'antd'
 import ProForm from '@ant-design/pro-form'
 import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
-import { fillRuntimeValueByInputs } from '@/views/flow/indicator/Detail/indicatorRuleTest'
+import {
+  buildRuleTreeNo,
+  buildTraceLogFromFlowResult,
+  fillRuntimeValueByInputs,
+  INDICATOR_RULE_SCENE_TYPE,
+} from '@/views/flow/indicator/Detail/indicatorRuleTest'
 import { cloneDeep } from '@/components/ScriptTest/ScriptTest'
+import { testHis } from '@/services/script'
 import './IndicatorRuleTest.scss'
 
 const { TextArea } = Input
@@ -29,6 +35,67 @@ const normalizeParamDtoList = (inputParams = []) =>
     valueText: item.value ?? item.valueText ?? '',
   }))
 
+const buildInputsFromParams = (inputParams = []) => {
+  const inputs = {}
+  inputParams.forEach((item) => {
+    const paramName = item?.paramName || item?.name
+    if (paramName) {
+      inputs[paramName] = item?.value ?? ''
+    }
+  })
+  return inputs
+}
+
+const normalizeHistoryTraceLog = (traceLog) => {
+  if (!traceLog) {
+    return null
+  }
+  if (traceLog.hilightNodes || traceLog.highlightID) {
+    return traceLog
+  }
+  if (traceLog.nodeResults) {
+    return buildTraceLogFromFlowResult(traceLog)
+  }
+  if (typeof traceLog === 'object') {
+    const hasFlowShape = Object.values(traceLog).some(
+      (item) => item && typeof item === 'object' && (item.nodeId || item.conditionResult)
+    )
+    if (hasFlowShape) {
+      return buildTraceLogFromFlowResult({ nodeResults: traceLog })
+    }
+  }
+  return null
+}
+
+const renderHistoryInputParams = (inputParams = []) => {
+  if (!inputParams?.length) {
+    return '-'
+  }
+  if (inputParams.length < 3) {
+    return inputParams.map((item, index) => (
+      <p key={`history_param_${index}`}>
+        {item.paramName} : {String(item.value ?? '')}
+      </p>
+    ))
+  }
+  const content = inputParams.map((item, index) => (
+    <p key={`history_param_pop_${index}`}>
+      {item.paramName} : {String(item.value ?? '')}
+    </p>
+  ))
+  return (
+    <Popover content={content} title="入参">
+      <p>
+        {inputParams[0].paramName} : {String(inputParams[0].value ?? '')}
+      </p>
+      <p>
+        {inputParams[1].paramName} : {String(inputParams[1].value ?? '')}
+      </p>
+      <a>悬浮查看更多</a>
+    </Popover>
+  )
+}
+
 export default function IndicatorRuleTest({
   visible,
   setVisible,
@@ -38,6 +105,10 @@ export default function IndicatorRuleTest({
   getRuleConfig,
   ruleConfig,
   operResult,
+  identificationTreeNo,
+  indicatorRuleNo,
+  configNo,
+  sceneType = INDICATOR_RULE_SCENE_TYPE,
   width = '1200px',
 }) {
   const normalizedInputParams = useMemo(() => normalizeParamDtoList(inputParams), [inputParams])
@@ -45,6 +116,18 @@ export default function IndicatorRuleTest({
   const [testLoading, setTestLoading] = useState(false)
   const [parseLoading, setParseLoading] = useState(false)
   const [debugData, setDebugData] = useState(null)
+  const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
+
+  const resolveConfigNo = () => {
+    if (configNo) {
+      return configNo
+    }
+    const currentRuleConfig = getRuleConfig?.() || ruleConfig || {}
+    return buildRuleTreeNo(
+      identificationTreeNo || currentRuleConfig.treeNo,
+      currentRuleConfig.indicatorRuleNo || indicatorRuleNo
+    )
+  }
 
   useEffect(() => {
     if (!visible) {
@@ -102,18 +185,135 @@ export default function IndicatorRuleTest({
 
   const openExecutionPath = (record) => {
     const baseConfig = cloneDeep(record.ruleConfig || getRuleConfig?.() || ruleConfig || {})
-    if (record.inputs && Object.keys(record.inputs).length > 0) {
+    const inputs =
+      record.inputs && Object.keys(record.inputs).length > 0
+        ? record.inputs
+        : buildInputsFromParams(record.inputParams)
+    const traceLog = normalizeHistoryTraceLog(record.traceLog) || record.traceLog
+    if (inputs && Object.keys(inputs).length > 0) {
       baseConfig.ruleNode = fillRuntimeValueByInputs(
         baseConfig.ruleNode,
-        record.inputs,
-        record.traceLog?.highlightID
+        inputs,
+        traceLog?.highlightID
       )
     }
     setDebugData({
       ...record,
+      traceLog,
       ruleConfig: baseConfig,
     })
   }
+
+  const getTestHistory = async () => {
+    const currentConfigNo = resolveConfigNo()
+    if (!currentConfigNo) {
+      message.error('无规则编号，请检查')
+      return
+    }
+    const result = await testHis({ configNo: currentConfigNo, sceneType })
+    if (result.code == '0') {
+      setTestHisBody({ visible: true, data: result.body || [] })
+      return
+    }
+    message.error(result.message || '获取测试历史失败')
+  }
+
+  const cancelTestHis = () => {
+    setTestHisBody({ visible: false, data: [] })
+  }
+
+  const handleRetryFromHistory = (record) => {
+    const baseParams = dataSource[0]?.inputParams?.length
+      ? dataSource[0].inputParams
+      : normalizedInputParams
+    const nextCase = createTestCase(baseParams)
+    nextCase.testPlatform = record.testPlatform || 'SHA'
+    nextCase.inputParams = baseParams.map((item) => {
+      const historyItem = record.inputParams?.find(
+        (historyParam) => historyParam.paramName === item.paramName
+      )
+      return {
+        ...item,
+        value: historyItem?.value ?? item.value ?? '',
+      }
+    })
+    setDataSource([nextCase])
+    cancelTestHis()
+  }
+
+  const testHisColumns = [
+    {
+      title: '序号',
+      dataIndex: 'id',
+      width: 100,
+    },
+    {
+      title: '请求来源',
+      dataIndex: 'testPlatform',
+      width: 100,
+    },
+    {
+      title: '入参',
+      dataIndex: 'inputParams',
+      width: 160,
+      render: (params) => renderHistoryInputParams(params),
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'outputResult',
+      width: 180,
+      render: (val) => <TextArea rows={4} value={val} readOnly />,
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'traceLog',
+      width: 100,
+      render: (traceLog, record) =>
+        traceLog ? (
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => {
+              openExecutionPath({
+                ...record,
+                traceLog,
+                inputParams: record.inputParams,
+              })
+            }}>
+            点击查看
+          </Button>
+        ) : (
+          '-'
+        ),
+    },
+    {
+      title: '版本',
+      dataIndex: 'configVersion',
+      width: 80,
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'createAt',
+      width: 160,
+    },
+    {
+      title: '操作人',
+      dataIndex: 'createUserName',
+      width: 120,
+    },
+    {
+      title: '操作',
+      width: 80,
+      render: (_, record) => (
+        <a
+          onClick={() => {
+            handleRetryFromHistory(record)
+          }}>
+          重试
+        </a>
+      ),
+    },
+  ]
 
   const columns = [
     {
@@ -212,7 +412,16 @@ export default function IndicatorRuleTest({
       <Modal
         className="indicator-rule-test"
         width={width}
-        title="测试脚本"
+        title={
+          <div className="modalTest_header_title">
+            <div>测试脚本</div>
+            {resolveConfigNo() ? (
+              <a onClick={getTestHistory} style={{ marginRight: '16px' }}>
+                测试历史
+              </a>
+            ) : null}
+          </div>
+        }
         open={visible}
         onCancel={() => setVisible(false)}
         footer={[
@@ -281,6 +490,27 @@ export default function IndicatorRuleTest({
             nodeConditionMap={debugData?.traceLog?.nodeConditionMap || {}}
           />
         </ProForm>
+      </Modal>
+      <Modal
+        title="测试历史"
+        width="80%"
+        style={{ maxWidth: '80%' }}
+        open={testHisBody.visible}
+        onCancel={cancelTestHis}
+        zIndex={1010}
+        footer={[
+          <Button key="back" onClick={cancelTestHis}>
+            关闭
+          </Button>,
+        ]}>
+        <Table
+          bordered
+          rowKey="id"
+          columns={testHisColumns}
+          dataSource={testHisBody.data}
+          pagination={false}
+          scroll={{ x: 1200 }}
+        />
       </Modal>
     </>
   )

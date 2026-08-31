@@ -118,6 +118,8 @@ function Detail(props) {
   const { handleParseIndicatorRuleParams, handleIndicatorRuleTest } = createIndicatorRuleTestHandlers({
     graphVersion,
     masterDecisionFlowNo: details.masterDecisionFlowNo,
+    identificationTreeNo: ruleNo,
+    indicatorRuleNo,
     flowChart,
     getIndicatorRuleConfig,
     buildRuleNodeFromFlowChart,
@@ -1118,6 +1120,8 @@ function Detail(props) {
         getRuleConfig={getIndicatorRuleConfig}
         onTest={handleIndicatorRuleTest}
         operResult={operResult}
+        identificationTreeNo={ruleNo}
+        indicatorRuleNo={indicatorRuleNo}
       />
 
       <Drawer
