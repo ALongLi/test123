@@ -488,6 +488,7 @@ export default function IndicatorRuleTest({
             hilightNodes={debugData?.traceLog?.hilightNodes || []}
             highlightID={debugData?.traceLog?.highlightID || {}}
             nodeConditionMap={debugData?.traceLog?.nodeConditionMap || {}}
+            showRuntimeValue
           />
         </ProForm>
       </Modal>

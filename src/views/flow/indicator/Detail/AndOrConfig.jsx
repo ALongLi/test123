@@ -201,6 +201,7 @@ function AndOrConfig({
   attrResult: initAttrResult,
   mode,
   highlightID = {},
+  showRuntimeValue = false,
   ...props
 }) {
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -640,7 +641,7 @@ function AndOrConfig({
                               }}
                             </ProFormDependency>
 
-                            {mode == 'view' && (
+                            {mode == 'view' && showRuntimeValue && (
                               <ProFormText
                                 name="runtimeValue"
                                 disabled

@@ -91,6 +91,7 @@ export default function RuleConfig(props) {
     hilightNodes = [],
     highlightID = {},
     nodeConditionMap = {},
+    showRuntimeValue = false,
     ...rest
   } = props
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -415,6 +416,7 @@ export default function RuleConfig(props) {
                     logical={logical}
                     index={index}
                     highlightID={highlightID}
+                    showRuntimeValue={showRuntimeValue}
                   />
                 </div>
               )}

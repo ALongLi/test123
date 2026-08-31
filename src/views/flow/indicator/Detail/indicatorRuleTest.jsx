@@ -4,6 +4,21 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import { parseGraph, parseRuleTree, testGraph, testRuleTree } from '@/services/flow'
 import { formatDomData } from './transform'
 
+const renderTestFailContent = (message) => (
+  <pre
+    className="code"
+    style={{
+      whiteSpace: 'pre-wrap',
+      wordBreak: 'break-word',
+      overflowWrap: 'anywhere',
+      maxHeight: '60vh',
+      overflow: 'auto',
+      margin: 0,
+    }}>
+    {message}
+  </pre>
+)
+
 export const buildParamGroupList = (dataSource) =>
   dataSource.map(({ testPlatform, inputParams }) => ({
     testPlatform,
@@ -261,7 +276,7 @@ export function createIndicatorRuleTestHandlers({
         Modal.error({
           width: '50%',
           title: '测试失败',
-          content: <pre className="code">{msg}</pre>,
+          content: renderTestFailContent(msg),
           zIndex: 1100,
         })
         return dataSource
@@ -289,7 +304,7 @@ export function createIndicatorRuleTestHandlers({
       Modal.error({
         width: '50%',
         title: '测试失败',
-        content: <pre className="code">{error?.message || '测试失败'}</pre>,
+        content: renderTestFailContent(error?.message || '测试失败'),
         zIndex: 1100,
       })
       return dataSource
