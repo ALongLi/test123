@@ -174,7 +174,7 @@ export function testDecisionIndicatorRuleV2(param) {
 /** 解析规则树，返回指标规则依赖的参数列表 */
 export function parseRuleTree(param) {
   return post({
-    url: 'parseRuleTree',
+    url: 'flow/parseRuleTree',
     param,
     showMsg: false,
     loading: false,
@@ -194,10 +194,20 @@ export function parseGraph(param) {
 /** 测试规则树，返回每组参数的执行结果 */
 export function testRuleTree(param) {
   return post({
-    url: 'testRuleTree',
+    url: 'flow/testRuleTree',
     param,
     showMsg: false,
     loading: true,
+  })
+}
+
+/** 规则树测试历史 */
+export function testRuleTreeHistory(param) {
+  return post({
+    url: 'flow/testHistory',
+    param,
+    showMsg: false,
+    loading: false,
   })
 }
 

@@ -9,7 +9,7 @@ import {
   INDICATOR_RULE_SCENE_TYPE,
 } from '@/views/flow/indicator/Detail/indicatorRuleTest'
 import { cloneDeep } from '@/components/ScriptTest/ScriptTest'
-import { testHis } from '@/services/script'
+import { testRuleTreeHistory } from '@/services/flow'
 import './IndicatorRuleTest.scss'
 
 const { TextArea } = Input
@@ -210,7 +210,7 @@ export default function IndicatorRuleTest({
       message.error('无规则编号，请检查')
       return
     }
-    const result = await testHis({ configNo: currentConfigNo, sceneType })
+    const result = await testRuleTreeHistory({ configNo: currentConfigNo, sceneType })
     if (result.code == '0') {
       setTestHisBody({ visible: true, data: result.body || [] })
       return
