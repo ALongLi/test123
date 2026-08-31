@@ -72,6 +72,20 @@ const formatBloodLineTreeData = (nodes = [], path = '0') =>
     }
   })
 
+const collectBloodLineExpandKeys = (nodes = []) => {
+  const keys = []
+  const walk = (list) => {
+    list.forEach((node) => {
+      if (node.children?.length) {
+        keys.push(node.key)
+        walk(node.children)
+      }
+    })
+  }
+  walk(nodes)
+  return keys
+}
+
 const renderBloodLineTitle = (node) => {
   const tip = renderBloodLineTooltip(node.data)
   const link = node.data?.link || getBloodLineNodeLink(node.data)
@@ -103,6 +117,8 @@ function DetailsView(props) {
   const [bloodLineVisible, setBloodLineVisible] = useState(false) //决策流血缘关系查询弹窗显示的状态标识
   const [bloodLineForm] = Form.useForm()
   const [bloodLineTreeData, setBloodLineTreeData] = useState([])
+  const [bloodLineExpandedKeys, setBloodLineExpandedKeys] = useState([])
+  const [bloodLineTreeKey, setBloodLineTreeKey] = useState(0)
   const [bloodLineLoading, setBloodLineLoading] = useState(false)
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
@@ -395,6 +411,8 @@ function DetailsView(props) {
   const openBloodLineModal = (initialValues) => {
     bloodLineForm.resetFields()
     setBloodLineTreeData([])
+    setBloodLineExpandedKeys([])
+    setBloodLineTreeKey((key) => key + 1)
     if (initialValues) {
       bloodLineForm.setFieldsValue(initialValues)
     }
@@ -408,6 +426,7 @@ function DetailsView(props) {
     setBloodLineVisible(false)
     bloodLineForm.resetFields()
     setBloodLineTreeData([])
+    setBloodLineExpandedKeys([])
   }
 
   const onBloodLineSearch = async (values) => {
@@ -425,9 +444,13 @@ function DetailsView(props) {
       if (res?.code === '0' || res?.success) {
         const body = res.body
         const rawNodes = Array.isArray(body) ? body : body ? [body] : []
-        setBloodLineTreeData(formatBloodLineTreeData(rawNodes))
+        const nextTreeData = formatBloodLineTreeData(rawNodes)
+        setBloodLineTreeData(nextTreeData)
+        setBloodLineExpandedKeys(collectBloodLineExpandKeys(nextTreeData))
+        setBloodLineTreeKey((key) => key + 1)
       } else {
         setBloodLineTreeData([])
+        setBloodLineExpandedKeys([])
       }
     } finally {
       setBloodLineLoading(false)
@@ -580,12 +603,13 @@ function DetailsView(props) {
           <div className={styles.bloodLineTree}>
             {bloodLineTreeData.length > 0 ? (
               <Tree
-                key={bloodLineTreeData[0]?.key}
+                key={bloodLineTreeKey}
                 height={BLOOD_LINE_TREE_HEIGHT}
                 virtual
                 treeData={bloodLineTreeData}
+                expandedKeys={bloodLineExpandedKeys}
+                onExpand={setBloodLineExpandedKeys}
                 titleRender={renderBloodLineTitle}
-                defaultExpandAll
               />
             ) : (
               <Empty description="暂无血缘数据" />
