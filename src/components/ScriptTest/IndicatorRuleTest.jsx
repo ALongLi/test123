@@ -14,6 +14,10 @@ import './IndicatorRuleTest.scss'
 
 const { TextArea } = Input
 
+const TEST_MODAL_Z_INDEX = 1002
+const TEST_HISTORY_MODAL_Z_INDEX = 1010
+const EXECUTION_PATH_MODAL_Z_INDEX = 1020
+
 const createTestCase = (paramDtoList = []) => ({
   id: `${Date.now()}_${Math.random()}`,
   testPlatform: 'SHA',
@@ -423,6 +427,7 @@ export default function IndicatorRuleTest({
           </div>
         }
         open={visible}
+        zIndex={TEST_MODAL_Z_INDEX}
         onCancel={() => setVisible(false)}
         footer={[
           <Button key="cancel" onClick={() => setVisible(false)}>
@@ -467,6 +472,7 @@ export default function IndicatorRuleTest({
         width={1200}
         title="执行路径"
         open={Boolean(debugData)}
+        zIndex={EXECUTION_PATH_MODAL_Z_INDEX}
         destroyOnClose
         onCancel={() => setDebugData(null)}
         footer={[
@@ -498,7 +504,7 @@ export default function IndicatorRuleTest({
         style={{ maxWidth: '80%' }}
         open={testHisBody.visible}
         onCancel={cancelTestHis}
-        zIndex={1010}
+        zIndex={TEST_HISTORY_MODAL_Z_INDEX}
         footer={[
           <Button key="back" onClick={cancelTestHis}>
             关闭
