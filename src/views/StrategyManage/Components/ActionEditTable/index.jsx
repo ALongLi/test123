@@ -2440,7 +2440,7 @@ const Index = (props) => {
     },
     {
       title: '处置账号信息',
-      dataIndex: 'uid',
+      dataIndex: 'uidInfo',
       width: 380,
       renderFormItem: (_, { record }) => (
         <div style={{ padding: '0 24px' }}>
@@ -2510,7 +2510,6 @@ const Index = (props) => {
           <Form.Item
             label="扩展信息"
             name={[record?.id, 'context']}
-            rules={[{ required: true, message: '请选择扩展信息' }]}
             {...tripAccountItemLayout}
             style={{ marginBottom: 12 }}
           >
@@ -2519,7 +2518,6 @@ const Index = (props) => {
           <Form.Item
             label="冻结描述"
             name={[record?.id, 'remark']}
-            rules={[{ required: true, message: '请输入冻结描述' }]}
             {...tripAccountItemLayout}
             style={{ marginBottom: 0 }}
           >
