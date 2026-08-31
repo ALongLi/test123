@@ -1,6 +1,5 @@
 import MyEditor from '@/components/MyEditor'
 import NewAndOr from '@/components/NewAndOr'
-import { getNSEFetchUrl } from '@/config'
 import { jsonParse, queryFieldListAll, suggestReuseField } from '@/services/business-contract'
 import { allScene, exportSceneField, getDetail, save } from '@/services/business-contract/bizScene'
 import { generateNoPrefix, generateUUID } from '@/utils'
@@ -26,7 +25,7 @@ import {
 } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Alert, Comparison, EditTableScene, TestModal } from '@/views/contract/component'
+import { Alert, Comparison, EditTableScene, TestModal,ContractAddAiModal } from '@/views/contract/component'
 import styles from './index.module.scss'
 const { Option } = Select
 const { TextArea } = Input
@@ -200,7 +199,6 @@ const Details = (props) => {
   const [similarFieldModalVisible, setSimilarFieldModalVisible] = useState(false)
   const [similarFieldData, setSimilarFieldData] = useState([])
   const [pendingSaveParam, setPendingSaveParam] = useState(null)
-  const [isJsonImportModalOpen, setIsJsonImportModalOpen] = useState(false)
   const jsonImportAreaRef = useRef()
   const decisionCompareList = Form.useWatch('decisionCompareList', form) || []
   const unauthorizedConditionList = Form.useWatch('unauthorizedCondition', form) || []
@@ -346,6 +344,8 @@ const Details = (props) => {
     return sectionErrors
   }
 
+  const configNo = Form.useWatch('configNo', form)
+  const epNo = Form.useWatch('epNo', form)
   useEffect(() => {
     if (!details.epNo) {
       return
@@ -679,91 +679,47 @@ const Details = (props) => {
       expandIds,
     }
   }
-  const serviceUrl = getNSEFetchUrl(`bizSceneContract/importJson`)
-  const uploadProps = {
-    name: 'jsonFile',
-    action: serviceUrl,
-    withCredentials: true,
-    headers: {
-      ...window.cusReqHeads,
-    },
-    onRemove: (file) => {
-      const index = fileList.indexOf(file)
-      const newFileList = fileList.slice()
-      newFileList.splice(index, 1)
-      setFileList(newFileList)
-    },
-    beforeUpload: (file) => {
-      setFileList([...fileList, file])
-    },
-    maxCount: 1,
-    onChange(info) {
-      // const file = info.file
-      //if (file) {
-      // const reader = new FileReader()
-      // // 读取文件完成后的回调函数
-      // let res = {}
-      // reader.onload = function (e) {
-      //   const content = e.target.result
-      //   const res = JSON.parse(content)
-      //   if (!res.requestFields && !res.resultFields) {
-      //     //文件格式不正确，缺少入参和出参
-      //     message.error('文件格式不正确，缺少入参和出参')
-      //     return
-      //   }
 
-      //   const { newdata, ids, expandIds } = loopDataForimport(res.requestFields || [])
-      //   const {
-      //     newdata: outData,
-      //     ids: outIds,
-      //     expandIds: outExpandIds,
-      //   } = loopDataForimport(res.resultFields || [])
-      //   form.setFieldValue('requestFields', newdata)
-      //   form.setFieldValue('resultFields', outData)
-      //   inputTableRef.current.update(newdata, ids, expandIds)
-      //   outputTableRef.current.update(outData, outIds, outExpandIds)
-
-      // }
-      // // 读取文件为文本
-      // reader.readAsText(file)
-      //}
-
-      if (info.file.status === 'done') {
-        const res = info.file.response
-
-        if (res.code === '0' && res.success) {
-          Modal.success({
-            title: '导入成功',
-            content: <div>导入成功</div>,
-          })
-          const { newdata, ids, expandIds } = loopDataForimport(res.body?.requestFields || [])
-          const {
-            newdata: outData,
-            ids: outIds,
-            expandIds: outExpandIds,
-          } = loopDataForimport(res.body?.resultFields || [])
-          const requestFields = processInputValidators(newdata || [])
-          const resultFields = processInputValidators(outData || [])
-          form.setFieldValue('requestFields', requestFields)
-          form.setFieldValue('resultFields', resultFields)
-          inputTableRef.current.update(requestFields, ids, expandIds)
-          outputTableRef.current.update(resultFields, outIds, outExpandIds)
-        } else {
-          Modal.warning({
-            title: '导入失败',
-            content: <div>{res.message}</div>,
-            afterClose: {},
-          })
-        }
-      } else {
-        console.log('No file selected')
-      }
-    },
+  const applyImportFields = (body) => {
+    const requestFields = body?.requestFields || []
+    const resultFields = body?.resultFields || []
+    const {
+      newdata: newRequestData,
+      ids: requestIds,
+      expandIds: requestExpandIds,
+    } = loopDataForimport(requestFields)
+    const {
+      newdata: newResultData,
+      ids: resultIds,
+      expandIds: resultExpandIds,
+    } = loopDataForimport(resultFields)
+    const processedRequest = processInputValidators(newRequestData || [])
+    const processedResult = processInputValidators(newResultData || [])
+    form.setFieldsValue({
+      requestFields: processedRequest,
+      resultFields: processedResult,
+    })
+    inputTableRef.current.update(processedRequest, requestIds, requestExpandIds)
+    outputTableRef.current.update(processedResult, resultIds, resultExpandIds)
   }
+
   const exportField = async () => {
     const res = await exportSceneField(ruleNo)
   }
-
+  const [isContractAddOpen, setIsContractAddOpen] = useState(false)
+  const handleOpenContractAddModal = () => {
+    const currentConfigNo = form.getFieldValue('configNo')
+    if (!currentConfigNo?.trim()) {
+      message.warning('请先输入契约编码')
+      return
+    }
+    setIsContractAddOpen(true)
+  }
+  const handleContractImportSuccess = (body) => {
+    applyImportFields(body)
+    message.success('导入成功')
+    setIsContractAddOpen(false)
+  }
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -933,13 +889,8 @@ const Details = (props) => {
           </FormItem>
         </Card> */}
         <Card className="flex justify-right">
-          <Button
-            type="primary"
-            className="mr10"
-            onClick={() => {
-              setIsJsonImportModalOpen(true)
-            }}>
-            报文导入
+        <Button type="primary" className="mr10" onClick={handleOpenContractAddModal}>
+            契约导入
           </Button>
           <Button
             type="primary"
@@ -949,11 +900,6 @@ const Details = (props) => {
             }}>
             契约导出
           </Button>
-          <Upload {...uploadProps}>
-            <Button type="primary" icon={<UploadOutlined />}>
-              契约导入
-            </Button>
-          </Upload>
         </Card>
         <Card
           title={
@@ -1151,85 +1097,13 @@ const Details = (props) => {
         onConfirm={handleSimilarFieldConfirm}
         onCancel={handleSimilarFieldCancel}
       />
-      <Modal
-        width={'40%'}
-        title="报文导入"
-        open={isJsonImportModalOpen}
-        destroyOnClose
-        onOk={async () => {
-          const epNo = form.getFieldValue('epNo') || currentEpNo
-          if (!epNo) {
-            message.error('请先选择接入点')
-            return
-          }
-          const value = jsonImportAreaRef.current?.resizableTextArea?.textArea?.value
-          if (!value || !value.trim()) {
-            message.error('请输入JSON报文内容')
-            return
-          }
-          const res = await jsonParse({ epNo, jsonStr: value })
-          if (res.code == '0') {
-            // const requestFields = res.body?.requestFields || []
-            // const resultFields = res.body?.resultFields || []
-            // const {
-            //   newdata: newRequestData,
-            //   ids: requestIds,
-            //   expandIds: requestExpandIds,
-            // } = loopDataForimport(requestFields)
-            // const {
-            //   newdata: newResultData,
-            //   ids: resultIds,
-            //   expandIds: resultExpandIds,
-            // } = loopDataForimport(resultFields)
-            // const processedRequest = processInputValidators(newRequestData || [])
-            // const processedResult = processInputValidators(newResultData || [])
-            // debugger
-            // form.setFieldsValue({
-            //   requestFields: processedRequest,
-            //   resultFields: processedResult,
-            // })
-            // inputTableRef.current.update(processedRequest, requestIds, requestExpandIds)
-            // outputTableRef.current.update(processedResult, resultIds, resultExpandIds)
-
-            let inputData = [],
-              outputData = []
-            res.body.forEach((item) => {
-              if (item.validateType == 'REQUEST') {
-                inputData.push(item)
-              } else {
-                outputData.push(item)
-              }
-            })
-            const { newdata, ids, expandIds } = loopDataForimport(inputData)
-            const {
-              newdata: outData,
-              ids: outIds,
-              expandIds: outExpandIds,
-            } = loopDataForimport(outputData)
-            form.setFieldsValue({
-              requestFields: newdata,
-              resultFields: outData,
-            })
-            inputTableRef.current.update(newdata, ids, expandIds)
-            outputTableRef.current.update(outData, outIds, outExpandIds)
-            Modal.success({
-              title: '导入成功',
-              content: <div>导入成功</div>,
-              onOk: () => {
-                setIsJsonImportModalOpen(false)
-              },
-            })
-          }
-        }}
-        onCancel={() => {
-          setIsJsonImportModalOpen(false)
-        }}>
-        <TextArea
-          ref={jsonImportAreaRef}
-          placeholder="请输入JSON报文"
-          autoSize={{ minRows: 10, maxRows: 10 }}
-        />
-      </Modal>
+      <ContractAddAiModal
+        isContractAddOpen={isContractAddOpen}
+        setIsContractAddOpen={setIsContractAddOpen}
+        details={{ ...details, configNo, epNo, query }}
+        goto={goto}
+        onImportSuccess={handleContractImportSuccess}
+      />
     </div>
   )
 }

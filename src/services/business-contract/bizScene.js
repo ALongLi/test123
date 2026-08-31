@@ -171,3 +171,13 @@ export async function dataLogErrorDetail(param) {
     loading: false,
   })
 }
+
+/** 契约数据生成 */
+export async function generateContractData(param) {
+  return post({
+    url: 'bizSceneContract/generateValidation',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
