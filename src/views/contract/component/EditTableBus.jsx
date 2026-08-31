@@ -3,6 +3,27 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Button, Select, message, Modal, Input, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import {  save, getFieldTypeEnum, queryFieldListAgg } from '@/services/business-contract'
+import './EditTableBus.scss'
+
+const FIELD_NAME_COL_WIDTH = 200
+const FIELD_NAME_CELL_PADDING_X = 32
+const TREE_INDENT_SIZE = 20
+const TREE_INDENT_MARGIN = 10
+const TREE_EXPAND_ICON_WIDTH = 24
+
+const getTreeFieldNameStyle = (record) => {
+  const level = Number(record?.level) || 0
+  const hasChildren = Array.isArray(record?.children) && record.children.length > 0
+  const treeOffset = level * TREE_INDENT_SIZE + TREE_INDENT_MARGIN
+  const expandOffset = hasChildren ? TREE_EXPAND_ICON_WIDTH : 0
+
+  return {
+    '--field-name-col-width': `${FIELD_NAME_COL_WIDTH}px`,
+    '--field-name-cell-padding': `${FIELD_NAME_CELL_PADDING_X}px`,
+    '--field-name-tree-offset': `${treeOffset}px`,
+    '--field-name-expand-offset': `${expandOffset}px`,
+  }
+}
 
 function Index(props) {
   const {
@@ -14,21 +35,22 @@ function Index(props) {
 
   const recursion = (dataSource) => {
   const ids = []
-  const format = (list) => {
+  const format = (list, level = 0) => {
     return list?.map((item) => {
+      const node = {
+        ...item,
+        level: item.level ?? level,
+        required: item.required ? 'Y' : 'N',
+      }
       if (item?.children?.length > 0) {
         ids.push(item?.configNo)
         return {
-          ...item,
-          required: item.required ? 'Y' : 'N',
-          children: format(item.children),
+          ...node,
+          children: format(item.children, level + 1),
         }
       }
-      delete item.children
-      return {
-        ...item,
-        required: item.required ? 'Y' : 'N',
-      }
+      const { children, ...rest } = node
+      return rest
     })
   }
   const data = format(dataSource)
@@ -184,10 +206,26 @@ const [newfieldsData,ids] = recursion(fieldsData)
     {
       title: <span className="item-required">字段名称</span>,
       dataIndex: 'name',
+      width: FIELD_NAME_COL_WIDTH,
+      ellipsis: true,
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
+      },
+      render: (text, record) => {
+        if (!text) return null
+        return (
+          <span className="tree-field-name" style={getTreeFieldNameStyle(record)}>
+            <Tooltip
+              title={text}
+              overlayClassName="tree-field-name-tooltip"
+              overlayStyle={{ maxWidth: 600 }}
+              mouseEnterDelay={0.3}>
+              <span className="tree-field-name-text">{text}</span>
+            </Tooltip>
+          </span>
+        )
       },
     },
     {
@@ -583,7 +621,7 @@ const [newfieldsData,ids] = recursion(fieldsData)
   }
 
   return (
-    <div>
+    <div className="edit-table-bus">
       <div className="flex items-center ml20 mb20">
         {type === 'view' && (
           <>
@@ -652,10 +690,40 @@ const [newfieldsData,ids] = recursion(fieldsData)
         )}
       </div>
       <EditableProTable
+        className="edit-table-bus-tree"
+        rowClassName={(record) =>
+          `tree-row-level-${Number(record?.level) || 0}${
+            record?.children?.length ? ' tree-row-has-children' : ''
+          }`
+        }
         expandable={{
           defaultExpandAllRows: true,
-          indentSize: 10,
+          indentSize: TREE_INDENT_SIZE,
+          expandIconColumnIndex: 0,
           expandedRowKeys,
+          rowExpandable: (record) => Array.isArray(record?.children) && record.children.length > 0,
+          expandIcon: ({ expanded, onExpand, record }) => {
+            const hasChildren = Array.isArray(record?.children) && record.children.length > 0
+            if (!hasChildren) {
+              return null
+            }
+            return (
+              <button
+                type="button"
+                className={`ant-table-row-expand-icon ${
+                  expanded
+                    ? 'ant-table-row-expand-icon-expanded'
+                    : 'ant-table-row-expand-icon-collapsed'
+                }`}
+                aria-label={expanded ? '关闭行' : '展开行'}
+                aria-expanded={expanded}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onExpand(record, e)
+                }}
+              />
+            )
+          },
           onExpand: (expanded, record) => {
             if (expanded) {
               setExpandedRowKeys([...expandedRowKeys, record?.configNo])
@@ -663,20 +731,6 @@ const [newfieldsData,ids] = recursion(fieldsData)
               setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.configNo))
             }
           },
-          // rowExpandable:(record)=>{
-          //   return false
-          // }
-          // expandIcon:({expanded, onExpand, record})=>{
-          //   if(record.children?.length>0){
-          //     if(expanded==false){
-          //       return <PlusCircleTwoTone className='fs16 mr5 fl' onClick={(e) => onExpand(record, e)}  />
-          //     }else{
-          //       return <MinusCircleTwoTone className='fs16 mr5 fl' onClick={(e) => onExpand(record, e)} />
-          //     }
-          //   }else{
-          //     return null
-          //   }
-          // }
         }}
         bordered
         actionRef={actionRef}

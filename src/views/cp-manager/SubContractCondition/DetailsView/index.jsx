@@ -2,7 +2,7 @@
  * @Description: 子契约路由-查看页（只读，与编辑页相同结构）
  */
 import React, { useEffect, useState } from 'react'
-import { Button, Card, Col, Drawer, Form, Input, Row, Space } from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Row, Select, Space } from 'antd'
 import ProForm, { ProFormSelect } from '@ant-design/pro-form'
 import { connect } from 'react-redux'
 import FlowChart from '@/components/FlowChart'
@@ -16,6 +16,11 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import { queryList } from '@/services/business-contract/bizScene'
 import ReadonlyFieldWithActions from '@/components/ReadonlyFieldWithActions'
+
+const ROUTE_REGION_OPTIONS = [
+  { label: 'Ctrip', value: 'Ctrip' },
+  { label: 'Trip', value: 'Trip' },
+]
 
 const DetailsView = (props) => {
   const { details, goto, eventPointWrite, nodeDetail, roles } = props
@@ -224,6 +229,7 @@ const DetailsView = (props) => {
             initialValues={{
               name: currentNode.data.busiData.name,
               desc: currentNode.data.busiData.desc,
+              region: currentNode.data.busiData.region,
               condition: getRouteConditionInitial(),
               condition_condition: getRouteConditionInitial().conditions,
               condition_expr: getRouteConditionInitial().expr,
@@ -238,6 +244,23 @@ const DetailsView = (props) => {
               <Col span={12}>
                 <Form.Item name="desc" label="节点描述">
                   <Input readOnly />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="请求站点">
+                  <Space align="center">
+                    <Form.Item name="region" noStyle>
+                      <Select
+                        allowClear
+                        disabled
+                        options={ROUTE_REGION_OPTIONS}
+                        style={{ width: 200 }}
+                      />
+                    </Form.Item>
+                    <span style={{ color: '#999', fontSize: 12, whiteSpace: 'nowrap' }}>
+                      不选即全部站点
+                    </span>
+                  </Space>
                 </Form.Item>
               </Col>
             </Row>

@@ -18,6 +18,7 @@ const AsynclogDetails = lazy(() => import('./components/RunlogDetails/async'))
 const SynclogDetails = lazy(() => import('./components/RunlogDetails/sync'))
 const DataAssistant = lazy(() => import('./components/DataAssistant'))
 const EventSplit = lazy(() => import('./components/EventSplit'))
+const NewAndOr = lazy(() => import('@/components/NewAndOr'))
 const { Paragraph } = Typography
 // const { TabPane } = Tabs
 import * as clogging from '@/utils/clogging'
@@ -60,6 +61,65 @@ function LazyTabPane({ children }) {
       {children}
     </Suspense>
   )
+}
+
+function formatRuntimeValue(value) {
+  if (value === undefined || value === null || value === '') return '-'
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value)
+    } catch {
+      return String(value)
+    }
+  }
+  return String(value)
+}
+
+function buildExecConditionExpression(conditionStr, highlightID, testParameters) {
+  if (!conditionStr) return ''
+  try {
+    const conditionObj = JSON.parse(conditionStr)
+    conditionObj.conditions?.forEach((item) => {
+      item.conditions?.forEach((item2) => {
+        const { id, leftValue } = item2
+        if (highlightID && highlightID[id] != undefined) {
+          item2.runtimeValue = formatRuntimeValue(testParameters?.[leftValue])
+        }
+      })
+    })
+    return JSON.stringify(conditionObj)
+  } catch {
+    return conditionStr
+  }
+}
+
+function hasUnauthorizedConditionContent(condition) {
+  if (condition == null || condition === '') return false
+  let conditionStr = condition
+  if (typeof condition !== 'string') {
+    try {
+      conditionStr = JSON.stringify(condition)
+    } catch {
+      return false
+    }
+  }
+  try {
+    const conditionObj = JSON.parse(conditionStr)
+    const groups = conditionObj?.conditions
+    if (!Array.isArray(groups) || groups.length === 0) return false
+    return groups.some(
+      (group) =>
+        Array.isArray(group?.conditions) &&
+        group.conditions.some((item) => item?.leftValue || item?.operator || item?.rightValue)
+    )
+  } catch {
+    return false
+  }
+}
+
+function isDisplayableUnauthorizedRule(rule) {
+  if (rule?.errorMessage) return true
+  return hasUnauthorizedConditionContent(rule?.condition)
 }
 
 export const frontSiteType = () => {
@@ -343,6 +403,126 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         ) : (
           <Empty description={`暂无${title}数据`} />
         )}
+      </Card>
+    )
+  }
+
+  const normalizeUnauthorizedResults = (raw) => {
+    if (!raw) return []
+    if (Array.isArray(raw)) return raw
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw)
+        return Array.isArray(parsed) ? parsed : []
+      } catch {
+        return []
+      }
+    }
+    return []
+  }
+
+  const normalizeConditionData = (condition) => {
+    if (condition == null || condition === '') return ''
+    if (typeof condition === 'string') return condition
+    try {
+      return JSON.stringify(condition)
+    } catch {
+      return ''
+    }
+  }
+
+  const renderUnauthorizedSection = (list) => {
+    const sectionData = Array.isArray(list) ? list : []
+    const epNo = details?.riskFact?.eventPoint
+    const rules = []
+
+    sectionData.forEach((item, idx) => {
+      const results = normalizeUnauthorizedResults(item?.unauthorizedResults)
+      results.forEach((rule, ruleIdx) => {
+        if (!isDisplayableUnauthorizedRule(rule)) return
+        const highlightID = rule?.result?.conditionResults || {}
+        const unauthorizedCondition = normalizeConditionData(rule?.condition)
+        rules.push({
+          key: `${item.scene || idx}-${ruleIdx}`,
+          scene: item.scene,
+          desc: rule?.desc,
+          conditionExpression: buildExecConditionExpression(
+            unauthorizedCondition,
+            highlightID,
+            rule?.testParameters
+          ),
+          configNo: item.configNo || rule?.configNo,
+          result: rule?.result?.finalResult,
+          highlightID,
+          errorMessage: rule?.errorMessage,
+        })
+      })
+    })
+
+    if (!rules.length) {
+      return (
+        <Card title="越权校验" variant="borderless" style={{ marginBottom: '20px' }}>
+          <Empty description="暂无越权校验数据" />
+        </Card>
+      )
+    }
+
+    const sceneMap = rules.reduce((acc, rule) => {
+      const sceneKey = rule.scene || '-'
+      if (!acc[sceneKey]) {
+        acc[sceneKey] = []
+      }
+      acc[sceneKey].push(rule)
+      return acc
+    }, {})
+
+    return (
+      <Card title="越权校验" variant="borderless" style={{ marginBottom: '20px' }}>
+        <Suspense fallback={<div style={{ padding: 16, color: '#999' }}>加载中...</div>}>
+          {Object.entries(sceneMap).map(([scene, sceneRules]) => (
+            <Card
+              key={scene}
+              title={scene}
+              size="small"
+              style={{ marginBottom: '16px' }}
+              type="inner">
+              {sceneRules.map((rule, index) => (
+                <Card
+                  key={rule.key}
+                  size="small"
+                  type="inner"
+                  style={{ marginBottom: index === sceneRules.length - 1 ? 0 : 16 }}
+                  title={
+                    <>
+                      <span>{rule.desc || `越权规则 ${index + 1}`}</span>
+                      {rule.result !== undefined && rule.result !== null ? (
+                        <Tag
+                          color={rule.result ? 'green' : 'red'}
+                          style={{ marginLeft: 8 }}>
+                          {rule.result ? '通过' : '拒绝'}
+                        </Tag>
+                      ) : null}
+                    </>
+                  }>
+                  {rule.errorMessage ? (
+                    <div style={{ marginBottom: 8, color: '#ff4d4f' }}>{rule.errorMessage}</div>
+                  ) : null}
+                  <NewAndOr
+                    data={rule.conditionExpression}
+                    mode="exec"
+                    epNo={epNo}
+                    configNo={rule.configNo}
+                    configVersion=""
+                    configType="BIZ_SCENE_CONTRACT"
+                    highlightID={rule.highlightID}
+                    showTips={false}
+                    readOnlyDisplay
+                  />
+                </Card>
+              ))}
+            </Card>
+          ))}
+        </Suspense>
       </Card>
     )
   }
@@ -634,7 +814,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 label: '入参校验',
                 children: renderValidationSection(
                   '入参校验',
-                  details?.riskFact?.contractValidationResults?.request,
+                  details?.contractValidationResults?.request,
                   'request'
                 ),
               },
@@ -643,16 +823,22 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 label: '出参校验',
                 children: renderValidationSection(
                   '出参校验',
-                  details?.riskFact?.contractValidationResults?.result,
+                  details?.contractValidationResults?.result,
                   'result'
                 ),
+              },
+              {
+                key: 'unauthorized',
+                label: '越权校验',
+                forceRender: true,
+                children: renderUnauthorizedSection(details?.contractValidationResults?.request),
               },
               {
                 key: 'attribute',
                 label: '属性校验',
                 children: renderValidationSection(
                   '属性校验',
-                  details?.riskFact?.contractValidationResults?.attribute,
+                  details?.contractValidationResults?.attribute,
                   'attribute'
                 ),
               },

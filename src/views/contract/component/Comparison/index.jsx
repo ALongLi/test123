@@ -4,7 +4,40 @@ import { MinusCircleOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/i
 import { Button, Form, Input, Select, Modal, Table, Space, message, Tabs, Tooltip } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import { generateUUID, generateNoPrefix } from '@/utils'
-import { decisionConsistencyEnum, getHiveTable, generateSql } from '@/services/business-contract/bizScene'
+import {
+  decisionConsistencyEnum,
+  getHiveTable,
+  generateSql,
+  generateMatchDetailSql,
+  relatedSample,
+} from '@/services/business-contract/bizScene'
+
+/** 抽样结果列标题：eventid → 事件ID，其余列 → 关联字段值（列名） */
+const isSampleEventIdColumn = (col) => String(col).toLowerCase() === 'eventid'
+
+const getSampleColumnTitle = (col) => {
+  const colKey = String(col)
+  if (isSampleEventIdColumn(colKey)) {
+    return '事件ID'
+  }
+  return `关联字段值（${colKey}）`
+}
+
+const renderSampleCell = (col, text) => {
+  if (text == null || text === '') return '-'
+  const value = String(text)
+  if (isSampleEventIdColumn(col)) {
+    return (
+      <a
+        href={`/event-query/detailsView?eventId=${encodeURIComponent(value)}`}
+        target="_blank"
+        rel="noreferrer">
+        {value}
+      </a>
+    )
+  }
+  return value
+}
 
 // 决策结果一致率比对 - 表格枚举
 const SITE_OPTIONS = [
@@ -34,6 +67,35 @@ const SPECIFIED_FIELD_TYPE_OPTIONS = {
     { label: 'finalresultgroupbyscene', value: 'finalresultgroupbyscene' },
     { label: 'finalresultbygroup', value: 'finalresultbygroup' }
     ]
+}
+
+/** SQL 预览类型：一致率 SQL / 未匹配明细 SQL */
+const SQL_PREVIEW_TYPE = {
+    MATCH: 'match',
+    UNMATCHED: 'unmatched',
+}
+
+const SQL_PREVIEW_META = {
+    [SQL_PREVIEW_TYPE.MATCH]: {
+        title: 'SQL预览',
+        generateApi: generateSql,
+        generateButtonText: '生成初始SQL',
+        fields: {
+            diffSql: 'diffSql',
+            sourceTableSql: 'sourceTableSql',
+            targetTableSql: 'targetTableSql',
+        },
+    },
+    [SQL_PREVIEW_TYPE.UNMATCHED]: {
+        title: '预览未匹配SQL',
+        generateApi: generateMatchDetailSql,
+        generateButtonText: '生成初始SQL',
+        fields: {
+            diffSql: 'unmatchedDiffSql',
+            sourceTableSql: 'unmatchedSourceTableSql',
+            targetTableSql: 'unmatchedTargetTableSql',
+        },
+    },
 }
 
 
@@ -74,6 +136,7 @@ function SourcePathInput({ value, onChange, style, ...rest }) {
 
 function Comparison(props) {
     const { name, mode, form } = props
+    const readOnly = mode === 'view'
     const webSite = useSelector(({ common }) => common?.webSite || { list: [] })
     const eventPointRead = useSelector(({ common }) => common?.eventPointRead)
     const decisionCompareList = Form.useWatch(name, form) || []
@@ -83,6 +146,8 @@ function Comparison(props) {
     const [sqlModalOpen, setSqlModalOpen] = useState(false)
     /** 当前 SQL 预览对应的 decisionConsistencyConfigs 行下标 */
     const [sqlPreviewRowIndex, setSqlPreviewRowIndex] = useState(null)
+    /** match: 一致率 SQL；unmatched: 未匹配明细 SQL */
+    const [sqlPreviewType, setSqlPreviewType] = useState(SQL_PREVIEW_TYPE.MATCH)
     const [sqlPreview, setSqlPreview] = useState({
         code: '',
         diffSql: '',
@@ -91,10 +156,91 @@ function Comparison(props) {
     })
     /** 与编辑器同步写入，确定时读取（含未 re-render 前的最新输入） */
     const sqlPreviewDraftRef = useRef(sqlPreview)
+    const [sampleModalOpen, setSampleModalOpen] = useState(false)
+    const [sampleLoadingIndex, setSampleLoadingIndex] = useState(null)
+    const [sampleResult, setSampleResult] = useState({ columns: [], rows: [], executedSql: '' })
+    const sampleReqSeqRef = useRef(0)
+
+    const sqlPreviewMeta = SQL_PREVIEW_META[sqlPreviewType] || SQL_PREVIEW_META[SQL_PREVIEW_TYPE.MATCH]
+
+    const openSqlPreviewModal = (index, type = SQL_PREVIEW_TYPE.MATCH) => {
+        const decisionConsistencyConfig = decisionCompareList[index] || {}
+        const fields = SQL_PREVIEW_META[type].fields
+        const nextPreview = {
+            code: '0',
+            diffSql: decisionConsistencyConfig[fields.diffSql] || '',
+            sourceTableSql: decisionConsistencyConfig[fields.sourceTableSql] || '',
+            targetTableSql: decisionConsistencyConfig[fields.targetTableSql] || '',
+        }
+        setSqlPreviewType(type)
+        setSqlPreviewRowIndex(index)
+        sqlPreviewDraftRef.current = nextPreview
+        setSqlPreview(nextPreview)
+        setSqlModalOpen(true)
+    }
+
+    const handleRelatedSample = async (index) => {
+        // 已有抽样进行中时不允许再点其它行，避免并发结果互相覆盖
+        if (sampleLoadingIndex != null) {
+            message.warning('正在抽样执行中，请稍候')
+            return
+        }
+        const value = form.getFieldsValue()
+        const decisionConsistencyConfig = decisionCompareList[index]
+        if (!decisionConsistencyConfig) {
+            message.warning('请先完善当前行配置')
+            return
+        }
+        const reqSeq = ++sampleReqSeqRef.current
+        setSampleLoadingIndex(index)
+        message.info('执行中，需等待约2分钟，请稍等')
+        try {
+            const res = await relatedSample({
+                contractNo: value.configNo,
+                epNo: value.epNo,
+                decisionConsistencyConfig,
+            })
+            // 过期请求（理论上已拦截并发，双保险）
+            if (reqSeq !== sampleReqSeqRef.current) return
+            if (res.code === '0' || res.success) {
+                const body = res.body || {}
+                let columns =
+                    body.columns?.length > 0
+                        ? [...body.columns]
+                        : Object.keys(body.rows?.[0] || {})
+                // eventid 固定第一列，其余列保持接口顺序
+                columns = [
+                    ...columns.filter((k) => isSampleEventIdColumn(k)),
+                    ...columns.filter((k) => !isSampleEventIdColumn(k)),
+                ]
+                setSampleResult({
+                    columns,
+                    rows: body.rows || [],
+                    executedSql: body.executedSql || '',
+                })
+                setSampleModalOpen(true)
+            } else {
+                message.error(res.message || '抽样执行失败')
+            }
+        } catch (err) {
+            if (reqSeq === sampleReqSeqRef.current) {
+                const isTimeout =
+                    err?.code === 'ECONNABORTED' || String(err?.message || '').includes('timeout')
+                if (isTimeout) {
+                    message.error('抽样执行超时，请稍后重试')
+                }
+            }
+        } finally {
+            if (reqSeq === sampleReqSeqRef.current) {
+                setSampleLoadingIndex(null)
+            }
+        }
+    }
 
     const closeSqlModal = () => {
         setSqlModalOpen(false)
         setSqlPreviewRowIndex(null)
+        setSqlPreviewType(SQL_PREVIEW_TYPE.MATCH)
     }
 
     const handleSqlModalOk = () => {
@@ -109,9 +255,10 @@ function Comparison(props) {
         }
 
         const draft = sqlPreviewDraftRef.current
-        form.setFieldValue([name, sqlPreviewRowIndex, 'diffSql'], draft.diffSql ?? '')
-        form.setFieldValue([name, sqlPreviewRowIndex, 'sourceTableSql'], draft.sourceTableSql ?? '')
-        form.setFieldValue([name, sqlPreviewRowIndex, 'targetTableSql'], draft.targetTableSql ?? '')
+        const fields = sqlPreviewMeta.fields
+        form.setFieldValue([name, sqlPreviewRowIndex, fields.diffSql], draft.diffSql ?? '')
+        form.setFieldValue([name, sqlPreviewRowIndex, fields.sourceTableSql], draft.sourceTableSql ?? '')
+        form.setFieldValue([name, sqlPreviewRowIndex, fields.targetTableSql], draft.targetTableSql ?? '')
         message.success('已写入当前行')
         closeSqlModal()
     }
@@ -192,6 +339,9 @@ function Comparison(props) {
         form.setFieldValue([name, index, 'diffSql'], '')
         form.setFieldValue([name, index, 'sourceTableSql'], '')
         form.setFieldValue([name, index, 'targetTableSql'], '')
+        form.setFieldValue([name, index, 'unmatchedDiffSql'], '')
+        form.setFieldValue([name, index, 'unmatchedSourceTableSql'], '')
+        form.setFieldValue([name, index, 'unmatchedTargetTableSql'], '')
 
         const relatedConfigs = row?.relatedConfigs
         if (relatedConfigs?.length) {
@@ -290,7 +440,7 @@ function Comparison(props) {
                                             rules={[{ required: true, message: '请输入规则名称' }]}
                                             style={{ marginBottom: 0 }}
                                         >
-                                            <Input placeholder="请输入规则名称" style={{ width: 150 }} />
+                                            <Input placeholder="请输入规则名称" style={{ width: 150 }} disabled={readOnly} />
                                         </Form.Item>
                                     ),
                                 },
@@ -309,6 +459,7 @@ function Comparison(props) {
                                                 allowClear
                                                 style={{ width: 150 }}
                                                 options={ORIGINAL_CP_OPTIONS}
+                                                disabled={readOnly}
                                                 onChange={(value) => {
                                                     if (!!value) {
                                                         form.setFieldValue([name, index, 'sourceRegion'], 'CTRIP')
@@ -337,7 +488,7 @@ function Comparison(props) {
                                                 placeholder="请选择"
                                                 allowClear
                                                 style={{ width: 80 }}
-                                                disabled={row.sourceChannel === 'old'}
+                                                disabled={readOnly || row.sourceChannel === 'old'}
                                                 options={webSite.list}
                                                 onChange={(value) => {
                                                     //targetRegion 跟着 sourceRegion 走
@@ -362,6 +513,7 @@ function Comparison(props) {
                                                 allowClear
                                                 style={{ width: 120 }}
                                                 options={enumList?.extractTypeEnums || []}
+                                                disabled={readOnly}
                                             />
                                         </Form.Item>
                                     ),
@@ -377,10 +529,10 @@ function Comparison(props) {
                                             // <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                                             <Space.Compact style={{ width: '100%' }}>
                                                 <Form.Item name={[index, 'sourceField']} style={{ marginBottom: 0 }}>
-                                                    <Select placeholder="请选择" allowClear style={{ width: 150 }} options={fieldOptions} />
+                                                    <Select placeholder="请选择" allowClear style={{ width: 150 }} options={fieldOptions} disabled={readOnly} />
                                                 </Form.Item>
                                                 <Form.Item name={[index, 'sourcePath']} style={{ marginBottom: 0 }}>
-                                                    <SourcePathInput />
+                                                    <SourcePathInput disabled={readOnly} />
                                                 </Form.Item>
                                             </Space.Compact>
                                             // </div>
@@ -395,7 +547,7 @@ function Comparison(props) {
                                         const row = decisionCompareList[index] || {}
                                         if (row.sourceExtractType === 'value' || row.sourceExtractType === 'enum') {
                                             return <Form.Item name={[index, 'sourceEnums']} style={{ marginBottom: 0 }}>
-                                                <Input placeholder="请输入数值/枚举值" style={{ width: 140 }} />
+                                                <Input placeholder="请输入数值/枚举值" style={{ width: 140 }} disabled={readOnly} />
                                             </Form.Item>
                                         }
                                         return null
@@ -417,6 +569,7 @@ function Comparison(props) {
                                                 allowClear
                                                 style={{ width: 130 }}
                                                 options={COMPARE_TABLE_OPTIONS}
+                                                disabled={readOnly}
                                                 onChange={(value) => {
                                                     if (!row.sourceRegion) {
                                                         message.warning('请先选择站点')
@@ -469,6 +622,7 @@ function Comparison(props) {
                                                     style={{ width: 180 }}
                                                     options={options}
                                                     showSearch
+                                                    disabled={readOnly}
                                                     onChange={async (value) => {
                                                         form.setFieldValue([name, index, 'targetField'], '')
                                                         const currentRow = form.getFieldValue([name, index]) || {}
@@ -537,6 +691,7 @@ function Comparison(props) {
                                                     allowClear
                                                     style={{ width: 120 }}
                                                     options={enumList?.compareTypeEnums || []}
+                                                    disabled={readOnly}
                                                     onChange={(value) => {
                                                         if (value == 'not_in') {
                                                             form.setFieldValue([name, index, 'targetField'], '')
@@ -575,13 +730,14 @@ function Comparison(props) {
                                                         // disabled={!tableKey}
                                                         // loading={!!loading}
                                                         options={fieldOptions}
+                                                        disabled={readOnly}
                                                     // onDropdownVisibleChange={(open) => {
                                                     //   if (open && tableKey) loadCompareFieldOptions(tableKey)
                                                     // }}
                                                     />
                                                 </Form.Item>
                                                 <Form.Item name={[index, 'targetPath']} style={{ marginBottom: 0 }}>
-                                                    <Input placeholder="请输入" style={{ width: 120 }} />
+                                                    <Input placeholder="请输入" style={{ width: 120 }} disabled={readOnly} />
                                                 </Form.Item>
                                             </Space.Compact>
                                         )
@@ -605,8 +761,9 @@ function Comparison(props) {
                                                                 {...subField}
                                                                 style={{ marginBottom: 0, flex: 1 }}
                                                             >
-                                                                <Input placeholder="请输入枚举字段" style={{ width: 200 }} />
+                                                                <Input placeholder="请输入枚举字段" style={{ width: 200 }} disabled={readOnly} />
                                                             </Form.Item>
+                                                            {!readOnly && (
                                                             <Button
                                                                 type="text"
                                                                 danger
@@ -615,10 +772,13 @@ function Comparison(props) {
                                                                 onClick={() => subRemove(subIndex)}
                                                                 disabled={subFields.length <= 1}
                                                             />
+                                                            )}
                                                         </div>
                                                     ))}
+                                                    {!readOnly && (
                                                     <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
                                                     </Button>
+                                                    )}
                                                 </div>
                                             )}
                                         </Form.List>
@@ -657,7 +817,7 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'relatedField']} style={{ marginBottom: 0 }}>
-                                                                        <Input placeholder="请输入" style={{ width: 270 }} />
+                                                                        <Input placeholder="请输入" style={{ width: 270 }} disabled={readOnly} />
                                                                     </Form.Item>
                                                                 </Space.Compact>
                                                             </Form.Item>
@@ -669,10 +829,10 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'sourceField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={sourceFieldOptions} />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} showSearch options={sourceFieldOptions} disabled={readOnly} />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'sourceValue']} style={{ marginBottom: 0 }}>
-                                                                        <Input placeholder="请输入" style={{ width: 100 }} />
+                                                                        <Input placeholder="请输入" style={{ width: 100 }} disabled={readOnly} />
                                                                     </Form.Item>
                                                                 </Space.Compact>
                                                             </Form.Item>
@@ -684,13 +844,14 @@ function Comparison(props) {
                                                             >
                                                                 <Space.Compact style={{ width: '100%' }}>
                                                                     <Form.Item name={[subField.name, 'targetField']} style={{ marginBottom: 0 }}>
-                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} showSearch />
+                                                                        <Select placeholder="请选择" allowClear style={{ width: 170 }} options={fieldOptions} showSearch disabled={readOnly} />
                                                                     </Form.Item>
                                                                     <Form.Item name={[subField.name, 'targetValue']} style={{ marginBottom: 0 }}>
-                                                                        <Input placeholder="请输入" style={{ width: 100 }} />
+                                                                        <Input placeholder="请输入" style={{ width: 100 }} disabled={readOnly} />
                                                                     </Form.Item>
                                                                 </Space.Compact>
                                                             </Form.Item>
+                                                            {!readOnly && (
                                                             <Button
                                                                 type="text"
                                                                 danger
@@ -699,10 +860,11 @@ function Comparison(props) {
                                                                 onClick={() => subRemove(subIndex)}
                                                                 disabled={relevanceFields.length <= 1}
                                                             />
+                                                            )}
                                                         </div>
                                                     ))}
                                                     {
-                                                        mode === 'view' ? null :
+                                                        readOnly ? null :
                                                             <Button type="dashed" size="small" onClick={() => subAdd()} icon={<PlusOutlined />}>
                                                             </Button>
                                                     }
@@ -713,35 +875,53 @@ function Comparison(props) {
                                 },
                                 {
                                     title: '操作',
-                                    width: 80,
+                                    width: 100,
                                     fixed: 'right',
                                     render: (_, __, index) => {
-                                        const elem = [<Button type="link" onClick={async () => {
-                                            const decisionConsistencyConfig = decisionCompareList[index]
-                                            const nextPreview = {
-                                                code: '0',
-                                                diffSql: decisionConsistencyConfig.diffSql || '',
-                                                sourceTableSql: decisionConsistencyConfig.sourceTableSql || '',
-                                                targetTableSql: decisionConsistencyConfig.targetTableSql || '',
-
-                                            }
-                                            setSqlPreviewRowIndex(index)
-                                            sqlPreviewDraftRef.current = nextPreview
-                                            setSqlPreview(nextPreview)
-                                            setSqlModalOpen(true)
-                                        }}> SQL预览</Button>]
-                                        if (mode === 'edit') {
-                                            elem.push(...[
+                                        return (
+                                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                                                 <Button
                                                     type="link"
-                                                    danger
-                                                    icon={<DeleteOutlined />}
-                                                    onClick={() => remove(index)}
-                                                >
-                                                    删除
-                                                </Button>])
-                                        }
-                                        return elem
+                                                    style={{ padding: 0, height: 'auto' }}
+                                                    onClick={() =>
+                                                        openSqlPreviewModal(index, SQL_PREVIEW_TYPE.MATCH)
+                                                    }>
+                                                    SQL预览
+                                                </Button>
+                                                <Button
+                                                    type="link"
+                                                    style={{ padding: 0, height: 'auto' }}
+                                                    loading={sampleLoadingIndex === index}
+                                                    disabled={
+                                                        sampleLoadingIndex != null &&
+                                                        sampleLoadingIndex !== index
+                                                    }
+                                                    onClick={() => handleRelatedSample(index)}>
+                                                    抽样执行
+                                                </Button>
+                                                <Button
+                                                    type="link"
+                                                    style={{ padding: 0, height: 'auto' }}
+                                                    onClick={() =>
+                                                        openSqlPreviewModal(
+                                                            index,
+                                                            SQL_PREVIEW_TYPE.UNMATCHED
+                                                        )
+                                                    }>
+                                                    预览未匹配SQL
+                                                </Button>
+                                                {!readOnly ? (
+                                                    <Button
+                                                        type="link"
+                                                        danger
+                                                        style={{ padding: 0, height: 'auto' }}
+                                                        icon={<DeleteOutlined />}
+                                                        onClick={() => remove(index)}>
+                                                        删除
+                                                    </Button>
+                                                ) : null}
+                                            </div>
+                                        )
                                     },
                                 },
                             ]}
@@ -749,7 +929,7 @@ function Comparison(props) {
                         />
                         <Form.Item style={{ marginTop: 8, display: "flex" }}>
                             {
-                                mode === 'view' ? null : <Button
+                                readOnly ? null : <Button
                                     type="primary"
                                     onClick={() => add({ ruleName: `flag${decisionCompareList.length + 1}`, targetEnums: [''], relevanceFields: [{}] })}
                                     // block
@@ -766,23 +946,24 @@ function Comparison(props) {
                 )}
             </Form.List>
             <Modal
-                title="SQL预览"
+                title={sqlPreviewMeta.title}
                 open={sqlModalOpen}
                 onCancel={closeSqlModal}
                 onOk={handleSqlModalOk}
-                okText="确定"
+                okText={readOnly ? '关闭' : '确定'}
+                cancelButtonProps={readOnly ? { style: { display: 'none' } } : undefined}
                 cancelText="取消"
                 width="70%"
                 style={{ top: 24 }}
                 destroyOnClose
                 styles={{ body: { maxHeight: 'calc(100vh - 120px)', overflow: 'auto' } }}>
                 {
-                    mode === 'edit' ? <Button
+                    !readOnly ? <Button
                         type="primary"
                         onClick={async () => {
                             const value = form.getFieldsValue()
                             const decisionConsistencyConfig = decisionCompareList[sqlPreviewRowIndex]
-                            const res = await generateSql({
+                            const res = await sqlPreviewMeta.generateApi({
                                 contractNo: value.configNo,
                                 epNo: value.epNo,
                                 decisionConsistencyConfig,
@@ -802,7 +983,7 @@ function Comparison(props) {
                             }
                         }}
                     >
-                        生成初始SQL
+                        {sqlPreviewMeta.generateButtonText}
                     </Button>
                         : null}
 
@@ -820,7 +1001,9 @@ function Comparison(props) {
                                     showHead={false}
                                     height={420}
                                     language="sql"
+                                    readOnly={readOnly}
                                     onChange={(v) => {
+                                        if (readOnly) return
                                         sqlPreviewDraftRef.current = {
                                             ...sqlPreviewDraftRef.current,
                                             diffSql: v,
@@ -842,7 +1025,9 @@ function Comparison(props) {
                                     showHead={false}
                                     height={420}
                                     language="sql"
+                                    readOnly={readOnly}
                                     onChange={(v) => {
+                                        if (readOnly) return
                                         sqlPreviewDraftRef.current = {
                                             ...sqlPreviewDraftRef.current,
                                             sourceTableSql: v,
@@ -864,7 +1049,9 @@ function Comparison(props) {
                                     showHead={false}
                                     height={420}
                                     language="sql"
+                                    readOnly={readOnly}
                                     onChange={(v) => {
+                                        if (readOnly) return
                                         sqlPreviewDraftRef.current = {
                                             ...sqlPreviewDraftRef.current,
                                             targetTableSql: v,
@@ -876,6 +1063,36 @@ function Comparison(props) {
                             ),
                         },
                     ]}
+                />
+            </Modal>
+
+            <Modal
+                title="抽样执行结果"
+                open={sampleModalOpen}
+                onCancel={() => setSampleModalOpen(false)}
+                footer={[
+                    <Button key="close" type="primary" onClick={() => setSampleModalOpen(false)}>
+                        关闭
+                    </Button>,
+                ]}
+                width={720}
+                destroyOnClose>
+                <Table
+                    size="small"
+                    rowKey={(_, idx) => String(idx)}
+                    pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                    dataSource={sampleResult.rows}
+                    locale={{ emptyText: '暂无抽样数据' }}
+                    columns={(sampleResult.columns?.length
+                        ? sampleResult.columns
+                        : ['eventid', 'rid']
+                    ).map((col) => ({
+                        title: getSampleColumnTitle(col),
+                        dataIndex: col,
+                        key: col,
+                        ellipsis: true,
+                        render: (text) => renderSampleCell(col, text),
+                    }))}
                 />
             </Modal>
 

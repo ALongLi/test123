@@ -210,16 +210,17 @@ const Details = (props) => {
   const loopDataForimport = (data) => {
     let ids = [],
       expandIds = []
-    const loopData = (data) => {
-      return data.map((item, index) => {
+    const loopData = (data, level = 0) => {
+      return data.map((item) => {
         const id = item.id || `add_${generateUUID()}` //没有ID给它生成一个
         ids.push(id)
         if (item.children?.length > 0) {
           expandIds.push(id)
-          const newChildren = loopData(item.children)
+          const newChildren = loopData(item.children, level + 1)
           return {
             ...item,
             id,
+            level: item.level ?? level,
             required: item.required ? 'Y' : 'N',
             children: newChildren,
           }
@@ -227,6 +228,7 @@ const Details = (props) => {
         return {
           ...item,
           id,
+          level: item.level ?? level,
           required: item.required ? 'Y' : 'N',
           children: null,
         }
