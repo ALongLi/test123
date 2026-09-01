@@ -17,6 +17,7 @@ const { TextArea } = Input
 const TEST_MODAL_Z_INDEX = 1002
 const TEST_HISTORY_MODAL_Z_INDEX = 1010
 const EXECUTION_PATH_MODAL_Z_INDEX = 1020
+const TEST_HISTORY_PAGE_SIZE = 10
 
 const createTestCase = (paramDtoList = []) => ({
   id: `${Date.now()}_${Math.random()}`,
@@ -121,6 +122,10 @@ export default function IndicatorRuleTest({
   const [parseLoading, setParseLoading] = useState(false)
   const [debugData, setDebugData] = useState(null)
   const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
+  const [testHisPagination, setTestHisPagination] = useState({
+    current: 1,
+    pageSize: TEST_HISTORY_PAGE_SIZE,
+  })
 
   const resolveConfigNo = () => {
     if (configNo) {
@@ -217,6 +222,7 @@ export default function IndicatorRuleTest({
     const result = await testRuleTreeHistory({ configNo: currentConfigNo, sceneType })
     if (result.code == '0') {
       setTestHisBody({ visible: true, data: result.body || [] })
+      setTestHisPagination({ current: 1, pageSize: TEST_HISTORY_PAGE_SIZE })
       return
     }
     message.error(result.message || '获取测试历史失败')
@@ -224,6 +230,7 @@ export default function IndicatorRuleTest({
 
   const cancelTestHis = () => {
     setTestHisBody({ visible: false, data: [] })
+    setTestHisPagination({ current: 1, pageSize: TEST_HISTORY_PAGE_SIZE })
   }
 
   const handleRetryFromHistory = (record) => {
@@ -289,11 +296,6 @@ export default function IndicatorRuleTest({
         ) : (
           '-'
         ),
-    },
-    {
-      title: '版本',
-      dataIndex: 'configVersion',
-      width: 80,
     },
     {
       title: '操作时间',
@@ -437,13 +439,6 @@ export default function IndicatorRuleTest({
             测试
           </Button>,
         ]}>
-        <Radio.Group
-          className="indicator-rule-test__test-type"
-          options={[{ label: '入参测试', value: 1 }]}
-          value={1}
-          optionType="button"
-          buttonStyle="solid"
-        />
         <Table
           bordered
           rowKey="id"
@@ -515,7 +510,16 @@ export default function IndicatorRuleTest({
           rowKey="id"
           columns={testHisColumns}
           dataSource={testHisBody.data}
-          pagination={false}
+          pagination={{
+            current: testHisPagination.current,
+            pageSize: testHisPagination.pageSize,
+            showSizeChanger: true,
+            pageSizeOptions: ['10', '20', '50', '100'],
+            showTotal: (total) => `共 ${total} 条`,
+            onChange: (current, pageSize) => {
+              setTestHisPagination({ current, pageSize })
+            },
+          }}
           scroll={{ x: 1200 }}
         />
       </Modal>
