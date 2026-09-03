@@ -244,6 +244,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         'localhost.qa.nt.ctripcorp.com', // 添加被拦截的域名
         'test.fws.qa.nt.ctripcorp.com',
         'test.nse.fat78.qa.nt.ctripcorp.com',
+        'test.nse.fat4058.qa.nt.ctripcorp.com',
         'risk.sgp.tripw.com',
         'localhost.nse.qa.nt.ctripcorp.com',
         'test.nse.risk.ctripcorp.com',

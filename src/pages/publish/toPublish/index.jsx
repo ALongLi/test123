@@ -287,9 +287,9 @@ class Index extends MyBasePage {
     if (releaseDesc == '') {
       errTitle.push(<div>旁路验证任务描述不能为空</div>)
     } else if (releaseDesc.length < 2) {
-      errTitle.push(<div>旁路验证任务描述小能少于2位</div>)
+      errTitle.push(<div>旁路验证任务描述不能少于2位</div>)
     } else if (releaseDesc.length > 50) {
-      errTitle.push(<div>旁路验证任务描述小能大于50位</div>)
+      errTitle.push(<div>旁路验证任务描述不能大于50位</div>)
     }
 
     if (!selectedBypPass) {
@@ -575,7 +575,11 @@ class Index extends MyBasePage {
       if (result.code == '0') {
         let { rightValue, leftValue, scenesScriptDiff } = result.body
         leftValue = leftValue || {}
-        for (let key in rightValue) {
+        // 取 left/right 字段并集，保证"只存在于 leftValue 的纯删除字段"也能展示差异
+        const allKeys = Array.from(
+          new Set([...Object.keys(leftValue), ...Object.keys(rightValue)])
+        )
+        for (let key of allKeys) {
           if (['ruleContent', 'content', 'valueScript', 'scriptBody'].includes(key)) {
             //scriptBody要走codeEdit组件
             diffList.push(
@@ -584,10 +588,14 @@ class Index extends MyBasePage {
             // break
           } else {
             let past = ''
-            let current =
-              typeof rightValue[key] == 'object'
-                ? JSON.stringify(rightValue[key], null, 4)
-                : String(rightValue[key])
+            // 删除场景下 key 不在 rightValue，current 兜底为空串，让删除差异能显示
+            let current = ''
+            if (key in rightValue) {
+              current =
+                typeof rightValue[key] == 'object'
+                  ? JSON.stringify(rightValue[key], null, 4)
+                  : String(rightValue[key])
+            }
             if (typeof leftValue[key] == 'object') {
               past = JSON.stringify(leftValue[key], null, 4)
             } else if (leftValue[key] != undefined) {

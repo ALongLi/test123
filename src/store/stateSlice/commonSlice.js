@@ -340,7 +340,8 @@ export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async 
 })
 // 获取用户信息 rsk_tenant_token 存在租户获取，不存在则白户或者管理平台获取
 export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_token) => {
-  const userData = await getUserInfo(rsk_tenant_token)
+  // chatbot 异常不应阻断用户信息写入；接口无数据时兜底为空对象
+  const userData = (await getUserInfo(rsk_tenant_token)) || {}
 
   const {
     rsk_tenant_token: rsk_token,
@@ -349,18 +350,26 @@ export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_toke
     rsk_domain_id,
   } = window.tenantAndDomain || {}
 
-  enableRskChatbot({
-    title: '决策引擎智能小助手',
-    // baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
-    isDev: window.SITE_ENV.env != 'pro',
-    headers: {
-      rsk_system_id: 'nse',
-      rsk_tenant_token: rsk_token,
-      rsk_tenant_id,
-      rsk_domain_token,
-      rsk_domain_id,
-    },
-  })
+  try {
+    enableRskChatbot({
+      title: '决策引擎智能小助手',
+      // baseUrl: 'http://localhost.nse.qa.nt.ctripcorp.com:5175',
+      isDev: window.SITE_ENV?.env != 'pro',
+      headers: {
+        rsk_system_id: 'nse',
+        rsk_tenant_token: rsk_token,
+        rsk_tenant_id,
+        rsk_domain_token,
+        rsk_domain_id,
+      },
+    })
+  } catch (e) {
+    clogging.custom({
+      type: 'error',
+      title: 'enableRskChatbot失败',
+      message: e?.message || String(e),
+    })
+  }
   return userData
 })
 // 获取站点信息
@@ -485,7 +494,10 @@ export const commonSlice = createSlice({
       state.ruleCategoryList = action.payload
     },
     [getInfo.fulfilled]: (state, action) => {
-      state.userInfo = action.payload
+      // 避免空 payload 覆盖已有 userInfo 导致门禁白屏
+      if (action.payload) {
+        state.userInfo = action.payload
+      }
     },
     [getWebSite.fulfilled]: (state, action) => {
       state.webSite = action.payload

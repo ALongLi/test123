@@ -62,17 +62,26 @@ function Index(props) {
     epNo,
     configType,
     leftOptions, // 外部传入的左值选项
+    readOnlyDisplay = false,
   } = props
 
-  //根据执行情况，给行设置个className
-  //let className = 'conditionItem_default' //默认
-  let styleBorderColor = ''
-  if (highlightID[value.id] != undefined) {
-    if (highlightID[value.id] == true) {
-      styleBorderColor = '2px solid #09aa00' //执行通过用绿色
-    } else {
-      styleBorderColor = '2px solid #e8a689' //执行错误用红色
+  // 执行结果高亮：加粗边框，便于色弱识别
+  const getExecHighlightStyle = (executed) => {
+    if (executed === true) {
+      return {
+        border: '3px solid #008736',
+        boxShadow: '0 0 0 1px rgba(0, 135, 54, 0.45)',
+      }
     }
+    return {
+      border: '3px solid #cf1322',
+      boxShadow: '0 0 0 1px rgba(207, 19, 34, 0.45)',
+    }
+  }
+
+  let execHighlightStyle = {}
+  if (highlightID[value.id] != undefined) {
+    execHighlightStyle = getExecHighlightStyle(highlightID[value.id])
   }
   /*
     判断是否大尺寸，标准尺寸诸如快速规则、深度规则，父容器整个屏幕
@@ -353,12 +362,13 @@ function Index(props) {
             // 如果有外部传入的左值选项，使用普通Select组件
             <Select
               showSearch
-              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+              style={{ width: screenSize[sceeenType].left, ...execHighlightStyle }}
               value={value.leftValue}
               options={leftOptions}
               placeholder={leftTitle()}
               optionFilterProp="label"
-              allowClear
+              allowClear={!readOnlyDisplay}
+              disabled={readOnlyDisplay}
               onChange={(val, option) => {
                 // 选择后更新左值，同时清除ruleType（因为这里不是规则/特征），并保留code以便后续处理
                 edit({ ...option, code: val, ruleType: '' }, 'leftValue', groupIndex, index)
@@ -367,7 +377,7 @@ function Index(props) {
           ) : (
             // 默认使用特征/属性树选择器
             <AttrFeatTreeSelect
-              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
+              style={{ width: screenSize[sceeenType].left, ...execHighlightStyle }}
               value={value.leftValue}
               masterDecisionFlowNo={masterFlowNo}
               //数据合并显示文案略有差异
@@ -377,6 +387,7 @@ function Index(props) {
               epNo={epNo}
               configType={configType}
               onlyQueryAttribute={configType == 'mergeData' ? true : false}
+              disabled={readOnlyDisplay}
               onChange={(treeValue, itemNode) => {
                 edit(itemNode, 'leftValue', groupIndex, index)
               }}
@@ -386,10 +397,11 @@ function Index(props) {
       </div>
       <Select
         className="ml5 mr5"
-        style={{ width: 100, border: styleBorderColor }}
+        style={{ width: 100, ...execHighlightStyle }}
         value={value.operator}
         options={operFilter}
         placeholder="请选择表达式"
+        disabled={readOnlyDisplay}
         onChange={(operatorValue, label) => {
           edit(operatorValue, 'operator', groupIndex, index)
         }}
@@ -398,12 +410,21 @@ function Index(props) {
         //为空、不为空，不展示右值
         <span className="inline-block" style={{ width: screenSize[sceeenType].right }}></span>
       ) : (
-        <Tooltip placement="top" title={value.rightValue}>
-          <Input
-            style={{ width: screenSize[sceeenType].right, border: styleBorderColor }}
-            // defaultValue={value.rightValue}
+        <Tooltip
+          placement="top"
+          overlayClassName="condition-item-right-value-tooltip"
+          title={
+            value.rightValue ? (
+              <div className="condition-item-right-value-tooltip-content">{value.rightValue}</div>
+            ) : null
+          }>
+          <Input.TextArea
+            className="condition-item-right-value"
+            style={{ width: screenSize[sceeenType].right, ...execHighlightStyle }}
             value={value.rightValue}
             placeholder="请输入右值"
+            autoSize={{ minRows: 1, maxRows: 4 }}
+            readOnly={readOnlyDisplay}
             onChange={(e) => {
               edit(e.target.value, 'rightValue', groupIndex, index)
             }}
@@ -450,7 +471,12 @@ function Index(props) {
       )}
       {value.runtimeValue != undefined && (
         <Tooltip placement="top" title={value.runtimeValue}>
-          <Input className="ml10" style={{ width: '100px' }} value={value.runtimeValue} />
+          <Input
+            className="ml10"
+            style={{ width: '100px' }}
+            value={value.runtimeValue}
+            readOnly={readOnlyDisplay}
+          />
         </Tooltip>
       )}
     </div>

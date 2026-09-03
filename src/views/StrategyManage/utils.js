@@ -550,6 +550,12 @@ export const actionsToParams = (
     })
   actionsType.includes('IVR_OUTBOUND_CALL') &&
     dataSourceIvr?.forEach((item) => {
+      const planDialTime = item.planDialTime?.columnValue
+        ? {
+            columnValue: item.planDialTime.columnValue,
+            columnValueType: item.planDialTime.columnValueType,
+          }
+        : undefined
       const subjectJson = {
         skillGroup: item.skillGroup,
         ivrFlow: item.ivrFlow,
@@ -559,6 +565,7 @@ export const actionsToParams = (
         ttlDays: item.ttlDays,
         maxRetryCount: item.maxRetryCount,
         retryInterval: item.retryInterval,
+        planDialTime,
         tts1: item.tts1,
         uui: item.uui,
         extData: item.extData,

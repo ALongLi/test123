@@ -622,6 +622,7 @@ const Index = (props) => {
       render: (_, record) => (
         <IvrStrategy
           recordKey=""
+          attrFeature={state.attrFeature}
           disabled={true}
           value={record}
         />

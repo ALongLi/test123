@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 
 import { getGraphSample } from '@/services/fact-monitor/dashboard'
-import { List, message, Modal, Table, Typography } from 'antd'
+import EventSampleModal from '@/components/EventSampleModal'
+import { message, Table } from 'antd'
 import * as echarts from 'echarts'
 // import { getFatEnv } from '@/utils/common'
 import dayjs from 'dayjs'
@@ -58,9 +59,6 @@ export default function LineChart({
   }
 
   const ctrlDownRef = useRef(false)
-  // const fatEnv = getFatEnv()
-  let oldLink = location.origin + '/event-query/detailsView?eventId='
-  // let oldLink
   var timeColumn = Array.from(Array(24), (item, index) => ({
     title: String(index).padStart(2, '0'),
     dataIndex: index,
@@ -70,11 +68,6 @@ export default function LineChart({
     },
   }))
 
-  // if (fatEnv) {
-  //   oldLink = `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/`
-  // } else {
-  //   oldLink = `http://configs.infosec.ctripcorp.com/event/`
-  // }
   const chartRef = useRef()
   const chartInstanceRef = useRef()
   const dataRef = useRef()
@@ -105,11 +98,7 @@ export default function LineChart({
     setIsModalOpen(true)
   }
 
-  const handleOk = () => {
-    setIsModalOpen(false)
-  }
-
-  const handleCancel = () => {
+  const handleCloseSampleModal = () => {
     setIsModalOpen(false)
   }
 
@@ -591,18 +580,7 @@ export default function LineChart({
           }></Table>
       )}
 
-      <Modal title="抽样" open={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
-        <List
-          header={<div>事件</div>}
-          dataSource={samplData}
-          renderItem={(item) => (
-            <List.Item>
-              <Typography.Link href={oldLink + item} target="_blank">
-                {item}
-              </Typography.Link>
-            </List.Item>
-          )}></List>
-      </Modal>
+      <EventSampleModal open={isModalOpen} samples={samplData} onClose={handleCloseSampleModal} />
     </>
   )
 }

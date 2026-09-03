@@ -42,6 +42,7 @@ export default function NewAndOr(props) {
     configType = '',
     nodeType = '',
     showTips = true,
+    readOnlyDisplay = false,
     leftOptions, // 外部传入的左值选项列表，如果存在则使用该列表作为左值下拉框数据
   } = props
   const isShowTip = getCookie('rsk-nse-andor')
@@ -284,6 +285,7 @@ export default function NewAndOr(props) {
           configType={configType}
           masterFlowNo={masterFlowNo}
           leftOptions={leftOptions}
+          readOnlyDisplay={readOnlyDisplay}
         />
       )
     })
@@ -469,8 +471,8 @@ export default function NewAndOr(props) {
           <div className="pl20 mb10 relative">
             {mode == 'exec' && (
               <>
-                <span className="c-#09aa00">绿色代表执行结果true,</span>
-                <span className="c-#ff0000">红色代表执行结果false,</span>
+                <span className="c-#008736 font-bold">绿色代表执行结果true,</span>
+                <span className="c-#cf1322 font-bold">红色代表执行结果false,</span>
                 <span className="">无颜色代表未执行到</span>
               </>
             )}
@@ -512,6 +514,7 @@ export default function NewAndOr(props) {
                           style={{ width: '120px' }}
                           defaultValue={item.alias}
                           placeholder="请输入描述"
+                          disabled={readOnlyDisplay}
                           onChange={(e) => {
                             const newdata = cloneDeep(conditData)
                             newdata.conditions[index]['alias'] = e.target.value

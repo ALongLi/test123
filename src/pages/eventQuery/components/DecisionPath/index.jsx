@@ -519,6 +519,7 @@ export default function Index(props) {
               curNode.hilightNodes,
               curNode.hilightEdgesMap
             )
+            flowObj.unHighlight()
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             nodeRef.current = {
               ...nodeRef.current,
@@ -605,6 +606,7 @@ export default function Index(props) {
               curNode.hilightNodes,
               curNode.hilightEdgesMap
             )
+            flowObj.unHighlight()
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
             if (curNode.typeCode == 'SF') {
               //找到其识别子流

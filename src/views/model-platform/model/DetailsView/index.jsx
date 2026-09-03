@@ -29,7 +29,10 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
 import UniformModal from '../Modal/UniformModal'
+import UniformRuleConfig, { getDefaultEndNode } from '@/views/model-platform/model/Details/UniformRuleConfig'
 import { FileTextOutlined, CopyTwoTone, InfoCircleOutlined } from '@ant-design/icons'
+import { getOperators } from '@/services/graph'
+import { useAsyncEffect } from 'ahooks'
 import * as clogging from '@/utils/clogging'
 
 const layout = {
@@ -50,17 +53,43 @@ const paramLayout = {
   },
 }
 
+const parseExpressionJson = (raw) => {
+  if (!raw) return ''
+  if (typeof raw === 'object') return raw
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return ''
+  }
+}
+
+const parseUniformFlowExpressionJson = (items) => {
+  if (!Array.isArray(items)) return items
+  return items.map(({ ruleNode, expressionJson, ...item }) => ({
+    ...item,
+    collapsed: true,
+    expressionJson: parseExpressionJson(expressionJson),
+    ruleNode: ruleNode ? parseUniformFlowExpressionJson(ruleNode) : [],
+  }))
+}
+
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles, modelInputValueMap = [] } = props
-  console.log("🚀 ~ DetailsView ~ details:", details)
 
   const [testModalVisible, setTestModalVisible] = useState(false)
   const [targetUniformParam, setTargetUniformParam] = useState('')
   const [targetUniformParamType, setTargetUniformParamType] = useState('')
   const [isUniformModalOpen, setUniformModalOpen] = useState(false);
+  const [uniformOperResult, setUniformOperResult] = useState()
   const formRef = useRef()
   const actionRef = useRef()
   const actionRef2 = useRef()
+  useAsyncEffect(async () => {
+    if (!uniformOperResult) {
+      const res = await getOperators()
+      setUniformOperResult(res)
+    }
+  }, [])
   const uploadProps = {
     name: 'file',
     label: '模型文件上传',
@@ -87,36 +116,24 @@ const DetailsView = (props) => {
     },
     max: 1,
   }
-  const uploadUniformProps = {
-    name: 'uniformFile',
-    title: '添加文件',
-    label: '归一化文件',
-    accept: '.json',
-    fieldProps: {
-      withCredentials: true,
-      listType: 'text',
-      onDownload: (uniformFile) => {
-        return downloadNSEFFileWithUrl(`model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFile?.name}`, uniformFile)
-      },
-      showUploadList: {
-        showDownloadIcon: true,
-        showRemoveIcon: false,
-      },
-      headers: {
-        ...window.cusReqHeads,
-      },
-    },
-    labelCol: {
-      span: 2,
-    },
-    wrapperCol: {
-      span: 8,
-    },
-    max: 1,
+  // default 块的 endNode，供入/出参「归一化」链接与映射弹窗使用
+  const getDefaultUniformFile = (detail) => {
+    const endNode = getDefaultEndNode(detail?.uniformFlow)
+    return {
+      fileId: endNode?.uniformFileId || detail?.uniformFileId || '',
+      fileName: endNode?.uniformFileName || detail?.uniformFileName || '',
+    }
   }
+  const defaultUniformFile = getDefaultUniformFile(details)
   useEffect(() => {
     ; (async () => {
-      formRef.current.setFieldsValue({ ...details })
+      const values = { ...details }
+      if (Array.isArray(details?.uniformFlow)) {
+        values.uniformFlow = parseUniformFlowExpressionJson(details.uniformFlow)
+      } else {
+        delete values.uniformFlow
+      }
+      formRef.current.setFieldsValue(values)
     })()
   }, [details?.modelName])
 
@@ -232,22 +249,13 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
-          {
-            details?.uniformFile ? <ProFormUploadButton  {...uploadUniformProps} /> : <ProFormText
-              width="md"
-              label="归一化文件"
-              disabled={true}
-              value='无'
-              readonly
-            />
-          }
-          <ProFormText
-            width="md"
-            label="归一化模板"
-            disabled={true}
-            value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
-            readonly
-          />
+          {Array.isArray(details?.uniformFlow) && details.uniformFlow.length > 0 ? (
+            <UniformRuleConfig masterFlowNo="" mode="view" operResult={uniformOperResult} initEnabled={true} />
+          ) : (
+            <ProFormText label="归一化文件" readonly>
+              <span>无</span>
+            </ProFormText>
+          )}
         </Card>
         <Card
           title="配置信息"
@@ -343,7 +351,7 @@ const DetailsView = (props) => {
                               />
                             </Col>
                             {
-                              details?.uniformFileId
+                              defaultUniformFile?.fileId
                                 ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')} >归一化</a>
                                 : null
                             }
@@ -407,7 +415,7 @@ const DetailsView = (props) => {
                               />
                             </Col>
                             {
-                              details?.uniformFileId
+                              defaultUniformFile?.fileId
                                 ? <a style={{ position: 'relative', top: '3px', left: '20px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
                                 : null
                             }
@@ -454,8 +462,8 @@ const DetailsView = (props) => {
         isUniformModalOpen={isUniformModalOpen}
         setUniformModalOpen={setUniformModalOpen}
         params={{
-          fileId: details?.uniformFileId,
-          fileName: details?.uniformFileName,
+          fileId: defaultUniformFile?.fileId,
+          fileName: defaultUniformFile?.fileName,
           name: targetUniformParam,
           type: targetUniformParamType,
         }}
