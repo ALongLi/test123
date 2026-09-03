@@ -45,13 +45,15 @@ function DetailsView({ goto, roles }) {
     '-'
 
   const getConfigColumns = () => [
-    { title: '深度规则名称', dataIndex: 'ruleNo' },
-    { title: '深度规则描述', dataIndex: 'ruleDesc' },
-    { title: '所属规则集', dataIndex: 'ruleSetNo' },
-    { title: '风险分', dataIndex: 'riskLevel' },
+    { title: '深度规则名称', dataIndex: 'ruleNo', width: 160, ellipsis: true },
+    { title: '深度规则描述', dataIndex: 'ruleDesc', width: 220, ellipsis: true },
+    { title: '所属规则集', dataIndex: 'ruleSetNo', width: 140, ellipsis: true },
+    { title: '风险分', dataIndex: 'riskLevel', width: 80 },
     {
       title: '风险码',
       dataIndex: 'decisionCodePaths',
+      width: 160,
+      ellipsis: true,
       render: (val, record) => {
         const paths = val ?? record.decisionCode
         return Array.isArray(paths)
@@ -64,6 +66,7 @@ function DetailsView({ goto, roles }) {
           {
             title: '执行类型',
             dataIndex: 'execType',
+            width: 100,
             render: (val) => EXEC_TYPE_LABEL[val] || '-',
           },
         ]
@@ -72,6 +75,7 @@ function DetailsView({ goto, roles }) {
       title: '操作',
       key: 'option',
       width: 80,
+      fixed: 'right',
       render: (_, record) => (
         <a
           href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
@@ -230,6 +234,12 @@ function DetailsView({ goto, roles }) {
                               `${record.ruleNo}-${record.execType ?? 'deep'}-${idx}`
                             }
                             size="small"
+                            scroll={{ x: 940 }}
+                            pagination={{
+                              showSizeChanger: true,
+                              pageSizeOptions: ['10', '20', '50', '100'],
+                              showTotal: (total) => `共 ${total} 条`,
+                            }}
                           />
                         </Col>
                       </Row>
