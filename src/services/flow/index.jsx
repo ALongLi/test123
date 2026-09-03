@@ -176,7 +176,7 @@ export function parseRuleTree(param) {
   return post({
     url: 'flow/parseRuleTree',
     param,
-    showMsg: 'notification',
+    showMsg: false,
     loading: false,
   })
 }
@@ -196,7 +196,7 @@ export function testRuleTree(param) {
   return post({
     url: 'flow/testRuleTree',
     param,
-    showMsg: 'notification',
+    showMsg: false,
     loading: true,
   })
 }
@@ -206,7 +206,7 @@ export function testRuleTreeHistory(param) {
   return post({
     url: 'flow/testHistory',
     param,
-    showMsg: 'notification',
+    showMsg: false,
     loading: false,
   })
 }
@@ -216,7 +216,7 @@ export function testGraph(param) {
   return post({
     url: 'testGraph',
     param,
-    showMsg: 'notification',
+    showMsg: false,
     loading: true,
   })
 }

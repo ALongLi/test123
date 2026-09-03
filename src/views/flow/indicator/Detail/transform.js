@@ -1,16 +1,5 @@
 import { generateid } from '@/components/AndOr/utility'
 import { getData } from '@/components/Graph2/util'
-import { treePrefixEnum } from '@/config/common'
-
-const stripTreeValueCode = (valueCode = '', valueType) => {
-  if (!valueCode || valueCode.indexOf('-') === -1) return valueCode
-  const prefix = treePrefixEnum[valueType]
-  if (prefix && valueCode.startsWith(`${prefix}-`)) {
-    return valueCode.slice(prefix.length + 1)
-  }
-  const matched = Object.values(treePrefixEnum).find((p) => valueCode.startsWith(`${p}-`))
-  return matched ? valueCode.slice(matched.length + 1) : valueCode
-}
 
 // 初始节点为开始节点
 
@@ -147,15 +136,6 @@ export function formatDomData(rootNode, initExprList = []) {
               rightValue = JSON.parse(rightValue)
             } catch (error) {
               break
-            }
-          }
-          if (rightValue?.inputs) {
-            rightValue = {
-              ...rightValue,
-              inputs: rightValue.inputs.map((input) => ({
-                ...input,
-                valueCode: stripTreeValueCode(input?.valueCode, input?.valueType),
-              })),
             }
           }
           item.rightValue = JSON.stringify(rightValue)
