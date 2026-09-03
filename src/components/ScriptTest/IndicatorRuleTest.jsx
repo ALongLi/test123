@@ -454,10 +454,21 @@ export default function IndicatorRuleTest({
           block
           disabled={parseLoading}
           onClick={() =>
-            setDataSource((cases) => [
-              ...cases,
-              createTestCase(cases[0]?.inputParams || normalizedInputParams),
-            ])
+            setDataSource((cases) => {
+              const baseParams = cases[0]?.inputParams?.length
+                ? cases[0].inputParams
+                : normalizedInputParams
+              return [
+                ...cases,
+                createTestCase(
+                  baseParams.map((item) => ({
+                    paramName: item.paramName || item.name || '',
+                    dataType: item.dataType,
+                    value: '',
+                  }))
+                ),
+              ]
+            })
           }>
           + 添加测试case
         </Button>
