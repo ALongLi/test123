@@ -44,7 +44,9 @@ import { useAsyncEffect } from 'ahooks'
 import { trim } from 'lodash-es'
 import './index.scss'
 import RuleConfig from './RuleConfig'
+import { IndicatorRuleTest } from '@/components/ScriptTest'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
+import { createIndicatorRuleTestHandlers } from './indicatorRuleTest'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
@@ -84,6 +86,45 @@ function Detail(props) {
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
   const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
   const [decisionName, setDecisionName] = useState([])
+  const [indicatorTestVisible, setIndicatorTestVisible] = useState(false)
+  const getIndicatorRuleConfig = () => formRef.current?.getFieldsValue?.() || form.getFieldsValue()
+
+  /** 旧版画布转 ruleNode，逻辑与配置信息里「转换新版」一致 */
+  const buildRuleNodeFromFlowChart = () => {
+    const flowData = flowChart?.getGraphData?.()
+    if (!flowData?.nodes?.length) {
+      throw new Error('请先配置指标规则')
+    }
+    const { nodes, edges } = flowData
+    const ruleNodes = []
+    const utils = {
+      assignList: [],
+      level: 0,
+    }
+    const targetEdges = edges
+      .filter((edge) => edge.source.cell === 'start')
+      .sort((a, b) => a.data.level - (b.data.level || 999))
+    graphData2domData(targetEdges, ruleNodes, nodes, edges, utils)
+    const level = maxDepth({
+      value: 'root',
+      ruleNode: ruleNodes,
+    })
+    if (level > 4) {
+      throw new Error('3层以上不支持测试，需手动改成3层及以下')
+    }
+    return ruleNodes
+  }
+
+  const { handleParseIndicatorRuleParams, handleIndicatorRuleTest } = createIndicatorRuleTestHandlers({
+    graphVersion,
+    masterDecisionFlowNo: details.masterDecisionFlowNo,
+    identificationTreeNo: ruleNo,
+    indicatorRuleNo,
+    flowChart,
+    getIndicatorRuleConfig,
+    buildRuleNodeFromFlowChart,
+  })
+
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
@@ -946,7 +987,14 @@ function Detail(props) {
         <Card
           title="配置信息"
           extra={
-            graphVersion == 1 && (
+            <Space>
+              {graphVersion == 2 && (
+                <Button type="primary" onClick={() => setIndicatorTestVisible(true)}>
+                  测试
+                </Button>
+              )}
+
+            {graphVersion == 1 && (
               <>
                 <FlowDescView
                   showSwitch={!details?.temporaryTag}
@@ -1008,7 +1056,8 @@ function Detail(props) {
                   type={FLOW_TYPE.DECISION_METRICS}
                 />
               </>
-            )
+            )}
+            </Space>
           }>
           <Row>
             <Col span={24} style={{ paddingBottom: '30px' }}>
@@ -1064,6 +1113,16 @@ function Detail(props) {
           </Space>
         </div>
       </ProForm>
+      <IndicatorRuleTest
+        visible={indicatorTestVisible}
+        setVisible={setIndicatorTestVisible}
+        onParseParams={handleParseIndicatorRuleParams}
+        getRuleConfig={getIndicatorRuleConfig}
+        onTest={handleIndicatorRuleTest}
+        operResult={operResult}
+        identificationTreeNo={ruleNo}
+        indicatorRuleNo={indicatorRuleNo}
+      />
 
       <Drawer
         title="路由节点详情"

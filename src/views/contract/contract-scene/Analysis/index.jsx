@@ -242,7 +242,7 @@ function Analysis({ goto, query = {} }) {
       icon: <WarningOutlined style={{ color: '#ff4d4f' }} />,
     },
     {
-      title: '请求规范率',
+      title: '请求不规范率',
       value: formatRate(requestComplianceRate),
       color: '#ff4d4f',
       icon: <RiseOutlined style={{ color: '#ff4d4f' }} />,

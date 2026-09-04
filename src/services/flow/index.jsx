@@ -161,6 +161,66 @@ export function identiRuleV2Save(param) {
   })
 }
 
+// 指标规则测试
+export function testDecisionIndicatorRuleV2(param) {
+  return post({
+    url: 'identificationTree/testDecisionIndicatorRuleV2',
+    param,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
+
+/** 解析规则树，返回指标规则依赖的参数列表 */
+export function parseRuleTree(param) {
+  return post({
+    url: 'flow/parseRuleTree',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+
+/** 解析流程图，返回路由节点表达式依赖的参数列表 */
+export function parseGraph(param) {
+  return post({
+    url: 'parseGraph',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+
+/** 测试规则树，返回每组参数的执行结果 */
+export function testRuleTree(param) {
+  return post({
+    url: 'flow/testRuleTree',
+    param,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
+
+/** 规则树测试历史 */
+export function testRuleTreeHistory(param) {
+  return post({
+    url: 'flow/testHistory',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+
+/** 测试流程图，返回每组参数的执行结果 */
+export function testGraph(param) {
+  return post({
+    url: 'testGraph',
+    param,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
+
 //识别树启用禁用
 export function identiEnable(param) {
   return post({

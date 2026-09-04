@@ -71,3 +71,13 @@ export async function queryBloodGraph(param) {
     showMsg: false,
   })
 }
+
+// 主决策流下的血缘路径查询
+export async function queryMasterFlowBloodLine(param) {
+  return request({
+    url: 'bloodline/queryMasterFlowBloodLine',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

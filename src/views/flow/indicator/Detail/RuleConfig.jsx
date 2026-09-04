@@ -47,6 +47,34 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 }
 
 const colorList = ['#108ee9', '#87d068', '#f50']
+const DEFAULT_RULE_BORDER = '1px solid #eee'
+const HIGHLIGHT_BORDER_OUTER = '1px solid #fe941b'
+const HIGHLIGHT_BORDER_INNER = '1px solid #f50'
+
+function getHighlightBorder(level, isHighlighted) {
+  if (!isHighlighted) return DEFAULT_RULE_BORDER
+  return level === 1 ? HIGHLIGHT_BORDER_OUTER : HIGHLIGHT_BORDER_INNER
+}
+
+/** 按节点 name，或按条件 id 匹配 decisionNode 的 conditionResult */
+function resolveConditionResult(name, expressionJson, nodeConditionMap = {}) {
+  if (name && nodeConditionMap[name]) {
+    return nodeConditionMap[name]
+  }
+  const conditionIds = new Set()
+  expressionJson?.conditions?.forEach((group) => {
+    group?.conditions?.forEach((item) => {
+      if (item?.id) conditionIds.add(item.id)
+    })
+  })
+  if (!conditionIds.size) return null
+  return (
+    Object.values(nodeConditionMap).find((result) =>
+      Object.keys(result?.conditionResults || {}).some((id) => conditionIds.has(id))
+    ) || null
+  )
+}
+
 export default function RuleConfig(props) {
   const {
     masterFlowNo,
@@ -60,6 +88,10 @@ export default function RuleConfig(props) {
     formRef,
     key,
     mode,
+    hilightNodes = [],
+    highlightID = {},
+    nodeConditionMap = {},
+    showRuntimeValue = false,
     ...rest
   } = props
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -123,10 +155,15 @@ export default function RuleConfig(props) {
           const { name, collapsed, expressionJson, assignmentNode, _diffType, ...rest } =
             action.getCurrentRowData()
           const logical = expressionJson?.logical
+          const conditionResult = resolveConditionResult(name, expressionJson, nodeConditionMap)
+          const hasExecCondition = expressionJson?.conditions?.some((group) =>
+            group?.conditions?.some((item) => highlightID?.[item?.id] !== undefined)
+          )
+          const isPathHighlighted = hilightNodes?.includes(name) || hasExecCondition
           return (
             <Card
               style={{
-                border: props.hilightNodes?.includes(name) ? '1px solid #f50' : '1px solid #eee',
+                border: getHighlightBorder(level, isPathHighlighted),
                 marginBottom: '10px',
               }}
               className={'diffcolor_' + _diffType}>
@@ -378,6 +415,8 @@ export default function RuleConfig(props) {
                     action={action}
                     logical={logical}
                     index={index}
+                    highlightID={highlightID}
+                    showRuntimeValue={showRuntimeValue}
                   />
                 </div>
               )}
@@ -506,7 +545,7 @@ export default function RuleConfig(props) {
                               // key={generateid()}
                               {...nestLayout}
                               type={type}
-                              level={level + 1}
+                              level={(level ?? 1) + 1}
                             />
                           </Col>
                         </>
@@ -517,8 +556,8 @@ export default function RuleConfig(props) {
                         span={20}
                         className="assign_container"
                         style={{
-                          border: props.hilightNodes?.includes(assignmentNode?.name)
-                            ? '1px solid #f50'
+                          border: hilightNodes?.includes(assignmentNode?.name)
+                            ? HIGHLIGHT_BORDER_INNER
                             : 'none',
                           marginLeft: '10px',
                         }}>

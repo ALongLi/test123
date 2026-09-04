@@ -130,7 +130,15 @@ export function formatDomData(rootNode, initExprList = []) {
       // expression.rightValue = JSON.stringify(rightValue)
       expression?.forEach((item) => {
         if (item.rightType == 'decision_table') {
-          item.rightValue = JSON.stringify(item.rightValue)
+          let { rightValue } = item
+          while (typeof rightValue === 'string') {
+            try {
+              rightValue = JSON.parse(rightValue)
+            } catch (error) {
+              break
+            }
+          }
+          item.rightValue = JSON.stringify(rightValue)
         }
       })
       ruleNode.assignmentNode.expression = JSON.stringify({
