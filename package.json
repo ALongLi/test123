@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "homepage": ".",
-  "type": "commonjs",
+  "type": "module",
   "packageManager": "pnpm@9.6.0",
   "scripts": {
     "start": "vite --force --host",
