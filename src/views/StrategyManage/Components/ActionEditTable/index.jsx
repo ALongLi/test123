@@ -68,6 +68,7 @@ const Index = (props) => {
     formGraphConfig,
     formIdentityVerification,
     formWhaleGuard,
+    formTripAccount,
   } = props
   const [extForm] = Form.useForm()
   const editorFormRefTP = useRef()
@@ -86,6 +87,7 @@ const Index = (props) => {
     dataSourceGraphConfig = [],
     dataSourceIdentityVerification = [], // 风险核身决策
     dataSourceWhaleGuard = [], // 鲸盾封禁解封
+    dataSourceTripAccount = [], // Trip账号处置
   } = dataSource
   console.log('dataSourceWIDETABLE', dataSourceWIDETABLE)
   const [state, setState] = useSetState({
@@ -537,91 +539,91 @@ const Index = (props) => {
       ],
     },
   ]
-// 推送标签平台实时宽表
-const columnsRiskLabelWidetable = [
-  {
-    title: '数据更新方式',
-    dataIndex: 'isDelete',
-    width: 150,
-    renderFormItem: (_, { record, recordKey, ...rest }) => {
-      return (
+  // 推送标签平台实时宽表
+  const columnsRiskLabelWidetable = [
+    {
+      title: '数据更新方式',
+      dataIndex: 'isDelete',
+      width: 150,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        return (
+          <Radio.Group
+            options={[
+              { label: '新增', value: 'add' },
+              { label: '删除', value: 'isDelete' }
+            ]}
+            defaultValue={'add'}
+          />
+        )
+      },
+      render: (_, record) => (
+        // 查看状态下的展示
         <Radio.Group
           options={[
             { label: '新增', value: 'add' },
             { label: '删除', value: 'isDelete' }
           ]}
-          defaultValue={'add'}
+          defaultValue={record?.isDelete || 'add'}
+          disabled
         />
       )
     },
-    render: (_, record) => (
-      // 查看状态下的展示
-      <Radio.Group
-        options={[
-          { label: '新增', value: 'add' },
-          { label: '删除', value: 'isDelete' }
-        ]}
-        defaultValue={record?.isDelete || 'add'}
-        disabled
-      />
-    )
-  },
-  {
-    title: '变量表名',
-    dataIndex: 'tableName',
-    valueType: 'select',
-    width: 300,
-    fieldProps: (from, { rowKey, rowIndex }) => {
-      return {
-        showSearch: true,
-        allowClear: false,
-        options: state.riskLabelWideTableList,
-        onChange: async (value) => {
-          // 通过表名的value值 筛选出第二列所映射展示的数据
-          const table = state.riskLabelWideTableList.filter((item) => {
-            return item.value == value
-          })[0]
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      valueType: 'select',
+      width: 300,
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.riskLabelWideTableList,
+          onChange: async (value) => {
+            // 通过表名的value值 筛选出第二列所映射展示的数据
+            const table = state.riskLabelWideTableList.filter((item) => {
+              return item.value == value
+            })[0]
 
-          let tmpInput = []
-          let tmpOutput = []
-          table?.inputs?.forEach((item, index) => {
-            tmpInput.push({
-              columnName: item.columnName,
-              columnValue: item.columnValue,
-              // inputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
-              columnValueType: item.columnValueType,
+            let tmpInput = []
+            let tmpOutput = []
+            table?.inputs?.forEach((item, index) => {
+              tmpInput.push({
+                columnName: item.columnName,
+                columnValue: item.columnValue,
+                // inputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
+                columnValueType: item.columnValueType,
+              })
             })
-          })
-          table?.outputs?.forEach((item, index) => {
-            tmpOutput.push({
-              columnName: item.columnName,
-              columnValue: item.columnValue,
-              outputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
-              columnValueType: '',
+            table?.outputs?.forEach((item, index) => {
+              tmpOutput.push({
+                columnName: item.columnName,
+                columnValue: item.columnValue,
+                outputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
+                columnValueType: '',
+              })
             })
-          })
-          dataSourceRiskLabelWideTable[rowIndex].inputs = tmpInput
-          dataSourceRiskLabelWideTable[rowIndex].outputs = tmpOutput
-          dataSourceRiskLabelWideTable[rowIndex].tableName = value
-          setTimeout(() => {
-            setDataSource({
-              dataSourceRiskLabelWideTable: [...dataSourceRiskLabelWideTable],
-            })
-          }, 100)
-        },
-      }
+            dataSourceRiskLabelWideTable[rowIndex].inputs = tmpInput
+            dataSourceRiskLabelWideTable[rowIndex].outputs = tmpOutput
+            dataSourceRiskLabelWideTable[rowIndex].tableName = value
+            setTimeout(() => {
+              setDataSource({
+                dataSourceRiskLabelWideTable: [...dataSourceRiskLabelWideTable],
+              })
+            }, 100)
+          },
+        }
+      },
+      formItemProps: (from, { rowKey, rowIndex }) => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+          // rules: dataSourceWIDETABLE?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
     },
-    formItemProps: (from, { rowKey, rowIndex }) => {
-      return {
-        rules: [{ required: true, message: '此项为必填项' }],
-        // rules: dataSourceWIDETABLE?.[rowIndex]?.isDelete === 'isDelete' ? [{ required: false}] : [{ required: true, message: '此项为必填项' }],
-      }
-    },
-    ellipsis: true,
-  },
-  {
-    title: '入参',
-    dataIndex: 'inputs',
+    {
+      title: '入参',
+      dataIndex: 'inputs',
       width: 800,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table = {}
@@ -903,7 +905,7 @@ const columnsRiskLabelWidetable = [
       valueType: 'select',
       valueEnum: {
         INSERT: '新增',
-        
+
       },
       formItemProps: () => {
         return {
@@ -949,7 +951,7 @@ const columnsRiskLabelWidetable = [
                   value: item.name,
                   type: item.type,
                 }))
-                
+
                 // 存储介质选项
                 setState({
                   graphConfigVerticesOptions: {
@@ -968,7 +970,7 @@ const columnsRiskLabelWidetable = [
                 // 更新当前行的 mediums 数据
                 dataSourceGraphConfig[rowIndex].mediums = defaultMediums
                 dataSourceGraphConfig[rowIndex].configId = value
-                
+
                 setTimeout(() => {
                   setDataSource({
                     dataSourceGraphConfig: [...dataSourceGraphConfig],
@@ -996,7 +998,7 @@ const columnsRiskLabelWidetable = [
         const getMediumTagOptions = (configId) => state.graphConfigTagOptions?.[configId] || []
         const configId = record?.configId
         const mediumTypeOptions = state.graphConfigVerticesOptions?.[configId] || []
-        
+
         return (
           <GraphMediumsEditor
             recordKey={recordKey}
@@ -2402,6 +2404,192 @@ const columnsRiskLabelWidetable = [
     },
   ]
 
+  // Trip账号处置
+  const tripAccountItemLayout = {
+    labelCol: { flex: '80px' },
+    wrapperCol: { flex: 'auto' },
+    labelAlign: 'right',
+  }
+  const TRIP_ACCOUNT_REASON_OPTIONS = [
+    { label: '系统识别盗号', value: 'stolen_system' },
+    { label: '其他非盗号风险', value: 'infosec_low' },
+    { label: '黑产账号', value: 'infosec' },
+    { label: '内容风险', value: 'violation' },
+  ]
+  const columnsTripAccount = [
+    {
+      title: '更新方式',
+      dataIndex: 'operation',
+      width: 140,
+      renderFormItem: () => (
+        <Radio.Group
+          options={[{ label: '冻结', value: 'block' }]}
+          defaultValue={'block'}
+        />
+      ),
+      render: (_, record) => (
+        <Radio.Group
+          options={[{ label: '冻结', value: 'block' }]}
+          value={record?.operation || 'block'}
+          disabled
+        />
+      ),
+      formItemProps: () => ({
+        rules: [{ required: true, message: '此项为必选项' }],
+      }),
+    },
+    {
+      title: '处置账号信息',
+      dataIndex: 'uidInfo',
+      width: 380,
+      renderFormItem: (_, { record }) => (
+        <div style={{ padding: '0 24px' }}>
+          <Form.Item
+            label="账号UID"
+            name={[record?.id, 'uid']}
+            rules={[{ required: true, message: '请选择处置账号UID' }]}
+            {...tripAccountItemLayout}
+            style={{ marginBottom: 0 }}
+          >
+            <MultiAttrFeatureSelect attrFeature={state.attrFeature} />
+          </Form.Item>
+        </div>
+      ),
+      render: (_, record) => {
+        const uidText = Array.isArray(record?.uid)
+          ? record.uid.map((v) => v?.columnValue ?? v).filter(Boolean).join(', ')
+          : record?.uid || '-'
+        return (
+          <div style={{ padding: '0 24px' }}>
+            <div>账号UID：{uidText}</div>
+          </div>
+        )
+      },
+    },
+    {
+      title: '处置详情',
+      dataIndex: 'disposalDetail',
+      width: 500,
+      renderFormItem: (_, { record }) => (
+        <div style={{ padding: '0 24px' }}>
+          <Form.Item
+            label="处置原因"
+            name={[record?.id, 'reason']}
+            rules={[{ required: true, message: '请选择处置原因' }]}
+            {...tripAccountItemLayout}
+            style={{ marginBottom: 12 }}
+          >
+            <Select placeholder="请选择" options={TRIP_ACCOUNT_REASON_OPTIONS} />
+          </Form.Item>
+          <Form.Item
+            label="冻结有效期"
+            name={[record?.id, 'freezeDays']}
+            {...tripAccountItemLayout}
+            style={{ marginBottom: 12 }}
+            extra="为空则默认永久冻结"
+            rules={[
+              {
+                validator: (_, value) => {
+                  if (value === undefined || value === null || value === '') return Promise.resolve()
+                  const n = Number(value)
+                  if (!Number.isInteger(n)) return Promise.reject(new Error('请输入整数'))
+                  if (n < 1 || n > 365) return Promise.reject(new Error('取值范围 1-365'))
+                  return Promise.resolve()
+                },
+              },
+            ]}
+          >
+            <InputNumber
+              placeholder="请输入 1-365"
+              min={1}
+              max={365}
+              addonAfter="天"
+              style={{ width: '100%' }}
+            />
+          </Form.Item>
+          <Form.Item
+            label="扩展信息"
+            name={[record?.id, 'context']}
+            {...tripAccountItemLayout}
+            style={{ marginBottom: 12 }}
+          >
+            <MultiAttrFeatureSelect attrFeature={state.attrFeature} />
+          </Form.Item>
+          <Form.Item
+            label="冻结描述"
+            name={[record?.id, 'remark']}
+            {...tripAccountItemLayout}
+            style={{ marginBottom: 0 }}
+          >
+            <Input placeholder="请输入冻结描述" maxLength={256} />
+          </Form.Item>
+        </div>
+      ),
+      render: (_, record) => {
+        const rowStyle = { display: 'flex', lineHeight: '24px' }
+        const labelStyle = {
+          flex: '0 0 80px',
+          textAlign: 'right',
+          color: 'rgba(0,0,0,0.65)',
+          paddingRight: 8,
+        }
+        const reasonLabel =
+          TRIP_ACCOUNT_REASON_OPTIONS.find((o) => o.value === record?.reason)?.label
+        const contextText = Array.isArray(record?.context)
+          ? record.context.map((v) => v?.columnValue ?? v).filter(Boolean).join(', ')
+          : record?.context || '-'
+        return (
+          <div style={{ padding: '0 24px' }}>
+            <div style={rowStyle}>
+              <span style={labelStyle}>处置原因：</span>
+              <span>{reasonLabel || '-'}</span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>冻结有效期：</span>
+              <span>{record?.freezeDays ? `${record.freezeDays}天` : '永久冻结'}</span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>扩展信息：</span>
+              <span>{contextText}</span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>冻结描述：</span>
+              <span>{record?.remark || '-'}</span>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 80,
+      fixed: 'right',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}
+        >
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            setDataSource({
+              dataSourceTripAccount: dataSourceTripAccount.filter(
+                (item) => item.id !== record.id
+              ),
+            })
+          }}
+        >
+          删除
+        </a>,
+      ],
+    },
+  ]
+
   // 存储编辑的key值
   useUpdateEffect(() => {
     const { dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, dataSourceAutoMatic, dataSourceIvr } =
@@ -2450,6 +2638,9 @@ const columnsRiskLabelWidetable = [
     })
     setEditableRowKeys({
       editableKeysWhaleGuard: dataSourceWhaleGuard?.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysTripAccount: dataSourceTripAccount?.map((item) => item.id),
     })
   }, [actionsType])
 
@@ -3307,6 +3498,49 @@ const columnsRiskLabelWidetable = [
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysWhaleGuard: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+      {/* Trip账号处置 */}
+      {actionsType.includes('TRIP_ACCOUNT_DISPOSAL') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSourceTripAccount}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceTripAccount: val,
+            })
+          }}
+          headerTitle="Trip账号处置"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'TRIP_ACCOUNT_DISPOSAL',
+              operation: 'block',
+              uid: [],
+              context: [],
+            }),
+            creatorButtonText: '新增Trip账号处置',
+            newRecordType: 'dataSource',
+          }}
+          scroll={{ x: 960 }}
+          toolBarRender={() => []}
+          columns={columnsTripAccount}
+          editable={{
+            type: 'multiple',
+            form: formTripAccount,
+            editableKeys: editableKeys?.editableKeysTripAccount,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysTripAccount: val,
               })
             },
             actionRender: (row, config, defaultDom) => {

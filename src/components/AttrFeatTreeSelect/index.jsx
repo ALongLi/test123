@@ -5,7 +5,7 @@ import { debounce } from '@/utils'
 import { useAsyncEffect } from 'ahooks'
 import { TreeSelect } from 'antd'
 import { TreeNode } from 'antd/lib/tree-select'
-import React, { useRef, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 
 /**
  * 规则组件优化：支持使用中文搜索
@@ -167,7 +167,7 @@ export function removeEmptyParents(tree) {
   })
   // .filter((node) => node.children && node.children.length > 0)
 }
-export default function AttrFeatTreeSelect({
+function AttrFeatTreeSelect({
   value,
   onChange,
   placeholder,
@@ -288,3 +288,22 @@ export default function AttrFeatTreeSelect({
     </>
   )
 }
+
+// 自定义 memo:组件唯一的外部输入是 value/onChange 和少量静态 props,style 为小对象按内容比较。
+// 避免行级无关重渲染(如右值输入、组内其它行增删)时对每行内部缓存的整棵特征树做无谓重建
+export default memo(AttrFeatTreeSelect, (prev, next) => {
+  return (
+    prev.value === next.value &&
+    prev.disabled === next.disabled &&
+    prev.placeholder === next.placeholder &&
+    prev.onlyQueryAttribute === next.onlyQueryAttribute &&
+    prev.onlyQueryOnline === next.onlyQueryOnline &&
+    prev.queryDataType === next.queryDataType &&
+    prev.masterDecisionFlowNo === next.masterDecisionFlowNo &&
+    prev.configType === next.configType &&
+    prev.configNo === next.configNo &&
+    prev.epNo === next.epNo &&
+    prev.onChange === next.onChange &&
+    JSON.stringify(prev.style) === JSON.stringify(next.style)
+  )
+})

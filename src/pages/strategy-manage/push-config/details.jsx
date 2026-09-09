@@ -61,6 +61,7 @@ const Details = (props) => {
   const [formGraphConfig] = Form.useForm() // 推送图配置服务
   const [formIdentityVerification] = Form.useForm() // 风险核身决策
   const [formWhaleGuard] = Form.useForm() // 鲸盾封禁解封
+  const [formTripAccount] = Form.useForm() // Trip账号处置
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -90,6 +91,7 @@ const Details = (props) => {
       dataSourceGraphConfig = [],
       dataSourceIdentityVerification = [],
       dataSourceWhaleGuard = [],
+      dataSourceTripAccount = [],
     } = dataSource
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
@@ -137,6 +139,9 @@ const Details = (props) => {
     }
     if (dataSourceWhaleGuard.length > 0) {
       arr.push('ANTIBOT_BLOCK_UNBLOCK')
+    }
+    if (dataSourceTripAccount.length > 0) {
+      arr.push('TRIP_ACCOUNT_DISPOSAL')
     }
     return arr
   })
@@ -186,6 +191,7 @@ const Details = (props) => {
           dataSourceGraphConfig = [],
           dataSourceIdentityVerification = [],
           dataSourceWhaleGuard = [],
+          dataSourceTripAccount = [],
         } = dataSource
         // 推送实时宽表
         if (dataSourceWIDETABLE.length > 0) {
@@ -234,6 +240,9 @@ const Details = (props) => {
         }
         if (dataSourceWhaleGuard.length > 0) {
           arr.push('ANTIBOT_BLOCK_UNBLOCK')
+        }
+        if (dataSourceTripAccount.length > 0) {
+          arr.push('TRIP_ACCOUNT_DISPOSAL')
         }
         setActionsType(arr)
       }
@@ -322,16 +331,29 @@ const Details = (props) => {
     if (actionsType.includes('ANTIBOT_BLOCK_UNBLOCK')) {
       await formWhaleGuard.validateFields()
     }
+    if (actionsType.includes('TRIP_ACCOUNT_DISPOSAL')) {
+      await formTripAccount.validateFields()
+    }
 
     // 合并鲸盾表格编辑态中的字段回 dataSource（EditableProTable 在未保存本行时值只在 form 里）
     let effectiveDataSource = dataSource
     if (actionsType.includes('ANTIBOT_BLOCK_UNBLOCK')) {
       const wg = formWhaleGuard.getFieldsValue()
       effectiveDataSource = {
-        ...dataSource,
-        dataSourceWhaleGuard: (dataSource.dataSourceWhaleGuard || []).map((row) => ({
+        ...effectiveDataSource,
+        dataSourceWhaleGuard: (effectiveDataSource.dataSourceWhaleGuard || []).map((row) => ({
           ...row,
           ...(wg?.[row.id] || {}),
+        })),
+      }
+    }
+    if (actionsType.includes('TRIP_ACCOUNT_DISPOSAL')) {
+      const ta = formTripAccount.getFieldsValue()
+      effectiveDataSource = {
+        ...effectiveDataSource,
+        dataSourceTripAccount: (effectiveDataSource.dataSourceTripAccount || []).map((row) => ({
+          ...row,
+          ...(ta?.[row.id] || {}),
         })),
       }
     }
@@ -445,6 +467,7 @@ const Details = (props) => {
                     formGraphConfig={formGraphConfig}
                     formIdentityVerification={formIdentityVerification}
                     formWhaleGuard={formWhaleGuard}
+                    formTripAccount={formTripAccount}
                   />
                 </FormItem>
               )}
