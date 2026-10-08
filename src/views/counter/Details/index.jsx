@@ -512,7 +512,8 @@ const Details = (props) => {
                   onSearch={handleSearch}
                   allowClear
                   filterOption={false}
-                  disabled={type === 'edit'}>
+                  //disabled={type === 'edit'}
+                  >
                   {optionsList.map((item) => (
                     <Option key={item.code}>
                       {`${item.code} | ${item?.name}`}
