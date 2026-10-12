@@ -352,18 +352,22 @@ const Details = (props) => {
 
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
+  const [optionsTimeList, setOptionsTimelist] = useState([])
   const handleSearch = async (val) => {
     if (val) {
       let res = await fuzzyQueryAttribute({
         queryText: val,
         queryCategory: false,
       })
-      if (res.code === '0') {
-        setOptionsList(res.body)
-      } else {
-        setOptionsList([])
-      }
+      const body=res?.body || []      
+      const newBody=body.filter((item)=>{
+         if(['BOOLEAN','DOUBLE'].includes(item.dataType)) return false   //过滤掉布尔，和浮点型
+         return true
+      })
+      setOptionsList(body)
+      setOptionsTimelist(newBody)
     }
+    
   }
 
   // 校验统计主体顺序并重新排序
@@ -514,8 +518,8 @@ const Details = (props) => {
                   filterOption={false}
                   //disabled={type === 'edit'}
                   >
-                  {optionsList.map((item) => (
-                    <Option key={item.code}>
+                  {optionsTimeList.map((item) => {
+                    return  <Option key={item.code}>
                       {`${item.code} | ${item?.name}`}
                       {item.originConfigNo ? (
                         <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
@@ -523,7 +527,7 @@ const Details = (props) => {
                         </span>
                       ) : null}
                     </Option>
-                  ))}
+})}
                 </Select>
               </FormItem>
             </Col>
