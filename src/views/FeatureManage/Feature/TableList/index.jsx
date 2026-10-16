@@ -639,13 +639,13 @@ function TableList(props) {
                 <Form.Item label="执行平台">
                   <Input value="仿真平台" disabled />
                 </Form.Item>
-                <Form.Item label="任务有效期" style={{ marginBottom: 8 }}>
+                {/* <Form.Item label="任务有效期" style={{ marginBottom: 8 }}>
                   <Input value="15天" disabled />
                 </Form.Item>
                 <Typography.Text
                   style={{ display: 'block', marginBottom: 20, color: '#ff4d4f' }}>
                   注：仿真补齐数据在事件查询板块的查询有效期为15天,过期后请至离线表进行数据获取。
-                </Typography.Text>
+                </Typography.Text> */}
 
                 <ProFormSelect
                   name="ruleNos"
