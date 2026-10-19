@@ -146,7 +146,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       width: 100,
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '操作',
