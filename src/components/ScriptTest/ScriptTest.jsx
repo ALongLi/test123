@@ -138,7 +138,7 @@ export default function ModalTest(props) {
       const id = Date.now().toString()
       setDataSource([
         {
-          id: Date.now().toString(),
+          id,
           expectResult: ``,
           result: '',
           isExpect: false,
@@ -521,21 +521,13 @@ export default function ModalTest(props) {
       body = new Array(paramGroupList.length).fill(1).map(() => '')
     }
 
-    let testDataSource = dataSource.map((item, index) => {
-      // 如果返回的 contextParams 为 null，使用默认值
-      const contextParams = body[index]?.contextParams === null
-        ? getDefaultContextParams()
-        : (body[index]?.contextParams || item.contextParams || getDefaultContextParams())
-
-      return {
-        ...item,
-        result: body[index]?.resultVal,
-        traceLog: body[index]?.traceLog,
-        localVariables: body[index]?.localVariables,
-        loopVariables: body[index]?.loopVariables,
-        contextParams: contextParams,
-      }
-    })
+    let testDataSource = dataSource.map((item, index) => ({
+      ...item,
+      result: body[index]?.resultVal,
+      traceLog: body[index]?.traceLog,
+      localVariables: body[index]?.localVariables,
+      loopVariables: body[index]?.loopVariables,
+    }))
     setDataSource(testDataSource)
   }
   const handleOk = () => {
