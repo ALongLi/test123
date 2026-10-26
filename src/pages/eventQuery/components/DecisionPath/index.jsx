@@ -1246,6 +1246,7 @@ export default function Index(props) {
                       level={1}
                       masterDecisionFlowNo={details?.masterDecisionFlowNo}
                       // assignList={currentNode.data.busiData?.assignList || []}
+                      eventPoint={props?.riskFact?.eventPoint}
                     />
                   )}
                 </ProForm>

@@ -92,7 +92,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 200,
+      width: 240,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -106,6 +106,19 @@ function TableList(props) {
                 window.open(`/experiment/detailsView?experimentNo=${record.experimentNo}`)
               }}>
               查看
+            </a>
+          )
+        }
+        if (isCanOption(roles, ['B00000368'])) {
+          arr.push(
+            <a
+              key="copy"
+              onClick={() => {
+                window.open(
+                  `/experiment/details?type=copy&experimentNo=${encodeURIComponent(record.experimentNo)}`
+                )
+              }}>
+              复制
             </a>
           )
         }

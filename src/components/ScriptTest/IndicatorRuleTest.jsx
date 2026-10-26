@@ -113,6 +113,7 @@ export default function IndicatorRuleTest({
   identificationTreeNo,
   indicatorRuleNo,
   configNo,
+  eventPoint = '',
   sceneType = INDICATOR_RULE_SCENE_TYPE,
   width = '1200px',
 }) {
@@ -501,6 +502,7 @@ export default function IndicatorRuleTest({
             highlightID={debugData?.traceLog?.highlightID || {}}
             nodeConditionMap={debugData?.traceLog?.nodeConditionMap || {}}
             showRuntimeValue
+            eventPoint={eventPoint}
           />
         </ProForm>
       </Modal>

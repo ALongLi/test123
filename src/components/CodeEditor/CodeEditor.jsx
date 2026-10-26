@@ -55,6 +55,7 @@ import DiffEditor from './DiffEditor'
 import useUpdate from './hooks/useUpdate'
 import beautify from './utils'
 import { uniqueArr } from '@/utils/common'
+import { buildScriptReferenceUrl } from '@/utils/scriptReference'
 import { requestNSE as request } from '@/config/request'
 import * as clogging from '@/utils/clogging'
 import { PageNameEnum } from '@/config/pageName'
@@ -406,6 +407,54 @@ monaco.editor.defineTheme('myCoolTheme', {
     'editor.selectionHighlightBackground': '#ADD6FF26',
   },
 })
+// 脚本里的引用前缀与跳转目标，需与上方 tokenizer 的 custom-** / custom-$ 规则保持一致
+const referenceLinkRules = {
+  'custom-**': { prefixLength: 2, type: 'feature' },
+  'custom-$': { prefixLength: 1, type: 'attribute' },
+}
+/** model.uri -> 当前 CP 点，属性跳转依赖它 */
+const editorEventPointMap = new Map()
+let referenceLinkProviderInited = false
+let modelTokenCache = { key: '', lines: [] }
+
+function ensureReferenceLinkProvider() {
+  if (referenceLinkProviderInited) return
+  referenceLinkProviderInited = true
+  monaco.languages.registerLinkProvider('java', {
+    provideLinks(model) {
+      const eventPoint = editorEventPointMap.get(model.uri.toString()) || ''
+      const cacheKey = `${model.uri.toString()}@${model.getVersionId()}`
+      if (modelTokenCache.key !== cacheKey) {
+        modelTokenCache = { key: cacheKey, lines: monaco.editor.tokenize(model.getValue(), 'java') }
+      }
+      const links = []
+      modelTokenCache.lines.forEach((tokens, lineIndex) => {
+        const lineNumber = lineIndex + 1
+        const lineText = model.getLineContent(lineNumber)
+        tokens.forEach((token, tokenIndex) => {
+          const rule = referenceLinkRules[(token.type || '').split('.')[0]]
+          if (!rule) return
+          const endOffset = tokens[tokenIndex + 1]?.offset ?? lineText.length
+          const code = lineText.slice(token.offset, endOffset).slice(rule.prefixLength)
+          const url = buildScriptReferenceUrl(rule.type, code, eventPoint)
+          if (!url) return
+          links.push({
+            range: {
+              startLineNumber: lineNumber,
+              startColumn: token.offset + 1,
+              endLineNumber: lineNumber,
+              endColumn: endOffset + 1,
+            },
+            // Monaco 自带打开器只接受 http/https，相对路径会被忽略
+            url: `${window.location.origin}${url}`,
+          })
+        })
+      })
+      return { links }
+    },
+  })
+}
+
 function CodeEditor(props, ref) {
   const {
     style,
@@ -487,6 +536,8 @@ function CodeEditor(props, ref) {
   const editorRef = useRef(null)
   const rootRef = useRef(null)
   const originalScriptRef = useRef(null)
+  /** 当前编辑器 model 的 uri，用于登记脚本跳转所需的 CP 点 */
+  const modelUriRef = useRef('')
 
   const [showDSLCheckbox, setShowDSLCheckbox] = useState(false)
 
@@ -546,6 +597,12 @@ function CodeEditor(props, ref) {
     })
 
     setEditor(editorInstance)
+    ensureReferenceLinkProvider()
+    const model = editorInstance.getModel()
+    if (model) {
+      modelUriRef.current = model.uri.toString()
+      editorEventPointMap.set(modelUriRef.current, eventPoint || '')
+    }
     const javaFormatProvider = {
       provideDocumentFormattingEdits(model, options, token) {
         return [
@@ -651,9 +708,19 @@ function CodeEditor(props, ref) {
     return () => {
       // editorRef.current = null
       editor?.dispose()
+      if (modelUriRef.current) {
+        editorEventPointMap.delete(modelUriRef.current)
+      }
       console.log('卸载')
     }
   }, [])
+
+  // CP 点变化时同步给脚本跳转使用
+  useEffect(() => {
+    if (modelUriRef.current) {
+      editorEventPointMap.set(modelUriRef.current, eventPoint || '')
+    }
+  }, [eventPoint])
 
   useAsyncEffect(async () => {
     try {

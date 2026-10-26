@@ -9,6 +9,7 @@ import {
   WarningView,
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import FeishuReportLink from '@/components/FeishuReportLink'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import { dataSourceSelectArr, publishTypeOpt, isAutoCreatedOptions } from '@/config/bypass'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
@@ -690,26 +691,35 @@ class Index extends MyBasePage {
           isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
             <div className="flex mt10">
               <div className="font-bold w100">上线申请报告：</div>
-              <UploadBatch
-                showUploadButton={false}
-                showRemoveIcon={false}
-                publishType={publishType}
-                defaultFileList={currentTar?.reportFiles?.map((item) => {
-                  return {
-                    key: item.fileId,
-                    uid: item.fileId,
-                    name: item.fileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${item.fileId}`
-                          ),
-                  }
-                })}
-              />
+              <div>
+                <UploadBatch
+                  showUploadButton={false}
+                  showRemoveIcon={false}
+                  publishType={publishType}
+                  defaultFileList={currentTar?.reportFiles
+                    ?.filter((item) => item.type !== 'FEISHU_DOC')
+                    ?.map((item) => {
+                      return {
+                        key: item.fileId,
+                        uid: item.fileId,
+                        name: item.fileName,
+                        status: 'done',
+                        downloadUrl:
+                          publishType == '0'
+                            ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
+                            : getFetchUrlOld(
+                                this.env,
+                                `configs/rule/release-tar/downloadReport/${item.fileId}`
+                              ),
+                      }
+                    })}
+                />
+                {currentTar?.reportFiles
+                  ?.filter((item) => item.type === 'FEISHU_DOC')
+                  ?.map((item) => (
+                    <FeishuReportLink key={item.url} url={item.url} showApproveTip />
+                  ))}
+              </div>
             </div>
           )}
       </>
