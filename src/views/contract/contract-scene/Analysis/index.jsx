@@ -34,26 +34,25 @@ const TIME_FORMAT = 'YYYY-MM-DD HH:mm:ss'
 const DEFAULT_PATH_LIMIT = 10
 // 默认按优先级升序（P0 在前），同优先级内按异常率降序
 const DEFAULT_SORT = { key: 'priority', order: 'asc' }
-const PRIORITY_TAG_COLOR = { 0: 'error', 1: 'warning' }
+const PRIORITY_TAG_COLOR = { P0: 'error', P1: 'warning' }
 
 const parsePriority = (value) => {
   if (value === null || value === undefined || value === '') {
     return null
   }
-  const num = Number(value)
-  return Number.isInteger(num) ? num : null
-}
-
-const formatPriority = (value) => {
-  const num = parsePriority(value)
-  return num === null ? '-' : `P${num}`
+  const matched = String(value).trim().match(/^[Pp]?(\d+)$/)
+  if (!matched) {
+    return null
+  }
+  const num = Number(matched[1])
+  return { key: `P${num}`, num }
 }
 
 // 未打标的字段始终排在最后，不随升降序翻到前面
 const comparePriority = (a, b, order) => {
   const priorityA = parsePriority(a?.priority)
   const priorityB = parsePriority(b?.priority)
-  if (priorityA === priorityB) {
+  if (priorityA === null && priorityB === null) {
     return 0
   }
   if (priorityA === null) {
@@ -62,7 +61,7 @@ const comparePriority = (a, b, order) => {
   if (priorityB === null) {
     return -1
   }
-  return order === 'asc' ? priorityA - priorityB : priorityB - priorityA
+  return order === 'asc' ? priorityA.num - priorityB.num : priorityB.num - priorityA.num
 }
 
 const comparePathStats = (a, b, sortState) => {
@@ -535,8 +534,8 @@ function Analysis({ goto, query = {} }) {
                                   {priority === null ? (
                                     '-'
                                   ) : (
-                                    <Tag color={PRIORITY_TAG_COLOR[priority] || 'default'}>
-                                      {formatPriority(priority)}
+                                    <Tag color={PRIORITY_TAG_COLOR[priority.key] || 'default'}>
+                                      {priority.key}
                                     </Tag>
                                   )}
                                 </span>
