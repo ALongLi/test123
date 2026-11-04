@@ -313,22 +313,12 @@ class Index extends MyBasePage {
       errTitle.push(<div>旁路验证任务小结不能小于10位</div>)
     }
     if (selectedBypPass == '5' && isCanOption(this.props.roles, ['B00000078', 'FP31954'])) {
-      // 上线申请报告必填：本地文件或飞书链接二选一
-      // reportFile 初始是 {}，上传后才是数组，两种形态都要判空
-      const hasReportFile = Array.isArray(reportFile)
-        ? reportFile.length > 0
-        : Object.keys(reportFile || {}).length > 0
-      if (reportMode === 'link') {
-        if (!reportLink.trim()) {
-          errTitle.push(<div>{FEISHU_LINK_ERROR_TEXT.EMPTY}</div>)
-        } else {
-          const parsedLink = parseFeishuLink(reportLink)
-          if (!parsedLink.valid) {
-            errTitle.push(<div>{FEISHU_LINK_ERROR_TEXT[parsedLink.errorType]}</div>)
-          }
+      // 是否填写由后端校验，前端只校验已填写链接的格式
+      if (reportMode === 'link' && reportLink.trim()) {
+        const parsedLink = parseFeishuLink(reportLink)
+        if (!parsedLink.valid) {
+          errTitle.push(<div>{FEISHU_LINK_ERROR_TEXT[parsedLink.errorType]}</div>)
         }
-      } else if (!hasReportFile) {
-        errTitle.push(<div>上线申请报告为必填项，请先上传报告文件。</div>)
       }
     }
     if (errTitle.length > 0) {

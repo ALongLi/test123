@@ -420,7 +420,7 @@ class List extends MyBasePage {
       time,
       dataSource: selectedBypDataSource,
     }
-    const reportApplied = await this.applyReportToModel(addModel, time === 0)
+    const reportApplied = await this.applyReportToModel(addModel)
     if (!reportApplied) {
       return
     }
@@ -1212,19 +1212,15 @@ class List extends MyBasePage {
       </div>
     )
   }
-  /** 把上线申请报告写进提交参数：链接直接带 url，本地文件先上传拿 fileId */
-  applyReportToModel = async (addModel, requireReport) => {
-    // 没有报告上传权限时页面上不展示该区域，也就不做必填校验
+  /** 把上线申请报告写进提交参数：链接直接带 url，本地文件先上传拿 fileId；是否填写由后端校验 */
+  applyReportToModel = async (addModel) => {
     if (!isCanOption(this.props.userInfo?.roles, ['B00000078', 'FP31954'])) {
       return true
     }
     const { reportMode, reportLink, reportFile } = this.state
     if (reportMode === 'link') {
+      // 没填就不带报告，交给后端判断是否必填
       if (!reportLink.trim()) {
-        if (requireReport) {
-          InfoView(FEISHU_LINK_ERROR_TEXT.EMPTY, 'error')
-          return false
-        }
         return true
       }
       const parsed = parseFeishuLink(reportLink)
@@ -1241,10 +1237,6 @@ class List extends MyBasePage {
         InfoView('文件上传失败，请重试', 'error')
       }
       return success
-    }
-    if (requireReport) {
-      InfoView('上线申请报告为必填项，请先上传报告文件。', 'error')
-      return false
     }
     return true
   }
@@ -2030,7 +2022,7 @@ class List extends MyBasePage {
       addModel['time'] = time
       addModel['offlineBypass'] = true
     }
-    const reportApplied = await this.applyReportToModel(addModel, time === 0)
+    const reportApplied = await this.applyReportToModel(addModel)
     if (!reportApplied) {
       return
     }
