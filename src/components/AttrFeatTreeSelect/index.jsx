@@ -213,7 +213,8 @@ function AttrFeatTreeSelect({
           epNo,
           name:v,
           isOnline:true,
-          validateType:"REQUEST"
+          validateType:"REQUEST",
+          withAppId:true
         })
       }else{
          attrResult = await getAttrFeature({

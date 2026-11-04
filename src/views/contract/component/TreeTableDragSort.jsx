@@ -18,7 +18,8 @@ const RowDragContext = createContext({})
 export function flattenTreeKeys(nodes = [], getKey = (n) => n.id) {
   const keys = []
   const walk = (list) => {
-    list?.forEach((node) => {
+    if (!Array.isArray(list)) return
+    list.forEach((node) => {
       const key = getKey(node)
       if (key !== undefined && key !== null && key !== '') {
         keys.push(key)

@@ -12,6 +12,8 @@ import {
 import { queryFieldListBySameLevel } from '@/services/business-contract'
 // import { contractType } from './config' // Unused
 import { queryList } from '@/services/business-contract/validator-configuration'
+import { queryFieldListAsTree, getOperatorsV2 } from '@/services/graph/andOrNew'
+
 import { generateUUID } from '@/utils'
 import ValidatorInput from './ValidatorInput'
 import { getFieldTypeEnum } from '@/services/business-contract'
@@ -22,6 +24,8 @@ import {
   flattenTreeKeys,
   reorderSameLevelTree,
 } from './TreeTableDragSort'
+import EnumValueMaintain from './EnumValueMaintain'
+import ValidatorBranch from './ValidatorBranch'
 import './EditTableScene.scss'
 
 const FIELD_NAME_COL_WIDTH = 200
@@ -68,7 +72,7 @@ function Index(props) {
 
   const [dataSource, setDataSource] = useState(value)
   useEffect(() => {
-    setDataSource(value || [])
+    setDataSource(Array.isArray(value) ? value : [])
   }, [value])
   // 用 ref 始终保存最新的 dataSource，供闭包内读取
   const dataSourceRef = useRef(dataSource)
@@ -83,6 +87,9 @@ function Index(props) {
   const [hasUserInteracted, setHasUserInteracted] = useState(false) // 标记用户是否已经交互过
   // 每行字段名称的下拉选项（key 为 recordId，value 为选项数组）
   const [fieldNameOptions, setFieldNameOptions] = useState({})
+  const [operResult, setOperResult] = useState({})
+  const [attrResult, setAttrResult]=useState({})
+
   // 用 ref 保存最新的 epNo，避免 debounce 闭包捕获旧值
   const epNoRef = useRef(epNo)
   useEffect(() => {
@@ -103,6 +110,27 @@ function Index(props) {
     }
     fetchFieldTypeEnum()
   }, [])
+
+
+  useEffect(() => {
+    const init = async () => {
+      //这里用全量数据
+      const operResult = await getOperatorsV2()
+      let attrResult = { map: {}, list: [] }
+      attrResult = await queryFieldListAsTree({
+        masterDecisionFlowNo: "",
+        replaceConfigMark: false,
+        validateType,
+        epNo,
+        withAppId:true,
+        isDraft:true
+      })
+      setOperResult(operResult)
+      setAttrResult(attrResult)
+    }
+    init()
+  }, [])
+
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 5
     if (isAdd) {
@@ -266,6 +294,7 @@ function Index(props) {
                   remoteField.priority !== undefined
                     ? remoteField.priority
                     : item.priority,
+                enumConfig: remoteField.enumConfig ?? item.enumConfig,
                 manualInput: false,
                 // 后端命中后锁定：字段名称、类型、是否必填 不再允许修改
                 locked: true,
@@ -283,6 +312,7 @@ function Index(props) {
                 validatorConfigList: merged.validatorConfigList,
                 jsonFormatted: merged.jsonFormatted,
                 priority: merged.priority,
+                enumConfig: merged.enumConfig,
               })
               return merged
             }
@@ -461,6 +491,21 @@ function Index(props) {
       }
       return item
     })
+
+  /** 枚举值维护：更新行上的 enumConfig 并回传父组件 */
+  const handleEnumChange = (recordId, enumConfig) => {
+    const nextDataSource = updateNodeInTree(dataSourceRef.current, recordId, { enumConfig })
+    setDataSource(nextDataSource)
+    onChange?.(nextDataSource)
+  }
+
+  /** 校验规则：更新行上的 validateBranches 并回传父组件 */
+  const handleValidateBranchesChange = (recordId, validateBranches) => {
+    const nextDataSource = updateNodeInTree(dataSourceRef.current, recordId, { validateBranches })
+    setDataSource(nextDataSource)
+    onChange?.(nextDataSource)
+  }
+
 
   const handlePriorityChange = async (record, value) => {
     const currentRow = {
@@ -680,6 +725,22 @@ function Index(props) {
         )
       },
     },
+    {
+      title: '枚举值维护',
+      dataIndex: 'enumConfig',
+      width: 300,
+      editable: false,
+      render: (_, record) => (
+        <EnumValueMaintain
+          value={record.enumConfig}
+          type={type}
+          disabled={['Map','List<Boolean>','List<Integer>','List<Float>','List<String>','List<Map>'].includes(record?.type)}   //这几种类型不提供枚举值编辑
+          fieldName={record?.name}
+          fieldDesc={record?.desc}
+          onChange={(enumConfig) => handleEnumChange(record.id, enumConfig)}
+        />
+      ),
+    },
     ...(validateType === 'REQUEST' && showPriorityAndPendingOffline
       ? [
           {
@@ -705,163 +766,61 @@ function Index(props) {
           },
         ]
       : []),
-    {
-      title: '校验规则',
-      dataIndex: 'validatorConfigList',
-      width: 600,
-      ellipsis: true,
-      renderFormItem: (_, { record }) => {
-        // 在编辑模式下，希望 ValidatorInput 能够响应表单值的实时变化
-        // 因为 EditableProTable 的 record 属性在编辑期间是静态的快照
-        // 使用 Form.Item noStyle shouldUpdate 来订阅表单值的变化
-        const parentNode = findParentNode(dataSource, record.id)
-        // const targetPath = computePath(parent, trimmed)
-        return (
-          <Form.Item
-            noStyle
-            shouldUpdate={(prev, curr) => {
-              const prevRow = prev[record.id] || {}
-              const currRow = curr[record.id] || {}
-              return (
-                prevRow.validate !== currRow.validate ||
-                prevRow.validatorConfigList !== currRow.validatorConfigList ||
-                prevRow.required !== currRow.required ||
-                prevRow.pendingOffline !== currRow.pendingOffline
-              )
-            }}>
-            {(form) => {
-              // 从表单中获取当前行的最新值
-              const rowValues = form.getFieldValue(record.id) || {}
-              let validateList =
-                rowValues.validate !== undefined ? rowValues.validate : record.validate || []
-              let configList =
-                rowValues.validatorConfigList !== undefined
-                  ? rowValues.validatorConfigList
-                  : record.validatorConfigList || []
-              const rowPendingOffline =
-                rowValues.pendingOffline !== undefined
-                  ? rowValues.pendingOffline
-                  : record.pendingOffline
-              const rowRequired =
-                rowValues.required !== undefined ? rowValues.required : record.required
-
-              // 数据格式化
-              validateList = Array.isArray(validateList)
-                ? validateList
-                : validateList
-                  ? [validateList]
-                  : []
-              validateList = validateList.map((item) => {
-                if (typeof item === 'string') return { id: generateUUID(), configNo: item }
-                return item.id ? item : { ...item, id: generateUUID() }
-              })
-
-              return (
-                <div>
-                  <ValidatorInput
-                    value={validateList}
-                    validatorConfigList={configList}
-                    validatorList={enumVal.list?.data || []}
-                    onChange={(newValidate, newConfigList) => {
-                      // 1. Update DataSource (React State)
-                      const updateDataSource = (data) => {
-                        return data.map((item) => {
-                          if (item.id === record.id) {
-                            return {
-                              ...item,
-                              validate: newValidate,
-                              validatorConfigList: newConfigList,
-                            }
-                          }
-                          if (item.children) {
-                            return {
-                              ...item,
-                              children: updateDataSource(item.children),
-                            }
-                          }
-                          return item
-                        })
-                      }
-
-                      const newDataSource = updateDataSource(dataSource)
-                      setDataSource(newDataSource)
-                      onChange(newDataSource)
-
-                      // 2. Update Form (ProTable Internal State)
-                      formRef.current?.setRowData?.(record.id, {
-                        validate: newValidate,
-                        validatorConfigList: newConfigList,
-                      })
-                    }}
-                    pendingOffline={!!rowPendingOffline}
-                    parentPath={parentNode?.path}
-                    epNo={epNo}
-                    validateType={validateType}
-                    draftFields={dataSource}
-                  />
-                   {showPriorityAndPendingOffline &&
-                      type !== 'view' &&
-                      rowRequired === false &&
-                      configList.length === 0 && (
-                      <Checkbox
-                        style={!rowPendingOffline ? {marginTop: 12} : undefined}
-                        checked={!!rowPendingOffline}
-                        onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
-                        onClick={(e) => e.stopPropagation()}>
-                        待下线
-                      </Checkbox>
-                    )}
-                </div>
-              )
-            }}
-          </Form.Item>
-        )
-      },
-      render: (_, record) => {
-        let validateList = record.validate || []
-        validateList = Array.isArray(validateList)
-          ? validateList
-          : validateList
-            ? [validateList]
-            : []
-        validateList = validateList.map((item) => {
-          if (typeof item === 'string') return { id: generateUUID(), configNo: item }
-          return item.id ? item : { ...item, id: generateUUID() }
-        })
-        const configList = Array.isArray(record.validatorConfigList)
-          ? record.validatorConfigList
-          : []
-
-        return (
-          <div>
-            <ValidatorInput
-              value={validateList}
-              validatorConfigList={record.validatorConfigList || []}
+      {
+        title: '校验规则',
+        dataIndex: 'validateBranches',
+        width: 900,
+        editable: false,
+        render: (_, record) => {
+          if (['eventBody','results'].includes(record.name)) return null
+          const parentNode = findParentNode(dataSource, record.id)
+          return (
+            <>
+            <ValidatorBranch
+              label=""
+              attrList={attrResult.list || []}
+              attrResult={attrResult}
+              level={1}
+            // formRef={formRef}
+              key={record.recordId || 'default'}
+              type={'RULE'}
+              mode="edit"
+              operResult={operResult}
+              masterDecisionFlowNo={""}
+              recordId={record.id}
+              validateBranches={record.validateBranches || []}
               validatorList={enumVal.list?.data || []}
-              readOnly={true}
-              pendingOffline={!!record.pendingOffline}
               epNo={epNo}
               validateType={validateType}
+              parentPath={parentNode?.path}
+              draftFields={dataSource}
+              onChange={(updatedBranches) => {
+                // 更新当前行的 validateBranches 字段
+                handleValidateBranchesChange(record.id, updatedBranches)
+              }}
             />
-            {showPriorityAndPendingOffline &&
+             {showPriorityAndPendingOffline &&
               (type !== 'view' || showBatchPendingOffline) &&
               record.required === false &&
-              configList.length === 0 && (
+              record.validateBranches?.length === 0 && (
+              <div>
               <Checkbox
                 checked={!!record.pendingOffline}
                 onChange={(e) => handlePendingOfflineChange(record, e.target.checked)}
                 onClick={(e) => e.stopPropagation()}>
                 待下线
               </Checkbox>
+              </div>
               )}
-          </div>
-        )
+
+            </>
+          )
+        },
       },
-    },
     {
-      title: '是否为json格式',
+      title: '是否为json',
       dataIndex: 'jsonFormatted',
-      width: 120,
+      width: 100,
       ellipsis: true,
       valueType: 'select',
       fieldProps: (form, { entity }) => {
@@ -878,6 +837,9 @@ function Index(props) {
         return {
           allowClear: true,
           disabled: isLocked ? true : false,
+          style:{
+            minWidth:"50px"
+          },
           options: [
             {
               label: '是',
@@ -1046,7 +1008,7 @@ function Index(props) {
     <div className="edit-table-scene">
       <TreeTableDndProvider enabled={canDrag} items={sortableItems} onDragEnd={onDragEnd}>
       <EditableProTable
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1600 }}
         tableLayout="fixed"
         expandable={{
           indentSize: TREE_INDENT_SIZE,
@@ -1167,31 +1129,31 @@ function Index(props) {
               key="add-button"
               type="primary"
               onClick={() => {
-                const id = `add_0${Date.now()}`
+                const addId = `add_0${Date.now()}`
                 const newRecord = {
-                  id,
-                  level: 0,
+                  id: addId,
+                  level: 1,
                 }
-                const newDataSource = [newRecord, ...dataSource]
+                const eventBodyNode = dataSource.find((item) => item.name === 'eventBody')
+                let newDataSource
+
+                if (eventBodyNode) {
+                  newDataSource = dataSource.map((item) => {
+                    if (item.id === eventBodyNode.id) {
+                      return {
+                        ...item,
+                        children: [...(item.children || []), newRecord],
+                      }
+                    }
+                    return item
+                  })
+                  setExpandedRowKeys((prev) => [...new Set([...prev, eventBodyNode.id])])
+                } else {
+                  newDataSource = [{ ...newRecord, level: 0 }, ...dataSource]
+                }
+
                 setDataSource(newDataSource)
-                // setDataSource((prev) => {
-                //   // const updateNode = (nodes) =>
-                //   //   nodes.map((item) => {
-                //   //     if (item.id === record.id && !item.locked) {
-                //   //       return { ...item, name: inputVal, path, manualInput: true }
-                //   //     }
-                //   //     if (item.children) {
-                //   //       return { ...item, children: updateNode(item.children) }
-                //   //     }
-                //   //     return item
-                //   //   })
-                //   // const next = updateNode(prev)
-                //   const newDataSource = [newRecord, ...prev]
-                //   debugger
-                //   onChange(newDataSource)
-                //   return newDataSource
-                // })
-                setEditableKey(id)
+                setEditableKey(addId)
                 onChange(newDataSource)
               }}
               icon={<PlusOutlined />}>
@@ -1227,6 +1189,7 @@ function Index(props) {
             setHasUserInteracted(true)
 
             const mergeData = (data) => {
+              if (!Array.isArray(data)) return data
               return data.map((item) => {
                 const isCurrentRecord = item.id === editableKey
 
@@ -1255,6 +1218,8 @@ function Index(props) {
                     priority: record.pendingOffline
                       ? 'P3'
                       : record.priority ?? item.priority,
+                    // 枚举值由独立入口维护，避免被行编辑表单快照覆盖
+                    enumConfig: item.enumConfig,
                     ...(item.children !== undefined && { children: item.children }),
                   }
                 } else {

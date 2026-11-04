@@ -99,11 +99,6 @@ export const processOutputValidators = (fields) => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validate, params, ...restField } = field
 
-    // 过滤掉 configNo 为空的校验器配置
-    const filteredValidatorConfigList = (field.validatorConfigList || []).filter(
-      (config) => config.configNo && config.configNo.trim() !== ''
-    )
-
     // 同时过滤掉 validate 字段中的空配置
     const filteredValidate = Array.isArray(field.validate)
       ? field.validate.filter((item) => {
@@ -112,14 +107,27 @@ export const processOutputValidators = (fields) => {
         })
       : field.validate
 
+    // validateBranches[i].expressionJson 在前端是对象，后端要求传字符串
+    const normalizedValidateBranches = Array.isArray(field.validateBranches)
+      ? field.validateBranches.map((branch) => ({
+          ...branch,
+          expressionJson:
+            typeof branch.expressionJson === 'string'
+              ? branch.expressionJson
+              : JSON.stringify(branch.expressionJson || {}),
+        }))
+      : field.validateBranches
+
     const result = {
       ...restField,
-      // 使用过滤后的校验器配置列表
-      validatorConfigList: filteredValidatorConfigList,
+      // 校验规则已迁移到按分支维护的 validateBranches，这里不再透传字段级遗留的 validatorConfigList
+      validatorConfigList: [],
       // 使用过滤后的校验器列表
       validate: filteredValidate,
       // 强制设置 validatorConfigs 为空对象
       validatorConfigs: {},
+      // expressionJson 已转换为字符串
+      validateBranches: normalizedValidateBranches || [],
     }
 
     if (hasChildren) {
@@ -381,6 +389,7 @@ const Details = (props) => {
     }
 
     const values = form.getFieldsValue()
+    debugger
     const uwRows = values.unauthorizedCondition || []
     const unauthorizedConditionPayload = []
     for (let i = 0; i < uwRows.length; i++) {

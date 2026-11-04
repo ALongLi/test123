@@ -280,6 +280,7 @@ export default function NewAndOr(props) {
           replaceConfigMark: false,
           configType,
           epNo,
+          withAppId:true
         })
       }
       setOperator(operResult)

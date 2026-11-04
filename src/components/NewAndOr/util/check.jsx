@@ -66,7 +66,8 @@ export const checkExpressVal = async (
       attrResult=await queryFieldListAsTree({
         epNo,
         isOnline:true,
-        validateType:"REQUEST"
+        validateType:"REQUEST",
+        withAppId:true
       })
     }else{
       attrResult = await getAttrFeatureOnlyUse({
