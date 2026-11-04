@@ -2,6 +2,7 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { batchAddRelease } from '@/services/strategy-manage'
+import { getOnlineEnableExperimentOptions } from '@/services/experiment'
 import {
   applyEnable,
   deleteFastRule,
@@ -55,6 +56,7 @@ function TableList(props) {
   const [batchType, setBatchType] = useState('')
   const [rulesVisible, setRulesVisible] = useState(false)
   const [deepRuleList, setDeepRuleList] = useState([])
+  const [experimentOptions, setExperimentOptions] = useState([])
   const [deepEnableSet, setDeepEnableSet] = useState([])
   const [deepListDetail, setDeepListDetail] = useState([])
   const [deepSelectVal, setDeepSelectVal] = useState([])
@@ -200,6 +202,21 @@ function TableList(props) {
       // ellipsis: true,
     },
     {
+      title: '关联实验编号',
+      dataIndex: 'experimentNo',
+      valueType: 'select',
+      hideInTable: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: experimentOptions,
+        filterOption: (input, option) =>
+          String(option?.label || '')
+            .toLowerCase()
+            .includes(String(input).toLowerCase()),
+      },
+    },
+    {
       title: '关联接入点',
       dataIndex: 'relatedEpNos',
       valueType: 'select',
@@ -233,6 +250,21 @@ function TableList(props) {
         return relationDeepRuleSet?.join(',')
       },
       //  ellipsis: true,
+    },
+    {
+      title: '关联实验编号',
+      dataIndex: 'relationExperimentNos',
+      hideInSearch: true,
+      width: 200,
+      render: (_, record) => {
+        const experimentNos = record.relationExperimentNos || []
+        if (!experimentNos.length) {
+          return '-'
+        }
+        return experimentNos.map((item, index) => (
+          <div key={item}>{index < experimentNos.length - 1 ? `${item}，` : item}</div>
+        ))
+      },
     },
     {
       title: '关联决策流',
@@ -278,7 +310,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       width: 100,
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '操作',
@@ -485,6 +517,10 @@ function TableList(props) {
     if (result.code == '0') {
       setDeepEnableSet(result.body)
     }
+  }, [])
+
+  useAsyncEffect(async () => {
+    setExperimentOptions(await getOnlineEnableExperimentOptions())
   }, [])
   //迁移风险域
   const ruleTranfser = () => {

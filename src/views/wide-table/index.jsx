@@ -92,7 +92,7 @@ export default function Index(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.createAt - b.createAt,
+      sorter: true,
     },
 
     {
@@ -105,7 +105,7 @@ export default function Index(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '操作',

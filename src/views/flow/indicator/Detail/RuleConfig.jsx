@@ -88,6 +88,7 @@ export default function RuleConfig(props) {
     formRef,
     key,
     mode,
+    eventPoint = '',
     hilightNodes = [],
     highlightID = {},
     nodeConditionMap = {},
@@ -611,6 +612,7 @@ export default function RuleConfig(props) {
                             originAssignList={assignList}
                             // {...customLayout}
                             mode={mode}
+                            eventPoint={eventPoint}
                             indicatorList={indicatorList}
                             masterDecisionFlowNo={masterDecisionFlowNo}
                             style={{ width: '100px' }}

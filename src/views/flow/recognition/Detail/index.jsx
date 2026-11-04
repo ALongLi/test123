@@ -1289,6 +1289,7 @@ function Detail(props) {
                 level={1}
                 masterDecisionFlowNo={details?.masterDecisionFlowNo}
                 assignList={currentNode.data.busiData?.assignList || []}
+                eventPoint={details?.epNos?.[0] || details?.epNo || ''}
               />
             </ProForm>
           </div>

@@ -12,6 +12,7 @@ import {
   WarningView,
 } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import FeishuReportLink from '@/components/FeishuReportLink'
 import { getQConfig } from '@/services/common'
 import {
   formatArrToObj,
@@ -1376,36 +1377,45 @@ class List extends MyBasePage {
           上线申请报告<span className="c-#FF0000 ml4 mr4">*</span>：
         </div>
 
-        <UploadBatch
-          accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
-          msgList={[
-            '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
-            '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-          ]}
-          onUpload={this.onUpload.bind(this)}
-          publishType={publishType}
-          defaultFileList={
-            currentTar.reportFiles && currentTar.reportFiles.length > 0
-              ? currentTar?.reportFiles?.map((item) => {
-                  return {
-                    key: item.fileId,
-                    uid: item.fileId,
-                    name: item.fileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${item.fileId}`
-                          ),
-                  }
-                })
-              : []
-          }
-          showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
-          showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
-        />
+        <div>
+          <UploadBatch
+            accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png"
+            msgList={[
+              '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
+              '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+            ]}
+            onUpload={this.onUpload.bind(this)}
+            publishType={publishType}
+            defaultFileList={
+              currentTar.reportFiles && currentTar.reportFiles.length > 0
+                ? currentTar?.reportFiles
+                    ?.filter((item) => item.type !== 'FEISHU_DOC')
+                    ?.map((item) => {
+                      return {
+                        key: item.fileId,
+                        uid: item.fileId,
+                        name: item.fileName,
+                        status: 'done',
+                        downloadUrl:
+                          publishType == '0'
+                            ? getFetchUrl(`configs/rule/release_order/downloadReport/${item.fileId}`)
+                            : getFetchUrlOld(
+                                this.env,
+                                `configs/rule/release-tar/downloadReport/${item.fileId}`
+                              ),
+                      }
+                    })
+                : []
+            }
+            showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
+            showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
+          />
+          {currentTar?.reportFiles
+            ?.filter((item) => item.type === 'FEISHU_DOC')
+            ?.map((item) => (
+              <FeishuReportLink key={item.url} url={item.url} />
+            ))}
+        </div>
       </div>
     )
     if (currentTar.status == 'VERIFIED' && currentTar.verifyStartTime) {

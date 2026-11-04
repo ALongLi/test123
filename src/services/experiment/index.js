@@ -16,6 +16,25 @@ export async function getExperimentTypeList() {
   return []
 }
 
+/** 关联实验编号筛选项：风险域下生产启用的实验配置 */
+export async function getOnlineEnableExperimentList(param = {}) {
+  return request({
+    url: 'experimentConfig/onlineEnableList',
+    method: 'GET',
+    param,
+  })
+}
+export async function getOnlineEnableExperimentOptions() {
+  const res = await getOnlineEnableExperimentList()
+  const list = Array.isArray(res?.body) ? res.body : res?.body?.data || []
+  return list
+    .filter((item) => item?.code)
+    .map((item) => ({
+      label: item.name || item.code,
+      value: item.code,
+    }))
+}
+
 export async function getExperimentList(param) {
   let res = await request({
     url: 'experimentConfig/page',

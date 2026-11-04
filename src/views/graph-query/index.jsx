@@ -538,7 +538,7 @@ export default function Index(props) {
       dataIndex: 'updatedAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updatedAt - b.updatedAt,
+      sorter: true,
     },
     {
       title: '操作',
