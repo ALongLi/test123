@@ -473,6 +473,8 @@ class Index extends MyBasePage {
         cartQuery,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
+        reportMode: 'file',
+        reportLink: '',
       })
     } else {
       const { shoppingCart, totalCount } = await this.cartQuery(
@@ -487,6 +489,8 @@ class Index extends MyBasePage {
         cartQuery: shoppingCart,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
+        reportMode: 'file',
+        reportLink: '',
         totalCount,
         current: 1, //关闭后重新请求，页码更新
       })

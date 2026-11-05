@@ -466,6 +466,8 @@ class List extends MyBasePage {
       desc: '',
       releaseTar,
       reportFile: {},
+      reportMode: 'file',
+      reportLink: '',
       selectedBypDataSource: 'REALTIME_FLOW',
       totalCount,
       current: 1, //关闭后重新请求，页码刷新
