@@ -239,6 +239,16 @@ const Details = (props) => {
                 <Input />
               </FormItem>
             </Col>
+            <Col span={24}>
+              <FormItem
+                label="校验器类型:"
+                name="validatorType"
+                rules={[{ required: true, message: '请输入校验器类型' }]}>
+               <Select
+               options={[{label:"枚举校验",value:"ENUM"},{label:"格式校验",value:"FORMAT"}]}
+               />
+              </FormItem>
+            </Col>
           </Row>
         </Card>
         <Card title="校验器配置">
