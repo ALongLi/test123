@@ -201,7 +201,7 @@ export async function queryFieldListAsTree(param) {
   }
   if (attrFeature.code == '0') {
     list = attrFeature.body
-    recursion(attrFeature.body[0]?.children || [])
+    recursion(attrFeature.body || [])
   }
   return {
     map,

@@ -136,10 +136,14 @@ function renderAttr(param) {
 }
 export function renderTreeNode(attrFeature) {
   return attrFeature.map((item) => {
+    if(item.type=='node'){
+      //第一层就是node类型，直接渲染
+      return <TreeNode key={item.code} value={item.code} title={item.title} />
+    }
     return (
       <TreeNode
         key={item.code}
-        selectable={false}
+        selectable={false}   
         value={item.code}
         title={
           <b style={{ color: '#003DD8' }}>{`${item.title}${
