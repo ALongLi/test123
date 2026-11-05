@@ -207,6 +207,7 @@ function AndOrConfig({
   attrResult,
   mode,
   epNo,
+  configNo,
   highlightID = {},
   showRuntimeValue = false,
   ...props
@@ -243,7 +244,8 @@ function AndOrConfig({
         epNo,
         withAppId:true,
         name:v,
-        isDraft:true
+        isDraft:true,
+        configNo
       })
 
       setTreeData(attrRes?.list || [])

@@ -92,6 +92,7 @@ function Index(props) {
 
   // 用 ref 保存最新的 epNo，避免 debounce 闭包捕获旧值
   const epNoRef = useRef(epNo)
+  const configNo = contractForm?.getFieldValue('configNo')
   useEffect(() => {
     epNoRef.current = epNo
   }, [epNo])
@@ -123,7 +124,8 @@ function Index(props) {
         validateType,
         epNo,
         withAppId:true,
-        isDraft:true
+        isDraft:true,
+        configNo
       })
       setOperResult(operResult)
       setAttrResult(attrResult)
@@ -430,7 +432,6 @@ function Index(props) {
       ...record,
       ...formRef.current?.getRowData?.(record.id),
     }
-    const configNo = contractForm?.getFieldValue('configNo')
     const res = await pendingOfflineMark({
       configNo,
       paths: [currentRow?.path],
@@ -517,7 +518,6 @@ function Index(props) {
       message.warning('请先填写并保存字段路径后再设置优先级')
       return
     }
-    const configNo = contractForm?.getFieldValue('configNo')
     const res = await markFieldsPriority({
       configNo,
       priorityMap: {
@@ -794,6 +794,7 @@ function Index(props) {
               validateType={validateType}
               parentPath={parentNode?.path}
               draftFields={dataSource}
+              configNo={configNo}
               onChange={(updatedBranches) => {
                 // 更新当前行的 validateBranches 字段
                 handleValidateBranchesChange(record.id, updatedBranches)
@@ -1093,8 +1094,6 @@ function Index(props) {
                 okText: '确认',
                 cancelText: '取消',
                 onOk: async () => {
-                  const configNo = contractForm?.getFieldValue('configNo')
-
                   const res = await autoMarkFieldsPendingOffline({ configNo })
                   if (res?.code !== '0') {
                     const errorMessage = res?.message || '批量添加为待下线失败'

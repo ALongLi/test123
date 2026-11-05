@@ -99,6 +99,7 @@ export default function RuleConfig(props) {
     validateBranches = [],
     validatorList = [],
     epNo,
+    configNo,
     validateType,
     parentPath,
     draftFields = [],
@@ -370,6 +371,7 @@ export default function RuleConfig(props) {
                     index={index}
                     highlightID={highlightID}
                     epNo={epNo}
+                    configNo={configNo}
                     validateType={validateType}
                     showRuntimeValue={showRuntimeValue}
                   />
