@@ -129,7 +129,7 @@ function Index(props) {
       setAttrResult(attrResult)
     }
     init()
-  }, [])
+  }, [epNo])
 
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 5
