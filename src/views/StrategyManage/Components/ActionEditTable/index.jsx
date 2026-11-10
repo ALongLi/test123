@@ -2275,6 +2275,15 @@ const Index = (props) => {
           return (
             <div style={{ padding: '0 24px' }}>
               <Form.Item
+                label="处置维度"
+                name={[record?.id, 'dimension']}
+                rules={[{ required: true, message: '请选择处置维度' }]}
+                {...whaleGuardItemLayout}
+                style={{ marginBottom: 12 }}
+              >
+                <Select placeholder="请选择" options={WHALE_GUARD_DIMENSION_OPTIONS} />
+              </Form.Item>
+              <Form.Item
                 label="处置名单"
                 name={[record?.id, 'values']}
                 rules={[{ required: true, message: '请选择处置名单' }]}
@@ -2345,6 +2354,10 @@ const Index = (props) => {
         if ((record?.operation ?? 'block') !== 'block') {
           return (
             <div style={{ padding: '0 24px' }}>
+              <div style={rowStyle}>
+                <span style={labelStyle}>处置维度：</span>
+                <span>{dimensionLabel || '-'}</span>
+              </div>
               <div style={rowStyle}>
                 <span style={labelStyle}>处置名单：</span>
                 <span>{valuesText}</span>
