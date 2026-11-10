@@ -119,7 +119,7 @@ monaco.languages?.setMonarchTokensProvider('java', {
     '>>>=',
   ],
   // we include these common regular expressions
-  symbols: /[=><!~?:&|+\-*\/\^%]+/,
+  symbols: /[=><!~?:&|+\-\/^%]+/,
   escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
   digits: /\d+(_+\d+)*/,
   octaldigits: /[0-7]+(_+[0-7]+)*/,
@@ -160,6 +160,7 @@ monaco.languages?.setMonarchTokensProvider('java', {
           },
         },
       ],
+      [/[*]+/, 'delimiter'],
       // @ annotations.
       // [/@\s*[a-zA-Z_\$][\w\$]*/, 'annotation'],
       // numbers

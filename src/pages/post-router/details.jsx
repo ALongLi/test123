@@ -265,6 +265,7 @@ function Index(props) {
                   disabled={type === 'view' || type === 'edit'}
                   onChange={async (value) => {
                     // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                    setDetails((prev) => ({ ...prev, epNo: value }))
                     const res = await getAllScenesInCp({ epNo: value })
                     const { body = [] } = res
                     if (res.code == '0') {
@@ -331,6 +332,7 @@ function Index(props) {
                 <CodeEditor
                   side={{ dataSource: dataSource, width: 404 }}
                   originalScript={details?.scriptContent}
+                  eventPoint={details?.epNo}
                   // historyList={historyList}
                   historyType="postRoute"
                   ruleNo={details?.ruleNo}

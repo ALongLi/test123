@@ -51,6 +51,7 @@ export default function Detail(props) {
   const [details, setDetails] = useState({})
   const [detailId, setDetailId] = useState()
   const [scenes, setScenes] = useState({ list: [], map: {} })
+  const [currentEpNo, setCurrentEpNo] = useState('')
 
   const editTableRef = useRef()
 
@@ -98,6 +99,7 @@ export default function Detail(props) {
           version: ruleVersion,
         })
         setDetails(body || {})
+        setCurrentEpNo(body?.epNo || '')
         form.setFieldsValue({
           ...body,
           sceneCodes: body.sceneCodes || [],
@@ -195,6 +197,7 @@ export default function Detail(props) {
   })
 
   const handleCpChange = async (epNo) => {
+    setCurrentEpNo(epNo)
     const { list, map } = await getAllScenesForCPS({
       epNos: [epNo],
       ruleNo: query.ruleNo || '',
@@ -417,6 +420,7 @@ export default function Detail(props) {
                     showTags: [false, true, true, true, true],
                   }}
                   originalScript={details?.scriptBody}
+                  eventPoint={currentEpNo}
                   historyType="CUSTOM_DECISION"
                   ruleNo={details?.code}
                   onCompile={onCompile}
