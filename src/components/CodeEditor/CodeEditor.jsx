@@ -463,6 +463,7 @@ function ensureReferenceLinkProvider() {
             url: `command:${REFERENCE_LINK_COMMAND}?${encodeURIComponent(
               JSON.stringify([`${window.location.origin}${url}`])
             )}`,
+            tooltip: 'Follow link',
           })
         })
       })
