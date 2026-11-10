@@ -953,13 +953,15 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
+    // 老引擎发布单不支持飞书链接，只保留本地上传
+    const supportFeishuReport = publishType != '1'
     const uploadView = (
       <div className="mt10  flex">
         <div className="font-bold w140 font-size-15">
           上线申请报告<span className="c-#FF0000 ml4 mr4">*</span>：
         </div>
         <div style={{ flex: 1 }}>
-          {!currentTar.releaseVerifyRemark && (
+          {!currentTar.releaseVerifyRemark && supportFeishuReport && (
             <div className="flex items-center mb8" style={{ gap: 8, fontWeight: 400 }}>
               <Radio.Group
                 value={this.state.reportMode}
@@ -974,7 +976,7 @@ class List extends MyBasePage {
               </span>
             </div>
           )}
-          {!currentTar.releaseVerifyRemark && this.state.reportMode === 'link' ? (
+          {!currentTar.releaseVerifyRemark && supportFeishuReport && this.state.reportMode === 'link' ? (
             <>
               <Input
                 style={{ width: 520 }}
@@ -1219,8 +1221,10 @@ class List extends MyBasePage {
     if (!isCanOption(this.props.userInfo?.roles, ['B00000078', 'FP31954'])) {
       return true
     }
+    // 老引擎发布单不支持飞书链接
+    const supportFeishuReport = this.props.publishRedux.publishType != '1'
     const { reportMode, reportLink, reportFile } = this.state
-    if (reportMode === 'link') {
+    if (supportFeishuReport && reportMode === 'link') {
       // 没填就不带报告，交给后端判断是否必填
       if (!reportLink.trim()) {
         return true
@@ -2094,6 +2098,8 @@ class List extends MyBasePage {
       selectedTenantIds,
       tenantList,
     } = this.state
+    // 老引擎不支持飞书链接，只保留本地上传
+    const supportFeishuReport = this.props.publishRedux.publishType != '1'
     //选了离线验证，隐藏其它参数
     if (offlineBypass == '1') return <></>
     return (
@@ -2163,14 +2169,51 @@ class List extends MyBasePage {
               <>
                 <div className="mt10 flex">
                   <div className="font-bold w120 font-size-15">上线申请报告：</div>
-                  <UploadBatch
-                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
-                    msgList={[
-                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
-                      '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-                    ]}
-                    onUpload={this.onUpload.bind(this)}
-                  />
+                  <div style={{ flex: 1 }}>
+                    {supportFeishuReport && (
+                      <div className="flex items-center mb8" style={{ gap: 8, fontWeight: 400 }}>
+                        <Radio.Group
+                          value={this.state.reportMode}
+                          onChange={(e) => this.onReportModeChange(e.target.value)}>
+                          <Radio value="file">本地文件</Radio>
+                          <Radio value="link">飞书链接</Radio>
+                        </Radio.Group>
+                        <span className="c-#8c8c8c fs12" style={{ fontWeight: 400 }}>
+                          {this.state.reportMode === 'file'
+                            ? '二选一。报告可以是本地文件，也可以是一篇飞书文档'
+                            : '二选一。请从飞书文档「分享」里复制链接后粘贴'}
+                        </span>
+                      </div>
+                    )}
+                    {supportFeishuReport && this.state.reportMode === 'link' ? (
+                      <>
+                        <Input
+                          style={{ width: 520 }}
+                          placeholder="粘贴飞书文档链接，如 https://trip.larkenterprise.com/wiki/xxxxxxxx"
+                          value={this.state.reportLink}
+                          onChange={(e) => this.setState({ reportLink: e.target.value })}
+                          onPaste={(e) => this.onReportLinkPaste(e)}
+                        />
+                        {this.renderReportLinkTip()}
+                        <div className="font-size-14 mt4" style={{ fontWeight: 400 }}>
+                          报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <UploadBatch
+                          accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
+                          msgList={[
+                            '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
+                          ]}
+                          onUpload={this.onUpload.bind(this)}
+                        />
+                        <div className="font-size-14 mt4" style={{ fontWeight: 400 }}>
+                          报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
               </>
             )}
