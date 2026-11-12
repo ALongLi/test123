@@ -239,7 +239,7 @@ monaco.languages.setMonarchTokensProvider('java', {
     '>>>=',
   ],
   // we include these common regular expressions
-  symbols: /[=><!~?:&|+\-*\/\^%]+/,
+  symbols: /[=><!~?:&|+\-\/^%]+/,
   escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
   digits: /\d+(_+\d+)*/,
   octaldigits: /[0-7]+(_+[0-7]+)*/,
@@ -280,6 +280,7 @@ monaco.languages.setMonarchTokensProvider('java', {
           },
         },
       ],
+      [/[*]+/, 'delimiter'],
       // @ annotations.
       // [/@\s*[a-zA-Z_\$][\w\$]*/, 'annotation'],
       // numbers
@@ -415,11 +416,25 @@ const referenceLinkRules = {
 /** model.uri -> 当前 CP 点，属性跳转依赖它 */
 const editorEventPointMap = new Map()
 let referenceLinkProviderInited = false
+let referenceCommandInited = false
 let modelTokenCache = { key: '', lines: [] }
+// Monaco 默认用 window.open(url, '_blank', 'noopener') 打开链接，新标签页不会切到前台；改走自定义 command
+const REFERENCE_LINK_COMMAND = 'cxb.openScriptReference'
+
+function ensureReferenceCommand() {
+  if (referenceCommandInited) return
+  referenceCommandInited = true
+  monaco.editor.registerCommand(REFERENCE_LINK_COMMAND, (_accessor, url) => {
+    if (url) {
+      window.open(url, '_blank')
+    }
+  })
+}
 
 function ensureReferenceLinkProvider() {
   if (referenceLinkProviderInited) return
   referenceLinkProviderInited = true
+  ensureReferenceCommand()
   monaco.languages.registerLinkProvider('java', {
     provideLinks(model) {
       const eventPoint = editorEventPointMap.get(model.uri.toString()) || ''
@@ -445,8 +460,10 @@ function ensureReferenceLinkProvider() {
               endLineNumber: lineNumber,
               endColumn: endOffset + 1,
             },
-            // Monaco 自带打开器只接受 http/https，相对路径会被忽略
-            url: `${window.location.origin}${url}`,
+            url: `command:${REFERENCE_LINK_COMMAND}?${encodeURIComponent(
+              JSON.stringify([`${window.location.origin}${url}`])
+            )}`,
+            tooltip: 'Follow link',
           })
         })
       })

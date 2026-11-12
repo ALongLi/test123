@@ -45,25 +45,30 @@ export function buildScriptReferenceUrl(type, code, eventPoint) {
   )}`
 }
 
-/** 从脚本文本里解析出可跳转的引用，同一编码只出现一次 */
+/** 从脚本文本里解析出可跳转的引用，按脚本中出现的先后顺序返回，同一编码只出现一次 */
 export function parseScriptReferences(script, eventPoint) {
   if (!script || typeof script !== 'string') {
     return []
   }
-  const references = []
-  const seen = new Set()
+  const matches = []
   SCRIPT_REFERENCE_PATTERNS.forEach(({ regex, type }) => {
     regex.lastIndex = 0
     let matched = regex.exec(script)
     while (matched) {
-      const code = matched[1]
-      const url = buildScriptReferenceUrl(type, code, eventPoint)
-      const key = `${type}:${code}`
-      if (url && !seen.has(key)) {
-        seen.add(key)
-        references.push({ type, code, url })
-      }
+      matches.push({ type, code: matched[1], index: matched.index })
       matched = regex.exec(script)
+    }
+  })
+  matches.sort((a, b) => a.index - b.index)
+
+  const references = []
+  const seen = new Set()
+  matches.forEach(({ type, code }) => {
+    const url = buildScriptReferenceUrl(type, code, eventPoint)
+    const key = `${type}:${code}`
+    if (url && !seen.has(key)) {
+      seen.add(key)
+      references.push({ type, code, url })
     }
   })
   return references

@@ -250,6 +250,13 @@ function DetailsView({ goto, roles }) {
                                   [index]: e.target.value,
                                 }))
                               }
+                              onKeyDown={(e) => {
+                                // 回车会冒泡到 Collapse 头部触发收起，这里拦掉
+                                e.stopPropagation()
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                }
+                              }}
                             />
                           </span>
                         </Row>

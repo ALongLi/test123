@@ -313,8 +313,8 @@ class Index extends MyBasePage {
       errTitle.push(<div>旁路验证任务小结不能小于10位</div>)
     }
     if (selectedBypPass == '5' && isCanOption(this.props.roles, ['B00000078', 'FP31954'])) {
-      // 是否填写由后端校验，前端只校验已填写链接的格式
-      if (reportMode === 'link' && reportLink.trim()) {
+      // 是否填写由后端校验，前端只校验已填写链接的格式；老引擎不支持飞书链接
+      if (publishType != '1' && reportMode === 'link' && reportLink.trim()) {
         const parsedLink = parseFeishuLink(reportLink)
         if (!parsedLink.valid) {
           errTitle.push(<div>{FEISHU_LINK_ERROR_TEXT[parsedLink.errorType]}</div>)
@@ -348,7 +348,7 @@ class Index extends MyBasePage {
       addModel['time'] = time //离线验证可选,刘鑫需求
       addModel['offlineBypass'] = true
     }
-    if (reportMode === 'link') {
+    if (publishType != '1' && reportMode === 'link') {
       // FEISHU_DOC 类型只有链接，fileId / fileName 不传
       addModel.reportFiles = [
         {
@@ -473,6 +473,8 @@ class Index extends MyBasePage {
         cartQuery,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
+        reportMode: 'file',
+        reportLink: '',
       })
     } else {
       const { shoppingCart, totalCount } = await this.cartQuery(
@@ -487,6 +489,8 @@ class Index extends MyBasePage {
         cartQuery: shoppingCart,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
+        reportMode: 'file',
+        reportLink: '',
         totalCount,
         current: 1, //关闭后重新请求，页码更新
       })
@@ -1086,6 +1090,8 @@ class Index extends MyBasePage {
       selectedTenantIds,
       tenantList,
     } = this.state
+    // 老引擎不支持飞书链接形式的上线申请报告
+    const supportFeishuReport = this.props.publishRedux.publishType != '1'
     const byPassConfigOption = canSkipCurrentBypass
       ? byPassConfig
       : byPassConfig.map((item) => ({
@@ -1168,35 +1174,22 @@ class Index extends MyBasePage {
                 <div className="mt10 flex">
                   <div className="font-bold w120 font-size-15">上线申请报告：</div>
                   <div style={{ flex: 1 }}>
-                    <div
-                      className="flex items-center mb8"
-                      style={{ gap: 8, fontWeight: 400 }}>
-                      <Radio.Group
-                        value={this.state.reportMode}
-                        onChange={(e) => this.onReportModeChange(e.target.value)}>
-                        <Radio value="file">本地文件</Radio>
-                        <Radio value="link">飞书链接</Radio>
-                      </Radio.Group>
-                      <span className="c-#8c8c8c fs12" style={{ fontWeight: 400 }}>
-                        {this.state.reportMode === 'file'
-                          ? '二选一。报告可以是本地文件，也可以是一篇飞书文档'
-                          : '二选一。请从飞书文档「分享」里复制链接后粘贴'}
-                      </span>
-                    </div>
-                    {this.state.reportMode === 'file' ? (
-                      <>
-                        <UploadBatch
-                          accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
-                          msgList={[
-                            '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
-                          ]}
-                          onUpload={this.onUpload.bind(this)}
-                        />
-                        <div className="font-size-14 mt4" style={{ fontWeight: 400 }}>
-                          报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。
-                        </div>
-                      </>
-                    ) : (
+                    {supportFeishuReport && (
+                      <div className="flex items-center mb8" style={{ gap: 8, fontWeight: 400 }}>
+                        <Radio.Group
+                          value={this.state.reportMode}
+                          onChange={(e) => this.onReportModeChange(e.target.value)}>
+                          <Radio value="file">本地文件</Radio>
+                          <Radio value="link">飞书链接</Radio>
+                        </Radio.Group>
+                        <span className="c-#8c8c8c fs12" style={{ fontWeight: 400 }}>
+                          {this.state.reportMode === 'file'
+                            ? '二选一。报告可以是本地文件，也可以是一篇飞书文档'
+                            : '二选一。请从飞书文档「分享」里复制链接后粘贴'}
+                        </span>
+                      </div>
+                    )}
+                    {supportFeishuReport && this.state.reportMode === 'link' ? (
                       <>
                         <Input
                           style={{ width: 520 }}
@@ -1206,6 +1199,19 @@ class Index extends MyBasePage {
                           onPaste={(e) => this.onReportLinkPaste(e)}
                         />
                         {this.renderReportLinkTip()}
+                        <div className="font-size-14 mt4" style={{ fontWeight: 400 }}>
+                          报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <UploadBatch
+                          accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
+                          msgList={[
+                            '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
+                          ]}
+                          onUpload={this.onUpload.bind(this)}
+                        />
                         <div className="font-size-14 mt4" style={{ fontWeight: 400 }}>
                           报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。
                         </div>
