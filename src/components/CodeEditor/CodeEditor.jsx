@@ -426,9 +426,29 @@ function ensureReferenceCommand() {
   referenceCommandInited = true
   monaco.editor.registerCommand(REFERENCE_LINK_COMMAND, (_accessor, url) => {
     if (url) {
-      window.open(url, '_blank')
+      const win = window.open(url, '_blank')
+      if (win) win.focus()
     }
   })
+}
+
+/** 取某个位置上的特征/属性引用对应的绝对地址，没有则返回空串 */
+function getReferenceUrlAtPosition(model, position) {
+  const lineText = model.getLineContent(position.lineNumber)
+  const tokens = monaco.editor.tokenize(lineText, 'java')[0] || []
+  const column = position.column - 1
+  const eventPoint = editorEventPointMap.get(model.uri.toString()) || ''
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]
+    const rule = referenceLinkRules[(token.type || '').split('.')[0]]
+    if (!rule) continue
+    const endOffset = tokens[i + 1]?.offset ?? lineText.length
+    if (column < token.offset || column >= endOffset) continue
+    const code = lineText.slice(token.offset, endOffset).slice(rule.prefixLength)
+    const url = buildScriptReferenceUrl(rule.type, code, eventPoint)
+    return url ? `${window.location.origin}${url}` : ''
+  }
+  return ''
 }
 
 function ensureReferenceLinkProvider() {
@@ -555,6 +575,8 @@ function CodeEditor(props, ref) {
   const originalScriptRef = useRef(null)
   /** 当前编辑器 model 的 uri，用于登记脚本跳转所需的 CP 点 */
   const modelUriRef = useRef('')
+  /** 脚本引用 Cmd/Ctrl+点击的自定义打开逻辑，卸载时需要移除 */
+  const referenceClickCleanupRef = useRef(null)
 
   const [showDSLCheckbox, setShowDSLCheckbox] = useState(false)
 
@@ -615,6 +637,25 @@ function CodeEditor(props, ref) {
 
     setEditor(editorInstance)
     ensureReferenceLinkProvider()
+    const editorDom = editorInstance.getDomNode()
+    const handleReferenceMouseDown = (e) => {
+      if (e.button !== 0 || (!e.metaKey && !e.ctrlKey)) return
+      if (!editorDom.contains(e.target)) return
+      // 悬浮层里的 “Follow link” 走 Monaco 自己的命令，避免重复打开
+      if (e.target.closest?.('.monaco-hover, .overflowingContentWidgets')) return
+      const model = editorInstance.getModel()
+      const position = editorInstance.getTargetAtClientPoint(e.clientX, e.clientY)?.position
+      if (!model || !position) return
+      const url = getReferenceUrlAtPosition(model, position)
+      if (!url) return
+      e.preventDefault()
+      e.stopPropagation()
+      const win = window.open(url, '_blank')
+      if (win) win.focus()
+    }
+    document.addEventListener('mousedown', handleReferenceMouseDown, true)
+    referenceClickCleanupRef.current = () =>
+      document.removeEventListener('mousedown', handleReferenceMouseDown, true)
     const model = editorInstance.getModel()
     if (model) {
       modelUriRef.current = model.uri.toString()
@@ -724,6 +765,8 @@ function CodeEditor(props, ref) {
 
     return () => {
       // editorRef.current = null
+      referenceClickCleanupRef.current?.()
+      referenceClickCleanupRef.current = null
       editor?.dispose()
       if (modelUriRef.current) {
         editorEventPointMap.delete(modelUriRef.current)
