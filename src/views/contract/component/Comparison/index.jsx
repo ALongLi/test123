@@ -801,6 +801,7 @@ function Comparison(props) {
                             <Select
                               placeholder="请选择"
                               allowClear
+                              showSearch
                               style={{ width: 120 }}
                               options={propList}
                               disabled={readOnly}
@@ -949,6 +950,7 @@ function Comparison(props) {
                                       'properties' ? (
                                         <Select
                                           placeholder="请选择"
+                                          showSearch
                                           allowClear
                                           style={{ width: 100 }}
                                           options={propList}
@@ -1002,6 +1004,7 @@ function Comparison(props) {
                                       'properties' ? (
                                         <Select
                                           placeholder="请选择"
+                                          showSearch
                                           allowClear
                                           style={{ width: 100 }}
                                           options={propList}

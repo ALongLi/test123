@@ -176,6 +176,17 @@ function filterTreeNode(inputValue, treeNode) {
     }
   }
 }
+/** 收集所有含子节点的 key，用于异步搜索后主动展开整棵树 */
+function getAllParentKeys(list, acc = []) {
+  list?.forEach((item) => {
+    if (item.children?.length) {
+      acc.push(item.code)
+      getAllParentKeys(item.children, acc)
+    }
+  })
+  return acc
+}
+
 export function renderTreeNode(attrFeature) {
   return attrFeature.map((item) => {
     if(item.type=='node'){
@@ -220,6 +231,9 @@ function AndOrConfig({
   //   map: initAttrResult?.map,
   // })
   const [treeData, setTreeData] = useState([])
+  // 受控展开：treeDefaultExpandAll 只在首次挂载生效，而本组件树数据由防抖搜索异步填充，
+  // 数据到达时挂载早已完成，故改为拿到结果后主动展开所有父节点
+  const [treeExpandedKeys, setTreeExpandedKeys] = useState([])
   const actionRef = useRef()
 
   const filterOperator = (dataType) => {
@@ -249,9 +263,11 @@ function AndOrConfig({
       })
 
       setTreeData(attrRes?.list || [])
+      setTreeExpandedKeys(getAllParentKeys(attrRes?.list || []))
     } else if (v == '') {
       //删除完搜索内容后，用初始值填充
       setTreeData([])
+      setTreeExpandedKeys([])
     }
   }
 
@@ -467,7 +483,8 @@ function AndOrConfig({
                                   dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
                                   allowClear
                                   disabled={mode != 'edit'}
-                                  treeDefaultExpandAll>
+                                  treeExpandedKeys={treeExpandedKeys}
+                                  onTreeExpand={setTreeExpandedKeys}>
                                    {renderTreeNode(treeData)}
                                 </TreeSelect>
                               </ProForm.Item>

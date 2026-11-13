@@ -1,5 +1,5 @@
 /* ===================== 枚举值维护 ===================== */
-.edit-table-scene {
+
   .enum-cell {
     min-height: 22px;
     cursor: pointer;
@@ -140,7 +140,7 @@
     border: 1px solid #ffccc7;
     border-radius: 4px;
   }
-}
+
 
 /* 抽屉 / 弹窗挂载在 body 下，独立于 .edit-table-scene */
 .enum-drawer-sub {

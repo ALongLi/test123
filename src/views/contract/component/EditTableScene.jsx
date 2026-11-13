@@ -783,8 +783,7 @@ function Index(props) {
               level={1}
             // formRef={formRef}
               key={record.recordId || 'default'}
-              type={'RULE'}
-              mode="edit"
+              mode={type}
               operResult={operResult}
               masterDecisionFlowNo={""}
               recordId={record.id}
