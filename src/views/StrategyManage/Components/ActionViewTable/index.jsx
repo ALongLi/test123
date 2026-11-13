@@ -3,7 +3,7 @@
  *
  */
 import { getExtDimensions, getOfflineBlackTypes, getIvrUuis } from '@/services/common'
-import { Checkbox, Tag, Input } from 'antd'
+import { Checkbox, Tag, Input, Select, InputNumber } from 'antd'
 import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState } from 'ahooks'
@@ -622,6 +622,7 @@ const Index = (props) => {
       render: (_, record) => (
         <IvrStrategy
           recordKey=""
+          attrFeature={state.attrFeature}
           disabled={true}
           value={record}
         />
@@ -712,6 +713,93 @@ const Index = (props) => {
             <div>处置动作：{WHALE_GUARD_ACTION_MAP[record?.action] || '-'}</div>
             <div>处置时长：{record?.durationSecond ?? '-'}秒</div>
             <div>处置名单：{valuesText}</div>
+          </div>
+        )
+      },
+    },
+  ]
+  // Trip账号处置
+  const TRIP_ACCOUNT_REASON_OPTIONS = [
+    { label: '系统识别盗号', value: 'stolen_system' },
+    { label: '其他非盗号风险', value: 'infosec_low' },
+    { label: '黑产账号', value: 'infosec' },
+    { label: '内容风险', value: 'violation' },
+  ]
+  const columnsTripAccount = [
+    {
+      title: '更新方式',
+      dataIndex: 'operation',
+      width: 140,
+      render: () => <Tag>冻结</Tag>,
+    },
+    {
+      title: '处置账号信息',
+      dataIndex: 'uid',
+      width: 380,
+      render: (_, record) => {
+        const uidText = Array.isArray(record?.uid)
+          ? record.uid.map((v) => v?.columnValue ?? v).filter(Boolean)
+          : []
+        return (
+          <Select
+            mode="multiple"
+            value={uidText}
+            disabled
+            placeholder="请选择"
+            style={{ width: '100%' }}
+          />
+        )
+      },
+    },
+    {
+      title: '处置详情',
+      dataIndex: 'disposalDetail',
+      width: 340,
+      render: (_, record) => {
+        const contextText = Array.isArray(record?.context)
+          ? record.context.map((v) => v?.columnValue ?? v).filter(Boolean)
+          : []
+        return (
+          <div style={{ padding: '8px 0' }}>
+            <div style={{ marginBottom: 8 }}>
+              <span style={{ display: 'inline-block', width: 80, textAlign: 'right', marginRight: 8, color: 'rgba(0,0,0,0.65)' }}>处置原因：</span>
+              <Select
+                value={record?.reason}
+                disabled
+                placeholder="请选择"
+                options={TRIP_ACCOUNT_REASON_OPTIONS}
+                style={{ width: 'calc(100% - 96px)' }}
+              />
+            </div>
+            <div style={{ marginBottom: 8 }}>
+              <span style={{ display: 'inline-block', width: 80, textAlign: 'right', marginRight: 8, color: 'rgba(0,0,0,0.65)' }}>冻结有效期：</span>
+              <InputNumber
+                value={record?.freezeDays}
+                disabled
+                placeholder="请输入"
+                addonAfter="天"
+                style={{ width: 'calc(100% - 96px)' }}
+              />
+            </div>
+            <div style={{ marginBottom: 8 }}>
+              <span style={{ display: 'inline-block', width: 80, textAlign: 'right', marginRight: 8, color: 'rgba(0,0,0,0.65)' }}>扩展信息：</span>
+              <Select
+                mode="multiple"
+                value={contextText}
+                disabled
+                placeholder="请选择"
+                style={{ width: 'calc(100% - 96px)' }}
+              />
+            </div>
+            <div>
+              <span style={{ display: 'inline-block', width: 80, textAlign: 'right', marginRight: 8, color: 'rgba(0,0,0,0.65)' }}>冻结描述：</span>
+              <Input
+                value={record?.remark}
+                disabled
+                placeholder="请输入冻结描述"
+                style={{ width: 'calc(100% - 96px)' }}
+              />
+            </div>
           </div>
         )
       },
@@ -894,6 +982,18 @@ const Index = (props) => {
           columns={columnsWhaleGuard}
           headerTitle="鲸盾封禁解封"
           dataSource={dataSource?.dataSourceWhaleGuard}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceTripAccount?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsTripAccount}
+          headerTitle="Trip账号处置"
+          dataSource={dataSource?.dataSourceTripAccount}
           search={false}
           options={false}
           pagination={false}

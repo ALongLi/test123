@@ -27,6 +27,7 @@ export const paramsToActions = (actions) => {
     dataSourceGraphConfig: [], // 推送图配置服务
     dataSourceIdentityVerification: [], // 风险核身决策
     dataSourceWhaleGuard: [], // 鲸盾封禁解封
+    dataSourceTripAccount: [], // Trip账号处置
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -266,6 +267,28 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
+        // Trip账号处置：uid / context 从 API 的数组格式转为内部使用的对象格式
+        case 'TRIP_ACCOUNT_DISPOSAL': {
+          const uidArr = Array.isArray(subjectJson?.uid) ? subjectJson.uid : []
+          const contextArr = Array.isArray(subjectJson?.context) ? subjectJson.context : []
+          newActions.dataSourceTripAccount.push({
+            action: item.action,
+            id: `00${i}`,
+            operation: subjectJson?.operation || 'block',
+            uid: uidArr.map((v) => ({
+              columnValue: v?.columnValue,
+              columnValueType: v?.columnValueType,
+            })),
+            reason: subjectJson?.reason,
+            freezeDays: subjectJson?.freezeDays,
+            context: contextArr.map((v) => ({
+              columnValue: v?.columnValue,
+              columnValueType: v?.columnValueType,
+            })),
+            remark: subjectJson?.remark,
+          })
+          break
+        }
         default:
           break
       }
@@ -297,6 +320,7 @@ export const actionsToParams = (
     dataSourceGraphConfig = [], // 推送图配置服务
     dataSourceIdentityVerification = [], // 风险核身决策
     dataSourceWhaleGuard = [], // 鲸盾封禁解封
+    dataSourceTripAccount = [], // Trip账号处置
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -314,6 +338,7 @@ export const actionsToParams = (
     'PUSH_GRAPH_CONFIG', // 推送图配置服务
     'PUSH_IDENTITY_VERIFICATION', // 风险核身决策
     'ANTIBOT_BLOCK_UNBLOCK', // 鲸盾封禁解封
+    'TRIP_ACCOUNT_DISPOSAL', // Trip账号处置
   ]
 ) => {
   let actions = []
@@ -550,6 +575,12 @@ export const actionsToParams = (
     })
   actionsType.includes('IVR_OUTBOUND_CALL') &&
     dataSourceIvr?.forEach((item) => {
+      const planDialTime = item.planDialTime?.columnValue
+        ? {
+            columnValue: item.planDialTime.columnValue,
+            columnValueType: item.planDialTime.columnValueType,
+          }
+        : undefined
       const subjectJson = {
         skillGroup: item.skillGroup,
         ivrFlow: item.ivrFlow,
@@ -559,6 +590,7 @@ export const actionsToParams = (
         ttlDays: item.ttlDays,
         maxRetryCount: item.maxRetryCount,
         retryInterval: item.retryInterval,
+        planDialTime,
         tts1: item.tts1,
         uui: item.uui,
         extData: item.extData,
@@ -615,6 +647,32 @@ export const actionsToParams = (
           }
       actions.push({
         action: 'ANTIBOT_BLOCK_UNBLOCK',
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  // Trip账号处置：uid / context 使用 [{columnValue, columnValueType}] 数组格式
+  actionsType.includes('TRIP_ACCOUNT_DISPOSAL') &&
+    dataSourceTripAccount?.forEach((item) => {
+      const toArr = (v) =>
+        (Array.isArray(v) ? v : [])
+          .filter((x) => x && x.columnValue !== undefined && x.columnValue !== null && x.columnValue !== '')
+          .map((x) => ({
+            columnValue: x.columnValue,
+            columnValueType: x.columnValueType,
+          }))
+      const subjectJson = {
+        uid: toArr(item?.uid),
+        reason: item?.reason,
+        context: toArr(item?.context),
+      }
+      if (item?.freezeDays !== undefined && item?.freezeDays !== null && item?.freezeDays !== '') {
+        subjectJson.freezeDays = Number(item.freezeDays)
+      }
+      if (item?.remark) {
+        subjectJson.remark = item.remark
+      }
+      actions.push({
+        action: 'TRIP_ACCOUNT_DISPOSAL',
         subjectJson: JSON.stringify(subjectJson),
       })
     })

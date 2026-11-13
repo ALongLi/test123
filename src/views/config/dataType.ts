@@ -37,6 +37,7 @@ export const actions = [
   { key: 'PROCESS_TIPS', value: 'PROCESS_TIPS', label: '处理提示' },
   { key: 'PUSH_GRAPH_CONFIG', value: 'PUSH_GRAPH_CONFIG', label: '推送图配置服务' },
   { key: 'ANTIBOT_BLOCK_UNBLOCK', value: 'ANTIBOT_BLOCK_UNBLOCK', label: '鲸盾封禁解封' },
+  { key: 'TRIP_ACCOUNT_DISPOSAL', value: 'TRIP_ACCOUNT_DISPOSAL', label: 'Trip账号处置' },
 ]
 // 好像没有被引用
 export const actionsMap = {
@@ -59,6 +60,7 @@ export enum ACTIONS_TYPE {
   OFFLINE_AUTO_WORKSHEET = 'OFFLINE_AUTO_WORKSHEET', // 自动定性且录黑
   PUSH_GRAPH_CONFIG = 'PUSH_GRAPH_CONFIG', // 推送图配置服务
   ANTIBOT_BLOCK_UNBLOCK = 'ANTIBOT_BLOCK_UNBLOCK', // 鲸盾封禁解封
+  TRIP_ACCOUNT_DISPOSAL = 'TRIP_ACCOUNT_DISPOSAL', // Trip账号处置
 }
 export enum NODE_NAME_TYPE {
   // 开始

@@ -5,6 +5,7 @@ import { batchAddRelease } from '@/services/cp-manager'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Space } from 'antd'
+import dayjs from 'dayjs'
 import { useCallback, useRef, useState } from 'react'
 const { confirm } = Modal
 // import BloodLine from '../Modal/BloodLine'
@@ -78,7 +79,6 @@ function TableList(props) {
     {
       title: '创建人',
       dataIndex: 'createUserName',
-      hideInSearch: true,
     },
     {
       title: '创建时间',
@@ -88,7 +88,6 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      hideInSearch: true,
     },
     {
       title: '更新时间',
@@ -98,13 +97,18 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 200,
+      width: 270,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
         let arr = []
         if (isCanOption(roles, ['B00000273'])) {
+          const endTime = dayjs().format('YYYY-MM-DD HH:mm:ss')
+          const startTime = dayjs().subtract(15, 'minutes').format('YYYY-MM-DD HH:mm:ss')
+          const analysisUrl = `/business-contract/scene/analysis?configNo=${encodeURIComponent(
+            record.configNo
+          )}&startTime=${encodeURIComponent(startTime)}&endTime=${encodeURIComponent(endTime)}`
           arr = [
             <a
               key="view"
@@ -124,13 +128,16 @@ function TableList(props) {
                 复制
               </a>
             </AuthWrapper>,
+            <a key="analysis" href={analysisUrl} target="_blank" rel="noreferrer">
+              请求分析
+            </a>,
           ]
           if(record.monitorId){
             //有监控，显示查看监控按钮
             arr.push(
               <a
                 key="monitor"
-                href={`/fact-monitor/dashboard/general/graph?id=${record.monitorId}&bypass=formal`}
+                href={`/fact-monitor/dashboard/general/graph?id=${record.monitorId}&bypass=formal&configNo=${encodeURIComponent(record.configNo)}`}
                 target="_blank"
                 rel="noreferrer"
               >

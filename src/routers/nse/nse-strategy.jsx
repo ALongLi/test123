@@ -209,6 +209,12 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
               {
+                path: 'business-contract/scene/analysis',
+                label: '子契约管理-请求分析',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/contract/contract-scene/analysis')),
+              },
+              {
                 path: 'cp-manager/sub-contract-condition',
                 label: '子契约条件',
                 role: ['M00000140', 'B00000370'],
@@ -1342,7 +1348,7 @@ const nseRouteList = [
             role: ['M00000021'],
           },
           {
-            path: 'feature-manage/blood-line/graph',
+            path: '-',
             label: '血缘图谱',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/graph')),
             role: ['M00000020'], //保持和血缘关系一致

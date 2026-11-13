@@ -102,6 +102,7 @@ export default function ModalTest(props) {
   defaultData[0].paramDtoList = cloneDeep(inputParams)
   const data = cloneDeep(defaultData)
   const actionRef = useRef()
+  const editableFormRef = useRef()
   const [editableKeys, setEditableRowKeys] = useState(() => data.map((item) => item.id))
   const [dataSource, setDataSource] = useState(data)
   const [, forceUpdate] = useReducer((x) => x + 1, 0)
@@ -138,7 +139,7 @@ export default function ModalTest(props) {
       const id = Date.now().toString()
       setDataSource([
         {
-          id: Date.now().toString(),
+          id,
           expectResult: ``,
           result: '',
           isExpect: false,
@@ -477,7 +478,14 @@ export default function ModalTest(props) {
     forceUpdate()
     const { ruleNo, ruleVersion, sceneType, epNo } = scriptInfo
 
-    const paramGroupList = dataSource.map((item) => ({
+    // 编辑态行以表单当前值为准：EditableProTable 同步到 dataSource 有 64ms 防抖，
+    // 粘贴后立即点击测试时 dataSource 还是旧值
+    const rows = dataSource.map((item) => ({
+      ...item,
+      ...(editableFormRef.current?.getRowData?.(item.id) || {}),
+    }))
+
+    const paramGroupList = rows.map((item) => ({
       paramDtoList:
         testType === 1
           ? item.paramDtoList
@@ -521,21 +529,13 @@ export default function ModalTest(props) {
       body = new Array(paramGroupList.length).fill(1).map(() => '')
     }
 
-    let testDataSource = dataSource.map((item, index) => {
-      // 如果返回的 contextParams 为 null，使用默认值
-      const contextParams = body[index]?.contextParams === null
-        ? getDefaultContextParams()
-        : (body[index]?.contextParams || item.contextParams || getDefaultContextParams())
-
-      return {
-        ...item,
-        result: body[index]?.resultVal,
-        traceLog: body[index]?.traceLog,
-        localVariables: body[index]?.localVariables,
-        loopVariables: body[index]?.loopVariables,
-        contextParams: contextParams,
-      }
-    })
+    let testDataSource = rows.map((item, index) => ({
+      ...item,
+      result: body[index]?.resultVal,
+      traceLog: body[index]?.traceLog,
+      localVariables: body[index]?.localVariables,
+      loopVariables: body[index]?.loopVariables,
+    }))
     setDataSource(testDataSource)
   }
   const handleOk = () => {
@@ -747,6 +747,7 @@ export default function ModalTest(props) {
             columns={columns}
             rowKey="id"
             actionRef={actionRef}
+            editableFormRef={editableFormRef}
             value={dataSource}
             onChange={setDataSource}
             recordCreatorProps={{

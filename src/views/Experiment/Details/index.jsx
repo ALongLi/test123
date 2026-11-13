@@ -786,12 +786,14 @@ const Details = (props) => {
   }
 
   const getConfigColumns = (sceneIndex) => [
-    { title: '深度规则名称', dataIndex: 'ruleNo' },
-    { title: '深度规则描述', dataIndex: 'ruleDesc' },
-    { title: '风险分', dataIndex: 'riskLevel' },
+    { title: '深度规则名称', dataIndex: 'ruleNo', width: 160, ellipsis: true },
+    { title: '深度规则描述', dataIndex: 'ruleDesc', width: 220, ellipsis: true },
+    { title: '风险分', dataIndex: 'riskLevel', width: 80 },
     {
       title: '风险码',
       dataIndex: 'decisionCodePaths',
+      width: 160,
+      ellipsis: true,
       render: (val, record) => {
         const paths = val ?? record.decisionCode
         return Array.isArray(paths)
@@ -804,6 +806,7 @@ const Details = (props) => {
           {
             title: '执行类型',
             dataIndex: 'execType',
+            width: 100,
             render: (val) => EXEC_TYPE_LABEL[val] || '-',
           },
         ]
@@ -812,6 +815,7 @@ const Details = (props) => {
       title: '操作',
       key: 'option',
       width: 100,
+      fixed: 'right',
       render: (_, record) => {
         const btns = [
           <a
@@ -1198,6 +1202,7 @@ const Details = (props) => {
                         </Col>
                         <Col span={24}>
                           <FormItem label="已选列表:" {...formItemLayout}>
+                            <div>
                             <Table
                               dataSource={
                                 (() => {
@@ -1231,9 +1236,14 @@ const Details = (props) => {
                               }
                               columns={getConfigColumns(index)}
                               rowKey="ruleNo"
-                              pagination={{ pageSize: 10 }}
+                              pagination={{
+                                showSizeChanger: true,
+                                pageSizeOptions: ['10', '20', '50', '100'],
+                                showTotal: (total) => `共 ${total} 条`,
+                              }}
                               size="small"
                             />
+                            </div>
                           </FormItem>
                         </Col>
                       </Panel>

@@ -96,7 +96,7 @@ function createMockPlugin(): import('vite').Plugin {
         return html.replace('</head>', script + '\n</head>')
       },
     },
-  async configureServer(server: any) {
+    async configureServer(server: any) {
       const mockDir = path.resolve(__dirname, 'mock')
       const allHandlers: any[] = []
       if (fs.existsSync(mockDir)) {
@@ -244,6 +244,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         'localhost.qa.nt.ctripcorp.com', // 添加被拦截的域名
         'test.fws.qa.nt.ctripcorp.com',
         'test.nse.fat78.qa.nt.ctripcorp.com',
+        'test.nse.fat4058.qa.nt.ctripcorp.com',
         'risk.sgp.tripw.com',
         'localhost.nse.qa.nt.ctripcorp.com',
         'localhost.tenant.qa.nt.ctripcorp.com',

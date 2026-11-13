@@ -1,7 +1,6 @@
 import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
 import { diffColorMap } from '@/components/config'
 import { EnglishPrefix, LeftType, treePrefixEnum } from '@/config/common'
-import { deepClone } from '@/utils'
 import * as clogging from '@/utils/clogging'
 import {
   CopyOutlined,
@@ -11,8 +10,7 @@ import {
   PlusCircleOutlined,
 } from '@ant-design/icons'
 import { Button, Input, message, Select, Tooltip } from 'antd'
-import { debounce } from 'lodash-es'
-import { memo, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 // import './index.ctc.css'
 import './index.scss'
 
@@ -43,247 +41,365 @@ const screenSize = {
     dragWidth: '620px',
   },
 }
-function Index(props) {
-  const {
-    masterFlowNo,
-    mode,
-    treeSelectData,
-    operatorData,
-    value,
-    group,
-    groupIndex,
-    index,
-    add,
-    del,
-    edit,
-    isRuleFlag,
-    highlightID,
-    configNo,
-    epNo,
-    configType,
-    leftOptions, // 外部传入的左值选项
-  } = props
 
-  //根据执行情况，给行设置个className
-  //let className = 'conditionItem_default' //默认
-  let styleBorderColor = ''
-  if (highlightID[value.id] != undefined) {
-    if (highlightID[value.id] == true) {
-      styleBorderColor = '2px solid #09aa00' //执行通过用绿色
-    } else {
-      styleBorderColor = '2px solid #e8a689' //执行错误用红色
-    }
-  }
-  /*
-    判断是否大尺寸，标准尺寸诸如快速规则、深度规则，父容器整个屏幕
-    非大尺寸，有几种：小屏幕、笔记本|pad， 决策流只有1/3屏， 测试阶段的条件表达式一个弹框
-  */
-  const getSceeenType = () => {
-    let screenType = ''
-    const innerWidth = window.innerWidth > 1600 ? true : false //是否是大屏幕
-    if (innerWidth == false) {
-      //小屏幕
-      if (['flowNode'].includes(configType)) {
-        //是抽屉式半弹层
-        return 'little-half'
-      }
-      return 'little'
-    }
-    if (mode == 'exec') {
-      //虽然是大屏幕， 但是测试阶段
-      return 'little'
-    }
-    if (mode == 'diff') {
-      //差异对比
-      return 'diff'
-    }
-
+const getSceeenType = (mode, configType) => {
+  const innerWidth = window.innerWidth > 1600 ? true : false //是否是大屏幕
+  if (innerWidth == false) {
+    //小屏幕
     if (['flowNode'].includes(configType)) {
-      //是大屏幕，但是是抽屉式半弹层
-      return 'large-half'
+      //是抽屉式半弹层
+      return 'little-half'
     }
-    //兜底大尺寸
-    return 'large'
+    return 'little'
   }
-  const sceeenType = getSceeenType() //是否是大屏幕
-  const initTreeData = () => {
-    const common = treeSelectData.list?.filter((item) => {
-      if (item.code == 'common') {
-        return true
-      }
-      return false
-    })
-    //默认只取公共里在10条数据展示，全展示页面卡顿
-    let newCommData = []
-    if (common && common.length > 0) {
-      newCommData = deepClone(common)
-      newCommData[0].children = newCommData[0]?.children?.splice(0, 3)
-    }
-    return {
-      data: newCommData,
-      treeExpandedKeys: ['featureCategory-common'],
-    }
+  if (mode == 'exec') {
+    //虽然是大屏幕， 但是测试阶段
+    return 'little'
   }
-  const [treeData, setTreeData] = useState(initTreeData())
-  const [operFilter, setOperFilter] = useState([])
+  if (mode == 'diff') {
+    //差异对比
+    return 'diff'
+  }
 
-  useEffect(() => {
-    if (mode == 'exec' || mode == 'diff') {
-      /*
-         执行阶段，运算符全展示， 这个逻辑背景是点快速规则里的快照，拿到的是当前风险域的全量特征属性，
-         不一定有这个特征，而运算符跟特征走的，没有特征也就没有运算符
-      */
-      setOperFilter(operatorData.list)
-      return
+  if (['flowNode'].includes(configType)) {
+    //是大屏幕，但是是抽屉式半弹层
+    return 'large-half'
+  }
+  //兜底大尺寸
+  return 'large'
+}
+
+/**
+ * 单行条件内容(不含行号徽标)。
+ * memo 化:比较不包含 groupIndex/index,组内插入/删除导致行号变化时内容体可整块跳过,
+ * 行内一切增删改均通过 addById/delById/editById 按行 id 定位,不依赖行下标。
+ */
+const ConditionBody = memo(
+  function ConditionBody(props) {
+    const {
+      masterFlowNo,
+      mode,
+      treeSelectData,
+      operatorData,
+      value,
+      addById,
+      delById,
+      editById,
+      isRuleFlag,
+      highlightID,
+      configNo,
+      epNo,
+      configType,
+      leftOptions, // 外部传入的左值选项
+      readOnlyDisplay = false,
+      showDel, // 组内行数 >1 时才显示"删除行"
+    } = props
+
+    // 执行结果高亮：加粗边框，便于色弱识别
+    const getExecHighlightStyle = (executed) => {
+      if (executed === true) {
+        return {
+          border: '3px solid #008736',
+          boxShadow: '0 0 0 1px rgba(0, 135, 54, 0.45)',
+        }
+      }
+      return {
+        border: '3px solid #cf1322',
+        boxShadow: '0 0 0 1px rgba(207, 19, 34, 0.45)',
+      }
     }
-    if (!value.leftValue) {
-      setOperFilter(operatorData.list)
-    } else {
-      let tmp
-      if (leftOptions) {
-        // 如果有外部传入的选项，从treeSelectData.map中查找
-        tmp = treeSelectData.map?.[value.leftValue]
+
+    let execHighlightStyle = {}
+    if (highlightID[value.id] != undefined) {
+      execHighlightStyle = getExecHighlightStyle(highlightID[value.id])
+    }
+    const sceeenType = getSceeenType(mode, configType)
+    const [operFilter, setOperFilter] = useState([])
+
+    useEffect(() => {
+      if (mode == 'exec' || mode == 'diff') {
+        /*
+           执行阶段，运算符全展示， 这个逻辑背景是点快速规则里的快照，拿到的是当前风险域的全量特征属性，
+           不一定有这个特征，而运算符跟特征走的，没有特征也就没有运算符
+        */
+        setOperFilter(operatorData.list)
+        return
+      }
+      if (!value.leftValue) {
+        setOperFilter(operatorData.list)
       } else {
-        // 默认逻辑：需要处理前缀
-        let tmpLeftValue = value.leftValue
-        const prefix = treePrefixEnum[value.leftType]
-        if (prefix) {
-          tmpLeftValue =
-            value.leftValue.indexOf('-') > -1 ? value.leftValue : `${prefix}-${value.leftValue}`
+        let tmp
+        if (leftOptions) {
+          // 如果有外部传入的选项，从treeSelectData.map中查找
+          tmp = treeSelectData.map?.[value.leftValue]
+        } else {
+          // 默认逻辑：需要处理前缀
+          let tmpLeftValue = value.leftValue
+          const prefix = treePrefixEnum[value.leftType]
+          if (prefix) {
+            tmpLeftValue =
+              value.leftValue.indexOf('-') > -1 ? value.leftValue : `${prefix}-${value.leftValue}`
+          }
+          tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
         }
-        tmp = treeSelectData.map?.[tmpLeftValue] // treeSelectData.map格式是 类型-值，示例:attr-user_id
-      }
-      let operatorList = []
-      if (!tmp) {
-        //找不到左值
-        // 模糊搜索刚进来没左值，先给个全部的显示
-        operatorList = []
-      } else {
-        operatorList = operatorData.list?.filter((v) => {
-          const { dataTypes } = v
-          return dataTypes.includes(tmp.dataType)
-        })
-      }
-      setOperFilter(operatorList)
-    }
-  }, [value.leftValue, operatorData.list?.length])
-  const leftValueChange = debounce(async (val) => {
-    if (!val) {
-      //没搜索内容不处理
-      return
-    }
-    const filtered = deepFilter(
-      treeSelectData.list || [],
-      (item) => {
-        try {
-          return item.value.indexOf(val) > -1 || item.desc?.indexOf(val) > -1
-        } catch (e) {
-          console.log('111111111', e, item)
-          // clogging.custom({
-          //   type:"error",
-          //   title:"NewAndOr组件左值切换出错",
-          //   message:e.message,
-          // })
-        }
-      },
-      'children'
-    )
-    let extKeys = []
-    const filterExpandKeys = (data, arr = []) => {
-      data.forEach((item) => {
-        if (item.children?.length > 0) {
-          arr.push(item.key)
-          filterExpandKeys(item.children, arr)
-        }
-      })
-      return arr
-    }
-    const expandKeys = filterExpandKeys(filtered)
-
-    // treeData:res,
-    // treeExpandedKeys:['featureCategory-common']
-    setTreeData({ data: filtered, treeExpandedKeys: expandKeys })
-  }, 500)
-
-  const deepFilter = (arr, filterFn, childrenKey = 'children') => {
-    return arr.reduce((acc, current) => {
-      // 深拷贝当前对象避免污染原数据
-      const item = { ...current }
-
-      // 递归处理子节点
-      if (item[childrenKey] && Array.isArray(item[childrenKey])) {
-        item[childrenKey] = deepFilter(item[childrenKey], filterFn, childrenKey)
-      }
-
-      // 判断是否保留当前节点
-      const keepSelf = filterFn(item)
-      const hasValidChildren = item[childrenKey]?.length > 0
-
-      if (keepSelf || hasValidChildren) {
-        // 如果自身符合条件或存在有效子节点，则保留
-        acc.push(item)
-      }
-
-      return acc
-    }, [])
-  }
-  const toDetailForType = (rowValue) => {
-    let { leftValue = '', leftType } = rowValue || {}
-    leftValue = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
-    switch (leftType) {
-      case LeftType.FEATURE:
-        window.open(`/feature-manage/feature/detailsView?ruleNo=${leftValue}`)
-        break
-      case LeftType.ATTRIBUTE:
-        window.open(`/cp-manager/attribute?ruleNo=${leftValue}`)
-        break
-      case LeftType.DI:
-        window.open(`/flow/deciFlow/detailsView?ruleNo=${masterFlowNo}`)
-        break
-    }
-  }
-
-  const handleCopyInfo = (leftValue) => {
-    if (!leftValue) {
-      return
-    }
-    leftValue = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(leftValue) //https下才能用
-        .then(() => {
-          message.success('复制成功')
-        })
-        .catch((error) => {
-          clogging.custom({
-            type: 'error',
-            title: '组件NewAndOr.handleCopyInfo方法出错',
-            message: error.message,
+        let operatorList = []
+        if (!tmp) {
+          //找不到左值
+          // 模糊搜索刚进来没左值，先给个全部的显示
+          operatorList = []
+        } else {
+          operatorList = operatorData.list?.filter((v) => {
+            const { dataTypes } = v
+            return dataTypes.includes(tmp.dataType)
           })
-          message.error('复制失败', error)
-        })
-    } else {
-      const textarea = document.createElement('textarea')
-      textarea.value = leftValue
-      document.body.appendChild(textarea)
-      textarea.select()
-      document.execCommand('copy')
-      document.body.removeChild(textarea)
-      message.success('复制成功')
+        }
+        setOperFilter(operatorList)
+      }
+    }, [value.leftValue, operatorData.list?.length])
+    const toDetailForType = (rowValue) => {
+      let { leftValue = '', leftType } = rowValue || {}
+      leftValue = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
+      switch (leftType) {
+        case LeftType.FEATURE:
+          window.open(`/feature-manage/feature/detailsView?ruleNo=${leftValue}`)
+          break
+        case LeftType.ATTRIBUTE:
+          window.open(`/cp-manager/attribute?ruleNo=${leftValue}`)
+          break
+        case LeftType.DI:
+          window.open(`/flow/deciFlow/detailsView?ruleNo=${masterFlowNo}`)
+          break
+      }
     }
-  }
-  const leftTitle=()=>{
-    let title='请选择左值(特征、属性、指标)'
-     if(configType=='mergeData'){
-      title= '请选择左值(属性)'
-     }else if(configType=='BIZ_SCENE_CONTRACT'){ 
-      title= '请选择左值'
-     }
-     
-    return title
-  }
 
+    const handleCopyInfo = (leftValue) => {
+      if (!leftValue) {
+        return
+      }
+      leftValue = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard
+          .writeText(leftValue) //https下才能用
+          .then(() => {
+            message.success('复制成功')
+          })
+          .catch((error) => {
+            clogging.custom({
+              type: 'error',
+              title: '组件NewAndOr.handleCopyInfo方法出错',
+              message: error.message,
+            })
+            message.error('复制失败', error)
+          })
+      } else {
+        const textarea = document.createElement('textarea')
+        textarea.value = leftValue
+        document.body.appendChild(textarea)
+        textarea.select()
+        document.execCommand('copy')
+        document.body.removeChild(textarea)
+        message.success('复制成功')
+      }
+    }
+    const leftTitle = () => {
+      let title = '请选择左值(特征、属性、指标)'
+      if (configType == 'mergeData') {
+        title = '请选择左值(属性)'
+      } else if (configType == 'BIZ_SCENE_CONTRACT') {
+        title = '请选择左值'
+      }
+
+      return title
+    }
+
+    // 左值变更回调:按行 id 定位(不绑定行下标),引用仅随行内容 id 变化,保持稳定,
+    // 配合 AttrFeatTreeSelect 的 memo:本行重渲染时不再整棵重建左值特征树
+    const handleLeftValueChange = useCallback(
+      (treeValue, itemNode) => {
+        editById(itemNode, 'leftValue', value.id)
+      },
+      [editById, value.id]
+    )
+    return (
+      <>
+        <div className="calculate__con_leftselect relative">
+          <div className="calculate__con_leftselect-div absolute right-0 top-[-20px] z100 w100">
+            <Tooltip placement="top" title="查看">
+              <Button
+                icon={<EyeTwoTone className="font-size-14" />}
+                onClick={() => toDetailForType(value)}></Button>
+            </Tooltip>
+            {/* 复制输入框的信息 */}
+            <Tooltip placement="top" title="复制信息">
+              <Button
+                icon={<FileTwoTone className="font-size-14" />}
+                onClick={() => {
+                  handleCopyInfo(value.leftValue)
+                }}></Button>
+            </Tooltip>
+            <Tooltip></Tooltip>
+          </div>
+          <Tooltip placement="top" title={value.leftValue}>
+            {leftOptions ? (
+              // 如果有外部传入的左值选项，使用普通Select组件
+              <Select
+                showSearch
+                style={{ width: screenSize[sceeenType].left, ...execHighlightStyle }}
+                value={value.leftValue}
+                options={leftOptions}
+                placeholder={leftTitle()}
+                optionFilterProp="label"
+                allowClear={!readOnlyDisplay}
+                disabled={readOnlyDisplay}
+                onChange={(val, option) => {
+                  // 选择后更新左值，同时清除ruleType（因为这里不是规则/特征），并保留code以便后续处理
+                  editById({ ...option, code: val, ruleType: '' }, 'leftValue', value.id)
+                }}
+              />
+            ) : (
+              // 默认使用特征/属性树选择器
+              <AttrFeatTreeSelect
+                style={{ width: screenSize[sceeenType].left, ...execHighlightStyle }}
+                value={value.leftValue}
+                masterDecisionFlowNo={masterFlowNo}
+                //数据合并显示文案略有差异
+                placeholder={leftTitle()}
+                treeDefaultExpandAll
+                configNo={configNo}
+                epNo={epNo}
+                configType={configType}
+                onlyQueryAttribute={configType == 'mergeData' ? true : false}
+                disabled={readOnlyDisplay}
+                onChange={handleLeftValueChange}
+              />
+            )}
+          </Tooltip>
+        </div>
+        <Select
+          className="ml5 mr5"
+          style={{ width: 100, ...execHighlightStyle }}
+          value={value.operator}
+          options={operFilter}
+          placeholder="请选择表达式"
+          disabled={readOnlyDisplay}
+          onChange={(operatorValue) => {
+            editById(operatorValue, 'operator', value.id)
+          }}
+        />
+        {['empty', 'notEmpty'].includes(value.operator) ? (
+          //为空、不为空，不展示右值
+          <span className="inline-block" style={{ width: screenSize[sceeenType].right }}></span>
+        ) : (
+          <Tooltip
+            placement="top"
+            overlayClassName="condition-item-right-value-tooltip"
+            title={
+              value.rightValue ? (
+                <div className="condition-item-right-value-tooltip-content">{value.rightValue}</div>
+              ) : null
+            }>
+            <Input.TextArea
+              className="condition-item-right-value"
+              style={{ width: screenSize[sceeenType].right, ...execHighlightStyle }}
+              value={value.rightValue}
+              placeholder="请输入右值"
+              autoSize={{ minRows: 1, maxRows: 4 }}
+              readOnly={readOnlyDisplay}
+              onChange={(e) => {
+                editById(e.target.value, 'rightValue', value.id)
+              }}
+            />
+          </Tooltip>
+        )}
+        {['add', 'edit'].includes(mode) && (
+          <>
+            <a
+              onClick={() => {
+                addById(value.id, 'add')
+              }}>
+              <PlusCircleOutlined className="font-size-16 mr5 ml5" />
+            </a>
+            <a
+              onClick={() => {
+                addById(value.id, 'copy')
+              }}>
+              <CopyOutlined className="font-size-16 mr5" />
+            </a>
+            {showDel && (
+              <a
+                onClick={() => {
+                  delById(value.id)
+                }}>
+                <DeleteOutlined className="font-size-16 mr5 c-#ff0000" />
+              </a>
+            )}
+          </>
+        )}
+        {isRuleFlag && (
+          <a
+            onClick={() => {
+              editById('', 'flagStatus', value.id)
+            }}>
+            <img
+              className="w25 h25 dib"
+              src={value.flagStatus == 'light' ? '/static/greenFlag.svg' : '/static/grayFlag.svg'}
+            />
+          </a>
+        )}
+        {value.runtimeValue != undefined && (
+          <Tooltip placement="top" title={value.runtimeValue}>
+            <Input
+              className="ml10"
+              style={{ width: '100px' }}
+              value={value.runtimeValue}
+              readOnly={readOnlyDisplay}
+            />
+          </Tooltip>
+        )}
+      </>
+    )
+  },
+  (prevProps, nextProps) => {
+    const prevValue = prevProps.value || {}
+    const nextValue = nextProps.value || {}
+    // 内容体是否跳过:逐字段比较行内容(避免 JSON.stringify),行号(groupIndex/index)变化不影响内容体;
+    // 组行数只影响"删除行"图标(>1 才显示),按 showDel 布尔比较
+    return (
+      prevProps.mode === nextProps.mode &&
+      prevProps.isRuleFlag === nextProps.isRuleFlag &&
+      prevProps.readOnlyDisplay === nextProps.readOnlyDisplay &&
+      prevProps.leftOptions === nextProps.leftOptions &&
+      prevProps.showDel === nextProps.showDel &&
+      prevProps.configNo === nextProps.configNo &&
+      prevProps.epNo === nextProps.epNo &&
+      prevProps.configType === nextProps.configType &&
+      prevProps.masterFlowNo === nextProps.masterFlowNo &&
+      prevProps.operatorData.list?.length === nextProps.operatorData.list?.length &&
+      prevProps.highlightID === nextProps.highlightID &&
+      prevProps.addById === nextProps.addById &&
+      prevProps.delById === nextProps.delById &&
+      prevProps.editById === nextProps.editById &&
+      prevValue.id === nextValue.id &&
+      prevValue.leftValue === nextValue.leftValue &&
+      prevValue.leftType === nextValue.leftType &&
+      prevValue.operator === nextValue.operator &&
+      prevValue.rightValue === nextValue.rightValue &&
+      prevValue.flagStatus === nextValue.flagStatus &&
+      prevValue.runtimeValue === nextValue.runtimeValue &&
+      prevValue._diffType === nextValue._diffType
+    )
+  }
+)
+
+/**
+ * 单行条件(行号徽标 + 内容体)。
+ * 外壳是轻量组件(仅徽标/宽高边框),组内插入/删除造成行号变化时只重建外壳,
+ * 重活(左右值选择、运算符等)都在 memo 化的 ConditionBody 里按行内容比较后按需更新。
+ */
+function ConditionItem(props) {
+  const { groupIndex, index, value, mode, configType } = props
   const diffColor = diffColorMap[value?._diffType] || 'transparent'
+  const sceeenType = getSceeenType(mode, configType)
   return (
     <div
       className={'conditionItem_default'}
@@ -295,185 +411,9 @@ function Index(props) {
       <span className="bg-#1162e6 inline-block border-rd-3px w40 c-#ffffff mr-[8px] text-center">{`${EnglishPrefix[groupIndex]}${
         index + 1
       }`}</span>
-      <div className="calculate__con_leftselect relative">
-        <div className="calculate__con_leftselect-div absolute right-0 top-[-20px] z100 w100">
-          <Tooltip placement="top" title="查看">
-            <Button
-              icon={<EyeTwoTone className="font-size-14" />}
-              onClick={() => toDetailForType(value)}></Button>
-          </Tooltip>
-          {/* 复制输入框的信息 */}
-          <Tooltip placement="top" title="复制信息">
-            <Button
-              icon={<FileTwoTone className="font-size-14" />}
-              onClick={() => {
-                handleCopyInfo(value.leftValue)
-              }}></Button>
-          </Tooltip>
-          <Tooltip></Tooltip>
-        </div>
-        <Tooltip placement="top" title={value.leftValue}>
-          {/* <TreeSelect
-            showSearch
-            style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
-            value={value.leftValue}
-            dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
-            //数据合并显示文案略有差异
-            placeholder={
-              configType == 'mergeData' ? '请选择左值(属性)' : '请选择左值(特征、属性、指标)'
-            }
-            allowClear
-            treeDefaultExpandAll
-            treeExpandedKeys={treeData.treeExpandedKeys}
-            // onChange={onChange}
-            treeData={treeData.data}
-            onSearch={leftValueChange}
-            onTreeExpand={(keys, st) => {
-              setTreeData({
-                ...treeData,
-                treeExpandedKeys: keys,
-              })
-            }}
-            //  filterTreeNode无脑脑返回true,是因为onSearch里已经筛选过了符合条件的数据，
-            //  如果搜索框输的是英文，filterTreeNode加不加无所谓，
-            //  但如果搜索的是中文，虽然treeData里有符合的数据，但因为value不匹配导致无法反显，所以加个这一句让其显示
-
-            filterTreeNode={() => {
-              return true
-            }}
-            onChange={(treeValue, label) => {
-              debugger
-              if (!treeData) {
-              }
-              edit(treeValue, 'leftValue', groupIndex, index)
-            }}
-          /> */}
-
-          {leftOptions ? (
-            // 如果有外部传入的左值选项，使用普通Select组件
-            <Select
-              showSearch
-              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
-              value={value.leftValue}
-              options={leftOptions}
-              placeholder={leftTitle()}
-              optionFilterProp="label"
-              allowClear
-              onChange={(val, option) => {
-                // 选择后更新左值，同时清除ruleType（因为这里不是规则/特征），并保留code以便后续处理
-                edit({ ...option, code: val, ruleType: '' }, 'leftValue', groupIndex, index)
-              }}
-            />
-          ) : (
-            // 默认使用特征/属性树选择器
-            <AttrFeatTreeSelect
-              style={{ width: screenSize[sceeenType].left, border: styleBorderColor }}
-              value={value.leftValue}
-              masterDecisionFlowNo={masterFlowNo}
-              //数据合并显示文案略有差异
-              placeholder={ leftTitle()}
-              treeDefaultExpandAll
-              configNo={configNo}
-              epNo={epNo}
-              configType={configType}
-              onlyQueryAttribute={configType == 'mergeData' ? true : false}
-              onChange={(treeValue, itemNode) => {
-                edit(itemNode, 'leftValue', groupIndex, index)
-              }}
-            />
-          )}
-        </Tooltip>
-      </div>
-      <Select
-        className="ml5 mr5"
-        style={{ width: 100, border: styleBorderColor }}
-        value={value.operator}
-        options={operFilter}
-        placeholder="请选择表达式"
-        onChange={(operatorValue, label) => {
-          edit(operatorValue, 'operator', groupIndex, index)
-        }}
-      />
-      {['empty', 'notEmpty'].includes(value.operator) ? (
-        //为空、不为空，不展示右值
-        <span className="inline-block" style={{ width: screenSize[sceeenType].right }}></span>
-      ) : (
-        <Tooltip placement="top" title={value.rightValue}>
-          <Input
-            style={{ width: screenSize[sceeenType].right, border: styleBorderColor }}
-            // defaultValue={value.rightValue}
-            value={value.rightValue}
-            placeholder="请输入右值"
-            onChange={(e) => {
-              edit(e.target.value, 'rightValue', groupIndex, index)
-            }}
-          />
-        </Tooltip>
-      )}
-      {['add', 'edit'].includes(mode) && (
-        <>
-          <a
-            onClick={() => {
-              add(groupIndex, index, 'add')
-            }}>
-            <PlusCircleOutlined className="font-size-16 mr5 ml5" />
-          </a>
-          <a
-            onClick={() => {
-              add(groupIndex, index, 'copy')
-            }}>
-            <CopyOutlined className="font-size-16 mr5" />
-          </a>
-          {
-            //
-            group.conditions?.length > 1 && (
-              <a
-                onClick={() => {
-                  del(groupIndex, index)
-                }}>
-                <DeleteOutlined className="font-size-16 mr5 c-#ff0000" />
-              </a>
-            )
-          }
-        </>
-      )}
-      {isRuleFlag && (
-        <a
-          onClick={() => {
-            edit('', 'flagStatus', groupIndex, index)
-          }}>
-          <img
-            className="w25 h25 dib"
-            src={value.flagStatus == 'light' ? '/static/greenFlag.svg' : '/static/grayFlag.svg'}
-          />
-        </a>
-      )}
-      {value.runtimeValue != undefined && (
-        <Tooltip placement="top" title={value.runtimeValue}>
-          <Input className="ml10" style={{ width: '100px' }} value={value.runtimeValue} />
-        </Tooltip>
-      )}
+      <ConditionBody {...props} />
     </div>
   )
 }
 
-function isEqual(prevProps, nextProps) {
-  if (
-    JSON.stringify(prevProps.value) === JSON.stringify(nextProps.value) &&
-    prevProps.operatorData.list?.length == nextProps.operatorData.list?.length &&
-    prevProps.highlightID === nextProps.highlightID &&
-    prevProps.isRuleFlag === nextProps.isRuleFlag &&
-    prevProps.group.conditions === nextProps.group.conditions &&
-    prevProps.groupIndex === nextProps.groupIndex &&
-    prevProps.index === nextProps.index
-  ) {
-    return true
-  } else {
-    return false
-  }
-}
-
-const view = memo((props) => {
-  return <Index {...props} />
-}, isEqual)
-export default view
+export default ConditionItem

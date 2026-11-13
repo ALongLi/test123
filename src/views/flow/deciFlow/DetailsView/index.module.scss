@@ -36,3 +36,46 @@
 .rowClass2:hover{
   text-decoration:underline;
 }
+
+.bloodLineSearchForm {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 16px;
+  margin: 24px 0 24px;
+
+  :global(.ant-form-item) {
+    flex: 1;
+    margin-inline-end: 0;
+  }
+}
+
+.bloodLineCategory,
+.bloodLineName {
+  width: 100%;
+}
+
+.bloodLineSearchButton {
+  flex: none !important;
+}
+
+.bloodLineTree {
+  padding: 8px 0 16px;
+}
+
+.bloodLineHighlightTitle {
+  color: inherit;
+  font-weight: 600;
+}
+
+.bloodLineHighlightNode {
+  :global(.ant-tree-node-content-wrapper) {
+    background: #ffff00;
+    border-radius: 2px;
+  }
+}
+
+.bloodLineTable {
+  :global(.ant-pro-card-body) {
+    padding-inline: 0;
+  }
+}

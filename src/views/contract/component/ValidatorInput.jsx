@@ -8,6 +8,85 @@ import './ValidatorInput.scss'
 const { TextArea } = Input
 const { Text } = Typography
 
+/** 将草稿字段树转成与查询接口一致的结构 */
+const normalizeDraftFieldTree = (nodes = []) =>
+  (nodes || [])
+    .filter((n) => n?.name || n?.path)
+    .map((node) => {
+      const path = node.path || node.name
+      const children = node.children?.length ? normalizeDraftFieldTree(node.children) : undefined
+      return {
+        name: node.name,
+        path,
+        type: node.type,
+        required: node.required,
+        desc: node.desc,
+        ...(children?.length ? { children } : {}),
+      }
+    })
+
+/** 按关键字过滤字段树（命中自身或子节点则保留） */
+const filterFieldTreeByKeyword = (nodes = [], keyword = '') => {
+  const kw = String(keyword || '').trim().toLowerCase()
+  if (!kw) return nodes
+  const loop = (list) => {
+    const out = []
+    ;(list || []).forEach((n) => {
+      const children = loop(n.children || [])
+      const selfMatch =
+        String(n.name || '')
+          .toLowerCase()
+          .includes(kw) ||
+        String(n.path || '')
+          .toLowerCase()
+          .includes(kw)
+      if (selfMatch || children.length) {
+        out.push({
+          ...n,
+          ...(children.length ? { children } : { children: undefined }),
+        })
+      }
+    })
+    return out
+  }
+  return loop(nodes)
+}
+
+/** 合并两棵字段树，按 path 去重；同 path 递归合并 children */
+const mergeFieldTreesByPath = (base = [], extra = []) => {
+  const result = (base || []).map((n) => ({ ...n }))
+  const indexByPath = new Map(result.map((n, i) => [n.path, i]))
+
+  ;(extra || []).forEach((node) => {
+    const path = node.path || node.name
+    if (!path) return
+    if (indexByPath.has(path)) {
+      const idx = indexByPath.get(path)
+      const existing = result[idx]
+      result[idx] = {
+        ...existing,
+        ...node,
+        name: existing.name || node.name,
+        path,
+        children: mergeFieldTreesByPath(existing.children || [], node.children || []),
+      }
+      if (!result[idx].children?.length) {
+        delete result[idx].children
+      }
+    } else {
+      indexByPath.set(path, result.length)
+      const next = { ...node, path }
+      if (node.children?.length) {
+        next.children = mergeFieldTreesByPath([], node.children)
+      } else {
+        delete next.children
+      }
+      result.push(next)
+    }
+  })
+  return result
+}
+
 // 封装一个带有智能 Tooltip 的 TreeSelect 组件
 const   SmartTreeSelect = ({
   value,
@@ -54,25 +133,43 @@ const ValidatorInput = ({
   parentPath,
   validateType,
   fieldQueryFn, // 可选：自定义字段查询函数，返回 { code, body } 格式，body 为树形数据
+  draftFields = [], // 当前草稿字段树：用于把新增未落库字段合并进下拉
   pendingOffline = false,
 }) => {
   const [treeData, setTreeData] = useState([])
 
-  // 加载表达式的树形数据
+  // 加载表达式的树形数据（查询结果 + 草稿新增字段，按 path 去重）
   const treeSelectSearch = async (val) => {
-    if(!val) return
-    const namelist = fieldQueryFn
-      ? await fieldQueryFn(val)
-      : await queryFieldListByName({
-          epNo,
-          name: val,
-          path:parentPath ? `${parentPath}.${val}` : val,
-          isOnline: true,
-          validateType,
-        })
+    const keyword = val || ''
+    let apiBody = []
+
+    if (fieldQueryFn) {
+      const namelist = await fieldQueryFn(keyword)
+      if (namelist?.code === '0') {
+        apiBody = namelist.body || []
+      }
+    } else if (keyword) {
+      // 原逻辑：无关键字不调接口；有关键字才查
+      const namelist = await queryFieldListByName({
+        epNo,
+        name: keyword,
+        path: parentPath ? `${parentPath}.${keyword}` : keyword,
+        isOnline: true,
+        validateType,
+      })
+      if (namelist?.code === '0') {
+        apiBody = namelist.body || []
+      }
+    }
+
+    const draftTree = filterFieldTreeByKeyword(
+      normalizeDraftFieldTree(draftFields),
+      keyword
+    )
+    const merged = mergeFieldTreesByPath(apiBody, draftTree)
 
     const loopTree = (data) => {
-      return data.map((item) => ({
+      return (data || []).map((item) => ({
         ...item,
         label: item.name,
         value: item.path,
@@ -87,13 +184,11 @@ const ValidatorInput = ({
           </div>
         ),
         required: item.required ? 'Y' : 'N',
-        children: item.children ? loopTree(item.children) : undefined,
+        children: item.children?.length ? loopTree(item.children) : undefined,
       }))
     }
 
-    if (namelist.code === '0') {
-      setTreeData(loopTree(namelist.body))
-    }
+    setTreeData(loopTree(merged))
   }
 
   // 初始化加载树形数据（可选，或在聚焦时加载）

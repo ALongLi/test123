@@ -101,10 +101,38 @@ export async function generateSql(param) {
   })
 }
 
+/** 未匹配明细SQL生成预览 */
+export async function generateMatchDetailSql(param) {
+  return post({
+    url: 'bizSceneContract/generateMatchDetailSql',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+
+/** 关联字段采样 */
+export async function relatedSample(param) {
+  return post({
+    url: 'bizSceneContract/relatedSample',
+    param,
+    showMsg: 'notification',
+    loading: false,
+  })
+}
+
 // 待下线打标：提交父节点 configNo 与非必填子节点 path 列表
 export async function pendingOfflineMark(param) {
   return post({
     url: 'bizSceneContract/markFieldsPendingOffline',
+    param,
+  })
+}
+
+/** 按路径批量标记字段优先级 */
+export async function markFieldsPriority(param) {
+  return post({
+    url: 'bizSceneContract/markFieldsPriority',
     param,
   })
 }
@@ -114,5 +142,42 @@ export async function autoMarkFieldsPendingOffline(param) {
   return post({
     url: 'bizSceneContract/autoMarkFieldsPendingOffline',
     param,
+  })
+}
+
+/** 查询契约一定时间段内的总事件数和请求异常事件数 */
+export async function monitorEventCount(param) {
+  return get({
+    url: 'bizSceneContract/monitorEventCount',
+    param,
+    loading: false,
+  })
+}
+
+/** 契约 cvl 日志统计报告（appid / path 两个维度） */
+export async function dataLogCount(param) {
+  return post({
+    url: 'bizSceneContract/dataLogCount',
+    param,
+    loading: false,
+  })
+}
+
+/** 统计契约具体 path 下 errorMessage 的分组计数 */
+export async function dataLogErrorDetail(param) {
+  return post({
+    url: 'bizSceneContract/dataLogErrorDetail',
+    param,
+    loading: false,
+  })
+}
+
+/** 契约数据生成 */
+export async function generateContractData(param) {
+  return post({
+    url: 'bizSceneContract/generateValidation',
+    param,
+    showMsg: 'notification',
+    loading: false,
   })
 }

@@ -898,12 +898,11 @@ export default function Index() {
                   </a>
                   <LinkButton
                     key="permission"
-                    href={`nse/${rsk_tenant_id}`}
+                    href={getOpenSite('permission', env) + 'nse/' + rsk_tenant_id}
                     onClick={() => {
-                      const hostName = window.location.host
-                      handleCopyInfo(hostName + '/nse/' + rsk_tenant_id, 'permission')
-                      //const site=getOpenSite('permission',env)
-                      //  window.open(`${site}nse/${rsk_tenant_id}`)
+                      const permissionSite =
+                        getOpenSite('permission', env) + 'nse/' + rsk_tenant_id
+                      handleCopyInfo(permissionSite, 'permission')
                     }}
                     style={{ cursor: 'pointer' }}>
                     <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />

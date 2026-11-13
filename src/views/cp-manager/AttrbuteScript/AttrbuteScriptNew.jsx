@@ -35,7 +35,7 @@ import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
-import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
+import { Alert, Button, Form, Input, message, Modal, Space, Table, Tag, Typography } from 'antd'
 import { debounce, uniqBy } from 'lodash-es'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { connect } from 'react-redux'
@@ -652,6 +652,17 @@ function TableList(props) {
                 showIcon
                 className="mb20"
               />
+
+              <Form.Item label="执行平台">
+                <Input value="仿真平台" disabled />
+              </Form.Item>
+              {/* <Form.Item label="任务有效期" style={{ marginBottom: 8 }}>
+                <Input value="15天" disabled />
+              </Form.Item>
+              <Typography.Text
+                style={{ display: 'block', marginBottom: 20, color: '#ff4d4f' }}>
+                注：仿真补齐数据在事件查询板块的查询有效期为15天,过期后请至离线表进行数据获取。
+              </Typography.Text> */}
 
               <ProFormSelect
                 name="ruleNos"

@@ -1,4 +1,5 @@
 import multiplePlatformText from '@/config/multiplePlatformText'
+import { getOpenSite } from '@/config/website'
 import { routeList } from '@/routers'
 import { getQConfig } from '@/services/common'
 import { domainGenerate, getTenantGenerate } from '@/services/tenant/tenAndUser'
@@ -603,9 +604,10 @@ const MobileLayout = () => {
                   size="small"
                   icon={<UsergroupAddOutlined className="button-icon" />}
                   onClick={() => {
-                    const hostName = window.location.host
-                    navigate(`nse/${rsk_tenant_id}`)
-                    handleCopyInfo(hostName + '/nse/' + rsk_tenant_id, 'permission')
+                    const permissionSite =
+                      getOpenSite('permission', env) + 'nse/' + rsk_tenant_id
+                    handleCopyInfo(permissionSite, 'permission')
+                    window.location.href = permissionSite
                   }}
                   className="footer-button">
                   权限申请

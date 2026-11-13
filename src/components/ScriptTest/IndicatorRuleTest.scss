@@ -1,0 +1,27 @@
+.indicator-rule-test {
+  .ant-modal-body {
+    min-height: 420px;
+  }
+
+  &__notice {
+    margin-bottom: 16px;
+    color: #8c8c8c;
+  }
+
+  &__param {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  &__add-case {
+    margin-top: 16px;
+  }
+
+  &__trace-modal {
+    .ant-modal-body {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+  }
+}

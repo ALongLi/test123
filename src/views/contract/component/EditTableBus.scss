@@ -1,0 +1,67 @@
+.edit-table-bus {
+  $tree-indent: 20px;
+  $tree-line: #c9cdd4;
+
+  .edit-table-bus-tree {
+    .ant-table-tbody > tr > td.ant-table-cell-with-append,
+    .ant-table-tbody > tr > td:first-child {
+      position: relative;
+    }
+
+    .ant-table-row-indent {
+      position: relative;
+      display: inline-block;
+      height: 1.6em;
+      margin-right: 10px;
+      vertical-align: middle;
+      box-sizing: border-box;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(#{$tree-indent} - 1px),
+        #{$tree-line} calc(#{$tree-indent} - 1px),
+        #{$tree-line} #{$tree-indent}
+      );
+    }
+
+    .ant-table-row-expand-icon {
+      position: relative;
+      z-index: 1;
+    }
+
+    .ant-table-row-expand-icon-spaced {
+      display: none !important;
+    }
+
+    .tree-field-name {
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      max-width: calc(
+        var(--field-name-col-width, 200px) - var(--field-name-cell-padding, 32px) -
+          var(--field-name-tree-offset, 0px) - var(--field-name-expand-offset, 0px)
+      );
+      vertical-align: middle;
+    }
+
+    .tree-field-name-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-row-has-children {
+      .tree-field-name-text {
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.tree-field-name-tooltip {
+  .ant-tooltip-inner {
+    color: #fff;
+  }
+}
