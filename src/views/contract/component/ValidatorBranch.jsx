@@ -112,7 +112,18 @@ export default function RuleConfig(props) {
   const [branchForm] = Form.useForm()
 
   return (
-    <ProForm form={branchForm} component={false} submitter={false}>
+    <ProForm
+      form={branchForm}
+      component={false}
+      submitter={false}
+      // branchForm 是独立表单实例，分支/条件的新增、删除、上移、下移、复制以及字段编辑
+      // 只会更新它自己，不会进入外层 EditableProTable。这里统一回传给 EditTableScene，
+      // 否则保存时提交的仍是旧 validateBranches。
+      // 注意：setCurrentRowData 走的是 setFieldsValue（external），不会触发该回调，
+      // 因此校验器类型/ValidatorInput 的 onChange 里仍显式同步。
+      onValuesChange={() => {
+        props.onChange?.(branchForm.getFieldValue('validateBranches') || [])
+      }}>
       <ProFormList
         {...customLayout}
         name={'validateBranches'}
@@ -412,7 +423,10 @@ export default function RuleConfig(props) {
                       configNo: item?.configNo,
                     }))}
                     validatorConfigList={rest.validatorConfigList || []}
-                    validatorList={validatorList}
+                    // 只允许选择与当前分支校验器类型一致的校验器
+                    validatorList={(validatorList || []).filter(
+                      (v) => v.validatorType === rest.validateMode
+                    )}
                     readOnly={mode !== 'edit'}
                     epNo={epNo}
                     validateType={validateType}
@@ -451,7 +465,6 @@ export default function RuleConfig(props) {
                     validateMode: 'NONE',
                     validatorConfigList: [],
                   })
-                  props.onChange?.(actionRef.current?.getList() || [])
                 }}>
                 + 添加条件
               </Button>

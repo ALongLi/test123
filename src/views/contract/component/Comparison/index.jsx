@@ -159,7 +159,7 @@ function Comparison(props) {
   const [sampleModalOpen, setSampleModalOpen] = useState(false)
   const [sampleLoadingIndex, setSampleLoadingIndex] = useState(null)
   const [sampleResult, setSampleResult] = useState({ columns: [], rows: [], executedSql: '' })
-  const [propList,setPropList]=useState([])
+  const [propList,setPropList]=useState({})
   const sampleReqSeqRef = useRef(0)
 
   const sqlPreviewMeta =
@@ -288,6 +288,13 @@ function Comparison(props) {
   const loadRowFieldOptions = async (index, row) => {
     if (!row?.sourceRegion || !enumList) return
 
+     if (row.targetChannel=='nse'  && !propList[row.targetEpNo]){
+      //当每一行上，比对用底表为新引擎时，调下接口查下属性列表
+      const res=await getProplist(row.targetEpNo)
+      setPropList((prev)=>({...prev,[row.targetEpNo]:res}))
+     // setRowFieldOptionsMap((prev) => ({ ...prev, [index]: opt }))
+      
+     }    
     if (row.sourceRegion === 'CTRIP' && row.targetChannel === 'nse') {
       setRowFieldOptionsAt(index, enumList.nseSHATable || [])
       return
@@ -432,17 +439,25 @@ function Comparison(props) {
       }
     }
 
-    const getProplist=async()=>{
-      const res=await getStandardAttributes({eventPoint:epNo})
-      const newdata=res.body?.map((item)=>{
-        return {label:item,value:item}
-      }) || []
-      setPropList(newdata)
-    }
+    (async()=>{
+      const res=await getProplist(epNo)
+      setPropList({[epNo]:res})
+
+    })()
 
     getEnum()
-    getProplist()
+    
+
   }, [epNo])
+
+  const getProplist=async(eventPoint)=>{
+    const res=await getStandardAttributes({eventPoint})
+    const newdata=res.body?.map((item)=>{
+      return {label:item,value:item}
+    }) || []
+    return newdata
+   
+  }
 
   const fieldOptionDeps = decisionCompareList
     .map(
@@ -687,6 +702,21 @@ function Comparison(props) {
                           onChange={async (value) => {
                             debugger
                             form.setFieldValue([name, index, 'targetField'], '')
+                            form.setFieldValue([name, index, 'targetPath'], '')
+                            // 表名变化后，关联字段中依赖比对侧的取值一并清空
+                            const currentRelatedConfigs =
+                              form.getFieldValue([name, index, 'relatedConfigs']) || []
+                            if (currentRelatedConfigs.length) {
+                              form.setFieldValue(
+                                [name, index, 'relatedConfigs'],
+                                currentRelatedConfigs.map((item) => ({
+                                  ...item,
+                                  targetField: '',
+                                  targetValue: '',
+                                }))
+                              )
+                            }
+
                             const currentRow = form.getFieldValue([name, index]) || {}
                             const mergedRow = {
                               ...currentRow,
@@ -695,6 +725,10 @@ function Comparison(props) {
                                 : { targetEpNo: value }),
                             }
                             if (mergedRow.targetChannel === 'nse') {
+                              if(!propList[value]){
+                                const resprop=await getProplist(value)
+                                setPropList({...propList,[value]:resprop})
+                              }
                               return
                             }
                             if (!mergedRow.sourceRegion) {
@@ -703,7 +737,6 @@ function Comparison(props) {
                             }
 
                             await loadRowFieldOptions(index, mergedRow)
-
                             const relatedConfigs = mergedRow.relatedConfigs || []
                             if (relatedConfigs.length) {
                               form.setFieldValue(
@@ -803,7 +836,7 @@ function Comparison(props) {
                               allowClear
                               showSearch
                               style={{ width: 120 }}
-                              options={propList}
+                              options={propList[row.targetEpNo]}
                               disabled={readOnly}
                             />
                           ) : (
@@ -953,7 +986,7 @@ function Comparison(props) {
                                           showSearch
                                           allowClear
                                           style={{ width: 100 }}
-                                          options={propList}
+                                          options={propList[epNo]}
                                           disabled={readOnly}
                                         />
                                       ) : (
@@ -1007,7 +1040,7 @@ function Comparison(props) {
                                           showSearch
                                           allowClear
                                           style={{ width: 100 }}
-                                          options={propList}
+                                          options={propList[row.targetEpNo]}
                                           disabled={readOnly}
                                         />
                                       ) : (
