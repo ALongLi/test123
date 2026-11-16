@@ -683,48 +683,48 @@ export default function Index(props) {
               }
             }
 
-            // 对数据按团ID进行分组处理
+            // 对数据按团ID进行分组处理；用 Map 保证分组顺序就是后端返回的顺序
             const rows = body?.rows || []
-            const groupedByCluster = {}
+            const groupedByCluster = new Map()
 
             // 按团ID分组
             rows.forEach(item => {
               const clusterId = item.clusterId
-              if (!groupedByCluster[clusterId]) {
-                groupedByCluster[clusterId] = []
+              if (!groupedByCluster.has(clusterId)) {
+                groupedByCluster.set(clusterId, [])
               }
-              groupedByCluster[clusterId].push(item)
+              groupedByCluster.get(clusterId).push(item)
             })
 
             // 将分组数据转换为表格数据,添加rowSpan标记
             const tableData = []
-            Object.keys(groupedByCluster).forEach(clusterId => {
-              const clusterItems = groupedByCluster[clusterId]
-
+            groupedByCluster.forEach((clusterItems) => {
               // 按groupId子分组
-              const groupedByGroup = {}
+              const groupedByGroup = new Map()
               clusterItems.forEach(item => {
                 const groupId = item.groupId
-                if (!groupedByGroup[groupId]) {
-                  groupedByGroup[groupId] = []
+                if (!groupedByGroup.has(groupId)) {
+                  groupedByGroup.set(groupId, [])
                 }
-                groupedByGroup[groupId].push(item)
+                groupedByGroup.get(groupId).push(item)
               })
 
-              // 对每个groupId内的数据排序：根顶点优先
-              Object.keys(groupedByGroup).forEach(groupId => {
-                groupedByGroup[groupId].sort((a, b) => {
-                  if (a.isRootVertex === b.isRootVertex) return 0
-                  return a.isRootVertex ? -1 : 1
+              // 有排序条件时保持后端返回的顺序，不再把根顶点插到组内第一行
+              if (!sorterKey) {
+                // 对每个groupId内的数据排序：根顶点优先
+                groupedByGroup.forEach((groupItems) => {
+                  groupItems.sort((a, b) => {
+                    if (a.isRootVertex === b.isRootVertex) return 0
+                    return a.isRootVertex ? -1 : 1
+                  })
                 })
-              })
+              }
 
               const clusterRowCount = clusterItems.length
               let isFirstInCluster = true
               let rowIndexInCluster = 0
 
-              Object.keys(groupedByGroup).forEach(groupId => {
-                const groupItems = groupedByGroup[groupId]
+              groupedByGroup.forEach((groupItems) => {
                 groupItems.forEach((item, indexInGroup) => {
                   tableData.push({
                     ...item,
