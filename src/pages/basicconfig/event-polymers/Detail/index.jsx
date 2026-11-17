@@ -47,7 +47,7 @@ function Detail(props) {
         keyConfigs: [
           {
             epNo: '',
-            fieldName: '',
+            queryKey: '',
             filterConditions: [],
           },
         ],
@@ -82,9 +82,15 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    const { code } = await edit({
+    const id = searchParams.get('id')
+    const save = edit
+    // 前后端不再使用 fieldName，提交前清掉
+    ;(values.processConditions || []).forEach((it) =>
+      it.keyConfigs?.forEach((kc) => delete kc.fieldName)
+    )
+    const { code } = await save({
       ...values,
-      id: searchParams.get('id'),
+      ...(type === 'edit' ? { id } : {}),
     })
 
     if (code === '0') {
@@ -215,7 +221,7 @@ function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto(-1)
+                goto('/basicconfig/event/polymers')
               }}>
               返回列表页
             </Button>

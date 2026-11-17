@@ -1,0 +1,95 @@
+.event-polymers-offline4j-detail {
+  width: 100%;
+}
+
+.event-polymers-offline4j-detail .ant-card {
+  margin-bottom: 16px;
+}
+
+.event-polymers-offline4j-detail .offline4j-field-card {
+  .ant-card-body {
+    display: block;
+    width: 100%;
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  > .ant-card-body > .ant-form-item,
+  > .ant-card-body > .ant-form-item > .ant-row,
+  > .ant-card-body > .ant-form-item > .ant-row > .ant-form-item-control {
+    width: 100%;
+    max-width: none;
+  }
+
+  > .ant-card-body > .ant-form-item > .ant-row > .ant-form-item-control {
+    flex: 1;
+  }
+
+  .offline4j-keyword-list,
+  .offline4j-field-list,
+  .offline4j-keyword-card,
+  .offline4j-field-mapping-card,
+  .ant-pro-form-list,
+  .ant-pro-form-list-item,
+  .ant-pro-form-list-item-content,
+  .ant-pro-form-list-container,
+  .ant-pro-form-list-row,
+  .ant-pro-form-list-action {
+    width: 100%;
+    max-width: none;
+  }
+
+  .offline4j-list-item {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .offline4j-list-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .offline4j-list-action {
+    flex: 0 0 24px;
+    display: flex;
+    justify-content: center;
+    padding-top: 8px;
+  }
+
+  .offline4j-field-list > .ant-pro-form-list-container {
+    padding-left: 0;
+  }
+
+  .offline4j-keyword-list > .ant-pro-form-list-container {
+    padding-left: 0;
+  }
+
+  .offline4j-keyword-card,
+  .offline4j-field-mapping-card {
+    margin-bottom: 16px;
+  }
+
+  .offline4j-field-row {
+    display: flex;
+    width: 100%;
+  }
+
+  .offline4j-field-row > .ant-col {
+    min-width: 0;
+  }
+
+  .ant-select,
+  .ant-input {
+    width: 100%;
+  }
+
+  .ant-pro-form-list-creator-button {
+    width: 100%;
+  }
+
+  .offline4j-field-list .ant-pro-form-list-creator-button {
+    margin-left: 0;
+  }
+}

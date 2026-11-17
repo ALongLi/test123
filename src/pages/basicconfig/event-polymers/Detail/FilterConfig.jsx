@@ -55,9 +55,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
         try {
           const { body } = await getIndexFieldsByEpNo(epNo)
           const data =
-            body?.map(({ key, value }) => ({
+            body?.map(({ value }) => ({
               label: value,
-              value: key,
+              value,
             })) || []
           epNoFieldListMapRef.current.set(epNo, data)
         } catch (error) {
@@ -83,9 +83,9 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
     }
     const { body } = await getIndexFieldsByEpNo(value)
     const data =
-      body?.map(({ key, value }) => ({
+      body?.map(({ value }) => ({
         label: value,
-        value: key,
+        value,
       })) || []
 
     epNoFieldListMapRef.current.set(value, data)
@@ -111,7 +111,7 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
           keyConfigs: [
             {
               epNo: '',
-              fieldName: '',
+              queryKey: '',
               filterConditions: [],
             },
           ],
@@ -149,7 +149,7 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
                 creatorButtonProps={{ creatorButtonText: '添加字段' }}
                 creatorRecord={{
                   epNo: '',
-                  fieldName: '',
+                  queryKey: '',
                   filterConditions: [],
                 }}>
                 {(f, epIndex, action) => {
@@ -172,40 +172,24 @@ export default function FilterConfig({ initialProcessConditions,formRef }) {
                             <Col span={12}>
                               <ProFormDependency name={['epNo']}>
                                 {({ epNo }) => {
-                                  // 如果 epNo 存在但字段列表为空，尝试加载
+                                  // epNo 存在但字段列表未加载时，触发加载
                                   if (epNo && !epNoFieldListMapRef.current.has(epNo)) {
                                     handleChange(epNo)
                                   }
                                   const fieldOptions = epNo ? getFieldListByEpNo(epNo) : []
                                   return (
                                     <ProFormSelect
-                                      name="fieldName"
+                                      name="queryKey"
                                       label="字段"
                                       className="select"
                                       {...customLayout}
                                       fieldProps={{
                                         options: fieldOptions,
                                       }}
-                                      onChange={(val,option)=>{
-                                        const detailsValue= formRef.current.getFieldValue('processConditions')
-                                        if (detailsValue && detailsValue[index] && detailsValue[index].keyConfigs && detailsValue[index].keyConfigs[epIndex]) {
-                                          detailsValue[index].keyConfigs[epIndex]['queryKey']=option.label
-                                          formRef.current.setFieldValue('processConditions',detailsValue)
-                                        }
-                                      }}
                                     />
                                   )
                                 }}
                               </ProFormDependency>
-                              <ProFormText
-                                name="queryKey"
-                                fieldProps={{
-                                  hidden:true
-                                }
-                                }
-                                hidden // 隐藏表单项（不显示）
-                                noStyle // 不渲染额外的样式容器
-                              />
                             </Col>
                           </Row>
                         </Col>

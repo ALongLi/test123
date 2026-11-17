@@ -14,15 +14,16 @@ export const genFullURL = (url, prefixURL, syncFatNo) => {
   // console.log("url--",url,appNameMaps)
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
+  const path = url.replace(/^\/+/, '')
   if (prefixURL) {
     if (syncFatNo && syncFatNo.indexOf('fat') != -1) {
       const urlFetch = appNameMaps[prefixURL]
 
       // 使用正则表达式匹配所有fat后跟数字的字段并替换
       const newUrl = urlFetch?.replace(/fat\d+/g, syncFatNo)
-      return newUrl + '/' + url
+      return newUrl + '/' + path
     } else {
-      return appNameMaps[prefixURL] + '/' + url
+      return appNameMaps[prefixURL] + '/' + path
     }
   }
   return url.replace(

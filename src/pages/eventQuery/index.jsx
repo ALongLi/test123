@@ -1,7 +1,7 @@
 import { getEnumList, getEnumMap, getNewEnumMap, platform, platformEnum } from '@/utils'
-import { DownOutlined, QuestionCircleTwoTone, UpOutlined } from '@ant-design/icons'
+import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, Input, Select, Space, Tag, Tooltip, message } from 'antd'
+import { Button, Input, Select, Space, Tag, message } from 'antd'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import Apply from './components/Apply'
@@ -359,16 +359,16 @@ function Index({ roles, tenantDomain }) {
         }
       }
       cpQueryMapRef.current = body || {}
-      for(const key in body){
-        const urlKeyVal=urlState[key]
-        if(urlKeyVal){
+      for (const key in body) {
+        const urlKeyVal = urlState[key]
+        if (urlKeyVal) {
           //url中带了参数，则从url中获取,用于在输入框中回显
-          try{
-            const urlKeyValObj=JSON.parse(urlKeyVal)
-            cpQueryMapRef.current[key].value=urlKeyValObj.value
-            cpQueryMapRef.current[key].operator=urlKeyValObj.operator
-          }catch(error){
-            console.error('解析url中带了参数失败',error)
+          try {
+            const urlKeyValObj = JSON.parse(urlKeyVal)
+            cpQueryMapRef.current[key].value = urlKeyValObj.value
+            cpQueryMapRef.current[key].operator = urlKeyValObj.operator
+          } catch (error) {
+            console.error('解析url中带了参数失败', error)
           }
 
         }
@@ -396,7 +396,7 @@ function Index({ roles, tenantDomain }) {
     } else {
       message.error(msg)
       cpQueryMapRef.current = null
-
+      setSelectedCustomConditions([])
       setCPQuery([])
     }
     //获取决策分结果
@@ -501,6 +501,7 @@ function Index({ roles, tenantDomain }) {
       title: riskDomain ? '风险域决策分' : '总决策分',
       dataIndex: 'risklevel',
       initialValue: urlState?.risklevel,
+      width: 100,
       renderFormItem: () => {
         // 这里应该是改后
         return <DecisionScore key="risklevel" />
@@ -510,6 +511,7 @@ function Index({ roles, tenantDomain }) {
       title: riskDomain ? '风险域决策结果' : '决策结果',
       dataIndex: 'decisionResult',
       initialValue: urlState?.decisionResult,
+      width: 100,
 
       valueType: 'select',
       fieldProps: {
@@ -668,6 +670,7 @@ function Index({ roles, tenantDomain }) {
         title: riskDomain ? '风险域决策码' : '决策码',
         dataIndex: 'decisionCode',
         initialValue: urlState?.decisionCode,
+        width: 100,
         hideInSearch: conditionCollapsd,
       },
 
@@ -675,6 +678,7 @@ function Index({ roles, tenantDomain }) {
         title: riskDomain ? '风险域场景决策分' : '场景决策分',
         dataIndex: 'sceneRisklevel',
         initialValue: urlState?.sceneRisklevel,
+        width: 100,
         hideInSearch: conditionCollapsd,
 
         renderFormItem: () => {
@@ -699,25 +703,12 @@ function Index({ roles, tenantDomain }) {
         title: riskDomain ? '风险域规则决策分' : '规则决策分',
         dataIndex: 'ruleRisklevel',
         initialValue: urlState?.ruleRisklevel,
+        width: 100,
         hideInSearch: conditionCollapsd,
-
         ellipsis: true,
         renderFormItem: () => {
           return <DecisionScore key="ruleRisklevel" />
         },
-        // render: (_, record) => {
-        //   const arr = record?.ruleRisklevel?.split(',')
-        //   return (
-        //     <span className="ant-typography ant-typography-ellipsis ant-typography-single-line ant-typography-ellipsis-single-line">
-        //       {record?.ruleRisklevel}
-        //     </span>
-        //   )
-        //   return arr.map((item, i) => (
-        //     <p key={i} style={{ margin: 0 }}>
-        //       {item}
-        //     </p>
-        //   ))
-        // },
       },
       {
         title: '命中缓存',
@@ -927,10 +918,11 @@ function Index({ roles, tenantDomain }) {
               {selectedCustomConditions.map((condition) => {
                 const cacheOpts = JSON.parse(
                   localStorage.getItem(`eventQuery_customConditions_opts_${currentEventPoint}`) ||
-                    '{}'
+                  '{}'
                 )
                 const selectedConditionOpts =
                   cacheOpts[condition] || cpQueryMapRef.current?.[condition]
+                if (!selectedConditionOpts) return null
                 const {
                   key,
                   props: { dataType },
@@ -939,7 +931,7 @@ function Index({ roles, tenantDomain }) {
                   rangeStart,
                   rangeEnd,
                 } = selectedConditionOpts
-                const operatorList = dataTypeOperRef.current[dataType]
+                const operatorList = dataTypeOperRef.current?.[dataType] || []
                 const selectedOperator = operatorList.find((op) => op.code === operator)
                 const needsValue = selectedOperator?.paramsLength > 0
                 const isRange = selectedOperator?.paramsLength == 2 //两个参数
@@ -1111,38 +1103,38 @@ function Index({ roles, tenantDomain }) {
                             onKeyPress={
                               isNumberType(dataType)
                                 ? (e) => {
-                                    const allowedKeys = [
-                                      '0',
-                                      '1',
-                                      '2',
-                                      '3',
-                                      '4',
-                                      '5',
-                                      '6',
-                                      '7',
-                                      '8',
-                                      '9',
-                                      '.',
-                                      '-',
-                                      'Backspace',
-                                      'Delete',
-                                      'Tab',
-                                      'Enter',
-                                      'ArrowLeft',
-                                      'ArrowRight',
-                                      'ArrowUp',
-                                      'ArrowDown',
-                                    ]
-                                    if (!allowedKeys.includes(e.key)) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '.' && e.target.value.includes('.')) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '-' && e.target.value.includes('-')) {
-                                      e.preventDefault()
-                                    }
+                                  const allowedKeys = [
+                                    '0',
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                    '.',
+                                    '-',
+                                    'Backspace',
+                                    'Delete',
+                                    'Tab',
+                                    'Enter',
+                                    'ArrowLeft',
+                                    'ArrowRight',
+                                    'ArrowUp',
+                                    'ArrowDown',
+                                  ]
+                                  if (!allowedKeys.includes(e.key)) {
+                                    e.preventDefault()
                                   }
+                                  if (e.key === '.' && e.target.value.includes('.')) {
+                                    e.preventDefault()
+                                  }
+                                  if (e.key === '-' && e.target.value.includes('-')) {
+                                    e.preventDefault()
+                                  }
+                                }
                                 : undefined
                             }
                           />
@@ -1171,38 +1163,38 @@ function Index({ roles, tenantDomain }) {
                             onKeyPress={
                               isNumberType(dataType)
                                 ? (e) => {
-                                    const allowedKeys = [
-                                      '0',
-                                      '1',
-                                      '2',
-                                      '3',
-                                      '4',
-                                      '5',
-                                      '6',
-                                      '7',
-                                      '8',
-                                      '9',
-                                      '.',
-                                      '-',
-                                      'Backspace',
-                                      'Delete',
-                                      'Tab',
-                                      'Enter',
-                                      'ArrowLeft',
-                                      'ArrowRight',
-                                      'ArrowUp',
-                                      'ArrowDown',
-                                    ]
-                                    if (!allowedKeys.includes(e.key)) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '.' && e.target.value.includes('.')) {
-                                      e.preventDefault()
-                                    }
-                                    if (e.key === '-' && e.target.value.includes('-')) {
-                                      e.preventDefault()
-                                    }
+                                  const allowedKeys = [
+                                    '0',
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                    '.',
+                                    '-',
+                                    'Backspace',
+                                    'Delete',
+                                    'Tab',
+                                    'Enter',
+                                    'ArrowLeft',
+                                    'ArrowRight',
+                                    'ArrowUp',
+                                    'ArrowDown',
+                                  ]
+                                  if (!allowedKeys.includes(e.key)) {
+                                    e.preventDefault()
                                   }
+                                  if (e.key === '.' && e.target.value.includes('.')) {
+                                    e.preventDefault()
+                                  }
+                                  if (e.key === '-' && e.target.value.includes('-')) {
+                                    e.preventDefault()
+                                  }
+                                }
                                 : undefined
                             }
                           />
@@ -1271,59 +1263,48 @@ function Index({ roles, tenantDomain }) {
   //   }
   // })
 
-  const tableColumns = cpQuery?.map(({ key, value, label, props }) => {
-    if (props.isDisplay) {
-      return {
-        title: label ? (
-          <span>
-            {label}
-            {props.isSensitive ? (
-              <Tooltip className="ml5" title="敏感字段不显示">
-                <QuestionCircleTwoTone />
-              </Tooltip>
-            ) : (
-              ''
-            )}
-          </span>
-        ) : (
-          value
-        ),
-        dataIndex: key,
-        initialValue: urlState?.[key],
-        hideInSearch: true,
-        render: (_, record) => {
-          const content = record['dataColumn']?.[key] || '-'
-          // post_content 列内容超长自动折叠
-          if (key === 'post_content' && typeof content === 'string') {
-            const isExpanded = expandedPostContent.has(record.eventId)
+  const tableColumns = cpQuery?.map(({ key, value, label }) => ({
+    title: label || value,
+    dataIndex: key,
+    initialValue: urlState?.[key],
+    hideInSearch: true,
+    render: (_, record) => {
+      const content = record['dataColumn']?.[key] || '-'
+      // post_content 列内容超长自动折叠
+      if (key === 'post_content' && typeof content === 'string') {
+        const isExpanded = expandedPostContent.has(record.eventId)
 
-            return (
-              <CollapsiblePostContent
-                content={content}
-                eventId={record.eventId}
-                isExpanded={isExpanded}
-                onToggle={(eventId, expanded) => {
-                  setExpandedPostContent((prev) => {
-                    const newSet = new Set(prev)
-                    if (expanded) {
-                      newSet.delete(eventId)
-                    } else {
-                      newSet.add(eventId)
-                    }
-                    return newSet
-                  })
-                }}
-              />
-            )
-          }
-          return content
-        },
+        return (
+          <CollapsiblePostContent
+            content={content}
+            eventId={record.eventId}
+            isExpanded={isExpanded}
+            onToggle={(eventId, expanded) => {
+              setExpandedPostContent((prev) => {
+                const newSet = new Set(prev)
+                if (expanded) {
+                  newSet.delete(eventId)
+                } else {
+                  newSet.add(eventId)
+                }
+                return newSet
+              })
+            }}
+          />
+        )
       }
-    }
-  })
+      return content
+    },
+  }))
   let initColumns = [...staticColumns, ...tableColumns, ...lastColumns].filter(Boolean) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
+  // 未显式设置 width 的列补默认宽度，避免列多时被挤压
+  initColumns = initColumns.map((col) => {
+    if (col.hideInTable) return col
+    if (col.width != null) return col
+    return { ...col, width: 100 }
+  })
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (urlState?.eventPoint) {
         handleEpChange(urlState?.eventPoint)
         // const res = await getDetailByEpNo(urlState?.eventPoint)
@@ -1563,8 +1544,8 @@ function Index({ roles, tenantDomain }) {
               setRealParams(dowanParams)
 
               delete params.customCondition
-              conditions.map((item)=>{
-                params[item.key] =JSON.stringify({value:item.value,operator:item.operator})
+              conditions.map((item) => {
+                params[item.key] = JSON.stringify({ value: item.value, operator: item.operator })
               })
               setUrlState(params)
               // setRiskDomain(params?.riskDomain || '')
@@ -1630,7 +1611,7 @@ function Index({ roles, tenantDomain }) {
           // }}
           manualRequest={true}
           scroll={{
-            x: 2000,
+            x: 2500,
             y: 1000,
           }}
           // rowSelection={{

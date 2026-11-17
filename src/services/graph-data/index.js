@@ -24,12 +24,14 @@ export function queryData(param) {
 export function getAllOperators() {
   return get({
     url: `events/allOperators`,
+    urlType: 'seagod',
   })
 }
 //  获取类型运算符
 export function getOperatorsGroupByDataType() {
   return get({
     url: `events/dataTypeOperatorsMapping`,
+    urlType: 'seagod',
   })
 }
 

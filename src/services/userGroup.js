@@ -210,6 +210,14 @@ export function getEmpInfo(params) {
   })
 }
 
+// 根据域账号查询员工信息（account 即域账号，后端自动补 @trip.com，走 seagod 网关）
+export function getEmpInfoByUserId(account) {
+  return get({
+    url: `openApi/getEmpInfoByUserId/${account}`,
+    urlType: 'seagod',
+  })
+}
+
 // 角色详情
 export function getRoleDetail(params) {
   return get({

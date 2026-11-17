@@ -17,25 +17,28 @@
   </script>
 
   <script>
-    window.SITE_ENV = { subEnv: 'FAT254', env: 'fws' }
+    window.SITE_ENV = { subEnv: 'FAT2059', env: 'fws' }
     const { subEnv, env } = window.SITE_ENV
     const DOMAIN_MAP_DATA = {
-      monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
-      'access-manage': 'http://tac.web.fws.qa.nt.ctripcorp.com',
-      'circuit-breaker': 'http://circuit.break.fws.qa.nt.ctripcorp.com',
-      old: 'http://configs.background.fws.qa.nt.ctripcorp.com',
-      'rsk-bwlist': 'http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com',
-      bypass_monitor: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor',
-      assistant: 'http://nse.ai.fat0.qa.nt.ctripcorp.com',
-      slef: 'http://nse.fws.qa.nt.ctripcorp.com',
-      profile: 'http://user.profile.config.fws.qa.nt.ctripcorp.com',
-      clogging: 'http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com',
-      lark: 'http://nse.lark.platform.fat78.qa.nt.ctripcorp.com',
-      sim: 'http://risk.simulation.backend.fat78.qa.nt.ctripcorp.com',
-      dataproxy: 'http://rsk-proxy.fat78.qa.nt.ctripcorp.com',
-      graphAdmin: 'http://rsk.graph.admin.fat78.qa.nt.ctripcorp.com',
-      flowAdmin: 'http://rsk.flow.admin.fws.qa.nt.ctripcorp.com',
-      default: 'http://nseconfig.backend.fws.qa.nt.ctripcorp.com',
+      "monitor": "http://rsk.monitor.fat78.qa.nt.ctripcorp.com",
+      "circuit-breaker": "http://circuit.break.fws.qa.nt.ctripcorp.com",
+      "auth": "http://nseconfig.backend.fws.qa.nt.ctripcorp.com/auth",
+      "bypass_monitor": "http://nseconfig.backend.fws.qa.nt.ctripcorp.com/bypass_monitor",
+      "access-manage": "http://tac.web.fws.qa.nt.ctripcorp.com",
+      "tacWeb": "http://tac.web.fws.qa.nt.ctripcorp.com",
+      "old": "http://configs.background.fws.qa.nt.ctripcorp.com",
+      "rsk-bwlist": "http://rsk.bwlist.config.fws.qa.nt.ctripcorp.com",
+      "assistant": "http://nse.ai.fat0.qa.nt.ctripcorp.com",
+      "dataproxy": "http://rsk-proxy.fat78.qa.nt.ctripcorp.com",
+      "slef": "http://nse.fws.qa.nt.ctripcorp.com",
+      "profile": "http://user.profile.config.fws.qa.nt.ctripcorp.com",
+      "clogging": "http://rsk-bff-function.fat78.faas.qa.nt.ctripcorp.com",
+      "lark": "http://nse.lark.platform.fat78.qa.nt.ctripcorp.com",
+      "sim": "http://risk.simulation.backend.fat78.qa.nt.ctripcorp.com",
+      "graphAdmin": "http://rsk.graph.admin.fat78.qa.nt.ctripcorp.com",
+      "flowAdmin": "http://rsk.flow.admin.fws.qa.nt.ctripcorp.com",
+      "seagod": "http://seagod.admin.fat78.qa.nt.ctripcorp.com",
+      "default": "http://nseconfig.backend.fws.qa.nt.ctripcorp.com"
     }
     for (const key in DOMAIN_MAP_DATA) {
       if (subEnv && env == 'fws') {

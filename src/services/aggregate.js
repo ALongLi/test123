@@ -5,9 +5,20 @@ import { get, post } from '@/config/request'
 
 //  获取表格列表
 export function getList(param) {
-  return get({
+  return post({
     url: 'aggregate/list',
+    params: param,
+    urlType: 'seagod',
+  })
+}
+
+// 新增
+export function create(param) {
+  return post({
+    url: 'aggregate/create',
     param,
+    urlType: 'seagod',
+    showMsg: true,
   })
 }
 
@@ -16,6 +27,7 @@ export function edit(param) {
   return post({
     url: 'aggregate/edit',
     param,
+    urlType: 'seagod',
     showMsg: true,
   })
 }
@@ -28,21 +40,24 @@ export function getIndexFieldsByEpNo(epNo) {
     param: {
       epNo,
     },
+    urlType: 'seagod',
   })
 }
 // 删除
 export function del(id) {
   return get({
-    url: `/aggregate/delete/${id}`,
+    url: `aggregate/delete/${id}`,
     param: {},
+    urlType: 'seagod',
   })
 }
 
 // 详情
 export function view(id) {
   return get({
-    url: `/aggregate/detail/${id}`,
+    url: `aggregate/detail/${id}`,
     param: {},
+    urlType: 'seagod',
   })
 }
 // 申请上下线
