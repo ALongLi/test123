@@ -702,12 +702,14 @@ export default function Index(props) {
                 while (groupEnd < clusterEnd && rows[groupEnd].groupId === groupId) {
                   groupEnd++
                 }
-                // 组内保持后端顺序，但把根顶点提到该组第一行
+                // 默认视图把根顶点提到组内第一行；有排序条件时完全按后端返回顺序
                 const groupItems = rows.slice(groupStart, groupEnd)
-                const orderedItems = [
-                  ...groupItems.filter((item) => item.isRootVertex),
-                  ...groupItems.filter((item) => !item.isRootVertex),
-                ]
+                const orderedItems = sorterKey
+                  ? groupItems
+                  : [
+                      ...groupItems.filter((item) => item.isRootVertex),
+                      ...groupItems.filter((item) => !item.isRootVertex),
+                    ]
                 orderedItems.forEach((item, indexInGroup) => {
                   const isClusterFirst = groupStart === rowIndex && indexInGroup === 0
                   tableData.push({
