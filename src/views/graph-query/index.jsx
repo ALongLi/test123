@@ -682,62 +682,46 @@ export default function Index(props) {
                 total: 0,
               }
             }
-
-            // 对数据按团ID进行分组处理；用 Map 保证分组顺序就是后端返回的顺序
             const rows = body?.rows || []
-            const groupedByCluster = new Map()
-
-            // 按团ID分组
-            rows.forEach(item => {
-              const clusterId = item.clusterId
-              if (!groupedByCluster.has(clusterId)) {
-                groupedByCluster.set(clusterId, [])
-              }
-              groupedByCluster.get(clusterId).push(item)
-            })
-
-            // 将分组数据转换为表格数据,添加rowSpan标记
             const tableData = []
-            groupedByCluster.forEach((clusterItems) => {
-              // 按groupId子分组
-              const groupedByGroup = new Map()
-              clusterItems.forEach(item => {
-                const groupId = item.groupId
-                if (!groupedByGroup.has(groupId)) {
-                  groupedByGroup.set(groupId, [])
-                }
-                groupedByGroup.get(groupId).push(item)
-              })
-
-              // 有排序条件时保持后端返回的顺序，不再把根顶点插到组内第一行
-              if (!sorterKey) {
-                // 对每个groupId内的数据排序：根顶点优先
-                groupedByGroup.forEach((groupItems) => {
-                  groupItems.sort((a, b) => {
-                    if (a.isRootVertex === b.isRootVertex) return 0
-                    return a.isRootVertex ? -1 : 1
-                  })
-                })
+            let rowIndex = 0
+            while (rowIndex < rows.length) {
+              // 同一个团的连续行
+              const clusterId = rows[rowIndex].clusterId
+              let clusterEnd = rowIndex
+              while (clusterEnd < rows.length && rows[clusterEnd].clusterId === clusterId) {
+                clusterEnd++
               }
+              const clusterRowCount = clusterEnd - rowIndex
 
-              const clusterRowCount = clusterItems.length
-              let isFirstInCluster = true
-              let rowIndexInCluster = 0
-
-              groupedByGroup.forEach((groupItems) => {
-                groupItems.forEach((item, indexInGroup) => {
+              // 团内同一个组的连续行
+              let groupStart = rowIndex
+              while (groupStart < clusterEnd) {
+                const groupId = rows[groupStart].groupId
+                let groupEnd = groupStart
+                while (groupEnd < clusterEnd && rows[groupEnd].groupId === groupId) {
+                  groupEnd++
+                }
+                // 组内保持后端顺序，但把根顶点提到该组第一行
+                const groupItems = rows.slice(groupStart, groupEnd)
+                const orderedItems = [
+                  ...groupItems.filter((item) => item.isRootVertex),
+                  ...groupItems.filter((item) => !item.isRootVertex),
+                ]
+                orderedItems.forEach((item, indexInGroup) => {
+                  const isClusterFirst = groupStart === rowIndex && indexInGroup === 0
                   tableData.push({
                     ...item,
-                    _rowSpan: isFirstInCluster ? clusterRowCount : 0,
-                    _groupRowSpan: indexInGroup === 0 ? groupItems.length : 0,
-                    _isFirstInGroup: isFirstInCluster,
-                    graphServiceNo: `${item.clusterId}_${item.groupId}_${item.vertexName}_${rowIndexInCluster}`,
+                    _rowSpan: isClusterFirst ? clusterRowCount : 0,
+                    _groupRowSpan: indexInGroup === 0 ? orderedItems.length : 0,
+                    _isFirstInGroup: isClusterFirst,
+                    graphServiceNo: `${item.clusterId}_${item.groupId}_${item.vertexName}_${groupStart}_${indexInGroup}`,
                   })
-                  isFirstInCluster = false
-                  rowIndexInCluster++
                 })
-              })
-            })
+                groupStart = groupEnd
+              }
+              rowIndex = clusterEnd
+            }
 
             return {
               data: tableData,
