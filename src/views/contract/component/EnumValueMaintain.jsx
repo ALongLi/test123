@@ -797,7 +797,9 @@ function EnumValueMaintain({ value, onChange, disabled, fieldName, fieldDesc, ty
               )}
               {enumList.slice(0, 2).map((item, index) => (
                 <div className="enum-pair-view" key={`${item.enumKey}-${index}`}>
-                  <span className="enum-value-tag">{item.enumKey}</span>
+                  <span className="enum-value-tag" title={item.enumKey}>
+                    {item.enumKey}
+                  </span>
                   <span className="enum-label" title={item.desc}>
                     {item.desc}
                   </span>

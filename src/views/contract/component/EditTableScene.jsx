@@ -783,7 +783,9 @@ function Index(props) {
               level={1}
             // formRef={formRef}
               key={record.recordId || 'default'}
-              mode={type}
+              // ValidatorBranch/AndOrConfig 内部只认 'edit' | 'view'，
+              // 而外层 type 还有 add/copy，这里统一映射：仅 view 只读，其余均可编辑
+              mode={type === 'view' ? 'view' : 'edit'}
               operResult={operResult}
               masterDecisionFlowNo={""}
               recordId={record.id}
