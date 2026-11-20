@@ -387,11 +387,17 @@ const Details = (props) => {
     ;(fields || []).forEach((field) => {
       const currentPath = field.path || (parentPath ? `${parentPath}.${field.name}` : field.name)
       const branches = field.validateBranches || []
+      const isHighPriority = ['P0', 'P1'].includes(field.priority)
+      if(isHighPriority && branches.length===0){
+        //分支优先级为 P0/P1的字段，一条校验器都没有，验证不过去
+        result.push(currentPath || field.name)
+      }
+
       // 仅有一条 default 分支且优先级非 P0/P1 的字段不做该校验
       // （单条分支在 ValidatorBranch 中固定渲染为 default，历史数据可能没有 branchType）
       const onlyDefaultBranch =
         branches.length === 1 && (!branches[0]?.branchType || branches[0].branchType === 'DEFAULT')
-      const isHighPriority = ['P0', 'P1'].includes(field.priority)
+      
       // 无分支配置、或命中豁免条件的字段跳过分支校验（子字段仍需递归）
       const skipBranchCheck =
         branches.length === 0 || (onlyDefaultBranch && !isHighPriority)

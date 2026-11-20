@@ -713,7 +713,7 @@ function Index(props) {
       },
     },
     {
-      title: '枚举备注',
+      title: '备注',
       dataIndex: 'remark',
       width: 150,
       render: (text) => {
@@ -917,6 +917,21 @@ function Index(props) {
     },
     checkForm: async () => {
       const dataErrors = []
+      const NO_RIGHT_VALUE_OPERATORS = ['empty', 'notEmpty']
+      const isEmptyValue = (value) =>
+        value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+      const parseExpression = (raw) => {
+        if (!raw) return null
+        if (typeof raw === 'string') {
+          try {
+            return JSON.parse(raw)
+          } catch (e) {
+            return null
+          }
+        }
+        return raw
+      }
+
       const walkRequired = (nodes) => {
         ;(nodes || []).forEach((node) => {
           const label = node?.path || node?.name || '未命名字段'
@@ -929,6 +944,37 @@ function Index(props) {
           if (node?.required === undefined || node?.required === null) {
             dataErrors.push(`${label}：是否必填未填`)
           }
+
+          // 校验规则：分支条件行必填校验。
+          // 分支表单是 ValidatorBranch 内独立的 branchForm，这里的外层表单校验不到，
+          // 因此直接基于 dataSource 中的数据校验，未填完整则阻止保存。
+          const branches = Array.isArray(node?.validateBranches) ? node.validateBranches : []
+          branches.forEach((branch, branchIndex) => {
+            // default 分支不需要配置条件（历史数据可能没有 branchType，按位置兜底）
+            const isDefaultBranch =
+              branch?.branchType === 'DEFAULT' ||
+              (!branch?.branchType && branchIndex === branches.length - 1)
+            if (isDefaultBranch) return
+            const expression = parseExpression(branch?.expressionJson)
+            const groups = expression?.conditions || []
+            groups.forEach((group) => {
+              ;(group?.conditions || []).forEach((row, rowIndex) => {
+                const rowLabel = `${label}：第 ${branchIndex + 1} 条规则第 ${rowIndex + 1} 行条件`
+                if (isEmptyValue(row?.leftValue)) {
+                  dataErrors.push(`${rowLabel}左值不能为空`)
+                }
+                if (isEmptyValue(row?.operator)) {
+                  dataErrors.push(`${rowLabel}运算符不能为空`)
+                } else if (
+                  !NO_RIGHT_VALUE_OPERATORS.includes(row.operator) &&
+                  isEmptyValue(row?.rightValue)
+                ) {
+                  dataErrors.push(`${rowLabel}右值不能为空`)
+                }
+              })
+            })
+          })
+
           if (node.children?.length) walkRequired(node.children)
         })
       }

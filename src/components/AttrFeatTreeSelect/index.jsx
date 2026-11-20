@@ -207,7 +207,7 @@ function AttrFeatTreeSelect({
     //   }
     // }
   }
-
+  const ruleVersion=querystring('ruleVersion',location.search)
   const handleSearch = debounce(async (v) => {
     if (v.length >= 3) {
       let attrResult = null
@@ -220,7 +220,8 @@ function AttrFeatTreeSelect({
           validateType:"REQUEST",
           withAppId:true,
           isDraft:true,
-          configNo
+          configNo,
+          version:ruleVersion
         })
       }else{
          attrResult = await getAttrFeature({

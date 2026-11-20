@@ -466,7 +466,7 @@ function EnumValueMaintain({ value, onChange, disabled, fieldName, fieldDesc, ty
       {importStage === 'paste' ? (
         <div>
           <p className="enum-import-desc">
-            每行一组，用逗号分隔「枚举值」和「含义
+            每行一组，用逗号分隔「枚举值」和「含义」,可直接从 Excel 复制两列
           </p>
           <Input.TextArea
             className="enum-import-textarea"

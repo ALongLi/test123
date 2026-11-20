@@ -159,6 +159,9 @@ export default function RuleConfig(props) {
             group?.conditions?.some((item) => highlightID?.[item?.id] !== undefined)
           )
           const isPathHighlighted = hilightNodes?.includes(name) || hasExecCondition
+          // 校验器类型只有「有校验器 / 无固定格式」两种；
+          // 历史数据可能是 ENUM/FORMAT 或未设置，统一按「有校验器」回显（默认选中）
+          const displayValidateMode = rest.validateMode === 'NONE' ? 'NONE' : 'EXIST'
           return (
             <Card
               style={{
@@ -227,7 +230,7 @@ export default function RuleConfig(props) {
                                       ],
                                       logical: 'AND',
                                     },
-                                    validateMode:"NONE",
+                                    validateMode:"EXIST",
                                     validatorConfigList: []
                                   },
                                   index
@@ -253,7 +256,7 @@ export default function RuleConfig(props) {
                                       ],
                                       logical: 'AND',
                                     },
-                                    validateMode:"NONE",
+                                    validateMode:"EXIST",
                                     validatorConfigList: []
                                   },
                                   index + 1
@@ -397,7 +400,7 @@ export default function RuleConfig(props) {
                 }}>
                 校验器类型:    <Select
                   style={{ width: 120, marginBottom: '20px' }}
-                  value={rest.validateMode}
+                  value={displayValidateMode}
                   disabled={mode !== 'edit'}
                   onChange={(newValidateMode) => {
                     if(newValidateMode=='NONE'){
@@ -409,12 +412,11 @@ export default function RuleConfig(props) {
                     props.onChange?.(actionRef.current?.getList() || [])
                   }}
                   options={[
-                    { value: 'ENUM', label: '枚举校验' },
-                    { value: 'FORMAT', label: '格式校验' },
+                    { value: 'EXIST', label: '有校验器' },
                     { value: 'NONE', label: '无固定格式' },
                   ]}
                 />
-                {rest.validateMode === 'NONE' ? (
+                {displayValidateMode === 'NONE' ? (
                   <div className="xiaoyan_desc">该分支不做格式校验</div>
                 ) : (
                   <ValidatorInput
@@ -423,10 +425,12 @@ export default function RuleConfig(props) {
                       configNo: item?.configNo,
                     }))}
                     validatorConfigList={rest.validatorConfigList || []}
-                    // 只允许选择与当前分支校验器类型一致的校验器
-                    validatorList={(validatorList || []).filter(
-                      (v) => v.validatorType === rest.validateMode
-                    )}
+                    // 传全量校验器，不再按 validateMode 过滤
+                    validatorList={validatorList || []}
+                    // 默认「有校验器」时自动带一个校验器，无需手动添加
+                    autoCreateDefault
+                    // 最多两个校验器
+                    maxCount={2}
                     readOnly={mode !== 'edit'}
                     epNo={epNo}
                     validateType={validateType}
@@ -435,8 +439,8 @@ export default function RuleConfig(props) {
                     onChange={(newValidate, newConfigList) => {
                       action?.setCurrentRowData({
                         validatorConfigList: newConfigList,
-                        // 校验器清空后，分支退回"无固定格式"；有值则保持当前 validateMode
-                        ...(newConfigList?.length === 0 ? { validateMode: 'NONE' } : {}),
+                        // 清空后回退「无固定格式」，否则统一存为「有校验器」
+                        validateMode: newConfigList?.length ? 'EXIST' : 'NONE',
                       })
                       // 同步回传完整的 validateBranches 列表给 EditTableScene，用于落盘
                       props.onChange?.(actionRef.current?.getList() || [])
@@ -462,7 +466,7 @@ export default function RuleConfig(props) {
                     desc: '默认执行规则',
                     name: generateid(),
                     branchType: 'DEFAULT',
-                    validateMode: 'NONE',
+                    validateMode: 'EXIST',
                     validatorConfigList: [],
                   })
                 }}>

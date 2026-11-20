@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space } from 'antd'
+import React, { useEffect, useState } from 'react'
+import { Input, Select, Card, Button, TreeSelect, Tooltip, Typography, Space, message } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import {
   queryFieldList,
@@ -141,6 +141,8 @@ const ValidatorInput = ({
   fieldQueryFn, // 可选：自定义字段查询函数，返回 { code, body } 格式，body 为树形数据
   draftFields = [], // 当前草稿字段树：用于把新增未落库字段合并进下拉
   pendingOffline = false,
+  maxCount, // 可选：校验器数量上限，不传则不限制
+  autoCreateDefault = false, // 可选：为空时自动创建一个校验器
 }) => {
   const [treeData, setTreeData] = useState([])
 
@@ -203,7 +205,24 @@ const ValidatorInput = ({
   // 初始化加载树形数据（可选，或在聚焦时加载）
   // useEffect(() => { treeSelectSearch('') }, [])
 
+  // 为空时自动补一个校验器，避免用户还要手动点「添加校验器」
+  useEffect(() => {
+    if (autoCreateDefault && !readOnly && value.length === 0) {
+      onChange(
+        [{ id: generateUUID(), configNo: undefined }],
+        [{ configNo: '', constantParams: [], expressionParams: [] }]
+      )
+    }
+    // 仅在挂载或 value 被清空时触发
+  }, [autoCreateDefault, readOnly, value.length])
+
+  const reachedMaxCount = maxCount !== undefined && value.length >= maxCount
+
   const handleAddValidator = () => {
+    if (reachedMaxCount) {
+      message.warning(`最多只能添加 ${maxCount} 个校验器`)
+      return
+    }
     const newValidate = [...value, { id: generateUUID(), configNo: undefined }]
     const newConfigList = [
       ...validatorConfigList,
@@ -553,14 +572,13 @@ const ValidatorInput = ({
           </Card>
         )
       })}
-        {/* <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          {value.length == 0 && !readOnly && !pendingOffline && (
-            <Button type="dashed" block onClick={handleAddValidator} icon={<PlusOutlined />}>
-              添加校验器
-            </Button>
-          )}
-        </div> */}
-
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        {!readOnly && !pendingOffline && !reachedMaxCount && (
+          <Button type="dashed" block onClick={handleAddValidator} icon={<PlusOutlined />}>
+            添加校验器
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import ProForm, {
   ProFormText,
 } from '@ant-design/pro-form'
 import { getCookie } from '@ctrip/nfes-util'
+import { querystring } from '@ctrip/nfes-util'
 import { Popconfirm, Space, Tooltip, TreeSelect, message, Button } from 'antd'
 import { memo, useRef, useState } from 'react'
 
@@ -221,6 +222,7 @@ function AndOrConfig({
   configNo,
   highlightID = {},
   showRuntimeValue = false,
+  version,
   ...props
 }) {
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -235,6 +237,7 @@ function AndOrConfig({
   // 数据到达时挂载早已完成，故改为拿到结果后主动展开所有父节点
   const [treeExpandedKeys, setTreeExpandedKeys] = useState([])
   const actionRef = useRef()
+  const ruleVersion = querystring('ruleVersion', location.href)
 
   const filterOperator = (dataType) => {
     if (mode == 'diff') return operResult?.list || []
@@ -259,7 +262,8 @@ function AndOrConfig({
         withAppId:true,
         name:v,
         isDraft:true,
-        configNo
+        configNo,
+        version:ruleVersion
       })
 
       setTreeData(attrRes?.list || [])
@@ -530,8 +534,16 @@ function AndOrConfig({
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
                                 const dataItem = attrResult?.map?.[leftValue] || {}
-                                // debugger
-                                const filterList = filterOperator(dataItem.dataType) || []
+                                // copy 模式下契约尚未保存，按新 configNo 查询的字段树
+                                // 可能取不到该左值，dataItem.dataType 为空会导致选项为空、
+                                // 已保存的 operator 回显成原始 code；此处回退到条件行保存的
+                                // valueDataType，仍取不到时展示全部运算符兜底
+                                const currentRow = action?.getCurrentRowData?.() || {}
+                                const dataType = dataItem.dataType || currentRow.valueDataType
+                                let filterList = filterOperator(dataType) || []
+                                if (filterList.length === 0 && mode === 'copy') {
+                                  filterList = operResult?.list || []
+                                }
                                 return (
                                   <ProFormSelect
                                     name="operator"
