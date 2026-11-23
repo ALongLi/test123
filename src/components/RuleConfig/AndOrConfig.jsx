@@ -27,6 +27,7 @@ import { cloneDeep } from 'lodash-es'
 import './AndOrConfig.scss'
 import * as clogging from '@/utils/clogging'
 import AttrFeatTreeSelect from '@/components/AttrFeatTreeSelect'
+import { getRightValueTypeError, NO_RIGHT_VALUE_OPERATORS } from './rightValueType'
 
 
 const customLayout = {
@@ -238,6 +239,17 @@ function AndOrConfig({
   const [treeExpandedKeys, setTreeExpandedKeys] = useState([])
   const actionRef = useRef()
   const ruleVersion = querystring('ruleVersion', location.href)
+
+  /**
+   * 取左值的数据类型：优先用当前字段树里的 dataType；
+   * copy 模式下契约尚未保存，按新 configNo 查询的字段树可能取不到该左值，
+   * 回退到条件行上保存的 valueDataType
+   */
+  const resolveLeftDataType = (leftValue, rowAction) => {
+    const dataItem = attrResult?.map?.[leftValue] || {}
+    const currentRow = rowAction?.getCurrentRowData?.() || {}
+    return dataItem.dataType || currentRow.valueDataType
+  }
 
   const filterOperator = (dataType) => {
     if (mode == 'diff') return operResult?.list || []
@@ -545,13 +557,9 @@ function AndOrConfig({
 
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
-                                const dataItem = attrResult?.map?.[leftValue] || {}
-                                // copy 模式下契约尚未保存，按新 configNo 查询的字段树
-                                // 可能取不到该左值，dataItem.dataType 为空会导致选项为空、
-                                // 已保存的 operator 回显成原始 code；此处回退到条件行保存的
-                                // valueDataType，仍取不到时展示全部运算符兜底
-                                const currentRow = action?.getCurrentRowData?.() || {}
-                                const dataType = dataItem.dataType || currentRow.valueDataType
+                                // dataType 为空会导致选项为空、已保存的 operator 回显成
+                                // 原始 code，仍取不到时展示全部运算符兜底
+                                const dataType = resolveLeftDataType(leftValue, action)
                                 let filterList = filterOperator(dataType) || []
                                 if (filterList.length === 0 && mode === 'copy') {
                                   filterList = operResult?.list || []
@@ -573,19 +581,34 @@ function AndOrConfig({
                               }}
                             </ProFormDependency>
 
-                            <ProFormDependency key="remark" name={['operator']}>
-                              {({ operator }) => {
-                                const NOTSHOWRIGHTLIST = ['empty', 'notEmpty']
-                                if (NOTSHOWRIGHTLIST.includes(operator)) {
+                            <ProFormDependency key="remark" name={['operator', 'leftValue']}>
+                              {({ operator, leftValue }) => {
+                                if (NO_RIGHT_VALUE_OPERATORS.includes(operator)) {
                                   return null
                                 }
+                                // 右值必须与左值的数据类型一致，不一致时标红并阻止保存
+                                const dataType = resolveLeftDataType(leftValue, action)
 
                                 return (
                                   <ProFormText
                                     style={{ width: '200px' }}
                                     placeholder={'右值'}
                                     disabled={mode != 'edit'}
-                                    rules={[{ required: true, message: '不能为空' }]}
+                                    rules={[
+                                      { required: true, message: '不能为空' },
+                                      {
+                                        validator: (_, val) => {
+                                          const typeError = getRightValueTypeError({
+                                            dataType,
+                                            operator,
+                                            rightValue: val,
+                                          })
+                                          return typeError
+                                            ? Promise.reject(new Error(typeError))
+                                            : Promise.resolve()
+                                        },
+                                      },
+                                    ]}
                                     name="rightValue"
                                   />
                                 )

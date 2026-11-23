@@ -13,6 +13,10 @@ import { queryFieldListBySameLevel } from '@/services/business-contract'
 // import { contractType } from './config' // Unused
 import { queryList } from '@/services/business-contract/validator-configuration'
 import { queryFieldListAsTree, getOperatorsV2 } from '@/services/graph/andOrNew'
+import {
+  getRightValueTypeError,
+  NO_RIGHT_VALUE_OPERATORS,
+} from '@/components/RuleConfig/rightValueType'
 
 import { generateUUID } from '@/utils'
 import ValidatorInput from './ValidatorInput'
@@ -919,7 +923,6 @@ function Index(props) {
     },
     checkForm: async () => {
       const dataErrors = []
-      const NO_RIGHT_VALUE_OPERATORS = ['empty', 'notEmpty']
       const isEmptyValue = (value) =>
         value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
       const parseExpression = (raw) => {
@@ -967,11 +970,23 @@ function Index(props) {
                 }
                 if (isEmptyValue(row?.operator)) {
                   dataErrors.push(`${rowLabel}运算符不能为空`)
-                } else if (
-                  !NO_RIGHT_VALUE_OPERATORS.includes(row.operator) &&
-                  isEmptyValue(row?.rightValue)
-                ) {
-                  dataErrors.push(`${rowLabel}右值不能为空`)
+                } else if (!NO_RIGHT_VALUE_OPERATORS.includes(row.operator)) {
+                  if (isEmptyValue(row?.rightValue)) {
+                    dataErrors.push(`${rowLabel}右值不能为空`)
+                  } else {
+                    // 右值与左值数据类型不符时阻止保存。左值类型优先取当前字段树，
+                    // 取不到（如 copy 模式字段树还没有该字段）回退到条件行保存的 valueDataType
+                    const leftDataType =
+                      attrResult?.map?.[row.leftValue]?.dataType || row?.valueDataType
+                    const typeError = getRightValueTypeError({
+                      dataType: leftDataType,
+                      operator: row.operator,
+                      rightValue: row.rightValue,
+                    })
+                    if (typeError) {
+                      dataErrors.push(`${rowLabel}${typeError}`)
+                    }
+                  }
                 }
               })
             })
