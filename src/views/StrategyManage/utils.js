@@ -648,6 +648,7 @@ export const actionsToParams = (
         : {
             operation: item?.operation,
             listId: item?.listId,
+            dimension: item?.dimension,
             values: item?.values,
           }
       actions.push({

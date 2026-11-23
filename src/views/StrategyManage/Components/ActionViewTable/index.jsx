@@ -705,7 +705,12 @@ const Index = (props) => {
           ? record.values.map((v) => v?.columnValue ?? v).filter(Boolean).join(', ')
           : record?.values || '-'
         if ((record?.operation ?? 'block') !== 'block') {
-          return <div>处置名单：{valuesText}</div>
+          return (
+            <div>
+              <div>处置维度：{WHALE_GUARD_DIMENSION_MAP[record?.dimension] || '-'}</div>
+              <div>处置名单：{valuesText}</div>
+            </div>
+          )
         }
         return (
           <div>
