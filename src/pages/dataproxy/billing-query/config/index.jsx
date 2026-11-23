@@ -1,0 +1,464 @@
+/*
+ * 计费服务配置：服务级计费条件 + 多条计费规则 + 计费统计项。
+ * 入口在计费查询列表页的「计费配置」操作按钮。
+ */
+import { Alert, Button, Card, Col, Form, message, Row, Space } from 'antd'
+import { useState } from 'react'
+
+import ProForm, {
+  ProFormDatePicker,
+  ProFormDependency,
+  ProFormDigit,
+  ProFormList,
+  ProFormRadio,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
+} from '@ant-design/pro-form'
+import ProDescriptions from '@ant-design/pro-descriptions'
+
+import { withNavigation } from '@/components/BasePage'
+import DataProxyExpr from '@/components/DataProxyExpr'
+import { saveBillingConfig } from '@/services/dataproxy'
+
+import { toBillingConfigPayload } from './utils'
+
+import './index.scss'
+
+import {
+  checkPricingRules,
+  checkStatisticsItems,
+  checkTiers,
+  COUNT_PERIOD_OPTIONS,
+  CURRENCY_OPTIONS,
+  isValidAmount,
+  MAX_PRICING_RULES,
+  MAX_STATISTICS_ITEMS,
+  MAX_STATISTICS_NAME_LENGTH,
+  MAX_TIERS,
+  PRICING_FIXED,
+  PRICING_NONE,
+  PRICING_OPTIONS,
+  PRICING_TIERED,
+  RESERVED_STATISTICS_NAME,
+} from './check'
+
+const layout = {
+  labelCol: { span: 3 },
+  wrapperCol: { span: 12 },
+}
+
+const exprLayout = {
+  labelCol: { span: 2 },
+  wrapperCol: { span: 22 },
+}
+
+/** 计费配置 Card 内三块内容的 label 行：label 居左，内容区占满剩余宽度 */
+const sectionLayout = {
+  labelCol: { span: 3 },
+  wrapperCol: { span: 21 },
+}
+
+/** 新增计费规则时的默认值：固定单笔金额、默认币种、服务累计周期 */
+const defaultRule = () => ({
+  pricing: PRICING_FIXED,
+  currency: CURRENCY_OPTIONS[0].value,
+  countPeriod: COUNT_PERIOD_OPTIONS[0].value,
+  tiers: [{ start: '0', end: '', price: '' }],
+})
+
+const defaultStatisticsItem = () => ({
+  name: '',
+  scope: { expr: '', conditions: [] },
+})
+
+function BillingConfig({ goto, query }) {
+  const { ruleNo = '', serviceId = '', thirdPartyProductName = '' } = query || {}
+  const [form] = Form.useForm()
+  const [loading, setLoading] = useState(false)
+
+  const baseParams = {
+    thirdPartyDataSourceName: ruleNo,
+    serviceId,
+    thirdPartyProductName,
+  }
+
+  const submit = async (values) => {
+    const pricingRules = values.pricingRules || []
+    const statisticsItems = values.statisticsItems || []
+
+    // 跨行校验（区间重叠、币种一致）单字段 rules 覆盖不到，提交前统一兜一次
+    const ruleError = checkPricingRules(pricingRules)
+    if (ruleError) {
+      message.error(ruleError)
+      return
+    }
+    const statError = checkStatisticsItems(statisticsItems)
+    if (statError) {
+      message.error(statError)
+      return
+    }
+    if (!serviceId) {
+      message.error('缺少服务 ID，无法保存')
+      return
+    }
+
+    setLoading(true)
+    debugger
+    try {
+      const params = toBillingConfigPayload(values, serviceId)
+      debugger
+      const res = await saveBillingConfig(params)
+      if (res?.code === '0') {
+        message.success('保存成功')
+        goto(`/dataproxy/bill/query`)
+      } else {
+        message.error(res?.message || '保存失败')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const renderPricingRules = () => (
+    <ProForm.Item label="计费规则" {...sectionLayout}>
+      <Alert
+        type="info"
+        style={{ marginBottom: 16 }}
+        message={`至少 ${1} 条、最多 ${MAX_PRICING_RULES} 条规则；生效日期范围不得重叠（包含起止日）。所有收费规则须选择同一币种，「暂不配置金额」不参与币种一致性检查。规则间可有空档，空档不计费；规则不会自动修改已有日期。`}
+      />
+      <ProFormList
+        name="pricingRules"
+        min={1}
+        max={MAX_PRICING_RULES}
+        copyIconProps={false}
+        deleteIconProps={{ tooltipText: '删除规则' }}
+        creatorRecord={defaultRule}
+        creatorButtonProps={{
+          creatorButtonText: '新增计费规则',
+          type: 'dashed',
+          style: { width: 'unset', marginBottom: 16 },
+        }}
+        itemRender={({ listDom, action }, { index }) => (
+          <Card
+            size="small"
+            title={`规则 ${index + 1}`}
+            style={{ marginBottom: 16 }}
+            extra={action}
+            bordered>
+            {listDom}
+          </Card>
+        )}>
+        <Row gutter={16}>
+          <Col span={24}>
+            <ProFormRadio.Group
+              name="pricing"
+              label="金额配置"
+              rules={[{ required: true, message: '请选择金额配置' }]}
+              options={PRICING_OPTIONS}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormDependency name={['pricing']}>
+              {({ pricing }) => (
+                <ProFormSelect
+                  name="currency"
+                  label="计费币种"
+                  disabled={pricing === PRICING_NONE}
+                  options={CURRENCY_OPTIONS}
+                  placeholder="请选择"
+                  rules={[
+                    { required: pricing !== PRICING_NONE, message: '请选择计费币种' },
+                  ]}
+                />
+              )}
+            </ProFormDependency>
+          </Col>
+          <Col span={24}>
+            <ProFormSelect
+              name="countPeriod"
+              label="计费周期"
+              options={COUNT_PERIOD_OPTIONS}
+              placeholder="请选择"
+              rules={[{ required: true, message: '请选择计费周期' }]}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormDependency name={['pricing']}>
+              {({ pricing }) => {
+                if (pricing !== PRICING_FIXED) return null
+                return (
+                  <ProFormText
+                    name="fixedPrice"
+                    label="单笔金额"
+                    placeholder="必填，大于 0，最多两位小数"
+                    rules={[
+                      { required: true, message: '请输入单笔金额' },
+                      {
+                        validator: (_, value) =>
+                          !value || isValidAmount(value)
+                            ? Promise.resolve()
+                            : Promise.reject(new Error('金额须大于 0，最多两位小数')),
+                      },
+                    ]}
+                  />
+                )
+              }}
+            </ProFormDependency>
+          </Col>
+          <Col span={24}>
+            <ProFormDependency name={['pricing']}>
+              {({ pricing }) => {
+                if (pricing !== PRICING_TIERED) return null
+                return renderTiers()
+              }}
+            </ProFormDependency>
+          </Col>
+          <Col span={24}>
+            <ProFormDependency name={['pricing']}>
+              {({ pricing }) => {
+                if (pricing !== PRICING_NONE) return null
+                return (
+                  <ProForm.Item label=" " colon={false}>
+                    <span style={{ color: '#8c8c8c' }}>
+                      不配置金额：本规则仍统计调用与计费量，不产生费用；币种不参与一致性检查。
+                    </span>
+                  </ProForm.Item>
+                )
+              }}
+            </ProFormDependency>
+          </Col>
+          <Col span={24}>
+            <ProForm.Item label="生效起止时间" required>
+              <Space align="start">
+                <ProFormDatePicker
+                  name="effectiveStart"
+                  noStyle
+                  rules={[{ required: true, message: '请选择生效开始日期' }]}
+                  fieldProps={{ style: { width: 180 } }}
+                />
+                <span style={{ lineHeight: '32px' }}>至</span>
+                <ProFormDatePicker
+                  name="effectiveEnd"
+                  noStyle
+                  rules={[
+                    { required: true, message: '请选择生效结束日期' },
+                    () => ({
+                      validator: (rule, value) => {
+                        // rule.field 形如 pricingRules.0.effectiveEnd，取同行的开始日期比较
+                        const path = rule?.field?.split('.') || []
+                        const startPath = [...path.slice(0, -1), 'effectiveStart']
+                        const start = form.getFieldValue(startPath)
+                        if (!value || !start) return Promise.resolve()
+                        const startText = start?.format?.('YYYY-MM-DD') || String(start).slice(0, 10)
+                        const endText = value?.format?.('YYYY-MM-DD') || String(value).slice(0, 10)
+                        return startText <= endText
+                          ? Promise.resolve()
+                          : Promise.reject(new Error('结束日期不能早于开始日期'))
+                      },
+                    }),
+                  ]}
+                  fieldProps={{ style: { width: 180 } }}
+                />
+              </Space>
+              <div style={{ color: '#8c8c8c', marginTop: 4 }}>
+                必填年月日，允许过去日期；起日 00:00 至终日 23:59:59，包含端点。相邻日期合法，同日重叠不合法。
+              </div>
+            </ProForm.Item>
+          </Col>
+        </Row>
+      </ProFormList>
+      <div className="billing-config-help">
+        每条规则生效时从 0 重新累计，按该规则的自然日／月／年周期重置；服务累计在该规则内不重置。阶梯计数基于规则生效区间内的全部调用，不随计费条件或统计项过滤；逐笔计价，不回溯重算。
+      </div>
+    </ProForm.Item>
+  )
+
+  const renderTiers = () => (
+    <ProForm.Item label="阶梯金额" required>
+      <ProFormList
+        name="tiers"
+        min={1}
+        max={MAX_TIERS}
+        copyIconProps={false}
+        deleteIconProps={{ tooltipText: '删除阶梯' }}
+        creatorRecord={{ start: '', end: '', price: '' }}
+        creatorButtonProps={{
+          creatorButtonText: '新增阶梯',
+          type: 'dashed',
+          style: { width: 'unset' },
+        }}
+        itemContainerRender={(doms) => <ProForm.Group>{doms}</ProForm.Group>}
+        rules={[
+          {
+            validator: async (_, value) => {
+              const error = checkTiers(value)
+              return error ? Promise.reject(new Error(error)) : Promise.resolve()
+            },
+          },
+        ]}
+        alwaysShowItemLabel>
+        <ProFormDigit
+          name="start"
+          label="起始次数"
+          width="xs"
+          fieldProps={{ min: 0, precision: 0 }}
+          rules={[{ required: true, message: '请输入起始次数' }]}
+        />
+        <ProFormDigit
+          name="end"
+          label="结束次数"
+          width="xs"
+          placeholder="留空为无上限"
+          fieldProps={{ min: 0, precision: 0 }}
+        />
+        <ProFormText
+          name="price"
+          label="单价"
+          width="xs"
+          placeholder="请输入单价"
+          rules={[
+            { required: true, message: '请输入单价' },
+            {
+              validator: (_, value) =>
+                !value || isValidAmount(value)
+                  ? Promise.resolve()
+                  : Promise.reject(new Error('单价须大于 0，最多两位小数')),
+            },
+          ]}
+        />
+      </ProFormList>
+      <div style={{ color: '#8c8c8c' }}>
+        范围含端点，首档从 0 开始，末档结束留空＝无上限；逐笔计价，不回溯重算。
+      </div>
+    </ProForm.Item>
+  )
+
+  const renderStatisticsItems = () => (
+    <ProForm.Item label="计费统计项" {...sectionLayout}>
+      <Alert
+        type="info"
+        style={{ marginBottom: 16 }}
+        message={`系统默认统计「${RESERVED_STATISTICS_NAME}」，无需配置。自定义统计项独立匹配、可重叠，不改变计费条件和金额；留空则不拆分。`}
+      />
+      <ProFormList
+        name="statisticsItems"
+        max={MAX_STATISTICS_ITEMS}
+        copyIconProps={false}
+        deleteIconProps={{ tooltipText: '删除统计项' }}
+        creatorRecord={defaultStatisticsItem}
+        creatorButtonProps={{
+          creatorButtonText: '新增统计项',
+          type: 'dashed',
+          style: { width: 'unset', marginBottom: 16 },
+        }}
+        itemRender={({ listDom, action }, { index }) => (
+          <Card
+            size="small"
+            title={`统计项 ${index + 1}`}
+            style={{ marginBottom: 16 }}
+            extra={action}
+            bordered>
+            {listDom}
+          </Card>
+        )}>
+        <Row gutter={16}>
+          <Col span={24}>
+            <ProFormText
+              name="name"
+              label="名称"
+              placeholder="请输入唯一名称"
+              rules={[
+                { required: true, message: '请输入统计项名称' },
+                { max: MAX_STATISTICS_NAME_LENGTH, message: `名称最多 ${MAX_STATISTICS_NAME_LENGTH} 个字符` },
+                {
+                  validator: (_, value) =>
+                    String(value ?? '').trim() === RESERVED_STATISTICS_NAME
+                      ? Promise.reject(
+                          new Error(`「${RESERVED_STATISTICS_NAME}」为系统保留名称，请换一个`)
+                        )
+                      : Promise.resolve(),
+                },
+              ]}
+            />
+          </Col>
+          <Col span={24}>
+            <DataProxyExpr
+              title=""
+              required
+              exprName={['scope', 'expr']}
+              conditionsName={['scope', 'conditions']}
+              layout={exprLayout}
+            />
+          </Col>
+        </Row>
+      </ProFormList>
+      <div className="billing-config-help">
+        最多 {MAX_STATISTICS_ITEMS} 项；名称唯一、每项至少 1 条条件。运算留空默认 AND。
+      </div>
+    </ProForm.Item>
+  )
+
+  return (
+    <div>
+      <ProForm
+        form={form}
+        {...layout}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
+        onFinish={submit}
+        initialValues={{
+          billingScope: { expr: '', conditions: [] },
+          pricingRules: [defaultRule()],
+          statisticsItems: [],
+        }}>
+        <Card title="基础信息">
+          <ProDescriptions column={2} dataSource={baseParams}>
+            <ProDescriptions.Item label="三方数据源名称" dataIndex="thirdPartyDataSourceName" />
+            <ProDescriptions.Item label="三方产品名称" dataIndex="thirdPartyProductName" />
+            <ProDescriptions.Item label="风控服务名称" dataIndex="serviceId" />
+          </ProDescriptions>
+        </Card>
+
+        <Card title="计费配置" style={{ marginTop: 16 }}>
+          <ProForm.Item label="计费条件" {...sectionLayout}>
+            <div className="billing-config-section">
+              <DataProxyExpr
+                title=""
+                exprName={['billingScope', 'expr']}
+                conditionsName={['billingScope', 'conditions']}
+                layout={exprLayout}
+              />
+              <div className="billing-config-help">
+                选填；未配置默认全量参与计费。填写后仅满足条件的调用参与计费，不影响总调用统计。
+              </div>
+            </div>
+          </ProForm.Item>
+
+          {renderPricingRules()}
+          {renderStatisticsItems()}
+
+          <ProFormTextArea
+            name="auditNote"
+            label="变更说明"
+            placeholder="选填，会显示在历史版本里"
+            fieldProps={{ rows: 2, maxLength: 200, showCount: true }}
+            {...sectionLayout}
+          />
+        </Card>
+
+        <div className="details_footer">
+          <Space size="large">
+            <Button type="primary" htmlType="submit" loading={loading}>
+              保存
+            </Button>
+            <Button onClick={() => goto('/dataproxy/bill/query')}>返回列表页</Button>
+          </Space>
+        </div>
+      </ProForm>
+    </div>
+  )
+}
+
+export default withNavigation(BillingConfig)

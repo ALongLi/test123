@@ -89,7 +89,7 @@ function Index() {
     {
       title: '操作',
       key: 'option',
-      width: 80,
+      width: 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -102,6 +102,22 @@ function Index() {
           target="_blank"
           rel="noreferrer">
           查看
+        </a>,
+        <a
+          id="btnServiceDetail"
+          key="btnServiceDetail"
+          href={`/dataproxy/bill/service-detail?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
+          target="_blank"
+          rel="noreferrer">
+          计费详情
+        </a>,
+        <a
+          id="btnBillingConfig"
+          key="btnBillingConfig"
+          href={`/dataproxy/bill/config?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
+          target="_blank"
+          rel="noreferrer">
+          计费配置
         </a>,
       ],
     },

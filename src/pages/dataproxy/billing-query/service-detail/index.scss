@@ -1,0 +1,102 @@
+/* 计费服务详情：看板数字卡片、告警与限额限次卡片 */
+.billing-summary-card {
+  height: 100%;
+
+  .billing-summary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .billing-summary-title {
+    color: #8c8c8c;
+  }
+
+  .billing-summary-value {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .billing-summary-unit {
+    font-size: 13px;
+    font-weight: 400;
+    color: #8c8c8c;
+    margin-left: 4px;
+  }
+}
+
+/* tab 内「已保存的 xx 配置（N 条）」标题行 */
+.billing-detail-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.billing-detail-card {
+  margin-bottom: 16px;
+
+  .billing-detail-row {
+    line-height: 1.9;
+    color: #595959;
+  }
+
+  /* 卡片内的规则名，弱化成次级标题 */
+  .billing-detail-row-name {
+    color: #1677ff;
+    line-height: 1.9;
+  }
+
+  /* 计费统计项等需要突出的行，底色区分 */
+  .billing-detail-box {
+    background: #fafafa;
+    border-radius: 4px;
+    padding: 6px 12px;
+    margin: 6px 0;
+    color: #595959;
+  }
+
+  .billing-detail-box-primary {
+    background: #e6f4ff;
+    color: #1677ff;
+  }
+
+  .billing-detail-conditions {
+    margin: 6px 0;
+    padding-left: 20px;
+
+    li {
+      line-height: 1.9;
+    }
+  }
+
+  .billing-detail-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* 默认模型预警与已受限规则用边框色区分 */
+.billing-detail-card-default {
+  border-color: #91caff;
+}
+
+.billing-detail-card-limited {
+  border-color: #ffa39e;
+}
+
+.billing-dryrun-card {
+  margin-top: 12px;
+  background: #fafafa;
+
+  .billing-dryrun-value {
+    font-size: 20px;
+    font-weight: 600;
+  }
+}
