@@ -288,24 +288,17 @@ function AndOrConfig({
   }
 
   const handleSelectLeft = (v, rowIndex, action) => {
-    // 左值被清空（allowClear）时，运算符选项由左值的数据类型决定、右值依附于运算符，
-    // 两者都已失去依据，一并清空，避免残留上一个左值的运算符/右值
-    if (v === undefined || v === null || v === '') {
-      action?.setCurrentRowData({
-        leftValue: undefined,
-        leftType: undefined,
-        valueDataType: undefined,
-        operator: undefined,
-        rightValue: undefined,
-      })
-      return
-    }
-    // findItem
-    const { dataType, ruleType } = findItem(v, attrList) || {}
+    // 左值被改掉或清空（allowClear）时，运算符的可选项由左值的数据类型决定、右值又必须
+    // 与该类型匹配，两者都已失去依据，一并清空，避免残留上一个左值的运算符/右值
+    const isEmptyLeft = v === undefined || v === null || v === ''
+    // 左值为空时不去字段树里查（findItem 会遍历整棵树），直接全部清掉
+    const { dataType, ruleType } = (isEmptyLeft ? null : findItem(v, attrList)) || {}
     action?.setCurrentRowData({
-      leftValue: v,
+      leftValue: isEmptyLeft ? undefined : v,
       leftType: ruleType,
       valueDataType: dataType,
+      operator: undefined,
+      rightValue: undefined,
     })
   }
 
