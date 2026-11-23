@@ -276,6 +276,18 @@ function AndOrConfig({
   }
 
   const handleSelectLeft = (v, rowIndex, action) => {
+    // 左值被清空（allowClear）时，运算符选项由左值的数据类型决定、右值依附于运算符，
+    // 两者都已失去依据，一并清空，避免残留上一个左值的运算符/右值
+    if (v === undefined || v === null || v === '') {
+      action?.setCurrentRowData({
+        leftValue: undefined,
+        leftType: undefined,
+        valueDataType: undefined,
+        operator: undefined,
+        rightValue: undefined,
+      })
+      return
+    }
     // findItem
     const { dataType, ruleType } = findItem(v, attrList) || {}
     action?.setCurrentRowData({
