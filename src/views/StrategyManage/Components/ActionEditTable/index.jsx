@@ -2186,7 +2186,7 @@ const Index = (props) => {
 
   // 鲸盾封禁解封
   const whaleGuardItemLayout = {
-    labelCol: { flex: '80px' },
+    labelCol: { flex: '100px' },
     wrapperCol: { flex: 'auto' },
     labelAlign: 'right',
   }
@@ -2320,9 +2320,34 @@ const Index = (props) => {
               name={[record?.id, 'values']}
               rules={[{ required: true, message: '请选择处置名单' }]}
               {...whaleGuardItemLayout}
-              style={{ marginBottom: 0 }}
+              style={{ marginBottom: 12 }}
             >
               <MultiAttrFeatureSelect attrFeature={state.attrFeature} />
+            </Form.Item>
+            <Form.Item
+              label="安全间隔期"
+              name={[record?.id, 'safeIntervalSeconds']}
+              tooltip="安全间隔期是用于防止短时间内频繁下发处置的配置参数"
+              {...whaleGuardItemLayout}
+              style={{ marginBottom: 0 }}
+              rules={[
+                {
+                  validator: (_, value) => {
+                    if (value === undefined || value === null || value === '') return Promise.resolve()
+                    const n = Number(value)
+                    if (!Number.isInteger(n) || n <= 0) return Promise.reject(new Error('请输入正整数'))
+                    return Promise.resolve()
+                  },
+                },
+              ]}
+            >
+              <InputNumber
+                placeholder="不填则不启用"
+                min={1}
+                precision={0}
+                addonAfter="秒"
+                style={{ width: '100%' }}
+              />
             </Form.Item>
           </div>
         )
@@ -2330,7 +2355,7 @@ const Index = (props) => {
       render: (_, record) => {
         const rowStyle = { display: 'flex', lineHeight: '24px' }
         const labelStyle = {
-          flex: '0 0 80px',
+          flex: '0 0 100px',
           textAlign: 'right',
           color: 'rgba(0,0,0,0.65)',
           paddingRight: 8,
@@ -2369,6 +2394,10 @@ const Index = (props) => {
             <div style={rowStyle}>
               <span style={labelStyle}>处置名单：</span>
               <span>{valuesText}</span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>安全间隔期：</span>
+              <span>{record?.safeIntervalSeconds ?? '-'}秒</span>
             </div>
           </div>
         )

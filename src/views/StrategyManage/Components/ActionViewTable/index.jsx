@@ -713,6 +713,7 @@ const Index = (props) => {
             <div>处置动作：{WHALE_GUARD_ACTION_MAP[record?.action] || '-'}</div>
             <div>处置时长：{record?.durationSecond ?? '-'}秒</div>
             <div>处置名单：{valuesText}</div>
+            <div>安全间隔期：{record?.safeIntervalSeconds ?? '-'}秒</div>
           </div>
         )
       },
