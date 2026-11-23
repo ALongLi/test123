@@ -47,6 +47,9 @@ const isDefaultAlert = (record) => record?.alertType === DEFAULT_ALERT_TYPE
 const labelOf = (options, value, fallback = '-') =>
   options.find((item) => item.value === value)?.label || value || fallback
 
+const isAllStatItem = (value) =>
+  !value || value === ALL_STATISTICS_VALUE || String(value).endsWith('_ALL')
+
 const filterByLabel = (input, option) => {
   const keyword = input?.toLowerCase() || ''
   return (
@@ -171,9 +174,10 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
     // 默认模型预警的命中指标、统计项、触发条件后端会忽略，不提交
     if (!isDefault) {
       payload.metric = values.metric
-      // 不传 billingItemId 表示「全部」
-      payload.billingItemId =
-        values.billingItemId === ALL_STATISTICS_VALUE ? undefined : values.billingItemId
+      // 命中指标选「调用量」时统计项只能是「全部」；不传 billingItemId 即表示「全部」
+      const statItemId =
+        values.metric === ALERT_METRIC_CALLS ? ALL_STATISTICS_VALUE : values.billingItemId
+      payload.billingItemId = isAllStatItem(statItemId) ? undefined : statItemId
       payload.conditions = (values.conditions || []).map((condition) => ({
         type: condition.type,
         windowMinutes: Number(condition.windowMinutes),
@@ -192,11 +196,10 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
   const renderCard = (record) => {
     const isDefault = isDefaultAlert(record)
     // billingItemId 为空或为总计费项都视作「全部」
-    const statLabel =
-      !record.billingItemId || record.billingItemId.endsWith('_ALL')
-        ? ALL_STATISTICS_LABEL
-        : statisticsOptions.find((item) => item.value === record.billingItemId)?.label ||
-          record.billingItemId
+    const statLabel = isAllStatItem(record.billingItemId)
+      ? ALL_STATISTICS_LABEL
+      : statisticsOptions.find((item) => item.value === record.billingItemId)?.label ||
+        record.billingItemId
     const receivers =
       [...(record.accounts || []), ...(record.chatGroups || [])].join('、') || '-'
 
@@ -287,7 +290,9 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
             ? {
                 ...editing,
                 level: String(editing.level ?? ''),
-                billingItemId: editing.billingItemId || ALL_STATISTICS_VALUE,
+                billingItemId: isAllStatItem(editing.billingItemId)
+                  ? ALL_STATISTICS_VALUE
+                  : editing.billingItemId,
               }
             : {
                 metric: ALERT_METRIC_BILLABLE,
@@ -332,7 +337,7 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
             <ProFormDependency name={['billingItemId']}>
               {({ billingItemId }) => {
                 // 选「全部」时没有总量可比，隐藏总量倍数两种类型
-                const isAll = !billingItemId || billingItemId === ALL_STATISTICS_VALUE
+                const isAll = isAllStatItem(billingItemId)
                 const typeOptions = isAll
                   ? options.conditionTypes.filter(
                       (item) => !TOTAL_RATIO_TYPES.includes(item.value)

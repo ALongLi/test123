@@ -624,14 +624,15 @@ export function getBillingAlertOptions() {
 }
 
 // ---------------- Service Billing Limit API ----------------
-// TODO 《计费服务配置接口》截至 2026-11-20 未定义限额限次接口，
-// 以下路径与报文按 billing/* 前缀暂定，待后端补充文档后核对
 
-// 限额限次配置列表（含本周期已用量、剩余量与运行状态）
-export function getBillingLimitConfigs(data) {
-  return post({
-    url: 'billing/limits/list',
-    data,
+/**
+ * 限额限次配置列表：按最后修改时间倒序，含本周期已用量、剩余量与运行状态
+ * @param {{ serviceId: string }} params
+ */
+export function getBillingLimitConfigs(params) {
+  return get({
+    url: 'billing/limits',
+    params,
     urlType: BILLING_URL_TYPE,
   })
 }
@@ -646,31 +647,37 @@ export function saveBillingLimitConfig(data) {
   })
 }
 
-// 启用/停用单条限额限次配置
-export function enableBillingLimitConfig(data) {
+/**
+ * 启用/停用单条限额限次配置
+ * @param {{ limitId: string, enabled: boolean }} params
+ */
+export function enableBillingLimitConfig(params) {
   return post({
     url: 'billing/limits/enable',
-    data,
+    params,
     urlType: BILLING_URL_TYPE,
     showMsg: 'msg',
   })
 }
 
-// 删除单条限额限次配置
-export function deleteBillingLimitConfig(data) {
+/**
+ * 删除单条限额限次配置，任意状态都可删除，删除后立即生效
+ * @param {{ limitId: string }} params
+ */
+export function deleteBillingLimitConfig(params) {
   return post({
     url: 'billing/limits/delete',
-    data,
+    params,
     urlType: BILLING_URL_TYPE,
     showMsg: 'msg',
   })
 }
 
-// 手动解除限制（仅解除当前规则本周期剩余时间，已用量不清零）
-export function releaseBillingLimitConfig(data) {
+// 手动解除限制：仅解除当前规则本周期剩余时间，已用量不清零
+export function releaseBillingLimitConfig(params) {
   return post({
     url: 'billing/limits/release',
-    data,
+    params,
     urlType: BILLING_URL_TYPE,
     showMsg: 'msg',
   })

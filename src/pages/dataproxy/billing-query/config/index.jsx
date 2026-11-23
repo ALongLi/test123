@@ -3,7 +3,8 @@
  * 入口在计费查询列表页的「计费配置」操作按钮。
  */
 import { Alert, Button, Card, Col, Form, message, Row, Space } from 'antd'
-import { useState } from 'react'
+import dayjs from 'dayjs'
+import { useEffect, useState } from 'react'
 
 import ProForm, {
   ProFormDatePicker,
@@ -19,16 +20,15 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 
 import { withNavigation } from '@/components/BasePage'
 import DataProxyExpr from '@/components/DataProxyExpr'
-import { saveBillingConfig } from '@/services/dataproxy'
+import { getBillingConfig, saveBillingConfig, testBillingCondition } from '@/services/dataproxy'
 
-import { toBillingConfigPayload } from './utils'
+import { fromBillingConfigBody, toBillingConfigPayload, toConditionJson } from './utils'
 
 import './index.scss'
 
 import {
   checkPricingRules,
   checkStatisticsItems,
-  checkTiers,
   COUNT_PERIOD_OPTIONS,
   CURRENCY_OPTIONS,
   isValidAmount,
@@ -72,10 +72,66 @@ const defaultStatisticsItem = () => ({
   scope: { expr: '', conditions: [] },
 })
 
+/** 计费条件/统计项条件的测试走计费服务的专用接口，条件结构也按该接口的格式提交 */
+const testBillingScope = async (scope, data) => {
+  const expr = toConditionJson(scope)
+  if (!expr) {
+    message.warning('请先配置条件')
+    return null
+  }
+  const res = await testBillingCondition({ expr, data })
+  if (res?.code !== '0') {
+    message.error(res?.message || '条件测试失败')
+    return null
+  }
+  return res.body
+}
+
 function BillingConfig({ goto, query }) {
   const { ruleNo = '', serviceId = '', thirdPartyProductName = '' } = query || {}
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
+  // 查询已有配置期间禁用保存，避免空表单整体覆盖线上配置
+  const [pageLoading, setPageLoading] = useState(Boolean(serviceId))
+  const [versionNo, setVersionNo] = useState(null)
+
+  useEffect(() => {
+    if (!serviceId) {
+      setPageLoading(false)
+      return undefined
+    }
+
+    let active = true
+    const loadConfig = async () => {
+      try {
+        const res = await getBillingConfig({ serviceId })
+        if (!active) return
+        if (res?.code === '0' && res.body) {
+          const values = fromBillingConfigBody(res.body)
+          const rules = values.pricingRules.length ? values.pricingRules : [defaultRule()]
+          form.setFieldsValue({
+            billingScope: values.billingScope,
+            // 日期选择器要 dayjs 对象，接口返回的是 yyyy-MM-dd 字符串
+            pricingRules: rules.map((rule) => ({
+              ...rule,
+              effectiveStart: rule.effectiveStart ? dayjs(rule.effectiveStart) : undefined,
+              effectiveEnd: rule.effectiveEnd ? dayjs(rule.effectiveEnd) : undefined,
+            })),
+            statisticsItems: values.statisticsItems,
+          })
+          setVersionNo(res.body.versionNo ?? null)
+        }
+      } catch (error) {
+        // 未配置过计费或查询失败时保留空表单，保存即新建
+      } finally {
+        if (active) setPageLoading(false)
+      }
+    }
+    loadConfig()
+    return () => {
+      active = false
+    }
+  }, [serviceId, form])
 
   const baseParams = {
     thirdPartyDataSourceName: ruleNo,
@@ -104,10 +160,8 @@ function BillingConfig({ goto, query }) {
     }
 
     setLoading(true)
-    debugger
     try {
       const params = toBillingConfigPayload(values, serviceId)
-      debugger
       const res = await saveBillingConfig(params)
       if (res?.code === '0') {
         message.success('保存成功')
@@ -196,7 +250,7 @@ function BillingConfig({ goto, query }) {
                       { required: true, message: '请输入单笔金额' },
                       {
                         validator: (_, value) =>
-                          !value || isValidAmount(value)
+                          value == null || String(value).trim() === '' || isValidAmount(value)
                             ? Promise.resolve()
                             : Promise.reject(new Error('金额须大于 0，最多两位小数')),
                       },
@@ -289,21 +343,23 @@ function BillingConfig({ goto, query }) {
           style: { width: 'unset' },
         }}
         itemContainerRender={(doms) => <ProForm.Group>{doms}</ProForm.Group>}
-        rules={[
-          {
-            validator: async (_, value) => {
-              const error = checkTiers(value)
-              return error ? Promise.reject(new Error(error)) : Promise.resolve()
-            },
-          },
-        ]}
         alwaysShowItemLabel>
         <ProFormDigit
           name="start"
           label="起始次数"
           width="xs"
           fieldProps={{ min: 0, precision: 0 }}
-          rules={[{ required: true, message: '请输入起始次数' }]}
+          rules={[
+            { required: true, message: '请输入起始次数' },
+            {
+              validator: (_, value) =>
+                value == null ||
+                value === '' ||
+                (Number.isInteger(Number(value)) && Number(value) >= 0)
+                  ? Promise.resolve()
+                  : Promise.reject(new Error('起始次数须为非负整数')),
+            },
+          ]}
         />
         <ProFormDigit
           name="end"
@@ -311,6 +367,23 @@ function BillingConfig({ goto, query }) {
           width="xs"
           placeholder="留空为无上限"
           fieldProps={{ min: 0, precision: 0 }}
+          rules={[
+            () => ({
+              validator: (rule, value) => {
+                if (value == null || value === '') return Promise.resolve()
+                if (!Number.isInteger(Number(value)) || Number(value) < 0) {
+                  return Promise.reject(new Error('结束次数须为非负整数或留空'))
+                }
+                // rule.field 形如 pricingRules.0.tiers.0.end，取同行的起始次数比较
+                const path = rule?.field?.split('.') || []
+                const start = form.getFieldValue([...path.slice(0, -1), 'start'])
+                if (start != null && start !== '' && Number(value) < Number(start)) {
+                  return Promise.reject(new Error('结束次数不能小于起始次数'))
+                }
+                return Promise.resolve()
+              },
+            }),
+          ]}
         />
         <ProFormText
           name="price"
@@ -321,7 +394,7 @@ function BillingConfig({ goto, query }) {
             { required: true, message: '请输入单价' },
             {
               validator: (_, value) =>
-                !value || isValidAmount(value)
+                value == null || String(value).trim() === '' || isValidAmount(value)
                   ? Promise.resolve()
                   : Promise.reject(new Error('单价须大于 0，最多两位小数')),
             },
@@ -389,6 +462,7 @@ function BillingConfig({ goto, query }) {
               exprName={['scope', 'expr']}
               conditionsName={['scope', 'conditions']}
               layout={exprLayout}
+              testFn={testBillingScope}
             />
           </Col>
         </Row>
@@ -407,6 +481,7 @@ function BillingConfig({ goto, query }) {
         layout="horizontal"
         labelAlign="right"
         submitter={false}
+        disabled={pageLoading}
         onFinish={submit}
         initialValues={{
           billingScope: { expr: '', conditions: [] },
@@ -421,7 +496,9 @@ function BillingConfig({ goto, query }) {
           </ProDescriptions>
         </Card>
 
-        <Card title="计费配置" style={{ marginTop: 16 }}>
+        <Card
+          title={versionNo ? `计费配置（当前版本 v${versionNo}）` : '计费配置'}
+          style={{ marginTop: 16 }}>
           <ProForm.Item label="计费条件" {...sectionLayout}>
             <div className="billing-config-section">
               <DataProxyExpr
@@ -429,6 +506,7 @@ function BillingConfig({ goto, query }) {
                 exprName={['billingScope', 'expr']}
                 conditionsName={['billingScope', 'conditions']}
                 layout={exprLayout}
+                testFn={testBillingScope}
               />
               <div className="billing-config-help">
                 选填；未配置默认全量参与计费。填写后仅满足条件的调用参与计费，不影响总调用统计。
@@ -450,7 +528,11 @@ function BillingConfig({ goto, query }) {
 
         <div className="details_footer">
           <Space size="large">
-            <Button type="primary" htmlType="submit" loading={loading}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              disabled={pageLoading}>
               保存
             </Button>
             <Button onClick={() => goto('/dataproxy/bill/query')}>返回列表页</Button>

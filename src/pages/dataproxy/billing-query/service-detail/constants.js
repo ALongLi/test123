@@ -150,75 +150,71 @@ export const DEFAULT_ALERT_NAME = '计费量突增／骤减预警'
 export const DEFAULT_ALERT_TYPE = 'DEFAULT_MODEL'
 export const CUSTOM_ALERT_TYPE = 'CUSTOM'
 
-/** 限额限次控制类型；「暂不配置金额」时仅支持限次 */
-export const LIMIT_TYPE_COUNT = 'COUNT'
-export const LIMIT_TYPE_AMOUNT = 'AMOUNT'
+/** 限额限次限制类型；「暂不配置金额」时仅支持限次 */
+export const LIMIT_TYPE_CALL = 'CALL_LIMIT'
+export const LIMIT_TYPE_AMOUNT = 'AMOUNT_LIMIT'
 
 export const LIMIT_TYPE_OPTIONS = [
-  { label: '限次', value: LIMIT_TYPE_COUNT },
-  { label: '限额', value: LIMIT_TYPE_AMOUNT },
+  { label: '限次（限制计费量）', value: LIMIT_TYPE_CALL },
+  { label: '限额（限制费用）', value: LIMIT_TYPE_AMOUNT },
 ]
 
-/** 运行模式：新增规则默认 Dry-run */
-export const RUN_MODE_DRY_RUN = 'DRY_RUN'
-export const RUN_MODE_ACTIVE = 'ACTIVE'
-
-export const RUN_MODE_OPTIONS = [
-  { label: 'Dry-run', value: RUN_MODE_DRY_RUN },
-  { label: '正式执行', value: RUN_MODE_ACTIVE },
+/** 周期维度：按自然日／自然月累计，跨周期重新计算 */
+export const LIMIT_PERIOD_OPTIONS = [
+  { label: '按天（自然日）', value: 'DAY' },
+  { label: '按月（自然月）', value: 'MONTH' },
 ]
 
-export const RUN_MODE_HELP = {
-  [RUN_MODE_DRY_RUN]: '规则启用后正常判定，达限时发送飞书提醒，但不限制调用。',
-  [RUN_MODE_ACTIVE]: '达限时发送提醒，并限制后续调用。',
+/** 执行方式：新增默认 Dry-run */
+export const LIMIT_MODE_DRY_RUN = 'DRY_RUN'
+export const LIMIT_MODE_ENFORCE = 'ENFORCE'
+
+export const LIMIT_MODE_OPTIONS = [
+  { label: 'Dry-run', value: LIMIT_MODE_DRY_RUN },
+  { label: '正式执行', value: LIMIT_MODE_ENFORCE },
+]
+
+export const LIMIT_MODE_HELP = {
+  [LIMIT_MODE_DRY_RUN]: '达限只提醒、不限制调用。',
+  [LIMIT_MODE_ENFORCE]: '达限提醒并限制调用。',
 }
 
-/** 周期维度：按自然日／自然月累计，跨周期重新计数 */
-export const LIMIT_PERIOD_OPTIONS = [
-  { label: '按天', value: 'DAY' },
-  { label: '按月', value: 'MONTH' },
-]
+/** 达限提醒的告警级别，不传默认 P3 */
+export const DEFAULT_LIMIT_LEVEL = '3'
 
-/**
- * 运行状态，对应需求里的状态流转图：
- * 未启用 →(启用)→ 正常放行 →(正式模式达限)→ 已受限 →(手动解除并确认)→ 本周期已解除 →(新周期)→ 正常放行。
- * Dry-run 达限只提醒不进受限态；任意状态停用后回到「未启用」。
- */
-export const LIMIT_STATUS_DISABLED = 'DISABLED'
-export const LIMIT_STATUS_NORMAL = 'NORMAL'
-export const LIMIT_STATUS_LIMITED = 'LIMITED'
-export const LIMIT_STATUS_RELEASED = 'RELEASED'
+/** 运行状态：DISABLED 未启用 / RUNNING 运行中 / REACHED Dry-run 已达限 / CAPPED 已限制 / RELEASED 本周期已解除 */
+export const LIMIT_RUN_STATUS_DISABLED = 'DISABLED'
+export const LIMIT_RUN_STATUS_RUNNING = 'RUNNING'
+export const LIMIT_RUN_STATUS_REACHED = 'REACHED'
+export const LIMIT_RUN_STATUS_CAPPED = 'CAPPED'
+export const LIMIT_RUN_STATUS_RELEASED = 'RELEASED'
 
-export const LIMIT_STATUS_META = {
-  [LIMIT_STATUS_DISABLED]: { text: '未启用', color: 'default' },
-  [LIMIT_STATUS_NORMAL]: { text: '正常放行', color: 'green' },
-  [LIMIT_STATUS_LIMITED]: { text: '已受限', color: 'red' },
-  [LIMIT_STATUS_RELEASED]: { text: '本周期已解除', color: 'orange' },
+export const LIMIT_RUN_STATUS_META = {
+  [LIMIT_RUN_STATUS_DISABLED]: { text: '未启用', color: 'default' },
+  [LIMIT_RUN_STATUS_RUNNING]: { text: '运行中', color: 'green' },
+  [LIMIT_RUN_STATUS_REACHED]: { text: 'Dry-run 已达限', color: 'orange' },
+  [LIMIT_RUN_STATUS_CAPPED]: { text: '已限制', color: 'red' },
+  [LIMIT_RUN_STATUS_RELEASED]: { text: '本周期已解除', color: 'blue' },
 }
 
 /** 「暂不配置金额」时不展示费用相关看板，限额限次也只能限次 */
 export const isAmountConfigured = (pricingRules) =>
   Array.isArray(pricingRules) && pricingRules.some((rule) => rule?.pricing !== PRICING_NONE)
 
-/** 手动解除只在「正式模式 + 已受限」时可用；Dry-run 不限制调用，不展示解除 */
-export const canRelease = (record) =>
-  record?.runMode === RUN_MODE_ACTIVE && record?.status === LIMIT_STATUS_LIMITED
+/** 手动解除由后端判定：正式执行且本周期已限制时才可解除 */
+export const canRelease = (record) => Boolean(record?.releasable)
 
 /** 卡片上的上限展示：限次带「次」，限额带币种 */
-export const formatLimitValue = (record, currency) => {
-  if (!record) return '-'
-  if (record.limitType === LIMIT_TYPE_COUNT) {
-    return record.limitCount != null ? `${record.limitCount} 次` : '-'
-  }
-  if (record.limitAmount == null) return '-'
-  return currency ? `${record.limitAmount} ${currency}` : String(record.limitAmount)
+export const formatLimitValue = (record) => {
+  if (!record || record.threshold == null) return '-'
+  if (record.limitType === LIMIT_TYPE_CALL) return `${record.threshold} 次`
+  return record.currency ? `${record.threshold} ${record.currency}` : String(record.threshold)
 }
 
 /** 本周期剩余量：后端没给就按上限减已用量兜底，不出现负数 */
 export const getRemaining = (record) => {
   if (record?.remaining != null) return record.remaining
-  const limit = record?.limitType === LIMIT_TYPE_COUNT ? record?.limitCount : record?.limitAmount
-  if (limit == null || record?.used == null) return null
-  const left = Number(limit) - Number(record.used)
+  if (record?.threshold == null || record?.used == null) return null
+  const left = Number(record.threshold) - Number(record.used)
   return Number.isFinite(left) ? Math.max(left, 0) : null
 }

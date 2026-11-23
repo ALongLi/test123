@@ -139,7 +139,7 @@ function useResolveExprPaths(exprName, conditionsFieldName) {
   }, [listName, exprName, conditionsFieldName])
 }
 
-function ExprTestButton({ exprName, conditionsName }) {
+function ExprTestButton({ exprName, conditionsName, testFn }) {
   const form = Form.useFormInstance()
   const { exprPath, conditionsPath } = useResolveExprPaths(exprName, conditionsName)
   return (
@@ -151,7 +151,7 @@ function ExprTestButton({ exprName, conditionsName }) {
       onClick={() => {
         const expr = form.getFieldValue(exprPath)
         const conditions = form.getFieldValue(conditionsPath) || []
-        testModalShow({ expr, conditions })
+        testModalShow({ expr, conditions }, testFn)
       }}>
       测试
     </Button>
@@ -274,6 +274,7 @@ function DataProxyExprOperationRow({
   required,
   readOnly,
   formItemLayout,
+  testFn,
 }) {
   const getCurrentRowData = useCurrentListRowGetter()
 
@@ -303,7 +304,13 @@ function DataProxyExprOperationRow({
             disabled: readOnly,
           }}
         />
-        {!readOnly && <ExprTestButton exprName={exprName} conditionsName={conditionsName} />}
+        {!readOnly && (
+          <ExprTestButton
+            exprName={exprName}
+            conditionsName={conditionsName}
+            testFn={testFn}
+          />
+        )}
       </div>
     </ProForm.Item>
   )
@@ -327,6 +334,7 @@ const scriptLayout = {
  * @param {boolean} [props.required]
  * @param {string|string[]} [props.exprName] 默认 expr
  * @param {string|string[]} [props.conditionsName] 默认 conditions
+ * @param {(values: object, data: string) => Promise<object|null>} [props.testFn] 自定义测试请求，不传走通用表达式接口
  */
 export function DataProxyExpr({
   title,
@@ -335,6 +343,7 @@ export function DataProxyExpr({
   required = false,
   exprName = DATA_PROXY_EXPR_FIELD,
   conditionsName = DATA_PROXY_CONDITIONS_FIELD,
+  testFn,
 }) {
   const formItemLayout = getDefaultLayout(layout)
   const readOnly = type === 'view'
@@ -403,6 +412,7 @@ export function DataProxyExpr({
         required={required}
         readOnly={readOnly}
         formItemLayout={formItemLayout}
+        testFn={testFn}
       />
     </div>
   )

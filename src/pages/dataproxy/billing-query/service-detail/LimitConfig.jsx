@@ -1,5 +1,6 @@
 /*
  * 限额限次配置与管理：卡片列表 + 弹窗编辑，支持 Dry-run／正式执行、启停、手动解除。
+ * 字段与 GET/POST /billing/limits 对齐。
  */
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import {
@@ -9,7 +10,6 @@ import {
   ProFormRadio,
   ProFormSelect,
   ProFormSwitch,
-  ProFormText,
 } from '@ant-design/pro-form'
 import {
   Alert,
@@ -40,31 +40,36 @@ import { queryFeiShuGroupList } from '@/services/fact-monitor/definition'
 
 import { isValidAmount } from '@/pages/dataproxy/billing-query/config/check'
 import {
+  ALERT_LEVEL_OPTIONS,
   ALL_STATISTICS_LABEL,
   ALL_STATISTICS_VALUE,
+  DEFAULT_LIMIT_LEVEL,
   canRelease,
   formatLimitValue,
   getRemaining,
+  LIMIT_MODE_DRY_RUN,
+  LIMIT_MODE_HELP,
+  LIMIT_MODE_OPTIONS,
   LIMIT_PERIOD_OPTIONS,
-  LIMIT_STATUS_DISABLED,
-  LIMIT_STATUS_LIMITED,
-  LIMIT_STATUS_META,
+  LIMIT_RUN_STATUS_CAPPED,
+  LIMIT_RUN_STATUS_META,
   LIMIT_TYPE_AMOUNT,
-  LIMIT_TYPE_COUNT,
+  LIMIT_TYPE_CALL,
   LIMIT_TYPE_OPTIONS,
-  RUN_MODE_ACTIVE,
-  RUN_MODE_DRY_RUN,
-  RUN_MODE_HELP,
-  RUN_MODE_OPTIONS,
 } from './constants'
 
 const periodLabel = (value) =>
   LIMIT_PERIOD_OPTIONS.find((item) => item.value === value)?.label || value || '-'
 
-const runModeLabel = (value) =>
-  value === RUN_MODE_ACTIVE ? '正式执行（提醒并限制调用）' : 'Dry-run（只提醒，不限制调用）'
+const limitTypeLabel = (value) =>
+  LIMIT_TYPE_OPTIONS.find((item) => item.value === value)?.label || value || '-'
 
-const limitTypeLabel = (value) => (value === LIMIT_TYPE_AMOUNT ? '限额（总费用）' : '限次（计费量）')
+const modeLabel = (value) =>
+  LIMIT_MODE_OPTIONS.find((item) => item.value === value)?.label || value || '-'
+
+/** 「全部」统计项：接口不传表示全部，返回的 ID 形如 1001_item_ALL */
+const isAllStatItem = (value) =>
+  !value || value === ALL_STATISTICS_VALUE || String(value).endsWith('_ALL')
 
 const filterByLabel = (input, option) => {
   const keyword = input?.toLowerCase() || ''
@@ -80,6 +85,8 @@ const LimitConfig = forwardRef(function LimitConfig(
   { baseParams, statisticsOptions, amountConfigured, currency },
   ref
 ) {
+  const { serviceId } = baseParams || {}
+
   const [configs, setConfigs] = useState([])
   const [allUser, setAllUser] = useState([])
   const [fsGroupOptions, setFsGroupOptions] = useState([])
@@ -87,14 +94,14 @@ const LimitConfig = forwardRef(function LimitConfig(
   const [modalOpen, setModalOpen] = useState(false)
 
   const fetchConfigs = useCallback(async () => {
-    if (!baseParams?.thirdPartyDataSourceName && !baseParams?.serviceId) return
+    if (!serviceId) return
     try {
-      const { body } = await getBillingLimitConfigs(baseParams)
-      setConfigs(body?.rows || body || [])
+      const { body } = await getBillingLimitConfigs({ serviceId })
+      setConfigs(Array.isArray(body) ? body : [])
     } catch (error) {
       setConfigs([])
     }
-  }, [baseParams])
+  }, [serviceId])
 
   useEffect(() => {
     fetchConfigs()
@@ -125,12 +132,8 @@ const LimitConfig = forwardRef(function LimitConfig(
   useImperativeHandle(ref, () => ({ openCreate: () => openModal(null) }))
 
   const handleToggleEnable = async (record) => {
-    const nextEnabled = record.status === LIMIT_STATUS_DISABLED
-    const res = await enableBillingLimitConfig({
-      ...baseParams,
-      limitId: record.limitId,
-      enabled: nextEnabled,
-    })
+    const nextEnabled = !record.enabled
+    const res = await enableBillingLimitConfig({ limitId: record.limitId, enabled: nextEnabled })
     if (res?.code === '0') {
       message.success(nextEnabled ? '已启用' : '已停用')
       fetchConfigs()
@@ -141,12 +144,12 @@ const LimitConfig = forwardRef(function LimitConfig(
     Modal.confirm({
       title: '删除限额限次配置',
       icon: <ExclamationCircleOutlined />,
-      content: `确认删除「${periodLabel(record.period)}${
-        record.limitType === LIMIT_TYPE_AMOUNT ? '限额' : '限次'
-      }」规则？删除后该规则不再生效。`,
+      content: `确认删除「${periodLabel(record.periodType)}${limitTypeLabel(
+        record.limitType
+      )}」？删除后立即生效、不可恢复，本周期已有的达限和解除记录都会失效。`,
       okButtonProps: { danger: true },
       onOk: async () => {
-        const res = await deleteBillingLimitConfig({ ...baseParams, limitId: record.limitId })
+        const res = await deleteBillingLimitConfig({ limitId: record.limitId })
         if (res?.code === '0') {
           message.success('删除成功')
           fetchConfigs()
@@ -161,10 +164,10 @@ const LimitConfig = forwardRef(function LimitConfig(
       title: '手动解除限制',
       icon: <ExclamationCircleOutlined />,
       content: `仅解除本规则在${
-        record.period === 'MONTH' ? '本月' : '本日'
+        record.periodType === 'MONTH' ? '本月' : '本日'
       }剩余时间的限制，已用量不清零，下一周期自动恢复。其他达限规则不受影响。`,
       onOk: async () => {
-        const res = await releaseBillingLimitConfig({ ...baseParams, limitId: record.limitId })
+        const res = await releaseBillingLimitConfig({ limitId: record.limitId })
         if (res?.code === '0') {
           message.success('已解除本周期限制')
           fetchConfigs()
@@ -175,12 +178,20 @@ const LimitConfig = forwardRef(function LimitConfig(
 
   const handleSubmit = async (values) => {
     const payload = {
-      ...baseParams,
       limitId: editing?.limitId,
-      ...values,
-      // 未填写单笔金额时仅支持限次
-      limitType: amountConfigured ? values.limitType : LIMIT_TYPE_COUNT,
+      serviceId,
+      // 不传 billingItemId 表示「全部」
+      billingItemId: isAllStatItem(values.billingItemId) ? undefined : values.billingItemId,
+      limitType: values.limitType,
+      periodType: values.periodType,
+      threshold: Number(values.threshold),
+      mode: values.mode,
+      enabled: Boolean(values.enabled),
+      level: Number(values.level ?? DEFAULT_LIMIT_LEVEL),
+      accounts: values.accounts || [],
+      chatGroups: values.chatGroups || [],
     }
+
     const res = await saveBillingLimitConfig(payload)
     if (res?.code !== '0') return false
     message.success('保存成功')
@@ -189,94 +200,79 @@ const LimitConfig = forwardRef(function LimitConfig(
     return true
   }
 
-  const renderCard = (record) => {
-    const statusMeta = LIMIT_STATUS_META[record.status] || LIMIT_STATUS_META[LIMIT_STATUS_DISABLED]
-    const isDryRun = record.runMode === RUN_MODE_DRY_RUN
-    const disabled = record.status === LIMIT_STATUS_DISABLED
-    const statLabel =
-      !record.statisticsKey || record.statisticsKey === ALL_STATISTICS_VALUE
-        ? ALL_STATISTICS_LABEL
-        : statisticsOptions.find((item) => item.value === record.statisticsKey)?.label ||
-          record.statisticsKey
-    const unit = record.limitType === LIMIT_TYPE_COUNT ? '笔' : currency || ''
-    const remaining = getRemaining(record)
+  const labelOfAccount = (account) =>
+    allUser.find((item) => item.value === account)?.label || account
 
-    const receivers =
-      [
-        ...(record.alertPersonnelNames || []),
-        ...(record.alertFeishuGroupNames || []),
-      ].join('、') || '服务配置人'
+  const labelOfGroup = (groupId) =>
+    fsGroupOptions.find((item) => item.value === groupId)?.label || groupId
+
+  const renderCard = (record) => {
+    const statusMeta = LIMIT_RUN_STATUS_META[record.runStatus] || {
+      text: record.runStatus || '-',
+      color: 'default',
+    }
+    const statLabel = isAllStatItem(record.billingItemId)
+      ? ALL_STATISTICS_LABEL
+      : statisticsOptions.find((item) => item.value === record.billingItemId)?.label ||
+        record.billingItemId
+    const isCount = record.limitType === LIMIT_TYPE_CALL
+    const unit = isCount ? '笔' : record.currency || ''
+    const remaining = getRemaining(record)
+    const receivers = [
+      ...(record.accounts || []).map(labelOfAccount),
+      ...(record.chatGroups || []).map(labelOfGroup),
+    ].join('、')
 
     return (
       <Col key={record.limitId} xs={24} xl={12}>
         <Card
           size="small"
           className={`billing-detail-card${
-            record.status === LIMIT_STATUS_LIMITED ? ' billing-detail-card-limited' : ''
+            record.runStatus === LIMIT_RUN_STATUS_CAPPED ? ' billing-detail-card-limited' : ''
           }`}
-          title={`${periodLabel(record.period)}${
-            record.limitType === LIMIT_TYPE_AMOUNT ? '限额' : '限次'
-          }`}
+          title={`${periodLabel(record.periodType)}${limitTypeLabel(record.limitType)}`}
           extra={<Tag color={statusMeta.color}>{statusMeta.text}</Tag>}>
-          {record.name && <div className="billing-detail-row-name">{record.name}</div>}
-
           <div className="billing-detail-row">
-            周期维度：{periodLabel(record.period)} ·{' '}
-            {record.period === 'MONTH' ? '自然月累计' : '自然日累计'} ·{' '}
-            {runModeLabel(record.runMode)}
+            计费统计项：{statLabel} · {modeLabel(record.mode)}
           </div>
 
-          <div className="billing-detail-box">
-            计费统计项：{statLabel} · {record.statisticsScopeText || '全部事件'}
+          <div className="billing-detail-box billing-detail-box-primary">
+            上限 {formatLimitValue(record)}
           </div>
 
           <div className="billing-detail-row">
-            上限 {formatLimitValue(record, currency)}
+            本周期 {record.periodKey || '-'}：已用 {record.used ?? '-'} {unit} · 剩余{' '}
+            {remaining ?? '-'} {unit}
           </div>
           <div className="billing-detail-row">
-            本周期已用：{record.used ?? '-'} {unit} · 剩余：{remaining ?? '-'} {unit}
+            告警级别：{record.level ? `P${record.level}` : '-'} · 接收人：{receivers || '创建人'}
           </div>
-          <div className="billing-detail-row">接收人：{receivers}</div>
-
-          {/* Dry-run 监控：靠预计拦截量与飞书提醒验证规则 */}
-          {isDryRun && (
-            <Card size="small" title="Dry-run 监控" className="billing-dryrun-card">
-              <Row gutter={16}>
-                <Col span={8}>
-                  <Typography.Text type="secondary">本周期请求量</Typography.Text>
-                  <div className="billing-dryrun-value">{record.periodRequestCount ?? '-'}</div>
-                </Col>
-                <Col span={8}>
-                  <Typography.Text type="secondary">预计拦截次数</Typography.Text>
-                  <div className="billing-dryrun-value">{record.estimatedBlockCount ?? '-'}</div>
-                </Col>
-                <Col span={8}>
-                  <Typography.Text type="secondary">预计拦截率</Typography.Text>
-                  <div className="billing-dryrun-value">{record.estimatedBlockRate ?? '-'}</div>
-                </Col>
-              </Row>
-              <Typography.Text type="secondary">
-                {record.lastHitTime ? `最近命中：${record.lastHitTime} · ` : ''}
-                规则启用但不拦截，靠监控与飞书提醒验证；新周期重新计数。
-              </Typography.Text>
-            </Card>
+          {(record.evaluatedAt || record.notifiedAt) && (
+            <div className="billing-detail-row">
+              {record.evaluatedAt ? `最近判定：${record.evaluatedAt}` : ''}
+              {record.evaluatedAt && record.notifiedAt ? ' · ' : ''}
+              {record.notifiedAt ? `达限提醒：${record.notifiedAt}` : ''}
+            </div>
+          )}
+          {record.releasedAt && (
+            <div className="billing-detail-row">
+              解除人：{record.releasedByName || '-'} · {record.releasedAt}
+            </div>
           )}
 
           <Divider style={{ margin: '12px 0' }} />
           <div className="billing-detail-foot">
             <Typography.Text type="secondary">
-              {isDryRun
-                ? 'Dry-run 命中只提醒，不拦截调用；新周期重新计数'
-                : '达到上限后限制调用；新周期重新计数'}
+              {record.updateUserName ? `${record.updateUserName} · ` : ''}
+              {record.updateAt || ''}
             </Typography.Text>
             <Space>
               <Button type="link" size="small" onClick={() => openModal(record)}>
                 编辑
               </Button>
               <Button type="link" size="small" onClick={() => handleToggleEnable(record)}>
-                {disabled ? '启用' : '停用'}
+                {record.enabled ? '停用' : '启用'}
               </Button>
-              {/* Dry-run 不限制调用，不展示解除按钮 */}
               {canRelease(record) && (
                 <Button type="link" size="small" onClick={() => handleRelease(record)}>
                   手动解除
@@ -303,99 +299,110 @@ const LimitConfig = forwardRef(function LimitConfig(
       labelCol={{ span: 6 }}
       wrapperCol={{ span: 16 }}
       initialValues={
-        editing || {
-          // 新增规则默认 Dry-run、未启用
-          runMode: RUN_MODE_DRY_RUN,
-          limitType: LIMIT_TYPE_COUNT,
-          statisticsKey: ALL_STATISTICS_VALUE,
-          period: LIMIT_PERIOD_OPTIONS[0].value,
-          enabled: false,
-        }
+        editing
+          ? {
+              ...editing,
+              billingItemId: isAllStatItem(editing.billingItemId)
+                ? ALL_STATISTICS_VALUE
+                : editing.billingItemId,
+              level: String(editing.level ?? DEFAULT_LIMIT_LEVEL),
+            }
+          : {
+              // 新增规则默认 Dry-run、未启用
+              mode: LIMIT_MODE_DRY_RUN,
+              limitType: LIMIT_TYPE_CALL,
+              billingItemId: ALL_STATISTICS_VALUE,
+              periodType: LIMIT_PERIOD_OPTIONS[0].value,
+              level: DEFAULT_LIMIT_LEVEL,
+              enabled: false,
+            }
       }
       onFinish={handleSubmit}>
-      <ProFormRadio.Group
-        name="runMode"
-        label="运行模式"
-        options={RUN_MODE_OPTIONS}
-        rules={[{ required: true, message: '请选择运行模式' }]}
-      />
-      {/* 执行说明展示在运行模式旁 */}
-      <ProFormDependency name={['runMode']}>
-        {({ runMode }) => (
-          <Form.Item label=" " colon={false} style={{ marginTop: -16 }}>
-            <Typography.Text type="secondary">{RUN_MODE_HELP[runMode]}</Typography.Text>
-          </Form.Item>
-        )}
-      </ProFormDependency>
-      <ProFormRadio.Group
-        name="limitType"
-        label="命中指标"
-        options={LIMIT_TYPE_OPTIONS.map((option) => ({
-          ...option,
-          label: limitTypeLabel(option.value),
-          // 未填写单笔金额时仅支持限次
-          disabled: option.value === LIMIT_TYPE_AMOUNT && !amountConfigured,
-        }))}
-        rules={[{ required: true, message: '请选择命中指标' }]}
-        extra={amountConfigured ? '' : '未配置单笔金额，仅支持限次'}
-      />
       <ProFormSelect
-        name="statisticsKey"
+        name="billingItemId"
         label="计费统计项"
         options={statisticsOptions}
         rules={[{ required: true, message: '请选择计费统计项' }]}
         extra="独立选择，不继承看板筛选"
       />
       <ProFormRadio.Group
-        name="period"
+        name="limitType"
+        label="限制类型"
+        options={LIMIT_TYPE_OPTIONS.map((option) => ({
+          ...option,
+          // 未填写单笔金额时仅支持限次
+          disabled: option.value === LIMIT_TYPE_AMOUNT && !amountConfigured,
+        }))}
+        rules={[{ required: true, message: '请选择限制类型' }]}
+        extra={amountConfigured ? '' : '未配置单笔金额，仅支持限次'}
+      />
+      <ProFormRadio.Group
+        name="periodType"
         label="周期维度"
-        options={[
-          { label: '按天（自然日）', value: 'DAY' },
-          { label: '按月（自然月）', value: 'MONTH' },
-        ]}
+        options={LIMIT_PERIOD_OPTIONS}
         rules={[{ required: true, message: '请选择周期维度' }]}
       />
-      <ProFormDependency name={['limitType', 'period']}>
-        {({ limitType, period }) =>
+      <ProFormDependency name={['limitType']}>
+        {({ limitType }) =>
           limitType === LIMIT_TYPE_AMOUNT ? (
-            <ProFormText
-              name="limitAmount"
+            <ProFormDigit
+              name="threshold"
               label="上限"
               placeholder="金额上限，大于 0，最多两位小数"
-              fieldProps={{ addonAfter: currency || '' }}
+              fieldProps={{ min: 0.01, precision: 2, addonAfter: currency || '' }}
               rules={[
                 { required: true, message: '请输入金额上限' },
                 {
                   validator: (_, value) =>
-                    !value || isValidAmount(value)
+                    value == null || isValidAmount(value)
                       ? Promise.resolve()
                       : Promise.reject(new Error('金额上限须大于 0，最多两位小数')),
                 },
               ]}
-              extra={`${period === 'MONTH' ? '当月' : '当日'}总费用达到此上限即命中`}
+              extra="本周期总费用达到此上限即命中"
             />
           ) : (
             <ProFormDigit
-              name="limitCount"
+              name="threshold"
               label="上限"
               placeholder="次数上限，正整数"
               fieldProps={{ min: 1, precision: 0, addonAfter: '笔' }}
               rules={[{ required: true, message: '请输入次数上限' }]}
-              extra={`${period === 'MONTH' ? '当月' : '当日'}计费量达到此上限即命中`}
+              extra="本周期计费量达到此上限即命中"
             />
           )
         }
       </ProFormDependency>
+      <ProFormRadio.Group
+        name="mode"
+        label="执行方式"
+        options={LIMIT_MODE_OPTIONS}
+        rules={[{ required: true, message: '请选择执行方式' }]}
+      />
+      <ProFormDependency name={['mode']}>
+        {({ mode }) => (
+          <Form.Item label=" " colon={false} style={{ marginTop: -16 }}>
+            <Typography.Text type="secondary">{LIMIT_MODE_HELP[mode]}</Typography.Text>
+          </Form.Item>
+        )}
+      </ProFormDependency>
       <ProFormSelect
-        name="alertPersonnel"
+        name="level"
+        label="告警级别"
+        options={ALERT_LEVEL_OPTIONS}
+        rules={[{ required: true, message: '请选择告警级别' }]}
+      />
+      <ProFormSelect
+        name="accounts"
         label="接收人"
         mode="multiple"
         options={allUser}
-        placeholder="默认服务配置人"
+        placeholder="默认创建人"
         fieldProps={{ showSearch: true, filterOption: filterByLabel }}
+        extra="创建人会自动收到提醒，不用再填"
       />
       <ProFormSelect
-        name="alertFeishuGroups"
+        name="chatGroups"
         label="飞书群"
         mode="multiple"
         options={fsGroupOptions}
@@ -406,23 +413,21 @@ const LimitConfig = forwardRef(function LimitConfig(
     </ModalForm>
   )
 
-  /** 存在正式模式已达限的规则时顶部给红色警示 */
-  const hasActiveLimited = configs.some(
-    (item) => item.runMode === RUN_MODE_ACTIVE && item.status === LIMIT_STATUS_LIMITED
-  )
+  /** 存在正式执行且已达限的规则时顶部给红色警示 */
+  const hasCapped = configs.some((item) => item.runStatus === LIMIT_RUN_STATUS_CAPPED)
 
   return (
     <div>
       <Alert
         type="info"
         style={{ marginBottom: 16 }}
-        message="Dry-run：启用后正常判定，达限时发送飞书提醒但不限制调用；正式执行：达限时提醒并限制后续调用。多条规则独立生效，任一启用的正式规则达限即限制调用。"
+        message="Dry-run：达限只提醒、不限制调用；正式执行：达限提醒并限制后续调用。多条规则独立生效，任一启用的正式规则达限即限制调用。"
       />
-      {hasActiveLimited && (
+      {hasCapped && (
         <Alert
           type="error"
           style={{ marginBottom: 16 }}
-          message="正式模式存在已达上限规则，相关调用已被限制；Dry-run 命中不会拦截调用"
+          message="存在正式执行且已达上限的规则，相关调用已被限制；Dry-run 命中不会拦截调用"
         />
       )}
 
@@ -432,7 +437,7 @@ const LimitConfig = forwardRef(function LimitConfig(
           <Typography.Text type="secondary">（{configs.length} 条）</Typography.Text>
         </Space>
         <Typography.Text type="secondary">
-          正式受限规则可点击「手动解除」放行本周期，其他达限规则仍独立生效
+          已限制的正式规则可点击「手动解除」放行本周期，其他达限规则仍独立生效
         </Typography.Text>
       </div>
 
