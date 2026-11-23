@@ -962,9 +962,15 @@ function Index(props) {
             if (isDefaultBranch) return
             const expression = parseExpression(branch?.expressionJson)
             const groups = expression?.conditions || []
-            groups.forEach((group) => {
+            groups.forEach((group, groupIndex) => {
+              // 条件按「且」分成多组，组内各行按「或」排列，行号在每组内都从 1 重新开始。
+              // 多组时必须带上组号，否则第 2 组第 1 行会被报成「第 1 行」，还会和第 1 组
+              // 第 1 行的文案完全一致而被后面的去重合并掉；只有一组时省略组号避免啰嗦。
+              const groupLabel = groups.length > 1 ? `第 ${groupIndex + 1} 组` : ''
               ;(group?.conditions || []).forEach((row, rowIndex) => {
-                const rowLabel = `${label}：第 ${branchIndex + 1} 条规则第 ${rowIndex + 1} 行条件`
+                const rowLabel = `${label}：第 ${branchIndex + 1} 条规则${groupLabel}第 ${
+                  rowIndex + 1
+                } 行条件`
                 if (isEmptyValue(row?.leftValue)) {
                   dataErrors.push(`${rowLabel}左值不能为空`)
                 }
