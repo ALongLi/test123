@@ -1,7 +1,5 @@
-/*
- * 计费配置版本信息：表格展示历史版本，查看/编辑跳转到对应页面
- */
-import { Badge, Button, Card, Space, Table, Typography } from 'antd'
+import ProTable from '@ant-design/pro-table'
+import { Button, Space } from 'antd'
 
 export default function VersionInfo({ versions = [], loading = false, onView, onEdit }) {
   // 接口按版本号倒序返回，这里再取一次最大值，避免顺序变化导致「当前版本」标错
@@ -10,19 +8,20 @@ export default function VersionInfo({ versions = [], loading = false, onView, on
     0
   )
 
+  const dataSource = versions.map((record) => ({
+    ...record,
+    category: Number(record.versionNo) === latestVersionNo ? 'CURRENT' : 'HISTORY',
+  }))
+
   const columns = [
     { title: '版本号', dataIndex: 'versionNo', width: 100 },
     {
       title: '类别',
+      dataIndex: 'category',
       width: 120,
-      render: (_, record) => {
-        const isCurrent = Number(record.versionNo) === latestVersionNo
-        return (
-          <Badge
-            status={isCurrent ? 'processing' : 'default'}
-            text={isCurrent ? '当前版本' : '历史版本'}
-          />
-        )
+      valueEnum: {
+        CURRENT: { text: '当前版本', status: 'Processing' },
+        HISTORY: { text: '历史版本', status: 'Default' },
       },
     },
     {
@@ -41,32 +40,32 @@ export default function VersionInfo({ versions = [], loading = false, onView, on
     {
       title: '操作',
       width: 130,
-      render: (_, record) => (
-        <Space size={0}>
-          <Button type="link" size="small" onClick={() => onView?.(record)}>
-            查看
-          </Button>
-          <Button type="link" size="small" onClick={() => onEdit?.(record)}>
-            编辑
-          </Button>
-        </Space>
-      ),
+      valueType: 'option',
+      render: (_, record) => [
+        <Button key="view" type="link" size="small" onClick={() => onView?.(record)}>
+          查看
+        </Button>,
+        <Button key="edit" type="link" size="small" onClick={() => onEdit?.(record)}>
+          编辑
+        </Button>,
+      ],
     },
   ]
 
   return (
-    <Card
-      title="版本信息"
+    <ProTable
+      headerTitle="版本信息"
+      rowKey="versionNo"
+      size="large"
+      tableLayout="fixed"
+      search={false}
+      options={{ density: false }}
+      pagination={{ pageSize: 10, hideOnSinglePage: true }}
+      locale={{ emptyText: '暂无版本记录，保存计费配置后会生成版本' }}
+      loading={loading}
+      columns={columns}
+      dataSource={dataSource}
       style={{ marginTop: 16 }}
-      extra={<Typography.Text type="secondary">共 {versions.length} 个版本</Typography.Text>}>
-      <Table
-        size="small"
-        rowKey="versionNo"
-        loading={loading}
-        pagination={{ pageSize: 10, hideOnSinglePage: true }}
-        columns={columns}
-        dataSource={versions}
-      />
-    </Card>
+    />
   )
 }

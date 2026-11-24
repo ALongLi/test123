@@ -114,7 +114,7 @@ function Index() {
         <a
           id="btnBillingConfig"
           key="btnBillingConfig"
-          href={`/dataproxy/bill/config-view?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
+          href={`/dataproxy/bill/config?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
           target="_blank"
           rel="noreferrer">
           计费配置

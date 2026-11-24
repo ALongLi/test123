@@ -639,7 +639,7 @@ export function BillingConfig({ goto, query, readOnly = false }) {
         </div>
       </ProForm>
 
-      {readOnly && !versionNoParam && versions.length > 0 && (
+      {!versionNoParam && (
         <VersionInfo
           versions={versions}
           loading={versionsLoading}

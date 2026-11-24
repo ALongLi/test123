@@ -365,8 +365,7 @@ export function DataProxyExpr({
         label={'条件'}
         min={required ? 1 : undefined}
         copyIconProps={false}
-        // deleteIconProps={false}
-
+        deleteIconProps={readOnly ? false : undefined}
         labelCol={layout?.labelCol}
         wrapperCol={layout?.wrapperCol}
         creatorRecord={DEFAULT_CREATOR_RECORD}
