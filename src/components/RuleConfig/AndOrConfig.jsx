@@ -75,21 +75,46 @@ const COLOR_ARR = [
     color: '#8c8c8c',
   },
 ]
-function renderNode(param) {
+function renderNode(param, unselectable = false) {
+  // title 不一定是字符串（顶层节点可能是 ReactNode），非字符串按原样渲染
+  if (typeof param !== 'string') {
+    return unselectable ? <span style={{ color: '#bfbfbf' }}>{param}</span> : param
+  }
   const arr = param?.replace(/\)/g, '')?.split('(')
   const node = Array.isArray(arr)
     ? arr?.map((item, i) => (
-        <span key={i} style={COLOR_ARR[i]}>
+        <span key={i} style={unselectable ? { color: '#bfbfbf' } : COLOR_ARR[i]}>
           {i > 0 ? `(${item})` : item}
         </span>
       ))
     : param
   return (
-    <p key={param} style={{ margin: '0', wordBreak: 'break-all', wordWrap: 'break-word' }}>
+    <p
+      key={param}
+      style={{
+        margin: '0',
+        wordBreak: 'break-all',
+        wordWrap: 'break-word',
+        ...(unselectable ? { color: '#bfbfbf' } : {}),
+      }}>
       {node}
     </p>
   )
 }
+
+/** Map / List 容器类型不能作为条件左值 */
+const CONTAINER_TYPE_RE = /^(?:map|list)\b/i
+const isContainerDataType = (dataType) =>
+  CONTAINER_TYPE_RE.test(String(dataType ?? '').trim())
+
+/** 左值节点是否不可选：数据类型为 Map 或 List 系列 */
+const isUnselectableLeftNode = (item) =>
+  isContainerDataType(item?.dataType) || isContainerDataType(item?.type)
+
+/** 不可选节点统一置灰，避免看起来可选却点不动 */
+const renderLeftNodeTitle = (item) =>
+  renderNode(item.title, isUnselectableLeftNode(item))
+
 function renderFeature(param) {
   return param.children.map((item) => {
     if (item.type === 'root') {
@@ -121,7 +146,8 @@ function renderFeature(param) {
                               <TreeNode
                                 key={last.code}
                                 value={last.code}
-                                title={renderNode(last.title)}
+                                selectable={!isUnselectableLeftNode(last)}
+                                title={renderLeftNodeTitle(last)}
                               />
                             )
                           })}
@@ -132,7 +158,8 @@ function renderFeature(param) {
                         <TreeNode
                           key={threeItem.code}
                           value={threeItem.code}
-                          title={renderNode(threeItem.title)}
+                          selectable={!isUnselectableLeftNode(threeItem)}
+                          title={renderLeftNodeTitle(threeItem)}
                         />
                       )
                     }
@@ -144,7 +171,8 @@ function renderFeature(param) {
                 <TreeNode
                   key={childItem.code}
                   value={childItem.code}
-                  title={renderNode(childItem.title)}
+                  selectable={!isUnselectableLeftNode(childItem)}
+                  title={renderLeftNodeTitle(childItem)}
                 />
               )
             }
@@ -153,13 +181,27 @@ function renderFeature(param) {
       )
     } else if (item.type == 'node') {
       //是一个元素节点
-      return <TreeNode key={item.code} value={item.code} title={renderNode(item.title)} />
+      return (
+        <TreeNode
+          key={item.code}
+          value={item.code}
+          selectable={!isUnselectableLeftNode(item)}
+          title={renderLeftNodeTitle(item)}
+        />
+      )
     }
   })
 }
 function renderAttr(param) {
   return param.children.map((item) => {
-    return <TreeNode key={item.code} value={item.code} title={renderNode(item.title)} />
+    return (
+      <TreeNode
+        key={item.code}
+        value={item.code}
+        selectable={!isUnselectableLeftNode(item)}
+        title={renderLeftNodeTitle(item)}
+      />
+    )
   })
 }
 
@@ -193,7 +235,14 @@ export function renderTreeNode(attrFeature) {
   return attrFeature.map((item) => {
     if(item.type=='node'){
       //第一层就是node类型，直接渲染
-      return <TreeNode key={item.code} value={item.code} title={item.title} />
+      return (
+        <TreeNode
+          key={item.code}
+          value={item.code}
+          selectable={!isUnselectableLeftNode(item)}
+          title={renderLeftNodeTitle(item)}
+        />
+      )
     }
     return (
       <TreeNode

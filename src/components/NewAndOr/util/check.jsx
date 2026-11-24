@@ -67,7 +67,10 @@ export const checkExpressVal = async (
         epNo,
         isOnline:true,
         validateType:"REQUEST",
-        withAppId:true
+        withAppId:true,
+        // 与左值下拉的查询保持一致，包含当前草稿契约中尚未上线的字段，
+        // 否则草稿里新加的字段能选中却会在保存时被判定为"不存在"
+        isDraft:true
       })
     }else{
       attrResult = await getAttrFeatureOnlyUse({
