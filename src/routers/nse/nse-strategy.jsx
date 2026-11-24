@@ -1278,6 +1278,14 @@ const nseRouteList = [
             role: ['M00000145'],
           },
           {
+            path: 'bill/config-view',
+            label: '计费配置查看',
+            hidden: true,
+
+            element: lazyLoad(() => import('@/pages/dataproxy/billing-query/config/view')),
+            role: ['M00000145'],
+          },
+          {
             path: 'bill/service-detail',
             label: '计费详情',
             hidden: true,

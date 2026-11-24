@@ -4,7 +4,7 @@
  */
 import { Alert, Button, Card, Col, Form, message, Row, Space } from 'antd'
 import dayjs from 'dayjs'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import ProForm, {
   ProFormDatePicker,
@@ -20,8 +20,14 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 
 import { withNavigation } from '@/components/BasePage'
 import DataProxyExpr from '@/components/DataProxyExpr'
-import { getBillingConfig, saveBillingConfig, testBillingCondition } from '@/services/dataproxy'
+import {
+  getBillingConfig,
+  getBillingConfigVersions,
+  saveBillingConfig,
+  testBillingCondition,
+} from '@/services/dataproxy'
 
+import VersionInfo from './VersionInfo'
 import { fromBillingConfigBody, toBillingConfigPayload, toConditionJson } from './utils'
 
 import './index.scss'
@@ -87,51 +93,113 @@ const testBillingScope = async (scope, data) => {
   return res.body
 }
 
-function BillingConfig({ goto, query }) {
-  const { ruleNo = '', serviceId = '', thirdPartyProductName = '' } = query || {}
+export function BillingConfig({ goto, query, readOnly = false }) {
+  const {
+    ruleNo = '',
+    serviceId = '',
+    thirdPartyProductName = '',
+    versionNo: versionNoParam = '',
+  } = query || {}
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
   // 查询已有配置期间禁用保存，避免空表单整体覆盖线上配置
   const [pageLoading, setPageLoading] = useState(Boolean(serviceId))
-  const [versionNo, setVersionNo] = useState(null)
+  const [versions, setVersions] = useState([])
+  const [versionsLoading, setVersionsLoading] = useState(Boolean(serviceId))
+  const [editingVersion, setEditingVersion] = useState(null)
+
+  const applyConfigBody = useCallback(
+    (body) => {
+      const values = fromBillingConfigBody(body)
+      const rules = values.pricingRules.length ? values.pricingRules : [defaultRule()]
+      form.setFieldsValue({
+        billingScope: values.billingScope,
+        // 日期选择器要 dayjs 对象，接口返回的是 yyyy-MM-dd 字符串
+        pricingRules: rules.map((rule) => ({
+          ...rule,
+          effectiveStart: rule.effectiveStart ? dayjs(rule.effectiveStart) : undefined,
+          effectiveEnd: rule.effectiveEnd ? dayjs(rule.effectiveEnd) : undefined,
+        })),
+        statisticsItems: values.statisticsItems,
+      })
+    },
+    [form]
+  )
 
   useEffect(() => {
     if (!serviceId) {
       setPageLoading(false)
+      setVersionsLoading(false)
       return undefined
     }
 
     let active = true
+    setPageLoading(true)
     const loadConfig = async () => {
-      try {
-        const res = await getBillingConfig({ serviceId })
-        if (!active) return
-        if (res?.code === '0' && res.body) {
-          const values = fromBillingConfigBody(res.body)
-          const rules = values.pricingRules.length ? values.pricingRules : [defaultRule()]
-          form.setFieldsValue({
-            billingScope: values.billingScope,
-            // 日期选择器要 dayjs 对象，接口返回的是 yyyy-MM-dd 字符串
-            pricingRules: rules.map((rule) => ({
-              ...rule,
-              effectiveStart: rule.effectiveStart ? dayjs(rule.effectiveStart) : undefined,
-              effectiveEnd: rule.effectiveEnd ? dayjs(rule.effectiveEnd) : undefined,
-            })),
-            statisticsItems: values.statisticsItems,
-          })
-          setVersionNo(res.body.versionNo ?? null)
+      // 配置和版本列表互不阻塞，任一失败都保留可用状态
+      const [configRes, versionsRes] = await Promise.all([
+        getBillingConfig({ serviceId }).catch(() => null),
+        getBillingConfigVersions({ serviceId }).catch(() => null),
+      ])
+      if (!active) return
+
+      const list = Array.isArray(versionsRes?.body) ? versionsRes.body : []
+      let body = configRes?.code === '0' ? configRes.body : null
+      let editing = null
+
+      // 带 versionNo 进来表示基于该版本编辑；找不到则退回当前配置
+      if (versionNoParam) {
+        const target = list.find((item) => String(item.versionNo) === String(versionNoParam))
+        if (target) {
+          body = target
+          // 编辑最新版本等同于普通编辑，不需要提示「基于历史版本」
+          const latest = list.reduce(
+            (max, item) => Math.max(max, Number(item.versionNo) || 0),
+            0
+          )
+          editing = Number(target.versionNo) === latest ? null : target.versionNo
+        } else {
+          message.warning(`未找到版本 v${versionNoParam}，已加载当前配置`)
         }
-      } catch (error) {
-        // 未配置过计费或查询失败时保留空表单，保存即新建
-      } finally {
-        if (active) setPageLoading(false)
       }
+
+      if (body) applyConfigBody(body)
+      setVersions(list)
+      setEditingVersion(editing)
+      setPageLoading(false)
+      setVersionsLoading(false)
     }
     loadConfig()
     return () => {
       active = false
     }
-  }, [serviceId, form])
+  }, [serviceId, versionNoParam, applyConfigBody])
+
+  /** 版本相关跳转参数 */
+  const buildVersionQuery = (record) =>
+    new URLSearchParams({
+      ruleNo,
+      serviceId,
+      thirdPartyProductName,
+      versionNo: record.versionNo,
+    }).toString()
+
+  /** 查看历史版本：跳到只读页 */
+  const openVersionView = (record) => {
+    goto(`/dataproxy/bill/config-view?${buildVersionQuery(record)}`)
+  }
+
+  /** 编辑历史版本：在当前编辑页回填该版本，保存后生成新版本，不做回滚 */
+  const openVersionEdit = (record) => {
+    goto(`/dataproxy/bill/config?${buildVersionQuery(record)}`)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  /** 放弃历史版本，重新载入当前配置 */
+  const resetToCurrentConfig = () => {
+    const params = new URLSearchParams({ ruleNo, serviceId, thirdPartyProductName })
+    goto(`/dataproxy/bill/config?${params.toString()}`)
+  }
 
   const baseParams = {
     thirdPartyDataSourceName: ruleNo,
@@ -186,13 +254,17 @@ function BillingConfig({ goto, query }) {
         min={1}
         max={MAX_PRICING_RULES}
         copyIconProps={false}
-        deleteIconProps={{ tooltipText: '删除规则' }}
+        deleteIconProps={readOnly ? false : { tooltipText: '删除规则' }}
         creatorRecord={defaultRule}
-        creatorButtonProps={{
-          creatorButtonText: '新增计费规则',
-          type: 'dashed',
-          style: { width: 'unset', marginBottom: 16 },
-        }}
+        creatorButtonProps={
+          readOnly
+            ? false
+            : {
+                creatorButtonText: '新增计费规则',
+                type: 'dashed',
+                style: { width: 'unset', marginBottom: 16 },
+              }
+        }
         itemRender={({ listDom, action }, { index }) => (
           <Card
             size="small"
@@ -218,7 +290,7 @@ function BillingConfig({ goto, query }) {
                 <ProFormSelect
                   name="currency"
                   label="计费币种"
-                  disabled={pricing === PRICING_NONE}
+                  disabled={readOnly || pricing === PRICING_NONE}
                   options={CURRENCY_OPTIONS}
                   placeholder="请选择"
                   rules={[
@@ -335,13 +407,17 @@ function BillingConfig({ goto, query }) {
         min={1}
         max={MAX_TIERS}
         copyIconProps={false}
-        deleteIconProps={{ tooltipText: '删除阶梯' }}
+        deleteIconProps={readOnly ? false : { tooltipText: '删除阶梯' }}
         creatorRecord={{ start: '', end: '', price: '' }}
-        creatorButtonProps={{
-          creatorButtonText: '新增阶梯',
-          type: 'dashed',
-          style: { width: 'unset' },
-        }}
+        creatorButtonProps={
+          readOnly
+            ? false
+            : {
+                creatorButtonText: '新增阶梯',
+                type: 'dashed',
+                style: { width: 'unset' },
+              }
+        }
         itemContainerRender={(doms) => <ProForm.Group>{doms}</ProForm.Group>}
         alwaysShowItemLabel>
         <ProFormDigit
@@ -418,13 +494,17 @@ function BillingConfig({ goto, query }) {
         name="statisticsItems"
         max={MAX_STATISTICS_ITEMS}
         copyIconProps={false}
-        deleteIconProps={{ tooltipText: '删除统计项' }}
+        deleteIconProps={readOnly ? false : { tooltipText: '删除统计项' }}
         creatorRecord={defaultStatisticsItem}
-        creatorButtonProps={{
-          creatorButtonText: '新增统计项',
-          type: 'dashed',
-          style: { width: 'unset', marginBottom: 16 },
-        }}
+        creatorButtonProps={
+          readOnly
+            ? false
+            : {
+                creatorButtonText: '新增统计项',
+                type: 'dashed',
+                style: { width: 'unset', marginBottom: 16 },
+              }
+        }
         itemRender={({ listDom, action }, { index }) => (
           <Card
             size="small"
@@ -459,6 +539,7 @@ function BillingConfig({ goto, query }) {
             <DataProxyExpr
               title=""
               required
+              type={readOnly ? 'view' : 'edit'}
               exprName={['scope', 'expr']}
               conditionsName={['scope', 'conditions']}
               layout={exprLayout}
@@ -475,13 +556,26 @@ function BillingConfig({ goto, query }) {
 
   return (
     <div>
+      {!readOnly && editingVersion && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={`当前基于历史版本 v${editingVersion} 编辑，保存后将生成新版本`}
+          action={
+            <Button size="small" onClick={resetToCurrentConfig}>
+              恢复当前配置
+            </Button>
+          }
+        />
+      )}
       <ProForm
         form={form}
         {...layout}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
-        disabled={pageLoading}
+        disabled={pageLoading || readOnly}
         onFinish={submit}
         initialValues={{
           billingScope: { expr: '', conditions: [] },
@@ -496,13 +590,12 @@ function BillingConfig({ goto, query }) {
           </ProDescriptions>
         </Card>
 
-        <Card
-          title={versionNo ? `计费配置（当前版本 v${versionNo}）` : '计费配置'}
-          style={{ marginTop: 16 }}>
+        <Card title="计费配置" style={{ marginTop: 16 }}>
           <ProForm.Item label="计费条件" {...sectionLayout}>
             <div className="billing-config-section">
               <DataProxyExpr
                 title=""
+                type={readOnly ? 'view' : 'edit'}
                 exprName={['billingScope', 'expr']}
                 conditionsName={['billingScope', 'conditions']}
                 layout={exprLayout}
@@ -517,28 +610,43 @@ function BillingConfig({ goto, query }) {
           {renderPricingRules()}
           {renderStatisticsItems()}
 
-          <ProFormTextArea
-            name="auditNote"
-            label="变更说明"
-            placeholder="选填，会显示在历史版本里"
-            fieldProps={{ rows: 2, maxLength: 200, showCount: true }}
-            {...sectionLayout}
-          />
+          {!readOnly && (
+            <ProFormTextArea
+              name="auditNote"
+              label="变更说明"
+              placeholder="选填，会显示在历史版本里"
+              fieldProps={{ rows: 2, maxLength: 200, showCount: true }}
+              {...sectionLayout}
+            />
+          )}
         </Card>
 
         <div className="details_footer">
           <Space size="large">
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-              disabled={pageLoading}>
-              保存
+            {!readOnly && (
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={loading}
+                disabled={pageLoading}>
+                保存
+              </Button>
+            )}
+            <Button disabled={false} onClick={() => goto('/dataproxy/bill/query')}>
+              返回列表页
             </Button>
-            <Button onClick={() => goto('/dataproxy/bill/query')}>返回列表页</Button>
           </Space>
         </div>
       </ProForm>
+
+      {readOnly && !versionNoParam && versions.length > 0 && (
+        <VersionInfo
+          versions={versions}
+          loading={versionsLoading}
+          onView={openVersionView}
+          onEdit={openVersionEdit}
+        />
+      )}
     </div>
   )
 }
