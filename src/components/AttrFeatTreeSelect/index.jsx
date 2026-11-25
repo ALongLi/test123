@@ -41,35 +41,18 @@ export const filterExpandKeys = (data, arr = []) => {
   })
   return arr
 }
-/** Map / List 容器类型不能作为条件左值 */
-const CONTAINER_TYPE_RE = /^(?:map|list)\b/i
-const isContainerDataType = (dataType) =>
-  CONTAINER_TYPE_RE.test(String(dataType ?? '').trim())
-
-/** 左值节点是否不可选：数据类型为 Map 或 List 系列 */
-const isUnselectableLeftNode = (itemNode) =>
-  isContainerDataType(itemNode?.dataType) || isContainerDataType(itemNode?.type)
-
 function renderNode(itemNode) {
   const { title, originConfigNo, originConfigType } = itemNode
-  const unselectable = isUnselectableLeftNode(itemNode)
   const arr = title?.replace(/\)/g, '')?.split('(')
   const node = Array.isArray(arr)
     ? arr?.map((item, i) => (
-        <span key={i} style={unselectable ? { color: '#bfbfbf' } : COLOR_ARR[i]}>
+        <span key={i} style={COLOR_ARR[i]}>
           {i > 0 ? `(${item})` : item}
         </span>
       ))
     : title
   return (
-    <p
-      key={title}
-      style={{
-        margin: '0',
-        wordBreak: 'break-all',
-        wordWrap: 'break-word',
-        ...(unselectable ? { color: '#bfbfbf' } : {}),
-      }}>
+    <p key={title} style={{ margin: '0', wordBreak: 'break-all', wordWrap: 'break-word' }}>
       {node}
       {originConfigNo ? (
         <span style={{ color: '#ff4d4f', marginLeft: '10px' }}>
@@ -110,7 +93,6 @@ function renderFeature(param) {
                               <TreeNode
                                 key={last.code}
                                 value={last.code}
-                                selectable={!isUnselectableLeftNode(last)}
                                 title={renderNode(last)}
                               />
                             )
@@ -122,7 +104,6 @@ function renderFeature(param) {
                         <TreeNode
                           key={threeItem.code}
                           value={threeItem.code}
-                          selectable={!isUnselectableLeftNode(threeItem)}
                           title={renderNode(threeItem)}
                         />
                       )
@@ -135,7 +116,6 @@ function renderFeature(param) {
                 <TreeNode
                   key={childItem.code}
                   value={childItem.code}
-                  selectable={!isUnselectableLeftNode(childItem)}
                   title={renderNode(childItem)}
                 />
               )
@@ -145,41 +125,20 @@ function renderFeature(param) {
       )
     } else if (item.type == 'node') {
       //是一个元素节点
-      return (
-        <TreeNode
-          key={item.code}
-          value={item.code}
-          selectable={!isUnselectableLeftNode(item)}
-          title={renderNode(item)}
-        />
-      )
+      return <TreeNode key={item.code} value={item.code} title={renderNode(item)} />
     }
   })
 }
 function renderAttr(param) {
   return param.children.map((item) => {
-    return (
-      <TreeNode
-        key={item.code}
-        value={item.code}
-        selectable={!isUnselectableLeftNode(item)}
-        title={renderNode(item)}
-      />
-    )
+    return <TreeNode key={item.code} value={item.code} title={renderNode(item)} />
   })
 }
 export function renderTreeNode(attrFeature) {
   return attrFeature.map((item) => {
     if(item.type=='node'){
       //第一层就是node类型，直接渲染
-      return (
-        <TreeNode
-          key={item.code}
-          value={item.code}
-          selectable={!isUnselectableLeftNode(item)}
-          title={item.title}
-        />
-      )
+      return <TreeNode key={item.code} value={item.code} title={item.title} />
     }
     return (
       <TreeNode
