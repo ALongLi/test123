@@ -97,7 +97,6 @@ function renderFeature(param) {
       return (
         <TreeNode
           key={item.code}
-          selectable={false}
           value={item.code}
           title={<b style={{ color: '#003DD8' }}>{item.title}</b>}>
           {item.children.map((childItem) => {
@@ -105,7 +104,6 @@ function renderFeature(param) {
               return (
                 <TreeNode
                   key={childItem.code}
-                  selectable={false}
                   value={childItem.code}
                   title={<b style={{ color: '#003DD8' }}>{childItem.title}</b>}>
                   {childItem.children.map((threeItem) => {
@@ -113,7 +111,6 @@ function renderFeature(param) {
                       return (
                         <TreeNode
                           key={threeItem.code}
-                          selectable={false}
                           value={threeItem.code}
                           title={<b style={{ color: '#003DD8' }}>{threeItem.title}</b>}>
                           {threeItem.children.map((last) => {
