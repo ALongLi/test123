@@ -7,24 +7,15 @@
  */
 import { MyHocPage } from '@/components/BasePage'
 import { DownDetails } from '@/services/common'
-import { QuestionCircleOutlined } from '@ant-design/icons'
-import { Button, Card, Col, Form, InputNumber, message, Modal, Row, Select, Space, Table, Tooltip } from 'antd'
+import { Button, Card, Col, Form, InputNumber, message, Modal, Row, Select, Space } from 'antd'
 import { useMemo, useRef, useState } from 'react'
 import NewAndOr from '@/components/NewAndOr'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
-import {
-  getCompletionRuleDetail,
-  saveCompletionRule,
-  simulateValidateCompletionRule,
-} from '@/services/rule-completion'
+import { getCompletionRuleDetail, saveCompletionRule } from '@/services/rule-completion'
 import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
 import EditTableContractFeature from './EditTableContractFeature/index'
-import {
-  SimulationEventQueryExpireTip,
-  useSimulationEventQueryExpireDaysFromQConfig,
-} from '@/pages/strategy-manage/completion-rule/simulationEventQueryHint'
 import { replaceAndOrSubmit } from '@/views/StrategyManage/RuleSpeed/Details'
 import { isCanOption } from '@/utils/member'
 // import './index.less'
@@ -36,6 +27,11 @@ const VALID_UNIT_OPTIONS = [
   { value: 'DAY', label: '天' },
   { value: 'MONTH', label: '月' },
 ]
+/** 任务有效期「永久」：不传 validHours / validTimeExpr，由后端按 nse 平台处理 */
+const PERMANENT_UNIT = 'PERMANENT'
+const PERMANENT_UNIT_OPTION = { value: PERMANENT_UNIT, label: '永久' }
+/** 可选择「永久」的权限码（策略不可见） */
+const PERMANENT_AUTH = ['B00000365']
 const VALID_UNIT_TO_HOURS = { HOUR: 1, DAY: 24, MONTH: 24 * 30 }
 
 /** 上线最长 3 个月 */
@@ -83,36 +79,6 @@ function readValidTimeExpr(expr) {
   }
   return null
 }
-/** 校验交集里节点类型仅属性、特征（大小写兼容） */
-const COMPLETION_RULE_NODE_TYPE_LABEL = {
-  feature: '特征',
-  attribute: '属性',
-  FEATURE: '特征',
-  ATTRIBUTE: '属性',
-}
-
-function formatCompletionRuleNodeType(nodeType) {
-  if (nodeType == null || nodeType === '') return '—'
-  return COMPLETION_RULE_NODE_TYPE_LABEL[nodeType] ?? nodeType
-}
-
-/** 表格行唯一键：同一节点一行（不按版本拆行） */
-function completionRuleIntersectionRowKey(node) {
-  const { nodeName = '', nodeType = '' } = node || {}
-  return `${nodeName}\0${nodeType}`
-}
-
-/** 补齐规则表格行 rules[] 与校验交集 node 是否同一特征/属性 */
-function doesRuleMatchIntersectionNode(rule, node) {
-  if (!rule || !node) return false
-  const rNo = rule.ruleNo != null ? String(rule.ruleNo) : ''
-  const nName = node.nodeName != null ? String(node.nodeName) : ''
-  if (rNo !== nName) return false
-  const rt = String(rule.type ?? '').toLowerCase()
-  const nt = String(node.nodeType ?? '').toLowerCase()
-  return rt === nt
-}
-
 /** 保存前校验 savePayload.rules 至少一条 */
 function assertSavePayloadHasRules(savePayload) {
   const r = savePayload?.rules
@@ -121,38 +87,6 @@ function assertSavePayloadHasRules(savePayload) {
     return false
   }
   return true
-}
-
-/** 接口一条记录 → 表格一行：nodeName, nodeType, ruleVersions */
-function normalizeIntersectionRow(item) {
-  if (!item) return null
-  const { nodeName, nodeType, ruleVersion, ruleVersions } = item
-  let versions = []
-  if (Array.isArray(ruleVersions) && ruleVersions.length > 0) {
-    versions = [...ruleVersions]
-  } else if (ruleVersion != null && ruleVersion !== '') {
-    versions = [ruleVersion]
-  }
-  return { nodeName, nodeType, ruleVersions: versions }
-}
-
-/** 解析 simulateValidate 的 body，每条交集节点一行，多版本在同一行展示 */
-function parseCompletionRuleIntersectionNodes(body) {
-  let list = []
-  if (body == null) return []
-  if (Array.isArray(body)) {
-    list = body
-  } else {
-    list =
-      body.intersectionNodes ??
-      body.intersections ??
-      body.nodeIntersectionList ??
-      body.nodeIntersections ??
-      body.list ??
-      []
-  }
-  if (!Array.isArray(list)) return []
-  return list.map(normalizeIntersectionRow).filter(Boolean)
 }
 
 const layout = {
@@ -164,71 +98,24 @@ const layout = {
   },
 }
 
-/** Modal 内受控勾选，避免仅 ref onChange 时选中状态未同步导致保存未带剔除 */
-function CompletionRuleIntersectionModalTable({ intersectionNodes, selectedKeysRef }) {
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  return (
-    <Table
-      rowKey={(row) => completionRuleIntersectionRowKey(row)}
-      size="small"
-      pagination={false}
-      scroll={{ y: 360 }}
-      columns={[
-        { title: '节点名称', dataIndex: 'nodeName', ellipsis: true },
-        {
-          title: '节点类型',
-          dataIndex: 'nodeType',
-          width: 120,
-          render: (v) => formatCompletionRuleNodeType(v),
-        },
-        {
-          title: '补齐规则历史版本',
-          dataIndex: 'ruleVersions',
-          width: 200,
-          render: (versions) =>
-            Array.isArray(versions) && versions.length > 0 ? (
-              <div style={{ maxHeight: 280, overflowY: 'auto', lineHeight: 1.7 }}>
-                {versions.map((v, i) => (
-                  <div key={i}>{v}</div>
-                ))}
-              </div>
-            ) : (
-              '—'
-            ),
-        },
-      ]}
-      dataSource={intersectionNodes}
-      rowSelection={{
-        type: 'checkbox',
-        selectedRowKeys,
-        onChange: (keys) => {
-          selectedKeysRef.current = keys
-          setSelectedRowKeys(keys)
-        },
-      }}
-    />
-  )
-}
-
 function Index(props) {
   const {
     goto,
     query: { epNo, type, ruleNo, ruleVersion },
   } = props
   const andOrRef = useRef()
-  const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id === 'finance'
 
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
-  const executePlatformOptions = useMemo(
+  const hasPermanentAuth = isCanOption(roles, PERMANENT_AUTH)
+  // 回显的规则本身就是「永久」（老 nse 规则），无权限用户也可原样保存
+  const [loadedPermanent, setLoadedPermanent] = useState(false)
+  const validUnitOptions = useMemo(
     () =>
-      isFinanceTenant
-        ? [
-          { value: 'SIMULATION', label: '仿真平台' },
-          { value: 'NSE', label: 'nse', disabled: !isCanOption(roles, ['B00000365']) },
-        ]
-        : [{ value: 'NSE', label: 'nse' }],
-    [isFinanceTenant, roles]
+      hasPermanentAuth || loadedPermanent
+        ? [...VALID_UNIT_OPTIONS, PERMANENT_UNIT_OPTION]
+        : VALID_UNIT_OPTIONS,
+    [hasPermanentAuth, loadedPermanent]
   )
   const [form] = Form.useForm()
   const formRef = useRef()
@@ -238,7 +125,6 @@ function Index(props) {
     epNo,
   })
   const [scenes, setScenes] = useState({})
-  const simulationEventQueryExpireDays = useSimulationEventQueryExpireDaysFromQConfig()
 
   useAsyncEffect(async () => {
     if (ruleNo) {
@@ -251,14 +137,20 @@ function Index(props) {
         const epNo = body.epNos[0] || []
         const validHours = body.validHours != null ? body.validHours : undefined
         const fromExpr = readValidTimeExpr(body.validTimeExpr)
+        // 既无可解析的 validTimeExpr 也无 validHours：视为「永久」
+        const isPermanent = !fromExpr && validHours == null
         const validDuration = fromExpr ? fromExpr.validDuration : validHours != null ? validHours : undefined
-        const validUnit = fromExpr ? fromExpr.validUnit : body.validUnit || 'HOUR'
+        const validUnit = fromExpr
+          ? fromExpr.validUnit
+          : isPermanent
+            ? PERMANENT_UNIT
+            : body.validUnit || 'HOUR'
+        setLoadedPermanent(isPermanent)
         form.setFieldsValue({
           ...details,
           ...body,
           epNo: body.epNos[0],
           sceneCodes: body.sceneCodes || [],
-          executePlatform: body.executePlatform,
           validDuration,
           validUnit,
         })
@@ -293,8 +185,9 @@ function Index(props) {
    * 提交
    */
   const onSubmit = async (vals) => {
-    if (isFinanceTenant && vals.executePlatform === 'NSE' && !isCanOption(roles, ['B00000365'])) {
-      message.error('无权限选择 nse 执行平台')
+    const isPermanent = vals.validUnit === PERMANENT_UNIT
+    if (isPermanent && !hasPermanentAuth && !loadedPermanent) {
+      message.error('无权限选择永久')
       return
     }
     const andOrData = await andOrRef.current.getData()
@@ -375,16 +268,16 @@ function Index(props) {
       return
     }
 
-    const validHours =
-      vals.executePlatform === 'SIMULATION' && vals.validDuration != null && vals.validDuration > 0
-        ? vals.validDuration * (VALID_UNIT_TO_HOURS[vals.validUnit] || 1)
-        : undefined
+    // 选「永久」时 validHours / validTimeExpr 均不传
+    const hasDuration = !isPermanent && vals.validDuration != null && vals.validDuration > 0
+    const validHours = hasDuration
+      ? vals.validDuration * (VALID_UNIT_TO_HOURS[vals.validUnit] || 1)
+      : undefined
     const u = vals.validUnit || 'HOUR'
-    const validTimeExpr =
-      vals.executePlatform === 'SIMULATION' && vals.validDuration != null && vals.validDuration > 0
-        ? `${vals.validDuration}${VALID_UNIT_COMPACT[u] || 'hour'}`
-        : undefined
-    if (vals.executePlatform === 'SIMULATION' && validHours != null && validHours > MAX_VALID_HOURS) {
+    const validTimeExpr = hasDuration
+      ? `${vals.validDuration}${VALID_UNIT_COMPACT[u] || 'hour'}`
+      : undefined
+    if (validHours != null && validHours > MAX_VALID_HOURS) {
       message.error(`任务有效期折算后不可超过 3 个月（${MAX_VALID_HOURS} 小时）`)
       return
     }
@@ -394,10 +287,11 @@ function Index(props) {
       epNos: [vals.epNo],
       conditionExpression: andOrData?.graphJSON,
       rules: originalData,
-      executePlatform: vals.executePlatform,
       validHours,
       validTimeExpr,
     }
+    // executePlatform 已废弃，避免老详情数据透传
+    delete submitParams.executePlatform
     delete submitParams.validDuration
     delete submitParams.validUnit
     await handleSubmit(submitParams)
@@ -471,71 +365,11 @@ function Index(props) {
       return false
     }
     /**
-     * 仅「执行平台 = 仿真平台」时在保存前调 simulateValidate；选 nse 等其它平台不落仿真校验，直接保存。
-     * 仿真校验流程：
-     * - 校验没通过 → 提示「仿真校验未通过」，先别保存；
-     * - 校验通过，且没有「以前在别的版本里已经做过仿真的特征/属性」→ 直接保存；
-     * - 有这类重复数据 → 弹出「已仿真数据校验」，问你要不要把其中一些从本次规则里去掉再保存（减少重复仿真）。
+     * 补齐链路合并后不再区分执行平台，也不再做仿真校验，直接保存。
+     * 选时间 / 永久的区分由后端根据 validHours、validTimeExpr 判断。
      */
-    if (params.executePlatform !== 'SIMULATION') {
-      if (!assertSavePayloadHasRules(params)) return
-      await runSaveCompletionRule(params)
-      return
-    }
-
-    const validateRes = await simulateValidateCompletionRule(params)
-    if (validateRes.code !== '0') {
-      Modal.error({
-        title: '仿真校验未通过',
-        content: validateRes.message || '校验失败，请检查配置后重试',
-      })
-      return
-    }
-
-    const intersectionNodes = parseCompletionRuleIntersectionNodes(validateRes.body)
-    // 没有「已仿真过的重复项」直接保存
-    if (intersectionNodes.length === 0) {
-      if (!assertSavePayloadHasRules(params)) return
-      await runSaveCompletionRule(params)
-      return
-    }
-
-    // 有重复：弹窗里可以勾选要从本次规则里删掉的项；一个都不勾就按原样保存
-    const selectedExcludeKeysRef = { current: [] }
-    Modal.confirm({
-      title: '已仿真数据校验',
-      width: 800,
-      content: (
-        <div>
-          <p style={{ marginBottom: 12 }}>
-            系统校验到以下数据在之前版本已执行过仿真验证流程，为保证系统运行效率，请确认是否移除：
-          </p>
-          <CompletionRuleIntersectionModalTable
-            intersectionNodes={intersectionNodes}
-            selectedKeysRef={selectedExcludeKeysRef}
-          />
-        </div>
-      ),
-      okText: '移除并保存',
-      cancelText: '取消',
-      onOk: async () => {
-        const keys = selectedExcludeKeysRef.current || []
-        let savePayload = params
-        if (keys.length > 0) {
-          const keySet = new Set(keys)
-          const excludedNodes = intersectionNodes.filter((n) =>
-            keySet.has(completionRuleIntersectionRowKey(n))
-          )
-          const filteredRules = (params.rules || []).filter(
-            (r) => !excludedNodes.some((n) => doesRuleMatchIntersectionNode(r, n))
-          )
-          savePayload = { ...params, rules: filteredRules }
-        }
-        if (!assertSavePayloadHasRules(savePayload)) return Promise.reject()
-        const saved = await runSaveCompletionRule(savePayload)
-        if (!saved) return Promise.reject()
-      },
-    })
+    if (!assertSavePayloadHasRules(params)) return
+    await runSaveCompletionRule(params)
   })
   const getAllScenesInCpFun = async (epNo) => {
     let res = await getAllScenesInCp({
@@ -575,7 +409,6 @@ function Index(props) {
           ...details,
           comment: '',
           validUnit: 'HOUR',
-          executePlatform: isFinanceTenant ? 'SIMULATION' : 'NSE',
         }}>
         <Card title="基础信息">
           <Row>
@@ -636,92 +469,70 @@ function Index(props) {
             </Col>
 
             <Col span={24}>
-              <ProFormSelect
-                name="executePlatform"
-                label={
-                  <span>
-                    执行平台
-                    <Tooltip title="选择仿真平台后，补齐规则发布成功后将在仿真平台自动创建对应仿真任务。">
-                      <QuestionCircleOutlined style={{ marginLeft: 4, cursor: 'help', color: 'rgba(0,0,0,0.45)' }} />
-                    </Tooltip>
-                  </span>
-                }
-                placeholder="请选择"
-                fieldProps={{
-                  onChange: (v) => {
-                    if (v !== 'SIMULATION') {
-                      form.setFieldsValue({ validDuration: undefined, validUnit: 'HOUR' })
-                    }
-                  },
-                }}
-                options={executePlatformOptions}
-              />
+              <FormItem label="任务有效期" style={{ marginBottom: 0 }}>
+                <Space.Compact style={{ width: '100%' }}>
+                  <Form.Item
+                    noStyle
+                    shouldUpdate={(prev, curr) => prev.validUnit !== curr.validUnit}>
+                    {() => {
+                      const unit = form.getFieldValue('validUnit') || 'HOUR'
+                      const isPermanentUnit = unit === PERMANENT_UNIT
+                      const maxDur = VALID_UNIT_MAX_DURATION[unit] ?? MAX_VALID_HOURS
+                      return (
+                        <FormItem
+                          name="validDuration"
+                          noStyle
+                          rules={
+                            // 选「永久」时不做数字校验
+                            isPermanentUnit
+                              ? []
+                              : [
+                                { required: true, message: '请填写有效期时长' },
+                                {
+                                  validator: async (_, value) => {
+                                    const u = form.getFieldValue('validUnit') || 'HOUR'
+                                    if (value == null || value <= 0) {
+                                      return Promise.reject(new Error('请输入正整数'))
+                                    }
+                                    const hours = value * (VALID_UNIT_TO_HOURS[u] || 1)
+                                    if (hours > MAX_VALID_HOURS) {
+                                      return Promise.reject(
+                                        new Error(`不可超过 3 个月（${MAX_VALID_HOURS} 小时）`)
+                                      )
+                                    }
+                                  },
+                                },
+                              ]
+                          }>
+                          <InputNumber
+                            min={1}
+                            max={maxDur}
+                            precision={0}
+                            placeholder={isPermanentUnit ? '' : '请输入'}
+                            disabled={isPermanentUnit}
+                            style={{ width: 140 }}
+                          />
+                        </FormItem>
+                      )
+                    }}
+                  </Form.Item>
+                  <FormItem name="validUnit" noStyle initialValue="HOUR">
+                    <Select
+                      options={validUnitOptions}
+                      style={{ width: 80 }}
+                      onChange={(v) => {
+                        if (v === PERMANENT_UNIT) {
+                          // 永久：清空数字并清除已有校验错误（此时 rules 尚未切换为空，不能直接 validate）
+                          form.setFields([{ name: 'validDuration', value: undefined, errors: [] }])
+                          return
+                        }
+                        form.validateFields(['validDuration']).catch(() => undefined)
+                      }}
+                    />
+                  </FormItem>
+                </Space.Compact>
+              </FormItem>
             </Col>
-
-            <Form.Item noStyle shouldUpdate={(prev, curr) => prev.executePlatform !== curr.executePlatform}>
-              {() =>
-                form.getFieldValue('executePlatform') === 'SIMULATION' ? (
-                  <Col span={24}>
-                    <FormItem
-                      label="任务有效期"
-                      style={{ marginBottom: 0 }}>
-                      <>
-                        <Space.Compact style={{ width: '100%' }}>
-                          <Form.Item
-                            noStyle
-                            shouldUpdate={(prev, curr) => prev.validUnit !== curr.validUnit}>
-                            {() => {
-                              const unit = form.getFieldValue('validUnit') || 'HOUR'
-                              const maxDur = VALID_UNIT_MAX_DURATION[unit]
-                              return (
-                                <FormItem
-                                  name="validDuration"
-                                  noStyle
-                                  rules={[
-                                    { required: true, message: '请填写有效期时长' },
-                                    {
-                                      validator: async (_, value) => {
-                                        const u = form.getFieldValue('validUnit') || 'HOUR'
-                                        if (value == null || value <= 0) {
-                                          return Promise.reject(new Error('请输入正整数'))
-                                        }
-                                        const hours = value * (VALID_UNIT_TO_HOURS[u] || 1)
-                                        if (hours > MAX_VALID_HOURS) {
-                                          return Promise.reject(
-                                            new Error(`不可超过 3 个月（${MAX_VALID_HOURS} 小时）`)
-                                          )
-                                        }
-                                      },
-                                    },
-                                  ]}>
-                                  <InputNumber
-                                    min={1}
-                                    max={maxDur}
-                                    precision={0}
-                                    placeholder="请输入"
-                                    style={{ width: 140 }}
-                                  />
-                                </FormItem>
-                              )
-                            }}
-                          </Form.Item>
-                          <FormItem name="validUnit" noStyle initialValue="HOUR">
-                            <Select
-                              options={VALID_UNIT_OPTIONS}
-                              style={{ width: 80 }}
-                              onChange={() => {
-                                form.validateFields(['validDuration']).catch(() => undefined)
-                              }}
-                            />
-                          </FormItem>
-                        </Space.Compact>
-                        <SimulationEventQueryExpireTip days={simulationEventQueryExpireDays} />
-                      </>
-                    </FormItem>
-                  </Col>
-                ) : null
-              }
-            </Form.Item>
           </Row>
         </Card>
 
