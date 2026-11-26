@@ -114,6 +114,25 @@ function renderFeature(param) {
                           value={threeItem.code}
                           title={<b style={{ color: '#003DD8' }}>{threeItem.title}</b>}>
                           {threeItem.children.map((last) => {
+                            // 第 5 层：root 类型且还有子节点时再展开一层（最多 6 层），
+                            // 第 6 层统一作为叶子节点渲染
+                            if (last.type == 'root' && last.children?.length) {
+                              return (
+                                <TreeNode
+                                  key={last.code}
+                                  value={last.code}
+                                  title={<b style={{ color: '#003DD8' }}>{last.title}</b>}
+                                  >
+                                  {last.children.map((lastChild) => (
+                                    <TreeNode
+                                      key={lastChild.code}
+                                      value={lastChild.code}
+                                      title={renderNode(lastChild.title)}
+                                    />
+                                  ))}
+                                </TreeNode>
+                              )
+                            }
                             return (
                               <TreeNode
                                 key={last.code}
@@ -498,6 +517,10 @@ function AndOrConfig({
                                   onChange={(val) => handleSelectLeft(val, index, action)}
                                   onSearch={debounce(handleSearch, 1000)}
                                   showSearch
+                                  // 层级较深时标题会被挤成多行，这里放开横向滚动
+                                  popupClassName="andor-left-tree-dropdown"
+                                  // 关闭虚拟滚动，使下拉内容按实际宽度撑开、可横向滚动
+                                  virtual={false}
                                   dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
                                   allowClear
                                   disabled={mode != 'edit'}

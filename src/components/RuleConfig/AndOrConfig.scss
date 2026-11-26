@@ -29,3 +29,29 @@
     }
   }
 }
+
+/* 左值下拉：层级较深时标题会被挤成多行，这里加横向滚动 */
+.andor-left-tree-dropdown {
+  .ant-select-tree-list-holder {
+    overflow-x: auto !important;
+  }
+
+  .ant-select-tree-list-holder-inner {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .ant-select-tree-treenode,
+  .ant-select-tree-node-content-wrapper,
+  .ant-select-tree-title {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* renderNode 里的标题带内联 word-break/word-wrap，需 !important 覆盖 */
+  .ant-select-tree-title p {
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    white-space: nowrap !important;
+  }
+}
