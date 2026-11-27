@@ -824,43 +824,6 @@ function Index(props) {
         },
       },
     {
-      title: '是否为json',
-      dataIndex: 'jsonFormatted',
-      width: 100,
-      ellipsis: true,
-      valueType: 'select',
-      fieldProps: (form, { entity }) => {
-        // 通过entity获取当前行数据
-        const currentType = entity.type
-        const fieldType = fieldTypeEnum.find((item) => item.value === currentType)
-        const isNType = fieldType?.key === 'N'
-        const realData = formRef.current?.getRowData?.(entity.id)
-        const mergeData = {
-          ...entity,
-          ...realData,
-        }
-        const isLocked = mergeData?.disabled || mergeData?.locked
-        return {
-          allowClear: true,
-          disabled: isLocked ? true : false,
-          style:{
-            minWidth:"50px"
-          },
-          options: [
-            {
-              label: '是',
-              value: true,
-              disabled: isNType, // 当类型key为N时禁用"是"选项
-            },
-            {
-              label: '否',
-              value: false,
-            },
-          ],
-        }
-      },
-    },
-    {
       title: '操作',
       valueType: 'option',
       width: 150,
