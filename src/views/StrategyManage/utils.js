@@ -631,6 +631,10 @@ export const actionsToParams = (
   actionsType.includes('ANTIBOT_BLOCK_UNBLOCK') &&
     dataSourceWhaleGuard?.forEach((item) => {
       const isBan = (item?.operation ?? 'block') === 'block'
+      const hasSafeInterval =
+        item?.safeIntervalSeconds !== undefined &&
+        item?.safeIntervalSeconds !== null &&
+        item?.safeIntervalSeconds !== ''
       const subjectJson = isBan
         ? {
             operation: item?.operation,
@@ -638,11 +642,13 @@ export const actionsToParams = (
             dimension: item?.dimension,
             action: item?.action,
             durationSecond: item?.durationSecond,
+            ...(hasSafeInterval ? { safeIntervalSeconds: Number(item.safeIntervalSeconds) } : {}),
             values: item?.values,
           }
         : {
             operation: item?.operation,
             listId: item?.listId,
+            dimension: item?.dimension,
             values: item?.values,
           }
       actions.push({
