@@ -19,6 +19,7 @@ import {
   Divider,
   Empty,
   Form,
+  Input,
   message,
   Modal,
   Row,
@@ -51,7 +52,7 @@ import {
   LIMIT_MODE_HELP,
   LIMIT_MODE_OPTIONS,
   LIMIT_PERIOD_OPTIONS,
-  LIMIT_RUN_STATUS_CAPPED,
+  LIMIT_RUN_STATUS_INTERCEPTED,
   LIMIT_RUN_STATUS_META,
   LIMIT_TYPE_AMOUNT,
   LIMIT_TYPE_CALL,
@@ -160,14 +161,34 @@ const LimitConfig = forwardRef(function LimitConfig(
 
   /** 手动解除：仅解除当前规则本周期剩余时间，已用量不清零，下一周期自动恢复 */
   const handleRelease = (record) => {
+    let reason = ''
     Modal.confirm({
       title: '手动解除限制',
       icon: <ExclamationCircleOutlined />,
-      content: `仅解除本规则在${
-        record.periodType === 'MONTH' ? '本月' : '本日'
-      }剩余时间的限制，已用量不清零，下一周期自动恢复。其他达限规则不受影响。`,
+      content: (
+        <div>
+          <div>
+            {`仅解除本规则在${
+              record.periodType === 'MONTH' ? '本月' : '本日'
+            }剩余时间的限制，已用量不清零，下一周期自动恢复。其他达限规则不受影响。`}
+          </div>
+          <Input.TextArea
+            rows={2}
+            maxLength={200}
+            showCount
+            style={{ marginTop: 12 }}
+            placeholder="解除原因（选填），会记录在卡片上"
+            onChange={(event) => {
+              reason = event.target.value
+            }}
+          />
+        </div>
+      ),
       onOk: async () => {
-        const res = await releaseBillingLimitConfig({ limitId: record.limitId })
+        const res = await releaseBillingLimitConfig({
+          limitId: record.limitId,
+          reason: reason.trim() || undefined,
+        })
         if (res?.code === '0') {
           message.success('已解除本周期限制')
           fetchConfigs()
@@ -228,7 +249,7 @@ const LimitConfig = forwardRef(function LimitConfig(
         <Card
           size="small"
           className={`billing-detail-card${
-            record.runStatus === LIMIT_RUN_STATUS_CAPPED ? ' billing-detail-card-limited' : ''
+            record.runStatus === LIMIT_RUN_STATUS_INTERCEPTED ? ' billing-detail-card-limited' : ''
           }`}
           title={`${periodLabel(record.periodType)}${limitTypeLabel(record.limitType)}`}
           extra={<Tag color={statusMeta.color}>{statusMeta.text}</Tag>}>
@@ -257,6 +278,7 @@ const LimitConfig = forwardRef(function LimitConfig(
           {record.releasedAt && (
             <div className="billing-detail-row">
               解除人：{record.releasedByName || '-'} · {record.releasedAt}
+              {record.releaseReason ? ` · 原因：${record.releaseReason}` : ''}
             </div>
           )}
 
@@ -399,7 +421,7 @@ const LimitConfig = forwardRef(function LimitConfig(
         options={allUser}
         placeholder="默认创建人"
         fieldProps={{ showSearch: true, filterOption: filterByLabel }}
-        extra="创建人会自动收到提醒，不用再填"
+        extra="飞书提醒默认开启；创建人会自动收到提醒，不用再填"
       />
       <ProFormSelect
         name="chatGroups"
@@ -409,12 +431,12 @@ const LimitConfig = forwardRef(function LimitConfig(
         placeholder="请选择飞书群（选填）"
         fieldProps={{ showSearch: true, filterOption: filterByLabel }}
       />
-      <ProFormSwitch name="enabled" label="启用规则" />
+      <ProFormSwitch name="enabled" label="启用规则" extra="启用此规则" />
     </ModalForm>
   )
 
   /** 存在正式执行且已达限的规则时顶部给红色警示 */
-  const hasCapped = configs.some((item) => item.runStatus === LIMIT_RUN_STATUS_CAPPED)
+  const hasCapped = configs.some((item) => item.runStatus === LIMIT_RUN_STATUS_INTERCEPTED)
 
   return (
     <div>

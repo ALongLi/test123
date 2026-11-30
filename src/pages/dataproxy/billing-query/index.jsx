@@ -106,7 +106,14 @@ function Index() {
         <a
           id="btnServiceDetail"
           key="btnServiceDetail"
-          href={`/dataproxy/bill/service-detail?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
+          href={`/dataproxy/bill/service-detail?${new URLSearchParams({
+            ruleNo: record.thirdPartyDataSourceName ?? '',
+            serviceId: record.serviceId ?? '',
+            thirdPartyProductName: record.thirdPartyProductName ?? '',
+            thirdPartyDataSourceDesc: record.thirdPartyDataSourceDesc ?? '',
+            productCode: record.productCode ?? '',
+            thirdPartyProductMark: record.thirdPartyProductMark ?? '',
+          }).toString()}`}
           target="_blank"
           rel="noreferrer">
           计费详情

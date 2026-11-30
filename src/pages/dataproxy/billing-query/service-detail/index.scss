@@ -26,6 +26,33 @@
   }
 }
 
+/* 基本信息里的计费币种，取值与原型一致 */
+.billing-currency-tag {
+  display: inline-block;
+  background: #f0f7ff;
+  color: #1677ce;
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 3px;
+}
+
+/* 抽样弹窗：参照业务监控，只列事件 ID */
+.billing-sample-list {
+  .billing-sample-label {
+    color: #8c8c8c;
+    margin-bottom: 8px;
+  }
+
+  .billing-sample-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
 /* tab 内「已保存的 xx 配置（N 条）」标题行 */
 .billing-detail-section-head {
   display: flex;

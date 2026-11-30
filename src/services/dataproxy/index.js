@@ -523,11 +523,11 @@ export function getBillingAlertThreshold() {
 }
 
 // ---------------- Service Billing Config API ----------------
-// 对齐接口文档《计费服务配置接口》
-//
-// 计费配置／告警／限额限次这组接口部署在独立应用上，域名与 dataproxy 不同。
-// 对应 window.DOMAIN_MAP 的 rsk-billing-config（本地见 index.html，部署环境在 QConfig 的 domain.json）。
+// 配置服务：计费配置、告警、限额限次
 const BILLING_URL_TYPE = 'rsk-billing-config'
+
+// 查询服务：看板基本信息、图表、抽样
+const BILLING_QUERY_URL_TYPE = 'rsk-billing-query'
 
 /**
  * 新增/更新计费服务配置（计费条件 + 多条计费规则 + 计费统计项，覆盖保存）
@@ -673,12 +673,54 @@ export function deleteBillingLimitConfig(params) {
   })
 }
 
-// 手动解除限制：仅解除当前规则本周期剩余时间，已用量不清零
-export function releaseBillingLimitConfig(params) {
+/**
+ * 手动解除限制：仅解除当前规则本周期剩余时间，已用量不清零。
+ * 和 enable／delete 不同，这个接口参数走请求体。
+ * @param {{ limitId: string, reason?: string }} data reason 选填，会记到 releaseReason
+ */
+export function releaseBillingLimitConfig(data) {
   return post({
     url: 'billing/limits/release',
-    params,
+    data,
     urlType: BILLING_URL_TYPE,
     showMsg: 'msg',
+  })
+}
+
+// ---------------- Service Billing Dashboard API ----------------
+
+/**
+ * 看板基本信息：今天生效的计费规则、本阶梯周期累计计费量与当前档位
+ * @param {{ billingItemId: string }} params 「全部」传 {serviceId}_item_ALL
+ */
+export function getBillingDashboardBasicInfo(params) {
+  return get({
+    url: 'billing/dashboard/basic-info',
+    params,
+    urlType: BILLING_QUERY_URL_TYPE,
+  })
+}
+
+/**
+ * 看板图表：每分钟一个点，返回 total / billable / fee 三条曲线与三个合计
+ * @param {{ id: string, startTime: string, endTime: string }} data 时间格式 yyyy-MM-dd HH:mm，跨度最多 7 天
+ */
+export function queryBillingGraphData(data) {
+  return post({
+    url: 'billing/graph/data',
+    data,
+    urlType: BILLING_QUERY_URL_TYPE,
+  })
+}
+
+/**
+ * 看板抽样：点击数据点时取这一分钟最多 3 个事件 ID
+ * @param {{ id: string, sampleTime: string, seriesName: string }} data sampleTime 格式 yyyy-MM-dd HH:mm:ss
+ */
+export function queryBillingGraphSample(data) {
+  return post({
+    url: 'billing/graph/sample',
+    data,
+    urlType: BILLING_QUERY_URL_TYPE,
   })
 }

@@ -11,7 +11,7 @@ import {
   ProFormSelect,
 } from '@ant-design/pro-form'
 import { Button, Card, Col, Divider, Empty, message, Modal, Row, Space, Tag, Typography } from 'antd'
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 import {
   deleteBillingAlertConfig,
@@ -81,6 +81,7 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
   })
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const formRef = useRef()
 
   const fetchConfigs = useCallback(async () => {
     if (!serviceId) return
@@ -278,6 +279,7 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
     return (
       <ModalForm
         key={editing?.alertId || 'create'}
+        formRef={formRef}
         title={editing ? '编辑告警' : '新增告警'}
         open={modalOpen}
         onOpenChange={setModalOpen}
@@ -285,6 +287,24 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
         layout="horizontal"
         labelCol={{ span: 6 }}
         wrapperCol={{ span: 16 }}
+        onValuesChange={(changed) => {
+          if (!('metric' in changed) && !('billingItemId' in changed)) return
+          const form = formRef.current
+          if (!form) return
+          const values = form.getFieldsValue()
+          const lockedToAll = values.metric === ALERT_METRIC_CALLS
+          if (lockedToAll && values.billingItemId !== ALL_STATISTICS_VALUE) {
+            form.setFieldsValue({ billingItemId: ALL_STATISTICS_VALUE })
+          }
+          if (!lockedToAll && !isAllStatItem(values.billingItemId)) return
+          const conditions = values.conditions || []
+          if (!conditions.some((item) => TOTAL_RATIO_TYPES.includes(item?.type))) return
+          form.setFieldsValue({
+            conditions: conditions.map((item) =>
+              TOTAL_RATIO_TYPES.includes(item?.type) ? { ...item, type: undefined } : item
+            ),
+          })
+        }}
         initialValues={
           editing
             ? {

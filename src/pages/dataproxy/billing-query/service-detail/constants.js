@@ -3,25 +3,19 @@
  */
 import dayjs from 'dayjs'
 
-import { PRICING_NONE } from '@/pages/dataproxy/billing-query/config/check'
-
-/** 统计单位，默认分钟；getStatsEnums 取不到时用这份兜底 */
-export const STAT_UNIT_OPTIONS = [
-  { label: '分钟', value: 'MINUTE' },
-  { label: '小时', value: 'HOUR' },
-  { label: '天', value: 'DAY' },
-]
-
-export const DEFAULT_STAT_UNIT = 'MINUTE'
+/** 看板固定按分钟出点，统计周期与开始时间最多相差 7 天 */
+export const MAX_RANGE_DAYS = 7
 
 /**
  * 统计周期快捷预设，直接喂给 antd RangePicker 的 presets。
  * value 用函数，展开面板时才取当前时间，避免停留页面过久取到过期的“今天”。
+ * 接口限制跨度最多 7 天，所以不提供更长的预设。
  */
 export const RANGE_PRESETS = [
   { label: '近 5 分钟', value: () => [dayjs().subtract(5, 'minute'), dayjs()] },
+  { label: '近 1 小时', value: () => [dayjs().subtract(1, 'hour'), dayjs()] },
   { label: '近 24 小时', value: () => [dayjs().subtract(24, 'hour'), dayjs()] },
-  { label: '今天', value: () => [dayjs().startOf('day'), dayjs().endOf('day')] },
+  { label: '今天', value: () => [dayjs().startOf('day'), dayjs()] },
   {
     label: '昨天',
     value: () => [
@@ -29,60 +23,57 @@ export const RANGE_PRESETS = [
       dayjs().subtract(1, 'day').endOf('day'),
     ],
   },
+  { label: '近 3 天', value: () => [dayjs().subtract(3, 'day'), dayjs()] },
   { label: '近 7 天', value: () => [dayjs().subtract(7, 'day'), dayjs()] },
-  { label: '近 30 天', value: () => [dayjs().subtract(30, 'day'), dayjs()] },
-  { label: '近 90 天', value: () => [dayjs().subtract(90, 'day'), dayjs()] },
-  { label: '本月', value: () => [dayjs().startOf('month'), dayjs().endOf('day')] },
-  {
-    label: '上月',
-    value: () => [
-      dayjs().subtract(1, 'month').startOf('month'),
-      dayjs().subtract(1, 'month').endOf('month'),
-    ],
-  },
 ]
 
-/** 统计项筛选里系统默认那一项 */
+/** 统计项筛选里系统默认那一项；接口要求传 {serviceId}_item_ALL */
 export const ALL_STATISTICS_VALUE = 'ALL'
 export const ALL_STATISTICS_LABEL = '全部'
 
+/** 总计费项 ID：看「全部」时传给看板接口 */
+export const allBillingItemId = (serviceId) => `${serviceId}_item_ALL`
+
+/** 曲线编码，取自 /billing/graph/data 的 seriesName，抽样时原样回传 */
+export const SERIES_TOTAL = 'total'
+export const SERIES_BILLABLE = 'billable'
+export const SERIES_FEE = 'fee'
+
 /**
- * 看板数字卡片；needAmount 的两项在「暂不配置金额」时不展示。
+ * 看板数字卡片；needBilling 的两项在 billingVisible=false 时不展示。
+ * 数值取 dataType=summary 的合计，不用各点相加。
  */
 export const SUMMARY_CARDS = [
   {
-    key: 'billingAmount',
+    key: SERIES_FEE,
     title: '总费用',
     unit: '',
-    needAmount: true,
+    needBilling: true,
     help: '仅累计已计费事件',
   },
   {
-    key: 'billingCount',
+    key: SERIES_BILLABLE,
     title: '计费量',
     unit: '笔',
-    needAmount: true,
-    help: '按事件时间选择生效规则，各规则独立累计，不随统计项筛选变化',
+    needBilling: true,
+    help: '按事件时间选择生效规则；各规则独立累计，不随统计项筛选变化',
   },
   {
-    key: 'totalCount',
+    key: SERIES_TOTAL,
     title: '总调用量',
     unit: '次',
-    sampleType: 'QUERY_SUCCESS',
     help: '包含成功与失败调用',
   },
 ]
 
-/** 调用趋势的四条序列 */
+/** 调用趋势的两条曲线；计费量在 billingVisible=false 时不展示 */
 export const INVOCATION_SERIES = [
-  { name: '总调用量', key: 'totalCount', sampleType: 'QUERY_SUCCESS' },
-  { name: '成功量', key: 'externalSuccessCount', sampleType: 'QUERY_SUCCESS' },
-  { name: '失败量', key: 'externalFailedCount', sampleType: 'QUERY_MISS' },
-  { name: '计费量', key: 'billingCount' },
+  { name: '总调用量', seriesName: SERIES_TOTAL },
+  { name: '计费量', seriesName: SERIES_BILLABLE, needBilling: true },
 ]
 
-/** 费用趋势，仅配置了金额时展示 */
-export const AMOUNT_SERIES_KEY = 'billingAmount'
+/** 费用趋势，仅 billingVisible=true 时展示 */
+export const AMOUNT_SERIES_KEY = SERIES_FEE
 
 /**
  * 告警下拉选项全部来自 GET /billing/alerts/options，取不到时用下面的兜底。
@@ -182,24 +173,20 @@ export const LIMIT_MODE_HELP = {
 /** 达限提醒的告警级别，不传默认 P3 */
 export const DEFAULT_LIMIT_LEVEL = '3'
 
-/** 运行状态：DISABLED 未启用 / RUNNING 运行中 / REACHED Dry-run 已达限 / CAPPED 已限制 / RELEASED 本周期已解除 */
+/** 运行状态：DISABLED 未启用 / RUNNING 运行中 / REACHED Dry-run 已达限 / INTERCEPTED 已拦截 / RELEASED 本周期已解除 */
 export const LIMIT_RUN_STATUS_DISABLED = 'DISABLED'
 export const LIMIT_RUN_STATUS_RUNNING = 'RUNNING'
 export const LIMIT_RUN_STATUS_REACHED = 'REACHED'
-export const LIMIT_RUN_STATUS_CAPPED = 'CAPPED'
+export const LIMIT_RUN_STATUS_INTERCEPTED = 'INTERCEPTED'
 export const LIMIT_RUN_STATUS_RELEASED = 'RELEASED'
 
 export const LIMIT_RUN_STATUS_META = {
   [LIMIT_RUN_STATUS_DISABLED]: { text: '未启用', color: 'default' },
   [LIMIT_RUN_STATUS_RUNNING]: { text: '运行中', color: 'green' },
   [LIMIT_RUN_STATUS_REACHED]: { text: 'Dry-run 已达限', color: 'orange' },
-  [LIMIT_RUN_STATUS_CAPPED]: { text: '已限制', color: 'red' },
+  [LIMIT_RUN_STATUS_INTERCEPTED]: { text: '已拦截', color: 'red' },
   [LIMIT_RUN_STATUS_RELEASED]: { text: '本周期已解除', color: 'blue' },
 }
-
-/** 「暂不配置金额」时不展示费用相关看板，限额限次也只能限次 */
-export const isAmountConfigured = (pricingRules) =>
-  Array.isArray(pricingRules) && pricingRules.some((rule) => rule?.pricing !== PRICING_NONE)
 
 /** 手动解除由后端判定：正式执行且本周期已限制时才可解除 */
 export const canRelease = (record) => Boolean(record?.releasable)
