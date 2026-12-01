@@ -18,15 +18,6 @@ import { withNavigation } from '@/components/BasePage'
 import NewAndOr from '@/components/NewAndOr'
 import { getCompletionRuleDetail } from '@/services/rule-completion'
 import { useAsyncEffect } from 'ahooks'
-import {
-  SimulationEventQueryExpireTip,
-  useSimulationEventQueryExpireDaysFromQConfig,
-} from '@/pages/strategy-manage/completion-rule/simulationEventQueryHint'
-
-const EXECUTE_PLATFORM_LABEL = {
-  SIMULATION: '仿真平台',
-  NSE: 'nse',
-}
 
 const VALID_UNIT_LABEL = { HOUR: '时', DAY: '天', MONTH: '月' }
 const COMPACT_TO_VALID_UNIT = { hour: 'HOUR', day: 'DAY', month: 'MONTH' }
@@ -55,7 +46,8 @@ function displayValidTimeExpr(expr, fallbackValidHours) {
     }
   }
   if (fallbackValidHours != null) return `${fallbackValidHours} 小时`
-  return '-'
+  // 既无 validTimeExpr 也无 validHours：任务有效期为「永久」
+  return '永久'
 }
 
 const Details = (props) => {
@@ -67,7 +59,6 @@ const Details = (props) => {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const [scenes, setScenes] = useState({})
   const [details, setDetails] = useState({})
-  const simulationEventQueryExpireDays = useSimulationEventQueryExpireDaysFromQConfig()
 
   const featureAsyncRef = useRef()
   // const [featureAsync, setFeatureAsync] = useState({ feature: [], scenes: {} })
@@ -147,28 +138,9 @@ const Details = (props) => {
               dataIndex: 'remark',
             },
             {
-              title: '执行平台',
-              dataIndex: 'executePlatform',
-              render: (_, entity) =>
-                EXECUTE_PLATFORM_LABEL[entity.executePlatform] || entity.executePlatform || '-',
-            },
-            {
               title: '任务有效期',
               dataIndex: 'validHours',
-              render: (_, entity) =>
-                entity.executePlatform === 'SIMULATION' ? (
-                  <div>
-                    <div>
-                      {displayValidTimeExpr(entity.validTimeExpr, entity.validHours)}
-                    </div>
-                    <SimulationEventQueryExpireTip
-                      days={simulationEventQueryExpireDays}
-                      marginTop={6}
-                    />
-                  </div>
-                ) : (
-                  '-'
-                ),
+              render: (_, entity) => displayValidTimeExpr(entity.validTimeExpr, entity.validHours),
             },
           ]}></ProDescriptions>
       </Card>
