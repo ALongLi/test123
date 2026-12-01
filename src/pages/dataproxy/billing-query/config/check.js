@@ -131,7 +131,7 @@ export const checkOneRule = (rule, index) => {
   const prefix = `规则 ${index + 1}：`
   if (!rule) return `${prefix}配置无效`
 
-  const { pricing, currency, countPeriod, fixedPrice, tiers, effectiveStart, effectiveEnd } = rule
+  const { pricing, countPeriod, fixedPrice, tiers, effectiveStart, effectiveEnd } = rule
 
   if (![PRICING_NONE, PRICING_FIXED, PRICING_TIERED].includes(pricing)) {
     return `${prefix}请选择金额配置`
@@ -140,11 +140,6 @@ export const checkOneRule = (rule, index) => {
     return `${prefix}请选择计费周期`
   }
 
-  if (pricing !== PRICING_NONE) {
-    if (!CURRENCY_OPTIONS.some((o) => o.value === currency)) {
-      return `${prefix}请选择计费币种`
-    }
-  }
   if (pricing === PRICING_FIXED && !isValidAmount(fixedPrice)) {
     return `${prefix}单笔金额必填，须大于 0，最多两位小数`
   }
@@ -189,33 +184,26 @@ export const checkRuleDateOverlap = (rules) => {
 }
 
 /**
- * 币种一致性：所有收费规则须同一币种，「暂不配置金额」不参与检查。
+ * 服务级币种：只要有一条规则配了金额就必填；全部「暂不配置金额」时不要求。
+ * 币种是服务级字段，各规则共用，不存在规则间不一致的情况。
  * @returns {string} 错误信息，空串表示通过
  */
-export const checkCurrencyConsistency = (rules) => {
-  let serviceCurrency = null
-  let currencyRuleIndex = 0
-
-  for (let i = 0; i < rules.length; i++) {
-    const rule = rules[i]
-    if (!rule || rule.pricing === PRICING_NONE || !rule.currency) continue
-    if (!serviceCurrency) {
-      serviceCurrency = rule.currency
-      currencyRuleIndex = i
-      continue
-    }
-    if (serviceCurrency !== rule.currency) {
-      return `规则 ${i + 1} 的币种 ${rule.currency} 与规则 ${currencyRuleIndex + 1} 的 ${serviceCurrency} 不一致，同一服务的收费规则须使用同一币种`
-    }
+export const checkCurrency = (currency, rules) => {
+  const hasAmount = (rules || []).some((rule) => rule && rule.pricing !== PRICING_NONE)
+  if (!hasAmount) return ''
+  if (!CURRENCY_OPTIONS.some((o) => o.value === currency)) {
+    return '请选择计费币种'
   }
   return ''
 }
 
 /**
  * 计费规则整体校验。
+ * @param {Array} rules 规则列表
+ * @param {string} [currency] 服务级币种
  * @returns {string} 错误信息，空串表示通过
  */
-export const checkPricingRules = (rules) => {
+export const checkPricingRules = (rules, currency) => {
   if (!Array.isArray(rules) || rules.length === 0) {
     return '请至少配置 1 条计费规则'
   }
@@ -226,7 +214,7 @@ export const checkPricingRules = (rules) => {
     const error = checkOneRule(rules[i], i)
     if (error) return error
   }
-  return checkCurrencyConsistency(rules) || checkRuleDateOverlap(rules)
+  return checkCurrency(currency, rules) || checkRuleDateOverlap(rules)
 }
 
 /**

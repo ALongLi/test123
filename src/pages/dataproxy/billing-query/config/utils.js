@@ -4,7 +4,7 @@
  */
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 
-import { PRICING_FIXED, PRICING_NONE, PRICING_TIERED } from './check'
+import { PRICING_FIXED, PRICING_TIERED } from './check'
 
 /** 早期新结构的 operator -> 表单谓词，仅用于兼容读取 */
 const OPERATOR_TO_PREDICATE = {
@@ -96,12 +96,11 @@ const toDateText = (value) => {
  */
 export const toBillingConfigPayload = (values, serviceId) => {
   const rules = values?.pricingRules || []
-  // 币种在服务级：取第一条配了金额的规则的币种
-  const currency = rules.find((rule) => rule?.pricing !== PRICING_NONE && rule?.currency)?.currency
 
   return {
     serviceId,
-    currency: currency || undefined,
+    // 币种是服务级的，表单里也放在服务级，不再逐条规则取
+    currency: values?.currency || undefined,
     billingCondition: toConditionJson(values?.billingScope),
     rules: rules.map((rule) => {
       const payload = {
@@ -138,12 +137,13 @@ export const toBillingConfigPayload = (values, serviceId) => {
 
 /**
  * 接口响应体 -> 表单值。
- * 币种在服务级，回填时下发到每条收费规则上，便于表单按规则展示。
+ * 币种在服务级；同时下发到每条规则上，详情页按规则展示金额时要用。
  */
 export const fromBillingConfigBody = (body) => {
   const currency = body?.currency || undefined
 
   return {
+    currency,
     billingScope: fromConditionJson(body?.billingCondition),
     pricingRules: (body?.rules || []).map((rule) => ({
       pricing: rule.pricingType,

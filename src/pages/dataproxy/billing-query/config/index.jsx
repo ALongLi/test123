@@ -2,7 +2,7 @@
  * 计费服务配置：服务级计费条件 + 多条计费规则 + 计费统计项。
  * 入口在计费查询列表页的「计费配置」操作按钮。
  */
-import { Alert, Button, Card, Col, Form, message, Row, Space } from 'antd'
+import { Alert, Button, Card, Col, Form, message, Row, Select, Space } from 'antd'
 import dayjs from 'dayjs'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -23,9 +23,11 @@ import DataProxyExpr from '@/components/DataProxyExpr'
 import {
   getBillingConfig,
   getBillingConfigVersions,
+  getBillingLimitConfigs,
   saveBillingConfig,
   testBillingCondition,
 } from '@/services/dataproxy'
+import { LIMIT_TYPE_AMOUNT } from '@/pages/dataproxy/billing-query/service-detail/constants'
 
 import VersionInfo from './VersionInfo'
 import { fromBillingConfigBody, toBillingConfigPayload, toConditionJson } from './utils'
@@ -65,10 +67,9 @@ const sectionLayout = {
   wrapperCol: { span: 21 },
 }
 
-/** 新增计费规则时的默认值：固定单笔金额、默认币种、服务累计周期 */
+/** 新增计费规则时的默认值：固定单笔金额、服务累计周期；币种在服务级，不在规则里 */
 const defaultRule = () => ({
   pricing: PRICING_FIXED,
-  currency: CURRENCY_OPTIONS[0].value,
   countPeriod: COUNT_PERIOD_OPTIONS[0].value,
   tiers: [{ start: '0', end: '', price: '' }],
 })
@@ -101,18 +102,23 @@ export function BillingConfig({ goto, query, readOnly = false }) {
     versionNo: versionNoParam = '',
   } = query || {}
   const [form] = Form.useForm()
+  // 规则卡片里的币种只读展示用，跟着服务级那个选择器变
+  const serviceCurrency = Form.useWatch('currency', form)
   const [loading, setLoading] = useState(false)
   // 查询已有配置期间禁用保存，避免空表单整体覆盖线上配置
   const [pageLoading, setPageLoading] = useState(Boolean(serviceId))
   const [versions, setVersions] = useState([])
   const [versionsLoading, setVersionsLoading] = useState(Boolean(serviceId))
   const [editingVersion, setEditingVersion] = useState(null)
+  const [activeAmountLimits, setActiveAmountLimits] = useState([])
+  const hasActiveAmountLimit = activeAmountLimits.length > 0
 
   const applyConfigBody = useCallback(
     (body) => {
       const values = fromBillingConfigBody(body)
       const rules = values.pricingRules.length ? values.pricingRules : [defaultRule()]
       form.setFieldsValue({
+        currency: values.currency,
         billingScope: values.billingScope,
         // 日期选择器要 dayjs 对象，接口返回的是 yyyy-MM-dd 字符串
         pricingRules: rules.map((rule) => ({
@@ -136,12 +142,19 @@ export function BillingConfig({ goto, query, readOnly = false }) {
     let active = true
     setPageLoading(true)
     const loadConfig = async () => {
-      // 配置和版本列表互不阻塞，任一失败都保留可用状态
-      const [configRes, versionsRes] = await Promise.all([
+      // 配置、版本列表、限额互不阻塞，任一失败都保留可用状态
+      const [configRes, versionsRes, limitsRes] = await Promise.all([
         getBillingConfig({ serviceId }).catch(() => null),
         getBillingConfigVersions({ serviceId }).catch(() => null),
+        getBillingLimitConfigs({ serviceId }).catch(() => null),
       ])
       if (!active) return
+
+      setActiveAmountLimits(
+        (Array.isArray(limitsRes?.body) ? limitsRes.body : []).filter(
+          (item) => item?.enabled && item?.limitType === LIMIT_TYPE_AMOUNT
+        )
+      )
 
       const list = Array.isArray(versionsRes?.body) ? versionsRes.body : []
       let body = configRes?.code === '0' ? configRes.body : null
@@ -212,7 +225,7 @@ export function BillingConfig({ goto, query, readOnly = false }) {
     const statisticsItems = values.statisticsItems || []
 
     // 跨行校验（区间重叠、币种一致）单字段 rules 覆盖不到，提交前统一兜一次
-    const ruleError = checkPricingRules(pricingRules)
+    const ruleError = checkPricingRules(pricingRules, values.currency)
     if (ruleError) {
       message.error(ruleError)
       return
@@ -220,6 +233,15 @@ export function BillingConfig({ goto, query, readOnly = false }) {
     const statError = checkStatisticsItems(statisticsItems)
     if (statError) {
       message.error(statError)
+      return
+    }
+    if (
+      hasActiveAmountLimit &&
+      pricingRules.every((rule) => rule?.pricing === PRICING_NONE)
+    ) {
+      message.error(
+        '还有启用中的限额，规则至少要有一条配置单笔金额，或先停用相关限额'
+      )
       return
     }
     if (!serviceId) {
@@ -247,8 +269,16 @@ export function BillingConfig({ goto, query, readOnly = false }) {
       <Alert
         type="info"
         style={{ marginBottom: 16 }}
-        message={`至少 ${1} 条、最多 ${MAX_PRICING_RULES} 条规则；生效日期范围不得重叠（包含起止日）。所有收费规则须选择同一币种，「暂不配置金额」不参与币种一致性检查。规则间可有空档，空档不计费；规则不会自动修改已有日期。`}
+        message={`至少 ${1} 条、最多 ${MAX_PRICING_RULES} 条规则；生效日期范围不得重叠（包含起止日）。币种为服务级设置，所有规则共用，在上方统一选择。规则间可有空档，空档不计费；规则不会自动修改已有日期。`}
       />
+      {hasActiveAmountLimit && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={`服务有 ${activeAmountLimits.length} 条启用中的「限额（限制费用）」，规则至少要有一条配置单笔金额，不能全部选「暂不配置金额」。如需全部改为不配置金额，请先到计费详情页的「限额限次」停用相关配置。`}
+        />
+      )}
       <ProFormList
         name="pricingRules"
         min={1}
@@ -285,20 +315,14 @@ export function BillingConfig({ goto, query, readOnly = false }) {
             />
           </Col>
           <Col span={24}>
-            <ProFormDependency name={['pricing']}>
-              {({ pricing }) => (
-                <ProFormSelect
-                  name="currency"
-                  label="计费币种"
-                  disabled={readOnly || pricing === PRICING_NONE}
-                  options={CURRENCY_OPTIONS}
-                  placeholder="请选择"
-                  rules={[
-                    { required: pricing !== PRICING_NONE, message: '请选择计费币种' },
-                  ]}
-                />
-              )}
-            </ProFormDependency>
+            <ProForm.Item label="计费币种">
+              <Select
+                disabled
+                value={serviceCurrency || undefined}
+                options={CURRENCY_OPTIONS}
+                placeholder="请先在上方选择计费币种"
+              />
+            </ProForm.Item>
           </Col>
           <Col span={24}>
             <ProFormSelect
@@ -606,6 +630,33 @@ export function BillingConfig({ goto, query, readOnly = false }) {
               </div>
             </div>
           </ProForm.Item>
+
+          {/* 币种是服务级的，各规则共用，所以放在条件和规则之间统一选 */}
+          <ProFormDependency name={['pricingRules']}>
+            {({ pricingRules }) => (
+              <ProFormSelect
+                name="currency"
+                label="计费币种"
+                options={CURRENCY_OPTIONS}
+                placeholder="请选择"
+                // 有启用中的限额时后端不允许改币种，这里直接锁住
+                disabled={readOnly || pageLoading || hasActiveAmountLimit}
+                extra={
+                  hasActiveAmountLimit
+                    ? `已锁定：服务有 ${activeAmountLimits.length} 条启用中的「限额（限制费用）」，不能修改币种。如需修改，请先到计费详情页的「限额限次」停用相关配置。`
+                    : '服务级设置，下方所有计费规则共用；全部规则都选「暂不配置金额」时可不填。'
+                }
+                rules={[
+                  {
+                    required: (pricingRules || []).some(
+                      (rule) => rule && rule.pricing !== PRICING_NONE
+                    ),
+                    message: '请选择计费币种',
+                  },
+                ]}
+              />
+            )}
+          </ProFormDependency>
 
           {renderPricingRules()}
           {renderStatisticsItems()}
