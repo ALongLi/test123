@@ -1,7 +1,7 @@
 /*
  * 计费服务详情：基本信息 + 调用量与计费量看板 + 告警配置 + 限额限次配置。
  */
-import { Card, Col, DatePicker, message, Modal, Row, Select, Space, Typography } from 'antd'
+import { Card, Col, DatePicker, message, Row, Select, Space, Typography } from 'antd'
 import dayjs from 'dayjs'
 import * as echarts from 'echarts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -9,6 +9,7 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 
 import { withNavigation } from '@/components/BasePage'
 import { predicates } from '@/components/Condition/service'
+import EventSampleModal from '@/components/EventSampleModal'
 import {
   getBillingConfig,
   getBillingDashboardBasicInfo,
@@ -39,9 +40,6 @@ import { fromBillingConfigBody } from '@/pages/dataproxy/billing-query/config/ut
 import './index.scss'
 
 const { RangePicker } = DatePicker
-
-/** 抽样事件跳 NSE 事件详情 */
-const eventDetailLink = `${location.origin}/event-query/detailsView?eventId=`
 
 const currencyLabel = (currency) =>
   CURRENCY_OPTIONS.find((item) => item.value === currency)?.label || currency || '-'
@@ -132,6 +130,7 @@ function ServiceDetail({ query }) {
   const [dateRange, setDateRange] = useState([dayjs().startOf('day'), dayjs()])
   const [statisticsKey, setStatisticsKey] = useState(ALL_STATISTICS_VALUE)
   const [graph, setGraph] = useState({ series: {}, summary: {} })
+  const [sampleModal, setSampleModal] = useState({ open: false, samples: [] })
 
   const baseParams = useMemo(
     () => ({
@@ -201,22 +200,7 @@ function ServiceDetail({ query }) {
           message.warning('该时间点暂无抽样事件')
           return
         }
-        Modal.info({
-          title: '抽样',
-          okText: '确定',
-          content: (
-            <div className="billing-sample-list">
-              <div className="billing-sample-label">事件</div>
-              {samples.map((eventId) => (
-                <div key={eventId} className="billing-sample-item">
-                  <Typography.Link href={eventDetailLink + eventId} target="_blank">
-                    {eventId}
-                  </Typography.Link>
-                </div>
-              ))}
-            </div>
-          ),
-        })
+        setSampleModal({ open: true, samples })
       } catch (error) {
         message.error('获取抽样数据失败')
       }
@@ -549,6 +533,11 @@ function ServiceDetail({ query }) {
         statisticsOptions={statisticsOptions}
         amountConfigured={billingVisible}
         currency={serviceCurrency}
+      />
+      <EventSampleModal
+        open={sampleModal.open}
+        samples={sampleModal.samples}
+        onClose={() => setSampleModal({ open: false, samples: [] })}
       />
     </div>
   )
