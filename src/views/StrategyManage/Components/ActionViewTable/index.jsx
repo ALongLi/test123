@@ -14,6 +14,7 @@ import IvrStrategy from '../ActionEditTable/IvrStrategy'
 import IvrExtended from '../ActionEditTable/IvrExtended'
 import IdentityBasicInfo from '../ActionEditTable/IdentityBasicInfo'
 import IdentityVerificationItems from '../ActionEditTable/IdentityVerificationItems'
+import { RISK_LABEL_BW_EXT_FIELDS } from '@/views/StrategyManage/utils'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
 // import './index.ctc.css'
@@ -600,6 +601,77 @@ const Index = (props) => {
       },
     },
   ]
+  // 推送标签平台名单库
+  const ttlUnitTextMap = { mi: '分', hh: '时', d: '天', m: '月', y: '年' }
+  const columnsRiskLabelBwList = [
+    {
+      title: '数据更新方式',
+      dataIndex: 'operation',
+      width: 120,
+      render: (_, { operation }) => <Tag>{operation === 'delete' ? '删除' : '新增'}</Tag>,
+    },
+    {
+      title: '名单库编号',
+      dataIndex: 'listNo',
+      width: 120,
+      ellipsis: true,
+    },
+    {
+      title: '维度',
+      dataIndex: 'dimensions',
+      render: (_, { dimensions = [] }) =>
+        dimensions.map(({ key, value, split }, index) => (
+          <div key={index}>
+            <Tag>
+              {key} : {value}
+              <Checkbox checked={split} style={{ marginLeft: '5px', marginRight: '5px' }} />
+              <span>拆</span>
+            </Tag>
+          </div>
+        )),
+    },
+    {
+      title: '有效期',
+      dataIndex: 'ttl',
+      width: 100,
+      render: (_, { ttl, operation }) => {
+        if (operation === 'delete') {
+          return ''
+        }
+        if (!ttl || ttl === '-1d') {
+          return '永久'
+        }
+        const match = /^(\d+)(mi|hh|d|m|y)$/i.exec(ttl)
+        return match ? match[1] + ttlUnitTextMap[match[2].toLowerCase()] : ttl
+      },
+    },
+    {
+      title: '描述',
+      width: 120,
+      dataIndex: 'listHitDetail',
+      render: (_, { listHitDetail, operation }) => (operation === 'delete' ? '' : listHitDetail),
+    },
+    {
+      title: '关联名单id',
+      width: 120,
+      dataIndex: 'relationId',
+      render: (_, { relationId, operation }) => (operation === 'delete' ? '' : relationId),
+    },
+    {
+      title: '扩展维度',
+      dataIndex: 'extData',
+      render: (_, { extData = {}, operation }) =>
+        operation === 'delete'
+          ? ''
+          : RISK_LABEL_BW_EXT_FIELDS.filter(({ key }) => extData?.[key]).map(({ key, label }) => (
+              <div key={key}>
+                <Tag>
+                  {label} : {extData[key]}
+                </Tag>
+              </div>
+            )),
+    },
+  ]
   // IVR外呼
   const columnsIvr = [
     {
@@ -892,6 +964,18 @@ const Index = (props) => {
           columns={columnsWidetable}
           headerTitle="推送标签平台实时宽表"
           dataSource={dataSource?.dataSourceRiskLabelWideTable}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceRiskLabelBwList?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsRiskLabelBwList}
+          headerTitle="推送标签平台名单库"
+          dataSource={dataSource?.dataSourceRiskLabelBwList}
           search={false}
           options={false}
           pagination={false}

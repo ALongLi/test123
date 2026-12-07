@@ -723,7 +723,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 }
               }}
             </ProFormDependency>
-            {tenantDomain['rsk_tenant_id'] == 'finance' && (
+            {['finance', 'risklabel'].includes(tenantDomain['rsk_tenant_id']) && (
               <Col span={24}>
                 <ProFormSwitch
                   name="external"

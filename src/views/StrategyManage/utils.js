@@ -2,6 +2,50 @@
 
 import { groupBy } from 'lodash-es'
 
+// 推送标签平台名单库 扩展维度字段（字段名为后端契约固定值）
+export const RISK_LABEL_BW_EXT_FIELDS = [
+  { key: 'orderId', label: '订单号' },
+  { key: 'eventSource', label: '事件来源' },
+  { key: 'riskLevel', label: '风险等级' },
+  { key: 'businessLine', label: '业务线' },
+  { key: 'riskLabel', label: '风险标签' },
+]
+
+// 推送标签平台名单库 有效期单位：TimeInput 单位 <-> 后端 ttlUnit
+const RISK_LABEL_TTL_UNIT_MAP = {
+  mi: 'MINUTES',
+  hh: 'HOURS',
+  d: 'DAYS',
+  m: 'MONTHS',
+  y: 'YEARS',
+}
+
+// 有效期合法格式：正整数 + 单位（mi/hh/d/m/y），或 -1d 表示永久
+export const RISK_LABEL_TTL_REG = /^([1-9]\d*)(mi|hh|d|m|y)$/i
+
+// TimeInput 的值（如 7d、30mi、-1d）转成 { ttlValue, ttlUnit }，永久时都传 null
+export const riskLabelTtlToParams = (ttl) => {
+  const match = RISK_LABEL_TTL_REG.exec(ttl || '')
+  if (!match) {
+    return { ttlValue: null, ttlUnit: null }
+  }
+  return {
+    ttlValue: Number(match[1]),
+    ttlUnit: RISK_LABEL_TTL_UNIT_MAP[match[2].toLowerCase()],
+  }
+}
+
+// { ttlValue, ttlUnit } 转回 TimeInput 的值，ttlValue 为 null 表示永久
+const riskLabelTtlFromParams = (ttlValue, ttlUnit) => {
+  if (ttlValue === null || ttlValue === undefined) {
+    return '-1d'
+  }
+  const unit = Object.keys(RISK_LABEL_TTL_UNIT_MAP).find(
+    (key) => RISK_LABEL_TTL_UNIT_MAP[key] === ttlUnit
+  )
+  return `${ttlValue}${unit || 'd'}`
+}
+
 /**
  *
  * @param {*} actions
@@ -18,6 +62,7 @@ export const paramsToActions = (actions) => {
     dataSourceEngine: [],
     dataSourceWIDETABLE: [],
     dataSourceRiskLabelWideTable: [],
+    dataSourceRiskLabelBwList: [], // 推送标签平台名单库
     dataSourceVARIABLE: [],
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
@@ -172,6 +217,30 @@ export const paramsToActions = (actions) => {
           })
           break
         }
+        // 推送标签平台名单库：属性为 {columnValueType:'ATTRIBUTE'}，脚本为 {columnValueType:'SCRIPT'}
+        case 'RISK_LABEL_PUSH_BW_LIST': {
+          const getColumnValue = (column) => column?.columnValue ?? undefined
+          const extData = {}
+          RISK_LABEL_BW_EXT_FIELDS.forEach(({ key }) => {
+            extData[key] = getColumnValue(subjectJson?.[key])
+          })
+          newActions.dataSourceRiskLabelBwList.push({
+            action: item.action,
+            id: `00${i}`,
+            operation: subjectJson?.operation || 'update',
+            listNo: subjectJson?.listNo,
+            dimensions: (subjectJson?.dimensions || []).map((dimension) => ({
+              key: dimension?.key,
+              value: getColumnValue(dimension?.value),
+              split: !!dimension?.split,
+            })),
+            listHitDetail: getColumnValue(subjectJson?.listHitDetail),
+            ttl: riskLabelTtlFromParams(subjectJson?.ttlValue, subjectJson?.ttlUnit),
+            relationId: getColumnValue(subjectJson?.relationId),
+            extData,
+          })
+          break
+        }
 
         // 推送变量
         case 'PUSH_VARIABLE':
@@ -311,6 +380,7 @@ export const actionsToParams = (
     dataSourceEngine = [],
     dataSourceWIDETABLE = [],
     dataSourceRiskLabelWideTable = [],
+    dataSourceRiskLabelBwList = [], // 推送标签平台名单库
     dataSourceVARIABLE = [],
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
@@ -329,6 +399,7 @@ export const actionsToParams = (
     'PUSH_ENGINE_LIST',
     'WIDE_TABLE', // 推送实时宽表
     'RISK_LABEL_WIDE_TABLE', // 推送标签平台实时宽表
+    'RISK_LABEL_PUSH_BW_LIST', // 推送标签平台名单库
     'PUSH_VARIABLE',
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
@@ -495,6 +566,45 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
+  // 推送标签平台名单库：删除时只保留 operation、listNo、dimensions，其余字段传 null
+  actionsType.includes('RISK_LABEL_PUSH_BW_LIST') &&
+    dataSourceRiskLabelBwList?.forEach(
+      ({ action, operation = 'update', listNo, dimensions = [], listHitDetail, ttl, relationId, extData = {} }) => {
+        const isDelete = operation === 'delete'
+        // 脚本字段：无输入时整个字段传 null
+        const toScript = (val) =>
+          !isDelete && val !== undefined && val !== null && `${val}`.trim() !== ''
+            ? { columnValueType: 'SCRIPT', columnValue: val }
+            : null
+        const { ttlValue, ttlUnit } = isDelete
+          ? { ttlValue: null, ttlUnit: null }
+          : riskLabelTtlToParams(ttl)
+        const extParams = {}
+        RISK_LABEL_BW_EXT_FIELDS.forEach(({ key }) => {
+          extParams[key] = toScript(extData?.[key])
+        })
+        const subjectJson = {
+          operation,
+          listNo,
+          dimensions: (dimensions || [])
+            .filter((dimension) => dimension?.key)
+            .map(({ key, value, split }) => ({
+              key,
+              value: { columnValueType: 'ATTRIBUTE', columnValue: value },
+              split: !!split,
+            })),
+          listHitDetail: toScript(listHitDetail),
+          ttlValue,
+          ttlUnit,
+          relationId: toScript(relationId),
+          ...extParams,
+        }
+        actions.push({
+          action: action || 'RISK_LABEL_PUSH_BW_LIST',
+          subjectJson: JSON.stringify(subjectJson),
+        })
+      }
+    )
   // 推送实时变量
   actionsType.includes('PUSH_VARIABLE') &&
     dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {

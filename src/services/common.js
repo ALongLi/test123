@@ -136,6 +136,13 @@ export async function getAllBwListNoDesc(params) {
     params,
   })
 }
+// 获取标签平台启用的名单库（带描述）
+export async function getRiskLabelAllBwListNoDesc(params) {
+  return get({
+    url: `common/getRiskLabelAllBwListNoDesc`,
+    params,
+  })
+}
 // 获取引擎名单库维度
 export function getDimensionsByNo(listNo) {
   return get({

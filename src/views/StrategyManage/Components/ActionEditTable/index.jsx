@@ -10,6 +10,7 @@ import {
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
   getAllBwListNoDesc,
+  getRiskLabelAllBwListNoDesc,
   queryLabelData,
 } from '@/services/common'
 import { getAttrFeature } from '@/services/graph'
@@ -45,6 +46,12 @@ import WideOutput from './WideOutput'
 import ActionPop from '@/views/StrategyManage/Components/ActionPopover'
 import GraphMediumsEditor from './GraphMediumsEditor'
 import MultiAttrFeatureSelect from './MultiAttrFeatureSelect'
+import {
+  RiskLabelDimensionInput,
+  RiskLabelExtInput,
+  validateRiskLabelDimensions,
+} from './RiskLabelBwListInput'
+import { RISK_LABEL_BW_EXT_FIELDS, RISK_LABEL_TTL_REG } from '@/views/StrategyManage/utils'
 
 const Index = (props) => {
   const {
@@ -59,6 +66,7 @@ const Index = (props) => {
     formEngine,
     formWideTable, //推送实时宽表
     formRiskLabelWideTable, //推送标签平台实时宽表
+    formRiskLabelBwList, //推送标签平台名单库
     formPushVar,
     formAutoMatic, //自动定性且录黑 表单
     formMerchat,
@@ -79,6 +87,7 @@ const Index = (props) => {
     dataSourceEngine,
     dataSourceWIDETABLE, //推送实时宽表
     dataSourceRiskLabelWideTable, // 推送标签平台实时宽表
+    dataSourceRiskLabelBwList = [], // 推送标签平台名单库
     dataSourceVARIABLE,
     dataSourceAutoMatic, //自动定性且录黑
     dataSourceMerchant,
@@ -96,6 +105,8 @@ const Index = (props) => {
     varList: [], // 实时变量表名
     wideTableList: [], //  实时宽表 表名list
     riskLabelWideTableList: [], // 标签平台实时宽表 表名list
+    riskLabelBwDescList: [], // 标签平台启用的名单库 带描述 列表
+    riskLabelBwDims: {}, // 标签平台名单库维度 { [listNo]: { fields, multi } }
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     judgeType: '', // 自动定性且录黑 服务名称
@@ -2004,6 +2015,190 @@ const Index = (props) => {
       ],
     },
   ]
+  // 推送标签平台名单库 --start
+  const riskLabelDimsRequested = useRef(new Set())
+  // 查询名单库维度，按 listNo 缓存
+  const loadRiskLabelBwDims = async (listNo) => {
+    if (!listNo) {
+      return { fields: [], multi: false }
+    }
+    riskLabelDimsRequested.current.add(listNo)
+    const { body, code } = await getDimensionsByNo(listNo)
+    const dims = code == '-1' ? { fields: [], multi: false } : { fields: body?.fields || [], multi: !!body?.multi }
+    setState((prev) => ({ riskLabelBwDims: { ...prev.riskLabelBwDims, [listNo]: dims } }))
+    return dims
+  }
+  // 回显时补齐已配置名单库的维度
+  useEffect(() => {
+    dataSourceRiskLabelBwList?.forEach(({ listNo }) => {
+      if (listNo && !riskLabelDimsRequested.current.has(listNo)) {
+        loadRiskLabelBwDims(listNo)
+      }
+    })
+  }, [dataSourceRiskLabelBwList])
+  const isRiskLabelBwDelete = (rowIndex) => dataSourceRiskLabelBwList?.[rowIndex]?.operation === 'delete'
+  const riskLabelOperationOptions = [
+    { label: '新增', value: 'update' },
+    { label: '删除', value: 'delete' },
+  ]
+  const columnsRiskLabelBwList = [
+    {
+      title: '数据更新方式',
+      dataIndex: 'operation',
+      width: 100,
+      renderFormItem: () => <Radio.Group options={riskLabelOperationOptions} />,
+      render: (_, record) => (
+        <Radio.Group options={riskLabelOperationOptions} value={record?.operation || 'update'} disabled />
+      ),
+    },
+    {
+      title: '名单库编号',
+      dataIndex: 'listNo',
+      width: 300,
+      valueType: 'select',
+      ellipsis: true,
+      formItemProps: () => ({
+        rules: [{ required: true, message: '此项为必填项' }],
+      }),
+      fieldProps: (form, { rowKey, rowIndex }) => ({
+        showSearch: true,
+        allowClear: false,
+        options: state.riskLabelBwDescList,
+        onChange: async (value) => {
+          const { fields, multi } = await loadRiskLabelBwDims(value)
+          // 复合维度带出全部维度，单维度给一行空维度
+          const dimensions = multi
+            ? fields.map((field) => ({ key: field, value: undefined, split: false }))
+            : [{ key: undefined, value: undefined, split: false }]
+          form.setFieldsValue({
+            [rowKey]: { dimensions },
+          })
+          // 延时同步到 dataSource，避免与表格受控 onChange 冲突导致展示错乱
+          setTimeout(() => {
+            setDataSource((prev) => ({
+              dataSourceRiskLabelBwList: (prev.dataSourceRiskLabelBwList || []).map((item, index) =>
+                index === rowIndex ? { ...item, listNo: value, dimensions } : item
+              ),
+            }))
+          }, 100)
+        },
+      }),
+    },
+    {
+      title: '维度',
+      dataIndex: 'dimensions',
+      width: 600,
+      formItemProps: () => ({
+        rules: [{ validator: validateRiskLabelDimensions }],
+      }),
+      renderFormItem: (_, { record }) => {
+        const { fields = [], multi = false } = state.riskLabelBwDims[record?.listNo] || {}
+        return <RiskLabelDimensionInput dimensions={fields} isMulti={multi} />
+      },
+      render: (_, record) => {
+        const { multi = false } = state.riskLabelBwDims[record?.listNo] || {}
+        return record?.dimensions?.map(({ key, value, split }, index) => (
+          <div key={index}>
+            <Tag>
+              {key} : {value}
+              {!multi && (
+                <>
+                  <Checkbox checked={split} style={{ marginLeft: '5px', marginRight: '5px' }} />
+                  <span>拆</span>
+                </>
+              )}
+            </Tag>
+          </div>
+        ))
+      },
+    },
+    {
+      title: '录入描述',
+      width: 120,
+      dataIndex: 'listHitDetail',
+      valueType: 'textarea',
+      fieldProps: (form, { rowIndex }) => ({
+        style: { display: isRiskLabelBwDelete(rowIndex) ? 'none' : 'block' },
+        disabled: isRiskLabelBwDelete(rowIndex),
+      }),
+      formItemProps: (form, { rowIndex }) => ({
+        rules: isRiskLabelBwDelete(rowIndex)
+          ? [{ required: false }]
+          : [{ required: true, message: '此项为必填项' }],
+      }),
+    },
+    {
+      title: '有效期',
+      dataIndex: 'ttl',
+      width: 140,
+      formItemProps: (form, { rowIndex }) => ({
+        rules: [
+          {
+            validator: async (_, val) => {
+              if (isRiskLabelBwDelete(rowIndex) || val === '-1d' || RISK_LABEL_TTL_REG.test(val || '')) {
+                return Promise.resolve()
+              }
+              return Promise.reject(new Error('请输入正整数有效期'))
+            },
+          },
+        ],
+      }),
+      renderFormItem: (_, { record }) => (record?.operation === 'delete' ? '' : <TimeInput />),
+      render: (_, record) =>
+        record?.operation === 'delete' ? '' : <TimeInput disabled={true} value={record?.ttl} />,
+    },
+    {
+      title: '关联名单id',
+      width: 120,
+      dataIndex: 'relationId',
+      valueType: 'textarea',
+      fieldProps: (form, { rowIndex }) => ({
+        style: { display: isRiskLabelBwDelete(rowIndex) ? 'none' : 'block' },
+      }),
+      render: (_, { relationId, operation }) => (operation === 'delete' ? '' : <div>{relationId}</div>),
+    },
+    {
+      title: '扩展维度',
+      width: 260,
+      dataIndex: 'extData',
+      renderFormItem: (_, { record }) => (record?.operation === 'delete' ? '' : <RiskLabelExtInput />),
+      render: (_, { extData = {}, operation }) =>
+        operation === 'delete'
+          ? ''
+          : RISK_LABEL_BW_EXT_FIELDS.filter(({ key }) => extData?.[key]).map(({ key, label }) => (
+              <div key={key}>
+                <Tag>
+                  {label} : {extData[key]}
+                </Tag>
+              </div>
+            )),
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 100,
+      fixed: 'right',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            setDataSource({
+              dataSourceRiskLabelBwList: dataSourceRiskLabelBwList.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  // 推送标签平台名单库 --end
   // IVR外呼
   const columnsIvr = [
     {
@@ -2656,6 +2851,10 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysRiskLabelWideTable: dataSourceRiskLabelWideTable?.map((item) => item.id),
     })
+    // 推送标签平台名单库
+    setEditableRowKeys({
+      editableKeysRiskLabelBwList: dataSourceRiskLabelBwList?.map((item) => item.id),
+    })
     setEditableRowKeys({
       editableKeysVARIABLE: dataSourceVARIABLE?.map((item) => item.id),
     })
@@ -2704,6 +2903,18 @@ const Index = (props) => {
       label: item.code + '(' + item.name + ')',
       value: item.code,
     }))
+
+    // 标签平台启用的名单库带描述（推送标签平台名单库用），失败不影响其它下拉初始化
+    let riskLabelBwDescList = []
+    try {
+      const { body: allRiskLabelBwDesc } = await getRiskLabelAllBwListNoDesc()
+      riskLabelBwDescList = (allRiskLabelBwDesc || []).map((item) => ({
+        label: item.code + '(' + item.name + ')',
+        value: item.code,
+      }))
+    } catch (e) {
+      riskLabelBwDescList = []
+    }
 
     //所有变量 获取所有实时变量列表
     const { body: allVar } = await getAllVariable()
@@ -2763,6 +2974,7 @@ const Index = (props) => {
       varList,
       wideTableList,
       riskLabelWideTableList,
+      riskLabelBwDescList,
       merchantList,
       attrFeature, // 特征 属性
       dimensionList,
@@ -3176,6 +3388,50 @@ const Index = (props) => {
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysRiskLabelWideTable: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+      {/* 推送标签平台名单库 */}
+      {actionsType.includes('RISK_LABEL_PUSH_BW_LIST') && (
+        <EditableProTable
+          rowKey="id"
+          value={dataSourceRiskLabelBwList}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceRiskLabelBwList: val,
+            })
+          }}
+          headerTitle="推送标签平台名单库"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'RISK_LABEL_PUSH_BW_LIST',
+              operation: 'update',
+              listNo: undefined,
+              dimensions: [{ key: undefined, value: undefined, split: false }],
+              extData: {},
+            }),
+            creatorButtonText: '新增推送标签平台名单库',
+            newRecordType: 'dataSource',
+          }}
+          scroll={{ x: 1200 }}
+          toolBarRender={() => []}
+          columns={columnsRiskLabelBwList}
+          editable={{
+            type: 'multiple',
+            form: formRiskLabelBwList,
+            editableKeys: editableKeys?.editableKeysRiskLabelBwList,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysRiskLabelBwList: val,
               })
             },
             actionRender: (row, config, defaultDom) => {

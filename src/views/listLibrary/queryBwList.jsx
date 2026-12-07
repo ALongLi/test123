@@ -10,6 +10,7 @@ import {
   getLocalField,
   queryBwList,
 } from '@/services/bwlist'
+import { getDimensionsByNo } from '@/services/common'
 import { getEnv } from '@/utils'
 import { useSelector } from 'react-redux'
 import { msgTip, convertObjToQuery } from '@/utils/common'
@@ -50,6 +51,39 @@ function TableList(props) {
     bizLine: { show: false },
     riskLabel: { show: false },
   })
+  // 根据类型 key 解析出维度列表，如 uid&&mobile(用户ID&&手机号) -> ['uid', 'mobile']
+  const getTypeDimensions = (typeKey) => {
+    const labelStr = (state?.localField?.[typeKey] || typeKey || '').replace(/\([^)]*\)/g, '') // 获取当前选中的label英文部门
+    return labelStr ? labelStr.split('&&') : []
+  }
+  // 选中名单库编号后自动带出维度：复合维度/唯一维度直接选中，单维度多个时只保留该名单库的维度供选择
+  const handleListNoChange = async (listNo) => {
+    if (!listNo) {
+      setState({ listNoTypeEnum: undefined })
+      formRef.current?.setFieldsValue({ type: undefined })
+      setLocaleType([])
+      return
+    }
+    const { body, code } = await getDimensionsByNo(listNo)
+    if (code == '-1' || !body) {
+      return
+    }
+    const { multi = false, fields = [] } = body
+    const localField = state.localField || {}
+    const dimensionStrs = (multi ? [fields.join('&&')] : fields).filter(Boolean)
+    // 维度字符串匹配类型下拉的 key，匹配不到直接使用维度字符串
+    const typeKeys = dimensionStrs.map(
+      (dimensionStr) =>
+        Object.keys(localField).find(
+          (key) => key === dimensionStr || localField[key]?.replace(/\([^)]*\)/g, '') === dimensionStr
+        ) || dimensionStr
+    )
+    const listNoTypeEnum = typeKeys.reduce((result, key) => ({ ...result, [key]: localField[key] || key }), {})
+    setState({ listNoTypeEnum })
+    const type = typeKeys.length === 1 ? typeKeys[0] : undefined
+    formRef.current?.setFieldsValue({ type })
+    setLocaleType(type ? getTypeDimensions(type) : [])
+  }
   const queryLCColumns = localeType?.map((item, index) => {
     return {
       title: (
@@ -119,6 +153,7 @@ function TableList(props) {
       // valueEnum: bwListRef.current[corpRef.current]  ,
       fieldProps: {
         showSearch: true,
+        onChange: handleListNoChange,
       },
       dataIndex: 'listNo',
       hideInTable: true,
@@ -128,19 +163,13 @@ function TableList(props) {
       title: '类型',
       width: 120,
       dataIndex: 'type',
-      valueEnum: state.localField,
+      // 选了名单库编号时只展示该名单库的维度
+      valueEnum: state.listNoTypeEnum || state.localField,
       fieldProps: {
         showSearch: true,
         onChange: (val) => {
           console.log('globalData.current', state?.localField?.[val])
-          const labelStr = state?.localField?.[val]?.replace(/\([^)]*\)/g, '') // 获取当前选中的label英文部门
-          console.log('labelStr--', labelStr)
-          if (labelStr.includes('&&')) {
-            setLocaleType(labelStr.split('&&'))
-            // return labelStr.split('&&');
-          } else {
-            setLocaleType([labelStr])
-          }
+          setLocaleType(val ? getTypeDimensions(val) : [])
         },
       },
       sorter: (a, b) => a.type.localeCompare(b.type, 'zh-CN'),
@@ -842,7 +871,8 @@ function TableList(props) {
                   <ManualEntry
                     inputListNo={[]}
                     bwEnumObj={bwEnumObj}
-                    resetDataSource={resetDataSource}
+                    // 录入完成后保留筛选项，按当前条件重新查询
+                    resetDataSource={requestDataSource}
                     key="add"
                   // corps={[corpRef.current]}
                   />
@@ -912,7 +942,8 @@ function TableList(props) {
       />
 
       <Import
-        reload={resetDataSource}
+        // 批量录入完成后同样保留筛选项
+        reload={requestDataSource}
         importVisible={importVisible}
         setImportVisible={setImportVisible}
         inputListNo={state?.inputListNo}
