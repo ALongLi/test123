@@ -395,7 +395,8 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
                       <ProFormDigit
                         name="windowMinutes"
                         placeholder="N"
-                        width="xs"
+                        // 前后两个 addon（N、分钟）约占 83px，xs 的 104px 会把输入区挤到无法点击
+                        width={160}
                         fieldProps={{
                           addonBefore: 'N',
                           addonAfter: '分钟',
