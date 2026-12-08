@@ -208,6 +208,17 @@ export function getInputListNo(corps = 'CTRIP') {
   return request(opts)
 }
 
+// 根据名单库编号获取名单维度，返回 { false: [{ keyType, desc, multi, enType }] }
+export function getBWListKeyType(listNos) {
+  let opts = {
+    url: `rsk-bwlist/bw/getBWListKeyType?listNo=${listNos}`,
+    method: 'POST',
+    showMsg: true,
+    param: { listNos },
+  }
+  return request(opts)
+}
+
 export function getLocalField() {
   let opts = {
     url: 'rsk-bwlist/bw/getLocalField',

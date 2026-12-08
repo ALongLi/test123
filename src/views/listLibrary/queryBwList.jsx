@@ -2,28 +2,26 @@ import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Space, Tag, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
-import { getConfigInfosec } from '@/config'
+import AuthWrapper from '@/components/AuthWrapper'
 import {
   disableBwList,
   getAlreadyConfigScenesNo,
+  getBWListKeyType,
   getInputListNo,
   getLocalField,
   queryBwList,
 } from '@/services/bwlist'
-import { getDimensionsByNo } from '@/services/common'
-import { getEnv } from '@/utils'
-import { useSelector } from 'react-redux'
-import { msgTip, convertObjToQuery } from '@/utils/common'
+import { msgTip } from '@/utils/common'
 import {
   ExclamationCircleFilled,
   MenuUnfoldOutlined,
   QuestionCircleOutlined,
 } from '@ant-design/icons'
 import { useAsyncEffect, useSetState } from 'ahooks'
-import AuthWrapper from '@/components/AuthWrapper'
-import ManualEntry from './ManualEntry'
+import { useSelector } from 'react-redux'
 import Import from './component/Import'
 import LogButton from './LogButton'
+import ManualEntry from './ManualEntry'
 const { confirm } = Modal
 
 function TableList(props) {
@@ -56,35 +54,36 @@ function TableList(props) {
     const labelStr = (state?.localField?.[typeKey] || typeKey || '').replace(/\([^)]*\)/g, '') // 获取当前选中的label英文部门
     return labelStr ? labelStr.split('&&') : []
   }
-  // 选中名单库编号后自动带出维度：复合维度/唯一维度直接选中，单维度多个时只保留该名单库的维度供选择
+  // 选中名单库编号后自动带出名单维度（交互同 safetrip 名单服务），不再手动选择类型
   const handleListNoChange = async (listNo) => {
+    formRef.current?.setFieldsValue({ type: undefined })
+    setLocaleType([])
     if (!listNo) {
-      setState({ listNoTypeEnum: undefined })
-      formRef.current?.setFieldsValue({ type: undefined })
-      setLocaleType([])
+      setState({ listNoKeyTypes: undefined })
       return
     }
-    const { body, code } = await getDimensionsByNo(listNo)
-    if (code == '-1' || !body) {
+    const { body, code } = await getBWListKeyType(listNo)
+    if (code == '-1') {
+      setState({ listNoKeyTypes: [] })
       return
     }
-    const { multi = false, fields = [] } = body
-    const localField = state.localField || {}
-    const dimensionStrs = (multi ? [fields.join('&&')] : fields).filter(Boolean)
-    // 维度字符串匹配类型下拉的 key，匹配不到直接使用维度字符串
-    const typeKeys = dimensionStrs.map(
-      (dimensionStr) =>
-        Object.keys(localField).find(
-          (key) => key === dimensionStr || localField[key]?.replace(/\([^)]*\)/g, '') === dimensionStr
-        ) || dimensionStr
-    )
-    const listNoTypeEnum = typeKeys.reduce((result, key) => ({ ...result, [key]: localField[key] || key }), {})
-    setState({ listNoTypeEnum })
-    const type = typeKeys.length === 1 ? typeKeys[0] : undefined
-    formRef.current?.setFieldsValue({ type })
-    setLocaleType(type ? getTypeDimensions(type) : [])
+    // 返回结构为 { false: [{ keyType, desc }] }，过滤掉 keyType 为空的项
+    const keyTypes = (body?.false || []).filter(({ keyType }) => keyType)
+    setState({ listNoKeyTypes: keyTypes })
   }
-  const queryLCColumns = localeType?.map((item, index) => {
+  // 选了名单库编号：按名单维度展示输入框；否则保持按类型展示
+  const queryLCColumns = state.listNoKeyTypes
+    ? state.listNoKeyTypes.map(({ keyType, desc }) => ({
+        title: (
+          <Tooltip title={keyType} placement="topLeft">
+            {desc || keyType}
+          </Tooltip>
+        ),
+        width: 100,
+        dataIndex: 'params&' + keyType,
+        hideInTable: true,
+      }))
+    : localeType?.map((item, index) => {
     return {
       title: (
         <Tooltip title={item} placement="topLeft">
@@ -155,6 +154,10 @@ function TableList(props) {
         showSearch: true,
         onChange: handleListNoChange,
       },
+      // 同 safetrip：名单库必选，选中后带出名单维度
+      formItemProps: {
+        rules: [{ required: true, message: '此项为必选项' }],
+      },
       dataIndex: 'listNo',
       hideInTable: true,
       sorter: (a, b) => a.bwNo.localeCompare(b.bwNo, 'zh-CN'),
@@ -163,8 +166,9 @@ function TableList(props) {
       title: '类型',
       width: 120,
       dataIndex: 'type',
-      // 选了名单库编号时只展示该名单库的维度
-      valueEnum: state.listNoTypeEnum || state.localField,
+      valueEnum: state.localField,
+      // 同 safetrip：维度由名单库带出，不再提供类型选择
+      hideInSearch: true,
       fieldProps: {
         showSearch: true,
         onChange: (val) => {
@@ -638,6 +642,9 @@ function TableList(props) {
         onChange: (val) => {
           corpRef.current = val
           queryInputListNo(val)
+          // 同 safetrip：切换站点后清空名单库及名单维度
+          formRef.current?.setFieldsValue({ listNo: undefined })
+          handleListNoChange(undefined)
           // TODO 选择站点后，需要重新请求场景编号
           // if (val == 1) {
           //   // 场景查询
@@ -744,7 +751,25 @@ function TableList(props) {
     return result
   }
   const requestDataSource = async () => {
+    // 本地查询必须先选名单库
+    if (searchType == 0) {
+      try {
+        await formRef.current.validateFields(['listNo'])
+      } catch (e) {
+        return
+      }
+    }
     const params = formRef.current.getFieldsValue()
+    // 维度由名单库带出时，类型取已填写的维度，多个用 && 拼接
+    if (state.listNoKeyTypes) {
+      const filledKeyTypes = state.listNoKeyTypes
+        .map(({ keyType }) => keyType)
+        .filter((keyType) => {
+          const val = params['params&' + keyType]
+          return val !== undefined && val !== null && val !== ''
+        })
+      params.type = filledKeyTypes.length > 0 ? filledKeyTypes.join('&&') : undefined
+    }
     console.log('params---', params)
     const outParams = removeParamsPrefix(params)
     const {
