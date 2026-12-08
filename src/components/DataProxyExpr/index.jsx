@@ -13,7 +13,7 @@ import ProForm, {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Button, Divider, Form, Space, Typography } from 'antd'
+import { Button, Divider, Form, Typography } from 'antd'
 import { useCallback, useContext, useMemo } from 'react'
 
 import '@/components/DataProxyExpr/index.scss'
@@ -195,7 +195,7 @@ function ConditionProFormRow({
   const revalidateRowId = useRevalidateConditionRowId()
   return (
     <div className="condition-row">
-      <Space wrap align="start" style={{ alignItems: 'flex-start' }}>
+      <div className="condition-row-fields">
         <ProFormText
           name="id"
           width={100}
@@ -211,12 +211,17 @@ function ConditionProFormRow({
           options={fieldTypeOptions}
           fieldProps={withRevalidateRowId({ className: 'pathType' }, revalidateRowId, readOnly)}
         />
-        <ProFormText
-          name="field_value"
-          placeholder="请输入表达式"
-          width="md"
-          fieldProps={withRevalidateRowId({ className: 'path' }, revalidateRowId, readOnly)}
-        />
+        <div className="condition-field-grow">
+          <ProFormText
+            name="field_value"
+            placeholder="请输入表达式"
+            fieldProps={withRevalidateRowId(
+              { className: 'path', style: { width: '100%' } },
+              revalidateRowId,
+              readOnly
+            )}
+          />
+        </div>
         <ProFormSelect
           name="predicate"
           allowClear={false}
@@ -249,20 +254,21 @@ function ConditionProFormRow({
             const show = predicate !== 'IS_NULL' && predicate !== 'IS_NOT_NULL'
             if (!show) return null
             return (
-              <ProFormText
-                name="values_value"
-                placeholder="请输入匹配的值"
-                width="md"
-                fieldProps={withRevalidateRowId(
-                  { className: 'expectValue' },
-                  revalidateRowId,
-                  readOnly
-                )}
-              />
+              <div className="condition-field-grow">
+                <ProFormText
+                  name="values_value"
+                  placeholder="请输入匹配的值"
+                  fieldProps={withRevalidateRowId(
+                    { className: 'expectValue', style: { width: '100%' } },
+                    revalidateRowId,
+                    readOnly
+                  )}
+                />
+              </div>
             )
           }}
         </ProFormDependency>
-      </Space>
+      </div>
     </div>
   )
 }

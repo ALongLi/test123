@@ -350,11 +350,12 @@ const LimitConfig = forwardRef(function LimitConfig(
       <ProFormRadio.Group
         name="limitType"
         label="限制类型"
-        options={LIMIT_TYPE_OPTIONS.map((option) => ({
-          ...option,
-          // 未填写单笔金额时仅支持限次
-          disabled: option.value === LIMIT_TYPE_AMOUNT && !amountConfigured,
-        }))}
+        options={LIMIT_TYPE_OPTIONS.filter(
+          (option) =>
+            option.value !== LIMIT_TYPE_AMOUNT ||
+            amountConfigured ||
+            editing?.limitType === LIMIT_TYPE_AMOUNT
+        )}
         rules={[{ required: true, message: '请选择限制类型' }]}
         extra={amountConfigured ? '' : '未配置单笔金额，仅支持限次'}
       />

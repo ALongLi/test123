@@ -56,6 +56,16 @@
     flex-direction: column;
   }
 
+  /* 窄屏下字段竖排，自适应文本框取消最小宽度限制 */
+  .expression-container .condition-row-fields {
+    flex-direction: column;
+  }
+
+  .expression-container .condition-row-fields .condition-field-grow {
+    width: 100%;
+    min-width: 0;
+  }
+
   /* 让标签单独占一行 */
   .expression-container .ant-form-item-label {
     display: block;
@@ -229,4 +239,20 @@
 .expression-container .condition-row .ant-form-item-explain-error {
   position: absolute;
   width: 200px;
+}
+
+.expression-container .condition-row-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.expression-container .condition-row-fields .condition-field-grow {
+  flex: 1 1 0;
+  min-width: 180px;
+}
+
+.expression-container .condition-row-fields .ant-form-item {
+  margin-bottom: 0;
 }

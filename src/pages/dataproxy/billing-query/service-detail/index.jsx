@@ -1,6 +1,7 @@
 /*
  * 计费服务详情：基本信息 + 调用量与计费量看板 + 告警配置 + 限额限次配置。
  */
+import { DownOutlined, RightOutlined } from '@ant-design/icons'
 import { Card, Col, DatePicker, message, Row, Select, Space, Typography } from 'antd'
 import dayjs from 'dayjs'
 import * as echarts from 'echarts'
@@ -131,6 +132,7 @@ function ServiceDetail({ query }) {
   const [statisticsKey, setStatisticsKey] = useState(ALL_STATISTICS_VALUE)
   const [graph, setGraph] = useState({ series: {}, summary: {} })
   const [sampleModal, setSampleModal] = useState({ open: false, samples: [] })
+  const [billingInfoOpen, setBillingInfoOpen] = useState(false)
 
   const baseParams = useMemo(
     () => ({
@@ -149,10 +151,15 @@ function ServiceDetail({ query }) {
   )
 
   const basic = dashboard.basicInfo || {}
-  /** 是否展示计费量与费用，由接口给出：计费配置里有规则配了金额才为 true */
   const billingVisible = Boolean(dashboard.billingVisible)
   const serviceCurrency = basic.currency || null
   const hasRuleToday = Boolean(basic.pricingType)
+
+  const amountConfigured = useMemo(() => {
+    const rules = billingConfig.pricingRules || []
+    if (!rules.length) return billingVisible
+    return rules.some((rule) => rule?.pricing !== PRICING_NONE)
+  }, [billingConfig.pricingRules, billingVisible])
 
   /** 统计项筛选：系统默认「全部」+ 已配置统计项 */
   const statisticsOptions = useMemo(
@@ -167,13 +174,13 @@ function ServiceDetail({ query }) {
   )
 
   const visibleSummaryCards = useMemo(
-    () => SUMMARY_CARDS.filter((card) => billingVisible || !card.needBilling),
-    [billingVisible]
+    () => SUMMARY_CARDS.filter((card) => amountConfigured || !card.needBilling),
+    [amountConfigured]
   )
 
   const invocationSeries = useMemo(
-    () => INVOCATION_SERIES.filter((item) => billingVisible || !item.needBilling),
-    [billingVisible]
+    () => INVOCATION_SERIES.filter((item) => amountConfigured || !item.needBilling),
+    [amountConfigured]
   )
 
   /** 点击数据点抽样：取这一分钟最多 3 个事件 ID */
@@ -302,9 +309,9 @@ function ServiceDetail({ query }) {
     }
   }, [])
 
-  /** 费用趋势图只在 billingVisible 时挂载 */
+  /** 费用趋势图只在有规则配了金额时挂载 */
   useEffect(() => {
-    if (!billingVisible || !amountChartRef.current) return
+    if (!amountConfigured || !amountChartRef.current) return
     const chart = (amountChartInstanceRef.current = echarts.init(amountChartRef.current))
     chart.on('click', (params) => {
       const [timestamp, value] = params.value || []
@@ -317,7 +324,7 @@ function ServiceDetail({ query }) {
       chart.dispose()
       amountChartInstanceRef.current = null
     }
-  }, [billingVisible])
+  }, [amountConfigured])
 
   useEffect(() => {
     if (!chartInstanceRef.current) return
@@ -396,10 +403,7 @@ function ServiceDetail({ query }) {
 
   const renderBaseInfo = () => (
     <Card title="基本信息" variant="borderless">
-      {/*
-       * 字段与排版对齐原型：同一个 3 列网格铺满，计费规则跨 2 列。
-       * 币种、单笔金额/当前阶梯按 PRD 只在配了金额时展示。
-       */}
+      {/* 身份字段常显，排版对齐原型的 3 列网格 */}
       <ProDescriptions
         labelStyle={{ width: '120px', justifyContent: 'flex-end' }}
         column={3}
@@ -410,19 +414,6 @@ function ServiceDetail({ query }) {
           productCode: productCode || '-',
           serviceId: serviceId || '-',
           thirdPartyProductMark: thirdPartyProductMark || '-',
-          currency: serviceCurrency,
-          amount: amountText(),
-          rules:
-            (billingConfig.pricingRules || [])
-              .map((rule) => describeRule(rule, rule.currency || serviceCurrency))
-              .join('；') || '-',
-          ruleStatus: `${(billingConfig.pricingRules || []).length} 条规则 · 按日期生效`,
-          ruleRange: (billingConfig.pricingRules || []).map(describeRuleRange).join('；') || '-',
-          scope: describeScope(billingConfig.billingScope),
-          statistics: [
-            `${ALL_STATISTICS_LABEL}（系统）`,
-            ...(billingConfig.statisticsItems || []).map((item) => item.name),
-          ].join('；'),
         }}
         columns={[
           { title: '三方数据源名称', dataIndex: 'thirdPartyDataSourceName', copyable: true },
@@ -431,28 +422,59 @@ function ServiceDetail({ query }) {
           { title: '产品码', dataIndex: 'productCode' },
           { title: '风控服务名称', dataIndex: 'serviceId' },
           { title: '三方产品标识', dataIndex: 'thirdPartyProductMark' },
-          ...(billingVisible
-            ? [
-                {
-                  title: '计费币种',
-                  dataIndex: 'currency',
-                  render: (_, entity) => (
-                    <span className="billing-currency-tag">{currencyLabel(entity.currency)}</span>
-                  ),
-                },
-                {
-                  title: basic.pricingType === PRICING_TIERED ? '当前阶梯' : '单笔金额',
-                  dataIndex: 'amount',
-                },
-              ]
-            : []),
-          { title: '计费规则', dataIndex: 'rules', span: 2 },
-          { title: '规则状态', dataIndex: 'ruleStatus' },
-          { title: '计费条件', dataIndex: 'scope' },
-          { title: '规则生效区间', dataIndex: 'ruleRange' },
-          { title: '计费统计项', dataIndex: 'statistics' },
         ]}
       />
+
+      {/* 计费信息可折叠；币种与单笔金额只在有规则配了金额时展示 */}
+      <div className="billing-info-toggle" onClick={() => setBillingInfoOpen((open) => !open)}>
+        {billingInfoOpen ? <DownOutlined /> : <RightOutlined />}
+        <span className="billing-info-toggle-text">计费信息</span>
+      </div>
+      {billingInfoOpen && (
+        <ProDescriptions
+          labelStyle={{ width: '120px', justifyContent: 'flex-end' }}
+          column={3}
+          dataSource={{
+            currency: serviceCurrency,
+            amount: amountText(),
+            rules:
+              (billingConfig.pricingRules || [])
+                .map((rule) => describeRule(rule, rule.currency || serviceCurrency))
+                .join('；') || '-',
+            ruleStatus: `${(billingConfig.pricingRules || []).length} 条规则 · 按日期生效`,
+            ruleRange: (billingConfig.pricingRules || []).map(describeRuleRange).join('；') || '-',
+            scope: describeScope(billingConfig.billingScope),
+            statistics: [
+              `${ALL_STATISTICS_LABEL}（系统）`,
+              ...(billingConfig.statisticsItems || []).map((item) => item.name),
+            ].join('；'),
+          }}
+          columns={[
+            ...(amountConfigured
+              ? [
+                  {
+                    title: '计费币种',
+                    dataIndex: 'currency',
+                    render: (_, entity) => (
+                      <span className="billing-currency-tag">
+                        {currencyLabel(entity.currency)}
+                      </span>
+                    ),
+                  },
+                  {
+                    title: basic.pricingType === PRICING_TIERED ? '当前阶梯' : '单笔金额',
+                    dataIndex: 'amount',
+                  },
+                ]
+              : []),
+            { title: '计费规则', dataIndex: 'rules', span: 2 },
+            { title: '规则状态', dataIndex: 'ruleStatus' },
+            { title: '计费条件', dataIndex: 'scope' },
+            { title: '规则生效区间', dataIndex: 'ruleRange' },
+            { title: '计费统计项', dataIndex: 'statistics' },
+          ]}
+        />
+      )}
     </Card>
   )
 
@@ -503,8 +525,7 @@ function ServiceDetail({ query }) {
           ))}
         </Row>
 
-        {/* 费用趋势，仅 billingVisible 时展示 */}
-        {billingVisible && (
+        {amountConfigured && (
           <Card size="small" title={`费用趋势${serviceCurrency ? ` · ${serviceCurrency}` : ''}`}>
             <div ref={amountChartRef} className="w-full h-[280px]" />
             <Typography.Text type="secondary">
@@ -531,7 +552,7 @@ function ServiceDetail({ query }) {
       <ConfigTabs
         baseParams={baseParams}
         statisticsOptions={statisticsOptions}
-        amountConfigured={billingVisible}
+        amountConfigured={amountConfigured}
         currency={serviceCurrency}
       />
       <EventSampleModal

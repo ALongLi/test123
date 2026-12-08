@@ -26,6 +26,25 @@
   }
 }
 
+/* 基本信息里「计费信息」的折叠开关 */
+.billing-info-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 16px;
+  color: #1677ff;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    color: #4096ff;
+  }
+
+  .billing-info-toggle-text {
+    font-weight: 500;
+  }
+}
+
 /* 基本信息里的计费币种，取值与原型一致 */
 .billing-currency-tag {
   display: inline-block;

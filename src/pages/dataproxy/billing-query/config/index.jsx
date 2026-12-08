@@ -315,14 +315,21 @@ export function BillingConfig({ goto, query, readOnly = false }) {
             />
           </Col>
           <Col span={24}>
-            <ProForm.Item label="计费币种">
-              <Select
-                disabled
-                value={serviceCurrency || undefined}
-                options={CURRENCY_OPTIONS}
-                placeholder="请先在上方选择计费币种"
-              />
-            </ProForm.Item>
+            <ProFormDependency name={['pricing']}>
+              {({ pricing }) => {
+                if (pricing === PRICING_NONE) return null
+                return (
+                  <ProForm.Item label="计费币种">
+                    <Select
+                      disabled
+                      value={serviceCurrency || undefined}
+                      options={CURRENCY_OPTIONS}
+                      placeholder="请先在上方选择计费币种"
+                    />
+                  </ProForm.Item>
+                )
+              }}
+            </ProFormDependency>
           </Col>
           <Col span={24}>
             <ProFormSelect
@@ -371,7 +378,7 @@ export function BillingConfig({ goto, query, readOnly = false }) {
                 return (
                   <ProForm.Item label=" " colon={false}>
                     <span style={{ color: '#8c8c8c' }}>
-                      不配置金额：本规则仍统计调用与计费量，不产生费用；币种不参与一致性检查。
+                      不配置金额：本规则仍统计调用与计费量，不产生费用，不涉及币种。
                     </span>
                   </ProForm.Item>
                 )
