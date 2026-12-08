@@ -66,7 +66,11 @@ export const SUMMARY_CARDS = [
   },
 ]
 
-/** 调用趋势的两条曲线；计费量在 billingVisible=false 时不展示 */
+/**
+ * 调用趋势的曲线，两者互补只显示一条：
+ * 配了金额时只画计费量（总调用量已有上方卡片，图里不再重复）；
+ * 全部「暂不配置金额」时没有计费量，退回画总调用量，避免图表空白。
+ */
 export const INVOCATION_SERIES = [
   { name: '总调用量', seriesName: SERIES_TOTAL },
   { name: '计费量', seriesName: SERIES_BILLABLE, needBilling: true },

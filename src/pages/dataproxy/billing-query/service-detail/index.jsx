@@ -178,8 +178,12 @@ function ServiceDetail({ query }) {
     [amountConfigured]
   )
 
+  /** 配了金额只画计费量；没配金额时退回总调用量，图表不会空 */
   const invocationSeries = useMemo(
-    () => INVOCATION_SERIES.filter((item) => amountConfigured || !item.needBilling),
+    () =>
+      INVOCATION_SERIES.filter((item) =>
+        amountConfigured ? item.needBilling : !item.needBilling
+      ),
     [amountConfigured]
   )
 
@@ -534,7 +538,7 @@ function ServiceDetail({ query }) {
           </Card>
         )}
 
-        {/* 调用趋势：总调用量与计费量 */}
+        {/* 调用趋势：配了金额画计费量，否则画总调用量 */}
         <Card size="small" title="调用趋势 · 次">
           <div ref={chartRef} className="w-full h-[280px]" />
           <Typography.Text type="secondary">

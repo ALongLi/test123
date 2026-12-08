@@ -194,6 +194,12 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
     return true
   }
 
+  const labelOfAccount = (account) =>
+    allUser.find((item) => item.value === account)?.label || account
+
+  const labelOfGroup = (groupId) =>
+    fsGroupOptions.find((item) => item.value === groupId)?.label || groupId
+
   const renderCard = (record) => {
     const isDefault = isDefaultAlert(record)
     // billingItemId 为空或为总计费项都视作「全部」
@@ -201,8 +207,12 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
       ? ALL_STATISTICS_LABEL
       : statisticsOptions.find((item) => item.value === record.billingItemId)?.label ||
         record.billingItemId
+    // 群显示群名而不是 oc_ 开头的群 ID；取不到对应项时退回原值
     const receivers =
-      [...(record.accounts || []), ...(record.chatGroups || [])].join('、') || '-'
+      [
+        ...(record.accounts || []).map(labelOfAccount),
+        ...(record.chatGroups || []).map(labelOfGroup),
+      ].join('、') || '-'
 
     return (
       <Col key={record.alertId} xs={24} xl={12}>
