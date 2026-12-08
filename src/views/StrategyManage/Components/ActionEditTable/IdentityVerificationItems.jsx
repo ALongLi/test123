@@ -7,12 +7,14 @@ const VERIFICATION_OPTIONS = [
   { label: '手机', value: 'mobile' },
   { label: '邮箱', value: 'email' },
   { label: '人脸', value: 'face' },
+  { label: 'Passkey', value: 'passkey' },
 ]
 
 const VERIFICATION_LABEL_MAP = {
   mobile: '手机',
   email: '邮箱',
   face: '人脸',
+  passkey: 'Passkey',
 }
 
 const attrFeatureRequired = (message) => ({
@@ -98,6 +100,18 @@ const VerificationItemRow = ({ name, recordKey, attrFeature, form, onRemove, sho
         </Form.Item>
       )}
 
+      {verificationType === 'passkey' && (
+        <Form.Item
+          name={[name, 'credentialId']}
+          label="Passkey 凭证 ID"
+          required
+          rules={[attrFeatureRequired('请选择 Passkey 凭证 ID')]}
+          style={{ marginBottom: 0 }}
+        >
+          <AttrFeatureSelect attrFeature={attrFeature} />
+        </Form.Item>
+      )}
+
       {verificationType === 'mobile' && (
         <>
           <Form.Item
@@ -173,6 +187,9 @@ const IdentityVerificationItems = ({ recordKey, attrFeature, disabled, value, fo
                 <div>用户手机号：{item.userMobile?.columnValue || '-'}</div>
                 <div>手机号国家码：{item.countryCode?.columnValue || '-'}</div>
               </>
+            )}
+            {item.verificationType === 'passkey' && (
+              <div>Passkey 凭证 ID：{item.credentialId?.columnValue || '-'}</div>
             )}
           </div>
         ))}
