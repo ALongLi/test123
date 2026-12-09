@@ -114,27 +114,34 @@ function useResolveExprPaths(exprName, conditionsFieldName) {
   const ctx = useContext(FormListContext)
   const listName = ctx?.listName
   return useMemo(() => {
+    // exprName / conditionsName 可能是 'expr'，也可能是 ['scope','expr']，统一摊平成 namePath
+    const exprSegments = Array.isArray(exprName) ? exprName : [exprName]
+    const conditionSegments = Array.isArray(conditionsFieldName)
+      ? conditionsFieldName
+      : [conditionsFieldName]
+
     if (!Array.isArray(listName) || listName.length === 0) {
       return {
         exprPath: exprName,
         conditionsPath: conditionsFieldName,
       }
     }
-    const n = listName.length
-    const last = listName[n - 1]
-    const secondLast = listName[n - 2]
+
+    /**
+     * 在某个条件行内时，listName 形如 [...父路径, ...conditions 路径, 行号]，
+     * 去掉尾部的「conditions 路径 + 行号」才是父级。
+     */
+    const tailLength = conditionSegments.length + 1
+    const tail = listName.slice(-tailLength, -1)
     const insideConditionRow =
-      secondLast === conditionsFieldName && (typeof last === 'number' || typeof last === 'string')
-    if (insideConditionRow) {
-      const parentPath = listName.slice(0, -2)
-      return {
-        exprPath: [...parentPath, exprName],
-        conditionsPath: [...parentPath, conditionsFieldName],
-      }
-    }
+      listName.length >= tailLength &&
+      tail.length === conditionSegments.length &&
+      tail.every((seg, i) => seg === conditionSegments[i])
+
+    const parentPath = insideConditionRow ? listName.slice(0, -tailLength) : listName
     return {
-      exprPath: [...listName, exprName],
-      conditionsPath: [...listName, conditionsFieldName],
+      exprPath: [...parentPath, ...exprSegments],
+      conditionsPath: [...parentPath, ...conditionSegments],
     }
   }, [listName, exprName, conditionsFieldName])
 }
