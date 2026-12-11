@@ -96,14 +96,6 @@ function Index() {
       hideInSearch: true,
       render: (_, record) => [
         <a
-          id="btnDetail"
-          key="btnDetail"
-          href={`/dataproxy/bill/detail?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
-          target="_blank"
-          rel="noreferrer">
-          查看
-        </a>,
-        <a
           id="btnServiceDetail"
           key="btnServiceDetail"
           href={`/dataproxy/bill/service-detail?${new URLSearchParams({
