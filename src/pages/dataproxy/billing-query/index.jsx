@@ -43,27 +43,6 @@ function Index() {
       hideInSearch: true,
     },
     {
-      title: '总费用',
-      dataIndex: 'billingAmount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
-      title: '单价',
-      dataIndex: 'unitPrice',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
-      title: '计费量',
-      dataIndex: 'billingCount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
       title: '三方产品标识',
       dataIndex: 'thirdPartyProductMark',
       hideInSearch: true,
@@ -71,20 +50,6 @@ function Index() {
     {
       title: '风控服务名称',
       dataIndex: 'serviceId',
-    },
-    {
-      title: '服务外查成功量',
-      dataIndex: 'externalSuccessCount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
-      title: '服务外查失败量',
-      dataIndex: 'externalFailedCount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
     },
     {
       title: '操作',
