@@ -760,16 +760,6 @@ function TableList(props) {
       }
     }
     const params = formRef.current.getFieldsValue()
-    // 维度由名单库带出时，类型取已填写的维度，多个用 && 拼接
-    if (state.listNoKeyTypes) {
-      const filledKeyTypes = state.listNoKeyTypes
-        .map(({ keyType }) => keyType)
-        .filter((keyType) => {
-          const val = params['params&' + keyType]
-          return val !== undefined && val !== null && val !== ''
-        })
-      params.type = filledKeyTypes.length > 0 ? filledKeyTypes.join('&&') : undefined
-    }
     console.log('params---', params)
     const outParams = removeParamsPrefix(params)
     const {
