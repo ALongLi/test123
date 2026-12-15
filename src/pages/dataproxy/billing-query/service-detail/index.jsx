@@ -32,6 +32,7 @@ import {
 import {
   COUNT_PERIOD_OPTIONS,
   CURRENCY_OPTIONS,
+  MAX_UNIT_PRICE_DECIMALS,
   PRICING_FIXED,
   PRICING_NONE,
   PRICING_TIERED,
@@ -48,7 +49,7 @@ const currencyLabel = (currency) =>
 const periodLabel = (value) =>
   COUNT_PERIOD_OPTIONS.find((item) => item.value === value)?.label || value || '-'
 
-/** 费用保留两位小数，计数按千分位 */
+/** 顶部卡片：费用保留两位小数，计数按千分位 */
 const formatNumber = (value) => {
   if (value == null) return '-'
   const num = Number(value)
@@ -56,6 +57,18 @@ const formatNumber = (value) => {
   return Number.isInteger(num)
     ? num.toLocaleString('zh-CN')
     : num.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+/**
+ * 费用曲线上的点与 tooltip：按原值展示，最多 6 位小数。
+ * 单价可以配到 6 位小数（如 0.00133），固定两位会把这类费用显示成 0.00。
+ */
+const formatFee = (value) => {
+  if (value == null || value === '') return '-'
+  const num = Number(value)
+  if (!Number.isFinite(num)) return '-'
+  // 去掉 toFixed 补出来的末尾 0
+  return String(Number(num.toFixed(MAX_UNIT_PRICE_DECIMALS)))
 }
 
 /** 计费规则摘要：固定金额给单价，阶梯给各档区间与单价；入参是计费配置的表单结构 */
@@ -361,11 +374,12 @@ function ServiceDetail({ query }) {
     const name = `总费用${serviceCurrency ? `（${serviceCurrency}）` : ''}`
     amountChartInstanceRef.current.setOption(
       {
-        tooltip: { trigger: 'axis' },
+        // 单价可能有 6 位小数，费用按原值展示，不固定两位
+        tooltip: { trigger: 'axis', valueFormatter: formatFee },
         legend: { data: [name], bottom: 0, textStyle: { fontSize: 12 } },
         grid: { left: '3%', right: '4%', bottom: 40, top: 24, containLabel: true },
         xAxis: { type: 'time' },
-        yAxis: { type: 'value', axisLabel: { fontSize: 12 } },
+        yAxis: { type: 'value', axisLabel: { fontSize: 12, formatter: formatFee } },
         series: [
           {
             name,

@@ -39,7 +39,8 @@ import {
   checkStatisticsItems,
   COUNT_PERIOD_OPTIONS,
   CURRENCY_OPTIONS,
-  isValidAmount,
+  isValidUnitPrice,
+  MAX_UNIT_PRICE_DECIMALS,
   MAX_PRICING_RULES,
   MAX_STATISTICS_ITEMS,
   MAX_STATISTICS_NAME_LENGTH,
@@ -348,14 +349,16 @@ export function BillingConfig({ goto, query, readOnly = false }) {
                   <ProFormText
                     name="fixedPrice"
                     label="单笔金额"
-                    placeholder="必填，大于 0，最多两位小数"
+                    placeholder={`必填，大于 0，最多 ${MAX_UNIT_PRICE_DECIMALS} 位小数`}
                     rules={[
                       { required: true, message: '请输入单笔金额' },
                       {
                         validator: (_, value) =>
-                          value == null || String(value).trim() === '' || isValidAmount(value)
+                          value == null || String(value).trim() === '' || isValidUnitPrice(value)
                             ? Promise.resolve()
-                            : Promise.reject(new Error('金额须大于 0，最多两位小数')),
+                            : Promise.reject(
+                                new Error(`金额须大于 0，最多 ${MAX_UNIT_PRICE_DECIMALS} 位小数`)
+                              ),
                       },
                     ]}
                   />
@@ -501,9 +504,11 @@ export function BillingConfig({ goto, query, readOnly = false }) {
             { required: true, message: '请输入单价' },
             {
               validator: (_, value) =>
-                value == null || String(value).trim() === '' || isValidAmount(value)
+                value == null || String(value).trim() === '' || isValidUnitPrice(value)
                   ? Promise.resolve()
-                  : Promise.reject(new Error('单价须大于 0，最多两位小数')),
+                  : Promise.reject(
+                      new Error(`单价须大于 0，最多 ${MAX_UNIT_PRICE_DECIMALS} 位小数`)
+                    ),
             },
           ]}
         />

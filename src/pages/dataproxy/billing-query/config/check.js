@@ -42,11 +42,23 @@ export const MAX_STATISTICS_NAME_LENGTH = 100
 /** 系统默认统计项，由系统提供，不允许自定义同名 */
 export const RESERVED_STATISTICS_NAME = '全部'
 
-/** 金额：大于 0，最多两位小数 */
+/** 金额上限等普通金额：大于 0，最多两位小数 */
 export const isValidAmount = (value) => {
   if (value === null || value === undefined) return false
   const text = String(value).trim()
   if (!/^\d+(\.\d{1,2})?$/.test(text)) return false
+  const num = Number(text)
+  return Number.isFinite(num) && num > 0
+}
+
+/** 单价小数位上限：三方按量计费的单价可能很小，如 0.00133 */
+export const MAX_UNIT_PRICE_DECIMALS = 6
+
+/** 单价（固定单笔、阶梯单价）：大于 0，最多 6 位小数 */
+export const isValidUnitPrice = (value) => {
+  if (value === null || value === undefined) return false
+  const text = String(value).trim()
+  if (!new RegExp(`^\\d+(\\.\\d{1,${MAX_UNIT_PRICE_DECIMALS}})?$`).test(text)) return false
   const num = Number(text)
   return Number.isFinite(num) && num > 0
 }
@@ -95,8 +107,8 @@ export const checkTiers = (tiers) => {
     if (!noUpperLimit && !isNonNegativeInteger(tier.end)) {
       return `${prefix}结束次数须为非负整数或留空`
     }
-    if (!isValidAmount(tier.price)) {
-      return `${prefix}单价须大于 0，最多两位小数`
+    if (!isValidUnitPrice(tier.price)) {
+      return `${prefix}单价须大于 0，最多 ${MAX_UNIT_PRICE_DECIMALS} 位小数`
     }
 
     const start = Number(tier.start)
@@ -140,8 +152,8 @@ export const checkOneRule = (rule, index) => {
     return `${prefix}请选择计费周期`
   }
 
-  if (pricing === PRICING_FIXED && !isValidAmount(fixedPrice)) {
-    return `${prefix}单笔金额必填，须大于 0，最多两位小数`
+  if (pricing === PRICING_FIXED && !isValidUnitPrice(fixedPrice)) {
+    return `${prefix}单笔金额必填，须大于 0，最多 ${MAX_UNIT_PRICE_DECIMALS} 位小数`
   }
   if (pricing === PRICING_TIERED) {
     const tierError = checkTiers(tiers)

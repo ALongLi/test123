@@ -114,16 +114,21 @@ const AlertConfig = forwardRef(function AlertConfig({ baseParams, statisticsOpti
       } catch (error) {
         // 保留兜底选项
       }
-      try {
-        const monitorRes = await getMonitorEnum()
-        setAllUser(monitorRes?.body?.allUser || [])
-        const fsRes = await queryFeiShuGroupList()
-        setFsGroupOptions(
-          (fsRes?.body || []).map((group) => ({ value: group.groupId, label: group.groupName }))
-        )
-      } catch (error) {
-        console.error(error)
-      }
+      // 两个来源互不影响：任一失败时另一个仍要加载，否则卡片上只能显示域账号和群 ID
+      const [monitorRes, fsRes] = await Promise.all([
+        getMonitorEnum().catch((error) => {
+          console.error('获取通知人列表失败', error)
+          return null
+        }),
+        queryFeiShuGroupList().catch((error) => {
+          console.error('获取飞书群列表失败', error)
+          return null
+        }),
+      ])
+      setAllUser(monitorRes?.body?.allUser || [])
+      setFsGroupOptions(
+        (fsRes?.body || []).map((group) => ({ value: group.groupId, label: group.groupName }))
+      )
     }
     loadOptions()
   }, [])

@@ -47,6 +47,7 @@ import {
   DEFAULT_LIMIT_LEVEL,
   canRelease,
   formatLimitValue,
+  getLimitStatus,
   getRemaining,
   LIMIT_MODE_DRY_RUN,
   LIMIT_MODE_HELP,
@@ -110,16 +111,21 @@ const LimitConfig = forwardRef(function LimitConfig(
 
   useEffect(() => {
     const loadOptions = async () => {
-      try {
-        const monitorRes = await getMonitorEnum()
-        setAllUser(monitorRes?.body?.allUser || [])
-        const fsRes = await queryFeiShuGroupList()
-        setFsGroupOptions(
-          (fsRes?.body || []).map((group) => ({ value: group.groupId, label: group.groupName }))
-        )
-      } catch (error) {
-        console.error(error)
-      }
+      // 两个来源互不影响：任一失败时另一个仍要加载，否则卡片上只能显示域账号和群 ID
+      const [monitorRes, fsRes] = await Promise.all([
+        getMonitorEnum().catch((error) => {
+          console.error('获取通知人列表失败', error)
+          return null
+        }),
+        queryFeiShuGroupList().catch((error) => {
+          console.error('获取飞书群列表失败', error)
+          return null
+        }),
+      ])
+      setAllUser(monitorRes?.body?.allUser || [])
+      setFsGroupOptions(
+        (fsRes?.body || []).map((group) => ({ value: group.groupId, label: group.groupName }))
+      )
     }
     loadOptions()
   }, [])
@@ -228,8 +234,9 @@ const LimitConfig = forwardRef(function LimitConfig(
     fsGroupOptions.find((item) => item.value === groupId)?.label || groupId
 
   const renderCard = (record) => {
-    const statusMeta = LIMIT_RUN_STATUS_META[record.runStatus] || {
-      text: record.runStatus || '-',
+    const runStatus = getLimitStatus(record)
+    const statusMeta = LIMIT_RUN_STATUS_META[runStatus] || {
+      text: runStatus || '-',
       color: 'default',
     }
     const statLabel = isAllStatItem(record.billingItemId)
@@ -249,7 +256,7 @@ const LimitConfig = forwardRef(function LimitConfig(
         <Card
           size="small"
           className={`billing-detail-card${
-            record.runStatus === LIMIT_RUN_STATUS_INTERCEPTED ? ' billing-detail-card-limited' : ''
+            runStatus === LIMIT_RUN_STATUS_INTERCEPTED ? ' billing-detail-card-limited' : ''
           }`}
           title={`${periodLabel(record.periodType)}${limitTypeLabel(record.limitType)}`}
           extra={<Tag color={statusMeta.color}>{statusMeta.text}</Tag>}>
@@ -437,7 +444,9 @@ const LimitConfig = forwardRef(function LimitConfig(
   )
 
   /** 存在正式执行且已达限的规则时顶部给红色警示 */
-  const hasCapped = configs.some((item) => item.runStatus === LIMIT_RUN_STATUS_INTERCEPTED)
+  const hasCapped = configs.some(
+    (item) => getLimitStatus(item) === LIMIT_RUN_STATUS_INTERCEPTED
+  )
 
   return (
     <div>
