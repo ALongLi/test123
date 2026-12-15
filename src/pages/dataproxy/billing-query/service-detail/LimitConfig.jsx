@@ -47,7 +47,6 @@ import {
   DEFAULT_LIMIT_LEVEL,
   canRelease,
   formatLimitValue,
-  getLimitStatus,
   getRemaining,
   LIMIT_MODE_DRY_RUN,
   LIMIT_MODE_HELP,
@@ -234,7 +233,8 @@ const LimitConfig = forwardRef(function LimitConfig(
     fsGroupOptions.find((item) => item.value === groupId)?.label || groupId
 
   const renderCard = (record) => {
-    const runStatus = getLimitStatus(record)
+    // 状态一律以接口返回的 runStatus 为准，不按「已用 ≥ 上限」推算
+    const { runStatus } = record
     const statusMeta = LIMIT_RUN_STATUS_META[runStatus] || {
       text: runStatus || '-',
       color: 'default',
@@ -444,9 +444,7 @@ const LimitConfig = forwardRef(function LimitConfig(
   )
 
   /** 存在正式执行且已达限的规则时顶部给红色警示 */
-  const hasCapped = configs.some(
-    (item) => getLimitStatus(item) === LIMIT_RUN_STATUS_INTERCEPTED
-  )
+  const hasCapped = configs.some((item) => item.runStatus === LIMIT_RUN_STATUS_INTERCEPTED)
 
   return (
     <div>

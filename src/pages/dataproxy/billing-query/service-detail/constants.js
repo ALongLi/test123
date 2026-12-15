@@ -204,13 +204,7 @@ export const formatLimitValue = (record) => {
 
 /**
  * 本周期剩余量：只认接口返回值，不再用「上限 - 已用量」兜底。
- * 限额按精确金额判定，可能出现已用与上限相等但未达限的情况，前端自己算会和后端不一致。
+ * 达限按精确金额判定，可能出现已用与上限相等但未达限的情况，前端自己算会和后端不一致。
+ * 是否达限、是否拦截同理，一律以接口返回的 runStatus 为准。
  */
-export const getRemaining = (record) =>
-  record?.remaining != null ? record.remaining : null
-
-/**
- * 运行状态：以接口为准，不按「已用 ≥ 上限」推算。
- * 后端正在把字段从 runStatus 改名为 limitStatus，两个都认，便于平滑切换。
- */
-export const getLimitStatus = (record) => record?.limitStatus ?? record?.runStatus ?? null
+export const getRemaining = (record) => (record?.remaining != null ? record.remaining : null)
