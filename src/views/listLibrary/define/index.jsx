@@ -183,6 +183,7 @@ function TableList(props) {
       title: '代理写',
       dataIndex: 'rwProxy',
       hideInSearch: true,
+      hideInTable: tenantDomain.rsk_tenant_id != 'finance',
       valueEnum: {
         0: '关闭',
         1: '开启',
