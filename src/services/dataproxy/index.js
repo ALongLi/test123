@@ -521,3 +521,206 @@ export function getBillingAlertThreshold() {
     urlType: 'dataproxy',
   })
 }
+
+// ---------------- Service Billing Config API ----------------
+// 配置服务：计费配置、告警、限额限次
+const BILLING_URL_TYPE = 'rsk-billing-config'
+
+// 查询服务：看板基本信息、图表、抽样
+const BILLING_QUERY_URL_TYPE = 'rsk-billing-query'
+
+/**
+ * 新增/更新计费服务配置（计费条件 + 多条计费规则 + 计费统计项，覆盖保存）
+ *
+ * 入参要点见 utils.js 的 toBillingConfigPayload：
+ * - currency 在服务级，只要有一条规则配了金额就必填
+ * - billingCondition / statItems[].condition 是「条件 JSON 的字符串」
+ * - 新建时不要传 ruleId / billingItemId，由后端生成
+ */
+export function saveBillingConfig(data) {
+  return post({
+    url: 'billing/config/save',
+    data,
+    urlType: BILLING_URL_TYPE,
+    showMsg: 'msg',
+  })
+}
+
+// 查询服务的计费配置（返回格式与 save 一致）
+export function getBillingConfig(params) {
+  return get({
+    url: 'billing/config',
+    params,
+    urlType: BILLING_URL_TYPE,
+  })
+}
+
+// 查询计费配置历史版本，按版本号倒序
+export function getBillingConfigVersions(params) {
+  return get({
+    url: 'billing/config/versions',
+    params,
+    urlType: BILLING_URL_TYPE,
+  })
+}
+
+// 条件测试：expr 为条件 JSON 字符串，data 为样例数据 JSON 字符串
+export function testBillingCondition(data) {
+  return post({
+    url: 'billing/config/condition/test',
+    data,
+    urlType: BILLING_URL_TYPE,
+  })
+}
+
+// ---------------- Service Billing Alert API ----------------
+// 对齐接口文档《计费服务配置接口》
+
+/**
+ * 查询告警列表：默认模型预警固定排第一，自定义告警按创建时间从早到晚排后面
+ * @param {{ serviceId: string }} params
+ */
+export function getBillingAlertConfigs(params) {
+  return get({
+    url: 'billing/alerts',
+    params,
+    urlType: BILLING_URL_TYPE,
+  })
+}
+
+/**
+ * 新增/更新告警。不带 alertId 为新增，带上为修改。
+ * 修改时要提交完整内容，没传的字段会被清空。
+ * 默认模型预警只有告警等级、通知人、群通知、通知频率、通知时段会生效，其余字段后端忽略。
+ */
+export function saveBillingAlertConfig(data) {
+  return post({
+    url: 'billing/alerts/save',
+    data,
+    urlType: BILLING_URL_TYPE,
+    showMsg: 'msg',
+  })
+}
+
+/**
+ * 删除告警。只能删自定义告警，默认模型预警后端会拒绝。
+ * @param {{ alertId: string }} params
+ */
+export function deleteBillingAlertConfig(params) {
+  return post({
+    url: 'billing/alerts/delete',
+    params,
+    urlType: BILLING_URL_TYPE,
+    showMsg: 'msg',
+  })
+}
+
+// 告警页的 5 组下拉选项：命中指标、触发类型、告警等级、通知频率、通知时段
+export function getBillingAlertOptions() {
+  return get({
+    url: 'billing/alerts/options',
+    urlType: BILLING_URL_TYPE,
+  })
+}
+
+// ---------------- Service Billing Limit API ----------------
+
+/**
+ * 限额限次配置列表：按最后修改时间倒序，含本周期已用量、剩余量与运行状态
+ * @param {{ serviceId: string }} params
+ */
+export function getBillingLimitConfigs(params) {
+  return get({
+    url: 'billing/limits',
+    params,
+    urlType: BILLING_URL_TYPE,
+  })
+}
+
+// 保存单条限额限次配置（有 limitId 为编辑，无则新增）
+export function saveBillingLimitConfig(data) {
+  return post({
+    url: 'billing/limits/save',
+    data,
+    urlType: BILLING_URL_TYPE,
+    showMsg: 'msg',
+  })
+}
+
+/**
+ * 启用/停用单条限额限次配置
+ * @param {{ limitId: string, enabled: boolean }} params
+ */
+export function enableBillingLimitConfig(params) {
+  return post({
+    url: 'billing/limits/enable',
+    params,
+    urlType: BILLING_URL_TYPE,
+    showMsg: 'msg',
+  })
+}
+
+/**
+ * 删除单条限额限次配置，任意状态都可删除，删除后立即生效
+ * @param {{ limitId: string }} params
+ */
+export function deleteBillingLimitConfig(params) {
+  return post({
+    url: 'billing/limits/delete',
+    params,
+    urlType: BILLING_URL_TYPE,
+    showMsg: 'msg',
+  })
+}
+
+/**
+ * 手动解除限制：仅解除当前规则本周期剩余时间，已用量不清零。
+ * 和 enable／delete 不同，这个接口参数走请求体。
+ * @param {{ limitId: string, reason?: string }} data reason 选填，会记到 releaseReason
+ */
+export function releaseBillingLimitConfig(data) {
+  return post({
+    url: 'billing/limits/release',
+    data,
+    urlType: BILLING_URL_TYPE,
+    showMsg: 'msg',
+  })
+}
+
+// ---------------- Service Billing Dashboard API ----------------
+
+/**
+ * 看板基本信息：今天生效的计费规则、本阶梯周期累计计费量与当前档位
+ * @param {{ billingItemId: string }} params 「全部」传 {serviceId}_item_ALL
+ */
+export function getBillingDashboardBasicInfo(params) {
+  return get({
+    url: 'billing/dashboard/basic-info',
+    params,
+    urlType: BILLING_QUERY_URL_TYPE,
+  })
+}
+
+/**
+ * 看板图表：每分钟一个点，返回 total / billable / fee 三条曲线与三个合计
+ * @param {{ id: string, startTime: string, endTime: string }} data 时间格式 yyyy-MM-dd HH:mm，跨度最多 7 天
+ */
+export function queryBillingGraphData(data) {
+  return post({
+    url: 'billing/graph/data',
+    data,
+    urlType: BILLING_QUERY_URL_TYPE,
+  })
+}
+
+/**
+ * 看板抽样：点击数据点时取这一分钟最多 3 个事件 ID
+ * @param {{ id: string, sampleTime: string, seriesName: string }} data sampleTime 格式 yyyy-MM-dd HH:mm:ss
+ */
+export function queryBillingGraphSample(data) {
+  return post({
+    url: 'billing/graph/sample',
+    data,
+    urlType: BILLING_QUERY_URL_TYPE,
+  })
+}

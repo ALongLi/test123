@@ -43,27 +43,6 @@ function Index() {
       hideInSearch: true,
     },
     {
-      title: '总费用',
-      dataIndex: 'billingAmount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
-      title: '单价',
-      dataIndex: 'unitPrice',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
-      title: '计费量',
-      dataIndex: 'billingCount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
       title: '三方产品标识',
       dataIndex: 'thirdPartyProductMark',
       hideInSearch: true,
@@ -73,35 +52,36 @@ function Index() {
       dataIndex: 'serviceId',
     },
     {
-      title: '服务外查成功量',
-      dataIndex: 'externalSuccessCount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
-      title: '服务外查失败量',
-      dataIndex: 'externalFailedCount',
-      hideInSearch: true,
-
-      render: (text) => (text != null ? text : '-'),
-    },
-    {
       title: '操作',
       key: 'option',
-      width: 80,
+      width: 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
       hideInSearch: true,
       render: (_, record) => [
         <a
-          id="btnDetail"
-          key="btnDetail"
-          href={`/dataproxy/bill/detail?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
+          id="btnServiceDetail"
+          key="btnServiceDetail"
+          href={`/dataproxy/bill/service-detail?${new URLSearchParams({
+            ruleNo: record.thirdPartyDataSourceName ?? '',
+            serviceId: record.serviceId ?? '',
+            thirdPartyProductName: record.thirdPartyProductName ?? '',
+            thirdPartyDataSourceDesc: record.thirdPartyDataSourceDesc ?? '',
+            productCode: record.productCode ?? '',
+            thirdPartyProductMark: record.thirdPartyProductMark ?? '',
+          }).toString()}`}
           target="_blank"
           rel="noreferrer">
-          查看
+          计费详情
+        </a>,
+        <a
+          id="btnBillingConfig"
+          key="btnBillingConfig"
+          href={`/dataproxy/bill/config?ruleNo=${record.thirdPartyDataSourceName}&serviceId=${record.serviceId}&thirdPartyProductName=${record.thirdPartyProductName}`}
+          target="_blank"
+          rel="noreferrer">
+          计费配置
         </a>,
       ],
     },
