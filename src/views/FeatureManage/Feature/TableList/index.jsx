@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Alert, Button, Form, Input, message, Modal, Table, Tag, TreeSelect, Typography } from 'antd'
+import { Alert, Button, message, Modal, Table, Tag, TreeSelect, Typography } from 'antd'
 import {
   getFeatureList,
   deleteFeature,
@@ -636,9 +636,6 @@ function TableList(props) {
                   className="mb20"
                 />
 
-                <Form.Item label="执行平台">
-                  <Input value="仿真平台" disabled />
-                </Form.Item>
                 {/* <Form.Item label="任务有效期" style={{ marginBottom: 8 }}>
                   <Input value="15天" disabled />
                 </Form.Item>
