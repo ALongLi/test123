@@ -50,16 +50,10 @@ function TableList(props) {
     riskLabel: { show: false },
   })
   // 根据类型 key 解析出维度列表，如 uid&&mobile(用户ID&&手机号) -> ['uid', 'mobile']
-  const getTypeDimensions = (typeKey) => {
-    const labelStr = (state?.localField?.[typeKey] || typeKey || '').replace(/\([^)]*\)/g, '') // 获取当前选中的label英文部门
-    return labelStr ? labelStr.split('&&') : []
-  }
-  // 选中名单库编号后自动带出名单维度（交互同 safetrip 名单服务），不再手动选择类型
+  // 选中名单库编号后带出全部名单维度，同时展示，可只填一项
   const handleListNoChange = async (listNo) => {
-    formRef.current?.setFieldsValue({ type: undefined })
-    setLocaleType([])
     if (!listNo) {
-      setState({ listNoKeyTypes: undefined })
+      setState({ listNoKeyTypes: [] })
       return
     }
     const { body, code } = await getBWListKeyType(listNo)
@@ -67,41 +61,36 @@ function TableList(props) {
       setState({ listNoKeyTypes: [] })
       return
     }
-    // 返回结构为 { false: [{ keyType, desc }] }，过滤掉 keyType 为空的项
-    const keyTypes = (body?.false || []).filter(({ keyType }) => keyType)
+    // 新版 body 直接是维度数组，过滤掉没有 keyType 或没有数字 type 的项
+    const keyTypes = (Array.isArray(body) ? body : []).filter(
+      ({ keyType, type }) => keyType && type !== undefined && type !== null && type !== ''
+    )
     setState({ listNoKeyTypes: keyTypes })
   }
-  // 选了名单库编号：按名单维度展示输入框；否则保持按类型展示
-  const queryLCColumns = state.listNoKeyTypes
-    ? state.listNoKeyTypes.map(({ keyType, desc }) => ({
-        title: (
-          <Tooltip title={keyType} placement="topLeft">
-            {desc || keyType}
-          </Tooltip>
-        ),
-        width: 100,
-        dataIndex: 'params&' + keyType,
-        hideInTable: true,
-      }))
-    : localeType?.map((item, index) => {
-    return {
+  // 复合维度按 && 拆成多个子字段，单维每个维度一个输入框，全部展示
+  const queryLCColumns = (state.listNoKeyTypes || []).flatMap((item) => {
+    const fields = item.multi
+      ? item.keyType.split('&&').map((key, index) => ({
+          key,
+          title: item.desc?.split('&&')[index] || key,
+          type: item.type,
+        }))
+      : [{ key: item.keyType, title: item.desc || item.keyType, type: item.type }]
+    return fields.map(({ key, title, type }) => ({
       title: (
-        <Tooltip title={item} placement="topLeft">
-          {item.length > 15 ? `${item.substr(0, 14)}...` : item}
+        <Tooltip title={key} placement="topLeft">
+          {title}
         </Tooltip>
       ),
       width: 100,
-      dataIndex: 'params&' + item,
+      dataIndex: 'params&' + key,
       hideInTable: true,
-      // formItemProps: {
-      //   rules: [
-      //     {
-      //       required: true,
-      //       message: '此项为必填项',
-      //     },
-      //   ],
-      // },
-    }
+      // 复合维度的子字段全部必填，单维可只填一项
+      ...(item.multi
+        ? { formItemProps: { rules: [{ required: true, message: '此项为必填项' }] } }
+        : {}),
+      fieldProps: { 'data-type': type },
+    }))
   })
   const querySCColumns = scType?.map((item, index) => {
     return {
@@ -169,13 +158,6 @@ function TableList(props) {
       valueEnum: state.localField,
       // 同 safetrip：维度由名单库带出，不再提供类型选择
       hideInSearch: true,
-      fieldProps: {
-        showSearch: true,
-        onChange: (val) => {
-          console.log('globalData.current', state?.localField?.[val])
-          setLocaleType(val ? getTypeDimensions(val) : [])
-        },
-      },
       sorter: (a, b) => a.type.localeCompare(b.type, 'zh-CN'),
     },
     {
@@ -762,6 +744,23 @@ function TableList(props) {
     const params = formRef.current.getFieldsValue()
     console.log('params---', params)
     const outParams = removeParamsPrefix(params)
+    const cfQueryDto = transformParams(params)
+    // 本地查询：按实际填写的维度确定数字 type，只填一项就用该项的 type
+    if (searchType == 0 && state.listNoKeyTypes?.length) {
+      const filled = state.listNoKeyTypes.filter((item) =>
+        (item.multi ? item.keyType.split('&&') : [item.keyType]).some((key) => {
+          const val = params['params&' + key]
+          return val !== undefined && val !== null && val !== ''
+        })
+      )
+      if (filled.length > 1) {
+        message.warning('一次只能查询一个维度')
+        return
+      }
+      if (filled.length === 1) {
+        cfQueryDto.type = filled[0].type
+      }
+    }
     const {
       body,
       code,
@@ -770,16 +769,8 @@ function TableList(props) {
       ...outParams,
       pageNo: 1,
       pageSize: 1000,
-      cfQueryDto: transformParams(params),
-      // cfQueryDto: {
-      //   ...params,
-      // },
+      cfQueryDto,
       scQueryDto: transformSCParams(params),
-      // scQueryDto: {
-      //   ...params,
-      //   // type: params.dataType ? params.dataType : '',
-      //   // value: params.dataValue ? params.dataValue : '',
-      // },
     })
     // if (code != 0) {
     //   message.error(msg)

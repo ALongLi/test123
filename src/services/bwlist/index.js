@@ -208,13 +208,13 @@ export function getInputListNo(corps = 'CTRIP') {
   return request(opts)
 }
 
-// 根据名单库编号获取名单维度，返回 { false: [{ keyType, desc, multi, enType }] }
-export function getBWListKeyType(listNos) {
+// 根据名单库编号获取名单维度，POST /bw/getBWListKeyType?listNo=名单编号
+// 新版 body 直接是维度数组 [{ keyType, type, desc, multi, enType }]
+export function getBWListKeyType(listNo) {
   let opts = {
-    url: `rsk-bwlist/bw/getBWListKeyType?listNo=${listNos}`,
+    url: `rsk-bwlist/bw/getBWListKeyType?listNo=${listNo}`,
     method: 'POST',
     showMsg: true,
-    param: { listNos },
   }
   return request(opts)
 }
