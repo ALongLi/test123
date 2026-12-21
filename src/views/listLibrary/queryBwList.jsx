@@ -85,11 +85,6 @@ function TableList(props) {
       width: 100,
       dataIndex: 'params&' + key,
       hideInTable: true,
-      // 复合维度的子字段全部必填，单维可只填一项
-      ...(item.multi
-        ? { formItemProps: { rules: [{ required: true, message: '此项为必填项' }] } }
-        : {}),
-      fieldProps: { 'data-type': type },
     }))
   })
   const querySCColumns = scType?.map((item, index) => {
@@ -745,13 +740,24 @@ function TableList(props) {
     console.log('params---', params)
     const outParams = removeParamsPrefix(params)
     const cfQueryDto = transformParams(params)
-    // 本地查询：按实际填写的维度确定数字 type，只填一项就用该项的 type
+    // 本地查询：复合维度要么全填要么全不填；按实际填写的维度确定数字 type
     if (searchType == 0 && state.listNoKeyTypes?.length) {
+      const hasValue = (key) => {
+        const val = params['params&' + key]
+        return val !== undefined && val !== null && val !== ''
+      }
+      const partial = state.listNoKeyTypes.find((item) => {
+        if (!item.multi) return false
+        const keys = item.keyType.split('&&')
+        const filledCount = keys.filter(hasValue).length
+        return filledCount > 0 && filledCount < keys.length
+      })
+      if (partial) {
+        message.warning(`${partial.desc || '复合维度'}需全部填写`)
+        return
+      }
       const filled = state.listNoKeyTypes.filter((item) =>
-        (item.multi ? item.keyType.split('&&') : [item.keyType]).some((key) => {
-          const val = params['params&' + key]
-          return val !== undefined && val !== null && val !== ''
-        })
+        (item.multi ? item.keyType.split('&&') : [item.keyType]).some(hasValue)
       )
       if (filled.length > 1) {
         message.warning('一次只能查询一个维度')
