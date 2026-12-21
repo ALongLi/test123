@@ -16,6 +16,7 @@ export function getEventList(data) {
   return post({
     url: 'events/list',
     data,
+    urlType: 'seagod',
     showMsg: true,
   })
 }
@@ -25,6 +26,7 @@ export function downloadDump(data) {
   return post({
     url: 'events/dump',
     data,
+    urlType: 'seagod',
     showMsg: true,
   })
 }
@@ -50,11 +52,12 @@ export function getCPQuery(epNo) {
 
 //  获取自定义条件
 export function getDynamicCriteria(eventPoint) {
-  return post({
+  return get({
     url: `events/dynamicCriteria`,
     params: {
       eventPoint,
     },
+    urlType: 'seagod',
   })
 }
 
@@ -62,6 +65,7 @@ export function getDynamicCriteria(eventPoint) {
 export function getOperatorsGroupByDataType() {
   return get({
     url: `events/dataTypeOperatorsMapping`,
+    urlType: 'seagod',
   })
 }
 
@@ -69,6 +73,7 @@ export function getOperatorsGroupByDataType() {
 export function getAllOperators() {
   return get({
     url: `events/allOperators`,
+    urlType: 'seagod',
   })
 }
 

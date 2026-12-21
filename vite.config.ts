@@ -250,7 +250,7 @@ export default ({ command, mode }: ConfigEnv): UserConfigExport => {
         'localhost.tenant.qa.nt.ctripcorp.com',
         'test.nse.risk.ctripcorp.com',
         'risk.sgp.ctripcorp.com',
-        'test.tenant.fat78.qa.nt.ctripcorp.com'
+        'test.tenant.fat78.qa.nt.ctripcorp.com',
       ],
       // port: 8080, // 你需要定义的端口号
       // https: true,

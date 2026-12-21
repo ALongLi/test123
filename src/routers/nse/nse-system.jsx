@@ -238,6 +238,19 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
+            path: 'basicconfig/event/polymers-offline4j',
+            label: '聚合查询配置-offline4j',
+            role: ['M00000004'],
+            element: lazyLoad(() => import('@/pages/basicconfig/event-polymers-offline4j')),
+          },
+          {
+            path: 'basicconfig/event/polymers-offline4j/details',
+            label: '聚合查询配置-offline4j详情',
+            role: ['B00000005'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/basicconfig/event-polymers-offline4j/Detail')),
+          },
+          {
             path: 'distributionPolicy/list',
             label: '数据分发策略',
             role: ['M00000003'],

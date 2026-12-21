@@ -1,21 +1,34 @@
 /**
- * 事件分发策略相关相关接口
+ * 事件分发策略相关接口
  */
-import { requestNSE as request, post } from '@/config/request'
+import { requestNSE as request, get, post } from '@/config/request'
 
-//  更新/创建
+// 新增
+export function create(param) {
+  return post({
+    url: 'distribution/create',
+    param,
+    urlType: 'seagod',
+    showMsg: 'notification',
+  })
+}
+
+// 编辑
 export function createOrUpdate(param) {
   return post({
     url: 'distribution/createOrUpdate',
     param,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
+
 //删除
 export function deleteById(param) {
   return post({
     url: `distribution/delete/${param?.id}`,
     param,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -24,14 +37,16 @@ export function handleEnable(param) {
   return post({
     url: 'distribution/enable',
     param,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
 // 详情
 export function getDetail(param) {
-  return post({
-    url: `distribution/find/${param?.id}`,
+  return get({
+    url: `distribution/detail/${param?.id}`,
     param,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }
@@ -40,6 +55,7 @@ export function getList(param) {
   return post({
     url: 'distribution/list',
     param,
+    urlType: 'seagod',
     showMsg: 'notification',
   })
 }

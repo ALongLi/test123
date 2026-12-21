@@ -6,7 +6,7 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-import { Input, Modal, Table } from 'antd'
+import { Input, message, Modal, Table } from 'antd'
 import ModalView from '@/components/Modal'
 import { InfoView } from '@/components/Confirm'
 import { convertExpressionToStr } from '@/utils/expression'
@@ -14,28 +14,39 @@ import { requestNSE as request } from '@/config/request'
 
 const { TextArea } = Input
 
-export const testModalShow = (values) => {
-  let expression = convertExpressionToStr(values)
+export const testModalShow = (values, testFn) => {
   const textAreaRef = React.createRef()
   ModalView.show({
     title: '表达式测试',
     okText: '测试',
     width: '35%',
     content: <TextArea ref={textAreaRef} rows={8} placeholder="请输入JSON格式的测试数据" />,
-    onOk: () => testModalOk(expression, textAreaRef.current.resizableTextArea.textArea.value),
+    onOk: () => testModalOk(values, textAreaRef.current.resizableTextArea.textArea.value, testFn),
   })
 }
 
-const testModalOk = async (expr, data) => {
-  let params = {
+const defaultTest = async (values, data) => {
+  const { body } = await request({
     url: 'expression/complex/test',
     param: {
-      expr,
+      expr: convertExpressionToStr(values),
       data,
     },
     showMsg: true,
+  })
+  return body
+}
+
+const testModalOk = async (values, data, testFn) => {
+  let body
+  try {
+    body = await (testFn ? testFn(values, data) : defaultTest(values, data))
+  } catch (error) {
+    message.error('测试失败')
+    return
   }
-  let { body } = await request(params)
+  if (!body) return
+
   Modal.info({
     // width: 1000,
     icon: null,

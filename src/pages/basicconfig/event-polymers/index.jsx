@@ -113,12 +113,11 @@ function Index(props) {
         formRef={formRef}
         request={async (params) => {
           const relParams = {
-            ...params,
-            pageNo: params.current,
+            processName: params.processName?.trim?.() || undefined,
+            processCode: params.processCode?.trim?.() || undefined,
           }
-          delete relParams.current
 
-          const { body } = await getList(params)
+          const { body } = await getList(relParams)
           // setUrlState(params)
 
           return {

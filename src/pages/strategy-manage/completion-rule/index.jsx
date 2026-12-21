@@ -4,7 +4,7 @@ import CommonStatus from '@/components/CommonStatus'
 import { batchAddRelease } from '@/services/feature-manage'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Tag } from 'antd'
+import { Button, message, Modal, Space } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 
 import AuthWrapper from '@/components/AuthWrapper'
@@ -19,23 +19,12 @@ import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
 import { getAllScenesForCPS } from '@/services/common'
 
-const EXECUTE_PLATFORM_LABEL = {
-  SIMULATION: '仿真平台',
-  NSE: 'nse',
-}
-
-const EXECUTE_PLATFORM_TAG_COLOR = {
-  SIMULATION: 'volcano',
-  NSE: 'geekblue',
-}
-
 function Index(props) {
   const { goto } = props
   // const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
   const [scenes, setScenes] = useState({ list: [], map: {} })
-  const isFinanceTenant = window.tenantAndDomain?.rsk_tenant_id === 'finance'
 
   const actionRef = useRef()
   const formRef = useRef()
@@ -171,22 +160,7 @@ function Index(props) {
     },
   ]
 
-  let columns = baseColumns
-  if (isFinanceTenant) {
-    const executePlatformColumn = {
-      title: '执行平台',
-      dataIndex: 'executePlatform',
-      hideInSearch: true,
-      render: (_, record) => {
-        const val = record.executePlatform
-        if (!val) return '-'
-        const label = EXECUTE_PLATFORM_LABEL[val] || val
-        return <Tag color={EXECUTE_PLATFORM_TAG_COLOR[val]}>{label}</Tag>
-      },
-    }
-    columns = [...baseColumns]
-    columns.splice(1, 0, executePlatformColumn)
-  }
+  const columns = baseColumns
 
   /**
    * 批量添加到待验证清单

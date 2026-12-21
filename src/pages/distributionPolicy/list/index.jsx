@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
 
-import { isTeant, platform, platformEnum, getNewEnumMap } from '@/utils'
+import { isTeant, getNewEnumMap } from '@/utils'
 import AuthWrapper from '@/components/AuthWrapper/index'
 // const open_status = []
 // const close_status = []
@@ -56,95 +56,18 @@ const TableList = () => {
       render: (text, record) => (
         <Space>
           {text}
-          {record.core && <Tag color="#cd201f">核心</Tag>}
         </Space>
       ),
       hideInSearch: true,
       valueEnum: eventPointSelectEnum,
     },
     {
-      title: '存储的字段',
-      dataIndex: 'filedNum',
-      hideInSearch: true,
-      render: (_, record) => (
-        <Space>
-          <Tag style={{ width: 50, textAlign: 'center' }} color={'#096dd9'}>
-            {record?.filedNum}
-          </Tag>
-          <Tag style={{ width: 50, textAlign: 'center' }} color={'#ff4d4f'}>
-            {record?.indexedFieldNum}
-          </Tag>
-        </Space>
-      ),
-    },
-    {
       title: '启用状态',
-      dataIndex: 'enabled',
+      dataIndex: 'enable',
       render: (_, record) => {
-        return record?.enabled ? <Tag color={'green'}>启用</Tag> : <Tag color={'magenta'}>禁用</Tag>
+        return record?.enable ? <Tag color={'green'}>启用</Tag> : <Tag color={'magenta'}>禁用</Tag>
       },
       hideInSearch: true,
-    },
-    {
-      title: '存储周期',
-      dataIndex: 'storageDays',
-      render: (_, record) => {
-        return `${record?.storageDays}天`
-      },
-      hideInSearch: true,
-      hideInTable: platform != platformEnum.NSE,
-    },
-    {
-      title: '核心',
-      dataIndex: 'core',
-      fieldProps: {
-        allowClear: true,
-      },
-      hideInTable: true,
-      hideInSearch: !isTeant,
-      valueEnum: {
-        true: { text: '是' },
-        false: { text: '否 ' },
-      },
-    },
-    {
-      title: '混合扫描',
-      dataIndex: 'mixScan',
-      fieldProps: {
-        allowClear: true,
-      },
-      hideInSearch: true,
-      hideInTable: !isTeant,
-      valueEnum: {
-        true: { text: '是' },
-        false: { text: '否 ' },
-      },
-      render: (_, record) => (
-        <Space>
-          {record?.mixScan ? <Tag color={'green'}>是</Tag> : <Tag color={'magenta'}>否</Tag>}
-        </Space>
-      ),
-    },
-    {
-      title: '索引类型',
-      dataIndex: 'indexType',
-      fieldProps: {
-        allowClear: true,
-      },
-      hideInTable: !isTeant,
-      hideInSearch: !isTeant,
-      valueEnum: {
-        1: { text: '按月分区' },
-        2: { text: '滚动索引' },
-        3: { text: '混合索引' },
-      },
-      render: (_, record) => (
-        <Space>
-          {record?.indexType === '按月分区' ? <Tag color={'#3a87ad'}>按月分区</Tag> : null}
-          {record?.indexType === '滚动索引' ? <Tag color={'#468847'}>滚动索引</Tag> : null}
-          {record?.indexType === '混合索引' ? <Tag color={'#d151d3'}>混合索引</Tag> : null}
-        </Space>
-      ),
     },
   ]
   initColumns.push(
@@ -262,9 +185,9 @@ const TableList = () => {
         }}
         tableAlertRender={({ onCleanSelected }) => {
           const open_num = selectedRows.reduce((pre, item) =>
-            (item?.enabled ? pre + 1 : pre), 0)
+            (item?.enable ? pre + 1 : pre), 0)
           const close_num = selectedRows.reduce((pre, item) =>
-            (!item?.enabled ? pre + 1 : pre), 0)
+            (!item?.enable ? pre + 1 : pre), 0)
           return (
             <div style={{ display: 'flex' }}>
               <Space size={24} style={{ flex: 1 }}>
@@ -283,7 +206,7 @@ const TableList = () => {
                     onClick={async () => {
                       let arr = []
                       selectedRows.forEach((item) => {
-                        if (!item?.enabled) {
+                        if (!item?.enable) {
                           arr.push(item.id)
                         }
                       })
@@ -298,7 +221,7 @@ const TableList = () => {
                     onClick={async () => {
                       let arr = []
                       selectedRows.forEach((item) => {
-                        if (item?.enabled) {
+                        if (item?.enable) {
                           arr.push(item.id)
                         }
                       })
