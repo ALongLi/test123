@@ -34,6 +34,7 @@ import {
   dataOfflineType,
 } from '@/config/bypass'
 import { getPublishUrl } from '@/utils/publish'
+import { extractFeishuUrl, parseFeishuLink, FEISHU_LINK_ERROR_TEXT } from '@/utils/feishuLink'
 import { filterRuleGroup } from '@/model/common'
 import { detail, shoppingCartColumns } from '@/model/shoppingCart/table'
 import { isCanOption } from '@/utils/member'
@@ -74,6 +75,8 @@ class Index extends MyBasePage {
   isCanFetch = true //防抖功能用
   state = {
     reportFile: {},
+    reportMode: 'file',
+    reportLink: '',
     tenantList: [],
     selectedBypPass: '3',
     canSkipCurrentBypass: true,
@@ -257,6 +260,7 @@ class Index extends MyBasePage {
       reportList = fileId?.map((fileId, index) => ({
         fileId,
         fileName: reportFile[index].name,
+        type: 'FILE',
       }))
       addModel.reportFiles = reportList
       // addModel.reportFileId = fileId
@@ -269,8 +273,15 @@ class Index extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } =
-      this.state
+    const {
+      selectedBypPass,
+      selectedBypDataSource,
+      reportFile,
+      reportMode,
+      reportLink,
+      offlineBypass,
+      selectedTenantIds,
+    } = this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
@@ -301,6 +312,15 @@ class Index extends MyBasePage {
     if (releaseVerifyRemark && releaseVerifyRemark.length < 10) {
       errTitle.push(<div>旁路验证任务小结不能小于10位</div>)
     }
+    if (selectedBypPass == '5' && isCanOption(this.props.roles, ['B00000078', 'FP31954'])) {
+      // 是否填写由后端校验，前端只校验已填写链接的格式；老引擎不支持飞书链接
+      if (publishType != '1' && reportMode === 'link' && reportLink.trim()) {
+        const parsedLink = parseFeishuLink(reportLink)
+        if (!parsedLink.valid) {
+          errTitle.push(<div>{FEISHU_LINK_ERROR_TEXT[parsedLink.errorType]}</div>)
+        }
+      }
+    }
     if (errTitle.length > 0) {
       WarningView({
         title: '警告:缺少必填项',
@@ -328,7 +348,15 @@ class Index extends MyBasePage {
       addModel['time'] = time //离线验证可选,刘鑫需求
       addModel['offlineBypass'] = true
     }
-    if (Object.keys(reportFile).length > 0) {
+    if (publishType != '1' && reportMode === 'link') {
+      // FEISHU_DOC 类型只有链接，fileId / fileName 不传
+      addModel.reportFiles = [
+        {
+          type: 'FEISHU_DOC',
+          url: reportLink.trim(),
+        },
+      ]
+    } else if (Object.keys(reportFile).length > 0) {
       let success = await this.addFileId(reportFile, addModel)
       if (!success) {
         InfoView('文件上传失败，请重试', 'error')
@@ -445,6 +473,8 @@ class Index extends MyBasePage {
         cartQuery,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
+        reportMode: 'file',
+        reportLink: '',
       })
     } else {
       const { shoppingCart, totalCount } = await this.cartQuery(
@@ -459,6 +489,8 @@ class Index extends MyBasePage {
         cartQuery: shoppingCart,
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
+        reportMode: 'file',
+        reportLink: '',
         totalCount,
         current: 1, //关闭后重新请求，页码更新
       })
@@ -981,6 +1013,61 @@ class Index extends MyBasePage {
   onUpload = (file, fileList) => {
     this.setState({ reportFile: fileList })
   }
+  /** 本地文件 / 飞书链接互斥切换，已有内容时先确认再清空 */
+  onReportModeChange = (nextMode) => {
+    const { reportMode, reportFile, reportLink } = this.state
+    if (nextMode === reportMode) {
+      return
+    }
+    const switchToLink = nextMode === 'link'
+    const fileCount = Array.isArray(reportFile) ? reportFile.length : 0
+    const needConfirm = switchToLink ? fileCount > 0 : !!reportLink.trim()
+    if (!needConfirm) {
+      this.setState({ reportMode: nextMode })
+      return
+    }
+    ConfirmView({
+      title: '操作提示',
+      content: switchToLink
+        ? `切换后，已上传的 ${fileCount} 个文件会被移除，报告改以飞书文档链接形式提交。`
+        : '切换后，已填写的飞书文档链接会被移除。',
+      onOk: () => {
+        this.setState(
+          switchToLink
+            ? { reportMode: 'link', reportFile: {} }
+            : { reportMode: 'file', reportLink: '' }
+        )
+      },
+    })
+  }
+  /** 飞书「复制链接」常带分享文案和零宽字符，粘贴时自动提取 */
+  onReportLinkPaste = (e) => {
+    const text = e.clipboardData?.getData('text')
+    if (!text) {
+      return
+    }
+    e.preventDefault()
+    const extracted = extractFeishuUrl(text)
+    this.setState({ reportLink: extracted })
+    if (extracted && extracted !== text.trim()) {
+      InfoView('已从分享文案中自动提取链接', 'success')
+    }
+  }
+  renderReportLinkTip = () => {
+    const { reportLink } = this.state
+    if (!reportLink || !reportLink.trim()) {
+      return null
+    }
+    const parsed = parseFeishuLink(reportLink)
+    if (!parsed.valid) {
+      return <div className="c-#ff4d4f fs12 mt4">{FEISHU_LINK_ERROR_TEXT[parsed.errorType]}</div>
+    }
+    return (
+      <div className="c-#52c41a fs12 mt4">
+        已记录为{parsed.kind}链接。请确认审批人有权限打开这份文档，提交后不可修改。
+      </div>
+    )
+  }
   onFileChange({ file, fileList }) {
     if (fileList && fileList[0]) {
       this.setState({ reportFile: file })
@@ -1003,6 +1090,8 @@ class Index extends MyBasePage {
       selectedTenantIds,
       tenantList,
     } = this.state
+    // 老引擎不支持飞书链接形式的上线申请报告
+    const supportFeishuReport = this.props.publishRedux.publishType != '1'
     const byPassConfigOption = canSkipCurrentBypass
       ? byPassConfig
       : byPassConfig.map((item) => ({
@@ -1073,7 +1162,7 @@ class Index extends MyBasePage {
         )}
         {selectedBypPass == '5' && (
           <>
-            <div className="mt10 font-bold flex">
+            <div className="mt10 flex">
               <div className="font-bold w120 font-size-15">旁路验证小结：</div>
               <TextArea
                 style={{ height: 50, width: '90%' }}
@@ -1082,16 +1171,53 @@ class Index extends MyBasePage {
             </div>
             {isCanOption(this.props.roles, ['B00000078', 'FP31954']) && (
               <>
-                <div className="mt10 font-bold flex">
+                <div className="mt10 flex">
                   <div className="font-bold w120 font-size-15">上线申请报告：</div>
-                  <UploadBatch
-                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
-                    msgList={[
-                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
-                      '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-                    ]}
-                    onUpload={this.onUpload.bind(this)}
-                  />
+                  <div style={{ flex: 1 }}>
+                    {supportFeishuReport && (
+                      <div className="flex items-center mb8" style={{ gap: 8, fontWeight: 400 }}>
+                        <Radio.Group
+                          value={this.state.reportMode}
+                          onChange={(e) => this.onReportModeChange(e.target.value)}>
+                          <Radio value="file">本地文件</Radio>
+                          <Radio value="link">飞书链接</Radio>
+                        </Radio.Group>
+                        <span className="c-#8c8c8c fs12" style={{ fontWeight: 400 }}>
+                          {this.state.reportMode === 'file'
+                            ? '二选一。报告可以是本地文件，也可以是一篇飞书文档'
+                            : '二选一。请从飞书文档「分享」里复制链接后粘贴'}
+                        </span>
+                      </div>
+                    )}
+                    {supportFeishuReport && this.state.reportMode === 'link' ? (
+                      <>
+                        <Input
+                          style={{ width: 520 }}
+                          placeholder="粘贴飞书文档链接，如 https://trip.larkenterprise.com/wiki/xxxxxxxx"
+                          value={this.state.reportLink}
+                          onChange={(e) => this.setState({ reportLink: e.target.value })}
+                          onPaste={(e) => this.onReportLinkPaste(e)}
+                        />
+                        {this.renderReportLinkTip()}
+                        <div className="font-size-14 mt4" style={{ fontWeight: 400 }}>
+                          报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <UploadBatch
+                          accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png"
+                          msgList={[
+                            '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg,.jpg,.png（最大可上传10M,支持最多上传5个文件）',
+                          ]}
+                          onUpload={this.onUpload.bind(this)}
+                        />
+                        <div className="font-size-14 mt4" style={{ fontWeight: 400 }}>
+                          报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
               </>
             )}

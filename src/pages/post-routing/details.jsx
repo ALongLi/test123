@@ -253,6 +253,7 @@ function Index(props) {
                   <CodeEditor
                     side={false}
                     ruleNo={epNo}
+                    eventPoint={epNo}
                     historyType="postRoute"
                     originalScript={details?.content}
                     onTest={onTest}

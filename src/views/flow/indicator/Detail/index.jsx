@@ -1089,6 +1089,7 @@ function Detail(props) {
                   indicatorList={indicator}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={currentNode.data.busiData?.assignList || []}
+                  eventPoint={details?.epNos?.[0] || details?.epNo || ''}
                 />
               )}
             </Col>
@@ -1122,6 +1123,7 @@ function Detail(props) {
         operResult={operResult}
         identificationTreeNo={ruleNo}
         indicatorRuleNo={indicatorRuleNo}
+        eventPoint={details?.epNos?.[0] || details?.epNo || ''}
       />
 
       <Drawer

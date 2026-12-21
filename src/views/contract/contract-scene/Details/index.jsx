@@ -99,11 +99,6 @@ export const processOutputValidators = (fields) => {
     const hasChildren = Object.prototype.hasOwnProperty.call(field, 'children')
     const { validate, params, ...restField } = field
 
-    // 过滤掉 configNo 为空的校验器配置
-    const filteredValidatorConfigList = (field.validatorConfigList || []).filter(
-      (config) => config.configNo && config.configNo.trim() !== ''
-    )
-
     // 同时过滤掉 validate 字段中的空配置
     const filteredValidate = Array.isArray(field.validate)
       ? field.validate.filter((item) => {
@@ -112,14 +107,27 @@ export const processOutputValidators = (fields) => {
         })
       : field.validate
 
+    // validateBranches[i].expressionJson 在前端是对象，后端要求传字符串
+    const normalizedValidateBranches = Array.isArray(field.validateBranches)
+      ? field.validateBranches.map((branch) => ({
+          ...branch,
+          expressionJson:
+            typeof branch.expressionJson === 'string'
+              ? branch.expressionJson
+              : JSON.stringify(branch.expressionJson || {}),
+        }))
+      : field.validateBranches
+
     const result = {
       ...restField,
-      // 使用过滤后的校验器配置列表
-      validatorConfigList: filteredValidatorConfigList,
+      // 校验规则已迁移到按分支维护的 validateBranches，这里不再透传字段级遗留的 validatorConfigList
+      validatorConfigList: [],
       // 使用过滤后的校验器列表
       validate: filteredValidate,
       // 强制设置 validatorConfigs 为空对象
       validatorConfigs: {},
+      // expressionJson 已转换为字符串
+      validateBranches: normalizedValidateBranches || [],
     }
 
     if (hasChildren) {
@@ -373,6 +381,37 @@ const Details = (props) => {
     }
   }
 
+  /** 收集「存在分支但所有分支校验器类型均为 NONE」的字段 */
+  const collectAllNoneValidatorFields = (fields, parentPath = '') => {
+    const result = []
+    ;(fields || []).forEach((field) => {
+      const currentPath = field.path || (parentPath ? `${parentPath}.${field.name}` : field.name)
+      const branches = field.validateBranches || []
+      const isHighPriority = ['P0', 'P1'].includes(field.priority)
+      if(isHighPriority && branches.length===0){
+        //分支优先级为 P0/P1的字段，一条校验器都没有，验证不过去
+        result.push(currentPath || field.name)
+      }
+
+      // 仅有一条 default 分支且优先级非 P0/P1 的字段不做该校验
+      // （单条分支在 ValidatorBranch 中固定渲染为 default，历史数据可能没有 branchType）
+      const onlyDefaultBranch =
+        branches.length === 1 && (!branches[0]?.branchType || branches[0].branchType === 'DEFAULT')
+      
+      // 无分支配置、或命中豁免条件的字段跳过分支校验（子字段仍需递归）
+      const skipBranchCheck =
+        branches.length === 0 || (onlyDefaultBranch && !isHighPriority)
+
+      if (!skipBranchCheck && branches.every((branch) => branch?.validateMode === 'NONE')) {
+        result.push(currentPath || field.name)
+      }
+      if (field.children?.length) {
+        result.push(...collectAllNoneValidatorFields(field.children, currentPath))
+      }
+    })
+    return result
+  }
+
   const submit = async () => {
     const sectionErrors = await collectSaveRequiredErrors()
     if (Object.keys(sectionErrors).length > 0) {
@@ -381,6 +420,33 @@ const Details = (props) => {
     }
 
     const values = form.getFieldsValue()
+
+    // 字段配置了分支校验规则时，分支的校验器类型不能全部为「无固定格式」
+    const requestNoneFields = collectAllNoneValidatorFields(values?.requestFields || [])
+    const resultNoneFields = collectAllNoneValidatorFields(values?.resultFields || [])
+    if (requestNoneFields.length > 0 || resultNoneFields.length > 0) {
+      setFieldsTabKey(requestNoneFields.length > 0 ? '1' : '2')
+      const noneFields = [
+        ...requestNoneFields.map((name) => ({ key: `request-${name}`, name })),
+        ...resultNoneFields.map((name) => ({ key: `result-${name}`, name })),
+      ]
+      Modal.warning({
+        title: '校验器类型不可都为空',
+        width: 560,
+        content: (
+          <div style={{ maxHeight: 420, overflowY: 'auto' }}>
+            <ul style={{ margin: 0, paddingLeft: 20 }}>
+              {noneFields.map(({ key, name }) => (
+                <li key={key}>{`字段${name}中校验器类型不可都为空`}</li>
+              ))}
+            </ul>
+          </div>
+        ),
+      })
+      return
+    }
+
+    debugger
     const uwRows = values.unauthorizedCondition || []
     const unauthorizedConditionPayload = []
     for (let i = 0; i < uwRows.length; i++) {

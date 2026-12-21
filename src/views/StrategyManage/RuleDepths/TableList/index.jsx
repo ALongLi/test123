@@ -3,6 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal } from 'antd'
 import { batchAddRelease } from '@/services/strategy-manage'
+import { getOnlineEnableExperimentOptions } from '@/services/experiment'
 import {
   getRuleCategoryList,
   deleteFastRule,
@@ -41,6 +42,7 @@ function TableList(props) {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [enableFlow, setEnableFlow] = useState([])
+  const [experimentOptions, setExperimentOptions] = useState([])
   //   const [importVisible, setImportVisible] = useState(false)
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -99,10 +101,40 @@ function TableList(props) {
       // ellipsis: true,
     },
     {
+      title: '关联实验编号',
+      dataIndex: 'experimentNo',
+      valueType: 'select',
+      hideInTable: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: experimentOptions,
+        filterOption: (input, option) =>
+          String(option?.label || '')
+            .toLowerCase()
+            .includes(String(input).toLowerCase()),
+      },
+    },
+    {
       title: '关联主决策流',
       dataIndex: 'relationFlow',
       hideInSearch: true,
       width: 280,
+    },
+    {
+      title: '关联实验编号',
+      dataIndex: 'relationExperimentNos',
+      hideInSearch: true,
+      width: 200,
+      render: (_, record) => {
+        const experimentNos = record.relationExperimentNos || []
+        if (!experimentNos.length) {
+          return '-'
+        }
+        return experimentNos.map((item, index) => (
+          <div key={item}>{index < experimentNos.length - 1 ? `${item}，` : item}</div>
+        ))
+      },
     },
     {
       title: '状态',
@@ -146,7 +178,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       width: 100,
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '操作',
@@ -211,6 +243,9 @@ function TableList(props) {
     //   })
     setEnableFlow(masterFlow.body)
     // }
+  }, [])
+  useAsyncEffect(async () => {
+    setExperimentOptions(await getOnlineEnableExperimentOptions())
   }, [])
   /**
    * 批量添加到待验证清单

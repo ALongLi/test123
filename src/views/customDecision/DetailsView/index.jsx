@@ -198,6 +198,7 @@ const DetailsView = (props) => {
           side={false}
           value={details?.scriptBody}
           originalScript={details?.scriptBody}
+          eventPoint={details?.epNo}
           historyType="CUSTOM_DECISION"
           ruleNo={details?.code}
           onTest={onTest}

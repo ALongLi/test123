@@ -75,6 +75,8 @@ function TableList(props) {
       title: '规则编号',
       dataIndex: 'ruleNo',
       hideInSearch: true,
+      width: 200,
+      ellipsis: true,
     },
 
     {
@@ -117,7 +119,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '操作',

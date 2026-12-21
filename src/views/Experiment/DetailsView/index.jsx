@@ -3,7 +3,7 @@ import NewAndOr from '@/components/NewAndOr'
 import { getExperimentDetail, getExperimentTypeList } from '@/services/experiment'
 import { isCanOption } from '@/utils/member'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { Button, Card, Col, Collapse, Descriptions, Row, Table, Tag, Tooltip } from 'antd'
+import { Button, Card, Col, Collapse, Descriptions, Input, message, Row, Table, Tag, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
@@ -21,6 +21,7 @@ function DetailsView({ goto, roles }) {
 
   const [details, setDetails] = useState({})
   const [experimentTypeList, setExperimentTypeList] = useState([])
+  const [configSearch, setConfigSearch] = useState({})
   const andOrRef = useRef()
 
   useEffect(() => {
@@ -183,7 +184,15 @@ function DetailsView({ goto, roles }) {
 
       <Card title="配置信息">
         {scenesData.length > 0 &&
-             scenesData.map((scene, index) => (
+             scenesData.map((scene, index) => {
+                const allRows = getTableDataSource(scene.configInfo)
+                const keyword = (configSearch[index] || '').trim().toLowerCase()
+                const rows = keyword
+                  ? allRows.filter((row) =>
+                      `${row.ruleNo || ''} ${row.ruleDesc || ''}`.toLowerCase().includes(keyword)
+                    )
+                  : allRows
+                return (
                 <>
                   <Row gutter={[8, 8]} style={{ marginBottom: 16, marginTop: index > 0 ? 16 : 0 }}>
                     <Col span={24} style={{ display: 'flex', alignItems: 'center' }}>
@@ -221,14 +230,45 @@ function DetailsView({ goto, roles }) {
                     </Col>
                   </Row>
                   <Collapse>
-                    <Panel header={'实验配置信息'} key={scene.sceneIndex}>
+                    <Panel
+                      header={
+                        <Row justify="space-between" align="middle">
+                          <span>实验配置信息</span>
+                          <span
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                            onClick={(e) => e.stopPropagation()}>
+                            <span>深度规则:</span>
+                            <Input
+                              allowClear
+                              size="small"
+                              style={{ width: 200 }}
+                              placeholder="搜索规则名称/描述"
+                              value={configSearch[index] || ''}
+                              onChange={(e) =>
+                                setConfigSearch((prev) => ({
+                                  ...prev,
+                                  [index]: e.target.value,
+                                }))
+                              }
+                              onKeyDown={(e) => {
+                                // 回车会冒泡到 Collapse 头部触发收起，这里拦掉
+                                e.stopPropagation()
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                }
+                              }}
+                            />
+                          </span>
+                        </Row>
+                      }
+                      key={scene.sceneIndex}>
                       <Row>
                         <Col span={3} style={{ textAlign: 'right', lineHeight: '32px' }}>
                           已选列表：
                         </Col>
                         <Col span={21}>
                           <Table
-                            dataSource={getTableDataSource(scene.configInfo)}
+                            dataSource={rows}
                             columns={getConfigColumns()}
                             rowKey={(record, idx) =>
                               `${record.ruleNo}-${record.execType ?? 'deep'}-${idx}`
@@ -238,7 +278,10 @@ function DetailsView({ goto, roles }) {
                             pagination={{
                               showSizeChanger: true,
                               pageSizeOptions: ['10', '20', '50', '100'],
-                              showTotal: (total) => `共 ${total} 条`,
+                              showTotal: (total) =>
+                                keyword
+                                  ? `共 ${total} 条（已选 ${allRows.length} 条）`
+                                  : `共 ${total} 条`,
                             }}
                           />
                         </Col>
@@ -246,7 +289,8 @@ function DetailsView({ goto, roles }) {
                     </Panel>
                   </Collapse>
                 </>
-            ))}
+                )
+            })}
       </Card>
 
       <CommonHistoryList

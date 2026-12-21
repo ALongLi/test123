@@ -69,6 +69,7 @@ export default class CreateEventPoint extends MyBasePage {
     forbiddenCreditIndex: true,
     forbiddenDES: true,
     forbiddenFactProperty: true,
+    tripBackflow: true,
   }
   cpPrefix = getCpPre()
   state = {
@@ -103,6 +104,8 @@ export default class CreateEventPoint extends MyBasePage {
     this.formRef?.current?.setFieldsValue({
       ...oldEventPoint,
       bizRoleList: oldEventPoint.bizRoleMap?.riskDomainW || [],
+      // 存量数据没有该字段时按默认启用展示
+      tripBackflow: oldEventPoint.tripBackflow ?? true,
     })
     const { body } = await getAllRiskDomains()
     this.setState({
@@ -407,6 +410,24 @@ export default class CreateEventPoint extends MyBasePage {
                   </Option>
                 </Select>
               </Form.Item>
+
+              {this.props.tenantDomain?.rsk_tenant_id === 'finance' && (
+                <Form.Item
+                  label="Trip验证回流："
+                  name="tripBackflow"
+                  wrapperCol={{ span: 9 }}
+                  tooltip="控制该接入点的 trip 流量是否回流验证，默认启用"
+                  initialValue={actionType === 'edit' ? oldEventPoint['tripBackflow'] : true}>
+                  <Select onChange={(val) => this.onEventPointParamChange(val, 'tripBackflow')}>
+                    <Option key="tripBackflowEnable" value={true}>
+                      启用
+                    </Option>
+                    <Option key="tripBackflowDisable" value={false}>
+                      不启用
+                    </Option>
+                  </Select>
+                </Form.Item>
+              )}
             </div>
 
             <Title level={5} className="mt30">
