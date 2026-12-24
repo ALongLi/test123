@@ -170,7 +170,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '更新人',

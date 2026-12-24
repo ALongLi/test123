@@ -89,6 +89,26 @@ function renderFeature(param) {
                           value={threeItem.code}
                           title={<b style={{ color: '#003DD8' }}>{threeItem.title}</b>}>
                           {threeItem.children.map((last) => {
+                            // 第 5 层：root 类型且还有子节点时再展开一层（最多 6 层），
+                            // 第 6 层统一作为叶子节点渲染
+                            if (last.type == 'root' && last.children?.length) {
+                              return (
+                                <TreeNode
+                                  key={last.code}
+                                  value={last.code}
+                                  //title={renderNode(last)
+                                  title={<b style={{ color: '#003DD8' }}>{last.title}</b>}
+                                  >
+                                  {last.children.map((lastChild) => (
+                                    <TreeNode
+                                      key={lastChild.code}
+                                      value={lastChild.code}
+                                      title={renderNode(lastChild)}
+                                    />
+                                  ))}
+                                </TreeNode>
+                              )
+                            }
                             return (
                               <TreeNode
                                 key={last.code}
@@ -136,10 +156,14 @@ function renderAttr(param) {
 }
 export function renderTreeNode(attrFeature) {
   return attrFeature.map((item) => {
+    if(item.type=='node'){
+      //第一层就是node类型，直接渲染
+      return <TreeNode key={item.code} value={item.code} title={item.title} />
+    }
     return (
       <TreeNode
         key={item.code}
-        selectable={false}
+        selectable={false}   
         value={item.code}
         title={
           <b style={{ color: '#003DD8' }}>{`${item.title}${
@@ -203,7 +227,7 @@ function AttrFeatTreeSelect({
     //   }
     // }
   }
-
+  const ruleVersion=querystring('ruleVersion',location.search)
   const handleSearch = debounce(async (v) => {
     if (v.length >= 3) {
       let attrResult = null
@@ -213,7 +237,11 @@ function AttrFeatTreeSelect({
           epNo,
           name:v,
           isOnline:true,
-          validateType:"REQUEST"
+          validateType:"REQUEST",
+          withAppId:true,
+          isDraft:true,
+          configNo,
+          version:ruleVersion
         })
       }else{
          attrResult = await getAttrFeature({

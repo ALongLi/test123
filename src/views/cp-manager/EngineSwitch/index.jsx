@@ -116,7 +116,7 @@ function TableList(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.createAt - b.createAt,
+      sorter: true,
     },
     {
       title: '创建人',
@@ -128,7 +128,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '修改人',

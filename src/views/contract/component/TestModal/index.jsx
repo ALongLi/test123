@@ -26,7 +26,8 @@ const TestModal = ({ isTestModalOpen, setIsTestModalOpen, details }) => {
     }
     const params = {
       ...details,
-      fact: JSON.parse(testValue)
+    //  fact: JSON.parse(testValue),
+      factStr:testValue
     }
     console.log("🚀 ~ handleModalTest ~ params:", params)
     let { body, code, message } = await test(params)

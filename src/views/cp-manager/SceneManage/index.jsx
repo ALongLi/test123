@@ -133,7 +133,7 @@ function TableList(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.createAt - b.createAt,
+      sorter: true,
       //ellipsis: true,
     },
     {
@@ -146,7 +146,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
       // ellipsis: true,
     },
     {

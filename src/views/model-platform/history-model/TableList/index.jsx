@@ -31,7 +31,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => new Date(a.updateAt).getTime() - new Date(b.updateAt).getTime(),
+      sorter: true,
     },
     {
       title: '操作',

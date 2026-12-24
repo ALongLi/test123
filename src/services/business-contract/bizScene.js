@@ -82,6 +82,16 @@ export async function decisionConsistencyEnum(param) {
   })
 }
 
+export async function getStandardAttributes(param) {
+  return post({
+    url: `bizSceneContract/getStandardAttributes?eventPoint=${param.eventPoint}`,
+    showMsg: 'notification',
+    param,
+    loading: true,
+  })
+}
+
+
 /** 按比对表名/接入点拉取「比对字段取值」下拉选项，接口路径按后端实际调整 */
 export async function getHiveTable(param) {
   return post({

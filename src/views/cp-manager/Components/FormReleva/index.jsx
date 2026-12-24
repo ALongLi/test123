@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import NewAndOr from '@/components/NewAndOr'
 import { ExclamationCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space,Upload } from 'antd'
@@ -50,6 +50,35 @@ const layout2 = {
   },
 }
 
+/** 下拉项是否命中搜索词：编码和展示名都参与匹配 */
+function isFieldMatched(option, keyword) {
+  const kw = String(keyword || '')
+    .trim()
+    .toLowerCase()
+  if (!kw) return true
+  const code = String(option?.value ?? '').toLowerCase()
+  const label = String(option?.label ?? '').toLowerCase()
+  return code.includes(kw) || label.includes(kw)
+}
+
+/** 匹配度排序：完全一致 > 前缀匹配 > 包含匹配（命中位置越靠前越优先） */
+function getFieldMatchRank(option, keyword) {
+  const kw = String(keyword || '')
+    .trim()
+    .toLowerCase()
+  const code = String(option?.value ?? '').toLowerCase()
+  const label = String(option?.label ?? '').toLowerCase()
+  if (code === kw || label === kw) return 0
+  if (code.startsWith(kw) || label.startsWith(kw)) return 1
+  const codeIndex = code.indexOf(kw)
+  const labelIndex = label.indexOf(kw)
+  const index = Math.min(
+    codeIndex >= 0 ? codeIndex : Number.MAX_SAFE_INTEGER,
+    labelIndex >= 0 ? labelIndex : Number.MAX_SAFE_INTEGER
+  )
+  return 2 + Math.min(index, 1000) / 1000
+}
+
 function Index(props) {
   const {
     title,
@@ -72,6 +101,20 @@ function Index(props) {
   const [relatedActionChecked, setRelatedActionChecked] = useState('')
   // 当前选中的缓存字段列表
   const [cachedFieldsList, setCachedFieldsList] = useState([])
+  // 缓存字段下拉的搜索词，用于按匹配度排序
+  const [fieldKeyword, setFieldKeyword] = useState('')
+  const sortedFields = useMemo(() => {
+    const kw = fieldKeyword.trim()
+    if (!kw) return fields
+    return fields
+      .filter((option) => isFieldMatched(option, kw))
+      .sort((a, b) => {
+        const diff = getFieldMatchRank(a, kw) - getFieldMatchRank(b, kw)
+        if (diff) return diff
+        // 匹配度相同时编码短的更可能是目标字段
+        return String(a.value).length - String(b.value).length
+      })
+  }, [fields, fieldKeyword])
   useEffect(() => {
     let relevaData = formatAndOrLeft(fields)
     if(relevaData.list?.length>0){
@@ -497,7 +540,13 @@ function Index(props) {
                 placeholder="从属性中检索"
                 mode="multiple"
                 showSearch
-                options={fields}></Select>
+                options={sortedFields}
+                onSearch={(value) => setFieldKeyword(value)}
+                onDropdownVisibleChange={(open) => {
+                  if (!open) setFieldKeyword('')
+                }}
+                filterOption={(input, option) => isFieldMatched(option, input)}
+              />
             </FormItem>
             {/* {type === 'edit' && (
               <Button

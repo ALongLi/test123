@@ -9,7 +9,7 @@ import './index.scss'
 
 export default function Index(props) {
   const { configNo, configType, configVersion, masterFlowNo, closeCallback, testModalData } = props
-  const tmpTestType = configType == 'BIZ_SCENE_CONTRACT' ? 1 : 2 //默认报文测试 如果契约场景，则默认入参测试
+  const tmpTestType = configType == 'BIZ_SCENE_CONTRACT' ? 3 : 2 //默认报文测试 如果契约场景，则默认测试类型为3
   const [testType, setTestType] = useState(tmpTestType)
   const [testHisBody, setTestHisBody] = useSetState({ visible: false, data: [] })
   const testGraphDataRef = useRef()
