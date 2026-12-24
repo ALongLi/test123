@@ -257,6 +257,7 @@ export const paramsToActions = (actions) => {
               userEmail: ivFieldFromApi(v.userEmail),
               userMobile: ivFieldFromApi(v.userMobile),
               countryCode: ivFieldFromApi(v.countryCode),
+              credentialId: ivFieldFromApi(v.credentialId),
             })),
           })
           break
@@ -613,6 +614,7 @@ export const actionsToParams = (
         userEmail: v.verificationType === 'email' ? ivFieldToApi(v.userEmail) : null,
         userMobile: v.verificationType === 'mobile' ? ivFieldToApi(v.userMobile) : null,
         countryCode: v.verificationType === 'mobile' ? ivFieldToApi(v.countryCode) : null,
+        credentialId: v.verificationType === 'passkey' ? ivFieldToApi(v.credentialId) : null,
       }))
       const subjectJson = {
         uid: ivFieldToApi(item.uid),
