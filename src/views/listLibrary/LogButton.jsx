@@ -98,6 +98,13 @@ export default function LogButton({ record, ...props }) {
       title: '数据来源',
       dataIndex: 'source',
       valueEnum: sourceEnum,
+      render: (_, record) => {
+        const sourceText = sourceEnum[record?.source] ?? ''
+        const extraValues = [record?.extra?.sourceTenantId, record?.extra?.operationPortal].filter(
+          (value) => value != null && String(value).trim() !== ''
+        )
+        return `${sourceText}${extraValues.map((value) => `(${value})`).join('')}`
+      },
     },
     {
       title: '开始时间',
