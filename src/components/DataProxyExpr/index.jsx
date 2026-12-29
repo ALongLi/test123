@@ -13,7 +13,7 @@ import ProForm, {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Button, Divider, Form, Space, Typography } from 'antd'
+import { Button, Divider, Form, Typography } from 'antd'
 import { useCallback, useContext, useMemo } from 'react'
 
 import '@/components/DataProxyExpr/index.scss'
@@ -114,32 +114,39 @@ function useResolveExprPaths(exprName, conditionsFieldName) {
   const ctx = useContext(FormListContext)
   const listName = ctx?.listName
   return useMemo(() => {
+    // exprName / conditionsName 可能是 'expr'，也可能是 ['scope','expr']，统一摊平成 namePath
+    const exprSegments = Array.isArray(exprName) ? exprName : [exprName]
+    const conditionSegments = Array.isArray(conditionsFieldName)
+      ? conditionsFieldName
+      : [conditionsFieldName]
+
     if (!Array.isArray(listName) || listName.length === 0) {
       return {
         exprPath: exprName,
         conditionsPath: conditionsFieldName,
       }
     }
-    const n = listName.length
-    const last = listName[n - 1]
-    const secondLast = listName[n - 2]
+
+    /**
+     * 在某个条件行内时，listName 形如 [...父路径, ...conditions 路径, 行号]，
+     * 去掉尾部的「conditions 路径 + 行号」才是父级。
+     */
+    const tailLength = conditionSegments.length + 1
+    const tail = listName.slice(-tailLength, -1)
     const insideConditionRow =
-      secondLast === conditionsFieldName && (typeof last === 'number' || typeof last === 'string')
-    if (insideConditionRow) {
-      const parentPath = listName.slice(0, -2)
-      return {
-        exprPath: [...parentPath, exprName],
-        conditionsPath: [...parentPath, conditionsFieldName],
-      }
-    }
+      listName.length >= tailLength &&
+      tail.length === conditionSegments.length &&
+      tail.every((seg, i) => seg === conditionSegments[i])
+
+    const parentPath = insideConditionRow ? listName.slice(0, -tailLength) : listName
     return {
-      exprPath: [...listName, exprName],
-      conditionsPath: [...listName, conditionsFieldName],
+      exprPath: [...parentPath, ...exprSegments],
+      conditionsPath: [...parentPath, ...conditionSegments],
     }
   }, [listName, exprName, conditionsFieldName])
 }
 
-function ExprTestButton({ exprName, conditionsName }) {
+function ExprTestButton({ exprName, conditionsName, testFn }) {
   const form = Form.useFormInstance()
   const { exprPath, conditionsPath } = useResolveExprPaths(exprName, conditionsName)
   return (
@@ -151,7 +158,7 @@ function ExprTestButton({ exprName, conditionsName }) {
       onClick={() => {
         const expr = form.getFieldValue(exprPath)
         const conditions = form.getFieldValue(conditionsPath) || []
-        testModalShow({ expr, conditions })
+        testModalShow({ expr, conditions }, testFn)
       }}>
       测试
     </Button>
@@ -195,7 +202,7 @@ function ConditionProFormRow({
   const revalidateRowId = useRevalidateConditionRowId()
   return (
     <div className="condition-row">
-      <Space wrap align="start" style={{ alignItems: 'flex-start' }}>
+      <div className="condition-row-fields">
         <ProFormText
           name="id"
           width={100}
@@ -211,12 +218,17 @@ function ConditionProFormRow({
           options={fieldTypeOptions}
           fieldProps={withRevalidateRowId({ className: 'pathType' }, revalidateRowId, readOnly)}
         />
-        <ProFormText
-          name="field_value"
-          placeholder="请输入表达式"
-          width="md"
-          fieldProps={withRevalidateRowId({ className: 'path' }, revalidateRowId, readOnly)}
-        />
+        <div className="condition-field-grow">
+          <ProFormText
+            name="field_value"
+            placeholder="请输入表达式"
+            fieldProps={withRevalidateRowId(
+              { className: 'path', style: { width: '100%' } },
+              revalidateRowId,
+              readOnly
+            )}
+          />
+        </div>
         <ProFormSelect
           name="predicate"
           allowClear={false}
@@ -249,20 +261,21 @@ function ConditionProFormRow({
             const show = predicate !== 'IS_NULL' && predicate !== 'IS_NOT_NULL'
             if (!show) return null
             return (
-              <ProFormText
-                name="values_value"
-                placeholder="请输入匹配的值"
-                width="md"
-                fieldProps={withRevalidateRowId(
-                  { className: 'expectValue' },
-                  revalidateRowId,
-                  readOnly
-                )}
-              />
+              <div className="condition-field-grow">
+                <ProFormText
+                  name="values_value"
+                  placeholder="请输入匹配的值"
+                  fieldProps={withRevalidateRowId(
+                    { className: 'expectValue', style: { width: '100%' } },
+                    revalidateRowId,
+                    readOnly
+                  )}
+                />
+              </div>
             )
           }}
         </ProFormDependency>
-      </Space>
+      </div>
     </div>
   )
 }
@@ -274,6 +287,7 @@ function DataProxyExprOperationRow({
   required,
   readOnly,
   formItemLayout,
+  testFn,
 }) {
   const getCurrentRowData = useCurrentListRowGetter()
 
@@ -303,7 +317,13 @@ function DataProxyExprOperationRow({
             disabled: readOnly,
           }}
         />
-        {!readOnly && <ExprTestButton exprName={exprName} conditionsName={conditionsName} />}
+        {!readOnly && (
+          <ExprTestButton
+            exprName={exprName}
+            conditionsName={conditionsName}
+            testFn={testFn}
+          />
+        )}
       </div>
     </ProForm.Item>
   )
@@ -327,6 +347,7 @@ const scriptLayout = {
  * @param {boolean} [props.required]
  * @param {string|string[]} [props.exprName] 默认 expr
  * @param {string|string[]} [props.conditionsName] 默认 conditions
+ * @param {(values: object, data: string) => Promise<object|null>} [props.testFn] 自定义测试请求，不传走通用表达式接口
  */
 export function DataProxyExpr({
   title,
@@ -335,6 +356,7 @@ export function DataProxyExpr({
   required = false,
   exprName = DATA_PROXY_EXPR_FIELD,
   conditionsName = DATA_PROXY_CONDITIONS_FIELD,
+  testFn,
 }) {
   const formItemLayout = getDefaultLayout(layout)
   const readOnly = type === 'view'
@@ -356,8 +378,7 @@ export function DataProxyExpr({
         label={'条件'}
         min={required ? 1 : undefined}
         copyIconProps={false}
-        // deleteIconProps={false}
-
+        deleteIconProps={readOnly ? false : undefined}
         labelCol={layout?.labelCol}
         wrapperCol={layout?.wrapperCol}
         creatorRecord={DEFAULT_CREATOR_RECORD}
@@ -403,6 +424,7 @@ export function DataProxyExpr({
         required={required}
         readOnly={readOnly}
         formItemLayout={formItemLayout}
+        testFn={testFn}
       />
     </div>
   )

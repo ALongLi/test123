@@ -140,7 +140,7 @@ export default function Index(props) {
       width: 155,
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => new Date(a.updateTime).getTime() - new Date(b.updateTime).getTime(),
+      sorter: true,
     },
     {
       title: '操作',

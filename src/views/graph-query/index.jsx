@@ -538,7 +538,7 @@ export default function Index(props) {
       dataIndex: 'updatedAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updatedAt - b.updatedAt,
+      sorter: true,
     },
     {
       title: '操作',
@@ -682,62 +682,48 @@ export default function Index(props) {
                 total: 0,
               }
             }
-
-            // 对数据按团ID进行分组处理
             const rows = body?.rows || []
-            const groupedByCluster = {}
-
-            // 按团ID分组
-            rows.forEach(item => {
-              const clusterId = item.clusterId
-              if (!groupedByCluster[clusterId]) {
-                groupedByCluster[clusterId] = []
-              }
-              groupedByCluster[clusterId].push(item)
-            })
-
-            // 将分组数据转换为表格数据,添加rowSpan标记
             const tableData = []
-            Object.keys(groupedByCluster).forEach(clusterId => {
-              const clusterItems = groupedByCluster[clusterId]
+            let rowIndex = 0
+            while (rowIndex < rows.length) {
+              // 同一个团的连续行
+              const clusterId = rows[rowIndex].clusterId
+              let clusterEnd = rowIndex
+              while (clusterEnd < rows.length && rows[clusterEnd].clusterId === clusterId) {
+                clusterEnd++
+              }
+              const clusterRowCount = clusterEnd - rowIndex
 
-              // 按groupId子分组
-              const groupedByGroup = {}
-              clusterItems.forEach(item => {
-                const groupId = item.groupId
-                if (!groupedByGroup[groupId]) {
-                  groupedByGroup[groupId] = []
+              // 团内同一个组的连续行
+              let groupStart = rowIndex
+              while (groupStart < clusterEnd) {
+                const groupId = rows[groupStart].groupId
+                let groupEnd = groupStart
+                while (groupEnd < clusterEnd && rows[groupEnd].groupId === groupId) {
+                  groupEnd++
                 }
-                groupedByGroup[groupId].push(item)
-              })
-
-              // 对每个groupId内的数据排序：根顶点优先
-              Object.keys(groupedByGroup).forEach(groupId => {
-                groupedByGroup[groupId].sort((a, b) => {
-                  if (a.isRootVertex === b.isRootVertex) return 0
-                  return a.isRootVertex ? -1 : 1
-                })
-              })
-
-              const clusterRowCount = clusterItems.length
-              let isFirstInCluster = true
-              let rowIndexInCluster = 0
-
-              Object.keys(groupedByGroup).forEach(groupId => {
-                const groupItems = groupedByGroup[groupId]
-                groupItems.forEach((item, indexInGroup) => {
+                // 默认视图把根顶点提到组内第一行；有排序条件时完全按后端返回顺序
+                const groupItems = rows.slice(groupStart, groupEnd)
+                const orderedItems = sorterKey
+                  ? groupItems
+                  : [
+                      ...groupItems.filter((item) => item.isRootVertex),
+                      ...groupItems.filter((item) => !item.isRootVertex),
+                    ]
+                orderedItems.forEach((item, indexInGroup) => {
+                  const isClusterFirst = groupStart === rowIndex && indexInGroup === 0
                   tableData.push({
                     ...item,
-                    _rowSpan: isFirstInCluster ? clusterRowCount : 0,
-                    _groupRowSpan: indexInGroup === 0 ? groupItems.length : 0,
-                    _isFirstInGroup: isFirstInCluster,
-                    graphServiceNo: `${item.clusterId}_${item.groupId}_${item.vertexName}_${rowIndexInCluster}`,
+                    _rowSpan: isClusterFirst ? clusterRowCount : 0,
+                    _groupRowSpan: indexInGroup === 0 ? orderedItems.length : 0,
+                    _isFirstInGroup: isClusterFirst,
+                    graphServiceNo: `${item.clusterId}_${item.groupId}_${item.vertexName}_${groupStart}_${indexInGroup}`,
                   })
-                  isFirstInCluster = false
-                  rowIndexInCluster++
                 })
-              })
-            })
+                groupStart = groupEnd
+              }
+              rowIndex = clusterEnd
+            }
 
             return {
               data: tableData,

@@ -69,6 +69,15 @@ function TableList(props) {
       },
     },
     {
+      title: '校验器类型',
+      dataIndex: 'validatorType',
+      width: 150,
+      valueEnum: {
+        ENUM: '枚举校验',
+        FORMAT: '格式校验',
+      },
+    },
+    {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,

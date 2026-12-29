@@ -426,6 +426,7 @@ function DetailsView(props) {
                   mode="view"
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={currentNode.data.busiData?.assignList || []}
+                  eventPoint={details?.epNos?.[0] || details?.epNo || ''}
                 />
               </ProForm>
             )}

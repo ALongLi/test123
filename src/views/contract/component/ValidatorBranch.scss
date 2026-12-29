@@ -1,0 +1,121 @@
+
+.graphBorder {
+  border: 1px solid #e8e8e8;
+}
+.borderBottom1 {
+  border-bottom: 1px solid #e8e8e8;
+  margin-bottom: 20px;
+}
+
+.pro-form-list {
+  &.ant-form-item {
+    margin-bottom: 0px !important;
+  }
+  .ant-form-item {
+    margin-bottom: 14px;
+  }
+  .assign_container {
+    .ant-form-item {
+      margin-bottom: 0px;
+    }
+  }
+  .ant-pro-form-list-container {
+    flex: auto !important;
+    width: 100% !important;
+    .ant-card-body {
+      padding: 14px !important;
+      padding-bottom: 0 !important;
+    }
+  }
+}
+
+.test-container {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding-left: 30px;
+
+  .inner {
+    border: 1px solid #eee;
+    padding-right: 51px;
+    padding-top: 16px;
+    margin-bottom: 10px;
+    .ant-pro-form-list {
+      > .ant-form-item {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+.andor-form-list {
+  display: flex;
+  .ant-pro-form-list-container {
+    display: flex;
+  }
+  .andor-conditions-list {
+    .ant-form-item {
+      margin-bottom: 0 !important;
+    }
+  }
+}
+.sc-filter-relation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 0 18px 0;
+  margin-right: 20px;
+  span.sc-filter-split {
+    display: inline-block;
+    width: 2px;
+    background: #e9f0f7;
+    height: 100%;
+    position: relative;
+    left: 10px;
+  }
+  .sa-share_index_relationController_4pmi4J {
+    position: relative;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: column;
+    border-radius: 2px;
+    .share-option {
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: #ccc;
+      // color: #8492a6;
+      font-size: 12px;
+      border-radius: 0 0 2px 2px;
+    }
+    .share-option.active {
+      color: #fff;
+      background: #04cb94;
+      background: #1890ff;
+    }
+  }
+}
+
+.rotate-switch-button {
+  transform: rotate(90deg);
+  .ant-switch-inner {
+    transform: rotate(-90deg);
+  }
+}
+.ruleconfig_contract{
+  .xiaoyan_desc {
+    padding: 4px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    color: #666;
+    margin-bottom:14px;
+    font-size: 12px;
+    min-width: '200px';
+  }
+}

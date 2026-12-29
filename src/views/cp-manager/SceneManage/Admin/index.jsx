@@ -121,6 +121,7 @@ const Details = (props) => {
                 rules={[
                   { required: true, message: '请输入场景英文名' },
                   // { validator: checkQualifiedCp },
+                  
                 ]}>
                 <Input placeholder="请输入场景英文名" disabled={true} />
               </FormItem>

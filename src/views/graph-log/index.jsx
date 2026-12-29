@@ -71,7 +71,7 @@ export default function Index(props) {
       width: 180,
       valueType: 'dateTime',
       
-      sorter: (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      sorter: true,
     },
   ]
 

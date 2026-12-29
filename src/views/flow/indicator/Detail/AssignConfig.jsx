@@ -2,6 +2,7 @@ import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Casca
 import { AssignmentContent } from '@/components/TipsDesc/flow'
 import { treePrefixEnum } from '@/config/common'
 import { detail, getList } from '@/services/decision-table'
+import { parseScriptReferences } from '@/utils/scriptReference'
 import * as clogging from '@/utils/clogging'
 import {
   DeleteOutlined,
@@ -41,6 +42,7 @@ function AssignConfig({
   value,
   onChange,
   mode,
+  eventPoint = '',
   ...props
 }) {
   // console.log('originAssignList', value)
@@ -52,6 +54,37 @@ function AssignConfig({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
   })
+  /** 脚本里出现特征/属性引用时，给出跳转入口 */
+  const renderScriptReferences = (script) => {
+    const references = parseScriptReferences(script, eventPoint)
+    if (!references.length) {
+      return null
+    }
+    if (references.length === 1) {
+      return (
+        <a className="ml5" title={references[0].code} onClick={() => window.open(references[0].url)}>
+          查看
+        </a>
+      )
+    }
+    return (
+      <Popover
+        trigger="click"
+        content={
+          <div>
+            {references.map((item) => (
+              <div key={`${item.type}-${item.code}`}>
+                <a onClick={() => window.open(item.url)}>{item.code}</a>
+              </div>
+            ))}
+          </div>
+        }>
+        <a className="ml5" title="脚本里引用了多个特征/属性">
+          查看
+        </a>
+      </Popover>
+    )
+  }
   //添加识别树
   const assignOpt = (type, rowIndex, leftVal, rightVal, changeType) => {
     // const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
@@ -385,15 +418,21 @@ function AssignConfig({
                 <span className="w35% ml8 ">
                   {/* 比对模式决策表也显示文本框 */}
                   {item.rightType != 'decision_table' || mode == 'diff' ? (
-                    <Input
-                      placeholder="指标赋值"
-                      disabled={mode != 'edit'}
-                      style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
-                      defaultValue={item.rightValue}
-                      value={item.rightValue}
-                      title={item.rightValue}
-                      onChange={(e) => assignOpt('change', index, '', e.target.value, 'right')}
-                    />
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <Input
+                        placeholder="指标赋值"
+                        disabled={mode != 'edit'}
+                        style={{
+                          flex: 1,
+                          border: item.isEqualBegin ? '3px solid #003dbb' : null,
+                        }}
+                        defaultValue={item.rightValue}
+                        value={item.rightValue}
+                        title={item.rightValue}
+                        onChange={(e) => assignOpt('change', index, '', e.target.value, 'right')}
+                      />
+                      {renderScriptReferences(item.rightValue)}
+                    </span>
                   ) : (
                     // 选择决策表decisionTableList
                     <Select

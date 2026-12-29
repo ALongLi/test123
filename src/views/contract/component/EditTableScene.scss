@@ -1,6 +1,9 @@
 .edit-table-scene {
   $tree-indent: 20px;
   $tree-line: #c9cdd4;
+  .ant-pro-card-body{
+    padding-top:0px !important;
+  }
 
   .field-description {
     max-width: 200px;
@@ -230,3 +233,4 @@
     color: #fff !important;
   }
 }
+

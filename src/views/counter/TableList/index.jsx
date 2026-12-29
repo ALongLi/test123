@@ -143,14 +143,14 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       // hideInTable: true,
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: true,
     },
     {
       title: '更新人',

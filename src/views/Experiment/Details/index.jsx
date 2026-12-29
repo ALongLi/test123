@@ -21,7 +21,7 @@ import {
   Collapse,
 } from 'antd'
 import { ProForm, ProFormDependency, ProFormList, ProFormTextArea } from '@ant-design/pro-form'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import './index.scss'
 
@@ -302,6 +302,11 @@ const Details = (props) => {
   const [syncWithOnline, setSyncWithOnline] = useState('YES')
   const [epNo, setEpNo] = useState('')
   const [ruleOptions, setRuleOptions] = useState([])
+  /** 已选列表逐行回填规则信息，数据量大时用 Map 避免每行都遍历全量规则 */
+  const ruleOptionMap = useMemo(
+    () => new Map((ruleOptions || []).map((r) => [r.value, r])),
+    [ruleOptions]
+  )
   const [experimentTypeList, setExperimentTypeList] = useState([])
 
   const [batchVisible, setBatchVisible] = useState(false)
@@ -318,6 +323,7 @@ const Details = (props) => {
   /** 场景编码 -> 展示名，保证 Select 选中后显示名称而非仅编码 */
   const [sceneCodeLabels, setSceneCodeLabels] = useState({})
   const [currentSceneIndex, setCurrentSceneIndex] = useState(null)
+  const [configSearch, setConfigSearch] = useState({})
 
   const resetBatchModalState = () => {
     setSyncMode('increment')
@@ -360,10 +366,14 @@ const Details = (props) => {
   useEffect(() => {
     if (!experimentNo) return
     setLoading(true)
-    const param = ruleVersion ? { experimentNo, ruleVersion } : { experimentNo }
+    const param =
+      ruleVersion && type !== 'copy'
+        ? { experimentNo, ruleVersion }
+        : { experimentNo }
     getExperimentDetail(param).then((res) => {
       if (res.code === '0') {
-        const data = res.body
+        const data =
+          type === 'copy' ? { ...res.body, id: undefined, experimentNo: undefined } : res.body
         setDetails(data)
         setSyncWithOnline(data?.mode === 'SYNC' ? 'YES' : 'NO')
         setEpNo(data?.epNos?.[0] || '')
@@ -383,7 +393,7 @@ const Details = (props) => {
       }
       setLoading(false)
     })
-  }, [experimentNo])
+  }, [experimentNo, type])
 
   const handleEpNoChange = (val) => {
     setEpNo(val)
@@ -785,6 +795,26 @@ const Details = (props) => {
     })
   }
 
+  const buildConfigRows = (sceneIndex) => {
+    const scenesGroupConfigures = form.getFieldValue('scenesGroupConfigures') || []
+    const currentScene = scenesGroupConfigures[sceneIndex]
+    const pick = (ruleNo, extra = {}) => {
+      const rule = ruleOptionMap.get(ruleNo)
+      return { ...(rule || { ruleNo, ruleDesc: '-', value: ruleNo }), ...extra }
+    }
+    if (syncWithOnline === 'YES') {
+      return [
+        ...(currentScene?.addRuleNos || []).map((ruleNo) =>
+          pick(ruleNo, { execType: 'INCREMENT' })
+        ),
+        ...(currentScene?.removeRuleNos || []).map((ruleNo) =>
+          pick(ruleNo, { execType: 'SKIP' })
+        ),
+      ]
+    }
+    return (currentScene?.deepRuleNos || []).map((ruleNo) => pick(ruleNo))
+  }
+
   const getConfigColumns = (sceneIndex) => [
     { title: '深度规则名称', dataIndex: 'ruleNo', width: 160, ellipsis: true },
     { title: '深度规则描述', dataIndex: 'ruleDesc', width: 220, ellipsis: true },
@@ -865,8 +895,8 @@ const Details = (props) => {
     }
     const { configMode, ...restValues } = values
 
-    // 新增时不传experimentNo
-    if (type === 'add') {
+    // 新增和复制都不传 experimentNo，由后端生成新实验号
+    if (type === 'add' || type === 'copy') {
       delete restValues.experimentNo
     }
 
@@ -927,7 +957,7 @@ const Details = (props) => {
       >
         <Card title="基础信息">
           <Row gutter={16}>
-            {type !== 'add' && (
+            {type !== 'add' && type !== 'copy' && (
               <Col span={24}>
                 <Form.Item label="实验编号" name="experimentNo">
                   <Input
@@ -1081,6 +1111,15 @@ const Details = (props) => {
             >
               {(f, index, action) => {
                 const listFieldName = f?.name ?? index
+                const configAllRows = buildConfigRows(index)
+                const configKeyword = (configSearch[index] || '').trim().toLowerCase()
+                const configRows = configKeyword
+                  ? configAllRows.filter((row) =>
+                      `${row.ruleNo || ''} ${row.ruleDesc || ''}`
+                        .toLowerCase()
+                        .includes(configKeyword)
+                    )
+                  : configAllRows
                 return (
                   <>
                     <Row
@@ -1188,7 +1227,38 @@ const Details = (props) => {
                     </Row>
 
                     <Collapse className="mb20">
-                      <Panel header="实验配置信息" key="1">
+                      <Panel
+                        header={
+                          <Row justify="space-between" align="middle">
+                            <span>实验配置信息</span>
+                            <span
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                              onClick={(e) => e.stopPropagation()}>
+                              <span>深度规则:</span>
+                              <Input
+                                allowClear
+                                size="small"
+                                style={{ width: 200 }}
+                                placeholder="搜索规则名称/描述"
+                                value={configSearch[index] || ''}
+                                onChange={(e) =>
+                                  setConfigSearch((prev) => ({
+                                    ...prev,
+                                    [index]: e.target.value,
+                                  }))
+                                }
+                                onKeyDown={(e) => {
+                                  // 回车会冒泡到 Collapse 头部触发收起，这里拦掉
+                                  e.stopPropagation()
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault()
+                                  }
+                                }}
+                              />
+                            </span>
+                          </Row>
+                        }
+                        key="1">
                         <Col span={21} offset={3} style={{marginBottom: '10px'}}>
                             <Button type="primary" onClick={() => {
                               setBatchFromCard(false)
@@ -1204,42 +1274,16 @@ const Details = (props) => {
                           <FormItem label="已选列表:" {...formItemLayout}>
                             <div>
                             <Table
-                              dataSource={
-                                (() => {
-                                  const scenesGroupConfigures = form.getFieldValue('scenesGroupConfigures') || []
-                                  const currentScene = scenesGroupConfigures[index]
-                                  if (syncWithOnline === 'YES') {
-                                    const addRuleNos = currentScene?.addRuleNos || []
-                                    const removeRuleNos = currentScene?.removeRuleNos || []
-                                    const pick = (ruleNo) => {
-                                      const rule = ruleOptions.find((r) => r.value === ruleNo)
-                                      return rule || { ruleNo, ruleDesc: '-', value: ruleNo }
-                                    }
-                                    const addRules = addRuleNos.map((ruleNo) => ({
-                                      ...pick(ruleNo),
-                                      execType: 'INCREMENT',
-                                    }))
-                                    const removeRules = removeRuleNos.map((ruleNo) => ({
-                                      ...pick(ruleNo),
-                                      execType: 'SKIP',
-                                    }))
-                                    return [...addRules, ...removeRules]
-                                  } else {
-                                    const deepRuleNos = currentScene?.deepRuleNos || []
-                                    const pick = (ruleNo) => {
-                                      const rule = ruleOptions.find((r) => r.value === ruleNo)
-                                      return rule || { ruleNo, ruleDesc: '-', value: ruleNo }
-                                    }
-                                    return deepRuleNos.map((ruleNo) => pick(ruleNo))
-                                  }
-                                })()
-                              }
+                              dataSource={configRows}
                               columns={getConfigColumns(index)}
                               rowKey="ruleNo"
                               pagination={{
                                 showSizeChanger: true,
                                 pageSizeOptions: ['10', '20', '50', '100'],
-                                showTotal: (total) => `共 ${total} 条`,
+                                showTotal: (total) =>
+                                  configKeyword
+                                    ? `共 ${total} 条（已选 ${configAllRows.length} 条）`
+                                    : `共 ${total} 条`,
                               }}
                               size="small"
                             />
